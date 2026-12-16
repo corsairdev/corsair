@@ -1,0 +1,106 @@
+---
+title: "GetXAPI API: Trends"
+sidebarTitle: "Trends"
+description: "GetXAPI API reference for Trends: 2 `getxapi.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [GetXAPI API reference](/plugins/getxapi/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`trends.list`
+
+Fetch the current top X/Twitter trends for any country or city via API. $0.001 per call. GetXAPI trends endpoint documentation.
+
+**Risk:** `read`
+
+```ts
+await corsair.getxapi.api.trends.list({ country: 'US', count: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `country` | `string` | No | A location name (country or city) or ISO country code, e.g. US, india, tokyo, london. ~530 locations resolvable. Defaults to worldwide. |
+| `woeid` | `string` | No | Numeric Yahoo WOEID (1 = worldwide, 23424977 = USA). Overrides country when both are given. |
+| `count` | `number` | No | Cap the number of trends returned (X returns up to 50). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | — |
+| `woeid` | `number \| null` | No | — |
+| `location` | `string \| null` | No | — |
+| `as_of` | `string \| null` | No | — |
+| `trends_count` | `number \| null` | No | — |
+| `trends` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="trends full type">
+
+```text
+{
+  rank?: number | null,
+  name?: string | null,
+  is_hashtag?: boolean | null,
+  tweet_volume?: number | null | null,
+  query?: string | null,
+  search_url?: string | null,
+  promoted?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listLocations
+
+`trends.listLocations`
+
+List every location X/Twitter offers trends for, with WOEIDs, via API. $0.001 per call. GetXAPI trend locations endpoint documentation.
+
+**Risk:** `read`
+
+```ts
+await corsair.getxapi.api.trends.listLocations({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | — |
+| `count` | `number \| null` | No | — |
+| `locations` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="locations full type">
+
+```text
+{
+  woeid?: number | null,
+  name?: string | null,
+  country?: string | null,
+  country_code?: string | null | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

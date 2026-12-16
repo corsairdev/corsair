@@ -1,0 +1,18 @@
+import type { CorsairErrorHandler } from 'corsair/core';
+import { ApiError } from 'corsair/http';
+
+const status = (error: Error) => (error instanceof ApiError ? error.status : 0);
+const stop = async () => ({ maxRetries: 0 });
+
+export const errorHandlers = {
+	AUTH_ERROR: { match: (error: Error) => status(error) === 401, handler: stop },
+	RATE_LIMIT_ERROR: {
+		match: (error: Error) => status(error) === 429,
+		handler: stop,
+	},
+	NOT_FOUND_ERROR: {
+		match: (error: Error) => status(error) === 404,
+		handler: stop,
+	},
+	DEFAULT: { match: () => true, handler: stop },
+} satisfies CorsairErrorHandler;

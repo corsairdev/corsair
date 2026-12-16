@@ -1,0 +1,190 @@
+---
+title: "Lumos API: Offboardings"
+sidebarTitle: "Offboardings"
+description: "Lumos API reference for Offboardings: 4 `lumos.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Lumos API reference](/plugins/lumos/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## cancel
+
+`offboardings.cancel`
+
+Cancel a user offboarding that is `scheduled` or `in-progress`. Returns 204. An offboarding in any other status can't be cancelled and returns 409. Of the built-in roles, only Admin can cancel one. Anyone else gets 403.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lumos.api.offboardings.cancel({ user_offboarding_id: '85786053-5d8f-4caf-afc4-97f02f1532d3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_offboarding_id` | `string` | Yes | The UUID of the user offboarding. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true,
+  status: number,
+  responseVerified: false,
+  response?: any
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## create
+
+`offboardings.create`
+
+Trigger or schedule an offboarding for an identity. Omit `scheduled_at` to run immediately, or provide a future datetime to schedule it. Omit `workflow_config_id` to use the offboarding workflow configuration your organization has selected for automatic offboarding.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lumos.api.offboardings.create({ user_id: '85786053-5d8f-4caf-afc4-97f02f1532d3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string` | Yes | The UUID of the identity to offboard. |
+| `scheduled_at` | `string \| null` | No | When to run the offboarding, as an ISO 8601 datetime. Omit to trigger the offboarding immediately; provide a future datetime to schedule it. |
+| `workflow_config_id` | `string \| null` | No | The UUID of the offboarding workflow configuration to run. Omit to use the configuration your organization has selected for automatic offboarding. This field is only accepted for organizations with the multiple offboarding workflows feature; a request that includes it is rejected otherwise. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true,
+  status: number,
+  responseVerified: false,
+  response?: any
+} | {
+  id?: string | null,
+  user_id?: string | null,
+  status?: string | null,
+  scheduled_at?: string | null | null,
+  created_at?: string | null | null,
+  cancelled_at?: string | null | null,
+  completed_at?: string | null | null,
+  workflow_config_id?: string | null | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`offboardings.get`
+
+Get a user offboarding by ID. `status` is `scheduled` before it starts and `in-progress` while it runs. It ends as `completed`, `failed`, or `cancelled`, and can also be `diverted` or `expired`. Reading offboardings needs permission to view them. Of the built-in roles, Admin and Read Only Admin have it. Anyone else gets 403. An unknown ID returns 404.
+
+**Risk:** `read`
+
+```ts
+await corsair.lumos.api.offboardings.get({ user_offboarding_id: '85786053-5d8f-4caf-afc4-97f02f1532d3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_offboarding_id` | `string` | Yes | The UUID of the user offboarding. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The unique UUID of the user offboarding. |
+| `user_id` | `string \| null` | No | The UUID of the offboarded identity. |
+| `status` | `string \| null` | No | The status of the offboarding. |
+| `scheduled_at` | `string \| null \| null` | No | When the offboarding is scheduled to run, if scheduled. |
+| `created_at` | `string \| null \| null` | No | When the offboarding was created. |
+| `cancelled_at` | `string \| null \| null` | No | When the offboarding was cancelled, if it was cancelled. |
+| `completed_at` | `string \| null \| null` | No | When the offboarding completed, if it has completed. |
+| `workflow_config_id` | `string \| null \| null` | No | The UUID of the offboarding workflow configuration this offboarding runs under, or null when none can be named for it. This field is only returned for organizations with the multiple offboarding workflows feature. |
+
+
+
+---
+
+## list
+
+`offboardings.list`
+
+List your organization's user offboardings, newest first. The list includes finished offboardings, and ones started in Lumos instead of through the API. Narrow the list with `filters`. To find the offboardings that `:cancel` accepts, send a `status` filter with the values `scheduled` and `in-progress`. A `diverted` offboarding is also unfinished, but `:cancel` returns 409 for it. Contact your Lumos representative to resume or cancel a `diverted` offboarding. Of the built-in roles, Admin and Read Only Admin can list offboardings. A custom role can also allow listing. Anyone else gets 403. Paginated via opaque cursor: pass the `next_page_token` value from the previous response back as the `page_token` query parameter to fetch the next page. When `next_page_token` is `null`, the current page is the last one. Send the same `filters` with each `page_token`. The token doesn't carry them.
+
+**Risk:** `read`
+
+```ts
+await corsair.lumos.api.offboardings.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filters` | `string \| null` | No | A JSON array of `{field, operator, values}` filters. An offboarding must match every filter. To match one filter, it must match any one of the filter's `values`. Fields: - `user_id` (`EQ`): The `id`s of users, as `GET /v1/users` returns them. A request with an unknown `id` returns 404. - `status` (`EQ`): `scheduled`, `in-progress`, `diverted`, `cancelled`, `failed`, `expired`, `completed`. For example, a user's unfinished offboardings: `[{"field":"user_id","operator":"EQ","values":["<uuid>"]},{"field":"status","operator":"EQ","values":["scheduled","in-progress","diverted"]}]`. |
+| `page_token` | `string \| null` | No | Opaque cursor from a previous response's `next_page_token`. Omit to fetch the first page. Treat as opaque: do not decode, construct, or interpret it. |
+| `page_size` | `number` | No | Maximum number of items to return per page. Values above 1000 are clamped to 1000 rather than rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `next_page_token` | `string \| null \| null` | No | Token for the next page, or null when this is the last page. An absent token is the only end-of-results signal. A page holding fewer than `page_size` items does not mean the results are exhausted. Treat the value as opaque: do not decode, construct, or interpret it. |
+| `user_offboardings` | `object[] \| null` | No | The user offboardings on this page, newest first. |
+
+<AccordionGroup>
+<Accordion title="user_offboardings full type">
+
+```text
+{
+  id?: string | null,
+  user_id?: string | null,
+  status?: string | null,
+  scheduled_at?: string | null | null,
+  created_at?: string | null | null,
+  cancelled_at?: string | null | null,
+  completed_at?: string | null | null,
+  workflow_config_id?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

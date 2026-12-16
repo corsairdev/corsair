@@ -12,7 +12,7 @@ export function PrimaryButton({
 		<button
 			type="submit"
 			disabled={disabled}
-			className="inline-flex shrink-0 touch-manipulation items-center justify-center gap-2 rounded-lg bg-[#4a38f5] px-5 py-3 text-[15px] font-medium text-white transition-[background-color,opacity] hover:bg-[#3d2ee0] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4a38f5] disabled:cursor-default disabled:opacity-40 disabled:hover:bg-[#4a38f5]"
+			className="inline-flex shrink-0 touch-manipulation items-center justify-center gap-2 rounded-lg bg-primary px-5 py-3 text-[15px] font-medium text-primary-foreground transition-[background-color,opacity] hover:bg-primary/85 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-default disabled:opacity-40 disabled:hover:bg-primary"
 		>
 			{children}
 		</button>

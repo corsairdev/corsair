@@ -1,0 +1,1211 @@
+---
+title: "Filtrat API: Monitors"
+sidebarTitle: "Monitors"
+description: "Filtrat API reference for Monitors: 11 `filtrat.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Filtrat API reference](/plugins/filtrat/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## captureAuthors
+
+`monitors.captureAuthors`
+
+Adds the authors of the given posts to a lead list.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.filtrat.api.monitors.captureAuthors({ monitor_id: '70ac2ae3-2ee7-5e50-aa41-2c1c720b2575' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `monitor_id` | `string` | Yes | Monitor ID, from `GET /monitors`. |
+| `workspaceId` | `string` | No | Choose a Filtrat workspace by ID or name. The account default is used when omitted. |
+| `post_ids` | `string[]` | No | Posts whose authors to save (`id` from `GET /monitors/{monitor_id}/posts`). Empty saves the authors of all the monitor's posts. |
+| `list_id` | `string \| null` | No | Lead list to save into. Required unless you give `new_list_name`. |
+| `new_list_name` | `string \| null` | No | Create a lead list with this name and save into it. Used instead of `list_id` when given. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list_id` | `string \| null` | No | Lead list the authors were saved to. |
+| `list_name` | `string \| null` | No | Name of the lead list. |
+| `appended` | `number \| null` | No | Authors added to the list. |
+| `skipped_dupes` | `number \| null` | No | Authors skipped because they were already in the list. |
+| `total_leads` | `number \| null` | No | Leads in the list now. |
+
+
+
+---
+
+## captureCompanies
+
+`monitors.captureCompanies`
+
+Adds the companies of the given posts to a company list.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.filtrat.api.monitors.captureCompanies({ monitor_id: '70ac2ae3-2ee7-5e50-aa41-2c1c720b2575' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `monitor_id` | `string` | Yes | Monitor ID, from `GET /monitors`. |
+| `workspaceId` | `string` | No | Choose a Filtrat workspace by ID or name. The account default is used when omitted. |
+| `post_ids` | `string[]` | No | Posts whose companies to save (`id` from `GET /monitors/{monitor_id}/posts`). Empty uses all the monitor's posts. Only posts by a company page (or job posts) have a company. |
+| `list_id` | `string \| null` | No | Company list to save into. Required unless you give `new_list_name`. |
+| `new_list_name` | `string \| null` | No | Create a company list with this name and save into it. Used instead of `list_id` when given. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list_id` | `string \| null` | No | Company list the companies were saved to. |
+| `list_name` | `string \| null` | No | Name of the company list. |
+| `saved` | `number \| null` | No | Companies added to the list. |
+| `skipped_dupes` | `number \| null` | No | Companies skipped because they were already in the list. |
+| `total_companies` | `number \| null` | No | Companies in the list now. |
+
+
+
+---
+
+## create
+
+`monitors.create`
+
+Watches a profile or company page for new posts (and, for people, job changes).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.filtrat.api.monitors.create({ url: 'https://www.linkedin.com/company/acme/', name: 'CRM buying signals' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Choose a Filtrat workspace by ID or name. The account default is used when omitted. |
+| `url` | `string` | Yes | LinkedIn profile or company page URL. Sales Navigator and short links work too. |
+| `name` | `string` | Yes | A name for the monitor. |
+| `interval_hours` | `number` | No | Hours between automatic checks, 0.5 to 100. Defaults to 6. |
+| `watch_posts` | `boolean` | No | Collect the profile's or page's new posts. |
+| `watch_job_change` | `boolean` | No | Also track the person's job changes (profiles only). A change shows up as a post. |
+| `watch_comments` | `boolean` | No | Profiles only: also read the comments the person writes under other people's posts and judge them as signals, like their posts. Short reactions (congratulations, thanks) are never signals. |
+| `signal_topic_id` | `string \| null` | No | A topic alert (`GET /signal-topics`) to judge posts and comments against instead of an ICP: they're flagged when they're about its topic. Setting it clears `signal_icp_id` and `signal_prompt`. |
+| `email_alerts` | `boolean` | No | Email me after a check that found new signals: one email per check, with the first few and a link to review them. Nothing when a check finds none. Defaults to true. |
+| `linkedin_account_id` | `string \| null` | No | LinkedIn account for this monitor's comments and author lookups (`GET /linkedin/accounts`). Null uses your default account. |
+| `capture_list_id` | `string \| null` | No | Lead list to save the authors of new posts to on every check; setting it turns author capture on. |
+| `capture_authors_from` | `string \| null` | No | `all` (every new post, the default) or `signals` (only posts flagged as signals). Needs `capture_list_id`. |
+| `capture_icp_authors_only` | `boolean \| null` | No | Only authors whose headline matches the monitor's ICP (`signal_icp_id`). Needs `capture_list_id` and an ICP on the monitor. |
+| `signal_icp_id` | `string \| null` | No | ICP (`GET /icp`) to judge posts against from the first check on; signals then name the trigger or pain they match. |
+| `signal_persona_id` | `string \| null` | No | Company profile (`GET /persona`) to judge signals by when there's no ICP. Null uses your default profile. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Monitor ID. |
+| `url` | `string \| null` | No | The LinkedIn URL being monitored. For keyword monitors, the keywords (and job filters) as a JSON string; use `keywords` and `job_filters` instead. |
+| `identifier` | `string \| null` | No | The profile or company page's LinkedIn handle, or the first keyword for keyword monitors. |
+| `name` | `string \| null` | No | The monitor's name. |
+| `monitor_type` | `string \| null` | No | `profile`, `company`, `keyword_posts`, `keyword_events` or `keyword_jobs`. |
+| `interval_hours` | `number \| null` | No | Hours between automatic checks. |
+| `status` | `string \| null` | No | `active` or `paused`. |
+| `avatar_url` | `string \| null` | No | Picture of the profile or company page. Empty when there is none. |
+| `new_post_count` | `number \| null` | No | Posts found since they were last marked as seen in the app. |
+| `signal_prompt` | `string \| null \| null` | No | Your description of what makes a post a signal for you. Null when not set. |
+| `signal_persona_id` | `string \| null \| null` | No | Company profile (`GET /persona`) used to judge signals when there's no `signal_prompt` or ICP. Null uses your default profile. |
+| `signal_icp_id` | `string \| null \| null` | No | ICP (`GET /icp`) that posts are judged against for signals. Null when not set. |
+| `signal_count` | `number \| null` | No | Posts on this monitor flagged as signals. |
+| `signal_new_count` | `number \| null` | No | Signals you haven't acted on yet (no comment posted, not dismissed). |
+| `signal_job_posts` | `boolean \| null` | No | Whether hiring posts can count as signals. `keyword_jobs` monitors always allow them. |
+| `signal_mode` | `string \| null` | No | How posts are judged: `buying` (signals for what you sell, from the ICP or company profile) or `topics` (posts and comments matching `signal_prompt`, such as a subject you follow). |
+| `signal_topic_id` | `string \| null \| null` | No | The topic alert it judges against. Null when it judges buying signals. |
+| `email_alerts` | `boolean \| null` | No | Whether a check that finds new signals sends an email. |
+| `capture_authors` | `boolean \| null` | No | Whether the authors of new posts are added to `capture_list_id` on every check (see `capture_authors_from`). |
+| `capture_list_id` | `string \| null \| null` | No | Lead list that `capture_authors` saves into. Null when not set. |
+| `capture_authors_from` | `string \| null` | No | Whose authors `capture_authors` saves: `all` (every new post) or `signals` (only posts flagged as signals). Monitors that never set it save signal authors when they have an ICP, else all. |
+| `capture_icp_authors_only` | `boolean \| null` | No | With an ICP: only authors whose headline matches it (`author_icp` `match`). Their full ICP score comes when you score the list. |
+| `capture_engagers` | `object \| null` | No | `keyword_posts` only: who comments on / likes the monitor's posts that took off is saved to `capture_list_id` too (see `EngagerCapture`). Null when off. |
+| `engager_credits_this_month` | `number \| null` | No | Credits spent this calendar month (UTC) on the commenters and likers `capture_engagers` saved. |
+| `engager_limit_reached` | `boolean \| null` | No | This month's `capture_engagers.monthly_cap` is used up: no more commenters or likers until next month, or a higher cap. |
+| `post_filters` | `object \| null` | No | `keyword_posts` only: `exclude_words` (searched as NOT terms), `author_include` and `author_exclude` (author titles matched on the headline). Posts whose author doesn't pass are kept hidden (`filtered_out`) and never judged as signals. Null for other monitors. |
+| `watch_posts` | `boolean \| null` | No | Whether new posts are collected. Profile and company monitors only. |
+| `watch_job_change` | `boolean \| null` | No | Whether the person's job changes are tracked. Profile monitors only. |
+| `watch_comments` | `boolean \| null` | No | Whether the person's comments on other people's posts are judged too. Profile monitors only. |
+| `keywords` | `string[] \| null \| null` | No | The keywords searched. Null for profile and company monitors. |
+| `job_filters` | `object \| null` | No | Job search filters of a `keyword_jobs` monitor. Null otherwise. |
+| `date_range` | `string \| null \| null` | No | How far back each check of a `keyword_posts` monitor searches: `past-24h`, `past-week`, `past-month` or `any` (no date filter). Null for other monitors. |
+| `linkedin_account_id` | `string \| null \| null` | No | LinkedIn account used for this monitor's comments and author lookups. Null uses your default account. |
+| `last_checked_at` | `string \| null \| null` | No | When the monitor last checked, ISO 8601 UTC. Null until the first check. |
+| `created_at` | `string \| null` | No | When the monitor was created, ISO 8601 UTC. |
+| `checking` | `boolean \| null` | No | Whether a check is running now (see `last_check` for its progress). |
+| `last_check` | `object \| null` | No | The latest check: its progress while running, then what it found. Null before the first. |
+| `workspace_id` | `string \| null \| null` | No | Workspace (client) it belongs to; null: the account's default workspace. Shown in the All clients view (`workspace=all`). |
+
+<AccordionGroup>
+<Accordion title="capture_engagers full type">
+
+```text
+{
+  commenters?: boolean | null,
+  likers?: boolean | null,
+  min_likes?: number | null,
+  min_comments?: number | null,
+  per_post?: number | null,
+  monthly_cap?: number | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="post_filters full type">
+
+```text
+{
+  exclude_words?: string[] | null,
+  author_include?: string[] | null,
+  author_exclude?: string[] | null,
+  exclude_companies?: boolean | null,
+  min_likes?: number | null,
+  min_comments?: number | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="job_filters full type">
+
+```text
+{
+  region?: string | null | null,
+  region_name?: string | null | null,
+  company?: string[] | null | null,
+  company_names?: string[] | null | null,
+  date_posted?: number | null | null,
+  sort_by?: string | null | null,
+  presence?: string[] | null | null,
+  job_type?: string[] | null | null,
+  seniority?: string[] | null | null,
+  industry?: string[] | null | null,
+  easy_apply?: boolean | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="last_check full type">
+
+```text
+{
+  status?: string | null,
+  started_at?: string | null | null,
+  finished_at?: string | null | null,
+  keywords_done?: number | null,
+  keywords_total?: number | null,
+  pages?: number | null,
+  new_posts?: number | null,
+  signals?: number | null | null,
+  stopped_early?: string | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createKeyword
+
+`monitors.createKeyword`
+
+Watches LinkedIn for new posts or jobs matching keywords. A post monitor searches the past week on each check unless `date_range` says otherwise.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.filtrat.api.monitors.createKeyword({ search_type: 'keyword_posts', name: 'CRM buying signals' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Choose a Filtrat workspace by ID or name. The account default is used when omitted. |
+| `keywords` | `string[]` | No | Keywords to search for, each on its own. Required for `keyword_posts` and `keyword_events`; `keyword_jobs` searches the first keyword and needs keywords or `job_filters`. |
+| `search_type` | `string` | Yes | What to look for: `keyword_posts`, `keyword_events` or `keyword_jobs`. |
+| `name` | `string` | Yes | A name for the monitor. |
+| `interval_hours` | `number` | No | Hours between automatic checks, 0.5 to 100. Defaults to 6. |
+| `job_filters` | `object \| null` | No | Filters for a `keyword_jobs` monitor. Ignored otherwise. |
+| `linkedin_account_id` | `string \| null` | No | LinkedIn account for this monitor's comments and author lookups (`GET /linkedin/accounts`). Null uses your default account. |
+| `date_range` | `string \| null` | No | `keyword_posts` only: how far back each check searches, `past-24h`, `past-week`, `past-month` or `any` (no date filter). Defaults to `past-week`. |
+| `post_filters` | `object \| null` | No | `keyword_posts` only: exclude words and author titles, applied on every check as the post search applies them (`POST /linkedin/search/content`). |
+| `capture_list_id` | `string \| null` | No | Lead list to save the authors of new posts to on every check; setting it turns author capture on. |
+| `capture_authors` | `boolean \| null` | No | Save the authors of new posts to `capture_list_id`. Defaults to on when `capture_list_id` is given; `false` with `capture_engagers` saves only commenters and likers. |
+| `capture_authors_from` | `string \| null` | No | `all` (every new post, the default) or `signals` (only posts flagged as signals). Needs `capture_list_id`. Applies to `capture_engagers` too. |
+| `capture_icp_authors_only` | `boolean \| null` | No | Only authors whose headline matches the monitor's ICP (`signal_icp_id`). Needs `capture_list_id` and an ICP on the monitor. Applies to `capture_engagers` too. |
+| `capture_engagers` | `object \| null` | No | `keyword_posts` only: also save who comments on / likes the posts that took off to `capture_list_id` (see `EngagerCapture`). |
+| `signal_icp_id` | `string \| null` | No | ICP (`GET /icp`) to judge posts against from the first check on; signals then name the trigger or pain they match. |
+| `signal_persona_id` | `string \| null` | No | Company profile (`GET /persona`) to judge signals by when there's no ICP. Null uses your default profile. |
+| `signal_topic_id` | `string \| null` | No | A topic alert (`GET /signal-topics`) to judge posts and comments against instead of an ICP: they're flagged when they're about its topic. Setting it clears `signal_icp_id` and `signal_prompt`. |
+| `email_alerts` | `boolean` | No | Email me after a check that found new signals: one email per check, with the first few and a link to review them. Nothing when a check finds none. Defaults to true. |
+
+<AccordionGroup>
+<Accordion title="job_filters full type">
+
+```text
+{
+  region?: string | null,
+  region_name?: string | null,
+  company?: string[] | null,
+  company_names?: string[] | null,
+  date_posted?: number | null,
+  sort_by?: string | null,
+  presence?: string[] | null,
+  job_type?: string[] | null,
+  seniority?: string[] | null,
+  industry?: string[] | null,
+  easy_apply?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="post_filters full type">
+
+```text
+{
+  exclude_words?: string[],
+  author_include?: string[],
+  author_exclude?: string[],
+  exclude_companies?: boolean,
+  min_likes?: number,
+  min_comments?: number
+} | null
+```
+</Accordion>
+
+<Accordion title="capture_engagers full type">
+
+```text
+{
+  commenters?: boolean,
+  likers?: boolean,
+  min_likes?: number,
+  min_comments?: number,
+  per_post?: number,
+  monthly_cap?: number
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Monitor ID. |
+| `url` | `string \| null` | No | The LinkedIn URL being monitored. For keyword monitors, the keywords (and job filters) as a JSON string; use `keywords` and `job_filters` instead. |
+| `identifier` | `string \| null` | No | The profile or company page's LinkedIn handle, or the first keyword for keyword monitors. |
+| `name` | `string \| null` | No | The monitor's name. |
+| `monitor_type` | `string \| null` | No | `profile`, `company`, `keyword_posts`, `keyword_events` or `keyword_jobs`. |
+| `interval_hours` | `number \| null` | No | Hours between automatic checks. |
+| `status` | `string \| null` | No | `active` or `paused`. |
+| `avatar_url` | `string \| null` | No | Picture of the profile or company page. Empty when there is none. |
+| `new_post_count` | `number \| null` | No | Posts found since they were last marked as seen in the app. |
+| `signal_prompt` | `string \| null \| null` | No | Your description of what makes a post a signal for you. Null when not set. |
+| `signal_persona_id` | `string \| null \| null` | No | Company profile (`GET /persona`) used to judge signals when there's no `signal_prompt` or ICP. Null uses your default profile. |
+| `signal_icp_id` | `string \| null \| null` | No | ICP (`GET /icp`) that posts are judged against for signals. Null when not set. |
+| `signal_count` | `number \| null` | No | Posts on this monitor flagged as signals. |
+| `signal_new_count` | `number \| null` | No | Signals you haven't acted on yet (no comment posted, not dismissed). |
+| `signal_job_posts` | `boolean \| null` | No | Whether hiring posts can count as signals. `keyword_jobs` monitors always allow them. |
+| `signal_mode` | `string \| null` | No | How posts are judged: `buying` (signals for what you sell, from the ICP or company profile) or `topics` (posts and comments matching `signal_prompt`, such as a subject you follow). |
+| `signal_topic_id` | `string \| null \| null` | No | The topic alert it judges against. Null when it judges buying signals. |
+| `email_alerts` | `boolean \| null` | No | Whether a check that finds new signals sends an email. |
+| `capture_authors` | `boolean \| null` | No | Whether the authors of new posts are added to `capture_list_id` on every check (see `capture_authors_from`). |
+| `capture_list_id` | `string \| null \| null` | No | Lead list that `capture_authors` saves into. Null when not set. |
+| `capture_authors_from` | `string \| null` | No | Whose authors `capture_authors` saves: `all` (every new post) or `signals` (only posts flagged as signals). Monitors that never set it save signal authors when they have an ICP, else all. |
+| `capture_icp_authors_only` | `boolean \| null` | No | With an ICP: only authors whose headline matches it (`author_icp` `match`). Their full ICP score comes when you score the list. |
+| `capture_engagers` | `object \| null` | No | `keyword_posts` only: who comments on / likes the monitor's posts that took off is saved to `capture_list_id` too (see `EngagerCapture`). Null when off. |
+| `engager_credits_this_month` | `number \| null` | No | Credits spent this calendar month (UTC) on the commenters and likers `capture_engagers` saved. |
+| `engager_limit_reached` | `boolean \| null` | No | This month's `capture_engagers.monthly_cap` is used up: no more commenters or likers until next month, or a higher cap. |
+| `post_filters` | `object \| null` | No | `keyword_posts` only: `exclude_words` (searched as NOT terms), `author_include` and `author_exclude` (author titles matched on the headline). Posts whose author doesn't pass are kept hidden (`filtered_out`) and never judged as signals. Null for other monitors. |
+| `watch_posts` | `boolean \| null` | No | Whether new posts are collected. Profile and company monitors only. |
+| `watch_job_change` | `boolean \| null` | No | Whether the person's job changes are tracked. Profile monitors only. |
+| `watch_comments` | `boolean \| null` | No | Whether the person's comments on other people's posts are judged too. Profile monitors only. |
+| `keywords` | `string[] \| null \| null` | No | The keywords searched. Null for profile and company monitors. |
+| `job_filters` | `object \| null` | No | Job search filters of a `keyword_jobs` monitor. Null otherwise. |
+| `date_range` | `string \| null \| null` | No | How far back each check of a `keyword_posts` monitor searches: `past-24h`, `past-week`, `past-month` or `any` (no date filter). Null for other monitors. |
+| `linkedin_account_id` | `string \| null \| null` | No | LinkedIn account used for this monitor's comments and author lookups. Null uses your default account. |
+| `last_checked_at` | `string \| null \| null` | No | When the monitor last checked, ISO 8601 UTC. Null until the first check. |
+| `created_at` | `string \| null` | No | When the monitor was created, ISO 8601 UTC. |
+| `checking` | `boolean \| null` | No | Whether a check is running now (see `last_check` for its progress). |
+| `last_check` | `object \| null` | No | The latest check: its progress while running, then what it found. Null before the first. |
+| `workspace_id` | `string \| null \| null` | No | Workspace (client) it belongs to; null: the account's default workspace. Shown in the All clients view (`workspace=all`). |
+
+<AccordionGroup>
+<Accordion title="capture_engagers full type">
+
+```text
+{
+  commenters?: boolean | null,
+  likers?: boolean | null,
+  min_likes?: number | null,
+  min_comments?: number | null,
+  per_post?: number | null,
+  monthly_cap?: number | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="post_filters full type">
+
+```text
+{
+  exclude_words?: string[] | null,
+  author_include?: string[] | null,
+  author_exclude?: string[] | null,
+  exclude_companies?: boolean | null,
+  min_likes?: number | null,
+  min_comments?: number | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="job_filters full type">
+
+```text
+{
+  region?: string | null | null,
+  region_name?: string | null | null,
+  company?: string[] | null | null,
+  company_names?: string[] | null | null,
+  date_posted?: number | null | null,
+  sort_by?: string | null | null,
+  presence?: string[] | null | null,
+  job_type?: string[] | null | null,
+  seniority?: string[] | null | null,
+  industry?: string[] | null | null,
+  easy_apply?: boolean | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="last_check full type">
+
+```text
+{
+  status?: string | null,
+  started_at?: string | null | null,
+  finished_at?: string | null | null,
+  keywords_done?: number | null,
+  keywords_total?: number | null,
+  pages?: number | null,
+  new_posts?: number | null,
+  signals?: number | null | null,
+  stopped_early?: string | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createMany
+
+`monitors.createMany`
+
+Watches up to 1,000 LinkedIn profiles with the same settings. Profiles you already watch, repeats and links that aren't profiles are skipped; past your plan's monitor limit, the first ones that fit are watched and the rest listed in `over_limit`. Send `dry_run: true` to only count.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.filtrat.api.monitors.createMany({
+	urls: ['https://www.linkedin.com/in/example-profile'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Choose a Filtrat workspace by ID or name. The account default is used when omitted. |
+| `urls` | `string[]` | Yes | LinkedIn profile URLs (`/in/` or Sales Navigator lead links), up to 1,000. |
+| `dry_run` | `boolean` | No | Only count what would happen; nothing is created. |
+| `interval_hours` | `number` | No | Hours between automatic checks, 0.5 to 100. Defaults to 6. |
+| `watch_posts` | `boolean` | No | Collect each person's new posts. Defaults to true. |
+| `watch_job_change` | `boolean` | No | Also track each person's job changes. |
+| `watch_comments` | `boolean` | No | Profiles only: also read the comments the person writes under other people's posts and judge them as signals, like their posts. Short reactions (congratulations, thanks) are never signals. |
+| `linkedin_account_id` | `string \| null` | No | LinkedIn account for these monitors (`GET /linkedin/accounts`). Null uses your default account. |
+| `signal_icp_id` | `string \| null` | No | ICP (`GET /icp`) to judge their posts against. |
+| `signal_persona_id` | `string \| null` | No | Company profile (`GET /persona`) to judge their posts against when there's no ICP. |
+| `signal_topic_id` | `string \| null` | No | A topic alert (`GET /signal-topics`) to judge posts and comments against instead of an ICP: they're flagged when they're about its topic. Setting it clears `signal_icp_id` and `signal_prompt`. |
+| `email_alerts` | `boolean` | No | Email me after a check that found new signals: one email per check, with the first few and a link to review them. Nothing when a check finds none. Defaults to true. |
+| `capture_list_id` | `string \| null` | No | Lead list to save the authors of new posts to. |
+| `capture_authors_from` | `string \| null` | No | `all` (every new post, the default) or `signals` (only posts flagged as signals). Needs `capture_list_id`. |
+| `capture_icp_authors_only` | `boolean \| null` | No | With an ICP: only authors whose headline matches it. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created` | `object[] \| null` | No | The monitors created (empty with `dry_run`). |
+| `fits` | `string[] \| null` | No | The profiles watched, or that would be with `dry_run`. |
+| `over_limit` | `string[] \| null` | No | New profiles past your plan's monitor limit: not watched. |
+| `already_watched` | `string[] \| null` | No | Profiles you already watch in this workspace: skipped. |
+| `invalid` | `string[] \| null` | No | Entries that aren't LinkedIn profile links: skipped. |
+| `repeated` | `number \| null` | No | Entries that repeat a profile earlier in `urls`. |
+| `slots_left` | `number \| null \| null` | No | Monitors your plan has room for before these. Null when unlimited. |
+| `monitor_cap` | `number \| null \| null` | No | Signal monitors your plan allows. Null when unlimited. |
+| `monitors_used` | `number \| null` | No | Signal monitors you have now, every kind counted. |
+| `trial` | `boolean \| null` | No | Whether the limit is the free LinkedIn trial's. |
+
+<AccordionGroup>
+<Accordion title="created full type">
+
+```text
+{
+  id?: string | null,
+  url?: string | null,
+  identifier?: string | null,
+  name?: string | null,
+  monitor_type?: string | null,
+  interval_hours?: number | null,
+  status?: string | null,
+  avatar_url?: string | null,
+  new_post_count?: number | null,
+  signal_prompt?: string | null | null,
+  signal_persona_id?: string | null | null,
+  signal_icp_id?: string | null | null,
+  signal_count?: number | null,
+  signal_new_count?: number | null,
+  signal_job_posts?: boolean | null,
+  signal_mode?: string | null,
+  signal_topic_id?: string | null | null,
+  email_alerts?: boolean | null,
+  capture_authors?: boolean | null,
+  capture_list_id?: string | null | null,
+  capture_authors_from?: string | null,
+  capture_icp_authors_only?: boolean | null,
+  capture_engagers?: {
+    commenters?: boolean | null,
+    likers?: boolean | null,
+    min_likes?: number | null,
+    min_comments?: number | null,
+    per_post?: number | null,
+    monthly_cap?: number | null
+  } | null | null,
+  engager_credits_this_month?: number | null,
+  engager_limit_reached?: boolean | null,
+  post_filters?: {
+    exclude_words?: string[] | null,
+    author_include?: string[] | null,
+    author_exclude?: string[] | null,
+    exclude_companies?: boolean | null,
+    min_likes?: number | null,
+    min_comments?: number | null
+  } | null | null,
+  watch_posts?: boolean | null,
+  watch_job_change?: boolean | null,
+  watch_comments?: boolean | null,
+  keywords?: string[] | null | null,
+  job_filters?: {
+    region?: string | null | null,
+    region_name?: string | null | null,
+    company?: string[] | null | null,
+    company_names?: string[] | null | null,
+    date_posted?: number | null | null,
+    sort_by?: string | null | null,
+    presence?: string[] | null | null,
+    job_type?: string[] | null | null,
+    seniority?: string[] | null | null,
+    industry?: string[] | null | null,
+    easy_apply?: boolean | null | null
+  } | null | null,
+  date_range?: string | null | null,
+  linkedin_account_id?: string | null | null,
+  last_checked_at?: string | null | null,
+  created_at?: string | null,
+  checking?: boolean | null,
+  last_check?: {
+    status?: string | null,
+    started_at?: string | null | null,
+    finished_at?: string | null | null,
+    keywords_done?: number | null,
+    keywords_total?: number | null,
+    pages?: number | null,
+    new_posts?: number | null,
+    signals?: number | null | null,
+    stopped_early?: string | null | null
+  } | null | null,
+  workspace_id?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`monitors.delete`
+
+Delete a monitor in the selected Filtrat workspace.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.filtrat.api.monitors.delete({ monitor_id: '70ac2ae3-2ee7-5e50-aa41-2c1c720b2575' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `monitor_id` | `string` | Yes | Monitor ID, from `GET /monitors`. |
+| `workspaceId` | `string` | No | Choose a Filtrat workspace by ID or name. The account default is used when omitted. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Filtrat accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`monitors.get`
+
+One monitor, with `checking` and `last_check`: poll it to follow a check started with refresh.
+
+**Risk:** `read`
+
+```ts
+await corsair.filtrat.api.monitors.get({ monitor_id: '70ac2ae3-2ee7-5e50-aa41-2c1c720b2575' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `monitor_id` | `string` | Yes | Monitor ID, from `GET /monitors`. |
+| `workspaceId` | `string` | No | Choose a Filtrat workspace by ID or name. The account default is used when omitted. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Monitor ID. |
+| `url` | `string \| null` | No | The LinkedIn URL being monitored. For keyword monitors, the keywords (and job filters) as a JSON string; use `keywords` and `job_filters` instead. |
+| `identifier` | `string \| null` | No | The profile or company page's LinkedIn handle, or the first keyword for keyword monitors. |
+| `name` | `string \| null` | No | The monitor's name. |
+| `monitor_type` | `string \| null` | No | `profile`, `company`, `keyword_posts`, `keyword_events` or `keyword_jobs`. |
+| `interval_hours` | `number \| null` | No | Hours between automatic checks. |
+| `status` | `string \| null` | No | `active` or `paused`. |
+| `avatar_url` | `string \| null` | No | Picture of the profile or company page. Empty when there is none. |
+| `new_post_count` | `number \| null` | No | Posts found since they were last marked as seen in the app. |
+| `signal_prompt` | `string \| null \| null` | No | Your description of what makes a post a signal for you. Null when not set. |
+| `signal_persona_id` | `string \| null \| null` | No | Company profile (`GET /persona`) used to judge signals when there's no `signal_prompt` or ICP. Null uses your default profile. |
+| `signal_icp_id` | `string \| null \| null` | No | ICP (`GET /icp`) that posts are judged against for signals. Null when not set. |
+| `signal_count` | `number \| null` | No | Posts on this monitor flagged as signals. |
+| `signal_new_count` | `number \| null` | No | Signals you haven't acted on yet (no comment posted, not dismissed). |
+| `signal_job_posts` | `boolean \| null` | No | Whether hiring posts can count as signals. `keyword_jobs` monitors always allow them. |
+| `signal_mode` | `string \| null` | No | How posts are judged: `buying` (signals for what you sell, from the ICP or company profile) or `topics` (posts and comments matching `signal_prompt`, such as a subject you follow). |
+| `signal_topic_id` | `string \| null \| null` | No | The topic alert it judges against. Null when it judges buying signals. |
+| `email_alerts` | `boolean \| null` | No | Whether a check that finds new signals sends an email. |
+| `capture_authors` | `boolean \| null` | No | Whether the authors of new posts are added to `capture_list_id` on every check (see `capture_authors_from`). |
+| `capture_list_id` | `string \| null \| null` | No | Lead list that `capture_authors` saves into. Null when not set. |
+| `capture_authors_from` | `string \| null` | No | Whose authors `capture_authors` saves: `all` (every new post) or `signals` (only posts flagged as signals). Monitors that never set it save signal authors when they have an ICP, else all. |
+| `capture_icp_authors_only` | `boolean \| null` | No | With an ICP: only authors whose headline matches it (`author_icp` `match`). Their full ICP score comes when you score the list. |
+| `capture_engagers` | `object \| null` | No | `keyword_posts` only: who comments on / likes the monitor's posts that took off is saved to `capture_list_id` too (see `EngagerCapture`). Null when off. |
+| `engager_credits_this_month` | `number \| null` | No | Credits spent this calendar month (UTC) on the commenters and likers `capture_engagers` saved. |
+| `engager_limit_reached` | `boolean \| null` | No | This month's `capture_engagers.monthly_cap` is used up: no more commenters or likers until next month, or a higher cap. |
+| `post_filters` | `object \| null` | No | `keyword_posts` only: `exclude_words` (searched as NOT terms), `author_include` and `author_exclude` (author titles matched on the headline). Posts whose author doesn't pass are kept hidden (`filtered_out`) and never judged as signals. Null for other monitors. |
+| `watch_posts` | `boolean \| null` | No | Whether new posts are collected. Profile and company monitors only. |
+| `watch_job_change` | `boolean \| null` | No | Whether the person's job changes are tracked. Profile monitors only. |
+| `watch_comments` | `boolean \| null` | No | Whether the person's comments on other people's posts are judged too. Profile monitors only. |
+| `keywords` | `string[] \| null \| null` | No | The keywords searched. Null for profile and company monitors. |
+| `job_filters` | `object \| null` | No | Job search filters of a `keyword_jobs` monitor. Null otherwise. |
+| `date_range` | `string \| null \| null` | No | How far back each check of a `keyword_posts` monitor searches: `past-24h`, `past-week`, `past-month` or `any` (no date filter). Null for other monitors. |
+| `linkedin_account_id` | `string \| null \| null` | No | LinkedIn account used for this monitor's comments and author lookups. Null uses your default account. |
+| `last_checked_at` | `string \| null \| null` | No | When the monitor last checked, ISO 8601 UTC. Null until the first check. |
+| `created_at` | `string \| null` | No | When the monitor was created, ISO 8601 UTC. |
+| `checking` | `boolean \| null` | No | Whether a check is running now (see `last_check` for its progress). |
+| `last_check` | `object \| null` | No | The latest check: its progress while running, then what it found. Null before the first. |
+| `workspace_id` | `string \| null \| null` | No | Workspace (client) it belongs to; null: the account's default workspace. Shown in the All clients view (`workspace=all`). |
+
+<AccordionGroup>
+<Accordion title="capture_engagers full type">
+
+```text
+{
+  commenters?: boolean | null,
+  likers?: boolean | null,
+  min_likes?: number | null,
+  min_comments?: number | null,
+  per_post?: number | null,
+  monthly_cap?: number | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="post_filters full type">
+
+```text
+{
+  exclude_words?: string[] | null,
+  author_include?: string[] | null,
+  author_exclude?: string[] | null,
+  exclude_companies?: boolean | null,
+  min_likes?: number | null,
+  min_comments?: number | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="job_filters full type">
+
+```text
+{
+  region?: string | null | null,
+  region_name?: string | null | null,
+  company?: string[] | null | null,
+  company_names?: string[] | null | null,
+  date_posted?: number | null | null,
+  sort_by?: string | null | null,
+  presence?: string[] | null | null,
+  job_type?: string[] | null | null,
+  seniority?: string[] | null | null,
+  industry?: string[] | null | null,
+  easy_apply?: boolean | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="last_check full type">
+
+```text
+{
+  status?: string | null,
+  started_at?: string | null | null,
+  finished_at?: string | null | null,
+  keywords_done?: number | null,
+  keywords_total?: number | null,
+  pages?: number | null,
+  new_posts?: number | null,
+  signals?: number | null | null,
+  stopped_early?: string | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`monitors.list`
+
+List monitors in the selected Filtrat workspace.
+
+**Risk:** `read`
+
+```ts
+await corsair.filtrat.api.monitors.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Choose a Filtrat workspace by ID or name. The account default is used when omitted. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `monitors` | `object[] \| null` | No | Your monitors, newest first. |
+| `total` | `number \| null` | No | Number of monitors returned. |
+| `max_monitors` | `number \| null` | No | How many monitors your account can have. |
+| `monitors_used` | `number \| null` | No | Signal monitors you have across every kind, paused ones included |
+| `plan_tier` | `number \| null` | No | Your plan tier: -1 free, 0 Starter, 1 Growth, 2 Pro, 3 Business, 4 Enterprise |
+| `signals_trial` | `boolean \| null` | No | Below Pro, signals come with the free LinkedIn trial: max_monitors is the trial's cap until trial_ends_at |
+| `trial_ends_at` | `string \| null \| null` | No | When the free LinkedIn trial ends, ISO 8601 UTC (only with signals_trial) |
+| `polling_requests_per_day` | `number \| null` | No | Fewest LinkedIn searches a day your active monitors make, from their `interval_hours` and keywords (one search per keyword per check). |
+| `polling_requests_per_day_max` | `number \| null` | No | Most LinkedIn searches a day they can make: a keyword post monitor reads deeper (up to 200 posts per keyword) while most of what it finds is new. |
+
+<AccordionGroup>
+<Accordion title="monitors full type">
+
+```text
+{
+  id?: string | null,
+  url?: string | null,
+  identifier?: string | null,
+  name?: string | null,
+  monitor_type?: string | null,
+  interval_hours?: number | null,
+  status?: string | null,
+  avatar_url?: string | null,
+  new_post_count?: number | null,
+  signal_prompt?: string | null | null,
+  signal_persona_id?: string | null | null,
+  signal_icp_id?: string | null | null,
+  signal_count?: number | null,
+  signal_new_count?: number | null,
+  signal_job_posts?: boolean | null,
+  signal_mode?: string | null,
+  signal_topic_id?: string | null | null,
+  email_alerts?: boolean | null,
+  capture_authors?: boolean | null,
+  capture_list_id?: string | null | null,
+  capture_authors_from?: string | null,
+  capture_icp_authors_only?: boolean | null,
+  capture_engagers?: {
+    commenters?: boolean | null,
+    likers?: boolean | null,
+    min_likes?: number | null,
+    min_comments?: number | null,
+    per_post?: number | null,
+    monthly_cap?: number | null
+  } | null | null,
+  engager_credits_this_month?: number | null,
+  engager_limit_reached?: boolean | null,
+  post_filters?: {
+    exclude_words?: string[] | null,
+    author_include?: string[] | null,
+    author_exclude?: string[] | null,
+    exclude_companies?: boolean | null,
+    min_likes?: number | null,
+    min_comments?: number | null
+  } | null | null,
+  watch_posts?: boolean | null,
+  watch_job_change?: boolean | null,
+  watch_comments?: boolean | null,
+  keywords?: string[] | null | null,
+  job_filters?: {
+    region?: string | null | null,
+    region_name?: string | null | null,
+    company?: string[] | null | null,
+    company_names?: string[] | null | null,
+    date_posted?: number | null | null,
+    sort_by?: string | null | null,
+    presence?: string[] | null | null,
+    job_type?: string[] | null | null,
+    seniority?: string[] | null | null,
+    industry?: string[] | null | null,
+    easy_apply?: boolean | null | null
+  } | null | null,
+  date_range?: string | null | null,
+  linkedin_account_id?: string | null | null,
+  last_checked_at?: string | null | null,
+  created_at?: string | null,
+  checking?: boolean | null,
+  last_check?: {
+    status?: string | null,
+    started_at?: string | null | null,
+    finished_at?: string | null | null,
+    keywords_done?: number | null,
+    keywords_total?: number | null,
+    pages?: number | null,
+    new_posts?: number | null,
+    signals?: number | null | null,
+    stopped_early?: string | null | null
+  } | null | null,
+  workspace_id?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listPosts
+
+`monitors.listPosts`
+
+Get a monitor's posts in the selected Filtrat workspace.
+
+**Risk:** `read`
+
+```ts
+await corsair.filtrat.api.monitors.listPosts({ monitor_id: '70ac2ae3-2ee7-5e50-aa41-2c1c720b2575' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `monitor_id` | `string` | Yes | Monitor ID, from `GET /monitors`. |
+| `offset` | `number` | No | How many posts to skip. |
+| `limit` | `number` | No | How many posts to return, 1 to 100. |
+| `signals_only` | `boolean` | No | Only return posts flagged as signals. |
+| `include_filtered` | `boolean` | No | Also the posts the monitor's author filter hides (`filtered_out` true). |
+| `workspaceId` | `string` | No | Choose a Filtrat workspace by ID or name. The account default is used when omitted. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `posts` | `object[] \| null` | No | The posts, newest first. |
+| `total` | `number \| null` | No | Posts matching the request, across all pages. |
+| `signal_count` | `number \| null` | No | Posts on this monitor flagged as signals. |
+| `filtered_count` | `number \| null` | No | Posts the monitor's author filter hides (see `include_filtered`). |
+
+<AccordionGroup>
+<Accordion title="posts full type">
+
+```text
+{
+  mentions?: {
+    name?: string | null,
+    url?: string | null
+  }[] | null,
+  hashtags?: string[] | null,
+  article?: {
+    title?: string | null,
+    url?: string | null,
+    excerpt?: string | null,
+    author?: string | null
+  } | null | null,
+  attachments?: {
+    type?: string | null,
+    url?: string | null,
+    title?: string | null
+  }[] | null,
+  poll?: {
+    question?: string | null,
+    options?: {
+      text?: string | null,
+      votes?: number | null | null
+    }[] | null
+  } | null | null,
+  job_posting?: {
+    title?: string | null,
+    location?: string | null,
+    company?: string | null
+  } | null | null,
+  group?: {
+    name?: string | null,
+    id?: string | null
+  } | null | null,
+  created_at?: string | null | null,
+  id?: string | null,
+  monitor_id?: string | null,
+  post_urn?: string | null,
+  text_preview?: string | null,
+  reaction_count?: number | null,
+  comment_count?: number | null,
+  post_url?: string | null,
+  is_repost?: boolean | null,
+  posted_at?: string | null | null,
+  captured?: boolean | null,
+  detected_at?: string | null,
+  author_name?: string | null,
+  author_headline?: string | null,
+  author_avatar?: string | null | null,
+  author_url?: string | null,
+  signal_relevant?: boolean | null | null,
+  signal_reason?: string | null | null,
+  signal_skip_reason?: string | null | null,
+  signal_match?: {
+    kind?: string | null,
+    label?: string | null
+  } | null | null,
+  author_icp?: string | null | null,
+  signal_reply?: {
+    comment?: string | null,
+    dm?: string | null
+  } | null | null,
+  author_fit?: {
+    label?: string | null,
+    pct?: number | null | null,
+    other_angle?: string | null | null
+  } | null | null,
+  matched_keyword?: string | null,
+  filtered_out?: boolean | null,
+  author_id?: string | null,
+  author_public_id?: string | null,
+  author_is_company?: boolean | null,
+  posted_at_raw?: string | null,
+  original?: {
+    post_urn?: string | null,
+    post_url?: string | null,
+    text?: string | null,
+    author_name?: string | null,
+    author_url?: string | null,
+    author_is_company?: boolean | null,
+    posted_at?: string | null | null
+  } | null | null,
+  links?: {
+    type?: string | null,
+    url?: string | null,
+    title?: string | null,
+    company?: string | null,
+    location?: string | null
+  }[] | null,
+  kind?: string | null,
+  parent_post?: {
+    text?: string | null,
+    url?: string | null,
+    author_name?: string | null,
+    author_headline?: string | null,
+    author_url?: string | null
+  } | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## refresh
+
+`monitors.refresh`
+
+Starts a check and returns at once (`{"ok": true, "status": "checking", "started": true, "new_posts": null}`; `started` is false when a check was already running). The check runs in the background, so `new_posts` is always `null` here (it is kept for clients that read it): poll `GET /monitors/{monitor_id}` until `checking` is false, then `last_check` says what it found (`last_check.new_posts`). A keyword post monitor reads deeper while most of what it finds is new, so a check can take a minute or two.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.filtrat.api.monitors.refresh({ monitor_id: '70ac2ae3-2ee7-5e50-aa41-2c1c720b2575' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `monitor_id` | `string` | Yes | Monitor ID, from `GET /monitors`. Must be `active`; checks are at least 10 minutes apart. |
+| `workspaceId` | `string` | No | Choose a Filtrat workspace by ID or name. The account default is used when omitted. |
+
+
+
+**Output:** `any`
+
+
+---
+
+## update
+
+`monitors.update`
+
+Change any of a monitor's settings; send only the ones to change: `name`, `interval_hours` (how often it checks), `signal_icp_id` (the ICP posts are judged against; `""` clears it), `linkedin_account_id`, `status`. Keyword monitors can change their `keywords` and, for posts, `date_range` and `post_filters`. Author capture: `capture_authors`, `capture_list_id`, `capture_authors_from` and `capture_icp_authors_only`; keyword post monitors also `capture_engagers` (who comments on / likes their posts).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.filtrat.api.monitors.update({ monitor_id: '70ac2ae3-2ee7-5e50-aa41-2c1c720b2575' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `monitor_id` | `string` | Yes | Monitor ID, from `GET /monitors`. |
+| `workspaceId` | `string` | No | Choose a Filtrat workspace by ID or name. The account default is used when omitted. |
+| `name` | `string \| null` | No | New name for the monitor. |
+| `status` | `string \| null` | No | `active` or `paused`. |
+| `interval_hours` | `number \| null` | No | Hours between automatic checks, 0.5 to 100. |
+| `signal_prompt` | `string \| null` | No | Describe what makes a post a signal for you (what you sell, who you sell to). Takes priority over the ICP and company profile. `""` clears it. |
+| `signal_persona_id` | `string \| null` | No | Company profile (`GET /persona`) to judge signals by when there's no prompt or ICP. `""` goes back to your default profile. |
+| `signal_icp_id` | `string \| null` | No | ICP (`GET /icp`) to judge posts against; signals then name the trigger or pain they match. `""` clears it. |
+| `signal_job_posts` | `boolean \| null` | No | Let hiring posts count as signals. |
+| `signal_mode` | `string \| null` | No | How posts are judged: `buying` (signals for what you sell, from the ICP or company profile) or `topics` (posts and comments matching `signal_prompt`, such as a subject you follow). `topics` needs `signal_prompt`. |
+| `watch_comments` | `boolean \| null` | No | Profiles only: also read the comments the person writes under other people's posts and judge them as signals, like their posts. Short reactions (congratulations, thanks) are never signals. |
+| `signal_topic_id` | `string \| null` | No | A topic alert (`GET /signal-topics`) to judge posts and comments against instead of an ICP: they're flagged when they're about its topic. Setting it clears `signal_icp_id` and `signal_prompt`. `""` clears it. |
+| `email_alerts` | `boolean \| null` | No | Email me after a check that found new signals: one email per check, with the first few and a link to review them. Nothing when a check finds none. Defaults to true. |
+| `capture_authors` | `boolean \| null` | No | Add the authors of new posts to `capture_list_id` on every check (whose: `capture_authors_from`). |
+| `capture_list_id` | `string \| null` | No | Lead list that `capture_authors` saves into. |
+| `capture_authors_from` | `string \| null` | No | `all` (every new post) or `signals` (only posts flagged as signals). |
+| `capture_icp_authors_only` | `boolean \| null` | No | With an ICP on the monitor: only authors whose headline matches it (`author_icp` `match`). |
+| `linkedin_account_id` | `string \| null` | No | LinkedIn account for this monitor's comments and author lookups (`GET /linkedin/accounts`). |
+| `keywords` | `string[] \| null` | No | Keyword monitors: new keywords, replacing the current ones (up to 50). Put a keyword in double quotes to match it as an exact phrase; a quote left open is closed for you. Posts already found stay, and the next check runs soon with the new keywords. |
+| `date_range` | `string \| null` | No | `keyword_posts` only: how far back each check searches, `past-24h`, `past-week`, `past-month` or `any`. |
+| `post_filters` | `object \| null` | No | `keyword_posts` only: new exclude words and author titles, replacing the current ones (empty lists clear them). Posts already found are hidden or shown again by the new author titles; a post shown again that was never judged is judged on the next check. |
+| `capture_engagers` | `object \| null` | No | `keyword_posts` only: also save who comments on / likes the posts that took off to `capture_list_id`, each post read once 24 hours after it was found (see `EngagerCapture`). `commenters` and `likers` both false turns it off. |
+
+<AccordionGroup>
+<Accordion title="post_filters full type">
+
+```text
+{
+  exclude_words?: string[],
+  author_include?: string[],
+  author_exclude?: string[],
+  exclude_companies?: boolean,
+  min_likes?: number,
+  min_comments?: number
+} | null
+```
+</Accordion>
+
+<Accordion title="capture_engagers full type">
+
+```text
+{
+  commenters?: boolean,
+  likers?: boolean,
+  min_likes?: number,
+  min_comments?: number,
+  per_post?: number,
+  monthly_cap?: number
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Monitor ID. |
+| `url` | `string \| null` | No | The LinkedIn URL being monitored. For keyword monitors, the keywords (and job filters) as a JSON string; use `keywords` and `job_filters` instead. |
+| `identifier` | `string \| null` | No | The profile or company page's LinkedIn handle, or the first keyword for keyword monitors. |
+| `name` | `string \| null` | No | The monitor's name. |
+| `monitor_type` | `string \| null` | No | `profile`, `company`, `keyword_posts`, `keyword_events` or `keyword_jobs`. |
+| `interval_hours` | `number \| null` | No | Hours between automatic checks. |
+| `status` | `string \| null` | No | `active` or `paused`. |
+| `avatar_url` | `string \| null` | No | Picture of the profile or company page. Empty when there is none. |
+| `new_post_count` | `number \| null` | No | Posts found since they were last marked as seen in the app. |
+| `signal_prompt` | `string \| null \| null` | No | Your description of what makes a post a signal for you. Null when not set. |
+| `signal_persona_id` | `string \| null \| null` | No | Company profile (`GET /persona`) used to judge signals when there's no `signal_prompt` or ICP. Null uses your default profile. |
+| `signal_icp_id` | `string \| null \| null` | No | ICP (`GET /icp`) that posts are judged against for signals. Null when not set. |
+| `signal_count` | `number \| null` | No | Posts on this monitor flagged as signals. |
+| `signal_new_count` | `number \| null` | No | Signals you haven't acted on yet (no comment posted, not dismissed). |
+| `signal_job_posts` | `boolean \| null` | No | Whether hiring posts can count as signals. `keyword_jobs` monitors always allow them. |
+| `signal_mode` | `string \| null` | No | How posts are judged: `buying` (signals for what you sell, from the ICP or company profile) or `topics` (posts and comments matching `signal_prompt`, such as a subject you follow). |
+| `signal_topic_id` | `string \| null \| null` | No | The topic alert it judges against. Null when it judges buying signals. |
+| `email_alerts` | `boolean \| null` | No | Whether a check that finds new signals sends an email. |
+| `capture_authors` | `boolean \| null` | No | Whether the authors of new posts are added to `capture_list_id` on every check (see `capture_authors_from`). |
+| `capture_list_id` | `string \| null \| null` | No | Lead list that `capture_authors` saves into. Null when not set. |
+| `capture_authors_from` | `string \| null` | No | Whose authors `capture_authors` saves: `all` (every new post) or `signals` (only posts flagged as signals). Monitors that never set it save signal authors when they have an ICP, else all. |
+| `capture_icp_authors_only` | `boolean \| null` | No | With an ICP: only authors whose headline matches it (`author_icp` `match`). Their full ICP score comes when you score the list. |
+| `capture_engagers` | `object \| null` | No | `keyword_posts` only: who comments on / likes the monitor's posts that took off is saved to `capture_list_id` too (see `EngagerCapture`). Null when off. |
+| `engager_credits_this_month` | `number \| null` | No | Credits spent this calendar month (UTC) on the commenters and likers `capture_engagers` saved. |
+| `engager_limit_reached` | `boolean \| null` | No | This month's `capture_engagers.monthly_cap` is used up: no more commenters or likers until next month, or a higher cap. |
+| `post_filters` | `object \| null` | No | `keyword_posts` only: `exclude_words` (searched as NOT terms), `author_include` and `author_exclude` (author titles matched on the headline). Posts whose author doesn't pass are kept hidden (`filtered_out`) and never judged as signals. Null for other monitors. |
+| `watch_posts` | `boolean \| null` | No | Whether new posts are collected. Profile and company monitors only. |
+| `watch_job_change` | `boolean \| null` | No | Whether the person's job changes are tracked. Profile monitors only. |
+| `watch_comments` | `boolean \| null` | No | Whether the person's comments on other people's posts are judged too. Profile monitors only. |
+| `keywords` | `string[] \| null \| null` | No | The keywords searched. Null for profile and company monitors. |
+| `job_filters` | `object \| null` | No | Job search filters of a `keyword_jobs` monitor. Null otherwise. |
+| `date_range` | `string \| null \| null` | No | How far back each check of a `keyword_posts` monitor searches: `past-24h`, `past-week`, `past-month` or `any` (no date filter). Null for other monitors. |
+| `linkedin_account_id` | `string \| null \| null` | No | LinkedIn account used for this monitor's comments and author lookups. Null uses your default account. |
+| `last_checked_at` | `string \| null \| null` | No | When the monitor last checked, ISO 8601 UTC. Null until the first check. |
+| `created_at` | `string \| null` | No | When the monitor was created, ISO 8601 UTC. |
+| `checking` | `boolean \| null` | No | Whether a check is running now (see `last_check` for its progress). |
+| `last_check` | `object \| null` | No | The latest check: its progress while running, then what it found. Null before the first. |
+| `workspace_id` | `string \| null \| null` | No | Workspace (client) it belongs to; null: the account's default workspace. Shown in the All clients view (`workspace=all`). |
+
+<AccordionGroup>
+<Accordion title="capture_engagers full type">
+
+```text
+{
+  commenters?: boolean | null,
+  likers?: boolean | null,
+  min_likes?: number | null,
+  min_comments?: number | null,
+  per_post?: number | null,
+  monthly_cap?: number | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="post_filters full type">
+
+```text
+{
+  exclude_words?: string[] | null,
+  author_include?: string[] | null,
+  author_exclude?: string[] | null,
+  exclude_companies?: boolean | null,
+  min_likes?: number | null,
+  min_comments?: number | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="job_filters full type">
+
+```text
+{
+  region?: string | null | null,
+  region_name?: string | null | null,
+  company?: string[] | null | null,
+  company_names?: string[] | null | null,
+  date_posted?: number | null | null,
+  sort_by?: string | null | null,
+  presence?: string[] | null | null,
+  job_type?: string[] | null | null,
+  seniority?: string[] | null | null,
+  industry?: string[] | null | null,
+  easy_apply?: boolean | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="last_check full type">
+
+```text
+{
+  status?: string | null,
+  started_at?: string | null | null,
+  finished_at?: string | null | null,
+  keywords_done?: number | null,
+  keywords_total?: number | null,
+  pages?: number | null,
+  new_posts?: number | null,
+  signals?: number | null | null,
+  stopped_early?: string | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

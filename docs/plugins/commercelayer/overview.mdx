@@ -1,0 +1,161 @@
+---
+title: "Commerce Layer plugin"
+sidebarTitle: "Overview"
+description: "Run a Commerce Layer organization: orders, customers, SKUs, prices, promotions, inventory, shipments, payments, returns, imports, exports and webhooks (1433 operations)."
+---
+
+Use **Commerce Layer** through Corsair: one client, typed API calls, and incoming webhooks.
+
+Commerce Layer authenticates with **integration API credentials** (Settings &gt; API credentials &gt; Integration, role Admin or Read-only): the client secret is the key and each account stores the integration's `client_id` (the default tenant can pass `key` and `clientId` as plugin options instead). The plugin trades them for an access token at `https://auth.commercelayer.io/oauth/token` (client credentials grant), keeps it until 15 minutes before it expires (integration tokens last 2 hours by default), and sends it as a Bearer token. The token endpoint allows 30 requests a minute, so one token is cached per integration. A 401 on a token more than a minute old gets one new token and the call is sent once more; a 401 on a newer token is about access and reaches the caller. Test and live are separate credentials: the account's credentials decide which data the plugin sees.
+
+**Organization.** Each organization has its own host, `https://<slug>.commercelayer.io`. The plugin reads the slug from the access token (as Commerce Layer's js-auth `getCoreApiBaseEndpoint` does), so an account needs no host.
+
+**API version.** Every call goes to version `2026-05`, the latest. Resources the docs mark deprecated on it (the legacy payment flow: payment methods, payment sources such as `stripePayments`, customer payment sources) keep working, and the answer's `meta.deprecations` names them.
+
+**JSON:API.** Writes take `attributes` and `relationships` (`{"customer": {"data": {"type": "customers", "id": "..."}}}`; a has-many relationship takes a list, which replaces the current one, and `[]` clears it); the plugin adds the `{data: {type, id, ...}}` envelope and the `application/vnd.api+json` media type. Actions are attributes sent as `true` on an update (`orders.update` with `_place`, `captures.update` with `_refund`). Lists and has-many relationship routes take `filter` (sent as `filter[q][<predicate>]`: `{"email_eq": "..."}`, `{"created_at_gt": "2026-11-01"}`; matchers eq, not_eq, cont, i_cont, start, end, matches, lt, lteq, gt, gteq, in, not_in, null, not_null, present, blank and jcont, with _any, _all and _or_null forms, and attributes joined by _or_), `sort` (`-created_at`), `include` (relationships returned in `included`), `fields` (sparse fieldsets) and `pageNumber`/`pageSize` (up to 25 a page); answers carry `meta.record_count`, `meta.page_count` and `links.next`.
+
+**Rate limits.** Reads of cacheable resources (SKUs, prices, price lists, promotions, stock items and locations, markets, bundles, imports) allow 1,000 requests a minute live (500 in test); every other read and every write allows 200 a minute live (100 in test), with burst limits of a quarter of that per 10 seconds. A 429 is retried up to three times, after 1, 2 and 4 seconds: Commerce Layer sends no `Retry-After` (its windows slide), so a 429 that outlasts those waits reaches the caller.
+
+**Webhooks.** Each resource type with webhook topics has one webhook here (`orders.event`, `customers.event`, ...): Commerce Layer signs every delivery with the webhook's shared secret (base64 HMAC-SHA256 of the raw body in `X-CommerceLayer-Signature`), which the tenant stores as its webhook secret. The topic (`orders.place`) arrives in the `X-CommerceLayer-Topic` header and is returned as `topic`; Hub retries drop headers, so routing uses the body's resource type. Deliveries name their organization (`data.meta.organization_id`): an account that stores `organization_id` receives its organization's deliveries without `?tenantId=`. Several secrets (one per webhook, or while one is replaced) can be stored, separated by commas or new lines. A delivery with a bad signature gets 401: Commerce Layer retries a failed delivery up to 10 times and stops calling the URL after 30 failures in a row, so a wrong stored secret disables the webhook until it is reset.
+
+**Left out of answers.** Signing secrets (webhook and external-service `shared_secret`, gateway webhook secrets), the EasyPost carrier login, the customer password reset token, browser-side payment secrets (Stripe `client_secret`, Braintree and Klarna client tokens, Klarna `auth_token`, the Checkout.com payment session) and the Satispay activation code are removed from every answer and webhook payload. Export and import files sit behind 5-minute storage links: `exports.download` and `imports.download` fetch the file on the server instead (up to 5 MB uncompressed).
+
+**Cleanups.** `cleanups.create` deletes every record of its type that its filters match, and Commerce Layer ignores a filter it doesn't know: the plugin refuses a cleanup without filters, and any filter that is not a predicate on the type's attributes or relationships, before anything is sent.
+
+Payment gateways and settings, payment methods and stores, tax accounts, calculators, rules and categories, promotions, promotion rules, coupons and discount engines, prices, price lists and tiers, bundles, shipping methods and tiers, carrier accounts and geocoders, markets, webhooks, gift cards, adjustments, payment links, links, order subscriptions and subscription models need approval to create or change; so do updates that run actions on orders, authorizations, captures, refunds, voids, returns, shipments and pickups, customer email and password changes, event re-triggers, cleanups, imports, order copies, payment captures, refunds and voids, and every delete. Every route in Commerce Layer's spec is here (1,431 routes).
+
+**What you get:**
+
+- 1433 typed API operations
+- 43 incoming webhook event types
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/commercelayer better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/commercelayer better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/commercelayer better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/commercelayer better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { commercelayer } from '@corsair-dev/commercelayer';
+
+export const corsair = createCorsair({
+	plugins: [
+		commercelayer(),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Store the Commerce Layer API key before the first call: `pnpm corsair setup --plugin=commercelayer --tenant=acme api_key=<your-key>` (leave out `--tenant` without `multiTenancy`), or pass it as `key` in the plugin options. With Hub, each tenant enters their own key on the connect page. See [API key auth](/concepts/api-key).
+
+```ts
+commercelayer()
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'commercelayer',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**Find placed orders**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.commercelayer.api.orders.list({
+	filter: { status_eq: 'placed' },
+	sort: '-placed_at',
+	pageSize: 25,
+});
+```
+
+
+**Create a customer**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.commercelayer.api.customers.create({
+	attributes: { email: 'dana.reyes@trailhead-outfitters.com' },
+});
+```
+
+
+See the full list on the [API](/plugins/commercelayer/api) page.
+
+## Webhooks
+
+This plugin registers **43** webhook event types. Configure the provider to POST to your Corsair HTTP handler, then use `webhookHooks` on the plugin factory.
+
+See [Webhooks](/plugins/commercelayer/webhooks) for every event path and payload shape, and [Webhooks concept](/concepts/webhooks) for routing.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/commercelayer/api">
+    Every `commercelayer.api.*` operation with input and output types.
+  </Card>
+  <Card title="Webhooks" href="/plugins/commercelayer/webhooks">
+    Event paths, payloads, and `webhookHooks` examples.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

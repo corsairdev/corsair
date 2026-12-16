@@ -11,6 +11,7 @@ import type {
 	RequiredPluginEndpointMeta,
 } from 'corsair/core';
 import { AuthMissingError, getOAuthAccessToken } from 'corsair/core';
+import { resolveManagedAccessToken } from 'corsair/hub';
 import { tryGetStoredKey } from './client';
 import {
 	constantcontactEndpointSchemas,
@@ -25,7 +26,7 @@ import { errorHandlers } from './error-handlers';
 import { ConstantContactSchema } from './schema';
 
 export type ConstantContactPluginOptions = {
-	authType?: PickAuth<'api_key' | 'oauth_2'>;
+	authType?: PickAuth<'api_key' | 'oauth_2' | 'managed'>;
 	/** Override the requested Constant Contact OAuth scopes. */
 	scopes?: string[];
 	/** An active Constant Contact V3 OAuth access token for manual authentication. */
@@ -43,6 +44,7 @@ export type ConstantContactPluginOptions = {
 export const constantcontactAuthConfig = {
 	api_key: {},
 	oauth_2: {},
+	managed: {},
 } as const satisfies PluginAuthConfig;
 
 export type ConstantContactContext = CorsairPluginContext<
@@ -150,6 +152,19 @@ export function constantcontact<const T extends ConstantContactPluginOptions>(
 		keyBuilder: async (ctx: ConstantContactKeyBuilderContext, source) => {
 			const isDefaultTenant = (ctx.tenantId ?? 'default') === 'default';
 			if (source !== 'endpoint') return '';
+			// Core leaves ctx.authType unset without account storage: a managed
+			// configuration still never falls back to options.key.
+			if (ctx.authType === undefined && options.authType === 'managed') {
+				// No account storage either: say the connection is missing.
+				if (!(ctx as { keys?: unknown }).keys)
+					throw new AuthMissingError('constantcontact', 'managed');
+				return resolveManagedAccessToken(ctx, 'constantcontact');
+			}
+			if (ctx.authType === 'managed') {
+				// Corsair's Constant Contact app issued the token; options.key
+				// never stands in for it.
+				return resolveManagedAccessToken(ctx, 'constantcontact');
+			}
 			if (ctx.authType === 'oauth_2') {
 				return getOAuthAccessToken(ctx, {
 					plugin: 'constantcontact',

@@ -84,7 +84,8 @@ export function bindWebhooksRecursively({
 								continue: true as const,
 								passToAfter: undefined,
 							};
-					if (beforeResult.continue === false) return;
+					// An intentional skip acknowledges the delivery without triggering a retry.
+					if (beforeResult.continue === false) return { success: true };
 					const res = await call(beforeResult.ctx, beforeResult.args);
 					if (res?.success === true) {
 						await webhookHooks.after?.(

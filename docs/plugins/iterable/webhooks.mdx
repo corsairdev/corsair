@@ -1,0 +1,636 @@
+---
+title: "Iterable webhooks"
+sidebarTitle: "Webhooks"
+description: "Iterable incoming webhooks in Corsair: the event paths to subscribe to, the payload each event carries, and the response data."
+robots: "noindex"
+---
+
+The Iterable plugin handles incoming webhooks. Point your provider’s subscription URL at your Corsair HTTP handler (see [Overview](/plugins/iterable/overview) for setup context and the exact URL shape).
+
+<Info>
+**New to Corsair?** See [webhooks](/concepts/webhooks) and [hooks](/concepts/hooks).
+</Info>
+
+## Webhook map
+
+- `email`
+  - `bounced` (`email.bounced`)
+  - `clicked` (`email.clicked`)
+  - `complaint` (`email.complaint`)
+  - `opened` (`email.opened`)
+  - `sent` (`email.sent`)
+  - `skipped` (`email.skipped`)
+- `subscription`
+  - `subscribed` (`subscription.subscribed`)
+  - `unsubscribed` (`subscription.unsubscribed`)
+
+## HTTP handler setup
+
+```ts app/api/webhook/route.ts
+import { processWebhook } from "corsair";
+import { corsair } from "@/server/corsair";
+
+export async function POST(request: Request) {
+    const headers = Object.fromEntries(request.headers);
+    // With multiTenancy, give each tenant its own URL (/api/webhook?tenantId=acme):
+    // the query says whose account, secret and hooks handle the delivery.
+    const query = Object.fromEntries(new URL(request.url).searchParams);
+    // The raw text, not request.json(): signatures are checked over the exact bytes sent.
+    const body = await request.text();
+    const result = await processWebhook(corsair, headers, body, query);
+    if (!result.plugin) {
+        return Response.json({ success: false }, { status: 404 });
+    }
+    // Preserve explicit refusals such as 401. A refusal without a status defaults to 400.
+    const status =
+        result.response?.success === false ? (result.response.statusCode ?? 400) : 200;
+    // Iterable retries 503 but does not retry 500.
+    const deliveryStatus = status === 500 ? 503 : status;
+    return Response.json(result.response ?? { success: true }, {
+        status: deliveryStatus,
+        headers: result.responseHeaders,
+    });
+}
+```
+
+## Events
+
+## Email
+
+### Bounced
+
+`email.bounced`
+
+A campaign email bounced.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventName` | `emailBounce` | Yes | — |
+| `dataFields` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="dataFields full type">
+
+```text
+{
+  createdAt: string | number,
+  campaignId?: number | null,
+  templateId?: number | null,
+  workflowId?: number | null,
+  emailListIds?: number[] | null,
+  userListIds?: number[] | null,
+  userIdListIds?: number[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  eventName: emailBounce,
+  dataFields: {
+    createdAt: string | number,
+    campaignId?: number | null,
+    templateId?: number | null,
+    workflowId?: number | null,
+    emailListIds?: number[] | null,
+    userListIds?: number[] | null,
+    userIdListIds?: number[] | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+iterable({
+    webhookHooks: {
+        email: {
+            bounced: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Clicked
+
+`email.clicked`
+
+A campaign link was clicked.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventName` | `emailClick` | Yes | — |
+| `dataFields` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="dataFields full type">
+
+```text
+{
+  createdAt: string | number,
+  campaignId?: number | null,
+  templateId?: number | null,
+  workflowId?: number | null,
+  emailListIds?: number[] | null,
+  userListIds?: number[] | null,
+  userIdListIds?: number[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  eventName: emailClick,
+  dataFields: {
+    createdAt: string | number,
+    campaignId?: number | null,
+    templateId?: number | null,
+    workflowId?: number | null,
+    emailListIds?: number[] | null,
+    userListIds?: number[] | null,
+    userIdListIds?: number[] | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+iterable({
+    webhookHooks: {
+        email: {
+            clicked: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Complaint
+
+`email.complaint`
+
+A recipient reported a campaign message.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventName` | `emailComplaint` | Yes | — |
+| `dataFields` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="dataFields full type">
+
+```text
+{
+  createdAt: string | number,
+  campaignId?: number | null,
+  templateId?: number | null,
+  workflowId?: number | null,
+  emailListIds?: number[] | null,
+  userListIds?: number[] | null,
+  userIdListIds?: number[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  eventName: emailComplaint,
+  dataFields: {
+    createdAt: string | number,
+    campaignId?: number | null,
+    templateId?: number | null,
+    workflowId?: number | null,
+    emailListIds?: number[] | null,
+    userListIds?: number[] | null,
+    userIdListIds?: number[] | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+iterable({
+    webhookHooks: {
+        email: {
+            complaint: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Opened
+
+`email.opened`
+
+A campaign email was opened.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventName` | `emailOpen` | Yes | — |
+| `dataFields` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="dataFields full type">
+
+```text
+{
+  createdAt: string | number,
+  campaignId?: number | null,
+  templateId?: number | null,
+  workflowId?: number | null,
+  emailListIds?: number[] | null,
+  userListIds?: number[] | null,
+  userIdListIds?: number[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  eventName: emailOpen,
+  dataFields: {
+    createdAt: string | number,
+    campaignId?: number | null,
+    templateId?: number | null,
+    workflowId?: number | null,
+    emailListIds?: number[] | null,
+    userListIds?: number[] | null,
+    userIdListIds?: number[] | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+iterable({
+    webhookHooks: {
+        email: {
+            opened: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Sent
+
+`email.sent`
+
+Iterable sent a blast or triggered email.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventName` | `emailSend` | Yes | — |
+| `dataFields` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="dataFields full type">
+
+```text
+{
+  createdAt: string | number,
+  campaignId?: number | null,
+  templateId?: number | null,
+  workflowId?: number | null,
+  emailListIds?: number[] | null,
+  userListIds?: number[] | null,
+  userIdListIds?: number[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  eventName: emailSend,
+  dataFields: {
+    createdAt: string | number,
+    campaignId?: number | null,
+    templateId?: number | null,
+    workflowId?: number | null,
+    emailListIds?: number[] | null,
+    userListIds?: number[] | null,
+    userIdListIds?: number[] | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+iterable({
+    webhookHooks: {
+        email: {
+            sent: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Skipped
+
+`email.skipped`
+
+Iterable skipped an attempted send.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventName` | `emailSendSkip` | Yes | — |
+| `dataFields` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="dataFields full type">
+
+```text
+{
+  createdAt: string | number,
+  campaignId?: number | null,
+  templateId?: number | null,
+  workflowId?: number | null,
+  emailListIds?: number[] | null,
+  userListIds?: number[] | null,
+  userIdListIds?: number[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  eventName: emailSendSkip,
+  dataFields: {
+    createdAt: string | number,
+    campaignId?: number | null,
+    templateId?: number | null,
+    workflowId?: number | null,
+    emailListIds?: number[] | null,
+    userListIds?: number[] | null,
+    userIdListIds?: number[] | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+iterable({
+    webhookHooks: {
+        email: {
+            skipped: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Subscription
+
+### Subscribed
+
+`subscription.subscribed`
+
+A subscription was added on a channel or list.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventName` | `emailSubscribe` | Yes | — |
+| `dataFields` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="dataFields full type">
+
+```text
+{
+  createdAt: string | number,
+  campaignId?: number | null,
+  templateId?: number | null,
+  workflowId?: number | null,
+  emailListIds?: number[] | null,
+  userListIds?: number[] | null,
+  userIdListIds?: number[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  eventName: emailSubscribe,
+  dataFields: {
+    createdAt: string | number,
+    campaignId?: number | null,
+    templateId?: number | null,
+    workflowId?: number | null,
+    emailListIds?: number[] | null,
+    userListIds?: number[] | null,
+    userIdListIds?: number[] | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+iterable({
+    webhookHooks: {
+        subscription: {
+            subscribed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Unsubscribed
+
+`subscription.unsubscribed`
+
+A subscription was removed from a channel or list.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventName` | `emailUnSubscribe \| emailUnsubscribe` | Yes | — |
+| `dataFields` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="dataFields full type">
+
+```text
+{
+  createdAt: string | number,
+  campaignId?: number | null,
+  templateId?: number | null,
+  workflowId?: number | null,
+  emailListIds?: number[] | null,
+  userListIds?: number[] | null,
+  userIdListIds?: number[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  eventName: emailUnSubscribe | emailUnsubscribe,
+  dataFields: {
+    createdAt: string | number,
+    campaignId?: number | null,
+    templateId?: number | null,
+    workflowId?: number | null,
+    emailListIds?: number[] | null,
+    userListIds?: number[] | null,
+    userIdListIds?: number[] | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+iterable({
+    webhookHooks: {
+        subscription: {
+            unsubscribed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---

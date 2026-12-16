@@ -1,0 +1,2794 @@
+{
+  "id": "odoo",
+  "displayName": "Odoo",
+  "description": "Search, read, create, update and delete Odoo records over the JSON-2 API: contacts, CRM, sales, purchase, invoices, products, projects, employees, calendar and any other model (79 operations).",
+  "npmPackageName": "@corsair-dev/odoo",
+  "authTypes": ["api_key"],
+  "defaultAuthType": "api_key",
+  "counts": {
+    "api": 79,
+    "webhooks": 0,
+    "db": 0
+  },
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature", "url", "database"]
+    }
+  ],
+  "api": [
+    {
+      "path": "odoo.api.activities.count",
+      "shortPath": "activities.count",
+      "description": "Returns the number of scheduled activities (to-dos, calls, meetings) on any record (`mail.activity`) matching `domain` (`search_count`); an empty list counts every record. A `domain` or `order` that names a credential, government id or share-link field is refused: on this model, and on any linked model through dotted paths or `any` (records.list and records.count read them with approval).",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "domain",
+            "optional": false,
+            "type": "(& | | | ! | JsonValue[])[]",
+            "description": "A search domain (Odoo ORM docs, \"Search domains\"): a list of conditions `[field, operator, value]`, joined by \"and\" unless a prefix operator `&` (and), `|` (or) or `!` (not) comes first. Operators: `=`, `!=`, `>`, `>=`, `<`, `<=`, `=?`, `=like`, `like`, `not like`, `ilike`, `not ilike`, `=ilike`, `in`, `not in`, `child_of`, `parent_of`, `any`, `not any`. A field can follow many2one links with dots (`partner_id.country_id.code`). An empty list matches every record."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Stop counting at this many records."
+          },
+          {
+            "key": "context",
+            "optional": true,
+            "type": "{}",
+            "description": "Values for the call's context, such as `{\"lang\": \"fr_FR\"}`, `{\"tz\": \"Europe/Brussels\"}` or `{\"active_test\": false}` to include archived records."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "number"
+      }
+    },
+    {
+      "path": "odoo.api.activities.createMany",
+      "shortPath": "activities.createMany",
+      "description": "Creates new scheduled activities (to-dos, calls, meetings) on any record (`mail.activity`) from `vals_list`, one object per record; fields left out take Odoo's defaults (`create`). Returns the new ids in order. Odoo notifies the assigned user (`user_id`) by email or in Odoo (seen live).",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "vals_list",
+            "optional": false,
+            "type": "{}[]",
+            "description": "One object per record to create, mapping field names to values (Odoo ORM docs, `write()`): a many2one takes the linked record's id, a one2many or many2many takes a list of commands (such as `[[6, 0, [7, 9]]]` to set the linked ids, `[[4, 7]]` to add one), a selection takes one of its keys, and dates and datetimes are UTC strings (`2026-12-31`, `2026-12-31 14:00:00`). Call `models.getFields` for the model's field names."
+          },
+          {
+            "key": "context",
+            "optional": true,
+            "type": "{}",
+            "description": "Values for the call's context, such as `{\"lang\": \"fr_FR\"}`, `{\"tz\": \"Europe/Brussels\"}` or `{\"active_test\": false}` to include archived records."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "number[]"
+      }
+    },
+    {
+      "path": "odoo.api.activities.deleteMany",
+      "shortPath": "activities.deleteMany",
+      "description": "Deletes the given scheduled activities (to-dos, calls, meetings) on any record (`mail.activity`) (`unlink`). Returns true. This cannot be undone; archiving (`updateMany` with `{\"active\": false}`) keeps the record where the model has `active`.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ids",
+            "optional": false,
+            "type": "number[]",
+            "description": "The ids of the scheduled activities (to-dos, calls, meetings) on any record."
+          },
+          {
+            "key": "context",
+            "optional": true,
+            "type": "{}",
+            "description": "Values for the call's context, such as `{\"lang\": \"fr_FR\"}`, `{\"tz\": \"Europe/Brussels\"}` or `{\"active_test\": false}` to include archived records."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "boolean"
+      }
+    },
+    {
+      "path": "odoo.api.activities.getMany",
+      "shortPath": "activities.getMany",
+      "description": "Reads the requested `fields` of the given scheduled activities (to-dos, calls, meetings) on any record (`mail.activity`) and returns their values, one object per record (`read`). An id that doesn't exist is left out of the result (seen live: Odoo answers `[]` for a missing id).",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ids",
+            "optional": false,
+            "type": "number[]",
+            "description": "The ids of the scheduled activities (to-dos, calls, meetings) on any record."
+          },
+          {
+            "key": "fields",
+            "optional": false,
+            "type": "string[]",
+            "description": "The field names to return. Without them Odoo returns every field the user can read (over 300 per record on employees and users, images included), so this plugin asks for them."
+          },
+          {
+            "key": "context",
+            "optional": true,
+            "type": "{}",
+            "description": "Values for the call's context, such as `{\"lang\": \"fr_FR\"}`, `{\"tz\": \"Europe/Brussels\"}` or `{\"active_test\": false}` to include archived records."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: number | null }[]"
+      }
+    },
+    {
+      "path": "odoo.api.activities.list",
+      "shortPath": "activities.list",
+      "description": "Searches the scheduled activities (to-dos, calls, meetings) on any record (`mail.activity`) that match `domain` and reads the requested `fields` of each, in one transaction (`search_read`). Returns one object per record. A `domain` or `order` that names a credential, government id or share-link field is refused: on this model, and on any linked model through dotted paths or `any` (records.list and records.count read them with approval).",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "domain",
+            "optional": true,
+            "type": "(& | | | ! | JsonValue[])[]",
+            "description": "A search domain (Odoo ORM docs, \"Search domains\"): a list of conditions `[field, operator, value]`, joined by \"and\" unless a prefix operator `&` (and), `|` (or) or `!` (not) comes first. Operators: `=`, `!=`, `>`, `>=`, `<`, `<=`, `=?`, `=like`, `like`, `not like`, `ilike`, `not ilike`, `=ilike`, `in`, `not in`, `child_of`, `parent_of`, `any`, `not any`. A field can follow many2one links with dots (`partner_id.country_id.code`). An empty list matches every record."
+          },
+          {
+            "key": "fields",
+            "optional": false,
+            "type": "string[]",
+            "description": "The field names to return. Without them Odoo returns every field the user can read (over 300 per record on employees and users, images included), so this plugin asks for them."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Maximum number of records to return (Odoo's default: all)."
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number",
+            "description": "Number of records to skip."
+          },
+          {
+            "key": "order",
+            "optional": true,
+            "type": "string",
+            "description": "Sort string, such as `name asc, id desc`."
+          },
+          {
+            "key": "context",
+            "optional": true,
+            "type": "{}",
+            "description": "Values for the call's context, such as `{\"lang\": \"fr_FR\"}`, `{\"tz\": \"Europe/Brussels\"}` or `{\"active_test\": false}` to include archived records."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: number | null }[]"
+      }
+    },
+    {
+      "path": "odoo.api.activities.updateMany",
+      "shortPath": "activities.updateMany",
+      "description": "Updates all the given scheduled activities (to-dos, calls, meetings) on any record (`mail.activity`) with the same `vals` (`write`). Returns true. Odoo notifies the assigned user (`user_id`) by email or in Odoo (seen live).",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ids",
+            "optional": false,
+            "type": "number[]",
+            "description": "The ids of the scheduled activities (to-dos, calls, meetings) on any record."
+          },
+          {
+            "key": "vals",
+            "optional": false,
+            "type": "{}"
+          },
+          {
+            "key": "context",
+            "optional": true,
+            "type": "{}",
+            "description": "Values for the call's context, such as `{\"lang\": \"fr_FR\"}`, `{\"tz\": \"Europe/Brussels\"}` or `{\"active_test\": false}` to include archived records."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "boolean"
+      }
+    },
+    {
+      "path": "odoo.api.calendarEvents.count",
+      "shortPath": "calendarEvents.count",
+      "description": "Returns the number of calendar events (`calendar.event`) matching `domain` (`search_count`); an empty list counts every record. A `domain` or `order` that names a credential, government id or share-link field is refused: on this model, and on any linked model through dotted paths or `any` (records.list and records.count read them with approval).",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "domain",
+            "optional": false,
+            "type": "(& | | | ! | JsonValue[])[]",
+            "description": "A search domain (Odoo ORM docs, \"Search domains\"): a list of conditions `[field, operator, value]`, joined by \"and\" unless a prefix operator `&` (and), `|` (or) or `!` (not) comes first. Operators: `=`, `!=`, `>`, `>=`, `<`, `<=`, `=?`, `=like`, `like`, `not like`, `ilike`, `not ilike`, `=ilike`, `in`, `not in`, `child_of`, `parent_of`, `any`, `not any`. A field can follow many2one links with dots (`partner_id.country_id.code`). An empty list matches every record."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Stop counting at this many records."
+          },
+          {
+            "key": "context",
+            "optional": true,
+            "type": "{}",
+            "description": "Values for the call's context, such as `{\"lang\": \"fr_FR\"}`, `{\"tz\": \"Europe/Brussels\"}` or `{\"active_test\": false}` to include archived records."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "number"
+      }
+    },
+    {
+      "path": "odoo.api.calendarEvents.createMany",
+      "shortPath": "calendarEvents.createMany",
+      "description": "Creates new calendar events (`calendar.event`) from `vals_list`, one object per record; fields left out take Odoo's defaults (`create`). Returns the new ids in order. Adding attendees (`partner_ids`) makes Odoo send each one an invitation (seen live).",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "vals_list",
+            "optional": false,
+            "type": "{}[]",
+            "description": "One object per record to create, mapping field names to values (Odoo ORM docs, `write()`): a many2one takes the linked record's id, a one2many or many2many takes a list of commands (such as `[[6, 0, [7, 9]]]` to set the linked ids, `[[4, 7]]` to add one), a selection takes one of its keys, and dates and datetimes are UTC strings (`2026-12-31`, `2026-12-31 14:00:00`). Call `models.getFields` for the model's field names."
+          },
+          {
+            "key": "context",
+            "optional": true,
+            "type": "{}",
+            "description": "Values for the call's context, such as `{\"lang\": \"fr_FR\"}`, `{\"tz\": \"Europe/Brussels\"}` or `{\"active_test\": false}` to include archived records."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "number[]"
+      }
+    },
+    {
+      "path": "odoo.api.calendarEvents.deleteMany",
+      "shortPath": "calendarEvents.deleteMany",
+      "description": "Deletes the given calendar events (`calendar.event`) (`unlink`). Returns true. This cannot be undone; archiving (`updateMany` with `{\"active\": false}`) keeps the record where the model has `active`.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ids",
+            "optional": false,
+            "type": "number[]",
+            "description": "The ids of the calendar events."
+          },
+          {
+            "key": "context",
+            "optional": true,
+            "type": "{}",
+            "description": "Values for the call's context, such as `{\"lang\": \"fr_FR\"}`, `{\"tz\": \"Europe/Brussels\"}` or `{\"active_test\": false}` to include archived records."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "boolean"
+      }
+    },
+    {
+      "path": "odoo.api.calendarEvents.getMany",
+      "shortPath": "calendarEvents.getMany",
+      "description": "Reads the requested `fields` of the given calendar events (`calendar.event`) and returns their values, one object per record (`read`). An id that doesn't exist is left out of the result (seen live: Odoo answers `[]` for a missing id).",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ids",
+            "optional": false,
+            "type": "number[]",
+            "description": "The ids of the calendar events."
+          },
+          {
+            "key": "fields",
+            "optional": false,
+            "type": "string[]",
+            "description": "The field names to return. Without them Odoo returns every field the user can read (over 300 per record on employees and users, images included), so this plugin asks for them. Credential, government-id and share-link fields (`access_token`) are refused here; records.getMany reads them with approval."
+          },
+          {
+            "key": "context",
+            "optional": true,
+            "type": "{}",
+            "description": "Values for the call's context, such as `{\"lang\": \"fr_FR\"}`, `{\"tz\": \"Europe/Brussels\"}` or `{\"active_test\": false}` to include archived records."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: number | null }[]"
+      }
+    },
+    {
+      "path": "odoo.api.calendarEvents.list",
+      "shortPath": "calendarEvents.list",
+      "description": "Searches the calendar events (`calendar.event`) that match `domain` and reads the requested `fields` of each, in one transaction (`search_read`). Returns one object per record. A `domain` or `order` that names a credential, government id or share-link field is refused: on this model, and on any linked model through dotted paths or `any` (records.list and records.count read them with approval).",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "domain",
+            "optional": true,
+            "type": "(& | | | ! | JsonValue[])[]",
+            "description": "A search domain (Odoo ORM docs, \"Search domains\"): a list of conditions `[field, operator, value]`, joined by \"and\" unless a prefix operator `&` (and), `|` (or) or `!` (not) comes first. Operators: `=`, `!=`, `>`, `>=`, `<`, `<=`, `=?`, `=like`, `like`, `not like`, `ilike`, `not ilike`, `=ilike`, `in`, `not in`, `child_of`, `parent_of`, `any`, `not any`. A field can follow many2one links with dots (`partner_id.country_id.code`). An empty list matches every record."
+          },
+          {
+            "key": "fields",
+            "optional": false,
+            "type": "string[]",
+            "description": "The field names to return. Without them Odoo returns every field the user can read (over 300 per record on employees and users, images included), so this plugin asks for them. Credential, government-id and share-link fields (`access_token`) are refused here; records.getMany reads them with approval."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Maximum number of records to return (Odoo's default: all)."
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number",
+            "description": "Number of records to skip."
+          },
+          {
+            "key": "order",
+            "optional": true,
+            "type": "string",
+            "description": "Sort string, such as `name asc, id desc`."
+          },
+          {
+            "key": "context",
+            "optional": true,
+            "type": "{}",
+            "description": "Values for the call's context, such as `{\"lang\": \"fr_FR\"}`, `{\"tz\": \"Europe/Brussels\"}` or `{\"active_test\": false}` to include archived records."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: number | null }[]"
+      }
+    },
+    {
+      "path": "odoo.api.calendarEvents.updateMany",
+      "shortPath": "calendarEvents.updateMany",
+      "description": "Updates all the given calendar events (`calendar.event`) with the same `vals` (`write`). Returns true. Adding attendees (`partner_ids`) makes Odoo send each one an invitation (seen live).",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ids",
+            "optional": false,
+            "type": "number[]",
+            "description": "The ids of the calendar events."
+          },
+          {
+            "key": "vals",
+            "optional": false,
+            "type": "{}"
+          },
+          {
+            "key": "context",
+            "optional": true,
+            "type": "{}",
+            "description": "Values for the call's context, such as `{\"lang\": \"fr_FR\"}`, `{\"tz\": \"Europe/Brussels\"}` or `{\"active_test\": false}` to include archived records."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "boolean"
+      }
+    },
+    {
+      "path": "odoo.api.contacts.count",
+      "shortPath": "contacts.count",
+      "description": "Returns the number of contacts (companies and individuals) (`res.partner`) matching `domain` (`search_count`); an empty list counts every record. A `domain` or `order` that names a credential, government id or share-link field is refused: on this model, and on any linked model through dotted paths or `any` (records.list and records.count read them with approval).",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "domain",
+            "optional": false,
+            "type": "(& | | | ! | JsonValue[])[]",
+            "description": "A search domain (Odoo ORM docs, \"Search domains\"): a list of conditions `[field, operator, value]`, joined by \"and\" unless a prefix operator `&` (and), `|` (or) or `!` (not) comes first. Operators: `=`, `!=`, `>`, `>=`, `<`, `<=`, `=?`, `=like`, `like`, `not like`, `ilike`, `not ilike`, `=ilike`, `in`, `not in`, `child_of`, `parent_of`, `any`, `not any`. A field can follow many2one links with dots (`partner_id.country_id.code`). An empty list matches every record."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Stop counting at this many records."
+          },
+          {
+            "key": "context",
+            "optional": true,
+            "type": "{}",
+            "description": "Values for the call's context, such as `{\"lang\": \"fr_FR\"}`, `{\"tz\": \"Europe/Brussels\"}` or `{\"active_test\": false}` to include archived records."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "number"
+      }
+    },
+    {
+      "path": "odoo.api.contacts.createMany",
+      "shortPath": "contacts.createMany",
+      "description": "Creates new contacts (companies and individuals) (`res.partner`) from `vals_list`, one object per record; fields left out take Odoo's defaults (`create`). Returns the new ids in order. Setting `user_id` (the salesperson) to another user makes Odoo notify that user by email or in Odoo (seen live).",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "vals_list",
+            "optional": false,
+            "type": "{}[]",
+            "description": "One object per record to create, mapping field names to values (Odoo ORM docs, `write()`): a many2one takes the linked record's id, a one2many or many2many takes a list of commands (such as `[[6, 0, [7, 9]]]` to set the linked ids, `[[4, 7]]` to add one), a selection takes one of its keys, and dates and datetimes are UTC strings (`2026-12-31`, `2026-12-31 14:00:00`). Call `models.getFields` for the model's field names."
+          },
+          {
+            "key": "context",
+            "optional": true,
+            "type": "{}",
+            "description": "Values for the call's context, such as `{\"lang\": \"fr_FR\"}`, `{\"tz\": \"Europe/Brussels\"}` or `{\"active_test\": false}` to include archived records."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "number[]"
+      }
+    },
+    {
+      "path": "odoo.api.contacts.deleteMany",
+      "shortPath": "contacts.deleteMany",
+      "description": "Deletes the given contacts (companies and individuals) (`res.partner`) (`unlink`). Returns true. This cannot be undone; archiving (`updateMany` with `{\"active\": false}`) keeps the record where the model has `active`.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ids",
+            "optional": false,
+            "type": "number[]",
+            "description": "The ids of the contacts (companies and individuals)."
+          },
+          {
+            "key": "context",
+            "optional": true,
+            "type": "{}",
+            "description": "Values for the call's context, such as `{\"lang\": \"fr_FR\"}`, `{\"tz\": \"Europe/Brussels\"}` or `{\"active_test\": false}` to include archived records."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "boolean"
+      }
+    },
+    {
+      "path": "odoo.api.contacts.getMany",
+      "shortPath": "contacts.getMany",
+      "description": "Reads the requested `fields` of the given contacts (companies and individuals) (`res.partner`) and returns their values, one object per record (`read`). An id that doesn't exist is left out of the result (seen live: Odoo answers `[]` for a missing id).",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ids",
+            "optional": false,
+            "type": "number[]",
+            "description": "The ids of the contacts (companies and individuals)."
+          },
+          {
+            "key": "fields",
+            "optional": false,
+            "type": "string[]",
+            "description": "The field names to return. Without them Odoo returns every field the user can read (over 300 per record on employees and users, images included), so this plugin asks for them. Credential, government-id and share-link fields (`ocn_token`) are refused here; records.getMany reads them with approval."
+          },
+          {
+            "key": "context",
+            "optional": true,
+            "type": "{}",
+            "description": "Values for the call's context, such as `{\"lang\": \"fr_FR\"}`, `{\"tz\": \"Europe/Brussels\"}` or `{\"active_test\": false}` to include archived records."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: number | null }[]"
+      }
+    },
+    {
+      "path": "odoo.api.contacts.list",
+      "shortPath": "contacts.list",
+      "description": "Searches the contacts (companies and individuals) (`res.partner`) that match `domain` and reads the requested `fields` of each, in one transaction (`search_read`). Returns one object per record. A `domain` or `order` that names a credential, government id or share-link field is refused: on this model, and on any linked model through dotted paths or `any` (records.list and records.count read them with approval).",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "domain",
+            "optional": true,
+            "type": "(& | | | ! | JsonValue[])[]",
+            "description": "A search domain (Odoo ORM docs, \"Search domains\"): a list of conditions `[field, operator, value]`, joined by \"and\" unless a prefix operator `&` (and), `|` (or) or `!` (not) comes first. Operators: `=`, `!=`, `>`, `>=`, `<`, `<=`, `=?`, `=like`, `like`, `not like`, `ilike`, `not ilike`, `=ilike`, `in`, `not in`, `child_of`, `parent_of`, `any`, `not any`. A field can follow many2one links with dots (`partner_id.country_id.code`). An empty list matches every record."
+          },
+          {
+            "key": "fields",
+            "optional": false,
+            "type": "string[]",
+            "description": "The field names to return. Without them Odoo returns every field the user can read (over 300 per record on employees and users, images included), so this plugin asks for them. Credential, government-id and share-link fields (`ocn_token`) are refused here; records.getMany reads them with approval."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Maximum number of records to return (Odoo's default: all)."
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number",
+            "description": "Number of records to skip."
+          },
+          {
+            "key": "order",
+            "optional": true,
+            "type": "string",
+            "description": "Sort string, such as `name asc, id desc`."
+          },
+          {
+            "key": "context",
+            "optional": true,
+            "type": "{}",
+            "description": "Values for the call's context, such as `{\"lang\": \"fr_FR\"}`, `{\"tz\": \"Europe/Brussels\"}` or `{\"active_test\": false}` to include archived records."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: number | null }[]"
+      }
+    },
+    {
+      "path": "odoo.api.contacts.updateMany",
+      "shortPath": "contacts.updateMany",
+      "description": "Updates all the given contacts (companies and individuals) (`res.partner`) with the same `vals` (`write`). Returns true. Setting `user_id` (the salesperson) to another user makes Odoo notify that user by email or in Odoo (seen live).",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ids",
+            "optional": false,
+            "type": "number[]",
+            "description": "The ids of the contacts (companies and individuals)."
+          },
+          {
+            "key": "vals",
+            "optional": false,
+            "type": "{}"
+          },
+          {
+            "key": "context",
+            "optional": true,
+            "type": "{}",
+            "description": "Values for the call's context, such as `{\"lang\": \"fr_FR\"}`, `{\"tz\": \"Europe/Brussels\"}` or `{\"active_test\": false}` to include archived records."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "boolean"
+      }
+    },
+    {
+      "path": "odoo.api.employees.count",
+      "shortPath": "employees.count",
+      "description": "Returns the number of employees (`hr.employee`) matching `domain` (`search_count`); an empty list counts every record. A `domain` or `order` that names a credential, government id or share-link field is refused: on this model, and on any linked model through dotted paths or `any` (records.list and records.count read them with approval).",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "domain",
+            "optional": false,
+            "type": "(& | | | ! | JsonValue[])[]",
+            "description": "A search domain (Odoo ORM docs, \"Search domains\"): a list of conditions `[field, operator, value]`, joined by \"and\" unless a prefix operator `&` (and), `|` (or) or `!` (not) comes first. Operators: `=`, `!=`, `>`, `>=`, `<`, `<=`, `=?`, `=like`, `like`, `not like`, `ilike`, `not ilike`, `=ilike`, `in`, `not in`, `child_of`, `parent_of`, `any`, `not any`. A field can follow many2one links with dots (`partner_id.country_id.code`). An empty list matches every record."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Stop counting at this many records."
+          },
+          {
+            "key": "context",
+            "optional": true,
+            "type": "{}",
+            "description": "Values for the call's context, such as `{\"lang\": \"fr_FR\"}`, `{\"tz\": \"Europe/Brussels\"}` or `{\"active_test\": false}` to include archived records."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "number"
+      }
+    },
+    {
+      "path": "odoo.api.employees.createMany",
+      "shortPath": "employees.createMany",
+      "description": "Creates new employees (`hr.employee`) from `vals_list`, one object per record; fields left out take Odoo's defaults (`create`). Returns the new ids in order. Odoo also creates a work contact (`res.partner`, the employee's `work_contact_id`) for each new employee (seen live).",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "vals_list",
+            "optional": false,
+            "type": "{}[]",
+            "description": "One object per record to create, mapping field names to values (Odoo ORM docs, `write()`): a many2one takes the linked record's id, a one2many or many2many takes a list of commands (such as `[[6, 0, [7, 9]]]` to set the linked ids, `[[4, 7]]` to add one), a selection takes one of its keys, and dates and datetimes are UTC strings (`2026-12-31`, `2026-12-31 14:00:00`). Call `models.getFields` for the model's field names."
+          },
+          {
+            "key": "context",
+            "optional": true,
+            "type": "{}",
+            "description": "Values for the call's context, such as `{\"lang\": \"fr_FR\"}`, `{\"tz\": \"Europe/Brussels\"}` or `{\"active_test\": false}` to include archived records."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "number[]"
+      }
+    },
+    {
+      "path": "odoo.api.employees.deleteMany",
+      "shortPath": "employees.deleteMany",
+      "description": "Deletes the given employees (`hr.employee`) (`unlink`). Returns true. This cannot be undone; archiving (`updateMany` with `{\"active\": false}`) keeps the record where the model has `active`. The work contact Odoo made for each employee (`work_contact_id`, a `res.partner`) stays after the employee is deleted (seen live); delete it with contacts.deleteMany if it is not needed.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ids",
+            "optional": false,
+            "type": "number[]",
+            "description": "The ids of the employees."
+          },
+          {
+            "key": "context",
+            "optional": true,
+            "type": "{}",
+            "description": "Values for the call's context, such as `{\"lang\": \"fr_FR\"}`, `{\"tz\": \"Europe/Brussels\"}` or `{\"active_test\": false}` to include archived records."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "boolean"
+      }
+    },
+    {
+      "path": "odoo.api.employees.getMany",
+      "shortPath": "employees.getMany",
+      "description": "Reads the requested `fields` of the given employees (`hr.employee`) and returns their values, one object per record (`read`). An id that doesn't exist is left out of the result (seen live: Odoo answers `[]` for a missing id).",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ids",
+            "optional": false,
+            "type": "number[]",
+            "description": "The ids of the employees."
+          },
+          {
+            "key": "fields",
+            "optional": false,
+            "type": "string[]",
+            "description": "The field names to return. Without them Odoo returns every field the user can read (over 300 per record on employees and users, images included), so this plugin asks for them. Credential, government-id and share-link fields (`pin`, `barcode`, `employee_token`, `hash_token`, `ocn_token`, `identification_id`, `passport_id`, `ssnid` and the like) are refused here; records.getMany reads them with approval."
+          },
+          {
+            "key": "context",
+            "optional": true,
+            "type": "{}",
+            "description": "Values for the call's context, such as `{\"lang\": \"fr_FR\"}`, `{\"tz\": \"Europe/Brussels\"}` or `{\"active_test\": false}` to include archived records."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: number | null }[]"
+      }
+    },
+    {
+      "path": "odoo.api.employees.list",
+      "shortPath": "employees.list",
+      "description": "Searches the employees (`hr.employee`) that match `domain` and reads the requested `fields` of each, in one transaction (`search_read`). Returns one object per record. A `domain` or `order` that names a credential, government id or share-link field is refused: on this model, and on any linked model through dotted paths or `any` (records.list and records.count read them with approval).",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "domain",
+            "optional": true,
+            "type": "(& | | | ! | JsonValue[])[]",
+            "description": "A search domain (Odoo ORM docs, \"Search domains\"): a list of conditions `[field, operator, value]`, joined by \"and\" unless a prefix operator `&` (and), `|` (or) or `!` (not) comes first. Operators: `=`, `!=`, `>`, `>=`, `<`, `<=`, `=?`, `=like`, `like`, `not like`, `ilike`, `not ilike`, `=ilike`, `in`, `not in`, `child_of`, `parent_of`, `any`, `not any`. A field can follow many2one links with dots (`partner_id.country_id.code`). An empty list matches every record."
+          },
+          {
+            "key": "fields",
+            "optional": false,
+            "type": "string[]",
+            "description": "The field names to return. Without them Odoo returns every field the user can read (over 300 per record on employees and users, images included), so this plugin asks for them. Credential, government-id and share-link fields (`pin`, `barcode`, `employee_token`, `hash_token`, `ocn_token`, `identification_id`, `passport_id`, `ssnid` and the like) are refused here; records.getMany reads them with approval."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Maximum number of records to return (Odoo's default: all)."
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number",
+            "description": "Number of records to skip."
+          },
+          {
+            "key": "order",
+            "optional": true,
+            "type": "string",
+            "description": "Sort string, such as `name asc, id desc`."
+          },
+          {
+            "key": "context",
+            "optional": true,
+            "type": "{}",
+            "description": "Values for the call's context, such as `{\"lang\": \"fr_FR\"}`, `{\"tz\": \"Europe/Brussels\"}` or `{\"active_test\": false}` to include archived records."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: number | null }[]"
+      }
+    },
+    {
+      "path": "odoo.api.employees.updateMany",
+      "shortPath": "employees.updateMany",
+      "description": "Updates all the given employees (`hr.employee`) with the same `vals` (`write`). Returns true.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ids",
+            "optional": false,
+            "type": "number[]",
+            "description": "The ids of the employees."
+          },
+          {
+            "key": "vals",
+            "optional": false,
+            "type": "{}"
+          },
+          {
+            "key": "context",
+            "optional": true,
+            "type": "{}",
+            "description": "Values for the call's context, such as `{\"lang\": \"fr_FR\"}`, `{\"tz\": \"Europe/Brussels\"}` or `{\"active_test\": false}` to include archived records."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "boolean"
+      }
+    },
+    {
+      "path": "odoo.api.invoices.count",
+      "shortPath": "invoices.count",
+      "description": "Returns the number of journal entries: customer invoices, vendor bills, credit notes and miscellaneous entries (`account.move`) matching `domain` (`search_count`); an empty list counts every record. A `domain` or `order` that names a credential, government id or share-link field is refused: on this model, and on any linked model through dotted paths or `any` (records.list and records.count read them with approval).",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "domain",
+            "optional": false,
+            "type": "(& | | | ! | JsonValue[])[]",
+            "description": "A search domain (Odoo ORM docs, \"Search domains\"): a list of conditions `[field, operator, value]`, joined by \"and\" unless a prefix operator `&` (and), `|` (or) or `!` (not) comes first. Operators: `=`, `!=`, `>`, `>=`, `<`, `<=`, `=?`, `=like`, `like`, `not like`, `ilike`, `not ilike`, `=ilike`, `in`, `not in`, `child_of`, `parent_of`, `any`, `not any`. A field can follow many2one links with dots (`partner_id.country_id.code`). An empty list matches every record."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Stop counting at this many records."
+          },
+          {
+            "key": "context",
+            "optional": true,
+            "type": "{}",
+            "description": "Values for the call's context, such as `{\"lang\": \"fr_FR\"}`, `{\"tz\": \"Europe/Brussels\"}` or `{\"active_test\": false}` to include archived records."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "number"
+      }
+    },
+    {
+      "path": "odoo.api.invoices.createMany",
+      "shortPath": "invoices.createMany",
+      "description": "Creates new journal entries: customer invoices, vendor bills, credit notes and miscellaneous entries (`account.move`) from `vals_list`, one object per record; fields left out take Odoo's defaults (`create`). Returns the new ids in order. Set `move_type` (`out_invoice`, `in_invoice`, `out_refund`, `in_refund` or `entry`); a new invoice stays a draft. Odoo refuses `state: \"posted\"` here (seen live: 422 \"You cannot create a move already in the posted state. Please create a draft move and post it after.\"). Setting `invoice_user_id` (the salesperson) logged a tracking note and notified no one (seen live).",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "vals_list",
+            "optional": false,
+            "type": "{}[]",
+            "description": "One object per record to create, mapping field names to values (Odoo ORM docs, `write()`): a many2one takes the linked record's id, a one2many or many2many takes a list of commands (such as `[[6, 0, [7, 9]]]` to set the linked ids, `[[4, 7]]` to add one), a selection takes one of its keys, and dates and datetimes are UTC strings (`2026-12-31`, `2026-12-31 14:00:00`). Call `models.getFields` for the model's field names."
+          },
+          {
+            "key": "context",
+            "optional": true,
+            "type": "{}",
+            "description": "Values for the call's context, such as `{\"lang\": \"fr_FR\"}`, `{\"tz\": \"Europe/Brussels\"}` or `{\"active_test\": false}` to include archived records."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "number[]"
+      }
+    },
+    {
+      "path": "odoo.api.invoices.deleteMany",
+      "shortPath": "invoices.deleteMany",
+      "description": "Deletes the given journal entries: customer invoices, vendor bills, credit notes and miscellaneous entries (`account.move`) (`unlink`). Returns true. This cannot be undone; archiving (`updateMany` with `{\"active\": false}`) keeps the record where the model has `active`. Odoo refuses to delete a posted entry (seen live: 422 \"You can't delete a posted journal item... reset the journal entry to draft before deleting it.\").",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ids",
+            "optional": false,
+            "type": "number[]",
+            "description": "The ids of the journal entries: customer invoices, vendor bills, credit notes and miscellaneous entries."
+          },
+          {
+            "key": "context",
+            "optional": true,
+            "type": "{}",
+            "description": "Values for the call's context, such as `{\"lang\": \"fr_FR\"}`, `{\"tz\": \"Europe/Brussels\"}` or `{\"active_test\": false}` to include archived records."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "boolean"
+      }
+    },
+    {
+      "path": "odoo.api.invoices.getMany",
+      "shortPath": "invoices.getMany",
+      "description": "Reads the requested `fields` of the given journal entries: customer invoices, vendor bills, credit notes and miscellaneous entries (`account.move`) and returns their values, one object per record (`read`). An id that doesn't exist is left out of the result (seen live: Odoo answers `[]` for a missing id).",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ids",
+            "optional": false,
+            "type": "number[]",
+            "description": "The ids of the journal entries: customer invoices, vendor bills, credit notes and miscellaneous entries."
+          },
+          {
+            "key": "fields",
+            "optional": false,
+            "type": "string[]",
+            "description": "The field names to return. Without them Odoo returns every field the user can read (over 300 per record on employees and users, images included), so this plugin asks for them. Credential, government-id and share-link fields (`access_token`) are refused here; records.getMany reads them with approval."
+          },
+          {
+            "key": "context",
+            "optional": true,
+            "type": "{}",
+            "description": "Values for the call's context, such as `{\"lang\": \"fr_FR\"}`, `{\"tz\": \"Europe/Brussels\"}` or `{\"active_test\": false}` to include archived records."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: number | null }[]"
+      }
+    },
+    {
+      "path": "odoo.api.invoices.list",
+      "shortPath": "invoices.list",
+      "description": "Searches the journal entries: customer invoices, vendor bills, credit notes and miscellaneous entries (`account.move`) that match `domain` and reads the requested `fields` of each, in one transaction (`search_read`). Returns one object per record. A `domain` or `order` that names a credential, government id or share-link field is refused: on this model, and on any linked model through dotted paths or `any` (records.list and records.count read them with approval).",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "domain",
+            "optional": true,
+            "type": "(& | | | ! | JsonValue[])[]",
+            "description": "A search domain (Odoo ORM docs, \"Search domains\"): a list of conditions `[field, operator, value]`, joined by \"and\" unless a prefix operator `&` (and), `|` (or) or `!` (not) comes first. Operators: `=`, `!=`, `>`, `>=`, `<`, `<=`, `=?`, `=like`, `like`, `not like`, `ilike`, `not ilike`, `=ilike`, `in`, `not in`, `child_of`, `parent_of`, `any`, `not any`. A field can follow many2one links with dots (`partner_id.country_id.code`). An empty list matches every record."
+          },
+          {
+            "key": "fields",
+            "optional": false,
+            "type": "string[]",
+            "description": "The field names to return. Without them Odoo returns every field the user can read (over 300 per record on employees and users, images included), so this plugin asks for them. Credential, government-id and share-link fields (`access_token`) are refused here; records.getMany reads them with approval."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Maximum number of records to return (Odoo's default: all)."
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number",
+            "description": "Number of records to skip."
+          },
+          {
+            "key": "order",
+            "optional": true,
+            "type": "string",
+            "description": "Sort string, such as `name asc, id desc`."
+          },
+          {
+            "key": "context",
+            "optional": true,
+            "type": "{}",
+            "description": "Values for the call's context, such as `{\"lang\": \"fr_FR\"}`, `{\"tz\": \"Europe/Brussels\"}` or `{\"active_test\": false}` to include archived records."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: number | null }[]"
+      }
+    },
+    {
+      "path": "odoo.api.invoices.updateMany",
+      "shortPath": "invoices.updateMany",
+      "description": "Updates all the given journal entries: customer invoices, vendor bills, credit notes and miscellaneous entries (`account.move`) with the same `vals` (`write`). Returns true. Needs approval: writing `state: \"posted\"` posts a draft entry (seen live: it got its sequence number, as with the Post button), and Odoo refuses to delete a posted entry until it is reset to draft. Setting `invoice_user_id` notified no one (seen live).",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ids",
+            "optional": false,
+            "type": "number[]",
+            "description": "The ids of the journal entries: customer invoices, vendor bills, credit notes and miscellaneous entries."
+          },
+          {
+            "key": "vals",
+            "optional": false,
+            "type": "{}"
+          },
+          {
+            "key": "context",
+            "optional": true,
+            "type": "{}",
+            "description": "Values for the call's context, such as `{\"lang\": \"fr_FR\"}`, `{\"tz\": \"Europe/Brussels\"}` or `{\"active_test\": false}` to include archived records."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "boolean"
+      }
+    },
+    {
+      "path": "odoo.api.leads.count",
+      "shortPath": "leads.count",
+      "description": "Returns the number of CRM leads and opportunities (`crm.lead`) matching `domain` (`search_count`); an empty list counts every record. A `domain` or `order` that names a credential, government id or share-link field is refused: on this model, and on any linked model through dotted paths or `any` (records.list and records.count read them with approval).",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "domain",
+            "optional": false,
+            "type": "(& | | | ! | JsonValue[])[]",
+            "description": "A search domain (Odoo ORM docs, \"Search domains\"): a list of conditions `[field, operator, value]`, joined by \"and\" unless a prefix operator `&` (and), `|` (or) or `!` (not) comes first. Operators: `=`, `!=`, `>`, `>=`, `<`, `<=`, `=?`, `=like`, `like`, `not like`, `ilike`, `not ilike`, `=ilike`, `in`, `not in`, `child_of`, `parent_of`, `any`, `not any`. A field can follow many2one links with dots (`partner_id.country_id.code`). An empty list matches every record."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Stop counting at this many records."
+          },
+          {
+            "key": "context",
+            "optional": true,
+            "type": "{}",
+            "description": "Values for the call's context, such as `{\"lang\": \"fr_FR\"}`, `{\"tz\": \"Europe/Brussels\"}` or `{\"active_test\": false}` to include archived records."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "number"
+      }
+    },
+    {
+      "path": "odoo.api.leads.createMany",
+      "shortPath": "leads.createMany",
+      "description": "Creates new CRM leads and opportunities (`crm.lead`) from `vals_list`, one object per record; fields left out take Odoo's defaults (`create`). Returns the new ids in order. Setting `user_id` (the salesperson) to another user makes Odoo notify that user by email or in Odoo (seen live).",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "vals_list",
+            "optional": false,
+            "type": "{}[]",
+            "description": "One object per record to create, mapping field names to values (Odoo ORM docs, `write()`): a many2one takes the linked record's id, a one2many or many2many takes a list of commands (such as `[[6, 0, [7, 9]]]` to set the linked ids, `[[4, 7]]` to add one), a selection takes one of its keys, and dates and datetimes are UTC strings (`2026-12-31`, `2026-12-31 14:00:00`). Call `models.getFields` for the model's field names."
+          },
+          {
+            "key": "context",
+            "optional": true,
+            "type": "{}",
+            "description": "Values for the call's context, such as `{\"lang\": \"fr_FR\"}`, `{\"tz\": \"Europe/Brussels\"}` or `{\"active_test\": false}` to include archived records."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "number[]"
+      }
+    },
+    {
+      "path": "odoo.api.leads.deleteMany",
+      "shortPath": "leads.deleteMany",
+      "description": "Deletes the given CRM leads and opportunities (`crm.lead`) (`unlink`). Returns true. This cannot be undone; archiving (`updateMany` with `{\"active\": false}`) keeps the record where the model has `active`.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ids",
+            "optional": false,
+            "type": "number[]",
+            "description": "The ids of the CRM leads and opportunities."
+          },
+          {
+            "key": "context",
+            "optional": true,
+            "type": "{}",
+            "description": "Values for the call's context, such as `{\"lang\": \"fr_FR\"}`, `{\"tz\": \"Europe/Brussels\"}` or `{\"active_test\": false}` to include archived records."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "boolean"
+      }
+    },
+    {
+      "path": "odoo.api.leads.getMany",
+      "shortPath": "leads.getMany",
+      "description": "Reads the requested `fields` of the given CRM leads and opportunities (`crm.lead`) and returns their values, one object per record (`read`). An id that doesn't exist is left out of the result (seen live: Odoo answers `[]` for a missing id).",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ids",
+            "optional": false,
+            "type": "number[]",
+            "description": "The ids of the CRM leads and opportunities."
+          },
+          {
+            "key": "fields",
+            "optional": false,
+            "type": "string[]",
+            "description": "The field names to return. Without them Odoo returns every field the user can read (over 300 per record on employees and users, images included), so this plugin asks for them."
+          },
+          {
+            "key": "context",
+            "optional": true,
+            "type": "{}",
+            "description": "Values for the call's context, such as `{\"lang\": \"fr_FR\"}`, `{\"tz\": \"Europe/Brussels\"}` or `{\"active_test\": false}` to include archived records."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: number | null }[]"
+      }
+    },
+    {
+      "path": "odoo.api.leads.list",
+      "shortPath": "leads.list",
+      "description": "Searches the CRM leads and opportunities (`crm.lead`) that match `domain` and reads the requested `fields` of each, in one transaction (`search_read`). Returns one object per record. A `domain` or `order` that names a credential, government id or share-link field is refused: on this model, and on any linked model through dotted paths or `any` (records.list and records.count read them with approval).",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "domain",
+            "optional": true,
+            "type": "(& | | | ! | JsonValue[])[]",
+            "description": "A search domain (Odoo ORM docs, \"Search domains\"): a list of conditions `[field, operator, value]`, joined by \"and\" unless a prefix operator `&` (and), `|` (or) or `!` (not) comes first. Operators: `=`, `!=`, `>`, `>=`, `<`, `<=`, `=?`, `=like`, `like`, `not like`, `ilike`, `not ilike`, `=ilike`, `in`, `not in`, `child_of`, `parent_of`, `any`, `not any`. A field can follow many2one links with dots (`partner_id.country_id.code`). An empty list matches every record."
+          },
+          {
+            "key": "fields",
+            "optional": false,
+            "type": "string[]",
+            "description": "The field names to return. Without them Odoo returns every field the user can read (over 300 per record on employees and users, images included), so this plugin asks for them."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Maximum number of records to return (Odoo's default: all)."
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number",
+            "description": "Number of records to skip."
+          },
+          {
+            "key": "order",
+            "optional": true,
+            "type": "string",
+            "description": "Sort string, such as `name asc, id desc`."
+          },
+          {
+            "key": "context",
+            "optional": true,
+            "type": "{}",
+            "description": "Values for the call's context, such as `{\"lang\": \"fr_FR\"}`, `{\"tz\": \"Europe/Brussels\"}` or `{\"active_test\": false}` to include archived records."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: number | null }[]"
+      }
+    },
+    {
+      "path": "odoo.api.leads.updateMany",
+      "shortPath": "leads.updateMany",
+      "description": "Updates all the given CRM leads and opportunities (`crm.lead`) with the same `vals` (`write`). Returns true. Setting `user_id` (the salesperson) to another user makes Odoo notify that user by email or in Odoo (seen live).",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ids",
+            "optional": false,
+            "type": "number[]",
+            "description": "The ids of the CRM leads and opportunities."
+          },
+          {
+            "key": "vals",
+            "optional": false,
+            "type": "{}"
+          },
+          {
+            "key": "context",
+            "optional": true,
+            "type": "{}",
+            "description": "Values for the call's context, such as `{\"lang\": \"fr_FR\"}`, `{\"tz\": \"Europe/Brussels\"}` or `{\"active_test\": false}` to include archived records."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "boolean"
+      }
+    },
+    {
+      "path": "odoo.api.models.getFields",
+      "shortPath": "models.getFields",
+      "description": "Returns the definition of each field of `model`, keyed by field name (`fields_get`): its `type`, label (`string`), `help`, `required`, `readonly`, `selection` keys and the `relation` model of relational fields. Use `attributes` to keep the answer small.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "model",
+            "optional": false,
+            "type": "string",
+            "description": "The technical model name, such as `res.partner`, `sale.order` or a custom `x_vendor_ledger` (models.list lists them)."
+          },
+          {
+            "key": "allfields",
+            "optional": true,
+            "type": "string[]",
+            "description": "Only these fields (default: all)."
+          },
+          {
+            "key": "attributes",
+            "optional": true,
+            "type": "string[]",
+            "description": "Only these attributes of each field, such as `string`, `type`, `required`, `relation`, `selection`."
+          },
+          {
+            "key": "context",
+            "optional": true,
+            "type": "{}",
+            "description": "Values for the call's context, such as `{\"lang\": \"fr_FR\"}`, `{\"tz\": \"Europe/Brussels\"}` or `{\"active_test\": false}` to include archived records."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "Record<string, {}>"
+      }
+    },
+    {
+      "path": "odoo.api.models.list",
+      "shortPath": "models.list",
+      "description": "Lists the models of this database (`ir.model`, read with `search_read`): technical name (`model`), label (`name`) and the apps that define them (`modules`). The models and fields depend on the apps installed.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "domain",
+            "optional": true,
+            "type": "(& | | | ! | JsonValue[])[]",
+            "description": "A search domain (Odoo ORM docs, \"Search domains\"): a list of conditions `[field, operator, value]`, joined by \"and\" unless a prefix operator `&` (and), `|` (or) or `!` (not) comes first. Operators: `=`, `!=`, `>`, `>=`, `<`, `<=`, `=?`, `=like`, `like`, `not like`, `ilike`, `not ilike`, `=ilike`, `in`, `not in`, `child_of`, `parent_of`, `any`, `not any`. A field can follow many2one links with dots (`partner_id.country_id.code`). An empty list matches every record."
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "string[]",
+            "description": "The field names to return, such as `model`, `name`, `modules`, `transient`."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Maximum number of records to return (Odoo's default: all)."
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number",
+            "description": "Number of records to skip."
+          },
+          {
+            "key": "order",
+            "optional": true,
+            "type": "string",
+            "description": "Sort string, such as `name asc, id desc`."
+          },
+          {
+            "key": "context",
+            "optional": true,
+            "type": "{}",
+            "description": "Values for the call's context, such as `{\"lang\": \"fr_FR\"}`, `{\"tz\": \"Europe/Brussels\"}` or `{\"active_test\": false}` to include archived records."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: number | null }[]"
+      }
+    },
+    {
+      "path": "odoo.api.products.count",
+      "shortPath": "products.count",
+      "description": "Returns the number of products (`product.template`) matching `domain` (`search_count`); an empty list counts every record. A `domain` or `order` that names a credential, government id or share-link field is refused: on this model, and on any linked model through dotted paths or `any` (records.list and records.count read them with approval).",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "domain",
+            "optional": false,
+            "type": "(& | | | ! | JsonValue[])[]",
+            "description": "A search domain (Odoo ORM docs, \"Search domains\"): a list of conditions `[field, operator, value]`, joined by \"and\" unless a prefix operator `&` (and), `|` (or) or `!` (not) comes first. Operators: `=`, `!=`, `>`, `>=`, `<`, `<=`, `=?`, `=like`, `like`, `not like`, `ilike`, `not ilike`, `=ilike`, `in`, `not in`, `child_of`, `parent_of`, `any`, `not any`. A field can follow many2one links with dots (`partner_id.country_id.code`). An empty list matches every record."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Stop counting at this many records."
+          },
+          {
+            "key": "context",
+            "optional": true,
+            "type": "{}",
+            "description": "Values for the call's context, such as `{\"lang\": \"fr_FR\"}`, `{\"tz\": \"Europe/Brussels\"}` or `{\"active_test\": false}` to include archived records."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "number"
+      }
+    },
+    {
+      "path": "odoo.api.products.createMany",
+      "shortPath": "products.createMany",
+      "description": "Creates new products (`product.template`) from `vals_list`, one object per record; fields left out take Odoo's defaults (`create`). Returns the new ids in order.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "vals_list",
+            "optional": false,
+            "type": "{}[]",
+            "description": "One object per record to create, mapping field names to values (Odoo ORM docs, `write()`): a many2one takes the linked record's id, a one2many or many2many takes a list of commands (such as `[[6, 0, [7, 9]]]` to set the linked ids, `[[4, 7]]` to add one), a selection takes one of its keys, and dates and datetimes are UTC strings (`2026-12-31`, `2026-12-31 14:00:00`). Call `models.getFields` for the model's field names."
+          },
+          {
+            "key": "context",
+            "optional": true,
+            "type": "{}",
+            "description": "Values for the call's context, such as `{\"lang\": \"fr_FR\"}`, `{\"tz\": \"Europe/Brussels\"}` or `{\"active_test\": false}` to include archived records."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "number[]"
+      }
+    },
+    {
+      "path": "odoo.api.products.deleteMany",
+      "shortPath": "products.deleteMany",
+      "description": "Deletes the given products (`product.template`) (`unlink`). Returns true. This cannot be undone; archiving (`updateMany` with `{\"active\": false}`) keeps the record where the model has `active`.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ids",
+            "optional": false,
+            "type": "number[]",
+            "description": "The ids of the products."
+          },
+          {
+            "key": "context",
+            "optional": true,
+            "type": "{}",
+            "description": "Values for the call's context, such as `{\"lang\": \"fr_FR\"}`, `{\"tz\": \"Europe/Brussels\"}` or `{\"active_test\": false}` to include archived records."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "boolean"
+      }
+    },
+    {
+      "path": "odoo.api.products.getMany",
+      "shortPath": "products.getMany",
+      "description": "Reads the requested `fields` of the given products (`product.template`) and returns their values, one object per record (`read`). An id that doesn't exist is left out of the result (seen live: Odoo answers `[]` for a missing id).",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ids",
+            "optional": false,
+            "type": "number[]",
+            "description": "The ids of the products."
+          },
+          {
+            "key": "fields",
+            "optional": false,
+            "type": "string[]",
+            "description": "The field names to return. Without them Odoo returns every field the user can read (over 300 per record on employees and users, images included), so this plugin asks for them."
+          },
+          {
+            "key": "context",
+            "optional": true,
+            "type": "{}",
+            "description": "Values for the call's context, such as `{\"lang\": \"fr_FR\"}`, `{\"tz\": \"Europe/Brussels\"}` or `{\"active_test\": false}` to include archived records."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: number | null }[]"
+      }
+    },
+    {
+      "path": "odoo.api.products.list",
+      "shortPath": "products.list",
+      "description": "Searches the products (`product.template`) that match `domain` and reads the requested `fields` of each, in one transaction (`search_read`). Returns one object per record. A `domain` or `order` that names a credential, government id or share-link field is refused: on this model, and on any linked model through dotted paths or `any` (records.list and records.count read them with approval).",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "domain",
+            "optional": true,
+            "type": "(& | | | ! | JsonValue[])[]",
+            "description": "A search domain (Odoo ORM docs, \"Search domains\"): a list of conditions `[field, operator, value]`, joined by \"and\" unless a prefix operator `&` (and), `|` (or) or `!` (not) comes first. Operators: `=`, `!=`, `>`, `>=`, `<`, `<=`, `=?`, `=like`, `like`, `not like`, `ilike`, `not ilike`, `=ilike`, `in`, `not in`, `child_of`, `parent_of`, `any`, `not any`. A field can follow many2one links with dots (`partner_id.country_id.code`). An empty list matches every record."
+          },
+          {
+            "key": "fields",
+            "optional": false,
+            "type": "string[]",
+            "description": "The field names to return. Without them Odoo returns every field the user can read (over 300 per record on employees and users, images included), so this plugin asks for them."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Maximum number of records to return (Odoo's default: all)."
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number",
+            "description": "Number of records to skip."
+          },
+          {
+            "key": "order",
+            "optional": true,
+            "type": "string",
+            "description": "Sort string, such as `name asc, id desc`."
+          },
+          {
+            "key": "context",
+            "optional": true,
+            "type": "{}",
+            "description": "Values for the call's context, such as `{\"lang\": \"fr_FR\"}`, `{\"tz\": \"Europe/Brussels\"}` or `{\"active_test\": false}` to include archived records."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: number | null }[]"
+      }
+    },
+    {
+      "path": "odoo.api.products.updateMany",
+      "shortPath": "products.updateMany",
+      "description": "Updates all the given products (`product.template`) with the same `vals` (`write`). Returns true.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ids",
+            "optional": false,
+            "type": "number[]",
+            "description": "The ids of the products."
+          },
+          {
+            "key": "vals",
+            "optional": false,
+            "type": "{}"
+          },
+          {
+            "key": "context",
+            "optional": true,
+            "type": "{}",
+            "description": "Values for the call's context, such as `{\"lang\": \"fr_FR\"}`, `{\"tz\": \"Europe/Brussels\"}` or `{\"active_test\": false}` to include archived records."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "boolean"
+      }
+    },
+    {
+      "path": "odoo.api.projects.count",
+      "shortPath": "projects.count",
+      "description": "Returns the number of projects (`project.project`) matching `domain` (`search_count`); an empty list counts every record. A `domain` or `order` that names a credential, government id or share-link field is refused: on this model, and on any linked model through dotted paths or `any` (records.list and records.count read them with approval).",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "domain",
+            "optional": false,
+            "type": "(& | | | ! | JsonValue[])[]",
+            "description": "A search domain (Odoo ORM docs, \"Search domains\"): a list of conditions `[field, operator, value]`, joined by \"and\" unless a prefix operator `&` (and), `|` (or) or `!` (not) comes first. Operators: `=`, `!=`, `>`, `>=`, `<`, `<=`, `=?`, `=like`, `like`, `not like`, `ilike`, `not ilike`, `=ilike`, `in`, `not in`, `child_of`, `parent_of`, `any`, `not any`. A field can follow many2one links with dots (`partner_id.country_id.code`). An empty list matches every record."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Stop counting at this many records."
+          },
+          {
+            "key": "context",
+            "optional": true,
+            "type": "{}",
+            "description": "Values for the call's context, such as `{\"lang\": \"fr_FR\"}`, `{\"tz\": \"Europe/Brussels\"}` or `{\"active_test\": false}` to include archived records."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "number"
+      }
+    },
+    {
+      "path": "odoo.api.projects.createMany",
+      "shortPath": "projects.createMany",
+      "description": "Creates new projects (`project.project`) from `vals_list`, one object per record; fields left out take Odoo's defaults (`create`). Returns the new ids in order. Setting `user_id` (the project manager) to another user makes Odoo notify that user by email or in Odoo (seen live). Odoo keeps the end date (`date`) only with a start date (`date_start`): written alone it stays empty (seen live), so set both.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "vals_list",
+            "optional": false,
+            "type": "{}[]",
+            "description": "One object per record to create, mapping field names to values (Odoo ORM docs, `write()`): a many2one takes the linked record's id, a one2many or many2many takes a list of commands (such as `[[6, 0, [7, 9]]]` to set the linked ids, `[[4, 7]]` to add one), a selection takes one of its keys, and dates and datetimes are UTC strings (`2026-12-31`, `2026-12-31 14:00:00`). Call `models.getFields` for the model's field names."
+          },
+          {
+            "key": "context",
+            "optional": true,
+            "type": "{}",
+            "description": "Values for the call's context, such as `{\"lang\": \"fr_FR\"}`, `{\"tz\": \"Europe/Brussels\"}` or `{\"active_test\": false}` to include archived records."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "number[]"
+      }
+    },
+    {
+      "path": "odoo.api.projects.deleteMany",
+      "shortPath": "projects.deleteMany",
+      "description": "Deletes the given projects (`project.project`) (`unlink`). Returns true. This cannot be undone; archiving (`updateMany` with `{\"active\": false}`) keeps the record where the model has `active`.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ids",
+            "optional": false,
+            "type": "number[]",
+            "description": "The ids of the projects."
+          },
+          {
+            "key": "context",
+            "optional": true,
+            "type": "{}",
+            "description": "Values for the call's context, such as `{\"lang\": \"fr_FR\"}`, `{\"tz\": \"Europe/Brussels\"}` or `{\"active_test\": false}` to include archived records."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "boolean"
+      }
+    },
+    {
+      "path": "odoo.api.projects.getMany",
+      "shortPath": "projects.getMany",
+      "description": "Reads the requested `fields` of the given projects (`project.project`) and returns their values, one object per record (`read`). An id that doesn't exist is left out of the result (seen live: Odoo answers `[]` for a missing id).",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ids",
+            "optional": false,
+            "type": "number[]",
+            "description": "The ids of the projects."
+          },
+          {
+            "key": "fields",
+            "optional": false,
+            "type": "string[]",
+            "description": "The field names to return. Without them Odoo returns every field the user can read (over 300 per record on employees and users, images included), so this plugin asks for them. Credential, government-id and share-link fields (`access_token`) are refused here; records.getMany reads them with approval."
+          },
+          {
+            "key": "context",
+            "optional": true,
+            "type": "{}",
+            "description": "Values for the call's context, such as `{\"lang\": \"fr_FR\"}`, `{\"tz\": \"Europe/Brussels\"}` or `{\"active_test\": false}` to include archived records."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: number | null }[]"
+      }
+    },
+    {
+      "path": "odoo.api.projects.list",
+      "shortPath": "projects.list",
+      "description": "Searches the projects (`project.project`) that match `domain` and reads the requested `fields` of each, in one transaction (`search_read`). Returns one object per record. A `domain` or `order` that names a credential, government id or share-link field is refused: on this model, and on any linked model through dotted paths or `any` (records.list and records.count read them with approval).",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "domain",
+            "optional": true,
+            "type": "(& | | | ! | JsonValue[])[]",
+            "description": "A search domain (Odoo ORM docs, \"Search domains\"): a list of conditions `[field, operator, value]`, joined by \"and\" unless a prefix operator `&` (and), `|` (or) or `!` (not) comes first. Operators: `=`, `!=`, `>`, `>=`, `<`, `<=`, `=?`, `=like`, `like`, `not like`, `ilike`, `not ilike`, `=ilike`, `in`, `not in`, `child_of`, `parent_of`, `any`, `not any`. A field can follow many2one links with dots (`partner_id.country_id.code`). An empty list matches every record."
+          },
+          {
+            "key": "fields",
+            "optional": false,
+            "type": "string[]",
+            "description": "The field names to return. Without them Odoo returns every field the user can read (over 300 per record on employees and users, images included), so this plugin asks for them. Credential, government-id and share-link fields (`access_token`) are refused here; records.getMany reads them with approval."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Maximum number of records to return (Odoo's default: all)."
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number",
+            "description": "Number of records to skip."
+          },
+          {
+            "key": "order",
+            "optional": true,
+            "type": "string",
+            "description": "Sort string, such as `name asc, id desc`."
+          },
+          {
+            "key": "context",
+            "optional": true,
+            "type": "{}",
+            "description": "Values for the call's context, such as `{\"lang\": \"fr_FR\"}`, `{\"tz\": \"Europe/Brussels\"}` or `{\"active_test\": false}` to include archived records."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: number | null }[]"
+      }
+    },
+    {
+      "path": "odoo.api.projects.updateMany",
+      "shortPath": "projects.updateMany",
+      "description": "Updates all the given projects (`project.project`) with the same `vals` (`write`). Returns true. Setting `user_id` (the project manager) to another user makes Odoo notify that user by email or in Odoo (seen live). Odoo keeps the end date (`date`) only with a start date (`date_start`): written alone it stays empty (seen live), so set both.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ids",
+            "optional": false,
+            "type": "number[]",
+            "description": "The ids of the projects."
+          },
+          {
+            "key": "vals",
+            "optional": false,
+            "type": "{}"
+          },
+          {
+            "key": "context",
+            "optional": true,
+            "type": "{}",
+            "description": "Values for the call's context, such as `{\"lang\": \"fr_FR\"}`, `{\"tz\": \"Europe/Brussels\"}` or `{\"active_test\": false}` to include archived records."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "boolean"
+      }
+    },
+    {
+      "path": "odoo.api.purchaseOrders.cancelMany",
+      "shortPath": "purchaseOrders.cancelMany",
+      "description": "Cancels the given requests for quotation or purchase orders (`button_cancel`, the Cancel button). Odoo deletes a purchase order only once it is cancelled (seen live: deleting a draft answered 422 \"In order to delete a purchase order, you must cancel it first.\"). Odoo answers null.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ids",
+            "optional": false,
+            "type": "number[]",
+            "description": "The ids of the purchase orders."
+          },
+          {
+            "key": "context",
+            "optional": true,
+            "type": "{}",
+            "description": "Values for the call's context, such as `{\"lang\": \"fr_FR\"}`, `{\"tz\": \"Europe/Brussels\"}` or `{\"active_test\": false}` to include archived records."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "odoo.api.purchaseOrders.count",
+      "shortPath": "purchaseOrders.count",
+      "description": "Returns the number of requests for quotation and purchase orders (`purchase.order`) matching `domain` (`search_count`); an empty list counts every record. A `domain` or `order` that names a credential, government id or share-link field is refused: on this model, and on any linked model through dotted paths or `any` (records.list and records.count read them with approval).",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "domain",
+            "optional": false,
+            "type": "(& | | | ! | JsonValue[])[]",
+            "description": "A search domain (Odoo ORM docs, \"Search domains\"): a list of conditions `[field, operator, value]`, joined by \"and\" unless a prefix operator `&` (and), `|` (or) or `!` (not) comes first. Operators: `=`, `!=`, `>`, `>=`, `<`, `<=`, `=?`, `=like`, `like`, `not like`, `ilike`, `not ilike`, `=ilike`, `in`, `not in`, `child_of`, `parent_of`, `any`, `not any`. A field can follow many2one links with dots (`partner_id.country_id.code`). An empty list matches every record."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Stop counting at this many records."
+          },
+          {
+            "key": "context",
+            "optional": true,
+            "type": "{}",
+            "description": "Values for the call's context, such as `{\"lang\": \"fr_FR\"}`, `{\"tz\": \"Europe/Brussels\"}` or `{\"active_test\": false}` to include archived records."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "number"
+      }
+    },
+    {
+      "path": "odoo.api.purchaseOrders.createMany",
+      "shortPath": "purchaseOrders.createMany",
+      "description": "Creates new requests for quotation and purchase orders (`purchase.order`) from `vals_list`, one object per record; fields left out take Odoo's defaults (`create`). Returns the new ids in order. Setting `user_id` (the buyer) to another user makes Odoo notify that user by email or in Odoo (seen live).",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "vals_list",
+            "optional": false,
+            "type": "{}[]",
+            "description": "One object per record to create, mapping field names to values (Odoo ORM docs, `write()`): a many2one takes the linked record's id, a one2many or many2many takes a list of commands (such as `[[6, 0, [7, 9]]]` to set the linked ids, `[[4, 7]]` to add one), a selection takes one of its keys, and dates and datetimes are UTC strings (`2026-12-31`, `2026-12-31 14:00:00`). Call `models.getFields` for the model's field names."
+          },
+          {
+            "key": "context",
+            "optional": true,
+            "type": "{}",
+            "description": "Values for the call's context, such as `{\"lang\": \"fr_FR\"}`, `{\"tz\": \"Europe/Brussels\"}` or `{\"active_test\": false}` to include archived records."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "number[]"
+      }
+    },
+    {
+      "path": "odoo.api.purchaseOrders.deleteMany",
+      "shortPath": "purchaseOrders.deleteMany",
+      "description": "Deletes the given requests for quotation and purchase orders (`purchase.order`) (`unlink`). Returns true. This cannot be undone; archiving (`updateMany` with `{\"active\": false}`) keeps the record where the model has `active`. Cancel the order first with purchaseOrders.cancelMany (seen live: 422 \"In order to delete a purchase order, you must cancel it first.\").",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ids",
+            "optional": false,
+            "type": "number[]",
+            "description": "The ids of the requests for quotation and purchase orders."
+          },
+          {
+            "key": "context",
+            "optional": true,
+            "type": "{}",
+            "description": "Values for the call's context, such as `{\"lang\": \"fr_FR\"}`, `{\"tz\": \"Europe/Brussels\"}` or `{\"active_test\": false}` to include archived records."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "boolean"
+      }
+    },
+    {
+      "path": "odoo.api.purchaseOrders.getMany",
+      "shortPath": "purchaseOrders.getMany",
+      "description": "Reads the requested `fields` of the given requests for quotation and purchase orders (`purchase.order`) and returns their values, one object per record (`read`). An id that doesn't exist is left out of the result (seen live: Odoo answers `[]` for a missing id).",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ids",
+            "optional": false,
+            "type": "number[]",
+            "description": "The ids of the requests for quotation and purchase orders."
+          },
+          {
+            "key": "fields",
+            "optional": false,
+            "type": "string[]",
+            "description": "The field names to return. Without them Odoo returns every field the user can read (over 300 per record on employees and users, images included), so this plugin asks for them. Credential, government-id and share-link fields (`access_token`) are refused here; records.getMany reads them with approval."
+          },
+          {
+            "key": "context",
+            "optional": true,
+            "type": "{}",
+            "description": "Values for the call's context, such as `{\"lang\": \"fr_FR\"}`, `{\"tz\": \"Europe/Brussels\"}` or `{\"active_test\": false}` to include archived records."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: number | null }[]"
+      }
+    },
+    {
+      "path": "odoo.api.purchaseOrders.list",
+      "shortPath": "purchaseOrders.list",
+      "description": "Searches the requests for quotation and purchase orders (`purchase.order`) that match `domain` and reads the requested `fields` of each, in one transaction (`search_read`). Returns one object per record. A `domain` or `order` that names a credential, government id or share-link field is refused: on this model, and on any linked model through dotted paths or `any` (records.list and records.count read them with approval).",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "domain",
+            "optional": true,
+            "type": "(& | | | ! | JsonValue[])[]",
+            "description": "A search domain (Odoo ORM docs, \"Search domains\"): a list of conditions `[field, operator, value]`, joined by \"and\" unless a prefix operator `&` (and), `|` (or) or `!` (not) comes first. Operators: `=`, `!=`, `>`, `>=`, `<`, `<=`, `=?`, `=like`, `like`, `not like`, `ilike`, `not ilike`, `=ilike`, `in`, `not in`, `child_of`, `parent_of`, `any`, `not any`. A field can follow many2one links with dots (`partner_id.country_id.code`). An empty list matches every record."
+          },
+          {
+            "key": "fields",
+            "optional": false,
+            "type": "string[]",
+            "description": "The field names to return. Without them Odoo returns every field the user can read (over 300 per record on employees and users, images included), so this plugin asks for them. Credential, government-id and share-link fields (`access_token`) are refused here; records.getMany reads them with approval."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Maximum number of records to return (Odoo's default: all)."
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number",
+            "description": "Number of records to skip."
+          },
+          {
+            "key": "order",
+            "optional": true,
+            "type": "string",
+            "description": "Sort string, such as `name asc, id desc`."
+          },
+          {
+            "key": "context",
+            "optional": true,
+            "type": "{}",
+            "description": "Values for the call's context, such as `{\"lang\": \"fr_FR\"}`, `{\"tz\": \"Europe/Brussels\"}` or `{\"active_test\": false}` to include archived records."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: number | null }[]"
+      }
+    },
+    {
+      "path": "odoo.api.purchaseOrders.updateMany",
+      "shortPath": "purchaseOrders.updateMany",
+      "description": "Updates all the given requests for quotation and purchase orders (`purchase.order`) with the same `vals` (`write`). Returns true. Setting `user_id` (the buyer) to another user makes Odoo notify that user by email or in Odoo (seen live).",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ids",
+            "optional": false,
+            "type": "number[]",
+            "description": "The ids of the requests for quotation and purchase orders."
+          },
+          {
+            "key": "vals",
+            "optional": false,
+            "type": "{}"
+          },
+          {
+            "key": "context",
+            "optional": true,
+            "type": "{}",
+            "description": "Values for the call's context, such as `{\"lang\": \"fr_FR\"}`, `{\"tz\": \"Europe/Brussels\"}` or `{\"active_test\": false}` to include archived records."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "boolean"
+      }
+    },
+    {
+      "path": "odoo.api.records.count",
+      "shortPath": "records.count",
+      "description": "Returns the number of records of `model` matching `domain` (`search_count`); an empty list counts every record. Needs approval: the domain can name any field of any model, so repeated counts can read a stored credential one character at a time.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "model",
+            "optional": false,
+            "type": "string",
+            "description": "The technical model name, such as `res.partner`, `sale.order` or a custom `x_vendor_ledger` (models.list lists them)."
+          },
+          {
+            "key": "domain",
+            "optional": false,
+            "type": "(& | | | ! | JsonValue[])[]",
+            "description": "A search domain (Odoo ORM docs, \"Search domains\"): a list of conditions `[field, operator, value]`, joined by \"and\" unless a prefix operator `&` (and), `|` (or) or `!` (not) comes first. Operators: `=`, `!=`, `>`, `>=`, `<`, `<=`, `=?`, `=like`, `like`, `not like`, `ilike`, `not ilike`, `=ilike`, `in`, `not in`, `child_of`, `parent_of`, `any`, `not any`. A field can follow many2one links with dots (`partner_id.country_id.code`). An empty list matches every record."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Stop counting at this many records."
+          },
+          {
+            "key": "context",
+            "optional": true,
+            "type": "{}",
+            "description": "Values for the call's context, such as `{\"lang\": \"fr_FR\"}`, `{\"tz\": \"Europe/Brussels\"}` or `{\"active_test\": false}` to include archived records."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "number"
+      }
+    },
+    {
+      "path": "odoo.api.records.createMany",
+      "shortPath": "records.createMany",
+      "description": "Creates new records of `model` from `vals_list`, one object per record; fields left out take Odoo's defaults (`create`). Returns the new ids. Needs approval: a create on some models sends email, adds users or changes settings.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "model",
+            "optional": false,
+            "type": "string",
+            "description": "The technical model name, such as `res.partner`, `sale.order` or a custom `x_vendor_ledger` (models.list lists them)."
+          },
+          {
+            "key": "vals_list",
+            "optional": false,
+            "type": "{}[]",
+            "description": "One object per record to create, mapping field names to values (Odoo ORM docs, `write()`): a many2one takes the linked record's id, a one2many or many2many takes a list of commands (such as `[[6, 0, [7, 9]]]` to set the linked ids, `[[4, 7]]` to add one), a selection takes one of its keys, and dates and datetimes are UTC strings (`2026-12-31`, `2026-12-31 14:00:00`). Call `models.getFields` for the model's field names."
+          },
+          {
+            "key": "context",
+            "optional": true,
+            "type": "{}",
+            "description": "Values for the call's context, such as `{\"lang\": \"fr_FR\"}`, `{\"tz\": \"Europe/Brussels\"}` or `{\"active_test\": false}` to include archived records."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "number[]"
+      }
+    },
+    {
+      "path": "odoo.api.records.deleteMany",
+      "shortPath": "records.deleteMany",
+      "description": "Deletes the given records of `model` (`unlink`). Returns true. This cannot be undone.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "model",
+            "optional": false,
+            "type": "string",
+            "description": "The technical model name, such as `res.partner`, `sale.order` or a custom `x_vendor_ledger` (models.list lists them)."
+          },
+          {
+            "key": "ids",
+            "optional": false,
+            "type": "number[]",
+            "description": "The ids of the records."
+          },
+          {
+            "key": "context",
+            "optional": true,
+            "type": "{}",
+            "description": "Values for the call's context, such as `{\"lang\": \"fr_FR\"}`, `{\"tz\": \"Europe/Brussels\"}` or `{\"active_test\": false}` to include archived records."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "boolean"
+      }
+    },
+    {
+      "path": "odoo.api.records.getMany",
+      "shortPath": "records.getMany",
+      "description": "Reads the requested `fields` of the given records of `model` (`read`), one object per record. An id that doesn't exist is left out (seen live). Works on any model and field the user can read, including stored credentials, which is why it needs approval.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "model",
+            "optional": false,
+            "type": "string",
+            "description": "The technical model name, such as `res.partner`, `sale.order` or a custom `x_vendor_ledger` (models.list lists them)."
+          },
+          {
+            "key": "ids",
+            "optional": false,
+            "type": "number[]",
+            "description": "The ids of the records."
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "string[]",
+            "description": "The field names to return; without them Odoo returns every field the user can read."
+          },
+          {
+            "key": "context",
+            "optional": true,
+            "type": "{}",
+            "description": "Values for the call's context, such as `{\"lang\": \"fr_FR\"}`, `{\"tz\": \"Europe/Brussels\"}` or `{\"active_test\": false}` to include archived records."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: number | null }[]"
+      }
+    },
+    {
+      "path": "odoo.api.records.list",
+      "shortPath": "records.list",
+      "description": "Searches the records of `model` that match `domain` and reads the requested `fields` of each, in one transaction (`search_read`). Works on any model the user can read, including settings and stored credentials, which is why it needs approval; the typed operations (contacts.list and the like) do not.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "model",
+            "optional": false,
+            "type": "string",
+            "description": "The technical model name, such as `res.partner`, `sale.order` or a custom `x_vendor_ledger` (models.list lists them)."
+          },
+          {
+            "key": "domain",
+            "optional": true,
+            "type": "(& | | | ! | JsonValue[])[]",
+            "description": "A search domain (Odoo ORM docs, \"Search domains\"): a list of conditions `[field, operator, value]`, joined by \"and\" unless a prefix operator `&` (and), `|` (or) or `!` (not) comes first. Operators: `=`, `!=`, `>`, `>=`, `<`, `<=`, `=?`, `=like`, `like`, `not like`, `ilike`, `not ilike`, `=ilike`, `in`, `not in`, `child_of`, `parent_of`, `any`, `not any`. A field can follow many2one links with dots (`partner_id.country_id.code`). An empty list matches every record."
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "string[]",
+            "description": "The field names to return; without them Odoo returns every field the user can read."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Maximum number of records to return (Odoo's default: all)."
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number",
+            "description": "Number of records to skip."
+          },
+          {
+            "key": "order",
+            "optional": true,
+            "type": "string",
+            "description": "Sort string, such as `name asc, id desc`."
+          },
+          {
+            "key": "context",
+            "optional": true,
+            "type": "{}",
+            "description": "Values for the call's context, such as `{\"lang\": \"fr_FR\"}`, `{\"tz\": \"Europe/Brussels\"}` or `{\"active_test\": false}` to include archived records."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: number | null }[]"
+      }
+    },
+    {
+      "path": "odoo.api.records.search",
+      "shortPath": "records.search",
+      "description": "Returns the ids of the records of `model` that satisfy `domain`, at most `limit` (`search`). Needs approval: the domain can name any field of any model, so repeated searches can read a stored credential one character at a time.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "model",
+            "optional": false,
+            "type": "string",
+            "description": "The technical model name, such as `res.partner`, `sale.order` or a custom `x_vendor_ledger` (models.list lists them)."
+          },
+          {
+            "key": "domain",
+            "optional": false,
+            "type": "(& | | | ! | JsonValue[])[]",
+            "description": "A search domain (Odoo ORM docs, \"Search domains\"): a list of conditions `[field, operator, value]`, joined by \"and\" unless a prefix operator `&` (and), `|` (or) or `!` (not) comes first. Operators: `=`, `!=`, `>`, `>=`, `<`, `<=`, `=?`, `=like`, `like`, `not like`, `ilike`, `not ilike`, `=ilike`, `in`, `not in`, `child_of`, `parent_of`, `any`, `not any`. A field can follow many2one links with dots (`partner_id.country_id.code`). An empty list matches every record."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Maximum number of records to return (Odoo's default: all)."
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number",
+            "description": "Number of records to skip."
+          },
+          {
+            "key": "order",
+            "optional": true,
+            "type": "string",
+            "description": "Sort string, such as `name asc, id desc`."
+          },
+          {
+            "key": "context",
+            "optional": true,
+            "type": "{}",
+            "description": "Values for the call's context, such as `{\"lang\": \"fr_FR\"}`, `{\"tz\": \"Europe/Brussels\"}` or `{\"active_test\": false}` to include archived records."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "number[]"
+      }
+    },
+    {
+      "path": "odoo.api.records.updateMany",
+      "shortPath": "records.updateMany",
+      "description": "Updates all the given records of `model` with the same `vals` (`write`). Returns true. Needs approval: a write on some models sends email, grants access or changes settings.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "model",
+            "optional": false,
+            "type": "string",
+            "description": "The technical model name, such as `res.partner`, `sale.order` or a custom `x_vendor_ledger` (models.list lists them)."
+          },
+          {
+            "key": "ids",
+            "optional": false,
+            "type": "number[]",
+            "description": "The ids of the records."
+          },
+          {
+            "key": "vals",
+            "optional": false,
+            "type": "{}"
+          },
+          {
+            "key": "context",
+            "optional": true,
+            "type": "{}",
+            "description": "Values for the call's context, such as `{\"lang\": \"fr_FR\"}`, `{\"tz\": \"Europe/Brussels\"}` or `{\"active_test\": false}` to include archived records."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "boolean"
+      }
+    },
+    {
+      "path": "odoo.api.saleOrders.count",
+      "shortPath": "saleOrders.count",
+      "description": "Returns the number of quotations and sales orders (`sale.order`) matching `domain` (`search_count`); an empty list counts every record. A `domain` or `order` that names a credential, government id or share-link field is refused: on this model, and on any linked model through dotted paths or `any` (records.list and records.count read them with approval).",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "domain",
+            "optional": false,
+            "type": "(& | | | ! | JsonValue[])[]",
+            "description": "A search domain (Odoo ORM docs, \"Search domains\"): a list of conditions `[field, operator, value]`, joined by \"and\" unless a prefix operator `&` (and), `|` (or) or `!` (not) comes first. Operators: `=`, `!=`, `>`, `>=`, `<`, `<=`, `=?`, `=like`, `like`, `not like`, `ilike`, `not ilike`, `=ilike`, `in`, `not in`, `child_of`, `parent_of`, `any`, `not any`. A field can follow many2one links with dots (`partner_id.country_id.code`). An empty list matches every record."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Stop counting at this many records."
+          },
+          {
+            "key": "context",
+            "optional": true,
+            "type": "{}",
+            "description": "Values for the call's context, such as `{\"lang\": \"fr_FR\"}`, `{\"tz\": \"Europe/Brussels\"}` or `{\"active_test\": false}` to include archived records."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "number"
+      }
+    },
+    {
+      "path": "odoo.api.saleOrders.createMany",
+      "shortPath": "saleOrders.createMany",
+      "description": "Creates new quotations and sales orders (`sale.order`) from `vals_list`, one object per record; fields left out take Odoo's defaults (`create`). Returns the new ids in order. Setting `user_id` (the salesperson) to another user makes Odoo notify that user by email or in Odoo (seen live).",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "vals_list",
+            "optional": false,
+            "type": "{}[]",
+            "description": "One object per record to create, mapping field names to values (Odoo ORM docs, `write()`): a many2one takes the linked record's id, a one2many or many2many takes a list of commands (such as `[[6, 0, [7, 9]]]` to set the linked ids, `[[4, 7]]` to add one), a selection takes one of its keys, and dates and datetimes are UTC strings (`2026-12-31`, `2026-12-31 14:00:00`). Call `models.getFields` for the model's field names."
+          },
+          {
+            "key": "context",
+            "optional": true,
+            "type": "{}",
+            "description": "Values for the call's context, such as `{\"lang\": \"fr_FR\"}`, `{\"tz\": \"Europe/Brussels\"}` or `{\"active_test\": false}` to include archived records."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "number[]"
+      }
+    },
+    {
+      "path": "odoo.api.saleOrders.deleteMany",
+      "shortPath": "saleOrders.deleteMany",
+      "description": "Deletes the given quotations and sales orders (`sale.order`) (`unlink`). Returns true. This cannot be undone; archiving (`updateMany` with `{\"active\": false}`) keeps the record where the model has `active`. Odoo deletes quotations; a sent quotation or confirmed order must be cancelled in Odoo first.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ids",
+            "optional": false,
+            "type": "number[]",
+            "description": "The ids of the quotations and sales orders."
+          },
+          {
+            "key": "context",
+            "optional": true,
+            "type": "{}",
+            "description": "Values for the call's context, such as `{\"lang\": \"fr_FR\"}`, `{\"tz\": \"Europe/Brussels\"}` or `{\"active_test\": false}` to include archived records."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "boolean"
+      }
+    },
+    {
+      "path": "odoo.api.saleOrders.getMany",
+      "shortPath": "saleOrders.getMany",
+      "description": "Reads the requested `fields` of the given quotations and sales orders (`sale.order`) and returns their values, one object per record (`read`). An id that doesn't exist is left out of the result (seen live: Odoo answers `[]` for a missing id).",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ids",
+            "optional": false,
+            "type": "number[]",
+            "description": "The ids of the quotations and sales orders."
+          },
+          {
+            "key": "fields",
+            "optional": false,
+            "type": "string[]",
+            "description": "The field names to return. Without them Odoo returns every field the user can read (over 300 per record on employees and users, images included), so this plugin asks for them. Credential, government-id and share-link fields (`access_token`) are refused here; records.getMany reads them with approval."
+          },
+          {
+            "key": "context",
+            "optional": true,
+            "type": "{}",
+            "description": "Values for the call's context, such as `{\"lang\": \"fr_FR\"}`, `{\"tz\": \"Europe/Brussels\"}` or `{\"active_test\": false}` to include archived records."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: number | null }[]"
+      }
+    },
+    {
+      "path": "odoo.api.saleOrders.list",
+      "shortPath": "saleOrders.list",
+      "description": "Searches the quotations and sales orders (`sale.order`) that match `domain` and reads the requested `fields` of each, in one transaction (`search_read`). Returns one object per record. A `domain` or `order` that names a credential, government id or share-link field is refused: on this model, and on any linked model through dotted paths or `any` (records.list and records.count read them with approval).",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "domain",
+            "optional": true,
+            "type": "(& | | | ! | JsonValue[])[]",
+            "description": "A search domain (Odoo ORM docs, \"Search domains\"): a list of conditions `[field, operator, value]`, joined by \"and\" unless a prefix operator `&` (and), `|` (or) or `!` (not) comes first. Operators: `=`, `!=`, `>`, `>=`, `<`, `<=`, `=?`, `=like`, `like`, `not like`, `ilike`, `not ilike`, `=ilike`, `in`, `not in`, `child_of`, `parent_of`, `any`, `not any`. A field can follow many2one links with dots (`partner_id.country_id.code`). An empty list matches every record."
+          },
+          {
+            "key": "fields",
+            "optional": false,
+            "type": "string[]",
+            "description": "The field names to return. Without them Odoo returns every field the user can read (over 300 per record on employees and users, images included), so this plugin asks for them. Credential, government-id and share-link fields (`access_token`) are refused here; records.getMany reads them with approval."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Maximum number of records to return (Odoo's default: all)."
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number",
+            "description": "Number of records to skip."
+          },
+          {
+            "key": "order",
+            "optional": true,
+            "type": "string",
+            "description": "Sort string, such as `name asc, id desc`."
+          },
+          {
+            "key": "context",
+            "optional": true,
+            "type": "{}",
+            "description": "Values for the call's context, such as `{\"lang\": \"fr_FR\"}`, `{\"tz\": \"Europe/Brussels\"}` or `{\"active_test\": false}` to include archived records."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: number | null }[]"
+      }
+    },
+    {
+      "path": "odoo.api.saleOrders.updateMany",
+      "shortPath": "saleOrders.updateMany",
+      "description": "Updates all the given quotations and sales orders (`sale.order`) with the same `vals` (`write`). Returns true. Setting `user_id` (the salesperson) to another user makes Odoo notify that user by email or in Odoo (seen live).",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ids",
+            "optional": false,
+            "type": "number[]",
+            "description": "The ids of the quotations and sales orders."
+          },
+          {
+            "key": "vals",
+            "optional": false,
+            "type": "{}"
+          },
+          {
+            "key": "context",
+            "optional": true,
+            "type": "{}",
+            "description": "Values for the call's context, such as `{\"lang\": \"fr_FR\"}`, `{\"tz\": \"Europe/Brussels\"}` or `{\"active_test\": false}` to include archived records."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "boolean"
+      }
+    },
+    {
+      "path": "odoo.api.tasks.count",
+      "shortPath": "tasks.count",
+      "description": "Returns the number of project tasks (`project.task`) matching `domain` (`search_count`); an empty list counts every record. A `domain` or `order` that names a credential, government id or share-link field is refused: on this model, and on any linked model through dotted paths or `any` (records.list and records.count read them with approval).",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "domain",
+            "optional": false,
+            "type": "(& | | | ! | JsonValue[])[]",
+            "description": "A search domain (Odoo ORM docs, \"Search domains\"): a list of conditions `[field, operator, value]`, joined by \"and\" unless a prefix operator `&` (and), `|` (or) or `!` (not) comes first. Operators: `=`, `!=`, `>`, `>=`, `<`, `<=`, `=?`, `=like`, `like`, `not like`, `ilike`, `not ilike`, `=ilike`, `in`, `not in`, `child_of`, `parent_of`, `any`, `not any`. A field can follow many2one links with dots (`partner_id.country_id.code`). An empty list matches every record."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Stop counting at this many records."
+          },
+          {
+            "key": "context",
+            "optional": true,
+            "type": "{}",
+            "description": "Values for the call's context, such as `{\"lang\": \"fr_FR\"}`, `{\"tz\": \"Europe/Brussels\"}` or `{\"active_test\": false}` to include archived records."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "number"
+      }
+    },
+    {
+      "path": "odoo.api.tasks.createMany",
+      "shortPath": "tasks.createMany",
+      "description": "Creates new project tasks (`project.task`) from `vals_list`, one object per record; fields left out take Odoo's defaults (`create`). Returns the new ids in order. Assigning `user_ids` makes Odoo notify each assignee by email or in Odoo (seen live).",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "vals_list",
+            "optional": false,
+            "type": "{}[]",
+            "description": "One object per record to create, mapping field names to values (Odoo ORM docs, `write()`): a many2one takes the linked record's id, a one2many or many2many takes a list of commands (such as `[[6, 0, [7, 9]]]` to set the linked ids, `[[4, 7]]` to add one), a selection takes one of its keys, and dates and datetimes are UTC strings (`2026-12-31`, `2026-12-31 14:00:00`). Call `models.getFields` for the model's field names."
+          },
+          {
+            "key": "context",
+            "optional": true,
+            "type": "{}",
+            "description": "Values for the call's context, such as `{\"lang\": \"fr_FR\"}`, `{\"tz\": \"Europe/Brussels\"}` or `{\"active_test\": false}` to include archived records."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "number[]"
+      }
+    },
+    {
+      "path": "odoo.api.tasks.deleteMany",
+      "shortPath": "tasks.deleteMany",
+      "description": "Deletes the given project tasks (`project.task`) (`unlink`). Returns true. This cannot be undone; archiving (`updateMany` with `{\"active\": false}`) keeps the record where the model has `active`.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ids",
+            "optional": false,
+            "type": "number[]",
+            "description": "The ids of the project tasks."
+          },
+          {
+            "key": "context",
+            "optional": true,
+            "type": "{}",
+            "description": "Values for the call's context, such as `{\"lang\": \"fr_FR\"}`, `{\"tz\": \"Europe/Brussels\"}` or `{\"active_test\": false}` to include archived records."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "boolean"
+      }
+    },
+    {
+      "path": "odoo.api.tasks.getMany",
+      "shortPath": "tasks.getMany",
+      "description": "Reads the requested `fields` of the given project tasks (`project.task`) and returns their values, one object per record (`read`). An id that doesn't exist is left out of the result (seen live: Odoo answers `[]` for a missing id).",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ids",
+            "optional": false,
+            "type": "number[]",
+            "description": "The ids of the project tasks."
+          },
+          {
+            "key": "fields",
+            "optional": false,
+            "type": "string[]",
+            "description": "The field names to return. Without them Odoo returns every field the user can read (over 300 per record on employees and users, images included), so this plugin asks for them. Credential, government-id and share-link fields (`access_token`) are refused here; records.getMany reads them with approval."
+          },
+          {
+            "key": "context",
+            "optional": true,
+            "type": "{}",
+            "description": "Values for the call's context, such as `{\"lang\": \"fr_FR\"}`, `{\"tz\": \"Europe/Brussels\"}` or `{\"active_test\": false}` to include archived records."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: number | null }[]"
+      }
+    },
+    {
+      "path": "odoo.api.tasks.list",
+      "shortPath": "tasks.list",
+      "description": "Searches the project tasks (`project.task`) that match `domain` and reads the requested `fields` of each, in one transaction (`search_read`). Returns one object per record. A `domain` or `order` that names a credential, government id or share-link field is refused: on this model, and on any linked model through dotted paths or `any` (records.list and records.count read them with approval).",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "domain",
+            "optional": true,
+            "type": "(& | | | ! | JsonValue[])[]",
+            "description": "A search domain (Odoo ORM docs, \"Search domains\"): a list of conditions `[field, operator, value]`, joined by \"and\" unless a prefix operator `&` (and), `|` (or) or `!` (not) comes first. Operators: `=`, `!=`, `>`, `>=`, `<`, `<=`, `=?`, `=like`, `like`, `not like`, `ilike`, `not ilike`, `=ilike`, `in`, `not in`, `child_of`, `parent_of`, `any`, `not any`. A field can follow many2one links with dots (`partner_id.country_id.code`). An empty list matches every record."
+          },
+          {
+            "key": "fields",
+            "optional": false,
+            "type": "string[]",
+            "description": "The field names to return. Without them Odoo returns every field the user can read (over 300 per record on employees and users, images included), so this plugin asks for them. Credential, government-id and share-link fields (`access_token`) are refused here; records.getMany reads them with approval."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Maximum number of records to return (Odoo's default: all)."
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number",
+            "description": "Number of records to skip."
+          },
+          {
+            "key": "order",
+            "optional": true,
+            "type": "string",
+            "description": "Sort string, such as `name asc, id desc`."
+          },
+          {
+            "key": "context",
+            "optional": true,
+            "type": "{}",
+            "description": "Values for the call's context, such as `{\"lang\": \"fr_FR\"}`, `{\"tz\": \"Europe/Brussels\"}` or `{\"active_test\": false}` to include archived records."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: number | null }[]"
+      }
+    },
+    {
+      "path": "odoo.api.tasks.updateMany",
+      "shortPath": "tasks.updateMany",
+      "description": "Updates all the given project tasks (`project.task`) with the same `vals` (`write`). Returns true. Assigning `user_ids` makes Odoo notify each assignee by email or in Odoo (seen live).",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ids",
+            "optional": false,
+            "type": "number[]",
+            "description": "The ids of the project tasks."
+          },
+          {
+            "key": "vals",
+            "optional": false,
+            "type": "{}"
+          },
+          {
+            "key": "context",
+            "optional": true,
+            "type": "{}",
+            "description": "Values for the call's context, such as `{\"lang\": \"fr_FR\"}`, `{\"tz\": \"Europe/Brussels\"}` or `{\"active_test\": false}` to include archived records."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "boolean"
+      }
+    },
+    {
+      "path": "odoo.api.users.count",
+      "shortPath": "users.count",
+      "description": "Returns the number of users (`res.users`) matching `domain` (`search_count`); an empty list counts every record. A `domain` or `order` that names a credential, government id or share-link field is refused: on this model, and on any linked model through dotted paths or `any` (records.list and records.count read them with approval).",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "domain",
+            "optional": false,
+            "type": "(& | | | ! | JsonValue[])[]",
+            "description": "A search domain (Odoo ORM docs, \"Search domains\"): a list of conditions `[field, operator, value]`, joined by \"and\" unless a prefix operator `&` (and), `|` (or) or `!` (not) comes first. Operators: `=`, `!=`, `>`, `>=`, `<`, `<=`, `=?`, `=like`, `like`, `not like`, `ilike`, `not ilike`, `=ilike`, `in`, `not in`, `child_of`, `parent_of`, `any`, `not any`. A field can follow many2one links with dots (`partner_id.country_id.code`). An empty list matches every record."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Stop counting at this many records."
+          },
+          {
+            "key": "context",
+            "optional": true,
+            "type": "{}",
+            "description": "Values for the call's context, such as `{\"lang\": \"fr_FR\"}`, `{\"tz\": \"Europe/Brussels\"}` or `{\"active_test\": false}` to include archived records."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "number"
+      }
+    },
+    {
+      "path": "odoo.api.users.getMany",
+      "shortPath": "users.getMany",
+      "description": "Reads the requested `fields` of the given users (`res.users`) and returns their values, one object per record (`read`). An id that doesn't exist is left out of the result (seen live: Odoo answers `[]` for a missing id).",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ids",
+            "optional": false,
+            "type": "number[]",
+            "description": "The ids of the users."
+          },
+          {
+            "key": "fields",
+            "optional": false,
+            "type": "string[]",
+            "description": "The field names to return. Without them Odoo returns every field the user can read (over 300 per record on employees and users, images included), so this plugin asks for them. Credential, government-id and share-link fields (`pin`, `barcode`, `employee_token`, `hash_token`, `ocn_token`, `password`, `new_password`, `totp_secret`, `identification_id`, `passport_id`, `ssnid` and the like) are refused here; records.getMany reads them with approval."
+          },
+          {
+            "key": "context",
+            "optional": true,
+            "type": "{}",
+            "description": "Values for the call's context, such as `{\"lang\": \"fr_FR\"}`, `{\"tz\": \"Europe/Brussels\"}` or `{\"active_test\": false}` to include archived records."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: number | null }[]"
+      }
+    },
+    {
+      "path": "odoo.api.users.list",
+      "shortPath": "users.list",
+      "description": "Searches the users (`res.users`) that match `domain` and reads the requested `fields` of each, in one transaction (`search_read`). Returns one object per record. A `domain` or `order` that names a credential, government id or share-link field is refused: on this model, and on any linked model through dotted paths or `any` (records.list and records.count read them with approval).",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "domain",
+            "optional": true,
+            "type": "(& | | | ! | JsonValue[])[]",
+            "description": "A search domain (Odoo ORM docs, \"Search domains\"): a list of conditions `[field, operator, value]`, joined by \"and\" unless a prefix operator `&` (and), `|` (or) or `!` (not) comes first. Operators: `=`, `!=`, `>`, `>=`, `<`, `<=`, `=?`, `=like`, `like`, `not like`, `ilike`, `not ilike`, `=ilike`, `in`, `not in`, `child_of`, `parent_of`, `any`, `not any`. A field can follow many2one links with dots (`partner_id.country_id.code`). An empty list matches every record."
+          },
+          {
+            "key": "fields",
+            "optional": false,
+            "type": "string[]",
+            "description": "The field names to return. Without them Odoo returns every field the user can read (over 300 per record on employees and users, images included), so this plugin asks for them. Credential, government-id and share-link fields (`pin`, `barcode`, `employee_token`, `hash_token`, `ocn_token`, `password`, `new_password`, `totp_secret`, `identification_id`, `passport_id`, `ssnid` and the like) are refused here; records.getMany reads them with approval."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Maximum number of records to return (Odoo's default: all)."
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number",
+            "description": "Number of records to skip."
+          },
+          {
+            "key": "order",
+            "optional": true,
+            "type": "string",
+            "description": "Sort string, such as `name asc, id desc`."
+          },
+          {
+            "key": "context",
+            "optional": true,
+            "type": "{}",
+            "description": "Values for the call's context, such as `{\"lang\": \"fr_FR\"}`, `{\"tz\": \"Europe/Brussels\"}` or `{\"active_test\": false}` to include archived records."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: number | null }[]"
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": [],
+  "category": "crm"
+}

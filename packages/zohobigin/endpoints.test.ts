@@ -659,6 +659,9 @@ describe('zohobigin endpoints', () => {
 			},
 		);
 		expect(retry).toEqual({ maxRetries: 99 });
-		expect(customPlugin.authConfig?.api_key).toBeUndefined();
+		expect(Object.keys(customPlugin.authConfig ?? {})).toEqual([
+			'oauth_2',
+			'managed',
+		]);
 	});
 });

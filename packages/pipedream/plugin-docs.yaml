@@ -1,0 +1,164 @@
+# Display copy for the generated docs and the catalog, plus one call
+# example per operation. Generated with the plugin from Pipedream's OpenAPI spec;
+# docs-examples.test.ts parses every example with its input schema.
+displayName: Pipedream
+domain: pipedream.com
+category: developer
+description: "Connect your users' app accounts with Pipedream Connect, list apps, run prebuilt actions, deploy triggers, and send API requests through Pipedream's proxy with a user's account (69 operations)."
+recommendedAuth: api_key
+overviewNote: |
+  Calls use the workspace's OAuth client: create one in Pipedream (workspace settings > API > OAuth clients) and store its `client_id` and the client secret as `api_key`. The plugin exchanges them for a Bearer token at `https://api.pipedream.com/v1/oauth/token` (client credentials) and reuses it until two minutes before it expires. Pipedream Connect is cloud only.
+
+  Most operations act in one Connect project: pass its `project_id` (`proj_...`, from projects.list or the project settings). Each call names the project environment in `x-pd-environment`: `production`, unless the account stores `environment` as `development`.
+
+  End users are identified by your own `external_user_id`. Their connected accounts (`apn_...`) never come back with credentials through this plugin, and reads leave out webhook signing keys and prop values a component marks secret. The proxy operations send a request to an app's API with a user's connected account: pass the full `url`, and optionally `params`, `headers` and a JSON `body`.
+
+  Trigger events (`triggers.event`) are verified with the webhook's signing key (`x-pd-signature`, HMAC-SHA256 over the timestamp and the raw body, within five minutes). Set the project's webhook URL (projectEnvironment.updateWebhook) to your Corsair webhook endpoint with `?project_id=proj_...` added, store the project id as `project_id` and the signing key it returns as `webhook_signature` (used whole): deliveries go to the account that stored that project. Connection webhooks (`webhook_uri` on tokens.create) are not signed by Pipedream, so the plugin does not accept them.
+examples:
+  read:
+    path: accounts.list
+    title: List a user's connected accounts
+    args: {"project_id": "proj_BgsRyvp", "external_user_id": "user-abc-123"}
+  write:
+    path: actions.run
+    title: Run a prebuilt action
+    args: {"project_id": "proj_BgsRyvp", "id": "slack-send-message", "external_user_id": "user-abc-123", "configured_props": {"slack": {"authProvisionId": "apn_kVh9AoD"}, "conversation": "C0123456789", "text": "Deploy finished"}}
+apiExamples:
+  accounts.create:
+    args: {"project_id": "proj_BgsRyvp", "app_slug": "google_sheets", "cfmap_json": "{\"api_key\":\"sk-sheets-test\",\"base_url\":\"https://sheets.acme.com\"}", "connect_token": "ctok_b83d9e7f2c4a1d6e5f8a0b3c9d2e7f1a"}
+  accounts.delete:
+    args: {"project_id": "proj_BgsRyvp", "account_id": "apn_kVh9AoD"}
+  accounts.deleteByApp:
+    args: {"project_id": "proj_BgsRyvp", "app_id": "google_sheets"}
+  accounts.list:
+    args: {"project_id": "proj_BgsRyvp"}
+  accounts.listByExternalUser:
+    args: {"project_id": "proj_BgsRyvp", "external_user_id": "user-abc-123"}
+  accounts.retrieve:
+    args: {"project_id": "proj_BgsRyvp", "account_id": "apn_kVh9AoD"}
+  actions.configureProp:
+    args: {"project_id": "proj_BgsRyvp", "id": "slack-send-message", "external_user_id": "user-abc-123", "prop_name": "conversation"}
+  actions.list:
+    args: {"project_id": "proj_BgsRyvp"}
+  actions.reloadProps:
+    args: {"project_id": "proj_BgsRyvp", "id": "slack-send-message", "external_user_id": "user-abc-123"}
+  actions.retrieve:
+    args: {"project_id": "proj_BgsRyvp", "component_id": "slack-send-message"}
+  actions.run:
+    args: {"project_id": "proj_BgsRyvp", "id": "slack-send-message", "external_user_id": "user-abc-123", "configured_props": {"slack": {"authProvisionId": "apn_kVh9AoD"}, "conversation": "C0123456789", "text": "Deploy finished"}}
+  appCategories.list:
+    args: {}
+  appCategories.retrieve:
+    args: {"id": "appcat_Xg0k2c"}
+  appOverrides.create:
+    args: {"project_id": "proj_BgsRyvp", "app": "google_sheets", "name": "Sheets for EU tenants"}
+  appOverrides.delete:
+    args: {"project_id": "proj_BgsRyvp", "id": "ao_2mGx7b"}
+  appOverrides.list:
+    args: {"project_id": "proj_BgsRyvp"}
+  appOverrides.retrieve:
+    args: {"project_id": "proj_BgsRyvp", "id": "ao_2mGx7b"}
+  appOverrides.update:
+    args: {"project_id": "proj_BgsRyvp", "id": "ao_2mGx7b", "name": "Sheets for EU tenants (v2)"}
+  apps.facets:
+    args: {}
+  apps.list:
+    args: {}
+  apps.retrieve:
+    args: {"app_id": "google_sheets"}
+  components.configureProp:
+    args: {"project_id": "proj_BgsRyvp", "id": "slack-send-message", "external_user_id": "user-abc-123", "prop_name": "conversation"}
+  components.list:
+    args: {"project_id": "proj_BgsRyvp"}
+  components.reloadProps:
+    args: {"project_id": "proj_BgsRyvp", "id": "slack-send-message", "external_user_id": "user-abc-123"}
+  components.retrieve:
+    args: {"project_id": "proj_BgsRyvp", "component_id": "slack-send-message"}
+  deployedTriggers.delete:
+    args: {"project_id": "proj_BgsRyvp", "trigger_id": "dc_A2uJ5Xo", "external_user_id": "user-abc-123"}
+  deployedTriggers.list:
+    args: {"project_id": "proj_BgsRyvp", "external_user_id": "user-abc-123"}
+  deployedTriggers.listEvents:
+    args: {"project_id": "proj_BgsRyvp", "trigger_id": "dc_A2uJ5Xo", "external_user_id": "user-abc-123"}
+  deployedTriggers.listWebhooks:
+    args: {"project_id": "proj_BgsRyvp", "trigger_id": "dc_A2uJ5Xo", "external_user_id": "user-abc-123"}
+  deployedTriggers.listWorkflows:
+    args: {"project_id": "proj_BgsRyvp", "trigger_id": "dc_A2uJ5Xo", "external_user_id": "user-abc-123"}
+  deployedTriggers.regenerateWebhookSigningKey:
+    args: {"project_id": "proj_BgsRyvp", "trigger_id": "dc_A2uJ5Xo", "webhook_id": "hook_5nC3wXq", "external_user_id": "user-abc-123"}
+  deployedTriggers.resetWebhookDeliveryState:
+    args: {"project_id": "proj_BgsRyvp", "trigger_id": "dc_A2uJ5Xo", "webhook_id": "hook_5nC3wXq", "external_user_id": "user-abc-123"}
+  deployedTriggers.retrieve:
+    args: {"project_id": "proj_BgsRyvp", "trigger_id": "dc_A2uJ5Xo", "external_user_id": "user-abc-123"}
+  deployedTriggers.retrieveWebhook:
+    args: {"project_id": "proj_BgsRyvp", "trigger_id": "dc_A2uJ5Xo", "webhook_id": "hook_5nC3wXq", "external_user_id": "user-abc-123"}
+  deployedTriggers.update:
+    args: {"project_id": "proj_BgsRyvp", "trigger_id": "dc_A2uJ5Xo", "external_user_id": "user-abc-123", "name": "New rows in Q4 pipeline"}
+  deployedTriggers.updateWebhooks:
+    args: {"project_id": "proj_BgsRyvp", "trigger_id": "dc_A2uJ5Xo", "external_user_id": "user-abc-123", "webhook_urls": ["https://events.acme.com/pipedream"]}
+  deployedTriggers.updateWorkflows:
+    args: {"project_id": "proj_BgsRyvp", "trigger_id": "dc_A2uJ5Xo", "external_user_id": "user-abc-123", "workflow_ids": ["p_Kr8nAbC"]}
+  fileStash.downloadFile:
+    args: {"project_id": "proj_BgsRyvp", "s3_key": "stash/1a2b3c/report.csv"}
+  oauthApps.create:
+    args: {"project_id": "proj_BgsRyvp", "app": "google_sheets"}
+  oauthApps.delete:
+    args: {"project_id": "proj_BgsRyvp", "id": "oa_aPXiQd"}
+  oauthApps.list:
+    args: {"project_id": "proj_BgsRyvp"}
+  oauthApps.retrieve:
+    args: {"project_id": "proj_BgsRyvp", "id": "oa_aPXiQd"}
+  oauthApps.update:
+    args: {"project_id": "proj_BgsRyvp", "id": "oa_aPXiQd", "name": "Acme Google Sheets client"}
+  projectEnvironment.deleteWebhook:
+    args: {"project_id": "proj_BgsRyvp"}
+  projectEnvironment.regenerateWebhookSigningKey:
+    args: {"project_id": "proj_BgsRyvp"}
+  projectEnvironment.retrieveWebhook:
+    args: {"project_id": "proj_BgsRyvp"}
+  projectEnvironment.updateWebhook:
+    args: {"project_id": "proj_BgsRyvp", "url": "https://events.acme.com/pipedream"}
+  projects.create:
+    args: {"name": "Acme assistant"}
+  projects.delete:
+    args: {"project_id": "proj_BgsRyvp"}
+  projects.list:
+    args: {}
+  projects.retrieve:
+    args: {"project_id": "proj_BgsRyvp"}
+  projects.retrieveInfo:
+    args: {"project_id": "proj_BgsRyvp"}
+  projects.update:
+    args: {"project_id": "proj_BgsRyvp", "name": "Acme assistant (EU)"}
+  projects.updateLogo:
+    args: {"project_id": "proj_BgsRyvp", "logo": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=="}
+  proxy.delete:
+    args: {"project_id": "proj_BgsRyvp", "external_user_id": "user-abc-123", "account_id": "apn_kVh9AoD", "url": "https://api.github.com/repos/acme/web/issues/comments/1234567"}
+  proxy.get:
+    args: {"project_id": "proj_BgsRyvp", "external_user_id": "user-abc-123", "account_id": "apn_kVh9AoD", "url": "https://slack.com/api/conversations.list", "params": {"limit": "20"}}
+  proxy.patch:
+    args: {"project_id": "proj_BgsRyvp", "external_user_id": "user-abc-123", "account_id": "apn_kVh9AoD", "url": "https://api.notion.com/v1/pages/59833787-2cf9-4fdf-8782-e53db20768a5", "headers": {"Notion-Version": "2022-06-28"}, "body": {"archived": true}}
+  proxy.post:
+    args: {"project_id": "proj_BgsRyvp", "external_user_id": "user-abc-123", "account_id": "apn_kVh9AoD", "url": "https://slack.com/api/chat.postMessage", "body": {"channel": "C0123456789", "text": "Deploy finished"}}
+  proxy.put:
+    args: {"project_id": "proj_BgsRyvp", "external_user_id": "user-abc-123", "account_id": "apn_kVh9AoD", "url": "https://api.hubapi.com/crm/v3/objects/contacts/batch/upsert", "body": {"inputs": [{"id": "ops@acme.com", "idProperty": "email", "properties": {"lifecyclestage": "customer"}}]}}
+  tokens.create:
+    args: {"project_id": "proj_BgsRyvp", "external_user_id": "user-abc-123", "webhook_uri": "https://app.acme.com/pipedream/connected"}
+  tokens.validate:
+    args: {"ctok": "ctok_b83d9e7f2c4a1d6e5f8a0b3c9d2e7f1a"}
+  triggers.configureProp:
+    args: {"project_id": "proj_BgsRyvp", "id": "google_sheets-new-row-added", "external_user_id": "user-abc-123", "prop_name": "sheetId"}
+  triggers.deploy:
+    args: {"project_id": "proj_BgsRyvp", "id": "google_sheets-new-row-added", "external_user_id": "user-abc-123", "configured_props": {"googleSheets": {"authProvisionId": "apn_kVh9AoD"}, "sheetId": "1BxiMVs0XRA5nFMdKvBdBZjgmUUqptlbs74OgvE2upms"}, "webhook_url": "https://events.acme.com/pipedream"}
+  triggers.list:
+    args: {"project_id": "proj_BgsRyvp"}
+  triggers.reloadProps:
+    args: {"project_id": "proj_BgsRyvp", "id": "google_sheets-new-row-added", "external_user_id": "user-abc-123"}
+  triggers.retrieve:
+    args: {"project_id": "proj_BgsRyvp", "component_id": "slack-send-message"}
+  usage.list:
+    args: {"start_ts": 1764547200, "end_ts": 1765152000}
+  users.deleteExternalUser:
+    args: {"project_id": "proj_BgsRyvp", "external_user_id": "user-abc-123"}
+  users.list:
+    args: {"project_id": "proj_BgsRyvp"}

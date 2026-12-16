@@ -1,0 +1,152 @@
+displayName: Linq
+description: "Send Linq messages, manage chats and participants, inspect delivery, and configure webhook subscriptions."
+category: chat
+domain: linqapp.com
+recommendedAuth: api_key
+overviewNote: |
+  Use a Linq Partner API v3 token for the iMessage channel. [Linq API reference](https://docs.linqapp.com/channel/imessage/). Set your subscription URL query to `version=2026-02-03`. Save the original whsec_ secret. Forward webhook-id, webhook-signature and webhook-timestamp unchanged. Deduplicate on event_id. [Signing and delivery](https://docs.linqapp.com/channel/imessage/guides/webhooks/). To retain a one-time signing secret, register the subscription in Linq and save the secret there. The webhook management endpoints omit signing secrets from their output.
+  Store the API key with set_api_key and the webhook secret separately with set_webhook_signature on each account. The key option works only on the default tenant without an explicit account. Preserve the exact raw request body for verification.
+  Requests use path and query fields at the top level. Pass the JSON payload under body. The SDK blocks mutations in readonly mode. Confirm held actions before continuing. Do not retry a send after a network timeout until you have checked its delivery status.
+examples:
+  read:
+    path: phoneNumbers.list
+    title: "List phone numbers."
+    args: {}
+  write:
+    path: messages.send
+    args: {"Idempotency-Key":"request-1234","body":{"to":["+12025550120"],"message":{"parts":[{"type":"text","value":"Order ready"}]}}}
+apiExamples:
+  chats.create:
+    args: {"body":{"from":"+12025550121","to":["+12025550120"],"message":{"parts":[{"type":"text","value":"Hello"}]}}}
+  chats.list:
+    args: {"limit":1}
+  chats.get:
+    args: {"chatId":"e85fe415-70f1-4aab-84b7-387ffa301ffa"}
+  chats.update:
+    args: {"chatId":"e85fe415-70f1-4aab-84b7-387ffa301ffa","body":{"display_name":"example"}}
+  chats.addParticipant:
+    args: {"chatId":"e85fe415-70f1-4aab-84b7-387ffa301ffa","body":{"handle":"+12025550120"}}
+  chats.removeParticipant:
+    args: {"chatId":"e85fe415-70f1-4aab-84b7-387ffa301ffa","body":{"handle":"+12025550120"}}
+  chats.leave:
+    args: {"chatId":"e85fe415-70f1-4aab-84b7-387ffa301ffa"}
+  chats.startTyping:
+    args: {"chatId":"e85fe415-70f1-4aab-84b7-387ffa301ffa"}
+  chats.stopTyping:
+    args: {"chatId":"e85fe415-70f1-4aab-84b7-387ffa301ffa"}
+  chats.setChatBackground:
+    args: {"chatId":"e85fe415-70f1-4aab-84b7-387ffa301ffa","body":{"type":"color","variant":"custom","shades":["#344455","#223344"]}}
+  chats.removeChatBackground:
+    args: {"chatId":"e85fe415-70f1-4aab-84b7-387ffa301ffa"}
+  chats.markChatAsRead:
+    args: {"chatId":"e85fe415-70f1-4aab-84b7-387ffa301ffa"}
+  chats.shareContactWithChat:
+    args: {"chatId":"e85fe415-70f1-4aab-84b7-387ffa301ffa"}
+  messages.send:
+    args: {"Idempotency-Key":"request-1234","body":{"to":["+12025550120"],"message":{"parts":[{"type":"text","value":"Order ready"}]}}}
+  messages.sendMessageToChat:
+    args: {"chatId":"e85fe415-70f1-4aab-84b7-387ffa301ffa","body":{"message":{"parts":[{"type":"text","value":"Hello"}]}}}
+  messages.list:
+    args: {"chatId":"e85fe415-70f1-4aab-84b7-387ffa301ffa","limit":1}
+  messages.getMessageThread:
+    args: {"messageId":"e85fe415-70f1-4aab-84b7-387ffa301ffa","limit":1}
+  messages.sendVoiceMemoToChat:
+    args: {"chatId":"e85fe415-70f1-4aab-84b7-387ffa301ffa","body":{"voice_memo_url":"https://example.com/hook"}}
+  messages.get:
+    args: {"messageId":"e85fe415-70f1-4aab-84b7-387ffa301ffa"}
+  messages.edit:
+    args: {"messageId":"e85fe415-70f1-4aab-84b7-387ffa301ffa","body":{"text":"example"}}
+  messages.delete:
+    args: {"messageId":"e85fe415-70f1-4aab-84b7-387ffa301ffa"}
+  messages.updateIMessageAppCard:
+    args: {"messageId":"e85fe415-70f1-4aab-84b7-387ffa301ffa","body":{"url":"data:text/plain,ready","layout":{"caption":"Ready"}}}
+  polls.create:
+    args: {"chatId":"e85fe415-70f1-4aab-84b7-387ffa301ffa","body":{"poll":{"options":[{"text":"Tomorrow"},{"text":"Tomorrow"}]}}}
+  polls.addPollOptions:
+    args: {"messageId":"e85fe415-70f1-4aab-84b7-387ffa301ffa","body":{"options":[{"text":"Tomorrow"}]}}
+  polls.castPollVote:
+    args: {"messageId":"e85fe415-70f1-4aab-84b7-387ffa301ffa","body":{"option_id":"e85fe415-70f1-4aab-84b7-387ffa301ffa","operation":"add"}}
+  polls.get:
+    args: {"messageId":"e85fe415-70f1-4aab-84b7-387ffa301ffa"}
+  messages.sendReaction:
+    args: {"messageId":"e85fe415-70f1-4aab-84b7-387ffa301ffa","body":{"operation":"add","type":"love"}}
+  messages.updateStickerPlacement:
+    args: {"messageId":"e85fe415-70f1-4aab-84b7-387ffa301ffa","reactionId":"e85fe415-70f1-4aab-84b7-387ffa301ffa","body":{"placement":{"x":0.1,"y":0.2}}}
+  attachments.requestUpload:
+    args: {"body":{"filename":"example","content_type":"image/jpeg","size_bytes":1}}
+  attachments.get:
+    args: {"attachmentId":"e85fe415-70f1-4aab-84b7-387ffa301ffa"}
+  attachments.delete:
+    args: {"attachmentId":"e85fe415-70f1-4aab-84b7-387ffa301ffa"}
+  phoneNumbers.list:
+    args: {}
+  phoneNumbers.getAvailableNumber:
+    args: {}
+  phoneNumbers.update:
+    args: {"phoneNumberId":"e85fe415-70f1-4aab-84b7-387ffa301ffa","body":{"forwarding_number":"+12025550121"}}
+  phoneNumbers.startReputationAudit:
+    args: {"phoneNumber":"+12025550120"}
+  phoneNumbers.getReputationAudit:
+    args: {"phoneNumber":"+12025550120","auditId":"example"}
+  blockedHandles.list:
+    args: {}
+  blockedHandles.blockHandle:
+    args: {"body":{"handle":"+12025550120"}}
+  blockedHandles.unblockHandle:
+    args: {"body":{"handle":"+12025550120"}}
+  paymentRequests.create:
+    args: {"Idempotency-Key":"request-1234","body":{"mode":"payment","amount":1500,"currency":"usd"}}
+  paymentRequests.list:
+    args: {"limit":1}
+  paymentRequests.get:
+    args: {"paymentRequestId":"e85fe415-70f1-4aab-84b7-387ffa301ffa"}
+  paymentRequests.cancel:
+    args: {"paymentRequestId":"e85fe415-70f1-4aab-84b7-387ffa301ffa"}
+  payments.getPaymentProvider:
+    args: {"provider":"example"}
+  experiences.list:
+    args: {}
+  experiences.get:
+    args: {"experience":"example"}
+  paymentHandles.getPaymentHandleConnection:
+    args: {"handle":"+12025550120"}
+  paymentHandles.revokePaymentHandleConnection:
+    args: {"handle":"+12025550120"}
+  payments.create:
+    args: {"body":{"handle":"+12025550120","amount_cents":1500,"currency":"usd"}}
+  payments.get:
+    args: {"paymentId":"example"}
+  payments.cancel:
+    args: {"paymentId":"example"}
+  webhooks.listWebhookEvents:
+    args: {}
+  webhooks.createWebhookSubscription:
+    args: {"body":{"target_url":"https://example.com/hooks?version=2026-02-03","subscribed_events":["message.received"]}}
+  webhooks.listWebhookSubscriptions:
+    args: {}
+  webhooks.getWebhookSubscription:
+    args: {"subscriptionId":"example"}
+  webhooks.updateWebhookSubscription:
+    args: {"subscriptionId":"example","body":{"target_url":"https://example.com/hook"}}
+  webhooks.deleteWebhookSubscription:
+    args: {"subscriptionId":"example"}
+  calls.listCallVoice:
+    args: {"phoneNumber":"+12025550120","limit":1}
+  calls.getCallVoice:
+    args: {"callVoiceId":"e85fe415-70f1-4aab-84b7-387ffa301ffa"}
+  capabilities.checkImessageCapability:
+    args: {"body":{"address":"+12025550120"}}
+  capabilities.checkRcsCapability:
+    args: {"body":{"address":"+12025550120"}}
+  contactCard.get:
+    args: {}
+  contactCard.setup:
+    args: {"body":{"phone_number":"+12025550120","first_name":"example"}}
+  contactCard.update:
+    args: {"phone_number":"+12025550120","body":{"first_name":"example"}}
+  location.requestChatLocation:
+    args: {"chatId":"e85fe415-70f1-4aab-84b7-387ffa301ffa"}
+  location.getChat:
+    args: {"chatId":"e85fe415-70f1-4aab-84b7-387ffa301ffa"}
+  location.stopChatLocationSharing:
+    args: {"chatId":"e85fe415-70f1-4aab-84b7-387ffa301ffa","body":{"handle":"+12025550120"}}

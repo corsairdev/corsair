@@ -1,0 +1,143 @@
+---
+title: "Lumos API: Integrations"
+sidebarTitle: "Integrations"
+description: "Lumos API reference for Integrations: 3 `lumos.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Lumos API reference](/plugins/lumos/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getIntegration
+
+`integrations.getIntegration`
+
+Get a connectable integration (app) by its `app_class_id` (e.g. `okta.com`). Returns catalog metadata only; integrations you have connected are read via the Apps API. An integration the catalog list leaves out returns 404.
+
+**Risk:** `read`
+
+```ts
+await corsair.lumos.api.integrations.getIntegration({ app_class_id: '85786053-5d8f-4caf-afc4-97f02f1532d3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_class_id` | `string` | Yes | The integration's catalog identifier, such as `okta.com`, which `GET /v1/integrations` returns as `app_class_id`. It is not a UUID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_class_id` | `string \| null` | No | Canonical identifier of the integration (e.g. `okta.com`). Pass it as `app_class_id` when connecting it with the Apps API's create endpoint. |
+| `name` | `string \| null` | No | Display name of the integration. |
+| `description` | `string \| null \| null` | No | Short description of the integration. |
+| `category` | `string \| null \| null` | No | Category of the integration (e.g. `IT & Security`). |
+| `logo_url` | `string \| null \| null` | No | URL of the integration's logo. |
+
+
+
+---
+
+## getIntegrationConnectionSchema
+
+`integrations.getIntegrationConnectionSchema`
+
+Get the connection schema for an integration — the JSON schema of the `auth` and `settings` fields needed to connect it with the Apps API's create endpoint. Use it to discover how to connect an integration *before* connecting it. `app_class_id` is the canonical identifier (e.g. `okta.com`, `slack_ics`) — the same value the connect body uses. An integration the catalog list leaves out, or whose connection schema Lumos cannot describe yet, returns 404.
+
+**Risk:** `read`
+
+```ts
+await corsair.lumos.api.integrations.getIntegrationConnectionSchema({ app_class_id: '85786053-5d8f-4caf-afc4-97f02f1532d3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_class_id` | `string` | Yes | The integration's catalog identifier, such as `okta.com`, which `GET /v1/integrations` returns as `app_class_id`. It is not a UUID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_class_id` | `string \| null` | No | Canonical identifier of the integration the schema is for (echoes the request). |
+| `auth_schema` | `object \| null` | No | Draft-07 JSON Schema describing the `auth` object to pass to the Apps API's create endpoint. Properties are the credential keys the integration accepts; secret fields are marked `writeOnly`, and fixed-choice fields carry an `enum`. Most integrations use a flat object with credential keys at the top level; some nest credentials under named groups when the integration supports multiple authentication methods — mirror that nesting in the connect request. An empty object (`{"type":"object","properties":{}}`) means no credentials are supplied up front (the connection is completed via browser consent in the Lumos UI). A manually-set instance id belongs in `settings_schema`, not `auth`. |
+| `settings_schema` | `object \| null` | No | JSON Schema of the non-secret `settings` object for the Apps API's create endpoint. Carries tenant URLs, routing configuration, and other non-secret values the integration needs beyond credentials. Some integrations require a manually-set instance id as `app_instance_identifier` (e.g. an Okta domain); others derive it from the credentials during connect. Integrations that run through an on-prem agent take `on_prem_agent_cluster_id` here. Integrations that need no non-secret configuration return an empty object. |
+
+<AccordionGroup>
+<Accordion title="auth_schema full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="settings_schema full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listIntegrations
+
+`integrations.listIntegrations`
+
+List the integrations (apps) available to connect in your organization (paginated). Only connectable integrations are returned — catalog-only apps (e.g. discovered SaaS without a Lumos integration) are excluded. Returns catalog metadata only — name, category, and logo. Integrations you have connected are read via the Apps API. Paginated via opaque cursor: pass the `next_page_token` value from the previous response back as the `page_token` query parameter. When `next_page_token` is `null`, the current page is the last one.
+
+**Risk:** `read`
+
+```ts
+await corsair.lumos.api.integrations.listIntegrations({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string \| null` | No | Case-insensitive substring filter over the integration's `app_class_id` and name. `google` matches both `workspace.google.com` and `cloud.google.com`. |
+| `page_token` | `string \| null` | No | Opaque cursor from a previous response's `next_page_token`. Omit to fetch the first page. Treat as opaque: do not decode, construct, or interpret it. |
+| `page_size` | `number` | No | Maximum number of items to return per page. Values above 1000 are clamped to 1000 rather than rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `next_page_token` | `string \| null \| null` | No | Token for the next page, or null when this is the last page. An absent token is the only end-of-results signal. A page holding fewer than `page_size` items does not mean the results are exhausted. Treat the value as opaque: do not decode, construct, or interpret it. |
+| `integrations` | `object[] \| null` | No | Integrations returned in this page. |
+
+<AccordionGroup>
+<Accordion title="integrations full type">
+
+```text
+{
+  app_class_id?: string | null,
+  name?: string | null,
+  description?: string | null | null,
+  category?: string | null | null,
+  logo_url?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

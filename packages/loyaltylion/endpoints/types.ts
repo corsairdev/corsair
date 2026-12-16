@@ -1,0 +1,81 @@
+import type { z } from 'zod';
+import { endpointSchemas } from './catalog';
+export const EndpointInputSchemas = {
+	'account.get': endpointSchemas['account.get'].input,
+	'activities.list': endpointSchemas['activities.list'].input,
+	'activities.create': endpointSchemas['activities.create'].input,
+	'activities.updateByName': endpointSchemas['activities.updateByName'].input,
+	'activities.update': endpointSchemas['activities.update'].input,
+	'orders.list': endpointSchemas['orders.list'].input,
+	'orders.create': endpointSchemas['orders.create'].input,
+	'orders.get': endpointSchemas['orders.get'].input,
+	'orders.update': endpointSchemas['orders.update'].input,
+	'transactions.list': endpointSchemas['transactions.list'].input,
+	'customers.list': endpointSchemas['customers.list'].input,
+	'customers.update': endpointSchemas['customers.update'].input,
+	'customers.addPoints': endpointSchemas['customers.addPoints'].input,
+	'customers.removePoints': endpointSchemas['customers.removePoints'].input,
+	'customers.listTransactions':
+		endpointSchemas['customers.listTransactions'].input,
+	'customers.listRewards': endpointSchemas['customers.listRewards'].input,
+	'customers.redeemReward': endpointSchemas['customers.redeemReward'].input,
+	'customers.refundReward': endpointSchemas['customers.refundReward'].input,
+	'exports.create': endpointSchemas['exports.create'].input,
+	'exports.list': endpointSchemas['exports.list'].input,
+	'exports.get': endpointSchemas['exports.get'].input,
+	'subscriptions.list': endpointSchemas['subscriptions.list'].input,
+	'subscriptions.create': endpointSchemas['subscriptions.create'].input,
+	'subscriptions.get': endpointSchemas['subscriptions.get'].input,
+	'subscriptions.delete': endpointSchemas['subscriptions.delete'].input,
+	'emails.listUnsubscribes': endpointSchemas['emails.listUnsubscribes'].input,
+	'emails.unsubscribe': endpointSchemas['emails.unsubscribe'].input,
+	'sites.list': endpointSchemas['sites.list'].input,
+	'reviews.create': endpointSchemas['reviews.create'].input,
+	'reviews.update': endpointSchemas['reviews.update'].input,
+	'reviews.delete': endpointSchemas['reviews.delete'].input,
+	'rewards.disable': endpointSchemas['rewards.disable'].input,
+	'rewards.enable': endpointSchemas['rewards.enable'].input,
+};
+export const EndpointOutputSchemas = {
+	'account.get': endpointSchemas['account.get'].output,
+	'activities.list': endpointSchemas['activities.list'].output,
+	'activities.create': endpointSchemas['activities.create'].output,
+	'activities.updateByName': endpointSchemas['activities.updateByName'].output,
+	'activities.update': endpointSchemas['activities.update'].output,
+	'orders.list': endpointSchemas['orders.list'].output,
+	'orders.create': endpointSchemas['orders.create'].output,
+	'orders.get': endpointSchemas['orders.get'].output,
+	'orders.update': endpointSchemas['orders.update'].output,
+	'transactions.list': endpointSchemas['transactions.list'].output,
+	'customers.list': endpointSchemas['customers.list'].output,
+	'customers.update': endpointSchemas['customers.update'].output,
+	'customers.addPoints': endpointSchemas['customers.addPoints'].output,
+	'customers.removePoints': endpointSchemas['customers.removePoints'].output,
+	'customers.listTransactions':
+		endpointSchemas['customers.listTransactions'].output,
+	'customers.listRewards': endpointSchemas['customers.listRewards'].output,
+	'customers.redeemReward': endpointSchemas['customers.redeemReward'].output,
+	'customers.refundReward': endpointSchemas['customers.refundReward'].output,
+	'exports.create': endpointSchemas['exports.create'].output,
+	'exports.list': endpointSchemas['exports.list'].output,
+	'exports.get': endpointSchemas['exports.get'].output,
+	'subscriptions.list': endpointSchemas['subscriptions.list'].output,
+	'subscriptions.create': endpointSchemas['subscriptions.create'].output,
+	'subscriptions.get': endpointSchemas['subscriptions.get'].output,
+	'subscriptions.delete': endpointSchemas['subscriptions.delete'].output,
+	'emails.listUnsubscribes': endpointSchemas['emails.listUnsubscribes'].output,
+	'emails.unsubscribe': endpointSchemas['emails.unsubscribe'].output,
+	'sites.list': endpointSchemas['sites.list'].output,
+	'reviews.create': endpointSchemas['reviews.create'].output,
+	'reviews.update': endpointSchemas['reviews.update'].output,
+	'reviews.delete': endpointSchemas['reviews.delete'].output,
+	'rewards.disable': endpointSchemas['rewards.disable'].output,
+	'rewards.enable': endpointSchemas['rewards.enable'].output,
+};
+export type LoyaltyLionOperationId = keyof typeof EndpointInputSchemas;
+export type LoyaltyLionEndpointInputs = {
+	[K in LoyaltyLionOperationId]: z.input<(typeof EndpointInputSchemas)[K]>;
+};
+export type LoyaltyLionEndpointOutputs = {
+	[K in LoyaltyLionOperationId]: z.output<(typeof EndpointOutputSchemas)[K]>;
+};

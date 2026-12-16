@@ -1,0 +1,1401 @@
+---
+title: "Matterport API reference"
+sidebarTitle: "API"
+description: "API reference for the Matterport plugin in Corsair: every `matterport.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Callbacks
+
+### create
+
+`callbacks.create`
+
+Register an Enterprise v2 model-event callback using HTTPS and Basic credentials.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.matterport.api.callbacks.create({
+	input: {
+		eventTypes: ['created', 'processed'],
+		callback: {
+			host: 'example.com',
+			path: 'incoming/matterport',
+			credKey: 'mock-callback-user',
+			credSecret: 'mock-callback-secret',
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `input` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  eventTypes: (activation_state_changed | bundle_updated | created | deleted | details_changed | processed | restored | transferred_in | transferred_out | visibility_changed)[],
+  customKey?: string,
+  callback: {
+    host: string,
+    path?: string,
+    port?: number,
+    credKey: string,
+    credSecret: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: string,
+  version?: number | null,
+  eventTypes?: (string | null)[] | null,
+  callback?: {
+    scheme?: string | null,
+    host?: string | null,
+    port?: number | null,
+    path?: string | null
+  } | null
+} | {
+  ok: true,
+  status: number,
+  responseVerified?: false,
+  response?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### delete
+
+`callbacks.delete`
+
+Remove an Enterprise model-event callback by its ID.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.matterport.api.callbacks.delete({ id: 'mock-webhook-id' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output:** `boolean \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+boolean | {
+  ok: true,
+  status: number,
+  responseVerified?: false,
+  response?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### list
+
+`callbacks.list`
+
+List registered Enterprise model webhook callbacks without returning credentials.
+
+**Risk:** `read`
+
+```ts
+await corsair.matterport.api.callbacks.list({ pageSize: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageSize` | `number` | No | — |
+| `offset` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nextOffset` | `string \| null` | No | — |
+| `totalResults` | `number \| null` | No | — |
+| `results` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  id: string,
+  version?: number | null,
+  eventTypes?: (string | null)[] | null,
+  callback?: {
+    scheme?: string | null,
+    host?: string | null,
+    port?: number | null,
+    path?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### test
+
+`callbacks.test`
+
+Ask Matterport to send a test delivery to a registered Enterprise callback.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.matterport.api.callbacks.test({ id: 'mock-webhook-id' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output:** `boolean \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+boolean | {
+  ok: true,
+  status: number,
+  responseVerified?: false,
+  response?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### update
+
+`callbacks.update`
+
+Replace the event selection or HTTPS Basic credentials for a registered Enterprise callback.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.matterport.api.callbacks.update({
+	id: 'mock-webhook-id',
+	input: {
+		eventTypes: ['processed'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `input` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  eventTypes?: (activation_state_changed | bundle_updated | created | deleted | details_changed | processed | restored | transferred_in | transferred_out | visibility_changed)[],
+  customKey?: string,
+  callback?: {
+    host?: string,
+    path?: string,
+    port?: number,
+    credKey?: string,
+    credSecret?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: string,
+  version?: number | null,
+  eventTypes?: (string | null)[] | null,
+  callback?: {
+    scheme?: string | null,
+    host?: string | null,
+    port?: number | null,
+    path?: string | null
+  } | null
+} | {
+  ok: true,
+  status: number,
+  responseVerified?: false,
+  response?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Folders
+
+### create
+
+`folders.create`
+
+Create a folder under the specified parent in an Enterprise organization.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.matterport.api.folders.create({
+	folderDetails: { name: 'Exhibitions', parent: 'mock-root-id' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `folderDetails` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="folderDetails full type">
+
+```text
+{
+  name: string,
+  parent: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: string,
+  name: string,
+  depth: number,
+  created?: string | null,
+  modified?: string | null
+} | {
+  ok: true,
+  status: number,
+  responseVerified?: false,
+  response?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### delete
+
+`folders.delete`
+
+Delete the selected Enterprise folder.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.matterport.api.folders.delete({ id: 'mock-folder-id' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output:** `boolean \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+boolean | {
+  ok: true,
+  status: number,
+  responseVerified?: false,
+  response?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### get
+
+`folders.get`
+
+Retrieve metadata for an Enterprise folder using its ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.matterport.api.folders.get({ id: 'mock-folder-id' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `depth` | `number` | Yes | — |
+| `created` | `string \| null` | No | — |
+| `modified` | `string \| null` | No | — |
+
+
+
+---
+
+### getRoot
+
+`folders.getRoot`
+
+Retrieve the root folder for an Enterprise organization.
+
+**Risk:** `read`
+
+```ts
+await corsair.matterport.api.folders.getRoot({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `depth` | `number` | Yes | — |
+| `created` | `string \| null` | No | — |
+| `modified` | `string \| null` | No | — |
+
+
+
+---
+
+### listChildren
+
+`folders.listChildren`
+
+Page through subfolders of the selected folder. This requires Enterprise folder access.
+
+**Risk:** `read`
+
+```ts
+await corsair.matterport.api.folders.listChildren({ id: 'mock-folder-id', pageSize: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `pageSize` | `number` | No | — |
+| `offset` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nextOffset` | `string \| null` | No | — |
+| `totalResults` | `number \| null` | No | — |
+| `results` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  id: string,
+  name: string,
+  depth: number,
+  created?: string | null,
+  modified?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listModels
+
+`folders.listModels`
+
+Page through models in the selected folder, optionally including subfolders. This requires Enterprise folder access. The maximum page size is 100.
+
+**Risk:** `read`
+
+```ts
+await corsair.matterport.api.folders.listModels({ id: 'mock-folder-id', pageSize: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `pageSize` | `number` | No | — |
+| `offset` | `string` | No | — |
+| `recursive` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nextOffset` | `string \| null` | No | — |
+| `totalResults` | `number \| null` | No | — |
+| `results` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  id: string,
+  name?: string | null,
+  state?: string | null,
+  accessVisibility?: string | null,
+  internalId?: string | null,
+  created?: string | null,
+  modified?: string | null,
+  demo?: boolean
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### moveItems
+
+`folders.moveItems`
+
+Move up to 25 models and folders combined into an Enterprise destination folder.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.matterport.api.folders.moveItems({
+	destinationFolderId: 'mock-folder-id',
+	modelIds: ['mock-model-id'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `destinationFolderId` | `string` | Yes | — |
+| `modelIds` | `string[]` | No | — |
+| `folderIds` | `string[]` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: string,
+  name: string,
+  depth: number,
+  created?: string | null,
+  modified?: string | null
+} | {
+  ok: true,
+  status: number,
+  responseVerified?: false,
+  response?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### update
+
+`folders.update`
+
+Rename an Enterprise folder.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.matterport.api.folders.update({
+	id: 'mock-folder-id',
+	patchInput: { name: 'Exhibitions' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `patchInput` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="patchInput full type">
+
+```text
+{
+  name: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: string,
+  name: string,
+  depth: number,
+  created?: string | null,
+  modified?: string | null
+} | {
+  ok: true,
+  status: number,
+  responseVerified?: false,
+  response?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Models
+
+### get
+
+`models.get`
+
+Retrieve model metadata by its ID, internal ID or MLS ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.matterport.api.models.get({ id: 'mock-model-id' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `field` | `id \| internalId \| mlsId` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `state` | `string \| null` | No | — |
+| `accessVisibility` | `string \| null` | No | — |
+| `internalId` | `string \| null` | No | — |
+| `created` | `string \| null` | No | — |
+| `modified` | `string \| null` | No | — |
+| `demo` | `boolean` | No | — |
+
+
+
+---
+
+### getProcessing
+
+`models.getProcessing`
+
+Read the current processing state and completion time for a model.
+
+**Risk:** `read`
+
+```ts
+await corsair.matterport.api.models.getProcessing({ id: 'mock-model-id' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `field` | `id \| internalId \| mlsId` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `processingState` | `complete \| failed \| inprogress \| staging \| null` | No | — |
+| `processingCompletedAt` | `string \| null` | No | — |
+
+
+
+---
+
+### getPublication
+
+`models.getPublication`
+
+Read the viewer URL and public summary from the model publication.
+
+**Risk:** `read`
+
+```ts
+await corsair.matterport.api.models.getPublication({ id: 'mock-model-id' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `field` | `id \| internalId \| mlsId` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `published` | `boolean` | Yes | — |
+| `url` | `string` | Yes | — |
+| `summary` | `string \| null` | No | — |
+| `externalUrl` | `string \| null` | No | — |
+
+
+
+---
+
+### list
+
+`models.list`
+
+Search the account for models. Use nextOffset as offset to continue scanning the search results.
+
+**Risk:** `read`
+
+```ts
+await corsair.matterport.api.models.list({ query: '*', pageSize: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | No | — |
+| `include` | `(demo \| inactive)[]` | No | — |
+| `sortBy` | `object[]` | No | — |
+| `pageSize` | `number` | No | — |
+| `offset` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="sortBy full type">
+
+```text
+{
+  field: created | internalId | last30ImpressionsEventCount | last30ModelsLoadedEventCount | last30ModelsLoadedUserCount | last7ImpressionsEventCount | last7ModelsLoadedEventCount | last7ModelsLoadedUserCount | lifetimeImpressionsEventCount | lifetimeModelsLoadedEventCount | lifetimeModelsLoadedUserCount | mlsId | modified | name | postalCode | score,
+  order?: asc | desc
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nextOffset` | `string \| null` | No | — |
+| `totalResults` | `number` | Yes | — |
+| `results` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  id: string,
+  name?: string | null,
+  state?: string | null,
+  accessVisibility?: string | null,
+  internalId?: string | null,
+  created?: string | null,
+  modified?: string | null,
+  demo?: boolean
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listFloors
+
+`models.listFloors`
+
+Read model floors, optionally restricted to the supplied floor IDs.
+
+**Risk:** `read`
+
+```ts
+await corsair.matterport.api.models.listFloors({ id: 'mock-model-id' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `field` | `id \| internalId \| mlsId` | No | — |
+| `ids` | `string[]` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: string,
+  label?: string | null,
+  sequence?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### listRooms
+
+`models.listRooms`
+
+Read rooms for a model, optionally filtering by IDs or tags.
+
+**Risk:** `read`
+
+```ts
+await corsair.matterport.api.models.listRooms({ id: 'mock-model-id' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `field` | `id \| internalId \| mlsId` | No | — |
+| `ids` | `string[]` | No | — |
+| `tags` | `string[]` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: string,
+  label?: string | null,
+  tags?: (string | null)[] | null,
+  floor?: {
+    id: string
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### update
+
+`models.update`
+
+Change the name, internal notes, or internal ID of the specified model.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.matterport.api.models.update({
+	id: 'mock-model-id',
+	patch: { name: 'Exhibition Hall' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `field` | `id \| internalId \| mlsId` | No | — |
+| `patch` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="patch full type">
+
+```text
+{
+  name?: string,
+  description?: string,
+  internalId?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: string,
+  name?: string | null,
+  state?: string | null,
+  accessVisibility?: string | null,
+  internalId?: string | null,
+  created?: string | null,
+  modified?: string | null,
+  demo?: boolean
+} | {
+  ok: true,
+  status: number,
+  responseVerified?: false,
+  response?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Tags
+
+### create
+
+`tags.create`
+
+Add a Mattertag on a given floor. Use setMedia for embedded media.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.matterport.api.tags.create({
+	modelId: 'mock-model-id',
+	mattertag: {
+		floorId: 'mock-floor-id',
+		label: 'Entrance',
+		enabled: true,
+		anchorPosition: { x: 1, y: 2, z: 3 },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `modelId` | `string` | Yes | — |
+| `mattertag` | `object` | Yes | — |
+| `field` | `id \| internalId \| mlsId` | No | — |
+
+<AccordionGroup>
+<Accordion title="mattertag full type">
+
+```text
+{
+  floorId: string,
+  enabled: boolean,
+  label?: string,
+  description?: string,
+  color?: string,
+  icon?: string,
+  keywords?: string[],
+  anchorPosition?: {
+    x: number,
+    y: number,
+    z: number
+  },
+  stemEnabled?: boolean,
+  stemLength?: number,
+  stemNormal?: {
+    x: number,
+    y: number,
+    z: number
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: string,
+  label?: string | null,
+  description?: string | null,
+  color?: string | null,
+  enabled?: boolean | null,
+  icon?: string | null,
+  keywords?: string[] | null,
+  stemEnabled?: boolean | null,
+  stemLength?: number | null,
+  anchorPosition?: {
+    x: number,
+    y: number,
+    z: number
+  } | null,
+  floor?: {
+    id: string
+  } | null
+} | {
+  ok: true,
+  status: number,
+  responseVerified?: false,
+  response?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### delete
+
+`tags.delete`
+
+Remove the Mattertag from its model.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.matterport.api.tags.delete({ modelId: 'mock-model-id', mattertagId: 'mock-tag-id' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `modelId` | `string` | Yes | — |
+| `mattertagId` | `string` | Yes | — |
+| `field` | `id \| internalId \| mlsId` | No | — |
+
+
+
+**Output:** `boolean \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+boolean | {
+  ok: true,
+  status: number,
+  responseVerified?: false,
+  response?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### list
+
+`tags.list`
+
+List the model tags, with an option to include disabled tags.
+
+**Risk:** `read`
+
+```ts
+await corsair.matterport.api.tags.list({ id: 'mock-model-id', includeDisabled: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `field` | `id \| internalId \| mlsId` | No | — |
+| `includeDisabled` | `boolean` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: string,
+  label?: string | null,
+  description?: string | null,
+  color?: string | null,
+  enabled?: boolean | null,
+  icon?: string | null,
+  keywords?: string[] | null,
+  stemEnabled?: boolean | null,
+  stemLength?: number | null,
+  anchorPosition?: {
+    x: number,
+    y: number,
+    z: number
+  } | null,
+  floor?: {
+    id: string
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### removeMedia
+
+`tags.removeMedia`
+
+Remove embedded media from the Mattertag while preserving its other fields.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.matterport.api.tags.removeMedia({ modelId: 'mock-model-id', mattertagId: 'mock-tag-id' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `modelId` | `string` | Yes | — |
+| `mattertagId` | `string` | Yes | — |
+| `field` | `id \| internalId \| mlsId` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: string,
+  label?: string | null,
+  description?: string | null,
+  color?: string | null,
+  enabled?: boolean | null,
+  icon?: string | null,
+  keywords?: string[] | null,
+  stemEnabled?: boolean | null,
+  stemLength?: number | null,
+  anchorPosition?: {
+    x: number,
+    y: number,
+    z: number
+  } | null,
+  floor?: {
+    id: string
+  } | null
+} | {
+  ok: true,
+  status: number,
+  responseVerified?: false,
+  response?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### setMedia
+
+`tags.setMedia`
+
+Set the external media URL and optional photo, video, or rich media type for a Mattertag.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.matterport.api.tags.setMedia({
+	modelId: 'mock-model-id',
+	mattertagId: 'mock-tag-id',
+	url: 'https://example.com/preview.jpg',
+	type: 'photo',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `modelId` | `string` | Yes | — |
+| `mattertagId` | `string` | Yes | — |
+| `field` | `id \| internalId \| mlsId` | No | — |
+| `url` | `string` | Yes | — |
+| `type` | `photo \| rich \| video` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: string,
+  label?: string | null,
+  description?: string | null,
+  color?: string | null,
+  enabled?: boolean | null,
+  icon?: string | null,
+  keywords?: string[] | null,
+  stemEnabled?: boolean | null,
+  stemLength?: number | null,
+  anchorPosition?: {
+    x: number,
+    y: number,
+    z: number
+  } | null,
+  floor?: {
+    id: string
+  } | null
+} | {
+  ok: true,
+  status: number,
+  responseVerified?: false,
+  response?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### update
+
+`tags.update`
+
+Change selected text, position, and visibility fields for a Mattertag.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.matterport.api.tags.update({
+	modelId: 'mock-model-id',
+	mattertagId: 'mock-tag-id',
+	patch: { label: 'Entrance' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `modelId` | `string` | Yes | — |
+| `mattertagId` | `string` | Yes | — |
+| `field` | `id \| internalId \| mlsId` | No | — |
+| `patch` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="patch full type">
+
+```text
+{
+  floorId?: string,
+  enabled?: boolean,
+  label?: string,
+  description?: string,
+  color?: string,
+  icon?: string,
+  keywords?: string[],
+  anchorPosition?: {
+    x: number,
+    y: number,
+    z: number
+  },
+  stemEnabled?: boolean,
+  stemLength?: number,
+  stemNormal?: {
+    x: number,
+    y: number,
+    z: number
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: string,
+  label?: string | null,
+  description?: string | null,
+  color?: string | null,
+  enabled?: boolean | null,
+  icon?: string | null,
+  keywords?: string[] | null,
+  stemEnabled?: boolean | null,
+  stemLength?: number | null,
+  anchorPosition?: {
+    x: number,
+    y: number,
+    z: number
+  } | null,
+  floor?: {
+    id: string
+  } | null
+} | {
+  ok: true,
+  status: number,
+  responseVerified?: false,
+  response?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

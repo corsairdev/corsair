@@ -1,0 +1,2759 @@
+---
+title: "Tumblr API reference"
+sidebarTitle: "API"
+description: "API reference for the Tumblr plugin in Corsair: every `tumblr.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Blocks
+
+### create
+
+`blocks.create`
+
+Block a blog or an anonymous post.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tumblr.api.blocks.create({ 'blog-identifier': 'staff.tumblr.com', blocked_tumblelog: 'staff' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `blog-identifier` | `string` | Yes | — |
+| `blocked_tumblelog` | `string` | No | — |
+| `post_id` | `number \| string` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  meta?: {
+    status?: number | null,
+    msg?: string | null
+  } | null,
+  response?: {
+  } | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### createMany
+
+`blocks.createMany`
+
+Block comma-separated blog identifiers. The force flag can cancel existing Post+ subscriptions.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tumblr.api.blocks.createMany({ 'blog-identifier': 'staff.tumblr.com', blocked_tumblelogs: 'staff,engineering', force: false });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `blog-identifier` | `string` | Yes | — |
+| `blocked_tumblelogs` | `string` | Yes | — |
+| `force` | `boolean` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  meta?: {
+    status?: number | null,
+    msg?: string | null
+  } | null,
+  response?: {
+  } | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### delete
+
+`blocks.delete`
+
+Remove a block from a blog or remove anonymous blocks.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tumblr.api.blocks.delete({ 'blog-identifier': 'staff.tumblr.com', blocked_tumblelog: 'staff' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `blog-identifier` | `string` | Yes | — |
+| `blocked_tumblelog` | `string` | No | — |
+| `anonymous_only` | `boolean` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  meta?: {
+    status?: number | null,
+    msg?: string | null
+  } | null,
+  response?: {
+  } | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### list
+
+`blocks.list`
+
+Page through the blogs a Tumblr blog blocks.
+
+**Risk:** `read`
+
+```ts
+await corsair.tumblr.api.blocks.list({ 'blog-identifier': 'staff.tumblr.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `blog-identifier` | `string` | Yes | — |
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  meta?: {
+    status?: number | null,
+    msg?: string | null
+  } | null,
+  response?: {
+  } | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Blogs
+
+### get
+
+`blogs.get`
+
+Read public blog metadata and its theme.
+
+**Risk:** `read`
+
+```ts
+await corsair.tumblr.api.blogs.get({ 'blog-identifier': 'staff.tumblr.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `blog-identifier` | `string` | Yes | — |
+| `fields` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="fields full type">
+
+```text
+{
+  blog?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  meta?: {
+    status?: number | null,
+    msg?: string | null
+  } | null,
+  response?: {
+  } | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### isFollowedBy
+
+`blogs.isFollowedBy`
+
+Check whether a named blog follows the authenticated blog.
+
+**Risk:** `read`
+
+```ts
+await corsair.tumblr.api.blogs.isFollowedBy({ 'blog-identifier': 'staff.tumblr.com', query: 'staff' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `blog-identifier` | `string` | Yes | — |
+| `query` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  meta?: {
+    status?: number | null,
+    msg?: string | null
+  } | null,
+  response?: {
+  } | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### listFollowers
+
+`blogs.listFollowers`
+
+Page through blogs that follow the authenticated blog.
+
+**Risk:** `read`
+
+```ts
+await corsair.tumblr.api.blogs.listFollowers({ 'blog-identifier': 'staff.tumblr.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `blog-identifier` | `string` | Yes | — |
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  meta?: {
+    status?: number | null,
+    msg?: string | null
+  } | null,
+  response?: {
+  } | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### listFollowing
+
+`blogs.listFollowing`
+
+Page through the blogs the authenticated blog follows.
+
+**Risk:** `read`
+
+```ts
+await corsair.tumblr.api.blogs.listFollowing({ 'blog-identifier': 'staff.tumblr.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `blog-identifier` | `string` | Yes | — |
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  meta?: {
+    status?: number | null,
+    msg?: string | null
+  } | null,
+  response?: {
+  } | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### listLikes
+
+`blogs.listLikes`
+
+Page through a blog’s public likes. Use offset or a timestamp cursor.
+
+**Risk:** `read`
+
+```ts
+await corsair.tumblr.api.blogs.listLikes({ 'blog-identifier': 'staff.tumblr.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `blog-identifier` | `string` | Yes | — |
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+| `before` | `number` | No | — |
+| `after` | `number` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  meta?: {
+    status?: number | null,
+    msg?: string | null
+  } | null,
+  response?: {
+  } | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### listNotifications
+
+`blogs.listNotifications`
+
+Read the blog’s recent activity with optional categories and cursor.
+
+**Risk:** `read`
+
+```ts
+await corsair.tumblr.api.blogs.listNotifications({ 'blog-identifier': 'staff.tumblr.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `blog-identifier` | `string` | Yes | — |
+| `before` | `number` | No | — |
+| `types` | `string[]` | No | — |
+| `rollups` | `boolean` | No | — |
+| `omit_post_ids` | `(number \| string)[]` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  meta?: {
+    status?: number | null,
+    msg?: string | null
+  } | null,
+  response?: {
+  } | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Communities
+
+### get
+
+`communities.get`
+
+Read a community and its settings. The edit context adds settings available to edit.
+
+**Risk:** `read`
+
+```ts
+await corsair.tumblr.api.communities.get({ 'community-handle': 'tumblr-staff' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `community-handle` | `string` | Yes | — |
+| `context` | `edit` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  meta?: {
+    status?: number | null,
+    msg?: string | null
+  } | null,
+  response?: {
+  } | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### join
+
+`communities.join`
+
+Join an open community, accept a pending invitation, or join with an invite hash.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tumblr.api.communities.join({ 'community-handle': 'tumblr-staff' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `community-handle` | `string` | Yes | — |
+| `invite_hash` | `string` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  meta?: {
+    status?: number | null,
+    msg?: string | null
+  } | null,
+  response?: {
+  } | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### list
+
+`communities.list`
+
+List the communities joined by the authenticated user.
+
+**Risk:** `read`
+
+```ts
+await corsair.tumblr.api.communities.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  meta?: {
+    status?: number | null,
+    msg?: string | null
+  } | null,
+  response?: {
+  }[] | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### listMembers
+
+`communities.listMembers`
+
+Page through community members with an optional relationship or role filter.
+
+**Risk:** `read`
+
+```ts
+await corsair.tumblr.api.communities.listMembers({ 'community-handle': 'tumblr-staff', filter: 'all' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `community-handle` | `string` | Yes | — |
+| `page` | `number` | No | — |
+| `filter` | `all \| admin \| moderator \| following \| mutual` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  meta?: {
+    status?: number | null,
+    msg?: string | null
+  } | null,
+  response?: {
+  } | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### listTimeline
+
+`communities.listTimeline`
+
+Read recent, polls, or discover posts from a community.
+
+**Risk:** `read`
+
+```ts
+await corsair.tumblr.api.communities.listTimeline({ 'community-handle': 'tumblr-staff', type: 'recent' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `community-handle` | `string` | Yes | — |
+| `type` | `recent \| polls \| discover` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  meta?: {
+    status?: number | null,
+    msg?: string | null
+  } | null,
+  response?: {
+  } | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### mute
+
+`communities.mute`
+
+Mute notifications from a community.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tumblr.api.communities.mute({ 'community-handle': 'tumblr-staff' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `community-handle` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  meta?: {
+    status?: number | null,
+    msg?: string | null
+  } | null,
+  response?: {
+  } | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### unmute
+
+`communities.unmute`
+
+Resume notifications from a community.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tumblr.api.communities.unmute({ 'community-handle': 'tumblr-staff' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `community-handle` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  meta?: {
+    status?: number | null,
+    msg?: string | null
+  } | null,
+  response?: {
+  } | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Filters
+
+### addContent
+
+`filters.addContent`
+
+Add one or more content strings to the dashboard filter.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tumblr.api.filters.addContent({
+	filtered_content: ['something', 'technology'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filtered_content` | `string \| string[]` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  meta?: {
+    status?: number | null,
+    msg?: string | null
+  } | null,
+  response?: {
+  } | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### addTags
+
+`filters.addTags`
+
+Add tags to the dashboard filter list.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tumblr.api.filters.addTags({
+	filtered_tags: ['technology', 'something'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filtered_tags` | `string[]` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  meta?: {
+    status?: number | null,
+    msg?: string | null
+  } | null,
+  response?: {
+  } | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### deleteContent
+
+`filters.deleteContent`
+
+Remove one content filter.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tumblr.api.filters.deleteContent({ filtered_content: 'something' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filtered_content` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  meta?: {
+    status?: number | null,
+    msg?: string | null
+  } | null,
+  response?: {
+  } | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### deleteTag
+
+`filters.deleteTag`
+
+Remove a tag from the dashboard filter list.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tumblr.api.filters.deleteTag({ tag: 'tag here' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tag` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  meta?: {
+    status?: number | null,
+    msg?: string | null
+  } | null,
+  response?: {
+  } | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### listContent
+
+`filters.listContent`
+
+List content strings filtered on the dashboard.
+
+**Risk:** `read`
+
+```ts
+await corsair.tumblr.api.filters.listContent({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  meta?: {
+    status?: number | null,
+    msg?: string | null
+  } | null,
+  response?: {
+  } | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### listTags
+
+`filters.listTags`
+
+List filtered tags.
+
+**Risk:** `read`
+
+```ts
+await corsair.tumblr.api.filters.listTags({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  meta?: {
+    status?: number | null,
+    msg?: string | null
+  } | null,
+  response?: {
+  } | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Posts
+
+### create
+
+`posts.create`
+
+Create a Tumblr post in Neue Post Format. The default state is published and publishing can notify followers.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tumblr.api.posts.create({
+	'blog-identifier': 'staff.tumblr.com',
+	content: [{ type: 'text', text: 'Hello world!' }],
+	state: 'draft',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `blog-identifier` | `string` | Yes | — |
+| `content` | `object[]` | Yes | — |
+| `layout` | `object[]` | No | — |
+| `state` | `published \| queue \| draft \| private` | No | — |
+| `publish_on` | `string` | No | — |
+| `date` | `string` | No | — |
+| `tags` | `string` | No | — |
+| `source_url` | `string` | No | — |
+| `send_to_twitter` | `boolean` | No | — |
+| `is_private` | `boolean` | No | — |
+| `slug` | `string` | No | — |
+| `interactability_reblog` | `everyone \| noone` | No | — |
+
+<AccordionGroup>
+<Accordion title="content full type">
+
+```text
+(
+  {
+    type: text,
+    text: string,
+    subtype?: heading1 | heading2 | quirky | quote | indented | chat | ordered-list-item | unordered-list-item,
+    indent_level?: number,
+    formatting?: {
+      start: number,
+      end: number,
+      type: bold | italic | strikethrough | small | link | mention | color,
+      url?: string,
+      blog?: {
+        name?: string,
+        uuid?: string,
+        url?: string
+      },
+      hex?: string
+    }[]
+  } | {
+    type: image,
+    media: {
+      url: string,
+      type?: string,
+      width?: number,
+      height?: number
+    }[],
+    alt_text?: string,
+    caption?: string,
+    colors?: Record<string, string>
+  } | {
+    type: link,
+    url: string,
+    title?: string,
+    description?: string,
+    author?: string,
+    site_name?: string,
+    poster?: {
+      url: string,
+      type?: string,
+      width?: number,
+      height?: number
+    }[]
+  } | {
+    type: video,
+    media?: {
+      url: string,
+      type?: string,
+      width?: number,
+      height?: number
+    },
+    url?: string,
+    provider?: string,
+    poster?: {
+      url: string,
+      type?: string,
+      width?: number,
+      height?: number
+    }[],
+    alt_text?: string
+  } | {
+    type: audio,
+    media?: {
+      url: string,
+      type?: string,
+      width?: number,
+      height?: number
+    },
+    url?: string,
+    provider?: string,
+    title?: string,
+    artist?: string,
+    album?: string,
+    poster?: {
+      url: string,
+      type?: string,
+      width?: number,
+      height?: number
+    }[]
+  } | {
+    type: paywall
+  }
+)[]
+```
+</Accordion>
+
+<Accordion title="layout full type">
+
+```text
+{
+  type: rows,
+  display: {
+    blocks: number[],
+    mode?: {
+      type: weighted | carousel
+    }
+  }[],
+  truncate_after?: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  meta?: {
+    status?: number | null,
+    msg?: string | null
+  } | null,
+  response?: {
+  } | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### delete
+
+`posts.delete`
+
+Permanently delete a post by its numeric ID or id_string.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tumblr.api.posts.delete({ 'blog-identifier': 'staff.tumblr.com', id: '1234567891234567' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `blog-identifier` | `string` | Yes | — |
+| `id` | `number \| string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  meta?: {
+    status?: number | null,
+    msg?: string | null
+  } | null,
+  response?: {
+  } | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### get
+
+`posts.get`
+
+Get the full content of one post in NPF or legacy format.
+
+**Risk:** `read`
+
+```ts
+await corsair.tumblr.api.posts.get({ 'blog-identifier': 'staff.tumblr.com', 'post-id': '1234567891234567', post_format: 'npf' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `blog-identifier` | `string` | Yes | — |
+| `post-id` | `number \| string` | Yes | — |
+| `post_format` | `npf \| legacy` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  meta?: {
+    status?: number | null,
+    msg?: string | null
+  } | null,
+  response?: {
+  } | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### like
+
+`posts.like`
+
+Like a post. Use the ID and reblog_key from the referenced post.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tumblr.api.posts.like({ id: '1234567891234567', reblog_key: 'e3F2eE2O' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+| `reblog_key` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  meta?: {
+    status?: number | null,
+    msg?: string | null
+  } | null,
+  response?: {
+  } | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### list
+
+`posts.list`
+
+Read published blog posts. Use before for time-based pagination or offset for offsets. A list of up to four tags matches all supplied tags.
+
+**Risk:** `read`
+
+```ts
+await corsair.tumblr.api.posts.list({ 'blog-identifier': 'staff.tumblr.com', limit: 20, npf: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `blog-identifier` | `string` | Yes | — |
+| `type` | `text \| quote \| link \| answer \| video \| audio \| photo \| chat` | No | — |
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+| `before` | `number` | No | — |
+| `after` | `number` | No | — |
+| `id` | `number \| string` | No | — |
+| `tag` | `string \| string[]` | No | — |
+| `filter` | `text \| raw` | No | — |
+| `sort` | `desc \| asc` | No | — |
+| `reblog_info` | `boolean` | No | — |
+| `notes_info` | `boolean` | No | — |
+| `npf` | `boolean` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  meta?: {
+    status?: number | null,
+    msg?: string | null
+  } | null,
+  response?: {
+    posts?: {
+      id?: number | string | null,
+      id_string?: string | null,
+      summary?: string | null,
+      post_url?: string | null
+    }[] | null,
+    total_posts?: number | null,
+    _links?: {
+    } | null
+  } | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### listDrafts
+
+`posts.listDrafts`
+
+List posts in draft state. Use before_id to request an older page.
+
+**Risk:** `read`
+
+```ts
+await corsair.tumblr.api.posts.listDrafts({ 'blog-identifier': 'staff.tumblr.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `blog-identifier` | `string` | Yes | — |
+| `before_id` | `number \| string` | No | — |
+| `filter` | `text \| raw` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  meta?: {
+    status?: number | null,
+    msg?: string | null
+  } | null,
+  response?: {
+    posts?: {
+      id?: number | string | null,
+      id_string?: string | null,
+      summary?: string | null,
+      post_url?: string | null
+    }[] | null,
+    total_posts?: number | null,
+    _links?: {
+    } | null
+  } | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### listNotes
+
+`posts.listNotes`
+
+Read notes for a post. Continue with the before_timestamp in the response link.
+
+**Risk:** `read`
+
+```ts
+await corsair.tumblr.api.posts.listNotes({ 'blog-identifier': 'staff.tumblr.com', id: '1234567891234567', mode: 'all' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `blog-identifier` | `string` | Yes | — |
+| `id` | `number \| string` | Yes | — |
+| `before_timestamp` | `number` | No | — |
+| `mode` | `all \| likes \| conversation \| rollup \| reblogs_with_tags` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  meta?: {
+    status?: number | null,
+    msg?: string | null
+  } | null,
+  response?: {
+  } | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### listQueued
+
+`posts.listQueued`
+
+List posts waiting in the publish queue.
+
+**Risk:** `read`
+
+```ts
+await corsair.tumblr.api.posts.listQueued({ 'blog-identifier': 'staff.tumblr.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `blog-identifier` | `string` | Yes | — |
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+| `filter` | `text \| raw` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  meta?: {
+    status?: number | null,
+    msg?: string | null
+  } | null,
+  response?: {
+    posts?: {
+      id?: number | string | null,
+      id_string?: string | null,
+      summary?: string | null,
+      post_url?: string | null
+    }[] | null,
+    total_posts?: number | null,
+    _links?: {
+    } | null
+  } | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### listSubmissions
+
+`posts.listSubmissions`
+
+List submitted posts for the blog.
+
+**Risk:** `read`
+
+```ts
+await corsair.tumblr.api.posts.listSubmissions({ 'blog-identifier': 'staff.tumblr.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `blog-identifier` | `string` | Yes | — |
+| `offset` | `number` | No | — |
+| `filter` | `text \| raw` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  meta?: {
+    status?: number | null,
+    msg?: string | null
+  } | null,
+  response?: {
+    posts?: {
+      id?: number | string | null,
+      id_string?: string | null,
+      summary?: string | null,
+      post_url?: string | null
+    }[] | null,
+    total_posts?: number | null,
+    _links?: {
+    } | null
+  } | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### mute
+
+`posts.mute`
+
+Stop notifications for one post. Omit the duration to mute indefinitely.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tumblr.api.posts.mute({ 'blog-identifier': 'staff.tumblr.com', 'post-id': '1234567891234567', mute_length_seconds: 3600 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `blog-identifier` | `string` | Yes | — |
+| `post-id` | `number \| string` | Yes | — |
+| `mute_length_seconds` | `number` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  meta?: {
+    status?: number | null,
+    msg?: string | null
+  } | null,
+  response?: {
+  } | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### reblog
+
+`posts.reblog`
+
+Reblog a post into the destination blog. The default state publishes the reblog.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tumblr.api.posts.reblog({
+	'blog-identifier': 'staff.tumblr.com',
+	parent_tumblelog_uuid: 't-Tumblrv2',
+	parent_post_id: '1234567891234567',
+	reblog_key: 'e3F2eE2O',
+	state: 'draft',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `blog-identifier` | `string` | Yes | — |
+| `content` | `object[]` | No | — |
+| `layout` | `object[]` | No | — |
+| `state` | `published \| queue \| draft \| private` | No | — |
+| `publish_on` | `string` | No | — |
+| `date` | `string` | No | — |
+| `tags` | `string` | No | — |
+| `source_url` | `string` | No | — |
+| `send_to_twitter` | `boolean` | No | — |
+| `is_private` | `boolean` | No | — |
+| `slug` | `string` | No | — |
+| `interactability_reblog` | `everyone \| noone` | No | — |
+| `parent_tumblelog_uuid` | `string` | Yes | — |
+| `parent_post_id` | `number \| string` | Yes | — |
+| `reblog_key` | `string` | Yes | — |
+| `hide_trail` | `boolean` | No | — |
+| `exclude_trail_items` | `number[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="content full type">
+
+```text
+(
+  {
+    type: text,
+    text: string,
+    subtype?: heading1 | heading2 | quirky | quote | indented | chat | ordered-list-item | unordered-list-item,
+    indent_level?: number,
+    formatting?: {
+      start: number,
+      end: number,
+      type: bold | italic | strikethrough | small | link | mention | color,
+      url?: string,
+      blog?: {
+        name?: string,
+        uuid?: string,
+        url?: string
+      },
+      hex?: string
+    }[]
+  } | {
+    type: image,
+    media: {
+      url: string,
+      type?: string,
+      width?: number,
+      height?: number
+    }[],
+    alt_text?: string,
+    caption?: string,
+    colors?: Record<string, string>
+  } | {
+    type: link,
+    url: string,
+    title?: string,
+    description?: string,
+    author?: string,
+    site_name?: string,
+    poster?: {
+      url: string,
+      type?: string,
+      width?: number,
+      height?: number
+    }[]
+  } | {
+    type: video,
+    media?: {
+      url: string,
+      type?: string,
+      width?: number,
+      height?: number
+    },
+    url?: string,
+    provider?: string,
+    poster?: {
+      url: string,
+      type?: string,
+      width?: number,
+      height?: number
+    }[],
+    alt_text?: string
+  } | {
+    type: audio,
+    media?: {
+      url: string,
+      type?: string,
+      width?: number,
+      height?: number
+    },
+    url?: string,
+    provider?: string,
+    title?: string,
+    artist?: string,
+    album?: string,
+    poster?: {
+      url: string,
+      type?: string,
+      width?: number,
+      height?: number
+    }[]
+  } | {
+    type: paywall
+  }
+)[]
+```
+</Accordion>
+
+<Accordion title="layout full type">
+
+```text
+{
+  type: rows,
+  display: {
+    blocks: number[],
+    mode?: {
+      type: weighted | carousel
+    }
+  }[],
+  truncate_after?: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  meta?: {
+    status?: number | null,
+    msg?: string | null
+  } | null,
+  response?: {
+  } | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### reorderQueue
+
+`posts.reorderQueue`
+
+Move a queued post after another post, or to the front when insert_after is omitted.
+
+**Risk:** `write`
+
+```ts
+await corsair.tumblr.api.posts.reorderQueue({ 'blog-identifier': 'staff.tumblr.com', post_id: '1234567891234567', insert_after: 0 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `blog-identifier` | `string` | Yes | — |
+| `post_id` | `number \| string` | Yes | — |
+| `insert_after` | `number \| string` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  meta?: {
+    status?: number | null,
+    msg?: string | null
+  } | null,
+  response?: {
+  } | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### shuffleQueue
+
+`posts.shuffleQueue`
+
+Randomize the whole publish queue.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tumblr.api.posts.shuffleQueue({ 'blog-identifier': 'staff.tumblr.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `blog-identifier` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  meta?: {
+    status?: number | null,
+    msg?: string | null
+  } | null,
+  response?: {
+  } | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### unlike
+
+`posts.unlike`
+
+Unlike a post. Use the ID and reblog_key from the referenced post.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tumblr.api.posts.unlike({ id: '1234567891234567', reblog_key: 'e3F2eE2O' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+| `reblog_key` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  meta?: {
+    status?: number | null,
+    msg?: string | null
+  } | null,
+  response?: {
+  } | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### unmute
+
+`posts.unmute`
+
+Resume notifications for one post.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tumblr.api.posts.unmute({ 'blog-identifier': 'staff.tumblr.com', 'post-id': '1234567891234567' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `blog-identifier` | `string` | Yes | — |
+| `post-id` | `number \| string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  meta?: {
+    status?: number | null,
+    msg?: string | null
+  } | null,
+  response?: {
+  } | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### update
+
+`posts.update`
+
+Edit Neue Post Format content, layout, or scheduling. This call can publish the post and replace content.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tumblr.api.posts.update({
+	'blog-identifier': 'staff.tumblr.com',
+	'post-id': '1234567891234567',
+	content: [{ type: 'text', text: 'Hello world!' }],
+	state: 'draft',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `blog-identifier` | `string` | Yes | — |
+| `post-id` | `number \| string` | Yes | — |
+| `content` | `object[]` | No | — |
+| `layout` | `object[]` | No | — |
+| `state` | `published \| queue \| draft \| private` | No | — |
+| `publish_on` | `string` | No | — |
+| `date` | `string` | No | — |
+| `tags` | `string` | No | — |
+| `source_url` | `string` | No | — |
+| `send_to_twitter` | `boolean` | No | — |
+| `is_private` | `boolean` | No | — |
+| `slug` | `string` | No | — |
+| `interactability_reblog` | `everyone \| noone` | No | — |
+
+<AccordionGroup>
+<Accordion title="content full type">
+
+```text
+(
+  {
+    type: text,
+    text: string,
+    subtype?: heading1 | heading2 | quirky | quote | indented | chat | ordered-list-item | unordered-list-item,
+    indent_level?: number,
+    formatting?: {
+      start: number,
+      end: number,
+      type: bold | italic | strikethrough | small | link | mention | color,
+      url?: string,
+      blog?: {
+        name?: string,
+        uuid?: string,
+        url?: string
+      },
+      hex?: string
+    }[]
+  } | {
+    type: image,
+    media: {
+      url: string,
+      type?: string,
+      width?: number,
+      height?: number
+    }[],
+    alt_text?: string,
+    caption?: string,
+    colors?: Record<string, string>
+  } | {
+    type: link,
+    url: string,
+    title?: string,
+    description?: string,
+    author?: string,
+    site_name?: string,
+    poster?: {
+      url: string,
+      type?: string,
+      width?: number,
+      height?: number
+    }[]
+  } | {
+    type: video,
+    media?: {
+      url: string,
+      type?: string,
+      width?: number,
+      height?: number
+    },
+    url?: string,
+    provider?: string,
+    poster?: {
+      url: string,
+      type?: string,
+      width?: number,
+      height?: number
+    }[],
+    alt_text?: string
+  } | {
+    type: audio,
+    media?: {
+      url: string,
+      type?: string,
+      width?: number,
+      height?: number
+    },
+    url?: string,
+    provider?: string,
+    title?: string,
+    artist?: string,
+    album?: string,
+    poster?: {
+      url: string,
+      type?: string,
+      width?: number,
+      height?: number
+    }[]
+  } | {
+    type: paywall
+  }
+)[]
+```
+</Accordion>
+
+<Accordion title="layout full type">
+
+```text
+{
+  type: rows,
+  display: {
+    blocks: number[],
+    mode?: {
+      type: weighted | carousel
+    }
+  }[],
+  truncate_after?: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  meta?: {
+    status?: number | null,
+    msg?: string | null
+  } | null,
+  response?: {
+  } | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Tags
+
+### listPosts
+
+`tags.listPosts`
+
+Browse posts for a tag. Supply the prior page’s oldest timestamp as before.
+
+**Risk:** `read`
+
+```ts
+await corsair.tumblr.api.tags.listPosts({ tag: 'technology' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tag` | `string` | Yes | — |
+| `before` | `number` | No | — |
+| `limit` | `number` | No | — |
+| `filter` | `text \| raw` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  meta?: {
+    status?: number | null,
+    msg?: string | null
+  } | null,
+  response?: {
+  }[] | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Users
+
+### follow
+
+`users.follow`
+
+Follow a blog by URL or by a discoverable email address.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tumblr.api.users.follow({ url: 'https://staff.tumblr.com/' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string` | No | — |
+| `email` | `string` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  meta?: {
+    status?: number | null,
+    msg?: string | null
+  } | null,
+  response?: {
+  } | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### getCurrent
+
+`users.getCurrent`
+
+Read the authenticated user profile and their blogs.
+
+**Risk:** `read`
+
+```ts
+await corsair.tumblr.api.users.getCurrent({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  meta?: {
+    status?: number | null,
+    msg?: string | null
+  } | null,
+  response?: {
+  } | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### getLimits
+
+`users.getLimits`
+
+Read limits for the authenticated Tumblr user.
+
+**Risk:** `read`
+
+```ts
+await corsair.tumblr.api.users.getLimits({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  meta?: {
+    status?: number | null,
+    msg?: string | null
+  } | null,
+  response?: {
+  } | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### listDashboard
+
+`users.listDashboard`
+
+Page through the current user’s dashboard posts.
+
+**Risk:** `read`
+
+```ts
+await corsair.tumblr.api.users.listDashboard({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+| `type` | `text \| quote \| link \| answer \| video \| audio \| photo \| chat` | No | — |
+| `since_id` | `number \| string` | No | — |
+| `reblog_info` | `boolean` | No | — |
+| `notes_info` | `boolean` | No | — |
+| `npf` | `boolean` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  meta?: {
+    status?: number | null,
+    msg?: string | null
+  } | null,
+  response?: {
+    posts?: {
+      id?: number | string | null,
+      id_string?: string | null,
+      summary?: string | null,
+      post_url?: string | null
+    }[] | null,
+    total_posts?: number | null,
+    _links?: {
+    } | null
+  } | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### listFollowing
+
+`users.listFollowing`
+
+Page through blogs the current user follows.
+
+**Risk:** `read`
+
+```ts
+await corsair.tumblr.api.users.listFollowing({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  meta?: {
+    status?: number | null,
+    msg?: string | null
+  } | null,
+  response?: {
+  } | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### listLikes
+
+`users.listLikes`
+
+Page through the current user’s likes.
+
+**Risk:** `read`
+
+```ts
+await corsair.tumblr.api.users.listLikes({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+| `before` | `number` | No | — |
+| `after` | `number` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  meta?: {
+    status?: number | null,
+    msg?: string | null
+  } | null,
+  response?: {
+  } | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### unfollow
+
+`users.unfollow`
+
+Unfollow a blog by URL.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tumblr.api.users.unfollow({ url: 'https://staff.tumblr.com/' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  meta?: {
+    status?: number | null,
+    msg?: string | null
+  } | null,
+  response?: {
+  } | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

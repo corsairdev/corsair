@@ -1,0 +1,229 @@
+import type { CorsairEndpoint } from 'corsair/core';
+import { logEventFromContext } from 'corsair/core';
+import type { BinaryResponse } from 'corsair/http';
+import type { DocumintRequest } from '../client';
+import { makeDocumintRequest } from '../client';
+import type { DocumintContext } from '../index';
+import {
+	documintInputFields,
+	documintOperationFor,
+	getDocumintInputSchema,
+	getDocumintOutputSchema,
+	MASKED_KEY,
+	maskedIssuePath,
+} from './openapi-schema';
+import type {
+	DocumintOperationId,
+	DocumintOperationInputs,
+	DocumintOperationOutputs,
+} from './operation-types';
+
+export type DocumintOperationEndpoint<Id extends DocumintOperationId> =
+	CorsairEndpoint<
+		DocumintContext,
+		DocumintOperationInputs[Id],
+		DocumintOperationOutputs[Id]
+	>;
+
+type Issue = {
+	path: readonly PropertyKey[];
+	message: string;
+	code?: string;
+	keys?: readonly string[];
+	errors?: readonly (readonly Issue[])[];
+};
+
+function validationIssues(issues: readonly Issue[]): Issue[] {
+	return issues.flatMap((issue) => {
+		if (issue.code !== 'invalid_union' || !issue.errors?.length) return [issue];
+		const branches = issue.errors.filter((branch) => branch.length > 0);
+		const matchingOperator = branches.filter(
+			(branch) =>
+				!branch.some(
+					(child) =>
+						child.code === 'invalid_value' && child.path.at(-1) === 'operator',
+				),
+		);
+		const closest = (
+			matchingOperator.length ? matchingOperator : branches
+		).reduce<readonly Issue[] | undefined>(
+			(best, branch) => (!best || branch.length < best.length ? branch : best),
+			undefined,
+		);
+		return closest
+			? validationIssues(closest).map((child) => ({
+					...child,
+					path: [...issue.path, ...child.path],
+				}))
+			: [issue];
+	});
+}
+
+/**
+ * Issue paths and zod's messages, which name what was expected rather than the
+ * value sent. Map keys (metadata keys) are masked, and so is every unknown key
+ * the caller sent; the message lists the fields the operation takes instead.
+ */
+export function describeIssues(
+	id: string,
+	issues: readonly Issue[],
+	mode: 'input' | 'output',
+	limit: number,
+): string {
+	return validationIssues(issues)
+		.slice(0, limit)
+		.map((issue) => {
+			const where =
+				maskedIssuePath(id, issue.path, mode) ||
+				(mode === 'input' ? 'input' : 'response');
+			const unknown = issue.keys?.length ?? 0;
+			const message =
+				issue.code === 'unrecognized_keys'
+					? `${unknown} unknown field${unknown === 1 ? '' : 's'} (${Array(
+							unknown,
+						)
+							.fill(undefined)
+							.map((_, index) => {
+								const key = issue.keys?.[index];
+								return key && ['field', 'operator', 'value'].includes(key)
+									? key
+									: MASKED_KEY;
+							})
+							.join(', ')})${
+							issue.path.length === 0 && mode === 'input'
+								? `; this operation takes ${
+										documintInputFields(id)
+											.map((field) => field.name)
+											.join(', ') || 'no fields'
+									}`
+								: ''
+						}`
+					: issue.message;
+			return `${where}: ${message}`;
+		})
+		.join('; ');
+}
+
+/** Marks a 2xx that came back without a body. */
+const EMPTY = Symbol('empty');
+
+/**
+ * The body of a route the spec documents as JSON or no body at all, read as
+ * bytes: nothing (or whitespace) is a bodiless success, anything else must
+ * be JSON. A body that isn't is an error, never a made-up success.
+ */
+// `unknown` because the value came from core's binary transport and is parsed by the output schema next.
+export function decodeMaybeEmpty(id: string, value: unknown): unknown {
+	if (!isBinaryResponse(value)) return value;
+	const text = new TextDecoder().decode(value.bytes);
+	if (text.trim().length === 0) return EMPTY;
+	try {
+		return JSON.parse(text);
+	} catch {
+		// The body itself stays out of the message: it can hold user data.
+		throw new Error(`Documint ${id} answered with a body that is not JSON`);
+	}
+}
+
+// `unknown` because the value came from core's binary transport.
+function isBinaryResponse(value: unknown): value is BinaryResponse {
+	return (
+		typeof value === 'object' &&
+		value !== null &&
+		'bytes' in value &&
+		value.bytes instanceof Uint8Array
+	);
+}
+
+/**
+ * One endpoint per manifest operation. The caller passes one flat object;
+ * each named field goes to the path, query string or body as the collection
+ * says, and everything else is the request body.
+ */
+export function createDocumintOperation<Id extends DocumintOperationId>(
+	id: Id,
+): DocumintOperationEndpoint<Id> {
+	return async (ctx, input) => {
+		const operation = documintOperationFor(id);
+		const parsedInput = getDocumintInputSchema(id).safeParse(input ?? {});
+		if (!parsedInput.success) {
+			// Paths and messages only: zod's messages name what was expected, not the value sent.
+			throw new Error(
+				`Invalid input for documint ${id}: ${describeIssues(id, parsedInput.error.issues, 'input', 5)}`,
+			);
+		}
+		// Send what was validated, not the caller's object.
+		// `unknown` is necessary because the fields differ per operation; each was just validated.
+		const valid: Record<string, unknown> = { ...parsedInput.data };
+		const fields = documintInputFields(id);
+		const pathParameters: Record<string, string> = {};
+		// `unknown` because query values are validated scalars or lists.
+		const query: Record<string, unknown> = {};
+		// `unknown` because a raw body is a validated JSON value or a file.
+		let rawBody: unknown;
+		for (const field of fields) {
+			if (field.in === 'body') continue;
+			const value = valid[field.name];
+			delete valid[field.name];
+			if (value === undefined) continue;
+			if (field.in === 'rawBody') {
+				rawBody = value;
+				continue;
+			}
+			if (value === null) continue;
+			switch (field.in) {
+				case 'path':
+					pathParameters[field.name] = String(value);
+					break;
+				case 'query':
+					query[field.name] = value;
+					break;
+			}
+		}
+
+		const request: DocumintRequest = {
+			method: operation.method,
+			path: operation.path,
+			pathParameters,
+			query,
+			// A route that may answer with no body is read as bytes: core turns
+			// both an empty body and JSON it can't decode into `undefined`, and
+			// only the second is an error.
+			...(operation.emptyOk ? { responseType: 'binary' as const } : {}),
+		};
+		// `unknown` because each body field keeps its validated type.
+		const body: Record<string, unknown> = {};
+		for (const [name, value] of Object.entries(valid)) {
+			if (value !== undefined) body[name] = value;
+		}
+		if (operation.request === 'json') {
+			request.body = operation.bodyField ? rawBody : body;
+		}
+
+		// `unknown` because the response is untrusted until the output schema parses it.
+		const result = await makeDocumintRequest(ctx, request);
+		const decoded = operation.emptyOk ? decodeMaybeEmpty(id, result) : result;
+		if (decoded === undefined) {
+			throw new Error(`Documint ${id} answered without a valid JSON body`);
+		}
+		const response = decoded === EMPTY ? { success: true } : decoded;
+
+		// The output schema is built from the documented response; a body that
+		// doesn't match it is an error, never replaced with a default.
+		const parsedOutput = getDocumintOutputSchema(id).safeParse(response);
+		if (!parsedOutput.success) {
+			throw new Error(
+				`Documint ${id} response did not match its documented schema: ${describeIssues(id, parsedOutput.error.issues, 'output', 3)}`,
+			);
+		}
+
+		// Inputs and results hold template identifiers, merge data and generated PDF links: log only which operation ran.
+		await logEventFromContext(
+			ctx,
+			'documint.operation',
+			{ operationId: id },
+			'completed',
+		);
+		return parsedOutput.data as DocumintOperationOutputs[Id];
+	};
+}

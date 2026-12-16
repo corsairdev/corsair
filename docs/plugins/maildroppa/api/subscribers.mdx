@@ -1,0 +1,1392 @@
+---
+title: "Maildroppa API: Subscribers"
+sidebarTitle: "Subscribers"
+description: "Maildroppa API reference for Subscribers: 24 `maildroppa.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Maildroppa API reference](/plugins/maildroppa/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## add
+
+`subscribers.add`
+
+Add a new subscriber (direct add).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.maildroppa.api.subscribers.add({
+	body: { email: 'customer@example.com' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  email: string,
+  firstName?: string,
+  fields?: {
+    fieldId: string,
+    value: {
+      kind: TEXT,
+      text: string
+    } | {
+      kind: EMAIL,
+      text: string
+    } | {
+      kind: NUMBER,
+      number: number
+    } | {
+      kind: DATE,
+      date: string
+    } | {
+      kind: BOOLEAN,
+      booleanValue: boolean
+    } | {
+      kind: SINGLE_OPTION,
+      optionId: string
+    } | {
+      kind: MULTI_OPTION,
+      optionIds: string[]
+    }
+  }[],
+  tags?: string[],
+  subscriberStatus?: PENDING | CONFIRMED | UNSUBSCRIBED | COLD | BOUNCED | SOFT_BOUNCED | BLOCKED | DELETED,
+  topicIds?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `values` | `object[] \| null` | No | — |
+| `tags` | `string[] \| null` | No | — |
+| `subscriberStatus` | `PENDING \| CONFIRMED \| UNSUBSCRIBED \| COLD \| BOUNCED \| SOFT_BOUNCED \| BLOCKED \| DELETED \| null` | No | — |
+| `registeredAt` | `string \| null` | No | — |
+| `lastImportedAtUtc` | `string \| null` | No | — |
+| `gdprAgreement` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="values full type">
+
+```text
+{
+  id: string,
+  personalizationTagName?: string | null,
+  value?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## addTag
+
+`subscribers.addTag`
+
+Assign a customer tag to a subscriber.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.maildroppa.api.subscribers.addTag({ subscriberId: 'e85fe415-70f1-4aab-84b7-387ffa301ffa', tagId: 'fcdd4650-7018-48b7-8d42-1fc8ab8bd379' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscriberId` | `string` | Yes | — |
+| `tagId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `204` | Yes | — |
+
+
+
+---
+
+## clearField
+
+`subscribers.clearField`
+
+Clear a subscriber field value.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.maildroppa.api.subscribers.clearField({ fieldId: 'fcdd4650-7018-48b7-8d42-1fc8ab8bd379', subscriberId: 'e85fe415-70f1-4aab-84b7-387ffa301ffa' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fieldId` | `string` | Yes | — |
+| `subscriberId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `204` | Yes | — |
+
+
+
+---
+
+## clearFieldByEmail
+
+`subscribers.clearFieldByEmail`
+
+Clear a subscriber field value by email.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.maildroppa.api.subscribers.clearFieldByEmail({ email: 'customer@example.com', fieldId: 'e85fe415-70f1-4aab-84b7-387ffa301ffa' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | Yes | — |
+| `fieldId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `204` | Yes | — |
+
+
+
+---
+
+## count
+
+`subscribers.count`
+
+Count subscribers.
+
+**Risk:** `read`
+
+```ts
+await corsair.maildroppa.api.subscribers.count({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `value` | `number \| null` | No | — |
+| `formattedValue` | `string \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`subscribers.delete`
+
+Remove a single subscriber by ID.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.maildroppa.api.subscribers.delete({ subscriberId: 'e85fe415-70f1-4aab-84b7-387ffa301ffa' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscriberId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `204` | Yes | — |
+
+
+
+---
+
+## deleteMany
+
+`subscribers.deleteMany`
+
+Delete subscribers in bulk.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.maildroppa.api.subscribers.deleteMany({
+	body: ['e85fe415-70f1-4aab-84b7-387ffa301ffa'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `string[]` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `204` | Yes | — |
+
+
+
+---
+
+## fields
+
+`subscribers.fields`
+
+Retrieve subscriber field values.
+
+**Risk:** `read`
+
+```ts
+await corsair.maildroppa.api.subscribers.fields({ subscriberId: 'e85fe415-70f1-4aab-84b7-387ffa301ffa' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscriberId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscriberId` | `string \| null` | No | — |
+| `email` | `string \| null` | No | — |
+| `subscriberStatus` | `PENDING \| CONFIRMED \| UNSUBSCRIBED \| COLD \| BOUNCED \| SOFT_BOUNCED \| BLOCKED \| DELETED \| null` | No | — |
+| `fields` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="fields full type">
+
+```text
+{
+  fieldId?: string | null,
+  personalizationTagName?: string | null,
+  value?: {
+    kind: TEXT,
+    text: string
+  } | {
+    kind: EMAIL,
+    text: string
+  } | {
+    kind: NUMBER,
+    number: number
+  } | {
+    kind: DATE,
+    date: string
+  } | {
+    kind: BOOLEAN,
+    booleanValue: boolean
+  } | {
+    kind: SINGLE_OPTION,
+    optionId: string,
+    labels: string[]
+  } | {
+    kind: MULTI_OPTION,
+    optionIds: string[],
+    labels: string[]
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## fieldsByEmail
+
+`subscribers.fieldsByEmail`
+
+Retrieve subscriber field values by email.
+
+**Risk:** `read`
+
+```ts
+await corsair.maildroppa.api.subscribers.fieldsByEmail({ email: 'customer@example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscriberId` | `string \| null` | No | — |
+| `email` | `string \| null` | No | — |
+| `subscriberStatus` | `PENDING \| CONFIRMED \| UNSUBSCRIBED \| COLD \| BOUNCED \| SOFT_BOUNCED \| BLOCKED \| DELETED \| null` | No | — |
+| `fields` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="fields full type">
+
+```text
+{
+  fieldId?: string | null,
+  personalizationTagName?: string | null,
+  value?: {
+    kind: TEXT,
+    text: string
+  } | {
+    kind: EMAIL,
+    text: string
+  } | {
+    kind: NUMBER,
+    number: number
+  } | {
+    kind: DATE,
+    date: string
+  } | {
+    kind: BOOLEAN,
+    booleanValue: boolean
+  } | {
+    kind: SINGLE_OPTION,
+    optionId: string,
+    labels: string[]
+  } | {
+    kind: MULTI_OPTION,
+    optionIds: string[],
+    labels: string[]
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## filter
+
+`subscribers.filter`
+
+Retrieve subscribers matching a segment expression.
+
+**Risk:** `read`
+
+```ts
+await corsair.maildroppa.api.subscribers.filter({
+	pageNumber: 1,
+	pageSize: 1,
+	body: {
+		conditionGroups: [{
+			conditions: [{
+				subjectType: 'FIELD',
+				fieldRef: { type: 'BUILT_IN', builtInField: 'FIRST_NAME' },
+				operator: 'TEXT_CONTAINS',
+				operand: { kind: 'TEXT', text: 'Ann' },
+			}],
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageNumber` | `number` | No | — |
+| `pageSize` | `number` | No | — |
+| `status` | `string` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  conditionGroups?: {
+    conditions: {
+      subjectType: FIELD | TAGS | TOPICS | SEGMENT | PURCHASES,
+      fieldRef?: Record<string, JsonValue> | null,
+      operator: RESPONDED_WITHIN_DAYS | NO_RESPONSE_FOR_DAYS | DELIVERED_WITHOUT_RESPONSE_AT_LEAST | TEXT_EQUALS | TEXT_NOT_EQUALS | TEXT_EQUALS_IGNORE_CASE | TEXT_STARTS_WITH | TEXT_ENDS_WITH | TEXT_CONTAINS | NUMBER_EQUALS | NUMBER_NOT_EQUALS | NUMBER_GREATER_THAN | NUMBER_LESS_THAN | NUMBER_GREATER_OR_EQUAL | NUMBER_LESS_OR_EQUAL | DATE_EQUALS | DATE_NOT_EQUALS | DATE_BEFORE | DATE_AFTER | DATE_BEFORE_OR_EQUAL | DATE_EQUAL_OR_AFTER | BOOLEAN_IS_TRUE | BOOLEAN_IS_FALSE | OPTION_IS_ANY_OF | OPTION_IS_NONE_OF | OPTION_CONTAINS_ANY | OPTION_CONTAINS_NONE | TOPIC_OPTED_OUT | CONTAINED_IN | NOT_CONTAINED_IN | IS_EMPTY | IS_NOT_EMPTY | PURCHASED | NOT_PURCHASED | PURCHASE_COUNT_AT_LEAST | PURCHASE_COUNT_AT_MOST | PURCHASE_COUNT_EQUALS | FIRST_PURCHASE_IN_PERIOD | LAST_PURCHASE_IN_PERIOD | LAST_PURCHASE_BEFORE_PERIOD | ORDER_VALUE_AT_LEAST | ORDER_VALUE_AT_MOST | COUPON_USED,
+      operand?: {
+        kind?: NONE | TEXT | NUMBER | DATE | OPTIONS | SEGMENT | PURCHASE,
+        text?: string | null,
+        number?: number | null,
+        date?: string | null,
+        optionIds?: string[],
+        segmentId?: string | null,
+        purchase?: {
+          sourceId?: string | null,
+          scopeKind?: ALL_PRODUCTS | PRODUCTS | VARIANTS | GROUP,
+          products?: {
+            productId?: string,
+            variantId?: string
+          }[],
+          groupId?: string,
+          period?: {
+            kind?: LAST_DAYS | DATE_RANGE,
+            days?: number,
+            from?: string,
+            to?: string
+          },
+          count?: number,
+          currency?: string,
+          amount?: number,
+          couponCode?: string,
+          timeZoneId?: string
+        } | null
+      }
+    }[]
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `pageNumber` | `number` | Yes | — |
+| `pageSize` | `number` | Yes | — |
+| `totalItems` | `number` | Yes | — |
+| `totalPages` | `number` | Yes | — |
+| `statusCounts` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id: string,
+  email?: string | null,
+  firstName?: string | null,
+  subscriberStatus?: PENDING | CONFIRMED | UNSUBSCRIBED | COLD | BOUNCED | SOFT_BOUNCED | BLOCKED | DELETED | null,
+  registeredAt?: string | null,
+  lastImportedAtUtc?: string | null,
+  tags?: string[] | null,
+  visibleFieldValues?: {
+    id: string,
+    personalizationTagName?: string | null,
+    value?: string | null
+  }[] | null
+}[]
+```
+</Accordion>
+
+<Accordion title="statusCounts full type">
+
+```text
+{
+  all?: number | null,
+  confirmed?: number | null,
+  pending?: number | null,
+  unsubscribed?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## filteredCount
+
+`subscribers.filteredCount`
+
+Count subscribers matching a segment expression.
+
+**Risk:** `read`
+
+```ts
+await corsair.maildroppa.api.subscribers.filteredCount({
+	body: {
+		conditionGroups: [{
+			conditions: [{
+				subjectType: 'FIELD',
+				fieldRef: { type: 'BUILT_IN', builtInField: 'FIRST_NAME' },
+				operator: 'TEXT_CONTAINS',
+				operand: { kind: 'TEXT', text: 'Ann' },
+			}],
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  conditionGroups?: {
+    conditions: {
+      subjectType: FIELD | TAGS | TOPICS | SEGMENT | PURCHASES,
+      fieldRef?: Record<string, JsonValue> | null,
+      operator: RESPONDED_WITHIN_DAYS | NO_RESPONSE_FOR_DAYS | DELIVERED_WITHOUT_RESPONSE_AT_LEAST | TEXT_EQUALS | TEXT_NOT_EQUALS | TEXT_EQUALS_IGNORE_CASE | TEXT_STARTS_WITH | TEXT_ENDS_WITH | TEXT_CONTAINS | NUMBER_EQUALS | NUMBER_NOT_EQUALS | NUMBER_GREATER_THAN | NUMBER_LESS_THAN | NUMBER_GREATER_OR_EQUAL | NUMBER_LESS_OR_EQUAL | DATE_EQUALS | DATE_NOT_EQUALS | DATE_BEFORE | DATE_AFTER | DATE_BEFORE_OR_EQUAL | DATE_EQUAL_OR_AFTER | BOOLEAN_IS_TRUE | BOOLEAN_IS_FALSE | OPTION_IS_ANY_OF | OPTION_IS_NONE_OF | OPTION_CONTAINS_ANY | OPTION_CONTAINS_NONE | TOPIC_OPTED_OUT | CONTAINED_IN | NOT_CONTAINED_IN | IS_EMPTY | IS_NOT_EMPTY | PURCHASED | NOT_PURCHASED | PURCHASE_COUNT_AT_LEAST | PURCHASE_COUNT_AT_MOST | PURCHASE_COUNT_EQUALS | FIRST_PURCHASE_IN_PERIOD | LAST_PURCHASE_IN_PERIOD | LAST_PURCHASE_BEFORE_PERIOD | ORDER_VALUE_AT_LEAST | ORDER_VALUE_AT_MOST | COUPON_USED,
+      operand?: {
+        kind?: NONE | TEXT | NUMBER | DATE | OPTIONS | SEGMENT | PURCHASE,
+        text?: string | null,
+        number?: number | null,
+        date?: string | null,
+        optionIds?: string[],
+        segmentId?: string | null,
+        purchase?: {
+          sourceId?: string | null,
+          scopeKind?: ALL_PRODUCTS | PRODUCTS | VARIANTS | GROUP,
+          products?: {
+            productId?: string,
+            variantId?: string
+          }[],
+          groupId?: string,
+          period?: {
+            kind?: LAST_DAYS | DATE_RANGE,
+            days?: number,
+            from?: string,
+            to?: string
+          },
+          count?: number,
+          currency?: string,
+          amount?: number,
+          couponCode?: string,
+          timeZoneId?: string
+        } | null
+      }
+    }[]
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `value` | `number \| null` | No | — |
+| `formattedValue` | `string \| null` | No | — |
+
+
+
+---
+
+## get
+
+`subscribers.get`
+
+Retrieve a subscriber by ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.maildroppa.api.subscribers.get({ subscriberId: 'e85fe415-70f1-4aab-84b7-387ffa301ffa' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscriberId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `values` | `object[] \| null` | No | — |
+| `tags` | `string[] \| null` | No | — |
+| `subscriberStatus` | `PENDING \| CONFIRMED \| UNSUBSCRIBED \| COLD \| BOUNCED \| SOFT_BOUNCED \| BLOCKED \| DELETED \| null` | No | — |
+| `registeredAt` | `string \| null` | No | — |
+| `lastImportedAtUtc` | `string \| null` | No | — |
+| `gdprAgreement` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="values full type">
+
+```text
+{
+  id: string,
+  personalizationTagName?: string | null,
+  value?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getData
+
+`subscribers.getData`
+
+Retrieve canonical subscriber data.
+
+**Risk:** `read`
+
+```ts
+await corsair.maildroppa.api.subscribers.getData({ subscriberId: 'e85fe415-70f1-4aab-84b7-387ffa301ffa' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscriberId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `etag` | `string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  subscriberId?: string | null,
+  email?: string | null,
+  firstName?: string | null,
+  subscriberStatus?: PENDING | CONFIRMED | UNSUBSCRIBED | COLD | BOUNCED | SOFT_BOUNCED | BLOCKED | DELETED | null,
+  fields?: {
+    fieldId?: string | null,
+    value?: {
+      kind: TEXT,
+      text: string
+    } | {
+      kind: EMAIL,
+      text: string
+    } | {
+      kind: NUMBER,
+      number: number
+    } | {
+      kind: DATE,
+      date: string
+    } | {
+      kind: BOOLEAN,
+      booleanValue: boolean
+    } | {
+      kind: SINGLE_OPTION,
+      optionId: string
+    } | {
+      kind: MULTI_OPTION,
+      optionIds: string[]
+    } | null
+  }[] | null,
+  tags: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`subscribers.list`
+
+Retrieve paginated subscribers.
+
+**Risk:** `read`
+
+```ts
+await corsair.maildroppa.api.subscribers.list({ pageNumber: 1, pageSize: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageNumber` | `number` | No | — |
+| `pageSize` | `number` | No | — |
+| `query` | `string` | No | — |
+| `status` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `pageNumber` | `number` | Yes | — |
+| `pageSize` | `number` | Yes | — |
+| `totalItems` | `number` | Yes | — |
+| `totalPages` | `number` | Yes | — |
+| `statusCounts` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id: string,
+  email?: string | null,
+  firstName?: string | null,
+  subscriberStatus?: PENDING | CONFIRMED | UNSUBSCRIBED | COLD | BOUNCED | SOFT_BOUNCED | BLOCKED | DELETED | null,
+  registeredAt?: string | null,
+  lastImportedAtUtc?: string | null,
+  tags?: string[] | null,
+  visibleFieldValues?: {
+    id: string,
+    personalizationTagName?: string | null,
+    value?: string | null
+  }[] | null
+}[]
+```
+</Accordion>
+
+<Accordion title="statusCounts full type">
+
+```text
+{
+  all?: number | null,
+  confirmed?: number | null,
+  pending?: number | null,
+  unsubscribed?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## optIn
+
+`subscribers.optIn`
+
+Start double opt-in for a new subscriber.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.maildroppa.api.subscribers.optIn({
+	body: { email: 'customer@example.com', consentSource: 'Signup form' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  email: string,
+  firstName?: string,
+  fields?: {
+    fieldId: string,
+    value: {
+      kind: TEXT,
+      text: string
+    } | {
+      kind: EMAIL,
+      text: string
+    } | {
+      kind: NUMBER,
+      number: number
+    } | {
+      kind: DATE,
+      date: string
+    } | {
+      kind: BOOLEAN,
+      booleanValue: boolean
+    } | {
+      kind: SINGLE_OPTION,
+      optionId: string
+    } | {
+      kind: MULTI_OPTION,
+      optionIds: string[]
+    }
+  }[],
+  tags?: string[],
+  gdprAgreement?: string,
+  consentSource?: string,
+  topicIds?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `signupAttemptId` | `string \| null` | No | — |
+| `subscriberId` | `string \| null` | No | — |
+| `doubleOptInMailDecision` | `QUEUED \| CONFIRMATION_MAIL_ALREADY_SENT \| SUPPRESSED_ALREADY_SUBSCRIBED \| SUPPRESSED_COOLDOWN \| SUPPRESSED_SUBSCRIBER_LIMIT \| SUPPRESSED_CUSTOMER_LIMIT \| SUPPRESSED_SUBSCRIBER_POLICY \| null` | No | — |
+| `confirmationExpiresAtUtc` | `string \| null` | No | — |
+
+
+
+---
+
+## removeTag
+
+`subscribers.removeTag`
+
+Remove a customer tag from a subscriber.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.maildroppa.api.subscribers.removeTag({ subscriberId: 'e85fe415-70f1-4aab-84b7-387ffa301ffa', tagId: 'fcdd4650-7018-48b7-8d42-1fc8ab8bd379' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscriberId` | `string` | Yes | — |
+| `tagId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `204` | Yes | — |
+
+
+
+---
+
+## replaceData
+
+`subscribers.replaceData`
+
+Replace subscriber data.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.maildroppa.api.subscribers.replaceData({
+	subscriberId: 'e85fe415-70f1-4aab-84b7-387ffa301ffa',
+	'If-Match': '"revision-1"',
+	body: {
+		email: 'customer@example.com',
+		firstName: 'Weekly updates',
+		subscriberStatus: 'PENDING',
+		fields: [{
+			fieldId: 'e85fe415-70f1-4aab-84b7-387ffa301ffa',
+			value: { kind: 'TEXT', text: 'example' },
+		}],
+		tags: ['e85fe415-70f1-4aab-84b7-387ffa301ffa'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscriberId` | `string` | Yes | — |
+| `If-Match` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  email: string,
+  firstName: string | null,
+  subscriberStatus: PENDING | CONFIRMED | UNSUBSCRIBED | COLD | BOUNCED | SOFT_BOUNCED | BLOCKED | DELETED,
+  fields: {
+    fieldId: string,
+    value: {
+      kind: TEXT,
+      text: string
+    } | {
+      kind: EMAIL,
+      text: string
+    } | {
+      kind: NUMBER,
+      number: number
+    } | {
+      kind: DATE,
+      date: string
+    } | {
+      kind: BOOLEAN,
+      booleanValue: boolean
+    } | {
+      kind: SINGLE_OPTION,
+      optionId: string
+    } | {
+      kind: MULTI_OPTION,
+      optionIds: string[]
+    }
+  }[],
+  tags: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `204` | Yes | — |
+
+
+
+---
+
+## replaceTopics
+
+`subscribers.replaceTopics`
+
+Replace the subscriber's active topics.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.maildroppa.api.subscribers.replaceTopics({
+	subscriberId: 'e85fe415-70f1-4aab-84b7-387ffa301ffa',
+	body: {
+		topicIds: ['e85fe415-70f1-4aab-84b7-387ffa301ffa'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscriberId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  topicIds: string[],
+  overrideOptOuts?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `204` | Yes | — |
+
+
+
+---
+
+## setField
+
+`subscribers.setField`
+
+Replace a subscriber field value.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.maildroppa.api.subscribers.setField({
+	fieldId: 'fcdd4650-7018-48b7-8d42-1fc8ab8bd379',
+	subscriberId: 'e85fe415-70f1-4aab-84b7-387ffa301ffa',
+	body: {
+		value: { kind: 'TEXT', text: 'example' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fieldId` | `string` | Yes | — |
+| `subscriberId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  value: {
+    kind: TEXT,
+    text: string
+  } | {
+    kind: EMAIL,
+    text: string
+  } | {
+    kind: NUMBER,
+    number: number
+  } | {
+    kind: DATE,
+    date: string
+  } | {
+    kind: BOOLEAN,
+    booleanValue: boolean
+  } | {
+    kind: SINGLE_OPTION,
+    optionId: string
+  } | {
+    kind: MULTI_OPTION,
+    optionIds: string[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `204` | Yes | — |
+
+
+
+---
+
+## setFieldByEmail
+
+`subscribers.setFieldByEmail`
+
+Replace a subscriber field value by email.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.maildroppa.api.subscribers.setFieldByEmail({
+	email: 'customer@example.com',
+	fieldId: 'e85fe415-70f1-4aab-84b7-387ffa301ffa',
+	body: {
+		value: { kind: 'TEXT', text: 'example' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | Yes | — |
+| `fieldId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  value: {
+    kind: TEXT,
+    text: string
+  } | {
+    kind: EMAIL,
+    text: string
+  } | {
+    kind: NUMBER,
+    number: number
+  } | {
+    kind: DATE,
+    date: string
+  } | {
+    kind: BOOLEAN,
+    booleanValue: boolean
+  } | {
+    kind: SINGLE_OPTION,
+    optionId: string
+  } | {
+    kind: MULTI_OPTION,
+    optionIds: string[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `204` | Yes | — |
+
+
+
+---
+
+## topics
+
+`subscribers.topics`
+
+Retrieve the subscriber's topics.
+
+**Risk:** `read`
+
+```ts
+await corsair.maildroppa.api.subscribers.topics({ subscriberId: 'e85fe415-70f1-4aab-84b7-387ffa301ffa' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscriberId` | `string` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  topicId?: string | null,
+  label?: string | null,
+  description?: string | null,
+  topicStatus?: ACTIVE | ARCHIVED | null,
+  subscriptionStatus?: SUBSCRIBED | UNSUBSCRIBED | null,
+  source?: SIGNUP | PREFERENCE_CENTER | EMAIL_TOPIC_UNSUBSCRIBE | CUSTOMER | API | IMPORT | ENROLLMENT | DEFAULT | MIGRATION | GLOBAL_UNSUBSCRIBE | null,
+  changedAtUtc?: string | null,
+  optedOutBySubscriber?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateEmail
+
+`subscribers.updateEmail`
+
+Update subscriber email.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.maildroppa.api.subscribers.updateEmail({
+	subscriberId: 'e85fe415-70f1-4aab-84b7-387ffa301ffa',
+	body: { email: 'customer@example.com' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscriberId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  email: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `204` | Yes | — |
+
+
+
+---
+
+## updateFirstName
+
+`subscribers.updateFirstName`
+
+Update subscriber first name.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.maildroppa.api.subscribers.updateFirstName({
+	subscriberId: 'e85fe415-70f1-4aab-84b7-387ffa301ffa',
+	body: { firstName: 'Weekly updates' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscriberId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  firstName: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `204` | Yes | — |
+
+
+
+---
+
+## updateStatus
+
+`subscribers.updateStatus`
+
+Update subscriber status.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.maildroppa.api.subscribers.updateStatus({
+	subscriberId: 'e85fe415-70f1-4aab-84b7-387ffa301ffa',
+	body: { subscriberStatus: 'PENDING' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscriberId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  subscriberStatus: PENDING | CONFIRMED | UNSUBSCRIBED | COLD | BOUNCED | SOFT_BOUNCED | BLOCKED | DELETED
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `204` | Yes | — |
+
+
+
+---

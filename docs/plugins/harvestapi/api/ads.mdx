@@ -1,0 +1,192 @@
+---
+title: "HarvestAPI API: Ads"
+sidebarTitle: "Ads"
+description: "HarvestAPI API reference for Ads: 2 `harvestapi.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [HarvestAPI API reference](/plugins/harvestapi/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`ads.get`
+
+Retrieve detailed information about a specific LinkedIn Ad using its unique ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.harvestapi.api.ads.get({ adId: '1104386363' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `adId` | `string` | No | The unique identifier of the LinkedIn Ad. |
+| `url` | `string` | No | The URL of the LinkedIn Ad. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `variants` | `object[] \| null` | No | — |
+| `about` | `object \| null` | No | — |
+| `impressions` | `object \| null` | No | — |
+| `targeting` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="variants full type">
+
+```text
+{
+  advertiser?: {
+    name?: string | null | null,
+    linkedinUrl?: string | null,
+    imageUrl?: string | null | null,
+    headline?: string | null | null
+  } | null,
+  content?: {
+    description?: string | null | null,
+    imageUrl?: string | null | null,
+    videoThumbnailUrl?: string | null | null,
+    videoSource?: any | null | null,
+    targetUrl?: string | null | null,
+    headline?: string | null | null,
+    ctaLabel?: string | null | null,
+    slides?: {
+      imageUrl?: string | null | null,
+      targetUrl?: string | null | null,
+      title?: string | null | null
+    }[] | null
+  } | null,
+  creativeType?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="about full type">
+
+```text
+{
+  format?: string | null | null,
+  advertiserName?: string | null | null,
+  advertiserUrl?: string | null | null,
+  paidBy?: string | null | null,
+  ranFrom?: string | null | null,
+  ranTo?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="impressions full type">
+
+```text
+{
+  total?: string | null | null,
+  byCountry?: {
+    name?: string | null | null,
+    percentage?: string | null | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="targeting full type">
+
+```text
+{
+  segments?: {
+    name?: string | null,
+    includes?: string[] | null,
+    excludes?: string[] | null
+  }[] | null,
+  parameters?: {
+    name?: string | null,
+    targeted?: boolean | null,
+    excluded?: boolean | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## search
+
+`ads.search`
+
+Retrieve a list of LinkedIn Ads matching the specified search criteria. Marked destructive for approval in clients that enforce operation permissions.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.harvestapi.api.ads.search({
+	keyword: 'sales',
+	accountOwner: 'ai',
+	countries: 'US,CA,FR',
+	dateOption: 'custom-date-range',
+	startdate: '2025-01-01',
+	enddate: '2025-12-31',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `searchUrl` | `string` | No | Scrape Ad Library search URL, for example: https://www.linkedin.com/ad-library/search?accountOwner=test&keyword=test&dateOption=custom-date-range&startdate=2025-07-07&enddate=2025-08-21 |
+| `keyword` | `string` | No | Search by keyword |
+| `accountOwner` | `string` | No | Search by company or advertiser name |
+| `countries` | `string` | No | One or comma separated list of country codes to filter ads by country. Eg. 'US,GB,FR'. Supports "ALL" value to search in all countries. |
+| `dateOption` | `last-30-days \| current-month \| current-year \| last-year \| custom-date-range` | No | One of the following options to filter ads by date: 'last-30-days', 'current-month', 'current-year', 'last-year', 'custom-date-range' |
+| `startdate` | `string` | No | Start date for 'custom-date-range' filter in 'YYYY-MM-DD' format |
+| `enddate` | `string` | No | End date for 'custom-date-range' filter in 'YYYY-MM-DD' format |
+| `paginationToken` | `string` | No | Pagination token from the previous response for fetching the next page |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `elements` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | — |
+| `status` | `string \| number \| null` | No | — |
+| `error` | `string \| null` | No | Error message, if any. |
+
+<AccordionGroup>
+<Accordion title="elements full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  totalPages?: number | null,
+  totalElements?: number | null,
+  pageNumber?: number | null,
+  previousElements?: number | null,
+  pageSize?: number | null,
+  paginationToken?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

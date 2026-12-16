@@ -1,0 +1,288 @@
+{
+  "id": "bouncify",
+  "displayName": "Bouncify",
+  "description": "Verify individual addresses and manage Bouncify bulk email jobs from upload through CSV download.",
+  "npmPackageName": "@corsair-dev/bouncify",
+  "authTypes": ["api_key"],
+  "counts": {
+    "api": 7,
+    "webhooks": 0,
+    "db": 0
+  },
+  "category": "crm",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature"]
+    }
+  ],
+  "api": [
+    {
+      "path": "bouncify.api.account.getBalance",
+      "shortPath": "account.getBalance",
+      "description": "Read remaining verification credits",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true"
+          },
+          {
+            "key": "credits_info",
+            "optional": false,
+            "type": "{ credits_remaining: number }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bouncify.api.email.verify",
+      "shortPath": "email.verify",
+      "description": "Verify one address for a credit with a timeout in milliseconds",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "email",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "timeout",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true"
+          },
+          {
+            "key": "result",
+            "optional": false,
+            "type": "accept all | deliverable | undeliverable | unknown"
+          },
+          {
+            "key": "message",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "email",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "user",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "domain",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "accept_all",
+            "optional": false,
+            "type": "0 | 1 | 2"
+          },
+          {
+            "key": "role",
+            "optional": false,
+            "type": "0 | 1"
+          },
+          {
+            "key": "free_email",
+            "optional": false,
+            "type": "0 | 1"
+          },
+          {
+            "key": "disposable",
+            "optional": false,
+            "type": "0 | 1"
+          },
+          {
+            "key": "spamtrap",
+            "optional": false,
+            "type": "0 | 1"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bouncify.api.lists.delete",
+      "shortPath": "lists.delete",
+      "description": "Permanently delete a list and its results",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "job_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true"
+          },
+          {
+            "key": "job_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "message",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bouncify.api.lists.download",
+      "shortPath": "lists.download",
+      "description": "Download verified rows as CSV with optional result filters",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "jobId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "filterResult",
+            "optional": true,
+            "type": "(deliverable | undeliverable | accept_all | unknown)[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "string"
+      }
+    },
+    {
+      "path": "bouncify.api.lists.getStatus",
+      "shortPath": "lists.getStatus",
+      "description": "Check progress and delivery counts for a job",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "job_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ job_id: string, success: true, status: string, created_at?: string, total?: number, verified?: number, pending?: number, analysis?: { disposable: number, role_based: number, spamtrap: number, syntax_error: number, common_isp: number }, results?: { deliverable: number, undeliverable: number, accept_all: number, unknown: number }, message?: string } | { job_id: string, success: false, status: ready, credit_error: string, created_at?: string, total?: number, message?: string }"
+      }
+    },
+    {
+      "path": "bouncify.api.lists.start",
+      "shortPath": "lists.start",
+      "description": "Start irreversible bulk verification and spend credits",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "job_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true"
+          },
+          {
+            "key": "job_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "message",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bouncify.api.lists.upload",
+      "shortPath": "lists.upload",
+      "description": "Upload email rows and optionally spend credits immediately on automatic verification",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "auto_verify",
+            "optional": true,
+            "type": "true | false"
+          },
+          {
+            "key": "emails",
+            "optional": false,
+            "type": "{ email: string }[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true"
+          },
+          {
+            "key": "job_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "message",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}

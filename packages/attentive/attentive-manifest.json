@@ -1,0 +1,2128 @@
+{
+  "source": "https://docs.attentive.com/openapi/attentive-api-bundled.yaml + https://docs.attentive.com/openapi/attentive-api-bundled-v2.yaml",
+  "version": "v1 / 2.0.0",
+  "fetched": "2026-12-10",
+  "operations": [
+    {
+      "id": "me.get",
+      "method": "GET",
+      "path": "/v1/me",
+      "tag": "Test Authentication",
+      "summary": "Me",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "output": {
+        "$ref": "GetMeResponseDto"
+      },
+      "retrySafe": true
+    },
+    {
+      "id": "webhooks.list",
+      "method": "GET",
+      "path": "/v1/webhooks",
+      "tag": "Webhooks",
+      "summary": "List webhooks",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "output": {
+        "$ref": "GetWebhooksResponseDto"
+      },
+      "retrySafe": true,
+      "scopes": ["webhooks:write"]
+    },
+    {
+      "id": "webhooks.create",
+      "method": "POST",
+      "path": "/v1/webhooks",
+      "tag": "Webhooks",
+      "summary": "Create webhook",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string",
+            "description": "The destination url of the webhook"
+          },
+          "events": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The list of events this webhook is subscribed to"
+          }
+        },
+        "additionalProperties": false
+      },
+      "output": {
+        "$ref": "CreateWebhookResponseDto"
+      },
+      "scopes": ["webhooks:write"]
+    },
+    {
+      "id": "webhooks.update",
+      "method": "PUT",
+      "path": "/v1/webhooks/{webhookId}",
+      "tag": "Webhooks",
+      "summary": "Update webhook",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "webhookId": {
+            "type": "string",
+            "description": "The id of the webhook to update",
+            "x-corsair-in": "path"
+          },
+          "url": {
+            "type": "string",
+            "description": "The destination url of the webhook"
+          },
+          "events": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The list of events this webhook is subscribed to"
+          },
+          "disabled": {
+            "type": "boolean",
+            "description": "(optional) Disable the webhook endpoint if set to true."
+          }
+        },
+        "required": ["webhookId"],
+        "additionalProperties": false
+      },
+      "output": {
+        "$ref": "UpdateWebhookResponseDto"
+      },
+      "scopes": ["webhooks:write"]
+    },
+    {
+      "id": "webhooks.delete",
+      "method": "DELETE",
+      "path": "/v1/webhooks/{webhookId}",
+      "tag": "Webhooks",
+      "summary": "Delete webhook",
+      "request": "none",
+      "response": "empty",
+      "input": {
+        "type": "object",
+        "properties": {
+          "webhookId": {
+            "type": "string",
+            "description": "id of the webhook to delete",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["webhookId"]
+      },
+      "scopes": ["webhooks:write"]
+    },
+    {
+      "id": "events.productView",
+      "method": "POST",
+      "path": "/v1/events/ecommerce/product-view",
+      "tag": "eCommerce",
+      "summary": "Product view",
+      "request": "json",
+      "response": "empty",
+      "input": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "description": "List of items viewed.",
+            "items": {
+              "$ref": "ProductRequest"
+            }
+          },
+          "occurredAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Timestamp of when the action occurred in [ISO 8601 format](https://xml2rfc.tools.ietf.org/public/rfc/html/rfc3339.html#date.and.time.format.examples). If the timestamp is older than 12 hours, it will not trigger any relevant journeys. If no timestamp is provided, it is assumed the event occurred when the endpoint is called."
+          },
+          "user": {
+            "$ref": "EventUser"
+          }
+        },
+        "required": ["items", "user"],
+        "additionalProperties": false
+      },
+      "scopes": ["ecommerce:write"]
+    },
+    {
+      "id": "events.addToCart",
+      "method": "POST",
+      "path": "/v1/events/ecommerce/add-to-cart",
+      "tag": "eCommerce",
+      "summary": "Add to cart",
+      "request": "json",
+      "response": "empty",
+      "input": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "description": "List of items added to cart.",
+            "items": {
+              "$ref": "ProductRequest"
+            }
+          },
+          "occurredAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Timestamp of when the action occurred in [ISO 8601 format](https://xml2rfc.tools.ietf.org/public/rfc/html/rfc3339.html#date.and.time.format.examples). If the timestamp is older than 12 hours, it will not trigger any relevant journeys. If no timestamp is provided, it is assumed the event occurred when the endpoint is called."
+          },
+          "user": {
+            "$ref": "EventUser"
+          }
+        },
+        "required": ["items", "user"],
+        "additionalProperties": false
+      },
+      "scopes": ["ecommerce:write"]
+    },
+    {
+      "id": "events.purchase",
+      "method": "POST",
+      "path": "/v1/events/ecommerce/purchase",
+      "tag": "eCommerce",
+      "summary": "Purchase",
+      "request": "json",
+      "response": "empty",
+      "input": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "description": "List of items purchased.",
+            "items": {
+              "$ref": "ProductRequest"
+            }
+          },
+          "orderId": {
+            "type": "string"
+          },
+          "salesChannel": {
+            "$ref": "SalesChannel"
+          },
+          "occurredAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Timestamp of when the action occurred in [ISO 8601 format](https://xml2rfc.tools.ietf.org/public/rfc/html/rfc3339.html#date.and.time.format.examples). If the timestamp is older than 12 hours, it will not trigger any relevant journeys. If no timestamp is provided, it is assumed the event occurred when the endpoint is called."
+          },
+          "user": {
+            "$ref": "EventUser"
+          }
+        },
+        "required": ["items", "user"],
+        "additionalProperties": false
+      },
+      "scopes": ["ecommerce:write"]
+    },
+    {
+      "id": "coupons.addCodes",
+      "method": "POST",
+      "path": "/v1/coupons/coupon-pool/{coupon-pool-id}/create",
+      "tag": "Offers",
+      "summary": "Add discount codes",
+      "request": "json",
+      "response": "empty",
+      "input": {
+        "type": "object",
+        "properties": {
+          "coupon-pool-id": {
+            "type": "integer",
+            "description": "The ID created under \"Create an Offer\"",
+            "x-corsair-in": "path"
+          },
+          "codes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "List of the discount code values. Number of discount codes must be between 0 and 200,000."
+          },
+          "distributionStart": {
+            "type": "string",
+            "description": "Timestamp at which point the discount codes become valid for distribution within Attentive messages. Must be in valid UTC ISO format e.g. 2023-03-04T21:29:25Z. If null, the discount codes never expire."
+          },
+          "distributionStop": {
+            "type": "string",
+            "description": "Timestamp at which point the discount codes become invalid for distribution within Attentive messages. Must be in valid UTC ISO format."
+          }
+        },
+        "required": ["coupon-pool-id", "codes"],
+        "additionalProperties": false
+      },
+      "scopes": ["offers:write"]
+    },
+    {
+      "id": "events.custom",
+      "method": "POST",
+      "path": "/v1/events/custom",
+      "tag": "Custom Events",
+      "summary": "Custom Events",
+      "request": "json",
+      "response": "empty",
+      "input": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "description": "The type of event. This name is case sensitive. \"Order shipped\" and \"Order Shipped\" would be considered different event types. The Custom Event type cannot any of the following special characters: double quote \"; single quote '; parentheses ( ); curly braces { }; square brackets [ ]; backslash \\; vertical bar |; commas ,."
+          },
+          "properties": {
+            "type": "object",
+            "description": "Any metadata associated with the event. Object keys are expected to be strings, and cannot contain any of the following special characters: double quote \"; curly braces { }; square brackets [ ]; backslash \\; vertical bar |. Object values can be any type. Note that both object keys and object values are case sensitive. For example, \"deliverydate\" and \"DeliveryDate\" would be considered different event properties. Notes: Lists and nested objects can only be used with email messages. Lists and nested objects are not currently supported for SMS. When attempting to access double or deeper nested lists in a Custom Events journey message, nested lists are not available for easy selection in the \"Insert Variable\" dropdown modal. You can manually write out the path to access the nested list as a variable, which can then be resolved in a message using Liquid loops. If the Liquid is written correctly, the nested Liquid list will validate correctly in both the Real Subscriber Preview and in sent messages. Note: nested objects are accessible via the \"Insert Variable\" modal today, but nested lists are not. For URLs that are provided as a value, Attentive will automatically shorten the link with your brand's link shortener. For example, https://mysite.com/. Note that Attentive can only shorten URLs that are 1,024 characters or fewer. Custom events must be triggered using the same custom app that originally created them. There is a maximum of 200 object keys per custom event type. While payloads larger than this will be saved, not all keys will be available for use in Journeys and macros.",
+            "properties": {
+              "mediaUrl": {
+                "type": "string",
+                "description": "URL of the image that accompanies MMS. Be sure to add a dynamic product image in the message composer in the Attentive UI when adding a text message step to a journey triggered by the custom event."
+              }
+            },
+            "additionalProperties": true
+          },
+          "externalEventId": {
+            "type": "string",
+            "description": "A unique identifier representing this specific event. A UUID is recommended."
+          },
+          "occurredAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Timestamp of when the action occurred in [RFC 3339 format](https://datatracker.ietf.org/doc/html/rfc3339#section-5.8) with required UTC offset. If the timestamp is older than 12 hours, it will not trigger any relevant Journeys. If no timestamp is provided, it is assumed the event occurred when the endpoint is called."
+          },
+          "user": {
+            "$ref": "EventUser"
+          }
+        },
+        "required": ["type", "user"],
+        "additionalProperties": false
+      },
+      "scopes": ["events:write"]
+    },
+    {
+      "id": "attributes.get",
+      "method": "GET",
+      "path": "/v1/attributes/custom",
+      "tag": "Custom Attributes",
+      "summary": "Get Custom Attributes for a User",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "phone": {
+            "type": "string",
+            "description": "A user’s phone number in E.164 format. The '+' sign in the phone number must be encoded in the URL query parameter as '%2B'",
+            "x-corsair-in": "query"
+          },
+          "email": {
+            "type": "string",
+            "description": "A user's email",
+            "x-corsair-in": "query"
+          }
+        }
+      },
+      "output": {
+        "$ref": "GetCustomAttributesResponse"
+      },
+      "retrySafe": true,
+      "scopes": ["attributes:write"]
+    },
+    {
+      "id": "attributes.set",
+      "method": "POST",
+      "path": "/v1/attributes/custom",
+      "tag": "Custom Attributes",
+      "summary": "Custom Attributes",
+      "request": "json",
+      "response": "empty",
+      "input": {
+        "type": "object",
+        "properties": {
+          "properties": {
+            "type": "object",
+            "description": "Any metadata associated with the attribute. Object keys are expected to be strings. Object values can be any type. The key will be assigned a type corresponding to the type seen of the first value. For example, if 'Age' is passed with the first value of '24', 'Age' will be typed as a 'Number'. There is no need to pass strings in double quotes. Both object keys and object values are case sensitive. \"Favorite color\" and \"Favorite Color\" would be considered different custom attributes."
+          },
+          "user": {
+            "$ref": "EventUser"
+          }
+        },
+        "required": ["properties", "user"],
+        "additionalProperties": false
+      },
+      "scopes": ["attributes:write"]
+    },
+    {
+      "id": "subscriptions.get",
+      "method": "GET",
+      "path": "/v1/subscriptions",
+      "tag": "Subscribers",
+      "summary": "Get subscription eligibility for a user",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "phone": {
+            "type": "string",
+            "description": "A user's phone number we use to fetch subscription eligibility.",
+            "x-corsair-in": "query"
+          },
+          "email": {
+            "type": "string",
+            "description": "A user's email we use to fetch subscription eligibility.",
+            "x-corsair-in": "query"
+          }
+        }
+      },
+      "output": {
+        "$ref": "GetSubscriptionsResponseDto"
+      },
+      "retrySafe": true,
+      "scopes": ["subscriptions:read"]
+    },
+    {
+      "id": "subscriptions.subscribe",
+      "method": "POST",
+      "path": "/v1/subscriptions",
+      "tag": "Subscribers",
+      "summary": "Subscribe user",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "user": {
+            "$ref": "UserDto1"
+          },
+          "signUpSourceId": {
+            "type": "string",
+            "description": "The unique identifier of the sign-up source. This can be found in the Sign-up Units tab of the Attentive platform in the ID column for any API sign-up method. This field is required if locale is not present. Or, you can contact our White Glove team (whiteglove@attentivemobile.com) or your Client Strategy Manager at Attentive to request a sign-up source for either marketing or transactional opt-ins. Our team will review API opt-in units with [compliance in mind](https://docs.attentivemobile.com/pages/legal-docs/legal-disclosure-language/)."
+          },
+          "externalIdentifiers": {
+            "$ref": "NewExternalIdentifierDto"
+          },
+          "locale": {
+            "$ref": "LocaleDto"
+          },
+          "subscriptionType": {
+            "type": "string",
+            "enum": ["MARKETING", "TRANSACTIONAL"]
+          },
+          "singleOptIn": {
+            "type": "boolean",
+            "description": "Opt in subscriber silently (do not send a Reply Y to subscribe text). NOTE: This property is disabled (set to false) by default. We strongly recommend maintaining the standard double opt-in flow, as it serves important legal and compliance purposes. If you want to enable single opt-in, we encourage you to speak with your dedicated Client Strategy Manager (CSM) or our White Glove team (whiteglove@attentivemobile.com) before you enable it. If this property is set to true, subscribers will be added without receiving the initial “Reply Y” confirmation text message. This setting bypasses only the “Reply Y” message. The mandatory legal message will still be sent."
+          },
+          "pixelTrackingConsent": {
+            "type": "boolean",
+            "description": "Explicitly set subscriber pixel tracking consent. This is implemented in accordance with compliance requirements in France and Italy. French and Italian subscribers have to explicitly opt in to email pixel tracking, so this parameter allows third party developers to create a subscription with the tracking consent set. NOTE: This property is false by default. Will only be set to true if explicitly passed in. It will also only be honored if it is passed in alongside a signupSourceId."
+          }
+        },
+        "required": ["user"],
+        "additionalProperties": false
+      },
+      "output": {
+        "$ref": "AddSubscriptionsResponseDto"
+      },
+      "scopes": ["subscriptions:write"]
+    },
+    {
+      "id": "subscriptions.unsubscribe",
+      "method": "POST",
+      "path": "/v1/subscriptions/unsubscribe",
+      "tag": "Subscribers",
+      "summary": "Unsubscribe subscriptions for a user",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "user": {
+            "$ref": "UserDto1"
+          },
+          "subscriptions": {
+            "type": "array",
+            "items": {
+              "$ref": "SubscriptionDto"
+            }
+          },
+          "notification": {
+            "$ref": "NotificationConfigDto"
+          }
+        },
+        "required": ["user"],
+        "additionalProperties": false
+      },
+      "output": {
+        "$ref": "UnsubscribeSubscriptionsResponseDto"
+      },
+      "scopes": ["subscriptions:write"]
+    },
+    {
+      "id": "productCatalog.listUploads",
+      "method": "GET",
+      "path": "/v1/product-catalog/uploads",
+      "tag": "Product Catalog",
+      "summary": "View Recent Catalog Uploads",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "array",
+        "items": {
+          "$ref": "CatalogUploadResponse"
+        }
+      },
+      "retrySafe": true,
+      "scopes": ["product_catalogs:read"]
+    },
+    {
+      "id": "productCatalog.getUpload",
+      "method": "GET",
+      "path": "/v1/product-catalog/uploads/{uploadId}",
+      "tag": "Product Catalog",
+      "summary": "Lookup Product Catalog Ingestion",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "uploadId": {
+            "type": "string",
+            "description": "The upload ID returned from a previous call",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["uploadId"]
+      },
+      "output": {
+        "$ref": "CatalogUploadResponse"
+      },
+      "retrySafe": true,
+      "scopes": ["product_catalogs:read"]
+    },
+    {
+      "id": "privacy.createDeleteRequest",
+      "method": "POST",
+      "path": "/v1/privacy/delete-request",
+      "tag": "Privacy Request",
+      "summary": "Add a deletion request",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "subjectEmail": {
+            "type": "string",
+            "description": "Email of a subscriber. Only required if __subjectPhone__ is empty."
+          },
+          "subjectPhone": {
+            "type": "string",
+            "description": "Phone of a subscriber. Only required if __subjectEmail__ is empty."
+          },
+          "requestMsg": {
+            "type": "string",
+            "description": "An optional message for an audit trail."
+          },
+          "clientUserId": {
+            "type": "string",
+            "description": "ClientUserId of a subscriber. Only required if __subjectEmail__ and __subjectPhone__ is empty."
+          }
+        },
+        "additionalProperties": false
+      },
+      "output": {
+        "$ref": "PrivacyRequestDto"
+      },
+      "scopes": ["privacy_requests:write"]
+    },
+    {
+      "id": "privacy.getDeleteRequest",
+      "method": "GET",
+      "path": "/v1/privacy/delete-request/{id}",
+      "tag": "Privacy Request",
+      "summary": "Get a CCPA delete request by Id",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Alphanumeric ID of the request to get",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["id"]
+      },
+      "output": {
+        "$ref": "PrivacyRequestDto"
+      },
+      "retrySafe": true,
+      "scopes": ["privacy_requests:read"]
+    },
+    {
+      "id": "identity.addIdentifiers",
+      "method": "POST",
+      "path": "/v1/identity-resolution/user-identifiers",
+      "tag": "Identity",
+      "summary": "Add a client user identifier or custom identifier(s) to a user",
+      "request": "json",
+      "response": "empty",
+      "input": {
+        "type": "object",
+        "properties": {
+          "phone": {
+            "type": "string",
+            "description": "Phone number used to associate a client user identifier or custom identifier(s) with a user. [E.164 format](https://en.wikipedia.org/wiki/E.164) is required."
+          },
+          "email": {
+            "type": "string",
+            "description": "Email used to associate a client user identifier or custom identifier(s) with a user. There is a 100 character limit."
+          },
+          "shopifyId": {
+            "type": "string",
+            "description": "Shopify Id used to associate a client user identifier or custom identifier(s) with a user. There is a 100 character limit."
+          },
+          "klaviyoId": {
+            "type": "string",
+            "description": "Klaviyo Id used to associate a client user identifier or custom identifier(s) with a user. There is a 100 character limit."
+          },
+          "clientUserId": {
+            "type": "string",
+            "description": "Client user identifier to be associated with a user through a phone, email, shopify id, klaviyo id, or custom identifier. This is a freeform field and can accept any string input. Please do NOT put shopify ids or klaviyo ids here, there are dedicated fields for those identifiers. There is a 100 character limit."
+          },
+          "customIdentifiers": {
+            "type": "array",
+            "items": {
+              "$ref": "CustomIdentifierDto1"
+            },
+            "description": "Custom identifier(s) to be associated with a user through a phone, email, shopify id, klaviyo id, client user identifier, or another custom identifier. There is a 100 character limit."
+          }
+        },
+        "additionalProperties": false
+      },
+      "scopes": ["identity:write"]
+    },
+    {
+      "id": "me.getV2",
+      "method": "GET",
+      "path": "/v2/me",
+      "tag": "Test Authentication V2",
+      "summary": "Me",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "output": {
+        "$ref": "GetMeResponseDtoV2"
+      },
+      "retrySafe": true
+    },
+    {
+      "id": "users.upsert",
+      "method": "POST",
+      "path": "/v2/user/attributes",
+      "tag": "User Properties",
+      "summary": "Create or update a single user with attributes, subscriptions, and identifiers",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "attributes": {
+            "type": "object",
+            "description": "Personal details about the user. These attributes will take priority over custom properties. All fields are considered optional.",
+            "properties": {
+              "firstName": {
+                "type": "string",
+                "description": "The user's first name."
+              },
+              "lastName": {
+                "type": "string",
+                "description": "The user's last name."
+              },
+              "demographic": {
+                "type": "object",
+                "description": "An object containing additional personal and professional details.",
+                "properties": {
+                  "language": {
+                    "type": "string",
+                    "description": "The user's preferred language."
+                  },
+                  "dateOfBirth": {
+                    "type": "string",
+                    "format": "date",
+                    "description": "The user's date of birth in YYYY-MM-DD (ISO-8601 format)."
+                  },
+                  "age": {
+                    "type": "integer",
+                    "description": "The user's age."
+                  },
+                  "organization": {
+                    "type": "string",
+                    "description": "The organization the user is associated with."
+                  },
+                  "title": {
+                    "type": "string",
+                    "description": "The user's title (e.g., Mr, Ms, Dr)."
+                  },
+                  "website": {
+                    "type": "string",
+                    "description": "The user's website URL."
+                  }
+                }
+              },
+              "location": {
+                "type": "object",
+                "description": "An object containing the user's address and geographical details.",
+                "properties": {
+                  "address1": {
+                    "type": "string",
+                    "description": "The first line of the address (e.g., street name and number)."
+                  },
+                  "address2": {
+                    "type": "string",
+                    "description": "The second line of the address (e.g., apartment or suite)."
+                  },
+                  "city": {
+                    "type": "string",
+                    "description": "The city where the user is located."
+                  },
+                  "state": {
+                    "type": "string",
+                    "description": "The state where the user is located."
+                  },
+                  "zip": {
+                    "type": "string",
+                    "description": "The postal or ZIP code."
+                  },
+                  "latitude": {
+                    "type": "string",
+                    "description": "The geographical latitude."
+                  },
+                  "longitude": {
+                    "type": "string",
+                    "description": "The geographical longitude."
+                  },
+                  "country": {
+                    "type": "string",
+                    "description": "The country of the user provided in ISO-3166-1 format"
+                  },
+                  "region": {
+                    "type": "string",
+                    "description": "The region of the user in ISO-3166-2 format"
+                  },
+                  "timezone": {
+                    "type": "string",
+                    "description": "The user's timezone (e.g., EST)."
+                  }
+                }
+              },
+              "locale": {
+                "type": "object",
+                "description": "An object representing the user's locale information.",
+                "properties": {
+                  "language": {
+                    "type": "string",
+                    "description": "The preferred language in ISO 639-1 format."
+                  },
+                  "country": {
+                    "type": "string",
+                    "description": "The user's country in ISO 3166-1 alpha-2 format."
+                  }
+                }
+              },
+              "custom": {
+                "type": "object",
+                "description": "A key-value object for custom attributes. Please use the correct primitive type for the value. DateTime strings must adhere to ISO-8601 format for proper recognition. Custom attributes support the following data types: `number`, `boolean`, `string`, `date`, and `enum`. When a custom attribute does not yet exist, it is created automatically and its data type is inferred from the first value provided. For example, if 'Age' is passed with the first value of '24', 'Age' will be typed as a 'Number'; `true`/`false` values are typed as 'Boolean', and ISO-8601 date strings as 'Date'. Once inferred, an attribute's data type is fixed and does not change on subsequent values. The `enum` type cannot be created on the fly; enum attributes must be defined ahead of time with their acceptable values. There is no need to pass strings in double quotes. Both object keys and object values are case sensitive. \"Favorite color\" and \"Favorite Color\" would be considered different custom attributes.",
+                "additionalProperties": {}
+              }
+            }
+          },
+          "subscriptions": {
+            "type": "array",
+            "description": "An array of subscription details, defining how the user prefers to receive communications. You can subscribe a user to multiple channels (TEXT and EMAIL) in a single request by including separate subscription objects for each channel. Each subscription object represents one channel subscription. Notes: A legal disclosure is required when a user is opted-in programmatically. For marketing messages, required [legal language](https://docs.attentivemobile.com/pages/legal-docs/legal-disclosure-language/) must be included. For transactional messages, you must include a [transactional opt-in unit](https://docs.attentivemobile.com/pages/legal-docs/legal-transactional/). By default, if a subscription already exists, it will try and record the attempt to create the subscription again. For TEXT subscriptions, this may result in a message being sent to the person indicating that they are already subscribed. Requests to opt-in subscribers must contain a sign-up source id. The unique identifier of a sign-up source can be found in the Sign-up Units tab of the Attentive platform in the ID column. If this value is provided in the request, then this sign-up unit will be used for opting in the user in the request. Phone numbers must be submitted in [e164 format](https://en.wikipedia.org/wiki/E.164). valid examples: `+19148440001`, `+442071838750`, `+551155256325`; invalid examples: `19148440001`, `+1---914---844---0001`, `1 () 914 844 0001`.",
+            "items": {
+              "type": "object",
+              "properties": {
+                "signUpSourceId": {
+                  "type": "string",
+                  "description": "A string identifying the source of the user's sign-up."
+                },
+                "channel": {
+                  "type": "string",
+                  "description": "The communication channel the user is subscribed to (e.g., TEXT). Supported channels include: TEXT. EMAIL.",
+                  "enum": ["TEXT", "EMAIL"]
+                },
+                "singleOptIn": {
+                  "type": "boolean",
+                  "description": "Opt in subscriber silently (do not send a Reply Y to subscribe text). NOTE: This property is disabled (set to false) by default. We strongly recommend maintaining the standard double opt-in flow, as it serves important legal and compliance purposes. If you want to enable single opt-in, we encourage you to speak with your dedicated Client Strategy Manager (CSM) or our White Glove team (whiteglove@attentivemobile.com) before you enable it. If this property is set to true, subscribers will be added without receiving the initial “Reply Y” confirmation text message. This setting bypasses only the “Reply Y” message. The mandatory legal message will still be sent."
+                }
+              },
+              "required": ["signUpSourceId", "channel"]
+            }
+          },
+          "identifiers": {
+            "type": "object",
+            "description": "Contains various identifiers used to uniquely identify the user. Notes: Sending duplicate values could lead to unintentionally bridging users together. Don't use customIdentifiers to send attributes (e.g., first name, last name). To send those types of attributes, add to the attributes payload. Avoid sending null values or empty strings. If you don't have a valid identifier, you should omit the field from the payload.",
+            "properties": {
+              "email": {
+                "type": "string",
+                "description": "The user's email address."
+              },
+              "phone": {
+                "type": "string",
+                "description": "The user's phone number."
+              },
+              "shopifyId": {
+                "type": "string",
+                "description": "The user's Shopify ID, if applicable."
+              },
+              "klaviyoId": {
+                "type": "string",
+                "description": "The user's Klaviyo ID, if applicable."
+              },
+              "clientUserId": {
+                "type": "string",
+                "description": "Your own unique identifier to be associated with a user to be associated with a user through a phone, email, shopify id, klaviyo id, or custom identifier. Please do NOT put Shopify IDs or Klaviyo IDs here, there are dedicated fields for those identifiers. There is a 100-character limit."
+              },
+              "customIdentifiers": {
+                "type": "array",
+                "items": {
+                  "$ref": "CustomIdentifier"
+                }
+              }
+            }
+          }
+        },
+        "additionalProperties": false
+      },
+      "output": {
+        "$ref": "Success"
+      },
+      "scopes": ["attributes:write", "subscriptions:write"]
+    },
+    {
+      "id": "bulkJobs.get",
+      "method": "GET",
+      "path": "/v2/bulk/job/{bulkJobId}",
+      "tag": "Bulk Status",
+      "summary": "Retrieve the status of a bulk ingestion job",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "bulkJobId": {
+            "type": "string",
+            "description": "id of the bulk job",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["bulkJobId"]
+      },
+      "output": {
+        "$ref": "BulkJobStatusResponse"
+      },
+      "retrySafe": true
+    },
+    {
+      "id": "users.bulkUpsert",
+      "method": "POST",
+      "path": "/v2/bulk/user/attributes",
+      "tag": "Bulk User Operations",
+      "summary": "Bulk User Attributes",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "users": {
+            "type": "array",
+            "description": "Array of user attribute records to submit (up to 256 users).",
+            "minItems": 1,
+            "maxItems": 256,
+            "items": {
+              "$ref": "CreateUserAttributesRequestDtoV21"
+            }
+          }
+        },
+        "additionalProperties": false
+      },
+      "output": {
+        "$ref": "BulkSuccessResponse"
+      },
+      "scopes": ["attributes:write", "subscriptions:write"]
+    },
+    {
+      "id": "segments.addMembers",
+      "method": "POST",
+      "path": "/v2/bulk/segments/members",
+      "tag": "Bulk Segment Operations",
+      "summary": "Add Bulk Segment Members",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "externalId": {
+            "type": "string",
+            "description": "The external ID of the segment. This is the client-provided unique identifier for the segment, as defined when creating the segment via the Segment API."
+          },
+          "members": {
+            "type": "array",
+            "description": "Array of segment members to add or remove. Each member must have at least one identifier (email, phone, or clientUserId). Minimum 1 member, maximum 10,000 members per request.",
+            "minItems": 1,
+            "maxItems": 10000,
+            "items": {
+              "$ref": "SegmentMember"
+            }
+          }
+        },
+        "required": ["externalId", "members"],
+        "additionalProperties": false
+      },
+      "output": {
+        "$ref": "BulkSuccessResponse"
+      },
+      "scopes": ["segments:write"]
+    },
+    {
+      "id": "segments.removeMembers",
+      "method": "DELETE",
+      "path": "/v2/bulk/segments/members",
+      "tag": "Bulk Segment Operations",
+      "summary": "Remove Bulk Segment Members",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "externalId": {
+            "type": "string",
+            "description": "The external ID of the segment. This is the client-provided unique identifier for the segment, as defined when creating the segment via the Segment API."
+          },
+          "members": {
+            "type": "array",
+            "description": "Array of segment members to add or remove. Each member must have at least one identifier (email, phone, or clientUserId). Minimum 1 member, maximum 10,000 members per request.",
+            "minItems": 1,
+            "maxItems": 10000,
+            "items": {
+              "$ref": "SegmentMember"
+            }
+          }
+        },
+        "required": ["externalId", "members"],
+        "additionalProperties": false
+      },
+      "output": {
+        "$ref": "BulkSuccessResponse"
+      },
+      "scopes": ["segments:write"]
+    },
+    {
+      "id": "segments.list",
+      "method": "GET",
+      "path": "/v2/segments",
+      "tag": "Segments",
+      "summary": "List segments",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 240,
+            "description": "Filter by segment name (partial match). Cannot be empty or whitespace only.",
+            "x-corsair-in": "query"
+          },
+          "externalId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 255,
+            "description": "Filter by external ID. Cannot be empty or whitespace only.",
+            "x-corsair-in": "query"
+          },
+          "updatedSince": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Filter by segments updated since this timestamp (ISO 8601 format)",
+            "x-corsair-in": "query"
+          },
+          "cursor": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Pagination cursor from previous response. Cannot be empty or whitespace only.",
+            "x-corsair-in": "query"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000,
+            "default": 20,
+            "description": "Maximum number of results to return (default 20, max 1000)",
+            "x-corsair-in": "query"
+          }
+        }
+      },
+      "output": {
+        "$ref": "ListSegmentsResponse"
+      },
+      "retrySafe": true,
+      "scopes": ["segments:read"]
+    },
+    {
+      "id": "segments.create",
+      "method": "POST",
+      "path": "/v2/segments",
+      "tag": "Segments",
+      "summary": "Create new segment",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "The name of the segment. Cannot be empty or whitespace only. Leading and trailing whitespace will be trimmed.",
+            "minLength": 1,
+            "maxLength": 240
+          },
+          "description": {
+            "type": "string",
+            "description": "Optional description of the segment. If not provided, defaults to \"Manual Segment Upload Public API V2\". When provided, cannot be empty or whitespace only and must be at least 2 characters. Leading and trailing whitespace will be trimmed.",
+            "minLength": 2,
+            "maxLength": 500
+          },
+          "externalId": {
+            "type": "string",
+            "description": "Auto generated if not supplied. Optional externalId set on the segment. Cannot be empty or whitespace only. Leading and trailing whitespace will be trimmed.",
+            "minLength": 1,
+            "maxLength": 255
+          }
+        },
+        "required": ["name"],
+        "additionalProperties": false
+      },
+      "output": {
+        "$ref": "CreateSegmentResponse"
+      },
+      "scopes": ["segments:write"]
+    },
+    {
+      "id": "segments.get",
+      "method": "GET",
+      "path": "/v2/segments/external/{externalId}",
+      "tag": "Segments",
+      "summary": "Get segment by external ID",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "externalId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 255,
+            "description": "External ID of the segment",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["externalId"]
+      },
+      "output": {
+        "$ref": "SegmentResponse"
+      },
+      "retrySafe": true,
+      "scopes": ["segments:read"]
+    },
+    {
+      "id": "segments.update",
+      "method": "PATCH",
+      "path": "/v2/segments/external/{externalId}",
+      "tag": "Segments",
+      "summary": "Partial update segment by external ID",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "externalId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 255,
+            "description": "External ID of the segment",
+            "x-corsair-in": "path"
+          },
+          "name": {
+            "type": "string",
+            "description": "The name of the segment. If provided, cannot be empty or whitespace only and must be at most 240 characters. Leading and trailing whitespace will be trimmed. At least one field (name or description) must be provided for PATCH.",
+            "minLength": 1,
+            "maxLength": 240
+          },
+          "description": {
+            "type": "string",
+            "description": "The description of the segment. If provided, cannot be empty or whitespace only, must be at least 2 characters, and at most 500 characters. Leading and trailing whitespace will be trimmed. At least one field (name or description) must be provided for PATCH.",
+            "minLength": 2,
+            "maxLength": 500
+          }
+        },
+        "required": ["externalId"],
+        "additionalProperties": false
+      },
+      "output": {
+        "$ref": "SegmentResponse"
+      },
+      "scopes": ["segments:write"]
+    },
+    {
+      "id": "segments.archive",
+      "method": "DELETE",
+      "path": "/v2/segments/external/{externalId}",
+      "tag": "Segments",
+      "summary": "Archive segment by external ID",
+      "request": "none",
+      "response": "empty",
+      "input": {
+        "type": "object",
+        "properties": {
+          "externalId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 255,
+            "description": "External ID of the segment to archive",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["externalId"]
+      },
+      "scopes": ["segments:write"]
+    },
+    {
+      "id": "segments.clear",
+      "method": "POST",
+      "path": "/v2/segments/external/{externalId}/clear-segment",
+      "tag": "Segments",
+      "summary": "Clear all members from a segment",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "externalId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 255,
+            "description": "External ID of the segment whose members should be cleared",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["externalId"]
+      },
+      "output": {
+        "$ref": "ClearSegmentMembersResponse"
+      },
+      "scopes": ["segments:write"]
+    },
+    {
+      "id": "segments.getClearStatus",
+      "method": "GET",
+      "path": "/v2/segments/external/{externalId}/clear-segment/status",
+      "tag": "Segments",
+      "summary": "Get the status of the most recent clear-segment operation",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "externalId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 255,
+            "description": "External ID of the segment to check clear status for",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["externalId"]
+      },
+      "output": {
+        "$ref": "ClearSegmentStatusResponse"
+      },
+      "retrySafe": true,
+      "scopes": ["segments:read"]
+    }
+  ],
+  "definitions": {
+    "GetMeResponseDto": {
+      "type": "object",
+      "properties": {
+        "applicationName": {
+          "type": "string",
+          "description": "The application name."
+        },
+        "attentiveDomainName": {
+          "type": "string",
+          "description": "The Attentive domain name."
+        },
+        "companyName": {
+          "type": "string",
+          "description": "The company name in the Attentive platform."
+        },
+        "contactEmail": {
+          "type": "string",
+          "description": "The contact email associated with the application."
+        },
+        "companyId": {
+          "type": "string",
+          "description": "The installer company ID"
+        }
+      }
+    },
+    "GetWebhooksResponseDto": {
+      "type": "object",
+      "properties": {
+        "webhooks": {
+          "type": "array",
+          "items": {
+            "$ref": "GetWebhookResponseDto"
+          }
+        }
+      }
+    },
+    "GetWebhookResponseDto": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "The id of the installed webhook"
+        },
+        "url": {
+          "type": "string",
+          "description": "The destination url of the webhook"
+        },
+        "type": {
+          "type": "string",
+          "description": "The type of webhook; can be either `SUBSCRIPTION` or `STATIC`"
+        },
+        "events": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "The list of events this webhook is subscribed to"
+        },
+        "companyId": {
+          "type": "string",
+          "description": "The installer company ID"
+        },
+        "disabledAt": {
+          "type": "string",
+          "description": "(optional) Date (YYYY-MM-DD hh:mm:ss) of when the webhook was deleted if it was deleted"
+        }
+      }
+    },
+    "CreateWebhookResponseDto": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "The id of the installed webhook"
+        },
+        "url": {
+          "type": "string",
+          "description": "The destination url of the webhook"
+        },
+        "events": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "The list of events this webhook is subscribed to"
+        },
+        "type": {
+          "type": "string",
+          "description": "The type of webhook; can be either `INSTALLED` or `CREATOR`"
+        },
+        "disabledAt": {
+          "type": "string",
+          "description": "(optional) Date (YYYY-MM-DD hh:mm:ss) of when the webhook was deleted if it was deleted"
+        }
+      }
+    },
+    "UpdateWebhookResponseDto": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "The id of the installed webhook"
+        },
+        "url": {
+          "type": "string",
+          "description": "The destination url of the webhook"
+        },
+        "events": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "The list of events this webhook is subscribed to"
+        },
+        "type": {
+          "type": "string",
+          "description": "The type of webhook; can be either `INSTALLED` or `CREATOR`"
+        },
+        "disabledAt": {
+          "type": "string",
+          "description": "(optional) Date (YYYY-MM-DD hh:mm:ss) of when the webhook was deleted if it was deleted"
+        }
+      }
+    },
+    "ProductRequest": {
+      "type": "object",
+      "properties": {
+        "productId": {
+          "type": "string",
+          "description": "A unique identifier for the product (i.e. \"T-Shirt\"). If you are providing a [Google Shopping Feed](https://support.google.com/merchants/answer/7052112?hl=en), this should be [item_group_id](https://support.google.com/merchants/answer/6324507). If you don't have an [item_group_id](https://support.google.com/merchants/answer/6324507) in your feed, use [id](https://support.google.com/merchants/answer/6324405). If you are using [Shopify](https://help.shopify.com/en/manual/products), this should be Shopify product ID."
+        },
+        "productVariantId": {
+          "type": "string",
+          "description": "A unique identifier for the product variant (i.e. \"Medium Blue T-Shirt\"). If you are providing a [Google Shopping Feed](https://support.google.com/merchants/answer/7052112?hl=en), this should be [id](https://support.google.com/merchants/answer/6324405). If you are using Shopify, this should be Shopify product Variant ID."
+        },
+        "productImage": {
+          "type": "string",
+          "description": "A link to the image of the product. The image should not be larger than 500kb. This image will be used when sending MMS text messages."
+        },
+        "productUrl": {
+          "type": "string",
+          "description": "The URL for the product."
+        },
+        "name": {
+          "type": "string",
+          "description": "The name of the product. This should be in a format that could be used directly in a message."
+        },
+        "price": {
+          "type": "array",
+          "minItems": 1,
+          "description": "The price and currency of the product.",
+          "items": {
+            "$ref": "Price"
+          }
+        },
+        "quantity": {
+          "type": "integer",
+          "description": "The number of products."
+        }
+      },
+      "required": ["productId", "productVariantId", "price"]
+    },
+    "Price": {
+      "type": "object",
+      "properties": {
+        "value": {
+          "type": "number",
+          "description": "The price of the product."
+        },
+        "currency": {
+          "type": "string",
+          "description": "The currency used for the price in [ISO 4217 format](https://www.iso.org/iso-4217-currency-codes.html).",
+          "default": "USD"
+        }
+      },
+      "required": ["value"]
+    },
+    "EventUser": {
+      "type": "object",
+      "description": "User associated with the action. Note that this is a visitor to the site and does not need to be actively subscribed to Attentive. Phone, email, or an external identifier (clientUserId or another custom identifier) are required",
+      "properties": {
+        "phone": {
+          "type": "string",
+          "description": "Phone number of the user associated with the action. [E.164 format](https://en.wikipedia.org/wiki/E.164) is required. This field is required if either email or an externalIdentifier is not provided."
+        },
+        "email": {
+          "type": "string",
+          "description": "Email of the user associated with the action. This field is required if either phone or an externalIdentifier is not provided."
+        },
+        "externalIdentifiers": {
+          "$ref": "ExternalIdentifiers"
+        }
+      },
+      "additionalProperties": false
+    },
+    "ExternalIdentifiers": {
+      "type": "object",
+      "description": "clientUserId or another custom identifier. This field is required if either phone or email is not provided. If using an external identifier instead of phone or email, the external identifier must first be associated with a phone or email using the Identity API.",
+      "properties": {
+        "clientUserId": {
+          "type": "string",
+          "description": "(optional) Your primary ID for a user"
+        },
+        "customIdentifiers": {
+          "type": "array",
+          "description": "(optional) Namespaced custom identifiers and their values.",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "value": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    "SalesChannel": {
+      "type": "object",
+      "properties": {
+        "channelType": {
+          "type": "string",
+          "enum": [
+            "WEB",
+            "IOS_APP",
+            "ANDROID_APP",
+            "IN_STORE",
+            "PHONE",
+            "OTHER",
+            ""
+          ],
+          "description": "The type of sales channel."
+        }
+      }
+    },
+    "GetCustomAttributesResponse": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Name of the custom attribute"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "string"
+              }
+            ],
+            "description": "Value of the custom attribute"
+          }
+        },
+        "required": ["attribute", "value"]
+      }
+    },
+    "GetSubscriptionsResponseDto": {
+      "type": "object",
+      "description": "A list of the subscriptions that a subscriber is eligible to receive messages for.",
+      "properties": {
+        "subscriptionEligibilities": {
+          "type": "array",
+          "items": {
+            "$ref": "SubscriptionEligibilityDto"
+          }
+        }
+      }
+    },
+    "SubscriptionEligibilityDto": {
+      "type": "object",
+      "description": "A subscription and a boolean indicating whether the user is eligible to receive messages for that subscription.",
+      "properties": {
+        "subscription": {
+          "$ref": "SubscriptionDto"
+        },
+        "eligibility": {
+          "$ref": "EligibilityDto"
+        }
+      }
+    },
+    "SubscriptionDto": {
+      "type": "object",
+      "description": "A type and channel combination.",
+      "properties": {
+        "type": {
+          "type": "string",
+          "enum": [
+            "MARKETING",
+            "TRANSACTIONAL",
+            "CHECKOUT_ABANDONED",
+            "CONTACT"
+          ]
+        },
+        "channel": {
+          "type": "string",
+          "enum": ["TEXT", "EMAIL"]
+        }
+      }
+    },
+    "EligibilityDto": {
+      "type": "object",
+      "description": "A user's eligibility to receive messages for a subscription.",
+      "properties": {
+        "isEligible": {
+          "type": "boolean",
+          "description": "A boolean representing a user's eligibility to receive messages for a subscription."
+        }
+      }
+    },
+    "UserDto1": {
+      "type": "object",
+      "description": "User associated with the action. Note that this is a visitor to the site and does not need to be actively subscribed to Attentive.",
+      "properties": {
+        "phone": {
+          "type": "string",
+          "description": "Phone number of the user associated with the action. [E.164 format](https://en.wikipedia.org/wiki/E.164) is required. This field is required if email is not provided."
+        },
+        "email": {
+          "type": "string",
+          "description": "Email of the user associated with the action. This field is required if phone is not provided."
+        }
+      }
+    },
+    "NewExternalIdentifierDto": {
+      "type": "object",
+      "description": "External Identifiers for a user",
+      "properties": {
+        "clientUserId": {
+          "type": "string",
+          "description": "Notes: Sending duplicate values could lead to unintentionally bridging users together. Don't use customIdentifiers to send attributes (e.g., first name, last name). To send those types of attributes, use our Custom Attributes API. Avoid sending null values or empty strings. If you don't have a valid identifier, you should omit the field from the payload."
+        },
+        "shopifyId": {
+          "type": "string",
+          "description": "Notes: Sending duplicate values could lead to unintentionally bridging users together. Don't use customIdentifiers to send attributes (e.g., first name, last name). To send those types of attributes, use our Custom Attributes API. Avoid sending null values or empty strings. If you don't have a valid identifier, you should omit the field from the payload."
+        },
+        "klaviyoId": {
+          "type": "string",
+          "description": "Notes: Sending duplicate values could lead to unintentionally bridging users together. Don't use customIdentifiers to send attributes (e.g., first name, last name). To send those types of attributes, use our Custom Attributes API. Avoid sending null values or empty strings. If you don't have a valid identifier, you should omit the field from the payload."
+        },
+        "customIdentifiers": {
+          "type": "array",
+          "items": {
+            "$ref": "CustomIdentifierDto"
+          }
+        }
+      }
+    },
+    "CustomIdentifierDto": {
+      "type": "object",
+      "description": "Namespaced custom identifier and value",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "value": {
+          "type": "string"
+        }
+      }
+    },
+    "LocaleDto": {
+      "type": "object",
+      "properties": {
+        "language": {
+          "type": "string",
+          "description": "Two-letter language code of the locale. [ISO 639-1 alpha 2](https://en.wikipedia.org/wiki/List_of_ISO_639-1_codes) is required. Values are case sensitive and must match exactly."
+        },
+        "country": {
+          "type": "string",
+          "description": "Two-letter country code of the locale. [ISO-3166-1 alpha 2](https://en.wikipedia.org/wiki/ISO_3166-1_alpha-2) is required. Values are case sensitive and must match exactly."
+        }
+      }
+    },
+    "AddSubscriptionsResponseDto": {
+      "type": "object",
+      "properties": {
+        "user": {
+          "$ref": "UserDto1"
+        },
+        "externalIdentifiers": {
+          "$ref": "NewExternalIdentifierDto"
+        },
+        "subscriptionResponses": {
+          "type": "array",
+          "items": {
+            "$ref": "AddSubscriptionResponseDto"
+          }
+        }
+      }
+    },
+    "AddSubscriptionResponseDto": {
+      "type": "object",
+      "description": "A subscription and a status indicating whether the subscription for this particular user was newly created or was previously created (i.e. already existed)",
+      "properties": {
+        "subscription": {
+          "$ref": "SubscriptionDto"
+        },
+        "subscriptionCreationStatus": {
+          "$ref": "SubscriptionCreationStatus"
+        }
+      }
+    },
+    "SubscriptionCreationStatus": {
+      "type": "string",
+      "enum": ["NEWLY_CREATED", "PREVIOUSLY_CREATED"]
+    },
+    "NotificationConfigDto": {
+      "type": "object",
+      "description": "Optional notification properties to override",
+      "properties": {
+        "language": {
+          "type": "string",
+          "description": "Standard language tags as defined by the ISO. Currently only supports en-US and fr-CA. Case sensitive, must match exactly."
+        },
+        "disabled": {
+          "type": "boolean",
+          "description": "A boolean representing if a user should not receive a confirmation message upon unsubscribing. Assumed false by default."
+        }
+      }
+    },
+    "UnsubscribeSubscriptionsResponseDto": {
+      "type": "object",
+      "properties": {
+        "user": {
+          "$ref": "UserDto1"
+        },
+        "subscriptionResponses": {
+          "type": "array",
+          "items": {
+            "$ref": "UnsubscribeSubscriptionResponseDto"
+          }
+        }
+      }
+    },
+    "UnsubscribeSubscriptionResponseDto": {
+      "type": "object",
+      "description": "A subscription and a status indicating whether the subscription for this particular user was newly unsubscribed or was previously unsubscribed (i.e. already opted-out)",
+      "properties": {
+        "subscription": {
+          "$ref": "SubscriptionDto"
+        },
+        "subscriptionUnsubscribeStatus": {
+          "$ref": "SubscriptionUnsubscribeStatus"
+        }
+      }
+    },
+    "SubscriptionUnsubscribeStatus": {
+      "type": "string",
+      "enum": ["NEWLY_UNSUBSCRIBED", "PREVIOUSLY_UNSUBSCRIBED"]
+    },
+    "CatalogUploadResponse": {
+      "type": "object",
+      "properties": {
+        "uploadId": {
+          "type": "string",
+          "description": "The identifier for this product catalog upload"
+        },
+        "status": {
+          "type": "string",
+          "description": "The workflow state the product catalog upload is in. Workflow is `initialized` -> `validating` -> `validated` -> `completed`. The ideal end state is to reach `completed` without any validation errors. This indicates Attentive ingested everything in your upload."
+        },
+        "errors": {
+          "type": "array",
+          "description": "The format validation errors that were thrown. We show up to 10 errors for every validation type to reduce noise.",
+          "items": {
+            "$ref": "CatalogUploadErrorResponse"
+          }
+        },
+        "productsReceived": {
+          "type": "integer",
+          "description": "The number of products we've so far seen for validation in your upload"
+        },
+        "productsProcessed": {
+          "type": "integer",
+          "description": "The number of products we've successfully validated in your upload"
+        },
+        "lastUpdated": {
+          "type": "string",
+          "description": "When Attentive has last updated the status and stats"
+        },
+        "expires": {
+          "type": "string",
+          "description": "When this catalog upload will no longer be available"
+        },
+        "uploadUrl": {
+          "type": "string",
+          "description": "The pre-signed URL to upload your product catalog to"
+        },
+        "validateOnly": {
+          "type": "boolean",
+          "description": "Flag for avoiding saving the data. If set to `true`, the data will not be saved by Attentive. Useful for testing the validation"
+        }
+      }
+    },
+    "CatalogUploadErrorResponse": {
+      "type": "object",
+      "properties": {
+        "errorType": {
+          "type": "string",
+          "description": "The class of validation error"
+        },
+        "errorMessage": {
+          "type": "string",
+          "description": "Detailed validation error message"
+        },
+        "lineNum": {
+          "type": "integer",
+          "description": "The line number for the given validation error in your file/catalog upload"
+        }
+      }
+    },
+    "PrivacyRequestDto": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "ID of the privacy request."
+        },
+        "processed": {
+          "type": "boolean",
+          "description": "Status of the request."
+        },
+        "type": {
+          "type": "string",
+          "description": "Type of the request."
+        },
+        "subjectEmail": {
+          "type": "string",
+          "description": "Email of a subscriber."
+        },
+        "subjectPhone": {
+          "type": "string",
+          "description": "Phone of a subscriber."
+        },
+        "requestMsg": {
+          "type": "string",
+          "description": "An optional message for an audit trail."
+        },
+        "requestDateTime": {
+          "type": "string",
+          "description": "Timestamp of when the request was made."
+        },
+        "processingStartDateTime": {
+          "type": "string",
+          "description": "Timestamp of when processing of the request began."
+        },
+        "processingEndDateTime": {
+          "type": "string",
+          "description": "Timestamp of when processing of the request completed."
+        }
+      }
+    },
+    "CustomIdentifierDto1": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "value": {
+          "type": "string"
+        }
+      },
+      "required": ["name", "value"]
+    },
+    "GetMeResponseDtoV2": {
+      "type": "object",
+      "properties": {
+        "applicationName": {
+          "type": "string",
+          "description": "The application name."
+        },
+        "attentiveDomainName": {
+          "type": "string",
+          "description": "The Attentive domain name."
+        },
+        "companyName": {
+          "type": "string",
+          "description": "The company name in the Attentive platform."
+        },
+        "contactEmail": {
+          "type": "string",
+          "description": "The contact email associated with the application."
+        },
+        "companyId": {
+          "type": "string",
+          "description": "The installer company ID"
+        }
+      }
+    },
+    "CustomIdentifier": {
+      "type": "object",
+      "description": "An object containing custom identifiers to associate with an incoming user",
+      "properties": {
+        "key": {
+          "type": "string",
+          "description": "The name of the custom identifier."
+        },
+        "value": {
+          "type": "string",
+          "description": "The value of the custom identifier."
+        }
+      },
+      "required": ["key", "value"]
+    },
+    "Success": {
+      "type": "object",
+      "description": "A successful response.",
+      "properties": {
+        "success": {
+          "type": "boolean",
+          "description": "Indicates whether the request was successful."
+        },
+        "message": {
+          "type": "string",
+          "description": "A message with the result of the request."
+        }
+      }
+    },
+    "BulkJobStatusResponse": {
+      "type": "object",
+      "properties": {
+        "bulkJobId": {
+          "type": "string",
+          "description": "A unique identifier representing the submitted batch job. Use this ID to query the job's status, retrieve results, or diagnose any errors related to the job. This ID is returned upon successful job submission and required for all follow-up actions related to the batch."
+        },
+        "status": {
+          "type": "string",
+          "description": "The current state of the batch job. Typical values are: `IN_PROGRESS` – The job has been accepted and its records are being processed. `COMPLETED` – The job finished successfully. The `url` field contains a link to download the results. `NEEDS_REVIEW` and `CANCELLED` are rare but possible values."
+        },
+        "totalRecords": {
+          "type": "integer",
+          "description": "The total number of records included in the batch job. This represents the full count of items submitted for processing, regardless of whether they ultimately succeeded or failed."
+        },
+        "url": {
+          "type": "string",
+          "description": "A direct URL to download the results of the batch job, when available. This field is typically populated once the job has completed successfully. The file will contain per-record results in a JSON Lines (.jsonl) file."
+        }
+      }
+    },
+    "CreateUserAttributesRequestDtoV21": {
+      "type": "object",
+      "properties": {
+        "attributes": {
+          "type": "object",
+          "description": "Personal details about the user. These attributes will take priority over custom properties. All fields are considered optional.",
+          "properties": {
+            "firstName": {
+              "type": "string",
+              "description": "The user's first name."
+            },
+            "lastName": {
+              "type": "string",
+              "description": "The user's last name."
+            },
+            "demographic": {
+              "type": "object",
+              "description": "An object containing additional personal and professional details.",
+              "properties": {
+                "language": {
+                  "type": "string",
+                  "description": "The user's preferred language."
+                },
+                "dateOfBirth": {
+                  "type": "string",
+                  "format": "date",
+                  "description": "The user's date of birth in YYYY-MM-DD (ISO-8601 format)."
+                },
+                "age": {
+                  "type": "integer",
+                  "description": "The user's age."
+                },
+                "organization": {
+                  "type": "string",
+                  "description": "The organization the user is associated with."
+                },
+                "title": {
+                  "type": "string",
+                  "description": "The user's title (e.g., Mr, Ms, Dr)."
+                },
+                "website": {
+                  "type": "string",
+                  "description": "The user's website URL."
+                }
+              }
+            },
+            "location": {
+              "type": "object",
+              "description": "An object containing the user's address and geographical details.",
+              "properties": {
+                "address1": {
+                  "type": "string",
+                  "description": "The first line of the address (e.g., street name and number)."
+                },
+                "address2": {
+                  "type": "string",
+                  "description": "The second line of the address (e.g., apartment or suite)."
+                },
+                "city": {
+                  "type": "string",
+                  "description": "The city where the user is located."
+                },
+                "state": {
+                  "type": "string",
+                  "description": "The state where the user is located."
+                },
+                "zip": {
+                  "type": "string",
+                  "description": "The postal or ZIP code."
+                },
+                "latitude": {
+                  "type": "string",
+                  "description": "The geographical latitude."
+                },
+                "longitude": {
+                  "type": "string",
+                  "description": "The geographical longitude."
+                },
+                "country": {
+                  "type": "string",
+                  "description": "The country of the user provided in ISO-3166-1 format"
+                },
+                "region": {
+                  "type": "string",
+                  "description": "The region of the user in ISO-3166-2 format"
+                },
+                "timezone": {
+                  "type": "string",
+                  "description": "The user's timezone (e.g., EST)."
+                }
+              }
+            },
+            "locale": {
+              "type": "object",
+              "description": "An object representing the user's locale information.",
+              "properties": {
+                "language": {
+                  "type": "string",
+                  "description": "The preferred language in ISO 639-1 format."
+                },
+                "country": {
+                  "type": "string",
+                  "description": "The user's country in ISO 3166-1 alpha-2 format."
+                }
+              }
+            },
+            "custom": {
+              "type": "object",
+              "description": "A key-value object for custom attributes. Please use the correct primitive type for the value. DateTime strings must adhere to ISO-8601 format for proper recognition. Custom attributes support the following data types: `number`, `boolean`, `string`, `date`, and `enum`. When a custom attribute does not yet exist, it is created automatically and its data type is inferred from the first value provided. For example, if 'Age' is passed with the first value of '24', 'Age' will be typed as a 'Number'; `true`/`false` values are typed as 'Boolean', and ISO-8601 date strings as 'Date'. Once inferred, an attribute's data type is fixed and does not change on subsequent values. The `enum` type cannot be created on the fly; enum attributes must be defined ahead of time with their acceptable values. There is no need to pass strings in double quotes. Both object keys and object values are case sensitive. \"Favorite color\" and \"Favorite Color\" would be considered different custom attributes.",
+              "additionalProperties": {}
+            }
+          }
+        },
+        "subscriptions": {
+          "type": "array",
+          "description": "An array of subscription details, defining how the user prefers to receive communications. Notes: A legal disclosure is required when a user is opted-in programmatically. For marketing messages, required [legal language](https://docs.attentivemobile.com/pages/legal-docs/legal-disclosure-language/) must be included. For transactional messages, you must include a [transactional opt-in unit](https://docs.attentivemobile.com/pages/legal-docs/legal-transactional/). By default, if a subscription already exists, it will try and record the attempt to create the subscription again. For TEXT subscriptions, this may result in a message being sent to the person indicating that they are already subscribed. Requests to opt-in subscribers must contain a sign-up source id. The unique identifier of a sign-up source can be found in the Sign-up Units tab of the Attentive platform in the ID column. If this value is provided in the request, then this sign-up unit will be used for opting in the user in the request. Callers of this endpoint have the option to omit `signUpSourceId` and, instead, provide both a `locale` and a `subscriptionType` (see below for field details). Given the locale and subscription type, Attentive will resolve any matching API opt-in units. To opt-in a user to a subscription without a `signUpSourceId` and exclusively based on locale and subscription type, there must be exactly one API sign-up unit that matches the provided locale and subscription type. Conversely, requests that contain a locale and a subscription type that do not have a corresponding sign-up unit or that have multiple matching sign-up units will receive a `400` response and will not opt a user into a subscription. Phone numbers must be submitted in [e164 format](https://en.wikipedia.org/wiki/E.164). valid examples: `+19148440001`, `+442071838750`, `+551155256325`; invalid examples: `19148440001`, `+1---914---844---0001`, `1 () 914 844 0001`.",
+          "items": {
+            "type": "object",
+            "properties": {
+              "signUpSourceId": {
+                "type": "string",
+                "description": "A string identifying the source of the user's sign-up."
+              },
+              "channel": {
+                "type": "string",
+                "description": "The communication channel the user is subscribed to (e.g., TEXT). Supported channels include: TEXT. EMAIL.",
+                "enum": ["TEXT", "EMAIL"]
+              },
+              "singleOptIn": {
+                "type": "boolean",
+                "description": "Opt in subscriber silently (do not send a Reply Y to subscribe text). NOTE: This property is disabled (set to false) by default. We strongly recommend maintaining the standard double opt-in flow, as it serves important legal and compliance purposes. If you want to enable single opt-in, we encourage you to speak with your dedicated Client Strategy Manager (CSM) or our White Glove team (whiteglove@attentivemobile.com) before you enable it. If this property is set to true, subscribers will be added without receiving the initial “Reply Y” confirmation text message. This setting bypasses only the “Reply Y” message. The mandatory legal message will still be sent."
+              }
+            },
+            "required": ["signUpSourceId", "channel", "subscriptionType"]
+          }
+        },
+        "identifiers": {
+          "type": "object",
+          "description": "Contains various identifiers used to uniquely identify the user. Notes: Sending duplicate values could lead to unintentionally bridging users together. Don't use customIdentifiers to send attributes (e.g., first name, last name). To send those types of attributes, add to the attributes payload. Avoid sending null values or empty strings. If you don't have a valid identifier, you should omit the field from the payload.",
+          "properties": {
+            "email": {
+              "type": "string",
+              "description": "The user's email address."
+            },
+            "phone": {
+              "type": "string",
+              "description": "The user's phone number."
+            },
+            "shopifyId": {
+              "type": "string",
+              "description": "The user's Shopify ID, if applicable."
+            },
+            "klaviyoId": {
+              "type": "string",
+              "description": "The user's Klaviyo ID, if applicable."
+            },
+            "clientUserId": {
+              "type": "string",
+              "description": "Your own unique identifier to be associated with a user to be associated with a user through a phone, email, shopify id, klaviyo id, or custom identifier. Please do NOT put Shopify IDs or Klaviyo IDs here, there are dedicated fields for those identifiers. There is a 100-character limit."
+            },
+            "customIdentifiers": {
+              "type": "array",
+              "items": {
+                "$ref": "CustomIdentifier"
+              }
+            }
+          }
+        }
+      }
+    },
+    "BulkSuccessResponse": {
+      "type": "object",
+      "properties": {
+        "message": {
+          "type": "string",
+          "description": "A human-readable message confirming that the bulk job was successfully submitted."
+        },
+        "batchJobId": {
+          "type": "string",
+          "description": "A unique identifier representing the submitted batch job. Use this ID to query the job's status, retrieve results, or diagnose any errors related to the job. This ID is returned upon successful job submission and required for all follow-up actions related to the batch."
+        }
+      }
+    },
+    "SegmentMember": {
+      "type": "object",
+      "description": "A segment member identified by one or more of: email, phone, or clientUserId. At least one identifier must be provided. Multiple identifiers can be provided to increase matching accuracy.",
+      "properties": {
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "The member's email address. Use this to identify users by their email. At least one of email, phone, or clientUserId must be provided."
+        },
+        "phone": {
+          "type": "string",
+          "description": "The member's phone number in E.164 format (e.g., +14155551234). At least one of email, phone, or clientUserId must be provided. E.164 Format Requirements: Must start with '+'. Include country code. No spaces, dashes, or parentheses."
+        },
+        "clientUserId": {
+          "type": "string",
+          "description": "Your system's unique identifier for this user. Use this when you want to identify users by your own internal ID system. At least one of email, phone, or clientUserId must be provided. Maximum 100 characters.",
+          "maxLength": 100
+        }
+      }
+    },
+    "ListSegmentsResponse": {
+      "type": "object",
+      "properties": {
+        "segments": {
+          "type": "array",
+          "items": {
+            "$ref": "SegmentResponse"
+          }
+        },
+        "cursor": {
+          "type": "string",
+          "description": "Cursor for pagination (null if no more results)",
+          "nullable": true
+        },
+        "hasMore": {
+          "type": "boolean",
+          "description": "Whether there are more results available"
+        }
+      }
+    },
+    "SegmentResponse": {
+      "type": "object",
+      "properties": {
+        "externalId": {
+          "type": "string",
+          "description": "The external segment ID (client-facing identifier)"
+        },
+        "name": {
+          "type": "string",
+          "description": "The name of the segment"
+        },
+        "description": {
+          "type": "string",
+          "description": "The description of the segment"
+        },
+        "created": {
+          "type": "string",
+          "format": "date-time",
+          "description": "When the segment was created (ISO 8601 format)"
+        },
+        "updated": {
+          "type": "string",
+          "format": "date-time",
+          "description": "When the segment was last updated (ISO 8601 format)"
+        }
+      }
+    },
+    "CreateSegmentResponse": {
+      "type": "object",
+      "properties": {
+        "externalId": {
+          "type": "string",
+          "description": "The external segment ID (client-facing identifier)"
+        },
+        "name": {
+          "type": "string",
+          "description": "The name of the segment"
+        },
+        "description": {
+          "type": "string",
+          "description": "The description of the segment"
+        }
+      }
+    },
+    "ClearSegmentMembersResponse": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "type": "string",
+          "enum": ["ACCEPTED"],
+          "description": "The status of the request. `ACCEPTED` indicates the clear members request was received and will be processed asynchronously."
+        },
+        "message": {
+          "type": "string",
+          "description": "A human-readable message about the request status"
+        }
+      }
+    },
+    "ClearSegmentStatusResponse": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "type": "string",
+          "enum": ["RUNNING", "COMPLETED", "FAILED", "NOT_FOUND"],
+          "description": "The status of the most recent clear-segment operation. `RUNNING` indicates the operation is still in progress. `COMPLETED` indicates the operation finished successfully. `FAILED` indicates the operation encountered an error. `NOT_FOUND` indicates no clear operation has been performed for this segment."
+        },
+        "startedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "The timestamp when the clear operation started processing"
+        },
+        "completedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "The timestamp when the clear operation finished. Only present when status is COMPLETED or FAILED."
+        },
+        "failureReason": {
+          "type": "string",
+          "description": "A description of why the clear operation failed. Only present when status is FAILED."
+        }
+      }
+    }
+  }
+}

@@ -6,18 +6,18 @@ import posthog from 'posthog-js';
 import type { FormEvent } from 'react';
 import { useEffect, useId, useState } from 'react';
 
-import { FramedPanel } from '@/app/oss/framed-panel';
+import { FramedPanel } from '@/app/(legacy)/oss/framed-panel';
 import { ENTERPRISE_CAL_URL } from '@/lib/site-links';
 import { trpcBrowser } from '@/lib/trpc-browser';
 
 const CTA_CLASS =
-	'inline-flex w-full max-w-[140px] items-center justify-center rounded-full border border-[#1c1c1c] bg-white px-4 py-2 text-[11px] font-medium uppercase tracking-[0.06em] text-[#1c1c1c] transition-colors hover:bg-[#1c1c1c] hover:text-white font-[family-name:var(--landing-font-sans)]';
+	'inline-flex w-full max-w-[140px] items-center justify-center rounded-full border border-foreground bg-card px-4 py-2 text-[11px] font-medium uppercase tracking-[0.06em] text-foreground transition-colors hover:bg-foreground hover:text-background font-[family-name:var(--font-body)]';
 
 const INPUT_CLASS =
-	'w-full rounded-sm border border-[#1c1c1c1a] bg-white px-3 py-2.5 text-sm text-[#1c1c1c] outline-none transition-colors placeholder:text-[#1c1c1c66] focus:border-[#1c1c1c33] font-[family-name:var(--landing-font-sans)]';
+	'w-full rounded-sm border border-border bg-card px-3 py-2.5 text-sm text-foreground outline-none transition-colors placeholder:text-foreground/40 focus:border-foreground/20 font-[family-name:var(--font-body)]';
 
 const LABEL_CLASS =
-	'text-xs font-medium text-[#1c1c1c] font-[family-name:var(--landing-font-sans)]';
+	'text-xs font-medium text-foreground font-[family-name:var(--font-body)]';
 
 type FormState = {
 	name: string;
@@ -118,7 +118,7 @@ export function EnterpriseContactDialog() {
 						type="button"
 						aria-label="Close dialog"
 						onClick={close}
-						className="absolute inset-0 cursor-default bg-[#1c1c1c]/40 backdrop-blur-[2px]"
+						className="absolute inset-0 cursor-default bg-foreground/40 backdrop-blur-[2px]"
 						tabIndex={-1}
 					/>
 
@@ -128,35 +128,35 @@ export function EnterpriseContactDialog() {
 								type="button"
 								onClick={close}
 								aria-label="Close dialog"
-								className="absolute top-4 right-4 p-1 text-[#1c1c1c40] transition-colors hover:text-[#1c1c1c]"
+								className="absolute top-4 right-4 p-1 text-foreground/25 transition-colors hover:text-foreground"
 							>
 								<X size={16} weight="bold" aria-hidden />
 							</button>
 
 							{submitted ? (
 								<div className="flex flex-col gap-3 pr-6">
-									<p className="font-[family-name:var(--landing-font-mono)] text-xs font-medium uppercase tracking-[0.02em] text-[#1c1c1c99]">
+									<p className="font-[family-name:var(--font-code)] text-xs font-medium uppercase tracking-[0.02em] text-muted-foreground">
 										Thank you!
 									</p>
 									<h2
 										id={titleId}
-										className="text-[clamp(1.5rem,3vw,1.875rem)] font-light leading-[1.15] tracking-[-0.01em] text-[#1c1c1c]"
+										className="text-[clamp(1.5rem,3vw,1.875rem)] font-light leading-[1.15] tracking-[-0.01em] text-foreground"
 									>
-										<span className="font-[family-name:var(--landing-font-serif)]">
+										<span className="font-[family-name:var(--font-sign)]">
 											We&apos;ll reach out to you probably in the next few
 											hours.
 										</span>
 									</h2>
 									<p
 										id={descriptionId}
-										className="text-sm leading-[1.65] text-[#1c1c1c99]"
+										className="text-sm leading-[1.65] text-muted-foreground"
 									>
 										Or{' '}
 										<a
 											href={ENTERPRISE_CAL_URL}
 											target="_blank"
 											rel="noopener noreferrer"
-											className="font-medium text-[#1c1c1c] underline underline-offset-2 transition-colors hover:text-[#4a38f5]"
+											className="font-medium text-foreground underline underline-offset-2 transition-colors hover:text-primary"
 										>
 											book a meeting here
 										</a>
@@ -165,27 +165,27 @@ export function EnterpriseContactDialog() {
 									<button
 										type="button"
 										onClick={close}
-										className="mt-2 inline-flex w-fit items-center justify-center rounded-full border border-[#1c1c1c] bg-[#1c1c1c] px-5 py-2.5 text-xs font-medium uppercase tracking-[0.06em] text-white transition-colors hover:bg-[#2a2a2a] font-[family-name:var(--landing-font-sans)]"
+										className="mt-2 inline-flex w-fit items-center justify-center rounded-full border border-foreground bg-foreground px-5 py-2.5 text-xs font-medium uppercase tracking-[0.06em] text-background transition-colors hover:bg-foreground/85 font-[family-name:var(--font-body)]"
 									>
 										Close
 									</button>
 								</div>
 							) : (
 								<>
-									<p className="font-[family-name:var(--landing-font-mono)] text-xs font-medium uppercase tracking-[0.02em] text-[#1c1c1c99]">
+									<p className="font-[family-name:var(--font-code)] text-xs font-medium uppercase tracking-[0.02em] text-muted-foreground">
 										Enterprise
 									</p>
 									<h2
 										id={titleId}
-										className="mt-3 pr-6 text-[clamp(1.5rem,3vw,1.875rem)] font-light leading-[1.15] tracking-[-0.01em] text-[#1c1c1c]"
+										className="mt-3 pr-6 text-[clamp(1.5rem,3vw,1.875rem)] font-light leading-[1.15] tracking-[-0.01em] text-foreground"
 									>
-										<span className="font-[family-name:var(--landing-font-serif)]">
+										<span className="font-[family-name:var(--font-sign)]">
 											Contact us
 										</span>
 									</h2>
 									<p
 										id={descriptionId}
-										className="mt-2 text-sm leading-[1.65] text-[#1c1c1c99]"
+										className="mt-2 text-sm leading-[1.65] text-muted-foreground"
 									>
 										Share your info and we&apos;ll follow up shortly.
 									</p>
@@ -244,7 +244,7 @@ export function EnterpriseContactDialog() {
 												className={LABEL_CLASS}
 											>
 												Company{' '}
-												<span className="font-normal text-[#1c1c1c66]">
+												<span className="font-normal text-foreground/40">
 													(optional)
 												</span>
 											</label>
@@ -292,7 +292,7 @@ export function EnterpriseContactDialog() {
 										<button
 											type="submit"
 											disabled={submitting}
-											className="inline-flex w-full items-center justify-center rounded-full border border-[#1c1c1c] bg-[#1c1c1c] px-5 py-2.5 text-xs font-medium uppercase tracking-[0.06em] text-white transition-colors hover:bg-[#2a2a2a] disabled:cursor-not-allowed disabled:opacity-60 font-[family-name:var(--landing-font-sans)]"
+											className="inline-flex w-full items-center justify-center rounded-full border border-foreground bg-foreground px-5 py-2.5 text-xs font-medium uppercase tracking-[0.06em] text-background transition-colors hover:bg-foreground/85 disabled:cursor-not-allowed disabled:opacity-60 font-[family-name:var(--font-body)]"
 										>
 											{submitting ? 'Sending...' : 'Submit'}
 										</button>

@@ -9,6 +9,8 @@ overviewNote: |
   Store an API key on every named tenant account. The SDK key and baseUrl options apply to the default tenant.
 
   Use the API key for your workspace. Paid asynchronous submissions are destructive. Store the signing secret for each monitored client in webhook_signature, or configure webhookSecret in a standalone SDK instance.
+
+  With `authType: 'managed_pricing'`, enrichment, search, jobs, ads and local-leads calls run on Corsair's LeadMagic key and are billed in Corsair credits by the `credits_consumed` LeadMagic reports in each result (a lookup that finds nothing usually reports 0). Do not pass `key` or `baseUrl` with managed pricing. Operations on the workspace behind the key are refused with managed pricing: `credits.*`, `analytics.*`, `budgets.*`, `batches.*`, `bulkJobs.*`, `clients.*`, `clientWebhooks.*`, `campaigns.*`, `providers.*` and `suppressionLists.*`. `jobs.exportSearch` is refused too: its CSV result doesn't say how many credits it used, so it can't be billed per result.
 examples:
   read:
     path: credits.get

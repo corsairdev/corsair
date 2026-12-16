@@ -1,0 +1,459 @@
+---
+title: "Sequenzy API: Segments"
+sidebarTitle: "Segments"
+description: "Sequenzy API reference for Segments: 5 `sequenzy.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Sequenzy API reference](/plugins/sequenzy/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`segments.create`
+
+Create segment.
+
+**Risk:** `write`
+
+```ts
+await corsair.sequenzy.api.segments.create({
+	body: { name: 'Weekly updates' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  filters?: {
+    kind?: filter,
+    id: string,
+    field: status | phone | phoneCountry | smsStatus | tag | email | emailProvider | added | firstName | lastName | list | attribute | event | segment | stripeProduct | stripeCurrentProduct | stripeTrialProduct | commerceProduct | commerceCollection | emailSent | emailDelivered | emailOpened | emailClicked | emailBounced | emailComplained | pushDevice | pushSent | pushDelivered | pushClicked,
+    operator: is | is_not | is_empty | is_not_empty | contains | not_contains | starts_with | not_starts_with | less_than | more_than | is_temporary_bounce | is_permanent_bounce | at_least | less_than_count | gte | lte | gt | lt,
+    value: string,
+    propertyFilters?: {
+      path: string,
+      operator: exists | not_exists | equals | not_equals | one_of | contains | greater_than | less_than,
+      value?: string | number | boolean | (string | number)[]
+    }[]
+  }[],
+  filterJoinOperator?: and | or,
+  root?: {
+    kind: group,
+    id: string,
+    joinOperator: and | or,
+    children: (
+      {
+        kind?: filter,
+        id: string,
+        field: status | phone | phoneCountry | smsStatus | tag | email | emailProvider | added | firstName | lastName | list | attribute | event | segment | stripeProduct | stripeCurrentProduct | stripeTrialProduct | commerceProduct | commerceCollection | emailSent | emailDelivered | emailOpened | emailClicked | emailBounced | emailComplained | pushDevice | pushSent | pushDelivered | pushClicked,
+        operator: is | is_not | is_empty | is_not_empty | contains | not_contains | starts_with | not_starts_with | less_than | more_than | is_temporary_bounce | is_permanent_bounce | at_least | less_than_count | gte | lte | gt | lt,
+        value: string,
+        propertyFilters?: {
+          path: string,
+          operator: exists | not_exists | equals | not_equals | one_of | contains | greater_than | less_than,
+          value?: string | number | boolean | (string | number)[]
+        }[]
+      } | Record<string, JsonValue>
+    )[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+| `segment` | `object \| null` | No | — |
+| `warnings` | `string[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="segment full type">
+
+```text
+{
+  id: string,
+  name?: string | null,
+  filters?: {
+    kind?: filter | null,
+    id: string,
+    field: status | phone | phoneCountry | smsStatus | tag | email | emailProvider | added | firstName | lastName | list | attribute | event | segment | stripeProduct | stripeCurrentProduct | stripeTrialProduct | commerceProduct | commerceCollection | emailSent | emailDelivered | emailOpened | emailClicked | emailBounced | emailComplained | pushDevice | pushSent | pushDelivered | pushClicked,
+    operator: is | is_not | is_empty | is_not_empty | contains | not_contains | starts_with | not_starts_with | less_than | more_than | is_temporary_bounce | is_permanent_bounce | at_least | less_than_count | gte | lte | gt | lt,
+    value: string,
+    propertyFilters?: {
+      path: string,
+      operator: exists | not_exists | equals | not_equals | one_of | contains | greater_than | less_than,
+      value?: string | number | boolean | (string | number)[] | null
+    }[] | null
+  }[] | null,
+  filterJoinOperator?: and | or | null,
+  format?: v1 | v2 | null,
+  root?: {
+    kind: group,
+    id: string,
+    joinOperator: and | or,
+    children: (
+      {
+        kind?: filter | null,
+        id: string,
+        field: status | phone | phoneCountry | smsStatus | tag | email | emailProvider | added | firstName | lastName | list | attribute | event | segment | stripeProduct | stripeCurrentProduct | stripeTrialProduct | commerceProduct | commerceCollection | emailSent | emailDelivered | emailOpened | emailClicked | emailBounced | emailComplained | pushDevice | pushSent | pushDelivered | pushClicked,
+        operator: is | is_not | is_empty | is_not_empty | contains | not_contains | starts_with | not_starts_with | less_than | more_than | is_temporary_bounce | is_permanent_bounce | at_least | less_than_count | gte | lte | gt | lt,
+        value: string,
+        propertyFilters?: {
+          path: string,
+          operator: exists | not_exists | equals | not_equals | one_of | contains | greater_than | less_than,
+          value?: string | number | boolean | (string | number)[] | null
+        }[] | null
+      } | Record<string, JsonValue>
+    )[]
+  } | null | null,
+  subscriberCount?: number | null,
+  activeSubscriberCount?: number | null,
+  approximate?: boolean | null,
+  countedAt?: string | null,
+  countUnavailable?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`segments.delete`
+
+Delete segment.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sequenzy.api.segments.delete({ segmentId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `segmentId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+| `affectedSequences` | `object[] \| null` | No | — |
+| `affectedCampaigns` | `object[] \| null` | No | — |
+| `affectedSegments` | `object[] \| null` | No | — |
+| `affectedAudienceSyncs` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="affectedSequences full type">
+
+```text
+{
+  id: string,
+  name?: string | null,
+  status?: draft | active | paused | null,
+  usages?: (trigger | condition | filter | stop_condition | audience)[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="affectedCampaigns full type">
+
+```text
+{
+  id: string,
+  name?: string | null,
+  status?: string | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="affectedSegments full type">
+
+```text
+{
+  id: string,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="affectedAudienceSyncs full type">
+
+```text
+{
+  id: string,
+  audienceName?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getSegmentCount
+
+`segments.getSegmentCount`
+
+Get segment count.
+
+**Risk:** `read`
+
+```ts
+await corsair.sequenzy.api.segments.getSegmentCount({ segmentId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `segmentId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+| `segmentId` | `string \| null` | No | — |
+| `count` | `number \| null` | No | — |
+
+
+
+---
+
+## list
+
+`segments.list`
+
+List segments.
+
+**Risk:** `read`
+
+```ts
+await corsair.sequenzy.api.segments.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `includeCounts` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+| `segments` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="segments full type">
+
+```text
+{
+  id: string,
+  name?: string | null,
+  filters?: {
+    kind?: filter | null,
+    id: string,
+    field: status | phone | phoneCountry | smsStatus | tag | email | emailProvider | added | firstName | lastName | list | attribute | event | segment | stripeProduct | stripeCurrentProduct | stripeTrialProduct | commerceProduct | commerceCollection | emailSent | emailDelivered | emailOpened | emailClicked | emailBounced | emailComplained | pushDevice | pushSent | pushDelivered | pushClicked,
+    operator: is | is_not | is_empty | is_not_empty | contains | not_contains | starts_with | not_starts_with | less_than | more_than | is_temporary_bounce | is_permanent_bounce | at_least | less_than_count | gte | lte | gt | lt,
+    value: string,
+    propertyFilters?: {
+      path: string,
+      operator: exists | not_exists | equals | not_equals | one_of | contains | greater_than | less_than,
+      value?: string | number | boolean | (string | number)[] | null
+    }[] | null
+  }[] | null,
+  filterJoinOperator?: and | or | null,
+  format?: v1 | v2 | null,
+  root?: {
+    kind: group,
+    id: string,
+    joinOperator: and | or,
+    children: (
+      {
+        kind?: filter | null,
+        id: string,
+        field: status | phone | phoneCountry | smsStatus | tag | email | emailProvider | added | firstName | lastName | list | attribute | event | segment | stripeProduct | stripeCurrentProduct | stripeTrialProduct | commerceProduct | commerceCollection | emailSent | emailDelivered | emailOpened | emailClicked | emailBounced | emailComplained | pushDevice | pushSent | pushDelivered | pushClicked,
+        operator: is | is_not | is_empty | is_not_empty | contains | not_contains | starts_with | not_starts_with | less_than | more_than | is_temporary_bounce | is_permanent_bounce | at_least | less_than_count | gte | lte | gt | lt,
+        value: string,
+        propertyFilters?: {
+          path: string,
+          operator: exists | not_exists | equals | not_equals | one_of | contains | greater_than | less_than,
+          value?: string | number | boolean | (string | number)[] | null
+        }[] | null
+      } | Record<string, JsonValue>
+    )[]
+  } | null | null,
+  subscriberCount?: number | null,
+  activeSubscriberCount?: number | null,
+  approximate?: boolean | null,
+  countedAt?: string | null,
+  countUnavailable?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`segments.update`
+
+Update segment.
+
+**Risk:** `write`
+
+```ts
+await corsair.sequenzy.api.segments.update({
+	segmentId: 'example',
+	body: { name: 'Weekly updates' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `segmentId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string,
+  filters?: {
+    kind?: filter,
+    id: string,
+    field: status | phone | phoneCountry | smsStatus | tag | email | emailProvider | added | firstName | lastName | list | attribute | event | segment | stripeProduct | stripeCurrentProduct | stripeTrialProduct | commerceProduct | commerceCollection | emailSent | emailDelivered | emailOpened | emailClicked | emailBounced | emailComplained | pushDevice | pushSent | pushDelivered | pushClicked,
+    operator: is | is_not | is_empty | is_not_empty | contains | not_contains | starts_with | not_starts_with | less_than | more_than | is_temporary_bounce | is_permanent_bounce | at_least | less_than_count | gte | lte | gt | lt,
+    value: string,
+    propertyFilters?: {
+      path: string,
+      operator: exists | not_exists | equals | not_equals | one_of | contains | greater_than | less_than,
+      value?: string | number | boolean | (string | number)[]
+    }[]
+  }[],
+  filterJoinOperator?: and | or,
+  root?: {
+    kind: group,
+    id: string,
+    joinOperator: and | or,
+    children: (
+      {
+        kind?: filter,
+        id: string,
+        field: status | phone | phoneCountry | smsStatus | tag | email | emailProvider | added | firstName | lastName | list | attribute | event | segment | stripeProduct | stripeCurrentProduct | stripeTrialProduct | commerceProduct | commerceCollection | emailSent | emailDelivered | emailOpened | emailClicked | emailBounced | emailComplained | pushDevice | pushSent | pushDelivered | pushClicked,
+        operator: is | is_not | is_empty | is_not_empty | contains | not_contains | starts_with | not_starts_with | less_than | more_than | is_temporary_bounce | is_permanent_bounce | at_least | less_than_count | gte | lte | gt | lt,
+        value: string,
+        propertyFilters?: {
+          path: string,
+          operator: exists | not_exists | equals | not_equals | one_of | contains | greater_than | less_than,
+          value?: string | number | boolean | (string | number)[]
+        }[]
+      } | Record<string, JsonValue>
+    )[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+| `segment` | `object \| null` | No | — |
+| `warnings` | `string[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="segment full type">
+
+```text
+{
+  id: string,
+  name?: string | null,
+  filters?: {
+    kind?: filter | null,
+    id: string,
+    field: status | phone | phoneCountry | smsStatus | tag | email | emailProvider | added | firstName | lastName | list | attribute | event | segment | stripeProduct | stripeCurrentProduct | stripeTrialProduct | commerceProduct | commerceCollection | emailSent | emailDelivered | emailOpened | emailClicked | emailBounced | emailComplained | pushDevice | pushSent | pushDelivered | pushClicked,
+    operator: is | is_not | is_empty | is_not_empty | contains | not_contains | starts_with | not_starts_with | less_than | more_than | is_temporary_bounce | is_permanent_bounce | at_least | less_than_count | gte | lte | gt | lt,
+    value: string,
+    propertyFilters?: {
+      path: string,
+      operator: exists | not_exists | equals | not_equals | one_of | contains | greater_than | less_than,
+      value?: string | number | boolean | (string | number)[] | null
+    }[] | null
+  }[] | null,
+  filterJoinOperator?: and | or | null,
+  format?: v1 | v2 | null,
+  root?: {
+    kind: group,
+    id: string,
+    joinOperator: and | or,
+    children: (
+      {
+        kind?: filter | null,
+        id: string,
+        field: status | phone | phoneCountry | smsStatus | tag | email | emailProvider | added | firstName | lastName | list | attribute | event | segment | stripeProduct | stripeCurrentProduct | stripeTrialProduct | commerceProduct | commerceCollection | emailSent | emailDelivered | emailOpened | emailClicked | emailBounced | emailComplained | pushDevice | pushSent | pushDelivered | pushClicked,
+        operator: is | is_not | is_empty | is_not_empty | contains | not_contains | starts_with | not_starts_with | less_than | more_than | is_temporary_bounce | is_permanent_bounce | at_least | less_than_count | gte | lte | gt | lt,
+        value: string,
+        propertyFilters?: {
+          path: string,
+          operator: exists | not_exists | equals | not_equals | one_of | contains | greater_than | less_than,
+          value?: string | number | boolean | (string | number)[] | null
+        }[] | null
+      } | Record<string, JsonValue>
+    )[]
+  } | null | null,
+  subscriberCount?: number | null,
+  activeSubscriberCount?: number | null,
+  approximate?: boolean | null,
+  countedAt?: string | null,
+  countUnavailable?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

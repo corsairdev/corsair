@@ -1,0 +1,333 @@
+# Display copy for the generated docs and the catalog, plus one call
+# example per operation. Generated with the plugin from Mindbody's OpenAPI spec;
+# docs-examples.test.ts parses every example with its input schema.
+displayName: Mindbody
+domain: mindbodyonline.com
+description: "Manage Mindbody clients, classes, appointments, enrollments, sales, staff and webhook subscriptions for a business site (153 operations)."
+recommendedAuth: api_key
+overviewNote: |
+  Mindbody needs three things per connected business: the developer account's **API key** (developer portal > API Credentials), the business's **site id** (`-99` is Mindbody's public sandbox), and a **staff login** (`staff_username`, `staff_password`) for everything that reads or changes client, sale and staff data. Store them before the first call, for example `pnpm corsair setup --plugin=mindbody --tenant=harbor api_key=<key> site_id=-99 staff_username=<user> staff_password=<password>`. The plugin issues a staff user token with them (Mindbody's tokens last 24 hours), keeps it in memory for the process, and issues a new one when Mindbody refuses it. For a single business you can pass `key`, `siteId`, `staffUsername` and `staffPassword` in the plugin options instead; the options apply to the default tenant only. A site that isn't the sandbox must first give your developer account access: read the activation link with `sites.getActivationCode` and have the owner open it.
+
+  Without a staff login, calls go out with the API key and site only: schedules, locations and other public data answer, and client lists come back empty. Lists take `limit` (default 100, at most 200) and `offset`, and answer with `PaginationResponse` (`TotalResults`). Times are the business's local time. Writes that take `Test: true` only validate. Mindbody allows about 2,000 requests a minute and answers 429 above that; live sites are billed per call above Mindbody's monthly allowance, and the sandbox is free.
+
+  Booking, cancelling, purchases and contracts can email or text the client: every such flag (`SendEmail`, `SendClientEmail`, `SendNotifications`, `SendEmailReceipt`) is named in the operation's description, and `sales.purchaseContract` and `sales.initiatePurchaseContract` notify by default. Stored credit card numbers, gift card barcodes and livestream links are left out of results.
+
+  Left out: OAuth (Mindbody's consumer sign-in, which needs a client from Mindbody API Support), the user token routes (the plugin manages the staff token), the deprecated `addmultipleappointments`, and the pick-a-spot reservation update (no body documented). The pick-a-spot routes are built from the spec only: the sandbox has no pick-a-spot classes.
+
+  Webhooks: subscriptions belong to the developer account, not to one business, and need Mindbody to approve it for live access (until then the Webhooks API answers 401 `developerAccountNotActive`). Every `webhookSubscriptions.*` operation acts on the whole developer account: one subscription sends the events of every linked business, signed with its one `messageSignatureKey`, and Mindbody deactivates it for all of them once its URL stops answering 2xx. So the signing keys are integration level: put each subscription's key in the plugin's `webhookSecret` option (separated by spaces), which every tenant checks. `webhookSubscriptions.create` also stores the new key on the tenant that called it as its `webhook_signature` and leaves it out of the result; on a multi-tenant instance copy it into `webhookSecret` so the other businesses' events verify. Mindbody signs each event in `X-Mindbody-Signature` (`sha256=` + base64 HMAC-SHA256 of the raw body). The plugin routes an event by its `eventData.siteId` to the tenant whose `site_id` matches (or by `?tenantId=` on the URL) and checks the signature there. Routing compares the stored text exactly, so store `site_id` as the whole number Mindbody shows (`-99`, `5734`: no spaces or leading zeros); the plugin refuses a stored site in any other form. A delivery with no `X-Mindbody-Signature` header matches no plugin, so `processWebhook` returns `plugin: null` (a 404 on the webhook route) unless the call names the plugin; one whose signature is malformed gets 401; a delivery for a site no tenant holds, or signed with a key that tenant doesn't have, gets 202 and is not processed (the `after` hook doesn't run; a `before` hook runs ahead of every check, so its input is unverified), so one unconnected business can't get the subscription deactivated for everyone. Mindbody retries for 3 hours and may send an event twice or out of order. See the webhooks page for the events.
+examples:
+  read:
+    path: classes.list
+    title: List this week's classes
+    args: {"startDateTime": "2026-12-15T00:00:00", "endDateTime": "2026-12-21T23:59:59", "hideCanceledClasses": true, "limit": 50}
+  write:
+    path: clients.addContactLog
+    title: Log a call with a client
+    args: {"ClientId": "100015642", "ContactMethod": "Phone", "Text": "Asked about the 10-class pass; sent pricing."}
+apiExamples:
+  appointments.add:
+    args: {"ClientId": "100015642", "LocationId": 1, "SessionTypeId": 46, "StaffId": 100000027, "StartDateTime": "2026-12-15T09:30:00", "Notes": "First massage; prefers medium pressure.", "SendEmail": false, "Test": true}
+  appointments.addAddOn:
+    args: {}
+  appointments.addAvailabilities:
+    args: {}
+  appointments.deleteAddOn:
+    args: {"id": 1}
+  appointments.deleteAvailability:
+    args: {}
+  appointments.getOptions:
+    args: {}
+  appointments.list:
+    args: {"startDate": "2026-12-15T00:00:00", "endDate": "2026-12-21T23:59:59", "staffIds": [100000027], "limit": 50}
+  appointments.listActiveSessionTimes:
+    args: {}
+  appointments.listAddOns:
+    args: {}
+  appointments.listAvailableDates:
+    args: {"sessionTypeId": 1}
+  appointments.listBookableItems:
+    args: {"sessionTypeIds": [46], "locationIds": [1], "startDate": "2026-12-15T00:00:00", "endDate": "2026-12-21T23:59:59"}
+  appointments.listScheduleItems:
+    args: {}
+  appointments.listUnavailabilities:
+    args: {}
+  appointments.removeFromWaitlist:
+    args: {"waitlistEntryIds": [5521]}
+  appointments.update:
+    args: {"AppointmentId": 31847, "StartDateTime": "2026-12-16T10:00:00", "SendEmail": false}
+  appointments.updateAvailability:
+    args: {}
+  classes.addClient:
+    args: {"ClientId": "100015642", "ClassId": 41872, "SendEmail": false, "Test": true}
+  classes.addSchedule:
+    args: {}
+  classes.cancel:
+    args: {"ClassID": 41872, "HideCancel": false, "SendClientEmail": false, "SendStaffEmail": false}
+  classes.list:
+    args: {"startDateTime": "2026-12-15T00:00:00", "endDateTime": "2026-12-21T23:59:59", "locationIds": [1], "hideCanceledClasses": true, "limit": 50}
+  classes.listCourses:
+    args: {}
+  classes.listDescriptions:
+    args: {}
+  classes.listSchedules:
+    args: {}
+  classes.listSemesters:
+    args: {}
+  classes.listVisits:
+    args: {"classID": 1}
+  classes.listWaitlistEntries:
+    args: {}
+  classes.removeClient:
+    args: {"ClientId": "100015642", "ClassId": 41872, "LateCancel": false, "SendEmail": false}
+  classes.removeClients:
+    args: {}
+  classes.removeFromWaitlist:
+    args: {"waitlistEntryIds": [5521]}
+  classes.substituteTeacher:
+    args: {"ClassId": 41872, "StaffId": 100000031, "SendClientEmail": false, "SendOriginalTeacherEmail": false, "SendSubstituteTeacherEmail": true}
+  classes.update:
+    args: {}
+  classes.updateSchedule:
+    args: {}
+  classes.updateScheduleNotes:
+    args: {"classScheduleId": 2184}
+  clients.acceptLiabilityWaiver:
+    args: {"ClientId": "100015642"}
+  clients.add:
+    args: {"FirstName": "Priya", "LastName": "Raman", "Email": "priya.raman@mailbox.acme.com", "MobilePhone": "4155550142", "BirthDate": "1991-04-12T00:00:00", "ReferredBy": "Instagram", "SendScheduleEmails": true, "SendPromotionalEmails": false}
+  clients.addArrival:
+    args: {"ClientId": "100015642", "LocationId": 1}
+  clients.addContactLog:
+    args: {"ClientId": "100015642", "ContactMethod": "Email", "ContactName": "Priya Raman", "Text": "Asked about the 10-class pass; sent pricing.", "FollowupByDate": "2026-12-20T00:00:00", "AssignedToStaffId": 100000027}
+  clients.addDirectDebitInfo:
+    args: {}
+  clients.addFormulaNote:
+    args: {"ClientId": "100015642", "Note": "Prefers a lavender-free blend; sensitive skin."}
+  clients.copyCreditCard:
+    args: {}
+  clients.deleteContactLog:
+    args: {"clientId": "100015642", "contactLogId": 1}
+  clients.deleteDirectDebitInfo:
+    args: {}
+  clients.deleteFormulaNote:
+    args: {"clientId": "100015642", "formulaNoteId": 1}
+  clients.getCompleteInfo:
+    args: {"clientId": "100015642"}
+  clients.getDirectDebitInfo:
+    args: {}
+  clients.list:
+    args: {"searchText": "raman", "limit": 25}
+  clients.listAccountBalances:
+    args: {"clientIds": ["100015642"]}
+  clients.listActiveMemberships:
+    args: {"clientId": "100015642"}
+  clients.listActiveMembershipsForClients:
+    args: {"clientIds": ["100015642"]}
+  clients.listContactLogTypes:
+    args: {}
+  clients.listContactLogs:
+    args: {"clientId": "100015642"}
+  clients.listContracts:
+    args: {"clientId": "100015642"}
+  clients.listCrossRegionalAssociations:
+    args: {}
+  clients.listCustomFields:
+    args: {}
+  clients.listDuplicates:
+    args: {"email": "priya.raman@mailbox.acme.com", "firstName": "Priya", "lastName": "Raman"}
+  clients.listFormulaNotes:
+    args: {}
+  clients.listIndexes:
+    args: {}
+  clients.listPurchases:
+    args: {"clientId": "100015642"}
+  clients.listReferralTypes:
+    args: {}
+  clients.listRequiredFields:
+    args: {}
+  clients.listRewards:
+    args: {"clientId": "100015642"}
+  clients.listSchedule:
+    args: {}
+  clients.listServices:
+    args: {}
+  clients.listVisits:
+    args: {"clientId": "100015642", "startDate": "2026-11-01T00:00:00", "endDate": "2026-12-31T23:59:59", "limit": 50}
+  clients.merge:
+    args: {}
+  clients.sendAutoEmail:
+    args: {"ClientId": "100015642", "EmailType": "BusinessWelcomeEmail"}
+  clients.sendPasswordResetEmail:
+    args: {"UserEmail": "priya.raman@mailbox.acme.com", "UserFirstName": "Priya", "UserLastName": "Raman"}
+  clients.suspendContract:
+    args: {"ClientId": "100015642", "ClientContractId": 5129}
+  clients.terminateContract:
+    args: {"ClientId": "100015642", "ClientContractId": 5129, "TerminationDate": "2026-12-31T00:00:00"}
+  clients.update:
+    args: {"Client": {"Id": "100015642", "MobilePhone": "4155550199", "SendPromotionalEmails": false}, "CrossRegionalUpdate": false}
+  clients.updateContactLog:
+    args: {}
+  clients.updateContractAutopays:
+    args: {}
+  clients.updateRewards:
+    args: {"ClientId": "100015642", "Points": 150, "Action": "Earned"}
+  clients.updateService:
+    args: {"ServiceId": 1475, "ActiveDate": "2026-12-15T00:00:00", "ExpirationDate": "2027-03-15T00:00:00"}
+  clients.updateVisit:
+    args: {"VisitId": 288104}
+  clients.uploadDocument:
+    args: {"ClientId": "100015642", "File": {"FileName": "intake-form.pdf", "MediaType": "pdf", "Buffer": "JVBERi0xLjQK"}}
+  clients.uploadPhoto:
+    args: {"Bytes": "iVBORw0KGgo=", "ClientId": "100015642"}
+  enrollments.addClient:
+    args: {"ClientId": "100015642", "ClassScheduleId": 2184}
+  enrollments.addSchedule:
+    args: {}
+  enrollments.list:
+    args: {}
+  enrollments.updateSchedule:
+    args: {}
+  payroll.listCommissions:
+    args: {}
+  payroll.listScheduledServiceEarnings:
+    args: {}
+  payroll.listTimeCards:
+    args: {}
+  payroll.listTips:
+    args: {}
+  pickASpot.createReservation:
+    args: {"ClassId": "6571c9e4b2a0f1d3c8e7a1f2", "ReservationExternalId": "288104", "MemberExternalId": "100015642", "SpotNumber": "5", "LocationId": 1}
+  pickASpot.deleteReservation:
+    args: {"reservationId": "6571c9e4b2a0f1d3c8e7a451"}
+  pickASpot.getClass:
+    args: {"classId": "6571c9e4b2a0f1d3c8e7a1f2"}
+  pickASpot.getReservation:
+    args: {"reservationId": "6571c9e4b2a0f1d3c8e7a451"}
+  pickASpot.listClasses:
+    args: {}
+  sales.checkoutShoppingCart:
+    args: {"ClientId": "100015642", "LocationId": 1, "Test": true, "Items": [{"Item": {"Type": "Service", "Metadata": {"Id": 1475}}, "Quantity": 1}], "Payments": [{"Type": "StoredCard", "Metadata": {"Amount": 120, "LastFour": "4242"}}], "SendEmail": false}
+  sales.completeCheckoutShoppingCart:
+    args: {"AccessToken": "f2a91c7e-3d0b-4b8a-9b64-0c51e2d7a3f9", "ClientId": "100015642"}
+  sales.getGiftCardBalance:
+    args: {"barcodeId": "GC-48210-7731"}
+  sales.getPurchaseContractStatus:
+    args: {"accessToken": "f2a91c7e-3d0b-4b8a-9b64-0c51e2d7a3f9"}
+  sales.initiateCheckoutShoppingCart:
+    args: {"ClientId": "100015642", "LocationId": 1, "Items": [{"Item": {"Type": "Service", "Metadata": {"Id": 1475}}, "Quantity": 1}], "Payments": [{"PaymentMethodId": 801, "Amount": 120}], "PaymentAuthenticationCallbackUrl": "https://studio.acme.com/checkout/return", "SendEmail": false}
+  sales.initiatePurchaseContract:
+    args: {"ClientId": "100015642", "ContractId": 112, "PaymentMethodId": 18}
+  sales.list:
+    args: {"startSaleDateTime": "2026-12-01T00:00:00", "endSaleDateTime": "2026-12-14T23:59:59", "limit": 50}
+  sales.listAcceptedCardTypes:
+    args: {}
+  sales.listAlternativePaymentMethods:
+    args: {"clientId": "100015642"}
+  sales.listContracts:
+    args: {"locationId": 1}
+  sales.listCustomPaymentMethods:
+    args: {}
+  sales.listGiftCards:
+    args: {}
+  sales.listPackages:
+    args: {}
+  sales.listProducts:
+    args: {}
+  sales.listProductsInventory:
+    args: {}
+  sales.listServices:
+    args: {}
+  sales.listTransactions:
+    args: {}
+  sales.purchaseAccountCredit:
+    args: {"ClientId": "100015642"}
+  sales.purchaseContract:
+    args: {"ContractId": 112}
+  sales.purchaseGiftCard:
+    args: {"LocationId": 1, "PurchaserClientId": "100015642", "GiftCardId": 1402}
+  sales.returnSale:
+    args: {}
+  sales.updatePricingOption:
+    args: {"ProductId": 1475}
+  sales.updateProductPrice:
+    args: {}
+  sales.updateProducts:
+    args: {"items": [{}]}
+  sales.updateSaleDate:
+    args: {}
+  sales.updateServices:
+    args: {"items": [{}]}
+  sales.validatePromoCode:
+    args: {"PromotionCode": "SPRING15", "ClientId": "100015642", "Items": [{"ProductId": 1475, "Quantity": 1}]}
+  sites.addClientIndex:
+    args: {"ClientIndexName": "Referral source"}
+  sites.addPromoCode:
+    args: {"Code": "SPRING15", "Name": "Spring 15% off"}
+  sites.deactivatePromoCode:
+    args: {"PromotionId": 31}
+  sites.getActivationCode:
+    args: {}
+  sites.getLiabilityWaiver:
+    args: {}
+  sites.list:
+    args: {"siteIds": [-99]}
+  sites.listCategories:
+    args: {}
+  sites.listGenders:
+    args: {}
+  sites.listLocations:
+    args: {}
+  sites.listMemberships:
+    args: {}
+  sites.listMobileProviders:
+    args: {}
+  sites.listPaymentTypes:
+    args: {}
+  sites.listPrograms:
+    args: {}
+  sites.listPromoCodes:
+    args: {}
+  sites.listProspectStages:
+    args: {}
+  sites.listRelationships:
+    args: {}
+  sites.listResourceAvailabilities:
+    args: {}
+  sites.listResources:
+    args: {}
+  sites.listSessionTypes:
+    args: {}
+  sites.updateClientIndex:
+    args: {"ClientIndexID": 7, "ClientIndexName": "Referral source"}
+  staff.add:
+    args: {"FirstName": "Priya", "LastName": "Raman"}
+  staff.addAvailability:
+    args: {"StaffId": 100000027, "IsAvailability": true, "DaysOfWeek": ["Monday", "Wednesday"], "StartTime": "07:00:00", "EndTime": "12:00:00", "StartDate": "2027-01-05", "EndDate": "2027-03-31", "LocationId": 1}
+  staff.assignSessionType:
+    args: {"StaffId": 100000027, "SessionTypeId": 46, "Active": true}
+  staff.getImageUrl:
+    args: {"staffId": 100000027}
+  staff.getPermissions:
+    args: {"staffId": 100000027}
+  staff.list:
+    args: {"locationId": 1, "limit": 50}
+  staff.listSalesReps:
+    args: {}
+  staff.listSessionTypes:
+    args: {"staffId": 100000027}
+  staff.update:
+    args: {"ID": 100000027}
+  staff.updatePermissions:
+    args: {"StaffId": 100000027, "PermissionGroupName": "Front Desk"}
+  webhookSubscriptions.create:
+    args: {"eventIds": ["classRosterBooking.created", "client.created"], "eventSchemaVersion": 1, "referenceId": "harbor-yoga", "webhookUrl": "https://hooks.studio.acme.com/mindbody?tenantId=harbor"}
+  webhookSubscriptions.deactivate:
+    args: {"subscriptionId": "3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c"}
+  webhookSubscriptions.get:
+    args: {"subscriptionId": "3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c"}
+  webhookSubscriptions.getMetrics:
+    args: {}
+  webhookSubscriptions.list:
+    args: {}
+  webhookSubscriptions.update:
+    args: {"subscriptionId": "3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c", "status": "Active"}

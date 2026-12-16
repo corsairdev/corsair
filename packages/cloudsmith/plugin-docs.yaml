@@ -1,0 +1,825 @@
+# Display copy for the generated docs and the catalog, plus one call
+# example per operation. Generated with the plugin from Cloudsmith's OpenAPI spec;
+# docs-examples.test.ts parses every example with its input schema.
+displayName: Cloudsmith
+domain: cloudsmith.com
+description: "Manage Cloudsmith package repositories: repositories, packages and uploads for 30 formats, upstreams, entitlement tokens, webhooks, signing keys, GeoIP rules, retention, organizations, members, teams, services, policies, vulnerabilities, metrics and quota."
+recommendedAuth: api_key
+overviewNote: |
+  Create an API key in Cloudsmith under User settings > API Settings (or use a service account key) and store it as the API key. Most routes take the workspace slug (owner, org or workspace) and a repository slug. Lists are paged with page (from 1) and page_size; a page shorter than page_size is the last. orgs.licensePolicyViolations.list and orgs.vulnerabilityPolicyViolations.list page with cursor instead: pass the cursor from the answer's next link. Reads that can return secrets (entitlement tokens with show_tokens, upstream custom header values) are rated destructive. The plugin verifies Cloudsmith webhooks (X-Cloudsmith-Signature, `sha1=` and the hex HMAC-SHA1 of the body keyed with the webhook's signature key) with the secret stored on the account; webhooks.create and webhooks.update send that secret as the signature key themselves. To receive webhooks, store two more values on each connected account: webhook_signature (a random secret you choose; webhooks.create fails until it is set, and webhooks.update without it leaves the webhook's signature key as it was) and workspace (the workspace slug, as in its URLs), which routes each delivery to the account it belongs to. If two connected accounts store the same workspace, a delivery to a URL without a tenantId goes to the first of them, and one signed with the other account's key answers 401; with multiTenancy, give each tenant its own webhook URL (?tenantId=<tenant>) so the query picks the account. packages.tag is rated destructive: its clear and remove actions delete tags, and is_immutable makes tags that cannot be removed.
+examples:
+  read:
+    path: packages.list
+    title: List the newest packages of a repository
+    args: {"owner": "acme-corp", "repo": "packages", "sort": "-date", "page_size": 25}
+  write:
+    path: repos.create
+    title: Create a private repository
+    args: {"owner": "acme-corp", "name": "release-artifacts", "repository_type_str": "Private"}
+apiExamples:
+  analytics.listPackageLogs:
+    args: {"workspace": "acme-corp"}
+  auditLog.listForRepo:
+    args: {"owner": "acme-corp", "repo": "packages"}
+  auditLog.listForWorkspace:
+    args: {"owner": "acme-corp"}
+  badges.getVersion:
+    args: {"owner": "acme-corp", "repo": "packages", "package_format": "python", "package_name": "checkout-tools", "package_version": "latest", "package_identifiers": "xf=bdist_wheel;xn=checkout-tools;xv=py3"}
+  broadcasts.createToken:
+    args: {"org": "acme-corp", "entitlement_token": "Qm8Xa2Lp5Rt9Vw3K"}
+  distros.get:
+    args: {"slug": "ubuntu"}
+  distros.list:
+    args: {}
+  entitlements.create:
+    args: {"owner": "acme-corp", "repo": "packages", "name": "release-artifacts"}
+  entitlements.delete:
+    args: {"owner": "acme-corp", "repo": "packages", "identifier": "packages"}
+  entitlements.disable:
+    args: {"owner": "acme-corp", "repo": "packages", "identifier": "packages"}
+  entitlements.enable:
+    args: {"owner": "acme-corp", "repo": "packages", "identifier": "packages"}
+  entitlements.get:
+    args: {"owner": "acme-corp", "repo": "packages", "identifier": "packages"}
+  entitlements.list:
+    args: {"owner": "acme-corp", "repo": "packages"}
+  entitlements.refresh:
+    args: {"owner": "acme-corp", "repo": "packages", "identifier": "packages"}
+  entitlements.reset:
+    args: {"owner": "acme-corp", "repo": "packages", "identifier": "packages"}
+  entitlements.sync:
+    args: {"owner": "acme-corp", "repo": "packages", "source": "packages-staging"}
+  entitlements.togglePrivateBroadcasts:
+    args: {"owner": "acme-corp", "repo": "packages", "identifier": "packages", "access_private_broadcasts": true}
+  entitlements.update:
+    args: {"owner": "acme-corp", "repo": "packages", "identifier": "packages"}
+  files.abort:
+    args: {"owner": "acme-corp", "repo": "packages", "identifier": "packages", "filename": "checkout-assets-1.0.0.tar.gz"}
+  files.complete:
+    args: {"owner": "acme-corp", "repo": "packages", "identifier": "packages", "filename": "checkout-assets-1.0.0.tar.gz"}
+  files.create:
+    args: {"owner": "acme-corp", "repo": "packages", "filename": "checkout-assets-1.0.0.tar.gz"}
+  files.getInfo:
+    args: {"owner": "acme-corp", "repo": "packages", "identifier": "packages", "filename": "checkout-assets-1.0.0.tar.gz"}
+  files.validate:
+    args: {"owner": "acme-corp", "repo": "packages", "filename": "checkout-assets-1.0.0.tar.gz"}
+  formats.get:
+    args: {"slug": "raw"}
+  formats.list:
+    args: {}
+  metrics.entitlements.listForRepo:
+    args: {"owner": "acme-corp", "repo": "packages"}
+  metrics.entitlements.listForWorkspace:
+    args: {"owner": "acme-corp"}
+  metrics.packages.list:
+    args: {"owner": "acme-corp", "repo": "packages"}
+  namespaces.get:
+    args: {"slug": "acme-corp"}
+  namespaces.list:
+    args: {}
+  oidc.exchangeToken:
+    args: {"owner": "acme-corp", "oidc_token": "eyJhbGciOiJSUzI1NiJ9.eyJzdWIiOiJyZXBvOmFjbWUtY29ycC9jaGVja291dDpyZWY6cmVmcy9oZWFkcy9tYWluIn0.c2lnbmF0dXJl", "service_slug": "ci-deployer"}
+  orgs.apiKeyRules.create:
+    args: {"org": "acme-corp", "rule_type": "All Accounts"}
+  orgs.apiKeyRules.delete:
+    args: {"org": "acme-corp", "slug_perm": "a1B2c3D4e5F6"}
+  orgs.apiKeyRules.get:
+    args: {"org": "acme-corp", "slug_perm": "a1B2c3D4e5F6"}
+  orgs.apiKeyRules.list:
+    args: {"org": "acme-corp"}
+  orgs.apiKeyRules.replace:
+    args: {"org": "acme-corp", "slug_perm": "a1B2c3D4e5F6", "rule_type": "All Accounts"}
+  orgs.apiKeyRules.update:
+    args: {"org": "acme-corp", "slug_perm": "a1B2c3D4e5F6"}
+  orgs.customDomains.list:
+    args: {"org": "acme-corp"}
+  orgs.delete:
+    args: {"org": "acme-corp"}
+  orgs.denyPolicies.create:
+    args: {"org": "acme-corp", "package_query_string": "format:npm AND name:left-pad"}
+  orgs.denyPolicies.delete:
+    args: {"org": "acme-corp", "slug_perm": "a1B2c3D4e5F6"}
+  orgs.denyPolicies.get:
+    args: {"org": "acme-corp", "slug_perm": "a1B2c3D4e5F6"}
+  orgs.denyPolicies.list:
+    args: {"org": "acme-corp"}
+  orgs.denyPolicies.replace:
+    args: {"org": "acme-corp", "slug_perm": "a1B2c3D4e5F6", "package_query_string": "format:npm AND name:left-pad"}
+  orgs.denyPolicies.update:
+    args: {"org": "acme-corp", "slug_perm": "a1B2c3D4e5F6"}
+  orgs.get:
+    args: {"org": "acme-corp"}
+  orgs.invites.create:
+    args: {"org": "acme-corp"}
+  orgs.invites.delete:
+    args: {"org": "acme-corp", "slug_perm": "a1B2c3D4e5F6"}
+  orgs.invites.extend:
+    args: {"org": "acme-corp", "slug_perm": "a1B2c3D4e5F6"}
+  orgs.invites.list:
+    args: {"org": "acme-corp"}
+  orgs.invites.resend:
+    args: {"org": "acme-corp", "slug_perm": "a1B2c3D4e5F6"}
+  orgs.invites.update:
+    args: {"org": "acme-corp", "slug_perm": "a1B2c3D4e5F6"}
+  orgs.licensePolicies.create:
+    args: {"org": "acme-corp", "name": "release-artifacts", "spdx_identifiers": ["GPL-3.0-only"]}
+  orgs.licensePolicies.delete:
+    args: {"org": "acme-corp", "slug_perm": "a1B2c3D4e5F6"}
+  orgs.licensePolicies.get:
+    args: {"org": "acme-corp", "slug_perm": "a1B2c3D4e5F6"}
+  orgs.licensePolicies.list:
+    args: {"org": "acme-corp"}
+  orgs.licensePolicies.replace:
+    args: {"org": "acme-corp", "slug_perm": "a1B2c3D4e5F6", "name": "release-artifacts", "spdx_identifiers": ["GPL-3.0-only"]}
+  orgs.licensePolicies.update:
+    args: {"org": "acme-corp", "slug_perm": "a1B2c3D4e5F6"}
+  orgs.licensePolicyEvaluations.create:
+    args: {"org": "acme-corp", "policy_slug_perm": "a1B2c3D4e5F6"}
+  orgs.licensePolicyEvaluations.get:
+    args: {"org": "acme-corp", "policy_slug_perm": "a1B2c3D4e5F6", "slug_perm": "a1B2c3D4e5F6"}
+  orgs.licensePolicyEvaluations.list:
+    args: {"org": "acme-corp", "policy_slug_perm": "a1B2c3D4e5F6"}
+  orgs.licensePolicyViolations.list:
+    args: {"org": "acme-corp"}
+  orgs.list:
+    args: {}
+  orgs.members.delete:
+    args: {"org": "acme-corp", "member": "jordan-lee"}
+  orgs.members.get:
+    args: {"org": "acme-corp", "member": "jordan-lee"}
+  orgs.members.list:
+    args: {"org": "acme-corp"}
+  orgs.members.refresh:
+    args: {"org": "acme-corp", "member": "jordan-lee"}
+  orgs.members.update:
+    args: {"org": "acme-corp", "member": "jordan-lee"}
+  orgs.members.updateRole:
+    args: {"org": "acme-corp", "member": "jordan-lee"}
+  orgs.members.updateVisibility:
+    args: {"org": "acme-corp", "member": "jordan-lee"}
+  orgs.oidcDynamicMappings.get:
+    args: {"org": "acme-corp", "provider_setting": "a1B2c3D4e5F6", "claim_value": "acme-corp/checkout"}
+  orgs.oidcDynamicMappings.list:
+    args: {"org": "acme-corp", "provider_setting": "a1B2c3D4e5F6"}
+  orgs.oidcProviders.create:
+    args: {"org": "acme-corp", "claims": {}, "enabled": true, "name": "release-artifacts", "provider_url": "https://cloudsmith.com/callback"}
+  orgs.oidcProviders.delete:
+    args: {"org": "acme-corp", "slug_perm": "a1B2c3D4e5F6"}
+  orgs.oidcProviders.get:
+    args: {"org": "acme-corp", "slug_perm": "a1B2c3D4e5F6"}
+  orgs.oidcProviders.list:
+    args: {"org": "acme-corp"}
+  orgs.oidcProviders.replace:
+    args: {"org": "acme-corp", "slug_perm": "a1B2c3D4e5F6", "claims": {}, "enabled": true, "name": "release-artifacts", "provider_url": "https://cloudsmith.com/callback"}
+  orgs.oidcProviders.update:
+    args: {"org": "acme-corp", "slug_perm": "a1B2c3D4e5F6"}
+  orgs.samlAuthentication.get:
+    args: {"org": "acme-corp"}
+  orgs.samlAuthentication.update:
+    args: {"org": "acme-corp"}
+  orgs.samlGroupSync.create:
+    args: {"org": "acme-corp", "idp_key": "groups", "idp_value": "engineering", "organization": "acme-corp", "team": "release-engineering"}
+  orgs.samlGroupSync.delete:
+    args: {"org": "acme-corp", "slug_perm": "a1B2c3D4e5F6"}
+  orgs.samlGroupSync.disable:
+    args: {"org": "acme-corp"}
+  orgs.samlGroupSync.enable:
+    args: {"org": "acme-corp"}
+  orgs.samlGroupSync.getStatus:
+    args: {"org": "acme-corp"}
+  orgs.samlGroupSync.list:
+    args: {"org": "acme-corp"}
+  orgs.services.create:
+    args: {"org": "acme-corp", "name": "release-artifacts"}
+  orgs.services.delete:
+    args: {"org": "acme-corp", "service": "ci-deployer"}
+  orgs.services.get:
+    args: {"org": "acme-corp", "service": "ci-deployer"}
+  orgs.services.list:
+    args: {"org": "acme-corp"}
+  orgs.services.refresh:
+    args: {"org": "acme-corp", "service": "ci-deployer"}
+  orgs.services.update:
+    args: {"org": "acme-corp", "service": "ci-deployer"}
+  orgs.teamMembers.add:
+    args: {"org": "acme-corp", "team": "release-engineering", "members": [{"role": "Manager", "user": "jordan-lee"}]}
+  orgs.teamMembers.list:
+    args: {"org": "acme-corp", "team": "release-engineering"}
+  orgs.teamMembers.replace:
+    args: {"org": "acme-corp", "team": "release-engineering", "members": [{"role": "Manager", "user": "jordan-lee"}]}
+  orgs.teams.create:
+    args: {"org": "acme-corp", "name": "release-artifacts"}
+  orgs.teams.delete:
+    args: {"org": "acme-corp", "team": "release-engineering"}
+  orgs.teams.get:
+    args: {"org": "acme-corp", "team": "release-engineering"}
+  orgs.teams.list:
+    args: {"org": "acme-corp"}
+  orgs.teams.update:
+    args: {"org": "acme-corp", "team": "release-engineering"}
+  orgs.usageLimits.get:
+    args: {"org": "acme-corp"}
+  orgs.usageLimits.update:
+    args: {"org": "acme-corp"}
+  orgs.vulnerabilityPolicies.create:
+    args: {"org": "acme-corp", "name": "release-artifacts"}
+  orgs.vulnerabilityPolicies.delete:
+    args: {"org": "acme-corp", "slug_perm": "a1B2c3D4e5F6"}
+  orgs.vulnerabilityPolicies.get:
+    args: {"org": "acme-corp", "slug_perm": "a1B2c3D4e5F6"}
+  orgs.vulnerabilityPolicies.list:
+    args: {"org": "acme-corp"}
+  orgs.vulnerabilityPolicies.replace:
+    args: {"org": "acme-corp", "slug_perm": "a1B2c3D4e5F6", "name": "release-artifacts"}
+  orgs.vulnerabilityPolicies.update:
+    args: {"org": "acme-corp", "slug_perm": "a1B2c3D4e5F6"}
+  orgs.vulnerabilityPolicyEvaluations.create:
+    args: {"org": "acme-corp", "policy_slug_perm": "a1B2c3D4e5F6"}
+  orgs.vulnerabilityPolicyEvaluations.get:
+    args: {"org": "acme-corp", "policy_slug_perm": "a1B2c3D4e5F6", "slug_perm": "a1B2c3D4e5F6"}
+  orgs.vulnerabilityPolicyEvaluations.list:
+    args: {"org": "acme-corp", "policy_slug_perm": "a1B2c3D4e5F6"}
+  orgs.vulnerabilityPolicyViolations.list:
+    args: {"org": "acme-corp"}
+  packageMetadata.create:
+    args: {"package_slug_perm": "xKYgfsOsboz6", "content": {}, "content_type": "application/json", "source_identity": "upstream:npmjs"}
+  packageMetadata.delete:
+    args: {"package_slug_perm": "xKYgfsOsboz6", "slug_perm": "a1B2c3D4e5F6"}
+  packageMetadata.get:
+    args: {"package_slug_perm": "xKYgfsOsboz6", "slug_perm": "a1B2c3D4e5F6"}
+  packageMetadata.list:
+    args: {"package_slug_perm": "xKYgfsOsboz6"}
+  packageMetadata.update:
+    args: {"package_slug_perm": "xKYgfsOsboz6", "slug_perm": "a1B2c3D4e5F6"}
+  packageMetadata.validate:
+    args: {"content": {}, "content_type": "application/json"}
+  packages.bulkAction:
+    args: {"owner": "acme-corp", "action": "Delete", "identifiers": ["packages"]}
+  packages.copy:
+    args: {"owner": "acme-corp", "repo": "packages", "identifier": "packages", "destination": "packages-staging"}
+  packages.delete:
+    args: {"owner": "acme-corp", "repo": "packages", "identifier": "packages"}
+  packages.get:
+    args: {"owner": "acme-corp", "repo": "packages", "identifier": "packages"}
+  packages.getStatus:
+    args: {"owner": "acme-corp", "repo": "packages", "identifier": "packages"}
+  packages.getVulnerabilityCounts:
+    args: {"package_slug_perm": "xKYgfsOsboz6"}
+  packages.groups.list:
+    args: {"owner": "acme-corp", "repo": "packages"}
+  packages.list:
+    args: {"owner": "acme-corp", "repo": "packages"}
+  packages.listDependencies:
+    args: {"owner": "acme-corp", "repo": "packages", "identifier": "packages"}
+  packages.listVulnerabilities:
+    args: {"package_slug_perm": "xKYgfsOsboz6"}
+  packages.move:
+    args: {"owner": "acme-corp", "repo": "packages", "identifier": "packages", "destination": "packages-staging"}
+  packages.quarantine:
+    args: {"owner": "acme-corp", "repo": "packages", "identifier": "packages"}
+  packages.resync:
+    args: {"owner": "acme-corp", "repo": "packages", "identifier": "packages"}
+  packages.tag:
+    args: {"owner": "acme-corp", "repo": "packages", "identifier": "packages"}
+  packages.updateLicense:
+    args: {"owner": "acme-corp", "repo": "packages", "identifier": "packages", "spdx_license": "MIT"}
+  packages.upload.alpine:
+    args: {"owner": "acme-corp", "repo": "packages", "distribution": "ubuntu/noble", "package_file": "Fk7Lm2Np9Qr4"}
+  packages.upload.cargo:
+    args: {"owner": "acme-corp", "repo": "packages", "package_file": "Fk7Lm2Np9Qr4"}
+  packages.upload.cocoapods:
+    args: {"owner": "acme-corp", "repo": "packages", "package_file": "Fk7Lm2Np9Qr4"}
+  packages.upload.composer:
+    args: {"owner": "acme-corp", "repo": "packages", "package_file": "Fk7Lm2Np9Qr4"}
+  packages.upload.conan:
+    args: {"owner": "acme-corp", "repo": "packages", "info_file": "Gh3Jk8Lm1Np5", "manifest_file": "Hj4Kl9Mn2Pq6", "metadata_file": "Jk5Lm1Np3Qr7", "package_file": "Fk7Lm2Np9Qr4"}
+  packages.upload.conda:
+    args: {"owner": "acme-corp", "repo": "packages", "package_file": "Fk7Lm2Np9Qr4"}
+  packages.upload.cran:
+    args: {"owner": "acme-corp", "repo": "packages", "package_file": "Fk7Lm2Np9Qr4"}
+  packages.upload.dart:
+    args: {"owner": "acme-corp", "repo": "packages", "package_file": "Fk7Lm2Np9Qr4"}
+  packages.upload.deb:
+    args: {"owner": "acme-corp", "repo": "packages", "distribution": "ubuntu/noble", "package_file": "Fk7Lm2Np9Qr4"}
+  packages.upload.docker:
+    args: {"owner": "acme-corp", "repo": "packages", "package_file": "Fk7Lm2Np9Qr4"}
+  packages.upload.generic:
+    args: {"owner": "acme-corp", "repo": "packages", "filepath": "tools/checkout-assets-1.0.0.tar.gz", "package_file": "Fk7Lm2Np9Qr4"}
+  packages.upload.go:
+    args: {"owner": "acme-corp", "repo": "packages", "package_file": "Fk7Lm2Np9Qr4"}
+  packages.upload.helm:
+    args: {"owner": "acme-corp", "repo": "packages", "package_file": "Fk7Lm2Np9Qr4"}
+  packages.upload.hex:
+    args: {"owner": "acme-corp", "repo": "packages", "package_file": "Fk7Lm2Np9Qr4"}
+  packages.upload.huggingface:
+    args: {"owner": "acme-corp", "repo": "packages", "package_file": "Fk7Lm2Np9Qr4"}
+  packages.upload.luarocks:
+    args: {"owner": "acme-corp", "repo": "packages", "package_file": "Fk7Lm2Np9Qr4"}
+  packages.upload.maven:
+    args: {"owner": "acme-corp", "repo": "packages", "package_file": "Fk7Lm2Np9Qr4"}
+  packages.upload.mcp:
+    args: {"owner": "acme-corp", "repo": "packages", "package_file": "Fk7Lm2Np9Qr4"}
+  packages.upload.nix:
+    args: {"owner": "acme-corp", "repo": "packages", "package_file": "Fk7Lm2Np9Qr4"}
+  packages.upload.npm:
+    args: {"owner": "acme-corp", "repo": "packages", "package_file": "Fk7Lm2Np9Qr4"}
+  packages.upload.nuget:
+    args: {"owner": "acme-corp", "repo": "packages", "package_file": "Fk7Lm2Np9Qr4"}
+  packages.upload.p2:
+    args: {"owner": "acme-corp", "repo": "packages", "package_file": "Fk7Lm2Np9Qr4"}
+  packages.upload.python:
+    args: {"owner": "acme-corp", "repo": "packages", "package_file": "Fk7Lm2Np9Qr4"}
+  packages.upload.raw:
+    args: {"owner": "acme-corp", "repo": "packages", "package_file": "Fk7Lm2Np9Qr4"}
+  packages.upload.rpm:
+    args: {"owner": "acme-corp", "repo": "packages", "distribution": "ubuntu/noble", "package_file": "Fk7Lm2Np9Qr4"}
+  packages.upload.ruby:
+    args: {"owner": "acme-corp", "repo": "packages", "package_file": "Fk7Lm2Np9Qr4"}
+  packages.upload.skills:
+    args: {"owner": "acme-corp", "repo": "packages", "name": "release-artifacts", "package_file": "Fk7Lm2Np9Qr4", "version": "1.0.0"}
+  packages.upload.swift:
+    args: {"owner": "acme-corp", "repo": "packages", "name": "release-artifacts", "package_file": "Fk7Lm2Np9Qr4", "scope": "acme", "version": "1.0.0"}
+  packages.upload.terraform:
+    args: {"owner": "acme-corp", "repo": "packages", "package_file": "Fk7Lm2Np9Qr4"}
+  packages.upload.vagrant:
+    args: {"owner": "acme-corp", "repo": "packages", "name": "release-artifacts", "package_file": "Fk7Lm2Np9Qr4", "provider": "virtualbox", "version": "1.0.0"}
+  packages.validateUpload.alpine:
+    args: {"owner": "acme-corp", "repo": "packages", "distribution": "ubuntu/noble", "package_file": "Fk7Lm2Np9Qr4"}
+  packages.validateUpload.cargo:
+    args: {"owner": "acme-corp", "repo": "packages", "package_file": "Fk7Lm2Np9Qr4"}
+  packages.validateUpload.cocoapods:
+    args: {"owner": "acme-corp", "repo": "packages", "package_file": "Fk7Lm2Np9Qr4"}
+  packages.validateUpload.composer:
+    args: {"owner": "acme-corp", "repo": "packages", "package_file": "Fk7Lm2Np9Qr4"}
+  packages.validateUpload.conan:
+    args: {"owner": "acme-corp", "repo": "packages", "info_file": "Gh3Jk8Lm1Np5", "manifest_file": "Hj4Kl9Mn2Pq6", "metadata_file": "Jk5Lm1Np3Qr7", "package_file": "Fk7Lm2Np9Qr4"}
+  packages.validateUpload.conda:
+    args: {"owner": "acme-corp", "repo": "packages", "package_file": "Fk7Lm2Np9Qr4"}
+  packages.validateUpload.cran:
+    args: {"owner": "acme-corp", "repo": "packages", "package_file": "Fk7Lm2Np9Qr4"}
+  packages.validateUpload.dart:
+    args: {"owner": "acme-corp", "repo": "packages", "package_file": "Fk7Lm2Np9Qr4"}
+  packages.validateUpload.deb:
+    args: {"owner": "acme-corp", "repo": "packages", "distribution": "ubuntu/noble", "package_file": "Fk7Lm2Np9Qr4"}
+  packages.validateUpload.docker:
+    args: {"owner": "acme-corp", "repo": "packages", "package_file": "Fk7Lm2Np9Qr4"}
+  packages.validateUpload.generic:
+    args: {"owner": "acme-corp", "repo": "packages", "filepath": "tools/checkout-assets-1.0.0.tar.gz", "package_file": "Fk7Lm2Np9Qr4"}
+  packages.validateUpload.go:
+    args: {"owner": "acme-corp", "repo": "packages", "package_file": "Fk7Lm2Np9Qr4"}
+  packages.validateUpload.helm:
+    args: {"owner": "acme-corp", "repo": "packages", "package_file": "Fk7Lm2Np9Qr4"}
+  packages.validateUpload.hex:
+    args: {"owner": "acme-corp", "repo": "packages", "package_file": "Fk7Lm2Np9Qr4"}
+  packages.validateUpload.huggingface:
+    args: {"owner": "acme-corp", "repo": "packages", "package_file": "Fk7Lm2Np9Qr4"}
+  packages.validateUpload.luarocks:
+    args: {"owner": "acme-corp", "repo": "packages", "package_file": "Fk7Lm2Np9Qr4"}
+  packages.validateUpload.maven:
+    args: {"owner": "acme-corp", "repo": "packages", "package_file": "Fk7Lm2Np9Qr4"}
+  packages.validateUpload.mcp:
+    args: {"owner": "acme-corp", "repo": "packages", "package_file": "Fk7Lm2Np9Qr4"}
+  packages.validateUpload.nix:
+    args: {"owner": "acme-corp", "repo": "packages", "package_file": "Fk7Lm2Np9Qr4"}
+  packages.validateUpload.npm:
+    args: {"owner": "acme-corp", "repo": "packages", "package_file": "Fk7Lm2Np9Qr4"}
+  packages.validateUpload.nuget:
+    args: {"owner": "acme-corp", "repo": "packages", "package_file": "Fk7Lm2Np9Qr4"}
+  packages.validateUpload.p2:
+    args: {"owner": "acme-corp", "repo": "packages", "package_file": "Fk7Lm2Np9Qr4"}
+  packages.validateUpload.python:
+    args: {"owner": "acme-corp", "repo": "packages", "package_file": "Fk7Lm2Np9Qr4"}
+  packages.validateUpload.raw:
+    args: {"owner": "acme-corp", "repo": "packages", "package_file": "Fk7Lm2Np9Qr4"}
+  packages.validateUpload.rpm:
+    args: {"owner": "acme-corp", "repo": "packages", "distribution": "ubuntu/noble", "package_file": "Fk7Lm2Np9Qr4"}
+  packages.validateUpload.ruby:
+    args: {"owner": "acme-corp", "repo": "packages", "package_file": "Fk7Lm2Np9Qr4"}
+  packages.validateUpload.skills:
+    args: {"owner": "acme-corp", "repo": "packages", "name": "release-artifacts", "package_file": "Fk7Lm2Np9Qr4", "version": "1.0.0"}
+  packages.validateUpload.swift:
+    args: {"owner": "acme-corp", "repo": "packages", "name": "release-artifacts", "package_file": "Fk7Lm2Np9Qr4", "scope": "acme", "version": "1.0.0"}
+  packages.validateUpload.terraform:
+    args: {"owner": "acme-corp", "repo": "packages", "package_file": "Fk7Lm2Np9Qr4"}
+  packages.validateUpload.vagrant:
+    args: {"owner": "acme-corp", "repo": "packages", "name": "release-artifacts", "package_file": "Fk7Lm2Np9Qr4", "provider": "virtualbox", "version": "1.0.0"}
+  policies.actions.create:
+    args: {"workspace": "acme-corp", "policy": "a1B2c3D4e5F6", "action_type": "AddPackageTags", "tags": ["approved"], "precedence": 1}
+  policies.actions.delete:
+    args: {"workspace": "acme-corp", "policy": "a1B2c3D4e5F6", "action": "Pq7Rs2Tu9Vw4"}
+  policies.actions.get:
+    args: {"workspace": "acme-corp", "policy": "a1B2c3D4e5F6", "action": "Pq7Rs2Tu9Vw4"}
+  policies.actions.list:
+    args: {"policy": "a1B2c3D4e5F6", "workspace": "acme-corp"}
+  policies.actions.replace:
+    args: {"workspace": "acme-corp", "policy": "a1B2c3D4e5F6", "action": "Pq7Rs2Tu9Vw4", "action_type": "AddPackageTags", "tags": ["approved"], "precedence": 1}
+  policies.actions.update:
+    args: {"workspace": "acme-corp", "policy": "a1B2c3D4e5F6", "action": "Pq7Rs2Tu9Vw4", "tags": ["approved", "reviewed"]}
+  policies.create:
+    args: {"workspace": "acme-corp", "name": "release-artifacts", "rego": "package cloudsmith\n\ndefault match := false"}
+  policies.decisionLogs.get:
+    args: {"decision_log_id": "01JF8X3Q9ZK2M4N6P8R0T2V4W6", "workspace": "acme-corp"}
+  policies.decisionLogs.list:
+    args: {"created_after": "2026-12-01T00:00:00Z", "workspace": "acme-corp"}
+  policies.delete:
+    args: {"policy": "a1B2c3D4e5F6", "workspace": "acme-corp"}
+  policies.get:
+    args: {"policy": "a1B2c3D4e5F6", "workspace": "acme-corp"}
+  policies.list:
+    args: {"workspace": "acme-corp"}
+  policies.replace:
+    args: {"policy": "a1B2c3D4e5F6", "workspace": "acme-corp", "name": "release-artifacts", "rego": "package cloudsmith\n\ndefault match := false"}
+  policies.simulate:
+    args: {"policy": "a1B2c3D4e5F6", "workspace": "acme-corp"}
+  policies.update:
+    args: {"policy": "a1B2c3D4e5F6", "workspace": "acme-corp"}
+  policies.validate:
+    args: {"workspace": "acme-corp", "rego": "package cloudsmith\n\ndefault match := false"}
+  quota.get:
+    args: {"owner": "acme-corp"}
+  quota.getHistory:
+    args: {"owner": "acme-corp"}
+  quota.getOpenSource:
+    args: {"owner": "acme-corp"}
+  quota.getOpenSourceHistory:
+    args: {"owner": "acme-corp"}
+  rateLimits.get:
+    args: {}
+  recycleBin.action:
+    args: {"owner": "acme-corp", "action": "hard_delete", "identifiers": ["packages"]}
+  recycleBin.list:
+    args: {"owner": "acme-corp"}
+  repos.connected.create:
+    args: {"owner": "acme-corp", "identifier": "packages", "target_repository": "packages-staging"}
+  repos.connected.delete:
+    args: {"owner": "acme-corp", "identifier": "packages", "slug_perm": "a1B2c3D4e5F6"}
+  repos.connected.get:
+    args: {"owner": "acme-corp", "identifier": "packages", "slug_perm": "a1B2c3D4e5F6"}
+  repos.connected.list:
+    args: {"owner": "acme-corp", "identifier": "packages"}
+  repos.connected.replace:
+    args: {"owner": "acme-corp", "identifier": "packages", "slug_perm": "a1B2c3D4e5F6", "target_repository": "packages-staging"}
+  repos.connected.update:
+    args: {"owner": "acme-corp", "identifier": "packages", "slug_perm": "a1B2c3D4e5F6"}
+  repos.create:
+    args: {"owner": "acme-corp", "name": "release-artifacts"}
+  repos.delete:
+    args: {"owner": "acme-corp", "identifier": "packages"}
+  repos.ecdsaKey.get:
+    args: {"owner": "acme-corp", "identifier": "packages"}
+  repos.ecdsaKey.regenerate:
+    args: {"owner": "acme-corp", "identifier": "packages"}
+  repos.ecdsaKey.set:
+    args: {"owner": "acme-corp", "identifier": "packages", "ecdsa_private_key": "-----BEGIN EC PRIVATE KEY-----..."}
+  repos.ed25519Key.get:
+    args: {"owner": "acme-corp", "identifier": "packages"}
+  repos.ed25519Key.regenerate:
+    args: {"owner": "acme-corp", "identifier": "packages"}
+  repos.ed25519Key.set:
+    args: {"owner": "acme-corp", "identifier": "packages", "ed25519_private_key": "-----BEGIN PRIVATE KEY-----..."}
+  repos.geoip.disable:
+    args: {"owner": "acme-corp", "identifier": "packages"}
+  repos.geoip.enable:
+    args: {"owner": "acme-corp", "identifier": "packages"}
+  repos.geoip.get:
+    args: {"owner": "acme-corp", "identifier": "packages"}
+  repos.geoip.getStatus:
+    args: {"owner": "acme-corp", "identifier": "packages"}
+  repos.geoip.replace:
+    args: {"owner": "acme-corp", "identifier": "packages", "cidr": {"allow": ["203.0.113.0/24"], "deny": ["198.51.100.0/24"]}, "country_code": {"allow": ["US", "DE"], "deny": ["KP"]}}
+  repos.geoip.test:
+    args: {"owner": "acme-corp", "identifier": "packages", "addresses": ["203.0.113.7"]}
+  repos.geoip.update:
+    args: {"owner": "acme-corp", "identifier": "packages", "country_code": {"allow": ["US", "DE"], "deny": ["KP"]}}
+  repos.get:
+    args: {"owner": "acme-corp", "identifier": "packages"}
+  repos.gpgKey.get:
+    args: {"owner": "acme-corp", "identifier": "packages"}
+  repos.gpgKey.regenerate:
+    args: {"owner": "acme-corp", "identifier": "packages"}
+  repos.gpgKey.set:
+    args: {"owner": "acme-corp", "identifier": "packages", "gpg_private_key": "-----BEGIN PGP PRIVATE KEY BLOCK-----..."}
+  repos.list:
+    args: {}
+  repos.listForWorkspace:
+    args: {"owner": "acme-corp"}
+  repos.privileges.list:
+    args: {"owner": "acme-corp", "identifier": "packages"}
+  repos.privileges.replace:
+    args: {"owner": "acme-corp", "identifier": "packages", "privileges": [{"privilege": "Admin"}]}
+  repos.privileges.update:
+    args: {"owner": "acme-corp", "identifier": "packages"}
+  repos.retention.get:
+    args: {"owner": "acme-corp", "repo": "packages"}
+  repos.retention.update:
+    args: {"owner": "acme-corp", "repo": "packages"}
+  repos.rsaKey.get:
+    args: {"owner": "acme-corp", "identifier": "packages"}
+  repos.rsaKey.regenerate:
+    args: {"owner": "acme-corp", "identifier": "packages"}
+  repos.rsaKey.set:
+    args: {"owner": "acme-corp", "identifier": "packages", "rsa_private_key": "-----BEGIN RSA PRIVATE KEY-----..."}
+  repos.transferRegion:
+    args: {"owner": "acme-corp", "repo": "packages"}
+  repos.update:
+    args: {"owner": "acme-corp", "identifier": "packages"}
+  repos.x509EcdsaCertificate.get:
+    args: {"owner": "acme-corp", "identifier": "packages"}
+  repos.x509RsaCertificate.get:
+    args: {"owner": "acme-corp", "identifier": "packages"}
+  status.check:
+    args: {}
+  storageRegions.get:
+    args: {"slug": "default"}
+  storageRegions.list:
+    args: {}
+  upstreams.alpine.create:
+    args: {"owner": "acme-corp", "identifier": "packages", "name": "release-artifacts", "upstream_url": "https://cloudsmith.com/callback"}
+  upstreams.alpine.delete:
+    args: {"owner": "acme-corp", "identifier": "packages", "slug_perm": "a1B2c3D4e5F6"}
+  upstreams.alpine.get:
+    args: {"owner": "acme-corp", "identifier": "packages", "slug_perm": "a1B2c3D4e5F6"}
+  upstreams.alpine.list:
+    args: {"owner": "acme-corp", "identifier": "packages"}
+  upstreams.alpine.replace:
+    args: {"owner": "acme-corp", "identifier": "packages", "slug_perm": "a1B2c3D4e5F6", "name": "release-artifacts", "upstream_url": "https://cloudsmith.com/callback"}
+  upstreams.alpine.update:
+    args: {"owner": "acme-corp", "identifier": "packages", "slug_perm": "a1B2c3D4e5F6"}
+  upstreams.cargo.create:
+    args: {"owner": "acme-corp", "identifier": "packages", "name": "release-artifacts", "upstream_url": "https://cloudsmith.com/callback"}
+  upstreams.cargo.delete:
+    args: {"owner": "acme-corp", "identifier": "packages", "slug_perm": "a1B2c3D4e5F6"}
+  upstreams.cargo.get:
+    args: {"owner": "acme-corp", "identifier": "packages", "slug_perm": "a1B2c3D4e5F6"}
+  upstreams.cargo.list:
+    args: {"owner": "acme-corp", "identifier": "packages"}
+  upstreams.cargo.replace:
+    args: {"owner": "acme-corp", "identifier": "packages", "slug_perm": "a1B2c3D4e5F6", "name": "release-artifacts", "upstream_url": "https://cloudsmith.com/callback"}
+  upstreams.cargo.update:
+    args: {"owner": "acme-corp", "identifier": "packages", "slug_perm": "a1B2c3D4e5F6"}
+  upstreams.composer.create:
+    args: {"owner": "acme-corp", "identifier": "packages", "name": "release-artifacts", "upstream_url": "https://cloudsmith.com/callback"}
+  upstreams.composer.delete:
+    args: {"owner": "acme-corp", "identifier": "packages", "slug_perm": "a1B2c3D4e5F6"}
+  upstreams.composer.get:
+    args: {"owner": "acme-corp", "identifier": "packages", "slug_perm": "a1B2c3D4e5F6"}
+  upstreams.composer.list:
+    args: {"owner": "acme-corp", "identifier": "packages"}
+  upstreams.composer.replace:
+    args: {"owner": "acme-corp", "identifier": "packages", "slug_perm": "a1B2c3D4e5F6", "name": "release-artifacts", "upstream_url": "https://cloudsmith.com/callback"}
+  upstreams.composer.update:
+    args: {"owner": "acme-corp", "identifier": "packages", "slug_perm": "a1B2c3D4e5F6"}
+  upstreams.conda.create:
+    args: {"owner": "acme-corp", "identifier": "packages", "name": "release-artifacts", "upstream_url": "https://cloudsmith.com/callback"}
+  upstreams.conda.delete:
+    args: {"owner": "acme-corp", "identifier": "packages", "slug_perm": "a1B2c3D4e5F6"}
+  upstreams.conda.get:
+    args: {"owner": "acme-corp", "identifier": "packages", "slug_perm": "a1B2c3D4e5F6"}
+  upstreams.conda.list:
+    args: {"owner": "acme-corp", "identifier": "packages"}
+  upstreams.conda.replace:
+    args: {"owner": "acme-corp", "identifier": "packages", "slug_perm": "a1B2c3D4e5F6", "name": "release-artifacts", "upstream_url": "https://cloudsmith.com/callback"}
+  upstreams.conda.update:
+    args: {"owner": "acme-corp", "identifier": "packages", "slug_perm": "a1B2c3D4e5F6"}
+  upstreams.cran.create:
+    args: {"owner": "acme-corp", "identifier": "packages", "name": "release-artifacts", "upstream_url": "https://cloudsmith.com/callback"}
+  upstreams.cran.delete:
+    args: {"owner": "acme-corp", "identifier": "packages", "slug_perm": "a1B2c3D4e5F6"}
+  upstreams.cran.get:
+    args: {"owner": "acme-corp", "identifier": "packages", "slug_perm": "a1B2c3D4e5F6"}
+  upstreams.cran.list:
+    args: {"owner": "acme-corp", "identifier": "packages"}
+  upstreams.cran.replace:
+    args: {"owner": "acme-corp", "identifier": "packages", "slug_perm": "a1B2c3D4e5F6", "name": "release-artifacts", "upstream_url": "https://cloudsmith.com/callback"}
+  upstreams.cran.update:
+    args: {"owner": "acme-corp", "identifier": "packages", "slug_perm": "a1B2c3D4e5F6"}
+  upstreams.dart.create:
+    args: {"owner": "acme-corp", "identifier": "packages", "name": "release-artifacts", "upstream_url": "https://cloudsmith.com/callback"}
+  upstreams.dart.delete:
+    args: {"owner": "acme-corp", "identifier": "packages", "slug_perm": "a1B2c3D4e5F6"}
+  upstreams.dart.get:
+    args: {"owner": "acme-corp", "identifier": "packages", "slug_perm": "a1B2c3D4e5F6"}
+  upstreams.dart.list:
+    args: {"owner": "acme-corp", "identifier": "packages"}
+  upstreams.dart.replace:
+    args: {"owner": "acme-corp", "identifier": "packages", "slug_perm": "a1B2c3D4e5F6", "name": "release-artifacts", "upstream_url": "https://cloudsmith.com/callback"}
+  upstreams.dart.update:
+    args: {"owner": "acme-corp", "identifier": "packages", "slug_perm": "a1B2c3D4e5F6"}
+  upstreams.deb.create:
+    args: {"owner": "acme-corp", "identifier": "packages", "distro_versions": ["debian/bookworm"], "name": "release-artifacts", "upstream_url": "https://cloudsmith.com/callback"}
+  upstreams.deb.delete:
+    args: {"owner": "acme-corp", "identifier": "packages", "slug_perm": "a1B2c3D4e5F6"}
+  upstreams.deb.get:
+    args: {"owner": "acme-corp", "identifier": "packages", "slug_perm": "a1B2c3D4e5F6"}
+  upstreams.deb.list:
+    args: {"owner": "acme-corp", "identifier": "packages"}
+  upstreams.deb.replace:
+    args: {"owner": "acme-corp", "identifier": "packages", "slug_perm": "a1B2c3D4e5F6", "distro_versions": ["debian/bookworm"], "name": "release-artifacts", "upstream_url": "https://cloudsmith.com/callback"}
+  upstreams.deb.update:
+    args: {"owner": "acme-corp", "identifier": "packages", "slug_perm": "a1B2c3D4e5F6"}
+  upstreams.docker.create:
+    args: {"owner": "acme-corp", "identifier": "packages", "name": "release-artifacts", "upstream_url": "https://cloudsmith.com/callback"}
+  upstreams.docker.delete:
+    args: {"owner": "acme-corp", "identifier": "packages", "slug_perm": "a1B2c3D4e5F6"}
+  upstreams.docker.get:
+    args: {"owner": "acme-corp", "identifier": "packages", "slug_perm": "a1B2c3D4e5F6"}
+  upstreams.docker.list:
+    args: {"owner": "acme-corp", "identifier": "packages"}
+  upstreams.docker.replace:
+    args: {"owner": "acme-corp", "identifier": "packages", "slug_perm": "a1B2c3D4e5F6", "name": "release-artifacts", "upstream_url": "https://cloudsmith.com/callback"}
+  upstreams.docker.update:
+    args: {"owner": "acme-corp", "identifier": "packages", "slug_perm": "a1B2c3D4e5F6"}
+  upstreams.generic.create:
+    args: {"owner": "acme-corp", "identifier": "packages", "name": "release-artifacts", "upstream_url": "https://cloudsmith.com/callback"}
+  upstreams.generic.delete:
+    args: {"owner": "acme-corp", "identifier": "packages", "slug_perm": "a1B2c3D4e5F6"}
+  upstreams.generic.get:
+    args: {"owner": "acme-corp", "identifier": "packages", "slug_perm": "a1B2c3D4e5F6"}
+  upstreams.generic.list:
+    args: {"owner": "acme-corp", "identifier": "packages"}
+  upstreams.generic.replace:
+    args: {"owner": "acme-corp", "identifier": "packages", "slug_perm": "a1B2c3D4e5F6", "name": "release-artifacts", "upstream_url": "https://cloudsmith.com/callback"}
+  upstreams.generic.update:
+    args: {"owner": "acme-corp", "identifier": "packages", "slug_perm": "a1B2c3D4e5F6"}
+  upstreams.go.create:
+    args: {"owner": "acme-corp", "identifier": "packages", "name": "release-artifacts", "upstream_url": "https://cloudsmith.com/callback"}
+  upstreams.go.delete:
+    args: {"owner": "acme-corp", "identifier": "packages", "slug_perm": "a1B2c3D4e5F6"}
+  upstreams.go.get:
+    args: {"owner": "acme-corp", "identifier": "packages", "slug_perm": "a1B2c3D4e5F6"}
+  upstreams.go.list:
+    args: {"owner": "acme-corp", "identifier": "packages"}
+  upstreams.go.replace:
+    args: {"owner": "acme-corp", "identifier": "packages", "slug_perm": "a1B2c3D4e5F6", "name": "release-artifacts", "upstream_url": "https://cloudsmith.com/callback"}
+  upstreams.go.update:
+    args: {"owner": "acme-corp", "identifier": "packages", "slug_perm": "a1B2c3D4e5F6"}
+  upstreams.helm.create:
+    args: {"owner": "acme-corp", "identifier": "packages", "name": "release-artifacts", "upstream_url": "https://cloudsmith.com/callback"}
+  upstreams.helm.delete:
+    args: {"owner": "acme-corp", "identifier": "packages", "slug_perm": "a1B2c3D4e5F6"}
+  upstreams.helm.get:
+    args: {"owner": "acme-corp", "identifier": "packages", "slug_perm": "a1B2c3D4e5F6"}
+  upstreams.helm.list:
+    args: {"owner": "acme-corp", "identifier": "packages"}
+  upstreams.helm.replace:
+    args: {"owner": "acme-corp", "identifier": "packages", "slug_perm": "a1B2c3D4e5F6", "name": "release-artifacts", "upstream_url": "https://cloudsmith.com/callback"}
+  upstreams.helm.update:
+    args: {"owner": "acme-corp", "identifier": "packages", "slug_perm": "a1B2c3D4e5F6"}
+  upstreams.hex.create:
+    args: {"owner": "acme-corp", "identifier": "packages", "name": "release-artifacts", "upstream_url": "https://cloudsmith.com/callback"}
+  upstreams.hex.delete:
+    args: {"owner": "acme-corp", "identifier": "packages", "slug_perm": "a1B2c3D4e5F6"}
+  upstreams.hex.get:
+    args: {"owner": "acme-corp", "identifier": "packages", "slug_perm": "a1B2c3D4e5F6"}
+  upstreams.hex.list:
+    args: {"owner": "acme-corp", "identifier": "packages"}
+  upstreams.hex.replace:
+    args: {"owner": "acme-corp", "identifier": "packages", "slug_perm": "a1B2c3D4e5F6", "name": "release-artifacts", "upstream_url": "https://cloudsmith.com/callback"}
+  upstreams.hex.update:
+    args: {"owner": "acme-corp", "identifier": "packages", "slug_perm": "a1B2c3D4e5F6"}
+  upstreams.huggingface.create:
+    args: {"owner": "acme-corp", "identifier": "packages", "name": "release-artifacts", "upstream_url": "https://cloudsmith.com/callback"}
+  upstreams.huggingface.delete:
+    args: {"owner": "acme-corp", "identifier": "packages", "slug_perm": "a1B2c3D4e5F6"}
+  upstreams.huggingface.get:
+    args: {"owner": "acme-corp", "identifier": "packages", "slug_perm": "a1B2c3D4e5F6"}
+  upstreams.huggingface.list:
+    args: {"owner": "acme-corp", "identifier": "packages"}
+  upstreams.huggingface.replace:
+    args: {"owner": "acme-corp", "identifier": "packages", "slug_perm": "a1B2c3D4e5F6", "name": "release-artifacts", "upstream_url": "https://cloudsmith.com/callback"}
+  upstreams.huggingface.update:
+    args: {"owner": "acme-corp", "identifier": "packages", "slug_perm": "a1B2c3D4e5F6"}
+  upstreams.maven.create:
+    args: {"owner": "acme-corp", "identifier": "packages", "name": "release-artifacts", "upstream_url": "https://cloudsmith.com/callback"}
+  upstreams.maven.delete:
+    args: {"owner": "acme-corp", "identifier": "packages", "slug_perm": "a1B2c3D4e5F6"}
+  upstreams.maven.get:
+    args: {"owner": "acme-corp", "identifier": "packages", "slug_perm": "a1B2c3D4e5F6"}
+  upstreams.maven.list:
+    args: {"owner": "acme-corp", "identifier": "packages"}
+  upstreams.maven.replace:
+    args: {"owner": "acme-corp", "identifier": "packages", "slug_perm": "a1B2c3D4e5F6", "name": "release-artifacts", "upstream_url": "https://cloudsmith.com/callback"}
+  upstreams.maven.update:
+    args: {"owner": "acme-corp", "identifier": "packages", "slug_perm": "a1B2c3D4e5F6"}
+  upstreams.nix.create:
+    args: {"owner": "acme-corp", "identifier": "packages", "name": "release-artifacts", "upstream_url": "https://cloudsmith.com/callback"}
+  upstreams.nix.delete:
+    args: {"owner": "acme-corp", "identifier": "packages", "slug_perm": "a1B2c3D4e5F6"}
+  upstreams.nix.get:
+    args: {"owner": "acme-corp", "identifier": "packages", "slug_perm": "a1B2c3D4e5F6"}
+  upstreams.nix.list:
+    args: {"owner": "acme-corp", "identifier": "packages"}
+  upstreams.nix.replace:
+    args: {"owner": "acme-corp", "identifier": "packages", "slug_perm": "a1B2c3D4e5F6", "name": "release-artifacts", "upstream_url": "https://cloudsmith.com/callback"}
+  upstreams.nix.update:
+    args: {"owner": "acme-corp", "identifier": "packages", "slug_perm": "a1B2c3D4e5F6"}
+  upstreams.npm.create:
+    args: {"owner": "acme-corp", "identifier": "packages", "name": "release-artifacts", "upstream_url": "https://cloudsmith.com/callback"}
+  upstreams.npm.delete:
+    args: {"owner": "acme-corp", "identifier": "packages", "slug_perm": "a1B2c3D4e5F6"}
+  upstreams.npm.get:
+    args: {"owner": "acme-corp", "identifier": "packages", "slug_perm": "a1B2c3D4e5F6"}
+  upstreams.npm.list:
+    args: {"owner": "acme-corp", "identifier": "packages"}
+  upstreams.npm.replace:
+    args: {"owner": "acme-corp", "identifier": "packages", "slug_perm": "a1B2c3D4e5F6", "name": "release-artifacts", "upstream_url": "https://cloudsmith.com/callback"}
+  upstreams.npm.update:
+    args: {"owner": "acme-corp", "identifier": "packages", "slug_perm": "a1B2c3D4e5F6"}
+  upstreams.nuget.create:
+    args: {"owner": "acme-corp", "identifier": "packages", "name": "release-artifacts", "upstream_url": "https://cloudsmith.com/callback"}
+  upstreams.nuget.delete:
+    args: {"owner": "acme-corp", "identifier": "packages", "slug_perm": "a1B2c3D4e5F6"}
+  upstreams.nuget.get:
+    args: {"owner": "acme-corp", "identifier": "packages", "slug_perm": "a1B2c3D4e5F6"}
+  upstreams.nuget.list:
+    args: {"owner": "acme-corp", "identifier": "packages"}
+  upstreams.nuget.replace:
+    args: {"owner": "acme-corp", "identifier": "packages", "slug_perm": "a1B2c3D4e5F6", "name": "release-artifacts", "upstream_url": "https://cloudsmith.com/callback"}
+  upstreams.nuget.update:
+    args: {"owner": "acme-corp", "identifier": "packages", "slug_perm": "a1B2c3D4e5F6"}
+  upstreams.python.create:
+    args: {"owner": "acme-corp", "identifier": "packages", "name": "release-artifacts", "upstream_url": "https://cloudsmith.com/callback"}
+  upstreams.python.delete:
+    args: {"owner": "acme-corp", "identifier": "packages", "slug_perm": "a1B2c3D4e5F6"}
+  upstreams.python.get:
+    args: {"owner": "acme-corp", "identifier": "packages", "slug_perm": "a1B2c3D4e5F6"}
+  upstreams.python.list:
+    args: {"owner": "acme-corp", "identifier": "packages"}
+  upstreams.python.replace:
+    args: {"owner": "acme-corp", "identifier": "packages", "slug_perm": "a1B2c3D4e5F6", "name": "release-artifacts", "upstream_url": "https://cloudsmith.com/callback"}
+  upstreams.python.update:
+    args: {"owner": "acme-corp", "identifier": "packages", "slug_perm": "a1B2c3D4e5F6"}
+  upstreams.rpm.create:
+    args: {"owner": "acme-corp", "identifier": "packages", "distro_version": "fedora/41", "name": "release-artifacts", "upstream_url": "https://cloudsmith.com/callback"}
+  upstreams.rpm.delete:
+    args: {"owner": "acme-corp", "identifier": "packages", "slug_perm": "a1B2c3D4e5F6"}
+  upstreams.rpm.get:
+    args: {"owner": "acme-corp", "identifier": "packages", "slug_perm": "a1B2c3D4e5F6"}
+  upstreams.rpm.list:
+    args: {"owner": "acme-corp", "identifier": "packages"}
+  upstreams.rpm.replace:
+    args: {"owner": "acme-corp", "identifier": "packages", "slug_perm": "a1B2c3D4e5F6", "distro_version": "fedora/41", "name": "release-artifacts", "upstream_url": "https://cloudsmith.com/callback"}
+  upstreams.rpm.update:
+    args: {"owner": "acme-corp", "identifier": "packages", "slug_perm": "a1B2c3D4e5F6"}
+  upstreams.ruby.create:
+    args: {"owner": "acme-corp", "identifier": "packages", "name": "release-artifacts", "upstream_url": "https://cloudsmith.com/callback"}
+  upstreams.ruby.delete:
+    args: {"owner": "acme-corp", "identifier": "packages", "slug_perm": "a1B2c3D4e5F6"}
+  upstreams.ruby.get:
+    args: {"owner": "acme-corp", "identifier": "packages", "slug_perm": "a1B2c3D4e5F6"}
+  upstreams.ruby.list:
+    args: {"owner": "acme-corp", "identifier": "packages"}
+  upstreams.ruby.replace:
+    args: {"owner": "acme-corp", "identifier": "packages", "slug_perm": "a1B2c3D4e5F6", "name": "release-artifacts", "upstream_url": "https://cloudsmith.com/callback"}
+  upstreams.ruby.update:
+    args: {"owner": "acme-corp", "identifier": "packages", "slug_perm": "a1B2c3D4e5F6"}
+  upstreams.skills.create:
+    args: {"owner": "acme-corp", "identifier": "packages", "name": "release-artifacts", "upstream_url": "https://cloudsmith.com/callback"}
+  upstreams.skills.delete:
+    args: {"owner": "acme-corp", "identifier": "packages", "slug_perm": "a1B2c3D4e5F6"}
+  upstreams.skills.get:
+    args: {"owner": "acme-corp", "identifier": "packages", "slug_perm": "a1B2c3D4e5F6"}
+  upstreams.skills.list:
+    args: {"owner": "acme-corp", "identifier": "packages"}
+  upstreams.skills.replace:
+    args: {"owner": "acme-corp", "identifier": "packages", "slug_perm": "a1B2c3D4e5F6", "name": "release-artifacts", "upstream_url": "https://cloudsmith.com/callback"}
+  upstreams.skills.update:
+    args: {"owner": "acme-corp", "identifier": "packages", "slug_perm": "a1B2c3D4e5F6"}
+  upstreams.swift.create:
+    args: {"owner": "acme-corp", "identifier": "packages", "name": "release-artifacts", "upstream_url": "https://cloudsmith.com/callback"}
+  upstreams.swift.delete:
+    args: {"owner": "acme-corp", "identifier": "packages", "slug_perm": "a1B2c3D4e5F6"}
+  upstreams.swift.get:
+    args: {"owner": "acme-corp", "identifier": "packages", "slug_perm": "a1B2c3D4e5F6"}
+  upstreams.swift.list:
+    args: {"owner": "acme-corp", "identifier": "packages"}
+  upstreams.swift.replace:
+    args: {"owner": "acme-corp", "identifier": "packages", "slug_perm": "a1B2c3D4e5F6", "name": "release-artifacts", "upstream_url": "https://cloudsmith.com/callback"}
+  upstreams.swift.update:
+    args: {"owner": "acme-corp", "identifier": "packages", "slug_perm": "a1B2c3D4e5F6"}
+  user.apiKeys.create:
+    args: {}
+  user.apiKeys.list:
+    args: {}
+  user.apiKeys.refresh:
+    args: {"slug_perm": "a1B2c3D4e5F6"}
+  user.get:
+    args: {}
+  user.getProfile:
+    args: {"slug": "jordan-lee"}
+  vulnerablePackages.listForRepo:
+    args: {"repo": "packages", "workspace": "acme-corp"}
+  vulnerablePackages.listForWorkspace:
+    args: {"workspace": "acme-corp"}
+  webhooks.create:
+    args: {"owner": "acme-corp", "repo": "packages", "events": ["*"], "target_url": "https://cloudsmith.com/callback", "templates": [{"event": "package.created"}]}
+  webhooks.delete:
+    args: {"owner": "acme-corp", "repo": "packages", "identifier": "packages"}
+  webhooks.get:
+    args: {"owner": "acme-corp", "repo": "packages", "identifier": "packages"}
+  webhooks.list:
+    args: {"owner": "acme-corp", "repo": "packages"}
+  webhooks.update:
+    args: {"owner": "acme-corp", "repo": "packages", "identifier": "packages"}
+  workspaces.listDomains:
+    args: {"workspace": "acme-corp"}

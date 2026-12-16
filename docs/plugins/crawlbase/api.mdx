@@ -1,0 +1,1017 @@
+---
+title: "Crawlbase API reference"
+sidebarTitle: "API"
+description: "API reference for the Crawlbase plugin in Corsair: every `crawlbase.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Account
+
+### getUsage
+
+`account.getUsage`
+
+Monthly usage for one product, optionally with the previous month. Limited to 1 request per 5 minutes: a second call inside the window answers 429 with the reset time (X-RateLimit-Reset) and is not retried.
+
+**Risk:** `read`
+
+```ts
+await corsair.crawlbase.api.account.getUsage({ product: 'crawling-api' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `product` | `crawling-api \| crawler \| smartproxy \| scraper-api \| leads-api \| screenshot-api` | Yes | Which product's usage to return. |
+| `previous_month` | `boolean` | No | Also return last month's statistics. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `currentMonth` | `object \| null` | No | — |
+| `previousMonth` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="currentMonth full type">
+
+```text
+{
+  totalSuccess?: string | number | null,
+  totalFailed?: string | number | null,
+  totalDue?: number | null,
+  remainingCredits?: number | null,
+  domainStats?: {
+    domain?: string | null,
+    totalRequests?: number | null,
+    success?: number | null,
+    failure?: number | null,
+    successRate?: number | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="previousMonth full type">
+
+```text
+{
+  totalSuccess?: string | number | null,
+  totalFailed?: string | number | null,
+  totalDue?: number | null,
+  remainingCredits?: number | null,
+  domainStats?: {
+    domain?: string | null,
+    totalRequests?: number | null,
+    success?: number | null,
+    failure?: number | null,
+    successRate?: number | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Crawlers
+
+### create
+
+`crawlers.create`
+
+Create a named crawler for the connected token's type (Normal or JavaScript). Without callback_url its results go to Cloud Storage; with one, Crawlbase POSTs each result there, gzip-compressed. The delivery mode is fixed at creation.
+
+**Risk:** `write`
+
+```ts
+await corsair.crawlbase.api.crawlers.create({ name: 'product-monitor' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | A unique name, for example product-monitor. |
+| `callback_url` | `string` | No | Your webhook URL. Omit it to deliver results to Cloud Storage. It must be publicly reachable and answer POST with 200, 201 or 204 within 200 ms; Crawlbase's monitoring bot pauses the crawler while it does not. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | — |
+| `token_type` | `string \| null` | No | tcp for a Normal-token crawler, js for a JavaScript-token one. |
+| `callback_url` | `string \| null` | No | Where results go: your webhook URL, or Crawlbase's Cloud Storage webhook, whose account token is replaced with ***. |
+| `status` | `string \| null` | No | active or paused. |
+| `stats` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="stats full type">
+
+```text
+{
+  pages_in_crawler?: number | null,
+  callback_avg_response_time?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### delete
+
+`crawlers.delete`
+
+Delete a crawler and everything still queued in it; there is no undo.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.crawlbase.api.crawlers.delete({ name: 'product-monitor' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | The crawler name you chose at creation. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `string \| null` | No | — |
+
+
+
+---
+
+### get
+
+`crawlers.get`
+
+A crawler's delivery target (callback_url), token type, status (active or paused) and the number of pages waiting in it. For a Storage-mode crawler, callback_url is Crawlbase's storage webhook, which ends with the account token: it is returned as ***. An unknown name answers 404.
+
+**Risk:** `read`
+
+```ts
+await corsair.crawlbase.api.crawlers.get({ name: 'product-monitor' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | The crawler name you chose at creation. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | — |
+| `token_type` | `string \| null` | No | tcp for a Normal-token crawler, js for a JavaScript-token one. |
+| `callback_url` | `string \| null` | No | Where results go: your webhook URL, or Crawlbase's Cloud Storage webhook, whose account token is replaced with ***. |
+| `status` | `string \| null` | No | active or paused. |
+| `stats` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="stats full type">
+
+```text
+{
+  pages_in_crawler?: number | null,
+  callback_avg_response_time?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getStats
+
+`crawlers.getStats`
+
+Queue depth, concurrency and crawl counts across all crawlers, per crawler and with a daily history (optionally limited to a date range). An account with no crawlers gets an empty object (live 2026-12-08).
+
+**Risk:** `read`
+
+```ts
+await corsair.crawlbase.api.crawlers.getStats({ history_from: '2026-04-01', history_to: '2026-04-30' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `history_from` | `string` | No | Start of the history range, YYYY-MM-DD (inclusive). |
+| `history_to` | `string` | No | End of the history range, YYYY-MM-DD (inclusive). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `timestamp` | `string \| null` | No | — |
+| `crawls` | `number \| null` | No | — |
+| `fails` | `number \| null` | No | — |
+| `concurrency` | `number \| null` | No | — |
+| `waiting` | `number \| null` | No | — |
+| `retries` | `number \| null` | No | — |
+| `crawlers` | `object[] \| null` | No | — |
+| `success` | `object \| null` | No | Successful crawls per month, keyed by month name ("December 2026"). |
+| `history` | `object \| null` | No | Crawls and failures per day, keyed by date (YYYY-MM-DD). |
+
+<AccordionGroup>
+<Accordion title="crawlers full type">
+
+```text
+{
+  name?: string | null,
+  waiting?: number | null,
+  concurrency?: number | null,
+  latency?: number | null,
+  paused?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="success full type">
+
+```text
+Record<string, {
+  total?: number | null
+}> | null
+```
+</Accordion>
+
+<Accordion title="history full type">
+
+```text
+Record<string, {
+  crawls?: number | null,
+  fails?: number | null
+}> | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### pause
+
+`crawlers.pause`
+
+Pause a crawler: pushed URLs keep queueing but are not crawled until it is unpaused.
+
+**Risk:** `write`
+
+```ts
+await corsair.crawlbase.api.crawlers.pause({ name: 'product-monitor' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | The crawler name you chose at creation. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `string \| null` | No | — |
+
+
+
+---
+
+### purge
+
+`crawlers.purge`
+
+Empty a crawler's queue: every pending URL is dropped, with no undo; the crawler stays. A crawler name that does not exist answers 400 "Invalid Crawler" (live 2026-12-08), not 404.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.crawlbase.api.crawlers.purge({ name: 'product-monitor' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | The crawler name you chose at creation. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `string \| null` | No | — |
+
+
+
+---
+
+### push
+
+`crawlers.push`
+
+Enqueue one URL in an Enterprise Crawler and return its rid. The crawler crawls it in the background at its own concurrency and delivers the result to its delivery target (its webhook, or Cloud Storage for a crawler created without callback_url). Each crawl is charged. At most 30 pushes per second per token; a crawler holds up to 100,000 waiting URLs.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.crawlbase.api.crawlers.push({ crawler: 'product-monitor', url: 'https://example.com/p/12345' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string` | Yes | The target URL, with its scheme (http:// or `https://`). It is sent URL-encoded. |
+| `crawler` | `string` | Yes | The crawler to push to (its name). |
+| `callback_headers` | `string` | No | A header to add to the webhook delivery, as `name\|value` (for example `X-Webhook-Token\|s3kret`), so your webhook can check where it came from. |
+| `format` | `html \| json` | No | Shape of the delivered result: html (the page, metadata in headers) or json (`{ cb_status, original_status, rid, url, body }`). |
+| `scraper` | `string` | No | Apply a built-in scraper (for example amazon-product-details; list at crawlbase.com/docs/scrapers) and return structured JSON instead of HTML. |
+| `autoparse` | `boolean` | No | Detect the page type and apply the matching scraper when there is one. |
+| `custom_success_codes` | `string` | No | Comma-separated target statuses to treat as successful (for example 403,429,503): Crawlbase does not retry them, keeps the status in originalStatus, and charges the request. 404 and 410 already count as successful. |
+| `country` | `string` | No | Two-letter ISO country code (US, GB, DE, JP, ...) to route the crawl through that country's exit nodes. Defaults to automatic geo selection, and Crawlbase may override it to pick the proxy with the best success rate for the URL. |
+| `device` | `desktop \| tablet \| mobile` | No | Emulate the User-Agent and viewport of this device class. Defaults to desktop. |
+| `user_agent` | `string` | No | Override the User-Agent header. Defaults are tuned per target. |
+| `request_headers` | `string` | No | Headers to forward to the target, pipe-separated: `accept-language:en-GB\|accept-encoding:gzip`. Crawlbase strips a small set by default. |
+| `cookies` | `string` | No | Cookies to forward to the target, in Cookie-header form: `key1=value1; key2=value2`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `rid` | `string \| null` | No | The request id of the queued crawl. |
+
+
+
+---
+
+### unpause
+
+`crawlers.unpause`
+
+Unpause a crawler so it resumes crawling (and spending credits on) its queue.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.crawlbase.api.crawlers.unpause({ name: 'product-monitor' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | The crawler name you chose at creation. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `string \| null` | No | — |
+
+
+
+---
+
+### update
+
+`crawlers.update`
+
+Change a crawler's webhook URL. Results crawled after the change go to the new URL.
+
+**Risk:** `write`
+
+```ts
+await corsair.crawlbase.api.crawlers.update({ name: 'product-monitor', callback_url: 'https://my-server.com/hook' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | The crawler name you chose at creation. |
+| `callback_url` | `string` | Yes | The new webhook URL. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | — |
+| `token_type` | `string \| null` | No | tcp for a Normal-token crawler, js for a JavaScript-token one. |
+| `callback_url` | `string \| null` | No | Where results go: your webhook URL, or Crawlbase's Cloud Storage webhook, whose account token is replaced with ***. |
+| `status` | `string \| null` | No | active or paused. |
+| `stats` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="stats full type">
+
+```text
+{
+  pages_in_crawler?: number | null,
+  callback_avg_response_time?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Pages
+
+### get
+
+`pages.get`
+
+Crawl a page through Crawlbase proxies, optionally rendering JavaScript, and return its body with the crawl metadata (cb_status, original_status, url). Charged only when cb_status is 200 or 207 and the target answered a success (or a status listed in custom_success_codes); failed crawls (HTTP 520) are free and are retried twice.
+
+**Risk:** `read`
+
+```ts
+await corsair.crawlbase.api.pages.get({ url: 'https://github.com/crawlbase', format: 'md' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string` | Yes | The target URL, with its scheme (http:// or `https://`). It is sent URL-encoded. |
+| `format` | `html \| json \| md` | No | Response envelope. html (the default) returns the raw page with its metadata in response headers; json wraps the page and all metadata in one JSON object; md converts the page to GitHub Flavored Markdown. |
+| `md_readability` | `boolean` | No | Only with format=md: run a readability pass first, dropping navigation, sidebar, footer and ad slots and keeping the main content. |
+| `scraper` | `string` | No | Apply a built-in scraper (for example amazon-product-details; list at crawlbase.com/docs/scrapers) and return structured JSON instead of HTML. |
+| `autoparse` | `boolean` | No | Detect the page type and apply the matching scraper when there is one. |
+| `get_headers` | `boolean` | No | Return the target's response headers (originalHeaders, or original_headers in the JSON body with format=json). |
+| `get_cookies` | `boolean` | No | Return the target's Set-Cookie values (originalSetCookie, or original_set_cookie in the JSON body with format=json). |
+| `custom_success_codes` | `string` | No | Comma-separated target statuses to treat as successful (for example 403,429,503): Crawlbase does not retry them, keeps the status in originalStatus, and charges the request. 404 and 410 already count as successful. |
+| `country` | `string` | No | Two-letter ISO country code (US, GB, DE, JP, ...) to route the crawl through that country's exit nodes. Defaults to automatic geo selection, and Crawlbase may override it to pick the proxy with the best success rate for the URL. |
+| `device` | `desktop \| tablet \| mobile` | No | Emulate the User-Agent and viewport of this device class. Defaults to desktop. |
+| `user_agent` | `string` | No | Override the User-Agent header. Defaults are tuned per target. |
+| `tor_network` | `boolean` | No | Route the request over Tor to crawl .onion sites; leave off for clearnet targets. |
+| `request_headers` | `string` | No | Headers to forward to the target, pipe-separated: `accept-language:en-GB\|accept-encoding:gzip`. Crawlbase strips a small set by default. |
+| `cookies` | `string` | No | Cookies to forward to the target, in Cookie-header form: `key1=value1; key2=value2`. |
+| `cookies_session` | `string` | No | Sticky cookie session: calls sharing this value replay the cookies earlier calls received. Any string up to 32 characters; a session expires 300 seconds after its last call. |
+| `javascript` | `boolean` | No | Render in a headless browser with the account's JavaScript token while calling with the Normal one; billed as a JavaScript request. The rendering options (page_wait, ajax_wait, css_click_selector, scroll, screenshot, pdf) need it unless the connected token is the JavaScript one. |
+| `page_wait` | `number` | No | Milliseconds to wait after page load before capturing (JavaScript rendering). |
+| `ajax_wait` | `boolean` | No | Wait until the network is idle (no requests for about 500 ms) before capturing (JavaScript rendering). |
+| `css_click_selector` | `string` | No | CSS selector to click before capturing (JavaScript rendering). Separate several with `\|` to click them in order. A selector that is not found fails the request with cb_status 595; append `,body` as a fallback. |
+| `scroll` | `boolean` | No | Scroll to the bottom of the page before capturing (JavaScript rendering). Billed by processing time: the first 8 seconds count as 1 request, each further full 5 seconds as 1 more. |
+| `scroll_interval` | `number` | No | Maximum seconds to spend scrolling with scroll=true. Defaults to 10; at most 60. |
+| `screenshot` | `boolean` | No | Capture a JPEG of the rendered page. Its URL comes back as screenshotUrl (or in the JSON body with format=json) and expires after one hour. Cannot be combined with pdf. |
+| `mode` | `viewport` | No | With screenshot=true: capture only the viewport instead of the full page. |
+| `width` | `number` | No | With screenshot=true and mode=viewport: capture width in pixels. Defaults to the screen width. |
+| `height` | `number` | No | With screenshot=true and mode=viewport: capture height in pixels. Defaults to the screen height. |
+| `pdf` | `boolean` | No | Render the page to a PDF and return it as the file output. Billed as a JavaScript request; cannot be combined with screenshot, and takes precedence over format. |
+| `store` | `boolean` | No | Also keep the page in Crawlbase Cloud Storage (30 days by default) and return its rid for storage.get. Counts as one request, with no extra charge. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentType` | `string \| null` | Yes | The content type Crawlbase answered with. |
+| `json` | `any` | No | The JSON body: the format=json envelope (without storage_url, which carries the account token), scraper output or a JSON target. |
+| `text` | `string` | No | The body as text: HTML or Markdown. |
+| `file` | `object` | No | A binary body (pdf=true). |
+| `cbStatus` | `number \| null` | Yes | Crawlbase's verdict on the crawl (cb_status; pc_status on stored pages): 200 a usable page, 207 an empty page (charged; retry with javascript=true). |
+| `originalStatus` | `number \| null` | Yes | The HTTP status the target site returned (original_status). |
+| `url` | `string \| null` | Yes | The URL Crawlbase crawled. |
+| `rid` | `string \| null` | Yes | The request id, set when the page was stored (store=true) or read from Cloud Storage; pass it to storage.get. |
+| `domainComplexity` | `string \| null` | Yes | The domain complexity tier that set the price (X-Domain-Complexity). |
+| `screenshotUrl` | `string \| null` | Yes | With screenshot=true: a temporary JPEG URL that expires one hour after the crawl. |
+| `originalHeaders` | `Record<string, string> \| null` | Yes | With get_headers=true and an html or md page: the target's response headers (original_header_*, prefix removed). With format=json they are in json.original_headers. |
+| `originalSetCookie` | `string \| null` | Yes | With get_cookies=true: the target's Set-Cookie values. |
+| `storedAt` | `string \| null` | Yes | For a page read from Cloud Storage: when it was stored. |
+| `remaining` | `number \| null` | Yes | Concurrency left for the token (remaining header), when Crawlbase sends it. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+{
+  contentBase64?: string,
+  text?: string,
+  contentType: string,
+  byteLength: number,
+  filename?: string,
+  contentOmitted?: not_requested | over_limit,
+  fileId?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### post
+
+`pages.post`
+
+Forward a form or JSON body to the target with POST and return its answer. Normal token only: the JavaScript token and rendering options do not apply to POST. The target decides whether to accept the body; its answer shows in originalStatus.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.crawlbase.api.pages.post({ url: 'https://postman-echo.com/post', post_content_type: 'application/json;charset=UTF-8', data: '{"param1":"value","param2":"another"}' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string` | Yes | The target URL, with its scheme (http:// or `https://`). It is sent URL-encoded. |
+| `data` | `string` | Yes | The request body to forward to the target unchanged, for example `parameter1=value&parameter2=another+value` or a JSON string. |
+| `post_content_type` | `string` | No | Content type of the forwarded body, for example `application/json;charset=UTF-8`. Defaults to application/x-www-form-urlencoded. |
+| `format` | `html \| json \| md` | No | Response envelope. html (the default) returns the raw page with its metadata in response headers; json wraps the page and all metadata in one JSON object; md converts the page to GitHub Flavored Markdown. |
+| `get_headers` | `boolean` | No | Return the target's response headers (originalHeaders, or original_headers in the JSON body with format=json). |
+| `get_cookies` | `boolean` | No | Return the target's Set-Cookie values (originalSetCookie, or original_set_cookie in the JSON body with format=json). |
+| `custom_success_codes` | `string` | No | Comma-separated target statuses to treat as successful (for example 403,429,503): Crawlbase does not retry them, keeps the status in originalStatus, and charges the request. 404 and 410 already count as successful. |
+| `country` | `string` | No | Two-letter ISO country code (US, GB, DE, JP, ...) to route the crawl through that country's exit nodes. Defaults to automatic geo selection, and Crawlbase may override it to pick the proxy with the best success rate for the URL. |
+| `device` | `desktop \| tablet \| mobile` | No | Emulate the User-Agent and viewport of this device class. Defaults to desktop. |
+| `user_agent` | `string` | No | Override the User-Agent header. Defaults are tuned per target. |
+| `tor_network` | `boolean` | No | Route the request over Tor to crawl .onion sites; leave off for clearnet targets. |
+| `request_headers` | `string` | No | Headers to forward to the target, pipe-separated: `accept-language:en-GB\|accept-encoding:gzip`. Crawlbase strips a small set by default. |
+| `cookies` | `string` | No | Cookies to forward to the target, in Cookie-header form: `key1=value1; key2=value2`. |
+| `cookies_session` | `string` | No | Sticky cookie session: calls sharing this value replay the cookies earlier calls received. Any string up to 32 characters; a session expires 300 seconds after its last call. |
+| `store` | `boolean` | No | Also keep the page in Crawlbase Cloud Storage (30 days by default) and return its rid for storage.get. Counts as one request, with no extra charge. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentType` | `string \| null` | Yes | The content type Crawlbase answered with. |
+| `json` | `any` | No | The JSON body: the format=json envelope (without storage_url, which carries the account token), scraper output or a JSON target. |
+| `text` | `string` | No | The body as text: HTML or Markdown. |
+| `file` | `object` | No | A binary body (pdf=true). |
+| `cbStatus` | `number \| null` | Yes | Crawlbase's verdict on the crawl (cb_status; pc_status on stored pages): 200 a usable page, 207 an empty page (charged; retry with javascript=true). |
+| `originalStatus` | `number \| null` | Yes | The HTTP status the target site returned (original_status). |
+| `url` | `string \| null` | Yes | The URL Crawlbase crawled. |
+| `rid` | `string \| null` | Yes | The request id, set when the page was stored (store=true) or read from Cloud Storage; pass it to storage.get. |
+| `domainComplexity` | `string \| null` | Yes | The domain complexity tier that set the price (X-Domain-Complexity). |
+| `screenshotUrl` | `string \| null` | Yes | With screenshot=true: a temporary JPEG URL that expires one hour after the crawl. |
+| `originalHeaders` | `Record<string, string> \| null` | Yes | With get_headers=true and an html or md page: the target's response headers (original_header_*, prefix removed). With format=json they are in json.original_headers. |
+| `originalSetCookie` | `string \| null` | Yes | With get_cookies=true: the target's Set-Cookie values. |
+| `storedAt` | `string \| null` | Yes | For a page read from Cloud Storage: when it was stored. |
+| `remaining` | `number \| null` | Yes | Concurrency left for the token (remaining header), when Crawlbase sends it. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+{
+  contentBase64?: string,
+  text?: string,
+  contentType: string,
+  byteLength: number,
+  filename?: string,
+  contentOmitted?: not_requested | over_limit,
+  fileId?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### put
+
+`pages.put`
+
+Forward a body to the target with PUT and return its answer; the same rules as pages.post (Normal token only).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.crawlbase.api.pages.put({ url: 'https://api.example.com/resource/42', post_content_type: 'application/json', data: '{"name":"updated","status":"active"}' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string` | Yes | The target URL, with its scheme (http:// or `https://`). It is sent URL-encoded. |
+| `data` | `string` | Yes | The request body to forward to the target unchanged, for example `parameter1=value&parameter2=another+value` or a JSON string. |
+| `post_content_type` | `string` | No | Content type of the forwarded body, for example `application/json;charset=UTF-8`. Defaults to application/x-www-form-urlencoded. |
+| `format` | `html \| json \| md` | No | Response envelope. html (the default) returns the raw page with its metadata in response headers; json wraps the page and all metadata in one JSON object; md converts the page to GitHub Flavored Markdown. |
+| `get_headers` | `boolean` | No | Return the target's response headers (originalHeaders, or original_headers in the JSON body with format=json). |
+| `get_cookies` | `boolean` | No | Return the target's Set-Cookie values (originalSetCookie, or original_set_cookie in the JSON body with format=json). |
+| `custom_success_codes` | `string` | No | Comma-separated target statuses to treat as successful (for example 403,429,503): Crawlbase does not retry them, keeps the status in originalStatus, and charges the request. 404 and 410 already count as successful. |
+| `country` | `string` | No | Two-letter ISO country code (US, GB, DE, JP, ...) to route the crawl through that country's exit nodes. Defaults to automatic geo selection, and Crawlbase may override it to pick the proxy with the best success rate for the URL. |
+| `device` | `desktop \| tablet \| mobile` | No | Emulate the User-Agent and viewport of this device class. Defaults to desktop. |
+| `user_agent` | `string` | No | Override the User-Agent header. Defaults are tuned per target. |
+| `tor_network` | `boolean` | No | Route the request over Tor to crawl .onion sites; leave off for clearnet targets. |
+| `request_headers` | `string` | No | Headers to forward to the target, pipe-separated: `accept-language:en-GB\|accept-encoding:gzip`. Crawlbase strips a small set by default. |
+| `cookies` | `string` | No | Cookies to forward to the target, in Cookie-header form: `key1=value1; key2=value2`. |
+| `cookies_session` | `string` | No | Sticky cookie session: calls sharing this value replay the cookies earlier calls received. Any string up to 32 characters; a session expires 300 seconds after its last call. |
+| `store` | `boolean` | No | Also keep the page in Crawlbase Cloud Storage (30 days by default) and return its rid for storage.get. Counts as one request, with no extra charge. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentType` | `string \| null` | Yes | The content type Crawlbase answered with. |
+| `json` | `any` | No | The JSON body: the format=json envelope (without storage_url, which carries the account token), scraper output or a JSON target. |
+| `text` | `string` | No | The body as text: HTML or Markdown. |
+| `file` | `object` | No | A binary body (pdf=true). |
+| `cbStatus` | `number \| null` | Yes | Crawlbase's verdict on the crawl (cb_status; pc_status on stored pages): 200 a usable page, 207 an empty page (charged; retry with javascript=true). |
+| `originalStatus` | `number \| null` | Yes | The HTTP status the target site returned (original_status). |
+| `url` | `string \| null` | Yes | The URL Crawlbase crawled. |
+| `rid` | `string \| null` | Yes | The request id, set when the page was stored (store=true) or read from Cloud Storage; pass it to storage.get. |
+| `domainComplexity` | `string \| null` | Yes | The domain complexity tier that set the price (X-Domain-Complexity). |
+| `screenshotUrl` | `string \| null` | Yes | With screenshot=true: a temporary JPEG URL that expires one hour after the crawl. |
+| `originalHeaders` | `Record<string, string> \| null` | Yes | With get_headers=true and an html or md page: the target's response headers (original_header_*, prefix removed). With format=json they are in json.original_headers. |
+| `originalSetCookie` | `string \| null` | Yes | With get_cookies=true: the target's Set-Cookie values. |
+| `storedAt` | `string \| null` | Yes | For a page read from Cloud Storage: when it was stored. |
+| `remaining` | `number \| null` | Yes | Concurrency left for the token (remaining header), when Crawlbase sends it. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+{
+  contentBase64?: string,
+  text?: string,
+  contentType: string,
+  byteLength: number,
+  filename?: string,
+  contentOmitted?: not_requested | over_limit,
+  fileId?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### queue
+
+`pages.queue`
+
+Async mode: Crawlbase queues the crawl and answers at once with its rid; the result is stored in Cloud Storage, where storage.get reads it by rid once the crawl finishes (seconds for a plain page). Charged like pages.get. The webhook callback is left out.
+
+**Risk:** `read`
+
+```ts
+await corsair.crawlbase.api.pages.queue({ url: 'https://github.com/crawlbase' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string` | Yes | The target URL, with its scheme (http:// or `https://`). It is sent URL-encoded. |
+| `format` | `html \| json \| md` | No | Response envelope. html (the default) returns the raw page with its metadata in response headers; json wraps the page and all metadata in one JSON object; md converts the page to GitHub Flavored Markdown. |
+| `md_readability` | `boolean` | No | Only with format=md: run a readability pass first, dropping navigation, sidebar, footer and ad slots and keeping the main content. |
+| `scraper` | `string` | No | Apply a built-in scraper (for example amazon-product-details; list at crawlbase.com/docs/scrapers) and return structured JSON instead of HTML. |
+| `autoparse` | `boolean` | No | Detect the page type and apply the matching scraper when there is one. |
+| `get_headers` | `boolean` | No | Return the target's response headers (originalHeaders, or original_headers in the JSON body with format=json). |
+| `get_cookies` | `boolean` | No | Return the target's Set-Cookie values (originalSetCookie, or original_set_cookie in the JSON body with format=json). |
+| `custom_success_codes` | `string` | No | Comma-separated target statuses to treat as successful (for example 403,429,503): Crawlbase does not retry them, keeps the status in originalStatus, and charges the request. 404 and 410 already count as successful. |
+| `country` | `string` | No | Two-letter ISO country code (US, GB, DE, JP, ...) to route the crawl through that country's exit nodes. Defaults to automatic geo selection, and Crawlbase may override it to pick the proxy with the best success rate for the URL. |
+| `device` | `desktop \| tablet \| mobile` | No | Emulate the User-Agent and viewport of this device class. Defaults to desktop. |
+| `user_agent` | `string` | No | Override the User-Agent header. Defaults are tuned per target. |
+| `tor_network` | `boolean` | No | Route the request over Tor to crawl .onion sites; leave off for clearnet targets. |
+| `request_headers` | `string` | No | Headers to forward to the target, pipe-separated: `accept-language:en-GB\|accept-encoding:gzip`. Crawlbase strips a small set by default. |
+| `cookies` | `string` | No | Cookies to forward to the target, in Cookie-header form: `key1=value1; key2=value2`. |
+| `cookies_session` | `string` | No | Sticky cookie session: calls sharing this value replay the cookies earlier calls received. Any string up to 32 characters; a session expires 300 seconds after its last call. |
+| `javascript` | `boolean` | No | Render in a headless browser with the account's JavaScript token while calling with the Normal one; billed as a JavaScript request. The rendering options (page_wait, ajax_wait, css_click_selector, scroll, screenshot, pdf) need it unless the connected token is the JavaScript one. |
+| `page_wait` | `number` | No | Milliseconds to wait after page load before capturing (JavaScript rendering). |
+| `ajax_wait` | `boolean` | No | Wait until the network is idle (no requests for about 500 ms) before capturing (JavaScript rendering). |
+| `css_click_selector` | `string` | No | CSS selector to click before capturing (JavaScript rendering). Separate several with `\|` to click them in order. A selector that is not found fails the request with cb_status 595; append `,body` as a fallback. |
+| `scroll` | `boolean` | No | Scroll to the bottom of the page before capturing (JavaScript rendering). Billed by processing time: the first 8 seconds count as 1 request, each further full 5 seconds as 1 more. |
+| `scroll_interval` | `number` | No | Maximum seconds to spend scrolling with scroll=true. Defaults to 10; at most 60. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `rid` | `string \| null` | No | The request id of the queued crawl. |
+
+
+
+---
+
+## Storage
+
+### count
+
+`storage.count`
+
+Count the pages currently in Cloud Storage.
+
+**Risk:** `read`
+
+```ts
+await corsair.crawlbase.api.storage.count({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `totalCount` | `number \| null` | No | — |
+
+
+
+---
+
+### delete
+
+`storage.delete`
+
+Delete one page from Cloud Storage by rid; there is no undo.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.crawlbase.api.storage.delete({ rid: 'a1B2c3D4e5F6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `rid` | `string` | Yes | The request id of the stored page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `string \| null` | No | — |
+
+
+
+---
+
+### deleteMany
+
+`storage.deleteMany`
+
+Delete stored pages by rid. Each rid gets its own result: status true with "Deleted", or status false with "Not Found" or "Failed" (a rid that was never stored answered "Failed" live on 2026-12-08).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.crawlbase.api.storage.deleteMany({
+	rids: ['a1B2c3D4e5F6'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `rids` | `string[]` | Yes | Request ids to act on, at most 100 (Crawlbase silently drops any past 100). |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  rid?: string | null,
+  result?: string | null,
+  status?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### get
+
+`storage.get`
+
+Read a stored page (stored with store=true, pages.queue or a Storage-mode crawler) by rid, or the most recent one stored for a URL. Free. Pass exactly one of rid and url. A rid that is not in storage answers 404 Not Found.
+
+**Risk:** `read`
+
+```ts
+await corsair.crawlbase.api.storage.get({ rid: 'a1B2c3D4e5F6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `rid` | `string` | No | The request id returned when the page was stored. |
+| `url` | `string` | No | The original URL: returns the most recent stored version. Checked live 2026-12-08: a site root URL returned a newer page stored under it, so prefer rid. |
+| `format` | `html \| json` | No | html (the default) returns the page with its metadata in headers; json wraps body and metadata. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentType` | `string \| null` | Yes | The content type Crawlbase answered with. |
+| `json` | `any` | No | The JSON body: the format=json envelope (without storage_url, which carries the account token), scraper output or a JSON target. |
+| `text` | `string` | No | The body as text: HTML or Markdown. |
+| `file` | `object` | No | A binary body (pdf=true). |
+| `cbStatus` | `number \| null` | Yes | Crawlbase's verdict on the crawl (cb_status; pc_status on stored pages): 200 a usable page, 207 an empty page (charged; retry with javascript=true). |
+| `originalStatus` | `number \| null` | Yes | The HTTP status the target site returned (original_status). |
+| `url` | `string \| null` | Yes | The URL Crawlbase crawled. |
+| `rid` | `string \| null` | Yes | The request id, set when the page was stored (store=true) or read from Cloud Storage; pass it to storage.get. |
+| `domainComplexity` | `string \| null` | Yes | The domain complexity tier that set the price (X-Domain-Complexity). |
+| `screenshotUrl` | `string \| null` | Yes | With screenshot=true: a temporary JPEG URL that expires one hour after the crawl. |
+| `originalHeaders` | `Record<string, string> \| null` | Yes | With get_headers=true and an html or md page: the target's response headers (original_header_*, prefix removed). With format=json they are in json.original_headers. |
+| `originalSetCookie` | `string \| null` | Yes | With get_cookies=true: the target's Set-Cookie values. |
+| `storedAt` | `string \| null` | Yes | For a page read from Cloud Storage: when it was stored. |
+| `remaining` | `number \| null` | Yes | Concurrency left for the token (remaining header), when Crawlbase sends it. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+{
+  contentBase64?: string,
+  text?: string,
+  contentType: string,
+  byteLength: number,
+  filename?: string,
+  contentOmitted?: not_requested | over_limit,
+  fileId?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getMany
+
+`storage.getMany`
+
+Read up to 100 stored pages by rid, decoded. A rid that is not in storage is left out of the answer. Free. The auto_delete flag is left out: use storage.deleteMany.
+
+**Risk:** `read`
+
+```ts
+await corsair.crawlbase.api.storage.getMany({
+	rids: ['a1B2c3D4e5F6'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `rids` | `string[]` | Yes | Request ids to act on, at most 100 (Crawlbase silently drops any past 100). |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  stored_at?: string | null,
+  original_status?: number | null,
+  cb_status?: number | null,
+  pc_status?: number | null,
+  rid?: string | null,
+  url?: string | null,
+  callback_headers?: string | null,
+  body?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### list
+
+`storage.list`
+
+Page through the rids in storage. Start with scroll=true and replay the returned scroll_id (without scroll) for the next page; a scroll_id expires after about 15 seconds of inactivity.
+
+**Risk:** `read`
+
+```ts
+await corsair.crawlbase.api.storage.list({ limit: 100, scroll: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Maximum rids per call, at most 10000. There is no default; set it. |
+| `scroll` | `boolean` | No | On the first call: return a scroll_id for the next page. |
+| `scroll_id` | `string` | No | The scroll_id from the previous call, to fetch the next page. |
+| `scroll_order` | `asc \| desc` | No | Order by stored time; desc (newest first) is the default. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `rids` | `string[] \| null` | No | — |
+| `scroll_id` | `string \| null` | No | — |
+
+
+
+---
+
+## User Agents
+
+### getRandom
+
+`userAgents.getRandom`
+
+Random User-Agent strings weighted to match real traffic. Free; limited to 1 request per second.
+
+**Risk:** `read`
+
+```ts
+await corsair.crawlbase.api.userAgents.getRandom({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `device` | `desktop \| tablet \| mobile` | No | Device class to pick from. Defaults to desktop. |
+| `size` | `number` | No | How many to return, at most 10. Defaults to 1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `agents` | `string \| string[] \| null` | No | One User-Agent string (seen live with the default size), or a list of them. |
+
+
+
+---

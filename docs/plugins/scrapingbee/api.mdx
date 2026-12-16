@@ -1,0 +1,1635 @@
+---
+title: "ScrapingBee API reference"
+sidebarTitle: "API"
+description: "API reference for the ScrapingBee plugin in Corsair: every `scrapingbee.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Amazon
+
+### getPricing
+
+`amazon.getPricing`
+
+Get current offers and prices for one Amazon product by ASIN.
+
+**Risk:** `read`
+
+```ts
+await corsair.scrapingbee.api.amazon.getPricing({ asin: 'B0DPDRNSXV', domain: 'com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `asin` | `string` | Yes | The ASIN of the product you want to get pricing information for |
+| `add_html` | `boolean` | No | Include full HTML of the page in results |
+| `country` | `string` | No | Two letter country code for geolocation of the request |
+| `currency` | `string` | No | Currency code (ISO 4217) to display results |
+| `device` | `desktop` | No | Device type used for the request |
+| `domain` | `string` | No | Top-level domain to use (e.g., com, co.uk, de) |
+| `language` | `string` | No | Language code for the request (ISO format) |
+| `light_request` | `boolean` | No | Perform a light request (set false to force full JS-render) |
+| `tag` | `string` | No | A custom identifier to label requests, returned with the response headers. |
+| `zip_code` | `string` | No | ZIP or postal code for geolocation |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `asin` | `any \| null` | No | — |
+| `asin_in_url` | `any \| null` | No | — |
+| `html` | `any \| null` | No | — |
+| `page` | `any \| null` | No | — |
+| `review_count` | `any \| null` | No | — |
+| `title` | `any \| null` | No | — |
+| `url` | `any \| null` | No | — |
+| `pricing` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="pricing full type">
+
+```text
+{
+  condition?: any | null,
+  currency?: any | null,
+  delivery?: any | null,
+  delivery_options?: any | null,
+  price?: any | null,
+  price_shipping?: any | null,
+  rating_count?: any | null,
+  seller?: any | null,
+  seller_id?: any | null,
+  seller_link?: any | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getProduct
+
+`amazon.getProduct`
+
+Get structured details for one Amazon product by ASIN.
+
+**Risk:** `read`
+
+```ts
+await corsair.scrapingbee.api.amazon.getProduct({ query: 'B0DPDRNSXV', domain: 'com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | Yes | Search term (must be a valid 10-character ASIN code) |
+| `add_html` | `boolean` | No | Include full HTML of the page in results |
+| `country` | `string` | No | Country code for geolocation of the request |
+| `currency` | `string` | No | Currency code (ISO 4217) to display results |
+| `device` | `desktop \| mobile \| tablet` | No | Device type used for the request |
+| `domain` | `com \| ae \| ca \| cn \| co.jp \| co.uk \| com.au \| com.be \| com.br \| com.mx \| com.tr \| de \| eg \| es \| fr \| in \| it \| nl \| pl \| sa \| se \| sg` | No | Top-level domain to use (e.g., com, co.uk, de) |
+| `language` | `string` | No | Language code for the request (ISO format) |
+| `light_request` | `boolean` | No | Perform a light request (set false to force full JS-render) |
+| `screenshot` | `boolean` | No | Take a screenshot of the product page |
+| `tag` | `string` | No | A custom identifier to label requests, returned with the response headers. |
+| `zip_code` | `string` | No | ZIP or postal code for geolocation |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ads` | `any \| null` | No | — |
+| `answered_questions_count` | `any \| null` | No | — |
+| `asin` | `any \| null` | No | — |
+| `asin_in_url` | `any \| null` | No | — |
+| `brand` | `any \| null` | No | — |
+| `bullet_points` | `any \| null` | No | — |
+| `buybox` | `any \| null` | No | — |
+| `category` | `object[] \| null` | No | — |
+| `coupon` | `any \| null` | No | — |
+| `coupon_discount_percentage` | `any \| null` | No | — |
+| `currency` | `any \| null` | No | — |
+| `deal_type` | `any \| null` | No | — |
+| `delivery` | `object[] \| null` | No | — |
+| `description` | `any \| null` | No | — |
+| `developer_info` | `any \| null` | No | — |
+| `discount_end` | `any \| null` | No | — |
+| `discount_percentage` | `any \| null` | No | — |
+| `featured_merchant` | `object \| null` | No | — |
+| `has_videos` | `any \| null` | No | — |
+| `highest_price` | `any \| null` | No | — |
+| `html` | `any \| null` | No | — |
+| `images` | `any[] \| null` | No | — |
+| `important_information` | `any \| null` | No | — |
+| `is_addon_item` | `any \| null` | No | — |
+| `is_prime` | `any \| null` | No | — |
+| `item_form` | `any \| null` | No | — |
+| `lightning_deal` | `any \| null` | No | — |
+| `manufacturer` | `any \| null` | No | — |
+| `max_quantity` | `any \| null` | No | — |
+| `other_sellers` | `any \| null` | No | — |
+| `page` | `any \| null` | No | — |
+| `page_type` | `any \| null` | No | — |
+| `parent_asin` | `any \| null` | No | — |
+| `price` | `any \| null` | No | — |
+| `price_buybox` | `any \| null` | No | — |
+| `price_shipping` | `any \| null` | No | — |
+| `price_sns` | `any \| null` | No | — |
+| `price_strikethrough` | `any \| null` | No | — |
+| `pricing_count` | `any \| null` | No | — |
+| `pricing_str` | `any \| null` | No | — |
+| `pricing_url` | `any \| null` | No | — |
+| `product_details` | `object \| null` | No | — |
+| `product_dimensions` | `any \| null` | No | — |
+| `product_name` | `any \| null` | No | — |
+| `product_overview` | `object[] \| null` | No | — |
+| `rating` | `any \| null` | No | — |
+| `rating_stars_distribution` | `any \| null` | No | — |
+| `reviews` | `any \| null` | No | — |
+| `reviews_count` | `any \| null` | No | — |
+| `sales_rank` | `object[] \| null` | No | — |
+| `sns_discounts` | `any \| null` | No | — |
+| `stock` | `any \| null` | No | — |
+| `store_url` | `any \| null` | No | — |
+| `technical_details` | `any \| null` | No | — |
+| `title` | `any \| null` | No | — |
+| `url` | `any \| null` | No | — |
+| `variations` | `object[] \| null` | No | — |
+| `warranty_and_support` | `any \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="category full type">
+
+```text
+{
+  ladder?: any | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="delivery full type">
+
+```text
+{
+  date?: any | null,
+  type?: any | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="featured_merchant full type">
+
+```text
+{
+  is_amazon_fulfilled?: any | null,
+  link?: any | null,
+  name?: any | null,
+  seller_id?: any | null,
+  shipped_from?: any | null
+} | null
+```
+</Accordion>
+
+<Accordion title="product_details full type">
+
+```text
+{
+  asin?: any | null,
+  batteries?: any | null,
+  battery_capacity?: any | null,
+  battery_power_rating?: any | null,
+  best_sellers_rank?: any | null,
+  color?: any | null,
+  connectivity_technologies?: any | null,
+  customer_reviews?: any | null,
+  date_first_available?: any | null,
+  form_factor?: any | null,
+  human_interface_input?: any | null,
+  item_model_number?: any | null,
+  item_weight?: any | null,
+  manufacturer?: any | null,
+  memory_storage_capacity?: any | null,
+  os?: any | null,
+  other_display_features?: any | null,
+  product_dimensions?: any | null,
+  ram_memory_installed_size?: any | null,
+  scanner_resolution?: any | null,
+  standing_screen_display_size?: any | null,
+  weight?: any | null,
+  whats_in_the_box?: any | null
+} | null
+```
+</Accordion>
+
+<Accordion title="product_overview full type">
+
+```text
+{
+  description?: any | null,
+  title?: any | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="sales_rank full type">
+
+```text
+{
+  ladder?: any | null,
+  rank?: any | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="variations full type">
+
+```text
+{
+  asin?: any | null,
+  dimensions?: any | null,
+  selected?: any | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### search
+
+`amazon.search`
+
+Search Amazon products and return structured results.
+
+**Risk:** `read`
+
+```ts
+await corsair.scrapingbee.api.amazon.search({ query: 'laptop', domain: 'com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | Yes | Search term |
+| `add_html` | `boolean` | No | Include full HTML of the page in results |
+| `autoselect_variant` | `boolean` | No | Auto-select product variant (true/false) |
+| `category_id` | `string` | No | Filter search results by category ID |
+| `country` | `string` | No | Country code for geolocation of the request |
+| `currency` | `string` | No | Currency code (ISO 4217) to display results |
+| `device` | `desktop \| mobile \| tablet` | No | Device type used for the request |
+| `domain` | `com \| ae \| ca \| cn \| co.jp \| co.uk \| com.au \| com.be \| com.br \| com.mx \| com.tr \| de \| eg \| es \| fr \| in \| it \| nl \| pl \| sa \| se \| sg` | No | Top-level domain to use (e.g., com, co.uk, de) |
+| `language` | `string` | No | Language code for the request (ISO format) |
+| `light_request` | `boolean` | No | Perform a light request (set false to force full JS-render) |
+| `merchant_id` | `string` | No | Filter search results by merchant ID |
+| `pages` | `number` | No | Number of result pages to fetch |
+| `screenshot` | `boolean` | No | Take a screenshot of the search page |
+| `sort_by` | `most_recent \| price_low_to_high \| price_high_to_low \| average_review \| bestsellers \| featured` | No | Sorting method for the results |
+| `start_page` | `number` | No | First page of the results to fetch |
+| `tag` | `string` | No | A custom identifier to label requests, returned with the response headers. |
+| `zip_code` | `string` | No | ZIP or postal code for geolocation |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `html` | `any \| null` | No | — |
+| `url` | `any \| null` | No | — |
+| `page` | `any \| null` | No | — |
+| `products` | `object[] \| null` | No | — |
+| `products_count` | `any \| null` | No | — |
+| `refinements` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="products full type">
+
+```text
+{
+  asin?: any | null,
+  best_seller?: any | null,
+  currency?: any | null,
+  highest_price?: any | null,
+  is_amazons_choice?: any | null,
+  is_prime?: any | null,
+  is_sponsored?: any | null,
+  is_video?: any | null,
+  manufacturer?: any | null,
+  organic_position?: any | null,
+  price?: any | null,
+  price_strikethrough?: any | null,
+  pricing_count?: any | null,
+  rating?: any | null,
+  reviews_count?: any | null,
+  sales_volume?: any | null,
+  shipping_information?: any | null,
+  sponsored_position?: any | null,
+  title?: any | null,
+  url?: any | null,
+  url_image?: any | null,
+  variations?: any | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="refinements full type">
+
+```text
+{
+  battery_capacity?: any[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Chatgpt
+
+### ask
+
+`chatgpt.ask`
+
+Ask ChatGPT a prompt through ScrapingBee, optionally with web search.
+
+**Risk:** `read`
+
+```ts
+await corsair.scrapingbee.api.chatgpt.ask({ prompt: 'Explain the benefits of renewable energy in 100 words' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `prompt` | `string` | Yes | The prompt you want to send to the GPT model |
+| `add_html` | `boolean` | No | Adding the full HTML of the page in the results |
+| `country_code` | `string` | No | Country code from which you would like the request to come from |
+| `search` | `boolean` | No | Enable web search to enhance the GPT response |
+| `tag` | `string` | No | A custom identifier to label requests, returned with the response headers. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `full_html` | `any \| null` | No | — |
+| `llm_model` | `any \| null` | No | — |
+| `prompt` | `any \| null` | No | — |
+| `results_markdown` | `any \| null` | No | — |
+| `results_text` | `any \| null` | No | — |
+| `results_json` | `object[] \| null` | No | — |
+| `citations` | `object[] \| null` | No | — |
+| `ads` | `object[] \| null` | No | — |
+| `search_queries` | `any[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results_json full type">
+
+```text
+{
+  type?: any | null,
+  children?: any | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="citations full type">
+
+```text
+{
+  title?: any | null,
+  url?: any | null,
+  text?: any | null,
+  description?: any | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="ads full type">
+
+```text
+{
+  url?: any | null,
+  title?: any | null,
+  image_url?: any | null,
+  description?: any | null,
+  advertiser_info?: any | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Gemini
+
+### ask
+
+`gemini.ask`
+
+Ask Gemini a prompt through ScrapingBee and return the answer with citations.
+
+**Risk:** `read`
+
+```ts
+await corsair.scrapingbee.api.gemini.ask({ prompt: 'Best programming languages for data science' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `prompt` | `string` | Yes | The prompt you want to send to the Gemini model |
+| `add_html` | `boolean` | No | Adding the full HTML of the page in the results |
+| `country_code` | `string` | No | Country code from which you would like the request to come from |
+| `tag` | `string` | No | A custom identifier to label requests, returned with the response headers. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `full_html` | `any \| null` | No | — |
+| `prompt` | `any \| null` | No | — |
+| `results_markdown` | `any \| null` | No | — |
+| `results_text` | `any \| null` | No | — |
+| `citations` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="citations full type">
+
+```text
+{
+  description?: any | null,
+  text?: any | null,
+  title?: any | null,
+  url?: any | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Google
+
+### fastSearch
+
+`google.fastSearch`
+
+Run a fast, lightweight Google search that returns organic results and top stories.
+
+**Risk:** `read`
+
+```ts
+await corsair.scrapingbee.api.google.fastSearch({ search: 'pizza', country_code: 'gb' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `search` | `string` | Yes | The text you would put in the search bar |
+| `country_code` | `string` | No | Country code used to localize results (ISO 3166-1 alpha-2) |
+| `page` | `number` | No | The page number you want to extract results from |
+| `tag` | `string` | No | A custom identifier to label requests, returned with the response headers. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organic` | `object[] \| null` | No | — |
+| `status` | `any \| null` | No | — |
+| `top_stories` | `any \| null` | No | — |
+| `url` | `any \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="organic full type">
+
+```text
+{
+  description?: any | null,
+  extensions?: any | null,
+  link?: any | null,
+  rank?: any | null,
+  title?: any | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### search
+
+`google.search`
+
+Search Google and return structured results (organic, ads, maps, news, shopping, images, AI mode).
+
+**Risk:** `read`
+
+```ts
+await corsair.scrapingbee.api.google.search({ search: 'pizza new york', country_code: 'us' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `search` | `string` | Yes | The text you would put in the Google search bar. With `search_type=lens`, pass an image URL here ("`search_type=lens` requires an image URL in `search`"). |
+| `add_html` | `boolean` | No | Adding the full html of the page in the results |
+| `country_code` | `string` | No | Country code from which you would like the request to come from |
+| `date_range` | `past_hour \| past_day \| past_week \| past_month \| past_year` | No | Filter results by recency. |
+| `device` | `desktop \| mobile` | No | Control the device the request will be sent from |
+| `expand_aio` | `boolean` | No | Expand AI Overviews that Google shows collapsed or loads on click (classic and ads search types, 15 credits). |
+| `extra_params` | `string` | No | Extra Google URL parameters |
+| `latitude` | `number` | No | Latitude of the geographic location to search from, in decimal degrees. |
+| `light_request` | `boolean` | No | Light requests are faster and cheaper (10 credits instead of 15), but some content may be missing. |
+| `longitude` | `number` | No | Longitude of the geographic location to search from, in decimal degrees. |
+| `max_price` | `number` | No | Only return Google Shopping results priced at or below this value, in the marketplace's native currency. |
+| `min_price` | `number` | No | Only return Google Shopping results priced at or above this value, in the marketplace's native currency. |
+| `nfpr` | `boolean` | No | Exclude results from auto-corrected queries that were spelt wrong. |
+| `page` | `number` | No | The page number you want to extract results from |
+| `pages` | `number` | No | The number of Google result pages to fetch and aggregate in a single response |
+| `radius` | `number` | No | Radius around the latitude/longitude point to search within, in meters. |
+| `search_type` | `classic \| news \| maps \| images \| lens \| shopping \| ai_mode \| ads` | No | The type of search you want to perform |
+| `sort_by` | `relevance \| reviews \| price_asc \| price_desc` | No | Order Google Shopping results. |
+| `tag` | `string` | No | A custom identifier to label requests, returned with the response headers. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ai_overviews` | `object[] \| null` | No | — |
+| `bottom_ads` | `object[] \| null` | No | — |
+| `knowledge_graph` | `any \| null` | No | — |
+| `local_results` | `object[] \| null` | No | — |
+| `meta_data` | `object \| null` | No | — |
+| `organic_results` | `object[] \| null` | No | — |
+| `questions` | `object[] \| null` | No | — |
+| `images` | `object[] \| null` | No | — |
+| `related_queries` | `object[] \| null` | No | — |
+| `related_searches` | `object[] \| null` | No | — |
+| `top_ads` | `object[] \| null` | No | — |
+| `top_stories` | `object[] \| null` | No | — |
+| `news_results` | `object[] \| null` | No | — |
+| `map_results` | `object[] \| null` | No | — |
+| `hotel_results` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="ai_overviews full type">
+
+```text
+{
+  answer_text?: any | null,
+  bullet_list?: any | null,
+  pos_overall?: any | null,
+  source_panel?: any | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="bottom_ads full type">
+
+```text
+{
+  description?: any | null,
+  domain?: any | null,
+  position?: any | null,
+  sitelinks?: any | null,
+  snippet?: any | null,
+  title?: any | null,
+  tracking_url?: any | null,
+  url?: any | null,
+  visual_url?: any | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="local_results full type">
+
+```text
+{
+  position?: any | null,
+  review?: any | null,
+  review_count?: any | null,
+  title?: any | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta_data full type">
+
+```text
+{
+  location?: any | null,
+  zero_results_for_original_query?: any | null,
+  number_of_ads?: any | null,
+  number_of_organic_results?: any | null,
+  number_of_page?: any | null,
+  number_of_results?: any | null,
+  url?: any | null
+} | null
+```
+</Accordion>
+
+<Accordion title="organic_results full type">
+
+```text
+{
+  date?: any | null,
+  date_utc?: any | null,
+  description?: any | null,
+  displayed_url?: any | null,
+  domain?: any | null,
+  position?: any | null,
+  rich_snippet?: any | null,
+  sitelinks?: any | null,
+  title?: any | null,
+  url?: any | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="questions full type">
+
+```text
+{
+  answer?: any | null,
+  position?: any | null,
+  text?: any | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="images full type">
+
+```text
+{
+  url?: any | null,
+  image?: any | null,
+  title?: any | null,
+  domain?: any | null,
+  position?: any | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="related_queries full type">
+
+```text
+{
+  position?: any | null,
+  title?: any | null,
+  url?: any | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="related_searches full type">
+
+```text
+{
+  link?: any | null,
+  position?: any | null,
+  query?: any | null,
+  type?: any | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="top_ads full type">
+
+```text
+{
+  description?: any | null,
+  domain?: any | null,
+  position?: any | null,
+  sitelinks?: any | null,
+  snippet?: any | null,
+  title?: any | null,
+  tracking_url?: any | null,
+  url?: any | null,
+  visual_url?: any | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="top_stories full type">
+
+```text
+{
+  date?: any | null,
+  link?: any | null,
+  position?: any | null,
+  source?: any | null,
+  title?: any | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="news_results full type">
+
+```text
+{
+  date?: any | null,
+  domain?: any | null,
+  link?: any | null,
+  position?: any | null,
+  snippet?: any | null,
+  source?: any | null,
+  title?: any | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="map_results full type">
+
+```text
+{
+  address?: any | null,
+  category?: any | null,
+  link?: any | null,
+  phone?: any | null,
+  position?: any | null,
+  price?: any | null,
+  rating?: any | null,
+  reviews?: any | null,
+  title?: any | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="hotel_results full type">
+
+```text
+{
+  name?: any | null,
+  review?: any | null,
+  position?: any | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Usage
+
+### get
+
+`usage.get`
+
+Get the account credit and concurrency usage.
+
+**Risk:** `read`
+
+```ts
+await corsair.scrapingbee.api.usage.get({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `max_api_credit` | `number \| null` | No | — |
+| `used_api_credit` | `number \| null` | No | — |
+| `max_concurrency` | `number \| null` | No | — |
+| `current_concurrency` | `number \| null` | No | — |
+| `renewal_subscription_date` | `string \| null` | No | — |
+
+
+
+---
+
+## Walmart
+
+### getProduct
+
+`walmart.getProduct`
+
+Get structured details for one Walmart product by product ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.scrapingbee.api.walmart.getProduct({ product_id: '14822456361' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `product_id` | `string` | Yes | Walmart product identifier |
+| `add_html` | `boolean` | No | Adding the full HTML of the page in the results |
+| `delivery_zip` | `string` | No | ZIP code for delivery localization |
+| `device` | `desktop \| mobile \| tablet` | No | Device emulation |
+| `domain` | `string` | No | Walmart domain for localization |
+| `light_request` | `boolean` | No | If false, forces JavaScript-rendered results |
+| `screenshot` | `boolean` | No | Take a screenshot of the product page |
+| `store_id` | `string` | No | Specific Walmart store ID for localization |
+| `tag` | `string` | No | A custom identifier to label requests, returned with the response headers. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `product_id` | `any \| null` | No | — |
+| `title` | `any \| null` | No | — |
+| `description` | `any \| null` | No | — |
+| `price` | `number \| object \| null` | No | The price: a number (as live answers send it) or the documented object with current, original, currency and discount_percentage. |
+| `availability` | `object \| null` | No | — |
+| `images` | `any[] \| null` | No | — |
+| `specifications` | `any \| null` | No | — |
+| `rating` | `any \| null` | No | — |
+| `seller` | `object \| null` | No | — |
+| `shipping` | `object \| null` | No | — |
+| `currency` | `any \| null` | No | — |
+| `fulfillment` | `object \| null` | No | — |
+| `gtin` | `any \| null` | No | — |
+| `html` | `any \| null` | No | — |
+| `id` | `any \| null` | No | — |
+| `image` | `any \| null` | No | — |
+| `out_of_stock` | `any \| null` | No | — |
+| `price_strikethrough` | `any \| null` | No | — |
+| `rating_count` | `any \| null` | No | — |
+| `screenshot` | `any \| null` | No | — |
+| `seller_id` | `any \| null` | No | — |
+| `seller_name` | `any \| null` | No | — |
+| `seller_url` | `any \| null` | No | — |
+| `sku` | `any \| null` | No | — |
+| `url` | `any \| null` | No | — |
+| `variants` | `any \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="price full type">
+
+```text
+number | {
+  current?: number | null,
+  original?: number | null,
+  currency?: string | null,
+  discount_percentage?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="availability full type">
+
+```text
+{
+  in_stock?: any | null,
+  quantity?: any | null,
+  delivery_options?: {
+    standard?: any | null,
+    express?: any | null,
+    pickup?: any | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="seller full type">
+
+```text
+{
+  name?: any | null,
+  id?: any | null,
+  rating?: any | null
+} | null
+```
+</Accordion>
+
+<Accordion title="shipping full type">
+
+```text
+{
+  free?: any | null,
+  price?: any | null,
+  two_day?: any | null
+} | null
+```
+</Accordion>
+
+<Accordion title="fulfillment full type">
+
+```text
+{
+  delivery?: any | null,
+  delivery_information?: any | null,
+  free_shipping?: any | null,
+  fulfilled_by?: any | null,
+  out_of_stock?: any | null,
+  pickup?: any | null,
+  pickup_information?: any | null,
+  shipping?: any | null,
+  shipping_information?: any | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### search
+
+`walmart.search`
+
+Search Walmart products and return structured results with facets.
+
+**Risk:** `read`
+
+```ts
+await corsair.scrapingbee.api.walmart.search({ query: 'iphone' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | Yes | Walmart search query |
+| `add_html` | `boolean` | No | Adding the full HTML of the page in the results |
+| `delivery_zip` | `string` | No | ZIP code for delivery localization |
+| `device` | `desktop \| mobile \| tablet` | No | Device emulation |
+| `domain` | `string` | No | Walmart domain for localization |
+| `fulfillment_speed` | `today \| tomorrow \| 2_days \| anytime` | No | Delivery speed filter |
+| `fulfillment_type` | `in_store` | No | Fulfillment type filter |
+| `light_request` | `boolean` | No | If false, forces JavaScript-rendered results |
+| `max_price` | `number` | No | Maximum price filter |
+| `min_price` | `number` | No | Minimum price filter |
+| `screenshot` | `boolean` | No | Take a screenshot of the search page |
+| `sort_by` | `best_match \| price_low \| price_high \| best_seller` | No | Sorting options |
+| `start_page` | `number` | No | Page number to scrape |
+| `store_id` | `string` | No | Specific Walmart store ID for localization |
+| `tag` | `string` | No | A custom identifier to label requests, returned with the response headers. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta_data` | `object \| null` | No | — |
+| `products` | `object[] \| null` | No | — |
+| `facets` | `object \| null` | No | — |
+| `location` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta_data full type">
+
+```text
+{
+  url?: any | null,
+  number_of_results?: any | null,
+  number_of_products?: any | null,
+  page?: any | null,
+  total_pages?: any | null
+} | null
+```
+</Accordion>
+
+<Accordion title="products full type">
+
+```text
+{
+  position?: any | null,
+  product_id?: any | null,
+  title?: any | null,
+  price?: any | null,
+  currency?: any | null,
+  rating?: any | null,
+  review_count?: any | null,
+  availability?: any | null,
+  image?: any | null,
+  url?: any | null,
+  brand?: any | null,
+  seller?: any | null,
+  prime?: any | null,
+  free_shipping?: any | null,
+  two_day_shipping?: any | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="facets full type">
+
+```text
+{
+  brands?: any[] | null,
+  price_ranges?: any[] | null,
+  ratings?: any[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="location full type">
+
+```text
+{
+  zip_code?: any | null,
+  store_id?: any | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Web
+
+### post
+
+`web.post`
+
+Send a POST request to a web page through ScrapingBee, forwarding the body to the target.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.scrapingbee.api.web.post({ url: 'https://httpbin.org/anything', render_js: false, data: 'KEY_1=VALUE_1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string` | Yes | The URL of the page you want to scrape |
+| `add_html` | `boolean` | No | Also return the original page HTML alongside a transformed response |
+| `ai_extract_rules` | `object` | No | Data extraction from description using AI. Pass an object; it is sent as a JSON string, as the API requires. |
+| `ai_query` | `string` | No | The information you want to extract from the webpage using AI |
+| `ai_selector` | `string` | No | CSS selector to focus the AI extraction on a specific part of the page |
+| `block_ads` | `boolean` | No | Block ads on the page you want to scrape |
+| `block_resources` | `boolean` | No | Block images and CSS on the page you want to scrape |
+| `cookies` | `string` | No | Pass custom cookies to the webpage you want to scrape |
+| `country_code` | `string` | No | Premium proxy geolocation |
+| `device` | `desktop \| mobile` | No | Control the device the request will be sent from |
+| `extract_rules` | `object` | No | Data extraction from CSS selectors. Pass an object; it is sent as a JSON string, as the API requires. |
+| `forward_headers` | `boolean` | No | Forward particular headers to the webpage, as well as other headers generated by ScrapingBee |
+| `forward_headers_pure` | `boolean` | No | Forward only particular headers to the webpage, and nothing else |
+| `js_scenario` | `object` | No | JavaScript scenario to execute. Pass an object; it is sent as a JSON string, as the API requires. |
+| `json_response` | `boolean` | No | Wrap response in JSON |
+| `own_proxy` | `string` | No | Allows you to use ScrapingBee with your own proxy provider |
+| `premium_proxy` | `boolean` | No | Use premium proxies to bypass difficult to scrape websites |
+| `render_js` | `boolean` | No | Render the JavaScript on the page with a headless browser |
+| `return_page_markdown` | `boolean` | No | Return the page content in markdown format |
+| `return_page_source` | `boolean` | No | Return the original HTML before the JavaScript rendering |
+| `return_page_text` | `boolean` | No | Return the text content of the page you want to scrape |
+| `scraping_config` | `string` | No | Use a pre-saved request configuration on your reques |
+| `screenshot` | `boolean` | No | Return a screenshot of the page you want to scrape |
+| `screenshot_full_page` | `boolean` | No | Return a screenshot of the full page you want to scrape |
+| `screenshot_selector` | `string` | No | Return a screenshot of a particular area of the page, targeted by a CSS selector |
+| `session_id` | `number` | No | Route multiple API requests through the same IP address |
+| `stealth_proxy` | `boolean` | No | Use special stealth proxy pool |
+| `tag` | `string` | No | A custom identifier to label requests, returned with the response headers. |
+| `timeout` | `number` | No | Timeout for your requests |
+| `wait` | `number` | No | Additional time in ms for JavaScript to render |
+| `wait_browser` | `domcontentloaded \| load \| networkidle0 \| networkidle2` | No | Wait until certain browser conditions are met before returning the response |
+| `wait_for` | `string` | No | CSS / XPath selector to wait for in the DOM |
+| `window_height` | `number` | No | Height, in pixel, of the viewport used to render the page you want to scrape |
+| `window_width` | `number` | No | Width, in pixel, of the viewport used to render the page you want to scrape |
+| `headers` | `Record<string, string>` | No | Headers to forward to the target page. Each is sent with the Spb- prefix the API expects; forward_headers is set to true unless forward_headers_pure is. |
+| `data` | `string` | No | The request body to forward to the target page. |
+| `content_type` | `string` | No | Content type of the forwarded body. Defaults to application/x-www-form-urlencoded. |
+
+<AccordionGroup>
+<Accordion title="ai_extract_rules full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="extract_rules full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="js_scenario full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentType` | `string \| null` | Yes | The content type ScrapingBee answered with. |
+| `json` | `any` | No | The JSON body: the json_response envelope, extracted data or a JSON page. |
+| `text` | `string` | No | The body as text: HTML, Markdown or plain text. |
+| `file` | `object` | No | A binary body (a screenshot or a downloaded file). |
+| `cost` | `number \| null` | Yes | API credits the call spent (the Spb-cost header). |
+| `initialStatusCode` | `number \| null` | Yes | The target page's own HTTP status (the Spb-initial-status-code header). |
+| `resolvedUrl` | `string \| null` | Yes | The URL the target ended on after redirects (the Spb-resolved-url header). |
+| `autoCost` | `number \| null` | Yes | Credits Auto-Mode charged (the Spb-auto-cost header); null unless mode=auto. |
+| `requestId` | `string \| null` | Yes | ScrapingBee's id for this request (the Spb-request-id header); quote it to support. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+{
+  contentBase64?: string,
+  text?: string,
+  contentType: string,
+  byteLength: number,
+  filename?: string,
+  contentOmitted?: not_requested | over_limit,
+  fileId?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### put
+
+`web.put`
+
+Send a PUT request to a web page through ScrapingBee, forwarding the body to the target.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.scrapingbee.api.web.put({ url: 'https://httpbin.org/anything', render_js: false, data: 'KEY_1=VALUE_1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string` | Yes | The URL of the page you want to scrape |
+| `add_html` | `boolean` | No | Also return the original page HTML alongside a transformed response |
+| `ai_extract_rules` | `object` | No | Data extraction from description using AI. Pass an object; it is sent as a JSON string, as the API requires. |
+| `ai_query` | `string` | No | The information you want to extract from the webpage using AI |
+| `ai_selector` | `string` | No | CSS selector to focus the AI extraction on a specific part of the page |
+| `block_ads` | `boolean` | No | Block ads on the page you want to scrape |
+| `block_resources` | `boolean` | No | Block images and CSS on the page you want to scrape |
+| `cookies` | `string` | No | Pass custom cookies to the webpage you want to scrape |
+| `country_code` | `string` | No | Premium proxy geolocation |
+| `device` | `desktop \| mobile` | No | Control the device the request will be sent from |
+| `extract_rules` | `object` | No | Data extraction from CSS selectors. Pass an object; it is sent as a JSON string, as the API requires. |
+| `forward_headers` | `boolean` | No | Forward particular headers to the webpage, as well as other headers generated by ScrapingBee |
+| `forward_headers_pure` | `boolean` | No | Forward only particular headers to the webpage, and nothing else |
+| `js_scenario` | `object` | No | JavaScript scenario to execute. Pass an object; it is sent as a JSON string, as the API requires. |
+| `json_response` | `boolean` | No | Wrap response in JSON |
+| `own_proxy` | `string` | No | Allows you to use ScrapingBee with your own proxy provider |
+| `premium_proxy` | `boolean` | No | Use premium proxies to bypass difficult to scrape websites |
+| `render_js` | `boolean` | No | Render the JavaScript on the page with a headless browser |
+| `return_page_markdown` | `boolean` | No | Return the page content in markdown format |
+| `return_page_source` | `boolean` | No | Return the original HTML before the JavaScript rendering |
+| `return_page_text` | `boolean` | No | Return the text content of the page you want to scrape |
+| `scraping_config` | `string` | No | Use a pre-saved request configuration on your reques |
+| `screenshot` | `boolean` | No | Return a screenshot of the page you want to scrape |
+| `screenshot_full_page` | `boolean` | No | Return a screenshot of the full page you want to scrape |
+| `screenshot_selector` | `string` | No | Return a screenshot of a particular area of the page, targeted by a CSS selector |
+| `session_id` | `number` | No | Route multiple API requests through the same IP address |
+| `stealth_proxy` | `boolean` | No | Use special stealth proxy pool |
+| `tag` | `string` | No | A custom identifier to label requests, returned with the response headers. |
+| `timeout` | `number` | No | Timeout for your requests |
+| `wait` | `number` | No | Additional time in ms for JavaScript to render |
+| `wait_browser` | `domcontentloaded \| load \| networkidle0 \| networkidle2` | No | Wait until certain browser conditions are met before returning the response |
+| `wait_for` | `string` | No | CSS / XPath selector to wait for in the DOM |
+| `window_height` | `number` | No | Height, in pixel, of the viewport used to render the page you want to scrape |
+| `window_width` | `number` | No | Width, in pixel, of the viewport used to render the page you want to scrape |
+| `headers` | `Record<string, string>` | No | Headers to forward to the target page. Each is sent with the Spb- prefix the API expects; forward_headers is set to true unless forward_headers_pure is. |
+| `data` | `string` | No | The request body to forward to the target page. |
+| `content_type` | `string` | No | Content type of the forwarded body. Defaults to application/x-www-form-urlencoded. |
+
+<AccordionGroup>
+<Accordion title="ai_extract_rules full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="extract_rules full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="js_scenario full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentType` | `string \| null` | Yes | The content type ScrapingBee answered with. |
+| `json` | `any` | No | The JSON body: the json_response envelope, extracted data or a JSON page. |
+| `text` | `string` | No | The body as text: HTML, Markdown or plain text. |
+| `file` | `object` | No | A binary body (a screenshot or a downloaded file). |
+| `cost` | `number \| null` | Yes | API credits the call spent (the Spb-cost header). |
+| `initialStatusCode` | `number \| null` | Yes | The target page's own HTTP status (the Spb-initial-status-code header). |
+| `resolvedUrl` | `string \| null` | Yes | The URL the target ended on after redirects (the Spb-resolved-url header). |
+| `autoCost` | `number \| null` | Yes | Credits Auto-Mode charged (the Spb-auto-cost header); null unless mode=auto. |
+| `requestId` | `string \| null` | Yes | ScrapingBee's id for this request (the Spb-request-id header); quote it to support. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+{
+  contentBase64?: string,
+  text?: string,
+  contentType: string,
+  byteLength: number,
+  filename?: string,
+  contentOmitted?: not_requested | over_limit,
+  fileId?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### scrape
+
+`web.scrape`
+
+Fetch a web page through ScrapingBee with optional JavaScript rendering, proxies, screenshots and data extraction.
+
+**Risk:** `read`
+
+```ts
+await corsair.scrapingbee.api.web.scrape({ url: 'https://www.scrapingbee.com/', render_js: false });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string` | Yes | The URL of the page you want to scrape |
+| `add_html` | `boolean` | No | Also return the original page HTML alongside a transformed response |
+| `ai_extract_rules` | `object` | No | Data extraction from description using AI. Pass an object; it is sent as a JSON string, as the API requires. |
+| `ai_query` | `string` | No | The information you want to extract from the webpage using AI |
+| `ai_selector` | `string` | No | CSS selector to focus the AI extraction on a specific part of the page |
+| `block_ads` | `boolean` | No | Block ads on the page you want to scrape |
+| `block_resources` | `boolean` | No | Block images and CSS on the page you want to scrape |
+| `cookies` | `string` | No | Pass custom cookies to the webpage you want to scrape |
+| `country_code` | `string` | No | Premium proxy geolocation |
+| `device` | `desktop \| mobile` | No | Control the device the request will be sent from |
+| `extract_rules` | `object` | No | Data extraction from CSS selectors. Pass an object; it is sent as a JSON string, as the API requires. |
+| `forward_headers` | `boolean` | No | Forward particular headers to the webpage, as well as other headers generated by ScrapingBee |
+| `forward_headers_pure` | `boolean` | No | Forward only particular headers to the webpage, and nothing else |
+| `js_scenario` | `object` | No | JavaScript scenario to execute. Pass an object; it is sent as a JSON string, as the API requires. |
+| `json_response` | `boolean` | No | Wrap response in JSON |
+| `max_cost` | `number` | No | Cap the credit cost Auto-Mode is allowed to reach. Requires mode=auto |
+| `mode` | `auto` | No | Let ScrapingBee pick the cheapest configuration that succeeds. Only value is auto |
+| `own_proxy` | `string` | No | Allows you to use ScrapingBee with your own proxy provider |
+| `premium_proxy` | `boolean` | No | Use premium proxies to bypass difficult to scrape websites |
+| `render_js` | `boolean` | No | Render the JavaScript on the page with a headless browser |
+| `return_page_markdown` | `boolean` | No | Return the page content in markdown format |
+| `return_page_source` | `boolean` | No | Return the original HTML before the JavaScript rendering |
+| `return_page_text` | `boolean` | No | Return the text content of the page you want to scrape |
+| `scraping_config` | `string` | No | Use a pre-saved request configuration on your reques |
+| `screenshot` | `boolean` | No | Return a screenshot of the page you want to scrape |
+| `screenshot_full_page` | `boolean` | No | Return a screenshot of the full page you want to scrape |
+| `screenshot_selector` | `string` | No | Return a screenshot of a particular area of the page, targeted by a CSS selector |
+| `session_id` | `number` | No | Route multiple API requests through the same IP address |
+| `stealth_proxy` | `boolean` | No | Use special stealth proxy pool |
+| `tag` | `string` | No | A custom identifier to label requests, returned with the response headers. |
+| `timeout` | `number` | No | Timeout for your requests |
+| `wait` | `number` | No | Additional time in ms for JavaScript to render |
+| `wait_browser` | `domcontentloaded \| load \| networkidle0 \| networkidle2` | No | Wait until certain browser conditions are met before returning the response |
+| `wait_for` | `string` | No | CSS / XPath selector to wait for in the DOM |
+| `window_height` | `number` | No | Height, in pixel, of the viewport used to render the page you want to scrape |
+| `window_width` | `number` | No | Width, in pixel, of the viewport used to render the page you want to scrape |
+| `headers` | `Record<string, string>` | No | Headers to forward to the target page. Each is sent with the Spb- prefix the API expects; forward_headers is set to true unless forward_headers_pure is. |
+
+<AccordionGroup>
+<Accordion title="ai_extract_rules full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="extract_rules full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="js_scenario full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentType` | `string \| null` | Yes | The content type ScrapingBee answered with. |
+| `json` | `any` | No | The JSON body: the json_response envelope, extracted data or a JSON page. |
+| `text` | `string` | No | The body as text: HTML, Markdown or plain text. |
+| `file` | `object` | No | A binary body (a screenshot or a downloaded file). |
+| `cost` | `number \| null` | Yes | API credits the call spent (the Spb-cost header). |
+| `initialStatusCode` | `number \| null` | Yes | The target page's own HTTP status (the Spb-initial-status-code header). |
+| `resolvedUrl` | `string \| null` | Yes | The URL the target ended on after redirects (the Spb-resolved-url header). |
+| `autoCost` | `number \| null` | Yes | Credits Auto-Mode charged (the Spb-auto-cost header); null unless mode=auto. |
+| `requestId` | `string \| null` | Yes | ScrapingBee's id for this request (the Spb-request-id header); quote it to support. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+{
+  contentBase64?: string,
+  text?: string,
+  contentType: string,
+  byteLength: number,
+  filename?: string,
+  contentOmitted?: not_requested | over_limit,
+  fileId?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Youtube
+
+### getMetadata
+
+`youtube.getMetadata`
+
+Get metadata for one YouTube video.
+
+**Risk:** `read`
+
+```ts
+await corsair.scrapingbee.api.youtube.getMetadata({ video_id: 'rfscVS0vtbw' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `video_id` | `string` | Yes | YouTube video identifier |
+| `tag` | `string` | No | A custom identifier to label requests, returned with the response headers. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `age_limit` | `any \| null` | No | — |
+| `categories` | `any[] \| null` | No | — |
+| `channel_id` | `any \| null` | No | — |
+| `channel_url` | `any \| null` | No | — |
+| `comment_count` | `any \| null` | No | — |
+| `description` | `any \| null` | No | — |
+| `duration` | `any \| null` | No | — |
+| `formats` | `object[] \| null` | No | — |
+| `is_live` | `any \| null` | No | — |
+| `like_count` | `any \| null` | No | — |
+| `tags` | `any[] \| null` | No | — |
+| `thumbnails` | `object[] \| null` | No | — |
+| `title` | `any \| null` | No | — |
+| `upload_date` | `any \| null` | No | — |
+| `uploader` | `any \| null` | No | — |
+| `uploader_id` | `any \| null` | No | — |
+| `uploader_url` | `any \| null` | No | — |
+| `video_id` | `any \| null` | No | — |
+| `view_count` | `any \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="formats full type">
+
+```text
+{
+  acodec?: any | null,
+  ext?: any | null,
+  format_id?: any | null,
+  format_note?: any | null,
+  fps?: any | null,
+  resolution?: any | null,
+  url?: any | null,
+  vcodec?: any | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="thumbnails full type">
+
+```text
+{
+  height?: any | null,
+  url?: any | null,
+  width?: any | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getSubtitles
+
+`youtube.getSubtitles`
+
+Get the subtitles of one YouTube video.
+
+**Risk:** `read`
+
+```ts
+await corsair.scrapingbee.api.youtube.getSubtitles({ video_id: 'rfscVS0vtbw', language: 'en' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `video_id` | `string` | Yes | YouTube video identifier |
+| `language` | `string` | No | Subtitle language (ISO code) |
+| `subtitle_origin` | `auto_generated \| uploader_provided` | No | Choose auto-generated or uploader-provided subtitles |
+| `tag` | `string` | No | A custom identifier to label requests, returned with the response headers. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subtitles` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="subtitles full type">
+
+```text
+{
+  auto_generated?: Record<string, any> | null,
+  uploader_provided?: Record<string, any> | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### search
+
+`youtube.search`
+
+Search YouTube videos, channels, playlists and movies.
+
+**Risk:** `read`
+
+```ts
+await corsair.scrapingbee.api.youtube.search({ search: 'python tutorial', type: 'video' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `360` | `boolean` | No | Return only 360-degree videos |
+| `search` | `string` | Yes | The search terms for Youtube search |
+| `3d` | `boolean` | No | Return only 3D videos |
+| `4k` | `boolean` | No | Return only 4K videos |
+| `creative_commons` | `boolean` | No | Return only videos with Creative Commons license |
+| `duration` | `<4 \| 4-20 \| >20` | No | Filter by video duration (minutes) |
+| `hd` | `boolean` | No | Return only HD videos |
+| `hdr` | `boolean` | No | Return only HDR videos |
+| `live` | `boolean` | No | Return only live streams |
+| `location` | `boolean` | No | Return only videos with location metadata |
+| `purchased` | `boolean` | No | Return only purchased content |
+| `sort_by` | `rating \| relevance \| view_count \| upload_date` | No | Sorting method for results |
+| `subtitles` | `boolean` | No | Only videos with subtitles/closed captions |
+| `tag` | `string` | No | A custom identifier to label requests, returned with the response headers. |
+| `type` | `video \| channel \| playlist \| movie` | No | Result type to return |
+| `upload_date` | `today \| last_hour \| this_week \| this_month \| this_year` | No | Filter resulting by upload date |
+| `vr180` | `boolean` | No | Only VR180 videos |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[] \| null` | No | — |
+| `search` | `any \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  avatar?: any | null,
+  channelThumbnailSupportedRenderers?: any | null,
+  detailedMetadataSnippets?: any | null,
+  expandableMetadata?: any | null,
+  inlinePlaybackEndpoint?: any | null,
+  lengthText?: any | null,
+  longBylineText?: any | null,
+  menu?: any | null,
+  navigationEndpoint?: any | null,
+  ownerBadges?: any | null,
+  ownerText?: any | null,
+  publishedTimeText?: any | null,
+  richThumbnail?: any | null,
+  searchVideoResultEntityKey?: any | null,
+  shortBylineText?: any | null,
+  shortViewCountText?: any | null,
+  showActionMenu?: any | null,
+  thumbnail?: any | null,
+  thumbnailOverlays?: any | null,
+  title?: any | null,
+  trackingParams?: any | null,
+  videoId?: any | null,
+  viewCountText?: any | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

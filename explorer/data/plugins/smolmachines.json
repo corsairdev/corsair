@@ -1,0 +1,801 @@
+{
+  "id": "smolmachines",
+  "displayName": "SmolMachines",
+  "description": "Monitor Smol Machines cloud usage, machines, jobs, sessions and portable checkpoints.",
+  "npmPackageName": "@corsair-dev/smolmachines",
+  "authTypes": ["api_key"],
+  "counts": {
+    "api": 15,
+    "webhooks": 0,
+    "db": 0
+  },
+  "category": "cloud",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature"]
+    }
+  ],
+  "api": [
+    {
+      "path": "smolmachines.api.account.get",
+      "shortPath": "account.get",
+      "description": "Check the account plan, resource limits and current costs.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "budgetRemainingMicros",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "effectiveMaxConcurrentMachines",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "effectiveMaxCpus",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "effectiveMaxDiskGb",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "effectiveMaxMachines",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "effectiveMaxMemoryMb",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "lowBalanceThresholdMicros",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "monthlyBudgetMicros",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "pendingPlanId",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "periodCost",
+            "optional": false,
+            "type": "{ amountDueMicros?: number | null, baseMicros?: number | null, cpuMicros: number, creditAppliedMicros?: number | null, diskMicros?: number | null, egressMicros?: number | null, execMicros: number, freeCreditMicros?: number | null, memoryMicros: number, monthlyFeeMicros?: number | null, totalMicros: number, volumeDiscountMicros?: number | null }"
+          },
+          {
+            "key": "periodUsage",
+            "optional": false,
+            "type": "{ consumedFrom?: string | null, consumedTo?: string | null, cpuHours: number, diskGbHours: number, egressGb: number, from: string, machineCount: number, memoryGbHours: number, tenantId: string, to: string, totalUptimeSeconds: number }"
+          },
+          {
+            "key": "plan",
+            "optional": true,
+            "type": "{ allowAlwaysOn: boolean, budgetPolicy: string, createdAt: string, freeCreditMicros?: number | null, id: string, isDefault: boolean, maxConcurrentMachines: number, maxCpus: number, maxDiskGb?: number | null, maxEgressGb?: number | null, maxGroups: number, maxMachines: number, maxMemoryMb: number, monthlyBudgetMicros?: number | null, monthlyFeeMicros: number, name: string, rateBaseHourMicros?: number | null, rateCpuHourMicros: number, rateDiskGbHourMicros?: number | null, rateEgressGbMicros?: number | null, rateExecMicros: number, rateMemoryGbHourMicros: number, selfServe?: boolean | null, subOrganizations?: boolean | null } | null | null"
+          },
+          {
+            "key": "prepaidCreditMicros",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "runningMachines",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "subOrganizationSpendMicros",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "tenantId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "smolmachines.api.account.plans",
+      "shortPath": "account.plans",
+      "description": "Compare available plans without changing the subscription.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "available",
+            "optional": false,
+            "type": "{ allowAlwaysOn: boolean, budgetPolicy: string, createdAt: string, freeCreditMicros?: number | null, id: string, isDefault: boolean, maxConcurrentMachines: number, maxCpus: number, maxDiskGb?: number | null, maxEgressGb?: number | null, maxGroups: number, maxMachines: number, maxMemoryMb: number, monthlyBudgetMicros?: number | null, monthlyFeeMicros: number, name: string, rateBaseHourMicros?: number | null, rateCpuHourMicros: number, rateDiskGbHourMicros?: number | null, rateEgressGbMicros?: number | null, rateExecMicros: number, rateMemoryGbHourMicros: number, selfServe?: boolean | null, subOrganizations?: boolean | null }[]"
+          },
+          {
+            "key": "current",
+            "optional": true,
+            "type": "{ allowAlwaysOn: boolean, budgetPolicy: string, createdAt: string, freeCreditMicros?: number | null, id: string, isDefault: boolean, maxConcurrentMachines: number, maxCpus: number, maxDiskGb?: number | null, maxEgressGb?: number | null, maxGroups: number, maxMachines: number, maxMemoryMb: number, monthlyBudgetMicros?: number | null, monthlyFeeMicros: number, name: string, rateBaseHourMicros?: number | null, rateCpuHourMicros: number, rateDiskGbHourMicros?: number | null, rateEgressGbMicros?: number | null, rateExecMicros: number, rateMemoryGbHourMicros: number, selfServe?: boolean | null, subOrganizations?: boolean | null } | null | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "smolmachines.api.account.usage",
+      "shortPath": "account.usage",
+      "description": "Read resource totals for the current usage period.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "consumedFrom",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "consumedTo",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "cpuHours",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "diskGbHours",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "egressGb",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "from",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "machineCount",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "memoryGbHours",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "tenantId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "to",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "totalUptimeSeconds",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "smolmachines.api.checkpoints.get",
+      "shortPath": "checkpoints.get",
+      "description": "Check one portable checkpoint without returning its download link.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "arch",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "createdAt",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "engineVersion",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "machineDeleted",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "machineId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "sizeBytes",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "smolmachines.api.checkpoints.list",
+      "shortPath": "checkpoints.list",
+      "description": "List portable checkpoint metadata.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ arch: string, createdAt: string, engineVersion?: string | null, id: string, machineDeleted?: boolean | null, machineId: string, sizeBytes: number, status: string }[]"
+      }
+    },
+    {
+      "path": "smolmachines.api.checkpoints.restoreStatus",
+      "shortPath": "checkpoints.restoreStatus",
+      "description": "Check the machine assigned to a restore request.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "request_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "checkpointId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "machineId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "pausedCheckpointId",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "pendingCheckpointId",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "requestId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "smolmachines.api.jobs.get",
+      "shortPath": "jobs.get",
+      "description": "Check the latest state and exit code of a job.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "job_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "createdAt",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "exitCode",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "finishedAt",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "machineId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "state",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "stderrBytes",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "stdoutBytes",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "smolmachines.api.jobs.list",
+      "shortPath": "jobs.list",
+      "description": "List job states on a machine.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "jobs",
+            "optional": false,
+            "type": "{ createdAt: string, exitCode?: number | null, finishedAt?: string | null, id: string, machineId: string, state: string, stderrBytes?: number | null, stdoutBytes?: number | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "smolmachines.api.machines.checkpoints",
+      "shortPath": "machines.checkpoints",
+      "description": "List checkpoints for one machine.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ arch: string, createdAt: string, engineVersion?: string | null, id: string, machineDeleted?: boolean | null, machineId: string, sizeBytes: number, status: string }[]"
+      }
+    },
+    {
+      "path": "smolmachines.api.machines.deletion",
+      "shortPath": "machines.deletion",
+      "description": "Check whether a previous deletion has completed.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "executionGone",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "machineId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "smolmachines.api.machines.get",
+      "shortPath": "machines.get",
+      "description": "Check the status and resources of a single machine.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "arch",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "autoStopSeconds",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "branchGeneration",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "branchable",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "createdAt",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "diskChainDepth",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "ephemeral",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "forkGeneration",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "forkable",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "idleAction",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "lastActivityAt",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "nodeHeadroomMib",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "parentMachineId",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "ready",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "readyAt",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "resources",
+            "optional": false,
+            "type": "{ cpus?: number | null, diskDurability?: string | null | null, diskGb?: number | null, memoryMb?: number | null }"
+          },
+          {
+            "key": "rootBranchId",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "rootCheckpointId",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "state",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "ttlSeconds",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "updatedAt",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "smolmachines.api.machines.list",
+      "shortPath": "machines.list",
+      "description": "List machines by name or matching labels.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "label",
+            "optional": true,
+            "type": "string[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ arch?: string | null, autoStopSeconds?: number | null, branchGeneration?: number | null, branchable?: boolean | null, createdAt: string, diskChainDepth?: number | null, ephemeral: boolean, forkGeneration?: number | null, forkable?: boolean | null, id: string, idleAction?: string | null, lastActivityAt?: string | null, name?: string | null, nodeHeadroomMib?: number | null, parentMachineId?: string | null, ready?: boolean | null, readyAt?: string | null, resources: { cpus?: number | null, diskDurability?: string | null | null, diskGb?: number | null, memoryMb?: number | null }, rootBranchId?: string | null, rootCheckpointId?: string | null, state: string, ttlSeconds?: number | null, updatedAt: string }[]"
+      }
+    },
+    {
+      "path": "smolmachines.api.machines.metrics",
+      "shortPath": "machines.metrics",
+      "description": "Read a current CPU and memory snapshot.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "at",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "cpuLimitMillicpus",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "cpuMillis",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "diskGb",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "diskUsedMb",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "egressBytes",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "machineId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "memoryLimitMb",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "memoryMb",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "pressure",
+            "optional": true,
+            "type": "{ cpu: { fullAvg10: number, fullAvg60: number, someAvg10: number, someAvg60: number }, io: { fullAvg10: number, fullAvg60: number, someAvg10: number, someAvg60: number }, memory: { fullAvg10: number, fullAvg60: number, someAvg10: number, someAvg60: number } } | null | null"
+          },
+          {
+            "key": "rssMb",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "state",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "vcpus",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "smolmachines.api.machines.sessions",
+      "shortPath": "machines.sessions",
+      "description": "List session identifiers and statuses without environment data.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ createdAt: string, id: string, lastExecAt?: string | null, machineId: string, status: string }[]"
+      }
+    },
+    {
+      "path": "smolmachines.api.machines.usage",
+      "shortPath": "machines.usage",
+      "description": "Read a machine’s metered usage and cost.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "cost",
+            "optional": false,
+            "type": "{ amountDueMicros?: number | null, baseMicros?: number | null, cpuMicros: number, creditAppliedMicros?: number | null, diskMicros?: number | null, egressMicros?: number | null, execMicros: number, freeCreditMicros?: number | null, memoryMicros: number, monthlyFeeMicros?: number | null, totalMicros: number, volumeDiscountMicros?: number | null }"
+          },
+          {
+            "key": "from",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "machineId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "to",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "usage",
+            "optional": false,
+            "type": "{ consumedFrom?: string | null, consumedTo?: string | null, cpuHours: number, diskGbHours: number, egressGb: number, from: string, machineCount: number, memoryGbHours: number, tenantId: string, to: string, totalUptimeSeconds: number }"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}

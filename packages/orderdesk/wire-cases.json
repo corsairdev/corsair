@@ -1,0 +1,504 @@
+[
+  {
+    "id": "store.verify",
+    "args": {},
+    "method": "GET",
+    "path": "/test",
+    "body": null,
+    "response": {
+      "status": "success",
+      "current_date_time": "2026-01-01 12:00:00"
+    },
+    "status": 200,
+    "risk": "read",
+    "desc": "Verify the connection and get the current server time."
+  },
+  {
+    "id": "store.get",
+    "args": {},
+    "method": "GET",
+    "path": "/store",
+    "body": null,
+    "response": {
+      "status": "success",
+      "store": {
+        "id": "123",
+        "name": "Example Store",
+        "folders": {
+          "5": "New"
+        }
+      }
+    },
+    "status": 200,
+    "risk": "read",
+    "desc": "Read store identity and folder IDs."
+  },
+  {
+    "id": "orders.list",
+    "args": {
+      "limit": 25,
+      "offset": 0,
+      "source_id": "INV-51"
+    },
+    "method": "GET",
+    "path": "/orders?limit=25&offset=0&source_id=INV-51",
+    "body": null,
+    "response": {
+      "status": "success",
+      "total_records": 1,
+      "records_returned": 1,
+      "offset": 0,
+      "orders": [
+        {
+          "id": "123",
+          "source_id": "INV-51"
+        }
+      ]
+    },
+    "status": 200,
+    "risk": "read",
+    "desc": "Search orders by folder or external source."
+  },
+  {
+    "id": "orders.get",
+    "args": {
+      "orderId": 123
+    },
+    "method": "GET",
+    "path": "/orders/123",
+    "body": null,
+    "response": {
+      "status": "success",
+      "order": {
+        "id": "123",
+        "source_id": "INV-51"
+      }
+    },
+    "status": 200,
+    "risk": "read",
+    "desc": "Read an order by internal ID."
+  },
+  {
+    "id": "orders.create",
+    "args": {
+      "body": {
+        "source_id": "INV-51",
+        "source_name": "Storefront",
+        "order_items": [
+          {
+            "name": "Mug",
+            "code": "MUG",
+            "quantity": 1,
+            "price": 12
+          }
+        ],
+        "shipping": {
+          "first_name": "Alex",
+          "last_name": "Example",
+          "address1": "101 Example St",
+          "city": "New York",
+          "state": "NY",
+          "postal_code": "10001",
+          "country": "US"
+        }
+      }
+    },
+    "method": "POST",
+    "path": "/orders",
+    "body": {
+      "source_id": "INV-51",
+      "source_name": "Storefront",
+      "order_items": [
+        {
+          "name": "Mug",
+          "code": "MUG",
+          "quantity": 1,
+          "price": 12
+        }
+      ],
+      "shipping": {
+        "first_name": "Alex",
+        "last_name": "Example",
+        "address1": "101 Example St",
+        "city": "New York",
+        "state": "NY",
+        "postal_code": "10001",
+        "country": "US"
+      }
+    },
+    "response": {
+      "status": "success",
+      "order": {
+        "id": "123",
+        "source_id": "INV-51"
+      }
+    },
+    "status": 201,
+    "risk": "destructive",
+    "desc": "Create an order with shipping details. This may incur order fees and trigger fulfillment."
+  },
+  {
+    "id": "orders.addHistory",
+    "args": {
+      "orderId": 123,
+      "body": {
+        "note": "Packed for pickup"
+      }
+    },
+    "method": "POST",
+    "path": "/orders/123/order-history",
+    "body": {
+      "note": "Packed for pickup"
+    },
+    "response": {
+      "status": "success",
+      "order": {
+        "id": "123",
+        "source_id": "INV-51"
+      }
+    },
+    "status": 201,
+    "risk": "destructive",
+    "desc": "Append a permanent note to the order history."
+  },
+  {
+    "id": "orders.move",
+    "args": {
+      "body": {
+        "order_id_list": [123],
+        "destination_folder_id": 7
+      }
+    },
+    "method": "POST",
+    "path": "/move-orders",
+    "body": {
+      "order_id_list": [123],
+      "destination_folder_id": 7
+    },
+    "response": {
+      "status": "success",
+      "results": [
+        {
+          "order_id": 123,
+          "original_folder_id": 5
+        }
+      ]
+    },
+    "status": 200,
+    "risk": "destructive",
+    "desc": "Move orders to a folder and trigger its rules."
+  },
+  {
+    "id": "orders.delete",
+    "args": {
+      "orderId": 123
+    },
+    "method": "DELETE",
+    "path": "/orders/123",
+    "body": null,
+    "response": {
+      "status": "success"
+    },
+    "status": 200,
+    "risk": "destructive",
+    "desc": "Delete an order."
+  },
+  {
+    "id": "items.list",
+    "args": {
+      "orderId": 123
+    },
+    "method": "GET",
+    "path": "/orders/123/order-items",
+    "body": null,
+    "response": {
+      "status": "success",
+      "total_records": 1,
+      "order_items": [
+        {
+          "id": 51,
+          "name": "Mug",
+          "code": "MUG",
+          "quantity": 1,
+          "price": 12
+        }
+      ]
+    },
+    "status": 200,
+    "risk": "read",
+    "desc": "List items for an order."
+  },
+  {
+    "id": "items.get",
+    "args": {
+      "orderId": 123,
+      "id": 51
+    },
+    "method": "GET",
+    "path": "/orders/123/order-items/51",
+    "body": null,
+    "response": {
+      "status": "success",
+      "order_item": {
+        "id": 51,
+        "name": "Mug",
+        "code": "MUG",
+        "quantity": 1,
+        "price": 12
+      }
+    },
+    "status": 200,
+    "risk": "read",
+    "desc": "Get one item for an order."
+  },
+  {
+    "id": "items.create",
+    "args": {
+      "orderId": 123,
+      "body": {
+        "name": "Mug",
+        "code": "MUG",
+        "quantity": 1,
+        "price": 12
+      }
+    },
+    "method": "POST",
+    "path": "/orders/123/order-items",
+    "body": {
+      "name": "Mug",
+      "code": "MUG",
+      "quantity": 1,
+      "price": 12
+    },
+    "response": {
+      "status": "success"
+    },
+    "status": 200,
+    "risk": "destructive",
+    "desc": "Add an order item and recalculate totals."
+  },
+  {
+    "id": "items.delete",
+    "args": {
+      "orderId": 123,
+      "id": 51
+    },
+    "method": "DELETE",
+    "path": "/orders/123/order-items/51",
+    "body": null,
+    "response": {
+      "status": "success"
+    },
+    "status": 200,
+    "risk": "destructive",
+    "desc": "Delete a recorded item from the order."
+  },
+  {
+    "id": "shipments.list",
+    "args": {
+      "orderId": 123
+    },
+    "method": "GET",
+    "path": "/orders/123/shipments",
+    "body": null,
+    "response": {
+      "status": "success",
+      "total_records": 1,
+      "shipments": [
+        {
+          "id": 51,
+          "carrier_code": "UPS",
+          "tracking_number": "1Z999AA10123456784"
+        }
+      ]
+    },
+    "status": 200,
+    "risk": "read",
+    "desc": "List shipments for an order."
+  },
+  {
+    "id": "shipments.get",
+    "args": {
+      "orderId": 123,
+      "id": 51
+    },
+    "method": "GET",
+    "path": "/orders/123/shipments/51",
+    "body": null,
+    "response": {
+      "status": "success",
+      "shipment": {
+        "id": 51,
+        "carrier_code": "UPS",
+        "tracking_number": "1Z999AA10123456784"
+      }
+    },
+    "status": 200,
+    "risk": "read",
+    "desc": "Get one parcel for an order."
+  },
+  {
+    "id": "shipments.create",
+    "args": {
+      "orderId": 123,
+      "body": {
+        "carrier_code": "UPS",
+        "tracking_number": "1Z999AA10123456784"
+      }
+    },
+    "method": "POST",
+    "path": "/orders/123/shipments",
+    "body": {
+      "carrier_code": "UPS",
+      "tracking_number": "1Z999AA10123456784"
+    },
+    "response": {
+      "status": "success"
+    },
+    "status": 200,
+    "risk": "destructive",
+    "desc": "Record a shipment. This may trigger notifications."
+  },
+  {
+    "id": "shipments.delete",
+    "args": {
+      "orderId": 123,
+      "id": 51
+    },
+    "method": "DELETE",
+    "path": "/orders/123/shipments/51",
+    "body": null,
+    "response": {
+      "status": "success"
+    },
+    "status": 200,
+    "risk": "destructive",
+    "desc": "Delete a recorded parcel from the order."
+  },
+  {
+    "id": "shipments.batch",
+    "args": {
+      "body": [
+        {
+          "order_id": 123,
+          "carrier_code": "UPS",
+          "tracking_number": "1Z999AA10123456784"
+        }
+      ]
+    },
+    "method": "POST",
+    "path": "/batch-shipments",
+    "body": [
+      {
+        "order_id": 123,
+        "carrier_code": "UPS",
+        "tracking_number": "1Z999AA10123456784"
+      }
+    ],
+    "response": {
+      "status": "success",
+      "results": [
+        {
+          "order_id": 123,
+          "status": "success"
+        }
+      ]
+    },
+    "status": 200,
+    "risk": "destructive",
+    "desc": "Record multiple shipments and potentially trigger notifications. Inspect each result."
+  },
+  {
+    "id": "inventory.list",
+    "args": {
+      "limit": 20,
+      "offset": 0,
+      "code": "MUG"
+    },
+    "method": "GET",
+    "path": "/inventory-items?limit=20&offset=0&code=MUG",
+    "body": null,
+    "response": {
+      "status": "success",
+      "total_records": 1,
+      "records_returned": 1,
+      "offset": 0,
+      "inventory_items": [
+        {
+          "id": 31,
+          "name": "Mug",
+          "code": "MUG",
+          "stock": 24
+        }
+      ]
+    },
+    "status": 200,
+    "risk": "read",
+    "desc": "Search inventory by SKU, location or keyword."
+  },
+  {
+    "id": "inventory.get",
+    "args": {
+      "id": 31
+    },
+    "method": "GET",
+    "path": "/inventory-items/31",
+    "body": null,
+    "response": {
+      "status": "success",
+      "inventory_item": {
+        "id": 31,
+        "name": "Mug",
+        "code": "MUG",
+        "stock": 24
+      }
+    },
+    "status": 200,
+    "risk": "read",
+    "desc": "Get a single inventory record."
+  },
+  {
+    "id": "inventory.create",
+    "args": {
+      "body": {
+        "name": "Mug",
+        "code": "MUG",
+        "stock": 24
+      }
+    },
+    "method": "POST",
+    "path": "/inventory-items",
+    "body": {
+      "name": "Mug",
+      "code": "MUG",
+      "stock": 24
+    },
+    "response": {
+      "status": "success",
+      "inventory_item": {
+        "id": 31,
+        "name": "Mug",
+        "code": "MUG",
+        "stock": 24
+      }
+    },
+    "status": 200,
+    "risk": "write",
+    "desc": "Create a SKU in inventory."
+  },
+  {
+    "id": "inventory.delete",
+    "args": {
+      "id": 31
+    },
+    "method": "DELETE",
+    "path": "/inventory-items/31",
+    "body": null,
+    "response": {
+      "status": "success"
+    },
+    "status": 200,
+    "risk": "destructive",
+    "desc": "Delete an inventory record."
+  }
+]

@@ -1,0 +1,51 @@
+# Display copy for the generated docs and the catalog, plus one call
+# example per operation. Generated with the plugin from FullEnrich's OpenAPI spec;
+# docs-examples.test.ts parses every example with its input schema.
+displayName: FullEnrich
+domain: fullenrich.com
+description: "Find work emails, personal emails and mobile phones for contacts, look up who is behind an email, and search and look up people and companies through the FullEnrich API."
+recommendedAuth: api_key
+overviewNote: |
+  Enrichment and reverse email lookup are asynchronous: contacts.enrich and contacts.reverseLookup return an id, and the results come back from contacts.getEnrichment / contacts.getReverseLookup or a signed webhook (set the webhookUrl option). Credits are spent only on a result found: 1 for a work email, 3 for a personal email, 10 for a mobile phone, 1 for a reverse lookup and 0.25 for each person or company a search or lookup returns. These are the standard rates: custom plans can differ, and results already retrieved are not charged again. Enrichments, lookups and searches change no data in the account, so they are reads; creating, renaming or archiving a sub-account are writes; cancelling an enrichment is destructive (it stops the unfinished contacts for good), so cautious mode asks for approval and strict and readonly modes refuse it unless a permission override says otherwise.
+examples:
+  read:
+    path: account.getCredits
+    title: Check the credit balance
+    args: {}
+apiExamples:
+  account.getCredits:
+    args: {}
+  account.verifyKey:
+    args: {}
+  companies.lookup:
+    args: {"domain": "fullenrich.com"}
+  companies.search:
+    args: {"keywords": [{"value": "contact enrichment"}], "limit": 1}
+  contacts.cancelEnrichment:
+    args: {"enrichment_id": "2db5ea61-1752-42cf-8ea1-ab1da060cd0a"}
+  contacts.enrich:
+    args: {"name": "Corsair test", "data": [{"first_name": "Grégoire", "last_name": "Démogé", "domain": "fullenrich.com", "company_name": "FullEnrich", "linkedin_url": "https://www.linkedin.com/in/demoge/", "enrich_fields": ["contact.work_emails"]}]}
+  contacts.getEnrichment:
+    args: {"enrichment_id": "2db5ea61-1752-42cf-8ea1-ab1da060cd0a"}
+  contacts.getReverseLookup:
+    args: {"enrichment_id": "2db5ea61-1752-42cf-8ea1-ab1da060cd0a"}
+  contacts.reverseLookup:
+    args: {"name": "Corsair test", "data": [{"email": "john.snow@fullenrich.com"}]}
+  people.lookup:
+    args: {"person_professional_network_url": "https://www.linkedin.com/in/demoge/"}
+  people.search:
+    args: {"current_company_domains": [{"value": "fullenrich.com"}], "limit": 1}
+  subAccounts.create:
+    args: {"name": "Acme Europe"}
+  subAccounts.get:
+    args: {"sub_account_id": "70ff6a88-6291-417d-b6cd-04f1ca123470"}
+  subAccounts.list:
+    args: {"archived": false}
+  subAccounts.update:
+    args: {"sub_account_id": "70ff6a88-6291-417d-b6cd-04f1ca123470", "name": "Acme France"}
+apiNotes:
+  companies.lookup: "Pass at least one of `domain`, `professional_network_url` and `professional_network_id`."
+  companies.search: "`limit` is 1 to 100 and `offset` at most 10,000; past that, pass the previous page's `search_after`."
+  contacts.enrich: "Each contact needs `linkedin_url`, or `first_name` and `last_name` with `domain` or `company_name`. Without `silentFail`, any contact missing these fails the whole call before it is sent; with `silentFail: true` the call is sent and FullEnrich skips that contact. Results go to the `webhookUrl` and `contactWebhookUrl` plugin options, with `?tenantId=` added for any tenant but the default."
+  people.lookup: "Pass `person_professional_network_url` or `person_professional_network_id`, or `person_name` with one of `company_domain`, `company_professional_network_url` and `company_professional_network_id`."
+  people.search: "`limit` is 1 to 100 and `offset` at most 10,000; past that, pass the previous page's `search_after`."

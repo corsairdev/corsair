@@ -1,5 +1,17 @@
 import type { CorsairInternalConfig } from '../core';
+import {
+	clientCanRunAsOrThrow,
+	listAccountSummaries,
+} from '../core/account-lookup';
 import { getCorsairInternal } from '../core/utils/corsair-instance';
+import type {
+	WebhookSubscribeRequest,
+	WebhookSubscriptionHandle,
+} from '../core/webhooks';
+import {
+	getWebhookSubscription,
+	WebhookSubscribeError,
+} from '../core/webhooks';
 import { processConnectLinkDelivery } from '../hub/connect-link-delivery';
 import {
 	isConnectionsSyncRetryableError,
@@ -18,6 +30,7 @@ import { consumeDeliveryReplayKey } from '../hub/internal/delivery-replay-guard'
 import { processManagedOAuthDelivery } from '../hub/managed-oauth';
 import type { ServerDeliveryAckBody } from '../hub/signing/envelope';
 import { verifySignedTunnelDelivery } from '../hub/signing/envelope';
+import { sealJson } from '../hub/sync-payload';
 import { processOAuthCallback } from '../oauth';
 import { processWebhook } from '../webhooks';
 import {
@@ -52,6 +65,9 @@ export type TunnelAck = {
 	status: 'ok' | 'failed';
 	retryable?: boolean;
 	error?: string;
+	/** Typed refusal from webhook.subscribe / webhook.unsubscribe. */
+	code?: string;
+	scope?: string;
 	webhookResponse?: {
 		status?: number;
 		body?: unknown;
@@ -100,9 +116,163 @@ export type WebhookTunnelPayload = {
 	linkType?: string;
 	externalId?: string;
 	tenantId?: string;
+	/** The hub account (its account_ref) whose webhook address received this; the delivery runs as it alone. */
+	account?: { id: string };
 	/** Hub already verified the provider signature before signing this delivery. */
 	hubVerified?: boolean;
 };
+
+export type WebhookSubscribeTunnelPayload = {
+	plugin: string;
+	tenantId: string;
+	account: { id: string };
+	request: WebhookSubscribeRequest;
+};
+
+export type WebhookUnsubscribeTunnelPayload = {
+	plugin: string;
+	tenantId: string;
+	account: { id: string };
+	subscription: { vendorId: string; resource: string };
+};
+
+/**
+ * The plugin's subscribe/unsubscribe bound to exactly the account the envelope
+ * names, or the ack to return instead.
+ */
+async function subscriptionClientFor(
+	corsair: unknown,
+	payload: { plugin: string; tenantId: string; account?: { id: string } },
+	operation: 'subscribe' | 'unsubscribe',
+): Promise<{ client: WebhookSubscriptionHandle } | { ack: TunnelAck }> {
+	const ref = payload.account?.id;
+	if (!payload.plugin || !payload.tenantId || !ref) {
+		return noAccount('This delivery needs a plugin, tenant and account', false);
+	}
+	const internal = getCorsairInternal(corsair);
+	// Before the account: a plugin that can never subscribe must not get a retryable "no account".
+	const contract = internal.plugins.find(
+		(p) => p.id === payload.plugin,
+	)?.webhookContract;
+	if (!contract?.[operation]) {
+		return { ack: notSupported(payload.plugin) };
+	}
+	const multiTenant =
+		typeof (corsair as { withTenant?: unknown })?.withTenant === 'function';
+	const named = await namedAccount(
+		internal,
+		payload,
+		multiTenant ? payload.tenantId : 'default',
+	);
+	if ('ack' in named) return named;
+	const { accountId } = named;
+	if (!accountId) {
+		return noAccount('This client cannot verify the named account', false);
+	}
+	// Bound by the identity the hub named (ref), not the row: a reconnect can give the row to another identity.
+	let scoped = corsair as {
+		withTenant?: (
+			tenantId: string,
+			options?: { accounts?: Record<string, string | undefined> },
+		) => unknown;
+	};
+	if (multiTenant) {
+		scoped = scoped.withTenant!(payload.tenantId, {
+			accounts: { [payload.plugin]: ref },
+		}) as typeof scoped;
+	} else {
+		const can = await clientCanRunAsOrThrow(
+			scoped,
+			payload.plugin,
+			accountId,
+		).catch(() => null);
+		// A failed lookup is the database's trouble, not another account: try again.
+		if (can === null) {
+			return noAccount('Could not look up the account for this delivery', true);
+		}
+		if (!can) {
+			return noAccount(
+				'This client runs as another account; choosing one needs multiTenancy',
+				false,
+			);
+		}
+		// Held to the checked account: the client's own first account can change before the key is read.
+		const bound = internal.boundClient?.({ [payload.plugin]: ref });
+		if (!bound) {
+			return noAccount('This client cannot be held to one account', false);
+		}
+		scoped = bound as typeof scoped;
+	}
+	const client = getWebhookSubscription(
+		(scoped as unknown as Record<string, object | undefined>)[payload.plugin],
+	);
+	return client ? { client } : { ack: notSupported(payload.plugin) };
+}
+
+const notSupported = (plugin: string): TunnelAck => ({
+	status: 'failed',
+	retryable: false,
+	code: 'not_supported',
+	error: `${plugin} does not support webhook subscription`,
+});
+
+// `error` is whatever the plugin threw; only a WebhookSubscribeError carries a typed refusal.
+function subscribeFailure(error: unknown, fallback: string): TunnelAck {
+	if (error instanceof WebhookSubscribeError) {
+		return {
+			status: 'failed',
+			retryable: false,
+			error: error.message,
+			code: error.code,
+			...(error.scope ? { scope: error.scope } : {}),
+		};
+	}
+	return {
+		status: 'failed',
+		retryable: true,
+		error: error instanceof Error ? error.message : fallback,
+	};
+}
+
+async function handleWebhookSubscribeTunnel(
+	corsair: unknown,
+	payload: WebhookSubscribeTunnelPayload,
+	signingSecret: string,
+): Promise<TunnelAck> {
+	const bound = await subscriptionClientFor(corsair, payload, 'subscribe');
+	if ('ack' in bound) return bound.ack;
+	if (!bound.client.subscribe) return notSupported(payload.plugin);
+	try {
+		const subscription = await bound.client.subscribe(payload.request);
+		return {
+			status: 'ok',
+			webhookResponse: {
+				status: 200,
+				body: {
+					status: 'ok',
+					subscription: { encrypted: sealJson(subscription, signingSecret) },
+				} satisfies ServerDeliveryAckBody,
+			},
+		};
+	} catch (error) {
+		return subscribeFailure(error, 'Webhook subscribe failed');
+	}
+}
+
+async function handleWebhookUnsubscribeTunnel(
+	corsair: unknown,
+	payload: WebhookUnsubscribeTunnelPayload,
+): Promise<TunnelAck> {
+	const bound = await subscriptionClientFor(corsair, payload, 'unsubscribe');
+	if ('ack' in bound) return bound.ack;
+	if (!bound.client.unsubscribe) return notSupported(payload.plugin);
+	try {
+		await bound.client.unsubscribe(payload.subscription);
+		return { status: 'ok' };
+	} catch (error) {
+		return subscribeFailure(error, 'Webhook unsubscribe failed');
+	}
+}
 
 export type OAuthCallbackTunnelPayload = {
 	code: string;
@@ -143,6 +313,10 @@ export type AuthCredentialsTunnelPayload = {
 	plugin: string;
 	tenantId: string;
 	credentials: Record<string, string>;
+	/** Which of the tenant's accounts the key is for; absent = its only account. */
+	account?: { id: string; label?: string };
+	/** Every account the hub holds for the plugin and tenant, oldest first; sent with `account`. */
+	accounts?: { id: string; label?: string }[];
 };
 
 export type IntegrationCredentialsTunnelPayload = {
@@ -265,17 +439,63 @@ async function resolveWebhookTenantId(
 	return account ? { tenantId: account.tenant_id, accountId: account.id } : {};
 }
 
+const noAccount = (error: string, retryable: boolean): { ack: TunnelAck } => ({
+	ack: { status: 'failed', retryable, error },
+});
+
+/**
+ * The account a hub webhook address names (its account_ref), or the failure to
+ * ack instead: running as any other account would act on, and ack, someone
+ * else's event. `{}` when nothing is named, or with no database, where the SDK
+ * holds one account per plugin.
+ */
+async function namedAccount(
+	internal: CorsairInternalConfig,
+	payload: { plugin?: string; account?: { id: string } },
+	tenantId: string | undefined,
+): Promise<{ accountId?: string } | { ack: TunnelAck }> {
+	const ref = payload.account?.id;
+	if (!ref || !internal.database) return {};
+	if (!tenantId || !payload.plugin) {
+		return noAccount(
+			'This delivery names an account but no tenant or plugin',
+			false,
+		);
+	}
+	const accounts = await listAccountSummaries({
+		db: internal.database.db,
+		kek: internal.kek,
+		integrationName: payload.plugin,
+		tenantId,
+	}).catch(() => null);
+	if (!accounts) {
+		return noAccount('Could not look up the account for this delivery', true);
+	}
+	const accountId = accounts.find((a) => a.ref === ref)?.id;
+	// Retryable: the account's credentials may land after its first event, and an
+	// unreadable identity (readIdentity yields no ref) must not drop the event.
+	return accountId
+		? { accountId }
+		: noAccount(
+				`No ${payload.plugin} account for this address in this tenant`,
+				true,
+			);
+}
+
 async function handleWebhookTunnel(
 	corsair: unknown,
 	internal: CorsairInternalConfig,
 	payload: WebhookTunnelPayload,
 	envelopeVerified: boolean,
 ): Promise<TunnelAck> {
-	const { tenantId, accountId } = await resolveWebhookTenantId(
-		corsair,
-		internal,
-		payload,
-	);
+	const resolved = await resolveWebhookTenantId(corsair, internal, payload);
+	const { tenantId } = resolved;
+	// Only a signed envelope may choose the account.
+	const named = envelopeVerified
+		? await namedAccount(internal, payload, tenantId)
+		: {};
+	if ('ack' in named) return named.ack;
+	const accountId = named.accountId ?? resolved.accountId;
 	const query = {
 		...(payload.query ?? {}),
 		...(tenantId ? { tenantId } : {}),
@@ -294,6 +514,7 @@ async function handleWebhookTunnel(
 		{
 			plugin: payload.plugin,
 			accountId,
+			accountRequired: named.accountId !== undefined,
 			hubVerified: envelopeVerified && payload.hubVerified === true,
 		},
 	);
@@ -739,6 +960,28 @@ export async function processCorsair(
 				};
 			}
 			return handleConnectionsSyncTunnel(corsair, signingSecret);
+		}
+		case 'webhook.subscribe':
+		case 'webhook.unsubscribe': {
+			// The subscribe reply carries a vendor secret, so only a verified envelope and a sealing key will do.
+			const signingSecret = options.signingSecret?.trim();
+			if (!envelopeVerified || !signingSecret) {
+				return {
+					status: 'failed',
+					retryable: false,
+					error: `A signed tunnel is required for ${envelope.type}`,
+				};
+			}
+			return envelope.type === 'webhook.subscribe'
+				? handleWebhookSubscribeTunnel(
+						corsair,
+						envelope.payload as WebhookSubscribeTunnelPayload,
+						signingSecret,
+					)
+				: handleWebhookUnsubscribeTunnel(
+						corsair,
+						envelope.payload as WebhookUnsubscribeTunnelPayload,
+					);
 		}
 		case 'run':
 			if (!options.allowWorkflowExecution) {

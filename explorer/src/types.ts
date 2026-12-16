@@ -108,7 +108,12 @@ export type PluginSummary = {
 	deprecated?: true;
 	/** The plugin id to use instead of a deprecated one. */
 	replacedBy?: string;
+	/** One of {@link PluginCatalogIndex.categories}, from scripts/plugin-categories.json ("other" when it has none). */
+	category?: string;
 };
+
+/** A catalog category, in the order lists show them. */
+export type PluginCategory = { id: string; label: string };
 
 export type PluginEntry = PluginSummary & {
 	/** Auth field metadata — one entry per supported auth type. */
@@ -135,6 +140,8 @@ export type PluginCatalogIndex = {
 	corsairVersion: string;
 	/** Schema version for consumers that want to guard against breaking changes. */
 	catalogVersion: 2;
+	/** Every category a plugin can have, in display order (scripts/plugin-categories.json). */
+	categories?: PluginCategory[];
 	plugins: PluginSummary[];
 	search: CatalogSearchEntry[];
 };

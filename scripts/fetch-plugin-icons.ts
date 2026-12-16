@@ -66,7 +66,7 @@ const CURATED_DIR = join(__dirname, 'plugin-icon-sources');
  * picker draws icons with no tile behind them). These are flattened onto a
  * white tile with some padding after fetching.
  */
-const PLUGIN_ICON_LIGHT_TILE = new Set(['attio']);
+const PLUGIN_ICON_LIGHT_TILE = new Set(['attio', 'optimoroute']);
 
 const LIGHT_TILE_SIZE = 256;
 const LIGHT_TILE_MARK = 200;
@@ -105,6 +105,7 @@ async function onLightTile(bytes: Buffer): Promise<Buffer> {
 const PLUGIN_ICON_CLEAR_EDGE_WHITE = new Set([
 	'freshsales',
 	'griptape',
+	'openalex',
 	'recallai',
 	'taggun',
 ]);
@@ -147,6 +148,41 @@ async function clearEdgeWhite(bytes: Buffer): Promise<Buffer> {
  * `pnpm import:plugin-icon`, reviewed, and served from there.
  */
 const PLUGIN_ICON_URL_OVERRIDES: Record<string, string> = {
+	optimoroute:
+		'https://optimoroute.com/wp-content/themes/optimoroute/apple-touch-icon-120x120.png',
+	anrok: 'https://www.google.com/s2/favicons?domain=anrok.com&sz=128',
+	climatiq:
+		'https://cdn.prod.website-files.com/6059f5c21023d67f1f75b7bc/6a0efa5026389c2f1d1a29fc_Climatiq_logo_RGB_2026_Main%20logo%20-%20Symbol.png',
+	formcrafts: 'https://formcrafts.com/apple-touch-icon.png',
+	goodbits:
+		'https://cdn.zapier.com/storage/developer/533795a24d3ee0c4f7a866ab8bd364a3.png',
+	openalex: 'https://github.com/ourresearch.png?size=256',
+	openexchangerates:
+		'https://openexchangerates.org/favicon-32x32.png?v=chalkberry',
+	orderdesk:
+		'https://www.orderdesk.com/wp-content/uploads/2022/04/One-Color-light-blue-Logomark-150x150-1.png',
+	recruitcrm: 'https://recruitcrm.io/apple-icon.png?ffd3eacc5a8f058a',
+	weatherapi: 'https://cdn.weatherapi.com/v4/images/weatherapi_logo.png',
+	// Use the full site marks where small favicons blur or mask icons lose detail.
+	aiark: 'https://framerusercontent.com/images/dJI8UbuMnaAQmSRWnFGM7BW4x4.png',
+	fuseai: 'https://framerusercontent.com/images/EZBl8RXcBxRzXTJ1YEDht2nTM4.png',
+	jazzhr: 'https://www.jazzhr.com/icon.png',
+	jobdiva:
+		'https://4724569.fs1.hubspotusercontent-na1.net/hubfs/4724569/JobdivaRedesignImages/favicons/apple-touch-icon.png',
+	kittai: 'https://kittai-media.s3.amazonaws.com/navbar-logo.png',
+	metaview: 'https://www.metaview.ai/apple-touch-icon.png',
+	threecx: 'https://www.3cx.com/favicon/favicon-144x144.png',
+	// jobadder.com's own 512px logomark (the blue J); the brand lookup returned an
+	// unrelated sparkle.
+	jobadder:
+		'https://cdn.prod.website-files.com/6a4bb01d1bae4735ffd97962/6a8cf4d60c5e17f4e5de7152_Logomark.png',
+	// amazingmarvin.com refuses the fetchers (403), so both lookups failed; the
+	// GitHub org avatar is the same Marvin face as the web app's favicon.
+	amazingmarvin: 'https://github.com/amazingmarvin.png?size=200',
+	// Google's product icon for Keep; the keep.google.com lookup returned the
+	// generic Google G.
+	googlekeep:
+		'https://www.gstatic.com/images/branding/product/2x/keep_2020q4_96dp.png',
 	// merchants.google.com has no icon of its own; Google's own Merchant Center
 	// product mark (the 192px branding PNG).
 	googlemerchantcenter:
@@ -380,9 +416,15 @@ const PLUGIN_ICON_URL_OVERRIDES: Record<string, string> = {
 	cosmic: 'https://github.com/cosmicjs.png?size=256',
 	docmosis:
 		'https://www.docmosis.com/wp-content/uploads/2021/07/favicon-2-300x300.png',
+	// fitbit.com now redirects to the Google Store (bag icon); the Fitbit app's App Store icon.
+	fitbit:
+		'https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/f3/68/5f/f3685f27-c1e5-8c38-2ee4-18ca8761adb1/google_health_ios-0-0-1x_U007ephone-0-0-0-1-0-0-0-85-220.png/256x256bb.png',
 	heygen: 'https://github.com/HeyGen-Official.png?size=256',
 	jira: 'https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/41/38/ef/4138ef7d-0ec9-9782-6029-04b69aa60f26/AppIcon-0-0-1x_U007epad-0-1-85-220.png/256x256bb.png',
 	kaggle: 'https://github.com/Kaggle.png?size=256',
+	// twenty-icons and Google have no icon for leadsforge.ai; 512px webclip from its site.
+	leadsforge:
+		'https://cdn.prod.website-files.com/6a97fda31ed92fcfcc0067a2/6a97fda31ed92fcfcc0069a2_lf-webclip.png',
 	leexi:
 		'https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/db/74/d1/db74d11f-37da-68e4-5962-dca0a950dd68/AppIcon-0-0-1x_U007epad-0-1-85-220.png/256x256bb.png',
 	mailboxlayer: 'https://mailboxlayer.com/images/icons/mailboxlayer_icon.png',
@@ -489,13 +531,44 @@ async function fetchDirectIcon(url: string): Promise<FetchResult> {
 		if (raw.length === 0) {
 			return { ok: false, error: 'url-override returned empty body' };
 		}
-		const bytes = await normalizeOverrideToPng(raw);
+		let bytes = await normalizeOverrideToPng(raw);
 		if (!bytes) {
 			return {
 				ok: false,
 				error:
 					'url-override returned no raster image (an SVG goes through pnpm import:plugin-icon)',
 			};
+		}
+		// Goodbits' Zapier listing preserves the original 1650px mark.
+		if (url === PLUGIN_ICON_URL_OVERRIDES.goodbits) {
+			bytes = await sharp(bytes)
+				.resize(256, 256, { fit: 'inside', withoutEnlargement: true })
+				.png()
+				.toBuffer();
+		}
+		// The WeatherAPI header logo has a standalone drop left of the wordmark.
+		if (url === PLUGIN_ICON_URL_OVERRIDES.weatherapi) {
+			const image = sharp(bytes);
+			const { width, height } = await image.metadata();
+			if (width === 107 && height === 50) {
+				bytes = await image
+					.extract({ left: 0, top: 0, width: 35, height })
+					.resize(128, 128, { fit: 'contain', background: '#00000000' })
+					.png()
+					.toBuffer();
+			}
+		}
+		// Kitt's header logo has the robot on the left and the wordmark on the right.
+		if (url === PLUGIN_ICON_URL_OVERRIDES.kittai) {
+			const image = sharp(bytes);
+			const { width, height } = await image.metadata();
+			if (width === 437 && height === 158) {
+				bytes = await image
+					.extract({ left: 0, top: 0, width: 108, height })
+					.resize(128, 128, { fit: 'contain', background: '#00000000' })
+					.png()
+					.toBuffer();
+			}
 		}
 		return { ok: true, bytes, source: 'url-override' };
 	} catch (error) {
@@ -542,7 +615,20 @@ function curatedIds(): Set<string> {
 async function writeDarkVariant(iconsDir: string, pluginId: string) {
 	const png = readFileSync(join(iconsDir, `${pluginId}.png`));
 	const darkPath = join(iconsDir, `${pluginId}.dark.png`);
-	if (needsDarkVariant(await analyzeInk(png))) {
+	// These single-colour marks use a white silhouette on dark surfaces.
+	// Their saturated fills are intentionally excluded by the neutral ink test.
+	if (
+		pluginId === 'braintrust' ||
+		pluginId === 'speechmatics' ||
+		pluginId === 'debounce'
+	) {
+		const white = await sharp(png)
+			.ensureAlpha()
+			.linear([0, 0, 0, 1], [255, 255, 255, 0])
+			.png()
+			.toBuffer();
+		writeFileSync(darkPath, white);
+	} else if (needsDarkVariant(await analyzeInk(png))) {
 		writeFileSync(darkPath, await darkVariantPng(png));
 	} else {
 		rmSync(darkPath, { force: true });

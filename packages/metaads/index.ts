@@ -13,6 +13,7 @@ import type {
 	RequiredPluginEndpointSchemas,
 } from 'corsair/core';
 import { AuthMissingError } from 'corsair/core';
+import { resolveManagedAccessToken } from 'corsair/hub';
 import {
 	Accounts,
 	AdSets,
@@ -46,7 +47,7 @@ import { errorHandlers } from './error-handlers';
 import { MetaAdsSchema } from './schema';
 
 export type MetaAdsPluginOptions = {
-	authType?: PickAuth<'oauth_2'>;
+	authType?: PickAuth<'oauth_2' | 'managed'>;
 	key?: string;
 	hooks?: InternalMetaAdsPlugin['hooks'];
 	errorHandlers?: CorsairErrorHandler;
@@ -1272,6 +1273,7 @@ const metaAdsEndpointMeta = {
 
 export const metaAdsAuthConfig = {
 	oauth_2: { account: ['tenant_external_id'] as const },
+	managed: { account: ['tenant_external_id'] as const },
 } as const satisfies PluginAuthConfig;
 
 export type BaseMetaAdsPlugin<T extends MetaAdsPluginOptions> = CorsairPlugin<
@@ -1312,9 +1314,19 @@ export function metaads<const T extends MetaAdsPluginOptions>(
 		errorHandlers: { ...errorHandlers, ...options.errorHandlers },
 		keyBuilder: async (ctx: MetaAdsKeyBuilderContext, source) => {
 			if (source !== 'endpoint') return '';
-			if (options.key) return options.key;
+			// A key in options is a token the caller supplied. A connection made
+			// through Corsair must use Hub's token, never a leftover key.
+			if (options.key && (ctx.authType ?? options.authType) !== 'managed') {
+				return options.key;
+			}
+			// Meta issues no refresh token. Hub swaps the sign-in token for a
+			// 60-day one, and the account reconnects when that runs out.
+			if (ctx.authType === 'managed') {
+				return resolveManagedAccessToken(ctx, 'metaads');
+			}
 			if (ctx.authType !== 'oauth_2') {
-				throw new AuthMissingError('metaads', 'oauth_2');
+				// No auth type in the context (no database): name the configured one.
+				throw new AuthMissingError('metaads', options.authType);
 			}
 			const token = await ctx.keys.get_access_token();
 			if (!token) throw new AuthMissingError('metaads', 'oauth_2');

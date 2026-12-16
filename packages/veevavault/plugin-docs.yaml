@@ -1,0 +1,184 @@
+# Display copy for the generated docs and the catalog, plus one call
+# example per operation. Generated with the plugin from VeevaVault's OpenAPI spec;
+# docs-examples.test.ts parses every example with its input schema.
+displayName: Veeva Vault
+domain: veeva.com
+category: files
+description: "Query Veeva Vault and manage documents, binders, object records, and workflows."
+recommendedAuth: api_key
+overviewNote: |
+  Create a Vault API access token from your Vault profile and use the domain where the token was issued. Set `domain` and `key` for the default tenant or store `vault_domain` and `api_key` together on the connected account. Vault needs to grant that user API and resource permissions. This package targets Vault Platform API v26.3.
+
+  Use `query.run` for VQL and pass the returned `next_page` or `previous_page` to `query.getPage`. Configure custom fields using the field API names from Vault metadata. Record batches take up to 500 JSON records. Document and attachment transfers support files up to 25 MiB. Poll a specific job at most once every 10 seconds. A write response with `responseUnrecognized: true` confirms that Vault returned a success HTTP status without a usable result.
+
+  For Spark Messaging, register a self-hosted HTTPS callback URL with Vault and store that exact URL as `spark_callback_url` on the account or set `callbackUrl` for the default tenant. Include `tenantId` for named tenants. The handler verifies the V2 signature and validity window against the sending Vault's signing certificate. Configure Spark messages with record references and no authorization attributes or tokens. Server credentials stay in the connected Vault account.
+examples:
+  read:
+    path: account.listVersions
+    title: List Vault API versions
+    args: {}
+  write:
+    path: documents.create
+    title: Create a document placeholder
+    args: {"name__v": "Planning notes", "type__v": "base_document__v", "lifecycle__v": "general_lifecycle__c"}
+apiExamples:
+  account.getDomain:
+    args: {}
+  account.getVault:
+    args: {}
+  account.listDomains:
+    args: {}
+  account.listVersions:
+    args: {}
+  attachments.create:
+    args: {"doc_id": 42, "file": {"base64": "UGxhbm5pbmcgbm90ZXMK", "filename": "agenda.txt", "contentType": "text/plain"}}
+  attachments.delete:
+    args: {"doc_id": 42, "attachment_id": 3}
+  attachments.download:
+    args: {"doc_id": 42, "attachment_id": 3}
+  attachments.get:
+    args: {"doc_id": 42, "attachment_id": 3}
+  attachments.list:
+    args: {"doc_id": 42}
+  attachments.listForVersion:
+    args: {"doc_id": 42, "major_version": 1, "minor_version": 0}
+  attachments.update:
+    args: {"doc_id": 42, "attachment_id": 3, "description": "Signed copy"}
+  binders.create:
+    args: {"name__v": "Review binder", "type__v": "binder__v", "lifecycle__v": "general_lifecycle__c"}
+  binders.delete:
+    args: {"binder_id": 12}
+  binders.get:
+    args: {"binder_id": 12}
+  binders.getVersion:
+    args: {"binder_id": 12, "major_version": 1, "minor_version": 0}
+  binders.listVersions:
+    args: {"binder_id": 12}
+  binders.update:
+    args: {"binder_id": 12, "fields": {"name__v": "Planning documents"}}
+  documentTypes.get:
+    args: {"type": "base_document__v"}
+  documentTypes.getClassification:
+    args: {"type": "base_document__v", "subtype": "general__c", "classification": "agenda__c"}
+  documentTypes.getCommonFields:
+    args: {"docIds": "42,53"}
+  documentTypes.getSubtype:
+    args: {"type": "base_document__v", "subtype": "general__c"}
+  documentTypes.list:
+    args: {}
+  documentTypes.listFields:
+    args: {}
+  documents.create:
+    args: {"name__v": "Planning notes", "type__v": "base_document__v", "lifecycle__v": "general_lifecycle__c"}
+  documents.createVersion:
+    args: {"doc_id": 42, "createDraft": "uploadedContent", "file": {"base64": "UGxhbm5pbmcgbm90ZXMK", "filename": "agenda.txt", "contentType": "text/plain"}}
+  documents.delete:
+    args: {"doc_id": 42}
+  documents.deleteVersion:
+    args: {"doc_id": 42, "major_version": 1, "minor_version": 0}
+  documents.download:
+    args: {"doc_id": 42}
+  documents.downloadThumbnail:
+    args: {"doc_id": 42, "major_version": 1, "minor_version": 0}
+  documents.downloadVersion:
+    args: {"doc_id": 42, "major_version": 1, "minor_version": 0}
+  documents.get:
+    args: {"doc_id": 42}
+  documents.getLock:
+    args: {"doc_id": 42}
+  documents.getVersion:
+    args: {"doc_id": 42, "major_version": 1, "minor_version": 0}
+  documents.getVersionText:
+    args: {"doc_id": 42, "major_version": 1, "minor_version": 0}
+  documents.listDeleted:
+    args: {}
+  documents.listVersions:
+    args: {"doc_id": 42}
+  documents.lock:
+    args: {"doc_id": 42}
+  documents.unlock:
+    args: {"doc_id": 42}
+  documents.update:
+    args: {"doc_id": 42, "fields": {"name__v": "Updated planning notes"}}
+  documents.updateVersion:
+    args: {"doc_id": 42, "major_version": 1, "minor_version": 0, "fields": {"name__v": "Updated planning notes"}}
+  jobs.cancel:
+    args: {"records": [{"job_id": 30}]}
+  jobs.get:
+    args: {"job_id": 30}
+  jobs.listHistories:
+    args: {}
+  jobs.listMonitors:
+    args: {}
+  jobs.listTasks:
+    args: {"job_id": 30}
+  jobs.start:
+    args: {"job_id": 30}
+  objects.get:
+    args: {"object_name": "product__v"}
+  objects.getField:
+    args: {"object_name": "product__v", "object_field_name": "name__v"}
+  objects.list:
+    args: {}
+  picklists.get:
+    args: {"picklist_name": "status__v"}
+  picklists.list:
+    args: {}
+  query.getPage:
+    args: {"page": "/api/v26.3/query/fixture-page"}
+  query.run:
+    args: {"q": "SELECT id, name__v FROM documents PAGESIZE 10"}
+  recordAttachments.create:
+    args: {"object_name": "product__v", "object_record_id": "V01000000000001", "file": {"base64": "UGxhbm5pbmcgbm90ZXMK", "filename": "agenda.txt", "contentType": "text/plain"}}
+  recordAttachments.delete:
+    args: {"object_name": "product__v", "object_record_id": "V01000000000001", "attachment_id": 3}
+  recordAttachments.download:
+    args: {"object_name": "product__v", "object_record_id": "V01000000000001", "attachment_id": 3}
+  recordAttachments.get:
+    args: {"object_name": "product__v", "object_record_id": "V01000000000001", "attachment_id": 3}
+  recordAttachments.list:
+    args: {"object_name": "product__v", "object_record_id": "V01000000000001"}
+  recordAttachments.update:
+    args: {"object_name": "product__v", "object_record_id": "V01000000000001", "attachment_id": 3, "description__v": "Signed copy"}
+  records.delete:
+    args: {"object_name": "product__v", "records": [{"id": "V01000000000001"}]}
+  records.get:
+    args: {"object_name": "product__v", "object_record_id": "V01000000000001"}
+  records.listDeleted:
+    args: {"object_name": "product__v"}
+  records.update:
+    args: {"object_name": "product__v", "records": [{"id": "V01000000000001", "name__v": "Updated review"}]}
+  records.upsert:
+    args: {"object_name": "product__v", "records": [{"name__v": "Launch review"}]}
+  renditions.download:
+    args: {"doc_id": 42, "rendition_type": "viewable_rendition__v"}
+  renditions.downloadVersion:
+    args: {"doc_id": 42, "major_version": 1, "minor_version": 0, "rendition_type": "viewable_rendition__v"}
+  renditions.list:
+    args: {"doc_id": 42}
+  renditions.listForVersion:
+    args: {"doc_id": 42, "major_version": 1, "minor_version": 0}
+  users.get:
+    args: {"id": "1006546"}
+  users.getMetadata:
+    args: {}
+  users.getMyPermissions:
+    args: {}
+  users.list:
+    args: {}
+  users.validate:
+    args: {}
+  workflows.get:
+    args: {"workflow_id": 12}
+  workflows.getDocumentWorkflow:
+    args: {"workflow_name": "Objectworkflow.review__c"}
+  workflows.getTask:
+    args: {"task_id": 21}
+  workflows.list:
+    args: {"participant": "me()"}
+  workflows.listDocumentWorkflows:
+    args: {}
+  workflows.listTasks:
+    args: {"assignee__v": "me()"}
+  workflows.startDocument:
+    args: {"workflow_name": "Objectworkflow.review__c", "contents__sys": "Document:42", "description__sys": "Review agenda"}

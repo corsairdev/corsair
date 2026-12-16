@@ -1,0 +1,929 @@
+# Display copy for the generated docs and the catalog, plus one call
+# example per operation. Generated with the plugin from Bland's OpenAPI spec;
+# docs-examples.test.ts parses every example with its input schema.
+displayName: Bland AI
+domain: bland.ai
+description: "Run Bland AI phone agents: send AI phone calls and batches, read call details, transcripts, recordings and analyses, text by SMS, build agents with versions, branches, checks, experiments and dispositions, edit conversational pathways and personas, manage phone numbers, SIP trunks, voices, knowledge bases, memory, contacts, tests and evals, and administer organizations and API keys, through the Bland API."
+recommendedAuth: api_key
+overviewNote: |
+  Every call uses one Bland API key, sent as the `Authorization` header with no prefix. A key passed to the plugin (`blandai({ key })`) serves the default tenant only; every other tenant uses its stored key. Calls go to the US API (`https://api.bland.ai`); Bland's EU, Canada and Asia regions are separate deployments with their own keys, so an account there stores `region` (`eu`, `ca` or `asia`) with its key, and the default tenant may set the `region` option instead.
+
+  calls.send places a real phone call, billed per connected minute ($0.14 on the free Start plan, which allows 100 calls a day and 10 at once). Choose what runs the call: `agent_id` (a dashboard agent), `persona_id`, `pathway_id` or a `task` prompt. Poll calls.get with the returned `call_id` until `completed` is true, then read the transcript, `summary`, `variables` and `price`. batches.create dispatches many calls at once; sms.send and smsConversations.sendMessage text people. Every operation that calls or texts someone, spends money or credits (number purchases, billed AI analysis, speech synthesis, eval runs), mints or returns a live key, token or password, publishes to production traffic, or deletes data is marked destructive.
+
+  Bland Agents (`agents.*`, the v2 API) are the current way to build phone agents: versions, branches, environments (dev, staging, production), checks, experiments and dispositions. Conversational pathways, personas, outcomes and custom tools (v1) still work and are included.
+
+  Webhooks: Bland POSTs a call's data to the `webhook` URL given to calls.send (or set on an inbound number) when the call ends, signed with the organization's webhook signing secret (HMAC-SHA256 of the body, hex, in `X-Webhook-Signature`). Store that secret as `webhook_signature` with the account (the default tenant can set the `webhookSecret` option instead). Deliveries name no organization, so put the tenant on the URL you give Bland (`?tenantId=<tenant>`). Without the secret a delivery gets 401. Deliveries work with `processWebhook` (self-hosted); Hub delivery needs Hub support.
+examples:
+  read:
+    path: numbers.list
+    title: List your phone numbers
+    args: {}
+  write:
+    path: calls.send
+    title: Place an AI phone call
+    args: {"phone_number": "+14155550100", "task": "Confirm tomorrow's 3 pm dental appointment for Jordan Lee.", "voice": "maya", "max_duration": 5}
+apiExamples:
+  account.get:
+    args: {}
+  agentBranches.create:
+    args: {"agent_id": "f4f9fe3f-a996-49a6-934d-6b78b144d43b", "name": "billing-questions"}
+  agentBranches.delete:
+    args: {"agent_id": "fe16b944-1d94-46bd-ba4a-7360aa311ded", "branch_id": "69e0956d-561e-4c3a-8b6b-d60a84c928b4"}
+  agentBranches.list:
+    args: {"agent_id": "fe16b944-1d94-46bd-ba4a-7360aa311ded"}
+  agentBranches.merge:
+    args: {"agent_id": "a724172e-d676-42f3-8566-29f04e9c1a89", "branch_id": "69e0956d-561e-4c3a-8b6b-d60a84c928b4"}
+  agentBranches.previewRebase:
+    args: {"agent_id": "fe16b944-1d94-46bd-ba4a-7360aa311ded", "branch_id": "69e0956d-561e-4c3a-8b6b-d60a84c928b4"}
+  agentBranches.rebase:
+    args: {"agent_id": "4f2abf11-7131-4935-9b8a-aa92cc4447c8", "branch_id": "69e0956d-561e-4c3a-8b6b-d60a84c928b4", "dev_head_version_id": "50dc2b1d-854f-4403-8c26-e845238cc03b"}
+  agentChecks.cancelRun:
+    args: {"agent_id": "358f36b8-91ea-4c19-90ed-f1ebc9f861c9", "run_id": "a3f1b2c4-5d6e-7f8a-9b0c-1d2e3f4a5b6c"}
+  agentChecks.delete:
+    args: {"agent_id": "3a5dff19-707a-4776-943e-809520a3592a", "env": "production"}
+  agentChecks.get:
+    args: {"agent_id": "73237018-be24-4b18-a511-15229010ed10", "env": "production"}
+  agentChecks.getRun:
+    args: {"agent_id": "3a5dff19-707a-4776-943e-809520a3592a", "run_id": "a3f1b2c4-5d6e-7f8a-9b0c-1d2e3f4a5b6c"}
+  agentChecks.listRuns:
+    args: {"agent_id": "35675d2f-3e9d-4d61-a43c-4cf4db5bddc9"}
+  agentChecks.removeEval:
+    args: {"agent_id": "3a5dff19-707a-4776-943e-809520a3592a", "env": "production", "eval_agent_id": "3fec6d8e-053b-4d6b-9544-4bf559a13a1a"}
+  agentChecks.set:
+    args: {"agent_id": "fd497648-881e-4c22-8641-b7b1d08810bc", "env": "production", "scenario_ids": ["b29848b2-2dda-47c6-be10-67d32a0818e7"], "evals": [{"eval_agent_id": "43209e25-b51c-421b-b080-653b1fbbba97", "eval_agent_version_id": "66640bc3-47f1-4dc9-9c09-b8adf4d58205"}]}
+  agentChecks.startRun:
+    args: {"agent_id": "9b97c1a6-3171-4139-b83d-b9119586080d", "env": "production"}
+  agentExperiments.create:
+    args: {"agent_id": "4fdd0f5b-4416-42f6-bb85-fb42d3ceec29", "variant_version_id": "dc7c8387-c78e-4942-8190-b8899f31237d", "traffic_percentage": 1}
+  agentExperiments.get:
+    args: {"agent_id": "abb3f6e7-663d-4afd-8006-2e46480af324", "experiment_id": "49ed2bc3-e876-4ac2-8893-fa56eeed1982"}
+  agentExperiments.list:
+    args: {"agent_id": "ee8fcf53-b284-4356-8942-63445fd42b7e"}
+  agentExperiments.stop:
+    args: {"agent_id": "b8c322a1-9498-4a20-abd0-78ab3957b7d8", "experiment_id": "49ed2bc3-e876-4ac2-8893-fa56eeed1982"}
+  agentExperiments.update:
+    args: {"agent_id": "ff4b135e-2a7e-48e3-9e75-1303718b2f9d", "experiment_id": "49ed2bc3-e876-4ac2-8893-fa56eeed1982"}
+  agentIdentity.downloadContactCard:
+    args: {"agent_id": "ec74c83e-5370-450b-9aa0-59757ec25a81"}
+  agentIdentity.get:
+    args: {"agent_id": "ec74c83e-5370-450b-9aa0-59757ec25a81"}
+  agentIdentity.sendTestContactCard:
+    args: {"agent_id": "ec74c83e-5370-450b-9aa0-59757ec25a81", "to": "+14155550100", "channel": "sms"}
+  agentIdentity.update:
+    args: {"agent_id": "ec74c83e-5370-450b-9aa0-59757ec25a81"}
+  agentIdentity.uploadLogo:
+    args: {"agent_id": "ec74c83e-5370-450b-9aa0-59757ec25a81", "file": {"base64": "SGVsbG8gZnJvbSBDb3JzYWly", "filename": "notes.txt", "contentType": "text/plain"}}
+  agentLibrary.archiveNode:
+    args: {"agent_id": "faa42069-ed8e-4c07-bdf3-3bee134aa033", "node": {}}
+  agentLibrary.deleteArchivedNode:
+    args: {"archived_node_id": "84ac6a8a-cdb6-421f-9111-e7b2a3da77bb"}
+  agentLibrary.fileScenario:
+    args: {"agent_id": "b5154820-6f11-4886-8523-d896934528ae", "node_id": "00fa3bcf-56f5-45b9-8996-427d57b091b7", "folder_id": "6f0e2a6c-1d3b-4f6e-9a57-2c8d1e4b7a90"}
+  agentLibrary.listArchivedNodes:
+    args: {}
+  agentLibrary.listScenarioFolders:
+    args: {}
+  agentLibrary.listScenarios:
+    args: {}
+  agentMigrations.cancelTranslation:
+    args: {"run_id": "a3f1b2c4-5d6e-7f8a-9b0c-1d2e3f4a5b6c"}
+  agentMigrations.getTranslation:
+    args: {"run_id": "a3f1b2c4-5d6e-7f8a-9b0c-1d2e3f4a5b6c"}
+  agentMigrations.migratePathway:
+    args: {"pathway": {"nodes": [{"id": "start", "type": "Default", "data": {"name": "Start", "isStart": true, "prompt": "Greet the caller and find out what they need."}}], "edges": [{"id": "start-booking", "source": "start", "target": "booking", "data": {"label": "caller wants an appointment"}}]}}
+  agentMigrations.migratePathways:
+    args: {"pathways": [{}]}
+  agentMigrations.migratePersona:
+    args: {"persona_id": "12345678-1234-1234-1234-123456789012"}
+  agentMigrations.startTranslation:
+    args: {"pathways": [{"pathway_id": "8c2c2ec5-d8d5-42a0-9b38-0bfb7d2b2e65"}], "persona_id": "12345678-1234-1234-1234-123456789012"}
+  agentOnboarding.approve:
+    args: {"user_code": "BLND-4821"}
+  agentVariables.delete:
+    args: {"agent_id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890", "env": "production", "key": "clinic_name"}
+  agentVariables.list:
+    args: {"agent_id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890", "env": "production"}
+  agentVariables.set:
+    args: {"agent_id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890", "env": "production", "key": "clinic_name", "value": "Northwind Dental"}
+  agentVersions.create:
+    args: {"agent_id": "ec74c83e-5370-450b-9aa0-59757ec25a81", "snapshot": {}}
+  agentVersions.get:
+    args: {"agent_id": "405c75d5-c228-462d-bfe4-c4ce0b5c9f7f", "semver": "1.2.0"}
+  agentVersions.getLatest:
+    args: {"agent_id": "9f242ae9-7d90-49df-8bd9-8450a97f1504"}
+  agentVersions.list:
+    args: {"agent_id": "475fd530-91f5-4fcf-8743-ab55966a7f86"}
+  agents.attachNumbers:
+    args: {"agent_id": "56ad3ffc-41c3-4466-b41f-220d17779a74", "inbound_numbers": ["+14155550123"]}
+  agents.create:
+    args: {"name": "Front desk"}
+  agents.delete:
+    args: {"agent_id": "449bbc38-188a-4533-b73a-ebf1debdf535"}
+  agents.detachNumbers:
+    args: {"agent_id": "8a60ad62-9f9e-4d97-817f-ac47ee2639cc", "inbound_numbers": ["+14155550123"]}
+  agents.get:
+    args: {"agent_id": "449bbc38-188a-4533-b73a-ebf1debdf535"}
+  agents.getMemorySchema:
+    args: {"agent_id": "449bbc38-188a-4533-b73a-ebf1debdf535"}
+  agents.getNumberBinding:
+    args: {"agent_id": "680817f5-147a-4e7f-9d25-eac973e693a5"}
+  agents.getScenarioHistory:
+    args: {"agent_id": "449bbc38-188a-4533-b73a-ebf1debdf535", "node_id": "node_8f3a2b1c"}
+  agents.inferMemorySchema:
+    args: {"agent_id": "449bbc38-188a-4533-b73a-ebf1debdf535"}
+  agents.list:
+    args: {}
+  agents.listDeployments:
+    args: {"agent_id": "449bbc38-188a-4533-b73a-ebf1debdf535"}
+  agents.listEnvironments:
+    args: {"agent_id": "449bbc38-188a-4533-b73a-ebf1debdf535"}
+  agents.promote:
+    args: {"agent_id": "449bbc38-188a-4533-b73a-ebf1debdf535"}
+  agents.publish:
+    args: {"agent_id": "9e676162-cf94-4d38-b9e7-4f2e8528989b"}
+  agents.rollback:
+    args: {"agent_id": "449bbc38-188a-4533-b73a-ebf1debdf535", "version_id": "c3d4e5f6-a7b8-9012-cdef-123456789012"}
+  agents.update:
+    args: {"agent_id": "449bbc38-188a-4533-b73a-ebf1debdf535", "name": "Front desk (after hours)"}
+  alarms.create:
+    args: {"metric_type": "api_errors", "threshold": 1}
+  alarms.delete:
+    args: {"id": "doc_8f2k1x9q"}
+  alarms.get:
+    args: {"id": "doc_8f2k1x9q"}
+  alarms.list:
+    args: {}
+  alarms.listEvents:
+    args: {}
+  alarms.testNotifications:
+    args: {"id": "doc_8f2k1x9q", "type": "alarm"}
+  alarms.toggle:
+    args: {"id": "doc_8f2k1x9q", "enabled": true}
+  alarms.trigger:
+    args: {"id": "doc_8f2k1x9q"}
+  alarms.update:
+    args: {"id": "doc_8f2k1x9q"}
+  apiKeys.create:
+    args: {"type": "org"}
+  apiKeys.delete:
+    args: {"key": "org_9f3c1a2b7d"}
+  apiKeys.list:
+    args: {"type": "org"}
+  apiKeys.rename:
+    args: {"key": "org_9f3c1a2b7d", "name": "Production server"}
+  auditLogs.list:
+    args: {}
+  batches.create:
+    args: {"global": {}}
+  batches.get:
+    args: {"batch_id": "f6ef9224-0ec3-43e4-98a1-bb2a8765d110"}
+  batches.getLogs:
+    args: {"batch_id": "f6ef9224-0ec3-43e4-98a1-bb2a8765d110"}
+  batches.list:
+    args: {}
+  batches.stop:
+    args: {"batch_id": "f6ef9224-0ec3-43e4-98a1-bb2a8765d110"}
+  billing.cancelAgentPhonePlan:
+    args: {}
+  billing.submitCancellationFeedback:
+    args: {"feedback": {}}
+  blockedNumbers.create:
+    args: {"numbers": ["+14155550188"], "is_global": true}
+  blockedNumbers.delete:
+    args: {"block_id": "123"}
+  blockedNumbers.get:
+    args: {"block_id": "123"}
+  blockedNumbers.list:
+    args: {}
+  blockedNumbers.update:
+    args: {"block_id": "123", "is_active": true}
+  calls.analyze:
+    args: {"call_id": "8dd6f762-6c67-4546-aaad-3e59f5e4a09c", "goal": "Find out whether the customer is satisfied with the product.", "questions": [["Who answered the call?", "human or voicemail"], ["Customer confirmed they were satisfied", "boolean"]]}
+  calls.get:
+    args: {"call_id": "crm-interaction-48213"}
+  calls.getCorrectedTranscript:
+    args: {"call_id": "8dd6f762-6c67-4546-aaad-3e59f5e4a09c"}
+  calls.getRecording:
+    args: {"call_id": "8dd6f762-6c67-4546-aaad-3e59f5e4a09c"}
+  calls.getTranscriptStreamUrl:
+    args: {"call_id": "8dd6f762-6c67-4546-aaad-3e59f5e4a09c"}
+  calls.list:
+    args: {"limit": 20}
+  calls.listActive:
+    args: {}
+  calls.listEvents:
+    args: {"call_id": "8dd6f762-6c67-4546-aaad-3e59f5e4a09c"}
+  calls.listPathwayEvents:
+    args: {"call_id": "d2b58344-7fd1-4787-9bf9-1c23e82fd8ff", "v": "2"}
+  calls.listen:
+    args: {"call_id": "call_123456"}
+  calls.send:
+    args: {"phone_number": "+14155550100", "task": "Confirm tomorrow's 3 pm dental appointment for Jordan Lee.", "voice": "maya", "max_duration": 5}
+  calls.stop:
+    args: {"call_id": "8dd6f762-6c67-4546-aaad-3e59f5e4a09c"}
+  calls.stopAll:
+    args: {}
+  calls.transfer:
+    args: {"call_id": "8dd6f762-6c67-4546-aaad-3e59f5e4a09c", "transfer_number": "+14155550142"}
+  citationSchemas.backfill:
+    args: {}
+  citationSchemas.create:
+    args: {"name": "Customer Name"}
+  citationSchemas.get:
+    args: {"id": "doc_8f2k1x9q"}
+  citationSchemas.list:
+    args: {}
+  citationSchemas.update:
+    args: {"id": "doc_8f2k1x9q"}
+  contactMemory.create:
+    args: {"contact_id": "aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee"}
+  contactMemory.get:
+    args: {"memory_id": "12345678-1234-1234-1234-123456789012"}
+  contactMemory.listMessages:
+    args: {"memory_id": "12345678-1234-1234-1234-123456789012"}
+  contactMemory.reset:
+    args: {"contact_id": "aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee"}
+  contactMemory.updateFacts:
+    args: {"memory_id": "12345678-1234-1234-1234-123456789012", "facts": {}}
+  contactMemory.updateSummary:
+    args: {"memory_id": "12345678-1234-1234-1234-123456789012", "summary": "Customer is a premium plan subscriber. Recently inquired about order #12345 which is in transit. Preferred contact method is phone. Located in EST timezone."}
+  contacts.find:
+    args: {}
+  contacts.get:
+    args: {"contact_id": "aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee"}
+  contacts.list:
+    args: {}
+  contacts.merge:
+    args: {"primary_contact_id": "aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee", "duplicate_contact_id": "aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee"}
+  contacts.resolve:
+    args: {}
+  contacts.update:
+    args: {"contact_id": "aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee"}
+  customTools.create:
+    args: {"name": "BookAppointment", "description": "Books the appointment. Can only be used once.", "url": "https://example.com/article"}
+  customTools.delete:
+    args: {"tool_id": "TL-5da8347d-0ab7-415d-b156-a7fc5c6074dc"}
+  customTools.get:
+    args: {"tool_id": "TL-5da8347d-0ab7-415d-b156-a7fc5c6074dc"}
+  customTools.list:
+    args: {}
+  customTools.update:
+    args: {"tool_id": "TL-1234567890", "name": "BookAppointment", "description": "Books the appointment. Can only be used once.", "url": "https://example.com/article"}
+  dialingPools.create:
+    args: {"phone_numbers": ["+14155550101"]}
+  dialingPools.get:
+    args: {"pool_id": "bd039087-decb-435a-a6e3-ca1ffbf89974"}
+  dialingPools.list:
+    args: {}
+  dialingPools.update:
+    args: {"pool_id": "bd039087-decb-435a-a6e3-ca1ffbf89974", "phone_numbers": ["+14155550101"]}
+  dispositionBackfills.cancel:
+    args: {"agent_id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890", "disposition_id": "23d7feb5-1714-4b8c-8e20-d3dd27d7984b", "job_id": "c0f2f420-e403-46c8-8d8f-c289ed59610b"}
+  dispositionBackfills.create:
+    args: {"agent_id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890", "disposition_id": "23d7feb5-1714-4b8c-8e20-d3dd27d7984b"}
+  dispositionBackfills.get:
+    args: {"agent_id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890", "disposition_id": "23d7feb5-1714-4b8c-8e20-d3dd27d7984b", "job_id": "c0f2f420-e403-46c8-8d8f-c289ed59610b"}
+  dispositionBackfills.getActive:
+    args: {"agent_id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890", "disposition_id": "23d7feb5-1714-4b8c-8e20-d3dd27d7984b"}
+  dispositionExtractors.create:
+    args: {"agent_id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890", "key": "appointment_outcome", "name": "Appointment outcome", "promptMd": "Decide whether the caller booked, rescheduled, or declined an appointment. Return unclear if the call ended before a decision.", "outputSchema": {"kind": "enum"}, "inferenceConfig": {"contextSources": ["transcript"]}}
+  dispositionExtractors.get:
+    args: {"agent_id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890", "extractor_id": "7710509b-1646-4217-95e5-82b2e92d7b93"}
+  dispositionExtractors.getVersion:
+    args: {"agent_id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890", "extractor_id": "7710509b-1646-4217-95e5-82b2e92d7b93", "version_id": "c3d4e5f6-a7b8-9012-cdef-123456789012"}
+  dispositionExtractors.list:
+    args: {"agent_id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890"}
+  dispositionExtractors.publish:
+    args: {"agent_id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890", "extractor_id": "7710509b-1646-4217-95e5-82b2e92d7b93", "expectedVersionId": "5d807088-411f-42b4-8193-a66f1949cd90", "expectedDraftRevision": 1}
+  dispositionExtractors.updateDraft:
+    args: {"agent_id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890", "extractor_id": "7710509b-1646-4217-95e5-82b2e92d7b93", "expectedVersionId": "5d807088-411f-42b4-8193-a66f1949cd90", "expectedDraftRevision": 1}
+  dispositionRuns.align:
+    args: {"agent_id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890", "disposition_id": "23d7feb5-1714-4b8c-8e20-d3dd27d7984b", "run_id": "a3f1b2c4-5d6e-7f8a-9b0c-1d2e3f4a5b6c"}
+  dispositionRuns.correctValue:
+    args: {"agent_id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890", "disposition_id": "23d7feb5-1714-4b8c-8e20-d3dd27d7984b", "run_id": "a3f1b2c4-5d6e-7f8a-9b0c-1d2e3f4a5b6c", "call_id": "aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee", "value_id": "71401be8-f0db-412c-9621-6fcc3a50195c", "state": "produced", "explanation": "The caller agreed to the slot at the very end of the call, after the agent's recap."}
+  dispositionRuns.create:
+    args: {"agent_id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890", "disposition_id": "23d7feb5-1714-4b8c-8e20-d3dd27d7984b"}
+  dispositionRuns.exportCsv:
+    args: {"agent_id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890", "disposition_id": "23d7feb5-1714-4b8c-8e20-d3dd27d7984b", "run_id": "a3f1b2c4-5d6e-7f8a-9b0c-1d2e3f4a5b6c"}
+  dispositionRuns.get:
+    args: {"agent_id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890", "disposition_id": "23d7feb5-1714-4b8c-8e20-d3dd27d7984b", "run_id": "a3f1b2c4-5d6e-7f8a-9b0c-1d2e3f4a5b6c"}
+  dispositionRuns.list:
+    args: {"agent_id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890", "disposition_id": "23d7feb5-1714-4b8c-8e20-d3dd27d7984b"}
+  dispositionRuns.listCorrections:
+    args: {"agent_id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890", "disposition_id": "23d7feb5-1714-4b8c-8e20-d3dd27d7984b", "run_id": "a3f1b2c4-5d6e-7f8a-9b0c-1d2e3f4a5b6c", "call_id": "aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee", "value_id": "71401be8-f0db-412c-9621-6fcc3a50195c"}
+  dispositionRuns.listRows:
+    args: {"agent_id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890", "disposition_id": "23d7feb5-1714-4b8c-8e20-d3dd27d7984b", "run_id": "a3f1b2c4-5d6e-7f8a-9b0c-1d2e3f4a5b6c"}
+  dispositions.create:
+    args: {"agent_id": "3c1d2e4f-5a6b-4c7d-8e9f-0a1b2c3d4e5f", "key": "booked", "definition": {"name": "Appointment outcome", "description": "Did the caller book, and did they ask for a callback?", "timing": "immediate", "values": [{"id": "doc_8f2k1x9q", "key": "booked", "label": "Appointment booked", "schema": {}, "source": {"kind": "boolean"}}], "transformation": {}, "postCallWebhook": {}}}
+  dispositions.delete:
+    args: {"agent_id": "3c1d2e4f-5a6b-4c7d-8e9f-0a1b2c3d4e5f", "disposition_id": "23d7feb5-1714-4b8c-8e20-d3dd27d7984b"}
+  dispositions.disable:
+    args: {"agent_id": "3c1d2e4f-5a6b-4c7d-8e9f-0a1b2c3d4e5f", "disposition_id": "23d7feb5-1714-4b8c-8e20-d3dd27d7984b"}
+  dispositions.estimate:
+    args: {"agent_id": "3c1d2e4f-5a6b-4c7d-8e9f-0a1b2c3d4e5f", "disposition_id": "23d7feb5-1714-4b8c-8e20-d3dd27d7984b"}
+  dispositions.get:
+    args: {"agent_id": "3c1d2e4f-5a6b-4c7d-8e9f-0a1b2c3d4e5f", "disposition_id": "23d7feb5-1714-4b8c-8e20-d3dd27d7984b"}
+  dispositions.getDraft:
+    args: {"agent_id": "3c1d2e4f-5a6b-4c7d-8e9f-0a1b2c3d4e5f", "disposition_id": "23d7feb5-1714-4b8c-8e20-d3dd27d7984b"}
+  dispositions.getExtractorCatalog:
+    args: {"agent_id": "3c1d2e4f-5a6b-4c7d-8e9f-0a1b2c3d4e5f"}
+  dispositions.getJudgeCatalog:
+    args: {"agent_id": "3c1d2e4f-5a6b-4c7d-8e9f-0a1b2c3d4e5f"}
+  dispositions.getJudgeVersion:
+    args: {"agent_id": "3c1d2e4f-5a6b-4c7d-8e9f-0a1b2c3d4e5f", "judge_id": "ce0deae0-e40c-4a8c-b1e7-6122591f4aea", "version_id": "c3d4e5f6-a7b8-9012-cdef-123456789012"}
+  dispositions.getModelProfileCatalog:
+    args: {"agent_id": "3c1d2e4f-5a6b-4c7d-8e9f-0a1b2c3d4e5f"}
+  dispositions.getVariableCatalog:
+    args: {"agent_id": "3c1d2e4f-5a6b-4c7d-8e9f-0a1b2c3d4e5f"}
+  dispositions.getVersion:
+    args: {"agent_id": "3c1d2e4f-5a6b-4c7d-8e9f-0a1b2c3d4e5f", "disposition_id": "23d7feb5-1714-4b8c-8e20-d3dd27d7984b", "version_id": "c3d4e5f6-a7b8-9012-cdef-123456789012"}
+  dispositions.list:
+    args: {"agent_id": "3c1d2e4f-5a6b-4c7d-8e9f-0a1b2c3d4e5f"}
+  dispositions.listCallRuns:
+    args: {"agent_id": "3c1d2e4f-5a6b-4c7d-8e9f-0a1b2c3d4e5f", "callIds": "aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee"}
+  dispositions.listVersions:
+    args: {"agent_id": "3c1d2e4f-5a6b-4c7d-8e9f-0a1b2c3d4e5f", "disposition_id": "23d7feb5-1714-4b8c-8e20-d3dd27d7984b"}
+  dispositions.publish:
+    args: {"agent_id": "3c1d2e4f-5a6b-4c7d-8e9f-0a1b2c3d4e5f", "disposition_id": "23d7feb5-1714-4b8c-8e20-d3dd27d7984b", "expectedDraftRevision": 1, "estimateId": "541b9cf3-77fa-4f99-95de-356e656c5670"}
+  dispositions.updateDraft:
+    args: {"agent_id": "3c1d2e4f-5a6b-4c7d-8e9f-0a1b2c3d4e5f", "disposition_id": "23d7feb5-1714-4b8c-8e20-d3dd27d7984b", "expectedDraftRevision": 1, "definition": {"name": "Appointment booked", "description": "The booking tool confirmed.", "timing": "within_24h", "values": [{"id": "doc_8f2k1x9q", "key": "call_outcome", "label": "Call outcome", "schema": {}, "source": {"kind": "object"}}], "transformation": {}, "postCallWebhook": {}}}
+  evalAgentTemplates.get:
+    args: {"template_key": "hallucination_detection"}
+  evalAgentTemplates.list:
+    args: {}
+  evalAgents.create:
+    args: {}
+  evalAgents.createVersion:
+    args: {"eval_agent_id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890"}
+  evalAgents.delete:
+    args: {"eval_agent_id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890"}
+  evalAgents.get:
+    args: {"eval_agent_id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890"}
+  evalAgents.getVersion:
+    args: {"eval_agent_id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890", "version_id": "c3d4e5f6-a7b8-9012-cdef-123456789012"}
+  evalAgents.list:
+    args: {}
+  evalAgents.listVersions:
+    args: {"eval_agent_id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890"}
+  evalAgents.publish:
+    args: {"eval_agent_id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890"}
+  evalAgents.update:
+    args: {"eval_agent_id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890"}
+  evalAgents.updateVersion:
+    args: {"eval_agent_id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890", "version_id": "c3d4e5f6-a7b8-9012-cdef-123456789012"}
+  evalRuns.cancel:
+    args: {"run_id": "a3f1b2c4-5d6e-7f8a-9b0c-1d2e3f4a5b6c"}
+  evalRuns.create:
+    args: {"call_ids": ["95330a0e-d441-4586-96f8-28ea60677296"]}
+  evalRuns.estimate:
+    args: {"call_ids": ["95330a0e-d441-4586-96f8-28ea60677296"]}
+  evalRuns.get:
+    args: {"run_id": "a3f1b2c4-5d6e-7f8a-9b0c-1d2e3f4a5b6c"}
+  evalRuns.getStatus:
+    args: {}
+  evalRuns.list:
+    args: {}
+  evalRuns.listAgentResults:
+    args: {"run_id": "a3f1b2c4-5d6e-7f8a-9b0c-1d2e3f4a5b6c"}
+  evalRuns.listAgentSnapshots:
+    args: {"run_id": "a3f1b2c4-5d6e-7f8a-9b0c-1d2e3f4a5b6c"}
+  evalRuns.listCallResults:
+    args: {"run_id": "a3f1b2c4-5d6e-7f8a-9b0c-1d2e3f4a5b6c"}
+  evalTemplates.create:
+    args: {}
+  evalTemplates.delete:
+    args: {"id": "doc_8f2k1x9q"}
+  evalTemplates.get:
+    args: {"id": "doc_8f2k1x9q"}
+  evalTemplates.list:
+    args: {}
+  evalTemplates.update:
+    args: {"id": "doc_8f2k1x9q"}
+  guardRails.create:
+    args: {"type": "tcpa:ai_disclosure", "name": "No Medical Advice", "description": "Prevents the agent from providing medical advice", "prompt": "Flag if the agent provides any medical advice, diagnosis, or treatment recommendations"}
+  guardRails.delete:
+    args: {"guard_rail_id": "a1b2c3d4-5678-90ab-cdef-1234567890ab"}
+  guardRails.get:
+    args: {"guard_rail_id": "a1b2c3d4-5678-90ab-cdef-1234567890ab"}
+  guardRails.list:
+    args: {}
+  guardRails.update:
+    args: {"guard_rail_id": "a1b2c3d4-5678-90ab-cdef-1234567890ab"}
+  knowledge.chat:
+    args: {"knowledge_base_id": "kb_01H8X9QK5R2N7P3M6Z8W4Y1V5T"}
+  knowledge.createSuggestion:
+    args: {"knowledge_base_id": "kb_01H8X9QK5R2N7P3M6Z8W4Y1V5T", "question": "How do I reset my password?", "answer": "All our products come with a 2-year manufacturer warranty that covers defects in materials and workmanship. Extended warranty options are available for purchase."}
+  knowledge.delete:
+    args: {"knowledge_base_id": "kb_01H8X9QK5R2N7P3M6Z8W4Y1V5T"}
+  knowledge.discoverUrls:
+    args: {"url": "https://example.com/article"}
+  knowledge.get:
+    args: {"knowledge_base_id": "kb_01H8X9QK5R2N7P3M6Z8W4Y1V5T"}
+  knowledge.learn:
+    args: {"type": "FILE", "name": "Company FAQs", "urls": ["https://example.com/article"]}
+  knowledge.list:
+    args: {}
+  knowledge.update:
+    args: {"knowledge_base_id": "kb_01H8X9QK5R2N7P3M6Z8W4Y1V5T"}
+  memory.addCall:
+    args: {"memory_id": "mem_123abc", "call_id": "call_abc123"}
+  memory.addUser:
+    args: {"memory_id": "12345678-1234-1234-1234-123456789012", "phone_number": "+14155550102"}
+  memory.create:
+    args: {"name": "Docs Example"}
+  memory.delete:
+    args: {"memory_id": "12345678-1234-1234-1234-123456789012"}
+  memory.get:
+    args: {"memory_id": "12345678-1234-1234-1234-123456789012"}
+  memory.getContext:
+    args: {"contact_id": "aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee"}
+  memory.getUser:
+    args: {"memory_id": "12345678-1234-1234-1234-123456789012", "phone_number": "+14155550102"}
+  memory.list:
+    args: {}
+  memory.listChanges:
+    args: {}
+  memory.removeCall:
+    args: {"memory_id": "12345678-1234-1234-1234-123456789012", "call_id": "call_abc123", "phone_number": "+14155550102"}
+  memory.removeUser:
+    args: {"memory_id": "12345678-1234-1234-1234-123456789012", "phone_number": "+14155550102"}
+  memory.searchUserCalls:
+    args: {"memory_id": "12345678-1234-1234-1234-123456789012", "phone_number": "+14155550102"}
+  memory.setEnabled:
+    args: {"memory_enabled": true}
+  memory.update:
+    args: {"memory_id": "12345678-1234-1234-1234-123456789012", "name": "Test Memory"}
+  memory.updateUser:
+    args: {"memory_id": "12345678-1234-1234-1234-123456789012", "phone_number": "+14155550102"}
+  migrationSplits.delete:
+    args: {"pathway_id": "pathway_123"}
+  migrationSplits.get:
+    args: {"pathway_id": "pathway_123"}
+  migrationSplits.set:
+    args: {"pathway_id": "pathway_123", "agent_id": "6f2c8a41-3b7e-4d19-9c55-0e8a1f3b7d24", "v2_percentage": 1}
+  migrationSplits.updatePolicy:
+    args: {"pathway_id": "pathway_123", "request_policy": "agent_owned"}
+  models.list:
+    args: {}
+  models.listTts:
+    args: {}
+  models.listVoiceModels:
+    args: {}
+  nodeTests.get:
+    args: {"id": "doc_8f2k1x9q"}
+  nodeTests.run:
+    args: {"conversations": [{"id": "doc_8f2k1x9q", "type": "string"}], "node_id": "a7bbd409-504b-4ba3-a9d1-12f6bc270f58", "pathway_id": "05f4b269-e79a-4825-b4cd-7778f782bfad"}
+  numberPorts.cancel:
+    args: {"id": "doc_8f2k1x9q"}
+  numberPorts.checkPortability:
+    args: {"phone_numbers": ["+14155550103"]}
+  numberPorts.initiate:
+    args: {"phone_numbers": ["+14155550103"], "losing_carrier_information": {}, "target_port_in_date": "2026-03-20", "documents": ["doc_abc123"]}
+  numberPorts.list:
+    args: {}
+  numberPorts.uploadDocument:
+    args: {"file": {"base64": "SGVsbG8gZnJvbSBDb3JzYWly", "filename": "notes.txt", "contentType": "text/plain"}}
+  numbers.createInboundSession:
+    args: {"phone_number": "+14155550104"}
+  numbers.delete:
+    args: {"phone_number": "+14155550105"}
+  numbers.get:
+    args: {"phone_number": "+14155550105"}
+  numbers.getVoicePool:
+    args: {"phone_number": "+14155550105"}
+  numbers.import:
+    args: {"numbers": ["+14155550123"]}
+  numbers.list:
+    args: {}
+  numbers.purchase:
+    args: {}
+  numbers.setVoicePool:
+    args: {"phone_number": "+14155550105", "voice_ids": ["bad67584-9418-4c30-acf2-eb07d4f4fac7"]}
+  numbers.update:
+    args: {"phone_number": "+14155550105", "prompt": "You're Blandie, the helpful AI assistant. Greet the caller, find out why they are calling and help them book an appointment."}
+  numbers.updateLabel:
+    args: {"phoneNumber": "+14155550106", "newLabel": "Front desk"}
+  orgs.create:
+    args: {"name": "Northwind Dental"}
+  orgs.delete:
+    args: {"org_id": "d6b149e1-f971-4641-8d28-64fdf78368af", "delete_confirm": "133906ea-d750-4a15-80fa-d6aef584dc58"}
+  orgs.get:
+    args: {"org_id": "d6b149e1-f971-4641-8d28-64fdf78368af"}
+  orgs.getBilling:
+    args: {"org_id": "d6b149e1-f971-4641-8d28-64fdf78368af"}
+  orgs.getRefill:
+    args: {"org_id": "d6b149e1-f971-4641-8d28-64fdf78368af"}
+  orgs.getServiceVersion:
+    args: {"org_id": "d6b149e1-f971-4641-8d28-64fdf78368af", "service": "api_server"}
+  orgs.leave:
+    args: {"org_id": "d6b149e1-f971-4641-8d28-64fdf78368af"}
+  orgs.listMembers:
+    args: {"org_id": "d122b4cf-1614-4124-aa28-15f81a09988f"}
+  orgs.listMemberships:
+    args: {}
+  orgs.listServiceVersions:
+    args: {"org_id": "d6b149e1-f971-4641-8d28-64fdf78368af", "service": "api_server"}
+  orgs.setServiceVersion:
+    args: {"org_id": "d6b149e1-f971-4641-8d28-64fdf78368af", "service": "api_server", "version": "adf1064d-5080-4055-8493-0d4fdc3c8106"}
+  orgs.updateMemberPermissions:
+    args: {"org_id": "d6b149e1-f971-4641-8d28-64fdf78368af", "action": "add", "target": "0d5eee46-6f39-462b-b347-79ff13cf3cf2", "permissions": ["owner"]}
+  orgs.updateMembers:
+    args: {"org_id": "d6b149e1-f971-4641-8d28-64fdf78368af", "action": "add", "target": "+14155550177"}
+  orgs.updateProperties:
+    args: {"org_id": "d6b149e1-f971-4641-8d28-64fdf78368af", "updates": {}}
+  outcomes.create:
+    args: {"name": "appointment_outcome", "script": "export default {\n  async fetch(request) {\n    const call = await request.json();\n    return Response.json({\n      booked: call.summary?.includes(\"booked\") ?? false,\n      minutes: call.call_length,\n    });\n  },\n};\n"}
+  outcomes.delete:
+    args: {"id": "doc_8f2k1x9q"}
+  outcomes.get:
+    args: {"id": "doc_8f2k1x9q"}
+  outcomes.getRun:
+    args: {"id": "doc_8f2k1x9q", "run_id": "a3f1b2c4-5d6e-7f8a-9b0c-1d2e3f4a5b6c"}
+  outcomes.list:
+    args: {}
+  outcomes.listRuns:
+    args: {"id": "doc_8f2k1x9q"}
+  outcomes.run:
+    args: {"id": "doc_8f2k1x9q", "conversation_id": "58c7606b-0f77-44ea-a35d-ee6e6c93dc85", "reference_type": "CALL"}
+  outcomes.update:
+    args: {"id": "doc_8f2k1x9q"}
+  pathwayChats.create:
+    args: {"pathway_id": "87654321-4321-4321-4321-210987654321"}
+  pathwayChats.get:
+    args: {"id": "doc_8f2k1x9q"}
+  pathwayChats.send:
+    args: {"id": "doc_8f2k1x9q"}
+  pathwayFolders.create:
+    args: {"name": "New Folder"}
+  pathwayFolders.delete:
+    args: {"folder_id": "deleted_folder_123"}
+  pathwayFolders.list:
+    args: {}
+  pathwayFolders.listPathways:
+    args: {"folder_id": "deleted_folder_123"}
+  pathwayFolders.movePathway:
+    args: {"pathway_id": "pathway_123"}
+  pathwayFolders.update:
+    args: {"folder_id": "updated_folder_123", "name": "Updated Folder Name"}
+  pathwayVersions.create:
+    args: {"pathway_id": "pathway_123", "name": "Improved Customer Flow", "nodes": [{}], "edges": [{}]}
+  pathwayVersions.delete:
+    args: {"pathway_id": "pathway_123", "version_id": "c3d4e5f6-a7b8-9012-cdef-123456789012"}
+  pathwayVersions.get:
+    args: {"pathway_id": "pathway_123", "version_id": "c3d4e5f6-a7b8-9012-cdef-123456789012"}
+  pathwayVersions.list:
+    args: {"pathway_id": "pathway_123"}
+  pathwayVersions.update:
+    args: {"pathway_id": "pathway_123", "version_number": 1, "name": "Appointment booking v2", "nodes": [{}], "edges": [{}]}
+  pathways.create:
+    args: {"name": "Appointment booking"}
+  pathways.delete:
+    args: {"pathway_id": "a6c24531-75b1-4334-95b2-2d0f11e8fe41"}
+  pathways.generate:
+    args: {"input_prompt": "Build a pathway for a dental office receptionist: greet the caller, find out whether they want to book, move or cancel an appointment, collect their name and preferred time, confirm the details and end the call politely."}
+  pathways.get:
+    args: {"pathway_id": "a6c24531-75b1-4334-95b2-2d0f11e8fe41"}
+  pathways.getGenerationStatus:
+    args: {"job_id": "5d1b0e9f-8a37-4e8f-a6c2-7f3e2c1a9b4d"}
+  pathways.getSessionToken:
+    args: {}
+  pathways.list:
+    args: {}
+  pathways.promote:
+    args: {"pathway_id": "a6c24531-75b1-4334-95b2-2d0f11e8fe41", "version_id": 1}
+  pathways.update:
+    args: {"pathway_id": "9d404c1b-6a23-4426-953a-a52c392ff8f1"}
+  personas.attachNumbers:
+    args: {"persona_id": "12345678-1234-1234-1234-123456789012", "inbound_numbers": ["+14155550123"]}
+  personas.create:
+    args: {"name": "Blandie"}
+  personas.delete:
+    args: {"persona_id": "12345678-1234-1234-1234-123456789012"}
+  personas.detachNumbers:
+    args: {"persona_id": "12345678-1234-1234-1234-123456789012", "inbound_numbers": ["+14155550123"]}
+  personas.get:
+    args: {"persona_id": "12345678-1234-1234-1234-123456789012"}
+  personas.getVersion:
+    args: {"persona_id": "12345678-1234-1234-1234-123456789013", "version_id": "c3d4e5f6-a7b8-9012-cdef-123456789012"}
+  personas.list:
+    args: {}
+  personas.listVersions:
+    args: {"persona_id": "12345678-1234-1234-1234-123456789012"}
+  personas.promoteVersion:
+    args: {"persona_id": "12345678-1234-1234-1234-123456789012"}
+  personas.update:
+    args: {"persona_id": "12345678-1234-1234-1234-123456789012", "name": "Blandy"}
+  personas.updateNumberSettings:
+    args: {"persona_id": "12345678-1234-1234-1234-123456789012", "phone_number": "+14155550107", "persona_settings": {}}
+  postCallWebhooks.create:
+    args: {"call_ids": ["95330a0e-d441-4586-96f8-28ea60677296"], "webhook_url": "https://example.com/callback"}
+  postCallWebhooks.get:
+    args: {"call_id": "aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee"}
+  postCallWebhooks.resend:
+    args: {"call_ids": ["95330a0e-d441-4586-96f8-28ea60677296"]}
+  prompts.create:
+    args: {"prompt": "# Final Test"}
+  prompts.get:
+    args: {"prompt_id": "PT-aa8fb0ac-0014-43c0-9268-543522ce7e27"}
+  prompts.list:
+    args: {}
+  simulationSets.create:
+    args: {"scenario_ids": ["3b1f4c2e-8a0d-4f6b-9c5e-1d2a7e9f0b34"], "simulations_per_scenario": 1}
+  simulationSets.get:
+    args: {"id": "doc_8f2k1x9q"}
+  sip.attach:
+    args: {"directions": [{"type": "custom"}], "service": "sip"}
+  sip.detach:
+    args: {"phone_number": "+14155550103", "directions": ["inbound"], "service": "sip"}
+  sip.discover:
+    args: {"host": "sip.example.com"}
+  sip.generatePassword:
+    args: {}
+  sip.getConfig:
+    args: {"phone_number": "+14155550103"}
+  sip.getDiscoveryStatus:
+    args: {"discovery_id": "disc_abc123"}
+  sip.getOutboundSetup:
+    args: {}
+  sip.getTestCallStatus:
+    args: {"call_id": "abc123@sip.bland.ai"}
+  sip.getTrunkHealth:
+    args: {"phone_number": "+14155550103"}
+  sip.listCalls:
+    args: {"phone_number": "+14155550103"}
+  sip.listFirewallIps:
+    args: {}
+  sip.listNumbers:
+    args: {}
+  sip.parseDestination:
+    args: {"input": "sip:user@host:5061;transport=tls"}
+  sip.sendTestCall:
+    args: {"phone_number": "+14155550103"}
+  sip.updateConfig:
+    args: {"phone_number": "+14155550103", "direction": "outbound"}
+  sip.updateDirection:
+    args: {"phone_number": "+14155550103", "updates": {}}
+  sms.analyze:
+    args: {"schema_id": "schema_789", "conversation_id": "conv_123456"}
+  sms.clearConversation:
+    args: {"to": "+14155550108", "from": "+14155550109"}
+  sms.getA2pStatus:
+    args: {}
+  sms.listMessages:
+    args: {}
+  sms.listNumbers:
+    args: {}
+  sms.registerA2p:
+    args: {}
+  sms.send:
+    args: {"user_number": "+14155550100", "agent_number": "+14155550123", "agent_message": "Hi Jordan, this is Northwind Dental confirming your visit tomorrow at 3 pm."}
+  sms.sendBatch:
+    args: {"file_id": "file_abc123", "global": {"agent_number": "+14155550107"}}
+  sms.updateConfig:
+    args: {"phone_number": "+14155550110"}
+  sms.updateNumber:
+    args: {}
+  sms.updateWebhook:
+    args: {}
+  smsConversations.create:
+    args: {"user_number": "+14155550111", "agent_number": "+14155550112", "message": "SMS conversation created successfully", "message_sid": "SMXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX"}
+  smsConversations.delete:
+    args: {"id": "doc_8f2k1x9q"}
+  smsConversations.deleteMessages:
+    args: {"id": "doc_8f2k1x9q", "conversation_id": "convo_abc123", "message_ids": ["1842"]}
+  smsConversations.end:
+    args: {"conversation_id": "convo_abc123"}
+  smsConversations.get:
+    args: {"id": "doc_8f2k1x9q"}
+  smsConversations.getWebhook:
+    args: {"conversationId": "convo_abc123"}
+  smsConversations.handOff:
+    args: {"conversation_id": "convo_abc123"}
+  smsConversations.list:
+    args: {}
+  smsConversations.resume:
+    args: {"conversation_id": "convo_abc123"}
+  smsConversations.sendMessage:
+    args: {"conversation_id": "8f1c2a4e-1b7d-4f2a-9c1e-2d3f4a5b6c7d", "message": "Message accepted for delivery"}
+  smsConversations.update:
+    args: {"conversation_id": "convo_abc123", "id": "doc_8f2k1x9q"}
+  testAnalytics.get:
+    args: {"pathwayId": "pathway_123"}
+  testAnalytics.getEnhanced:
+    args: {"pathwayId": "pathway_123"}
+  testRuns.analyze:
+    args: {"id": "doc_8f2k1x9q"}
+  testRuns.get:
+    args: {"id": "doc_8f2k1x9q"}
+  testRuns.list:
+    args: {}
+  testScenarios.create:
+    args: {"name": "Angry Caller Test"}
+  testScenarios.delete:
+    args: {"id": "doc_8f2k1x9q"}
+  testScenarios.generateFromCall:
+    args: {"call_id": "aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee"}
+  testScenarios.get:
+    args: {"id": "doc_8f2k1x9q"}
+  testScenarios.getBatch:
+    args: {"id": "doc_8f2k1x9q"}
+  testScenarios.list:
+    args: {}
+  testScenarios.run:
+    args: {"id": "doc_8f2k1x9q"}
+  testScenarios.runBatch:
+    args: {"scenario_ids": ["3b1f4c2e-8a0d-4f6b-9c5e-1d2a7e9f0b34"]}
+  testScenarios.update:
+    args: {"id": "doc_8f2k1x9q"}
+  testTemplates.clone:
+    args: {"id": "doc_8f2k1x9q"}
+  testTemplates.list:
+    args: {}
+  tools.create:
+    args: {"name": "SendSlackMessage", "description": "Sends a message to a Slack channel", "integration": "slack", "action": "send_message"}
+  tools.getLogStats:
+    args: {}
+  tools.list:
+    args: {}
+  tools.listLogs:
+    args: {}
+  tools.update:
+    args: {"tool_id": "TL-abc123def456"}
+  tornado.cancel:
+    args: {"id": "doc_8f2k1x9q"}
+  tornado.getActive:
+    args: {}
+  tornado.getStatus:
+    args: {"id": "doc_8f2k1x9q"}
+  tornado.start:
+    args: {"pathway_id": "c3d4e5f6-789a-bcde-f012-34567890abcd"}
+  translationSessions.create:
+    args: {"source_language": "en", "target_language": "es"}
+  translationSessions.end:
+    args: {"session_id": "9592342c-0ed2-4c5e-8ceb-16aa55c804a7"}
+  translationSessions.get:
+    args: {"session_id": "9592342c-0ed2-4c5e-8ceb-16aa55c804a7"}
+  triage.createCategory:
+    args: {"name": "Voicemail Detection"}
+  triage.listAgents:
+    args: {}
+  triage.listCategories:
+    args: {}
+  triage.listFlagTypes:
+    args: {}
+  triageIssues.addComment:
+    args: {"id": "doc_8f2k1x9q", "detail": "@norm please look at the routing logic on the closing node, this looks like the same bug from T-1029."}
+  triageIssues.addFlag:
+    args: {"id": "doc_8f2k1x9q", "call_id": "3aefc79d-1870-4514-b32b-b9212ae32bc8", "type": "missed_handoff"}
+  triageIssues.addRelation:
+    args: {"id": "doc_8f2k1x9q", "related_issue_id": "849ee9ce-be6b-4f9c-8e55-2736aeeb579f", "relation_type": "duplicate_of"}
+  triageIssues.attachCall:
+    args: {"id": "doc_8f2k1x9q", "call_id": "95330a0e-d441-4586-96f8-28ea60677296"}
+  triageIssues.attachResource:
+    args: {"id": "doc_8f2k1x9q", "resource_type": "call", "resource_id": "3e3af63d-0cc0-4525-b742-72a5367fd072"}
+  triageIssues.create:
+    args: {"title": "Agent skipped the verification step", "severity": "high", "category": "Routing"}
+  triageIssues.createAgentSession:
+    args: {"id": "doc_8f2k1x9q"}
+  triageIssues.delete:
+    args: {"id": "doc_8f2k1x9q"}
+  triageIssues.detachCall:
+    args: {"id": "doc_8f2k1x9q", "call_id": "95330a0e-d441-4586-96f8-28ea60677296"}
+  triageIssues.get:
+    args: {"id": "doc_8f2k1x9q"}
+  triageIssues.getAffected:
+    args: {"id": "doc_8f2k1x9q"}
+  triageIssues.list:
+    args: {}
+  triageIssues.listActivity:
+    args: {"id": "doc_8f2k1x9q"}
+  triageIssues.listFlags:
+    args: {"id": "doc_8f2k1x9q"}
+  triageIssues.listRelations:
+    args: {"id": "doc_8f2k1x9q"}
+  triageIssues.listResources:
+    args: {"id": "doc_8f2k1x9q"}
+  triageIssues.markViewed:
+    args: {"id": "doc_8f2k1x9q"}
+  triageIssues.promptAgentSession:
+    args: {"id": "doc_8f2k1x9q", "session_id": "0431f6ad-fdd3-4408-a6cc-909842d1db41", "detail": "Pinged the on-call eng to look at the routing rule."}
+  triageIssues.removeFlag:
+    args: {"id": "doc_8f2k1x9q", "flag_id": "8ce11a7a-1a30-4c2c-9d3a-3e9aa56d2f02"}
+  triageIssues.removeRelation:
+    args: {"id": "doc_8f2k1x9q", "relation_id": "172c839b-130d-4712-a09c-b767a78542ea"}
+  triageIssues.removeResource:
+    args: {"id": "doc_8f2k1x9q", "resource_link_id": "0d10c1a4-8f27-4e91-a1b3-3fa7a7f3f58e"}
+  triageIssues.update:
+    args: {"id": "doc_8f2k1x9q"}
+  tts.createSpeech:
+    args: {"model": "btts-3", "input": "Hello from Bland.", "voice": "coral"}
+  tts.createStreamInputToken:
+    args: {}
+  tts.getGeneration:
+    args: {"id": "doc_8f2k1x9q"}
+  tts.listGenerations:
+    args: {}
+  tts.synthesize:
+    args: {"text": "Hello world.", "voice": "29158307-9893-4149-8a75-bc9ce313d64e"}
+  twilioAccounts.create:
+    args: {"account_sid": "ACXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX", "auth_token": "your_auth_token"}
+  twilioAccounts.delete:
+    args: {}
+  vectorStores.create:
+    args: {"name": "Clinic hours", "description": "Business facts, policies, and frequently asked questions for Bland AI.", "text": "Northwind Dental is open Monday to Friday, 8 am to 6 pm. Cleanings take 45 minutes; new patients should arrive 15 minutes early."}
+  vectorStores.delete:
+    args: {"vector_id": "KB-55e64dae-1585-4632-ae97-c909c288c6bc"}
+  vectorStores.get:
+    args: {"vector_id": "KB-55e64dae-1585-4632-ae97-c909c288c6bc"}
+  vectorStores.list:
+    args: {}
+  vectorStores.update:
+    args: {"vector_id": "KB-55e64dae-1585-4632-ae97-c909c288c6bc", "name": "Clinic hours", "description": "Business facts, policies, and frequently asked questions for Bland AI.", "text": "Northwind Dental is open Monday to Friday, 8 am to 6 pm, and Saturday 9 am to 1 pm."}
+  vectorStores.uploadMedia:
+    args: {"file": {"base64": "SGVsbG8gZnJvbSBDb3JzYWly", "filename": "notes.txt", "contentType": "text/plain"}}
+  vectorStores.uploadText:
+    args: {"file": {"base64": "SGVsbG8gZnJvbSBDb3JzYWly", "filename": "notes.txt", "contentType": "text/plain"}}
+  voices.addFromLibrary:
+    args: {"id": "doc_8f2k1x9q"}
+  voices.addSample:
+    args: {"voice_id": "73d4c04b-1e15-4272-9c7f-8d2955914ba9", "audio_samples": [{"base64": "SGVsbG8gZnJvbSBDb3JzYWly", "filename": "notes.txt", "contentType": "text/plain"}]}
+  voices.checkNameAvailability:
+    args: {"name": "Front desk voice"}
+  voices.clone:
+    args: {"name": "DocTestClone", "audio_samples": [{"base64": "SGVsbG8gZnJvbSBDb3JzYWly", "filename": "notes.txt", "contentType": "text/plain"}]}
+  voices.delete:
+    args: {"id": "doc_8f2k1x9q"}
+  voices.deleteSamples:
+    args: {"id": "doc_8f2k1x9q", "sample_ids": ["d15b199a-1b79-4664-9a9a-b149ee3b136a"]}
+  voices.get:
+    args: {"id": "doc_8f2k1x9q"}
+  voices.getSample:
+    args: {"id": "doc_8f2k1x9q", "sample_id": "a3f8c2d1-4b5e-6789-0abc-def012345678"}
+  voices.getSettings:
+    args: {"id": "doc_8f2k1x9q"}
+  voices.list:
+    args: {}
+  voices.listSamples:
+    args: {"id": "doc_8f2k1x9q"}
+  voices.listShared:
+    args: {}
+  voices.rate:
+    args: {"id": "doc_8f2k1x9q", "rating": 1}
+  voices.rename:
+    args: {"id": "doc_8f2k1x9q", "name": "DocTestRename"}
+  voices.updateConfig:
+    args: {"id": "doc_8f2k1x9q"}
+  voices.updateSamples:
+    args: {"id": "doc_8f2k1x9q", "samples": [{"id": "d15b199a-1b79-4664-9a9a-b149ee3b136a", "transcription": "Hello and welcome to Bland."}]}
+  voices.updateSettings:
+    args: {"id": "doc_8f2k1x9q"}
+  webAgents.authorize:
+    args: {"agent_id": "46f37229-7d12-44be-b343-6e68274cfbea"}
+  webAgents.create:
+    args: {"prompt": "You are the front desk of Northwind Dental. Answer questions about opening hours and book cleanings."}
+  webAgents.delete:
+    args: {"agent_id": "46f37229-7d12-44be-b343-6e68274cfbea"}
+  webAgents.list:
+    args: {}
+  webAgents.update:
+    args: {"agent_id": "46f37229-7d12-44be-b343-6e68274cfbea", "prompt": "You are the front desk of Northwind Dental. Answer questions about opening hours, book cleanings and take cancellations."}
+  widgetComponents.create:
+    args: {"widget_id": "7d1a8c0d-5346-4f96-9f5c-d888e273eaf0", "pathway_id": "05f4b269-e79a-4825-b4cd-7778f782bfad", "pathway_node": "randomnode_1710288752186", "width": "100%", "height": "300px", "variables": ["firstName"], "iframe_url": "https://example.com/callback"}
+  widgetComponents.delete:
+    args: {"id": "doc_8f2k1x9q"}
+  widgetComponents.list:
+    args: {}
+  widgetComponents.update:
+    args: {"id": "doc_8f2k1x9q"}
+  widgets.create:
+    args: {"allowed_domains": ["example.com"], "messages_per_minute": 1, "config": {"timeoutSeconds": 86400}}
+  widgets.get:
+    args: {"id": "doc_8f2k1x9q"}
+  widgets.list:
+    args: {}
+  widgets.listThreads:
+    args: {"id": "doc_8f2k1x9q"}
+  widgets.sendLiveAgentMessage:
+    args: {"id": "doc_8f2k1x9q", "thread_id": "f5ff280b-b0d8-4261-a1ed-b74003e733a2", "type": "MESSAGE", "content": "Hi! I am a live agent. How can I help you today?", "sender_id": "agent_123"}
+  widgets.update:
+    args: {"id": "doc_8f2k1x9q"}
+  workbenchSetups.create:
+    args: {}
+  workbenchSetups.createVersion:
+    args: {"setup_id": "d4e5f6a7-b8c9-0123-defa-234567890123"}
+  workbenchSetups.delete:
+    args: {"setup_id": "d4e5f6a7-b8c9-0123-defa-234567890123"}
+  workbenchSetups.get:
+    args: {"setup_id": "d4e5f6a7-b8c9-0123-defa-234567890123"}
+  workbenchSetups.getVersion:
+    args: {"setup_id": "d4e5f6a7-b8c9-0123-defa-234567890123", "version_id": "c3d4e5f6-a7b8-9012-cdef-123456789012"}
+  workbenchSetups.list:
+    args: {}
+  workbenchSetups.listVersions:
+    args: {"setup_id": "d4e5f6a7-b8c9-0123-defa-234567890123"}
+  workbenchSetups.publish:
+    args: {"setup_id": "d4e5f6a7-b8c9-0123-defa-234567890123"}
+  workbenchSetups.update:
+    args: {"setup_id": "d4e5f6a7-b8c9-0123-defa-234567890123"}
+  workbenchSetups.updateVersion:
+    args: {"setup_id": "d4e5f6a7-b8c9-0123-defa-234567890123", "version_id": "c3d4e5f6-a7b8-9012-cdef-123456789012"}

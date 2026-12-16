@@ -1,0 +1,114 @@
+displayName: Miru
+description: "Manage Miru Robotics devices, configuration schemas, releases and deployments."
+category: developer
+domain: mirurobotics.com
+recommendedAuth: api_key
+overviewNote: |
+  Create a scoped [Miru Platform API key](https://docs.mirurobotics.com/developers/platform-api/authn) with only the resource permissions you need. Requests pin [2026-11-16.lassen](https://docs.mirurobotics.com/references/platform-api/2026-11-16.yaml). This integration uses the hosted platform API.
+  On operations that accept offset and limit, add the returned limit to offset while has_more is true. Where supported, use expand to request total_count. The drift history endpoint returns list metadata but the pinned API has no offset, limit or continuation parameter for deployments.listDrifts. Resource reads omit raw configuration and file contents, device hostnames and user emails. To deploy safely, create a staged deployment with an explicit parent_id. Use null to check that the device has no current target, or supply the expected deployment ID. An omitted parent_id skips that check. Review the result before calling deploy.
+  Store credentials on each account. Direct options apply only to an unselected account on the default tenant. Set `permissions: { mode: "readonly" }` to disable changes.
+examples:
+  read:
+    path: devices.list
+    title: List devices
+    args: {"offset": 0, "limit": 10, "status": ["online", "offline"]}
+  write:
+    path: groups.create
+    args: {"body": {"name": "Test fleet"}}
+apiExamples:
+  devices.create:
+    args: {"body": {"name": "Lab"}}
+  devices.list:
+    args: {"offset": 0, "limit": 10, "status": ["online", "offline"]}
+  groups.create:
+    args: {"body": {"name": "Test fleet"}}
+  groups.list:
+    args: {"offset": 0, "limit": 10}
+  calibrations.get:
+    args: {"calibration_id": "cal_123"}
+  calibrations.list:
+    args: {"offset": 0, "limit": 10}
+  configInstances.get:
+    args: {"config_instance_id": "cfg_inst_123"}
+  configInstances.list:
+    args: {"offset": 0, "limit": 10}
+  configInstances.create:
+    args: {"body": {"config_schema_id": "cfg_sch_123", "content": {"format": "json", "data": "{\"label\":\"demo\"}"}}}
+  configSchemas.get:
+    args: {"config_schema_id": "cfg_sch_123"}
+  configSchemas.list:
+    args: {"offset": 0, "limit": 10}
+  configSchemas.create:
+    args: {"body": {"config_type_ref": {"slug": "display"}, "language": "jsonschema", "format": "json", "documents": [{"name": "display.json", "data": "{\"type\":\"object\"}"}]}}
+  configTypes.get:
+    args: {"config_type_id": "cfg_typ_123"}
+  configTypes.update:
+    args: {"config_type_id": "cfg_typ_123", "body": {"name": "Lab"}}
+  configTypes.list:
+    args: {"offset": 0, "limit": 10}
+  configTypes.create:
+    args: {"body": {"name": "Display", "slug": "display"}}
+  deployments.get:
+    args: {"deployment_id": "dpl_123"}
+  deployments.list:
+    args: {"offset": 0, "limit": 10}
+  deployments.create:
+    args: {"body": {"target_status": "staged", "description": "Test display", "release_id": "rls_123", "parent_id": null, "device_id": "dvc_123", "config_instance_ids": ["cfg_inst_123"]}}
+  deployments.deploy:
+    args: {"deployment_id": "dpl_123"}
+  deployments.archive:
+    args: {"deployment_id": "dpl_123"}
+  deployments.listDrifts:
+    args: {"deployment_id": "dpl_123"}
+  devices.get:
+    args: {"device_id": "dvc_123"}
+  devices.update:
+    args: {"device_id": "dvc_123", "body": {"name": "Lab"}}
+  devices.delete:
+    args: {"device_id": "dvc_123"}
+  devices.ping:
+    args: {"device_id": "dvc_123", "body": {"timeout_nanos": 1000000000}}
+  devices.archive:
+    args: {"device_id": "dvc_123"}
+  fileRules.get:
+    args: {"file_rule_id": "file_rule_123"}
+  fileRules.list:
+    args: {"offset": 0, "limit": 10}
+  gitCommits.get:
+    args: {"git_commit_id": "git_commit_123"}
+  gitCommits.list:
+    args: {"offset": 0, "limit": 10}
+  gitCommits.create:
+    args: {"body": {"sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "message": "Change display label", "origin": "https://example.org/team/display.git"}}
+  groups.get:
+    args: {"group_id": "grp_123"}
+  groups.update:
+    args: {"group_id": "grp_123", "body": {"name": "Lab"}}
+  groups.move:
+    args: {"group_id": "grp_123", "body": {"parent_id": null}}
+  principal.getSelf:
+    args: {}
+  releases.get:
+    args: {"release_id": "rls_123"}
+  releases.delete:
+    args: {"release_id": "rls_123"}
+  releases.list:
+    args: {"offset": 0, "limit": 10}
+  releases.create:
+    args: {"body": {"version": "v1.0.0", "config_schema_ids": ["cfg_sch_123"]}}
+  releases.archive:
+    args: {"release_id": "rls_123"}
+  releases.unarchive:
+    args: {"release_id": "rls_123"}
+  uploadCollections.get:
+    args: {"upload_collection_id": "upl_col_123"}
+  uploadCollections.list:
+    args: {"offset": 0, "limit": 10}
+  uploads.get:
+    args: {"upload_id": "upl_123"}
+  uploads.list:
+    args: {"offset": 0, "limit": 10}
+  users.get:
+    args: {"user_id": "usr_123"}
+  users.list:
+    args: {"offset": 0, "limit": 10}

@@ -1,0 +1,1400 @@
+{
+  "id": "reloadly",
+  "displayName": "Reloadly",
+  "description": "Manage Reloadly airtime top-ups, gift card catalogues and orders, and utility payments.",
+  "npmPackageName": "@corsair-dev/reloadly",
+  "authTypes": ["api_key"],
+  "defaultAuthType": "api_key",
+  "counts": {
+    "api": 41,
+    "webhooks": 0,
+    "db": 0
+  },
+  "category": "finance",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": [
+        "api_key",
+        "webhook_signature",
+        "client_id",
+        "environment"
+      ]
+    }
+  ],
+  "api": [
+    {
+      "path": "reloadly.api.airtime.detectOperator",
+      "shortPath": "airtime.detectOperator",
+      "description": "Retrieve the details of a mobile number by making a request using the mobile number and the ISO code of the country where it is registered.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "phone",
+            "optional": false,
+            "type": "number",
+            "description": "The mobile number whose details are to be retrieved."
+          },
+          {
+            "key": "countryisocode",
+            "optional": false,
+            "type": "string",
+            "description": "The ISO code of the country where the mobile number is registered."
+          },
+          {
+            "key": "suggestedAmountsMap",
+            "optional": true,
+            "type": "boolean",
+            "description": "Indicates if this field should be returned as a response. Default value is false."
+          },
+          {
+            "key": "suggestedAmounts",
+            "optional": true,
+            "type": "boolean",
+            "description": "Indicates if this field should be returned as a response. Default value is false."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: number | null, operatorId?: number | null, name?: string | null, bundle?: boolean | null, data?: boolean | null, comboProduct?: boolean | null, pin?: boolean | null, supportsLocalAmounts?: boolean | null, denominationType?: string | null, senderCurrencyCode?: string | null, senderCurrencySymbol?: string | null, destinationCurrencyCode?: string | null, destinationCurrencySymbol?: string | null, commission?: number | null, internationalDiscount?: number | null, localDiscount?: number | null, mostPopularAmount?: number | null, minAmount?: number | null, maxAmount?: number | null, localMinAmount?: number | null, localMaxAmount?: number | null, country?: { isoName?: string | null, name?: string | null } | null, fx?: { rate?: number | null, currencyCode?: string | null } | null, logoUrls?: any[] | null, fixedAmounts?: any[] | null, fixedAmountsDescriptions?: any[] | null, localFixedAmounts?: any[] | null, localFixedAmountsDescriptions?: any[] | null, suggestedAmounts?: any[] | null, suggestedAmountsMap?: any[] | Record<string, number> | null, promotions?: any[] | null, fees?: { international?: number | null, internationalPercentage?: number | null, local?: number | null, localPercentage?: number | null } | null } | { success: true, status: number, body?: any }"
+      }
+    },
+    {
+      "path": "reloadly.api.airtime.getBalance",
+      "shortPath": "airtime.getBalance",
+      "description": "Retrieve the details of your account's balance.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ balance?: number | null, currencyCode?: string | null, currencyName?: string | null, updatedAt?: string | null } | { success: true, status: number, body?: any }"
+      }
+    },
+    {
+      "path": "reloadly.api.airtime.getCommission",
+      "shortPath": "airtime.getCommission",
+      "description": "Retrieve the details of a discount being offered by an operator by making a request with the operator's identification number.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "operatorid",
+            "optional": false,
+            "type": "number",
+            "description": "The operator's identification number."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ content?: { operator?: { operatorId?: number | null, name?: string | null, countryCode?: string | null, status?: boolean | null, data?: boolean | null, bundle?: boolean | null } | null, percentage?: number | null, internationalPercentage?: number | null, localPercentage?: number | null, updatedAt?: number | string | null }[] | null } | { operator?: { operatorId?: number | null, name?: string | null, countryCode?: string | null, status?: boolean | null, data?: boolean | null, bundle?: boolean | null } | null, percentage?: number | null, internationalPercentage?: number | null, localPercentage?: number | null, updatedAt?: number | string | null } | { success: true, status: number, body?: any }"
+      }
+    },
+    {
+      "path": "reloadly.api.airtime.getCountry",
+      "shortPath": "airtime.getCountry",
+      "description": "Retrieve the details of a country by making a request with its ISO code.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "countrycode",
+            "optional": false,
+            "type": "string",
+            "description": "The country's ISO Code."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ isoName?: string | null, name?: string | null, continent?: string | null, currencyCode?: string | null, currencyName?: string | null, currencySymbol?: string | null, flag?: string | null, callingCodes?: string[] | null } | { success: true, status: number, body?: any }"
+      }
+    },
+    {
+      "path": "reloadly.api.airtime.getFxRate",
+      "shortPath": "airtime.getFxRate",
+      "description": "Retrieve the foreign exchange rate details of an operator by making a request with its identification number.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "operatorId",
+            "optional": false,
+            "type": "number",
+            "description": "The operator's identification number."
+          },
+          {
+            "key": "amount",
+            "optional": false,
+            "type": "number",
+            "description": "The amount to be converted."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: number | null, name?: string | null, fxRate?: number | null, currencyCode?: string | null } | { success: true, status: number, body?: any }"
+      }
+    },
+    {
+      "path": "reloadly.api.airtime.getNumberPortability",
+      "shortPath": "airtime.getNumberPortability",
+      "description": "The GET method receives the mobile number and the given ISO code of the country where the mobile number is registered as path parameters to make this request. A developer may make use of the GET method when retrieving the details of a number under the following circumstances &#9679; &nbsp; The number details to be retrieved need to be cached. &#9679; &nbsp; The number details to be retrieved are not sensitive - this is determined by the use case involved. &#9679; &nbsp; Details for a single mobile number are required.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "phone",
+            "optional": false,
+            "type": "number",
+            "description": "This is the mobile number whose details are to be retrieved."
+          },
+          {
+            "key": "countryCode",
+            "optional": false,
+            "type": "string",
+            "description": "This is the <a href=\"https://en.wikipedia.org/wiki/ISO_3166-1\">ISO code</a> of the country where the mobile number is registered."
+          },
+          {
+            "key": "suggestedAmountsMap",
+            "optional": true,
+            "type": "boolean",
+            "description": "Indicates if this field should be returned as a response. Default value is false."
+          },
+          {
+            "key": "suggestedAmounts",
+            "optional": true,
+            "type": "boolean",
+            "description": "Indicates if this field should be returned as a response. Default value is false."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: number | null, operatorId?: number | null, name?: string | null, bundle?: boolean | null, data?: boolean | null, comboProduct?: boolean | null, pin?: boolean | null, supportsLocalAmounts?: boolean | null, denominationType?: string | null, senderCurrencyCode?: string | null, senderCurrencySymbol?: string | null, destinationCurrencyCode?: string | null, destinationCurrencySymbol?: string | null, commission?: number | null, internationalDiscount?: number | null, localDiscount?: number | null, mostPopularAmount?: number | null, minAmount?: number | null, maxAmount?: number | null, localMinAmount?: number | null, localMaxAmount?: number | null, country?: { isoName?: string | null, name?: string | null } | null, fx?: { rate?: number | null, currencyCode?: string | null } | null, logoUrls?: any[] | null, fixedAmounts?: any[] | null, fixedAmountsDescriptions?: any[] | null, localFixedAmounts?: any[] | null, localFixedAmountsDescriptions?: any[] | null, suggestedAmounts?: any[] | null, suggestedAmountsMap?: any[] | Record<string, number> | null, promotions?: any[] | null } | { success: true, status: number, body?: any }"
+      }
+    },
+    {
+      "path": "reloadly.api.airtime.getOperator",
+      "shortPath": "airtime.getOperator",
+      "description": "Retrieve the details of an operator by making a request with its identification number.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "operatorid",
+            "optional": false,
+            "type": "number",
+            "description": "The operator's identification number."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: number | null, operatorId?: number | null, name?: string | null, bundle?: boolean | null, data?: boolean | null, comboProduct?: boolean | null, pin?: boolean | null, supportsLocalAmounts?: boolean | null, denominationType?: string | null, senderCurrencyCode?: string | null, senderCurrencySymbol?: string | null, destinationCurrencyCode?: string | null, destinationCurrencySymbol?: string | null, commission?: number | null, internationalDiscount?: number | null, localDiscount?: number | null, mostPopularAmount?: number | null, minAmount?: number | null, maxAmount?: number | null, localMinAmount?: number | null, localMaxAmount?: number | null, country?: { isoName?: string | null, name?: string | null } | null, fx?: { rate?: number | null, currencyCode?: string | null } | null, logoUrls?: any[] | null, fixedAmounts?: any[] | null, fixedAmountsDescriptions?: any[] | null, localFixedAmounts?: any[] | null, localFixedAmountsDescriptions?: any[] | null, suggestedAmounts?: any[] | null, suggestedAmountsMap?: any[] | Record<string, number> | null, promotions?: any[] | null, fees?: { international?: number | null, internationalPercentage?: number | null, local?: number | null, localPercentage?: number | null } | null } | { success: true, status: number, body?: any }"
+      }
+    },
+    {
+      "path": "reloadly.api.airtime.getPromotion",
+      "shortPath": "airtime.getPromotion",
+      "description": "Retrieve the details of a promotion by making a request with its identification number.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "promotionid",
+            "optional": false,
+            "type": "number",
+            "description": "The promotion's identification number."
+          },
+          {
+            "key": "languageCode",
+            "optional": true,
+            "type": "string",
+            "description": "This indicates the language you want the promotion information to be displayed in. The language code is to be specified in the <a href=\"https://en.wikipedia.org/wiki/List_of_ISO_639-1_codes\" target=__blank__>ISO 639-1</a> format. Choices are 'EN', 'ES', 'FR', 'IT', 'PT', 'ZH', 'AR', 'HI', 'HT', 'JA' and 'DE'. Default is 'EN'. This is a case-insensitive field. The promotion information is returned in your requested language irrespective of the original language in which the promotion was launched."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ content?: { promotionId?: number | null, operatorId?: number | null, title1?: string | null, title2?: string | null, description?: string | null, startDate?: string | null, endDate?: string | null, denominations?: string | null, localDenominations?: string | null }[] | { promotionId?: number | null, operatorId?: number | null, title1?: string | null, title2?: string | null, description?: string | null, startDate?: string | null, endDate?: string | null, denominations?: string | null, localDenominations?: string | null } | null } | { success: true, status: number, body?: any }"
+      }
+    },
+    {
+      "path": "reloadly.api.airtime.getTopupStatus",
+      "shortPath": "airtime.getTopupStatus",
+      "description": "Retrieve the real-time status of a top-up by making a request with its identification number.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "transactionId",
+            "optional": false,
+            "type": "number",
+            "description": "The transaction identification number of a top-up"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ code?: string | null, message?: string | null, status?: string | null, transaction?: { transactionId?: number | null, operatorTransactionId?: string | null, customIdentifier?: string | null, recipientPhone?: string | number | null, senderPhone?: string | number | null, countryCode?: string | null, operatorId?: number | null, operatorName?: string | null, discount?: number | null, discountCurrencyCode?: string | null, requestedAmount?: number | null, requestedAmountCurrencyCode?: string | null, deliveredAmount?: number | null, deliveredAmountCurrencyCode?: string | null, transactionDate?: string | null, balanceInfo?: { oldBalance?: number | null, newBalance?: number | null, currencyCode?: string | null, currencyName?: string | null, updatedAt?: string | null } | null } | null } | { success: true, status: number, body?: any }"
+      }
+    },
+    {
+      "path": "reloadly.api.airtime.getTransaction",
+      "shortPath": "airtime.getTransaction",
+      "description": "Retrieve the details of a top-up transaction by making a request with its identification number.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "transactionId",
+            "optional": false,
+            "type": "number",
+            "description": "This indicates the identification number of the transaction to be retrieved."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ transactionId?: number | null, status?: string | null, operatorTransactionId?: string | null, customIdentifier?: string | null, recipientPhone?: string | number | null, senderPhone?: string | number | null, countryCode?: string | null, operatorId?: number | null, operatorName?: string | null, discount?: number | null, discountCurrencyCode?: string | null, requestedAmount?: number | null, requestedAmountCurrencyCode?: string | null, deliveredAmount?: number | null, deliveredAmountCurrencyCode?: string | null, transactionDate?: string | null, balanceInfo?: { oldBalance?: number | null, newBalance?: number | null, currencyCode?: string | null, currencyName?: string | null, updatedAt?: string | null } | null } | { success: true, status: number, body?: any }"
+      }
+    },
+    {
+      "path": "reloadly.api.airtime.listCommissions",
+      "shortPath": "airtime.listCommissions",
+      "description": "Retrieve the details of every discount being issued by all the airtime and data operators available on Reloadly.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "size",
+            "optional": true,
+            "type": "number",
+            "description": "This indicates the number of operators offering discounts to be retrieved on a page. Default value is 200."
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "This indicates the page of the discounts list being retrieved. Default value is 1."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ content?: { operator?: { operatorId?: number | null, name?: string | null, countryCode?: string | null, status?: boolean | null, data?: boolean | null, bundle?: boolean | null } | null, percentage?: number | null, internationalPercentage?: number | null, localPercentage?: number | null, updatedAt?: number | string | null }[] | null } | { success: true, status: number, body?: any }"
+      }
+    },
+    {
+      "path": "reloadly.api.airtime.listCountries",
+      "shortPath": "airtime.listCountries",
+      "description": "Retrieve the details of every country where a top-up can be made.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ isoName?: string | null, name?: string | null, continent?: string | null, currencyCode?: string | null, currencyName?: string | null, currencySymbol?: string | null, flag?: string | null, callingCodes?: string[] | null }[] | { success: true, status: number, body?: any }"
+      }
+    },
+    {
+      "path": "reloadly.api.airtime.listOperators",
+      "shortPath": "airtime.listOperators",
+      "description": "Retrieve the details of every operator that can be used to send or receive a top-up.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "includeBundles",
+            "optional": true,
+            "type": "boolean",
+            "description": "Indicates if any airtime and data bundles being offered by the operator should be included in the API response. Default value is true."
+          },
+          {
+            "key": "includeData",
+            "optional": true,
+            "type": "boolean",
+            "description": "Indicates if any airtime or data plans being offered by the operator should be included in the API response. Default value is true."
+          },
+          {
+            "key": "suggestedAmountsMap",
+            "optional": true,
+            "type": "boolean",
+            "description": "Indicates if this field should be returned as a response. Default value is false."
+          },
+          {
+            "key": "size",
+            "optional": true,
+            "type": "number",
+            "description": "This indicates the number of operators to be retrieved on a page. Default value is 200."
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "This indicates the page of the operator list being retrieved. Default value is 1."
+          },
+          {
+            "key": "includeCombo",
+            "optional": true,
+            "type": "boolean",
+            "description": "Indicates if any combo products being offered by the operator should be returned as a response. Default value is true."
+          },
+          {
+            "key": "comboOnly",
+            "optional": true,
+            "type": "boolean",
+            "description": "This adds a filter that only returns the available combo operators. Default value is false."
+          },
+          {
+            "key": "bundlesOnly",
+            "optional": true,
+            "type": "boolean",
+            "description": "This adds a filter that only returns the available bundle operators. Default value is false."
+          },
+          {
+            "key": "dataOnly",
+            "optional": true,
+            "type": "boolean",
+            "description": "This adds a filter that only returns the available data operators. Default value is false"
+          },
+          {
+            "key": "pinOnly",
+            "optional": true,
+            "type": "boolean",
+            "description": "This adds a filter that only returns the available pin operators. Default value is false"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ content?: { id?: number | null, operatorId?: number | null, name?: string | null, bundle?: boolean | null, data?: boolean | null, comboProduct?: boolean | null, pin?: boolean | null, supportsLocalAmounts?: boolean | null, denominationType?: string | null, senderCurrencyCode?: string | null, senderCurrencySymbol?: string | null, destinationCurrencyCode?: string | null, destinationCurrencySymbol?: string | null, commission?: number | null, internationalDiscount?: number | null, localDiscount?: number | null, mostPopularAmount?: number | null, minAmount?: number | null, maxAmount?: number | null, localMinAmount?: number | null, localMaxAmount?: number | null, country?: { isoName?: string | null, name?: string | null } | null, fx?: { rate?: number | null, currencyCode?: string | null } | null, logoUrls?: any[] | null, fixedAmounts?: any[] | null, fixedAmountsDescriptions?: any[] | null, localFixedAmounts?: any[] | null, localFixedAmountsDescriptions?: any[] | null, suggestedAmounts?: any[] | null, suggestedAmountsMap?: any[] | Record<string, number> | null, promotions?: any[] | null, fees?: { international?: number | null, internationalPercentage?: number | null, local?: number | null, localPercentage?: number | null } | null }[] | null } | { success: true, status: number, body?: any }"
+      }
+    },
+    {
+      "path": "reloadly.api.airtime.listOperatorsForCountry",
+      "shortPath": "airtime.listOperatorsForCountry",
+      "description": "Retrieve the details of all the operators within a particular country by making a request with the country's ISO code.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "countrycode",
+            "optional": false,
+            "type": "string",
+            "description": "The ISO code of the country where the operator is registered."
+          },
+          {
+            "key": "suggestedAmountsMap",
+            "optional": true,
+            "type": "boolean",
+            "description": "Indicates if this field should be returned as a response. Default value is false."
+          },
+          {
+            "key": "suggestedAmounts",
+            "optional": true,
+            "type": "boolean",
+            "description": "Indicates if this field should be returned as a response. Default value is false."
+          },
+          {
+            "key": "includePin",
+            "optional": true,
+            "type": "boolean",
+            "description": "Indicates if PIN details if applicable to the operator, should be returned as a response. Default value is true."
+          },
+          {
+            "key": "includeData",
+            "optional": true,
+            "type": "boolean",
+            "description": "Indicates if any data plans being offered by the operator should be returned as a response. Default value is true."
+          },
+          {
+            "key": "includeBundles",
+            "optional": true,
+            "type": "boolean",
+            "description": "Indicates if any airtime and data bundles being offered by the operator should be returned as a response. Default value is true."
+          },
+          {
+            "key": "includeCombo",
+            "optional": true,
+            "type": "boolean",
+            "description": "Indicates if any combo products being offered by the operator should be returned as a response. Default value is true."
+          },
+          {
+            "key": "comboOnly",
+            "optional": true,
+            "type": "boolean",
+            "description": "This adds a filter that only returns the available combo operators. Default value is false."
+          },
+          {
+            "key": "bundlesOnly",
+            "optional": true,
+            "type": "boolean",
+            "description": "This adds a filter that only returns the available bundle operators. Default value is false."
+          },
+          {
+            "key": "dataOnly",
+            "optional": true,
+            "type": "boolean",
+            "description": "This adds a filter that only returns the available data operators. Default value is false"
+          },
+          {
+            "key": "pinOnly",
+            "optional": true,
+            "type": "boolean",
+            "description": "This adds a filter that only returns the available pin operators. Default value is false"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: number | null, operatorId?: number | null, name?: string | null, bundle?: boolean | null, data?: boolean | null, comboProduct?: boolean | null, pin?: boolean | null, supportsLocalAmounts?: boolean | null, denominationType?: string | null, senderCurrencyCode?: string | null, senderCurrencySymbol?: string | null, destinationCurrencyCode?: string | null, destinationCurrencySymbol?: string | null, commission?: number | null, internationalDiscount?: number | null, localDiscount?: number | null, mostPopularAmount?: number | null, minAmount?: number | null, maxAmount?: number | null, localMinAmount?: number | null, localMaxAmount?: number | null, country?: { isoName?: string | null, name?: string | null } | null, fx?: { rate?: number | null, currencyCode?: string | null } | null, logoUrls?: any[] | null, fixedAmounts?: any[] | null, fixedAmountsDescriptions?: any[] | null, localFixedAmounts?: any[] | null, localFixedAmountsDescriptions?: any[] | null, suggestedAmounts?: any[] | null, suggestedAmountsMap?: any[] | Record<string, number> | null, promotions?: any[] | null, fees?: { international?: number | null, internationalPercentage?: number | null, local?: number | null, localPercentage?: number | null } | null } | { success: true, status: number, body?: any }"
+      }
+    },
+    {
+      "path": "reloadly.api.airtime.listPromotions",
+      "shortPath": "airtime.listPromotions",
+      "description": "Retrieve the details of every promotion being issued by any operator available on Reloadly.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "size",
+            "optional": true,
+            "type": "number",
+            "description": "This indicates the number of promotions to be retrieved on a page. Default value is 200."
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "This indicates the page of the promotions list being retrieved. Default value is 1."
+          },
+          {
+            "key": "languageCode",
+            "optional": true,
+            "type": "string",
+            "description": "This indicates the language you want the promotion information to be displayed in. The language code is to be specified in the <a href=\"https://en.wikipedia.org/wiki/List_of_ISO_639-1_codes\" target=__blank__>ISO 639-1</a> format. Choices are 'EN', 'ES', 'FR', 'IT', 'PT', 'ZH', 'AR', 'HI', 'HT', 'JA' and 'DE'. Default is 'EN'. This is a case-insensitive field. The promotion information is returned in your requested language irrespective of the original language in which the promotion was launched."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ content?: { promotionId?: number | null, operatorId?: number | null, title1?: string | null, title2?: string | null, description?: string | null, startDate?: string | null, endDate?: string | null, denominations?: string | null, localDenominations?: string | null }[] | null } | { success: true, status: number, body?: any }"
+      }
+    },
+    {
+      "path": "reloadly.api.airtime.listPromotionsForCountry",
+      "shortPath": "airtime.listPromotionsForCountry",
+      "description": "Retrieve the details of every promotion going on in a country by making a request with its ISO code.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "countrycode",
+            "optional": false,
+            "type": "string",
+            "description": "The ISO code of the country whose promotions are to be retrieved."
+          },
+          {
+            "key": "languageCode",
+            "optional": true,
+            "type": "string",
+            "description": "This indicates the language you want the promotion information to be displayed in. The language code is to be specified in the <a href=\"https://en.wikipedia.org/wiki/List_of_ISO_639-1_codes\" target=__blank__>ISO 639-1</a> format. Choices are 'EN', 'ES', 'FR', 'IT', 'PT', 'ZH', 'AR', 'HI', 'HT', 'JA' and 'DE'. Default is 'EN'. This is a case-insensitive field. The promotion information is returned in your requested language irrespective of the original language in which the promotion was launched."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ content?: { promotionId?: number | null, operatorId?: number | null, title1?: string | null, title2?: string | null, description?: string | null, startDate?: string | null, endDate?: string | null, denominations?: string | null, localDenominations?: string | null }[] | null } | { success: true, status: number, body?: any }"
+      }
+    },
+    {
+      "path": "reloadly.api.airtime.listPromotionsForOperator",
+      "shortPath": "airtime.listPromotionsForOperator",
+      "description": "Retrieve the details of every promotion being ofered by an operator by making a request with the operator's identification number.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "operatorid",
+            "optional": false,
+            "type": "number",
+            "description": "The identification number of the operator whose promotions are to be retrieved."
+          },
+          {
+            "key": "languageCode",
+            "optional": true,
+            "type": "string",
+            "description": "This indicates the language you want the promotion information to be displayed in. The language code is to be specified in the <a href=\"https://en.wikipedia.org/wiki/List_of_ISO_639-1_codes\" target=__blank__>ISO 639-1</a> format. Choices are 'EN', 'ES', 'FR', 'IT', 'PT', 'ZH', 'AR', 'HI', 'HT', 'JA' and 'DE'. Default is 'EN'. This is a case-insensitive field. The promotion information is returned in your requested language irrespective of the original language in which the promotion was launched."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ content?: { promotionId?: number | null, operatorId?: number | null, title1?: string | null, title2?: string | null, description?: string | null, startDate?: string | null, endDate?: string | null, denominations?: string | null, localDenominations?: string | null }[] | null } | { success: true, status: number, body?: any }"
+      }
+    },
+    {
+      "path": "reloadly.api.airtime.listTransactions",
+      "shortPath": "airtime.listTransactions",
+      "description": "Retrieve the details of every top-up transaction carried out on your Reloadly account.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "size",
+            "optional": true,
+            "type": "number",
+            "description": "This indicates the number of transactions to be retrieved on a page. Default value is 200."
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "This indicates the page of the transactions list being retrieved. Default value is 1."
+          },
+          {
+            "key": "countryCode",
+            "optional": true,
+            "type": "string",
+            "description": "Indicates the ISO code of the country assigned to the top-up's receiver at the time the top-up transaction was made."
+          },
+          {
+            "key": "operatorId",
+            "optional": true,
+            "type": "string",
+            "description": "Indicates the operator identification number assigned to the top-up transaction at the time it was made."
+          },
+          {
+            "key": "operatorName",
+            "optional": true,
+            "type": "string",
+            "description": "Indicates the operator name assigned to the top-up transaction at the time it was made."
+          },
+          {
+            "key": "customIdentifier",
+            "optional": true,
+            "type": "string",
+            "description": "Indicates the unique reference assigned to the top-up transaction at the time it was made."
+          },
+          {
+            "key": "startDate",
+            "optional": true,
+            "type": "string",
+            "description": "Indicates the beginning of the timeframe range for the transactions to be retrieved."
+          },
+          {
+            "key": "endDate",
+            "optional": true,
+            "type": "string",
+            "description": "Indicates the end of the timeframe range for the transactions to be retrieved."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ content?: { transactionId?: number | null, status?: string | null, operatorTransactionId?: string | null, customIdentifier?: string | null, recipientPhone?: string | number | null, senderPhone?: string | number | null, countryCode?: string | null, operatorId?: number | null, operatorName?: string | null, discount?: number | null, discountCurrencyCode?: string | null, requestedAmount?: number | null, requestedAmountCurrencyCode?: string | null, deliveredAmount?: number | null, deliveredAmountCurrencyCode?: string | null, transactionDate?: string | null, balanceInfo?: { oldBalance?: number | null, newBalance?: number | null, currencyCode?: string | null, currencyName?: string | null, updatedAt?: string | null } | null }[] | null } | { success: true, status: number, body?: any }"
+      }
+    },
+    {
+      "path": "reloadly.api.airtime.lookupNumberPortability",
+      "shortPath": "airtime.lookupNumberPortability",
+      "description": "The POST method receives the mobile number and the given ISO code of the country where the mobile number is registered as body parameters to make this request. A developer may make use of the POST method when retrieving the details of a number under the following conditions &#9679; &nbsp; The number details to be retrieved are not to be stored or cached. &#9679; &nbsp; The number details to be retrieved are sensitive and need to be protected. &#9679; &nbsp; Details for multiple mobile numbers are required.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "number",
+            "optional": true,
+            "type": "string",
+            "description": "This is the mobile number whose operator details are to be retrieved."
+          },
+          {
+            "key": "countryCode",
+            "optional": true,
+            "type": "string",
+            "description": "This indicates the <a href=\"https://en.wikipedia.org/wiki/ISO_3166-1\" target=__blank__>ISO code of the receiving mobile number's country."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: number | null, operatorId?: number | null, name?: string | null, bundle?: boolean | null, data?: boolean | null, comboProduct?: boolean | null, pin?: boolean | null, supportsLocalAmounts?: boolean | null, denominationType?: string | null, senderCurrencyCode?: string | null, senderCurrencySymbol?: string | null, destinationCurrencyCode?: string | null, destinationCurrencySymbol?: string | null, commission?: number | null, internationalDiscount?: number | null, localDiscount?: number | null, mostPopularAmount?: number | null, minAmount?: number | null, maxAmount?: number | null, localMinAmount?: number | null, localMaxAmount?: number | null, country?: { isoName?: string | null, name?: string | null } | null, fx?: { rate?: number | null, currencyCode?: string | null } | null, logoUrls?: any[] | null, fixedAmounts?: any[] | null, fixedAmountsDescriptions?: any[] | null, localFixedAmounts?: any[] | null, localFixedAmountsDescriptions?: any[] | null, suggestedAmounts?: any[] | null, suggestedAmountsMap?: any[] | Record<string, number> | null, promotions?: any[] | null } | { success: true, status: number, body?: any }"
+      }
+    },
+    {
+      "path": "reloadly.api.airtime.sendTopup",
+      "shortPath": "airtime.sendTopup",
+      "description": "Recharge a mobile number with airtime or data by making a request with its operator details.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "operatorId",
+            "optional": false,
+            "type": "string",
+            "description": "This indicates the operator's identification number."
+          },
+          {
+            "key": "amount",
+            "optional": false,
+            "type": "string",
+            "description": "This indicates the amount of airtime or data that is to be recharged."
+          },
+          {
+            "key": "useLocalAmount",
+            "optional": true,
+            "type": "boolean",
+            "description": "This indicates if the recharge is to be made in the operator's local currency. Default is false."
+          },
+          {
+            "key": "customIdentifier",
+            "optional": true,
+            "type": "string",
+            "description": "This indicates the transaction reference of the recharge. Note that each transaction reference is to be unique. Once a reference has been used for a top-up, it cannot be reused. <br> <br> _Ensure you change the sample custom identifier in the payload before making a request so as to avoid any errors._"
+          },
+          {
+            "key": "recipientEmail",
+            "optional": true,
+            "type": "string",
+            "description": "This indicates the top-up receiver's email (only applicable to Nauta Cuba top-ups)."
+          },
+          {
+            "key": "recipientPhone",
+            "optional": false,
+            "type": "{ countryCode?: string, number?: string }",
+            "description": "This contains information on the top-up recipient's phone details."
+          },
+          {
+            "key": "senderPhone",
+            "optional": true,
+            "type": "{ countryCode?: string, number?: string }",
+            "description": "This contains information on the top-up sender's phone details."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ transactionId?: number | null, status?: string | null, operatorTransactionId?: string | null, customIdentifier?: string | null, recipientPhone?: number | null, senderPhone?: string | null, countryCode?: string | null, operatorId?: number | null, operatorName?: string | null, discount?: number | null, discountCurrencyCode?: string | null, requestedAmount?: number | null, requestedAmountCurrencyCode?: string | null, deliveredAmount?: number | null, deliveredAmountCurrencyCode?: string | null, transactionDate?: string | null, fee?: number | null, pinDetail?: { serial?: number | null, info?: string | null, value?: string | null, code?: number | null, ivr?: string | null, validity?: string | null } | null, balanceInfo?: { oldBalance?: number | null, newBalance?: number | null, currencyCode?: string | null, currencyName?: string | null, updatedAt?: string | null } | null } | { success: true, status: number, body?: any }"
+      }
+    },
+    {
+      "path": "reloadly.api.airtime.sendTopupAsync",
+      "shortPath": "airtime.sendTopupAsync",
+      "description": "This endpoint helps users by returning a transactionId for every top-up transaction made. This ID can then be used to requery the transaction and get its real-time status. This guide provides more information on how to work with async top-ups.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "operatorId",
+            "optional": false,
+            "type": "string",
+            "description": "This indicates the operator's identification number."
+          },
+          {
+            "key": "amount",
+            "optional": false,
+            "type": "string",
+            "description": "This indicates the amount of airtime or data that is to be recharged."
+          },
+          {
+            "key": "useLocalAmount",
+            "optional": true,
+            "type": "boolean",
+            "description": "This indicates if the recharge is to be made in the operator's local currency. Default is false."
+          },
+          {
+            "key": "customIdentifier",
+            "optional": true,
+            "type": "string",
+            "description": "This indicates the transaction reference of the recharge. Note that each transaction reference is to be unique. Once a reference has been used for a top-up, it cannot be reused. <br> <br> _Ensure you change the sample custom identifier in the payload before making a request so as to avoid any errors._"
+          },
+          {
+            "key": "recipientEmail",
+            "optional": true,
+            "type": "string",
+            "description": "This indicates the top-up receiver's email (only applicable to Nauta Cuba top-ups)."
+          },
+          {
+            "key": "recipientPhone",
+            "optional": false,
+            "type": "{ countryCode?: string, number?: string }",
+            "description": "This contains information on the top-up recipient's phone details."
+          },
+          {
+            "key": "senderPhone",
+            "optional": true,
+            "type": "{ countryCode?: string, number?: string }",
+            "description": "This contains information on the top-up sender's phone details."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ transactionId?: number | null } | { success: true, status: number, body?: any }"
+      }
+    },
+    {
+      "path": "reloadly.api.giftCards.createOrder",
+      "shortPath": "giftCards.createOrder",
+      "description": "Order a gift card product by making a request with its details.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "productId",
+            "optional": false,
+            "type": "number",
+            "description": "This indicates the product identification number of the gift card to be purchased/ordered."
+          },
+          {
+            "key": "quantity",
+            "optional": false,
+            "type": "number",
+            "description": "This indicates the number of gift cards to be ordered."
+          },
+          {
+            "key": "unitPrice",
+            "optional": false,
+            "type": "number",
+            "description": "This indicates the price of the gift card to be purchased. <br><br> _Note that this must be specified using a price listed in any of the following sections <br> <br> 1. The **fixedRecipientDenominations** section of the gift card product's details — for gift cards where **denominationType** equals **FIXED** <br> <br> 2. The **minRecipientDenominations** or **maxRecipientDenominations** section of the gift card product's details — for gift cards where **denominationType** equals **RANGE**_."
+          },
+          {
+            "key": "customIdentifier",
+            "optional": true,
+            "type": "string",
+            "description": "This is a unique reference assigned to a gift card order before it is purchased. <br> <br> _Ensure you change the sample custom identifier in the payload before making a request so as to avoid any errors._"
+          },
+          {
+            "key": "productAdditionalRequirements",
+            "optional": true,
+            "type": "{ userId?: string }",
+            "description": "This optional object allows the passage of additional information that may be required for some products."
+          },
+          {
+            "key": "senderName",
+            "optional": false,
+            "type": "string",
+            "description": "This indicates the name on the gift card receipt upon purchase."
+          },
+          {
+            "key": "recipientEmail",
+            "optional": true,
+            "type": "string",
+            "description": "This indicates the recipient's email for the gift card purchase. If absent, no email will be sent from Reloadly's end."
+          },
+          {
+            "key": "recipientPhoneDetails",
+            "optional": true,
+            "type": "{ countryCode?: string, phoneNumber?: string }",
+            "description": "This is an object that contains details of the recipient's mobile number. It can be used as a second layer of authentication for recipients of gift card purchases."
+          },
+          {
+            "key": "preOrder",
+            "optional": true,
+            "type": "boolean",
+            "description": "Set it to true if your users want to pre-order the gift card. If you omit this parameter, it will default to false"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ transactionId?: number | null, amount?: number | null, discount?: number | null, currencyCode?: string | null, fee?: number | null, recipientEmail?: string | null, customIdentifier?: string | null, status?: string | null, product?: { productId?: number | null, productName?: string | null, countryCode?: string | null, quantity?: number | null, unitPrice?: number | null, totalPrice?: number | null, currencyCode?: string | null, brand?: { brandId?: number | null, brandName?: string | null } | null } | null, smsFee?: number | null, totalFee?: number | null, recipientPhone?: string | null, transactionCreatedTime?: string | null, preOrdered?: boolean | null, balaneInfo?: { oldBalance?: number | null, newBalance?: number | null, cost?: number | null, currencyCode?: string | null, currencyName?: string | null, updatedAt?: string | null } | null } | { success: true, status: number, body?: any }"
+      }
+    },
+    {
+      "path": "reloadly.api.giftCards.getBalance",
+      "shortPath": "giftCards.getBalance",
+      "description": "Retrieve the details of your account's balance.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ balance?: number | null, currencyCode?: string | null, currencyName?: string | null, updatedAt?: string | null } | { success: true, status: number, body?: any }"
+      }
+    },
+    {
+      "path": "reloadly.api.giftCards.getCountry",
+      "shortPath": "giftCards.getCountry",
+      "description": "Retrieve the details of a country by making a request with its ISO code.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "countrycode",
+            "optional": false,
+            "type": "string",
+            "description": "The country's ISO Code."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ isoName?: string | null, name?: string | null, continent?: string | null, currencyCode?: string | null, currencyName?: string | null, currencySymbol?: string | null, flag?: string | null, callingCodes?: string[] | null } | { success: true, status: number, body?: any }"
+      }
+    },
+    {
+      "path": "reloadly.api.giftCards.getDiscount",
+      "shortPath": "giftCards.getDiscount",
+      "description": "Retrieve the discount details of a giftcard product by making a request with the product's identification number.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "productId",
+            "optional": false,
+            "type": "number",
+            "description": "The product's identification number."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ product?: { productId?: number | null, productName?: string | null, countryCode?: string | null, global?: boolean | null } | null, discountPercentage?: number | null } | { success: true, status: number, body?: any }"
+      }
+    },
+    {
+      "path": "reloadly.api.giftCards.getFxRate",
+      "shortPath": "giftCards.getFxRate",
+      "description": "Retrieve the foreign exchange rate details of a product by making a request with its product ID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "currencyCode",
+            "optional": true,
+            "type": "string",
+            "description": "This indicates the code of the currency for which the fx-rate will be fetched."
+          },
+          {
+            "key": "amount",
+            "optional": true,
+            "type": "string",
+            "description": "Indicates the amount to convert using the fx-rate."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ senderCurrency?: string | null, senderAmount?: number | null, recipientCurrency?: string | null, recipientAmount?: number | null } | { success: true, status: number, body?: any }"
+      }
+    },
+    {
+      "path": "reloadly.api.giftCards.getProduct",
+      "shortPath": "giftCards.getProduct",
+      "description": "Retrieve the details of a giftcard product by making a request with the gift card product's identification number.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "productid",
+            "optional": false,
+            "type": "number",
+            "description": "The product's identification number."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ productId?: number | null, productName?: string | null, global?: boolean | null, senderFee?: number | null, senderFeePercentage?: number | null, discountPercentage?: number | null, denominationType?: string | null, recipientCurrencyCode?: string | null, recipientCurrencyToSenderCurrencyExchangeRate?: number | null, minRecipientDenomination?: number | null, maxRecipientDenomination?: number | null, senderCurrencyCode?: string | null, minSenderDenomination?: number | null, maxSenderDenomination?: number | null, fixedRecipientDenominations?: any[] | null, fixedSenderDenominations?: any[] | null, fixedRecipientToSenderDenominationsMap?: any[] | null, logoUrls?: any[] | null, brand?: { brandId?: number | null, brandName?: string | null } | null, category?: { id?: number | null, name?: string | null } | null, country?: { isoName?: string | null, name?: string | null, flagUrl?: string | null } | null, redeemInstructions?: { concise?: string | null, verbose?: string | null } | null, additionalRequirements?: { userIdRequired?: boolean | null } | null, status?: string | null } | { success: true, status: number, body?: any }"
+      }
+    },
+    {
+      "path": "reloadly.api.giftCards.getRedeemInstructions",
+      "shortPath": "giftCards.getRedeemInstructions",
+      "description": "Retrieve the redeem instruction details of a gift card product by making a request with its product ID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "productId",
+            "optional": false,
+            "type": "number",
+            "description": "The gift card product's ID."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ productId?: number | null, productName?: string | null, concise?: string | null, verbose?: string | null } | { success: true, status: number, body?: any }"
+      }
+    },
+    {
+      "path": "reloadly.api.giftCards.getTransaction",
+      "shortPath": "giftCards.getTransaction",
+      "description": "Retrieve information on a gift card transaction by making a request with its transaction identification number.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "transactionId",
+            "optional": false,
+            "type": "string | number",
+            "description": "Indicates the identification number of the transaction to be retrieved."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ transactionId?: number | null, amount?: number | null, discount?: number | null, currencyCode?: string | null, fee?: number | null, recipientEmail?: string | null, customIdentifier?: string | null, status?: string | null, product?: { productId?: number | null, productName?: string | null, countryCode?: string | null, quantity?: number | null, unitPrice?: number | null, totalPrice?: number | null, currencyCode?: string | null, brand?: { brandId?: number | null, brandName?: string | null } | null } | null, balaneInfo?: { oldBalance?: number | null, newBalance?: number | null, cost?: number | null, currencyCode?: string | null, currencyName?: string | null, updatedAt?: string | null } | null, smsFee?: number | null, totalFee?: number | null, recipientPhone?: string | number | null, transactionCreatedTime?: string | null, preOrdered?: boolean | null, balanceInfo?: { oldBalance?: number | null, newBalance?: number | null, cost?: number | null, currencyCode?: string | null, currencyName?: string | null, updatedAt?: string | null } | null, receipientPhone?: string | number | null } | { transactionId?: number | null, amount?: number | null, discount?: number | null, currencyCode?: string | null, fee?: number | null, recipientEmail?: string | null, customIdentifier?: string | null, status?: string | null, product?: { productId?: number | null, productName?: string | null, countryCode?: string | null, quantity?: number | null, unitPrice?: number | null, totalPrice?: number | null, currencyCode?: string | null, brand?: { brandId?: number | null, brandName?: string | null } | null } | null, balaneInfo?: { oldBalance?: number | null, newBalance?: number | null, cost?: number | null, currencyCode?: string | null, currencyName?: string | null, updatedAt?: string | null } | null, smsFee?: number | null, totalFee?: number | null, recipientPhone?: string | number | null, transactionCreatedTime?: string | null, preOrdered?: boolean | null, balanceInfo?: { oldBalance?: number | null, newBalance?: number | null, cost?: number | null, currencyCode?: string | null, currencyName?: string | null, updatedAt?: string | null } | null, receipientPhone?: string | number | null }[] | { success: true, status: number, body?: any }"
+      }
+    },
+    {
+      "path": "reloadly.api.giftCards.listCategories",
+      "shortPath": "giftCards.listCategories",
+      "description": "Retrieve the details of every gift card category.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: number | null, name?: string | null }[] | { success: true, status: number, body?: any }"
+      }
+    },
+    {
+      "path": "reloadly.api.giftCards.listCountries",
+      "shortPath": "giftCards.listCountries",
+      "description": "Retrieve the details of every country where a gift card order can be made.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ isoName?: string | null, name?: string | null, continent?: string | null, currencyCode?: string | null, currencyName?: string | null, currencySymbol?: string | null, flag?: string | null, callingCodes?: string[] | null }[] | { success: true, status: number, body?: any }"
+      }
+    },
+    {
+      "path": "reloadly.api.giftCards.listDiscounts",
+      "shortPath": "giftCards.listDiscounts",
+      "description": "Retrieve the details of all available discounts on gift card products that can be purchased on Reloadly.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "size",
+            "optional": true,
+            "type": "number",
+            "description": "Indicates the number of gift card products offering discounts to be retrieved on a page."
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Indicates the page of the list of gift card products offering discounts."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ product?: { productId?: number | null, productName?: string | null, countryCode?: string | null, global?: boolean | null } | null, discountPercentage?: number | null }[] | { success: true, status: number, body?: any }"
+      }
+    },
+    {
+      "path": "reloadly.api.giftCards.listProducts",
+      "shortPath": "giftCards.listProducts",
+      "description": "Retrieve the details of every gift card product that can be purchased on Reloadly. Note that a gift card product may have one or more brands attached to it. For example, an Amazon gift card product may have Amazon UK and Amazon US as two brands attached to the Amazon product.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "size",
+            "optional": true,
+            "type": "number",
+            "description": "This indicates the number of gift card products to be retrieved on a page."
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "This indicates the page of the product list being retrieved."
+          },
+          {
+            "key": "productName",
+            "optional": true,
+            "type": "string",
+            "description": "Indicates the name of the gift card product."
+          },
+          {
+            "key": "countryCode",
+            "optional": true,
+            "type": "string",
+            "description": "Indicates the ISO code of the country whose gift card products are to be retrieved."
+          },
+          {
+            "key": "productCategoryId",
+            "optional": true,
+            "type": "string",
+            "description": "Indicates the unique identifier of the category."
+          },
+          {
+            "key": "includeRange",
+            "optional": true,
+            "type": "boolean",
+            "description": "Indicates the list of gift card products with the **denominationType** property specified as **RANGE** are to be retrieved."
+          },
+          {
+            "key": "includeFixed",
+            "optional": true,
+            "type": "boolean",
+            "description": "Indicates the list of gift card products with the **denominationType** property specified as **FIXED** are to be retrieved."
+          },
+          {
+            "key": "global",
+            "optional": true,
+            "type": "boolean",
+            "description": "This is used to retrieve gift card products that are globally available."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ productId?: number | null, productName?: string | null, global?: boolean | null, senderFee?: number | null, senderFeePercentage?: number | null, discountPercentage?: number | null, denominationType?: string | null, recipientCurrencyCode?: string | null, recipientCurrencyToSenderCurrencyExchangeRate?: number | null, minRecipientDenomination?: number | null, maxRecipientDenomination?: number | null, senderCurrencyCode?: string | null, minSenderDenomination?: number | null, maxSenderDenomination?: number | null, fixedRecipientDenominations?: any[] | null, fixedSenderDenominations?: any[] | null, fixedRecipientToSenderDenominationsMap?: { object?: any | null }[] | null, logoUrls?: any[] | null, brand?: { brandId?: number | null, brandName?: string | null } | null, category?: { id?: number | null, name?: string | null } | null, country?: { isoName?: string | null, name?: string | null, flagUrl?: string | null } | null, redeemInstructions?: { concise?: string | null, verbose?: string | null } | null, supportsPreOrder?: boolean | null, additionalRequirements?: { userIdRequired?: boolean | null } | null, status?: string | null }[] | { success: true, status: number, body?: any }"
+      }
+    },
+    {
+      "path": "reloadly.api.giftCards.listProductsForCountry",
+      "shortPath": "giftCards.listProductsForCountry",
+      "description": "Retrieve the details of every giftcard product available to a country by making a request with the country's ISO code.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "countrycode",
+            "optional": false,
+            "type": "string",
+            "description": "The ISO code of the country you want to display available gift cards for."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ productId?: number | null, productName?: string | null, global?: boolean | null, senderFee?: number | null, senderFeePercentage?: number | null, discountPercentage?: number | null, denominationType?: string | null, recipientCurrencyCode?: string | null, recipientCurrencyToSenderCurrencyExchangeRate?: number | null, minRecipientDenomination?: number | null, maxRecipientDenomination?: number | null, senderCurrencyCode?: string | null, minSenderDenomination?: number | null, maxSenderDenomination?: number | null, fixedRecipientDenominations?: any[] | null, fixedSenderDenominations?: any[] | null, fixedRecipientToSenderDenominationsMap?: any[] | null, logoUrls?: any[] | null, brand?: { brandId?: number | null, brandName?: string | null } | null, category?: { id?: number | null, name?: string | null } | null, country?: { isoName?: string | null, name?: string | null, flagUrl?: string | null } | null, redeemInstructions?: { concise?: string | null, verbose?: string | null } | null, additionalRequirements?: { userIdRequired?: boolean | null } | null, status?: string | null }[] | { success: true, status: number, body?: any }"
+      }
+    },
+    {
+      "path": "reloadly.api.giftCards.listRedeemInstructions",
+      "shortPath": "giftCards.listRedeemInstructions",
+      "description": "Retrieve the redeem instruction details of every gift card product that can be purchased via Reloadly.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ brandId?: number | null, brandName?: string | null, concise?: string | null, verbose?: string | null }[] | { success: true, status: number, body?: any }"
+      }
+    },
+    {
+      "path": "reloadly.api.giftCards.listTransactions",
+      "shortPath": "giftCards.listTransactions",
+      "description": "Retrieve information on all gift card transactions made on an account.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "size",
+            "optional": true,
+            "type": "number",
+            "description": "This indicates the number of transactions to be retrieved on a page."
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "This indicates the page of the transactions list being retrieved."
+          },
+          {
+            "key": "customIdentifier",
+            "optional": true,
+            "type": "string",
+            "description": "This is the unique reference assigned to the gift card order before it was purchased."
+          },
+          {
+            "key": "startDate",
+            "optional": true,
+            "type": "string",
+            "description": "Indicates the start date for the range of transactions to be retrieved."
+          },
+          {
+            "key": "endDate",
+            "optional": true,
+            "type": "string",
+            "description": "Indicates the end date for the range of transactions to be retrieved."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ transactionId?: number | null, amount?: number | null, discount?: number | null, currencyCode?: string | null, fee?: number | null, recipientEmail?: string | null, customIdentifier?: string | null, status?: string | null, product?: { productId?: number | null, productName?: string | null, countryCode?: string | null, quantity?: number | null, unitPrice?: number | null, totalPrice?: number | null, currencyCode?: any | null, brand?: { brandId?: number | null, brandName?: string | null } | null } | null, balaneInfo?: { oldBalance?: number | null, newBalance?: number | null, cost?: number | null, currencyCode?: string | null, currencyName?: string | null, updatedAt?: string | null } | null, smsFee?: number | null, totalFee?: number | null, recipientPhone?: string | null, transactionCreatedTime?: string | null, preOrdered?: boolean | null }[] | { success: true, status: number, body?: any }"
+      }
+    },
+    {
+      "path": "reloadly.api.utilities.getBalance",
+      "shortPath": "utilities.getBalance",
+      "description": "Retrieve the details of your account's balance.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ balance?: number | null, currencyCode?: string | null, currencyName?: string | null, updatedAt?: string | null } | { success: true, status: number, body?: any }"
+      }
+    },
+    {
+      "path": "reloadly.api.utilities.getTransaction",
+      "shortPath": "utilities.getTransaction",
+      "description": "Retrieve the details of a utility payment by making a request with the payment's identification number.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number",
+            "description": "The utility payment's identification number."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ code?: string | null, message?: string | null, transaction?: { id?: number | null, status?: string | null, referenceId?: string | null, amount?: number | null, amountCurrencyCode?: string | null, deliveryAmount?: number | null, deliveryAmountCurrencyCode?: string | null, fee?: number | null, feeCurrencyCode?: string | null, discount?: number | null, discountCurrencyCode?: string | null, submittedAt?: string | null, balanceInfo?: { oldBalance?: number | null, newBalance?: number | null, cost?: number | null, currencyCode?: string | null, currencyName?: string | null, updatedAt?: string | null } | null, billDetails?: { type?: string | null, billerId?: number | null, billerName?: string | null, billerCountryCode?: string | null, serviceType?: string | null, completedAt?: string | null, subscriberDetails?: { accountNumber?: string | null } | null } | null } | null } | { code?: string | null, message?: string | null, transaction?: { id?: number | null, status?: string | null, referenceId?: string | null, amount?: number | null, amountCurrencyCode?: string | null, deliveryAmount?: number | null, deliveryAmountCurrencyCode?: string | null, fee?: number | null, feeCurrencyCode?: string | null, discount?: number | null, discountCurrencyCode?: string | null, submittedAt?: string | null, balanceInfo?: { oldBalance?: number | null, newBalance?: number | null, cost?: number | null, currencyCode?: string | null, currencyName?: string | null, updatedAt?: string | null } | null, billDetails?: { type?: string | null, billerId?: number | null, billerName?: string | null, billerCountryCode?: string | null, serviceType?: string | null, completedAt?: string | null, subscriberDetails?: { accountNumber?: string | null } | null } | null } | null }[] | { success: true, status: number, body?: any }"
+      }
+    },
+    {
+      "path": "reloadly.api.utilities.listBillers",
+      "shortPath": "utilities.listBillers",
+      "description": "Retrieve the details of every utility payment service / biller you can access via Reloadly.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number",
+            "description": "This is the unique identification number of each biller. It uniquely identifies the biller servicing the utility."
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string",
+            "description": "This indicates the biller's name. In situations where the biller's name is exceptionally long, partial names are used."
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string",
+            "description": "This indicates the type of utility payment handled by the biller. Values included are **ELECTRICITY_BILL_PAYMENT**, **WATER_BILL_PAYMENT**, **TV_BILL_PAYMENT** and **INTERNET_BILL_PAYMENT**."
+          },
+          {
+            "key": "serviceType",
+            "optional": true,
+            "type": "string",
+            "description": "This indicates the payment service type being rendered by the utility biller service. Examples are **PREPAID** and **POSTPAID**."
+          },
+          {
+            "key": "countryISOCode",
+            "optional": true,
+            "type": "string",
+            "description": "This indicates the <a href=\"https://en.wikipedia.org/wiki/List_of_ISO_3166_country_codes\">ISO code</a> of the country where the utility biller is operating in."
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "This indicates the page of the billers list being retrieved. Default value is 1."
+          },
+          {
+            "key": "size",
+            "optional": true,
+            "type": "number",
+            "description": "This indicates the number of billers to be retrieved on a page. Default value is 20."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ content?: { id?: number | null, name?: string | null, countryCode?: string | null, countryName?: string | null, denominationType?: string | null, type?: string | null, serviceType?: string | null, localAmountSupported?: boolean | null, localTransactionCurencyCode?: string | null, minLocalTransactionAmount?: number | null, maxLocalTransactionAmount?: number | null, localTransactionFee?: number | null, localTransactionFeePercentage?: number | null, localTransactionFeeCurrencyCode?: string | null, localDiscountPercentage?: number | null, internationalAmountSupported?: boolean | null, internationalTransactionCurrencyCode?: string | null, minInternationalTransactionAmount?: number | null, maxInternationalTransactionAmount?: number | null, localFixedAmounts?: { id?: number | null, amount?: number | null, description?: string | null }[] | null, internationalFixedAmounts?: { id?: number | null, amount?: number | null, description?: string | null }[] | null, internationalTransactionFee?: number | null, internationalTransactionFeePercentage?: number | null, internationalTransactionFeeCurrencyCode?: string | null, internationalDiscountPercentage?: number | null, fx?: { rate?: number | null, currencyCode?: string | null, curencyCode?: string | null } | { rate?: number | null, currencyCode?: string | null, curencyCode?: string | null }[] | null, requiresInvoice?: boolean | null }[] | null } | { success: true, status: number, body?: any }"
+      }
+    },
+    {
+      "path": "reloadly.api.utilities.listTransactions",
+      "shortPath": "utilities.listTransactions",
+      "description": "Retrieve information on all utility payment transactions made on your account. Results can be paginated for your convenience.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "referenceId",
+            "optional": true,
+            "type": "string",
+            "description": "The reference ID you may have specified while placing the transaction."
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "The page to be retrieved from the transaction list."
+          },
+          {
+            "key": "size",
+            "optional": true,
+            "type": "number",
+            "description": "Number of items to include in a single page."
+          },
+          {
+            "key": "startDate",
+            "optional": true,
+            "type": "string",
+            "description": "Indicates the start date for the range of transactions to be retrieved."
+          },
+          {
+            "key": "endDate",
+            "optional": true,
+            "type": "string",
+            "description": "Indicates the end date for the range of transactions to be retrieved."
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string",
+            "description": "The transaction's status. Can be either **PROCESSING**, **SUCCESSFUL**, **FAILED**, or **REFUNDED**."
+          },
+          {
+            "key": "serviceType",
+            "optional": true,
+            "type": "string",
+            "description": "The biller's service type. Can be either **PREPAID** or **POSTPAID**."
+          },
+          {
+            "key": "billerType",
+            "optional": true,
+            "type": "string",
+            "description": "The biller's type. Can be either **ELECTRICITY_BILL_PAYMENT**, **WATER_BILL_PAYMENT**, **TV_BILL_PAYMENT**, or **INTERNET_BILL_PAYMENT**"
+          },
+          {
+            "key": "billerCountryCode",
+            "optional": true,
+            "type": "string",
+            "description": "Indicates the <a href=\"https://en.wikipedia.org/wiki/ISO_3166-1\">ISO code</a> of the country where the biller is located."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ content?: { code?: string | null, message?: string | null, transaction?: { id?: number | null, status?: string | null, referenceId?: string | null, amount?: number | null, amountCurrencyCode?: string | null, deliveryAmount?: number | null, deliveryAmountCurrencyCode?: string | null, fee?: number | null, feeCurrencyCode?: string | null, discount?: number | null, discountCurrencyCode?: string | null, submittedAt?: string | null, balanceInfo?: { oldBalance?: number | null, newBalance?: number | null, cost?: number | null, currencyCode?: string | null, currencyName?: string | null, updatedAt?: string | null } | null, billDetails?: { type?: string | null, billerId?: number | null, billerName?: string | null, billerCountryCode?: string | null, serviceType?: string | null, completedAt?: string | null, subscriberDetails?: { accountNumber?: string | null } | null } | null } | null }[] | null } | { code?: string | null, message?: string | null, transaction?: { id?: number | null, status?: string | null, referenceId?: string | null, amount?: number | null, amountCurrencyCode?: string | null, deliveryAmount?: number | null, deliveryAmountCurrencyCode?: string | null, fee?: number | null, feeCurrencyCode?: string | null, discount?: number | null, discountCurrencyCode?: string | null, submittedAt?: string | null, balanceInfo?: { oldBalance?: number | null, newBalance?: number | null, cost?: number | null, currencyCode?: string | null, currencyName?: string | null, updatedAt?: string | null } | null, billDetails?: { type?: string | null, billerId?: number | null, billerName?: string | null, billerCountryCode?: string | null, serviceType?: string | null, completedAt?: string | null, subscriberDetails?: { accountNumber?: string | null } | null } | null } | null }[] | { success: true, status: number, body?: any }"
+      }
+    },
+    {
+      "path": "reloadly.api.utilities.payBill",
+      "shortPath": "utilities.payBill",
+      "description": "Make a utility payment with a biller. A payment is synonymous to a transaction.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "subscriberAccountNumber",
+            "optional": false,
+            "type": "string",
+            "description": "This indicates the account, reference, or card number of the subscriber or recipient of the bill payment."
+          },
+          {
+            "key": "amount",
+            "optional": false,
+            "type": "number",
+            "description": "This indicates the amount to be paid."
+          },
+          {
+            "key": "amountId",
+            "optional": true,
+            "type": "number",
+            "description": "Indicates the unique id for fixed amounts. This is only applicable to billers with fixed denomination type."
+          },
+          {
+            "key": "billerId",
+            "optional": false,
+            "type": "number",
+            "description": "The biller identifiation number you would have retrieved from the **Get Billers** endpoint."
+          },
+          {
+            "key": "useLocalAmount",
+            "optional": true,
+            "type": "boolean",
+            "description": "Indicates if the amount being presented is in the local currency of the biller. If this parameter is not provided or is set to false, then the payment will be presented in the user's wallet currency."
+          },
+          {
+            "key": "referenceId",
+            "optional": true,
+            "type": "string",
+            "description": "A unique string that you may choose to provide. If you provide one, it will be tied to the transaction. You can query back your transaction with this **referenceId** as well. <br> <br> _Ensure you change the sample custom identifier in the payload before making a request so as to avoid any errors._"
+          },
+          {
+            "key": "additionalInfo",
+            "optional": true,
+            "type": "{ invoiceId?: string }",
+            "description": "This optional object allows the passage of extra information that may be required by some billers."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: number | null, status?: string | null, referenceId?: any | null, code?: string | null, message?: string | null, submittedAt?: string | null, finalStatusAvailabilityAt?: string | null } | { success: true, status: number, body?: any }"
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}

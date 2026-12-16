@@ -1,0 +1,151 @@
+---
+title: "Filtrat API: Billing"
+sidebarTitle: "Billing"
+description: "Filtrat API reference for Billing: 2 `filtrat.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Filtrat API reference](/plugins/filtrat/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getStatus
+
+`billing.getStatus`
+
+Rate limit: 30 requests a minute.
+
+**Risk:** `read`
+
+```ts
+await corsair.filtrat.api.billing.getStatus({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Choose a Filtrat workspace by ID or name. The account default is used when omitted. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payg_credits_balance` | `number \| null` | No | Pay-as-you-go credit balance (purchased packs, never expire) |
+| `subscription_credits_balance` | `number \| null` | No | Plan credit balance (monthly allocation, resets each billing cycle) |
+| `total_balance` | `number \| null` | No | Combined PAYG + subscription balance |
+| `plan` | `string \| null \| null` | No | Current plan ID: `free`, `starter` (Starter), `growth` (Growth), `business` (Pro), `scale` (Business), `pro` (Enterprise), or null if no plan |
+| `billing_interval` | `string \| null \| null` | No | Billing interval: `monthly` or `annual` |
+| `subscription_status` | `string \| null \| null` | No | Stripe subscription status: `active`, `past_due`, `canceled`, `trialing`, etc. |
+| `current_period_end` | `string \| null \| null` | No | ISO 8601 timestamp when the current billing period ends |
+| `preferred_currency` | `string \| null` | No | User's preferred currency: `usd` or `eur` |
+| `linkedin_access` | `object \| null` | No | LinkedIn feature access status |
+| `custom_pack` | `object \| null` | No | A credit pack set for your account only: `name`, `credits`, `amount` (cents) and `currency`. Buy it with `POST /billing/checkout` (`kind: payg`, `pack: custom`). Null when you have none |
+| `separate_pools` | `boolean \| null` | No | Partner accounts only: when true, finder and verify credits are kept in separate pools (below), each with its own pack |
+| `finder_credits_balance` | `number \| null` | No | Finder pool balance (separate-pool partners only; 0 otherwise) |
+| `verify_credits_balance` | `number \| null` | No | Verify pool balance (separate-pool partners only; 0 otherwise) |
+| `custom_pack_finder` | `object \| null` | No | The finder-pool custom pack (separate-pool partners only) |
+| `custom_pack_verify` | `object \| null` | No | The verify-pool custom pack (separate-pool partners only) |
+
+<AccordionGroup>
+<Accordion title="linkedin_access full type">
+
+```text
+{
+  allowed?: boolean | null,
+  state?: string | null,
+  plan?: string | null | null,
+  days_remaining?: number | null | null,
+  trial_ends_at?: string | null | null,
+  account_limit?: number | null,
+  period_end?: string | null | null,
+  paused_monitors?: number | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="custom_pack full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+
+<Accordion title="custom_pack_finder full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+
+<Accordion title="custom_pack_verify full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listLedger
+
+`billing.listLedger`
+
+Rate limit: 30 requests a minute.
+
+**Risk:** `read`
+
+```ts
+await corsair.filtrat.api.billing.listLedger({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `offset` | `number` | No | Entries to skip. |
+| `limit` | `number` | No | Entries per page, 1 to 200 (default 50). |
+| `page` | `number \| null` | No | Page number, starting at 1; overrides `offset`. |
+| `workspaceId` | `string` | No | Choose a Filtrat workspace by ID or name. The account default is used when omitted. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | Credit transaction entries (most recent first) |
+| `total` | `number \| null` | No | Total ledger entries |
+| `page` | `number \| null \| null` | No | Current page number (1-based) |
+| `per_page` | `number \| null \| null` | No | Items per page |
+| `total_pages` | `number \| null \| null` | No | Total number of pages |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | null,
+  event_type?: string | null,
+  balance_kind?: string | null | null,
+  amount?: number | null,
+  balance_after?: number | null,
+  description?: string | null | null,
+  reference_id?: string | null | null,
+  created_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

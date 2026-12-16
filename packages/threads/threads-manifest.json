@@ -1,0 +1,1811 @@
+{
+  "source": "https://developers.facebook.com/documentation/threads/reference",
+  "fetched": "2026-12-08",
+  "operations": [
+    {
+      "id": "containers.create",
+      "method": "POST",
+      "path": "/{threads_user_id}/threads",
+      "tag": "Other",
+      "summary": "Create a Threads media container",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "threads_user_id": {
+            "type": "string",
+            "description": "Threads user ID, or `me` for the connected user.",
+            "x-corsair-in": "path"
+          },
+          "media_type": {
+            "type": "string",
+            "enum": ["TEXT", "IMAGE", "VIDEO", "CAROUSEL"],
+            "description": "Container type."
+          },
+          "text": {
+            "type": "string",
+            "description": "Post text. Required for text-only posts."
+          },
+          "image_url": {
+            "type": "string",
+            "description": "Public URL of the image (media_type IMAGE)."
+          },
+          "video_url": {
+            "type": "string",
+            "description": "Public URL of the video (media_type VIDEO)."
+          },
+          "is_made_with_ai": {
+            "type": "boolean",
+            "description": "Show the AI info label."
+          },
+          "is_carousel_item": {
+            "type": "boolean",
+            "description": "True when this container is a carousel item."
+          },
+          "children": {
+            "type": "string",
+            "description": "Comma-separated container IDs of the carousel items (media_type CAROUSEL)."
+          },
+          "reply_to_id": {
+            "type": "string",
+            "description": "ID of the post to reply to."
+          },
+          "reply_control": {
+            "type": "string",
+            "enum": [
+              "everyone",
+              "accounts_you_follow",
+              "mentioned_only",
+              "parent_post_author_only",
+              "followers_only"
+            ],
+            "description": "Who can reply."
+          },
+          "allowlisted_country_codes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "ISO 3166-1 alpha-2 codes where the post is shown."
+          },
+          "alt_text": {
+            "type": "string",
+            "description": "Accessibility text for the image or video (max 1,000 characters)."
+          },
+          "link_attachment": {
+            "type": "string",
+            "description": "URL attached to the post."
+          },
+          "quote_post_id": {
+            "type": "string",
+            "description": "ID of the post to quote."
+          },
+          "poll_attachment": {
+            "type": "object",
+            "properties": {
+              "option_a": {
+                "type": "string"
+              },
+              "option_b": {
+                "type": "string"
+              },
+              "option_c": {
+                "type": "string"
+              },
+              "option_d": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": true,
+            "required": ["option_a", "option_b"],
+            "description": "Poll options (2-4, 1-25 characters each; text posts only)."
+          },
+          "auto_publish_text": {
+            "type": "boolean",
+            "description": "Publish a text post right away, without threads_publish."
+          },
+          "topic_tag": {
+            "type": "string",
+            "description": "Topic tag (no periods or ampersands)."
+          },
+          "is_spoiler_media": {
+            "type": "boolean",
+            "description": "Mark the image or video as a spoiler."
+          },
+          "text_entities": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "entity_type": {
+                  "type": "string"
+                },
+                "offset": {
+                  "type": "integer"
+                },
+                "length": {
+                  "type": "integer"
+                }
+              },
+              "additionalProperties": true,
+              "required": ["entity_type", "offset", "length"]
+            },
+            "description": "Spoiler ranges in the text (max 10).",
+            "maxItems": 10
+          },
+          "text_attachment": {
+            "type": "object",
+            "properties": {
+              "plaintext": {
+                "type": "string"
+              },
+              "link_attachment_url": {
+                "type": "string"
+              },
+              "text_with_styling_info": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "offset": {
+                      "type": "integer"
+                    },
+                    "length": {
+                      "type": "integer"
+                    },
+                    "styling_info": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  "additionalProperties": true
+                }
+              }
+            },
+            "additionalProperties": true,
+            "required": ["plaintext"],
+            "description": "Long-form text attachment (up to 10,000 characters)."
+          },
+          "gif_attachment": {
+            "type": "object",
+            "properties": {
+              "gif_id": {
+                "type": "string"
+              },
+              "provider": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": true,
+            "required": ["gif_id", "provider"],
+            "description": "GIF to attach."
+          },
+          "is_ghost_post": {
+            "type": "boolean",
+            "description": "Create a ghost post."
+          },
+          "enable_reply_approvals": {
+            "type": "boolean",
+            "description": "Hold replies for approval."
+          },
+          "crossreshare_to_ig": {
+            "type": "boolean",
+            "description": "Also share to the linked Instagram account as a Story."
+          },
+          "crossreshare_to_ig_dark_mode": {
+            "type": "boolean",
+            "description": "Use dark mode for that Story."
+          },
+          "location_id": {
+            "type": "string",
+            "description": "ID of the location to tag (see locations.search)."
+          }
+        },
+        "required": ["threads_user_id", "media_type"]
+      },
+      "output": {
+        "$ref": "IdResponse"
+      }
+    },
+    {
+      "id": "containers.get",
+      "method": "GET",
+      "path": "/{threads_container_id}",
+      "tag": "Other",
+      "summary": "Get a media container's publishing status",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "threads_container_id": {
+            "type": "string",
+            "description": "Media container ID.",
+            "x-corsair-in": "path"
+          },
+          "fields": {
+            "type": "string",
+            "description": "Comma-separated fields to return. Values: id, status, error_message.",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["threads_container_id"]
+      },
+      "output": {
+        "$ref": "Container"
+      }
+    },
+    {
+      "id": "containers.publish",
+      "method": "POST",
+      "path": "/{threads_user_id}/threads_publish",
+      "tag": "Other",
+      "summary": "Publish a Threads media container",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "threads_user_id": {
+            "type": "string",
+            "description": "Threads user ID, or `me` for the connected user.",
+            "x-corsair-in": "path"
+          },
+          "creation_id": {
+            "type": "string",
+            "description": "ID of the media container to publish."
+          }
+        },
+        "required": ["threads_user_id", "creation_id"]
+      },
+      "output": {
+        "$ref": "IdResponse"
+      }
+    },
+    {
+      "id": "insights.getMedia",
+      "method": "GET",
+      "path": "/{threads_media_id}/insights",
+      "tag": "Other",
+      "summary": "Get a post's insights",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "threads_media_id": {
+            "type": "string",
+            "description": "Threads media ID.",
+            "x-corsair-in": "path"
+          },
+          "metric": {
+            "type": "string",
+            "description": "Comma-separated metrics: views, likes, replies, reposts, quotes, shares.",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["threads_media_id", "metric"]
+      },
+      "output": {
+        "$ref": "Insights"
+      }
+    },
+    {
+      "id": "insights.getUser",
+      "method": "GET",
+      "path": "/{threads_user_id}/threads_insights",
+      "tag": "Other",
+      "summary": "Get a user's insights",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "threads_user_id": {
+            "type": "string",
+            "description": "Threads user ID, or `me` for the connected user.",
+            "x-corsair-in": "path"
+          },
+          "metric": {
+            "type": "string",
+            "description": "Comma-separated metrics: views, likes, replies, reposts, quotes, clicks, followers_count, follower_demographics.",
+            "x-corsair-in": "query"
+          },
+          "breakdown": {
+            "type": "string",
+            "enum": ["country", "city", "age", "gender"],
+            "description": "Breakdown for follower_demographics.",
+            "x-corsair-in": "query"
+          },
+          "since": {
+            "type": "string",
+            "description": "Start of the range: Unix timestamp or date (YYYY-MM-DD).",
+            "x-corsair-in": "query"
+          },
+          "until": {
+            "type": "string",
+            "description": "End of the range: Unix timestamp or date (YYYY-MM-DD).",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["threads_user_id", "metric"]
+      },
+      "output": {
+        "$ref": "Insights"
+      }
+    },
+    {
+      "id": "locations.get",
+      "method": "GET",
+      "path": "/{location_id}",
+      "tag": "Other",
+      "summary": "Get a location",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "location_id": {
+            "type": "string",
+            "description": "Threads location ID.",
+            "x-corsair-in": "path"
+          },
+          "fields": {
+            "type": "string",
+            "description": "Comma-separated fields to return. Values: id, name, address, city, country, latitude, longitude, postal_code.",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["location_id"]
+      },
+      "output": {
+        "$ref": "Location"
+      }
+    },
+    {
+      "id": "locations.search",
+      "method": "GET",
+      "path": "/location_search",
+      "tag": "Other",
+      "summary": "Search locations to tag",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "q": {
+            "type": "string",
+            "description": "Text to search for (required unless latitude and longitude are given).",
+            "x-corsair-in": "query"
+          },
+          "latitude": {
+            "type": "number",
+            "description": "Latitude (with longitude; both or neither).",
+            "x-corsair-in": "query"
+          },
+          "longitude": {
+            "type": "number",
+            "description": "Longitude (with latitude; both or neither).",
+            "x-corsair-in": "query"
+          },
+          "fields": {
+            "type": "string",
+            "description": "Comma-separated fields to return. Values: id, name, address, city, country, latitude, longitude, postal_code.",
+            "x-corsair-in": "query"
+          }
+        }
+      },
+      "output": {
+        "$ref": "LocationList"
+      }
+    },
+    {
+      "id": "oembed.get",
+      "method": "GET",
+      "path": "/oembed",
+      "tag": "Other",
+      "summary": "Get embed HTML for a post or profile",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string",
+            "description": "Permanent link to the Threads post or profile.",
+            "x-corsair-in": "query"
+          },
+          "maxwidth": {
+            "type": "integer",
+            "minimum": 320,
+            "maximum": 658,
+            "description": "Maximum width in pixels (320-658).",
+            "x-corsair-in": "query"
+          },
+          "theme": {
+            "type": "string",
+            "enum": ["light", "dark", "auto"],
+            "description": "Display mode.",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["url"]
+      },
+      "output": {
+        "$ref": "OEmbed"
+      }
+    },
+    {
+      "id": "posts.delete",
+      "method": "DELETE",
+      "path": "/{threads_media_id}",
+      "tag": "Other",
+      "summary": "Delete a Threads post",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "threads_media_id": {
+            "type": "string",
+            "description": "Threads media ID.",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["threads_media_id"]
+      },
+      "output": {
+        "$ref": "DeleteResponse"
+      }
+    },
+    {
+      "id": "posts.get",
+      "method": "GET",
+      "path": "/{threads_media_id}",
+      "tag": "Other",
+      "summary": "Get a Threads media object",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "threads_media_id": {
+            "type": "string",
+            "description": "Threads media ID.",
+            "x-corsair-in": "path"
+          },
+          "fields": {
+            "type": "string",
+            "description": "Comma-separated fields to return. Values: id, media_product_type, media_type, media_url, permalink, owner, username, text, timestamp, shortcode, thumbnail_url, children, is_quote_post, alt_text, link_attachment_url, has_replies, is_reply, is_reply_owned_by_me, root_post, replied_to, hide_status, reply_audience, quoted_post, reposted_post, gif_url, poll_attachment, topic_tag, is_spoiler_media, text_entities, text_attachment, location_id, is_verified, profile_picture_url.",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["threads_media_id"]
+      },
+      "output": {
+        "$ref": "Media"
+      }
+    },
+    {
+      "id": "posts.repost",
+      "method": "POST",
+      "path": "/{threads_media_id}/repost",
+      "tag": "Other",
+      "summary": "Repost a Threads post",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "threads_media_id": {
+            "type": "string",
+            "description": "Threads media ID.",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["threads_media_id"]
+      },
+      "output": {
+        "$ref": "IdResponse"
+      }
+    },
+    {
+      "id": "posts.search",
+      "method": "GET",
+      "path": "/keyword_search",
+      "tag": "Other",
+      "summary": "Search public Threads posts by keyword or topic tag",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "q": {
+            "type": "string",
+            "description": "Keyword or keywords to search for.",
+            "x-corsair-in": "query"
+          },
+          "search_type": {
+            "type": "string",
+            "enum": ["TOP", "RECENT"],
+            "description": "TOP (default) or RECENT.",
+            "x-corsair-in": "query"
+          },
+          "search_mode": {
+            "type": "string",
+            "enum": ["KEYWORD", "TAG"],
+            "description": "KEYWORD (default) or TAG.",
+            "x-corsair-in": "query"
+          },
+          "media_type": {
+            "type": "string",
+            "enum": ["TEXT", "IMAGE", "VIDEO"],
+            "description": "Only this media type.",
+            "x-corsair-in": "query"
+          },
+          "fields": {
+            "type": "string",
+            "description": "Comma-separated fields to return. Values: id, media_product_type, media_type, media_url, permalink, username, text, timestamp, shortcode, thumbnail_url, children, is_quote_post, alt_text, link_attachment_url, has_replies, is_reply, is_reply_owned_by_me, root_post, replied_to, hide_status, reply_audience, quoted_post, reposted_post, gif_url, poll_attachment, topic_tag, is_spoiler_media, text_entities, text_attachment, location_id, is_verified, profile_picture_url.",
+            "x-corsair-in": "query"
+          },
+          "since": {
+            "type": "string",
+            "description": "Start of the range: Unix timestamp or date (YYYY-MM-DD).",
+            "x-corsair-in": "query"
+          },
+          "until": {
+            "type": "string",
+            "description": "End of the range: Unix timestamp or date (YYYY-MM-DD).",
+            "x-corsair-in": "query"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100,
+            "description": "Records per page (default 25, max 100).",
+            "x-corsair-in": "query"
+          },
+          "author_username": {
+            "type": "string",
+            "description": "Only posts by this username (no @).",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["q"]
+      },
+      "output": {
+        "$ref": "MediaList"
+      }
+    },
+    {
+      "id": "profiles.listPosts",
+      "method": "GET",
+      "path": "/profile_posts",
+      "tag": "Other",
+      "summary": "List a public profile's posts",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "username": {
+            "type": "string",
+            "description": "Exact Threads username.",
+            "x-corsair-in": "query"
+          },
+          "fields": {
+            "type": "string",
+            "description": "Comma-separated fields to return. Values: id, media_product_type, media_type, media_url, permalink, username, text, timestamp, shortcode, thumbnail_url, children, is_quote_post, alt_text, link_attachment_url, has_replies, is_reply, is_reply_owned_by_me, root_post, replied_to, hide_status, reply_audience, quoted_post, reposted_post, gif_url, poll_attachment, topic_tag, is_spoiler_media, text_entities, text_attachment, location_id, is_verified, profile_picture_url.",
+            "x-corsair-in": "query"
+          },
+          "since": {
+            "type": "string",
+            "description": "Start of the range: Unix timestamp or date (YYYY-MM-DD).",
+            "x-corsair-in": "query"
+          },
+          "until": {
+            "type": "string",
+            "description": "End of the range: Unix timestamp or date (YYYY-MM-DD).",
+            "x-corsair-in": "query"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100,
+            "description": "Records per page (default 25, max 100).",
+            "x-corsair-in": "query"
+          },
+          "before": {
+            "type": "string",
+            "description": "Cursor for the previous page.",
+            "x-corsair-in": "query"
+          },
+          "after": {
+            "type": "string",
+            "description": "Cursor for the next page.",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["username"]
+      },
+      "output": {
+        "$ref": "MediaList"
+      }
+    },
+    {
+      "id": "profiles.lookup",
+      "method": "GET",
+      "path": "/profile_lookup",
+      "tag": "Other",
+      "summary": "Look up a public Threads profile",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "username": {
+            "type": "string",
+            "description": "Exact Threads username.",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["username"]
+      },
+      "output": {
+        "$ref": "PublicProfile"
+      }
+    },
+    {
+      "id": "replies.list",
+      "method": "GET",
+      "path": "/{threads_media_id}/replies",
+      "tag": "Other",
+      "summary": "List top-level replies to a post",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "threads_media_id": {
+            "type": "string",
+            "description": "Threads media ID.",
+            "x-corsair-in": "path"
+          },
+          "fields": {
+            "type": "string",
+            "description": "Comma-separated fields to return. Values: id, media_product_type, media_type, media_url, permalink, username, text, timestamp, shortcode, thumbnail_url, children, is_quote_post, has_replies, root_post, replied_to, is_reply, is_reply_owned_by_me, hide_status, reply_audience, quoted_post, reposted_post, gif_url, topic_tag, is_verified, profile_picture_url.",
+            "x-corsair-in": "query"
+          },
+          "reverse": {
+            "type": "boolean",
+            "description": "Reverse chronological order (default true).",
+            "x-corsair-in": "query"
+          },
+          "before": {
+            "type": "string",
+            "description": "Cursor for the previous page (not with `after`).",
+            "x-corsair-in": "query"
+          },
+          "after": {
+            "type": "string",
+            "description": "Cursor for the next page (not with `before`).",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["threads_media_id"]
+      },
+      "output": {
+        "$ref": "MediaList"
+      }
+    },
+    {
+      "id": "replies.listConversation",
+      "method": "GET",
+      "path": "/{threads_media_id}/conversation",
+      "tag": "Other",
+      "summary": "List all replies to a post, flattened",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "threads_media_id": {
+            "type": "string",
+            "description": "Threads media ID.",
+            "x-corsair-in": "path"
+          },
+          "fields": {
+            "type": "string",
+            "description": "Comma-separated fields to return. Values: id, media_product_type, media_type, media_url, permalink, username, text, timestamp, shortcode, thumbnail_url, children, is_quote_post, has_replies, root_post, replied_to, is_reply, is_reply_owned_by_me, hide_status, reply_audience, quoted_post, reposted_post, gif_url, topic_tag, is_verified, profile_picture_url.",
+            "x-corsair-in": "query"
+          },
+          "reverse": {
+            "type": "boolean",
+            "description": "Reverse chronological order (default true).",
+            "x-corsair-in": "query"
+          },
+          "before": {
+            "type": "string",
+            "description": "Cursor for the previous page (not with `after`).",
+            "x-corsair-in": "query"
+          },
+          "after": {
+            "type": "string",
+            "description": "Cursor for the next page (not with `before`).",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["threads_media_id"]
+      },
+      "output": {
+        "$ref": "MediaList"
+      }
+    },
+    {
+      "id": "replies.listPending",
+      "method": "GET",
+      "path": "/{threads_media_id}/pending_replies",
+      "tag": "Other",
+      "summary": "List pending replies to a post",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "threads_media_id": {
+            "type": "string",
+            "description": "Threads media ID.",
+            "x-corsair-in": "path"
+          },
+          "fields": {
+            "type": "string",
+            "description": "Comma-separated fields to return. Values: id, media_product_type, media_type, media_url, permalink, username, text, timestamp, shortcode, thumbnail_url, children, is_quote_post, has_replies, root_post, replied_to, is_reply, is_reply_owned_by_me, hide_status, reply_audience, quoted_post, reposted_post, gif_url, topic_tag, is_verified, profile_picture_url, reply_approval_status.",
+            "x-corsair-in": "query"
+          },
+          "reverse": {
+            "type": "boolean",
+            "description": "Reverse chronological order (default true).",
+            "x-corsair-in": "query"
+          },
+          "before": {
+            "type": "string",
+            "description": "Cursor for the previous page (not with `after`).",
+            "x-corsair-in": "query"
+          },
+          "after": {
+            "type": "string",
+            "description": "Cursor for the next page (not with `before`).",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["threads_media_id"]
+      },
+      "output": {
+        "$ref": "MediaList"
+      }
+    },
+    {
+      "id": "replies.reviewPending",
+      "method": "POST",
+      "path": "/{threads_reply_id}/manage_pending_reply",
+      "tag": "Other",
+      "summary": "Approve or ignore a pending reply",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "threads_reply_id": {
+            "type": "string",
+            "description": "Media ID of the reply.",
+            "x-corsair-in": "path"
+          },
+          "approve": {
+            "type": "boolean",
+            "description": "true approves the reply, false ignores it."
+          }
+        },
+        "required": ["threads_reply_id", "approve"]
+      },
+      "output": {
+        "$ref": "SuccessResponse"
+      }
+    },
+    {
+      "id": "replies.setHidden",
+      "method": "POST",
+      "path": "/{threads_reply_id}/manage_reply",
+      "tag": "Other",
+      "summary": "Hide or unhide a reply",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "threads_reply_id": {
+            "type": "string",
+            "description": "Media ID of the reply.",
+            "x-corsair-in": "path"
+          },
+          "hide": {
+            "type": "boolean",
+            "description": "true hides the reply, false unhides it."
+          }
+        },
+        "required": ["threads_reply_id", "hide"]
+      },
+      "output": {
+        "$ref": "SuccessResponse"
+      }
+    },
+    {
+      "id": "tokens.debug",
+      "method": "GET",
+      "path": "/debug_token",
+      "tag": "Other",
+      "summary": "Inspect an access token",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "input_token": {
+            "type": "string",
+            "description": "The access token to inspect.",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["input_token"]
+      },
+      "output": {
+        "$ref": "DebugToken"
+      }
+    },
+    {
+      "id": "users.get",
+      "method": "GET",
+      "path": "/{threads_user_id}",
+      "tag": "Other",
+      "summary": "Get a Threads user's profile",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "threads_user_id": {
+            "type": "string",
+            "description": "Threads user ID, or `me` for the connected user.",
+            "x-corsair-in": "path"
+          },
+          "fields": {
+            "type": "string",
+            "description": "Comma-separated fields to return. Values: id, username, name, threads_profile_picture_url, threads_biography, is_verified, recently_searched_keywords.",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["threads_user_id"]
+      },
+      "output": {
+        "$ref": "User"
+      }
+    },
+    {
+      "id": "users.getPublishingLimit",
+      "method": "GET",
+      "path": "/{threads_user_id}/threads_publishing_limit",
+      "tag": "Other",
+      "summary": "Get a user's publishing quota usage",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "threads_user_id": {
+            "type": "string",
+            "description": "Threads user ID, or `me` for the connected user.",
+            "x-corsair-in": "path"
+          },
+          "fields": {
+            "type": "string",
+            "description": "Comma-separated fields to return. Values: quota_usage, config, reply_quota_usage, reply_config, delete_quota_usage, delete_config, location_search_quota_usage, location_search_config.",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["threads_user_id"]
+      },
+      "output": {
+        "$ref": "PublishingLimit"
+      }
+    },
+    {
+      "id": "users.listGhostPosts",
+      "method": "GET",
+      "path": "/{threads_user_id}/ghost_posts",
+      "tag": "Other",
+      "summary": "List a user's ghost posts",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "threads_user_id": {
+            "type": "string",
+            "description": "Threads user ID, or `me` for the connected user.",
+            "x-corsair-in": "path"
+          },
+          "fields": {
+            "type": "string",
+            "description": "Comma-separated fields to return. Values: id, media_product_type, media_type, media_url, permalink, owner, username, text, timestamp, shortcode, thumbnail_url, children, is_quote_post, alt_text, link_attachment_url, has_replies, is_reply, is_reply_owned_by_me, root_post, replied_to, hide_status, reply_audience, quoted_post, reposted_post, gif_url, poll_attachment, topic_tag, is_spoiler_media, text_entities, text_attachment, location_id, is_verified, profile_picture_url, ghost_post_status, ghost_post_expiration_timestamp.",
+            "x-corsair-in": "query"
+          },
+          "since": {
+            "type": "string",
+            "description": "Start of the range: Unix timestamp or date (YYYY-MM-DD).",
+            "x-corsair-in": "query"
+          },
+          "until": {
+            "type": "string",
+            "description": "End of the range: Unix timestamp or date (YYYY-MM-DD).",
+            "x-corsair-in": "query"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100,
+            "description": "Records per page (default 25, max 100).",
+            "x-corsair-in": "query"
+          },
+          "before": {
+            "type": "string",
+            "description": "Cursor for the previous page.",
+            "x-corsair-in": "query"
+          },
+          "after": {
+            "type": "string",
+            "description": "Cursor for the next page.",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["threads_user_id"]
+      },
+      "output": {
+        "$ref": "MediaList"
+      }
+    },
+    {
+      "id": "users.listMentions",
+      "method": "GET",
+      "path": "/{threads_user_id}/mentions",
+      "tag": "Other",
+      "summary": "List posts that mention a user",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "threads_user_id": {
+            "type": "string",
+            "description": "Threads user ID, or `me` for the connected user.",
+            "x-corsair-in": "path"
+          },
+          "fields": {
+            "type": "string",
+            "description": "Comma-separated fields to return. Values: id, media_product_type, media_type, media_url, permalink, owner, username, text, timestamp, shortcode, thumbnail_url, children, is_quote_post, alt_text, link_attachment_url, has_replies, is_reply, is_reply_owned_by_me, root_post, replied_to, hide_status, reply_audience, quoted_post, reposted_post, gif_url, poll_attachment, topic_tag, is_spoiler_media, text_entities, text_attachment, location_id, is_verified, profile_picture_url.",
+            "x-corsair-in": "query"
+          },
+          "since": {
+            "type": "string",
+            "description": "Start of the range: Unix timestamp or date (YYYY-MM-DD).",
+            "x-corsair-in": "query"
+          },
+          "until": {
+            "type": "string",
+            "description": "End of the range: Unix timestamp or date (YYYY-MM-DD).",
+            "x-corsair-in": "query"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100,
+            "description": "Records per page (default 25, max 100).",
+            "x-corsair-in": "query"
+          },
+          "before": {
+            "type": "string",
+            "description": "Cursor for the previous page.",
+            "x-corsair-in": "query"
+          },
+          "after": {
+            "type": "string",
+            "description": "Cursor for the next page.",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["threads_user_id"]
+      },
+      "output": {
+        "$ref": "MediaList"
+      }
+    },
+    {
+      "id": "users.listReplies",
+      "method": "GET",
+      "path": "/{threads_user_id}/replies",
+      "tag": "Other",
+      "summary": "List a user's replies",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "threads_user_id": {
+            "type": "string",
+            "description": "Threads user ID, or `me` for the connected user.",
+            "x-corsair-in": "path"
+          },
+          "fields": {
+            "type": "string",
+            "description": "Comma-separated fields to return. Values: id, media_product_type, media_type, media_url, permalink, username, text, timestamp, shortcode, thumbnail_url, children, is_quote_post, has_replies, root_post, replied_to, is_reply, is_reply_owned_by_me, hide_status, reply_audience, quoted_post, reposted_post, gif_url, topic_tag, is_verified, profile_picture_url.",
+            "x-corsair-in": "query"
+          },
+          "since": {
+            "type": "string",
+            "description": "Start of the range: Unix timestamp or date (YYYY-MM-DD).",
+            "x-corsair-in": "query"
+          },
+          "until": {
+            "type": "string",
+            "description": "End of the range: Unix timestamp or date (YYYY-MM-DD).",
+            "x-corsair-in": "query"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100,
+            "description": "Records per page (default 25, max 100).",
+            "x-corsair-in": "query"
+          },
+          "before": {
+            "type": "string",
+            "description": "Cursor for the previous page.",
+            "x-corsair-in": "query"
+          },
+          "after": {
+            "type": "string",
+            "description": "Cursor for the next page.",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["threads_user_id"]
+      },
+      "output": {
+        "$ref": "MediaList"
+      }
+    },
+    {
+      "id": "users.listThreads",
+      "method": "GET",
+      "path": "/{threads_user_id}/threads",
+      "tag": "Other",
+      "summary": "List a user's Threads posts",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "threads_user_id": {
+            "type": "string",
+            "description": "Threads user ID, or `me` for the connected user.",
+            "x-corsair-in": "path"
+          },
+          "fields": {
+            "type": "string",
+            "description": "Comma-separated fields to return. Values: id, media_product_type, media_type, media_url, permalink, owner, username, text, timestamp, shortcode, thumbnail_url, children, is_quote_post, alt_text, link_attachment_url, has_replies, is_reply, is_reply_owned_by_me, root_post, replied_to, hide_status, reply_audience, quoted_post, reposted_post, gif_url, poll_attachment, topic_tag, is_spoiler_media, text_entities, text_attachment, location_id, is_verified, profile_picture_url.",
+            "x-corsair-in": "query"
+          },
+          "since": {
+            "type": "string",
+            "description": "Start of the range: Unix timestamp or date (YYYY-MM-DD).",
+            "x-corsair-in": "query"
+          },
+          "until": {
+            "type": "string",
+            "description": "End of the range: Unix timestamp or date (YYYY-MM-DD).",
+            "x-corsair-in": "query"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100,
+            "description": "Records per page (default 25, max 100).",
+            "x-corsair-in": "query"
+          },
+          "before": {
+            "type": "string",
+            "description": "Cursor for the previous page.",
+            "x-corsair-in": "query"
+          },
+          "after": {
+            "type": "string",
+            "description": "Cursor for the next page.",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["threads_user_id"]
+      },
+      "output": {
+        "$ref": "MediaList"
+      }
+    }
+  ],
+  "definitions": {
+    "Container": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string",
+          "description": "EXPIRED, ERROR, FINISHED, IN_PROGRESS or PUBLISHED."
+        },
+        "error_message": {
+          "type": "string",
+          "description": "Why the container failed, when status is ERROR."
+        }
+      },
+      "additionalProperties": true,
+      "required": ["id"],
+      "description": "A Threads media container."
+    },
+    "DebugToken": {
+      "type": "object",
+      "properties": {
+        "data": {
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string"
+            },
+            "application": {
+              "type": "string"
+            },
+            "data_access_expires_at": {
+              "type": "integer"
+            },
+            "expires_at": {
+              "type": "integer"
+            },
+            "is_valid": {
+              "type": "boolean"
+            },
+            "issued_at": {
+              "type": "integer"
+            },
+            "scopes": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "user_id": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": true
+        }
+      },
+      "additionalProperties": true,
+      "required": ["data"]
+    },
+    "DeleteResponse": {
+      "type": "object",
+      "properties": {
+        "success": {
+          "type": "boolean"
+        },
+        "deleted_id": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": true,
+      "required": ["success"]
+    },
+    "IdResponse": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": true,
+      "required": ["id"]
+    },
+    "Insights": {
+      "type": "object",
+      "properties": {
+        "data": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "period": {
+                "type": "string"
+              },
+              "values": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "value": {
+                      "type": "number"
+                    },
+                    "end_time": {
+                      "type": "string"
+                    }
+                  },
+                  "additionalProperties": true
+                }
+              },
+              "total_value": {
+                "type": "object",
+                "properties": {
+                  "value": {
+                    "type": "number"
+                  },
+                  "breakdowns": {
+                    "description": "Demographic breakdowns."
+                  }
+                },
+                "additionalProperties": true
+              },
+              "link_total_values": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "value": {
+                      "type": "number"
+                    },
+                    "link_url": {
+                      "type": "string"
+                    }
+                  },
+                  "additionalProperties": true
+                }
+              },
+              "title": {
+                "type": "string"
+              },
+              "description": {
+                "type": "string"
+              },
+              "id": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": true
+          }
+        },
+        "paging": {
+          "$ref": "Paging"
+        }
+      },
+      "additionalProperties": true,
+      "required": ["data"],
+      "description": "Insight metrics."
+    },
+    "Location": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "address": {
+          "type": "string"
+        },
+        "city": {
+          "type": "string"
+        },
+        "country": {
+          "type": "string"
+        },
+        "latitude": {
+          "type": "number"
+        },
+        "longitude": {
+          "type": "number"
+        },
+        "postal_code": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": true,
+      "required": ["id"],
+      "description": "A location that can be tagged in a post."
+    },
+    "LocationList": {
+      "type": "object",
+      "properties": {
+        "data": {
+          "type": "array",
+          "items": {
+            "$ref": "Location"
+          }
+        }
+      },
+      "additionalProperties": true,
+      "required": ["data"]
+    },
+    "Media": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "The media's ID."
+        },
+        "media_product_type": {
+          "type": "string",
+          "description": "Surface where the media is published (`THREADS`)."
+        },
+        "media_type": {
+          "type": "string",
+          "description": "TEXT_POST, IMAGE, VIDEO, CAROUSEL_ALBUM, AUDIO or REPOST_FACADE."
+        },
+        "media_url": {
+          "type": "string",
+          "description": "The post's media URL."
+        },
+        "permalink": {
+          "type": "string",
+          "description": "Permanent link to the post."
+        },
+        "owner": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": true,
+          "description": "The Threads user who created the post (top-level posts you own)."
+        },
+        "username": {
+          "type": "string",
+          "description": "Username of the post's author."
+        },
+        "text": {
+          "type": "string",
+          "description": "Text of the post."
+        },
+        "timestamp": {
+          "type": "string",
+          "description": "Publish time, ISO 8601."
+        },
+        "shortcode": {
+          "type": "string",
+          "description": "Shortcode of the media."
+        },
+        "thumbnail_url": {
+          "type": "string",
+          "description": "Thumbnail URL (video posts)."
+        },
+        "children": {
+          "type": "object",
+          "properties": {
+            "data": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "description": "Threads media ID."
+                  }
+                },
+                "additionalProperties": true,
+                "required": ["id"]
+              }
+            }
+          },
+          "additionalProperties": true,
+          "description": "Carousel items."
+        },
+        "is_quote_post": {
+          "type": "boolean",
+          "description": "Whether the media is a quote post."
+        },
+        "quoted_post": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "description": "Threads media ID."
+            }
+          },
+          "additionalProperties": true,
+          "required": ["id"]
+        },
+        "reposted_post": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "description": "Threads media ID."
+            }
+          },
+          "additionalProperties": true,
+          "required": ["id"]
+        },
+        "alt_text": {
+          "type": "string",
+          "description": "Accessibility text for an image or video."
+        },
+        "link_attachment_url": {
+          "type": "string",
+          "description": "URL attached to the post."
+        },
+        "has_replies": {
+          "type": "boolean"
+        },
+        "is_reply": {
+          "type": "boolean"
+        },
+        "is_reply_owned_by_me": {
+          "type": "boolean"
+        },
+        "root_post": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "description": "Threads media ID."
+            }
+          },
+          "additionalProperties": true,
+          "required": ["id"]
+        },
+        "replied_to": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "description": "Threads media ID."
+            }
+          },
+          "additionalProperties": true,
+          "required": ["id"]
+        },
+        "hide_status": {
+          "type": "string",
+          "description": "Hide status of a reply."
+        },
+        "reply_audience": {
+          "type": "string",
+          "description": "Who can reply to the post."
+        },
+        "gif_url": {
+          "type": "string",
+          "description": "URL of an attached GIF."
+        },
+        "poll_attachment": {
+          "type": "object",
+          "properties": {
+            "option_a": {
+              "type": "string"
+            },
+            "option_b": {
+              "type": "string"
+            },
+            "option_c": {
+              "type": "string"
+            },
+            "option_d": {
+              "type": "string"
+            },
+            "option_a_votes_percentage": {
+              "type": "number"
+            },
+            "option_b_votes_percentage": {
+              "type": "number"
+            },
+            "option_c_votes_percentage": {
+              "type": "number"
+            },
+            "option_d_votes_percentage": {
+              "type": "number"
+            },
+            "total_votes": {
+              "type": "integer"
+            },
+            "expiration_timestamp": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": true,
+          "description": "Poll attached to the post."
+        },
+        "topic_tag": {
+          "type": "string",
+          "description": "Topic tag in the post's header."
+        },
+        "is_spoiler_media": {
+          "type": "boolean"
+        },
+        "text_entities": {
+          "description": "Spoiler ranges in the post's text."
+        },
+        "text_attachment": {
+          "type": "object",
+          "properties": {
+            "plaintext": {
+              "type": "string"
+            },
+            "link_attachment_url": {
+              "type": "string"
+            },
+            "text_with_styling_info": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "offset": {
+                    "type": "integer"
+                  },
+                  "length": {
+                    "type": "integer"
+                  },
+                  "styling_info": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "additionalProperties": true
+              }
+            }
+          },
+          "additionalProperties": true,
+          "description": "Long-form text attachment."
+        },
+        "ghost_post_status": {
+          "type": "string",
+          "description": "ACTIVE or ARCHIVED (ghost posts only)."
+        },
+        "ghost_post_expiration_timestamp": {
+          "type": "string"
+        },
+        "location_id": {
+          "type": "string",
+          "description": "ID of the tagged location."
+        },
+        "is_verified": {
+          "type": "boolean",
+          "description": "Whether the author's profile is verified."
+        },
+        "profile_picture_url": {
+          "type": "string",
+          "description": "Author's profile picture URL."
+        },
+        "reply_approval_status": {
+          "type": "string",
+          "description": "Approval status of a pending reply."
+        }
+      },
+      "additionalProperties": true,
+      "required": ["id"],
+      "description": "A Threads media object (post, reply or repost)."
+    },
+    "MediaList": {
+      "type": "object",
+      "properties": {
+        "data": {
+          "type": "array",
+          "items": {
+            "$ref": "Media"
+          }
+        },
+        "paging": {
+          "$ref": "Paging"
+        }
+      },
+      "additionalProperties": true,
+      "required": ["data"],
+      "description": "A page of Threads media objects."
+    },
+    "OEmbed": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string"
+        },
+        "version": {
+          "type": "string"
+        },
+        "html": {
+          "type": "string"
+        },
+        "provider_name": {
+          "type": "string"
+        },
+        "provider_url": {
+          "type": "string"
+        },
+        "width": {
+          "type": "integer"
+        }
+      },
+      "additionalProperties": true,
+      "required": ["html"]
+    },
+    "Paging": {
+      "type": "object",
+      "properties": {
+        "cursors": {
+          "type": "object",
+          "properties": {
+            "before": {
+              "type": "string"
+            },
+            "after": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": true
+        },
+        "next": {
+          "type": "string"
+        },
+        "previous": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": true
+    },
+    "PublicProfile": {
+      "type": "object",
+      "properties": {
+        "username": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "profile_picture_url": {
+          "type": "string"
+        },
+        "biography": {
+          "type": "string"
+        },
+        "is_verified": {
+          "type": "boolean"
+        },
+        "follower_count": {
+          "type": "integer"
+        },
+        "likes_count": {
+          "type": "integer",
+          "description": "Likes on the user's posts in the past 7 days."
+        },
+        "quotes_count": {
+          "type": "integer"
+        },
+        "replies_count": {
+          "type": "integer"
+        },
+        "reposts_count": {
+          "type": "integer"
+        },
+        "views_count": {
+          "type": "integer"
+        }
+      },
+      "additionalProperties": true,
+      "description": "A public Threads profile."
+    },
+    "PublishingLimit": {
+      "type": "object",
+      "properties": {
+        "data": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "quota_usage": {
+                "type": "integer"
+              },
+              "config": {
+                "$ref": "QuotaConfig"
+              },
+              "reply_quota_usage": {
+                "type": "integer"
+              },
+              "reply_config": {
+                "$ref": "QuotaConfig"
+              },
+              "delete_quota_usage": {
+                "type": "integer"
+              },
+              "delete_config": {
+                "$ref": "QuotaConfig"
+              },
+              "location_search_quota_usage": {
+                "type": "integer"
+              },
+              "location_search_config": {
+                "$ref": "QuotaConfig"
+              }
+            },
+            "additionalProperties": true
+          }
+        }
+      },
+      "additionalProperties": true,
+      "required": ["data"],
+      "description": "Rolling 24-hour publishing quota usage."
+    },
+    "QuotaConfig": {
+      "type": "object",
+      "properties": {
+        "quota_total": {
+          "type": "integer"
+        },
+        "quota_duration": {
+          "type": "integer"
+        }
+      },
+      "additionalProperties": true
+    },
+    "SuccessResponse": {
+      "type": "object",
+      "properties": {
+        "success": {
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": true,
+      "required": ["success"]
+    },
+    "User": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Threads user ID."
+        },
+        "username": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string",
+          "description": "Display name."
+        },
+        "threads_profile_picture_url": {
+          "type": "string"
+        },
+        "threads_biography": {
+          "type": "string"
+        },
+        "is_verified": {
+          "type": "boolean"
+        },
+        "recently_searched_keywords": {
+          "description": "The user's recent keyword searches."
+        }
+      },
+      "additionalProperties": true,
+      "required": ["id"],
+      "description": "A Threads app-scoped user's profile."
+    }
+  }
+}

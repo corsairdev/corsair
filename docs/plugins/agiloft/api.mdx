@@ -1,0 +1,764 @@
+---
+title: "Agiloft API reference"
+sidebarTitle: "API"
+description: "API reference for the Agiloft plugin in Corsair: every `agiloft.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Actions
+
+### run
+
+`actions.run`
+
+Run an action button asynchronously. It can trigger configured workflows and returns a callback ID for jobs.get.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.agiloft.api.actions.run({ table: 'contract', id: 101, name: 'ab_review' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `table` | `string` | Yes | Case-sensitive logical table name from tables.list. |
+| `id` | `number \| string` | Yes | — |
+| `name` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  success?: boolean | null,
+  message?: string | null,
+  result?: any | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Attachments
+
+### list
+
+`attachments.list`
+
+List attachment filenames, byte sizes and field positions for a record.
+
+**Risk:** `read`
+
+```ts
+await corsair.agiloft.api.attachments.list({ table: 'contract', id: 101, field: 'attached_file' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `table` | `string` | Yes | Case-sensitive logical table name from tables.list. |
+| `id` | `number \| string` | Yes | — |
+| `field` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  success?: boolean | null,
+  message?: string | null,
+  result?: {
+    fileName?: string | null,
+    size?: number | null,
+    filePosition?: number | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Jobs
+
+### get
+
+`jobs.get`
+
+Read the status of an asynchronous action by its callback ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.agiloft.api.jobs.get({ table: 'contract', callbackId: '10100_1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `table` | `string` | Yes | Case-sensitive logical table name from tables.list. |
+| `callbackId` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  ok?: boolean | null,
+  status?: number | null,
+  state?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Locks
+
+### acquire
+
+`locks.acquire`
+
+Lock a record to prevent other users from editing it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.agiloft.api.locks.acquire({ table: 'contract', id: 101 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `table` | `string` | Yes | Case-sensitive logical table name from tables.list. |
+| `id` | `number \| string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: number | string | null,
+  table_id?: number | string | null,
+  locked_by?: string | null,
+  lock_status?: string | null,
+  lock_expires_in_minutes?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### get
+
+`locks.get`
+
+Read the lock status of a record.
+
+**Risk:** `read`
+
+```ts
+await corsair.agiloft.api.locks.get({ table: 'contract', id: 101 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `table` | `string` | Yes | Case-sensitive logical table name from tables.list. |
+| `id` | `number \| string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: number | string | null,
+  table_id?: number | string | null,
+  locked_by?: string | null,
+  lock_status?: string | null,
+  lock_expires_in_minutes?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### release
+
+`locks.release`
+
+Release the current user’s lock on a record.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.agiloft.api.locks.release({ table: 'contract', id: 101 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `table` | `string` | Yes | Case-sensitive logical table name from tables.list. |
+| `id` | `number \| string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: number | string | null,
+  table_id?: number | string | null,
+  locked_by?: string | null,
+  lock_status?: string | null,
+  lock_expires_in_minutes?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Records
+
+### create
+
+`records.create`
+
+Create one record using the logical field names defined on the table. Record rules can run.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.agiloft.api.records.create({
+	table: 'contract',
+	fields: { contract_title: 'Office lease' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `table` | `string` | Yes | Case-sensitive logical table name from tables.list. |
+| `fields` | `Record<string, string \| number \| boolean \| (string \| number \| boolean)[]>` | Yes | Map logical field names to values. Repeated values are sent in the order supplied. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  success?: boolean | null,
+  message?: string | null,
+  result?: any | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### delete
+
+`records.delete`
+
+Permanently delete the supplied records. The deletion rule determines how dependent records are handled.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.agiloft.api.records.delete({
+	table: 'contract',
+	ids: [101],
+	deleteRule: 'ERROR_IF_DEPENDANTS',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `table` | `string` | Yes | Case-sensitive logical table name from tables.list. |
+| `ids` | `(number \| string)[]` | Yes | — |
+| `deleteRule` | `ERROR_IF_DEPENDANTS \| APPLY_DELETE_WHERE_POSSIBLE \| DELETE_WHERE_POSSIBLE_OTHERWISE_UNLINK \| APPLY_UNLINK \| UNLINK_WHERE_POSSIBLE_OTHERWISE_DELETE \| REPLACE_WITH_ANOTHER` | Yes | — |
+| `replacementIds` | `(number \| string)[]` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  success?: boolean | null,
+  message?: string | null,
+  result?: any | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### get
+
+`records.get`
+
+Read the fields of a record by its ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.agiloft.api.records.get({ table: 'contract', id: 101 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `table` | `string` | Yes | Case-sensitive logical table name from tables.list. |
+| `id` | `number \| string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  success?: boolean | null,
+  message?: string | null,
+  result?: any | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### search
+
+`records.search`
+
+Search records by query, saved search label, or both. Pagination is zero-based. Keep the same filters while paging and finish one search per session before starting another.
+
+**Risk:** `read`
+
+```ts
+await corsair.agiloft.api.records.search({
+	table: 'contract',
+	query: 'status=\'Active\'',
+	fields: ['id', 'contract_title'],
+	page: 0,
+	limit: 20,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `table` | `string` | Yes | Case-sensitive logical table name from tables.list. |
+| `query` | `string` | No | — |
+| `savedSearch` | `string` | No | — |
+| `fields` | `string[]` | No | — |
+| `page` | `number` | No | — |
+| `limit` | `number` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  success?: boolean | null,
+  message?: string | null,
+  result?: any | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### update
+
+`records.update`
+
+Update the supplied fields of one record. Record rules can run.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.agiloft.api.records.update({
+	table: 'contract',
+	id: 101,
+	fields: { contract_title: 'Office lease renewal' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `table` | `string` | Yes | Case-sensitive logical table name from tables.list. |
+| `id` | `number \| string` | Yes | — |
+| `fields` | `Record<string, string \| number \| boolean \| (string \| number \| boolean)[]>` | Yes | Map logical field names to values. Repeated values are sent in the order supplied. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  success?: boolean | null,
+  message?: string | null,
+  result?: any | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### upsert
+
+`records.upsert`
+
+Create a record or update the single record that matches the query. Use a unique external field. Multiple matches fail.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.agiloft.api.records.upsert({
+	table: 'contract',
+	query: 'external_id=\'example-101\'',
+	fields: { contract_title: 'Office lease' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `table` | `string` | Yes | Case-sensitive logical table name from tables.list. |
+| `query` | `string` | Yes | — |
+| `fields` | `Record<string, string \| number \| boolean \| (string \| number \| boolean)[]>` | Yes | Map logical field names to values. Repeated values are sent in the order supplied. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  success?: boolean | null,
+  message?: string | null,
+  result?: any | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Tables
+
+### getChoiceId
+
+`tables.getChoiceId`
+
+Get the internal ID of a choice field value.
+
+**Risk:** `read`
+
+```ts
+await corsair.agiloft.api.tables.getChoiceId({ table: 'contract', field: 'status', value: 'Active' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `table` | `string` | Yes | Case-sensitive logical table name from tables.list. |
+| `field` | `string` | Yes | — |
+| `value` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  success?: boolean | null,
+  message?: string | null,
+  result?: any | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### list
+
+`tables.list`
+
+List accessible tables and their field metadata, optionally for a single logical table.
+
+**Risk:** `read`
+
+```ts
+await corsair.agiloft.api.tables.list({ table: 'contract', includeLinkedInfo: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `table` | `string` | No | — |
+| `includeLinkedInfo` | `boolean` | No | — |
+| `skipColumnsInfo` | `boolean` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  success?: boolean | null,
+  message?: string | null,
+  result?: any | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### listSavedSearches
+
+`tables.listSavedSearches`
+
+List a table’s saved search labels, names and IDs.
+
+**Risk:** `read`
+
+```ts
+await corsair.agiloft.api.tables.listSavedSearches({ table: 'contract' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `table` | `string` | Yes | Case-sensitive logical table name from tables.list. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  success?: boolean | null,
+  message?: string | null,
+  result?: {
+    label?: string | null,
+    name?: string | null,
+    id?: number | null,
+    description?: string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Webhook Subscriptions
+
+### list
+
+`webhookSubscriptions.list`
+
+List webhook configurations and filter by status, event type, table or field.
+
+**Risk:** `read`
+
+```ts
+await corsair.agiloft.api.webhookSubscriptions.list({ status: 'Active' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `Active \| Inactive \| All` | No | — |
+| `eventType` | `Create \| Update \| Delete` | No | — |
+| `table` | `string` | No | — |
+| `field` | `string` | No | — |
+
+
+
+**Output:** `object \| object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  webhook_id?: number | null,
+  title?: string | null,
+  description?: string | null,
+  webhook_status?: string | null,
+  table_name?: string | null,
+  event_type?: string | null,
+  entry_fields?: string[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

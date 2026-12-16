@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
+import { APP_FAQS } from '@/data/app-faqs';
+import { clientPagesFor } from '@/lib/client-pages';
 import type { IntegrationCapabilityGroup } from './integration-page.types';
 import {
 	buildIntegrationJsonLd,
@@ -11,6 +13,7 @@ import {
 	integrationMcpFaqs,
 	integrationMetaDescription,
 	integrationMetaTitle,
+	pageFaqs,
 	withMcp,
 } from './integration-seo';
 
@@ -159,7 +162,7 @@ describe('read-only apps', () => {
 		);
 		assert.doesNotMatch(text, /0 writes/);
 		assert.match(
-			integrationMcpFaqs('Webvizio', risk)[1].answer,
+			integrationMcpFaqs('Webvizio', risk)[2].answer,
 			/no changes to approve/,
 		);
 	});
@@ -170,10 +173,25 @@ describe('integrationMcpFaqs', () => {
 		const faqs = integrationMcpFaqs('Gmail', countToolsByRisk(gmailOps));
 		assert.deepEqual(
 			faqs.map((faq) => faq.id),
-			['mcp-clients', 'mcp-approval'],
+			['mcp-exists', 'mcp-clients', 'mcp-approval', 'mcp-duet', 'mcp-accounts'],
 		);
-		assert.match(faqs[0].answer, /mcp\.corsair\.dev\/mcp/);
-		assert.match(faqs[1].answer, /1 destructive Gmail operation\./);
+		assert.match(
+			faqs[0].answer,
+			/5 Gmail operations: 2 reads, 2 writes and 1 destructive operation\./,
+		);
+		assert.equal(
+			faqs[1].question,
+			'How do I connect Gmail to Claude, ChatGPT or Cursor?',
+		);
+		assert.match(faqs[1].answer, /mcp\.corsair\.dev\/mcp/);
+		assert.match(faqs[1].answer, /Plugins or Customize > Connectors/);
+		assert.doesNotMatch(faqs[1].answer, /read tools only/);
+		assert.match(faqs[2].answer, /1 destructive Gmail operation\./);
+		assert.equal(faqs[3].question, 'Can I use Gmail in Claude Duet?');
+		assert.match(faqs[3].answer, /mcp\.corsair\.dev\/mcp/);
+		assert.match(faqs[3].answer, /Plugins or Customize > Connectors/);
+		assert.match(faqs[3].answer, /connect Gmail/);
+		assert.match(faqs[4].answer, /up to five Gmail accounts/);
 	});
 });
 
@@ -225,5 +243,55 @@ describe('withMcp', () => {
 			'Tavily MCP Server for Claude, ChatGPT & Cursor',
 		);
 		assert.equal(withMcp('McpHub'), 'McpHub MCP');
+	});
+});
+
+describe('pageFaqs', () => {
+	it('drops questions another section answers and keeps the rest', () => {
+		const questions = [
+			'How do I set up the Stripe integration?',
+			'Do I need special permissions or API keys for Stripe in Corsair?',
+			'Can I use Stripe with other apps in the same workflow?',
+			'What can an agent do with Stripe through Corsair?',
+			'What does Stripe cost on Corsair?',
+			'What if the Stripe API changes?',
+			'Does Corsair see my data?',
+			'Is there a Stripe MCP server I can use with Claude or Cursor?',
+			'How do I connect Stripe to Claude, ChatGPT or Cursor?',
+			'Can I make the agent ask before it changes anything in Stripe?',
+			'Can I use Stripe in Claude Duet?',
+			'Can I connect more than one Stripe account?',
+		];
+		assert.deepEqual(
+			pageFaqs(questions.map((question) => ({ question }))).map(
+				(faq) => faq.question,
+			),
+			[
+				'Do I need special permissions or API keys for Stripe in Corsair?',
+				'What does Stripe cost on Corsair?',
+				'Does Corsair see my data?',
+				'Is there a Stripe MCP server I can use with Claude or Cursor?',
+				'Can I make the agent ask before it changes anything in Stripe?',
+				'Can I connect more than one Stripe account?',
+			],
+		);
+	});
+});
+
+describe('APP_FAQS', () => {
+	it('keeps every question on the page, under the id of a real app', () => {
+		for (const [id, faqs] of Object.entries(APP_FAQS)) {
+			assert.ok(clientPagesFor(id).length > 0, id);
+			assert.deepEqual(pageFaqs(faqs), faqs);
+			const ids = [
+				...faqs,
+				...integrationMcpFaqs('X', {
+					read: 0,
+					write: 0,
+					destructive: 0,
+				}),
+			].map((f) => f.id);
+			assert.equal(new Set(ids).size, ids.length, id);
+		}
 	});
 });

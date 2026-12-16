@@ -1,0 +1,162 @@
+---
+title: "Keap plugin"
+sidebarTitle: "Overview"
+description: "Work with Keap contacts, companies, tags, notes, emails, automations, campaigns, orders, subscriptions, products, affiliates, deal pipelines and REST hooks (482 operations)."
+---
+
+Use **Keap** through Corsair: one client, typed API calls, and incoming webhooks.
+
+Keap takes a Personal Access Token, a Service Account Key or an OAuth 2.0 access token, each sent as a Bearer token to `https://api.infusionsoft.com`. A Personal Access Token belongs to one user (Settings, API in the Keap app, or the developer portal); a Service Account Key is the app's own key, made by an admin. An app that connects other people's Keap accounts uses OAuth: register it on Keap's developer portal; the only scope is `full`. Access tokens last 24 hours; each refresh returns a new refresh token and invalidates the old one, and a refresh token stops working 45 days after it was issued, so core stores the newest pair after every refresh.
+
+The operations cover the REST API v2 (`/crm/rest/v2`), the v1 routes v2 has no match for (REST hooks, appointments, inviting users, UTMs, contact upsert, order payment plans) and the Services API for deal pipelines, deals and forms (`/services/v2`). v2 lists page with `page_size` and `page_token` (the answer's `next_page_token`), filter with `filter` (`field==value` terms joined by `;`) and sort with `order_by`. Fields Keap sends only on request are named in `fields`; updates name the fields they change in `update_mask`.
+
+Limits: an OAuth app gets 1,500 calls a minute and 150,000 a day for each client id; a Personal Access Token or Service Account Key gets 10 a second, 240 a minute and 30,000 a day. Each app also has a limit across all callers, and bursts above 25 a second are refused. When the day's quota is spent a call fails at once, and its error's `retryAfter` says when the quota resets. When only a throttle is spent the call is retried after a second and again at the next whole minute. Deletes cannot be undone. Sending email, adding contacts to a sequence, applying a tag or moving a deal to another stage (both can start automations), submitting a form, billing or changing a subscription's billing, charging an order and changing affiliate commissions each need approval.
+
+Webhooks: Keap REST hooks carry no signature. Store a webhook secret for the tenant (`webhook_signature`) and set the plugin's `webhookUrl` option to Corsair's webhook route; `hooks.create` and `hooks.update` add the secret as `?secret=` only to a hook URL on that origin (any other host gets none), and Corsair checks it on every delivery, so the secret never passes through the agent and answers never hand it back. When a subscription is created or verified, Keap posts an empty body with an `X-Hook-Secret` header; the plugin answers with the same header, which verifies the subscription. A delivery names its event in `event_key` and lists the changed records' ids in `object_keys` (up to 1,000), so read the records with the matching `get` operation. Give each tenant's hook URL its own `?tenantId=<tenant>`.
+
+**What you get:**
+
+- 482 typed API operations
+- 47 incoming webhook event types
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/keap better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/keap better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/keap better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/keap better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { keap } from '@corsair-dev/keap';
+
+export const corsair = createCorsair({
+	plugins: [
+		keap(),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Store the Keap API key before the first call: `pnpm corsair setup --plugin=keap --tenant=acme api_key=<your-key>` (leave out `--tenant` without `multiTenancy`), or pass it as `key` in the plugin options. With Hub, each tenant enters their own key on the connect page. See [API key auth](/concepts/api-key).
+
+```ts
+keap()
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+<Tab title="OAuth 2.0">
+
+Open [hub.corsair.dev](https://hub.corsair.dev/dashboard), navigate to your project, and enter the **client ID** and **client secret** from your Keap OAuth app.
+
+```ts
+keap({
+	authType: 'oauth_2',
+})
+```
+
+More: [OAuth 2.0](/concepts/oauth)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'keap',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**List contacts by email address**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.keap.api.contacts.list({ filter: 'email==pat.johnson@acme.example', page_size: 25 });
+```
+
+
+**Create a contact**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.keap.api.contacts.create({
+	given_name: 'Pat',
+	family_name: 'Johnson',
+	email_addresses: [{ email: 'pat.johnson@acme.example', field: 'EMAIL1' }],
+});
+```
+
+
+See the full list on the [API](/plugins/keap/api) page.
+
+## Webhooks
+
+This plugin registers **47** webhook event types. Configure the provider to POST to your Corsair HTTP handler, then use `webhookHooks` on the plugin factory.
+
+See [Webhooks](/plugins/keap/webhooks) for every event path and payload shape, and [Webhooks concept](/concepts/webhooks) for routing.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/keap/api">
+    Every `keap.api.*` operation with input and output types.
+  </Card>
+  <Card title="Webhooks" href="/plugins/keap/webhooks">
+    Event paths, payloads, and `webhookHooks` examples.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

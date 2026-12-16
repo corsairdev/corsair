@@ -16,11 +16,10 @@ export async function list(
 	ctx: ClickupRequestContext,
 	input: TeamsListInput,
 ): Promise<TeamsListResponse> {
-	const response = await makeClickupRequest<TeamsListResponse>(
-		'group',
-		ctx.key,
-		{ method: 'GET', query: { team_id: input.team_id } },
-	);
+	const response = await makeClickupRequest<TeamsListResponse>('group', ctx, {
+		method: 'GET',
+		query: { team_id: input.team_id },
+	});
 
 	await logEventFromContext(
 		ctx,
@@ -38,7 +37,7 @@ export async function create(
 	const { team_id, ...body } = input;
 	const response = await makeClickupRequest<TeamsCreateResponse>(
 		`team/${team_id}/group`,
-		ctx.key,
+		ctx,
 		{ method: 'POST', body },
 	);
 
@@ -58,7 +57,7 @@ export async function update(
 	const { group_id, ...body } = input;
 	const response = await makeClickupRequest<TeamsUpdateResponse>(
 		`group/${group_id}`,
-		ctx.key,
+		ctx,
 		{ method: 'PUT', body },
 	);
 
@@ -77,7 +76,7 @@ export async function deleteFn(
 ): Promise<TeamsDeleteResponse> {
 	const response = await makeClickupRequest<TeamsDeleteResponse>(
 		`group/${input.group_id}`,
-		ctx.key,
+		ctx,
 		{ method: 'DELETE' },
 	);
 

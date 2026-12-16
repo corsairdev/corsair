@@ -1,0 +1,279 @@
+---
+title: "Filtrat API: Domains"
+sidebarTitle: "Domains"
+description: "Filtrat API reference for Domains: 5 `filtrat.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Filtrat API reference](/plugins/filtrat/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## exportCsv
+
+`domains.exportCsv`
+
+Download filtered domain inspection history as CSV. Rate limit: 10 requests a minute.
+
+**Risk:** `read`
+
+```ts
+await corsair.filtrat.api.domains.exportCsv({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `q` | `string` | No | Filter domains by substring match (e.g., `stripe` matches `stripe.com`) |
+| `catch_all` | `string` | No | Filter by catch-all status: `yes`, `no`, or empty for all |
+| `workspaceId` | `string` | No | Choose a Filtrat workspace by ID or name. The account default is used when omitted. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## inspect
+
+`domains.inspect`
+
+A domain's mail setup: mail provider, catch-all, security gateway. Free. Rate limit: 20 requests a minute.
+
+**Risk:** `read`
+
+```ts
+await corsair.filtrat.api.domains.inspect({ domain: 'acme.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Choose a Filtrat workspace by ID or name. The account default is used when omitted. |
+| `domain` | `string` | Yes | Domain to inspect (e.g., `hubspot.com`). URLs and `www.` prefixes are auto-stripped. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string \| null` | No | Normalized domain |
+| `mx_provider` | `string \| null` | No | Mail provider inferred from MX records (e.g., `Google Workspace`, `Microsoft 365`) |
+| `mx_records` | `object[] \| null` | No | Raw MX records for the domain |
+| `gateway` | `string \| null \| null` | No | Email security gateway detected (e.g., `Mimecast`, `Proofpoint`, `Barracuda`) |
+| `real_provider` | `string \| null` | No | Actual mail platform behind the gateway, detected via SPF/DKIM analysis |
+| `catch_all` | `boolean \| null` | No | True if the domain accepts all recipient addresses |
+| `spf` | `string \| null \| null` | No | Raw SPF TXT record |
+| `dmarc` | `string \| null \| null` | No | Raw DMARC TXT record |
+| `email_patterns` | `object[] \| null` | No | Known email naming patterns for this domain (null if not yet looked up) |
+| `example_emails` | `string[] \| null \| null` | No | Example email addresses from prior verifications (null if none observed) |
+| `email_patterns_source` | `string \| null \| null` | No | Pattern data source: `external` (market data), `internal` (our verification history), or `not_found` |
+
+<AccordionGroup>
+<Accordion title="mx_records full type">
+
+```text
+{
+  priority?: number | null,
+  host?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="email_patterns full type">
+
+```text
+{
+  pattern?: string | null,
+  example?: string | null | null,
+  percentage?: number | null | null
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## inspectBatch
+
+`domains.inspectBatch`
+
+Rate limit: 10 requests a minute.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.filtrat.api.domains.inspectBatch({
+	domains: ['acme.com'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Choose a Filtrat workspace by ID or name. The account default is used when omitted. |
+| `domains` | `string[]` | Yes | List of domains to inspect (1–500). Duplicates are deduplicated automatically. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inspected` | `number \| null` | No | Number of domains successfully inspected |
+| `results` | `object[] \| null` | No | Inspection results for each domain |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  domain?: string | null,
+  mx_provider?: string | null,
+  mx_records?: {
+    priority?: number | null,
+    host?: string | null
+  }[] | null,
+  gateway?: string | null | null,
+  real_provider?: string | null,
+  catch_all?: boolean | null,
+  spf?: string | null | null,
+  dmarc?: string | null | null,
+  email_patterns?: {
+    pattern?: string | null,
+    example?: string | null | null,
+    percentage?: number | null | null
+  }[] | null | null,
+  example_emails?: string[] | null | null,
+  email_patterns_source?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listHistory
+
+`domains.listHistory`
+
+Rate limit: 30 requests a minute.
+
+**Risk:** `read`
+
+```ts
+await corsair.filtrat.api.domains.listHistory({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `offset` | `number` | No | Domains to skip before the first one returned. |
+| `limit` | `number` | No | Domains per page (1 to 200, default 50). |
+| `page` | `number \| null` | No | Page number, from 1. When set, it replaces `offset`. |
+| `workspaceId` | `string` | No | Choose a Filtrat workspace by ID or name. The account default is used when omitted. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | Inspection history entries (most recent first, deduplicated by domain) |
+| `total` | `number \| null` | No | Total unique domains inspected |
+| `page` | `number \| null \| null` | No | Current page (1-based) |
+| `per_page` | `number \| null \| null` | No | Items per page |
+| `total_pages` | `number \| null \| null` | No | Total pages |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | null,
+  domain?: string | null,
+  mx_provider?: string | null,
+  gateway?: string | null | null,
+  real_provider?: string | null,
+  catch_all?: boolean | null,
+  spf?: string | null | null,
+  dmarc?: string | null | null,
+  email_patterns_source?: string | null | null,
+  pattern_count?: number | null,
+  inspected_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## lookup
+
+`domains.lookup`
+
+The pattern a domain's addresses follow (e.g. `first.last`). 15 credits, cached per domain. Rate limit: 10 requests a minute.
+
+**Risk:** `read`
+
+```ts
+await corsair.filtrat.api.domains.lookup({ domain: 'acme.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Choose a Filtrat workspace by ID or name. The account default is used when omitted. |
+| `domain` | `string` | Yes | Domain to look up patterns for (e.g., `stripe.com`). URLs and `www.` prefixes are auto-stripped. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string \| null` | No | Normalized domain |
+| `patterns` | `object[] \| null` | No | Email naming patterns found for this domain, ordered by usage percentage |
+| `example_emails` | `string[] \| null` | No | Example email addresses observed for this domain from prior verifications |
+| `source` | `string \| null` | No | How patterns were obtained: `external` (market data), `sync` (admin-uploaded data), or `not_found` (no data available) |
+
+<AccordionGroup>
+<Accordion title="patterns full type">
+
+```text
+{
+  pattern?: string | null,
+  example?: string | null | null,
+  percentage?: number | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

@@ -158,21 +158,21 @@ export function LugClaimForm({
 		>
 			<label
 				htmlFor={inputId}
-				className="text-[13px] font-medium text-[#1c1c1c99]"
+				className="text-[13px] font-medium text-muted-foreground"
 			>
 				{label}
 			</label>
 			<div
 				className={cn(
-					'mt-2 flex min-w-0 items-center rounded-lg border bg-[#fafafa] font-[family-name:var(--landing-font-mono)] text-[15px] transition-colors focus-within:border-[#4a38f5]/60 focus-within:bg-white sm:text-[17px]',
+					'mt-2 flex min-w-0 items-center rounded-lg border bg-muted/50 font-[family-name:var(--font-code)] text-[15px] transition-colors focus-within:border-primary/60 focus-within:bg-card sm:text-[17px]',
 					tone === 'bad'
 						? 'border-red-300'
 						: tone === 'good'
 							? 'border-emerald-400'
-							: 'border-[#1c1c1c]/15',
+							: 'border-foreground/15',
 				)}
 			>
-				<span className="hidden shrink-0 pl-4 text-[#1c1c1c66] sm:inline">
+				<span className="hidden shrink-0 pl-4 text-foreground/40 sm:inline">
 					https://
 				</span>
 				<input
@@ -192,9 +192,9 @@ export function LugClaimForm({
 					maxLength={32}
 					aria-invalid={tone === 'bad'}
 					aria-describedby={hintId}
-					className="min-w-0 flex-1 bg-transparent py-3.5 pl-4 text-[#1c1c1c] outline-none placeholder:text-[#1c1c1c40] sm:pl-0"
+					className="min-w-0 flex-1 bg-transparent py-3.5 pl-4 text-foreground outline-none placeholder:text-foreground/25 sm:pl-0"
 				/>
-				<span className="shrink-0 pr-4 text-[#1c1c1c99]">.lug.dev</span>
+				<span className="shrink-0 pr-4 text-muted-foreground">.lug.dev</span>
 			</div>
 			<p
 				id={hintId}
@@ -205,7 +205,7 @@ export function LugClaimForm({
 						? 'text-red-700'
 						: tone === 'good'
 							? 'text-emerald-700'
-							: 'text-[#1c1c1c66]',
+							: 'text-foreground/40',
 				)}
 			>
 				{hint}
@@ -215,7 +215,7 @@ export function LugClaimForm({
 						<button
 							type="button"
 							onClick={() => setValue(suggestion)}
-							className="font-medium text-[#4a38f5] underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4a38f5]"
+							className="font-medium text-primary underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
 						>
 							Use {suggestion}
 						</button>
@@ -225,14 +225,14 @@ export function LugClaimForm({
 			<div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-3">
 				<button
 					type="submit"
-					className="inline-flex items-center gap-2 rounded-lg bg-[#4a38f5] px-5 py-3 text-[15px] font-medium text-white transition-colors hover:bg-[#3d2ee0] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4a38f5]"
+					className="inline-flex items-center gap-2 rounded-lg bg-primary px-5 py-3 text-[15px] font-medium text-primary-foreground transition-colors hover:bg-primary/85 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
 				>
 					{pendingHandle === handle ? 'Checking…' : 'Claim it'}
 					<ArrowRight size={16} weight="bold" aria-hidden />
 				</button>
 				<a
-					href="/mcp-gateway"
-					className="text-[14px] font-medium text-[#4a38f5] no-underline hover:underline"
+					href="/#how-it-works"
+					className="text-[14px] font-medium text-primary no-underline hover:underline"
 				>
 					How it works
 				</a>

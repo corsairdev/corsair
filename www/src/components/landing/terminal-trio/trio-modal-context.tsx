@@ -54,7 +54,7 @@ export function TrioModalProvider({ children }: { children: ReactNode }) {
 						<div className="fixed inset-0 z-[200] flex items-center justify-center p-4 sm:p-8">
 							<button
 								type="button"
-								className="absolute inset-0 bg-[#1c1c1c]/50 backdrop-blur-[3px] transition-opacity"
+								className="absolute inset-0 bg-foreground/50 backdrop-blur-[3px] transition-opacity"
 								onClick={close}
 								aria-label="Close dialog"
 							/>

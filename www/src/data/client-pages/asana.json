@@ -1,0 +1,391 @@
+{
+  "id": "asana",
+  "name": "Asana",
+  "signin": {
+    "label": "Asana sign-in",
+    "text": "Sign in with Asana and pick the workspace. Your AI client then works on live tasks and projects. Comments and assignments can notify your teammates, and a delete removes the task or the project. Your AI client never sees the token."
+  },
+  "compare": {
+    "h2": "Asana's own server or Corsair",
+    "cols": ["Asana's MCP server"],
+    "checked": "15 Dec 2026",
+    "rows": [
+      {
+        "k": "Setup",
+        "cells": [
+          "Made by Asana. Its integration guide has you create an OAuth app in the Asana developer console and connect your client with it.",
+          "Add Corsair once, then sign in with Asana."
+        ]
+      },
+      {
+        "k": "What it does",
+        "cells": [
+          "Asana says it lets you create tasks, search projects and analyze workload from your AI platform.",
+          "Tasks, subtasks, projects, sections, comments, tags, teams and users. Search, read, create, update and delete."
+        ]
+      },
+      {
+        "k": "Other apps",
+        "cells": [
+          "Asana only.",
+          "1,000+ apps behind the same link, up to five accounts each."
+        ]
+      }
+    ],
+    "src": [
+      {
+        "label": "Asana's MCP server page",
+        "url": "https://developers.asana.com/docs/mcp-server"
+      },
+      {
+        "label": "Asana's compatible MCP clients",
+        "url": "https://developers.asana.com/docs/mcp-clients"
+      },
+      {
+        "label": "Asana's integration guide",
+        "url": "https://developers.asana.com/docs/integrating-with-asanas-mcp-server"
+      }
+    ]
+  },
+  "noneChecked": null,
+  "approval": {
+    "write": {
+      "op": "stories.createComment",
+      "label": "Comment on a task"
+    },
+    "destructive": {
+      "op": "tasks.delete",
+      "label": "Delete a task"
+    }
+  },
+  "stats": {
+    "total": 84,
+    "read": 42,
+    "write": 36,
+    "destructive": 6
+  },
+  "tools": {
+    "projects.getTasks": {
+      "label": "List tasks in a project",
+      "desc": "All tasks of one project.",
+      "risk": "read"
+    },
+    "projects.getTaskCounts": {
+      "label": "Get task counts",
+      "desc": "Open and done counts for a project.",
+      "risk": "read"
+    },
+    "tasks.getStories": {
+      "label": "Read task activity",
+      "desc": "Comments and changes on a task.",
+      "risk": "read"
+    },
+    "tasks.create": {
+      "label": "Create a task",
+      "desc": "Add a task to a project.",
+      "risk": "write"
+    },
+    "tasks.createSubtask": {
+      "label": "Create a subtask",
+      "desc": "Break a task into steps.",
+      "risk": "write"
+    },
+    "tasks.search": {
+      "label": "Search tasks",
+      "desc": "Find tasks in a workspace.",
+      "risk": "read"
+    },
+    "tasks.get": {
+      "label": "Get a task",
+      "desc": "One task with its details.",
+      "risk": "read"
+    },
+    "stories.createComment": {
+      "label": "Comment on a task",
+      "desc": "Posts a comment that can notify followers. Runs in Cautious mode.",
+      "risk": "write"
+    },
+    "projects.listForWorkspace": {
+      "label": "List projects in a workspace",
+      "desc": "Every project you can see.",
+      "risk": "read"
+    },
+    "tasks.update": {
+      "label": "Update a task",
+      "desc": "Change an assignee, a due date or the status.",
+      "risk": "write"
+    },
+    "tasks.addToSection": {
+      "label": "Move a task to a section",
+      "desc": "Put a task into a board column.",
+      "risk": "write"
+    },
+    "tasks.delete": {
+      "label": "Delete a task",
+      "desc": "Waits for you in Cautious mode.",
+      "risk": "destructive"
+    }
+  },
+  "pairs": {
+    "claude": {
+      "title": "Asana MCP in Claude: connect your projects",
+      "desc": "Use Asana in Claude through Corsair: weekly status, overdue tasks, new tasks from a plan. Compared with Asana's own MCP server.",
+      "hero": "Add Corsair to Claude, sign in with Asana, and Claude can write your weekly status from live projects, find overdue tasks and add new ones from a plan.",
+      "approvalNote": "A comment can notify your team, and it is only a write, so Claude posts it at once in Cautious mode. Delete a task asks first. Use Strict to approve every comment.",
+      "prompts": [
+        {
+          "q": "Which tasks in the Website relaunch project are overdue, and who owns each one?",
+          "p": "Claude calls List tasks in a project and reads the due dates, then makes a table of the late ones with owners. Asana stays as it is.",
+          "uses": ["projects.getTasks"]
+        },
+        {
+          "q": "Write my Friday status for the Mobile app project: what moved, what is stuck, and the open task count.",
+          "p": "Claude calls Get task counts and Read task activity on the busiest tasks, then drafts the status text.",
+          "uses": ["projects.getTaskCounts", "tasks.getStories"]
+        },
+        {
+          "q": "Turn this launch plan into tasks in the Campaign project and add subtasks for each channel.",
+          "p": "Claude calls Create a task for each item, then Create a subtask for the channels. In Cautious mode the tasks show up at once.",
+          "uses": ["tasks.create", "tasks.createSubtask"]
+        }
+      ],
+      "choose": {
+        "inclient": [
+          "Asana lists compatible clients. Connect with an OAuth app you create.",
+          "Add Corsair as a custom connector, then sign in with Asana."
+        ],
+        "picks": [
+          {
+            "t": "<b>Only Asana, and you can make an OAuth app?</b> Take Asana's server. Asana builds it and describes it on its developer site."
+          },
+          {
+            "t": "<b>Asana next to Slack, Gmail and Linear in one Claude chat?</b> Use Corsair.",
+            "us": true
+          }
+        ]
+      },
+      "faq": [
+        {
+          "q": "Can Claude assign tasks in Asana?",
+          "a": "Yes, through Update a task or Create a task. Both calls are writes. In Cautious mode they run, and the assignee may be notified."
+        },
+        {
+          "q": "Can Claude delete a project?",
+          "a": "It can request one, and Asana's permissions still apply. A project delete is destructive, so Cautious mode waits for your approval and Strict refuses it."
+        },
+        {
+          "q": "Which workspace does Claude see?",
+          "a": "The ones your Asana sign-in can reach. Name the workspace in your prompt if you belong to several."
+        }
+      ]
+    },
+    "claude-code": {
+      "title": "Asana MCP for Claude Code: add it in 2 commands",
+      "desc": "Add Asana to Claude Code through Corsair: turn TODO comments into tasks, update tasks from your commits. Compared with Asana's own MCP server.",
+      "hero": "Run two commands and sign in with Asana once. Claude Code can then turn TODO comments in your repo into tasks and keep them in step with your commits.",
+      "approvalNote": "Creating tasks and comments are writes and run in Cautious mode. Use Strict if you want to approve each task Claude Code makes.",
+      "prompts": [
+        {
+          "q": "Find the TODO comments in this repo and create one Asana task per file in the Tech debt project.",
+          "p": "Claude Code greps your code for TODOs, then calls Create a task for each file with the line numbers in the notes.",
+          "uses": ["tasks.create"]
+        },
+        {
+          "q": "Search Asana for the task about the login timeout and tell me which file in this repo it points to.",
+          "p": "Claude Code calls Search tasks and Get a task, then looks for the code named in the task notes.",
+          "uses": ["tasks.search", "tasks.get"]
+        },
+        {
+          "q": "Comment on the task 'Fix login timeout' with my last commit hash and a note that the tests pass.",
+          "p": "Claude Code runs <code>git log -1</code> and your test command, then calls Comment on a task.",
+          "uses": ["stories.createComment"]
+        }
+      ],
+      "choose": {
+        "inclient": [
+          "Add Asana's server after you create an OAuth app.",
+          "Two commands, then sign in with Asana."
+        ],
+        "picks": [
+          {
+            "t": "<b>Asana is your only integration and you will make the OAuth app?</b> Go with Asana's server."
+          },
+          {
+            "t": "<b>Asana with GitHub, Sentry and Slack in Claude Code?</b> Use Corsair.",
+            "us": true
+          }
+        ]
+      },
+      "faq": [
+        {
+          "q": "Will Claude Code close tasks for me?",
+          "a": "It can, through Update a task. That is a write, so it runs in Cautious mode and asks first in Strict mode."
+        },
+        {
+          "q": "Can it make a lot of tasks at once?",
+          "a": "Yes, one call per task. Ask for a dry run first, as a list in the terminal, before you let it create them."
+        },
+        {
+          "q": "Does Claude Code see private projects?",
+          "a": "Only the ones your own Asana account can see."
+        }
+      ]
+    },
+    "chatgpt": {
+      "title": "Asana MCP in ChatGPT: setup in 3 steps",
+      "desc": "Use Asana in ChatGPT through Corsair: workload checks, project summaries, task creation. Compared with Asana's own MCP server.",
+      "hero": "Add Corsair to ChatGPT, sign in with Asana, and ChatGPT can summarise your projects, check who has too much work and create tasks from your notes.",
+      "approvalNote": "Updating a task can change an assignee, and it runs at once in Cautious mode. Strict holds each change for your approval.",
+      "prompts": [
+        {
+          "q": "Count the open tasks per person in the Q1 planning project and chart who has the most.",
+          "p": "ChatGPT calls List tasks in a project and counts by assignee, then draws a chart from the counts.",
+          "uses": ["projects.getTasks"]
+        },
+        {
+          "q": "List every project in my workspace and tell me which ones have fewer than five open tasks.",
+          "p": "ChatGPT calls List projects in a workspace, then Get task counts for each, and shows the short ones in a table.",
+          "uses": ["projects.listForWorkspace", "projects.getTaskCounts"]
+        },
+        {
+          "q": "Reassign the three tasks Sofia Lindqvist has not touched this week to Marcus Webb and set them due Monday.",
+          "p": "ChatGPT calls Search tasks to find them, then Update a task for each. Cautious mode saves the changes straight away.",
+          "uses": ["tasks.search", "tasks.update"]
+        }
+      ],
+      "choose": {
+        "inclient": [
+          "Check Asana's list of compatible clients. It needs an OAuth app you create.",
+          "Add Corsair from ChatGPT's plugin directory, then sign in with Asana."
+        ],
+        "picks": [
+          {
+            "t": "<b>Only Asana, in ChatGPT?</b> Look at Asana's own server first. Check its client list for ChatGPT."
+          },
+          {
+            "t": "<b>Asana with your mail and calendar in ChatGPT?</b> Use Corsair.",
+            "us": true
+          }
+        ]
+      },
+      "faq": [
+        {
+          "q": "Will ChatGPT reassign tasks without asking?",
+          "a": "Yes, when your link is in Cautious mode. Update a task is a write and writes run. Strict mode asks for each change."
+        },
+        {
+          "q": "Can ChatGPT make a chart of my projects?",
+          "a": "Yes. Corsair returns the task rows and ChatGPT draws the chart from them."
+        },
+        {
+          "q": "How do I stop it from deleting tasks?",
+          "a": "You do not need to do anything in Cautious mode. Delete calls wait for you in Cautious mode, and Strict and Read turn them down."
+        }
+      ]
+    },
+    "cursor": {
+      "title": "Asana MCP in Cursor / Grok Build: add it with one link",
+      "desc": "Add Asana to Cursor / Grok Build through Corsair: link tasks to code, post commit notes, break work into subtasks. Compared with Asana's own MCP server.",
+      "hero": "Add Corsair to Cursor / Grok Build and sign in with Asana. The agent can read your tasks beside your code and post progress back to them.",
+      "approvalNote": "Moving a task between sections is a write and runs in Cautious mode. Strict makes you approve each move.",
+      "prompts": [
+        {
+          "q": "Get the open tasks in the Checkout rewrite project and map each one to a folder in this project.",
+          "p": "The agent calls List tasks in a project and Get a task, then matches the notes to folders in your project.",
+          "uses": ["projects.getTasks", "tasks.get"]
+        },
+        {
+          "q": "Break the task 'Add SSO' into subtasks based on the files I changed on this branch.",
+          "p": "The agent runs <code>git diff --stat</code>, then calls Create a subtask for each area of change.",
+          "uses": ["tasks.createSubtask"]
+        },
+        {
+          "q": "Move the task 'Migrate config loader' to the Done section once the tests pass.",
+          "p": "The agent runs your tests, then calls Move a task to a section.",
+          "uses": ["tasks.addToSection"]
+        }
+      ],
+      "choose": {
+        "inclient": [
+          "Add it with an OAuth app you create in Asana's developer console.",
+          "One link, then sign in with Asana."
+        ],
+        "picks": [
+          {
+            "t": "<b>You live in Asana and Cursor only?</b> Asana's own server is a fair start."
+          },
+          {
+            "t": "<b>Asana, GitHub and Sentry for one agent, with one approval setting?</b> Use Corsair.",
+            "us": true
+          }
+        ]
+      },
+      "faq": [
+        {
+          "q": "Can the agent read a task's comments?",
+          "a": "Yes, with Read task activity. It returns the comments and changes on a task."
+        },
+        {
+          "q": "Does the agent move tasks on its own?",
+          "a": "Only when your prompt says so. A move is a write, so Cautious mode runs it at once and Strict asks first."
+        },
+        {
+          "q": "What if I use several Asana workspaces?",
+          "a": "Name the workspace in your prompt. Corsair can also hold up to five Asana accounts."
+        }
+      ]
+    },
+    "codex": {
+      "title": "Asana MCP for Codex: add it in 2 commands",
+      "desc": "Add Asana to Codex through Corsair: tie tasks to code changes, comment progress, list work per project. Compared with Asana's own MCP server.",
+      "hero": "Run one command, sign in with Asana, and Codex can read your tasks and post progress comments while it works on your code from the terminal or the Codex app.",
+      "approvalNote": "Posting a comment is a write and runs in Cautious mode. Choose Strict when Codex runs unattended on a branch.",
+      "prompts": [
+        {
+          "q": "Read the task 'Rate limit the export API' and implement what its notes ask for in this repo.",
+          "p": "Codex calls Get a task, reads the notes, then edits the code and runs your tests in the terminal.",
+          "uses": ["tasks.get"]
+        },
+        {
+          "q": "List the tasks in the Release 4.2 project and tell me which ones have no matching commit in this repo.",
+          "p": "Codex calls List tasks in a project and checks <code>git log</code> for each task name.",
+          "uses": ["projects.getTasks"]
+        },
+        {
+          "q": "Comment on each finished task with the pull request number from this branch.",
+          "p": "Codex calls Comment on a task for each task, after it reads the branch's commits.",
+          "uses": ["stories.createComment"]
+        }
+      ],
+      "choose": {
+        "inclient": [
+          "Add Asana's server to Codex's config after you make the OAuth app.",
+          "One command, then sign in with Asana."
+        ],
+        "picks": [
+          {
+            "t": "<b>Asana is your only app?</b> Try Asana's own server first."
+          },
+          {
+            "t": "<b>Asana together with GitHub and Linear in Codex?</b> Use Corsair.",
+            "us": true
+          }
+        ]
+      },
+      "faq": [
+        {
+          "q": "Can Codex create tasks from failing tests?",
+          "a": "Yes. Ask it to run the tests, then create a task for each failure. Create a task is a write and runs in Cautious mode."
+        },
+        {
+          "q": "What does Codex do on a delete request?",
+          "a": "Cautious mode sends you an approval link. Strict and Read decline the call, and Open lets it go."
+        },
+        {
+          "q": "Is there a team view?",
+          "a": "Corsair lists teams and their members. What you can see still follows your Asana permissions."
+        }
+      ]
+    }
+  }
+}

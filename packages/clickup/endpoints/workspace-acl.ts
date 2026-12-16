@@ -13,7 +13,7 @@ export async function update(
 	const { workspace_id, object_type, object_id, ...body } = input;
 	const response = await makeClickupRequest<WorkspaceAclUpdateResponse>(
 		`workspaces/${workspace_id}/${object_type}/${object_id}/acls`,
-		ctx.key,
+		ctx,
 		{ method: 'PATCH', version: 'v3', body },
 	);
 

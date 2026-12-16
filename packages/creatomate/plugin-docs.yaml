@@ -1,0 +1,41 @@
+# Display copy for the generated docs and the catalog, plus one call
+# example per operation. Generated with the plugin from Creatomate’s API reference;
+# docs-examples.test.ts parses every example with its input schema.
+displayName: Creatomate
+domain: creatomate.com
+description: "Render videos, images and GIFs from Creatomate templates or RenderScript JSON, track renders, manage templates and read bulk-render feeds through the Creatomate API."
+recommendedAuth: api_key
+overviewNote: |
+  Every call uses one project API key. renders.create starts a render from a template (`template_id` plus `modifications`) or from RenderScript and answers right away with status `planned`: poll renders.get until `succeeded` or `failed`, or set `webhook_url`. `dry_run: true` validates the same request for free. Each finished render spends credits (an image is 1 credit; a video scales with its size, frame rate and length), and the free plan renders at most 480 px on either side. Rendered files are hosted for 30 days. Feeds can be read but not written through the API. The render routes and templates.delete are marked destructive. Creatomate signs no webhooks, so this plugin has none: a render webhook is plain JSON POSTed to `webhook_url`.
+examples:
+  read:
+    path: templates.list
+    title: List the project's templates
+    args: {}
+  write:
+    path: templates.create
+    title: Create a template from RenderScript
+    args: {"name": "Product promo", "tags": ["Product"], "source": {"output_format": "jpg", "width": 1080, "height": 1080, "elements": [{"type": "text", "name": "Title", "text": "Hello world"}]}}
+apiExamples:
+  feeds.get:
+    args: {"id": "bf95f053-28e1-4300-ac86-b52e5a3e0e5e"}
+  feeds.getSample:
+    args: {"id": "bf95f053-28e1-4300-ac86-b52e5a3e0e5e"}
+  feeds.list:
+    args: {}
+  renders.create:
+    args: {"template_id": "c937d125-b99b-4690-96f0-6aa1f09438c9", "modifications": {"Title": "Autumn sale: 30% off", "Background": "https://cdn.creatomate.com/demo/image1.jpg"}, "max_width": 480}
+  renders.createForTags:
+    args: {"tags": ["Instagram"], "modifications": {"Title": "Autumn sale: 30% off"}, "max_width": 480}
+  renders.get:
+    args: {"id": "a862048b-d0dc-4029-a4ef-e172e8ded827"}
+  templates.create:
+    args: {"name": "Product promo", "tags": ["Product"], "source": {"output_format": "jpg", "width": 1080, "height": 1080, "elements": [{"type": "text", "name": "Title", "text": "Hello world"}]}}
+  templates.delete:
+    args: {"id": "c937d125-b99b-4690-96f0-6aa1f09438c9"}
+  templates.get:
+    args: {"id": "c937d125-b99b-4690-96f0-6aa1f09438c9"}
+  templates.list:
+    args: {}
+  templates.update:
+    args: {"id": "c937d125-b99b-4690-96f0-6aa1f09438c9", "name": "Product promo (archived)", "tags": ["Archived"]}

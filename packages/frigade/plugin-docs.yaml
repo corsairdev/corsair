@@ -1,0 +1,42 @@
+displayName: Frigade
+description: "Manage Frigade Engage flows, progress, users, groups and tracking events."
+category: developer
+domain: frigade.com
+recommendedAuth: api_key
+overviewNote: |
+  Use a private [Frigade Engage key](https://engage-docs.frigade.com/api-reference/authorization) for private reads, updates and deletions. Public keys only cover the public namespace. Use the numeric flow ID to update or delete a flow. State changes use its slug. Tracking events append on each upsert.
+  Configure [webhooks](https://engage-docs.frigade.com/api-reference/webhooks) under Developer → Webhooks. Store the signing secret with `set_webhook_signature`. Preserve the JSON body and X-Webhook-Signature. Frigade signs the nested data object. The handler checks its action against the event type and returns response IDs, flow references and state without form answers or profile fields. Deduplicate by response ID. Deliveries older than five minutes are rejected.
+  Store credentials on each account. Direct options apply only to an unselected account on the default tenant. Set `permissions: { mode: "readonly" }` to disable changes.
+examples:
+  read:
+    path: flows.list
+    title: List flows with their slugs and numeric IDs
+    args: {"limit": 10, "offset": 0}
+  write:
+    path: flowStates.update
+    args: {"body": {"userId": "user_1", "flowSlug": "flow_demo", "actionType": "STARTED_STEP", "stepId": "intro"}}
+apiExamples:
+  flows.list:
+    args: {"limit": 10, "offset": 0}
+  flows.get:
+    args: {"slug": "flow_demo"}
+  flows.update:
+    args: {"numericFlowId": 12, "body": {"name": "Welcome"}}
+  flows.delete:
+    args: {"numericFlowId": 12}
+  flowStates.get:
+    args: {"userId": "user_1", "groupId": "team_1"}
+  flowStates.update:
+    args: {"body": {"userId": "user_1", "flowSlug": "flow_demo", "actionType": "STARTED_STEP", "stepId": "intro"}}
+  users.get:
+    args: {"userId": "user_1", "foreignId": "user_1"}
+  groups.get:
+    args: {"groupId": "team_1"}
+  users.upsert:
+    args: {"body": {"userId": "user_1", "events": [{"event": "CompletedIntro"}]}}
+  users.delete:
+    args: {"userId": "user_1"}
+  groups.upsert:
+    args: {"body": {"groupId": "team_1", "events": [{"event": "CompletedIntro"}]}}
+  groups.delete:
+    args: {"groupId": "team_1"}

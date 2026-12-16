@@ -1,0 +1,95 @@
+---
+title: "Firstbase API: Regions"
+sidebarTitle: "Regions"
+description: "Firstbase API reference for Regions: 2 `firstbase.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Firstbase API reference](/plugins/firstbase/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`regions.get`
+
+Returns full details for a single region accessible to the caller's organization. Set includeCountries=true to include the region's enabled countries.
+
+**Risk:** `read`
+
+```ts
+await corsair.firstbase.api.regions.get({ id: '9c3efafb-101b-4279-a080-74d9ca231598' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `includeCountries` | `boolean` | No | When true, the region includes its enabled countries as `countries` (id, countryCode, name) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique identifier for this region; use this ID when creating inventory levels or inventory orders |
+| `regionCode` | `string \| null` | No | Short code identifying the region (e.g. ISO country code or custom org-defined code) |
+| `name` | `string \| null` | No | Human-readable name of the region |
+| `countries` | `object[] \| null` | No | Enabled countries in this region, sorted by name. Only present when includeCountries=true |
+
+<AccordionGroup>
+<Accordion title="countries full type">
+
+```text
+{
+  id?: string | null,
+  countryCode?: string | null,
+  name?: string | null
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`regions.list`
+
+Returns a paginated list of geographic regions associated with the caller's organization. Regions define where inventory levels apply and where warehouses operate. Optionally filter by region name (partial match) or region code. Page and size are 1-based and capped at 100 per page. Set includeCountries=true to include each region's enabled countries.
+
+**Risk:** `read`
+
+```ts
+await corsair.firstbase.api.regions.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | — |
+| `size` | `number` | No | — |
+| `name` | `string` | No | — |
+| `regionCode` | `string` | No | — |
+| `includeCountries` | `boolean` | No | When true, each region includes its enabled countries as `countries` (id, countryCode, name) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `size` | `number \| null` | No | Maximum number of items per page as requested |
+| `totalElements` | `number \| null` | No | Total number of items matching the query across all pages |
+| `totalPages` | `number \| null` | No | Total number of pages based on totalElements / size |
+| `pageNumber` | `number \| null` | No | Current page number, 1-based (first page = 1) |
+| `data` | `any[] \| null` | No | Items in the current page; may be fewer than `size` on the last page |
+
+
+
+---

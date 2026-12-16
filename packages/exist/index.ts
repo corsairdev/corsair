@@ -94,9 +94,13 @@ export type ExistScope =
  * attribute groups.
  * @see https://developer.exist.io/guide/best_practices/
  */
+// Requesting every scope makes Exist's consent page add a "read/write all
+// groups" choice that its own form then rejects ("'read/write' is not a valid
+// scope"), so no one can approve. Leave out weather_write: Exist's own weather
+// service fills those attributes, so an agent rarely needs to write them.
 export const EXIST_DEFAULT_SCOPES: ExistScope[] = [
 	...EXIST_READ_SCOPES,
-	...EXIST_WRITE_SCOPES,
+	...EXIST_WRITE_SCOPES.filter((scope) => scope !== 'weather_write'),
 ];
 
 export const existAuthConfig = {
@@ -111,8 +115,10 @@ export const existAuthConfig = {
 export type ExistPluginOptions = {
 	authType?: PickAuth<'oauth_2' | 'managed'>;
 	/**
-	 * OAuth2 scopes to request. Defaults to every read and write scope; narrow
-	 * it to the groups the integration actually uses.
+	 * OAuth2 scopes to request. Defaults to every read and write scope except
+	 * `weather_write` (asking for all of them breaks Exist's consent page); pass
+	 * a list that includes `weather_write` to request it. Narrow it to the
+	 * groups the integration actually uses.
 	 */
 	scopes?: ExistScope[];
 	/** A pre-obtained access token, bypassing Corsair's stored credentials. */

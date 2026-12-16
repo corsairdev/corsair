@@ -1,0 +1,590 @@
+{
+  "id": "tiktok",
+  "displayName": "TikTok",
+  "description": "Read the connected TikTok user's profile and public videos, and post videos and photos to TikTok through the Display and Content Posting APIs.",
+  "npmPackageName": "@corsair-dev/tiktok",
+  "authTypes": ["api_key", "oauth_2"],
+  "defaultAuthType": "api_key",
+  "counts": {
+    "api": 9,
+    "webhooks": 6,
+    "db": 0
+  },
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature"]
+    },
+    {
+      "authType": "oauth_2",
+      "integrationFields": ["client_id", "client_secret", "redirect_url"],
+      "accountFields": [
+        "access_token",
+        "refresh_token",
+        "expires_at",
+        "scope",
+        "webhook_signature"
+      ]
+    }
+  ],
+  "api": [
+    {
+      "path": "tiktok.api.creatorInfo.get",
+      "shortPath": "creatorInfo.get",
+      "description": "Reads what the connected creator can post right now: nickname, username and avatar, the privacy levels they may choose (a post's `privacy_level` must be one of them), whether comments, Duets and Stitches are off, and the longest video they can post. Apps must read it to show these options before a post. 20 calls a minute per user. Needs video.publish.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ creator_avatar_url?: string | null, creator_username?: string | null, creator_nickname?: string | null, privacy_level_options?: string[] | null, comment_disabled?: boolean | null, duet_disabled?: boolean | null, stitch_disabled?: boolean | null, max_video_post_duration_sec?: number | null } | null"
+          },
+          {
+            "key": "error",
+            "optional": true,
+            "type": "{ code?: string | null, message?: string | null, log_id?: string | null } | null",
+            "description": "Every response carries this; any code other than `ok` means the request did not succeed."
+          }
+        ]
+      }
+    },
+    {
+      "path": "tiktok.api.photos.post",
+      "shortPath": "photos.post",
+      "description": "Posts up to 35 photos (`photo_images`, public URLs on a verified prefix) as one photo post: `post_mode` DIRECT_POST publishes it with a title, description and privacy level (video.publish), MEDIA_UPLOAD sends it to the user's inbox to finish in TikTok (video.upload). 6 calls a minute per user.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "media_type",
+            "optional": false,
+            "type": "PHOTO",
+            "description": "Only PHOTO."
+          },
+          {
+            "key": "post_mode",
+            "optional": false,
+            "type": "DIRECT_POST | MEDIA_UPLOAD",
+            "description": "DIRECT_POST publishes; MEDIA_UPLOAD sends a draft to the user's inbox."
+          },
+          {
+            "key": "post_info",
+            "optional": false,
+            "type": "{ title?: string, description?: string, privacy_level?: PUBLIC_TO_EVERYONE | MUTUAL_FOLLOW_FRIENDS | FOLLOWER_OF_CREATOR | SELF_ONLY, disable_comment?: boolean, auto_add_music?: boolean, brand_content_toggle?: boolean, brand_organic_toggle?: boolean }"
+          },
+          {
+            "key": "source_info",
+            "optional": false,
+            "type": "{ source: PULL_FROM_URL, photo_images: string[], photo_cover_index: number }"
+          },
+          {
+            "key": "is_aigc",
+            "optional": true,
+            "type": "boolean",
+            "description": "Label the photos as AI-generated."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ publish_id?: string | null } | null"
+          },
+          {
+            "key": "error",
+            "optional": true,
+            "type": "{ code?: string | null, message?: string | null, log_id?: string | null } | null",
+            "description": "Every response carries this; any code other than `ok` means the request did not succeed."
+          }
+        ]
+      }
+    },
+    {
+      "path": "tiktok.api.publishes.cancel",
+      "shortPath": "publishes.cancel",
+      "description": "Cancels a post that TikTok is still downloading from a URL (`publish_id`), best effort: a download near completion or already processing can't be cancelled (publish_not_cancellable).",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "publish_id",
+            "optional": false,
+            "type": "string",
+            "description": "The post to cancel."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "error",
+            "optional": true,
+            "type": "{ code?: string | null, message?: string | null, log_id?: string | null } | null",
+            "description": "Every response carries this; any code other than `ok` means the request did not succeed."
+          }
+        ]
+      }
+    },
+    {
+      "path": "tiktok.api.publishes.getStatus",
+      "shortPath": "publishes.getStatus",
+      "description": "Reads the state of a post started with videos.post, videos.upload or photos.post (`publish_id`): uploading, downloading, sent to the inbox, posted or failed, with the failure reason, bytes transferred and, once public and moderated, the post ids. 30 calls a minute per user.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "publish_id",
+            "optional": false,
+            "type": "string",
+            "description": "From videos.post, videos.upload or photos.post."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ status?: string | null, fail_reason?: string | null, publicaly_available_post_id?: string[] | null, uploaded_bytes?: number | null, downloaded_bytes?: number | null } | null"
+          },
+          {
+            "key": "error",
+            "optional": true,
+            "type": "{ code?: string | null, message?: string | null, log_id?: string | null } | null",
+            "description": "Every response carries this; any code other than `ok` means the request did not succeed."
+          }
+        ]
+      }
+    },
+    {
+      "path": "tiktok.api.users.get",
+      "shortPath": "users.get",
+      "description": "Reads the connected TikTok user's profile: the fields named in `fields` from open_id, union_id, avatar URLs and display_name (user.info.basic), bio, profile link, verified badge and username (user.info.profile), and follower, following, like and video counts (user.info.stats).",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "fields",
+            "optional": false,
+            "type": "string",
+            "description": "Comma-separated user fields: open_id, union_id, avatar_url, avatar_url_100, avatar_large_url, display_name (user.info.basic); bio_description, profile_deep_link, is_verified, username (user.info.profile); follower_count, following_count, likes_count, video_count (user.info.stats)."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ user?: { open_id?: string | null, union_id?: string | null, avatar_url?: string | null, avatar_url_100?: string | null, avatar_large_url?: string | null, display_name?: string | null, bio_description?: string | null, profile_deep_link?: string | null, is_verified?: boolean | null, username?: string | null, follower_count?: number | null, following_count?: number | null, likes_count?: number | null, video_count?: number | null } | null } | null"
+          },
+          {
+            "key": "error",
+            "optional": true,
+            "type": "{ code?: string | null, message?: string | null, log_id?: string | null } | null",
+            "description": "Every response carries this; any code other than `ok` means the request did not succeed."
+          }
+        ]
+      }
+    },
+    {
+      "path": "tiktok.api.videos.list",
+      "shortPath": "videos.list",
+      "description": "Lists the connected user's public videos, newest first, with the fields named in `fields`: up to 20 per page (`max_count`, default 10). Pass the returned `cursor` (Unix milliseconds) while `has_more` is true, or any timestamp to list videos posted before it. Needs video.list.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "fields",
+            "optional": false,
+            "type": "string",
+            "description": "Comma-separated video fields: id, create_time, cover_image_url, share_url, video_description, duration, height, width, title, embed_html, embed_link, like_count, comment_count, share_count, view_count, is_aigc."
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "number",
+            "description": "From the previous page's `cursor` (Unix milliseconds), or a timestamp to list videos posted before it."
+          },
+          {
+            "key": "max_count",
+            "optional": true,
+            "type": "number",
+            "description": "Videos per page, up to 20 (default 10)."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ videos?: { id?: string | null, create_time?: number | null, cover_image_url?: string | null, share_url?: string | null, video_description?: string | null, duration?: number | null, height?: number | null, width?: number | null, title?: string | null, embed_html?: string | null, embed_link?: string | null, like_count?: number | null, comment_count?: number | null, share_count?: number | null, view_count?: number | null, is_aigc?: boolean | null }[] | null, cursor?: number | null, has_more?: boolean | null } | null"
+          },
+          {
+            "key": "error",
+            "optional": true,
+            "type": "{ code?: string | null, message?: string | null, log_id?: string | null } | null",
+            "description": "Every response carries this; any code other than `ok` means the request did not succeed."
+          }
+        ]
+      }
+    },
+    {
+      "path": "tiktok.api.videos.post",
+      "shortPath": "videos.post",
+      "description": "Starts a direct video post to the connected user's profile with a caption, privacy level, interaction settings and disclosure flags. TikTok pulls the video from `video_url` (on a URL prefix verified for the app) or returns an `upload_url` for FILE_UPLOAD. Posts from unaudited apps are private (SELF_ONLY). 6 calls a minute per user. Needs video.publish.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "post_info",
+            "optional": false,
+            "type": "{ privacy_level: PUBLIC_TO_EVERYONE | MUTUAL_FOLLOW_FRIENDS | FOLLOWER_OF_CREATOR | SELF_ONLY, title?: string, disable_duet?: boolean, disable_stitch?: boolean, disable_comment?: boolean, video_cover_timestamp_ms?: number, brand_content_toggle?: boolean, brand_organic_toggle?: boolean, is_aigc?: boolean }"
+          },
+          {
+            "key": "source_info",
+            "optional": false,
+            "type": "{ source: PULL_FROM_URL | FILE_UPLOAD, video_url?: string, video_size?: number, chunk_size?: number, total_chunk_count?: number }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ publish_id?: string | null, upload_url?: string | null } | null"
+          },
+          {
+            "key": "error",
+            "optional": true,
+            "type": "{ code?: string | null, message?: string | null, log_id?: string | null } | null",
+            "description": "Every response carries this; any code other than `ok` means the request did not succeed."
+          }
+        ]
+      }
+    },
+    {
+      "path": "tiktok.api.videos.query",
+      "shortPath": "videos.query",
+      "description": "Reads up to 20 of the connected user's videos by id (`filters.video_ids`) with the fields named in `fields`, after checking they belong to the user; it also renews their cover image URLs, which expire after 6 hours. Needs video.list.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "fields",
+            "optional": false,
+            "type": "string",
+            "description": "Comma-separated video fields: id, create_time, cover_image_url, share_url, video_description, duration, height, width, title, embed_html, embed_link, like_count, comment_count, share_count, view_count, is_aigc."
+          },
+          {
+            "key": "filters",
+            "optional": false,
+            "type": "{ video_ids: string[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ videos?: { id?: string | null, create_time?: number | null, cover_image_url?: string | null, share_url?: string | null, video_description?: string | null, duration?: number | null, height?: number | null, width?: number | null, title?: string | null, embed_html?: string | null, embed_link?: string | null, like_count?: number | null, comment_count?: number | null, share_count?: number | null, view_count?: number | null, is_aigc?: boolean | null }[] | null } | null"
+          },
+          {
+            "key": "error",
+            "optional": true,
+            "type": "{ code?: string | null, message?: string | null, log_id?: string | null } | null",
+            "description": "Every response carries this; any code other than `ok` means the request did not succeed."
+          }
+        ]
+      }
+    },
+    {
+      "path": "tiktok.api.videos.upload",
+      "shortPath": "videos.upload",
+      "description": "Sends a video to the connected user's TikTok inbox as a draft: they get a notification and finish the post in TikTok's editor. Pulled from `video_url` (verified URL prefix) or uploaded to the returned `upload_url`. At most 5 pending drafts in 24 hours; 6 calls a minute per user. Needs video.upload.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "source_info",
+            "optional": false,
+            "type": "{ source: PULL_FROM_URL | FILE_UPLOAD, video_url?: string, video_size?: number, chunk_size?: number, total_chunk_count?: number }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ publish_id?: string | null, upload_url?: string | null } | null"
+          },
+          {
+            "key": "error",
+            "optional": true,
+            "type": "{ code?: string | null, message?: string | null, log_id?: string | null } | null",
+            "description": "Every response carries this; any code other than `ok` means the request did not succeed."
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [
+    {
+      "path": "tiktok.webhooks.authorizationRemoved",
+      "shortPath": "authorizationRemoved",
+      "description": "The user disconnected the app (or the account was deleted, banned or aged out); their access token is already revoked. `content.reason` says why.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "client_key",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "event",
+            "optional": false,
+            "type": "authorization.removed"
+          },
+          {
+            "key": "create_time",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "user_openid",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "content",
+            "optional": false,
+            "type": "unknown"
+          }
+        ]
+      },
+      "responseType": "{ client_key: string, event: authorization.removed, create_time: number, user_openid?: string, content: unknown }",
+      "usageExample": "tiktok({\n    webhookHooks: {\n        authorizationRemoved: {\n            before(ctx, args) {\n                return { ctx, args };\n            },\n            after(ctx, response) {\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "tiktok.webhooks.noLongerPubliclyAvailable",
+      "shortPath": "noLongerPubliclyAvailable",
+      "description": "A post stopped being publicly viewable.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "client_key",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "event",
+            "optional": false,
+            "type": "post.publish.no_longer_publicaly_available"
+          },
+          {
+            "key": "create_time",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "user_openid",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "content",
+            "optional": false,
+            "type": "unknown"
+          }
+        ]
+      },
+      "responseType": "{ client_key: string, event: post.publish.no_longer_publicaly_available, create_time: number, user_openid?: string, content: unknown }",
+      "usageExample": "tiktok({\n    webhookHooks: {\n        noLongerPubliclyAvailable: {\n            before(ctx, args) {\n                return { ctx, args };\n            },\n            after(ctx, response) {\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "tiktok.webhooks.publiclyAvailable",
+      "shortPath": "publiclyAvailable",
+      "description": "A post became publicly viewable; `content.post_id` is its id.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "client_key",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "event",
+            "optional": false,
+            "type": "post.publish.publicly_available"
+          },
+          {
+            "key": "create_time",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "user_openid",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "content",
+            "optional": false,
+            "type": "unknown"
+          }
+        ]
+      },
+      "responseType": "{ client_key: string, event: post.publish.publicly_available, create_time: number, user_openid?: string, content: unknown }",
+      "usageExample": "tiktok({\n    webhookHooks: {\n        publiclyAvailable: {\n            before(ctx, args) {\n                return { ctx, args };\n            },\n            after(ctx, response) {\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "tiktok.webhooks.publishComplete",
+      "shortPath": "publishComplete",
+      "description": "A direct post was published, or the creator posted a draft sent to their inbox (one draft can become several posts).",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "client_key",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "event",
+            "optional": false,
+            "type": "post.publish.complete"
+          },
+          {
+            "key": "create_time",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "user_openid",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "content",
+            "optional": false,
+            "type": "unknown"
+          }
+        ]
+      },
+      "responseType": "{ client_key: string, event: post.publish.complete, create_time: number, user_openid?: string, content: unknown }",
+      "usageExample": "tiktok({\n    webhookHooks: {\n        publishComplete: {\n            before(ctx, args) {\n                return { ctx, args };\n            },\n            after(ctx, response) {\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "tiktok.webhooks.publishFailed",
+      "shortPath": "publishFailed",
+      "description": "A post started with videos.post, videos.upload or photos.post failed; `content.reason` is the fail_reason.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "client_key",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "event",
+            "optional": false,
+            "type": "post.publish.failed"
+          },
+          {
+            "key": "create_time",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "user_openid",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "content",
+            "optional": false,
+            "type": "unknown"
+          }
+        ]
+      },
+      "responseType": "{ client_key: string, event: post.publish.failed, create_time: number, user_openid?: string, content: unknown }",
+      "usageExample": "tiktok({\n    webhookHooks: {\n        publishFailed: {\n            before(ctx, args) {\n                return { ctx, args };\n            },\n            after(ctx, response) {\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "tiktok.webhooks.publishInboxDelivered",
+      "shortPath": "publishInboxDelivered",
+      "description": "A draft from videos.upload or photos.post (MEDIA_UPLOAD) reached the creator's inbox.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "client_key",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "event",
+            "optional": false,
+            "type": "post.publish.inbox_delivered"
+          },
+          {
+            "key": "create_time",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "user_openid",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "content",
+            "optional": false,
+            "type": "unknown"
+          }
+        ]
+      },
+      "responseType": "{ client_key: string, event: post.publish.inbox_delivered, create_time: number, user_openid?: string, content: unknown }",
+      "usageExample": "tiktok({\n    webhookHooks: {\n        publishInboxDelivered: {\n            before(ctx, args) {\n                return { ctx, args };\n            },\n            after(ctx, response) {\n            },\n        },\n    },\n})"
+    }
+  ],
+  "db": [],
+  "category": "social"
+}

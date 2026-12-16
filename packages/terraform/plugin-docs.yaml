@@ -1,0 +1,56 @@
+displayName: HCP Terraform
+description: "Manage HCP Terraform projects and workspaces and inspect runs."
+category: cloud
+domain: terraform.io
+recommendedAuth: api_key
+overviewNote: |
+  Use a token authorized to [manage projects](https://developer.hashicorp.com/terraform/cloud-docs/api-docs/projects) or [manage workspaces](https://developer.hashicorp.com/terraform/cloud-docs/api-docs/workspaces) in the target organization. Create an empty workspace in the default project or supply a project ID. Updating metadata does not configure VCS or auto-apply. Use safeDelete to remove a workspace only when it manages no resources. Deletion is permanent.
+  In HCP Terraform, use a workspace or project admin account to add a [generic HTTPS notification](https://developer.hashicorp.com/terraform/cloud-docs/api-docs/notification-configurations/workspace) with a secret token. Store that same token as the account's webhook_signature, separate from the API key. Preserve the original request bytes and X-TFE-Notification-Signature header for HMAC-SHA512 verification. Return a 2xx response for an authenticated verification request. Run notifications may contain several triggers, so inspect the full notifications array. Workspace health assessments and automatic destroy notifications use version 2. No subscriptions are created automatically.
+  To restrict the plugin to reads, set `permissions: { mode: "readonly" }`. Review destructive operations before enabling them.
+  Use a user or team API token authorized to read your own HCP Terraform organization on app.terraform.io. Page numbers start at 1. For paginated results, follow meta.pagination.next-page until it is null. Run lists allow 30 requests per minute. State, variables, log URLs and raw plan output are excluded.
+  Store the API key on each account. The key option works only when the SDK confirms the default tenant has no account selection. Older SDKs require stored credentials.
+examples:
+  read:
+    path: organizations.list
+    title: List organizations visible to the token
+    args: {"page": 1, "pageSize": 20}
+  write:
+    path: projects.create
+    args: {"organization": "acme", "name": "trial-demo", "description": "Example"}
+apiExamples:
+  projects.create:
+    args: {"organization": "acme", "name": "trial-demo", "description": "Example"}
+  projects.update:
+    args: {"projectId": "prj-example", "name": "release-demo"}
+  workspaces.create:
+    args: {"organization": "acme", "name": "trial-demo", "description": "Example", "projectId": "prj-example"}
+  workspaces.update:
+    args: {"workspaceId": "ws-example", "name": "release-demo"}
+  projects.delete:
+    args: {"projectId": "prj-example"}
+  workspaces.safeDelete:
+    args: {"workspaceId": "ws-example"}
+  organizations.list:
+    args: {"page": 1, "pageSize": 20}
+  projects.list:
+    args: {"organization": "example", "q": "Demo", "page": 1, "pageSize": 20}
+  workspaces.list:
+    args: {"organization": "example", "projectIdFilter": "prj-example", "nameSearch": "example", "runStatus": "applied", "page": 1, "pageSize": 20}
+  runs.list:
+    args: {"workspaceId": "ws-example", "statuses": "applied,planned", "page": 1, "pageSize": 20}
+  runs.byOrganization:
+    args: {"organization": "example", "operations": "plan_and_apply", "page": 1, "pageSize": 20}
+  organizations.get:
+    args: {"organization": "example"}
+  projects.get:
+    args: {"projectId": "prj-example"}
+  workspaces.get:
+    args: {"workspaceId": "ws-example"}
+  runs.get:
+    args: {"runId": "run-example"}
+  plans.get:
+    args: {"planId": "plan-example"}
+  applies.get:
+    args: {"applyId": "apply-example"}
+  workspaces.byName:
+    args: {"organization": "example", "name": "example"}

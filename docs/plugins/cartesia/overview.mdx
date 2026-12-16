@@ -1,0 +1,133 @@
+---
+title: "Cartesia plugin"
+sidebarTitle: "Overview"
+description: "Find Cartesia voices, check model support and synthesize MP3 or WAV speech."
+---
+
+Use **Cartesia** through Corsair: one client, typed API calls, and incoming webhooks.
+
+Store the API key on each account. The key option applies only when the SDK confirms default scope without an explicit account. Pass the last voice or dictionary ID as starting_after when has_more is true. Speech synthesis spends credits and returns audioBase64. Decode it as the requested format. Responses are limited to 25 MiB.
+Sign up for Cartesia and open [Playground Webhooks](https://play.cartesia.ai/webhooks). Create an HTTPS post-call webhook on port 443, attach it to an agent and save the one-time `whsec_` signing secret as `webhook_signature`. The [call_ended](https://docs.cartesia.ai/agents/webhooks) receiver checks Standard Webhooks signatures within five minutes. Deduplicate Standard Webhooks deliveries by the `webhook-id` header. For an existing legacy webhook use a separate account with its own X-Webhook-Secret value (visible ASCII without commas or a whsec_ prefix). Store that legacy secret in `webhook_signature` on the separate account. Deduplicate legacy deliveries by `webhook_request_id` in the JSON body. Legacy events are call_started, call_turn, call_completed, call_failed and post_call_analysis. Hub retries strip that fixed header. After hooks expose only type, IDs and the post-call status. Pre-call call_initiation requires a synchronous dynamic variables response and is outside this notification receiver. Use a distinct secret per account. Bind the receiver to the intended tenant and account server-side. Reject duplicate credential headers before processWebhook normalizes them. Pass the original body string and query to processWebhook and consume only successful after-hook data. Never log the SDK's raw body.
+
+**What you get:**
+
+- 7 typed API operations
+- 6 incoming webhook event types
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/cartesia better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/cartesia better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/cartesia better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/cartesia better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { cartesia } from '@corsair-dev/cartesia';
+
+export const corsair = createCorsair({
+	plugins: [
+		cartesia(),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+Auth methods depend on how you configure `cartesia({ ... })` — check the plugin source `*PluginOptions` type.
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'cartesia',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**List available models by capability.**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.cartesia.api.models.list({ capability: 'tts' });
+```
+
+
+**Spend credits to synthesize up to 5,000 characters as MP3 or WAV.**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.cartesia.api.speech.generate({
+	model_id: 'sonic-3',
+	transcript: 'Welcome aboard.',
+	voice: { mode: 'id', id: '694f9389-aac1-45b6-b726-9d9369183238' },
+	output_format: { container: 'mp3', sample_rate: 44100, bit_rate: 128000 },
+});
+```
+
+
+See the full list on the [API](/plugins/cartesia/api) page.
+
+## Webhooks
+
+This plugin registers **6** webhook event types. Configure the provider to POST to your Corsair HTTP handler, then use `webhookHooks` on the plugin factory.
+
+See [Webhooks](/plugins/cartesia/webhooks) for every event path and payload shape, and [Webhooks concept](/concepts/webhooks) for routing.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/cartesia/api">
+    Every `cartesia.api.*` operation with input and output types.
+  </Card>
+  <Card title="Webhooks" href="/plugins/cartesia/webhooks">
+    Event paths, payloads, and `webhookHooks` examples.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

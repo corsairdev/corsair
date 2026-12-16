@@ -1,0 +1,247 @@
+{
+  "id": "documint",
+  "displayName": "Documint",
+  "description": "List and manage Documint templates and merge data into PDFs.",
+  "npmPackageName": "@corsair-dev/documint",
+  "authTypes": ["api_key"],
+  "defaultAuthType": "api_key",
+  "counts": {
+    "api": 5,
+    "webhooks": 0,
+    "db": 0
+  },
+  "category": "files",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature"]
+    }
+  ],
+  "api": [
+    {
+      "path": "documint.api.documents.create",
+      "shortPath": "documents.create",
+      "description": "Generate one PDF from a template and supplied merge data. An active document consumes one merge from the account quota. The returned URL is subject to the provider retention policy. Set preview to true for a free, watermarked preview.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "The Documint template ID."
+          },
+          {
+            "key": "preview",
+            "optional": true,
+            "type": "boolean",
+            "description": "Preview mode generates a fresh, watermarked document without using merge quota. Previews are never stored and cannot be shared."
+          },
+          {
+            "key": "active",
+            "optional": true,
+            "type": "boolean",
+            "description": "Use the active template version. Active merges count toward the plan quota unless preview is true. The Free plan includes ten merges."
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "Record<string, boolean | number | string | (boolean | number | string | (recursive)[] | Record<string, JsonValue> | null)[] | Record<string, boolean | number | string | JsonValue[] | Record<string, (recursive)> | null> | null>",
+            "description": "JSON merge data with keys defined by the template."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "fileExtension",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "templateName",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "templateId",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "timestamp",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "documint.api.templates.delete",
+      "shortPath": "templates.delete",
+      "description": "Permanently delete one template by ID. This action cannot be undone.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "The Documint template ID."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{} | { success: true }"
+      }
+    },
+    {
+      "path": "documint.api.templates.get",
+      "shortPath": "templates.get",
+      "description": "Retrieve one template by ID. Use field selection to request only the metadata you need.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "The Documint template ID."
+          },
+          {
+            "key": "select",
+            "optional": true,
+            "type": "string",
+            "description": "Comma-separated fields to include. Prefix a field with - to exclude it."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "createdAt",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "documint.api.templates.list",
+      "shortPath": "templates.list",
+      "description": "List templates for the authenticated account, with pagination, sorting, field selection and comparison, membership, existence or regex filters.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page number, starting at 1."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Number of templates per page. Defaults to 100."
+          },
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "string",
+            "description": "Comma-separated field names. Prefix a field with - to sort descending."
+          },
+          {
+            "key": "select",
+            "optional": true,
+            "type": "string",
+            "description": "Comma-separated fields to include. Prefix a field with - to exclude it."
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string",
+            "description": "Filter by name. Use a comma-separated list for any of several names or /pattern/flags for a regular expression."
+          },
+          {
+            "key": "filters",
+            "optional": true,
+            "type": "({ field: string, operator: eq | ne, value: string | number | boolean } | { field: string, operator: gt | gte | lt | lte, value: string | number | boolean } | { field: string, operator: in | notIn, value: string[] } | { field: string, operator: exists | missing } | { field: string, operator: regex, value: string })[]",
+            "description": "Documint comparison, membership, existence and regex filters."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": true,
+            "type": "{ id?: string | null, name?: string | null, createdAt?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "documint.api.templates.update",
+      "shortPath": "templates.update",
+      "description": "Change the display name of a template, or move it to or from trash.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "The Documint template ID."
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "isTrashed",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{} | { success: true }"
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}

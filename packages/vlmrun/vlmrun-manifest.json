@@ -1,0 +1,7205 @@
+{
+  "source": "https://api.vlm.run/openapi.json",
+  "fetched": "2026-12-09",
+  "operations": [
+    {
+      "id": "agentChat.create",
+      "timeoutMs": 600000,
+      "method": "POST",
+      "path": "/v1/openai/chat/completions",
+      "tag": "chat",
+      "summary": "Chat Completions",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "ID of the completion"
+          },
+          "model": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "vlmrun-orion-1",
+                  "vlmrun-orion-1:auto",
+                  "vlmrun-orion-1:fast",
+                  "vlmrun-orion-1:pro",
+                  "vlmrun-orion-2",
+                  "vlmrun-orion-2:auto"
+                ]
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "VLM Run Agent model to use for completion. When omitted, the skill's vlmrun.yaml model is used; otherwise the agent default."
+          },
+          "messages": {
+            "items": {
+              "$ref": "Message"
+            },
+            "type": "array",
+            "description": "Messages to complete"
+          },
+          "max_tokens": {
+            "type": "integer",
+            "description": "Maximum number of tokens to generate",
+            "default": 32768
+          },
+          "n": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Number of completions to generate",
+            "default": 1
+          },
+          "temperature": {
+            "type": "number",
+            "description": "Temperature of the sampling distribution",
+            "default": 0.0
+          },
+          "top_p": {
+            "type": "number",
+            "description": "Cumulative probability of parameter highest probability vocabulary tokens to keep for nucleus sampling",
+            "default": 1.0
+          },
+          "top_k": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Number of highest probability vocabulary tokens to keep for top-k-filtering"
+          },
+          "logprobs": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Include the log probabilities on the logprobs most likely tokens, as well the chosen tokens"
+          },
+          "stream": {
+            "type": "boolean",
+            "const": false,
+            "description": "This operation returns a JSON completion. Leave stream off."
+          },
+          "tools": {
+            "anyOf": [
+              {
+                "items": {
+                  "additionalProperties": true,
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "OpenAI-compatible client tool definitions. By default (``tool_execution=client``) the endpoint returns model ``tool_calls`` for the client to execute (OpenRouter / OpenAI / pydantic-ai protocol). Set ``tool_execution=hybrid`` to also enable server-side tools such as ``execute_code``."
+          },
+          "tool_choice": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "OpenAI-compatible tool_choice (``none`` / ``auto`` / ``required`` / specific function). Only used when ``tools`` is set."
+          },
+          "tool_execution": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": ["client", "hybrid"]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "How tools are executed when ``tools`` is set. ``client`` (default): passthrough — all tool_calls returned to the caller. ``hybrid``: server tools (see ``server_tools``) run in-process; only client tool_calls are returned with ``finish_reason=tool_calls``."
+          },
+          "server_tools": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Server-owned tool names to inject and execute when ``tool_execution=hybrid``. Defaults to ``[\"execute_code\"]``. Unknown names are rejected."
+          },
+          "expose_server_tool_calls": {
+            "type": "boolean",
+            "description": "When True on the native (no client ``tools``) path, stream OpenAI-compatible ``delta.tool_calls`` for server-side tool invocations. Default False keeps the opaque server harness loop (text / preview / think markers only). External agent harnesses that need visible tool_calls should prefer ``tool_execution=hybrid`` instead.",
+            "default": false
+          },
+          "preview": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Preview card selection for the agent. Accepts: ``True`` to enable all known card types, a ``list[str]`` of card discriminator names (e.g. ``[\"preview.image\", \"preview.grid\"]``) for a focused set, or ``False``/``None`` to disable structured preview output. When enabled, the agent streams ``<preview data='{...json...}'/>`` lines through ``vlmrun.log.print(...)`` for the chosen card types."
+          },
+          "response_format": {
+            "anyOf": [
+              {
+                "$ref": "JSONSchemaResponseFormat"
+              },
+              {
+                "$ref": "JSONModeResponseFormat"
+              },
+              {
+                "$ref": "JSONSchemaResponseFormatStrict"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Format of the response"
+          },
+          "service_tier": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": ["auto", "default", "standard", "flex", "priority"]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Delivery tier for the request. 'standard'/'default' uses baseline rates, 'flex' applies a 50% discount with higher latency, and 'priority' applies a 1.8x premium for highest reliability. When omitted (or 'auto'), the server default ('standard') applies — opt into 'flex'/'priority' explicitly."
+          },
+          "session_id": {
+            "type": "string",
+            "description": "Session UUID for persisting the chat history"
+          },
+          "session_token": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Client-minted session token for IDOR protection (base64url, >=256-bit)"
+          },
+          "metadata": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Additional metadata for the request (e.g., dataset_name, experiment_id, etc.)"
+          },
+          "skills": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "AgentSkill"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "List of agent skills to enable for this request."
+          }
+        },
+        "required": ["messages"]
+      },
+      "output": {
+        "anyOf": [
+          {
+            "type": "object",
+            "additionalProperties": true
+          },
+          {}
+        ]
+      }
+    },
+    {
+      "id": "agentExecutions.create",
+      "timeoutMs": 600000,
+      "method": "POST",
+      "path": "/v1/agent/execute",
+      "tag": "agent",
+      "summary": "Execute Agent",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "metadata": {
+            "$ref": "RequestMetadata",
+            "description": "Optional metadata to pass to the model."
+          },
+          "config": {
+            "$ref": "AgentExecutionConfig",
+            "description": "The configuration for the agent execution request."
+          },
+          "id": {
+            "type": "string",
+            "description": "Unique identifier of the request."
+          },
+          "created_at": {
+            "type": "string",
+            "description": "Date and time when the request was created (in UTC timezone)"
+          },
+          "callback_url": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The URL to call when the request is completed."
+          },
+          "model": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "vlmrun-orion-1",
+                  "vlmrun-orion-1:auto",
+                  "vlmrun-orion-1:fast",
+                  "vlmrun-orion-1:pro",
+                  "vlmrun-orion-2",
+                  "vlmrun-orion-2:auto",
+                  "vlmrun-orion-2:pro"
+                ]
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "VLM Run Agent model to use for execution. When omitted, the skill's vlmrun.yaml model is used; otherwise the agent default."
+          },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Name of the agent. If not provided, we use the prompt to identify the unique agent."
+          },
+          "batch": {
+            "type": "boolean",
+            "description": "Whether to process the document in batch mode (async).",
+            "default": true
+          },
+          "inputs": {
+            "anyOf": [
+              {
+                "$ref": "AgentExecutionInputs"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The inputs to the agent."
+          }
+        }
+      },
+      "output": {
+        "$ref": "AgentExecutionResponse"
+      }
+    },
+    {
+      "id": "agentExecutions.get",
+      "method": "GET",
+      "path": "/v1/agent/executions/{id}",
+      "tag": "agent",
+      "summary": "Get Agent Execution",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["id"]
+      },
+      "output": {
+        "$ref": "AgentExecutionResponse"
+      }
+    },
+    {
+      "id": "agentExecutions.list",
+      "method": "GET",
+      "path": "/v1/agent/executions",
+      "tag": "agent",
+      "summary": "Get Agent Executions",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "skip": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Number of items to skip",
+            "default": 0,
+            "x-corsair-in": "query"
+          },
+          "limit": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 1000,
+                "minimum": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Maximum number of items to return",
+            "default": 10,
+            "x-corsair-in": "query"
+          }
+        }
+      },
+      "output": {
+        "type": "array",
+        "items": {
+          "$ref": "AgentExecutionResponse"
+        }
+      }
+    },
+    {
+      "id": "agents.create",
+      "method": "POST",
+      "path": "/v1/agent/create",
+      "tag": "agent",
+      "summary": "Create Agent",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "config": {
+            "$ref": "AgentCreationConfig",
+            "description": "The configuration for the agent creation request."
+          },
+          "id": {
+            "type": "string",
+            "description": "Unique identifier of the request."
+          },
+          "created_at": {
+            "type": "string",
+            "description": "Date and time when the request was created (in UTC timezone)"
+          },
+          "callback_url": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The URL to call when the request is completed."
+          },
+          "model": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "vlmrun-orion-1",
+                  "vlmrun-orion-1:auto",
+                  "vlmrun-orion-1:fast",
+                  "vlmrun-orion-1:pro",
+                  "vlmrun-orion-2",
+                  "vlmrun-orion-2:auto",
+                  "vlmrun-orion-2:pro"
+                ]
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "VLM Run Agent model to use for agent creation. When omitted, the skill's vlmrun.yaml model is used; otherwise the agent default."
+          },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Name of the agent. If not provided, a pretty-name will be generated."
+          },
+          "inputs": {
+            "anyOf": [
+              {
+                "$ref": "AgentExecutionInputs"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The inputs to the agent."
+          }
+        }
+      },
+      "output": {
+        "$ref": "AgentCreationResponse"
+      }
+    },
+    {
+      "id": "agents.getModel",
+      "method": "GET",
+      "path": "/v1/openai/models/{model}",
+      "tag": "chat",
+      "summary": "Model Info",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "model": {
+            "type": "string",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["model"]
+      },
+      "output": {
+        "$ref": "ChatModel"
+      }
+    },
+    {
+      "id": "agents.list",
+      "method": "GET",
+      "path": "/v1/agent",
+      "tag": "agent",
+      "summary": "List Agents",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {}
+      },
+      "output": {
+        "items": {
+          "$ref": "AgentInfoResponse"
+        },
+        "type": "array"
+      }
+    },
+    {
+      "id": "agents.listModels",
+      "method": "GET",
+      "path": "/v1/openai/models",
+      "tag": "chat",
+      "summary": "Models",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {}
+      },
+      "output": {
+        "$ref": "Model"
+      }
+    },
+    {
+      "id": "agents.lookup",
+      "method": "POST",
+      "path": "/v1/agent/lookup",
+      "tag": "agent",
+      "summary": "Lookup Agent",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The full name of the agent (e.g. 'accounting-invoice:latest')"
+          },
+          "id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The ID of the agent (lookup either by name + version or by id alone)"
+          },
+          "prompt": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The prompt of the agent (if not provided, the latest version will be returned)."
+          }
+        }
+      },
+      "output": {
+        "$ref": "AgentInfoResponse"
+      }
+    },
+    {
+      "id": "artifacts.download",
+      "method": "GET",
+      "path": "/v1/artifacts",
+      "tag": "artifacts",
+      "summary": "List or Get Artifacts",
+      "request": "none",
+      "response": "file",
+      "fileTypes": ["application/octet-stream"],
+      "input": {
+        "type": "object",
+        "properties": {
+          "session_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Session ID for the artifacts",
+            "x-corsair-in": "query"
+          },
+          "execution_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Execution ID for the artifacts",
+            "x-corsair-in": "query"
+          },
+          "object_id": {
+            "description": "Object ID to retrieve a single artifact",
+            "x-corsair-in": "query",
+            "type": "string",
+            "minLength": 1
+          },
+          "filename": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Workspace filename to retrieve an artifact.",
+            "x-corsair-in": "query"
+          }
+        },
+        "anyOf": [
+          {
+            "required": ["session_id"]
+          },
+          {
+            "required": ["execution_id"]
+          }
+        ],
+        "x-corsair-exactly-one": ["session_id", "execution_id"]
+      }
+    },
+    {
+      "id": "artifacts.list",
+      "method": "GET",
+      "path": "/v1/artifacts",
+      "tag": "artifacts",
+      "summary": "List Artifact Metadata",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "session_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Session ID for the artifacts",
+            "x-corsair-in": "query"
+          },
+          "execution_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Execution ID for the artifacts",
+            "x-corsair-in": "query"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000,
+            "x-corsair-in": "query"
+          },
+          "offset": {
+            "type": "integer",
+            "minimum": 0,
+            "x-corsair-in": "query"
+          }
+        },
+        "anyOf": [
+          {
+            "required": ["session_id"]
+          },
+          {
+            "required": ["execution_id"]
+          }
+        ],
+        "x-corsair-exactly-one": ["session_id", "execution_id"]
+      },
+      "output": {
+        "type": "object",
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "audio.generate",
+      "timeoutMs": 600000,
+      "method": "POST",
+      "path": "/v1/audio/generate",
+      "tag": "audio",
+      "summary": "Audio Generate",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "metadata": {
+            "$ref": "RequestMetadata",
+            "description": "Optional metadata to pass to the model."
+          },
+          "config": {
+            "$ref": "GenerationConfig",
+            "description": "The VLM generation config to be used for /<dtype>/generate."
+          },
+          "url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The URL of the file (provide either `file_id` or `url`)."
+          },
+          "file_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The ID of the uploaded file (provide either `file_id` or `url`)."
+          },
+          "id": {
+            "type": "string",
+            "description": "Unique identifier of the request."
+          },
+          "created_at": {
+            "type": "string",
+            "description": "Date and time when the request was created (in UTC timezone)"
+          },
+          "callback_url": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The URL to call when the request is completed."
+          },
+          "model": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": ["vlm-1", "vlm-1:auto", "vlm-1:fast", "vlm-1:pro"]
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "description": "The model to use for generating the response.",
+            "default": "vlm-1"
+          },
+          "domain": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": ["audio.transcription", "audio.transcription-summary"]
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "description": "The domain identifier for the model (e.g. `audio.transcription`)."
+          },
+          "batch": {
+            "type": "boolean",
+            "description": "Whether to process the document in batch mode (async).",
+            "default": true
+          }
+        },
+        "required": ["domain"]
+      },
+      "output": {}
+    },
+    {
+      "id": "chats.list",
+      "method": "GET",
+      "path": "/v1/chat",
+      "tag": "chat",
+      "summary": "List Chats",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "skip": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Number of items to skip",
+            "default": 0,
+            "x-corsair-in": "query"
+          },
+          "limit": {
+            "type": "integer",
+            "maximum": 25,
+            "minimum": 1,
+            "description": "Maximum number of items to return",
+            "default": 5,
+            "x-corsair-in": "query"
+          }
+        }
+      },
+      "output": {
+        "type": "array",
+        "items": {
+          "$ref": "ChatThread"
+        }
+      }
+    },
+    {
+      "id": "chats.downloadMedia",
+      "method": "GET",
+      "path": "/v1/chat/messages",
+      "tag": "chat",
+      "summary": "Download a chat attachment",
+      "request": "none",
+      "response": "file",
+      "input": {
+        "type": "object",
+        "properties": {
+          "session_id": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "session_token": {
+            "type": "string",
+            "minLength": 1,
+            "x-corsair-in": "header",
+            "x-corsair-header": "X-Session-Token",
+            "description": "Session token required when accessing a private token-bearing chat you do not own."
+          },
+          "message_index": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Zero-based message index in the chat history."
+          },
+          "content_index": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Zero-based content index in the chat history."
+          }
+        },
+        "required": ["session_id", "message_index", "content_index"]
+      }
+    },
+    {
+      "id": "chats.listMessages",
+      "method": "GET",
+      "path": "/v1/chat/messages",
+      "tag": "chat",
+      "summary": "Chat Messages",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "session_id": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "session_token": {
+            "type": "string",
+            "minLength": 1,
+            "x-corsair-in": "header",
+            "x-corsair-header": "X-Session-Token",
+            "description": "Session token required when accessing a private token-bearing chat you do not own."
+          }
+        },
+        "required": ["session_id"]
+      },
+      "output": {
+        "$ref": "ChatHistory"
+      }
+    },
+    {
+      "id": "decisions.create",
+      "timeoutMs": 600000,
+      "method": "POST",
+      "path": "/typesafe/v1/systemone",
+      "tag": "System One",
+      "summary": "Systemone",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "state": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "items": {},
+                "type": "array"
+              }
+            ]
+          },
+          "model": {
+            "type": "string"
+          },
+          "questions": {
+            "additionalProperties": {
+              "oneOf": [
+                {
+                  "$ref": "GatewayNoulQuestion"
+                },
+                {
+                  "$ref": "GatewayChoiceQuestion"
+                },
+                {
+                  "$ref": "GatewayScoreQuestion"
+                },
+                {
+                  "$ref": "GatewayBoxQuestion"
+                },
+                {
+                  "$ref": "GatewayTextQuestion"
+                },
+                {
+                  "$ref": "GatewayNumberQuestion"
+                },
+                {
+                  "$ref": "GatewayDateQuestion"
+                },
+                {
+                  "$ref": "GatewayListQuestion"
+                }
+              ]
+            },
+            "type": "object",
+            "description": "Typed questions to answer, keyed by caller id. At most 16 per decision.",
+            "minProperties": 1,
+            "maxProperties": 16
+          },
+          "assets": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "$ref": "GatewayImageAsset"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Images for this request, keyed by the reference that stands for each one. A reference is replaced by its image wherever it appears in the state, in a question's instructions or in its criteria; an asset nothing references is a 422."
+          },
+          "content": {
+            "anyOf": [
+              {
+                "items": {
+                  "oneOf": [
+                    {
+                      "$ref": "GatewayTextPart"
+                    },
+                    {
+                      "$ref": "GatewayImageUrlPart"
+                    },
+                    {
+                      "$ref": "GatewayFilePart"
+                    },
+                    {
+                      "$ref": "GatewayDocumentUrlPart"
+                    }
+                  ]
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Media for this request, as OpenAI content parts: `image_url` (max 8, data:image/…;base64 or http(s), ≤5 MB each), or one `file` or `document_url` PDF whose first `document_max_pages` (≤16) pages are read as images. Text is read after the state."
+          },
+          "document_max_pages": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 16.0,
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Pages of the document to read, from the first. Default and maximum 16."
+          },
+          "document_pages": {
+            "anyOf": [
+              {
+                "items": {
+                  "anyOf": [
+                    {
+                      "type": "integer"
+                    },
+                    {
+                      "type": "array",
+                      "maxItems": 2,
+                      "minItems": 2
+                    }
+                  ]
+                },
+                "type": "array",
+                "minItems": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Which pages to read, 0-indexed: page indices or half-open `[start, stop]` ranges, negative counting from the end, read in the order given. Unset reads from the first page. `document_max_pages` caps the selection."
+          },
+          "document_dpi": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 400.0,
+                "minimum": 72.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Resolution the document's pages are rendered at. Default 96; raise it for small or faint print."
+          },
+          "reasoning_effort": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": ["none", "minimal", "low", "medium", "high"]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "steps": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 8.0,
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Denoise steps per read; Jev's contract is 1."
+          },
+          "samples": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 32.0,
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Fixed number of noise draws to average. Unset: one read, re-read on high entropy."
+          }
+        },
+        "additionalProperties": false,
+        "required": ["state", "model", "questions"]
+      },
+      "output": {
+        "$ref": "GatewaySystemOneResponse"
+      }
+    },
+    {
+      "id": "decisions.listModels",
+      "method": "GET",
+      "path": "/typesafe/v1/models",
+      "tag": "System One",
+      "summary": "Systemone Models",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {}
+      },
+      "output": {
+        "$ref": "GatewayListModelsResponse"
+      }
+    },
+    {
+      "id": "documents.generate",
+      "timeoutMs": 600000,
+      "method": "POST",
+      "path": "/v1/document/generate",
+      "tag": "document",
+      "summary": "Document Generate",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "metadata": {
+            "$ref": "RequestMetadata",
+            "description": "Optional metadata to pass to the model."
+          },
+          "config": {
+            "$ref": "GenerationConfig",
+            "description": "The VLM generation config to be used for /<dtype>/generate."
+          },
+          "url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The URL of the file (provide either `file_id` or `url`)."
+          },
+          "file_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The ID of the uploaded file (provide either `file_id` or `url`)."
+          },
+          "id": {
+            "type": "string",
+            "description": "Unique identifier of the request."
+          },
+          "created_at": {
+            "type": "string",
+            "description": "Date and time when the request was created (in UTC timezone)"
+          },
+          "callback_url": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The URL to call when the request is completed."
+          },
+          "model": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": ["vlm-1", "vlm-1:auto", "vlm-1:fast", "vlm-1:pro"]
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "description": "The model to use for generating the response.",
+            "default": "vlm-1"
+          },
+          "domain": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "document.invoice",
+                  "document.markdown",
+                  "document.receipt",
+                  "document.resume",
+                  "document.us-drivers-license",
+                  "document.layout-detection",
+                  "construction.blueprint",
+                  "healthcare.patient-referral",
+                  "healthcare.patient-identification",
+                  "healthcare.physician-order",
+                  "healthcare.claims-processing",
+                  "healthcare.phi-redaction",
+                  "healthcare.phi-edit-replace",
+                  "healthcare.lab-report",
+                  "healthcare.prior-authorization-request",
+                  "healthcare.explanation-of-benefits"
+                ]
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The domain identifier (e.g. `document.invoice`). Optional when a skill is provided via config.skills."
+          },
+          "batch": {
+            "type": "boolean",
+            "description": "Whether to process the document in batch mode (async).",
+            "default": true
+          }
+        }
+      },
+      "output": {
+        "$ref": "PredictionResponse"
+      }
+    },
+    {
+      "id": "domains.getSchema",
+      "method": "POST",
+      "path": "/v1/hub/schema",
+      "tag": "hub",
+      "summary": "Get Domain Schema",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "config": {
+            "$ref": "GenerationConfig",
+            "description": "The VLM generation config to be used for /<dtype>/generate."
+          },
+          "domain": {
+            "type": "string",
+            "description": "The domain to get the schema for (e.g. document.invoice)."
+          }
+        },
+        "required": ["domain"]
+      },
+      "output": {
+        "$ref": "HubSchemaResponse"
+      }
+    },
+    {
+      "id": "domains.list",
+      "method": "GET",
+      "path": "/v1/hub/domains",
+      "tag": "hub",
+      "summary": "List Domains",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {}
+      },
+      "output": {
+        "items": {
+          "$ref": "HubDomainInfo"
+        },
+        "type": "array"
+      }
+    },
+    {
+      "id": "embeddings.create",
+      "method": "POST",
+      "path": "/openai/embeddings",
+      "tag": "Other",
+      "summary": "Embeddings",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "model": {
+            "type": "string"
+          },
+          "input": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "items": {
+                  "type": "integer"
+                },
+                "type": "array"
+              },
+              {
+                "items": {
+                  "items": {
+                    "type": "integer"
+                  },
+                  "type": "array"
+                },
+                "type": "array"
+              },
+              {
+                "items": {
+                  "$ref": "GatewayEmbeddingContentPart"
+                },
+                "type": "array"
+              },
+              {
+                "items": {
+                  "items": {
+                    "$ref": "GatewayEmbeddingContentPart"
+                  },
+                  "type": "array"
+                },
+                "type": "array"
+              },
+              {
+                "items": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "items": {
+                        "$ref": "GatewayEmbeddingContentPart"
+                      },
+                      "type": "array"
+                    }
+                  ]
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "encoding_format": {
+            "type": "string",
+            "enum": ["float", "base64"],
+            "default": "float"
+          },
+          "dimensions": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "user": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "prompt_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "video_fps": {
+            "anyOf": [
+              {
+                "type": "number",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "video_max_frames": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "detail": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": ["low", "auto", "high"]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "video_detail": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": ["low", "auto", "high"]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "document_pages": {
+            "anyOf": [
+              {
+                "items": {},
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "document_max_pages": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "truncate_prompt_tokens": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": ["model", "input"]
+      },
+      "output": {
+        "$ref": "GatewayEmbeddingResponse"
+      }
+    },
+    {
+      "id": "evaluations.optimize",
+      "method": "POST",
+      "path": "/v1/evaluations/optimize",
+      "tag": "evaluations",
+      "summary": "Optimize Skill Endpoint",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "skill_id": {
+            "type": "string",
+            "description": "Skill ID (UUID) to optimize"
+          },
+          "skill_ids": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Additional skill IDs whose executions should be included in the evaluation data."
+          },
+          "data_from": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "ISO date filter start"
+          },
+          "data_to": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "ISO date filter end"
+          },
+          "infer_corrections": {
+            "type": "boolean",
+            "description": "Use LLM to produce corrected JSON from notes-only feedback.",
+            "default": true
+          },
+          "n_samples": {
+            "type": "integer",
+            "maximum": 200.0,
+            "minimum": 1.0,
+            "description": "Number of response/correction pairs to randomly sample for the LLM optimization.",
+            "default": 30
+          }
+        },
+        "required": ["skill_id"]
+      },
+      "output": {
+        "$ref": "OptimizeSkillResponse"
+      }
+    },
+    {
+      "id": "evaluations.rerun",
+      "method": "POST",
+      "path": "/v1/evaluations/rerun",
+      "tag": "evaluations",
+      "summary": "Rerun With Skill",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "evaluation_id": {
+            "type": "string",
+            "description": "Existing evaluation run ID to rerun against"
+          },
+          "skill_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "New skill ID to evaluate. If omitted, the source skill is optimized first."
+          },
+          "evaluators": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "field_accuracy",
+                    "fuzzy_field_match",
+                    "llm_judge",
+                    "equals_expected"
+                  ]
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Evaluators to run on the re-processed responses. When omitted, inherited from the original run's stored config (falls back to ['field_accuracy'] for legacy runs without config)."
+          },
+          "infer_corrections": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Use LLM to produce corrected JSON from notes-only feedback. When omitted, inherited from the original run's stored config (defaults to True for legacy runs)."
+          },
+          "n_samples": {
+            "type": "integer",
+            "maximum": 200.0,
+            "minimum": 1.0,
+            "description": "Number of response/correction pairs to sample when auto-optimizing.",
+            "default": 30
+          },
+          "fields": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Restrict evaluation to these field names (top-level keys or dotted leaf-path prefixes, e.g. ['name', 'address', 'items']). When omitted, inherited from the original run's stored config (defaults to all fields for legacy runs)."
+          },
+          "skip_null_expected": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When true, fields where the ground-truth (expected) value is null are excluded from evaluation. When omitted, inherited from the original run's stored config (defaults to True for legacy runs)."
+          },
+          "model": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Model to use when re-running inference (e.g. 'vlmrun-orion-2:pro'). When omitted, uses the model from the original requests. If results for this model already exist on the target skill, inference is skipped and the evaluation runs directly on those existing results."
+          }
+        },
+        "required": ["evaluation_id"]
+      },
+      "output": {
+        "$ref": "RerunResponse"
+      }
+    },
+    {
+      "id": "evaluations.run",
+      "method": "POST",
+      "path": "/v1/evaluations/run",
+      "tag": "evaluations",
+      "summary": "Run Evaluation",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "source_type": {
+            "type": "string",
+            "description": "'agent', 'request_domain', or 'skill'"
+          },
+          "source_id": {
+            "type": "string",
+            "description": "Agent ID, domain name, or skill ID"
+          },
+          "source_label": {
+            "type": "string",
+            "description": "Display label for the source"
+          },
+          "model": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Model used to produce the evaluated responses (e.g. 'vlmrun-orion-1:fast'). Stored with the run and reported in the performance section."
+          },
+          "execution_ids": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Agent execution IDs to evaluate"
+          },
+          "request_ids": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Request IDs to evaluate"
+          },
+          "skill_ids": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Skill IDs to evaluate"
+          },
+          "data_from": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "ISO date filter start"
+          },
+          "data_to": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "ISO date filter end"
+          },
+          "evaluators": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "field_accuracy",
+                "fuzzy_field_match",
+                "llm_judge",
+                "equals_expected"
+              ]
+            },
+            "type": "array",
+            "description": "Evaluators to run; each produces its own section in the response."
+          },
+          "infer_corrections": {
+            "type": "boolean",
+            "description": "Use LLM to produce corrected JSON from notes-only feedback.",
+            "default": true
+          },
+          "fields": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Restrict evaluation to these field names (top-level keys or dotted leaf-path prefixes, e.g. ['name', 'address', 'items']). When omitted, all fields are evaluated."
+          },
+          "skip_null_expected": {
+            "type": "boolean",
+            "description": "When true (default), fields where the ground-truth (expected) value is null are excluded from evaluation. This avoids penalizing the model for extracting values that the ground-truth left empty.",
+            "default": true
+          }
+        },
+        "required": ["source_type", "source_id", "source_label"]
+      },
+      "output": {
+        "additionalProperties": true,
+        "type": "object"
+      }
+    },
+    {
+      "id": "feedback.list",
+      "method": "GET",
+      "path": "/v1/feedback/{entity_id}",
+      "tag": "feedback",
+      "summary": "Get Feedback",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "entity_id": {
+            "type": "string",
+            "x-corsair-in": "path"
+          },
+          "type": {
+            "type": "string",
+            "description": "Type of entity: request, agent_execution, or chat",
+            "default": "request",
+            "x-corsair-in": "query"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "default": 10,
+            "x-corsair-in": "query"
+          },
+          "offset": {
+            "type": "integer",
+            "minimum": 0,
+            "default": 0,
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["entity_id"]
+      },
+      "output": {
+        "$ref": "FeedbackListResponse"
+      }
+    },
+    {
+      "id": "feedback.submit",
+      "method": "POST",
+      "path": "/v1/feedback/submit",
+      "tag": "feedback",
+      "summary": "Submit Feedback",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "request_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The unique identifier for the request."
+          },
+          "agent_execution_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The unique identifier for the agent execution."
+          },
+          "chat_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The unique identifier for the chat."
+          },
+          "response": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The updated response for the entity."
+          },
+          "notes": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The notes for the feedback."
+          }
+        }
+      },
+      "output": {
+        "$ref": "FeedbackSubmitResponse"
+      }
+    },
+    {
+      "id": "files.createUploadUrl",
+      "method": "POST",
+      "path": "/v1/files/presigned-url",
+      "tag": "files",
+      "summary": "Generate Presigned Url",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "filename": {
+            "type": "string",
+            "description": "Name of the file to be uploaded"
+          },
+          "purpose": {
+            "type": "string",
+            "enum": ["assistants", "batch", "fine-tune", "vision", "datasets"],
+            "description": "Purpose of the file",
+            "default": "assistants"
+          }
+        },
+        "required": ["filename"]
+      },
+      "output": {
+        "$ref": "PresignedUrlResponse"
+      }
+    },
+    {
+      "id": "files.delete",
+      "method": "DELETE",
+      "path": "/v1/files/{file_id}",
+      "tag": "files",
+      "summary": "Delete File Route",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "file_id": {
+            "type": "string",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["file_id"]
+      },
+      "output": {
+        "$ref": "StoreFileResponse"
+      }
+    },
+    {
+      "id": "files.findByHash",
+      "method": "GET",
+      "path": "/v1/files/hash/{file_hash}",
+      "tag": "files",
+      "summary": "Get File By Hash",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "file_hash": {
+            "type": "string",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["file_hash"]
+      },
+      "output": {
+        "$ref": "FileMetadata"
+      }
+    },
+    {
+      "id": "files.download",
+      "method": "GET",
+      "path": "/v1/files/{file_id}",
+      "tag": "files",
+      "summary": "Download an existing file",
+      "request": "none",
+      "response": "file",
+      "input": {
+        "type": "object",
+        "properties": {
+          "file_id": {
+            "type": "string",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["file_id"]
+      }
+    },
+    {
+      "id": "files.get",
+      "method": "GET",
+      "path": "/v1/files/{file_id}",
+      "tag": "files",
+      "summary": "Get File Route",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "file_id": {
+            "type": "string",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["file_id"]
+      },
+      "output": {
+        "$ref": "FileMetadata"
+      }
+    },
+    {
+      "id": "files.list",
+      "method": "GET",
+      "path": "/v1/files",
+      "tag": "files",
+      "summary": "Get Files",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "skip": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Number of items to skip",
+            "default": 0,
+            "x-corsair-in": "query"
+          },
+          "limit": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 1000,
+                "minimum": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Maximum number of items to return",
+            "default": 10,
+            "x-corsair-in": "query"
+          }
+        }
+      },
+      "output": {
+        "type": "array",
+        "items": {
+          "$ref": "FileMetadata"
+        }
+      }
+    },
+    {
+      "id": "files.upload",
+      "timeoutMs": 600000,
+      "method": "POST",
+      "path": "/v1/files",
+      "tag": "files",
+      "summary": "Upload File Route",
+      "request": "multipart",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "purpose": {
+            "enum": ["assistants", "batch", "fine-tune", "vision", "datasets"],
+            "type": "string",
+            "default": "assistants",
+            "x-corsair-in": "query"
+          },
+          "generate_public_url": {
+            "type": "boolean",
+            "description": "Whether to generate a public URL for the uploaded file",
+            "default": true,
+            "x-corsair-in": "query"
+          },
+          "file": {
+            "format": "binary",
+            "type": "string"
+          }
+        },
+        "required": ["file"]
+      },
+      "output": {
+        "$ref": "StoreFileResponse"
+      }
+    },
+    {
+      "id": "files.verifyUpload",
+      "method": "GET",
+      "path": "/v1/files/verify-upload/{file_id}",
+      "tag": "files",
+      "summary": "Verify File Upload",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "file_id": {
+            "type": "string",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["file_id"]
+      },
+      "output": {
+        "$ref": "FileMetadata"
+      }
+    },
+    {
+      "id": "gatewayChat.create",
+      "timeoutMs": 600000,
+      "method": "POST",
+      "path": "/openai/chat/completions",
+      "tag": "Other",
+      "summary": "Chat Completions",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "model": {
+            "type": "string"
+          },
+          "messages": {
+            "items": {
+              "$ref": "GatewayChatMessage"
+            },
+            "type": "array"
+          },
+          "temperature": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "max_tokens": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "top_p": {
+            "type": "number",
+            "default": 1.0
+          },
+          "frequency_penalty": {
+            "type": "number",
+            "default": 0.0
+          },
+          "presence_penalty": {
+            "type": "number",
+            "default": 0.0
+          },
+          "stop": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "stream": {
+            "type": "boolean",
+            "const": false,
+            "description": "This operation returns a JSON completion. Leave stream off."
+          },
+          "n": {
+            "type": "integer",
+            "default": 1
+          },
+          "reasoning_effort": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": ["none", "minimal", "low", "medium", "high", "xhigh"]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": "medium"
+          },
+          "chat_template_kwargs": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "llm": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "method": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "document_method": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "method_params": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "video_max_frames": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "video_fps": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "video_encoder": {
+            "anyOf": [
+              {
+                "type": "string",
+                "const": "native"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "video_encoder_params": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "image_resolution": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "224x224",
+                  "336x336",
+                  "384x384",
+                  "448x448",
+                  "512x512",
+                  "768x768"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "video_resolution": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": ["256x192", "320x240", "448x336", "512x384", "640x480"]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "document_dpi": {
+            "type": "integer",
+            "minimum": 1.0,
+            "default": 96
+          },
+          "document_max_pages": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "document_pages": {
+            "anyOf": [
+              {
+                "items": {
+                  "anyOf": [
+                    {
+                      "type": "integer"
+                    },
+                    {
+                      "type": "array",
+                      "maxItems": 2,
+                      "minItems": 2
+                    }
+                  ]
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "document_mode": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": ["page", "document"]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "response_format": {
+            "anyOf": [
+              {
+                "$ref": "GatewayResponseFormat"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "precision": {
+            "type": "integer",
+            "maximum": 8.0,
+            "minimum": 1.0,
+            "default": 4
+          }
+        },
+        "required": ["model", "messages"]
+      },
+      "output": {
+        "$ref": "GatewayChatCompletionResponse"
+      }
+    },
+    {
+      "id": "gatewayCompletions.get",
+      "method": "GET",
+      "path": "/openai/completions/{completion_id}",
+      "tag": "Completions",
+      "summary": "Read Completion",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "completion_id": {
+            "type": "string",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["completion_id"]
+      },
+      "output": {
+        "$ref": "GatewayCompletionInfo"
+      }
+    },
+    {
+      "id": "gatewayFiles.download",
+      "method": "GET",
+      "path": "/openai/files/{file_id}",
+      "tag": "Files",
+      "summary": "Download an existing file",
+      "request": "none",
+      "response": "file",
+      "input": {
+        "type": "object",
+        "properties": {
+          "file_id": {
+            "type": "string",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["file_id"]
+      }
+    },
+    {
+      "id": "gatewayFiles.get",
+      "method": "GET",
+      "path": "/openai/files/{file_id}",
+      "tag": "Files",
+      "summary": "Get File",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "file_id": {
+            "type": "string",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["file_id"]
+      },
+      "output": {
+        "$ref": "GatewayFileMetadata"
+      }
+    },
+    {
+      "id": "gatewayFiles.upload",
+      "timeoutMs": 600000,
+      "method": "POST",
+      "path": "/openai/files",
+      "tag": "Files",
+      "summary": "Upload File",
+      "request": "multipart",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "file": {
+            "format": "binary",
+            "type": "string"
+          },
+          "purpose": {
+            "type": "string",
+            "enum": ["assistants", "batch", "fine-tune", "vision", "datasets"],
+            "default": "assistants"
+          }
+        },
+        "required": ["file"]
+      },
+      "output": {
+        "$ref": "GatewayFileObject"
+      }
+    },
+    {
+      "id": "gatewayModels.get",
+      "method": "GET",
+      "path": "/openai/models/{model_id}",
+      "tag": "Other",
+      "summary": "Get Model Detail",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "model_id": {
+            "type": "string",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["model_id"]
+      },
+      "output": {
+        "$ref": "GatewayModelDetail"
+      }
+    },
+    {
+      "id": "gatewayModels.list",
+      "method": "GET",
+      "path": "/openai/models",
+      "tag": "Other",
+      "summary": "List Models",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {}
+      },
+      "output": {}
+    },
+    {
+      "id": "health.get",
+      "method": "GET",
+      "path": "/v1/health",
+      "tag": "Other",
+      "summary": "Health Check",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {}
+      },
+      "output": {}
+    },
+    {
+      "id": "hub.getVersion",
+      "method": "GET",
+      "path": "/v1/hub/info",
+      "tag": "hub",
+      "summary": "Info",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {}
+      },
+      "output": {
+        "$ref": "HubInfoResponse"
+      }
+    },
+    {
+      "id": "images.generate",
+      "timeoutMs": 600000,
+      "method": "POST",
+      "path": "/v1/image/generate",
+      "tag": "image",
+      "summary": "Image Generate",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "metadata": {
+            "$ref": "RequestMetadata",
+            "description": "Optional metadata to pass to the model."
+          },
+          "config": {
+            "$ref": "GenerationConfig",
+            "description": "The VLM generation config to be used for /<dtype>/generate."
+          },
+          "id": {
+            "type": "string",
+            "description": "Unique identifier of the request."
+          },
+          "created_at": {
+            "type": "string",
+            "description": "Date and time when the request was created (in UTC timezone)"
+          },
+          "callback_url": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The URL to call when the request is completed."
+          },
+          "images": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "description": "List of base64 encoded images or URLs to the images."
+          },
+          "model": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": ["vlm-1", "vlm-1:auto", "vlm-1:fast", "vlm-1:pro"]
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "description": "The model to use for generating the response.",
+            "default": "vlm-1"
+          },
+          "domain": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "aerospace.remote-sensing",
+                  "document.invoice",
+                  "document.markdown",
+                  "document.receipt",
+                  "document.resume",
+                  "image.caption",
+                  "image.object-detection",
+                  "image.person-detection",
+                  "retail.product-catalog"
+                ]
+              },
+              {
+                "type": "string",
+                "enum": [
+                  "document.invoice",
+                  "document.markdown",
+                  "document.receipt",
+                  "document.resume",
+                  "document.us-drivers-license",
+                  "document.layout-detection",
+                  "construction.blueprint",
+                  "healthcare.patient-referral",
+                  "healthcare.patient-identification",
+                  "healthcare.physician-order",
+                  "healthcare.claims-processing",
+                  "healthcare.phi-redaction",
+                  "healthcare.phi-edit-replace",
+                  "healthcare.lab-report",
+                  "healthcare.prior-authorization-request",
+                  "healthcare.explanation-of-benefits"
+                ]
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The domain identifier (e.g. `image.caption`). Optional when a skill is provided via config.skills."
+          },
+          "batch": {
+            "type": "boolean",
+            "description": "Whether to process the image in batch mode (async).",
+            "default": false
+          }
+        },
+        "required": ["images"]
+      },
+      "output": {
+        "$ref": "PredictionResponse"
+      }
+    },
+    {
+      "id": "models.list",
+      "method": "GET",
+      "path": "/v1/models",
+      "tag": "Other",
+      "summary": "Get Models",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {}
+      },
+      "output": {
+        "items": {
+          "$ref": "ModelInfo"
+        },
+        "type": "array"
+      }
+    },
+    {
+      "id": "predictions.get",
+      "method": "GET",
+      "path": "/v1/predictions/{id}",
+      "tag": "predictions",
+      "summary": "Get Prediction",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["id"]
+      },
+      "output": {
+        "$ref": "PredictionResponse"
+      }
+    },
+    {
+      "id": "predictions.getDomain",
+      "method": "GET",
+      "path": "/v1/predictions/{id}/domain",
+      "tag": "predictions",
+      "summary": "Get Prediction Domain",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["id"]
+      },
+      "output": {
+        "$ref": "PredictionDomainInfo"
+      }
+    },
+    {
+      "id": "predictions.list",
+      "method": "GET",
+      "path": "/v1/predictions",
+      "tag": "predictions",
+      "summary": "Get Predictions",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "skip": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Number of items to skip",
+            "default": 0,
+            "x-corsair-in": "query"
+          },
+          "limit": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 1000,
+                "minimum": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Maximum number of items to return",
+            "default": 10,
+            "x-corsair-in": "query"
+          }
+        }
+      },
+      "output": {
+        "type": "array",
+        "items": {
+          "$ref": "PredictionResponse"
+        }
+      }
+    },
+    {
+      "id": "skills.create",
+      "method": "POST",
+      "path": "/v1/skills/create",
+      "tag": "skills",
+      "summary": "Create Skill",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 255
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Name of the skill (required for file_id, auto-generated for prompt/session_id)"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Description of the skill (required for file_id, auto-generated for prompt/session_id)"
+          },
+          "file_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "File ID from file upload API (the uploaded skill zip)"
+          },
+          "prompt": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Prompt text that becomes the SKILL.md body (auto-generates skill zip)"
+          },
+          "json_schema": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "JSON schema that becomes schema.json in the skill zip"
+          },
+          "session_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Chat session ID to retrieve chat history as the prompt"
+          },
+          "is_public": {
+            "type": "boolean",
+            "description": "Whether the skill is publicly accessible",
+            "default": false
+          }
+        },
+        "x-corsair-exactly-one": ["file_id", "prompt", "session_id"]
+      },
+      "output": {
+        "$ref": "SkillCreateResponse"
+      }
+    },
+    {
+      "id": "skills.get",
+      "method": "GET",
+      "path": "/v1/skills/{skill_id}",
+      "tag": "skills",
+      "summary": "Get Skill",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "skill_id": {
+            "type": "string",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["skill_id"]
+      },
+      "output": {
+        "$ref": "SkillInfoResponse"
+      }
+    },
+    {
+      "id": "skills.getDownloadUrl",
+      "method": "GET",
+      "path": "/v1/skills/{skill_id}/download",
+      "tag": "skills",
+      "summary": "Get Skill Download URL",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "skill_id": {
+            "type": "string",
+            "x-corsair-in": "path"
+          },
+          "expires": {
+            "type": "integer",
+            "description": "URL expiration time in seconds",
+            "default": 604800,
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["skill_id"]
+      },
+      "output": {
+        "$ref": "SkillDownloadResponse"
+      }
+    },
+    {
+      "id": "skills.list",
+      "method": "GET",
+      "path": "/v1/skills",
+      "tag": "skills",
+      "summary": "List Skills",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "limit": {
+            "type": "integer",
+            "maximum": 1000,
+            "minimum": 1,
+            "description": "Maximum number of items to return",
+            "default": 50,
+            "x-corsair-in": "query"
+          },
+          "offset": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Number of items to skip",
+            "default": 0,
+            "x-corsair-in": "query"
+          },
+          "order_by": {
+            "type": "string",
+            "description": "Field to order by (created_at, updated_at, name)",
+            "default": "created_at",
+            "x-corsair-in": "query"
+          },
+          "descending": {
+            "type": "boolean",
+            "description": "Sort in descending order",
+            "default": true,
+            "x-corsair-in": "query"
+          },
+          "grouped": {
+            "type": "boolean",
+            "description": "Group by skill name, returning only the latest version of each",
+            "default": false,
+            "x-corsair-in": "query"
+          }
+        }
+      },
+      "output": {
+        "type": "array",
+        "items": {
+          "$ref": "SkillInfoResponse"
+        }
+      }
+    },
+    {
+      "id": "skills.lookup",
+      "method": "POST",
+      "path": "/v1/skills/lookup",
+      "tag": "skills",
+      "summary": "Lookup Skill",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The name of the skill (e.g. 'pillow', 'batch-processing')"
+          },
+          "id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The ID of the skill (UUID)"
+          },
+          "skill_version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Skill version to look up (e.g. '20260219-abc123'). When provided with name, filters by exact version instead of returning latest."
+          },
+          "version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "DEPRECATED: Use 'skill_version' instead."
+          }
+        }
+      },
+      "output": {
+        "$ref": "SkillInfoResponse"
+      }
+    },
+    {
+      "id": "skills.update",
+      "method": "POST",
+      "path": "/v1/skills/{skill_id}/update",
+      "tag": "skills",
+      "summary": "Update Skill",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "skill_id": {
+            "type": "string",
+            "x-corsair-in": "path"
+          },
+          "file_id": {
+            "type": "string",
+            "description": "File ID from file upload API (the new skill zip)"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Updated description of the skill"
+          },
+          "is_public": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Updated public accessibility"
+          }
+        },
+        "required": ["skill_id", "file_id"]
+      },
+      "output": {
+        "$ref": "SkillCreateResponse"
+      }
+    },
+    {
+      "id": "transcriptions.create",
+      "timeoutMs": 600000,
+      "method": "POST",
+      "path": "/openai/audio/transcriptions",
+      "tag": "Other",
+      "summary": "Audio Transcriptions",
+      "request": "multipart",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "file": {
+            "anyOf": [
+              {
+                "format": "binary",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "model": {
+            "type": "string"
+          },
+          "language": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "prompt": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "response_format": {
+            "type": "string",
+            "default": "json",
+            "enum": ["json", "verbose_json", "text", "srt", "vtt"]
+          },
+          "temperature": {
+            "type": "number",
+            "default": 0.0
+          },
+          "timestamp_granularities[]": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string",
+                  "enum": ["segment", "word"]
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": ["model"],
+        "x-corsair-exactly-one": ["file", "url"]
+      },
+      "output": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "text": {
+                "type": "string"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "videos.generate",
+      "timeoutMs": 600000,
+      "method": "POST",
+      "path": "/v1/video/generate",
+      "tag": "video",
+      "summary": "Video Generate",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "metadata": {
+            "$ref": "RequestMetadata",
+            "description": "Optional metadata to pass to the model."
+          },
+          "config": {
+            "$ref": "GenerationConfig",
+            "description": "The VLM generation config to be used for /<dtype>/generate."
+          },
+          "url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The URL of the file (provide either `file_id` or `url`)."
+          },
+          "file_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The ID of the uploaded file (provide either `file_id` or `url`)."
+          },
+          "id": {
+            "type": "string",
+            "description": "Unique identifier of the request."
+          },
+          "created_at": {
+            "type": "string",
+            "description": "Date and time when the request was created (in UTC timezone)"
+          },
+          "callback_url": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The URL to call when the request is completed."
+          },
+          "model": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": ["vlm-1", "vlm-1:auto", "vlm-1:fast", "vlm-1:pro"]
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "description": "The model to use for generating the response.",
+            "default": "vlm-1"
+          },
+          "domain": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "video.transcription",
+                  "video.transcription-summary",
+                  "video.summary"
+                ]
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The domain identifier for the model (e.g. `video.transcription`). Optional when a skill is provided via config.skills."
+          },
+          "batch": {
+            "type": "boolean",
+            "description": "Whether to process the document in batch mode (async).",
+            "default": true
+          }
+        }
+      },
+      "output": {}
+    }
+  ],
+  "definitions": {
+    "AgentCreationConfig": {
+      "properties": {
+        "prompt": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The prompt to guide the creation of the agent."
+        },
+        "json_schema": {
+          "anyOf": [
+            {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The JSON schema to the agent"
+        },
+        "tools_type": {
+          "anyOf": [
+            {
+              "type": "string",
+              "enum": ["document", "image", "video", "multimodal"]
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The type of tools to use for the agent"
+        },
+        "skills": {
+          "anyOf": [
+            {
+              "items": {
+                "$ref": "AgentSkill"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "List of agent skills to enable for this execution. Skills provide domain-specific expertise and capabilities."
+        },
+        "selected_tools": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "List of tool names to use for this agent execution. If provided, only these tools will be loaded. Tool names should match function names exactly."
+        },
+        "use_context_cache": {
+          "type": "boolean",
+          "description": "Reuse cached representations of large document/video inputs across calls in the same session to reduce input-token cost and latency.",
+          "default": true
+        },
+        "service_tier": {
+          "anyOf": [
+            {
+              "type": "string",
+              "enum": ["auto", "default", "standard", "flex", "priority"]
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Delivery tier for the agent run. `auto`/`default`/`None` resolves to `standard` (baseline 1.0× billing); `flex` is 0.5× billing with higher latency, and `priority` is 1.8× billing with a premium latency SLO."
+        }
+      },
+      "type": "object",
+      "description": "Configuration for the agent creation request."
+    },
+    "AgentCreationResponse": {
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "ID of the agent"
+        },
+        "name": {
+          "type": "string",
+          "description": "Name of the agent"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "pending",
+            "enqueued",
+            "running",
+            "completed",
+            "failed",
+            "paused"
+          ],
+          "description": "The status of the job.",
+          "default": "pending"
+        },
+        "created_at": {
+          "type": "string",
+          "description": "Date and time when the agent was created (in UTC timezone)"
+        },
+        "updated_at": {
+          "type": "string",
+          "description": "Date and time when the agent was updated (in UTC timezone)"
+        }
+      },
+      "type": "object",
+      "required": ["id", "name", "created_at", "updated_at"],
+      "description": "Response to the agent creation request."
+    },
+    "AgentExecutionConfig": {
+      "properties": {
+        "prompt": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The prompt to guide the execution of the agent."
+        },
+        "json_schema": {
+          "anyOf": [
+            {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The JSON schema to the agent"
+        },
+        "tools_type": {
+          "anyOf": [
+            {
+              "type": "string",
+              "enum": ["document", "image", "video", "multimodal"]
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The type of tools to use for the agent"
+        },
+        "skills": {
+          "anyOf": [
+            {
+              "items": {
+                "$ref": "AgentSkill"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "List of agent skills to enable for this execution. Skills provide domain-specific expertise and capabilities."
+        },
+        "selected_tools": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "List of tool names to use for this agent execution. If provided, only these tools will be loaded. Tool names should match function names exactly."
+        },
+        "use_context_cache": {
+          "type": "boolean",
+          "description": "Reuse cached representations of large document/video inputs across calls in the same session to reduce input-token cost and latency.",
+          "default": true
+        },
+        "service_tier": {
+          "anyOf": [
+            {
+              "type": "string",
+              "enum": ["auto", "default", "standard", "flex", "priority"]
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Delivery tier for the agent run. `auto`/`default`/`None` resolves to `standard` (baseline 1.0× billing); `flex` is 0.5× billing with higher latency, and `priority` is 1.8× billing with a premium latency SLO."
+        },
+        "mode": {
+          "type": "string",
+          "enum": ["agent", "program"],
+          "description": "Orion-2 only (ignored for other models and the document/image/video generate APIs). `agent` (default): run the full LLM agent loop (the agent decides at runtime). `program`: run cached skill pipeline.py as fixed code when available.",
+          "default": "agent"
+        }
+      },
+      "type": "object",
+      "description": "Configuration for the agent execution request."
+    },
+    "AgentExecutionInputs": {
+      "properties": {},
+      "additionalProperties": true,
+      "type": "object",
+      "description": "Base class for agent execution inputs. Users can subclass this to create typed input models for their agents. For example: class MyAgentInputs(AgentExecutionInputs): image: MessageContent prompt: str request = AgentExecutionRequest( name=\"my-agent\", inputs=MyAgentInputs(image=..., prompt=...) )"
+    },
+    "AgentExecutionResponse": {
+      "properties": {
+        "usage": {
+          "$ref": "CreditUsageResponse",
+          "description": "The usage metrics for the request."
+        },
+        "id": {
+          "type": "string",
+          "description": "Unique identifier of the agent execution response."
+        },
+        "name": {
+          "type": "string",
+          "description": "Name of the agent"
+        },
+        "response": {
+          "anyOf": [
+            {},
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The response from the model."
+        },
+        "execution_mode": {
+          "type": "string",
+          "enum": ["agent", "program"],
+          "description": "How the execution ran: `program` when a cached skill pipeline.py ran as fixed code (no LLM agent loop), else `agent`. Always `agent` for non-Orion-2 models.",
+          "default": "agent"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "pending",
+            "enqueued",
+            "running",
+            "completed",
+            "failed",
+            "paused"
+          ],
+          "description": "The status of the job.",
+          "default": "pending"
+        },
+        "fallback": {
+          "type": "boolean",
+          "description": "True when the JSON was produced by a fallback model. False when the primary model succeeded.",
+          "default": false
+        },
+        "created_at": {
+          "type": "string",
+          "description": "Date and time when the execution was created (in UTC timezone)"
+        },
+        "completed_at": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Date and time when the execution was completed (in UTC timezone)"
+        }
+      },
+      "type": "object",
+      "required": ["name"],
+      "description": "Response to the agent execution request."
+    },
+    "AgentInfoResponse": {
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "ID of the agent"
+        },
+        "name": {
+          "type": "string",
+          "description": "Name of the agent"
+        },
+        "description": {
+          "type": "string",
+          "description": "Description of the agent"
+        },
+        "prompt": {
+          "type": "string",
+          "description": "The prompt of the agent"
+        },
+        "json_schema": {
+          "anyOf": [
+            {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The JSON schema of the agent's sample response"
+        },
+        "json_sample": {
+          "anyOf": [
+            {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The sample JSON response from the model."
+        },
+        "created_at": {
+          "type": "string",
+          "description": "Date and time when the agent was created (in UTC timezone)"
+        },
+        "updated_at": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Date and time when the agent was updated (in UTC timezone)"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "pending",
+            "enqueued",
+            "running",
+            "completed",
+            "failed",
+            "paused"
+          ],
+          "description": "The status of the job.",
+          "default": "pending"
+        }
+      },
+      "type": "object",
+      "required": ["id", "name", "description", "prompt", "created_at"],
+      "description": "Response to the agent creation request."
+    },
+    "AgentSkill": {
+      "properties": {
+        "type": {
+          "type": "string",
+          "description": "The type of the skill. Use 'skill_reference' for DB-stored skills referenced by id/name. Use 'inline' to provide the skill as a base64-encoded zip bundle.",
+          "default": "skill_reference"
+        },
+        "skill_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The unique identifier of the skill — a UUID or a name string (e.g., 'pillow', 'batch-processing')."
+        },
+        "skill_name": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Human-readable skill name for lookup (e.g., 'invoice-extraction'). Alternative to skill_id. Deprecated in favour of skill_id."
+        },
+        "skill_version": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "description": "The version of the skill — an integer (e.g. 2) or 'latest'.",
+          "default": "latest"
+        },
+        "version": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "DEPRECATED: Use 'skill_version' instead. The version of the skill."
+        },
+        "name": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Human-readable name for the inline skill (used for discovery and logging)."
+        },
+        "description": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Short description of what the inline skill does."
+        },
+        "source": {
+          "anyOf": [
+            {
+              "$ref": "InlineSkillSource"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Source payload for inline skills. Contains the base64-encoded zip bundle with type, media_type, and data fields."
+        },
+        "bundle": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "DEPRECATED: Use 'source.data' instead. Base64-encoded zip bundle containing the skill files (inline skills only)."
+        }
+      },
+      "type": "object",
+      "description": "A modular capability that extends the agent's functionality. Agent Skills are reusable, filesystem-based resources that provide the agent with domain-specific expertise: workflows, context, and best practices. Each skill packages instructions, metadata, and optional resources (scripts, templates, snippets) that the agent uses automatically when relevant. Two modes are supported: 1. **Referenced skills** (``type=\"skill_reference\"``) – Provide ``skill_id`` (UUID or name) and optionally ``skill_version`` (integer or ``\"latest\"``). .. code-block:: json {\"type\": \"skill_reference\", \"skill_id\": \"pillow\", \"skill_version\": \"latest\"} 2. **Inline skills** (``type=\"inline\"``) – Supply ``name``, ``description``, and a ``source`` object containing the base64-encoded zip bundle. The zip must contain exactly one ``SKILL.md`` file. No database lookup is required. .. code-block:: json { \"type\": \"inline\", \"name\": \"csv-insights\", \"description\": \"Summarize CSV files.\", \"source\": { \"type\": \"base64\", \"media_type\": \"application/zip\", \"data\": \"<base64-zip>\" } } Legacy format with flat ``bundle`` field is also accepted for backward compatibility."
+    },
+    "ChatCompletionMessageFunctionToolCallParam": {
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "function": {
+          "$ref": "Function"
+        },
+        "type": {
+          "type": "string",
+          "const": "function"
+        }
+      },
+      "type": "object",
+      "required": ["id", "function", "type"],
+      "description": "A call to a function tool created by the model."
+    },
+    "ChatHistory": {
+      "properties": {
+        "messages": {
+          "items": {
+            "$ref": "Message"
+          },
+          "type": "array"
+        },
+        "created_at": {
+          "type": "string"
+        },
+        "updated_at": {
+          "type": "string"
+        },
+        "media_token": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "type": "object",
+      "required": ["messages", "created_at", "updated_at"]
+    },
+    "ChatModel": {
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "object": {
+          "type": "string",
+          "const": "model",
+          "default": "model"
+        },
+        "created": {
+          "type": "integer"
+        },
+        "owned_by": {
+          "type": "string",
+          "default": "vlm-run"
+        }
+      },
+      "type": "object",
+      "required": ["id"]
+    },
+    "ChatThread": {
+      "properties": {
+        "session_id": {
+          "type": "string"
+        },
+        "title": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "summary": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "messages_count": {
+          "type": "integer"
+        },
+        "source": {
+          "type": "string"
+        },
+        "tags": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "is_pinned": {
+          "type": "boolean"
+        },
+        "created_at": {
+          "type": "string"
+        },
+        "last_accessed_at": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "updated_at": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "type": "object",
+      "required": [
+        "session_id",
+        "messages_count",
+        "source",
+        "is_pinned",
+        "created_at"
+      ]
+    },
+    "CreditUsageResponse": {
+      "properties": {
+        "elements_processed": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Number of elements processed."
+        },
+        "element_type": {
+          "anyOf": [
+            {
+              "type": "string",
+              "enum": ["image", "page", "video", "audio"]
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The type of element processed (e.g. image, page, video, audio)."
+        },
+        "credits_used": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Amount of total credits used."
+        },
+        "steps": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Number of steps processed, in case of agentic execution."
+        },
+        "message": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The message from the credit usage job."
+        },
+        "duration_seconds": {
+          "type": "integer",
+          "description": "Duration of the request in seconds.",
+          "default": 0
+        },
+        "service_tier": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Delivery tier (standard, priority, flex)."
+        },
+        "mode_multiplier": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Pricing multiplier applied to standard cost."
+        },
+        "standard_cost_dollars": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Pre-multiplier customer cost in USD, derived from tokens and unit rates."
+        },
+        "cost_dollars": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Effective customer cost in USD after the service-tier multiplier."
+        },
+        "savings_dollars": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Discount in USD when using flex (standard_cost_dollars - cost_dollars)."
+        }
+      },
+      "type": "object",
+      "description": "Response model for credit usage metrics."
+    },
+    "FeedbackItem": {
+      "properties": {
+        "request_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The unique identifier for the request."
+        },
+        "agent_execution_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The unique identifier for the agent execution."
+        },
+        "chat_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The unique identifier for the chat."
+        },
+        "created_at": {
+          "type": "string",
+          "description": "Date and time when the feedback was submitted (in UTC timezone)"
+        },
+        "response": {
+          "anyOf": [
+            {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The updated response for the entity."
+        },
+        "notes": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The notes for the feedback."
+        }
+      },
+      "type": "object",
+      "required": ["created_at"]
+    },
+    "FeedbackListResponse": {
+      "properties": {
+        "request_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The unique identifier for the request."
+        },
+        "agent_execution_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The unique identifier for the agent execution."
+        },
+        "chat_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The unique identifier for the chat."
+        },
+        "items": {
+          "items": {
+            "$ref": "FeedbackItem"
+          },
+          "type": "array",
+          "description": "The list of feedback items for the entity."
+        }
+      },
+      "type": "object",
+      "required": ["items"],
+      "description": "Response model for feedback operations."
+    },
+    "FeedbackSubmitResponse": {
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "The unique identifier for the feedback."
+        },
+        "request_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The unique identifier for the request."
+        },
+        "agent_execution_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The unique identifier for the agent execution."
+        },
+        "chat_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The unique identifier for the chat."
+        },
+        "created_at": {
+          "type": "string",
+          "description": "Date and time when the feedback was submitted (in UTC timezone)"
+        },
+        "notes": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The notes for the feedback."
+        }
+      },
+      "type": "object",
+      "required": ["id", "created_at"],
+      "description": "Response model for feedback operations."
+    },
+    "Function": {
+      "properties": {
+        "arguments": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        }
+      },
+      "type": "object",
+      "required": ["arguments", "name"],
+      "description": "The function that the model called."
+    },
+    "GatewayAudioUrl": {
+      "properties": {
+        "url": {
+          "type": "string"
+        }
+      },
+      "type": "object",
+      "required": ["url"],
+      "description": "Audio referenced by URL or base64 data URI; resampled to 16 kHz mono."
+    },
+    "GatewayBoxAnswer": {
+      "properties": {
+        "type": {
+          "type": "string",
+          "const": "box",
+          "default": "box"
+        },
+        "box": {
+          "$ref": "GatewayBoxCoordinates"
+        },
+        "confidence": {
+          "anyOf": [
+            {
+              "type": "number",
+              "maximum": 1.0,
+              "minimum": 0.0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "type": "object",
+      "required": ["box"]
+    },
+    "GatewayBoxCoordinates": {
+      "properties": {
+        "top": {
+          "type": "number",
+          "maximum": 1.0,
+          "minimum": 0.0
+        },
+        "bottom": {
+          "type": "number",
+          "maximum": 1.0,
+          "minimum": 0.0
+        },
+        "left": {
+          "type": "number",
+          "maximum": 1.0,
+          "minimum": 0.0
+        },
+        "right": {
+          "type": "number",
+          "maximum": 1.0,
+          "minimum": 0.0
+        }
+      },
+      "type": "object",
+      "required": ["top", "bottom", "left", "right"],
+      "description": "A box's edges as fractions of the image: ``top``/``bottom`` of its height, ``left``/``right`` of its width, measured from the top-left corner."
+    },
+    "GatewayBoxQuestion": {
+      "properties": {
+        "type": {
+          "type": "string",
+          "const": "box"
+        },
+        "instructions": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            {
+              "items": {},
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "type": "object",
+      "required": ["type"],
+      "description": "Where something is in an image. Takes no ``criteria``; the answer is one box."
+    },
+    "GatewayChatMessage": {
+      "properties": {
+        "role": {
+          "type": "string",
+          "enum": ["system", "user", "assistant", "tool"]
+        },
+        "content": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "items": {
+                "$ref": "GatewayContentPart"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "tool_calls": {
+          "anyOf": [
+            {
+              "items": {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "tool_call_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "name": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "type": "object",
+      "required": ["role"],
+      "description": "A single message in the conversation."
+    },
+    "GatewayChoiceAnswer": {
+      "properties": {
+        "type": {
+          "type": "string",
+          "const": "choice",
+          "default": "choice"
+        },
+        "choice": {
+          "type": "string"
+        },
+        "probabilities": {
+          "additionalProperties": {
+            "type": "number"
+          },
+          "type": "object"
+        },
+        "confidence": {
+          "type": "number",
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "description": "1 - H(p)/ln K"
+        }
+      },
+      "type": "object",
+      "required": ["choice", "probabilities", "confidence"]
+    },
+    "GatewayChoiceQuestion": {
+      "properties": {
+        "type": {
+          "type": "string",
+          "const": "choice"
+        },
+        "instructions": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            {
+              "items": {},
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "criteria": {
+          "additionalProperties": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "items": {},
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "type": "object",
+          "minProperties": 2,
+          "maxProperties": 128
+        }
+      },
+      "additionalProperties": false,
+      "type": "object",
+      "required": ["type", "criteria"],
+      "description": "Pick one of the named options; each may carry a description."
+    },
+    "GatewayCompletionInfo": {
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "The completion id (``chatcmpl-…`` or ``transcription-…``)."
+        },
+        "model": {
+          "type": "string",
+          "description": "The model id echoed on the response."
+        },
+        "cost": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Metered cost of the request in US dollars, or null when the request was not priced."
+        },
+        "usage": {
+          "anyOf": [
+            {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Usage block: prompt/completion/total tokens for chat, or input_tokens/output_tokens/input_audio_seconds for transcription."
+        },
+        "status": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Billing status (completed / failed)."
+        },
+        "latency_ms": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "End-to-end latency in milliseconds."
+        }
+      },
+      "type": "object",
+      "required": ["id", "model"],
+      "description": "Cost, token usage, and serving metadata for one gateway generation."
+    },
+    "GatewayContentPart": {
+      "properties": {
+        "type": {
+          "type": "string",
+          "enum": [
+            "text",
+            "image_url",
+            "video_url",
+            "document_url",
+            "file_url",
+            "file"
+          ]
+        },
+        "text": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "image_url": {
+          "anyOf": [
+            {
+              "$ref": "Gatewayvlmrt__chat__types__ImageUrl"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "video_url": {
+          "anyOf": [
+            {
+              "$ref": "GatewayVideoUrl"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "document_url": {
+          "anyOf": [
+            {
+              "$ref": "Gatewayvlmrt__chat__types__DocumentUrl"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "file_url": {
+          "anyOf": [
+            {
+              "$ref": "GatewayFileUrl"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "file": {
+          "anyOf": [
+            {
+              "$ref": "Gatewayvlmrt__chat__types__FileContent"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "type": "object",
+      "required": ["type"],
+      "description": "A single content part in a multi-modal message."
+    },
+    "GatewayDateQuestion": {
+      "properties": {
+        "type": {
+          "type": "string",
+          "const": "date"
+        },
+        "instructions": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            {
+              "items": {},
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "type": "object",
+      "required": ["type"],
+      "description": "A calendar date, answered as ``YYYY-MM-DD``."
+    },
+    "GatewayDocumentUrlPart": {
+      "properties": {
+        "type": {
+          "type": "string",
+          "const": "document_url"
+        },
+        "document_url": {
+          "$ref": "Gatewayvlmrt__systemone__types__DocumentUrl"
+        }
+      },
+      "additionalProperties": false,
+      "type": "object",
+      "required": ["type", "document_url"],
+      "description": "``{\"type\": \"document_url\", \"document_url\": {\"url\": ..., \"detail\": ...}}`` — the same PDF as a ``file`` part, named for callers that already speak this shape."
+    },
+    "GatewayEmbeddingContentPart": {
+      "properties": {
+        "type": {
+          "type": "string",
+          "enum": [
+            "text",
+            "image_url",
+            "video_url",
+            "audio_url",
+            "input_audio",
+            "document_url",
+            "file"
+          ]
+        },
+        "text": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "image_url": {
+          "anyOf": [
+            {
+              "$ref": "Gatewayvlmrt__chat__types__ImageUrl"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "video_url": {
+          "anyOf": [
+            {
+              "$ref": "GatewayVideoUrl"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "audio_url": {
+          "anyOf": [
+            {
+              "$ref": "GatewayAudioUrl"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "input_audio": {
+          "anyOf": [
+            {
+              "$ref": "GatewayInputAudio"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "document_url": {
+          "anyOf": [
+            {
+              "$ref": "Gatewayvlmrt__chat__types__DocumentUrl"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "file": {
+          "anyOf": [
+            {
+              "$ref": "Gatewayvlmrt__chat__types__FileContent"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "type": "object",
+      "required": ["type"],
+      "description": "A single content part in a multimodal embedding input. Scoped to the parts that make sense for embeddings (no ``role`` and no assistant turns): text, an image, a video, a clip of audio, or a PDF whose pages are rasterised and read as images. ``type`` is the discriminant."
+    },
+    "GatewayEmbeddingData": {
+      "properties": {
+        "object": {
+          "type": "string",
+          "const": "embedding",
+          "default": "embedding"
+        },
+        "index": {
+          "type": "integer"
+        },
+        "embedding": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "number"
+              },
+              "type": "array"
+            },
+            {
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "type": "object",
+      "required": ["index", "embedding"],
+      "description": "Single ``data`` entry in an embeddings response."
+    },
+    "GatewayEmbeddingResponse": {
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "object": {
+          "type": "string",
+          "const": "list",
+          "default": "list"
+        },
+        "created": {
+          "type": "integer"
+        },
+        "model": {
+          "type": "string"
+        },
+        "data": {
+          "items": {
+            "$ref": "GatewayEmbeddingData"
+          },
+          "type": "array"
+        },
+        "usage": {
+          "$ref": "GatewayEmbeddingUsage"
+        }
+      },
+      "type": "object",
+      "required": ["model", "data"],
+      "description": "OpenAI-compatible embeddings response."
+    },
+    "GatewayEmbeddingUsage": {
+      "properties": {
+        "prompt_tokens": {
+          "type": "integer",
+          "default": 0
+        },
+        "total_tokens": {
+          "type": "integer",
+          "default": 0
+        },
+        "cost": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "type": "object"
+    },
+    "GatewayFileObject": {
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "object": {
+          "type": "string",
+          "const": "file",
+          "default": "file"
+        },
+        "bytes": {
+          "type": "integer"
+        },
+        "created_at": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Upload time, Unix seconds."
+        },
+        "filename": {
+          "type": "string"
+        },
+        "purpose": {
+          "type": "string"
+        },
+        "url": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Signed URL of the file. Pass it in any `*_url` content part; `GET /openai/files/{file_id}` returns a new one."
+        }
+      },
+      "type": "object",
+      "required": ["id", "bytes", "filename", "purpose"],
+      "description": "An uploaded file, in the OpenAI Files shape, plus a short-lived ``url`` to read it."
+    },
+    "GatewayFilePart": {
+      "properties": {
+        "type": {
+          "type": "string",
+          "const": "file"
+        },
+        "file": {
+          "$ref": "Gatewayvlmrt__systemone__types__FileContent"
+        }
+      },
+      "additionalProperties": false,
+      "type": "object",
+      "required": ["type", "file"],
+      "description": "``{\"type\": \"file\", \"file\": {\"filename\": ..., \"file_data\": ...}}`` — the OpenAI content part, so a caller sends a PDF here exactly as it does to ``/openai/chat/completions``."
+    },
+    "GatewayFileUrl": {
+      "properties": {
+        "url": {
+          "type": "string"
+        }
+      },
+      "type": "object",
+      "required": ["url"],
+      "description": "Alias for :class:`DocumentUrl` — accepted for PDF document inputs."
+    },
+    "GatewayImageAsset": {
+      "properties": {
+        "type": {
+          "type": "string",
+          "const": "image",
+          "default": "image"
+        },
+        "format": {
+          "anyOf": [
+            {
+              "type": "string",
+              "enum": ["png", "jpg", "jpeg"]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "data_base64": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "part": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "detail": {
+          "type": "string",
+          "enum": ["auto", "low", "high"],
+          "default": "auto"
+        }
+      },
+      "additionalProperties": false,
+      "type": "object",
+      "description": "One image in ``assets``, named by the reference that stands for it. The file rides inline in ``data_base64`` (with ``format``), or in the upload part ``part`` names. With both, ``part`` wins. ``detail`` is this gateway's addition and follows the same convention as an ``image_url`` part."
+    },
+    "GatewayImageUrlPart": {
+      "properties": {
+        "type": {
+          "type": "string",
+          "const": "image_url"
+        },
+        "image_url": {
+          "$ref": "Gatewayvlmrt__systemone__types__ImageUrl"
+        }
+      },
+      "additionalProperties": false,
+      "type": "object",
+      "required": ["type", "image_url"],
+      "description": "``{\"type\": \"image_url\", \"image_url\": {\"url\": ..., \"detail\": ...}}`` — the OpenAI chat content part, so a caller can reuse what it already sends to ``/openai/chat/completions``."
+    },
+    "GatewayInputAudio": {
+      "properties": {
+        "data": {
+          "type": "string"
+        },
+        "format": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "type": "object",
+      "required": ["data"],
+      "description": "OpenAI's ``input_audio``: the clip inline, base64, with its container."
+    },
+    "GatewayInputTokenDetails": {
+      "properties": {
+        "cached_tokens": {
+          "type": "integer",
+          "default": 0
+        },
+        "image_tokens": {
+          "type": "integer",
+          "default": 0
+        },
+        "text_tokens": {
+          "type": "integer",
+          "default": 0
+        }
+      },
+      "type": "object",
+      "description": "What the prompt was made of, in the shape the chat route reports usage. ``cached_tokens`` is the engine's own count (the schema prompt repeats, so a warm replica serves most of it from the prefix cache). ``image_tokens`` is derived from the budget this request applied, since the engine reports no image/text split; ``text_tokens`` is the remainder."
+    },
+    "GatewayListModelsResponse": {
+      "properties": {
+        "models": {
+          "items": {
+            "$ref": "GatewayModelMetadata"
+          },
+          "type": "array"
+        }
+      },
+      "type": "object",
+      "required": ["models"]
+    },
+    "GatewayListQuestion": {
+      "properties": {
+        "type": {
+          "type": "string",
+          "const": "list"
+        },
+        "instructions": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            {
+              "items": {},
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "items": {
+          "type": "string",
+          "enum": ["text", "number", "date"],
+          "default": "text"
+        }
+      },
+      "additionalProperties": false,
+      "type": "object",
+      "required": ["type"],
+      "description": "Every match in the state, in order of appearance."
+    },
+    "GatewayModelArchitecture": {
+      "properties": {
+        "input_modalities": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "output_modalities": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "modality": {
+          "type": "string"
+        }
+      },
+      "type": "object",
+      "required": ["input_modalities", "output_modalities", "modality"]
+    },
+    "GatewayModelCapabilities": {
+      "properties": {
+        "max_images": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": 1
+        },
+        "max_videos": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": 0
+        },
+        "supports_text_only": {
+          "type": "boolean",
+          "default": true
+        },
+        "supports_document_url": {
+          "type": "boolean",
+          "default": false
+        },
+        "supports_json_object": {
+          "type": "boolean",
+          "default": true
+        },
+        "supports_json_schema": {
+          "type": "boolean",
+          "default": false
+        },
+        "supports_reasoning": {
+          "type": "boolean",
+          "default": false
+        },
+        "supported_input_types": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "type": "object",
+      "description": "Declared input capabilities exposed via ``GET /openai/models``. Describes how many images / videos a model accepts, whether it supports text-only prompts, and whether it can constrain generation to a JSON schema, so clients can validate a request before sending it. ``None`` means unlimited (no cap on that input type)."
+    },
+    "GatewayModelDetail": {
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "hf_model_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "name": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "task": {
+          "type": "string",
+          "enum": ["chat", "embed", "transcribe"],
+          "default": "chat"
+        },
+        "context_length": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "architecture": {
+          "$ref": "GatewayModelArchitecture"
+        },
+        "capabilities": {
+          "$ref": "GatewayModelCapabilities"
+        },
+        "aliases": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "methods": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "default_method": {
+          "type": "string",
+          "default": ""
+        },
+        "task_capabilities": {
+          "items": {
+            "$ref": "GatewayTaskCapability"
+          },
+          "type": "array"
+        },
+        "supported_parameters": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "pricing": {
+          "$ref": "GatewayModelPricing"
+        },
+        "realtime": {
+          "anyOf": [
+            {
+              "$ref": "GatewayModelRealtime"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "type": "object",
+      "required": [
+        "id",
+        "name",
+        "description",
+        "architecture",
+        "capabilities",
+        "pricing"
+      ],
+      "description": "Flat JSON response for ``GET /openai/models/{model_id}``. Every field it shares with ``GET /openai/models`` carries the same value."
+    },
+    "GatewayModelMetadata": {
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "release_date": {
+          "type": "string"
+        }
+      },
+      "type": "object",
+      "required": ["name", "description", "release_date"]
+    },
+    "GatewayModelPricing": {
+      "properties": {
+        "prompt": {
+          "type": "number",
+          "default": 0.0
+        },
+        "completion": {
+          "type": "number",
+          "default": 0.0
+        },
+        "input_cache_read": {
+          "type": "number",
+          "default": 0.0
+        },
+        "input_cache_write": {
+          "type": "number",
+          "default": 0.0
+        },
+        "image": {
+          "type": "number",
+          "default": 0.0
+        },
+        "video": {
+          "type": "number",
+          "default": 0.0
+        }
+      },
+      "type": "object",
+      "description": "USD per 1M tokens (``image`` / ``video`` are per-1M input equivalents)."
+    },
+    "GatewayModelRealtime": {
+      "properties": {
+        "max_fps": {
+          "type": "number"
+        },
+        "usd_per_hour": {
+          "type": "number"
+        },
+        "streams": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "socket_only": {
+          "type": "boolean",
+          "default": false
+        }
+      },
+      "type": "object",
+      "required": ["max_fps", "usd_per_hour"],
+      "description": "How the model reads frames on ``WS /v1/ws``: one reply per frame, priced by the hour a session is open."
+    },
+    "GatewayNoulAnswer": {
+      "properties": {
+        "type": {
+          "type": "string",
+          "const": "noul",
+          "default": "noul"
+        },
+        "noul": {
+          "type": "number",
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "description": "P(yes)"
+        }
+      },
+      "type": "object",
+      "required": ["noul"]
+    },
+    "GatewayNoulCriteria": {
+      "properties": {
+        "true": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            {
+              "items": {},
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "false": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            {
+              "items": {},
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "type": "object",
+      "description": "Optional descriptions of the yes and no outcomes."
+    },
+    "GatewayNoulQuestion": {
+      "properties": {
+        "type": {
+          "type": "string",
+          "const": "noul"
+        },
+        "instructions": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            {
+              "items": {},
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "criteria": {
+          "anyOf": [
+            {
+              "$ref": "GatewayNoulCriteria"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "type": "object",
+      "required": ["type"],
+      "description": "A yes/no question. The answer is ``P(yes)``."
+    },
+    "GatewayNumberQuestion": {
+      "properties": {
+        "type": {
+          "type": "string",
+          "const": "number"
+        },
+        "instructions": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            {
+              "items": {},
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "decimals": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "maximum": 6.0,
+              "minimum": 0.0
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Digits after the point; 0 is an integer."
+        }
+      },
+      "additionalProperties": false,
+      "type": "object",
+      "required": ["type"],
+      "description": "A number read or computed from the state, without separators or units."
+    },
+    "GatewayRefusalAnswer": {
+      "properties": {
+        "type": {
+          "type": "string",
+          "const": "refusal",
+          "default": "refusal"
+        }
+      },
+      "type": "object",
+      "description": "The model declined this question; the others in the request still have answers."
+    },
+    "GatewayResponseFormat": {
+      "properties": {
+        "type": {
+          "type": "string",
+          "enum": ["text", "json_object", "json_schema"],
+          "default": "text"
+        },
+        "json_schema": {
+          "anyOf": [
+            {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "type": "object",
+      "description": "Requested serialization of the assistant reply. Mirrors the OpenAI ``response_format`` object so existing client code keeps working: - ``{\"type\": \"text\"}`` (the default) returns the reply verbatim. - ``{\"type\": \"json_object\"}`` returns the reply as a single valid JSON object string: structured results (detections, OCR regions, document pages) are emitted as parseable JSON under a top-level ``data`` key. - ``{\"type\": \"json_schema\"}`` **constrains generation** to the supplied schema, on the models that declare :attr:`ModelCapabilities.supports_json_schema` — the chat VLMs served by vLLM and the routed provider models. Anything else (the OCR and detection models, whose reply is an envelope this gateway builds rather than text the model is free to shape) rejects it with a 400 capability violation instead of accepting it and ignoring it."
+    },
+    "GatewayScoreAnswer": {
+      "properties": {
+        "type": {
+          "type": "string",
+          "const": "score",
+          "default": "score"
+        },
+        "score": {
+          "type": "number",
+          "description": "Expected level, sum(i * p_i)"
+        },
+        "legend": {
+          "additionalProperties": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "items": {},
+                "type": "array"
+              }
+            ]
+          },
+          "type": "object"
+        },
+        "probabilities": {
+          "additionalProperties": {
+            "type": "number"
+          },
+          "type": "object"
+        },
+        "confidence": {
+          "type": "number",
+          "maximum": 1.0,
+          "minimum": 0.0
+        }
+      },
+      "type": "object",
+      "required": ["score", "legend", "probabilities", "confidence"]
+    },
+    "GatewayScoreQuestion": {
+      "properties": {
+        "type": {
+          "type": "string",
+          "const": "score"
+        },
+        "instructions": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            {
+              "items": {},
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "criteria": {
+          "items": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "items": {},
+                "type": "array"
+              }
+            ]
+          },
+          "type": "array",
+          "maxItems": 10,
+          "minItems": 2
+        }
+      },
+      "additionalProperties": false,
+      "type": "object",
+      "required": ["type", "criteria"],
+      "description": "An ordered rubric; the answer is the expected level, 0-indexed."
+    },
+    "GatewaySystemOneResponse": {
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "model": {
+          "type": "string"
+        },
+        "answers": {
+          "additionalProperties": {
+            "oneOf": [
+              {
+                "$ref": "GatewayNoulAnswer"
+              },
+              {
+                "$ref": "GatewayChoiceAnswer"
+              },
+              {
+                "$ref": "GatewayScoreAnswer"
+              },
+              {
+                "$ref": "GatewayBoxAnswer"
+              },
+              {
+                "$ref": "GatewayValueAnswer"
+              },
+              {
+                "$ref": "GatewayRefusalAnswer"
+              }
+            ],
+            "discriminator": "type"
+          },
+          "type": "object"
+        },
+        "usage": {
+          "$ref": "Gatewayvlmrt__systemone__types__Usage"
+        }
+      },
+      "type": "object",
+      "required": ["model", "answers", "usage"]
+    },
+    "GatewayTaskCapability": {
+      "type": "string",
+      "enum": [
+        "ocr",
+        "markdown",
+        "layout",
+        "detection",
+        "caption",
+        "segmentation",
+        "pose",
+        "chat",
+        "transcription",
+        "embedding"
+      ]
+    },
+    "GatewayTextPart": {
+      "properties": {
+        "type": {
+          "type": "string",
+          "const": "text"
+        },
+        "text": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "type": "object",
+      "required": ["type", "text"],
+      "description": "``{\"type\": \"text\", \"text\": ...}`` — appended after the state."
+    },
+    "GatewayTextQuestion": {
+      "properties": {
+        "type": {
+          "type": "string",
+          "const": "text"
+        },
+        "instructions": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            {
+              "items": {},
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "type": "object",
+      "required": ["type"],
+      "description": "Text copied from the state; the answer locates it with a ``span``."
+    },
+    "GatewayValueAnswer": {
+      "properties": {
+        "type": {
+          "type": "string",
+          "enum": ["text", "number", "date", "list"]
+        },
+        "value": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "string"
+            },
+            {
+              "items": {
+                "anyOf": [
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "string"
+                  }
+                ]
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "confidence": {
+          "anyOf": [
+            {
+              "type": "number",
+              "maximum": 1.0,
+              "minimum": 0.0
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Probability of the value exactly as returned; null where the model reports none"
+        },
+        "p_null": {
+          "anyOf": [
+            {
+              "type": "number",
+              "maximum": 1.0,
+              "minimum": 0.0
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Probability that the state does not give a value; null where the model reports none"
+        },
+        "span": {
+          "anyOf": [
+            {
+              "prefixItems": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "integer"
+                }
+              ],
+              "type": "array",
+              "maxItems": 2,
+              "minItems": 2
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Text: [start, end) of the value in a string state"
+        },
+        "spans": {
+          "anyOf": [
+            {
+              "items": {
+                "anyOf": [
+                  {
+                    "prefixItems": [
+                      {
+                        "type": "integer"
+                      },
+                      {
+                        "type": "integer"
+                      }
+                    ],
+                    "type": "array",
+                    "maxItems": 2,
+                    "minItems": 2
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "List: the span of each item"
+        }
+      },
+      "type": "object",
+      "required": ["type", "value", "confidence", "p_null"],
+      "description": "An extracted value of the field's type, or ``null`` when the state does not give one."
+    },
+    "GatewayVideoUrl": {
+      "properties": {
+        "url": {
+          "type": "string"
+        }
+      },
+      "type": "object",
+      "required": ["url"]
+    },
+    "Gatewayvlmrt__chat__types__DocumentUrl": {
+      "properties": {
+        "url": {
+          "type": "string"
+        }
+      },
+      "type": "object",
+      "required": ["url"],
+      "description": "PDF document referenced by URL or base64 data URI."
+    },
+    "Gatewayvlmrt__chat__types__FileContent": {
+      "properties": {
+        "filename": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "file_data": {
+          "type": "string"
+        }
+      },
+      "type": "object",
+      "required": ["file_data"],
+      "description": "OpenAI-compatible file attachment (Pydantic AI ``DocumentUrl`` maps here)."
+    },
+    "Gatewayvlmrt__chat__types__ImageUrl": {
+      "properties": {
+        "url": {
+          "type": "string"
+        },
+        "detail": {
+          "type": "string",
+          "enum": ["auto", "low", "high"],
+          "default": "auto"
+        }
+      },
+      "type": "object",
+      "required": ["url"]
+    },
+    "Gatewayvlmrt__systemone__types__DocumentUrl": {
+      "properties": {
+        "url": {
+          "type": "string"
+        },
+        "detail": {
+          "type": "string",
+          "enum": ["auto", "low", "high"],
+          "default": "auto"
+        }
+      },
+      "additionalProperties": false,
+      "type": "object",
+      "required": ["url"]
+    },
+    "Gatewayvlmrt__systemone__types__FileContent": {
+      "properties": {
+        "filename": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "file_data": {
+          "type": "string"
+        },
+        "detail": {
+          "type": "string",
+          "enum": ["auto", "low", "high"],
+          "default": "auto"
+        }
+      },
+      "additionalProperties": false,
+      "type": "object",
+      "required": ["file_data"],
+      "description": "OpenAI's ``file`` object: the PDF inline in ``file_data``. ``detail`` is ours."
+    },
+    "Gatewayvlmrt__systemone__types__ImageUrl": {
+      "properties": {
+        "url": {
+          "type": "string"
+        },
+        "detail": {
+          "type": "string",
+          "enum": ["auto", "low", "high"],
+          "default": "auto"
+        }
+      },
+      "additionalProperties": false,
+      "type": "object",
+      "required": ["url"]
+    },
+    "Gatewayvlmrt__systemone__types__Usage": {
+      "properties": {
+        "input_tokens": {
+          "type": "integer",
+          "default": 0
+        },
+        "output_tokens": {
+          "type": "integer",
+          "default": 0
+        },
+        "input_tokens_details": {
+          "$ref": "GatewayInputTokenDetails"
+        },
+        "reads": {
+          "type": "integer",
+          "default": 0
+        },
+        "cost": {
+          "type": "number",
+          "default": 0.0
+        }
+      },
+      "type": "object",
+      "description": "Jev's two counters, plus what the gateway bills for them. ``cost`` is this gateway's addition. TypeSafe's decoder ignores a field it does not model, so the official SDK still parses the response; a client that reads the raw JSON (the ``vlmrun`` CLI) can show the price of a read."
+    },
+    "GenerationConfig": {
+      "properties": {
+        "prompt": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Additional user instructions appended to the application or skill prompt for this request."
+        },
+        "detail": {
+          "type": "string",
+          "enum": ["auto", "hi", "lo"],
+          "description": "The detail level to use for processing multimodal data.",
+          "default": "auto"
+        },
+        "json_schema": {
+          "anyOf": [
+            {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The overridden JSON schema to use for the model. To be used instead of the response model."
+        },
+        "skills": {
+          "anyOf": [
+            {
+              "items": {
+                "$ref": "AgentSkill"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "List of agent skills to enable for this generation request."
+        },
+        "gql_stmt": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The GraphQL statement to use for the application. If provided, the response model will be generated from the GraphQL statement."
+        },
+        "max_retries": {
+          "type": "integer",
+          "description": "The maximum number of retries to use for the application.",
+          "default": 1
+        },
+        "max_tokens": {
+          "type": "integer",
+          "description": "The maximum number of tokens to use for the application.",
+          "default": 65535
+        },
+        "temperature": {
+          "type": "number",
+          "description": "The temperature to use for the application.",
+          "default": 0.0
+        },
+        "confidence": {
+          "type": "boolean",
+          "description": "Include confidence scores in the response (included in the `_metadata` field).",
+          "default": false
+        },
+        "grounding": {
+          "type": "boolean",
+          "description": "Include grounding in the response (included in the `_metadata` field).",
+          "default": false
+        },
+        "keyframes": {
+          "type": "boolean",
+          "description": "Include keyframes in the video transcription response.",
+          "default": false
+        },
+        "video_segment_duration": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 1.0
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Duration in seconds for each video segment when chunking a video for transcription. Defaults to 150.0s."
+        },
+        "video_frames_per_segment": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 1.0
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Number of frames to sample per video segment for captioning. Defaults to 8."
+        },
+        "video_model": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Model ID to use for video segment captioning (e.g. 'vlmrun-orion-1:fast'). When omitted, the server default is used."
+        },
+        "video_input_mode": {
+          "anyOf": [
+            {
+              "type": "string",
+              "enum": ["frames", "native_video"]
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "How to pass video to the captioning model: 'frames' extracts N JPEG frames per segment, 'native_video' sends the mp4 clip directly via video_url for models with native video understanding. Defaults to 'native_video' for Qwen deployment models, 'frames' for others."
+        },
+        "video_transcribe_audio": {
+          "type": "boolean",
+          "description": "When True, transcribe the audio track to align segment boundaries. When False (default), skip ASR and use fixed-duration video segments only (visual-only captioning).",
+          "default": false
+        },
+        "chat_context": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Plain-text chat transcript (prior turns + current request) used to ground video captioning / transcription on what the user wants extracted."
+        },
+        "page_indices": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "integer"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "0-indexed page indices to process for document files. If None, all pages are processed."
+        },
+        "use_context_cache": {
+          "type": "boolean",
+          "description": "Reuse cached representations of document/video content across calls. When True (default), the file is cached after the first call so repeated queries against the same file skip re-transmitting its contents. Set to False to always send the full content.",
+          "default": true
+        },
+        "service_tier": {
+          "anyOf": [
+            {
+              "type": "string",
+              "enum": ["auto", "default", "standard", "flex", "priority"]
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Delivery tier for the request. 'standard'/'default' uses baseline rates, 'flex' applies a 50% discount with higher latency, 'priority' applies a 1.8x premium. When omitted (or 'auto'), the server default ('standard') applies. The chosen tier drives both billing and the latency/availability SLO."
+        }
+      },
+      "type": "object",
+      "description": "Request configuration for image/document/video generation."
+    },
+    "HubDomainInfo": {
+      "properties": {
+        "domain": {
+          "type": "string",
+          "description": "The domain to get the info for."
+        }
+      },
+      "type": "object",
+      "required": ["domain"],
+      "description": "Response model for the hub domain info: /v1/hub/domains"
+    },
+    "HubInfoResponse": {
+      "properties": {
+        "version": {
+          "type": "string",
+          "description": "The version of the hub."
+        }
+      },
+      "type": "object",
+      "required": ["version"]
+    },
+    "HubSchemaResponse": {
+      "properties": {
+        "domain": {
+          "type": "string",
+          "description": "The domain to get the schema for."
+        },
+        "description": {
+          "type": "string",
+          "description": "The description of the domain."
+        },
+        "schema_version": {
+          "type": "string",
+          "description": "The specific version of the schema."
+        },
+        "schema_hash": {
+          "type": "string",
+          "description": "The sha256 hash of the schema."
+        },
+        "gql_stmt": {
+          "type": "string",
+          "description": "The GraphQL statement for the domain."
+        },
+        "json_schema": {
+          "additionalProperties": true,
+          "type": "object",
+          "description": "The JSON schema for the domain."
+        },
+        "json_sample": {
+          "anyOf": [
+            {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "A sample JSON object that matches the schema."
+        }
+      },
+      "type": "object",
+      "required": [
+        "domain",
+        "description",
+        "schema_version",
+        "schema_hash",
+        "gql_stmt",
+        "json_schema"
+      ],
+      "description": "Response model for the hub schema: /v1/hub/schema"
+    },
+    "InlineSkillSource": {
+      "properties": {
+        "type": {
+          "type": "string",
+          "const": "base64",
+          "description": "Encoding type for the inline skill data. Currently only 'base64' is supported.",
+          "default": "base64"
+        },
+        "media_type": {
+          "type": "string",
+          "description": "MIME type of the skill bundle. Must be 'application/zip'.",
+          "default": "application/zip"
+        },
+        "data": {
+          "type": "string",
+          "description": "Base64-encoded zip bundle containing the skill files."
+        }
+      },
+      "type": "object",
+      "required": ["data"],
+      "description": "Source payload for an inline skill bundle. Follows the OpenAI inline skill format:: { \"type\": \"base64\", \"media_type\": \"application/zip\", \"data\": \"<base64-encoded-zip>\" }"
+    },
+    "JSONModeResponseFormat": {
+      "properties": {
+        "type": {
+          "type": "string",
+          "const": "json_object",
+          "default": "json_object"
+        }
+      },
+      "type": "object",
+      "description": "Response format for JSON object mode as per Fireworks AI specification."
+    },
+    "JSONSchemaResponseFormat": {
+      "properties": {
+        "type": {
+          "type": "string",
+          "const": "json_schema",
+          "default": "json_schema"
+        },
+        "schema": {
+          "additionalProperties": true,
+          "type": "object",
+          "description": "JSON schema definition"
+        }
+      },
+      "type": "object",
+      "required": ["schema"],
+      "description": "Response format for JSON schema mode as per Fireworks AI specification."
+    },
+    "JSONSchemaResponseFormatStrict": {
+      "properties": {
+        "type": {
+          "type": "string",
+          "const": "json_schema",
+          "default": "json_schema"
+        },
+        "json_schema": {
+          "additionalProperties": true,
+          "type": "object",
+          "description": "JSON schema definition"
+        },
+        "name": {
+          "type": "string",
+          "description": "The name of the JSON schema"
+        },
+        "strict": {
+          "type": "boolean",
+          "description": "Whether to use strict mode for the JSON schema",
+          "default": true
+        }
+      },
+      "type": "object",
+      "required": ["json_schema", "name"],
+      "description": "Response format for JSON schema mode as per Fireworks AI specification."
+    },
+    "Message": {
+      "properties": {
+        "role": {
+          "type": "string",
+          "enum": ["user", "assistant", "system", "developer", "tool"],
+          "default": "user"
+        },
+        "content": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "items": {
+                "$ref": "MessageContent"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "name": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "tool_call_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "tool_calls": {
+          "anyOf": [
+            {
+              "items": {
+                "$ref": "ChatCompletionMessageFunctionToolCallParam"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "type": "object"
+    },
+    "MessageContent": {
+      "properties": {
+        "type": {
+          "type": "string",
+          "enum": [
+            "text",
+            "image_url",
+            "video_url",
+            "audio_url",
+            "file_url",
+            "input_file"
+          ]
+        },
+        "text": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "image_url": {
+          "anyOf": [
+            {
+              "$ref": "MessageContentImageUrl"
+            },
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "video_url": {
+          "anyOf": [
+            {
+              "$ref": "MessageContentVideoUrl"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "audio_url": {
+          "anyOf": [
+            {
+              "$ref": "MessageContentAudioUrl"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "file_url": {
+          "anyOf": [
+            {
+              "$ref": "MessageContentFileUrl"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "file_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "type": "object",
+      "required": ["type"]
+    },
+    "MessageContentAudioUrl": {
+      "properties": {
+        "url": {
+          "type": "string"
+        }
+      },
+      "type": "object",
+      "required": ["url"]
+    },
+    "MessageContentFileUrl": {
+      "properties": {
+        "url": {
+          "type": "string"
+        }
+      },
+      "type": "object",
+      "required": ["url"]
+    },
+    "MessageContentImageUrl": {
+      "properties": {
+        "url": {
+          "type": "string"
+        },
+        "detail": {
+          "type": "string",
+          "enum": ["auto", "low", "high"],
+          "default": "auto"
+        }
+      },
+      "type": "object",
+      "required": ["url"]
+    },
+    "MessageContentVideoUrl": {
+      "properties": {
+        "url": {
+          "type": "string"
+        }
+      },
+      "type": "object",
+      "required": ["url"]
+    },
+    "Model": {
+      "properties": {
+        "data": {
+          "items": {
+            "$ref": "ChatModel"
+          },
+          "type": "array"
+        },
+        "object": {
+          "type": "string",
+          "default": "list"
+        }
+      },
+      "type": "object",
+      "required": ["data"]
+    },
+    "ModelInfo": {
+      "properties": {
+        "domain": {
+          "type": "string",
+          "description": "The domain to get the info for."
+        },
+        "model": {
+          "anyOf": [
+            {
+              "type": "string",
+              "enum": ["vlm-1", "vlm-1:auto", "vlm-1:fast", "vlm-1:pro"]
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "description": "The model identifier.",
+          "default": "vlm-1"
+        }
+      },
+      "type": "object",
+      "required": ["domain"],
+      "description": "Response model for the model info: /v1/models"
+    },
+    "OptimizeSkillResponse": {
+      "properties": {
+        "skill_id": {
+          "type": "string",
+          "description": "ID of the newly created optimized skill"
+        },
+        "name": {
+          "type": "string",
+          "description": "Skill name (same as the original)"
+        },
+        "version": {
+          "type": "string",
+          "description": "Auto-generated version for the new skill"
+        },
+        "original_skill_id": {
+          "type": "string",
+          "description": "ID of the original skill that was optimized"
+        },
+        "total_pairs": {
+          "type": "integer",
+          "description": "Number of response/correction pairs available"
+        },
+        "sampled_pairs": {
+          "type": "integer",
+          "description": "Number of pairs actually sent to the LLM"
+        },
+        "created_at": {
+          "type": "string",
+          "description": "Creation timestamp of the new skill"
+        }
+      },
+      "type": "object",
+      "required": [
+        "skill_id",
+        "name",
+        "version",
+        "original_skill_id",
+        "total_pairs",
+        "sampled_pairs",
+        "created_at"
+      ],
+      "description": "Response for POST /evaluations/optimize."
+    },
+    "PredictionDomainInfo": {
+      "properties": {
+        "domain": {
+          "type": "string",
+          "description": "The domain to get the info for."
+        },
+        "model": {
+          "type": "string",
+          "description": "The model used for the prediction."
+        },
+        "type": {
+          "type": "string",
+          "description": "The type of prediction (file, image, etc.)."
+        },
+        "status": {
+          "type": "string",
+          "description": "The status of the prediction."
+        },
+        "created_at": {
+          "type": "string",
+          "description": "When the prediction was created."
+        }
+      },
+      "type": "object",
+      "required": ["domain", "model", "type", "status", "created_at"],
+      "description": "Response model for prediction domain info: /v1/predictions/{id}/domain"
+    },
+    "PredictionResponse": {
+      "properties": {
+        "usage": {
+          "$ref": "CreditUsageResponse",
+          "description": "The usage metrics for the request."
+        },
+        "id": {
+          "type": "string",
+          "description": "Unique identifier of the response."
+        },
+        "created_at": {
+          "type": "string",
+          "description": "Date and time when the request was created (in UTC timezone)"
+        },
+        "completed_at": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Date and time when the response was completed (in UTC timezone)"
+        },
+        "response": {
+          "anyOf": [
+            {},
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The response from the model. May be an empty dict/list when the model found no extractable content (valid for status=completed)."
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "pending",
+            "enqueued",
+            "running",
+            "completed",
+            "failed",
+            "paused"
+          ],
+          "description": "The status of the job.",
+          "default": "pending"
+        },
+        "domain": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The domain of the prediction (e.g. document.invoice, image.caption)."
+        },
+        "fallback": {
+          "type": "boolean",
+          "description": "True when the JSON was produced by a fallback model. False when the primary model succeeded.",
+          "default": false
+        },
+        "error": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Why the job failed. Set only when status=failed."
+        }
+      },
+      "type": "object",
+      "description": "Base prediction response for all API responses."
+    },
+    "PresignedUrlResponse": {
+      "properties": {
+        "id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Unique identifier of the file"
+        },
+        "filename": {
+          "type": "string",
+          "description": "The filename of the file"
+        },
+        "content_type": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Content type of the file"
+        },
+        "url": {
+          "type": "string",
+          "description": "The presigned URL for uploading the file"
+        },
+        "upload_method": {
+          "type": "string",
+          "description": "HTTP method to use for uploading",
+          "default": "PUT"
+        },
+        "public_url": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "URL for previewing the file after upload"
+        },
+        "created_at": {
+          "type": "string",
+          "description": "Date and time when the file was created (in UTC timezone)"
+        }
+      },
+      "type": "object",
+      "required": ["filename", "url"],
+      "description": "Response containing a presigned URL for file upload."
+    },
+    "RequestMetadata": {
+      "properties": {
+        "environment": {
+          "type": "string",
+          "enum": ["dev", "staging", "prod"],
+          "description": "The environment where the request was made.",
+          "default": "dev"
+        },
+        "session_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The session ID of the request"
+        },
+        "allow_logging": {
+          "type": "boolean",
+          "description": "Whether to enable logs for this request.",
+          "default": true
+        },
+        "allow_training": {
+          "type": "boolean",
+          "description": "Whether the file can be used for training",
+          "default": true
+        },
+        "allow_retention": {
+          "type": "boolean",
+          "description": "Whether to allow retention of the data",
+          "default": true
+        },
+        "extra": {
+          "additionalProperties": true,
+          "type": "object",
+          "description": "Extra metadata for the request (e.g. `dataset_id`, `subset_id`)."
+        }
+      },
+      "type": "object",
+      "description": "Metadata for the request. Typically captured in {\"vlmrun\": {\"metadata\": {\"environment\": <environment>, ...}}."
+    },
+    "RerunResponse": {
+      "properties": {
+        "evaluation_id": {
+          "type": "string",
+          "description": "ID of the new evaluation run"
+        },
+        "skill_id": {
+          "type": "string",
+          "description": "Skill ID being used for the rerun"
+        },
+        "status": {
+          "type": "string",
+          "description": "Status of the evaluation run; always 'running' on return. Poll by ID for 'completed' or 'failed'.",
+          "default": "running"
+        }
+      },
+      "type": "object",
+      "required": ["evaluation_id", "skill_id"],
+      "description": "Response for POST /evaluations/rerun — returned immediately."
+    },
+    "SkillCreateResponse": {
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "ID of the created skill"
+        },
+        "name": {
+          "type": "string",
+          "description": "Name of the skill (may differ from request if LLM-generated)"
+        },
+        "description": {
+          "type": "string",
+          "description": "Description of the skill (may differ from request if LLM-generated)"
+        },
+        "skill_version": {
+          "type": "string",
+          "description": "Auto-generated version of the skill (e.g. '20260512-abc12345')"
+        },
+        "status": {
+          "type": "string",
+          "description": "Status of the skill creation",
+          "default": "completed"
+        },
+        "created_at": {
+          "type": "string",
+          "description": "Date and time when the skill was created"
+        },
+        "updated_at": {
+          "type": "string",
+          "description": "Date and time when the skill was updated"
+        }
+      },
+      "type": "object",
+      "required": [
+        "id",
+        "name",
+        "description",
+        "skill_version",
+        "created_at",
+        "updated_at"
+      ],
+      "description": "Response for skill creation."
+    },
+    "SkillDownloadResponse": {
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Skill ID"
+        },
+        "name": {
+          "type": "string",
+          "description": "Skill name"
+        },
+        "skill_version": {
+          "type": "string",
+          "description": "Skill version"
+        },
+        "download_url": {
+          "type": "string",
+          "description": "Presigned URL for downloading the skill zip"
+        },
+        "expires_in": {
+          "type": "integer",
+          "description": "URL expiration time in seconds"
+        }
+      },
+      "type": "object",
+      "required": ["id", "name", "skill_version", "download_url", "expires_in"],
+      "description": "Response with presigned download URL for a skill."
+    },
+    "SkillInfoResponse": {
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique skill identifier"
+        },
+        "name": {
+          "type": "string",
+          "description": "Name of the skill"
+        },
+        "description": {
+          "type": "string",
+          "description": "Description of the skill"
+        },
+        "skill_version": {
+          "type": "string",
+          "description": "Version of the skill",
+          "default": "latest"
+        },
+        "skill_uri": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "GCS URI of the skill zip file"
+        },
+        "is_public": {
+          "type": "boolean",
+          "description": "Whether the skill is publicly accessible",
+          "default": false
+        },
+        "created_at": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Date and time when the skill was created"
+        },
+        "updated_at": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Date and time when the skill was updated"
+        }
+      },
+      "type": "object",
+      "required": ["id", "name", "description"],
+      "description": "Skill information response."
+    },
+    "StoreFileResponse": {
+      "properties": {
+        "id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Unique identifier of the file"
+        },
+        "filename": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Name of the file"
+        },
+        "bytes": {
+          "type": "integer",
+          "description": "Size of the file in bytes"
+        },
+        "purpose": {
+          "type": "string",
+          "enum": ["assistants", "batch", "fine-tune", "vision", "datasets"],
+          "description": "Purpose of the file"
+        },
+        "created_at": {
+          "type": "string",
+          "description": "Date and time when the file was created (in UTC timezone)"
+        },
+        "object": {
+          "type": "string",
+          "const": "file",
+          "description": "Type of the file",
+          "default": "file"
+        },
+        "public_url": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Presigned URL of the file"
+        }
+      },
+      "type": "object",
+      "required": ["filename", "bytes", "purpose"],
+      "description": "Response to the file upload API."
+    },
+    "GatewayFileMetadata": {
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "object": {
+          "type": "string",
+          "const": "file",
+          "default": "file"
+        },
+        "bytes": {
+          "type": "integer"
+        },
+        "created_at": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Upload time, Unix seconds."
+        },
+        "filename": {
+          "type": "string"
+        },
+        "purpose": {
+          "type": "string"
+        }
+      },
+      "type": "object",
+      "required": ["id", "bytes", "filename", "purpose"],
+      "description": "File metadata with the signed link omitted."
+    },
+    "FileMetadata": {
+      "properties": {
+        "id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Unique identifier of the file"
+        },
+        "filename": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Name of the file"
+        },
+        "bytes": {
+          "type": "integer",
+          "description": "Size of the file in bytes"
+        },
+        "purpose": {
+          "type": "string",
+          "enum": ["assistants", "batch", "fine-tune", "vision", "datasets"],
+          "description": "Purpose of the file"
+        },
+        "created_at": {
+          "type": "string",
+          "description": "Date and time when the file was created (in UTC timezone)"
+        },
+        "object": {
+          "type": "string",
+          "const": "file",
+          "description": "Type of the file",
+          "default": "file"
+        }
+      },
+      "type": "object",
+      "required": ["filename", "bytes", "purpose"],
+      "description": "File metadata with the signed link omitted."
+    },
+    "GatewayChatCompletionResponse": {
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "object": {
+          "type": "string",
+          "const": "chat.completion",
+          "default": "chat.completion"
+        },
+        "created": {
+          "type": "integer"
+        },
+        "model": {
+          "type": "string"
+        },
+        "choices": {
+          "items": {
+            "$ref": "GatewayChoice"
+          },
+          "type": "array"
+        },
+        "service_tier": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "usage": {
+          "$ref": "Gatewayvlmrt__chat__types__Usage"
+        }
+      },
+      "type": "object",
+      "required": ["model", "choices"],
+      "description": "OpenAI-compatible chat completion response.\n\n``model`` echoes the *canonical* id, as OpenAI's own ``gpt-4`` resolves to a dated snapshot in its reply. A reply\nnames the model it answers for, never the engine, runtime or upstream that ran it: those stay in the gateway's\nspans (``chat.backend``)."
+    },
+    "GatewayChoice": {
+      "properties": {
+        "index": {
+          "type": "integer",
+          "default": 0
+        },
+        "message": {
+          "$ref": "GatewayChoiceMessage"
+        },
+        "logprobs": {
+          "anyOf": [
+            {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "finish_reason": {
+          "type": "string",
+          "enum": ["stop", "length"],
+          "default": "stop"
+        }
+      },
+      "type": "object",
+      "required": ["message"]
+    },
+    "GatewayChoiceMessage": {
+      "properties": {
+        "role": {
+          "type": "string",
+          "const": "assistant",
+          "default": "assistant"
+        },
+        "content": {
+          "type": "string"
+        },
+        "refusal": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "annotations": {
+          "anyOf": [
+            {
+              "items": {},
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "audio": {
+          "anyOf": [
+            {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "function_call": {
+          "anyOf": [
+            {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "reasoning": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "type": "object",
+      "required": ["content"],
+      "description": "OpenAI's assistant message, its optional keys sent as null: every model's reply has the same keys."
+    },
+    "Gatewayvlmrt__chat__types__Usage": {
+      "properties": {
+        "prompt_tokens": {
+          "type": "integer",
+          "default": 0
+        },
+        "completion_tokens": {
+          "type": "integer",
+          "default": 0
+        },
+        "total_tokens": {
+          "type": "integer",
+          "default": 0
+        },
+        "prompt_tokens_details": {
+          "anyOf": [
+            {
+              "$ref": "GatewayPromptTokensDetails"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "completion_tokens_details": {
+          "anyOf": [
+            {
+              "$ref": "GatewayCompletionTokensDetails"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "cost": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "type": "object"
+    },
+    "GatewayPromptTokensDetails": {
+      "properties": {
+        "cached_tokens": {
+          "type": "integer",
+          "default": 0
+        }
+      },
+      "type": "object",
+      "description": "OpenAI-compatible breakdown of prompt token categories."
+    },
+    "GatewayCompletionTokensDetails": {
+      "properties": {
+        "reasoning_tokens": {
+          "type": "integer",
+          "default": 0
+        }
+      },
+      "type": "object",
+      "description": "OpenAI-compatible breakdown of completion token categories."
+    }
+  }
+}

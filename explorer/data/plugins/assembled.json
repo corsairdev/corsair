@@ -1,0 +1,871 @@
+{
+  "id": "assembled",
+  "displayName": "Assembled",
+  "description": "Manage Assembled staffing and scheduling data.",
+  "npmPackageName": "@corsair-dev/assembled",
+  "authTypes": ["api_key"],
+  "counts": {
+    "api": 18,
+    "webhooks": 0,
+    "db": 0
+  },
+  "category": "hr",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature"]
+    }
+  ],
+  "api": [
+    {
+      "path": "assembled.api.activities.create",
+      "shortPath": "activities.create",
+      "description": "Schedule an activity in Unix seconds. Set allow_conflicts to true to preserve overlapping activities.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "start_time",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "end_time",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "schedule_id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "agent_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "type_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "allow_conflicts",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "id_with_timestamps",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "agent_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "type_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "start_time",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "end_time",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "updated_at",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "assembled.api.activities.delete",
+      "shortPath": "activities.delete",
+      "description": "Delete all or parts of schedule activities in a time window for the specified agents.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "start_time",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "end_time",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "schedule_id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "agent_ids",
+            "optional": false,
+            "type": "string[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "activities",
+            "optional": false,
+            "type": "Record<string, { id: string, id_with_timestamps?: string | null, agent_id: string, type_id: string, start_time: number, end_time: number, created_at?: number | null, updated_at?: number | null }>"
+          }
+        ]
+      }
+    },
+    {
+      "path": "assembled.api.activities.list",
+      "shortPath": "activities.list",
+      "description": "Read effective schedule activities in a window of up to 62 days.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "start_time",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "end_time",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "schedule_id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "team",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "channel",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "activities",
+            "optional": false,
+            "type": "Record<string, { id: string, id_with_timestamps?: string | null, agent_id: string, type_id: string, start_time: number, end_time: number, created_at?: number | null, updated_at?: number | null }>"
+          }
+        ]
+      }
+    },
+    {
+      "path": "assembled.api.activities.types",
+      "shortPath": "activities.types",
+      "description": "List activity types and their productive time flags.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "activity_types",
+            "optional": false,
+            "type": "Record<string, { id: string, name: string, short_name?: string | null, value?: string | null, channels?: string[] | null, productive?: boolean | null, timeoff?: boolean | null }>"
+          }
+        ]
+      }
+    },
+    {
+      "path": "assembled.api.people.create",
+      "shortPath": "people.create",
+      "description": "Create a person with a role and staffing settings without sending an invitation.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "first_name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "last_name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "email",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "timezone",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "role",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "staffable",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "imported_id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "channels",
+            "optional": true,
+            "type": "(phone | email | chat | sms | social)[]"
+          },
+          {
+            "key": "site",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "teams",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "queues",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "skills",
+            "optional": true,
+            "type": "string[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "agent_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "first_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "last_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "roles",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "agent_role",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "site",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "teams",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "queues",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "skills",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "channels",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "staffable",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "deleted",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "start_date",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "end_date",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "assembled.api.people.delete",
+      "shortPath": "people.delete",
+      "description": "Soft-delete a person without requesting a hard deletion.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "message",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "assembled.api.people.get",
+      "shortPath": "people.get",
+      "description": "Read an individual’s staffing status and group memberships.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "agent_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "first_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "last_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "roles",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "agent_role",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "site",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "teams",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "queues",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "skills",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "channels",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "staffable",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "deleted",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "start_date",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "end_date",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "assembled.api.people.list",
+      "shortPath": "people.list",
+      "description": "Find people by team, skill, site, role or queue.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "team",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "site",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "queue",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "skill",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "role",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "include_deleted",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "people",
+            "optional": false,
+            "type": "Record<string, { id: string, agent_id?: string | null, first_name?: string | null, last_name?: string | null, roles?: string[] | null, agent_role?: string | null, site?: string | null, teams?: string[] | null, queues?: string[] | null, skills?: string[] | null, channels?: string[] | null, staffable?: boolean | null, deleted?: boolean | null, start_date?: number | null, end_date?: number | null }>"
+          },
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "assembled.api.people.update",
+      "shortPath": "people.update",
+      "description": "Update a person by ID. A supplied role changes permissions and supplied membership arrays replace their previous values.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "first_name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "last_name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "timezone",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "role",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "staffable",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "imported_id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "channels",
+            "optional": true,
+            "type": "(phone | email | chat | sms | social)[]"
+          },
+          {
+            "key": "site",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "teams",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "queues",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "skills",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "message",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "people",
+            "optional": false,
+            "type": "{ id: string, agent_id?: string | null, first_name?: string | null, last_name?: string | null, roles?: string[] | null, agent_role?: string | null, site?: string | null, teams?: string[] | null, queues?: string[] | null, skills?: string[] | null, channels?: string[] | null, staffable?: boolean | null, deleted?: boolean | null, start_date?: number | null, end_date?: number | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "assembled.api.queues.create",
+      "shortPath": "queues.create",
+      "description": "Create one or more queues with optional parent IDs. New queues are associated with all enabled channels.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "queues",
+            "optional": false,
+            "type": "{ name: string, parent_id?: string }[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "queues",
+            "optional": false,
+            "type": "Record<string, { id: string, name: string, parent_id?: string | null, created_at?: number | null, updated_at?: number | null }>"
+          }
+        ]
+      }
+    },
+    {
+      "path": "assembled.api.queues.list",
+      "shortPath": "queues.list",
+      "description": "List the queues used to route support work.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "queues",
+            "optional": false,
+            "type": "Record<string, { id: string, name: string, parent_id?: string | null, created_at?: number | null, updated_at?: number | null }>"
+          }
+        ]
+      }
+    },
+    {
+      "path": "assembled.api.roles.list",
+      "shortPath": "roles.list",
+      "description": "List workforce roles and descriptions.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "roles",
+            "optional": false,
+            "type": "Record<string, { id: string, name: string, description?: string | null }>"
+          }
+        ]
+      }
+    },
+    {
+      "path": "assembled.api.sites.create",
+      "shortPath": "sites.create",
+      "description": "Create one or more sites with optional parent IDs.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sites",
+            "optional": false,
+            "type": "{ name: string, parent_id?: string }[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sites",
+            "optional": false,
+            "type": "Record<string, { id: string, name: string, parent_id?: string | null, created_at?: number | null, updated_at?: number | null }>"
+          }
+        ]
+      }
+    },
+    {
+      "path": "assembled.api.sites.list",
+      "shortPath": "sites.list",
+      "description": "List the sites used to group staff.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sites",
+            "optional": false,
+            "type": "Record<string, { id: string, name: string, parent_id?: string | null, created_at?: number | null, updated_at?: number | null }>"
+          }
+        ]
+      }
+    },
+    {
+      "path": "assembled.api.skills.create",
+      "shortPath": "skills.create",
+      "description": "Create one or more skills with optional parent IDs.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "skills",
+            "optional": false,
+            "type": "{ name: string, parent_id?: string }[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "skills",
+            "optional": false,
+            "type": "Record<string, { id: string, name: string, parent_id?: string | null, created_at?: number | null, updated_at?: number | null }>"
+          }
+        ]
+      }
+    },
+    {
+      "path": "assembled.api.skills.list",
+      "shortPath": "skills.list",
+      "description": "Look up the names and IDs of staffing skills.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "skills",
+            "optional": false,
+            "type": "Record<string, { id: string, name: string, parent_id?: string | null, created_at?: number | null, updated_at?: number | null }>"
+          }
+        ]
+      }
+    },
+    {
+      "path": "assembled.api.teams.create",
+      "shortPath": "teams.create",
+      "description": "Create one or more teams with optional parent IDs.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "teams",
+            "optional": false,
+            "type": "{ name: string, parent_id?: string }[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "teams",
+            "optional": false,
+            "type": "Record<string, { id: string, name: string, parent_id?: string | null, created_at?: number | null, updated_at?: number | null }>"
+          }
+        ]
+      }
+    },
+    {
+      "path": "assembled.api.teams.list",
+      "shortPath": "teams.list",
+      "description": "Look up team names and parent teams.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "teams",
+            "optional": false,
+            "type": "Record<string, { id: string, name: string, parent_id?: string | null, created_at?: number | null, updated_at?: number | null }>"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}

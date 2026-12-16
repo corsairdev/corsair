@@ -1,0 +1,267 @@
+---
+title: "Bluebeam API: Project Folders"
+sidebarTitle: "Project Folders"
+description: "Bluebeam API reference for Project Folders: 6 `bluebeam.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Bluebeam API reference](/plugins/bluebeam/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`projectFolders.create`
+
+Create a new empty project folder. Select the relevant Studio region on the connection before sending this request.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bluebeam.api.projectFolders.create({ projectId: 'example', Name: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | — |
+| `Comment` | `string` | No | — |
+| `Name` | `string` | Yes | — |
+| `ParentFolderId` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `number \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`projectFolders.delete`
+
+Deletes specified folder and all its contents.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bluebeam.api.projectFolders.delete({ projectId: 'example', id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | — |
+| `id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Bluebeam accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`projectFolders.get`
+
+Get project folder metadata. Use 0 to get the project's root folder. Select the relevant Studio region on the connection before sending this request.
+
+**Risk:** `read`
+
+```ts
+await corsair.bluebeam.api.projectFolders.get({ projectId: 'example', id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | — |
+| `id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Created` | `string \| null` | No | — |
+| `Id` | `number \| null` | No | — |
+| `IdPath` | `string \| null` | No | — |
+| `Name` | `string \| null` | No | — |
+| `ParentFolderId` | `number \| null` | No | — |
+| `Path` | `string \| null` | No | — |
+| `Permission` | `string \| null` | No | — |
+
+
+
+---
+
+## getItems
+
+`projectFolders.getItems`
+
+This method is not recursive.
+
+**Risk:** `read`
+
+```ts
+await corsair.bluebeam.api.projectFolders.getItems({ projectId: 'example', id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | — |
+| `id` | `number` | Yes | — |
+| `offset` | `number` | No | — |
+| `limit` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ProjectFiles` | `object[] \| null` | No | — |
+| `ProjectFolders` | `object[] \| null` | No | — |
+| `TotalCount` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="ProjectFiles full type">
+
+```text
+{
+  CRC?: string | null,
+  Created?: string | null,
+  Id?: number | null,
+  InSession?: boolean | null,
+  IsLocked?: boolean | null,
+  LockOwnerEmail?: string | null,
+  LockOwnerName?: string | null,
+  Name?: string | null,
+  ParentFolderId?: number | null,
+  Path?: string | null,
+  Permission?: string | null,
+  RevisionID?: number | null,
+  SessionId?: string | null,
+  SessionName?: string | null,
+  Size?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="ProjectFolders full type">
+
+```text
+{
+  Created?: string | null,
+  Id?: number | null,
+  Name?: string | null,
+  ParentFolderId?: number | null,
+  Path?: string | null,
+  Permission?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`projectFolders.list`
+
+This method is recursive.
+
+**Risk:** `read`
+
+```ts
+await corsair.bluebeam.api.projectFolders.list({ projectId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | — |
+| `offset` | `number` | No | — |
+| `limit` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ProjectFolders` | `object[] \| null` | No | — |
+| `TotalCount` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="ProjectFolders full type">
+
+```text
+{
+  Created?: string | null,
+  Id?: number | null,
+  Name?: string | null,
+  ParentFolderId?: number | null,
+  Path?: string | null,
+  Permission?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`projectFolders.update`
+
+Update project folder. To move the folder, change its parent folder id.. Select the relevant Studio region on the connection before sending this request.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bluebeam.api.projectFolders.update({ projectId: 'example', id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | — |
+| `id` | `number` | Yes | — |
+| `Name` | `string` | No | — |
+| `ParentFolderId` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Bluebeam accepted the call; it answered with no body. |
+
+
+
+---

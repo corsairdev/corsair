@@ -1,0 +1,3541 @@
+{
+  "id": "aimfox",
+  "displayName": "Aimfox",
+  "description": "Manage Aimfox campaigns, leads, lists, templates, messages and workspace events.",
+  "npmPackageName": "@corsair-dev/aimfox",
+  "authTypes": ["api_key"],
+  "defaultAuthType": "api_key",
+  "counts": {
+    "api": 77,
+    "webhooks": 17,
+    "db": 0
+  },
+  "category": "crm",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": [
+        "api_key",
+        "webhook_signature",
+        "webhook_signature",
+        "webhook_workspace_id"
+      ]
+    }
+  ],
+  "api": [
+    {
+      "path": "aimfox.api.accounts.downloadFile",
+      "shortPath": "accounts.downloadFile",
+      "description": "Fetch the LinkedIn attachment through the selected account. Pass the attachment URL as issued by LinkedIn.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "url",
+            "optional": false,
+            "type": "string",
+            "description": "Raw HTTPS LinkedIn attachment URL. The client URL-encodes the query parameter."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contentBase64",
+            "optional": true,
+            "type": "string",
+            "description": "The file, base64-encoded. Missing when the file came back as text or contentOmitted is set."
+          },
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string",
+            "description": "The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8."
+          },
+          {
+            "key": "contentType",
+            "optional": false,
+            "type": "string",
+            "description": "Media type of the file, for example application/pdf."
+          },
+          {
+            "key": "byteLength",
+            "optional": false,
+            "type": "number",
+            "description": "Size of the file in bytes."
+          },
+          {
+            "key": "filename",
+            "optional": true,
+            "type": "string",
+            "description": "The file name, when known."
+          },
+          {
+            "key": "contentOmitted",
+            "optional": true,
+            "type": "not_requested | over_limit",
+            "description": "Set when the content was left out: the caller did not ask for it, or the file was over the limit."
+          },
+          {
+            "key": "fileId",
+            "optional": true,
+            "type": "string",
+            "description": "Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text."
+          }
+        ]
+      }
+    },
+    {
+      "path": "aimfox.api.accounts.get",
+      "shortPath": "accounts.get",
+      "description": "This GET request retrieves the details of a specific account.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ status?: string | null, profile?: { id?: string | null, public_identifier?: string | null, urn?: string | null, first_name?: string | null, last_name?: string | null, location?: { name?: string | null, urn?: string | null } | null, premium?: boolean | null, occupation?: string | null, picture_url?: string | null, full_name?: string | null, followers?: number | string | null, connections?: number | string | null, verified?: boolean | null, created_at?: string | null } | null } | { ok: true, status: number }"
+      }
+    },
+    {
+      "path": "aimfox.api.accounts.getLimits",
+      "shortPath": "accounts.getLimits",
+      "description": "This GET request retrieves the interaction limits for an account: its Connect and InMail limits (the workspace default unless set for this account) and its warm-up state. When warm-up is enabled, `warmup.connect` and `warmup.inmail` are the limits currently in effect while the account ramps up; otherwise `warmup` is `{ \"enabled\": false }`. See Set Account Limits for how warm-up works.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ status?: string | null, limit?: { id?: number | string | null, connect?: number | string | null, inmail?: number | string | null, warmup?: { enabled?: boolean | null, connect?: number | string | null, inmail?: number | string | null, speed?: string | null } | null } | null } | { ok: true, status: number }"
+      }
+    },
+    {
+      "path": "aimfox.api.accounts.list",
+      "shortPath": "accounts.list",
+      "description": "This GET request retrieves all LinkedIn accounts in a specific workspace.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ status?: string | null, accounts?: { id?: number | string | null, urn?: string | null, public_identifier?: string | null, first_name?: string | null, last_name?: string | null, full_name?: string | null, email?: string | null, occupation?: string | null, picture_url?: string | null, premium?: boolean | null, first_scraped_at?: string | null, last_scraped_at?: string | null, state?: string | null, sales_navigator?: boolean | null, workspace_id?: string | null, type?: string | null, disabled?: boolean | null, license?: { account_id?: string | null, status?: string | null, lifetime?: boolean | null, expires_at?: number | string | null, source?: string | null } | null }[] | null } | { ok: true, status: number }"
+      }
+    },
+    {
+      "path": "aimfox.api.accounts.setLimits",
+      "shortPath": "accounts.setLimits",
+      "description": "This PATCH request updates the interaction limits for a specific account. Send only the fields you want to change; the response is the account's limits after the update (as in Get Account Limits). Warm-up ramps an account's limits up gradually. While `warmup.enabled` is `true`, the effective limits start at `warmup.connect` / `warmup.inmail` and rise towards the account limits by 100 every 4 weeks (`LOW`), 2 weeks (`MEDIUM`, the default) or week (`HIGH`). The ramp restarts from the starting values each time the warm-up settings are updated.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "connect",
+            "optional": true,
+            "type": "number",
+            "description": "Connection request limit, `1`-`1000`. We recommend `50`-`200`. A value equal to the workspace default is stored as \"use the default\", so it follows future changes to the default."
+          },
+          {
+            "key": "inmail",
+            "optional": true,
+            "type": "number",
+            "description": "InMail limit, `1`-`1000`. We recommend `50`-`200`. Stored as \"use the default\" when equal to the workspace default."
+          },
+          {
+            "key": "warmup",
+            "optional": true,
+            "type": "{ enabled?: boolean, connect?: number, inmail?: number, speed?: string }",
+            "description": "Warm-up settings. Sending it replaces all warm-up settings; omitted fields are reset to their defaults."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ status?: string | null, limit?: { id?: number | string | null, connect?: number | string | null, inmail?: number | string | null, warmup?: { enabled?: boolean | null, connect?: number | string | null, inmail?: number | string | null, speed?: string | null } | null } | null } | { ok: true, status: number }"
+      }
+    },
+    {
+      "path": "aimfox.api.analytics.listInteractions",
+      "shortPath": "analytics.listInteractions",
+      "description": "This POST request retrieves all interactions for a specific workspace. By default, interactions for all accounts are returned. Use the optional `account_ids` field in the request body to filter results by specific accounts. If the optional `campaign_id` query parameter is provided, interactions will be returned only for the provided campaign.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "bucket",
+            "optional": true,
+            "type": "string",
+            "description": "Grouping interval: `15 minutes`, `30 minutes`, `1 hour`, `2 hours`, `12 hours`, `1 day` or `1 week`. Defaults to `1 hour`."
+          },
+          {
+            "key": "from",
+            "optional": true,
+            "type": "string",
+            "description": "Start of the range, a Unix timestamp in milliseconds. Defaults to 24 hours ago."
+          },
+          {
+            "key": "to",
+            "optional": true,
+            "type": "string",
+            "description": "End of the range, a Unix timestamp in milliseconds. Defaults to now."
+          },
+          {
+            "key": "campaign_id",
+            "optional": true,
+            "type": "string",
+            "description": "Only interactions from this campaign."
+          },
+          {
+            "key": "account_ids",
+            "optional": true,
+            "type": "string[]",
+            "description": "Return only interactions of these accounts. Each ID must belong to the workspace. Leave it out to include all accounts."
+          },
+          {
+            "key": "splits",
+            "optional": true,
+            "type": "Record<string, string | string[]>",
+            "description": "Only count interactions of leads that took these A/B branches: `{ \"<split step id>\": \"split_a\" }`, or several branches of one step as an array (`[\"split_a\", \"split_c\"]`). With several steps a lead has to match all of them (a path through nested splits). The step ids are the keys of `splits` on each target from **Search Campaign Targets**; `split_a` is a split's first branch, `split_b` the second, and so on."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ status?: string | null, count?: number | string | null, buckets?: { timestamp?: number | string | null, sent_connections?: number | string | null, accepted_connections?: number | string | null, sent_messages?: number | string | null, sent_inmails?: number | string | null, replies?: number | string | null, views?: number | string | null, sent_likes?: number | string | null, sent_endorsements?: number | string | null }[] | null } | { ok: true, status: number }"
+      }
+    },
+    {
+      "path": "aimfox.api.analytics.listRecentLeads",
+      "shortPath": "analytics.listRecentLeads",
+      "description": "This POST request retrieves the workspace's most recent leads: campaign targets that recently became leads (for example by accepting a connection request), with the campaign and the lead's profile.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_ids",
+            "optional": true,
+            "type": "string[]",
+            "description": "Return only leads of these accounts. Each ID must belong to the workspace. Leave it out to include all of the workspace's accounts."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ status?: string | null, leads?: { timestamp?: string | null, campaign_id?: string | null, flow_id?: string | null, target_id?: string | null, target_urn?: string | null, transition?: string | null, template_id?: any | null | null, campaign_name?: string | null, owner?: string | null, target?: { id?: string | null, urn?: string | null, public_identifier?: string | null, full_name?: string | null, occupation?: string | null, picture_url?: string | null, location?: { name?: string | null, urn?: string | null } | null, education?: { school?: { name?: string | null } | null, field_of_study?: { entity?: { name?: string | null } | null } | null, degree?: { entity?: { urn?: string | null, name?: string | null } | null } | null, start_date?: { year?: number | string | null } | null, end_date?: { year?: number | string | null } | null, description?: string | null }[] | null, first_name?: string | null, industry_urn?: string | null, interests?: { name?: string | null, type?: string | null, url?: string | null, logo_url?: string | null }[] | null, languages?: { name?: string | null, proficiency?: string | null, id?: number | string | null }[] | null, last_name?: string | null, last_scraped_at?: string | null, skills?: { name?: string | null, category?: string | null }[] | null, current_experience?: { company?: { urn?: string | null, name?: string | null, universal_name?: string | null, logo_url?: string | null } | null, job_title?: string | null, employment_type?: { urn?: string | null, name?: string | null } | null, start_date?: { month?: number | string | null, year?: number | string | null } | null, location?: { name?: string | null, urn?: string | null } | null }[] | null, work_experience?: { company?: { urn?: string | null, name?: string | null, universal_name?: string | null, logo_url?: string | null } | null, job_title?: string | null, employment_type?: { urn?: string | null, name?: string | null } | null, start_date?: { month?: number | string | null, year?: number | string | null } | null, location?: { name?: string | null, urn?: string | null } | null }[] | null, certifications?: any[] | null, volunteer_experience?: any[] | null, twitter_handles?: any[] | null, phones?: any[] | null, is_lead?: boolean | null, origins?: { id?: string | null, name?: string | null }[] | null, notes?: any[] | null, labels?: any[] | null, lead_of?: string[] | null } | null }[] | null } | { ok: true, status: number }"
+      }
+    },
+    {
+      "path": "aimfox.api.blacklist.addCompanies",
+      "shortPath": "blacklist.addCompanies",
+      "description": "This POST request blacklists multiple LinkedIn companies.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "companies",
+            "optional": false,
+            "type": "({ urn?: string, name?: string, logo_url?: string, description?: string, universal_name?: string } | string)[]",
+            "description": "Companies to blacklist: LinkedIn company URLs (`https://www.linkedin.com/company/<name>/`), or company objects as described below. Do not mix the two forms. URLs that cannot be resolved are returned in `failed`."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ status?: string | null, companies?: { urn?: string | null, name?: string | null, description?: string | null, logo_url?: string | null, universal_name?: string | null }[] | null, failed?: any[] | null } | { ok: true, status: number }"
+      }
+    },
+    {
+      "path": "aimfox.api.blacklist.addProfile",
+      "shortPath": "blacklist.addProfile",
+      "description": "This POST request adds a LinkedIn profile to your workspace blacklist using their URN, preventing any further interactions or campaign operations from targeting that profile.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "urn",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ status?: string | null } | { ok: true, status: number }"
+      }
+    },
+    {
+      "path": "aimfox.api.blacklist.addProfiles",
+      "shortPath": "blacklist.addProfiles",
+      "description": "This POST request adds one or more LinkedIn profiles to your workspace blacklist using their LinkedIn URLs, preventing any further interactions or campaign operations from targeting those profiles.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "urls",
+            "optional": true,
+            "type": "string[]",
+            "description": "LinkedIn profile URLs to blacklist. Required when `urns` is not sent."
+          },
+          {
+            "key": "urns",
+            "optional": true,
+            "type": "string[]",
+            "description": "LinkedIn profile URNs to blacklist. Required when `urls` is not sent. Both can be sent together."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ status?: string | null } | { ok: true, status: number }"
+      }
+    },
+    {
+      "path": "aimfox.api.blacklist.listCompanies",
+      "shortPath": "blacklist.listCompanies",
+      "description": "This GET request retrieves one page of the LinkedIn companies blacklisted in your workspace. `page` starts at `0`; `size` defaults to `20` (maximum `1000`). `total` is the number of blacklisted companies across all pages.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": true,
+            "type": "string",
+            "description": "Page number, starting at `0`. Defaults to `0`."
+          },
+          {
+            "key": "size",
+            "optional": true,
+            "type": "string",
+            "description": "Companies per page, 1–1000. Defaults to `20`."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ status?: string | null, companies?: { urn?: string | null, name?: string | null, universal_name?: string | null, logo_url?: string | null, description?: string | null }[] | null, total?: number | string | null, page?: number | string | null, size?: number | string | null } | { ok: true, status: number }"
+      }
+    },
+    {
+      "path": "aimfox.api.blacklist.removeCompany",
+      "shortPath": "blacklist.removeCompany",
+      "description": "This DELETE request removes a LinkedIn company from your workspace blacklist using their URN. The response says whether the company was on the blacklist when the request arrived: `was_blacklisted` is `false` when it wasn't, which often means a mistyped URN. The request succeeds either way, and nothing is removed in that case. `removed` repeats the URN you sent.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "company_urn",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ status?: string | null, removed?: string | null, was_blacklisted?: boolean | null } | { ok: true, status: number }"
+      }
+    },
+    {
+      "path": "aimfox.api.blacklist.removeProfile",
+      "shortPath": "blacklist.removeProfile",
+      "description": "This DELETE request removes a LinkedIn profile from your workspace blacklist using their URN. The response says whether the profile was on the blacklist when the request arrived: `was_blacklisted` is `false` when it wasn't, which often means a mistyped URN. The request succeeds either way, and nothing is removed in that case.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "urn",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ status?: string | null, was_blacklisted?: boolean | null } | { ok: true, status: number }"
+      }
+    },
+    {
+      "path": "aimfox.api.blacklist.searchProfiles",
+      "shortPath": "blacklist.searchProfiles",
+      "description": "This POST request searches the LinkedIn profiles blacklisted in your workspace and returns one page of results. All body fields are optional filters; send an empty body (`{}`) to list every blacklisted profile. `page` starts at `0` and `size` defaults to `10`. `total` is the number of matching profiles across all pages, and `facets` holds the counts behind each filter for the current search.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": true,
+            "type": "string",
+            "description": "Page number, starting at `0`. Defaults to `0`."
+          },
+          {
+            "key": "size",
+            "optional": true,
+            "type": "string",
+            "description": "Profiles per page. Defaults to `10`."
+          },
+          {
+            "key": "keyword",
+            "optional": true,
+            "type": "string",
+            "description": "Free-text search over the blacklisted profiles. Default `\"\"`."
+          },
+          {
+            "key": "locations",
+            "optional": true,
+            "type": "string[]",
+            "description": "Match profiles in any of these locations, using the values from `facets`. An empty array means no filter."
+          },
+          {
+            "key": "current_companies",
+            "optional": true,
+            "type": "string[]",
+            "description": "Match profiles currently working at any of these companies, using the values from `facets`."
+          },
+          {
+            "key": "past_companies",
+            "optional": true,
+            "type": "string[]",
+            "description": "Match profiles who previously worked at any of these companies, using the values from `facets`."
+          },
+          {
+            "key": "schools",
+            "optional": true,
+            "type": "string[]",
+            "description": "Match profiles who attended any of these schools, using the values from `facets`."
+          },
+          {
+            "key": "languages",
+            "optional": true,
+            "type": "string[]",
+            "description": "Match profiles who speak any of these languages, using the values from `facets`."
+          },
+          {
+            "key": "premium",
+            "optional": true,
+            "type": "boolean",
+            "description": "`true` returns only LinkedIn Premium members, `false` only non-Premium members. Leave it out to return both."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ status?: string | null, profiles?: { id?: string | null, full_name?: string | null, public_identifier?: string | null, picture_url?: string | null, occupation?: string | null, urn?: string | null, location?: { name?: string | null, urn?: string | null } | null }[] | null, total?: number | string | null, facets?: {} | null, page?: number | string | null, size?: number | string | null } | { ok: true, status: number }"
+      }
+    },
+    {
+      "path": "aimfox.api.campaigns.addAccount",
+      "shortPath": "campaigns.addAccount",
+      "description": "This POST request adds one of your workspace's LinkedIn accounts to a campaign, so it starts sending for it alongside the campaign's other accounts. The campaign's accounts are its `account_ids` in Get Campaign. A drip campaign has exactly one account, so you can't add another (`400 CannotAddDrip`). Archived campaigns can't be changed (`400 CampaignArchived`).",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "campaign_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "account_id",
+            "optional": false,
+            "type": "number",
+            "description": "The LinkedIn account to add. It must belong to your workspace."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ status?: string | null } | { ok: true, status: number }"
+      }
+    },
+    {
+      "path": "aimfox.api.campaigns.addTargets",
+      "shortPath": "campaigns.addTargets",
+      "description": "This POST request adds one or more LinkedIn profiles as targets to an Aimfox campaign, each with its own custom variables. `type` (required) selects how each profile is identified: `profile_url`, `public_identifier` or `urn`. Every entry in `profiles` needs that field plus `custom_variables` (use `{}` when there are none). To add a single profile, send a `profiles` array with one entry. Newly added profiles are returned in `profiles`. Profiles that were already in the campaign's list are returned in `already_in_list`, as you sent them. Profiles that could not be parsed or added are returned in `failed`. The request still succeeds in every case. Targets are added to the campaign's list. They appear there as manually added leads (not tied to any source), count toward the list's lead total, and are enrolled into the campaign on its next sync, so they may not show as campaign targets immediately. Their custom variables are saved on the list. Blacklisted profiles are still added to the list, flagged as blacklisted, and are not contacted. A profile that is already in the list is not added again and keeps its place in the campaign, but the custom variables you send for it are saved: they are merged into the ones it already has, and a variable with the same name is overwritten. - Applicable campaign states: `ACTIVE`, `PAUSED`, `DONE`, `CREATED`.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "campaign_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "string",
+            "description": "How each profile is identified: `profile_url`, `public_identifier` or `urn`."
+          },
+          {
+            "key": "profiles",
+            "optional": false,
+            "type": "{ profile_url?: string, custom_variables: Record<string, string>, public_identifier?: string, urn?: string }[]",
+            "description": "Profiles to add, at least one."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ status?: string | null, profiles?: { id?: string | null, full_name?: string | null, public_identifier?: string | null, picture_url?: string | null, occupation?: string | null, urn?: string | null, headless?: boolean | null, location?: { name?: string | null, urn?: string | null } | null, custom_variables?: { first name?: string | null, last name?: string | null } | null }[] | null, already_in_list?: { profile_url?: string | null, custom_variables?: { favorite topic?: string | null } | null }[] | null, failed?: { profile_url?: string | null, custom_variables?: {} | null }[] | null } | { ok: true, status: number }"
+      }
+    },
+    {
+      "path": "aimfox.api.campaigns.create",
+      "shortPath": "campaigns.create",
+      "description": "This POST request creates a new Aimfox campaign in the `INIT` state. A campaign's targets come from a list. Pass `list_id` to run the campaign on an existing list; leave it out and a new, empty list named `<campaign name> (list)` is created for the campaign. To add targets afterwards, use Add Targets to Campaign, or fill the campaign's list with Create List Source. Note that this request only creates the campaign itself — the schedule and the campaign's flow need to be configured separately through the Aimfox dashboard.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "Campaign name. Must not be empty; at most 255 characters. Spaces at the start and end are removed, and a name of only spaces or invisible characters (such as a zero-width space) is rejected like an empty one."
+          },
+          {
+            "key": "account_ids",
+            "optional": false,
+            "type": "string[]",
+            "description": "IDs of the LinkedIn accounts that run the campaign. Targets are spread across them. An ID that isn't an account of your workspace returns `400` `account_id does not belong to workspace`, and no campaign is created."
+          },
+          {
+            "key": "outreach_type",
+            "optional": true,
+            "type": "string",
+            "description": "*Ignored.* Was how the campaign engages its targets — see below."
+          },
+          {
+            "key": "list_id",
+            "optional": true,
+            "type": "string",
+            "description": "ID of an existing list the campaign runs on. Omit it to create a new, empty list named `<campaign name> (list)`. A `list_id` that isn't a list of your workspace, or a list that was deleted, returns `404` `ListNotFound`."
+          },
+          {
+            "key": "inmail_optimization",
+            "optional": true,
+            "type": "boolean",
+            "description": "*Ignored.* Was: send InMails in the most credit-efficient way. Set this up in the campaign's flow instead."
+          },
+          {
+            "key": "no_pfp",
+            "optional": true,
+            "type": "boolean",
+            "description": "*Ignored.* Was: exclude targets that don't have a profile picture. Set this up in the campaign's flow instead (a profile picture filter)."
+          },
+          {
+            "key": "exclude_active_targets",
+            "optional": true,
+            "type": "boolean",
+            "description": "Exclude profiles currently being targeted by another active campaign. Defaults to `true`."
+          },
+          {
+            "key": "exclude_previous_targets",
+            "optional": true,
+            "type": "boolean",
+            "description": "Exclude profiles you've already targeted in previous campaigns. Defaults to `true`."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ status?: string | null, campaign?: { id?: string | null, list_id?: string | null, state?: string | null, completed?: boolean | null, schedule?: { timezone?: { name?: any | null | null, offset?: any | null | null } | null, sunday?: { intervals?: { start?: number | string | null, end?: number | string | null }[] | null } | null, monday?: { intervals?: { start?: number | string | null, end?: number | string | null }[] | null } | null, tuesday?: { intervals?: { start?: number | string | null, end?: number | string | null }[] | null } | null, wednesday?: { intervals?: { start?: number | string | null, end?: number | string | null }[] | null } | null, thursday?: { intervals?: { start?: number | string | null, end?: number | string | null }[] | null } | null, friday?: { intervals?: { start?: number | string | null, end?: number | string | null }[] | null } | null, saturday?: { intervals?: { start?: number | string | null, end?: number | string | null }[] | null } | null } | null, name?: string | null, outreach_type?: any | null | null, inmail_optimization?: any | null | null, created_at?: string | null, completion?: number | string | null, owners?: string[] | null, template_variables?: { custom?: any[] | null, source?: any[] | null } | null, autolabel_ids?: any | null | null, start_date?: any | null | null, labels?: any[] | null, no_pfp?: any | null | null, exclude_active_targets?: boolean | null, exclude_previous_targets?: boolean | null, uses_connection_note?: any | null | null } | null } | { ok: true, status: number }"
+      }
+    },
+    {
+      "path": "aimfox.api.campaigns.delete",
+      "shortPath": "campaigns.delete",
+      "description": "This DELETE request deletes a campaign from your workspace and cancels all of its targets. It can't be undone through the API; the campaign's list is kept. To stop a campaign but keep it, set its `state` to `ARCHIVED` with Update Campaign instead.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "campaign_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ status?: string | null } | { ok: true, status: number }"
+      }
+    },
+    {
+      "path": "aimfox.api.campaigns.deleteTargets",
+      "shortPath": "campaigns.deleteTargets",
+      "description": "This POST request removes targets from an Aimfox campaign, either by an explicit list of URNs or by filter. Send either `urns` (at least one) or filters: ``` { \"states\": [\"init\"], \"owner\": \"\", \"keyword\": \"\" } ``` When filtering, at least one of `states`, `owner`, `cancel_transitions` or `keyword` is required — an empty filter is rejected so a request can't remove every target by accident.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "campaign_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "urns",
+            "optional": true,
+            "type": "string[]",
+            "description": "URNs of the targets to remove, at least one. When sent, the filter fields below are ignored."
+          },
+          {
+            "key": "states",
+            "optional": true,
+            "type": "string[]",
+            "description": "Target states to match, as in each target's `state` (for example `init`, `done` or `cancelled`)."
+          },
+          {
+            "key": "owner",
+            "optional": true,
+            "type": "string",
+            "description": "ID of the sending account the target is assigned to, or `NO_OWNER` for targets with no account yet. An empty string doesn't filter."
+          },
+          {
+            "key": "cancel_transitions",
+            "optional": true,
+            "type": "string[]",
+            "description": "Cancel reasons to match, as in each target's `cancel_transition`. Only cancelled targets match; `UNKNOWN` matches cancellations with no recorded reason."
+          },
+          {
+            "key": "keyword",
+            "optional": true,
+            "type": "string",
+            "description": "Case-insensitive match on the target's full name or occupation. Default `\"\"` (no filter)."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ status?: string | null, cancelled?: string[] | null } | { ok: true, status: number }"
+      }
+    },
+    {
+      "path": "aimfox.api.campaigns.exportTargets",
+      "shortPath": "campaigns.exportTargets",
+      "description": "Export campaign targets as CSV. The plugin fetches the result file immediately and returns its contents.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "campaign_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "states",
+            "optional": true,
+            "type": "string[]",
+            "description": "Target states to match, as in each target's `state` (for example `init`, `done` or `cancelled`)."
+          },
+          {
+            "key": "keyword",
+            "optional": true,
+            "type": "string",
+            "description": "Case-insensitive match on the target's full name or occupation. Default `\"\"` (no filter)."
+          },
+          {
+            "key": "urns",
+            "optional": true,
+            "type": "string[]",
+            "description": "URNs of the targets to export, at least one. When sent, the filter fields below are ignored."
+          },
+          {
+            "key": "owner",
+            "optional": true,
+            "type": "string",
+            "description": "ID of the sending account the target is assigned to, or `NO_OWNER` for targets with no account yet. An empty string doesn't filter."
+          },
+          {
+            "key": "cancel_transitions",
+            "optional": true,
+            "type": "string[]",
+            "description": "Cancel reasons to match, as in each target's `cancel_transition`. Only cancelled targets match; `UNKNOWN` matches cancellations with no recorded reason."
+          },
+          {
+            "key": "locations",
+            "optional": true,
+            "type": "string[]",
+            "description": "Location URNs, as in `facets.locations` of **Search Campaign Targets**. `NO_LOCATION` matches targets without a location."
+          },
+          {
+            "key": "current_companies",
+            "optional": true,
+            "type": "string[]",
+            "description": "Company URNs of the target's current positions."
+          },
+          {
+            "key": "past_companies",
+            "optional": true,
+            "type": "string[]",
+            "description": "Company URNs of the target's past positions."
+          },
+          {
+            "key": "schools",
+            "optional": true,
+            "type": "string[]",
+            "description": "School names. `NO_SCHOOL` matches targets without education."
+          },
+          {
+            "key": "languages",
+            "optional": true,
+            "type": "string[]",
+            "description": "Language names. `NO_LANGUAGE` matches targets without languages."
+          },
+          {
+            "key": "premium",
+            "optional": true,
+            "type": "boolean",
+            "description": "`true` matches only Premium profiles, `false` only non-Premium ones. Leave it out to match both."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contentBase64",
+            "optional": true,
+            "type": "string",
+            "description": "The file, base64-encoded. Missing when the file came back as text or contentOmitted is set."
+          },
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string",
+            "description": "The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8."
+          },
+          {
+            "key": "contentType",
+            "optional": false,
+            "type": "string",
+            "description": "Media type of the file, for example application/pdf."
+          },
+          {
+            "key": "byteLength",
+            "optional": false,
+            "type": "number",
+            "description": "Size of the file in bytes."
+          },
+          {
+            "key": "filename",
+            "optional": true,
+            "type": "string",
+            "description": "The file name, when known."
+          },
+          {
+            "key": "contentOmitted",
+            "optional": true,
+            "type": "not_requested | over_limit",
+            "description": "Set when the content was left out: the caller did not ask for it, or the file was over the limit."
+          },
+          {
+            "key": "fileId",
+            "optional": true,
+            "type": "string",
+            "description": "Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text."
+          }
+        ]
+      }
+    },
+    {
+      "path": "aimfox.api.campaigns.get",
+      "shortPath": "campaigns.get",
+      "description": "This GET request retrieves detailed information about a specific campaign, including its attributes, current status, and associated data. `created_at` is a Unix timestamp in milliseconds, and `autolabel_ids` and `autolabels` are empty lists when the campaign has no auto-labels.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "campaign_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ status?: string | null, campaign?: { id?: string | null, list_id?: string | null, state?: string | null, completed?: boolean | null, schedule?: { timezone?: { name?: any | null | null, offset?: any | null | null } | null, sunday?: { intervals?: { start?: number | string | null, end?: number | string | null }[] | null } | null, monday?: { intervals?: { start?: number | string | null, end?: number | string | null }[] | null } | null, tuesday?: { intervals?: { start?: number | string | null, end?: number | string | null }[] | null } | null, wednesday?: { intervals?: { start?: number | string | null, end?: number | string | null }[] | null } | null, thursday?: { intervals?: { start?: number | string | null, end?: number | string | null }[] | null } | null, friday?: { intervals?: { start?: number | string | null, end?: number | string | null }[] | null } | null, saturday?: { intervals?: { start?: number | string | null, end?: number | string | null }[] | null } | null } | null, name?: string | null, outreach_type?: string | null, inmail_optimization?: boolean | null, created_at?: number | string | null, completion?: number | string | null, owners?: string[] | null, template_variables?: { custom?: { name?: string | null, value?: string | null }[] | null, source?: any[] | null } | null, autolabel_ids?: any[] | null, autolabels?: any[] | null, start_date?: any | null | null, labels?: any[] | null, no_pfp?: boolean | null, exclude_active_targets?: boolean | null, exclude_previous_targets?: boolean | null, uses_connection_note?: boolean | null } | null } | { ok: true, status: number }"
+      }
+    },
+    {
+      "path": "aimfox.api.campaigns.getMetrics",
+      "shortPath": "campaigns.getMetrics",
+      "description": "This POST request retrieves the interaction metrics for a specific campaign.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "campaign_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "account_ids",
+            "optional": true,
+            "type": "string[]",
+            "description": "IDs of LinkedIn accounts in your workspace to count activity for. Defaults to all of the workspace's accounts. An ID from another workspace returns `400`."
+          },
+          {
+            "key": "splits",
+            "optional": true,
+            "type": "Record<string, string | string[]>",
+            "description": "Only count activity of leads that took these A/B branches: `{ \"<split step id>\": \"split_a\" }`, or several branches of one step as an array (`[\"split_a\", \"split_c\"]`). With several steps a lead has to match all of them (a path through nested splits). The step ids are the keys of `splits` on each target from **Search Campaign Targets**; `split_a` is a split's first branch, `split_b` the second, and so on."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ status?: string | null, metrics?: { sent_connections?: number | string | null, accepted_connections?: number | string | null, sent_messages?: number | string | null, replies?: number | string | null, inmail_replies?: number | string | null, sent_inmails?: number | string | null, sent_endorsements?: number | string | null, views?: number | string | null, sent_likes?: number | string | null } | null } | { ok: true, status: number }"
+      }
+    },
+    {
+      "path": "aimfox.api.campaigns.getTargetVariables",
+      "shortPath": "campaigns.getTargetVariables",
+      "description": "This GET request retrieves all custom variables associated with a specific target within an Aimfox campaign.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "campaign_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "urn",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ status?: string | null, custom_variable_keys?: string[] | null, custom_variables?: { target_urn?: string | null, variables?: Record<string, string | null> | null } | null } | { ok: true, status: number }"
+      }
+    },
+    {
+      "path": "aimfox.api.campaigns.list",
+      "shortPath": "campaigns.list",
+      "description": "This POST request retrieves all campaigns in your workspace, including each campaign's details and current status. `created_at` is a Unix timestamp in milliseconds. All query parameters are optional — if omitted, all campaigns are returned. - outreach_type — *Ignored.* This filter no longer filters: every campaign is returned whatever value you send.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "outreach_type",
+            "optional": true,
+            "type": "string",
+            "description": "Ignored — no longer filters (flow builder)."
+          },
+          {
+            "key": "account_ids",
+            "optional": true,
+            "type": "string[]",
+            "description": "IDs of LinkedIn accounts in your workspace. Narrows each campaign's `owners` to these accounts; the campaigns themselves aren't filtered. Defaults to all of the workspace's accounts. An ID from another workspace returns `400`."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ status?: string | null, campaigns?: { id?: string | null, list_id?: string | null, name?: string | null, state?: string | null, completed?: boolean | null, created_at?: number | string | null, outreach_type?: any | null | null, owners?: string[] | null, start_date?: any | null | null, uses_connection_note?: any | null | null, labels?: any[] | null }[] | null } | { ok: true, status: number }"
+      }
+    },
+    {
+      "path": "aimfox.api.campaigns.listCancelledTargets",
+      "shortPath": "campaigns.listCancelledTargets",
+      "description": "This GET request lists the targets that were cancelled in a campaign and why, oldest first. Each target has the `transition` that cancelled it, for example `manual_cancel`, `removed` (the lead was removed from the campaign's list), `blacklisted` (the lead was blacklisted, at any step of the flow), `doesnt_match_filters`, `missing_variables`, `message_too_long`, `already_connected` or `blocked`. `timestamp` is in milliseconds. `metadata` adds detail for some transitions (the missing variables, or why the target didn't match the filters) and is `null` otherwise.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "campaign_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ status?: string | null, targets?: ({ timestamp?: number | string | null, target_id?: string | null, target_urn?: string | null, metadata?: { variables?: string[] | null } | null, transition?: string | null } | { timestamp?: number | string | null, target_id?: string | null, target_urn?: string | null, metadata?: any | null | null, transition?: string | null })[] | null } | { ok: true, status: number }"
+      }
+    },
+    {
+      "path": "aimfox.api.campaigns.listCustomVariables",
+      "shortPath": "campaigns.listCustomVariables",
+      "description": "This GET request retrieves all custom variables associated with a specific campaign.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "campaign_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ status?: string | null, custom_variable_keys?: string[] | null, custom_variables?: { target_urn?: string | null, variables?: { FIRST_NAME?: string | null, FULL_NAME?: string | null, LAST_NAME?: string | null, GENERATED_MESSAGE?: string | null } | null }[] | null } | { ok: true, status: number }"
+      }
+    },
+    {
+      "path": "aimfox.api.campaigns.removeAccount",
+      "shortPath": "campaigns.removeAccount",
+      "description": "This DELETE request takes a LinkedIn account off a campaign, so it stops sending for it. The campaign's other accounts keep running. Every target the account was working on in this campaign is then cancelled in the background, wherever it was in the flow. Leads on the campaign's list that hadn't started yet are picked up by the remaining accounts as usual. The campaign's accounts are its `account_ids` in Get Campaign. The route doesn't stop you from removing the last one; a campaign with no accounts sends nothing until you add one with Add Account to Campaign. Archived campaigns can't be changed (`400 CampaignArchived`).",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "campaign_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "account_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ status?: string | null } | { ok: true, status: number }"
+      }
+    },
+    {
+      "path": "aimfox.api.campaigns.removeTarget",
+      "shortPath": "campaigns.removeTarget",
+      "description": "This DELETE request removes a specific target from an Aimfox campaign using their Public Identifier. The Public Identifier can be extracted from the profile's LinkedIn URL: `https://www.linkedin.com/in/ognjen-bjeletic-bb1869208/` → `ognjen-bjeletic-bb1869208` To remove targets by URN, or several at once, use Delete Campaign Targets (`POST /campaigns/:campaign_id/targets:delete`).",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "campaign_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "public_identifier",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ status?: string | null, profile?: string | null } | { ok: true, status: number }"
+      }
+    },
+    {
+      "path": "aimfox.api.campaigns.searchTargets",
+      "shortPath": "campaigns.searchTargets",
+      "description": "This POST request searches the targets of an Aimfox campaign and returns a page of matching targets together with facet counts. All body fields are optional; send an empty body (`{}`) to list every target. An empty array doesn't filter. `page` starts at `0` and `size` defaults to `20` (maximum `100`).",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "campaign_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "string",
+            "description": "Page number, starting at `0`. Defaults to `0`."
+          },
+          {
+            "key": "size",
+            "optional": true,
+            "type": "string",
+            "description": "Targets per page, 1–100. Defaults to `20`."
+          },
+          {
+            "key": "states",
+            "optional": true,
+            "type": "string[]",
+            "description": "Target states to match, as in each target's `state` (for example `init`, `done` or `cancelled`)."
+          },
+          {
+            "key": "keyword",
+            "optional": true,
+            "type": "string",
+            "description": "Case-insensitive match on the target's full name or occupation. Default `\"\"` (no filter)."
+          },
+          {
+            "key": "locations",
+            "optional": true,
+            "type": "string[]",
+            "description": "Location URNs, as in `facets.locations` of the response. `NO_LOCATION` matches targets without a location."
+          },
+          {
+            "key": "current_companies",
+            "optional": true,
+            "type": "string[]",
+            "description": "Company URNs of the target's current positions."
+          },
+          {
+            "key": "past_companies",
+            "optional": true,
+            "type": "string[]",
+            "description": "Company URNs of the target's past positions."
+          },
+          {
+            "key": "schools",
+            "optional": true,
+            "type": "string[]",
+            "description": "School names. `NO_SCHOOL` matches targets without education."
+          },
+          {
+            "key": "languages",
+            "optional": true,
+            "type": "string[]",
+            "description": "Language names. `NO_LANGUAGE` matches targets without languages."
+          },
+          {
+            "key": "premium",
+            "optional": true,
+            "type": "boolean",
+            "description": "`true` matches only Premium profiles, `false` only non-Premium ones. Leave it out to match both."
+          },
+          {
+            "key": "owner",
+            "optional": true,
+            "type": "string",
+            "description": "ID of the sending account the target is assigned to, or `NO_OWNER` for targets with no account yet. An empty string doesn't filter."
+          },
+          {
+            "key": "cancel_transitions",
+            "optional": true,
+            "type": "string[]",
+            "description": "Cancel reasons to match, as in each target's `cancel_transition`. Only cancelled targets match; `UNKNOWN` matches cancellations with no recorded reason."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ status?: string | null, targets?: { id?: string | null, full_name?: string | null, public_identifier?: string | null, picture_url?: string | null, occupation?: string | null, urn?: string | null, headless?: boolean | null, location?: { name?: string | null, urn?: string | null } | null, state?: string | null, owner?: any | null | null, flow_version_id?: string | null, splits?: Record<string, string> | null, company?: string | null, premium?: boolean | null, custom_variables?: {} | null, source_variables?: {} | null }[] | null, custom_variable_keys?: any[] | null, total?: number | string | null, page?: number | string | null, size?: number | string | null, facets?: {} | null } | { ok: true, status: number }"
+      }
+    },
+    {
+      "path": "aimfox.api.campaigns.setTargetVariables",
+      "shortPath": "campaigns.setTargetVariables",
+      "description": "This POST request adds custom variables to a specific target within an Aimfox campaign.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "campaign_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "custom_variables",
+            "optional": false,
+            "type": "{ target_urn: string, variables: Record<string, string> }[]",
+            "description": "One entry per target."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ status?: string | null, response?: { custom_variable_keys?: string[] | null, custom_variables?: { target_urn?: string | null, variables?: { CUSTOM_MESSAGE?: string | null } | null } | null }[] | null } | { ok: true, status: number }"
+      }
+    },
+    {
+      "path": "aimfox.api.campaigns.update",
+      "shortPath": "campaigns.update",
+      "description": "This PATCH request updates a campaign's settings or changes its state. Send only the fields you want to change; the response is the updated campaign (as in Get Campaign). Its `created_at` is a Unix timestamp in milliseconds, and `autolabel_ids` and `autolabels` are empty lists when the campaign has no auto-labels.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "campaign_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string",
+            "description": "Campaign name. Must not be empty; at most 255 characters. Spaces at the start and end are removed, and a name of only spaces or invisible characters (such as a zero-width space) is rejected like an empty one."
+          },
+          {
+            "key": "state",
+            "optional": true,
+            "type": "ACTIVE | PAUSED | STOP_ENROLLING | ARCHIVED",
+            "description": "New state: `ACTIVE`, `PAUSED`, `STOP_ENROLLING` or `ARCHIVED`. See the state changes below."
+          },
+          {
+            "key": "exclude_active_targets",
+            "optional": true,
+            "type": "boolean",
+            "description": "Exclude profiles currently being targeted by another active campaign."
+          },
+          {
+            "key": "exclude_previous_targets",
+            "optional": true,
+            "type": "boolean",
+            "description": "Exclude profiles you've already targeted in previous campaigns."
+          },
+          {
+            "key": "autolabel_ids",
+            "optional": true,
+            "type": "string[]",
+            "description": "IDs of workspace labels added to a lead when the target accepts the connection request or replies. Replaces the current list."
+          },
+          {
+            "key": "inmail_optimization",
+            "optional": true,
+            "type": "boolean",
+            "description": "*Ignored* — no longer has any effect."
+          },
+          {
+            "key": "no_pfp",
+            "optional": true,
+            "type": "boolean",
+            "description": "*Ignored* — no longer has any effect."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ status?: string | null, campaign?: { id?: string | null, list_id?: string | null, state?: string | null, completed?: boolean | null, schedule?: { timezone?: { name?: any | null | null, offset?: any | null | null } | null, sunday?: { intervals?: { start?: number | string | null, end?: number | string | null }[] | null } | null, monday?: { intervals?: { start?: number | string | null, end?: number | string | null }[] | null } | null, tuesday?: { intervals?: { start?: number | string | null, end?: number | string | null }[] | null } | null, wednesday?: { intervals?: { start?: number | string | null, end?: number | string | null }[] | null } | null, thursday?: { intervals?: { start?: number | string | null, end?: number | string | null }[] | null } | null, friday?: { intervals?: { start?: number | string | null, end?: number | string | null }[] | null } | null, saturday?: { intervals?: { start?: number | string | null, end?: number | string | null }[] | null } | null } | null, name?: string | null, outreach_type?: string | null, inmail_optimization?: boolean | null, created_at?: number | string | null, completion?: number | string | null, owners?: string[] | null, template_variables?: { custom?: { name?: string | null, value?: string | null }[] | null, source?: any[] | null } | null, autolabel_ids?: any[] | null, autolabels?: any[] | null, start_date?: any | null | null, labels?: any[] | null, no_pfp?: boolean | null, exclude_active_targets?: boolean | null, exclude_previous_targets?: boolean | null, uses_connection_note?: boolean | null } | null } | { ok: true, status: number }"
+      }
+    },
+    {
+      "path": "aimfox.api.labels.create",
+      "shortPath": "labels.create",
+      "description": "This POST request adds a new label to your workspace.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "Label name, up to 255 characters. Must be unique in the workspace. Spaces at the start and end are removed, and a name of only spaces or invisible characters (such as a zero-width space) is rejected like an empty one."
+          },
+          {
+            "key": "color",
+            "optional": false,
+            "type": "string",
+            "description": "Label color. Allowed values: `quaternary`, `secondary`, `danger`, `yellow`, `info`, `success`, `orange`, `magenta`."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ status?: string | null, label?: { id?: string | null, agency_id?: string | null, name?: string | null, color?: string | null } | null } | { ok: true, status: number }"
+      }
+    },
+    {
+      "path": "aimfox.api.labels.delete",
+      "shortPath": "labels.delete",
+      "description": "This DELETE request removes a specific label from your workspace.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "label_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ status?: string | null } | { ok: true, status: number }"
+      }
+    },
+    {
+      "path": "aimfox.api.labels.list",
+      "shortPath": "labels.list",
+      "description": "This GET request retrieves all labels associated with your workspace.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ status?: string | null, labels?: { id?: string | null, agency_id?: string | null, name?: string | null, color?: string | null, count?: number | string | null }[] | null } | { ok: true, status: number }"
+      }
+    },
+    {
+      "path": "aimfox.api.labels.update",
+      "shortPath": "labels.update",
+      "description": "This PATCH request updates an existing label in your workspace.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "label_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string",
+            "description": "New label name, up to 255 characters. Must be unique in the workspace. Spaces at the start and end are removed, and a name of only spaces or invisible characters (such as a zero-width space) is rejected like an empty one."
+          },
+          {
+            "key": "color",
+            "optional": true,
+            "type": "string",
+            "description": "New label color. Allowed values: `quaternary`, `secondary`, `danger`, `yellow`, `info`, `success`, `orange`, `magenta`."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ status?: string | null, label?: { id?: string | null, agency_id?: string | null, name?: string | null, color?: string | null } | null } | { ok: true, status: number }"
+      }
+    },
+    {
+      "path": "aimfox.api.leads.addLabel",
+      "shortPath": "leads.addLabel",
+      "description": "This POST request adds a label to a specific lead.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "lead_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "label_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "account_ids",
+            "optional": true,
+            "type": "string[]",
+            "description": "IDs of the workspace's LinkedIn accounts the lead must belong to; the request fails with `NotLeadError` if the lead belongs to none of them. Each ID must belong to the workspace; leave it out to include all of the workspace's accounts."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ status?: string | null } | { ok: true, status: number }"
+      }
+    },
+    {
+      "path": "aimfox.api.leads.count",
+      "shortPath": "leads.count",
+      "description": "This POST request retrieves the total count of leads matching the provided filters.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "keywords",
+            "optional": true,
+            "type": "string",
+            "description": "Matches leads whose full name, occupation or email starts with this phrase. An empty string applies no filter."
+          },
+          {
+            "key": "locations",
+            "optional": true,
+            "type": "string[]",
+            "description": "Location URNs. Matches leads in any of the listed locations."
+          },
+          {
+            "key": "lead_of",
+            "optional": true,
+            "type": "string[]",
+            "description": "LinkedIn account IDs. Matches leads of any of the listed accounts."
+          },
+          {
+            "key": "account_ids",
+            "optional": true,
+            "type": "string[]",
+            "description": "IDs of the workspace's LinkedIn accounts whose leads are searched. Each ID must belong to the workspace; leave it out to search all of the workspace's accounts."
+          },
+          {
+            "key": "origins",
+            "optional": true,
+            "type": "string[]",
+            "description": "Lead origin IDs, such as a campaign ID or `PROFILE_CONNECTIONS`. Matches leads with any of them."
+          },
+          {
+            "key": "current_companies",
+            "optional": true,
+            "type": "string[]",
+            "description": "Company URNs. Matches leads currently at every listed company."
+          },
+          {
+            "key": "past_companies",
+            "optional": true,
+            "type": "string[]",
+            "description": "Company URNs. Matches leads previously at every listed company."
+          },
+          {
+            "key": "labels",
+            "optional": true,
+            "type": "string[]",
+            "description": "Label IDs. Matches leads with any of the listed labels; `NO_LABEL` matches leads without a label."
+          },
+          {
+            "key": "interests",
+            "optional": true,
+            "type": "string[]",
+            "description": "Interest names. Matches leads with every listed interest."
+          },
+          {
+            "key": "skills",
+            "optional": true,
+            "type": "string[]",
+            "description": "Skill names. Matches leads with every listed skill."
+          },
+          {
+            "key": "education",
+            "optional": true,
+            "type": "string[]",
+            "description": "School names. Matches leads who attended every listed school."
+          },
+          {
+            "key": "languages",
+            "optional": true,
+            "type": "string[]",
+            "description": "Language names. Matches leads with every listed language."
+          },
+          {
+            "key": "favorite",
+            "optional": true,
+            "type": "boolean",
+            "description": "`true` returns only favorite leads; `false` excludes them."
+          },
+          {
+            "key": "replied",
+            "optional": true,
+            "type": "boolean",
+            "description": "`true` returns only leads who replied; `false` excludes them."
+          },
+          {
+            "key": "premium",
+            "optional": true,
+            "type": "boolean",
+            "description": "`true` returns only LinkedIn Premium leads; `false` applies no filter."
+          },
+          {
+            "key": "connections",
+            "optional": true,
+            "type": "string[]",
+            "description": "Connection-count ranges; matches any of them. Allowed values: `0-500`, `500-1000`, `1000-5000`, `5000-10000`, `10000+`, `UNKNOWN`."
+          },
+          {
+            "key": "followers",
+            "optional": true,
+            "type": "string[]",
+            "description": "Follower-count ranges; matches any of them. Same allowed values as `connections`."
+          },
+          {
+            "key": "order",
+            "optional": true,
+            "type": "string",
+            "description": "Accepted for parity with **Search Leads**; it does not change the count."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ status?: string | null, total_leads?: number | string | null, sync?: boolean | null, accounts_sync?: { 885983605?: boolean | null, 1222885447?: boolean | null } | null } | { ok: true, status: number }"
+      }
+    },
+    {
+      "path": "aimfox.api.leads.createNote",
+      "shortPath": "leads.createNote",
+      "description": "This POST request adds a note to a specific lead. `lead_id` must be a lead of the workspace; any other ID returns `400` `NotLeadError`, the same as the label routes.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "lead_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "text",
+            "optional": false,
+            "type": "string",
+            "description": "Note text. Must contain at least one visible character: text made only of spaces or invisible characters, such as a zero-width space, returns `422` like an empty text. It is saved as typed, spaces and line breaks included."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ status?: string | null, note?: { id?: string | null, text?: string | null, created_at?: string | null } | null } | { ok: true, status: number }"
+      }
+    },
+    {
+      "path": "aimfox.api.leads.deleteNote",
+      "shortPath": "leads.deleteNote",
+      "description": "This DELETE request removes a specific note from a lead. `lead_id` must be a lead of the workspace; any other ID returns `400` `NotLeadError`, the same as the label routes.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "lead_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "note_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ status?: string | null } | { ok: true, status: number }"
+      }
+    },
+    {
+      "path": "aimfox.api.leads.get",
+      "shortPath": "leads.get",
+      "description": "This POST request retrieves all data associated with a specific lead. Why is reading a lead a POST? The optional `account_ids` filter is a list of the workspace's LinkedIn accounts, which can grow too long for a query string, so it travels in the request body — and a request with a body is a POST. Nothing is created or changed. Send an empty body (`{}`) to include all of the workspace's accounts.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "lead_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "account_ids",
+            "optional": true,
+            "type": "string[]",
+            "description": "IDs of the workspace's LinkedIn accounts whose data is included for the lead. Each ID must belong to the workspace; leave it out to include all of the workspace's accounts."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ status?: string | null, lead?: { id?: string | null, urn?: string | null, public_identifier?: string | null, first_name?: string | null, last_name?: string | null, full_name?: string | null, industry_urn?: string | null, occupation?: string | null, picture_url?: string | null, location?: { name?: string | null, urn?: string | null } | null, work_experience?: { company?: { urn?: string | null, name?: string | null, universal_name?: string | null, logo_url?: string | null } | null, job_title?: string | null, employment_type?: { urn?: string | null, name?: string | null } | null, start_date?: { month?: number | string | null, year?: number | string | null } | null }[] | null, education?: { school?: { name?: string | null, urn?: string | null, logo_url?: string | null } | null, field_of_study?: { entity?: { urn?: string | null, name?: string | null } | null } | null, degree?: { entity?: { urn?: string | null, name?: string | null } | null } | null }[] | null, interests?: { name?: string | null, type?: string | null, url?: string | null, logo_url?: string | null }[] | null, first_scraped_at?: string | null, last_scraped_at?: string | null, premium?: boolean | null, email?: string | null, current_experience?: { company?: { urn?: string | null, name?: string | null, universal_name?: string | null, logo_url?: string | null } | null, job_title?: string | null, employment_type?: { urn?: string | null, name?: string | null } | null, start_date?: { month?: number | string | null, year?: number | string | null } | null }[] | null, certifications?: any[] | null, languages?: any[] | null, skills?: any[] | null, volunteer_experience?: any[] | null, twitter_handles?: any[] | null, phones?: any[] | null, is_lead?: boolean | null, origins?: { id?: string | null, name?: string | null }[] | null, notes?: any[] | null, labels?: any[] | null, lead_of?: string[] | null } | null } | { ok: true, status: number }"
+      }
+    },
+    {
+      "path": "aimfox.api.leads.getCustomVariables",
+      "shortPath": "leads.getCustomVariables",
+      "description": "This GET request retrieves all custom variables associated with a specific lead.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "lead_urn",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ status?: string | null, campaign_id?: string | null, flow_id?: string | null, state?: string | null, custom_variable_keys?: string[] | null, custom_variables?: { first_name?: string | null, last_name?: string | null } | null } | { ok: true, status: number }"
+      }
+    },
+    {
+      "path": "aimfox.api.leads.listFacets",
+      "shortPath": "leads.listFacets",
+      "description": "This POST request returns the values of one filter — the `:name` facet — among the leads matching the search, with the number of leads for each value. Use it to build filter options; the body takes the same filters as Search Leads.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "keywords",
+            "optional": true,
+            "type": "string",
+            "description": "Matches leads whose full name, occupation or email starts with this phrase. An empty string applies no filter."
+          },
+          {
+            "key": "locations",
+            "optional": true,
+            "type": "string[]",
+            "description": "Location URNs. Matches leads in any of the listed locations."
+          },
+          {
+            "key": "lead_of",
+            "optional": true,
+            "type": "string[]",
+            "description": "LinkedIn account IDs. Matches leads of any of the listed accounts."
+          },
+          {
+            "key": "account_ids",
+            "optional": true,
+            "type": "string[]",
+            "description": "IDs of the workspace's LinkedIn accounts whose leads are searched. Each ID must belong to the workspace; leave it out to search all of the workspace's accounts."
+          },
+          {
+            "key": "origins",
+            "optional": true,
+            "type": "string[]",
+            "description": "Lead origin IDs, such as a campaign ID or `PROFILE_CONNECTIONS`. Matches leads with any of them."
+          },
+          {
+            "key": "current_companies",
+            "optional": true,
+            "type": "string[]",
+            "description": "Company URNs. Matches leads currently at every listed company."
+          },
+          {
+            "key": "past_companies",
+            "optional": true,
+            "type": "string[]",
+            "description": "Company URNs. Matches leads previously at every listed company."
+          },
+          {
+            "key": "labels",
+            "optional": true,
+            "type": "string[]",
+            "description": "Label IDs. Matches leads with any of the listed labels; `NO_LABEL` matches leads without a label."
+          },
+          {
+            "key": "interests",
+            "optional": true,
+            "type": "string[]",
+            "description": "Interest names. Matches leads with every listed interest."
+          },
+          {
+            "key": "skills",
+            "optional": true,
+            "type": "string[]",
+            "description": "Skill names. Matches leads with every listed skill."
+          },
+          {
+            "key": "education",
+            "optional": true,
+            "type": "string[]",
+            "description": "School names. Matches leads who attended every listed school."
+          },
+          {
+            "key": "languages",
+            "optional": true,
+            "type": "string[]",
+            "description": "Language names. Matches leads with every listed language."
+          },
+          {
+            "key": "favorite",
+            "optional": true,
+            "type": "boolean",
+            "description": "`true` returns only favorite leads; `false` excludes them."
+          },
+          {
+            "key": "replied",
+            "optional": true,
+            "type": "boolean",
+            "description": "`true` returns only leads who replied; `false` excludes them."
+          },
+          {
+            "key": "premium",
+            "optional": true,
+            "type": "boolean",
+            "description": "`true` returns only LinkedIn Premium leads; `false` applies no filter."
+          },
+          {
+            "key": "connections",
+            "optional": true,
+            "type": "string[]",
+            "description": "Connection-count ranges; matches any of them. Allowed values: `0-500`, `500-1000`, `1000-5000`, `5000-10000`, `10000+`, `UNKNOWN`."
+          },
+          {
+            "key": "followers",
+            "optional": true,
+            "type": "string[]",
+            "description": "Follower-count ranges; matches any of them. Same allowed values as `connections`."
+          },
+          {
+            "key": "order",
+            "optional": true,
+            "type": "string",
+            "description": "Accepted for parity with **Search Leads**; it does not change the facet counts."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ status?: string | null, lead_of?: { id?: string | null, name?: string | null, target_count?: number | string | null }[] | null } | { ok: true, status: number }"
+      }
+    },
+    {
+      "path": "aimfox.api.leads.listNotes",
+      "shortPath": "leads.listNotes",
+      "description": "This GET request retrieves all notes associated with a specific lead. `lead_id` must be a lead of the workspace; any other ID returns `400` `NotLeadError`, the same as the label routes.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "lead_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ status?: string | null, notes?: { id?: string | null, text?: string | null, created_at?: string | null }[] | null } | { ok: true, status: number }"
+      }
+    },
+    {
+      "path": "aimfox.api.leads.removeLabel",
+      "shortPath": "leads.removeLabel",
+      "description": "This POST request removes a label from a specific lead. Why a POST to `/delete`? Like other v3 lead routes, it takes the optional `account_ids` filter in the request body (send `{}` to include all of the workspace's accounts). `POST /leads/:lead_id/labels/:label_id` already adds the label, so removal has its own `/delete` path rather than a `DELETE` with a body.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "lead_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "label_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "account_ids",
+            "optional": true,
+            "type": "string[]",
+            "description": "IDs of the workspace's LinkedIn accounts the lead must belong to; the request fails with `NotLeadError` if the lead belongs to none of them. Each ID must belong to the workspace; leave it out to include all of the workspace's accounts."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ status?: string | null } | { ok: true, status: number }"
+      }
+    },
+    {
+      "path": "aimfox.api.leads.search",
+      "shortPath": "leads.search",
+      "description": "This POST request searches through all leads in your workspace.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "start",
+            "optional": true,
+            "type": "string",
+            "description": "How many leads to skip, for paging. Defaults to `0`."
+          },
+          {
+            "key": "count",
+            "optional": true,
+            "type": "string",
+            "description": "How many leads to return. Defaults to `10`."
+          },
+          {
+            "key": "keywords",
+            "optional": true,
+            "type": "string",
+            "description": "Matches leads whose full name, occupation or email starts with this phrase. An empty string applies no filter."
+          },
+          {
+            "key": "locations",
+            "optional": true,
+            "type": "string[]",
+            "description": "Location URNs. Matches leads in any of the listed locations."
+          },
+          {
+            "key": "lead_of",
+            "optional": true,
+            "type": "string[]",
+            "description": "LinkedIn account IDs. Matches leads of any of the listed accounts."
+          },
+          {
+            "key": "account_ids",
+            "optional": true,
+            "type": "string[]",
+            "description": "IDs of the workspace's LinkedIn accounts whose leads are searched. Each ID must belong to the workspace; leave it out to search all of the workspace's accounts."
+          },
+          {
+            "key": "origins",
+            "optional": true,
+            "type": "string[]",
+            "description": "Lead origin IDs, such as a campaign ID or `PROFILE_CONNECTIONS`. Matches leads with any of them."
+          },
+          {
+            "key": "current_companies",
+            "optional": true,
+            "type": "string[]",
+            "description": "Company URNs. Matches leads currently at every listed company."
+          },
+          {
+            "key": "past_companies",
+            "optional": true,
+            "type": "string[]",
+            "description": "Company URNs. Matches leads previously at every listed company."
+          },
+          {
+            "key": "labels",
+            "optional": true,
+            "type": "string[]",
+            "description": "Label IDs. Matches leads with any of the listed labels; `NO_LABEL` matches leads without a label."
+          },
+          {
+            "key": "interests",
+            "optional": true,
+            "type": "string[]",
+            "description": "Interest names. Matches leads with every listed interest."
+          },
+          {
+            "key": "skills",
+            "optional": true,
+            "type": "string[]",
+            "description": "Skill names. Matches leads with every listed skill."
+          },
+          {
+            "key": "education",
+            "optional": true,
+            "type": "string[]",
+            "description": "School names. Matches leads who attended every listed school."
+          },
+          {
+            "key": "languages",
+            "optional": true,
+            "type": "string[]",
+            "description": "Language names. Matches leads with every listed language."
+          },
+          {
+            "key": "favorite",
+            "optional": true,
+            "type": "boolean",
+            "description": "`true` returns only favorite leads; `false` excludes them."
+          },
+          {
+            "key": "replied",
+            "optional": true,
+            "type": "boolean",
+            "description": "`true` returns only leads who replied; `false` excludes them."
+          },
+          {
+            "key": "premium",
+            "optional": true,
+            "type": "boolean",
+            "description": "`true` returns only LinkedIn Premium leads; `false` applies no filter."
+          },
+          {
+            "key": "connections",
+            "optional": true,
+            "type": "string[]",
+            "description": "Connection-count ranges; matches any of them. Allowed values: `0-500`, `500-1000`, `1000-5000`, `5000-10000`, `10000+`, `UNKNOWN`."
+          },
+          {
+            "key": "followers",
+            "optional": true,
+            "type": "string[]",
+            "description": "Follower-count ranges; matches any of them. Same allowed values as `connections`."
+          },
+          {
+            "key": "order",
+            "optional": true,
+            "type": "string",
+            "description": "Sort order by full name: `asc` (default) or `desc`."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ status?: string | null, leads?: { id?: string | null, is_lead?: boolean | null, lead_of?: string[] | null, origins?: { id?: string | null, name?: string | null }[] | null, notes?: any[] | null, labels?: { id?: string | null, group_id?: string | null, agency_id?: string | null, name?: string | null, color?: string | null }[] | null, favorite?: boolean | null, urn?: string | null, public_identifier?: string | null, first_name?: string | null, last_name?: string | null, full_name?: string | null, picture_url?: string | null, location?: { name?: string | null, urn?: string | null } | null, occupation?: string | null }[] | null } | { ok: true, status: number }"
+      }
+    },
+    {
+      "path": "aimfox.api.leads.updateNote",
+      "shortPath": "leads.updateNote",
+      "description": "This PATCH request updates a specific note associated with a lead. `lead_id` must be a lead of the workspace; any other ID returns `400` `NotLeadError`, the same as the label routes.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "lead_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "note_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string",
+            "description": "New note text. Must contain at least one visible character: text made only of spaces or invisible characters, such as a zero-width space, returns `422` like an empty text. It is saved as typed, spaces and line breaks included. It is the only field this route updates, so send it on every request."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ status?: string | null, note?: { id?: string | null, text?: string | null, created_at?: string | null } | null } | { ok: true, status: number }"
+      }
+    },
+    {
+      "path": "aimfox.api.lists.create",
+      "shortPath": "lists.create",
+      "description": "This POST request creates a new, empty list. Add leads to it by creating a source (Create List Source).",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "List name. Must not be empty. At most 255 characters. Spaces at the start and end are removed, and a name of only spaces or invisible characters (such as a zero-width space) is rejected like an empty one."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ status?: string | null, list?: { id?: string | null, agency_id?: string | null, group_id?: string | null, name?: string | null, lead_count?: number | string | null, hidden?: boolean | null, next_source_index?: number | string | null, created_at?: string | null, sources?: any[] | null } | null } | { ok: true, status: number }"
+      }
+    },
+    {
+      "path": "aimfox.api.lists.createSource",
+      "shortPath": "lists.createSource",
+      "description": "This POST request adds a source to a list and immediately starts collecting the matching LinkedIn profiles into it. Track progress with Get List Sources.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "list_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "leads_group_id",
+            "optional": true,
+            "type": "string",
+            "description": "Required for a drip source."
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "string",
+            "description": "Source type: `search`, `post`, `event`, `group`, `list`, `crm`, `drip` or `navigator`."
+          },
+          {
+            "key": "settings",
+            "optional": false,
+            "type": "{ identifiers?: string[], url_column?: string, profiles?: {}[], post_id?: string, likes?: boolean, comments?: boolean, reposts?: boolean, event_id?: string, group_id?: string, url?: string, filters?: {}[], keywords?: string | { text: string, type?: general | title | company | school, modifier?: excluded | required | optional | raw }[], locations?: {}[], current_companies?: {}[], past_companies?: {}[], schools?: {}[], industries?: {}[], skills?: {}[], languages?: {}[], network_depths?: string[], followers_of?: {} | null, lead_of?: { id: string, name: string }[], favorite?: boolean, origins?: { id: string, name: string }[], labels?: { id: string, name: string }[], interests?: { id: string, name: string }[], education?: { id: string, name: string }[] }",
+            "description": "Targeting settings; the fields depend on `type` (see the rows below)."
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string",
+            "description": "Source name, up to 255 characters. Defaults to the type label and a number, for example \"Search #2\"."
+          },
+          {
+            "key": "miner",
+            "optional": true,
+            "type": "number",
+            "description": "ID of the account that collects the profiles. Required for every type except `list`, `crm` and `drip`; ignored for those."
+          },
+          {
+            "key": "crm_type",
+            "optional": true,
+            "type": "string",
+            "description": "CRM the profiles came from, for `crm` sources: `instantly`, `smartlead`, `emailbison` or `plusvibe`."
+          },
+          {
+            "key": "account_ids",
+            "optional": true,
+            "type": "string[]",
+            "description": "`drip` only: IDs of the accounts to collect from. Defaults to an empty list. A `drip` source also needs the `leads_group_id` query parameter."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ status?: string | null, source?: { id?: string | null, list_id?: string | null, type?: string | null, state?: string | null, miner?: any | null | null, crm_type?: any | null | null, settings?: { identifiers?: string[] | null } | null, created_at?: string | null, progress?: number | string | null, total?: number | string | null } | null } | { ok: true, status: number }"
+      }
+    },
+    {
+      "path": "aimfox.api.lists.delete",
+      "shortPath": "lists.delete",
+      "description": "This DELETE request deletes a list and cancels any of its sources that are still collecting leads. A list can only be deleted when every campaign using it is archived or deleted; otherwise the request fails with `409 HasActiveCampaigns`, and `error.campaigns` lists the IDs of the campaigns to archive or delete first.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "list_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ status?: string | null } | { ok: true, status: number }"
+      }
+    },
+    {
+      "path": "aimfox.api.lists.get",
+      "shortPath": "lists.get",
+      "description": "This GET request retrieves a single list with its sources, the IDs of the campaigns using it, and the time the last lead was added (`last_updated_at`).",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "list_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ status?: string | null, list?: { id?: string | null, agency_id?: string | null, group_id?: string | null, name?: string | null, lead_count?: number | string | null, hidden?: boolean | null, next_source_index?: number | string | null, created_at?: string | null, campaign_ids?: string[] | null, last_updated_at?: string | null, sources?: { id?: string | null, list_id?: string | null, type?: string | null, state?: string | null, miner?: string | null, crm_type?: any | null | null, settings?: {} | null, created_at?: string | null, progress?: number | string | null, total?: number | string | null }[] | null } | null } | { ok: true, status: number }"
+      }
+    },
+    {
+      "path": "aimfox.api.lists.list",
+      "shortPath": "lists.list",
+      "description": "This GET request retrieves all lists in the workspace, with their lead count and the time the last lead was added (`last_updated_at`). Sources are not included; use Get List for those.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ status?: string | null, lists?: { id?: string | null, agency_id?: string | null, group_id?: string | null, name?: string | null, lead_count?: number | string | null, hidden?: boolean | null, next_source_index?: number | string | null, created_at?: string | null, last_updated_at?: string | null }[] | null } | { ok: true, status: number }"
+      }
+    },
+    {
+      "path": "aimfox.api.lists.listCustomVariables",
+      "shortPath": "lists.listCustomVariables",
+      "description": "This GET request retrieves the custom variable keys used in a list and the values stored for each lead. `custom_variables` holds values set through Add Custom Variables to List or a CSV upload; `source_variables` holds values that came from a source, keyed by lead URN.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "list_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ status?: string | null, custom_variable_keys?: string[] | null, custom_variables?: { target_urn?: string | null, variables?: { FIRST_NAME?: string | null, COMPANY?: string | null } | null }[] | null, source_variables?: {} | null } | { ok: true, status: number }"
+      }
+    },
+    {
+      "path": "aimfox.api.lists.listSources",
+      "shortPath": "lists.listSources",
+      "description": "This GET request retrieves the sources feeding a list, with their type, state, settings, collection progress (`progress`, 0–100) and the number of leads each one contributed (`total`).",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "list_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ status?: string | null, sources?: { id?: string | null, list_id?: string | null, type?: string | null, state?: string | null, miner?: string | null, crm_type?: any | null | null, settings?: {} | null, created_at?: string | null, progress?: number | string | null, total?: number | string | null }[] | null } | { ok: true, status: number }"
+      }
+    },
+    {
+      "path": "aimfox.api.lists.searchLeads",
+      "shortPath": "lists.searchLeads",
+      "description": "This POST request searches the leads in a list and returns a page of matching leads together with facet counts. All body fields are optional; send an empty body (`{}`) to list every lead. `page` starts at `0` and `size` defaults to `10`.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "list_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "string",
+            "description": "Page number, starting at `0`. Defaults to `0`."
+          },
+          {
+            "key": "size",
+            "optional": true,
+            "type": "string",
+            "description": "Leads per page. Defaults to `10`."
+          },
+          {
+            "key": "keyword",
+            "optional": true,
+            "type": "string",
+            "description": "Free-text search over the leads' profiles. Default `\"\"`."
+          },
+          {
+            "key": "locations",
+            "optional": true,
+            "type": "string[]",
+            "description": "Match leads in any of these locations, using the values from `facets`. An empty array means no filter."
+          },
+          {
+            "key": "current_companies",
+            "optional": true,
+            "type": "string[]",
+            "description": "Match leads currently working at any of these companies, using the values from `facets`."
+          },
+          {
+            "key": "past_companies",
+            "optional": true,
+            "type": "string[]",
+            "description": "Match leads who previously worked at any of these companies, using the values from `facets`."
+          },
+          {
+            "key": "schools",
+            "optional": true,
+            "type": "string[]",
+            "description": "Match leads who attended any of these schools, using the values from `facets`."
+          },
+          {
+            "key": "languages",
+            "optional": true,
+            "type": "string[]",
+            "description": "Match leads who speak any of these languages, using the values from `facets`."
+          },
+          {
+            "key": "premium",
+            "optional": true,
+            "type": "boolean",
+            "description": "`true` returns only LinkedIn Premium members, `false` only non-Premium members."
+          },
+          {
+            "key": "source_ids",
+            "optional": true,
+            "type": "string[]",
+            "description": "Match leads added by any of these list sources."
+          },
+          {
+            "key": "removed",
+            "optional": true,
+            "type": "boolean",
+            "description": "`true` returns only leads removed from the list, `false` only leads still in it."
+          },
+          {
+            "key": "blacklisted",
+            "optional": true,
+            "type": "boolean",
+            "description": "`true` returns only blacklisted leads, `false` only leads that are not blacklisted."
+          },
+          {
+            "key": "direct",
+            "optional": true,
+            "type": "boolean",
+            "description": "`true` returns only leads added directly (not through a source), `false` the rest."
+          },
+          {
+            "key": "blacklisted_by_person",
+            "optional": true,
+            "type": "boolean",
+            "description": "`true` returns only leads blacklisted as a person (not through their company), `false` the rest."
+          },
+          {
+            "key": "blacklisted_company_urns",
+            "optional": true,
+            "type": "string[]",
+            "description": "Match leads whose company is blacklisted under any of these company URNs."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ status?: string | null, people?: { id?: string | null, full_name?: string | null, public_identifier?: string | null, picture_url?: string | null, occupation?: string | null, urn?: string | null, headless?: boolean | null, location?: { name?: string | null, urn?: string | null } | null, premium?: boolean | null, source_ids?: string[] | null, direct?: boolean | null, removed?: boolean | null, blacklisted?: boolean | null, custom_variables?: {} | null, source_variables?: {} | null }[] | null, custom_variable_keys?: any[] | null, total?: number | string | null, facets?: {} | null } | { ok: true, status: number }"
+      }
+    },
+    {
+      "path": "aimfox.api.lists.setTargetVariables",
+      "shortPath": "lists.setTargetVariables",
+      "description": "This POST request creates or updates custom variables for leads in a list. They can then be used to personalize message templates in campaigns that use the list.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "list_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "custom_variables",
+            "optional": false,
+            "type": "{ target_urn: string, variables: Record<string, string> }[]",
+            "description": "One entry per lead."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ status?: string | null, response?: { target_urn?: string | null, variables?: { FIRST_NAME?: string | null, COMPANY?: string | null } | null }[] | null } | { ok: true, status: number }"
+      }
+    },
+    {
+      "path": "aimfox.api.lists.update",
+      "shortPath": "lists.update",
+      "description": "This PATCH request renames a list.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "list_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string",
+            "description": "New list name. Must not be empty. At most 255 characters. Spaces at the start and end are removed, and a name of only spaces or invisible characters (such as a zero-width space) is rejected like an empty one."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ status?: string | null, list?: { id?: string | null, name?: string | null } | null } | { ok: true, status: number }"
+      }
+    },
+    {
+      "path": "aimfox.api.messages.delete",
+      "shortPath": "messages.delete",
+      "description": "This DELETE request deletes a specific message from a conversation.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "conversation_urn",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "message_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ status?: string | null } | { ok: true, status: number }"
+      }
+    },
+    {
+      "path": "aimfox.api.messages.edit",
+      "shortPath": "messages.edit",
+      "description": "This PATCH request edits a specific message in a conversation.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "conversation_urn",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "message_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "message",
+            "optional": false,
+            "type": "string",
+            "description": "The new text of the message. Only messages sent in the last hour can be edited."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ status?: string | null } | { ok: true, status: number }"
+      }
+    },
+    {
+      "path": "aimfox.api.messages.getConversation",
+      "shortPath": "messages.getConversation",
+      "description": "This GET request retrieves the details of a specific conversation using the conversation URN.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "conversation_urn",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ status?: string | null, messages?: { urn?: string | null, type?: string | null, subject?: any | null | null, body?: string | null, sender?: { id?: string | null, full_name?: string | null } | null, created_at?: number | string | null }[] | null } | { ok: true, status: number }"
+      }
+    },
+    {
+      "path": "aimfox.api.messages.getLeadConversation",
+      "shortPath": "messages.getLeadConversation",
+      "description": "This GET request retrieves the conversation URN for a conversation with a specific lead.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "lead_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ status?: string | null, conversation_urn?: string | null } | { ok: true, status: number }"
+      }
+    },
+    {
+      "path": "aimfox.api.messages.listConversations",
+      "shortPath": "messages.listConversations",
+      "description": "This POST request retrieves all conversations associated with your workspace.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_ids",
+            "optional": true,
+            "type": "string[]",
+            "description": "IDs of the LinkedIn accounts whose conversations to return. Each must belong to the workspace. Defaults to all of the workspace's accounts."
+          },
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number",
+            "description": "Number of conversations to return. Default `15`."
+          },
+          {
+            "key": "before",
+            "optional": true,
+            "type": "number",
+            "description": "Unix timestamp in milliseconds. Returns conversations with activity before this time; use it to page. Defaults to now. Overrides the `before` query parameter."
+          },
+          {
+            "key": "keywords",
+            "optional": true,
+            "type": "string",
+            "description": "Full-text search over conversations and their messages."
+          },
+          {
+            "key": "unread",
+            "optional": true,
+            "type": "boolean",
+            "description": "When `true`, only unread conversations are returned. Default `false`. Overrides the `unread` query parameter."
+          },
+          {
+            "key": "last_message_direction",
+            "optional": true,
+            "type": "string",
+            "description": "Filter by who sent the last message. Allowed values: `incoming`, `outgoing`."
+          },
+          {
+            "key": "from",
+            "optional": true,
+            "type": "number",
+            "description": "Unix timestamp in milliseconds. Only conversations with activity at or after this time."
+          },
+          {
+            "key": "to",
+            "optional": true,
+            "type": "number",
+            "description": "Unix timestamp in milliseconds. Only conversations with activity at or before this time."
+          },
+          {
+            "key": "campaigns",
+            "optional": true,
+            "type": "string[]",
+            "description": "Campaign IDs. Only conversations with leads contacted by these campaigns. `NO_CAMPAIGN` matches leads never contacted from a campaign. Overrides the `campaigns` query parameter."
+          },
+          {
+            "key": "labels",
+            "optional": true,
+            "type": "string[]",
+            "description": "Label IDs. Only conversations whose lead has any of these labels. `NO_LABEL` matches leads with no labels."
+          },
+          {
+            "key": "favorite",
+            "optional": true,
+            "type": "boolean",
+            "description": "`true` returns only favorite leads, `false` only non-favorite ones."
+          },
+          {
+            "key": "replied",
+            "optional": true,
+            "type": "boolean",
+            "description": "`true` returns only leads who replied, `false` only leads who didn't."
+          },
+          {
+            "key": "source",
+            "optional": true,
+            "type": "string",
+            "description": "Allowed values: `INBOX` (LinkedIn inbox), `SALES_NAVIGATOR`."
+          },
+          {
+            "key": "inmail",
+            "optional": true,
+            "type": "boolean",
+            "description": "`true` returns only conversations that contain an InMail, `false` only ones that don't."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ status?: string | null, conversations?: { unread_count?: number | string | null, connected?: boolean | null, last_activity_at?: string | null, conversation_urn?: string | null, last_message?: { urn?: string | null, conversation_urn?: string | null, created_at?: number | string | null, subject?: any | null | null, body?: string | null, deleted?: boolean | null, edited?: boolean | null, declined?: boolean | null, sender?: { id?: string | null, full_name?: string | null } | null, gif?: any | null | null, links?: any[] | null, updated_at?: string | null, inmail?: boolean | null, audio?: any | null | null } | null, participants?: { id?: string | null, urn?: string | null, public_identifier?: string | null, first_name?: string | null, last_name?: string | null, full_name?: string | null, picture_url?: string | null, location?: { name?: string | null, urn?: string | null } | null, occupation?: string | null, is_lead?: boolean | null, lead_of?: string[] | null, labels?: any[] | null, favorite?: boolean | null }[] | null, owner?: string | null }[] | null } | { ok: true, status: number }"
+      }
+    },
+    {
+      "path": "aimfox.api.messages.markRead",
+      "shortPath": "messages.markRead",
+      "description": "This POST request marks a specific conversation as read, setting its status to `seen`.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "conversation_urn",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ status?: string | null } | { ok: true, status: number }"
+      }
+    },
+    {
+      "path": "aimfox.api.messages.react",
+      "shortPath": "messages.react",
+      "description": "This POST request adds a reaction to a specific message in a conversation.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "conversation_urn",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "message_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "emoji",
+            "optional": false,
+            "type": "string",
+            "description": "The emoji to react with, e.g. `👍`."
+          },
+          {
+            "key": "unreact",
+            "optional": true,
+            "type": "boolean",
+            "description": "When `true`, removes this reaction instead of adding it. Default `false`. A message can have at most 20 reactions."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ status?: string | null } | { ok: true, status: number }"
+      }
+    },
+    {
+      "path": "aimfox.api.messages.send",
+      "shortPath": "messages.send",
+      "description": "This POST request sends a message to an existing conversation.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "conversation_urn",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string",
+            "description": "The text of the message. May be empty when `file_identifiers` is set. Required when `file_identifiers` is missing or empty."
+          },
+          {
+            "key": "file_identifiers",
+            "optional": true,
+            "type": "string[]",
+            "description": "File identifiers from **Upload File** to attach. Default `[]`. Required when `message` is not set."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ status?: string | null, conversation_urn?: string | null, created_at?: number | string | null, message_urn?: string | null } | { ok: true, status: number }"
+      }
+    },
+    {
+      "path": "aimfox.api.messages.sendAudio",
+      "shortPath": "messages.sendAudio",
+      "description": "This POST request sends a voice note to an existing conversation.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "conversation_urn",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "file",
+            "optional": false,
+            "type": "string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string } | custom",
+            "description": "The audio file. It is converted to M4A before sending. Maximum 10 MB."
+          },
+          {
+            "key": "file_name",
+            "optional": false,
+            "type": "string",
+            "description": "The file name including extension, e.g. `voice.mp4`."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ conversation_urn?: string | null, created_at?: number | string | null, message_urn?: string | null, status?: string | null } | { ok: true, status: number }"
+      }
+    },
+    {
+      "path": "aimfox.api.messages.startConversation",
+      "shortPath": "messages.startConversation",
+      "description": "This POST request starts a conversation from the given account with one or more LinkedIn members and sends the first message. If a conversation with the specified recipient already exists, the message will be sent to that existing conversation instead. > ⚠️ Disclaimer: Adding multiple recipients does not send individual messages to each recipient. Instead, a group conversation is created with all recipients and the message is sent to the group.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string",
+            "description": "The text of the message. May be empty when `file_identifiers` is set. Required when `file_identifiers` is missing or empty."
+          },
+          {
+            "key": "recipients",
+            "optional": true,
+            "type": "(number | string)[]",
+            "description": "The recipients' LinkedIn profile IDs (a lead's `id`); numeric strings are accepted. Required when `recipient_urns` is not set."
+          },
+          {
+            "key": "recipient_urns",
+            "optional": true,
+            "type": "string[]",
+            "description": "The recipients' LinkedIn profile URNs (a lead's `urn`). Required when `recipients` is not set."
+          },
+          {
+            "key": "file_identifiers",
+            "optional": true,
+            "type": "string[]",
+            "description": "File identifiers from **Upload File** to attach. Default `[]`. Required when `message` is not set."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ conversation_urn?: string | null, created_at?: number | string | null, message_urn?: string | null, status?: string | null } | { ok: true, status: number }"
+      }
+    },
+    {
+      "path": "aimfox.api.messages.startWithAudio",
+      "shortPath": "messages.startWithAudio",
+      "description": "This POST request starts a new conversation and sends a voice note as the initial message.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "file",
+            "optional": false,
+            "type": "string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string } | custom",
+            "description": "The audio file. It is converted to M4A before sending. Maximum 10 MB."
+          },
+          {
+            "key": "file_name",
+            "optional": false,
+            "type": "string",
+            "description": "The file name including extension, e.g. `voice.mp4`."
+          },
+          {
+            "key": "recipients",
+            "optional": true,
+            "type": "number[]",
+            "description": "The recipients' LinkedIn profile IDs (a lead's `id`); repeat the field for several recipients. Required when `recipient_urns` is not set."
+          },
+          {
+            "key": "recipient_urns",
+            "optional": true,
+            "type": "string[]",
+            "description": "The recipients' LinkedIn profile URNs (a lead's `urn`); repeat the field for several recipients. Required when `recipients` is not set."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ conversation_urn?: string | null, created_at?: number | string | null, message_urn?: string | null, status?: string | null } | { ok: true, status: number }"
+      }
+    },
+    {
+      "path": "aimfox.api.messages.uploadFile",
+      "shortPath": "messages.uploadFile",
+      "description": "This POST request uploads a file and returns a `file_identifier` that can be included in a subsequent message request via `file_identifiers[]`.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "file",
+            "optional": false,
+            "type": "string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string } | custom",
+            "description": "The file to upload. Maximum 10 MB. Allowed types: PDF, DOC, DOCX, XLS, XLSX, PPT, PPTX, CSV, TXT, JPEG, PNG, GIF, BMP, MP4; other types are rejected with `415`."
+          },
+          {
+            "key": "file_name",
+            "optional": false,
+            "type": "string",
+            "description": "The file name including extension, e.g. `report.pdf`. The recipient sees this name."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ file_identifier?: string | null, file_input?: { originalname?: string | null, encoding?: string | null, mimetype?: string | null, size?: number | string | null } | null, status?: string | null } | { ok: true, status: number }"
+      }
+    },
+    {
+      "path": "aimfox.api.templates.create",
+      "shortPath": "templates.create",
+      "description": "This POST request creates a new template in your workspace.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "Template name."
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "string",
+            "description": "Allowed values: `MESSAGE_TEMPLATE`, `NOTE_TEMPLATE`, `INMAIL_TEMPLATE`, `VOICE_TEMPLATE`. Decides which other fields apply."
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string",
+            "description": "The message text. Can use template variables, e.g. `{{LINKEDIN.FIRST_NAME}}`. Required when `type` is `MESSAGE_TEMPLATE`, `NOTE_TEMPLATE` or `INMAIL_TEMPLATE`; ignored for `VOICE_TEMPLATE`. A `NOTE_TEMPLATE` message is at most 300 characters, not counting its variables (they're replaced with the lead's details when sent); a longer one returns `422`."
+          },
+          {
+            "key": "subject",
+            "optional": true,
+            "type": "string",
+            "description": "InMail subject line. Required when `type` is `INMAIL_TEMPLATE`; ignored otherwise."
+          },
+          {
+            "key": "attachments",
+            "optional": true,
+            "type": "string[]",
+            "description": "IDs of attachments already in your workspace, for example from an existing template's `attachments`. Default `[]`. Required when `type` is `VOICE_TEMPLATE` (exactly one audio file); ignored for `NOTE_TEMPLATE`."
+          },
+          {
+            "key": "ai_descriptors",
+            "optional": true,
+            "type": "{}",
+            "description": "Maps AI variable names to prompts, e.g. `{ \"VAR_1\": \"Write one sentence about their latest post.\" }`, used as `{{AI.VAR_1}}` in `message`. Default `{}`. Not used by `VOICE_TEMPLATE`."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ status?: string | null, template?: { id?: string | null, group_id?: string | null, agency_id?: string | null, type?: string | null, name?: string | null, message?: string | null, subject?: any | null | null, ai_descriptors?: {} | null, created_at?: string | null, edited_at?: any | null | null, attachments?: any[] | null } | null } | { ok: true, status: number }"
+      }
+    },
+    {
+      "path": "aimfox.api.templates.delete",
+      "shortPath": "templates.delete",
+      "description": "This DELETE request removes a specific template from your workspace.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "template_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ status?: string | null } | { ok: true, status: number }"
+      }
+    },
+    {
+      "path": "aimfox.api.templates.get",
+      "shortPath": "templates.get",
+      "description": "This GET request retrieves the details of a specific template in your workspace.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "template_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ status?: string | null, template?: { id?: string | null, group_id?: string | null, agency_id?: string | null, type?: string | null, name?: string | null, message?: string | null, subject?: string | null, ai_descriptors?: {} | null, created_at?: string | null, edited_at?: any | null | null, attachments?: any[] | null } | null } | { ok: true, status: number }"
+      }
+    },
+    {
+      "path": "aimfox.api.templates.list",
+      "shortPath": "templates.list",
+      "description": "This GET request retrieves all templates associated with your workspace.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ status?: string | null, templates?: { id?: string | null, group_id?: string | null, agency_id?: string | null, type?: string | null, name?: string | null, message?: string | null, subject?: any | null | null, ai_descriptors?: {} | null, created_at?: string | null, edited_at?: any | null | null, attachments?: any[] | null }[] | null } | { ok: true, status: number }"
+      }
+    },
+    {
+      "path": "aimfox.api.templates.update",
+      "shortPath": "templates.update",
+      "description": "This PATCH request updates a specific template in your workspace.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "template_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string",
+            "description": "New template name."
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string",
+            "description": "New message text. A `NOTE_TEMPLATE` message is at most 300 characters, not counting its variables (they're replaced with the lead's details when sent); a longer one returns `422`."
+          },
+          {
+            "key": "subject",
+            "optional": true,
+            "type": "string",
+            "description": "New InMail subject line."
+          },
+          {
+            "key": "ai_descriptors",
+            "optional": true,
+            "type": "{}",
+            "description": "Replaces the AI variable prompts, e.g. `{ \"VAR_1\": \"Write one sentence about their latest post.\" }`."
+          },
+          {
+            "key": "attachments",
+            "optional": true,
+            "type": "string[]",
+            "description": "IDs of attachments already in your workspace, for example from an existing template's `attachments`. Replaces the template's current attachments."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ status?: string | null, template?: { id?: string | null, group_id?: string | null, agency_id?: string | null, type?: string | null, name?: string | null, message?: string | null, subject?: any | null | null, ai_descriptors?: {} | null, created_at?: string | null, edited_at?: string | null, attachments?: any[] | null } | null } | { ok: true, status: number }"
+      }
+    },
+    {
+      "path": "aimfox.api.webhooks.create",
+      "shortPath": "webhooks.create",
+      "description": "This POST request creates a new webhook in your workspace.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string",
+            "description": "Webhook name, at most 255 characters. Spaces at the start and end are removed, and a name of only spaces is rejected."
+          },
+          {
+            "key": "events",
+            "optional": false,
+            "type": "(account_logged_in | account_logged_out | new_connection | view | connect | accepted | inmail | message | new_reply | reply | inmail_reply | lead_label_added | campaign_ended | campaign_created | campaign_started | inbox_event | campaign_reply)[]"
+          },
+          {
+            "key": "url",
+            "optional": false,
+            "type": "string",
+            "description": "`http` or `https` URL that receives the event payloads, up to 500 characters. It can't contain a username or password: send credentials in `headers` instead."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ status?: string | null, webhook?: { id?: string | null, workspace_id?: string | null, name?: string | null, events?: string[] | null, url?: string | null, account_id?: any | null | null, deleted?: boolean | null, created_at?: string | null, updated_at?: string | null, integration?: boolean | null } | null } | { ok: true, status: number }"
+      }
+    },
+    {
+      "path": "aimfox.api.webhooks.delete",
+      "shortPath": "webhooks.delete",
+      "description": "This DELETE request removes a specific webhook from your workspace. Deleting a webhook that's already deleted returns `200` again, so a retry is safe.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "webhook_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ status?: string | null } | { ok: true, status: number }"
+      }
+    },
+    {
+      "path": "aimfox.api.webhooks.list",
+      "shortPath": "webhooks.list",
+      "description": "This GET request retrieves all webhooks associated with your workspace, including each webhook's attributes and configuration details.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ status?: string | null, webhooks?: { id?: string | null, workspace_id?: string | null, name?: string | null, events?: string[] | null, url?: string | null, account_id?: any | null | null, deleted?: boolean | null, created_at?: string | null, updated_at?: string | null, integration?: boolean | null }[] | null } | { ok: true, status: number }"
+      }
+    },
+    {
+      "path": "aimfox.api.webhooks.update",
+      "shortPath": "webhooks.update",
+      "description": "This PATCH request updates an existing webhook in your workspace and returns the updated webhook. A deleted webhook returns `404`.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "webhook_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string",
+            "description": "Webhook name, at most 255 characters. Spaces at the start and end are removed, and a name of only spaces is rejected."
+          },
+          {
+            "key": "events",
+            "optional": true,
+            "type": "(account_logged_in | account_logged_out | new_connection | view | connect | accepted | inmail | message | new_reply | reply | inmail_reply | lead_label_added | campaign_ended | campaign_created | campaign_started | inbox_event | campaign_reply)[]"
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string",
+            "description": "`http` or `https` URL that receives the event payloads, up to 500 characters. It can't contain a username or password: send credentials in `headers` instead."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ status?: string | null, webhook?: { id?: string | null, workspace_id?: string | null, name?: string | null, events?: string[] | null, url?: string | null, account_id?: any | null | null, deleted?: boolean | null, created_at?: string | null, updated_at?: string | null, integration?: boolean | null } | null } | { ok: true, status: number }"
+      }
+    }
+  ],
+  "webhooks": [
+    {
+      "path": "aimfox.webhooks.events.accepted",
+      "shortPath": "events.accepted",
+      "description": "A recipient accepted a connection request.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "event_type",
+            "optional": false,
+            "type": "accepted"
+          },
+          {
+            "key": "event",
+            "optional": false,
+            "type": "{}"
+          },
+          {
+            "key": "workspace",
+            "optional": false,
+            "type": "{ id: string }"
+          },
+          {
+            "key": "timestamp",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "usageExample": "aimfox({\n    webhookHooks: {\n        events: {\n            accepted: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "aimfox.webhooks.events.account_logged_in",
+      "shortPath": "events.account_logged_in",
+      "description": "An account signed in.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "event_type",
+            "optional": false,
+            "type": "account_logged_in"
+          },
+          {
+            "key": "event",
+            "optional": false,
+            "type": "{}"
+          },
+          {
+            "key": "workspace",
+            "optional": false,
+            "type": "{ id: string }"
+          },
+          {
+            "key": "timestamp",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "usageExample": "aimfox({\n    webhookHooks: {\n        events: {\n            account_logged_in: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "aimfox.webhooks.events.account_logged_out",
+      "shortPath": "events.account_logged_out",
+      "description": "An account signed out.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "event_type",
+            "optional": false,
+            "type": "account_logged_out"
+          },
+          {
+            "key": "event",
+            "optional": false,
+            "type": "{}"
+          },
+          {
+            "key": "workspace",
+            "optional": false,
+            "type": "{ id: string }"
+          },
+          {
+            "key": "timestamp",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "usageExample": "aimfox({\n    webhookHooks: {\n        events: {\n            account_logged_out: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "aimfox.webhooks.events.campaign_created",
+      "shortPath": "events.campaign_created",
+      "description": "A campaign was created.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "event_type",
+            "optional": false,
+            "type": "campaign_created"
+          },
+          {
+            "key": "event",
+            "optional": false,
+            "type": "{}"
+          },
+          {
+            "key": "workspace",
+            "optional": false,
+            "type": "{ id: string }"
+          },
+          {
+            "key": "timestamp",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "usageExample": "aimfox({\n    webhookHooks: {\n        events: {\n            campaign_created: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "aimfox.webhooks.events.campaign_ended",
+      "shortPath": "events.campaign_ended",
+      "description": "A campaign ended.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "event_type",
+            "optional": false,
+            "type": "campaign_ended"
+          },
+          {
+            "key": "event",
+            "optional": false,
+            "type": "{}"
+          },
+          {
+            "key": "workspace",
+            "optional": false,
+            "type": "{ id: string }"
+          },
+          {
+            "key": "timestamp",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "usageExample": "aimfox({\n    webhookHooks: {\n        events: {\n            campaign_ended: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "aimfox.webhooks.events.campaign_reply",
+      "shortPath": "events.campaign_reply",
+      "description": "A recipient replied to a campaign conversation.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "event_type",
+            "optional": false,
+            "type": "campaign_reply"
+          },
+          {
+            "key": "event",
+            "optional": false,
+            "type": "{}"
+          },
+          {
+            "key": "workspace",
+            "optional": false,
+            "type": "{ id: string }"
+          },
+          {
+            "key": "timestamp",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "usageExample": "aimfox({\n    webhookHooks: {\n        events: {\n            campaign_reply: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "aimfox.webhooks.events.campaign_started",
+      "shortPath": "events.campaign_started",
+      "description": "A campaign started.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "event_type",
+            "optional": false,
+            "type": "campaign_started"
+          },
+          {
+            "key": "event",
+            "optional": false,
+            "type": "{}"
+          },
+          {
+            "key": "workspace",
+            "optional": false,
+            "type": "{ id: string }"
+          },
+          {
+            "key": "timestamp",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "usageExample": "aimfox({\n    webhookHooks: {\n        events: {\n            campaign_started: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "aimfox.webhooks.events.connect",
+      "shortPath": "events.connect",
+      "description": "A campaign sent a connection request.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "event_type",
+            "optional": false,
+            "type": "connect"
+          },
+          {
+            "key": "event",
+            "optional": false,
+            "type": "{}"
+          },
+          {
+            "key": "workspace",
+            "optional": false,
+            "type": "{ id: string }"
+          },
+          {
+            "key": "timestamp",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "usageExample": "aimfox({\n    webhookHooks: {\n        events: {\n            connect: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "aimfox.webhooks.events.inbox_event",
+      "shortPath": "events.inbox_event",
+      "description": "An event occurred in the workspace inbox.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "event_type",
+            "optional": false,
+            "type": "inbox_event"
+          },
+          {
+            "key": "event",
+            "optional": false,
+            "type": "{}"
+          },
+          {
+            "key": "workspace",
+            "optional": false,
+            "type": "{ id: string }"
+          },
+          {
+            "key": "timestamp",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "usageExample": "aimfox({\n    webhookHooks: {\n        events: {\n            inbox_event: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "aimfox.webhooks.events.inmail",
+      "shortPath": "events.inmail",
+      "description": "A campaign sent an InMail.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "event_type",
+            "optional": false,
+            "type": "inmail"
+          },
+          {
+            "key": "event",
+            "optional": false,
+            "type": "{}"
+          },
+          {
+            "key": "workspace",
+            "optional": false,
+            "type": "{ id: string }"
+          },
+          {
+            "key": "timestamp",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "usageExample": "aimfox({\n    webhookHooks: {\n        events: {\n            inmail: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "aimfox.webhooks.events.inmail_reply",
+      "shortPath": "events.inmail_reply",
+      "description": "A reply followed a campaign InMail.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "event_type",
+            "optional": false,
+            "type": "inmail_reply"
+          },
+          {
+            "key": "event",
+            "optional": false,
+            "type": "{}"
+          },
+          {
+            "key": "workspace",
+            "optional": false,
+            "type": "{ id: string }"
+          },
+          {
+            "key": "timestamp",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "usageExample": "aimfox({\n    webhookHooks: {\n        events: {\n            inmail_reply: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "aimfox.webhooks.events.lead_label_added",
+      "shortPath": "events.lead_label_added",
+      "description": "A label was added to a lead.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "event_type",
+            "optional": false,
+            "type": "lead_label_added"
+          },
+          {
+            "key": "event",
+            "optional": false,
+            "type": "{}"
+          },
+          {
+            "key": "workspace",
+            "optional": false,
+            "type": "{ id: string }"
+          },
+          {
+            "key": "timestamp",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "usageExample": "aimfox({\n    webhookHooks: {\n        events: {\n            lead_label_added: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "aimfox.webhooks.events.message",
+      "shortPath": "events.message",
+      "description": "A campaign sent a message.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "event_type",
+            "optional": false,
+            "type": "message"
+          },
+          {
+            "key": "event",
+            "optional": false,
+            "type": "{}"
+          },
+          {
+            "key": "workspace",
+            "optional": false,
+            "type": "{ id: string }"
+          },
+          {
+            "key": "timestamp",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "usageExample": "aimfox({\n    webhookHooks: {\n        events: {\n            message: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "aimfox.webhooks.events.new_connection",
+      "shortPath": "events.new_connection",
+      "description": "A new connection was recorded.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "event_type",
+            "optional": false,
+            "type": "new_connection"
+          },
+          {
+            "key": "event",
+            "optional": false,
+            "type": "{}"
+          },
+          {
+            "key": "workspace",
+            "optional": false,
+            "type": "{ id: string }"
+          },
+          {
+            "key": "timestamp",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "usageExample": "aimfox({\n    webhookHooks: {\n        events: {\n            new_connection: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "aimfox.webhooks.events.new_reply",
+      "shortPath": "events.new_reply",
+      "description": "A new message reply arrived.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "event_type",
+            "optional": false,
+            "type": "new_reply"
+          },
+          {
+            "key": "event",
+            "optional": false,
+            "type": "{}"
+          },
+          {
+            "key": "workspace",
+            "optional": false,
+            "type": "{ id: string }"
+          },
+          {
+            "key": "timestamp",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "usageExample": "aimfox({\n    webhookHooks: {\n        events: {\n            new_reply: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "aimfox.webhooks.events.reply",
+      "shortPath": "events.reply",
+      "description": "A reply followed a campaign message.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "event_type",
+            "optional": false,
+            "type": "reply"
+          },
+          {
+            "key": "event",
+            "optional": false,
+            "type": "{}"
+          },
+          {
+            "key": "workspace",
+            "optional": false,
+            "type": "{ id: string }"
+          },
+          {
+            "key": "timestamp",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "usageExample": "aimfox({\n    webhookHooks: {\n        events: {\n            reply: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "aimfox.webhooks.events.view",
+      "shortPath": "events.view",
+      "description": "A campaign viewed a profile.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "event_type",
+            "optional": false,
+            "type": "view"
+          },
+          {
+            "key": "event",
+            "optional": false,
+            "type": "{}"
+          },
+          {
+            "key": "workspace",
+            "optional": false,
+            "type": "{ id: string }"
+          },
+          {
+            "key": "timestamp",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "usageExample": "aimfox({\n    webhookHooks: {\n        events: {\n            view: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    }
+  ],
+  "db": []
+}

@@ -1,0 +1,23 @@
+name: Install turbo
+description: >-
+  Install the root workspace's dev dependencies (turbo among them) from
+  pnpm-lock.yaml and set TURBO_BIN. --frozen-lockfile checks every download
+  against the lockfile's integrity hash. Listing packages and hashing tasks
+  (--dry) need no package's own node_modules. Assumes the repo is checked out.
+runs:
+  using: composite
+  steps:
+    - uses: pnpm/action-setup@v4
+      with:
+        version: 10.20.0
+
+    - uses: actions/setup-node@v4
+      with:
+        node-version: '24.x'
+        cache: 'pnpm'
+
+    - name: Install root dependencies
+      shell: bash
+      run: |
+        pnpm install --frozen-lockfile --ignore-scripts --filter .
+        echo "TURBO_BIN=$GITHUB_WORKSPACE/node_modules/.bin/turbo" >> "$GITHUB_ENV"

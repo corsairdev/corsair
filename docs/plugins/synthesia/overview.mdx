@@ -1,0 +1,131 @@
+---
+title: "Synthesia plugin"
+sidebarTitle: "Overview"
+description: "Browse Synthesia templates and videos, submit scripts or template values, and check render progress."
+---
+
+Use **Synthesia** through Corsair: one client, typed API calls, and incoming webhooks.
+
+Store the API key on each account. The key option applies only when the SDK confirms default scope without an explicit account. Use a Legacy (v2) API key. Set test explicitly on every submission. Real renders spend credits. Poll videos.get with the returned ID and includeRejected enabled. Moderation can prolong in_progress. Only videos.downloadLink exposes the private temporary download URL after completion. Pass nextOffset as offset for another page.
+Sign up for Synthesia API access and create a [v2 webhook](https://developers.synthesia.io/docs/video-api-reference/webhooks/create-a-webhook) for `video.completed` and `video.failed` at your HTTPS receiver. Save its signing secret as `webhook_secret` on the matching account. Direct delivery checks Synthesia-Signature over the timestamp and exact body with a ten-minute tolerance. Events contain only type, video ID and status. Use a distinct secret per account. With `multiTenancy` and `multiAccount` enabled, bind each receiver server-side to its tenant and Corsair account row ID. Pass the tenant as `query.tenantId` and set `options.accountId` and `options.accountRequired: true` in `processWebhook`. Never select an account from the payload or query string. Reject duplicate credential headers before processWebhook normalizes them. Pass the original body string and trusted routing options to processWebhook and consume only successful after-hook data. Never log the SDK's raw body.
+
+**What you get:**
+
+- 7 typed API operations
+- 2 incoming webhook event types
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/synthesia better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/synthesia better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/synthesia better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/synthesia better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { synthesia } from '@corsair-dev/synthesia';
+
+export const corsair = createCorsair({
+	plugins: [
+		synthesia(),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+Auth methods depend on how you configure `synthesia({ ... })` — check the plugin source `*PluginOptions` type.
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'synthesia',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**List videos by offset and source.**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.synthesia.api.videos.list({ limit: 5, offset: 0 });
+```
+
+
+**Submit scripted scenes for rendering. Production renders spend credits.**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.synthesia.api.videos.create({
+	input: [{ avatar: 'anna_costume1_cameraA', background: 'green_screen', scriptText: 'Welcome aboard.' }],
+	test: true,
+});
+```
+
+
+See the full list on the [API](/plugins/synthesia/api) page.
+
+## Webhooks
+
+This plugin registers **2** webhook event types. Configure the provider to POST to your Corsair HTTP handler, then use `webhookHooks` on the plugin factory.
+
+See [Webhooks](/plugins/synthesia/webhooks) for every event path and payload shape, and [Webhooks concept](/concepts/webhooks) for routing.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/synthesia/api">
+    Every `synthesia.api.*` operation with input and output types.
+  </Card>
+  <Card title="Webhooks" href="/plugins/synthesia/webhooks">
+    Event paths, payloads, and `webhookHooks` examples.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

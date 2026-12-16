@@ -1,0 +1,38 @@
+displayName: APITemplate
+description: "Check APITemplate.io quota, find templates, generate images and PDFs, merge PDFs and inspect output history."
+category: files
+domain: apitemplate.io
+recommendedAuth: api_key
+overviewNote: |
+  The default cautious mode requires approval for renders and merges. Set permissions.mode to "open" only if you want to allow these operations without approval.
+  Get a key from API Integration. This client uses the default Singapore region. Only use it for content allowed in that region. Renders and merges spend quota and can trigger configured post actions. They use private links with a required expiration of 1 to 10080 minutes to avoid permanent public storage. Treat returned URLs as sensitive. Use limit and offset for both lists.
+  See the [API reference](https://apitemplate.io/apiv2/) and [terms](https://apitemplate.io/terms-of-use/).
+  Store the API key on each account. The key option works only when the SDK confirms the default tenant has no account selection. Older SDKs require stored credentials.
+examples:
+  read:
+    path: account.get
+    title: Check plan and remaining generation quota
+    args: {}
+  write:
+    path: pdf.fromMarkdown
+    title: Render Markdown with an expiring link
+    args: {"body": "# Receipt", "expiration": 60}
+apiExamples:
+  account.get:
+    args: {}
+  templates.list:
+    args: {"limit": 10, "offset": 0, "format": "PDF"}
+  objects.list:
+    args: {"limit": 10, "offset": 0, "transaction_type": "PDF"}
+  pdf.fromTemplate:
+    args: {"data": {"company_name": "Acme", "amount": "$500"}, "expiration": 60, "template_id": "004271e0ee394"}
+  images.generate:
+    args: {"overrides": [{"name": "title", "text": "Hello"}], "expiration": 60, "template_id": "12577b29420496"}
+  pdf.fromHtml:
+    args: {"body": "<h1>Receipt</h1>", "expiration": 60}
+  pdf.fromMarkdown:
+    args: {"body": "# Receipt", "expiration": 60}
+  pdf.fromUrl:
+    args: {"url": "https://example.org", "expiration": 60}
+  pdf.merge:
+    args: {"urls": ["https://example.org/one.pdf", "https://example.org/two.pdf"], "expiration": 60}

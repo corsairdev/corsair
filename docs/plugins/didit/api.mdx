@@ -1,0 +1,2898 @@
+---
+title: "Didit API reference"
+sidebarTitle: "API"
+description: "API reference for the Didit plugin in Corsair: every `didit.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Billing
+
+### balance
+
+`billing.balance`
+
+Read the current credit balance and automatic refill settings.
+
+**Risk:** `read`
+
+```ts
+await corsair.didit.api.billing.balance({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `balance` | `string` | Yes | — |
+| `auto_refill_enabled` | `boolean` | Yes | — |
+| `auto_refill_amount` | `string \| null` | No | — |
+| `auto_refill_threshold` | `string \| null` | No | — |
+
+
+
+---
+
+## Blocklist
+
+### add
+
+`blocklist.add`
+
+Change the selected blocklist entries for a session.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.didit.api.blocklist.add({ session_id: 'aa000000-0000-4000-9000-000000000001', blocklist_email: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | — |
+| `session_id` | `string` | Yes | — |
+| `blocklist_face` | `boolean` | No | — |
+| `blocklist_document` | `boolean` | No | — |
+| `blocklist_phone` | `boolean` | No | — |
+| `blocklist_email` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string` | Yes | — |
+
+
+
+---
+
+### list
+
+`blocklist.list`
+
+Inspect blocklisted session identifiers and dates.
+
+**Risk:** `read`
+
+```ts
+await corsair.didit.api.blocklist.list({ limit: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `item_type` | `face \| document \| phone \| email` | No | — |
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number` | Yes | — |
+| `next` | `string \| null` | No | — |
+| `previous` | `string \| null` | No | — |
+| `results` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  type: string,
+  session_id: string,
+  blocklisted_at?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### remove
+
+`blocklist.remove`
+
+Change the selected blocklist entries for a session.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.didit.api.blocklist.remove({ session_id: 'aa000000-0000-4000-9000-000000000001', unblock_email: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | — |
+| `session_id` | `string` | Yes | — |
+| `unblock_face` | `boolean` | No | — |
+| `unblock_document` | `boolean` | No | — |
+| `unblock_phone` | `boolean` | No | — |
+| `unblock_email` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string` | Yes | — |
+
+
+
+---
+
+## Businesses
+
+### changeStatus
+
+`businesses.changeStatus`
+
+Change the business lifecycle state. Blocking also updates the blocklist.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.didit.api.businesses.changeStatus({ vendor_data: 'customer-1', status: 'ACTIVE' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `vendor_data` | `string` | Yes | — |
+| `idempotencyKey` | `string` | No | — |
+| `status` | `ACTIVE \| FLAGGED \| BLOCKED` | Yes | — |
+| `reason` | `string \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `didit_internal_id` | `string` | Yes | — |
+| `vendor_data` | `string \| null` | No | — |
+| `display_name` | `string \| null` | No | — |
+| `full_name` | `string \| null` | No | — |
+| `legal_name` | `string \| null` | No | — |
+| `country_code` | `string \| null` | No | — |
+| `registration_number` | `string \| null` | No | — |
+| `status` | `string` | Yes | — |
+| `approved_count` | `number \| null` | No | — |
+| `declined_count` | `number \| null` | No | — |
+| `session_count` | `number \| null` | No | — |
+| `metadata` | `Record<string, JsonValue> \| null` | No | — |
+| `verification_link` | `Record<string, JsonValue> \| null` | No | — |
+
+
+
+---
+
+### create
+
+`businesses.create`
+
+Create a business record for the application.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.didit.api.businesses.create({ vendor_data: 'customer-1', display_name: 'Sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | — |
+| `vendor_data` | `string \| null` | No | — |
+| `display_name` | `string \| null` | No | — |
+| `legal_name` | `string \| null` | No | — |
+| `registration_number` | `string \| null` | No | — |
+| `country_code` | `string \| null` | No | — |
+| `status` | `ACTIVE \| FLAGGED \| BLOCKED` | No | — |
+| `metadata` | `Record<string, JsonValue> \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `didit_internal_id` | `string` | Yes | — |
+| `vendor_data` | `string \| null` | No | — |
+| `display_name` | `string \| null` | No | — |
+| `full_name` | `string \| null` | No | — |
+| `legal_name` | `string \| null` | No | — |
+| `country_code` | `string \| null` | No | — |
+| `registration_number` | `string \| null` | No | — |
+| `status` | `string` | Yes | — |
+| `approved_count` | `number \| null` | No | — |
+| `declined_count` | `number \| null` | No | — |
+| `session_count` | `number \| null` | No | — |
+| `metadata` | `Record<string, JsonValue> \| null` | No | — |
+| `verification_link` | `Record<string, JsonValue> \| null` | No | — |
+
+
+
+---
+
+### delete
+
+`businesses.delete`
+
+Delete selected businesses and related records.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.didit.api.businesses.delete({
+	vendor_data_list: ['customer-1'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | — |
+| `vendor_data_list` | `string[]` | No | — |
+| `didit_internal_id_list` | `string[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deleted` | `number` | Yes | — |
+| `deleted_verifications` | `number` | Yes | — |
+| `deleted_transactions` | `number` | Yes | — |
+| `retained_face_templates` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="retained_face_templates full type">
+
+```text
+{
+  uuid: string,
+  expires_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### get
+
+`businesses.get`
+
+Read a business by external identifier.
+
+**Risk:** `read`
+
+```ts
+await corsair.didit.api.businesses.get({ vendor_data: 'customer-1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `vendor_data` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `didit_internal_id` | `string` | Yes | — |
+| `vendor_data` | `string \| null` | No | — |
+| `display_name` | `string \| null` | No | — |
+| `full_name` | `string \| null` | No | — |
+| `legal_name` | `string \| null` | No | — |
+| `country_code` | `string \| null` | No | — |
+| `registration_number` | `string \| null` | No | — |
+| `status` | `string` | Yes | — |
+| `approved_count` | `number \| null` | No | — |
+| `declined_count` | `number \| null` | No | — |
+| `session_count` | `number \| null` | No | — |
+| `metadata` | `Record<string, JsonValue> \| null` | No | — |
+| `verification_link` | `Record<string, JsonValue> \| null` | No | — |
+
+
+
+---
+
+### list
+
+`businesses.list`
+
+List businesses with session and decision counts.
+
+**Risk:** `read`
+
+```ts
+await corsair.didit.api.businesses.list({ limit: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number` | Yes | — |
+| `next` | `string \| null` | No | — |
+| `previous` | `string \| null` | No | — |
+| `results` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  didit_internal_id: string,
+  vendor_data?: string | null,
+  display_name?: string | null,
+  full_name?: string | null,
+  legal_name?: string | null,
+  country_code?: string | null,
+  registration_number?: string | null,
+  status: string,
+  approved_count?: number | null,
+  declined_count?: number | null,
+  session_count?: number | null,
+  metadata?: Record<string, JsonValue> | null,
+  verification_link?: Record<string, JsonValue> | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### update
+
+`businesses.update`
+
+Change the business profile or review status.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.didit.api.businesses.update({ vendor_data: 'customer-1', display_name: 'Updated' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `vendor_data` | `string` | Yes | — |
+| `idempotencyKey` | `string` | No | — |
+| `display_name` | `string \| null` | No | — |
+| `legal_name` | `string \| null` | No | — |
+| `registration_number` | `string \| null` | No | — |
+| `country_code` | `string \| null` | No | — |
+| `status` | `ACTIVE \| FLAGGED \| BLOCKED` | No | — |
+| `metadata` | `Record<string, JsonValue> \| null` | No | — |
+| `reason` | `string \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `didit_internal_id` | `string` | Yes | — |
+| `vendor_data` | `string \| null` | No | — |
+| `display_name` | `string \| null` | No | — |
+| `full_name` | `string \| null` | No | — |
+| `legal_name` | `string \| null` | No | — |
+| `country_code` | `string \| null` | No | — |
+| `registration_number` | `string \| null` | No | — |
+| `status` | `string` | Yes | — |
+| `approved_count` | `number \| null` | No | — |
+| `declined_count` | `number \| null` | No | — |
+| `session_count` | `number \| null` | No | — |
+| `metadata` | `Record<string, JsonValue> \| null` | No | — |
+| `verification_link` | `Record<string, JsonValue> \| null` | No | — |
+
+
+
+---
+
+## Cases
+
+### addNote
+
+`cases.addNote`
+
+Add a case comment and optionally notify reviewers.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.didit.api.cases.addNote({
+	comment: 'Review requested',
+	is_internal: true,
+	organization_id: 'aa000000-0000-4000-9000-000000000001',
+	application_id: 'aa000000-0000-4000-9000-000000000001',
+	case_uuid: 'aa000000-0000-4000-9000-000000000001',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | — |
+| `application_id` | `string` | Yes | — |
+| `case_uuid` | `string` | Yes | — |
+| `idempotencyKey` | `string` | No | — |
+| `comment` | `string` | Yes | — |
+| `reply_to` | `string \| null` | No | — |
+| `client_reference` | `string \| null` | No | — |
+| `mentioned_emails` | `string[]` | No | — |
+| `is_internal` | `boolean` | No | — |
+| `tags` | `string[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | Yes | — |
+| `comment` | `string` | Yes | — |
+| `is_internal` | `boolean` | No | — |
+| `created_at` | `string` | No | — |
+
+
+
+---
+
+### create
+
+`cases.create`
+
+Create a review case.
+
+**Risk:** `write`
+
+```ts
+await corsair.didit.api.cases.create({ title: 'Review', organization_id: 'aa000000-0000-4000-9000-000000000001', application_id: 'aa000000-0000-4000-9000-000000000001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | — |
+| `application_id` | `string` | Yes | — |
+| `idempotencyKey` | `string` | No | — |
+| `title` | `string` | Yes | — |
+| `blueprint` | `string \| null` | No | — |
+| `priority` | `LOW \| MEDIUM \| HIGH` | No | — |
+| `due_at` | `string \| null` | No | — |
+| `tags` | `string[]` | No | — |
+| `subject` | `object` | No | — |
+| `links` | `object[]` | No | — |
+| `assigned_to` | `string \| null` | No | — |
+| `review_duplicates` | `boolean` | No | — |
+| `separate_incident_reason` | `string` | No | — |
+| `source_context` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="subject full type">
+
+```text
+{
+  type?: user | business,
+  uuid?: string
+}
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  entity_type: session | business_session | transaction | network,
+  entity_uuid: string
+}[]
+```
+</Accordion>
+
+<Accordion title="source_context full type">
+
+```text
+{
+  check_id: string,
+  request_id: string,
+  source_section: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | Yes | — |
+| `title` | `string` | Yes | — |
+| `case_number` | `string \| null` | No | — |
+| `status` | `string` | Yes | — |
+| `priority` | `string \| null` | No | — |
+| `resolution` | `string \| null` | No | — |
+| `tags` | `JsonValue[] \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `due_at` | `string \| null` | No | — |
+
+
+
+---
+
+### delete
+
+`cases.delete`
+
+Delete a specific investigation case.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.didit.api.cases.delete({ organization_id: 'aa000000-0000-4000-9000-000000000001', application_id: 'aa000000-0000-4000-9000-000000000001', case_uuid: 'aa000000-0000-4000-9000-000000000001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | — |
+| `application_id` | `string` | Yes | — |
+| `case_uuid` | `string` | Yes | — |
+| `idempotencyKey` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `204` | Yes | — |
+
+
+
+---
+
+### get
+
+`cases.get`
+
+Read case details.
+
+**Risk:** `read`
+
+```ts
+await corsair.didit.api.cases.get({ organization_id: 'aa000000-0000-4000-9000-000000000001', application_id: 'aa000000-0000-4000-9000-000000000001', case_uuid: 'aa000000-0000-4000-9000-000000000001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | — |
+| `application_id` | `string` | Yes | — |
+| `case_uuid` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | Yes | — |
+| `title` | `string` | Yes | — |
+| `case_number` | `string \| null` | No | — |
+| `status` | `string` | Yes | — |
+| `priority` | `string \| null` | No | — |
+| `resolution` | `string \| null` | No | — |
+| `tags` | `JsonValue[] \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `due_at` | `string \| null` | No | — |
+
+
+
+---
+
+### list
+
+`cases.list`
+
+Filter the case queue by ownership, priority, due dates and status.
+
+**Risk:** `read`
+
+```ts
+await corsair.didit.api.cases.list({ limit: 10, organization_id: 'aa000000-0000-4000-9000-000000000001', application_id: 'aa000000-0000-4000-9000-000000000001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | — |
+| `application_id` | `string` | Yes | — |
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+| `status__in` | `string` | No | — |
+| `priority` | `string` | No | — |
+| `source__in` | `string` | No | — |
+| `blueprint` | `string` | No | — |
+| `assigned_to` | `string` | No | — |
+| `unassigned` | `boolean` | No | — |
+| `tag` | `string` | No | — |
+| `search` | `string` | No | — |
+| `date_from` | `string` | No | — |
+| `date_to` | `string` | No | — |
+| `due_before` | `string` | No | — |
+| `overdue` | `boolean` | No | — |
+| `ordering` | `created_at \| -created_at \| due_at \| -due_at` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number` | Yes | — |
+| `next` | `string \| null` | No | — |
+| `previous` | `string \| null` | No | — |
+| `results` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  uuid: string,
+  title: string,
+  case_number?: string | null,
+  status: string,
+  priority?: string | null,
+  resolution?: string | null,
+  tags?: JsonValue[] | null,
+  created_at?: string | null,
+  due_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### notes
+
+`cases.notes`
+
+List review notes for a case.
+
+**Risk:** `read`
+
+```ts
+await corsair.didit.api.cases.notes({
+	limit: 10,
+	organization_id: 'aa000000-0000-4000-9000-000000000001',
+	application_id: 'aa000000-0000-4000-9000-000000000001',
+	case_uuid: 'aa000000-0000-4000-9000-000000000001',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | — |
+| `application_id` | `string` | Yes | — |
+| `case_uuid` | `string` | Yes | — |
+| `ordering` | `string` | No | — |
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number` | Yes | — |
+| `next` | `string \| null` | No | — |
+| `previous` | `string \| null` | No | — |
+| `results` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  uuid: string,
+  comment: string,
+  is_internal?: boolean,
+  created_at?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### requestInfo
+
+`cases.requestInfo`
+
+Move the case into the awaiting user state.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.didit.api.cases.requestInfo({ organization_id: 'aa000000-0000-4000-9000-000000000001', application_id: 'aa000000-0000-4000-9000-000000000001', case_uuid: 'aa000000-0000-4000-9000-000000000001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | — |
+| `application_id` | `string` | Yes | — |
+| `case_uuid` | `string` | Yes | — |
+| `idempotencyKey` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | Yes | — |
+| `title` | `string` | Yes | — |
+| `case_number` | `string \| null` | No | — |
+| `status` | `string` | Yes | — |
+| `priority` | `string \| null` | No | — |
+| `resolution` | `string \| null` | No | — |
+| `tags` | `JsonValue[] \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `due_at` | `string \| null` | No | — |
+
+
+
+---
+
+### resolve
+
+`cases.resolve`
+
+Resolve an investigation with a decision.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.didit.api.cases.resolve({
+	resolution: 'INCONCLUSIVE',
+	note: 'Needs evidence',
+	organization_id: 'aa000000-0000-4000-9000-000000000001',
+	application_id: 'aa000000-0000-4000-9000-000000000001',
+	case_uuid: 'aa000000-0000-4000-9000-000000000001',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | — |
+| `application_id` | `string` | Yes | — |
+| `case_uuid` | `string` | Yes | — |
+| `idempotencyKey` | `string` | No | — |
+| `resolution` | `FALSE_POSITIVE \| VALID_THREAT \| INCONCLUSIVE \| REQUIREMENTS_NOT_MET \| REQUIREMENTS_SATISFIED` | Yes | — |
+| `note` | `string \| null` | No | — |
+| `checker` | `string \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | Yes | — |
+| `title` | `string` | Yes | — |
+| `case_number` | `string \| null` | No | — |
+| `status` | `string` | Yes | — |
+| `priority` | `string \| null` | No | — |
+| `resolution` | `string \| null` | No | — |
+| `tags` | `JsonValue[] \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `due_at` | `string \| null` | No | — |
+
+
+
+---
+
+### statistics
+
+`cases.statistics`
+
+Read case queue totals and trends.
+
+**Risk:** `read`
+
+```ts
+await corsair.didit.api.cases.statistics({ organization_id: 'aa000000-0000-4000-9000-000000000001', application_id: 'aa000000-0000-4000-9000-000000000001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | — |
+| `application_id` | `string` | Yes | — |
+| `date_from` | `string` | No | — |
+| `date_to` | `string` | No | — |
+| `blueprint` | `string` | No | — |
+| `assigned_to` | `string` | No | — |
+| `priority` | `LOW \| MEDIUM \| HIGH` | No | — |
+| `source` | `MANUAL \| AML_SCREENING \| TRANSACTION_RULE \| WORKFLOW_BUILDER` | No | — |
+| `status` | `OPEN \| AWAITING_USER \| RESOLVED` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `series` | `Record<string, JsonValue>[]` | Yes | — |
+| `tables` | `Record<string, JsonValue>` | Yes | — |
+| `totals` | `Record<string, JsonValue>` | Yes | — |
+| `queue` | `Record<string, JsonValue>` | Yes | — |
+
+
+
+---
+
+### transfer
+
+`cases.transfer`
+
+Transfer a case to another blueprint.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.didit.api.cases.transfer({
+	target_blueprint: 'aa000000-0000-4000-9000-000000000001',
+	organization_id: 'aa000000-0000-4000-9000-000000000001',
+	application_id: 'aa000000-0000-4000-9000-000000000001',
+	case_uuid: 'aa000000-0000-4000-9000-000000000001',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | — |
+| `application_id` | `string` | Yes | — |
+| `case_uuid` | `string` | Yes | — |
+| `idempotencyKey` | `string` | No | — |
+| `target_blueprint` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | Yes | — |
+| `title` | `string` | Yes | — |
+| `case_number` | `string \| null` | No | — |
+| `status` | `string` | Yes | — |
+| `priority` | `string \| null` | No | — |
+| `resolution` | `string \| null` | No | — |
+| `tags` | `JsonValue[] \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `due_at` | `string \| null` | No | — |
+
+
+
+---
+
+### update
+
+`cases.update`
+
+Change case priority, due date, tags or team.
+
+**Risk:** `write`
+
+```ts
+await corsair.didit.api.cases.update({
+	priority: 'HIGH',
+	organization_id: 'aa000000-0000-4000-9000-000000000001',
+	application_id: 'aa000000-0000-4000-9000-000000000001',
+	case_uuid: 'aa000000-0000-4000-9000-000000000001',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | — |
+| `application_id` | `string` | Yes | — |
+| `case_uuid` | `string` | Yes | — |
+| `idempotencyKey` | `string` | No | — |
+| `title` | `string` | No | — |
+| `priority` | `LOW \| MEDIUM \| HIGH` | No | — |
+| `due_at` | `string \| null` | No | — |
+| `tags` | `string[]` | No | — |
+| `team` | `string \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | Yes | — |
+| `title` | `string` | Yes | — |
+| `case_number` | `string \| null` | No | — |
+| `status` | `string` | Yes | — |
+| `priority` | `string \| null` | No | — |
+| `resolution` | `string \| null` | No | — |
+| `tags` | `JsonValue[] \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `due_at` | `string \| null` | No | — |
+
+
+
+---
+
+## Lists
+
+### addEntry
+
+`lists.addEntry`
+
+Add a value or session reference to an existing list.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.didit.api.lists.addEntry({ value: 'sample@example.org', list_uuid: 'aa000000-0000-4000-9000-000000000001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list_uuid` | `string` | Yes | — |
+| `idempotencyKey` | `string` | No | — |
+| `value` | `string` | No | — |
+| `reference_session_id` | `string` | No | — |
+| `reference_object_uuid` | `string` | No | — |
+| `face_image_source` | `liveness \| front_image_camera_front \| back_image_camera_front` | No | — |
+| `reference_node_id` | `string \| null` | No | — |
+| `display_label` | `string` | No | — |
+| `comment` | `string` | No | — |
+| `metadata` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+  reference_type?: transaction | vendor_user | vendor_business,
+  reference_id?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | Yes | — |
+| `value` | `string` | Yes | — |
+| `display_label` | `string \| null` | No | — |
+| `comment` | `string \| null` | No | — |
+| `reference_session_id` | `string \| null` | No | — |
+| `metadata` | `Record<string, JsonValue> \| null` | No | — |
+
+
+
+---
+
+### create
+
+`lists.create`
+
+Create a custom list or allowlist.
+
+**Risk:** `write`
+
+```ts
+await corsair.didit.api.lists.create({ name: 'Review', list_type: 'custom', entry_type: 'email' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | — |
+| `name` | `string` | Yes | — |
+| `description` | `string` | No | — |
+| `list_type` | `allowlist \| custom` | Yes | — |
+| `entry_type` | `face \| document \| phone \| email \| ip_address \| device_fingerprint \| wallet_address \| bank_account \| country \| user \| business \| key` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `list_type` | `string` | Yes | — |
+| `entry_type` | `string` | Yes | — |
+| `description` | `string \| null` | No | — |
+| `entry_count` | `number \| null` | No | — |
+| `is_system` | `boolean` | No | — |
+
+
+
+---
+
+### delete
+
+`lists.delete`
+
+Delete a list and its entries.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.didit.api.lists.delete({ list_uuid: 'aa000000-0000-4000-9000-000000000001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list_uuid` | `string` | Yes | — |
+| `idempotencyKey` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `204` | Yes | — |
+
+
+
+---
+
+### deleteEntry
+
+`lists.deleteEntry`
+
+Remove an entry from a list.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.didit.api.lists.deleteEntry({ list_uuid: 'aa000000-0000-4000-9000-000000000001', entry_uuid: 'aa000000-0000-4000-9000-000000000001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list_uuid` | `string` | Yes | — |
+| `entry_uuid` | `string` | Yes | — |
+| `idempotencyKey` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `204` | Yes | — |
+
+
+
+---
+
+### entries
+
+`lists.entries`
+
+Search list entries by text or reference session.
+
+**Risk:** `read`
+
+```ts
+await corsair.didit.api.lists.entries({ limit: 10, list_uuid: 'aa000000-0000-4000-9000-000000000001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list_uuid` | `string` | Yes | — |
+| `search` | `string` | No | — |
+| `reference_session_id` | `string` | No | — |
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number` | Yes | — |
+| `next` | `string \| null` | No | — |
+| `previous` | `string \| null` | No | — |
+| `results` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  uuid: string,
+  value: string,
+  display_label?: string | null,
+  comment?: string | null,
+  reference_session_id?: string | null,
+  metadata?: Record<string, JsonValue> | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### get
+
+`lists.get`
+
+Read list details and entry count.
+
+**Risk:** `read`
+
+```ts
+await corsair.didit.api.lists.get({ list_uuid: 'aa000000-0000-4000-9000-000000000001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list_uuid` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `list_type` | `string` | Yes | — |
+| `entry_type` | `string` | Yes | — |
+| `description` | `string \| null` | No | — |
+| `entry_count` | `number \| null` | No | — |
+| `is_system` | `boolean` | No | — |
+
+
+
+---
+
+### list
+
+`lists.list`
+
+Find lists by type and entry type.
+
+**Risk:** `read`
+
+```ts
+await corsair.didit.api.lists.list({ limit: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list_type` | `blocklist \| allowlist \| custom` | No | — |
+| `entry_type` | `face \| document \| phone \| email \| ip_address \| device_fingerprint \| wallet_address \| bank_account \| country \| user \| business \| key` | No | — |
+| `ordering` | `-created_at \| created_at` | No | — |
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number` | Yes | — |
+| `next` | `string \| null` | No | — |
+| `previous` | `string \| null` | No | — |
+| `results` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  uuid: string,
+  name: string,
+  list_type: string,
+  entry_type: string,
+  description?: string | null,
+  entry_count?: number | null,
+  is_system?: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### update
+
+`lists.update`
+
+Rename a list and edit its description.
+
+**Risk:** `write`
+
+```ts
+await corsair.didit.api.lists.update({ name: 'Reviewed', description: 'Manual review', list_uuid: 'aa000000-0000-4000-9000-000000000001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list_uuid` | `string` | Yes | — |
+| `idempotencyKey` | `string` | No | — |
+| `name` | `string` | No | — |
+| `description` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `description` | `string` | Yes | — |
+
+
+
+---
+
+## Sessions
+
+### create
+
+`sessions.create`
+
+Start a billable verification. Keep the returned session token and verification link private.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.didit.api.sessions.create({ workflow_id: 'aa000000-0000-4000-9000-000000000001', vendor_data: 'customer-1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | — |
+| `workflow_id` | `string` | Yes | — |
+| `vendor_data` | `string` | No | — |
+| `multi_account_segment` | `string` | No | — |
+| `callback` | `string` | No | — |
+| `callback_method` | `initiator \| completer \| both` | No | — |
+| `metadata` | `JsonValue` | No | — |
+| `tags` | `string[]` | No | — |
+| `session_expiration_time` | `number` | No | — |
+| `language` | `en \| ar \| bg \| bn \| bs \| ca \| cnr \| cs \| da \| de \| el \| es \| et \| fa \| fi \| fr \| he \| hi \| hr \| hu \| hy \| id \| it \| ja \| ka \| kk \| ko \| ky \| lt \| lv \| mk \| mn \| ms \| nl \| no \| pl \| pt-BR \| pt \| ro \| ru \| sk \| sl \| so \| sq \| sr \| sv \| th \| tr \| uk \| uz \| vi \| zh-CN \| zh-TW \| zh` | No | — |
+| `contact_details` | `object` | No | — |
+| `expected_details` | `object` | No | — |
+| `portrait_image` | `string` | No | — |
+| `sandbox_scenario` | `string` | No | — |
+| `sign` | `object` | No | — |
+| `user_state` | `string` | No | — |
+| `biometric_consent` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="contact_details full type">
+
+```text
+{
+  email?: string,
+  send_notification_emails?: boolean,
+  email_lang?: en | ar | bg | bn | bs | ca | cnr | cs | da | de | el | es | et | fa | fi | fr | he | hi | hr | hu | hy | id | it | ja | ka | kk | ko | ky | lt | lv | mk | mn | ms | nl | no | pl | pt-BR | pt | ro | ru | sk | sl | so | sq | sr | sv | th | tr | uk | uz | vi | zh-CN | zh-TW | zh,
+  phone?: string
+}
+```
+</Accordion>
+
+<Accordion title="expected_details full type">
+
+```text
+{
+  first_name?: string,
+  last_name?: string,
+  date_of_birth?: string,
+  gender?: M | F | null,
+  nationality?: string,
+  country?: string,
+  id_country?: string,
+  poa_country?: string,
+  address?: string,
+  identification_number?: string,
+  identification_number_type?: string | null,
+  ip_address?: string,
+  expected_document_types?: (P | ID | DL | RP | HIC | TC | SSC)[],
+  company_name?: string,
+  registry_country?: string,
+  registration_number?: string
+}
+```
+</Accordion>
+
+<Accordion title="sign full type">
+
+```text
+{
+  documents?: {
+    title?: string,
+    file_name: string,
+    content_base64: string,
+    fields?: {
+      key: JsonValue,
+      type: JsonValue,
+      role?: JsonValue,
+      page?: JsonValue,
+      x?: JsonValue,
+      y?: JsonValue,
+      width?: JsonValue,
+      height?: JsonValue,
+      anchor?: JsonValue,
+      required?: JsonValue,
+      label?: JsonValue,
+      placeholder?: JsonValue,
+      validation?: JsonValue,
+      prefill?: JsonValue,
+      editable_when_prefilled?: JsonValue,
+      checked_by_default?: JsonValue,
+      date_format?: JsonValue
+    }[]
+  }[],
+  field_values?: Record<string, JsonValue>
+}
+```
+</Accordion>
+
+<Accordion title="biometric_consent full type">
+
+```text
+{
+  given_at: string,
+  text_version: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `session_id` | `string` | Yes | — |
+| `session_number` | `number \| null` | No | — |
+| `session_kind` | `string \| null` | No | — |
+| `session_url` | `string \| null` | No | — |
+| `status` | `string` | Yes | — |
+| `vendor_data` | `string \| null` | No | — |
+| `workflow_id` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `expires_at` | `string \| null` | No | — |
+| `environment` | `string \| null` | No | — |
+| `session_token` | `string \| null` | No | — |
+| `metadata` | `JsonValue` | No | — |
+| `callback` | `string \| null` | No | — |
+| `url` | `string \| null` | No | — |
+| `tags` | `string[] \| null` | No | — |
+| `workflow_version` | `number \| null` | No | — |
+
+
+
+---
+
+### delete
+
+`sessions.delete`
+
+Permanently delete the session with explicit retention settings.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.didit.api.sessions.delete({ retain_face_embeddings: false, sessionId: 'aa000000-0000-4000-9000-000000000001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sessionId` | `string` | Yes | — |
+| `idempotencyKey` | `string` | No | — |
+| `retain_face_embeddings` | `boolean \| null` | No | — |
+| `face_retention_days` | `number` | No | — |
+| `face_retention_deadline` | `string` | No | — |
+| `deletion_instruction` | `operational_session_delete \| privacy_erasure` | No | — |
+| `instruction_id` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `session_id` | `string` | Yes | — |
+| `face_retention_outcome` | `string \| null` | No | — |
+| `deleted_child_verifications` | `number` | No | — |
+
+
+
+---
+
+### get
+
+`sessions.get`
+
+Read verification reports and optionally include events, prior submissions or both.
+
+**Risk:** `read`
+
+```ts
+await corsair.didit.api.sessions.get({ sessionId: 'aa000000-0000-4000-9000-000000000001', include: 'events,resubmissions' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sessionId` | `string` | Yes | — |
+| `include` | `events \| resubmissions \| events,resubmissions` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `session_id` | `string` | Yes | — |
+| `session_number` | `number \| null` | No | — |
+| `session_kind` | `string \| null` | No | — |
+| `session_url` | `string \| null` | No | — |
+| `status` | `string` | Yes | — |
+| `vendor_data` | `string \| null` | No | — |
+| `workflow_id` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `expires_at` | `string \| null` | No | — |
+| `environment` | `string \| null` | No | — |
+| `status_override` | `object \| null` | No | — |
+| `assignee` | `object \| null` | No | — |
+| `waiting_since` | `string \| null` | No | — |
+| `sla_due_at` | `string \| null` | No | — |
+| `id_verifications` | `Record<string, JsonValue>[] \| null` | No | — |
+| `nfc_verifications` | `Record<string, JsonValue>[] \| null` | No | — |
+| `liveness_checks` | `Record<string, JsonValue>[] \| null` | No | — |
+| `face_matches` | `Record<string, JsonValue>[] \| null` | No | — |
+| `phone_verifications` | `Record<string, JsonValue>[] \| null` | No | — |
+| `email_verifications` | `Record<string, JsonValue>[] \| null` | No | — |
+| `poa_verifications` | `Record<string, JsonValue>[] \| null` | No | — |
+| `aml_screenings` | `Record<string, JsonValue>[] \| null` | No | — |
+| `ip_analyses` | `Record<string, JsonValue>[] \| null` | No | — |
+| `registry_checks` | `Record<string, JsonValue>[] \| null` | No | — |
+| `key_people_checks` | `Record<string, JsonValue>[] \| null` | No | — |
+| `document_verifications` | `Record<string, JsonValue>[] \| null` | No | — |
+| `geolocation_checks` | `Record<string, JsonValue>[] \| null` | No | — |
+| `signatures` | `Record<string, JsonValue>[] \| null` | No | — |
+| `bank_verifications` | `Record<string, JsonValue>[] \| null` | No | — |
+| `document_ai_documents` | `Record<string, JsonValue>[] \| null` | No | — |
+| `questionnaire_responses` | `Record<string, JsonValue>[] \| null` | No | — |
+| `database_validations` | `Record<string, JsonValue>[] \| null` | No | — |
+| `reviews` | `Record<string, JsonValue>[] \| null` | No | — |
+| `resubmissions` | `object[]` | No | — |
+| `features` | `object[] \| null` | No | — |
+| `events` | `object[]` | No | — |
+| `activity_reviews` | `Record<string, JsonValue>[] \| null` | No | — |
+| `blocklisted` | `JsonValue` | No | — |
+| `cost_breakdown` | `object[] \| null` | No | — |
+| `workflow_type` | `string \| null` | No | — |
+| `workflow_version` | `number \| null` | No | — |
+| `workflow_version_id` | `string \| null` | No | — |
+| `workflow_terminal_node_id` | `string \| null` | No | — |
+| `api_service` | `string \| null` | No | — |
+| `session_type` | `string \| null` | No | — |
+| `has_device_nfc_support` | `boolean \| null` | No | — |
+| `metadata` | `JsonValue` | No | — |
+| `decision_trace` | `Record<string, JsonValue> \| null` | No | — |
+| `fraud_check` | `Record<string, JsonValue> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="status_override full type">
+
+```text
+{
+  overridden_at?: string | null,
+  automatic_status?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="assignee full type">
+
+```text
+{
+  email?: string | null,
+  assigned_at?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="resubmissions full type">
+
+```text
+{
+  number: number,
+  created_at: string,
+  previous_status: string,
+  nodes: {
+    node_id: string,
+    feature: string
+  }[],
+  reasons?: Record<string, string> | null,
+  requested_by?: {
+    name?: string | null,
+    email?: string | null,
+    type?: string | null
+  } | null,
+  results: {
+    id_verifications?: Record<string, JsonValue>[] | null,
+    nfc_verifications?: Record<string, JsonValue>[] | null,
+    liveness_checks?: Record<string, JsonValue>[] | null,
+    face_matches?: Record<string, JsonValue>[] | null,
+    phone_verifications?: Record<string, JsonValue>[] | null,
+    email_verifications?: Record<string, JsonValue>[] | null,
+    poa_verifications?: Record<string, JsonValue>[] | null,
+    aml_screenings?: Record<string, JsonValue>[] | null,
+    ip_analyses?: Record<string, JsonValue>[] | null,
+    registry_checks?: Record<string, JsonValue>[] | null,
+    key_people_checks?: Record<string, JsonValue>[] | null,
+    document_verifications?: Record<string, JsonValue>[] | null,
+    geolocation_checks?: Record<string, JsonValue>[] | null,
+    signatures?: Record<string, JsonValue>[] | null,
+    bank_verifications?: Record<string, JsonValue>[] | null,
+    document_ai_documents?: Record<string, JsonValue>[] | null,
+    questionnaire_responses?: Record<string, JsonValue>[] | null,
+    database_validations?: Record<string, JsonValue>[] | null
+  }
+}[]
+```
+</Accordion>
+
+<Accordion title="features full type">
+
+```text
+(string | {
+  feature: string,
+  node_id?: string | null
+})[] | null
+```
+</Accordion>
+
+<Accordion title="events full type">
+
+```text
+{
+  uuid?: string,
+  event_type: string,
+  sent_at: number,
+  created_at?: string,
+  component?: string | null,
+  feature_step?: string | null,
+  step?: string | null,
+  details?: Record<string, JsonValue> | null,
+  ip_address?: string | null,
+  user_agent?: string | null,
+  device_info?: Record<string, JsonValue> | null,
+  file_url?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="cost_breakdown full type">
+
+```text
+{
+  usage_type: string,
+  price: number | string,
+  details?: JsonValue,
+  created_at: string
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`sessions.list`
+
+Find verification sessions by workflow, time, status, identity and review filters.
+
+**Risk:** `read`
+
+```ts
+await corsair.didit.api.sessions.list({ limit: 10, offset: 0 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `session_kind` | `user \| business \| all` | No | — |
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+| `status` | `string` | No | — |
+| `vendor_data` | `string` | No | — |
+| `search` | `string` | No | — |
+| `workflow_id` | `string` | No | — |
+| `date_from` | `string` | No | — |
+| `date_to` | `string` | No | — |
+| `tags` | `string` | No | — |
+| `decided_from` | `string` | No | — |
+| `decided_to` | `string` | No | — |
+| `country` | `string` | No | — |
+| `document_type` | `string` | No | — |
+| `region` | `string` | No | — |
+| `didit_internal_id` | `string` | No | — |
+| `session_type` | `string` | No | — |
+| `api_service` | `ID_VERIFICATION \| FACE_MATCH \| AGE_ESTIMATION \| FACE_SEARCH \| POA \| AML \| KYB_REGISTRY \| PASSIVE_LIVENESS \| DATABASE_VALIDATION \| PHONE_VERIFICATION \| EMAIL_VERIFICATION` | No | — |
+| `screened_full_name` | `string` | No | — |
+| `warning` | `string` | No | — |
+| `status_initialized_as_in_review` | `boolean` | No | — |
+| `is_kyc_to_be_reviewed` | `boolean` | No | — |
+| `euuid` | `string` | No | — |
+| `organization_name` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number` | Yes | — |
+| `next` | `string \| null` | No | — |
+| `previous` | `string \| null` | No | — |
+| `results` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  session_id: string,
+  session_number?: number | null,
+  session_kind?: string | null,
+  session_url?: string | null,
+  status: string,
+  vendor_data?: string | null,
+  workflow_id?: string | null,
+  created_at?: string | null,
+  expires_at?: string | null,
+  environment?: string | null,
+  didit_internal_id?: string | null,
+  features?: {
+    feature: string,
+    status?: string | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### updateStatus
+
+`sessions.updateStatus`
+
+Approve, decline or request resubmission after human review.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.didit.api.sessions.updateStatus({ new_status: 'Approved', comment: 'Reviewed', sessionId: 'aa000000-0000-4000-9000-000000000001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sessionId` | `string` | Yes | — |
+| `idempotencyKey` | `string` | No | — |
+| `new_status` | `Approved \| Declined \| Resubmitted` | Yes | — |
+| `comment` | `string` | No | — |
+| `nodes_to_resubmit` | `object[]` | No | — |
+| `send_email` | `boolean` | No | — |
+| `email_address` | `string` | No | — |
+| `email_language` | `string` | No | — |
+| `email_preview_token` | `string` | No | — |
+| `link_to_session_id` | `string` | No | — |
+| `link_reason` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="nodes_to_resubmit full type">
+
+```text
+{
+  node_id: string,
+  feature: OCR | OCR_BACK | NFC | AML | FACE | LIVENESS | FACE_MATCH | IP_ANALYSIS | AGE_ESTIMATION | PROOF_OF_ADDRESS | PHONE_VERIFICATION | EMAIL_VERIFICATION | FACE_SEARCH | DATABASE_VALIDATION | QUESTIONNAIRE | DOCUMENT_AI | KYB_DOCUMENTS | ID_VERIFICATION | POA | PHONE | EMAIL | KYB_REGISTRY | KYB_KEY_PEOPLE | KYB | GEOLOCATION
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `session_id` | `string` | Yes | — |
+
+
+
+---
+
+## Users
+
+### changeStatus
+
+`users.changeStatus`
+
+Change the user lifecycle state. Blocking also updates the blocklist.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.didit.api.users.changeStatus({ vendor_data: 'customer-1', status: 'ACTIVE' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `vendor_data` | `string` | Yes | — |
+| `idempotencyKey` | `string` | No | — |
+| `status` | `ACTIVE \| FLAGGED \| BLOCKED` | Yes | — |
+| `reason` | `string \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `didit_internal_id` | `string` | Yes | — |
+| `vendor_data` | `string \| null` | No | — |
+| `display_name` | `string \| null` | No | — |
+| `full_name` | `string \| null` | No | — |
+| `legal_name` | `string \| null` | No | — |
+| `country_code` | `string \| null` | No | — |
+| `registration_number` | `string \| null` | No | — |
+| `status` | `string` | Yes | — |
+| `approved_count` | `number \| null` | No | — |
+| `declined_count` | `number \| null` | No | — |
+| `session_count` | `number \| null` | No | — |
+| `metadata` | `Record<string, JsonValue> \| null` | No | — |
+| `verification_link` | `Record<string, JsonValue> \| null` | No | — |
+
+
+
+---
+
+### create
+
+`users.create`
+
+Create a user record for the application.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.didit.api.users.create({ vendor_data: 'customer-1', display_name: 'Sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | — |
+| `vendor_data` | `string` | Yes | — |
+| `full_name` | `string \| null` | No | — |
+| `display_name` | `string \| null` | No | — |
+| `date_of_birth` | `string \| null` | No | — |
+| `status` | `ACTIVE \| FLAGGED \| BLOCKED` | No | — |
+| `metadata` | `Record<string, JsonValue> \| null` | No | — |
+| `approved_emails` | `string[]` | No | — |
+| `approved_phones` | `string[]` | No | — |
+| `issuing_states` | `string[]` | No | — |
+| `first_name` | `string` | No | — |
+| `last_name` | `string` | No | — |
+| `email` | `string` | No | — |
+| `phone_number` | `string` | No | — |
+| `country` | `string` | No | — |
+| `send_verification_link` | `boolean` | No | — |
+| `workflow_id` | `string` | No | — |
+| `language` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `didit_internal_id` | `string` | Yes | — |
+| `vendor_data` | `string \| null` | No | — |
+| `display_name` | `string \| null` | No | — |
+| `full_name` | `string \| null` | No | — |
+| `legal_name` | `string \| null` | No | — |
+| `country_code` | `string \| null` | No | — |
+| `registration_number` | `string \| null` | No | — |
+| `status` | `string` | Yes | — |
+| `approved_count` | `number \| null` | No | — |
+| `declined_count` | `number \| null` | No | — |
+| `session_count` | `number \| null` | No | — |
+| `metadata` | `Record<string, JsonValue> \| null` | No | — |
+| `verification_link` | `Record<string, JsonValue> \| null` | No | — |
+
+
+
+---
+
+### delete
+
+`users.delete`
+
+Delete selected users and related records.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.didit.api.users.delete({
+	vendor_data_list: ['customer-1'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | — |
+| `vendor_data_list` | `string[]` | No | — |
+| `didit_internal_id_list` | `string[]` | No | — |
+| `retain_face_embeddings` | `boolean` | No | — |
+| `face_retention_days` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deleted` | `number` | Yes | — |
+| `deleted_verifications` | `number` | Yes | — |
+| `deleted_transactions` | `number` | Yes | — |
+| `retained_face_templates` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="retained_face_templates full type">
+
+```text
+{
+  uuid: string,
+  expires_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### get
+
+`users.get`
+
+Read a user by external identifier.
+
+**Risk:** `read`
+
+```ts
+await corsair.didit.api.users.get({ vendor_data: 'customer-1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `vendor_data` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `didit_internal_id` | `string` | Yes | — |
+| `vendor_data` | `string \| null` | No | — |
+| `display_name` | `string \| null` | No | — |
+| `full_name` | `string \| null` | No | — |
+| `legal_name` | `string \| null` | No | — |
+| `country_code` | `string \| null` | No | — |
+| `registration_number` | `string \| null` | No | — |
+| `status` | `string` | Yes | — |
+| `approved_count` | `number \| null` | No | — |
+| `declined_count` | `number \| null` | No | — |
+| `session_count` | `number \| null` | No | — |
+| `metadata` | `Record<string, JsonValue> \| null` | No | — |
+| `verification_link` | `Record<string, JsonValue> \| null` | No | — |
+
+
+
+---
+
+### list
+
+`users.list`
+
+List users with session and decision counts.
+
+**Risk:** `read`
+
+```ts
+await corsair.didit.api.users.list({ limit: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+| `lookup` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number` | Yes | — |
+| `next` | `string \| null` | No | — |
+| `previous` | `string \| null` | No | — |
+| `results` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  didit_internal_id: string,
+  vendor_data?: string | null,
+  display_name?: string | null,
+  full_name?: string | null,
+  legal_name?: string | null,
+  country_code?: string | null,
+  registration_number?: string | null,
+  status: string,
+  approved_count?: number | null,
+  declined_count?: number | null,
+  session_count?: number | null,
+  metadata?: Record<string, JsonValue> | null,
+  verification_link?: Record<string, JsonValue> | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### lookup
+
+`users.lookup`
+
+Create a temporary match set for use with users.list.
+
+**Risk:** `write`
+
+```ts
+await corsair.didit.api.users.lookup({
+	identifiers: ['customer-1'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `identifiers` | `string[]` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `lookup_id` | `string` | Yes | — |
+| `requested` | `number` | Yes | — |
+| `found` | `number` | Yes | — |
+| `not_found` | `object[]` | Yes | — |
+| `expires_at` | `string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="not_found full type">
+
+```text
+{
+  identifier: string,
+  position: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### update
+
+`users.update`
+
+Change the user profile or review status.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.didit.api.users.update({ vendor_data: 'customer-1', display_name: 'Updated' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `vendor_data` | `string` | Yes | — |
+| `idempotencyKey` | `string` | No | — |
+| `full_name` | `string \| null` | No | — |
+| `display_name` | `string \| null` | No | — |
+| `date_of_birth` | `string \| null` | No | — |
+| `status` | `ACTIVE \| FLAGGED \| BLOCKED` | No | — |
+| `metadata` | `Record<string, JsonValue> \| null` | No | — |
+| `approved_emails` | `string[]` | No | — |
+| `approved_phones` | `string[]` | No | — |
+| `issuing_states` | `string[]` | No | — |
+| `reason` | `string \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `didit_internal_id` | `string` | Yes | — |
+| `vendor_data` | `string \| null` | No | — |
+| `display_name` | `string \| null` | No | — |
+| `full_name` | `string \| null` | No | — |
+| `legal_name` | `string \| null` | No | — |
+| `country_code` | `string \| null` | No | — |
+| `registration_number` | `string \| null` | No | — |
+| `status` | `string` | Yes | — |
+| `approved_count` | `number \| null` | No | — |
+| `declined_count` | `number \| null` | No | — |
+| `session_count` | `number \| null` | No | — |
+| `metadata` | `Record<string, JsonValue> \| null` | No | — |
+| `verification_link` | `Record<string, JsonValue> \| null` | No | — |
+
+
+
+---
+
+## Webhooks
+
+### activity
+
+`webhooks.activity`
+
+Read destination failure alerts in the application activity feed.
+
+**Risk:** `read`
+
+```ts
+await corsair.didit.api.webhooks.activity({
+	limit: 10,
+	organization_id: 'aa000000-0000-4000-9000-000000000001',
+	application_id: 'aa000000-0000-4000-9000-000000000001',
+	destination_uuid: 'aa000000-0000-4000-9000-000000000001',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | — |
+| `application_id` | `string` | Yes | — |
+| `destination_uuid` | `string` | Yes | — |
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number` | Yes | — |
+| `next` | `string \| null` | No | — |
+| `previous` | `string \| null` | No | — |
+| `results` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  id: string | number,
+  type: string,
+  occurred_at: string,
+  failure_count?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### analytics
+
+`webhooks.analytics`
+
+Read webhook success and failure analytics.
+
+**Risk:** `read`
+
+```ts
+await corsair.didit.api.webhooks.analytics({ destination_uuid: 'aa000000-0000-4000-9000-000000000001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `destination_uuid` | `string` | Yes | — |
+| `date_from` | `string` | No | — |
+| `date_to` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `summary` | `Record<string, JsonValue>` | Yes | — |
+| `points` | `Record<string, JsonValue>[]` | Yes | — |
+
+
+
+---
+
+### createDestination
+
+`webhooks.createDestination`
+
+Subscribe an HTTPS destination to selected events. Retrieve its secret in the console.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.didit.api.webhooks.createDestination({
+	label: 'Review',
+	url: 'https://example.org/events',
+	webhook_version: 'v3',
+	subscribed_events: ['status.updated'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | — |
+| `label` | `string` | Yes | — |
+| `url` | `string` | Yes | — |
+| `enabled` | `boolean` | No | — |
+| `webhook_version` | `v3` | No | — |
+| `subscribed_events` | `(status.updated \| data.updated \| user.status.updated \| user.data.updated \| business.status.updated \| business.data.updated \| activity.created \| transaction.created \| transaction.status.updated \| travel_rule.status.updated \| workflow.compliance_changed \| transaction_rule_suggestions.created \| auth.signup \| auth.login \| auth.login_failed \| auth.password_reset_requested \| auth.password_reset_completed \| auth.mfa_changed \| auth.new_device \| auth.account_locked \| investigator.report.ready \| investigator.decision.automated \| investigator.decision.overridden \| investigator.decision.contested \| investigator.question.raised \| investigator.automation.paused \| investigator.rfi.answered \| investigator.rfi.overdue \| investigator.drift.detected \| investigator.sla.breached \| investigator.qa.failed \| investigator.external.report.ready \| bank.link.completed \| bank.link.cancelled \| bank.link.expired \| bank.link.failed \| bank.connection.created \| bank.connection.updated \| bank.connection.consent_expiring \| bank.connection.renewal_required \| bank.connection.renewed \| bank.connection.revoked \| bank.connection.deleted \| bank.connection.history_complete \| bank.data.updated \| bank.sync.completed \| bank.sync.failed \| bank.sync.recovered \| message.status.updated \| message.received \| contact.consent.updated)[]` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | Yes | — |
+| `label` | `string` | Yes | — |
+| `url` | `string` | Yes | — |
+| `enabled` | `boolean` | Yes | — |
+| `webhook_version` | `string` | Yes | — |
+| `subscribed_events` | `string[]` | Yes | — |
+| `deliveries_count` | `number` | No | — |
+| `failed_deliveries_count` | `number` | No | — |
+| `previous_secret_expires_at` | `string \| null` | No | — |
+
+
+
+---
+
+### deleteDestination
+
+`webhooks.deleteDestination`
+
+Stop sending events to the selected destination.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.didit.api.webhooks.deleteDestination({ destination_uuid: 'aa000000-0000-4000-9000-000000000001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `destination_uuid` | `string` | Yes | — |
+| `idempotencyKey` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `204` | Yes | — |
+
+
+
+---
+
+### getDelivery
+
+`webhooks.getDelivery`
+
+Inspect response timing and status without original payloads or headers.
+
+**Risk:** `read`
+
+```ts
+await corsair.didit.api.webhooks.getDelivery({ destination_uuid: 'aa000000-0000-4000-9000-000000000001', delivery_uuid: 'aa000000-0000-4000-9000-000000000001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `destination_uuid` | `string` | Yes | — |
+| `delivery_uuid` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | Yes | — |
+| `session_id` | `string \| null` | No | — |
+| `response_status` | `number \| null` | No | — |
+| `response_time_ms` | `number \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `webhook_type` | `string` | Yes | — |
+| `created_at` | `string \| null` | No | — |
+
+
+
+---
+
+### getDestination
+
+`webhooks.getDestination`
+
+Read destination configuration without revealing the signing secret.
+
+**Risk:** `read`
+
+```ts
+await corsair.didit.api.webhooks.getDestination({ destination_uuid: 'aa000000-0000-4000-9000-000000000001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `destination_uuid` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | Yes | — |
+| `label` | `string` | Yes | — |
+| `url` | `string` | Yes | — |
+| `enabled` | `boolean` | Yes | — |
+| `webhook_version` | `string` | Yes | — |
+| `subscribed_events` | `string[]` | Yes | — |
+| `deliveries_count` | `number` | No | — |
+| `failed_deliveries_count` | `number` | No | — |
+| `previous_secret_expires_at` | `string \| null` | No | — |
+
+
+
+---
+
+### listDeliveries
+
+`webhooks.listDeliveries`
+
+Find deliveries within an optional date range.
+
+**Risk:** `read`
+
+```ts
+await corsair.didit.api.webhooks.listDeliveries({ limit: 10, destination_uuid: 'aa000000-0000-4000-9000-000000000001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `destination_uuid` | `string` | Yes | — |
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+| `date_from` | `string` | No | — |
+| `date_to` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number` | Yes | — |
+| `next` | `string \| null` | No | — |
+| `previous` | `string \| null` | No | — |
+| `results` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  uuid: string,
+  session_id?: string | null,
+  response_status?: number | null,
+  response_time_ms?: number | null,
+  status?: string | null,
+  webhook_type: string,
+  created_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listDestinations
+
+`webhooks.listDestinations`
+
+List event destinations and delivery counts.
+
+**Risk:** `read`
+
+```ts
+await corsair.didit.api.webhooks.listDestinations({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  uuid: string,
+  label: string,
+  url: string,
+  enabled: boolean,
+  webhook_version: string,
+  subscribed_events: string[],
+  deliveries_count?: number,
+  failed_deliveries_count?: number,
+  previous_secret_expires_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### resend
+
+`webhooks.resend`
+
+Replay one webhook delivery to its destination.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.didit.api.webhooks.resend({ destination_uuid: 'aa000000-0000-4000-9000-000000000001', delivery_uuid: 'aa000000-0000-4000-9000-000000000001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `destination_uuid` | `string` | Yes | — |
+| `delivery_uuid` | `string` | Yes | — |
+| `idempotencyKey` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | Yes | — |
+| `session_id` | `string \| null` | No | — |
+| `response_status` | `number \| null` | No | — |
+| `response_time_ms` | `number \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `webhook_type` | `string` | Yes | — |
+| `created_at` | `string \| null` | No | — |
+
+
+
+---
+
+### updateDestination
+
+`webhooks.updateDestination`
+
+Update a destination. Supplying subscribed_events replaces the complete selection.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.didit.api.webhooks.updateDestination({ enabled: true, destination_uuid: 'aa000000-0000-4000-9000-000000000001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `destination_uuid` | `string` | Yes | — |
+| `idempotencyKey` | `string` | No | — |
+| `label` | `string` | No | — |
+| `url` | `string` | No | — |
+| `enabled` | `boolean` | No | — |
+| `webhook_version` | `v3` | No | — |
+| `subscribed_events` | `(status.updated \| data.updated \| user.status.updated \| user.data.updated \| business.status.updated \| business.data.updated \| activity.created \| transaction.created \| transaction.status.updated \| travel_rule.status.updated \| workflow.compliance_changed \| transaction_rule_suggestions.created \| auth.signup \| auth.login \| auth.login_failed \| auth.password_reset_requested \| auth.password_reset_completed \| auth.mfa_changed \| auth.new_device \| auth.account_locked \| investigator.report.ready \| investigator.decision.automated \| investigator.decision.overridden \| investigator.decision.contested \| investigator.question.raised \| investigator.automation.paused \| investigator.rfi.answered \| investigator.rfi.overdue \| investigator.drift.detected \| investigator.sla.breached \| investigator.qa.failed \| investigator.external.report.ready \| bank.link.completed \| bank.link.cancelled \| bank.link.expired \| bank.link.failed \| bank.connection.created \| bank.connection.updated \| bank.connection.consent_expiring \| bank.connection.renewal_required \| bank.connection.renewed \| bank.connection.revoked \| bank.connection.deleted \| bank.connection.history_complete \| bank.data.updated \| bank.sync.completed \| bank.sync.failed \| bank.sync.recovered \| message.status.updated \| message.received \| contact.consent.updated)[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | Yes | — |
+| `label` | `string` | Yes | — |
+| `url` | `string` | Yes | — |
+| `enabled` | `boolean` | Yes | — |
+| `webhook_version` | `string` | Yes | — |
+| `subscribed_events` | `string[]` | Yes | — |
+| `deliveries_count` | `number` | No | — |
+| `failed_deliveries_count` | `number` | No | — |
+| `previous_secret_expires_at` | `string \| null` | No | — |
+
+
+
+---
+
+## Workflows
+
+### create
+
+`workflows.create`
+
+Create a linear verification workflow with ordered feature settings.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.didit.api.workflows.create({
+	workflow_label: 'Onboarding',
+	status: 'draft',
+	features: [{ feature: 'OCR' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | — |
+| `workflow_label` | `string` | No | — |
+| `is_default` | `boolean` | No | — |
+| `status` | `draft \| published` | No | — |
+| `features` | `object[]` | Yes | — |
+| `is_white_label_enabled` | `boolean` | No | — |
+| `is_desktop_allowed` | `boolean` | No | — |
+| `is_welcome_handoff_enabled` | `boolean` | No | — |
+| `is_session_reference_enabled` | `boolean` | No | — |
+| `max_retry_attempts` | `number` | No | — |
+| `retry_window_days` | `number \| null` | No | — |
+| `face_liveness_max_attempts` | `number` | No | — |
+| `face_match_max_attempts` | `number` | No | — |
+| `session_expiration_time` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="features full type">
+
+```text
+{
+  feature: OCR | NFC | LIVENESS | FACE_MATCH | PROOF_OF_ADDRESS | QUESTIONNAIRE | DOCUMENT_AI | PHONE_VERIFICATION | EMAIL_VERIFICATION | DATABASE_VALIDATION | BANK_VERIFICATION | AML | IP_ANALYSIS | AGE_ESTIMATION | KYB_REGISTRY | KYB_DOCUMENTS | KYB_KEY_PEOPLE | SIGNATURE,
+  config?: Record<string, JsonValue>,
+  label?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | Yes | — |
+| `workflow_id` | `string` | Yes | — |
+| `workflow_label` | `string \| null` | No | — |
+| `workflow_type` | `string \| null` | No | — |
+| `is_default` | `boolean \| null` | No | — |
+| `is_archived` | `boolean \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `version` | `number \| null` | No | — |
+| `features` | `string \| null` | No | — |
+| `is_simple_workflow` | `boolean \| null` | No | — |
+| `is_editable` | `boolean \| null` | No | — |
+| `session_expiration_time` | `number \| null` | No | — |
+
+
+
+---
+
+### delete
+
+`workflows.delete`
+
+Delete a workflow by settings UUID.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.didit.api.workflows.delete({ settings_uuid: 'aa000000-0000-4000-9000-000000000001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `settings_uuid` | `string` | Yes | — |
+| `idempotencyKey` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `204` | Yes | — |
+
+
+
+---
+
+### get
+
+`workflows.get`
+
+Inspect a workflow by its settings UUID.
+
+**Risk:** `read`
+
+```ts
+await corsair.didit.api.workflows.get({ settings_uuid: 'aa000000-0000-4000-9000-000000000001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `settings_uuid` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | Yes | — |
+| `workflow_id` | `string` | Yes | — |
+| `workflow_label` | `string \| null` | No | — |
+| `workflow_type` | `string \| null` | No | — |
+| `is_default` | `boolean \| null` | No | — |
+| `is_archived` | `boolean \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `version` | `number \| null` | No | — |
+| `features` | `string \| null` | No | — |
+| `is_simple_workflow` | `boolean \| null` | No | — |
+| `is_editable` | `boolean \| null` | No | — |
+| `session_expiration_time` | `number \| null` | No | — |
+
+
+
+---
+
+### list
+
+`workflows.list`
+
+List verification workflow versions.
+
+**Risk:** `read`
+
+```ts
+await corsair.didit.api.workflows.list({ limit: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number` | Yes | — |
+| `next` | `string \| null` | No | — |
+| `previous` | `string \| null` | No | — |
+| `results` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  uuid: string,
+  workflow_id: string,
+  workflow_label?: string | null,
+  workflow_type?: string | null,
+  is_default?: boolean | null,
+  is_archived?: boolean | null,
+  status?: string | null,
+  version?: number | null,
+  features?: string | null,
+  is_simple_workflow?: boolean | null,
+  is_editable?: boolean | null,
+  session_expiration_time?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### update
+
+`workflows.update`
+
+Update verification features and publication settings.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.didit.api.workflows.update({ workflow_label: 'Review', settings_uuid: 'aa000000-0000-4000-9000-000000000001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `settings_uuid` | `string` | Yes | — |
+| `idempotencyKey` | `string` | No | — |
+| `workflow_label` | `string` | No | — |
+| `is_default` | `boolean` | No | — |
+| `status` | `draft \| published` | No | — |
+| `features` | `object[]` | No | — |
+| `is_white_label_enabled` | `boolean` | No | — |
+| `is_desktop_allowed` | `boolean` | No | — |
+| `is_welcome_handoff_enabled` | `boolean` | No | — |
+| `is_session_reference_enabled` | `boolean` | No | — |
+| `max_retry_attempts` | `number` | No | — |
+| `retry_window_days` | `number \| null` | No | — |
+| `face_liveness_max_attempts` | `number` | No | — |
+| `face_match_max_attempts` | `number` | No | — |
+| `session_expiration_time` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="features full type">
+
+```text
+{
+  feature: OCR | NFC | LIVENESS | FACE_MATCH | PROOF_OF_ADDRESS | QUESTIONNAIRE | DOCUMENT_AI | PHONE_VERIFICATION | EMAIL_VERIFICATION | DATABASE_VALIDATION | BANK_VERIFICATION | AML | IP_ANALYSIS | AGE_ESTIMATION | KYB_REGISTRY | KYB_DOCUMENTS | KYB_KEY_PEOPLE | SIGNATURE,
+  config?: Record<string, JsonValue>,
+  label?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | Yes | — |
+| `workflow_id` | `string` | Yes | — |
+| `workflow_label` | `string \| null` | No | — |
+| `workflow_type` | `string \| null` | No | — |
+| `is_default` | `boolean \| null` | No | — |
+| `is_archived` | `boolean \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `version` | `number \| null` | No | — |
+| `features` | `string \| null` | No | — |
+| `is_simple_workflow` | `boolean \| null` | No | — |
+| `is_editable` | `boolean \| null` | No | — |
+| `session_expiration_time` | `number \| null` | No | — |
+
+
+
+---

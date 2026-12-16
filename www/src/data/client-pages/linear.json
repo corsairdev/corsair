@@ -1,0 +1,391 @@
+{
+  "id": "linear",
+  "name": "Linear",
+  "signin": {
+    "label": "Linear sign-in",
+    "text": "Sign in with Linear and pick the workspace, or paste a Linear API key. Your AI client never sees the token.",
+    "warn": "Changes land on your team's shared board. Archiving an issue is only a write in Corsair, and a bulk update changes many issues in one call."
+  },
+  "compare": {
+    "h2": "Linear's own MCP server or Corsair",
+    "cols": ["Linear's MCP server"],
+    "checked": "15 Dec 2026",
+    "rows": [
+      {
+        "k": "Setup",
+        "cells": [
+          "Connect a client to mcp.linear.app/mcp and sign in with OAuth, or use a bearer token or API key. Linear has setup pages for Claude, Cursor, VS Code, Windsurf and Zed.",
+          "Sign in with Linear in Corsair once. Every client then uses the same link."
+        ]
+      },
+      {
+        "k": "Tools",
+        "cells": [
+          "Tools to find, create and update issues, projects and comments. Linear says more are on the way. The page gives no count.",
+          "431 operations: issues, projects, cycles, documents, comments, attachments, webhooks, teams and users. 149 read, 214 write, 68 destructive."
+        ]
+      },
+      {
+        "k": "Access limits",
+        "cells": [
+          "Read-only at /mcp/readonly, or with the read scope. You can also limit a connection to some teams.",
+          "One mode on every call, across all your apps. In Cautious mode, deletes ask first."
+        ]
+      },
+      {
+        "k": "Other apps",
+        "cells": [
+          "Linear only.",
+          "1,000+ apps behind the same link, up to five accounts each."
+        ]
+      }
+    ],
+    "src": [
+      {
+        "label": "Linear's MCP docs",
+        "url": "https://linear.app/docs/mcp"
+      }
+    ]
+  },
+  "noneChecked": null,
+  "approval": {
+    "write": {
+      "op": "issues.create",
+      "label": "Create an issue"
+    },
+    "destructive": {
+      "op": "issues.delete",
+      "label": "Delete an issue"
+    }
+  },
+  "stats": {
+    "total": 431,
+    "read": 149,
+    "write": 214,
+    "destructive": 68
+  },
+  "tools": {
+    "issues.search": {
+      "label": "Search issues",
+      "desc": "Find issues by words, state, label or assignee.",
+      "risk": "read"
+    },
+    "cycles.list": {
+      "label": "List cycles",
+      "desc": "Cycles of a team, with dates.",
+      "risk": "read"
+    },
+    "issues.list": {
+      "label": "List issues",
+      "desc": "Issues with filters, paged.",
+      "risk": "read"
+    },
+    "teams.list": {
+      "label": "List teams",
+      "desc": "Teams you can see.",
+      "risk": "read"
+    },
+    "issues.create": {
+      "label": "Create an issue",
+      "desc": "A new issue in a team. The team sees it at once.",
+      "risk": "write"
+    },
+    "issues.findByBranchName": {
+      "label": "Find an issue by branch name",
+      "desc": "The issue a git branch belongs to.",
+      "risk": "read"
+    },
+    "attachments.linkGitHubPr": {
+      "label": "Link a GitHub pull request",
+      "desc": "Attaches a pull request to an issue.",
+      "risk": "write"
+    },
+    "issues.archive": {
+      "label": "Archive an issue",
+      "desc": "Hides the issue from the board. Only a write.",
+      "risk": "write"
+    },
+    "issues.get": {
+      "label": "Get an issue",
+      "desc": "One issue with its fields.",
+      "risk": "read"
+    },
+    "comments.create": {
+      "label": "Add a comment",
+      "desc": "Comments on an issue. Subscribers get a notification.",
+      "risk": "write"
+    },
+    "issues.update": {
+      "label": "Update an issue",
+      "desc": "Change title, state, assignee or priority.",
+      "risk": "write"
+    },
+    "issues.delete": {
+      "label": "Delete an issue",
+      "desc": "Removes an issue. Waits for you in Cautious mode.",
+      "risk": "destructive"
+    }
+  },
+  "pairs": {
+    "claude": {
+      "title": "Linear MCP in Claude: triage your board and write the weekly update",
+      "desc": "Connect Linear to the Claude app through Corsair: find blocked issues, write a cycle update and create issues. Compared with Linear's own MCP server.",
+      "hero": "Add Corsair to the Claude app and sign in with Linear, and Claude can find blocked issues, write your cycle update from what shipped and create an issue in the right team.",
+      "approvalNote": "Creating an issue is a write, so Cautious mode adds it to the team's board at once. Deleting an issue asks first.",
+      "prompts": [
+        {
+          "q": "List the open issues assigned to me, grouped by project, and tell me which ones look blocked.",
+          "p": "Claude calls Search issues, groups the results in a table and flags the ones that mention a wait or a dependency. Linear stays as it is.",
+          "uses": ["issues.search"]
+        },
+        {
+          "q": "Write this week's update for the Platform cycle: what shipped, what slipped, and one risk.",
+          "p": "Claude calls List cycles to find the current one, then List issues for it, and writes the update in short paragraphs.",
+          "uses": ["cycles.list", "issues.list"]
+        },
+        {
+          "q": "Create an issue called Fix export timeout in the Platform team, priority high, with the steps from this chat in the description.",
+          "p": "Claude calls List teams, then Create an issue. In Cautious mode it appears on the board at once.",
+          "uses": ["teams.list", "issues.create"]
+        }
+      ],
+      "choose": {
+        "inclient": [
+          "Yes. Linear's docs say you can add it as a connector in Claude.",
+          "Yes, as one custom connector."
+        ],
+        "picks": [
+          {
+            "t": "<b>Only Linear in Claude?</b> Use Linear's own server. It is simpler, and it has a read-only address."
+          },
+          {
+            "t": "<b>Linear with Slack, GitHub and mail in one Claude chat, and deletes held for you?</b> Use Corsair.",
+            "us": true
+          }
+        ]
+      },
+      "faq": [
+        {
+          "q": "Can Claude delete issues in Linear?",
+          "a": "Yes, but it must wait for you. Deleting an issue is destructive. In Cautious mode, Claude gives you an approval link first."
+        },
+        {
+          "q": "Can Claude archive issues without asking?",
+          "a": "Yes in Cautious mode. Archiving is a write, so it runs. Use Strict to approve each archive."
+        },
+        {
+          "q": "Is there a read-only way in?",
+          "a": "Set your Corsair link to Read. It refuses every write and delete for all your apps. Linear's own server also has a read-only address."
+        }
+      ]
+    },
+    "claude-code": {
+      "title": "Linear MCP in Claude Code: from branch to issue to pull request",
+      "desc": "Use Linear from Claude Code through one Corsair link: read the issue behind your branch, file issues for TODOs and link your pull request.",
+      "hero": "Connect Linear to Claude Code through Corsair and the agent can read the issue behind your branch, file an issue for each TODO in your code and link your pull request to its ticket.",
+      "approvalNote": "Creating issues from a loop over TODO comments is a write per issue, so Cautious mode files them all unasked. Use Strict to approve each one.",
+      "prompts": [
+        {
+          "q": "Find the Linear issue for this branch, summarise its acceptance criteria, and check whether my diff covers them.",
+          "p": "Claude Code reads your branch name in the terminal, calls Find an issue by branch name, then compares the criteria with <code>git diff</code>.",
+          "uses": ["issues.findByBranchName"]
+        },
+        {
+          "q": "Create an issue for each TODO comment under src/ with the file path and line in the description.",
+          "p": "Claude Code searches your files for TODO lines and calls Create an issue once for each one.",
+          "uses": ["issues.create"]
+        },
+        {
+          "q": "Link the pull request for this branch to its Linear issue.",
+          "p": "Claude Code uses Find an issue by branch name to get the ticket, then calls Link a GitHub pull request with the URL from your terminal.",
+          "uses": ["issues.findByBranchName", "attachments.linkGitHubPr"]
+        }
+      ],
+      "choose": {
+        "inclient": [
+          "Yes, as a remote server at mcp.linear.app/mcp.",
+          "Yes, with the two commands above."
+        ],
+        "picks": [
+          {
+            "t": "<b>Only Linear in Claude Code?</b> Choose Linear's server. It is hosted by Linear and can run read-only."
+          },
+          {
+            "t": "<b>Linear with GitHub, chat and mail in one session?</b> Use Corsair.",
+            "us": true
+          }
+        ]
+      },
+      "faq": [
+        {
+          "q": "Can Claude Code move an issue to In Review?",
+          "a": "Yes. Update an issue changes the state. It is a write, so Cautious mode runs it unasked."
+        },
+        {
+          "q": "Does it know which issue my branch belongs to?",
+          "a": "It looks it up with Find an issue by branch name. Name your branch after the issue for the best match."
+        },
+        {
+          "q": "How many Linear operations are there?",
+          "a": "431. The prompts above use a handful. Corsair marks each as read, write or destructive."
+        }
+      ]
+    },
+    "chatgpt": {
+      "title": "Linear MCP in ChatGPT: charts of open work and a backlog clean-up",
+      "desc": "Use Linear in ChatGPT through Corsair: chart open issues by project, find stale issues and archive old wontfix ones.",
+      "hero": "Add Corsair to ChatGPT and sign in with Linear, and ChatGPT can chart open issues by project, find ones that went quiet and archive the old wontfix pile.",
+      "approvalNote": "Archiving is only a write, so Cautious mode archives a whole list without asking. Set your link to Strict if you want to approve each archive.",
+      "prompts": [
+        {
+          "q": "Chart the open issues per project, split by priority. Which project carries the most urgent work?",
+          "p": "ChatGPT calls List issues and draws a stacked bar chart. No Linear data is changed.",
+          "uses": ["issues.list"]
+        },
+        {
+          "q": "Which issues have had no update for 14 days? Show them in a table with the assignee.",
+          "p": "ChatGPT calls Search issues with an age filter and lists the stale ones.",
+          "uses": ["issues.search"]
+        },
+        {
+          "q": "Archive every issue in the Wontfix state that is older than 90 days.",
+          "p": "ChatGPT calls Search issues, then Archive an issue for each match. Cautious mode runs these at once.",
+          "uses": ["issues.search", "issues.archive"]
+        }
+      ],
+      "choose": {
+        "inclient": [
+          "Possible on a plan that allows custom servers.",
+          "Yes, from ChatGPT's plugin directory."
+        ],
+        "picks": [
+          {
+            "t": "<b>Only Linear, and a plan with custom servers?</b> Linear's own server is a good fit."
+          },
+          {
+            "t": "<b>Linear beside your other apps in one ChatGPT plugin?</b> Use Corsair.",
+            "us": true
+          }
+        ]
+      },
+      "faq": [
+        {
+          "q": "Is archiving the same as deleting?",
+          "a": "No. In Corsair archive is a write and delete is destructive, so archive runs in Cautious mode and delete asks first."
+        },
+        {
+          "q": "Can ChatGPT assign issues?",
+          "a": "Yes. Update an issue sets the assignee. It is a write."
+        },
+        {
+          "q": "Does ChatGPT see issues from every team?",
+          "a": "From the teams your Linear account can see. The sign-in decides that."
+        }
+      ]
+    },
+    "cursor": {
+      "title": "Linear MCP in Cursor / Grok Build: tickets, diffs and comments in one agent",
+      "desc": "Use Linear in Cursor / Grok Build through Corsair: read the ticket behind your branch, comment with a diff summary and move the issue to review.",
+      "hero": "Connect Linear to Cursor / Grok Build through Corsair and the agent can read the ticket behind your branch, comment with a summary of your diff and move the issue to In Review.",
+      "approvalNote": "Comments and status changes are writes, so Cautious mode runs both at once. Deleting an issue is the only call that asks first.",
+      "prompts": [
+        {
+          "q": "What does the Linear issue for this branch ask for? Show me its details and open sub-issues.",
+          "p": "Cursor runs <code>git branch</code> in the terminal, calls Find an issue by branch name, then Get an issue for the details.",
+          "uses": ["issues.findByBranchName", "issues.get"]
+        },
+        {
+          "q": "Comment on the issue for this branch with a summary of my diff and the files I touched.",
+          "p": "Cursor reads the diff in your repo, finds the ticket with Find an issue by branch name and calls Add a comment on it. Subscribers get a notification.",
+          "uses": ["issues.findByBranchName", "comments.create"]
+        },
+        {
+          "q": "Move the issue for this branch to In Review and set me as the assignee.",
+          "p": "Cursor calls Find an issue by branch name, then Update an issue with the new state and assignee.",
+          "uses": ["issues.findByBranchName", "issues.update"]
+        }
+      ],
+      "choose": {
+        "inclient": [
+          "Yes. Linear has a setup page for Cursor.",
+          "Yes, with the Add to Cursor link."
+        ],
+        "picks": [
+          {
+            "t": "<b>Only Linear in the editor?</b> Go with Linear's own server and its Cursor setup page."
+          },
+          {
+            "t": "<b>Linear with your repo, chat and mail in one agent?</b> Use Corsair.",
+            "us": true
+          }
+        ]
+      },
+      "faq": [
+        {
+          "q": "Will the agent notify my team?",
+          "a": "Comments notify subscribers of the issue. Cautious mode posts them without asking."
+        },
+        {
+          "q": "Can it create a sub-issue?",
+          "a": "Corsair's Create an issue takes a parent when you give one. Name the parent in your prompt."
+        },
+        {
+          "q": "Is there a way to stop it changing states?",
+          "a": "Set your link to Read, or to Strict to approve each change."
+        }
+      ]
+    },
+    "codex": {
+      "title": "Linear MCP in Codex: file failing tests as issues and clean up duplicates",
+      "desc": "Use Linear in Codex through Corsair: map flaky-test issues to files, file an issue per failing test and delete duplicates with approval.",
+      "hero": "Connect Linear to Codex through Corsair and Codex can map flaky-test issues to files in your repo, file an issue for each failing test and delete duplicate issues after your approval.",
+      "approvalNote": "Filing an issue per failure is a write that runs in Cautious mode. Deleting duplicates is destructive and asks first, once per issue.",
+      "prompts": [
+        {
+          "q": "List the issues labelled flaky-test and map each one to a test file in this repo.",
+          "p": "Codex calls Search issues, then searches your files for each test name and prints the pairs. Linear is left untouched.",
+          "uses": ["issues.search"]
+        },
+        {
+          "q": "Run the test suite and create a Linear issue for each failing test, with the last 20 lines of its log.",
+          "p": "Codex runs the tests in your terminal and calls Create an issue once per failure.",
+          "uses": ["issues.create"]
+        },
+        {
+          "q": "Delete the duplicate issues my last run created. Their titles are in dupes.txt.",
+          "p": "Codex reads the file, finds each issue with Search issues, then calls Delete an issue. You approve each one in Cautious mode.",
+          "uses": ["issues.search", "issues.delete"]
+        }
+      ],
+      "choose": {
+        "inclient": [
+          "Yes, as a remote server in Codex's config.",
+          "Yes, with the command above."
+        ],
+        "picks": [
+          {
+            "t": "<b>Only Linear in Codex?</b> Take Linear's own server."
+          },
+          {
+            "t": "<b>Linear with Git, chat and mail in one Codex session, and deletes held for you?</b> Use Corsair.",
+            "us": true
+          }
+        ]
+      },
+      "faq": [
+        {
+          "q": "Can Codex avoid duplicates?",
+          "a": "Ask it to run Search issues first and skip titles that exist. Without that, each run creates new issues."
+        },
+        {
+          "q": "Does Codex ask before each delete?",
+          "a": "Yes, in Cautious mode. One approval covers one delete."
+        },
+        {
+          "q": "Can it attach a log file?",
+          "a": "It can add the log text to the issue description. Corsair also has attachment operations that link a URL."
+        }
+      ]
+    }
+  }
+}
