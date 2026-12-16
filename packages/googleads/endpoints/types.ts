@@ -28,7 +28,7 @@ const customerId = z
 /**
  * The `login-customer-id` header for one call. Google needs it only when the
  * user reaches the account through a manager account; otherwise it defaults to
- * the account being called. It overrides the connection's stored
+ * the account being called. It overrides the integration's stored
  * `login_customer_id` for this call.
  */
 const loginCustomerId = z
@@ -36,7 +36,7 @@ const loginCustomerId = z
 	.min(1)
 	.nullish()
 	.describe(
-		"The manager account's customer ID to call through, sent as `login-customer-id`. Only needed when the account is reached through a manager. Overrides the connection's stored `login_customer_id` for this call; pass the account's own ID to call an account the user reaches directly",
+		"The manager account's customer ID to call through, sent as `login-customer-id`. Only needed when the account is reached through a manager. Overrides the stored `login_customer_id` for this call; pass the account's own ID to call an account the user reaches directly",
 	);
 
 /** GAQL: https://developers.google.com/google-ads/api/docs/query/overview */

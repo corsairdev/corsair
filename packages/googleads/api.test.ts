@@ -66,9 +66,9 @@ if (missing.length === 0 && !CUSTOMER_ID) {
 }
 
 /**
- * The endpoints read `key`, the account's login customer id and the
- * integration credentials (for an optional developer token), so the fixture
- * supplies exactly those.
+ * The endpoints read `key` and the integration credentials (an optional
+ * developer token and login customer id), so the fixture supplies exactly
+ * those.
  *
  * unknown: only those things are read; the key manager's full surface is not
  * needed for a live call made outside the binder.
@@ -76,13 +76,12 @@ if (missing.length === 0 && !CUSTOMER_ID) {
 const ctx = {
 	key: TOKEN ?? '',
 	keys: {
-		get_login_customer_id: async () => LOGIN_CUSTOMER_ID ?? null,
 		get_integration_credentials: async () => ({
 			client_id: null,
 			client_secret: null,
 			redirect_url: null,
 			developer_token: DEVELOPER_TOKEN ?? null,
-			login_customer_id: null,
+			login_customer_id: LOGIN_CUSTOMER_ID ?? null,
 		}),
 	},
 } as unknown as Parameters<typeof search>[0]; // unknown: partial manager.

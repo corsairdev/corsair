@@ -21,24 +21,21 @@ type GoogleAdsTestKeys = {
 };
 
 /**
- * A client over a real key store. By default it holds what a current oauth_2
- * setup stores: a developer token on the integration and the login customer
- * id on the account.
+ * A client over a real key store. By default the integration holds a
+ * developer token and a login customer id, as an oauth_2 setup may.
  */
 async function createClient(
 	options: {
 		developerToken?: string | null;
-		accountLoginCustomerId?: string | null;
-		legacyIntegrationLoginCustomerId?: string;
+		loginCustomerId?: string | null;
 	} = {},
 ) {
 	const testDb = createTestDatabase();
 	await createIntegrationAndAccount(testDb.db, 'googleads', 'default');
-	const kek = process.env.CORSAIR_KEK ?? '0123456789abcdef0123456789abcdef';
 	const corsair = createCorsair({
 		plugins: [googleads()],
 		database: testDb.db,
-		kek,
+		kek: process.env.CORSAIR_KEK ?? '0123456789abcdef0123456789abcdef',
 	});
 	// unknown: core generates these setters; only the auth type's own are typed.
 	const integrationKeys = corsair.keys
@@ -51,30 +48,12 @@ async function createClient(
 	if (developerToken) {
 		await integrationKeys.set_developer_token(developerToken);
 	}
-	if (options.legacyIntegrationLoginCustomerId) {
-		// Before login_customer_id moved to the account, it was an integration
-		// field. A plugin declaring the old config writes it where an older
-		// version of this plugin did.
-		const legacy = createCorsair({
-			plugins: [
-				{
-					...googleads(),
-					authConfig: {
-						oauth_2: {
-							integration: ['developer_token', 'login_customer_id'],
-							account: [],
-						},
-					},
-				},
-			],
-			database: testDb.db,
-			kek,
-		});
-		// unknown: the same generated setters, under the old auth config.
-		const legacyKeys = legacy.keys.googleads as unknown as GoogleAdsTestKeys; // unknown: generated setters.
-		await legacyKeys.set_login_customer_id(
-			options.legacyIntegrationLoginCustomerId,
-		);
+	const loginCustomerId =
+		options.loginCustomerId === undefined
+			? '9999999999'
+			: options.loginCustomerId;
+	if (loginCustomerId) {
+		await integrationKeys.set_login_customer_id(loginCustomerId);
 	}
 	// unknown: same generated setters, on the account level.
 	const keys = corsair.googleads.keys as unknown as GoogleAdsTestKeys; // unknown: setters.
@@ -83,13 +62,6 @@ async function createClient(
 	await keys.set_refresh_token('stored-refresh');
 	// Far future, so the resolver serves the stored token and never refreshes.
 	await keys.set_expires_at(String(Math.floor(Date.now() / 1000) + 3600));
-	const accountLogin =
-		options.accountLoginCustomerId === undefined
-			? '9999999999'
-			: options.accountLoginCustomerId;
-	if (accountLogin) {
-		await keys.set_login_customer_id(accountLogin);
-	}
 	return { corsair, testDb };
 }
 
@@ -121,7 +93,7 @@ afterEach(() => {
 });
 
 describe('googleads through the bound client', () => {
-	it('sends both headers, from the integration and the account', async () => {
+	it('sends both optional headers from the integration', async () => {
 		const { corsair, testDb } = await createClient();
 		try {
 			respond(rows);
@@ -144,7 +116,7 @@ describe('googleads through the bound client', () => {
 	it('calls with no developer token and no login customer id stored', async () => {
 		const { corsair, testDb } = await createClient({
 			developerToken: null,
-			accountLoginCustomerId: null,
+			loginCustomerId: null,
 		});
 		try {
 			respond(rows);
@@ -164,38 +136,14 @@ describe('googleads through the bound client', () => {
 		}
 	});
 
-	it('reads a login customer id an older setup stored on the integration', async () => {
-		const { corsair, testDb } = await createClient({
-			accountLoginCustomerId: null,
-			legacyIntegrationLoginCustomerId: '888-888-8888',
-		});
+	it("lets a call's loginCustomerId win over the stored one", async () => {
+		const { corsair, testDb } = await createClient();
 		try {
 			respond(rows);
 
 			await corsair.googleads.api.reporting.search({
 				customerId: '1234567890',
-				query,
-			});
-
-			const [, init] = fetchMock.mock.calls[0]!;
-			expect(new Headers(init!.headers).get('login-customer-id')).toBe(
-				'8888888888',
-			);
-		} finally {
-			testDb.cleanup();
-		}
-	});
-
-	it('prefers the account value over the older integration value', async () => {
-		const { corsair, testDb } = await createClient({
-			accountLoginCustomerId: '7777777777',
-			legacyIntegrationLoginCustomerId: '8888888888',
-		});
-		try {
-			respond(rows);
-
-			await corsair.googleads.api.reporting.search({
-				customerId: '1234567890',
+				loginCustomerId: '777-777-7777',
 				query,
 			});
 

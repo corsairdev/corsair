@@ -51,24 +51,22 @@ describe('googleads plugin definition', () => {
 		expect(Object.keys(googleAdsAuthConfig)).toEqual(['oauth_2', 'managed']);
 	});
 
-	it('stores the login customer id per connection, for both auth types', () => {
-		// The manager account a user goes through differs per user, so it is an
-		// account field. A managed connection has no integration fields at all.
-		expect([...googleAdsAuthConfig.oauth_2.account]).toEqual([
-			'login_customer_id',
-		]);
-		expect([...googleAdsAuthConfig.managed.account]).toEqual([
-			'login_customer_id',
-		]);
-		expect('integration' in googleAdsAuthConfig.managed).toBe(false);
-	});
-
-	it('keeps the optional developer token on the oauth_2 integration', () => {
-		// Google ignores it since 2026-09-09; the field stays so older setups
-		// keep working.
+	it('keeps both optional values on the oauth_2 integration', () => {
+		// Core requires no integration field beyond client_id and client_secret,
+		// so neither is reported missing. Google ignores the developer token
+		// since 2026-09-09; the field stays so older setups keep working.
 		expect([...googleAdsAuthConfig.oauth_2.integration]).toEqual([
 			'developer_token',
+			'login_customer_id',
 		]);
+		expect(googleAdsAuthConfig.oauth_2.account).toEqual([]);
+	});
+
+	it('stores no extra fields on a managed connection', () => {
+		// A required-looking account field would report a working connection
+		// as missing one; the manager comes per call as loginCustomerId.
+		expect(googleAdsAuthConfig.managed.account).toEqual([]);
+		expect('integration' in googleAdsAuthConfig.managed).toBe(false);
 	});
 
 	it('requests only the adwords scope, the one Google Ads accepts', () => {

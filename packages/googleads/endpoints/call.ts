@@ -11,12 +11,10 @@ type LogFields = Record<string, string | number | boolean | undefined>;
  *
  * - `developer-token`: Google stopped requiring it on 2026-09-09 and ignores it
  *   now; the access level comes from the Google Cloud project that owns the
- *   OAuth client. One stored on the integration by an older setup is still
- *   sent, and a missing one is fine.
- * - `login-customer-id`: the manager account a call goes through, which
- *   differs per user, so it is read per connection. The call's own
- *   `loginCustomerId` wins, then the account's `login_customer_id`, then the
- *   integration-level value older oauth_2 setups stored.
+ *   OAuth client. One stored on the integration is still sent, and a missing
+ *   one is fine.
+ * - `login-customer-id`: the manager account a call goes through. The call's
+ *   own `loginCustomerId` wins, then the integration's `login_customer_id`.
  *
  * Managed connections have no integration credentials (Corsair holds the
  * OAuth client), so those are read only when the key manager has them.
@@ -32,9 +30,7 @@ export async function clientConfig(
 			: undefined;
 	const developerToken = integration?.developer_token?.trim() || undefined;
 	const login =
-		callLoginCustomerId?.trim() ||
-		(await keys.get_login_customer_id())?.trim() ||
-		integration?.login_customer_id?.trim();
+		callLoginCustomerId?.trim() || integration?.login_customer_id?.trim();
 	// The header takes digits only, like a path id, so `123-456-7890` is
 	// normalised the same way.
 	return {

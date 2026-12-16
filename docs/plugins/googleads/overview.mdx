@@ -10,11 +10,11 @@ The Google Ads API is query-and-mutate shaped. `reporting.search` runs a Google 
 
 The OAuth token is the only credential a call needs. Its scope is `https://www.googleapis.com/auth/adwords`, the only scope the API accepts. Google stopped requiring the **developer token** on 2026-09-09: the API ignores it, and the access level now comes from the Google Cloud project that owns the OAuth client. An oauth_2 setup that stored one on the integration as `developer_token` keeps sending it, which does no harm.
 
-When a user reaches a client account through a manager account, Google needs the manager's customer ID in the `login-customer-id` header. The manager differs per user, so it is stored per connection, as the account field `login_customer_id`, for both oauth_2 and managed. Every call that takes a `customerId` also takes `loginCustomerId`, which wins over the stored value for that call. With neither, Google uses the account being called. A value an older setup stored on the integration is still read when the connection has none.
+When a user reaches a client account through a manager account, Google needs the manager's customer ID in the `login-customer-id` header. Every call that takes a `customerId` also takes `loginCustomerId` for this, which is how a managed connection names a manager. An oauth_2 (BYO) setup can instead store a default as `login_customer_id` on the integration; a call's `loginCustomerId` wins over it. With neither, Google uses the account being called. Both values are optional.
 
 Things to know before you call:
 
-- **`USER_PERMISSION_DENIED` on a client account usually means the manager is missing.** Store the manager's ID as `login_customer_id` on the connection, or pass `loginCustomerId` on the call.
+- **`USER_PERMISSION_DENIED` on a client account usually means the manager is missing.** Pass the manager's ID as `loginCustomerId` on the call, or store it as `login_customer_id` on the integration for an oauth_2 setup.
 - **Customer IDs are digits.** Google rejects a hyphenated ID with `CLIENT_CUSTOMER_ID_INVALID`, so the plugin removes the hyphens for you.
 - **`search` pages at a fixed 10,000 rows.** There is no `pageSize` (Google removed it in v17 and answers `PAGE_SIZE_NOT_SUPPORTED`). Pass `nextPageToken` back as `pageToken`. `searchStream` returns everything in one response, as a JSON array of chunks that the plugin flattens into one `results` list.
 - **Money is micros, sent as strings.** `5000000` is 5.00 in the account currency. The plugin keeps Google's string type so no precision is lost.

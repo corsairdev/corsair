@@ -40,24 +40,25 @@ export type GoogleAdsPluginOptions = {
 };
 
 /**
- * Beyond the OAuth token, a call can send two optional values.
+ * Beyond the OAuth token, a call can send two optional values, both stored on
+ * the oauth_2 integration (core requires neither).
  *
- * - `login_customer_id` (account): the manager account a user reaches a client
- *   account through. It differs per user, so it is stored per connection, for
- *   both auth types. An integration-level value stored by an older oauth_2
- *   setup is still read as a fallback; the account value wins.
- * - `developer_token` (integration, oauth_2 only): Google stopped requiring it
- *   on 2026-09-09 and ignores it now, since the access level comes from the
- *   Google Cloud project that owns the OAuth client. The field stays so older
- *   setups keep working unchanged.
+ * - `login_customer_id`: the manager account a client account is reached
+ *   through. A call's own `loginCustomerId` wins over it, which is how a
+ *   managed connection, or a user whose manager differs, names one.
+ * - `developer_token`: Google stopped requiring it on 2026-09-09 and ignores
+ *   it now, since the access level comes from the Google Cloud project that
+ *   owns the OAuth client. The field stays so older setups keep working.
+ *
+ * A managed connection stores neither: Corsair holds the OAuth client.
  */
 export const googleAdsAuthConfig = {
 	oauth_2: {
-		integration: ['developer_token'] as const,
-		account: ['login_customer_id'] as const,
+		integration: ['developer_token', 'login_customer_id'] as const,
+		account: [] as const,
 	},
 	managed: {
-		account: ['login_customer_id'] as const,
+		account: [] as const,
 	},
 } as const satisfies PluginAuthConfig;
 

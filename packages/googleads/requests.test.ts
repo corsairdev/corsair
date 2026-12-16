@@ -65,7 +65,7 @@ describe('request headers', () => {
 		expect(sentHeader('authorization')).toBe('Bearer test-token');
 	});
 
-	it("sends the connection's login customer id", async () => {
+	it("sends the integration's login customer id", async () => {
 		mockFetch(jsonResponse({ results: [row] }));
 
 		await endpoints.reporting.search(makeCtx(), {
@@ -99,40 +99,6 @@ describe('request headers', () => {
 		});
 
 		expect(sentHeader('login-customer-id')).toBeNull();
-	});
-
-	it('falls back to the integration-level login customer id older setups stored', async () => {
-		mockFetch(jsonResponse({ results: [row] }));
-
-		await endpoints.reporting.search(
-			makeCtx({
-				loginCustomerId: null,
-				integrationLoginCustomerId: '888-888-8888',
-			}),
-			{
-				customerId: '1234567890',
-				query: 'SELECT campaign.id FROM campaign',
-			},
-		);
-
-		expect(sentHeader('login-customer-id')).toBe('8888888888');
-	});
-
-	it("prefers the connection's value over the integration-level one", async () => {
-		mockFetch(jsonResponse({ results: [row] }));
-
-		await endpoints.reporting.search(
-			makeCtx({
-				loginCustomerId: '7777777777',
-				integrationLoginCustomerId: '8888888888',
-			}),
-			{
-				customerId: '1234567890',
-				query: 'SELECT campaign.id FROM campaign',
-			},
-		);
-
-		expect(sentHeader('login-customer-id')).toBe('7777777777');
 	});
 
 	it("lets a call's loginCustomerId override the stored one", async () => {
@@ -177,21 +143,7 @@ describe('managed connections', () => {
 		expect(sentHeader('login-customer-id')).toBeNull();
 	});
 
-	it("sends the connection's login customer id", async () => {
-		mockFetch(jsonResponse({ results: [row] }));
-
-		await endpoints.reporting.search(
-			makeManagedCtx({ loginCustomerId: '999-999-9999' }),
-			{
-				customerId: '1234567890',
-				query: 'SELECT campaign.id FROM campaign',
-			},
-		);
-
-		expect(sentHeader('login-customer-id')).toBe('9999999999');
-	});
-
-	it("takes a call's loginCustomerId when the connection stores none", async () => {
+	it("takes a call's loginCustomerId", async () => {
 		mockFetch(jsonResponse([{ results: [row] }]));
 
 		await endpoints.reporting.searchStream(makeManagedCtx(), {
