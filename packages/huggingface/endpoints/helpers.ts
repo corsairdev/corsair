@@ -1,15 +1,42 @@
+import { ApiError } from 'corsair/http';
 import type { HuggingFaceRequestOptions } from '../client';
-import { makeHuggingFaceRequest } from '../client';
+import { HuggingFaceAPIError, makeHuggingFaceRequest } from '../client';
+
+// Hugging Face's OAuth scopes (huggingface.co/docs/hub/oauth, read 2026-12-16)
+// cover neither notifications nor notification/watch settings, so a sign-in
+// token always gets 401 here. Other settings routes have scopes (`webhooks`).
+const ACCESS_TOKEN_ONLY =
+	/^\/api\/(notifications|settings\/notifications|settings\/watch)(\/|$|\?)/;
 
 /**
  * Shared request helper for endpoint modules (token from plugin keyBuilder).
  */
 export async function req<T>(
-	ctx: { key: string },
+	ctx: { key: string; authType?: string },
 	endpoint: string,
 	options: HuggingFaceRequestOptions = {},
 ): Promise<T> {
-	return makeHuggingFaceRequest<T>(endpoint, ctx.key || undefined, options);
+	try {
+		return await makeHuggingFaceRequest<T>(
+			endpoint,
+			ctx.key || undefined,
+			options,
+		);
+	} catch (error) {
+		if (
+			error instanceof ApiError &&
+			error.status === 401 &&
+			ctx.authType !== undefined &&
+			ctx.authType !== 'api_key' &&
+			ACCESS_TOKEN_ONLY.test(endpoint)
+		) {
+			throw new HuggingFaceAPIError(
+				'Hugging Face lets only access tokens read or change notifications and notification settings; no sign-in (OAuth) permission covers them. Connect Hugging Face with an access token (huggingface.co/settings/tokens) to use this operation.',
+				'oauth_scope_unavailable',
+			);
+		}
+		throw error;
+	}
 }
 
 /** Hub `/commit` file entry (application/json + NDJSON `file` line). */
