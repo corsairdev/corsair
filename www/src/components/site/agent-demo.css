@@ -66,16 +66,6 @@
 	color: #ece9e2;
 	min-height: 560px;
 }
-.ad-window::before {
-	/* a faint warm light from the top right, like the hero */
-	content: "";
-	position: absolute;
-	inset: -40% -20% auto auto;
-	width: 70%;
-	height: 80%;
-	background: radial-gradient(closest-side, rgb(208 98 63 / 0.12), transparent);
-	pointer-events: none;
-}
 .ad-bar {
 	display: flex;
 	align-items: center;
@@ -193,41 +183,22 @@
 @keyframes ad-in {
 	from {
 		opacity: 0;
-		transform: translateY(10px) scale(0.98);
-		filter: blur(4px);
+		transform: translateY(8px);
 	}
 }
 .ad-call[data-state="run"] {
 	border-color: rgb(255 255 255 / 0.14);
 }
-.ad-call[data-state="run"]::after {
-	/* a running call: light travels along its edge */
-	content: "";
-	position: absolute;
-	inset: -1px;
-	border-radius: inherit;
-	padding: 1px;
-	background: conic-gradient(
-		from var(--ad-angle, 0deg),
-		transparent 0 70%,
-		rgb(242 238 227 / 0.7) 85%,
-		transparent 100%
-	);
-	-webkit-mask:
-		linear-gradient(#000 0 0) content-box,
-		linear-gradient(#000 0 0);
-	-webkit-mask-composite: xor;
-	mask-composite: exclude;
-	animation: ad-spin 1.2s linear infinite;
+.ad-call[data-state="run"] .ad-status {
+	/* running: a small dot that breathes */
+	background: rgb(242 238 227 / 0.85);
+	transform: scale(0.45);
+	animation: ad-breathe 1s ease-in-out infinite alternate;
 }
-@property --ad-angle {
-	syntax: "<angle>";
-	initial-value: 0deg;
-	inherits: false;
-}
-@keyframes ad-spin {
+@keyframes ad-breathe {
 	to {
-		--ad-angle: 360deg;
+		transform: scale(0.65);
+		opacity: 0.6;
 	}
 }
 .ad-call[data-state="ask"] {
@@ -441,7 +412,7 @@
 
 @media (prefers-reduced-motion: reduce) {
 	.ad-call,
-	.ad-call[data-state="run"]::after,
+	.ad-call[data-state="run"] .ad-status,
 	.ad-thinking,
 	.ad-caret,
 	.ad-call[data-state="ask"] .ad-status {
