@@ -11,7 +11,6 @@ export const get: TrelloEndpoints['cardsGet'] = async (ctx, input) => {
 			method: 'GET',
 			query: { fields: input.fields },
 		},
-		ctx.options.trelloApiKey,
 	);
 
 	if (result && ctx.db.cards) {
@@ -42,7 +41,6 @@ export const list: TrelloEndpoints['cardsList'] = async (ctx, input) => {
 				since: input.since,
 			},
 		},
-		ctx.options.trelloApiKey,
 	);
 
 	if (result && ctx.db.cards) {
@@ -76,7 +74,6 @@ export const create: TrelloEndpoints['cardsCreate'] = async (ctx, input) => {
 			method: 'POST',
 			body: { ...input },
 		},
-		ctx.options.trelloApiKey,
 	);
 
 	if (result && ctx.db.cards) {
@@ -108,7 +105,6 @@ export const update: TrelloEndpoints['cardsUpdate'] = async (ctx, input) => {
 			method: 'PUT',
 			body: { ...body },
 		},
-		ctx.options.trelloApiKey,
 	);
 
 	if (result && ctx.db.cards) {
@@ -137,7 +133,6 @@ export const del: TrelloEndpoints['cardsDelete'] = async (ctx, input) => {
 		{
 			method: 'DELETE',
 		},
-		ctx.options.trelloApiKey,
 	);
 
 	if (ctx.db.cards) {
@@ -167,7 +162,6 @@ export const move: TrelloEndpoints['cardsMove'] = async (ctx, input) => {
 			method: 'PUT',
 			body: { ...body },
 		},
-		ctx.options.trelloApiKey,
 	);
 
 	if (result && ctx.db.cards) {
