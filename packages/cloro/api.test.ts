@@ -130,6 +130,42 @@ describe('monitor.chatgpt', () => {
 		);
 	});
 
+	it('returns the credits cloro charged from X-Credits-Charged', async () => {
+		respond(
+			200,
+			{ success: true, result: answer },
+			{ 'X-Credits-Charged': '9', 'X-Credits-Remaining': '1234' },
+		);
+
+		const result = await (Monitor.chatgpt as AnyEndpoint)(createContext(), {
+			prompt: 'What does Stripe do?',
+			country: 'US',
+			state: 'CA',
+		});
+
+		// The charge is kept for metering; the account balance is not returned.
+		expect(result).toEqual({
+			success: true,
+			result: answer,
+			creditsCharged: 9,
+		});
+	});
+
+	it('leaves creditsCharged out when the header is missing or not a number', async () => {
+		respond(
+			200,
+			{ success: true, result: answer },
+			{ 'X-Credits-Charged': 'n/a' },
+		);
+
+		const result = await (Monitor.chatgpt as AnyEndpoint)(createContext(), {
+			prompt: 'What does Stripe do?',
+			country: 'US',
+		});
+
+		expect(result).toEqual({ success: true, result: answer });
+	});
+
 	it('accepts a multi-turn prompt and an array result', async () => {
 		respond(200, {
 			success: true,
@@ -462,6 +498,19 @@ describe('utility', () => {
 		).rejects.toThrow();
 	});
 
+	it('credits is refused under managed pricing', async () => {
+		fetchMock.mockClear();
+		const ctx = {
+			...createContext(),
+			options: { authType: 'managed_pricing' },
+		};
+
+		await expect((Utility.credits as AnyEndpoint)(ctx, {})).rejects.toThrow(
+			/managed_pricing/,
+		);
+		expect(fetchMock).not.toHaveBeenCalled();
+	});
+
 	it('credits reads the balance', async () => {
 		respond(200, { remaining: 462, perCycle: null, cycleResetsAt: null });
 
@@ -495,6 +544,59 @@ describe('errors', () => {
 			'401 INVALID_OR_EXPIRED_API_KEY: Invalid or expired API key',
 		);
 		expect(errorHandlers.AUTH_ERROR.match(error)).toBe(true);
+	});
+
+	it('scrubs the key from an error body that echoes it', async () => {
+		respond(400, {
+			success: false,
+			error: { code: 'BAD_REQUEST', message: 'Bad key test-key in request' },
+		});
+
+		const error = (await (Utility.countries as AnyEndpoint)(
+			createContext(),
+			{},
+		).catch((e: Error) => e)) as CloroAPIError;
+
+		expect(error.status).toBe(400);
+		expect(error.message).not.toContain('test-key');
+		expect(JSON.stringify(error.body)).not.toContain('test-key');
+	});
+
+	it('keeps the status and Retry-After when an error body fails mid-read', async () => {
+		fetchMock.mockImplementationOnce(async () => {
+			const body = new ReadableStream({
+				start(controller) {
+					controller.error(new TypeError('terminated'));
+				},
+			});
+			return new Response(body, {
+				status: 503,
+				headers: { 'Retry-After': '7' },
+			});
+		});
+
+		const error = (await (Utility.countries as AnyEndpoint)(
+			createContext(),
+			{},
+		).catch((e: Error) => e)) as CloroAPIError;
+
+		expect(error).toBeInstanceOf(CloroAPIError);
+		expect(error.status).toBe(503);
+		expect(error.retryAfter).toBe(7_000);
+		expect(errorHandlers.SERVER_ERROR.match(error)).toBe(true);
+	});
+
+	it('wraps a network failure in CloroAPIError', async () => {
+		fetchMock.mockRejectedValueOnce(new TypeError('fetch failed'));
+
+		const error = (await (Utility.countries as AnyEndpoint)(
+			createContext(),
+			{},
+		).catch((e: Error) => e)) as CloroAPIError;
+
+		expect(error).toBeInstanceOf(CloroAPIError);
+		expect(error.message).toBe('fetch failed');
+		expect(error.status).toBeUndefined();
 	});
 
 	it('does not retry insufficient credits', async () => {

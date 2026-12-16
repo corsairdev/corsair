@@ -29,7 +29,6 @@ import type {
 	DocsWebhook,
 	PluginDocsIntrospection,
 } from '../packages/corsair/core/inspect/index.ts';
-import { introspectPluginForDocs } from '../packages/corsair/core/inspect/index.ts';
 import type { CorsairPlugin } from '../packages/corsair/core/plugins/index.ts';
 import type {
 	ApiDocSection,
@@ -60,7 +59,13 @@ import {
 	navInsertIndex,
 	placePluginInCategory,
 } from './docs-nav-order.ts';
-import { formatExampleArgs, formatExampleKey, quoted } from './example-args.ts';
+import {
+	formatApiEndpointCallArgs,
+	formatExampleArgs,
+	formatExampleKey,
+	normalizeApiExampleEntry,
+	quoted,
+} from './example-args.ts';
 import { escapeMdxText } from './mdx-escape.ts';
 import { deprecationWarningMdx } from './plugin-deprecation-docs.ts';
 
@@ -514,6 +519,28 @@ function pageTitleFrontmatter(title: string, sidebarTitle: string): string {
 	return `title: ${yamlDoubleQuotedScalar(title)}\nsidebarTitle: ${yamlDoubleQuotedScalar(sidebarTitle)}`;
 }
 
+/**
+ * Reference pages Google lists as "crawled, currently not indexed": per-resource
+ * API pages, database pages and webhook pages. They get a robots noindex meta
+ * tag: search engines skip them, while docs search, the assistant and llms.txt
+ * keep them (Mintlify's `noindex: true` would drop them from all three).
+ * Pages that had Search Console clicks in the 90 days to 2026-12-12 stay indexed.
+ */
+export const INDEXED_REFERENCE_PAGES = new Set([
+	'xquik/webhooks',
+	'contextsevenmcp/database',
+	'github/database',
+	'imgbb/database',
+]);
+
+export function noindexFrontmatter(
+	pluginId: string,
+	kind: 'api-resource' | 'database' | 'webhooks' | 'webhooks-group',
+): string {
+	if (INDEXED_REFERENCE_PAGES.has(`${pluginId}/${kind}`)) return '';
+	return '\nrobots: "noindex"';
+}
+
 function sortAuthTypesForTabs(
 	types: string[],
 	preferred: string | undefined,
@@ -580,31 +607,6 @@ function normalizeExampleCall(
 			? raw.title.trim()
 			: undefined;
 	return { path, args, title };
-}
-
-function normalizeApiExampleEntry(raw: unknown): {
-	args?: Record<string, unknown>;
-	call?: string;
-} {
-	if (raw === null || raw === undefined) return {};
-	if (typeof raw !== 'object' || Array.isArray(raw)) return {};
-	const o = raw as Record<string, unknown>;
-	if (typeof o.call === 'string' && o.call.trim()) {
-		return { call: o.call.trim() };
-	}
-	if (o.args && typeof o.args === 'object' && !Array.isArray(o.args)) {
-		return { args: o.args as Record<string, unknown> };
-	}
-	if ('call' in o || 'args' in o) {
-		return { args: {} };
-	}
-	return { args: o };
-}
-
-function formatApiEndpointCallArgs(raw: unknown): string {
-	const { args, call } = normalizeApiExampleEntry(raw);
-	if (call) return call;
-	return formatExampleArgs(args);
 }
 
 function findEndpointByShortPath(
@@ -962,12 +964,39 @@ function resolveRecommendedAuth(
 	return authTypes[0];
 }
 
+function findApiExample(
+	apiExamples: PluginDocsFile['apiExamples'],
+	shortPath: string,
+) {
+	if (!apiExamples) return;
+	if (Object.hasOwn(apiExamples, shortPath)) return apiExamples[shortPath];
+	const target = shortPath.toLowerCase();
+	const key = Object.keys(apiExamples).find((k) => k.toLowerCase() === target);
+	return key === undefined ? undefined : apiExamples[key];
+}
+
 function formatTenantApiCall(
 	pluginId: string,
 	shortPath: string,
 	args: Record<string, unknown> | undefined,
+	apiExamples: PluginDocsFile['apiExamples'],
 ): string {
-	return `const tenant = corsair.withTenant('acme');\nawait tenant.${pluginId}.api.${shortPath}(${formatExampleArgs(args)});`;
+	const entry = findApiExample(apiExamples, shortPath);
+	const callArgs = formatApiEndpointCallArgs(entry, args);
+	// Raw API examples may read through corsair before updating a record.
+	// Bind that identifier locally without rewriting strings inside the expression.
+	if (
+		!args &&
+		normalizeApiExampleEntry(entry).call &&
+		/\bcorsair\b/.test(callArgs)
+	) {
+		return `const tenant = corsair.withTenant('acme');
+{
+    const corsair = tenant;
+    await corsair.${pluginId}.api.${shortPath}(${callArgs});
+}`;
+	}
+	return `const tenant = corsair.withTenant('acme');\nawait tenant.${pluginId}.api.${shortPath}(${callArgs});`;
 }
 
 function pluginFactorySnippet(
@@ -1040,7 +1069,7 @@ function formatWebhookHookSnippet(
 	return lines.join('\n');
 }
 
-function buildMainMdx(opts: {
+export function buildMainMdx(opts: {
 	pluginId: string;
 	title: string;
 	exportKey: string;
@@ -1163,7 +1192,7 @@ More: [${authTypeHumanLabel(t)}](${authConceptPath(t)})
 
 	const exampleRead = exRead
 		? `\`\`\`ts
-${formatTenantApiCall(pluginId, exRead.shortPath, readArgs)}
+${formatTenantApiCall(pluginId, exRead.shortPath, readArgs, docsConfig.apiExamples)}
 \`\`\`
 `
 		: '_No read-style endpoint inferred; pick any operation from the [API](' +
@@ -1172,7 +1201,7 @@ ${formatTenantApiCall(pluginId, exRead.shortPath, readArgs)}
 
 	const exampleWrite = exWrite
 		? `\`\`\`ts
-${formatTenantApiCall(pluginId, exWrite.shortPath, writeArgs)}
+${formatTenantApiCall(pluginId, exWrite.shortPath, writeArgs, docsConfig.apiExamples)}
 \`\`\`
 `
 		: '_No write-style endpoint inferred; pick any operation from the [API](' +
@@ -1637,7 +1666,9 @@ function renderApiEndpoint(
 	const desc = ep.description ? `\n\n${escapeMdxText(ep.description)}` : '';
 	const [, ...pathParts] = ep.path.split('.');
 	const callExpr = `corsair.${pluginId}.${pathParts.join('.')}`;
-	const callArgs = formatApiEndpointCallArgs(apiExamples?.[ep.shortPath]);
+	const callArgs = formatApiEndpointCallArgs(
+		findApiExample(apiExamples, ep.shortPath),
+	);
 	return [
 		`${headingLevel} ${method}`,
 		'',
@@ -1667,7 +1698,7 @@ type SplitDocsOutput = {
 	pages: { slug: string; mdx: string }[];
 };
 
-function buildApiMdx(
+export function buildApiMdx(
 	pluginId: string,
 	title: string,
 	data: PluginDocsIntrospection,
@@ -1761,7 +1792,7 @@ ${sections.join('\n')}
 			slug: page.slug,
 			mdx: `---
 ${pageTitleFrontmatter(`${title} API: ${resource}${partNote}`, sidebar)}
-description: ${yamlDoubleQuotedScalar(description)}
+description: ${yamlDoubleQuotedScalar(description)}${noindexFrontmatter(pluginId, 'api-resource')}
 ---
 
 <Info>
@@ -1882,7 +1913,7 @@ function buildDbMdx(
 		);
 		return `---
 ${pageTitleFrontmatter(`${title} database`, 'Database')}
-description: ${yamlDoubleQuotedScalar(description)}
+description: ${yamlDoubleQuotedScalar(description)}${noindexFrontmatter(pluginId, 'database')}
 ---
 
 No local \`.search()\` operations are available for ${title}. To read its data, call the [API operations](/plugins/${pluginId}/api), which return what ${title} has at that moment.
@@ -1937,7 +1968,7 @@ No local \`.search()\` operations are available for ${title}. To read its data, 
 	);
 	return `---
 ${pageTitleFrontmatter(`${title} database`, 'Database')}
-description: ${yamlDoubleQuotedScalar(dbDescription)}
+description: ${yamlDoubleQuotedScalar(dbDescription)}${noindexFrontmatter(pluginId, 'database')}
 ---
 
 The ${title} plugin syncs data locally. Use \`corsair.${pluginId}.db.<entity>.search({ data, limit?, offset? })\` with the filters listed per entity.
@@ -1950,7 +1981,7 @@ ${blocks.join('\n')}
 `;
 }
 
-function buildWebhooksMdx(
+export function buildWebhooksMdx(
 	pluginId: string,
 	title: string,
 	data: PluginDocsIntrospection,
@@ -2060,7 +2091,7 @@ function buildWebhooksMdx(
 	);
 	const page = (map: string, events: string) => `---
 ${pageTitleFrontmatter(`${title} webhooks`, 'Webhooks')}
-description: ${yamlDoubleQuotedScalar(whDescription)}
+description: ${yamlDoubleQuotedScalar(whDescription)}${noindexFrontmatter(pluginId, 'webhooks')}
 ---
 
 The ${title} plugin handles incoming webhooks. Point your provider’s subscription URL at your Corsair HTTP handler (see [Overview](/plugins/${pluginId}/overview) for setup context and the exact URL shape).
@@ -2090,12 +2121,17 @@ export async function POST(request: Request) {
     if (!result.plugin) {
         return Response.json({ success: false }, { status: 404 });
     }
-    // A refusal (bad signature) carries no status and answers 400; a handler
-    // that threw comes back with 500, so the sender retries it.
+    // Preserve explicit refusals such as 401. A refusal without a status defaults to 400.
     const status =
-        result.response?.success === false ? (result.response.statusCode ?? 400) : 200;
+        result.response?.success === false ? (result.response.statusCode ?? 400) : 200;${
+					pluginId === 'iterable'
+						? `
+    // Iterable retries 503 but does not retry 500.
+    const deliveryStatus = status === 500 ? 503 : status;`
+						: ''
+				}
     return Response.json(result.response ?? { success: true }, {
-        status,
+        ${pluginId === 'iterable' ? 'status: deliveryStatus,' : 'status,'}
         headers: result.responseHeaders,
     });
 }
@@ -2167,7 +2203,7 @@ ${events}
 			slug: p.slug,
 			mdx: `---
 ${pageTitleFrontmatter(`${title} webhooks: ${group}${partNote}`, sidebar)}
-description: ${yamlDoubleQuotedScalar(description)}
+description: ${yamlDoubleQuotedScalar(description)}${noindexFrontmatter(pluginId, 'webhooks-group')}
 ---
 
 <Info>
@@ -2463,6 +2499,9 @@ async function generatePluginDocsForEntry(
 		pkgMeta.description ??
 		`${title} integration for Corsair.`;
 
+	const { introspectPluginForDocs } = await import(
+		'../packages/corsair/core/inspect/index.ts'
+	);
 	const result = introspectPluginForDocs([plugin], pluginId);
 	if (!result.ok) {
 		return { ok: false, error: result.error };
@@ -2637,7 +2676,9 @@ async function main() {
 	}
 }
 
-main().catch((e) => {
-	console.error(e);
-	process.exit(1);
-});
+if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
+	main().catch((e) => {
+		console.error(e);
+		process.exit(1);
+	});
+}

@@ -316,6 +316,13 @@ async function buildPluginEntry(
 	const { data } = introspection;
 	const entrySource = readFileSync(entryPath, 'utf8');
 	const authTypes = inferAuthTypesFromSource(entrySource);
+	// A literal authType has no PickAuth union to inspect. Only use the
+	// factory's selected method when there is no declared list to preserve.
+	if (authTypes.length === 0) {
+		const selected = plugin.options?.authType;
+		const method = KNOWN_AUTH_TYPES.find((type) => type === selected);
+		if (method) authTypes.push(method);
+	}
 	const defaultAuthType = inferDefaultAuthTypeFromSource(entrySource);
 	const docsConfig = readPluginDocsConfig(packageDir);
 

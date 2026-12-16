@@ -1,0 +1,665 @@
+{
+  "source": "https://api.motherduck.com/docs/specs",
+  "fetched": "2026-12-11",
+  "operations": [
+    {
+      "id": "accounts.listActive",
+      "method": "GET",
+      "path": "/v1/active_accounts",
+      "tag": "accounts",
+      "summary": "Get active accounts",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {}
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "accounts": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "username": {
+                  "type": "string"
+                },
+                "ducklings": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "description": "\"rw\" or \"rs.N\" where N identifies which read scaling replica"
+                      },
+                      "type": {
+                        "type": "string",
+                        "description": "\"read_write\" or \"read_scaling\""
+                      },
+                      "status": {
+                        "type": "string",
+                        "description": "\"active\" or \"cooldown\""
+                      }
+                    },
+                    "required": ["id", "type", "status"]
+                  }
+                }
+              },
+              "required": ["username", "ducklings"]
+            }
+          }
+        },
+        "required": ["accounts"]
+      }
+    },
+    {
+      "id": "dives.createEmbedSession",
+      "method": "POST",
+      "path": "/v1/dives/{dive_id}/embed-session",
+      "tag": "dives",
+      "summary": "Create a Dive embed session for a service account",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "dive_id": {
+            "type": "string",
+            "x-corsair-in": "path"
+          },
+          "username": {
+            "type": "string",
+            "maxLength": 255,
+            "description": "service account username within the organization to mint the embed session for; the service account must be able to read the Dive"
+          },
+          "session_name": {
+            "type": "string",
+            "minLength": 1,
+            "description": "optional name used to reuse the same read-scaling session across embed requests; ignored when `context` has a `name`"
+          },
+          "session_hint": {
+            "type": "string",
+            "minLength": 1,
+            "description": "deprecated alias for session_name; ignored when session_name is supplied or `context` has a `name`"
+          },
+          "required_resources": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "url": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "alias": {
+                  "type": "string"
+                }
+              },
+              "required": ["url"]
+            },
+            "description": "Override the Dive's declared required resources for this embed session. When supplied, the Dive renders against this list in place of its source-declared REQUIRED_DATABASES."
+          },
+          "initial_state": {
+            "type": "object",
+            "additionalProperties": {},
+            "description": "Seeds the embedded Dive's initial UI state. Each key is read by the corresponding `useDiveState` call inside the Dive."
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 0,
+            "exclusiveMinimum": true,
+            "description": "optional Dive version to use for the embed session"
+          },
+          "context": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "Key/value context the embed session's token carries, read by secure-view policies through session_context(key). Keys may contain letters, digits, '_' and '.', and are lowercased. At most 64 keys, and 4096 bytes of keys and values in total. The key `name` sets the session name in place of session_name and session_hint, and the token's requests are routed by it; it must be 1 to 64 characters of A-Z, a-z, 0-9, '.', '_' and '-', starting with a letter or digit."
+          }
+        },
+        "required": ["dive_id", "username"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "session": {
+            "type": "string",
+            "description": "opaque dive embed session"
+          }
+        },
+        "required": ["session"]
+      }
+    },
+    {
+      "id": "ducklings.get",
+      "method": "GET",
+      "path": "/v1/users/{username}/instances",
+      "tag": "ducklings",
+      "summary": "Get user Duckling configuration",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "username": {
+            "type": "string",
+            "maxLength": 255,
+            "description": "user within the organization",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["username"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "read_write": {
+            "type": "object",
+            "properties": {
+              "instance_size": {
+                "type": "string",
+                "enum": ["pulse", "standard", "jumbo", "mega", "giga"]
+              },
+              "cooldown_seconds": {
+                "type": "integer",
+                "minimum": 60,
+                "maximum": 86400
+              }
+            },
+            "required": ["instance_size"]
+          },
+          "read_scaling": {
+            "type": "object",
+            "properties": {
+              "instance_size": {
+                "type": "string",
+                "enum": ["pulse", "standard", "jumbo", "mega", "giga"]
+              },
+              "flock_size": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 64
+              },
+              "cooldown_seconds": {
+                "type": "integer",
+                "minimum": 60,
+                "maximum": 86400
+              }
+            },
+            "required": ["instance_size", "flock_size"]
+          }
+        },
+        "required": ["read_write", "read_scaling"]
+      }
+    },
+    {
+      "id": "ducklings.update",
+      "method": "PUT",
+      "path": "/v1/users/{username}/instances",
+      "tag": "ducklings",
+      "summary": "Set user Duckling configuration",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "username": {
+            "type": "string",
+            "maxLength": 255,
+            "description": "user within the organization",
+            "x-corsair-in": "path"
+          },
+          "config": {
+            "type": "object",
+            "properties": {
+              "read_write": {
+                "type": "object",
+                "properties": {
+                  "instance_size": {
+                    "type": "string",
+                    "enum": ["pulse", "standard", "jumbo", "mega", "giga"]
+                  },
+                  "cooldown_seconds": {
+                    "type": "integer",
+                    "minimum": 60,
+                    "maximum": 86400
+                  }
+                },
+                "required": ["instance_size"]
+              },
+              "read_scaling": {
+                "type": "object",
+                "properties": {
+                  "instance_size": {
+                    "type": "string",
+                    "enum": ["pulse", "standard", "jumbo", "mega", "giga"]
+                  },
+                  "flock_size": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 64
+                  },
+                  "cooldown_seconds": {
+                    "type": "integer",
+                    "minimum": 60,
+                    "maximum": 86400
+                  }
+                },
+                "required": ["instance_size", "flock_size"]
+              }
+            },
+            "required": ["read_write", "read_scaling"]
+          }
+        },
+        "required": ["username", "config"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "read_write": {
+            "type": "object",
+            "properties": {
+              "instance_size": {
+                "type": "string",
+                "enum": ["pulse", "standard", "jumbo", "mega", "giga"]
+              },
+              "cooldown_seconds": {
+                "type": "integer",
+                "minimum": 60,
+                "maximum": 86400
+              }
+            },
+            "required": ["instance_size"]
+          },
+          "read_scaling": {
+            "type": "object",
+            "properties": {
+              "instance_size": {
+                "type": "string",
+                "enum": ["pulse", "standard", "jumbo", "mega", "giga"]
+              },
+              "flock_size": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 64
+              },
+              "cooldown_seconds": {
+                "type": "integer",
+                "minimum": 60,
+                "maximum": 86400
+              }
+            },
+            "required": ["instance_size", "flock_size"]
+          }
+        },
+        "required": ["read_write", "read_scaling"]
+      }
+    },
+    {
+      "id": "tokens.create",
+      "method": "POST",
+      "path": "/v1/users/{username}/tokens",
+      "tag": "tokens",
+      "summary": "Create an access token for a user",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "username": {
+            "type": "string",
+            "maxLength": 255,
+            "description": "user within the organization",
+            "x-corsair-in": "path"
+          },
+          "ttl": {
+            "type": "number",
+            "minimum": 300,
+            "maximum": 31536000,
+            "description": "token expiration in seconds"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 255
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 1000,
+            "description": "free-form notes on the token's purpose"
+          },
+          "token_type": {
+            "type": "string",
+            "enum": ["read_write", "read_scaling"],
+            "default": "read_write"
+          }
+        },
+        "required": ["username", "name"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "token": {
+            "type": "string",
+            "description": "access token"
+          },
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string",
+            "description": "free-form notes on the token's purpose"
+          },
+          "expire_at": {
+            "type": "string",
+            "description": "Time token expires at"
+          },
+          "created_ts": {
+            "type": "string",
+            "description": "Time token was originally created"
+          },
+          "read_only": {
+            "type": "boolean"
+          },
+          "token_type": {
+            "type": "string",
+            "enum": ["read_write", "read_scaling"]
+          }
+        },
+        "required": ["token", "id", "created_ts", "read_only", "token_type"]
+      }
+    },
+    {
+      "id": "tokens.createShortLived",
+      "method": "POST",
+      "path": "/v1/tokens/short-lived",
+      "tag": "tokens",
+      "summary": "Create a short-lived token",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "token_type": {
+            "type": "string",
+            "enum": ["read_scaling"],
+            "description": "Type of the token. Required; only read_scaling is supported"
+          },
+          "context": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            }
+          }
+        },
+        "required": ["token_type"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "token": {
+            "type": "string",
+            "description": "Read scaling short-lived token"
+          },
+          "expire_at": {
+            "type": "string",
+            "description": "Time the token expires"
+          }
+        },
+        "required": ["token", "expire_at"]
+      }
+    },
+    {
+      "id": "tokens.list",
+      "method": "GET",
+      "path": "/v1/users/{username}/tokens",
+      "tag": "tokens",
+      "summary": "List a user's access tokens",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "username": {
+            "type": "string",
+            "maxLength": 255,
+            "description": "user within the organization",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["username"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "tokens": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "description": {
+                  "type": "string",
+                  "description": "free-form notes on the token's purpose"
+                },
+                "expire_at": {
+                  "type": "string",
+                  "description": "Time token expires at"
+                },
+                "created_ts": {
+                  "type": "string",
+                  "description": "Time token was originally created"
+                },
+                "read_only": {
+                  "type": "boolean"
+                },
+                "token_type": {
+                  "type": "string",
+                  "enum": ["read_write", "read_scaling"]
+                }
+              },
+              "required": ["id", "created_ts", "read_only", "token_type"]
+            }
+          }
+        },
+        "required": ["tokens"]
+      }
+    },
+    {
+      "id": "tokens.revoke",
+      "method": "DELETE",
+      "path": "/v1/users/{username}/tokens/{token_id}",
+      "tag": "tokens",
+      "summary": "Invalidate a user access token",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "token_id": {
+            "type": "string",
+            "x-corsair-in": "path"
+          },
+          "username": {
+            "type": "string",
+            "maxLength": 255,
+            "description": "user within the organization",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["token_id", "username"]
+      },
+      "output": {
+        "type": "object"
+      }
+    },
+    {
+      "id": "users.createServiceAccount",
+      "method": "POST",
+      "path": "/v1/users",
+      "tag": "users",
+      "summary": "Create new user",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "username": {
+            "description": "username must be unique in an organization",
+            "type": "string",
+            "pattern": "^\\p{L}[\\p{L}\\d_]*$",
+            "minLength": 1,
+            "maxLength": 255
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 1000,
+            "description": "free-form notes on the service account's purpose"
+          }
+        },
+        "required": ["username"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "username": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          }
+        },
+        "required": ["username"]
+      }
+    },
+    {
+      "id": "users.delete",
+      "method": "DELETE",
+      "path": "/v1/users/{username}",
+      "tag": "users",
+      "summary": "Delete a user",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "username": {
+            "type": "string",
+            "maxLength": 255,
+            "description": "user within the organization to delete",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["username"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "username": {
+            "type": "string"
+          }
+        },
+        "required": ["username"]
+      }
+    },
+    {
+      "id": "users.list",
+      "method": "GET",
+      "path": "/v1/users",
+      "tag": "users",
+      "summary": "List users in the caller's organization",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "limit": {
+            "type": "integer",
+            "minimum": 0,
+            "exclusiveMinimum": true,
+            "maximum": 1000,
+            "default": 1000,
+            "x-corsair-in": "query"
+          },
+          "offset": {
+            "type": "integer",
+            "minimum": 0,
+            "default": 0,
+            "x-corsair-in": "query"
+          },
+          "page_token": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "is_service_account": {
+            "type": "boolean",
+            "x-corsair-in": "query"
+          },
+          "is_deprovisioned": {
+            "type": "boolean",
+            "x-corsair-in": "query"
+          }
+        }
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "users": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "username": {
+                  "type": "string"
+                },
+                "is_service_account": {
+                  "type": "boolean"
+                },
+                "is_deprovisioned": {
+                  "type": "boolean"
+                },
+                "roles": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              },
+              "required": [
+                "id",
+                "username",
+                "is_service_account",
+                "is_deprovisioned",
+                "roles"
+              ]
+            }
+          },
+          "total_count": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "next_page_token": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": ["users", "total_count", "next_page_token"]
+      }
+    }
+  ],
+  "definitions": {}
+}

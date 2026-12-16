@@ -1,0 +1,173 @@
+---
+title: "Fuse AI API: Emails"
+sidebarTitle: "Emails"
+description: "Fuse AI API reference for Emails: 3 `fuseai.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Fuse AI API reference](/plugins/fuseai/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getEmailVerifyJob
+
+`emails.getEmailVerifyJob`
+
+Get an email verification job's progress and rows.
+
+**Risk:** `read`
+
+```ts
+await corsair.fuseai.api.emails.getEmailVerifyJob({ jobId: 'aaaaaaaaaaaaaaaaaaaaaaaa' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobId` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `total` | `number \| null` | No | — |
+| `processed` | `number \| null` | No | — |
+| `creditsCharged` | `number \| null` | No | — |
+| `rows` | `object[] \| null` | No | — |
+| `stoppedReason` | `string \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="rows full type">
+
+```text
+{
+  index?: number | null,
+  email?: string | null,
+  status?: string | null,
+  creditsCharged?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## startEmailVerifyJob
+
+`emails.startEmailVerifyJob`
+
+Verify up to 100 email addresses. Verify up to 100 email addresses in one background job. Each address is checked by ZeroBounce and charged like POST /data/emails/verify: for every verdict but `unknown`, at the plan's `email_verify` price; nothing is saved to your Fuse workspace.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fuseai.api.emails.startEmailVerifyJob({
+	body: {
+		emails: ['person@example.com'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  emails: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  jobId?: string | null,
+  status?: string | null
+} | {
+  ok: true,
+  status: number,
+  body?: JsonValue,
+  warning?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## verifyEmail
+
+`emails.verifyEmail`
+
+Verify an email address. Verify whether an email address can be sent to, checked by ZeroBounce. Charged for every verdict but `unknown`, at the key's usage plan price.
+
+**Risk:** `write`
+
+```ts
+await corsair.fuseai.api.emails.verifyEmail({
+	body: { email: 'person@example.com' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  email: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  email?: string | null,
+  status?: string | null,
+  creditsCharged?: number | null
+} | {
+  ok: true,
+  status: number,
+  body?: JsonValue,
+  warning?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

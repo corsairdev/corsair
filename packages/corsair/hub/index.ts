@@ -218,6 +218,7 @@ export type {
 	HubConfigInput,
 	HubConnectSessionInput,
 	HubConnectSessionResult,
+	HubConnectSessionSetup,
 	HubEnvironmentSlug,
 	HubListProjectConnectionsInput,
 	HubOAuthMode,

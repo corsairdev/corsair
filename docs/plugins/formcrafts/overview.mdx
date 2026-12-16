@@ -1,0 +1,124 @@
+---
+title: "Formcrafts plugin"
+sidebarTitle: "Overview"
+description: "Inspect forms and submission metadata, list workspaces and download form files."
+---
+
+Use **Formcrafts** through Corsair: one client, typed API calls, and incoming webhooks.
+
+Create a key in Organization settings. Use before or after with a creation date or timestamp and pass limit up to 100. Response metadata excludes visitor data and raw answers. File downloads return private bytes as base64, up to 25 MiB. Treat downloaded files as untrusted. Store credentials on the account. Factory options apply only to the confirmed default tenant with no selected account. In the [Formcrafts workflow editor](https://formcrafts.com/help/workflows/webhooks), add a webhook action on submission. Choose Standard, POST and JSON. Set the HTTPS receiver URL and enable request signing. Store the same unique request signature key on the account with `keys.set_webhook_secret(secret)`. Ignore test deliveries for production actions and deduplicate by workspace_id, form_id and response_id. Form-encoded and arbitrary custom payloads are outside this contract. Answers and page URLs are discarded. Use `events.responseReceived`. Receive response, form and workspace IDs and the test flag for standard JSON response webhooks. Pass the original UTF-8 JSON string to `processWebhook` with an explicit tenantId (default for single tenancy). Bind the route to the account on your server. For multiple accounts pass accountId and accountRequired in SDK options. Reject duplicate signature headers before SDK normalization. Never log the input or the SDK request body. Consume only the verified after-hook data.
+
+**What you get:**
+
+- 6 typed API operations
+- 1 incoming webhook event types
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/formcrafts better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/formcrafts better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/formcrafts better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/formcrafts better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { formcrafts } from '@corsair-dev/formcrafts';
+
+export const corsair = createCorsair({
+	plugins: [
+		formcrafts(),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+Auth methods depend on how you configure `formcrafts({ ... })` — check the plugin source `*PluginOptions` type.
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'formcrafts',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**List workspaces in creation order with date filters.**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.formcrafts.api.workspaces.list({ limit: 5, after: '2024-02-01' });
+```
+
+
+**Write**
+
+_No write-style endpoint inferred; pick any operation from the [API](/plugins/formcrafts/api) reference._
+
+
+See the full list on the [API](/plugins/formcrafts/api) page.
+
+## Webhooks
+
+This plugin registers **1** webhook event type. Configure the provider to POST to your Corsair HTTP handler, then use `webhookHooks` on the plugin factory.
+
+See [Webhooks](/plugins/formcrafts/webhooks) for every event path and payload shape, and [Webhooks concept](/concepts/webhooks) for routing.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/formcrafts/api">
+    Every `formcrafts.api.*` operation with input and output types.
+  </Card>
+  <Card title="Webhooks" href="/plugins/formcrafts/webhooks">
+    Event paths, payloads, and `webhookHooks` examples.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

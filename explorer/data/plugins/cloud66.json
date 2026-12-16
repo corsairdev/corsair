@@ -1,0 +1,1010 @@
+{
+  "id": "cloud66",
+  "displayName": "Cloud 66",
+  "description": "Inspect Cloud 66 stacks, deployments, servers and backups, and manage deployment operations.",
+  "npmPackageName": "@corsair-dev/cloud66",
+  "authTypes": ["api_key"],
+  "defaultAuthType": "api_key",
+  "counts": {
+    "api": 32,
+    "webhooks": 0,
+    "db": 0
+  },
+  "category": "developer",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature"]
+    }
+  ],
+  "api": [
+    {
+      "path": "cloud66.api.account.get",
+      "shortPath": "account.get",
+      "description": "Get Account through the authorised Cloud 66 account. The response carries the resource metadata.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number",
+            "description": "The account ID"
+          },
+          {
+            "key": "include_servers",
+            "optional": true,
+            "type": "boolean",
+            "description": "Include unmanaged servers in the response (only available for your primary account)"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, response?: JsonValue } | { response?: { id?: number | null, owner?: string | null, created_at_iso?: string | null, updated_at_iso?: string | null, stack_count?: number | null, used_clouds?: string[] | null, current_account?: boolean | null, friendly_name?: string | null, unmanaged_servers?: { id?: string | null, name?: string | null, vendor?: string | null }[] | null, server_registration_script?: string | null, configstore_namespace?: string | null } | null }"
+      }
+    },
+    {
+      "path": "cloud66.api.account.list",
+      "shortPath": "account.list",
+      "description": "List Accounts through the authorised Cloud 66 account. The response includes pagination metadata.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page number starting at 1"
+          },
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "number",
+            "description": "Number of results per page"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, response?: JsonValue } | { response?: { id?: number | null, owner?: string | null, created_at_iso?: string | null, updated_at_iso?: string | null, stack_count?: number | null, used_clouds?: string[] | null, current_account?: boolean | null, friendly_name?: string | null, unmanaged_servers?: any | null | null, server_registration_script?: string | null, configstore_namespace?: string | null }[] | null, count?: number | null, pagination?: { previous?: number | null | null, next?: number | null | null, current?: number | null, per_page?: number | null, count?: number | null, pages?: number | null } | null }"
+      }
+    },
+    {
+      "path": "cloud66.api.account.verify",
+      "shortPath": "account.verify",
+      "description": "Test the bearer token and read the ID of its authenticated user and account.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, response?: JsonValue } | { ok?: boolean | null, message?: string | null, user_id?: number | null, account_id?: number | null, user_name?: string | null, account_name?: string | null }"
+      }
+    },
+    {
+      "path": "cloud66.api.backups.create",
+      "shortPath": "backups.create",
+      "description": "Schedule a database backup task. The schedule and retention settings affect ongoing storage usage.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "stack_id",
+            "optional": false,
+            "type": "string",
+            "description": "The stack UID"
+          },
+          {
+            "key": "db_type",
+            "optional": true,
+            "type": "string",
+            "description": "Comma separated list of Database types which need backup tasks (valid options: all, mysql, postgresql, redis, mongodb)"
+          },
+          {
+            "key": "frequency",
+            "optional": true,
+            "type": "string",
+            "description": "Frequency of backup task in cron schedule format"
+          },
+          {
+            "key": "keep_count",
+            "optional": true,
+            "type": "number",
+            "description": "Number of previous backups to keep"
+          },
+          {
+            "key": "gzip",
+            "optional": true,
+            "type": "boolean",
+            "description": "Compress your backups with gzip"
+          },
+          {
+            "key": "excluded_tables",
+            "optional": true,
+            "type": "string",
+            "description": "Tables that must be excluded from the backup"
+          },
+          {
+            "key": "run_on_replica_server",
+            "optional": true,
+            "type": "boolean",
+            "description": "Run backup task on replica server if available"
+          },
+          {
+            "key": "logical_backup",
+            "optional": true,
+            "type": "boolean",
+            "description": "Create a logical database backup."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, response?: JsonValue } | { response?: { ok?: boolean | null, message?: string | null } | null }"
+      }
+    },
+    {
+      "path": "cloud66.api.backups.get",
+      "shortPath": "backups.get",
+      "description": "Get Backup through the authorised Cloud 66 account. The response carries the resource metadata.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "stack_id",
+            "optional": false,
+            "type": "string",
+            "description": "The stack UID"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number",
+            "description": "Backup ID"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, response?: JsonValue } | { response?: { id?: number | null, server_uid?: string | null, db_type?: string | null, database_name?: string | null, file_base?: string | null, backup_date_iso?: string | null, backup_status?: number | null, backup_result?: string | null, restore_status?: number | null, restore_result?: any | null | null, created_at_iso?: string | null, updated_at_iso?: string | null, verify_status?: number | null, verify_result?: any | null | null, storage_path?: string | null, skip_tables?: string | null, backup_size?: number | null } | null }"
+      }
+    },
+    {
+      "path": "cloud66.api.backups.list",
+      "shortPath": "backups.list",
+      "description": "List Backups through the authorised Cloud 66 account. The response includes pagination metadata.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "The stack UID"
+          },
+          {
+            "key": "group",
+            "optional": true,
+            "type": "number",
+            "description": "Backup group ID"
+          },
+          {
+            "key": "db_type",
+            "optional": true,
+            "type": "mysql | postgresql | redis | mongodb",
+            "description": "Backup database type (valid options are: mysql, postgresql, redis, mongodb)"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page number starting at 1"
+          },
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "number",
+            "description": "Number of results per page"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, response?: JsonValue } | { response?: { id?: number | null, server_uid?: string | null, db_type?: string | null, database_name?: string | null, file_base?: string | null, backup_date_iso?: string | null, backup_status?: number | null, backup_result?: string | null, restore_status?: number | null, restore_result?: any | null | null, created_at_iso?: string | null, updated_at_iso?: string | null, verify_status?: number | null, verify_result?: any | null | null, storage_path?: string | null, skip_tables?: string | null, backup_size?: number | null }[] | null, count?: number | null, pagination?: { previous?: number | null | null, next?: number | null | null, current?: number | null, per_page?: number | null, count?: number | null, pages?: number | null } | null }"
+      }
+    },
+    {
+      "path": "cloud66.api.certificates.list",
+      "shortPath": "certificates.list",
+      "description": "SSL Certificates through the authorised Cloud 66 account. The response includes pagination metadata.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "stack_id",
+            "optional": false,
+            "type": "string",
+            "description": "Unique identifier of the stack"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page number starting at 1"
+          },
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "number",
+            "description": "Number of results per page"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, response?: JsonValue } | { response?: { uuid?: string | null, name?: string | null, server_group_id?: any | null | null, server_names?: string | null, sha256_fingerprint?: string | null, ca_name?: string | null, type?: string | null, wildcard?: boolean | null, dns_provider_uuid?: any | null | null, ssl_termination?: boolean | null, has_intermediate_cert?: boolean | null, status?: number | null, created_at?: string | null, updated_at?: string | null, expires_at?: string | null, certificate?: any | null | null, intermediate_certificate?: any | null | null }[] | null, count?: number | null, pagination?: { previous?: number | null | null, next?: number | null | null, current?: number | null, per_page?: number | null, count?: number | null, pages?: number | null } | null }"
+      }
+    },
+    {
+      "path": "cloud66.api.clouds.get",
+      "shortPath": "clouds.get",
+      "description": "Get Cloud through the authorised Cloud 66 account. The response carries the resource metadata.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "cloud_id",
+            "optional": false,
+            "type": "string",
+            "description": "The cloud ID (name)"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, response?: JsonValue } | { response?: { name?: string | null, display_name?: string | null, regions?: { id?: string | null, name?: string | null, old_id?: string | null }[] | null, server_sizes?: { id?: string | null, name?: string | null }[] | null } | null }"
+      }
+    },
+    {
+      "path": "cloud66.api.clouds.list",
+      "shortPath": "clouds.list",
+      "description": "List Clouds through the authorised Cloud 66 account. The response carries the resource metadata.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, response?: JsonValue } | { response?: { name?: string | null, display_name?: string | null, regions?: { id?: string | null, name?: string | null }[] | null, server_sizes?: { id?: string | null, name?: string | null }[] | null }[] | null }"
+      }
+    },
+    {
+      "path": "cloud66.api.clusters.get",
+      "shortPath": "clusters.get",
+      "description": "Get Cluster through the authorised Cloud 66 account. The response carries the resource metadata.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "Cluster UID"
+          },
+          {
+            "key": "show_log",
+            "optional": true,
+            "type": "string",
+            "description": "Whether to show log in the response"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, response?: JsonValue } | { response?: { id?: number | null, uid?: string | null, name?: string | null, environment?: string | null, cloud?: string | null, region?: string | null, status?: number | null, health?: number | null, kubernetes_version?: string | null, node_count?: number | null, nodes?: { name?: string | null, status?: string | null, instance_type?: string | null, capacity?: { cpu?: string | null, memory?: string | null, pods?: string | null } | null }[] | null, created_at?: string | null, updated_at?: string | null, created_at_iso?: string | null, updated_at_iso?: string | null } | null }"
+      }
+    },
+    {
+      "path": "cloud66.api.clusters.list",
+      "shortPath": "clusters.list",
+      "description": "List Clusters through the authorised Cloud 66 account. The response includes pagination metadata.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page number starting at 1"
+          },
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "number",
+            "description": "Number of results per page"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, response?: JsonValue } | { response?: { id?: number | null, uid?: string | null, name?: string | null, environment?: string | null, cloud?: string | null, status?: number | null, health?: number | null, kubernetes_version?: string | null, node_count?: number | null, created_at?: string | null, updated_at?: string | null, created_at_iso?: string | null, updated_at_iso?: string | null }[] | null, count?: number | null, pagination?: { previous?: number | null | null, next?: number | null | null, current?: number | null, per_page?: number | null, count?: number | null, pages?: number | null } | null }"
+      }
+    },
+    {
+      "path": "cloud66.api.deployments.cancel",
+      "shortPath": "deployments.cancel",
+      "description": "Cancel an existing Cloud 66 deployment for one stack.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "stack_id",
+            "optional": false,
+            "type": "string",
+            "description": "The stack UID"
+          },
+          {
+            "key": "deployment_id",
+            "optional": false,
+            "type": "number",
+            "description": "The deployment ID"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, response?: JsonValue } | { response?: { ok?: boolean | null, message?: string | null } | null }"
+      }
+    },
+    {
+      "path": "cloud66.api.deployments.get",
+      "shortPath": "deployments.get",
+      "description": "Get Deployment through the authorised Cloud 66 account. The response carries the resource metadata.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "stack_id",
+            "optional": false,
+            "type": "string",
+            "description": "The stack UID"
+          },
+          {
+            "key": "deployment_id",
+            "optional": false,
+            "type": "number",
+            "description": "The deployment ID"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, response?: JsonValue } | { response?: { id?: number | null, triggered_via?: { code?: number | null, meaning?: string | null } | null, started_at?: string | null, finished_at?: string | null, outcome?: { code?: number | null, meaning?: string | null } | null, git_hash?: string | null, deploy_session?: string | null, deploy_type?: { code?: number | null, meaning?: string | null } | null, is_head?: boolean | null, is_live?: boolean | null, reverted?: any | null | null, reverted_by?: any | null | null, reverted_at?: any | null | null, is_deploying?: boolean | null, commit_url?: string | null } | null }"
+      }
+    },
+    {
+      "path": "cloud66.api.deployments.list",
+      "shortPath": "deployments.list",
+      "description": "List Deployments through the authorised Cloud 66 account. The response includes pagination metadata.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "stack_id",
+            "optional": false,
+            "type": "string",
+            "description": "The stack UID"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page number starting at 1"
+          },
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "number",
+            "description": "Number of results per page"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, response?: JsonValue } | { response?: { id?: number | null, triggered_via?: { code?: number | null, meaning?: string | null } | null, started_at?: string | null, finished_at?: string | null, outcome?: { code?: number | null, meaning?: string | null } | null, git_hash?: string | null, deploy_session?: string | null, deploy_type?: { code?: number | null, meaning?: string | null } | null, is_head?: boolean | null, is_live?: boolean | null, reverted?: any | null | null, reverted_by?: any | null | null, reverted_at?: any | null | null, is_deploying?: boolean | null, commit_url?: string | null }[] | null, count?: number | null, pagination?: { previous?: number | null | null, next?: number | null | null, current?: number | null, per_page?: number | null, count?: number | null, pages?: number | null } | null }"
+      }
+    },
+    {
+      "path": "cloud66.api.deployments.start",
+      "shortPath": "deployments.start",
+      "description": "Schedule a deployment using a Git reference, deployment profile or service names. This can change the running application.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "stack_id",
+            "optional": false,
+            "type": "string",
+            "description": "The stack UID"
+          },
+          {
+            "key": "git_ref",
+            "optional": true,
+            "type": "string",
+            "description": "Git reference (branch, tag or hash). Non-docker only."
+          },
+          {
+            "key": "services",
+            "optional": true,
+            "type": "string[]",
+            "description": "Docker services or service and image combinations."
+          },
+          {
+            "key": "deployment_profile",
+            "optional": true,
+            "type": "string",
+            "description": "Deploy using a deployment profile"
+          },
+          {
+            "key": "user_reference",
+            "optional": true,
+            "type": "string",
+            "description": "Adds a value to the metadata field of the Stack Action (to allow you to match actions against your own identifiers). Max 255 chars."
+          },
+          {
+            "key": "deploy_strategy",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "rollout_strategy",
+            "optional": true,
+            "type": "blue_green | canary"
+          },
+          {
+            "key": "canary_percentage",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, response?: JsonValue } | { response?: { id?: number | null, message?: string | null, queued?: boolean | null } | null }"
+      }
+    },
+    {
+      "path": "cloud66.api.jobs.list",
+      "shortPath": "jobs.list",
+      "description": "List Jobs through the authorised Cloud 66 account. The response includes pagination metadata.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "stack_id",
+            "optional": false,
+            "type": "string",
+            "description": "The stack UID"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page number starting at 1"
+          },
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "number",
+            "description": "Number of results per page"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, response?: JsonValue } | { response?: { id?: number | null, name?: string | null, run_on?: string | null, created_at?: string | null, updated_at?: string | null }[] | null, count?: number | null, pagination?: { previous?: number | null | null, next?: number | null | null, current?: number | null, per_page?: number | null, count?: number | null, pages?: number | null } | null }"
+      }
+    },
+    {
+      "path": "cloud66.api.serverGroups.list",
+      "shortPath": "serverGroups.list",
+      "description": "List Server Groups through the authorised Cloud 66 account. The response includes pagination metadata.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "stack_id",
+            "optional": false,
+            "type": "string",
+            "description": "The stack UID"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page number starting at 1"
+          },
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "number",
+            "description": "Number of results per page"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, response?: JsonValue } | { response?: { id?: number | null, name?: string | null, created_at?: string | null, updated_at?: string | null }[] | null, count?: number | null, pagination?: { previous?: number | null | null, next?: number | null | null, current?: number | null, per_page?: number | null, count?: number | null, pages?: number | null } | null }"
+      }
+    },
+    {
+      "path": "cloud66.api.servers.get",
+      "shortPath": "servers.get",
+      "description": "Get Server through the authorised Cloud 66 account. The response carries the resource metadata.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "stack_id",
+            "optional": false,
+            "type": "string",
+            "description": "The stack UID"
+          },
+          {
+            "key": "server_id",
+            "optional": false,
+            "type": "string",
+            "description": "The server UID"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, response?: JsonValue } | { response?: { uid?: string | null, vendor_uid?: string | null, name?: string | null, distro?: string | null, distro_version?: string | null, dns_record?: string | null, user_name?: string | null, server_type?: string | null, server_roles?: string[] | null, server_group_id?: number | null, stack_uid?: string | null, has_agent?: boolean | null, created_at?: string | null, updated_at?: string | null, region?: string | null, availability_zone?: string | null, health_state?: number | null } | null }"
+      }
+    },
+    {
+      "path": "cloud66.api.servers.list",
+      "shortPath": "servers.list",
+      "description": "List Servers through the authorised Cloud 66 account. The response includes pagination metadata.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "stack_id",
+            "optional": false,
+            "type": "string",
+            "description": "The stack UID"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page number starting at 1"
+          },
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "number",
+            "description": "Number of results per page"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, response?: JsonValue } | { response?: { uid?: string | null, vendor_uid?: string | null, name?: string | null, distro?: string | null, distro_version?: string | null, dns_record?: string | null, user_name?: string | null, server_type?: string | null, server_roles?: string[] | null, server_group_id?: number | null, stack_uid?: string | null, has_agent?: boolean | null, created_at?: string | null, updated_at?: string | null, region?: string | null, availability_zone?: string | null, health_state?: number | null }[] | null, count?: number | null, pagination?: { previous?: number | null | null, next?: number | null | null, current?: number | null, per_page?: number | null, count?: number | null, pages?: number | null } | null }"
+      }
+    },
+    {
+      "path": "cloud66.api.servers.reboot",
+      "shortPath": "servers.reboot",
+      "description": "Reboot one server and interrupt services running on it until it restarts.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "stack_id",
+            "optional": false,
+            "type": "string",
+            "description": "The stack UID"
+          },
+          {
+            "key": "server_id",
+            "optional": false,
+            "type": "string",
+            "description": "The server UID"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, response?: JsonValue } | { response?: { ok?: boolean | null, message?: string | null } | null }"
+      }
+    },
+    {
+      "path": "cloud66.api.services.list",
+      "shortPath": "services.list",
+      "description": "List Services through the authorised Cloud 66 account. The response includes pagination metadata.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "stack_id",
+            "optional": false,
+            "type": "string",
+            "description": "The stack UID"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page number starting at 1"
+          },
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "number",
+            "description": "Number of results per page"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, response?: JsonValue } | { response?: { name?: string | null, service_name?: string | null, image?: string | null, build_command?: any | null | null, build_root?: any | null | null, git_url?: string | null, git_branch?: string | null, created_at?: string | null, updated_at?: string | null }[] | null, count?: number | null, pagination?: { previous?: number | null | null, next?: number | null | null, current?: number | null, per_page?: number | null, count?: number | null, pages?: number | null } | null }"
+      }
+    },
+    {
+      "path": "cloud66.api.stackActions.get",
+      "shortPath": "stackActions.get",
+      "description": "Get Stack Action through the authorised Cloud 66 account. The response carries the resource metadata.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "stack_id",
+            "optional": false,
+            "type": "string",
+            "description": "Unique identifier of the stack"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number",
+            "description": "Identifier of the asynchronous action"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, response?: JsonValue } | { response?: { id?: number | null, user?: string | null, resource_type?: string | null, action?: string | null, resource_id?: string | null, started_via?: string | null, started_at?: string | null, finished_at?: string | null, finished_success?: boolean | null, finished_message?: string | null, metadata?: { user_reference?: string | null } | null } | null }"
+      }
+    },
+    {
+      "path": "cloud66.api.stackActions.list",
+      "shortPath": "stackActions.list",
+      "description": "Stack Actions List through the authorised Cloud 66 account. The response includes pagination metadata.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "Unique identifier of the stack"
+          },
+          {
+            "key": "user_reference",
+            "optional": true,
+            "type": "string",
+            "description": "Returns actions where the metadata matches the query (up to 255 chars)"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page number starting at 1"
+          },
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "number",
+            "description": "Number of results per page"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, response?: JsonValue } | { response?: { id?: number | null, user?: string | null, resource_type?: string | null, action?: string | null, resource_id?: string | null, started_via?: string | null, started_at?: string | null, finished_at?: string | null, finished_success?: boolean | null, finished_message?: string | null, metadata?: { user_reference?: string | null } | null }[] | null, count?: number | null, pagination?: { previous?: number | null | null, next?: number | null | null, current?: number | null, per_page?: number | null, count?: number | null, pages?: number | null } | null }"
+      }
+    },
+    {
+      "path": "cloud66.api.stacks.get",
+      "shortPath": "stacks.get",
+      "description": "Get Stack through the authorised Cloud 66 account. The response carries the resource metadata.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "Unique identifier of the stack"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, response?: JsonValue } | { response?: { uid?: string | null, name?: string | null, git?: string | null, git_branch?: string | null, environment?: string | null, cloud?: string | null, fqdn?: string | null, language?: string | null, framework?: string | null, status?: number | null, health?: number | null, last_activity?: string | null, last_activity_iso?: string | null, maintenance_mode?: boolean | null, has_loadbalancer?: boolean | null, created_at?: string | null, updated_at?: string | null, deploy_directory?: string | null, cloud_status?: string | null, created_at_iso?: string | null, updated_at_iso?: string | null } | null }"
+      }
+    },
+    {
+      "path": "cloud66.api.stacks.list",
+      "shortPath": "stacks.list",
+      "description": "List accessible stacks. Follow pagination.next with the page input to continue.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page number starting at 1"
+          },
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "number",
+            "description": "Number of results per page"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, response?: JsonValue } | { response?: { uid?: string | null, name?: string | null, git?: string | null, git_branch?: string | null, environment?: string | null, cloud?: string | null, fqdn?: string | null, language?: string | null, framework?: string | null, status?: number | null, health?: number | null, last_activity?: string | null, last_activity_iso?: string | null, maintenance_mode?: boolean | null, has_loadbalancer?: boolean | null, created_at?: string | null, updated_at?: string | null, deploy_directory?: string | null, cloud_status?: string | null, created_at_iso?: string | null, updated_at_iso?: string | null }[] | null, count?: number | null, pagination?: { previous?: number | null | null, next?: number | null | null, current?: number | null, per_page?: number | null, count?: number | null, pages?: number | null } | null }"
+      }
+    },
+    {
+      "path": "cloud66.api.stacks.reboot",
+      "shortPath": "stacks.reboot",
+      "description": "Reboot a stack’s servers in parallel or serial order. Use the group input to target a specific server group.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "stack_id",
+            "optional": false,
+            "type": "string",
+            "description": "Unique identifier of the stack"
+          },
+          {
+            "key": "strategy",
+            "optional": false,
+            "type": "parallel | serial",
+            "description": "parallel or serial"
+          },
+          {
+            "key": "group",
+            "optional": true,
+            "type": "string",
+            "description": "all or web/db/redis etc (default is web)"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, response?: JsonValue } | { response?: { id?: number | null, user?: string | null, resource_type?: string | null, action?: string | null, resource_id?: string | null, started_via?: string | null, started_at?: string | null, finished_at?: any | null | null, finished_success?: any | null | null, finished_message?: any | null | null } | null }"
+      }
+    },
+    {
+      "path": "cloud66.api.tags.deleteAll",
+      "shortPath": "tags.deleteAll",
+      "description": "Remove all tags attached to the specified server or load balancer.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "entity_type",
+            "optional": false,
+            "type": "server | loadbalancer",
+            "description": "Type of the entity"
+          },
+          {
+            "key": "entity_id",
+            "optional": false,
+            "type": "string",
+            "description": "ID of the entity"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, response?: JsonValue } | { response?: { entity_type?: string | null, entity_id?: string | null, tags?: any[] | null, created_at_iso?: string | null, updated_at_iso?: string | null }[] | null, count?: number | null, pagination?: { previous?: number | null | null, next?: number | null | null, current?: number | null, per_page?: number | null, count?: number | null, pages?: number | null } | null }"
+      }
+    },
+    {
+      "path": "cloud66.api.tags.list",
+      "shortPath": "tags.list",
+      "description": "List Tags through the authorised Cloud 66 account. The response includes pagination metadata.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "entity_type",
+            "optional": false,
+            "type": "server | loadbalancer",
+            "description": "Type of the entity"
+          },
+          {
+            "key": "entity_id",
+            "optional": false,
+            "type": "string",
+            "description": "ID of the entity"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page number starting at 1"
+          },
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "number",
+            "description": "Number of results per page"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, response?: JsonValue } | { response?: { entity_type?: string | null, entity_id?: string | null, tags?: { value?: string | null, reserved?: boolean | null }[] | null, created_at_iso?: string | null, updated_at_iso?: string | null }[] | null, count?: number | null, pagination?: { previous?: number | null | null, next?: number | null | null, current?: number | null, per_page?: number | null, count?: number | null, pages?: number | null } | null }"
+      }
+    },
+    {
+      "path": "cloud66.api.tags.replace",
+      "shortPath": "tags.replace",
+      "description": "Replace all tags on a server or load balancer with the supplied tag list.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "entity_type",
+            "optional": false,
+            "type": "server | loadbalancer",
+            "description": "Type of the entity"
+          },
+          {
+            "key": "entity_id",
+            "optional": false,
+            "type": "string",
+            "description": "ID of the entity"
+          },
+          {
+            "key": "tags",
+            "optional": false,
+            "type": "string[]",
+            "description": "Array of tag values to be POSTed"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, response?: JsonValue } | { response?: { entity_type?: string | null, entity_id?: string | null, tags?: { value?: string | null, reserved?: boolean | null }[] | null, created_at_iso?: string | null, updated_at_iso?: string | null }[] | null, count?: number | null, pagination?: { previous?: number | null | null, next?: number | null | null, current?: number | null, per_page?: number | null, count?: number | null, pages?: number | null } | null }"
+      }
+    },
+    {
+      "path": "cloud66.api.tags.update",
+      "shortPath": "tags.update",
+      "description": "Apply tag deletions and additions to one server or load balancer.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "entity_type",
+            "optional": false,
+            "type": "server | loadbalancer",
+            "description": "Type of the entity"
+          },
+          {
+            "key": "entity_id",
+            "optional": false,
+            "type": "string",
+            "description": "ID of the entity"
+          },
+          {
+            "key": "operations",
+            "optional": false,
+            "type": "{ op: add | delete, tags: string[] }[]",
+            "description": "An array of operation objects with \"op\" (add or delete) and \"tags\" array"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, response?: JsonValue } | { response?: { entity_type?: string | null, entity_id?: string | null, tags?: { value?: string | null, reserved?: boolean | null }[] | null, created_at_iso?: string | null, updated_at_iso?: string | null }[] | null, count?: number | null, pagination?: { previous?: number | null | null, next?: number | null | null, current?: number | null, per_page?: number | null, count?: number | null, pages?: number | null } | null }"
+      }
+    },
+    {
+      "path": "cloud66.api.variants.delete",
+      "shortPath": "variants.delete",
+      "description": "Delete Preview Variant through the authorised Cloud 66 account. The response carries the resource metadata.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "stack_id",
+            "optional": false,
+            "type": "string",
+            "description": "Stack UID"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "Preview variant UID to delete"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, response?: JsonValue } | { response?: { ok?: boolean | null, message?: string | null } | null }"
+      }
+    },
+    {
+      "path": "cloud66.api.variants.list",
+      "shortPath": "variants.list",
+      "description": "List active, rollout, and preview application variants. Requires the redeploy scope.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "stack_id",
+            "optional": false,
+            "type": "string",
+            "description": "Stack UID"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, response?: JsonValue } | { response?: { id?: number | null, uid?: string | null, variant_type?: string | null, git_hash?: string | null, created_at?: string | null, percentage?: number | null }[] | null }"
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}

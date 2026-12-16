@@ -1,0 +1,803 @@
+---
+title: "Clerk API reference"
+sidebarTitle: "API"
+description: "API reference for the Clerk plugin in Corsair: every `clerk.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Memberships
+
+### create
+
+`memberships.create`
+
+Grant an existing user membership and a role.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.clerk.api.memberships.create({ organization_id: 'org_123', user_id: 'user_1', role: 'org:member' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | — |
+| `user_id` | `string` | Yes | — |
+| `role` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `role` | `string` | Yes | — |
+| `role_name` | `string \| null` | No | — |
+| `permissions` | `string[]` | Yes | — |
+| `public_user_data` | `object \| null` | No | — |
+| `created_at` | `number` | Yes | — |
+| `updated_at` | `number` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="public_user_data full type">
+
+```text
+{
+  user_id: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### delete
+
+`memberships.delete`
+
+Remove a user from an organization.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.clerk.api.memberships.delete({ organization_id: 'org_123', user_id: 'user_1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | — |
+| `user_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `role` | `string` | Yes | — |
+| `role_name` | `string \| null` | No | — |
+| `permissions` | `string[]` | Yes | — |
+| `public_user_data` | `object \| null` | No | — |
+| `created_at` | `number` | Yes | — |
+| `updated_at` | `number` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="public_user_data full type">
+
+```text
+{
+  user_id: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`memberships.list`
+
+Inspect user IDs, roles and permissions within an organization. Date filters use Unix milliseconds.
+
+**Risk:** `read`
+
+```ts
+await corsair.clerk.api.memberships.list({ organization_id: 'org_123', limit: 10, offset: 0 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+| `query` | `string` | No | — |
+| `organization_id` | `string` | Yes | — |
+| `created_at_before` | `number` | No | — |
+| `created_at_after` | `number` | No | — |
+| `last_active_at_before` | `number` | No | — |
+| `last_active_at_after` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `total_count` | `number` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  role: string,
+  role_name?: string | null,
+  permissions: string[],
+  public_user_data?: {
+    user_id: string
+  } | null,
+  created_at: number,
+  updated_at: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### update
+
+`memberships.update`
+
+Change the role of an organization member.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.clerk.api.memberships.update({ organization_id: 'org_123', user_id: 'user_1', role: 'org:member' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | — |
+| `user_id` | `string` | Yes | — |
+| `role` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `role` | `string` | Yes | — |
+| `role_name` | `string \| null` | No | — |
+| `permissions` | `string[]` | Yes | — |
+| `public_user_data` | `object \| null` | No | — |
+| `created_at` | `number` | Yes | — |
+| `updated_at` | `number` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="public_user_data full type">
+
+```text
+{
+  user_id: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Organizations
+
+### create
+
+`organizations.create`
+
+Create an organization with an optional founding member.
+
+**Risk:** `write`
+
+```ts
+await corsair.clerk.api.organizations.create({ name: 'Demo' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `slug` | `string` | No | — |
+| `max_allowed_memberships` | `number` | No | — |
+| `created_by` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `slug` | `string` | Yes | — |
+| `members_count` | `number \| null` | No | — |
+| `pending_invitations_count` | `number \| null` | No | — |
+| `max_allowed_memberships` | `number \| null` | No | — |
+| `missing_member_with_elevated_permissions` | `boolean \| null` | No | — |
+| `role_set_key` | `string \| null` | No | — |
+| `created_at` | `number` | Yes | — |
+| `updated_at` | `number` | Yes | — |
+
+
+
+---
+
+### delete
+
+`organizations.delete`
+
+Permanently delete an organization and remove its memberships and invitations.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.clerk.api.organizations.delete({ organization_id: 'org_123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string` | Yes | — |
+| `deleted` | `true` | Yes | — |
+| `id` | `string \| null` | No | — |
+
+
+
+---
+
+### get
+
+`organizations.get`
+
+Read organization limits and its assigned role set.
+
+**Risk:** `read`
+
+```ts
+await corsair.clerk.api.organizations.get({ organization_id: 'org_123', include_members_count: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | — |
+| `include_members_count` | `boolean` | No | — |
+| `include_missing_member_with_elevated_permissions` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `slug` | `string` | Yes | — |
+| `members_count` | `number \| null` | No | — |
+| `pending_invitations_count` | `number \| null` | No | — |
+| `max_allowed_memberships` | `number \| null` | No | — |
+| `missing_member_with_elevated_permissions` | `boolean \| null` | No | — |
+| `role_set_key` | `string \| null` | No | — |
+| `created_at` | `number` | Yes | — |
+| `updated_at` | `number` | Yes | — |
+
+
+
+---
+
+### list
+
+`organizations.list`
+
+List organizations and optionally include member counts.
+
+**Risk:** `read`
+
+```ts
+await corsair.clerk.api.organizations.list({ limit: 10, offset: 0, include_members_count: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+| `query` | `string` | No | — |
+| `include_members_count` | `boolean` | No | — |
+| `include_missing_member_with_elevated_permissions` | `boolean` | No | — |
+| `order_by` | `name \| +name \| -name \| created_at \| +created_at \| -created_at \| members_count \| +members_count \| -members_count` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `total_count` | `number` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  name: string,
+  slug: string,
+  members_count?: number | null,
+  pending_invitations_count?: number | null,
+  max_allowed_memberships?: number | null,
+  missing_member_with_elevated_permissions?: boolean | null,
+  role_set_key?: string | null,
+  created_at: number,
+  updated_at: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### update
+
+`organizations.update`
+
+Update the name, slug or membership limit.
+
+**Risk:** `write`
+
+```ts
+await corsair.clerk.api.organizations.update({ organization_id: 'org_123', name: 'Demo' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | — |
+| `name` | `string` | No | — |
+| `slug` | `string` | No | — |
+| `max_allowed_memberships` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `slug` | `string` | Yes | — |
+| `members_count` | `number \| null` | No | — |
+| `pending_invitations_count` | `number \| null` | No | — |
+| `max_allowed_memberships` | `number \| null` | No | — |
+| `missing_member_with_elevated_permissions` | `boolean \| null` | No | — |
+| `role_set_key` | `string \| null` | No | — |
+| `created_at` | `number` | Yes | — |
+| `updated_at` | `number` | Yes | — |
+
+
+
+---
+
+## Permissions
+
+### get
+
+`permissions.get`
+
+Read a single organization permission by ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.clerk.api.permissions.get({ permission_id: 'perm_123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `permission_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `key` | `string` | Yes | — |
+| `description` | `string \| null` | No | — |
+| `created_at` | `number` | Yes | — |
+| `updated_at` | `number` | Yes | — |
+| `type` | `string` | Yes | — |
+
+
+
+---
+
+### list
+
+`permissions.list`
+
+Search the instance for organization permissions.
+
+**Risk:** `read`
+
+```ts
+await corsair.clerk.api.permissions.list({ limit: 10, offset: 0, query: 'View reports' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+| `query` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `total_count` | `number` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  name: string,
+  key: string,
+  description?: string | null,
+  created_at: number,
+  updated_at: number,
+  type: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Roles
+
+### get
+
+`roles.get`
+
+Read a single organization role by ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.clerk.api.roles.get({ organization_role_id: 'role_123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_role_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `key` | `string` | Yes | — |
+| `description` | `string \| null` | No | — |
+| `created_at` | `number` | Yes | — |
+| `updated_at` | `number` | Yes | — |
+| `is_creator_eligible` | `boolean \| null` | No | — |
+| `permissions` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="permissions full type">
+
+```text
+{
+  id: string,
+  name: string,
+  key: string,
+  description?: string | null,
+  created_at: number,
+  updated_at: number,
+  type: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`roles.list`
+
+Search the instance for organization roles.
+
+**Risk:** `read`
+
+```ts
+await corsair.clerk.api.roles.list({ limit: 10, offset: 0, query: 'Member' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+| `query` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `total_count` | `number` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  name: string,
+  key: string,
+  description?: string | null,
+  created_at: number,
+  updated_at: number,
+  is_creator_eligible?: boolean | null,
+  permissions: {
+    id: string,
+    name: string,
+    key: string,
+    description?: string | null,
+    created_at: number,
+    updated_at: number,
+    type: string
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Role Sets
+
+### get
+
+`roleSets.get`
+
+Read a single organization role set by ID or key.
+
+**Risk:** `read`
+
+```ts
+await corsair.clerk.api.roleSets.get({ role_set_key_or_id: 'rset_123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `role_set_key_or_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `key` | `string` | Yes | — |
+| `description` | `string \| null` | No | — |
+| `created_at` | `number` | Yes | — |
+| `updated_at` | `number` | Yes | — |
+| `type` | `string` | Yes | — |
+| `roles` | `object[]` | Yes | — |
+| `default_role` | `object \| null` | No | — |
+| `creator_role` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="roles full type">
+
+```text
+{
+  id: string,
+  name: string,
+  key: string,
+  description?: string | null,
+  created_at: number,
+  updated_at: number,
+  members_count?: number | null,
+  has_members?: boolean | null
+}[]
+```
+</Accordion>
+
+<Accordion title="default_role full type">
+
+```text
+{
+  id: string,
+  name: string,
+  key: string,
+  description?: string | null,
+  created_at: number,
+  updated_at: number,
+  members_count?: number | null,
+  has_members?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="creator_role full type">
+
+```text
+{
+  id: string,
+  name: string,
+  key: string,
+  description?: string | null,
+  created_at: number,
+  updated_at: number,
+  members_count?: number | null,
+  has_members?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`roleSets.list`
+
+Search the instance for organization role sets.
+
+**Risk:** `read`
+
+```ts
+await corsair.clerk.api.roleSets.list({ limit: 10, offset: 0, query: 'Default' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+| `query` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `total_count` | `number` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  name: string,
+  key: string,
+  description?: string | null,
+  created_at: number,
+  updated_at: number,
+  type: string,
+  roles: {
+    id: string,
+    name: string,
+    key: string,
+    description?: string | null,
+    created_at: number,
+    updated_at: number,
+    members_count?: number | null,
+    has_members?: boolean | null
+  }[],
+  default_role?: {
+    id: string,
+    name: string,
+    key: string,
+    description?: string | null,
+    created_at: number,
+    updated_at: number,
+    members_count?: number | null,
+    has_members?: boolean | null
+  } | null,
+  creator_role?: {
+    id: string,
+    name: string,
+    key: string,
+    description?: string | null,
+    created_at: number,
+    updated_at: number,
+    members_count?: number | null,
+    has_members?: boolean | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

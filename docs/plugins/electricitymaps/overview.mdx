@@ -1,0 +1,115 @@
+---
+title: "Electricity Maps plugin"
+sidebarTitle: "Overview"
+description: "Compare grid carbon intensity, renewable share and carbon-free electricity by zone or coordinates with Electricity Maps v5."
+---
+
+Use **Electricity Maps** through Corsair: one client, typed API calls.
+
+Use your own auth-token and a zone covered by your plan. Do not share tokens. Follow the [data license](https://help.electricitymaps.com/en/articles/11750446-terms-of-service) for your plan and attribute Electricity Maps when publishing permitted data. Supply either zone or both lat and lon. Ranges include both endpoints. Continue from the next time step for longer periods. Hourly ranges cover up to ten days and daily ranges up to 365 days.
+Store the API key on each account. The key option works only when the SDK confirms the default tenant has no account selection. Older SDKs require stored credentials.
+
+**What you get:**
+
+- 8 typed API operations
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/electricitymaps better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/electricitymaps better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/electricitymaps better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/electricitymaps better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { electricitymaps } from '@corsair-dev/electricitymaps';
+
+export const corsair = createCorsair({
+	plugins: [
+		electricitymaps(),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+Auth methods depend on how you configure `electricitymaps({ ... })` — check the plugin source `*PluginOptions` type.
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'electricitymaps',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**Read the freshest available carbon intensity measurement**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.electricitymaps.api.carbonIntensity.getLatest({ zone: 'DK-DK2' });
+```
+
+
+**Write**
+
+_No write-style endpoint inferred; pick any operation from the [API](/plugins/electricitymaps/api) reference._
+
+
+See the full list on the [API](/plugins/electricitymaps/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/electricitymaps/api">
+    Every `electricitymaps.api.*` operation with input and output types.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

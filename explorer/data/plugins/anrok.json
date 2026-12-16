@@ -1,0 +1,988 @@
+{
+  "id": "anrok",
+  "displayName": "Anrok",
+  "description": "Estimate sales tax and manage Anrok transactions, customers, exemptions, products, and filings.",
+  "npmPackageName": "@corsair-dev/anrok",
+  "authTypes": ["api_key"],
+  "defaultAuthType": "api_key",
+  "counts": {
+    "api": 26,
+    "webhooks": 0,
+    "db": 0
+  },
+  "category": "finance",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature"]
+    }
+  ],
+  "api": [
+    {
+      "path": "anrok.api.address.resolve",
+      "shortPath": "address.resolve",
+      "description": "Resolve a customer address to its normalized form for sales tax calculation, and compute its taxable jurisdiction(s). The address fields are provided at the top level of the request body. This endpoint uses the same address resolution that tax calculation relies on, so a successful response means the address would process on an invoice. Resolving international addresses to street-level is a premium feature. Please contact hello@anrok.com for more information to enable this on your seller account.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "country",
+            "optional": true,
+            "type": "string | null",
+            "description": "The country's full name or 2-letter ISO code"
+          },
+          {
+            "key": "line1",
+            "optional": true,
+            "type": "string | null",
+            "description": "The \"delivery line\" of the address"
+          },
+          {
+            "key": "city",
+            "optional": true,
+            "type": "string | null",
+            "description": "City or town name"
+          },
+          {
+            "key": "region",
+            "optional": true,
+            "type": "string | null",
+            "description": "Other principal subdivision (i.e. province, state, county)"
+          },
+          {
+            "key": "postalCode",
+            "optional": true,
+            "type": "string | null",
+            "description": "Postal code"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ resolvedAddress?: { country?: string | null | null, line1?: string | null | null, city?: string | null | null, region?: string | null | null, postalCode?: string | null | null } | null, jurisdictions?: { id?: string | null, name?: string | null }[] | null } | { success: true, status: number, body?: any }"
+      }
+    },
+    {
+      "path": "anrok.api.certificateRequests.create",
+      "shortPath": "certificateRequests.create",
+      "description": "Creates a customer certificate request and (by default) emails it to the customer contact. The recipient can upload their certificate via the returned `requestLink`. This endpoint is a premium feature. Please contact hello@anrok.com to enable the exemption certificate portal on your seller account.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "customerId",
+            "optional": false,
+            "type": "string",
+            "description": "The Anrok customer ID used to link transactions for the same customer and to look up tax exemption certificates for a customer. This is typically the billing system's customer ID with a prefix to disambiguate. - If customerId is provided without customerName, that customer object must already exist in Anrok. - If both customerId and customerName are provided, the customer object will be created if it is not already present. - Customer IDs are unique across the entire seller account."
+          },
+          {
+            "key": "customerName",
+            "optional": true,
+            "type": "string",
+            "description": "The name of the customer. This is used for display purposes only."
+          },
+          {
+            "key": "emailAddress",
+            "optional": false,
+            "type": "string",
+            "description": "The email address of the customer contact to send the certificate request to."
+          },
+          {
+            "key": "sendEmail",
+            "optional": true,
+            "type": "boolean",
+            "description": "Whether to email the certificate request to the recipient. If `false`, the request is created but no email is sent — you can share the resulting `requestLink` directly."
+          },
+          {
+            "key": "autoApprove",
+            "optional": true,
+            "type": "boolean",
+            "description": "Whether to automatically approve the certificate once the customer submits it, instead of leaving the submission pending review in the Anrok dashboard. If a submission cannot be approved automatically, it falls back to the standard review flow."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ requestId?: string | null, requestLink?: string | null } | { success: true, status: number, body?: any }"
+      }
+    },
+    {
+      "path": "anrok.api.certificates.archive",
+      "shortPath": "certificates.archive",
+      "description": "This endpoint is used to archive/invalidate a customer certificate.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "certificateId",
+            "optional": false,
+            "type": "string",
+            "description": "ID of the certificate."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{} | { success: true, status: number, body?: any }"
+      }
+    },
+    {
+      "path": "anrok.api.certificates.create",
+      "shortPath": "certificates.create",
+      "description": "This endpoint is used to create a new customer certificate in Anrok.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "customerId",
+            "optional": false,
+            "type": "string",
+            "description": "The Anrok customer ID used to link transactions for the same customer and to look up tax exemption certificates for a customer. This is typically the billing system's customer ID with a prefix to disambiguate. - If customerId is provided without customerName, that customer object must already exist in Anrok. - If both customerId and customerName are provided, the customer object will be created if it is not already present. - Customer IDs are unique across the entire seller account."
+          },
+          {
+            "key": "customerName",
+            "optional": true,
+            "type": "string",
+            "description": "The name of the customer. This is used for display purposes only."
+          },
+          {
+            "key": "effectiveDateBegin",
+            "optional": false,
+            "type": "string",
+            "description": "Effective date of certificate"
+          },
+          {
+            "key": "exemptionNumber",
+            "optional": true,
+            "type": "string",
+            "description": "Certificate exemption number. This is used for display purposes only."
+          },
+          {
+            "key": "notes",
+            "optional": true,
+            "type": "string",
+            "description": "Optional internal notes."
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "agricultural | directPay | educational | energy | governmentFederal | governmentOther | governmentState | healthcare | manufacturing | nativeAmericanTribal | nonprofit | other | religious | resale | researchDevelopment | null",
+            "description": "The type of exemption the certificate represents. If omitted or null, no type is recorded. - `agricultural`: agricultural use. - `directPay`: direct pay permit. - `educational`: educational institution. - `energy`: energy-related exemption. - `governmentFederal`: federal government entity. - `governmentOther`: other government entity. - `governmentState`: state government entity. - `healthcare`: healthcare organization. - `manufacturing`: used in manufacturing. - `nativeAmericanTribal`: Native American tribal entity. - `nonprofit`: nonprofit organization. - `other`: other exemption type. - `religious`: religious organization. - `resale`: purchased for resale. - `researchDevelopment`: research and development use."
+          },
+          {
+            "key": "certificateFile",
+            "optional": false,
+            "type": "{ name: string, contentsBase64: string }"
+          },
+          {
+            "key": "jurises",
+            "optional": false,
+            "type": "{ jurisId: us-AK | us-AL | us-AR | us-AS | us-AZ | us-CA | us-CO | us-CT | us-DC | us-DE | us-FL | us-GA | us-GU | us-HI | us-IA | us-ID | us-IL | us-IN | us-KS | us-KY | us-LA | us-MA | us-MD | us-ME | us-MI | us-MN | us-MO | us-MP | us-MS | us-MT | us-NC | us-ND | us-NE | us-NH | us-NJ | us-NM | us-NV | us-NY | us-OH | us-OK | us-OR | us-PA | us-PR | us-RI | us-SC | us-SD | us-TN | us-TX | us-UT | us-VA | us-VI | us-VT | us-WA | us-WI | us-WV | us-WY, registrationId?: string, effectiveDateEndi?: string, notes?: string }[]",
+            "description": "Jurisdictions for which certificate applies"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | null } | { success: true, status: number, body?: any }"
+      }
+    },
+    {
+      "path": "anrok.api.certificates.get",
+      "shortPath": "certificates.get",
+      "description": "Retrieves a customer certificate by its Anrok-assigned ID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "certificateId",
+            "optional": false,
+            "type": "string",
+            "description": "ID of the certificate."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | null, status?: string | null, customerId?: string | null, customerName?: string | null, createdTime?: string | null, effectiveDateBegin?: string | null, expiryDate?: string | null | null, exemptionNumber?: string | null, notes?: string | null, type?: string | null | null, jurises?: { jurisId?: string | null, registrationId?: string | null, effectiveDateEndi?: string | null | null, notes?: string | null }[] | null } | { success: true, status: number, body?: any }"
+      }
+    },
+    {
+      "path": "anrok.api.certificates.list",
+      "shortPath": "certificates.list",
+      "description": "Lists customer certificates in Anrok. Results can be filtered by customer ID or status, and are returned in pages using cursor-based pagination.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "filter",
+            "optional": true,
+            "type": "{ customerId?: string, status?: active | expiringSoon | expired | archived }",
+            "description": "The filter to apply to the returned certificates. Cannot be provided together with `cursor`."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "The maximum number of certificates to return."
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string",
+            "description": "The cursor to use for pagination. This is the value of the `nextCursor` field returned from the previous page. Cannot be provided together with `filter`."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ certificates?: { id?: string | null, status?: string | null, customerId?: string | null, customerName?: string | null, createdTime?: string | null, effectiveDateBegin?: string | null, expiryDate?: string | null | null, exemptionNumber?: string | null, notes?: string | null, type?: string | null | null, jurises?: { jurisId?: string | null, registrationId?: string | null, effectiveDateEndi?: string | null | null, notes?: string | null }[] | null }[] | null, nextCursor?: string | null | null, hasMore?: boolean | null } | { success: true, status: number, body?: any }"
+      }
+    },
+    {
+      "path": "anrok.api.customers.create",
+      "shortPath": "customers.create",
+      "description": "Creates a new customer in Anrok, given a unique external Customer ID.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "Your unique identifier for this customer. This must exactly match the customer ID that your billing system or integration will send on transactions, so that the customer's transactions and exemption certificates link up. For Anrok-native billing integrations, customer IDs are prefixed with the integration type (for example `stripe:cus_K39sWBu92Lo`). Customer IDs are unique across the entire seller account."
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "The name of the customer. This is used for display purposes only."
+          },
+          {
+            "key": "emailAddress",
+            "optional": true,
+            "type": "string | null",
+            "description": "Optional email address of the customer."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{} | { success: true, status: number, body?: any }"
+      }
+    },
+    {
+      "path": "anrok.api.customers.get",
+      "shortPath": "customers.get",
+      "description": "Retrieves a customer by its ID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "customerId",
+            "optional": false,
+            "type": "string",
+            "description": "The customer ID. URL-encode the ID if it contains special characters such as `:` or `/`."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | null, name?: string | null, emailAddress?: string | null | null } | { success: true, status: number, body?: any }"
+      }
+    },
+    {
+      "path": "anrok.api.customers.list",
+      "shortPath": "customers.list",
+      "description": "Lists the customers on your seller account, in ascending customer ID order.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "The maximum number of customers to return."
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string",
+            "description": "The cursor to use for pagination. This is the value of the `nextCursor` field returned from the previous page."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ customers?: { id?: string | null, name?: string | null, emailAddress?: string | null | null }[] | null, nextCursor?: string | null | null, hasMore?: boolean | null } | { success: true, status: number, body?: any }"
+      }
+    },
+    {
+      "path": "anrok.api.filings.list",
+      "shortPath": "filings.list",
+      "description": "Lists filings in Anrok. These can be filtered by the jurisdiction ID and the filing period end date. This endpoint is a premium feature. Please contact hello@anrok.com for more information to enable this on your seller account.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "filter",
+            "optional": true,
+            "type": "{ jurisId?: string, periodEndDateRangeInclusive?: string }",
+            "description": "The filter to apply to the returned filings."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "The maximum number of filings to return."
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string",
+            "description": "The cursor to use for pagination. This is the value of the `nextCursor` field returned from the previous page."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ filings?: { jurisId?: string | null, jurisFilingId?: string | null, name?: string | null, isAutomaticallyUpdatedForTransactionChanges?: boolean | null, isFiled?: boolean | null, period?: { begin?: string | null, endInclusive?: string | null } | null }[] | null, nextCursor?: string | null, hasMore?: boolean | null } | { success: true, status: number, body?: any }"
+      }
+    },
+    {
+      "path": "anrok.api.filings.listTransactionIds",
+      "shortPath": "filings.listTransactionIds",
+      "description": "Lists the IDs of the transactions included in a filing, ordered by the transaction's accounting date. This endpoint is a premium feature. Please contact hello@anrok.com for more information to enable this on your seller account.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "jurisId",
+            "optional": false,
+            "type": "string",
+            "description": "The ID of the jurisdiction of the filing."
+          },
+          {
+            "key": "jurisFilingId",
+            "optional": false,
+            "type": "string",
+            "description": "The ID of the filing. This is a unique identifier for the filing within the jurisdiction."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "The maximum number of transaction IDs to return."
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string",
+            "description": "The cursor to use for pagination. This is the value of the `nextCursor` field returned from the previous page."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ transactionIds?: string[] | null, nextCursor?: string | null | null } | { success: true, status: number, body?: any }"
+      }
+    },
+    {
+      "path": "anrok.api.filings.listTransactionsWithRates",
+      "shortPath": "filings.listTransactionsWithRates",
+      "description": "Lists the transactions included in a filing, each with the conversion rate from the transaction currency to the filing currency. Rates may change until the filing has been finalized, so it's recommended to only use this endpoint after finalization. This endpoint is a premium feature. Please contact hello@anrok.com for more information to enable this on your seller account.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "jurisId",
+            "optional": false,
+            "type": "string",
+            "description": "The ID of the jurisdiction of the filing."
+          },
+          {
+            "key": "jurisFilingId",
+            "optional": false,
+            "type": "string",
+            "description": "The ID of the filing. This is a unique identifier for the filing within the jurisdiction."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "The maximum number of transactions with conversion rates to return."
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string",
+            "description": "The cursor to use for pagination. This is the value of the `nextCursor` field returned from the previous page."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ transactionsWithConversionRates?: { id?: string | null, fromCurrency?: string | null, toCurrency?: string | null, rate?: string | null | null }[] | null, nextCursor?: string | null | null } | { success: true, status: number, body?: any }"
+      }
+    },
+    {
+      "path": "anrok.api.filings.removeTransactions",
+      "shortPath": "filings.removeTransactions",
+      "description": "Removes the given transactions from a filing, identified by its jurisdiction ID and filing ID. Idempotent: transaction IDs that aren't currently associated with this filing (already removed, unknown, or associated with a different filing) are reported with a `notFound` error rather than failing the request, so retrying the same request is safe. A maximum of 100 transaction IDs may be removed per request. To remove more, make multiple requests.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "jurisId",
+            "optional": false,
+            "type": "string",
+            "description": "The ID of the jurisdiction of the filing."
+          },
+          {
+            "key": "jurisFilingId",
+            "optional": false,
+            "type": "string",
+            "description": "The ID of the filing. This is a unique identifier for the filing within the jurisdiction."
+          },
+          {
+            "key": "transactionIds",
+            "optional": false,
+            "type": "string[]",
+            "description": "IDs of the transactions to remove from the filing. Must contain between 1 and 100 IDs."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ transactions?: { id?: string | null, status?: string | null, reason?: string | null }[] | null } | { success: true, status: number, body?: any }"
+      }
+    },
+    {
+      "path": "anrok.api.productIdMappings.add",
+      "shortPath": "productIdMappings.add",
+      "description": "Adds a product ID mapping for this integration.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "integrationId",
+            "optional": false,
+            "type": "string",
+            "description": "Your unique integration ID."
+          },
+          {
+            "key": "sourceId",
+            "optional": false,
+            "type": "string",
+            "description": "Source product ID from billing system."
+          },
+          {
+            "key": "targetId",
+            "optional": false,
+            "type": "string",
+            "description": "Target product ID on Anrok. This product must already exist in Anrok."
+          },
+          {
+            "key": "shouldOverwrite",
+            "optional": true,
+            "type": "boolean",
+            "description": "Whether this request should override an existing `sourceId` mapping."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{} | { success: true, status: number, body?: any }"
+      }
+    },
+    {
+      "path": "anrok.api.productIdMappings.list",
+      "shortPath": "productIdMappings.list",
+      "description": "Lists all Product ID mappings for this integration.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "integrationId",
+            "optional": false,
+            "type": "string",
+            "description": "Your unique integration ID."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "Record<string, string>[] | { success: true, status: number, body?: any }"
+      }
+    },
+    {
+      "path": "anrok.api.products.create",
+      "shortPath": "products.create",
+      "description": "Creates a new product in Anrok, given a unique external ID and a product tax category (PTC) which determines the product's taxability in each jurisdiction.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "externalId",
+            "optional": false,
+            "type": "string",
+            "description": "Your unique identifier for this product. The external ID may contain only alphanumeric characters, spaces, and `.-_:`. It must not contain leading or trailing spaces or consecutive spaces."
+          },
+          {
+            "key": "taxCategoryId",
+            "optional": false,
+            "type": "{ type: standard | custom, id: string }",
+            "description": "Identifier for a product tax category (PTC), consisting of a `type` and `id`. A PTC may be one of the standard PTCs that Anrok provides or a custom PTC that has been created on your seller account."
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "The product's display name."
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null",
+            "description": "Optional description of the product."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{} | { success: true, status: number, body?: any }"
+      }
+    },
+    {
+      "path": "anrok.api.products.get",
+      "shortPath": "products.get",
+      "description": "Looks up a product in Anrok by its external ID. Returns the product's external ID, tax category, name, and description.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "externalId",
+            "optional": false,
+            "type": "string",
+            "description": "The external ID of the product."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ externalId?: string | null, taxCategoryId?: { type?: string | null, id?: string | null } | null, name?: string | null, description?: string | null } | { success: true, status: number, body?: any }"
+      }
+    },
+    {
+      "path": "anrok.api.products.list",
+      "shortPath": "products.list",
+      "description": "Lists the products on your seller account, in descending order of creation time.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "The maximum number of products to return."
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string",
+            "description": "The cursor to use for pagination. This is the value of the `nextCursor` field returned from the previous page."
+          },
+          {
+            "key": "includeDefaultProducts",
+            "optional": true,
+            "type": "boolean",
+            "description": "Whether to include default products and default shipping products from any integrations in the response. When `false`, only regular products are returned."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ products?: ({ name?: string | null, description?: string | null, taxCategoryId?: { type?: string | null, id?: string | null } | null, taxCategoryName?: string | null, createdTime?: string | null, productType?: string & string | null, externalId?: string | null } | { name?: string | null, description?: string | null, taxCategoryId?: { type?: string | null, id?: string | null } | null, taxCategoryName?: string | null, createdTime?: string | null, productType?: string & string | null, defaultForSellerIntegrationId?: string | null, defaultForLineItemType?: string | null })[] | null, nextCursor?: string | null | null, hasMore?: boolean | null } | { success: true, status: number, body?: any }"
+      }
+    },
+    {
+      "path": "anrok.api.productTaxCategories.list",
+      "shortPath": "productTaxCategories.list",
+      "description": "Lists all product tax categories (PTCs) that are available on the seller account. This includes the standard PTCs that Anrok has enabled for the seller as well as any custom PTCs that have been created on the seller account. The returned IDs may be used as the `taxCategoryId` when creating a product.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ productTaxCategories?: { id?: { type?: string | null, id?: string | null } | null, name?: string | null }[] | null } | { success: true, status: number, body?: any }"
+      }
+    },
+    {
+      "path": "anrok.api.taxIds.validate",
+      "shortPath": "taxIds.validate",
+      "description": "This endpoint is used to assist in the collection and validation of customer tax IDs.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "customerAddress",
+            "optional": false,
+            "type": "{ country?: string | null, line1?: string | null, city?: string | null, region?: string | null, postalCode?: string | null }"
+          },
+          {
+            "key": "customerTaxIds",
+            "optional": false,
+            "type": "{ value: string }[]",
+            "description": "The tax IDs to validate."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ jurises?: { name?: string | null, taxIdNames?: { name?: string | null, abbreviation?: string | null | null } | null, validTaxIds?: { value?: string | null }[] | null }[] | null } | { success: true, status: number, body?: any }"
+      }
+    },
+    {
+      "path": "anrok.api.transactions.estimate",
+      "shortPath": "transactions.estimate",
+      "description": "Given the details of an invoice, calculate sales tax without saving the transaction in Anrok. Ephemeral transactions are not used by Anrok to file sales tax returns or monitor sales thresholds.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "lineItems",
+            "optional": false,
+            "type": "{ id?: string, productExternalId: string, amount: number, isTaxIncludedInAmount?: boolean, quantity?: string }[]",
+            "description": "The line items in the transaction."
+          },
+          {
+            "key": "currencyCode",
+            "optional": false,
+            "type": "string",
+            "description": "Three letter ISO currency code (case insensitive)."
+          },
+          {
+            "key": "customerAddress",
+            "optional": false,
+            "type": "{ country?: string | null, line1?: string | null, city?: string | null, region?: string | null, postalCode?: string | null } | { country: us, line1?: string | null, city?: string | null, state?: string | null, zipCode?: string | null }",
+            "description": "The address where the product will be delivered or used. This address determines the taxing jurisdictions and rates for destination-based sourcing. For SaaS companies, this is typically the billing address. All address fields are optional: fields can be omitted or have null value, but empty strings are not allowed. Anrok will return an error if the address does not have enough information to determine the top-level taxing jurisdiction with high confidence."
+          },
+          {
+            "key": "customerName",
+            "optional": true,
+            "type": "string",
+            "description": "The name of the customer. This is used for display purposes only."
+          },
+          {
+            "key": "customerEmailAddress",
+            "optional": true,
+            "type": "string",
+            "description": "The email address of the customer. This is used for display purposes only."
+          },
+          {
+            "key": "customerTaxIds",
+            "optional": true,
+            "type": "{ type: genericVatNumber | euVrn, value: string }[]",
+            "description": "Tax IDs for the customer receiving the product"
+          },
+          {
+            "key": "shipFromAddress",
+            "optional": true,
+            "type": "{ country?: string | null, line1?: string | null, city?: string | null, region?: string | null, postalCode?: string | null } | { country: us, line1?: string | null, city?: string | null, state?: string | null, zipCode?: string | null }",
+            "description": "Optional. The address where the product will be shipped from. Some jurisdictions calculate taxes based on the ship-from address. Defaults to your Anrok business address if omitted."
+          },
+          {
+            "key": "accountingDate",
+            "optional": true,
+            "type": "string",
+            "description": "The date that this transaction occurred, for accounting purposes. Accounting date will typically correspond to the invoice date. This is used to determine which tax return the transaction belongs to."
+          },
+          {
+            "key": "accountingTime",
+            "optional": true,
+            "type": "string",
+            "description": "The time that this transaction occurred, for accounting purposes. If `accountingDate` is not provided, `accountingTime` is required to compute an accounting date for the transaction."
+          },
+          {
+            "key": "accountingTimeZone",
+            "optional": true,
+            "type": "UTC | America/New_York | America/Chicago | America/Denver | America/Los_Angeles | America/Anchorage | Pacific/Honolulu | Australia/Perth | Australia/Adelaide | Australia/Darwin | Australia/Brisbane | Australia/Sydney | America/Halifax | America/Toronto | America/Winnipeg | America/Regina | America/Edmonton | America/Vancouver | Europe/Berlin | Europe/Brussels | Europe/Dublin | Europe/Helsinki | Europe/London | Europe/Paris | Europe/Rome | Europe/Stockholm | Asia/Tokyo | Asia/Singapore",
+            "description": "A “tz database” string used to compute an accounting date from the request's `accountingTime`. The request cannot provide both an `accountingDate` and an `accountingTimeZone`. If `accountingTime` is provided without specifying an `accountingTimeZone`, the time zone configured on the seller account will be used."
+          },
+          {
+            "key": "taxDate",
+            "optional": true,
+            "type": "string",
+            "description": "The date to use for tax calculations. If omitted, Anrok will use the accounting date."
+          },
+          {
+            "key": "userFriendlyId",
+            "optional": true,
+            "type": "string",
+            "description": "Optional. A human-readable ID for the transaction. This is typically the invoice number displayed in your billing system."
+          },
+          {
+            "key": "taxAmountAdded",
+            "optional": true,
+            "type": "number",
+            "description": "Optional. The total amount of tax already on this invoice, in the smallest denomination of the currency (e.g. cents). Not used for tax calculation; Anrok compares this against the tax it calculates in order to track tax discrepancies. If omitted, Anrok does not calculate tax discrepancies."
+          },
+          {
+            "key": "customerId",
+            "optional": true,
+            "type": "string",
+            "description": "The Anrok customer ID used to link transactions for the same customer and to look up tax exemption certificates for a customer. This is typically the billing system's customer ID with a prefix to disambiguate. - If customerId is provided without customerName, that customer object must already exist in Anrok. - Customer IDs are unique across the entire seller account."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ taxAmountToCollect?: number | null, lineItems?: { id?: string | null | null, taxAmountToCollect?: number | null, preTaxAmount?: string | null, jurises?: { id?: string | null, name?: string | null, notTaxedReason?: { type?: string | null, reason?: { type?: string | null } | null } | null | null, taxes?: { taxName?: string | null, taxableAmount?: string | null, taxAmount?: string | null, taxRate?: string | null }[] | null | null }[] | null }[] | null, preTaxAmount?: string | null, jurisSummaries?: { id?: string | null, name?: string | null, notTaxedReasons?: { type?: string | null, reason?: { type?: string | null } | null }[] | null | null }[] | null, taxComplianceMessage?: string | null | null } | { success: true, status: number, body?: any }"
+      }
+    },
+    {
+      "path": "anrok.api.transactions.get",
+      "shortPath": "transactions.get",
+      "description": "Retrieves the latest version of a single transaction by its ID. The response includes a `version` field identifying the latest version. Voided transactions do not include the body field.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "transactionId",
+            "optional": false,
+            "type": "string",
+            "description": "ID of the transaction."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ version?: number | null } & ({ type?: string | null, id?: string | null, anrokCreatedTime?: string | null, anrokModifiedTime?: string | null, sourceBillingSystem?: { name?: string | null, integrationId?: string | null, externalAccountId?: string | null | null, invoiceId?: string | null } | null | null, body?: { accountingDate?: string | null, taxDate?: string | null, currencyCode?: string | null, customer?: { id?: string | null, name?: string | null | null } | null | null, addresses?: { address?: { country?: string | null | null, line1?: string | null | null, city?: string | null | null, region?: string | null | null, postalCode?: string | null | null } | null }[] | null, inputAmount?: number | null, preTaxAmount?: string | null, taxAmountDue?: { inclusive?: string | null, exclusive?: string | null, total?: string | null } & any | null, taxAmountAdded?: { expected?: number | null, seen?: number | null } | null, invoiceTotalAmountExpected?: number | null, jurisSummaries?: ({ id?: string | null, name?: string | null, preTaxAmount?: string | null, taxAmountDue?: { inclusive?: string | null, exclusive?: string | null, total?: string | null } | null, taxIdValidation?: { processedTaxIds?: { taxId?: string | null, isValid?: boolean | null }[] | null } | null } & any)[] | null, lineItems?: ({ id?: string | null | null, product?: { internalId?: string | null, externalId?: string | null, name?: string | null, productTaxCategory?: { type?: string | null, id?: string | null, name?: string | null } | null } | null, quantity?: string | null | null, unitPrice?: string | null | null, inputAmount?: number | null, preTaxAmount?: string | null, taxAmountDue?: { inclusive?: string | null, exclusive?: string | null, total?: string | null } | null, jurises?: { name?: string | null, id?: string | null, calc?: { isRemitting?: boolean | null, taxes?: { id?: string | null, name?: string | null, nonTaxableAmount?: string | null, exemptions?: { reason?: string | null, amount?: string | null }[] | null, taxableAmount?: string | null, rate?: string | null | null, taxAmount?: { inclusive?: string | null, exclusive?: string | null } | null }[] | null } | { isRemitting?: boolean | null, taxesIfWereRemitting?: { id?: string | null, name?: string | null, nonTaxableAmount?: string | null, exemptions?: { reason?: string | null, amount?: string | null }[] | null, taxableAmount?: string | null, rate?: string | null | null, taxAmount?: { inclusive?: string | null, exclusive?: string | null } | null }[] | null } | null }[] | null } & any)[] | null } | null } | { type?: string | null, id?: string | null, anrokCreatedTime?: string | null, anrokModifiedTime?: string | null, sourceBillingSystem?: { name?: string | null, integrationId?: string | null, externalAccountId?: string | null | null, invoiceId?: string | null } | null | null }) | { success: true, status: number, body?: any }"
+      }
+    },
+    {
+      "path": "anrok.api.transactions.list",
+      "shortPath": "transactions.list",
+      "description": "Lists transactions in Anrok. These can be filtered by the time they were last modified or by the filing they are associated with. This endpoint is a premium feature. Please contact hello@anrok.com for more information to enable this on your seller account.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "filter",
+            "optional": true,
+            "type": "{ type?: lastModifiedAfter, value?: string } | { type?: filingInfo, value?: { filingAssociationStatus?: associated, jurisId?: string, jurisFilingId?: string } }",
+            "description": "The filter to apply to the returned transactions."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "The maximum number of transactions to return."
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string",
+            "description": "The cursor to use for pagination. This is the value of the `nextCursor` field returned from the previous page."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ transactions?: ({ type?: string | null, id?: string | null, anrokCreatedTime?: string | null, anrokModifiedTime?: string | null, sourceBillingSystem?: { name?: string | null, integrationId?: string | null, externalAccountId?: string | null | null, invoiceId?: string | null } | null | null, body?: { accountingDate?: string | null, taxDate?: string | null, currencyCode?: string | null, customer?: { id?: string | null, name?: string | null | null } | null | null, addresses?: { address?: { country?: string | null | null, line1?: string | null | null, city?: string | null | null, region?: string | null | null, postalCode?: string | null | null } | null }[] | null, inputAmount?: number | null, preTaxAmount?: string | null, taxAmountDue?: { inclusive?: string | null, exclusive?: string | null, total?: string | null } & any | null, taxAmountAdded?: { expected?: number | null, seen?: number | null } | null, invoiceTotalAmountExpected?: number | null, jurisSummaries?: ({ id?: string | null, name?: string | null, preTaxAmount?: string | null, taxAmountDue?: { inclusive?: string | null, exclusive?: string | null, total?: string | null } | null, taxIdValidation?: { processedTaxIds?: { taxId?: string | null, isValid?: boolean | null }[] | null } | null } & any)[] | null, lineItems?: ({ id?: string | null | null, product?: { internalId?: string | null, externalId?: string | null, name?: string | null, productTaxCategory?: { type?: string | null, id?: string | null, name?: string | null } | null } | null, quantity?: string | null | null, unitPrice?: string | null | null, inputAmount?: number | null, preTaxAmount?: string | null, taxAmountDue?: { inclusive?: string | null, exclusive?: string | null, total?: string | null } | null, jurises?: { name?: string | null, id?: string | null, calc?: { isRemitting?: boolean | null, taxes?: { id?: string | null, name?: string | null, nonTaxableAmount?: string | null, exemptions?: { reason?: string | null, amount?: string | null }[] | null, taxableAmount?: string | null, rate?: string | null | null, taxAmount?: { inclusive?: string | null, exclusive?: string | null } | null }[] | null } | { isRemitting?: boolean | null, taxesIfWereRemitting?: { id?: string | null, name?: string | null, nonTaxableAmount?: string | null, exemptions?: { reason?: string | null, amount?: string | null }[] | null, taxableAmount?: string | null, rate?: string | null | null, taxAmount?: { inclusive?: string | null, exclusive?: string | null } | null }[] | null } | null }[] | null } & any)[] | null } | null } | { type?: string | null, id?: string | null, anrokCreatedTime?: string | null, anrokModifiedTime?: string | null, sourceBillingSystem?: { name?: string | null, integrationId?: string | null, externalAccountId?: string | null | null, invoiceId?: string | null } | null | null })[] | null, nextCursor?: string | null, hasMore?: boolean | null } | { success: true, status: number, body?: any }"
+      }
+    },
+    {
+      "path": "anrok.api.transactions.negate",
+      "shortPath": "transactions.negate",
+      "description": "Creates a new transaction that is the exact inverse of the given transaction. The sale prices and tax amounts will add up to zero.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "originalTransactionId",
+            "optional": false,
+            "type": "string",
+            "description": "The ID of the transaction you want to negate."
+          },
+          {
+            "key": "newTransactionId",
+            "optional": false,
+            "type": "string",
+            "description": "The ID for the new negated transaction."
+          },
+          {
+            "key": "originalTransactionExpectedVersion",
+            "optional": true,
+            "type": "number",
+            "description": "The expected transaction version. The refund will fail if this is not the latest version of the transaction."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{} | { success: true, status: number, body?: any }"
+      }
+    },
+    {
+      "path": "anrok.api.transactions.upsert",
+      "shortPath": "transactions.upsert",
+      "description": "Given the details of an invoice, calculate sales tax and save it as a transaction in Anrok. Saved transactions are used by Anrok to file sales tax returns and monitor sales thresholds.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "lineItems",
+            "optional": false,
+            "type": "{ id?: string, productExternalId: string, amount: number, isTaxIncludedInAmount?: boolean, quantity?: string }[]",
+            "description": "The line items in the transaction."
+          },
+          {
+            "key": "currencyCode",
+            "optional": false,
+            "type": "string",
+            "description": "Three letter ISO currency code (case insensitive)."
+          },
+          {
+            "key": "customerAddress",
+            "optional": false,
+            "type": "{ country?: string | null, line1?: string | null, city?: string | null, region?: string | null, postalCode?: string | null } | { country: us, line1?: string | null, city?: string | null, state?: string | null, zipCode?: string | null }",
+            "description": "The address where the product will be delivered or used. This address determines the taxing jurisdictions and rates for destination-based sourcing. For SaaS companies, this is typically the billing address. All address fields are optional: fields can be omitted or have null value, but empty strings are not allowed. Anrok will return an error if the address does not have enough information to determine the top-level taxing jurisdiction with high confidence."
+          },
+          {
+            "key": "customerName",
+            "optional": true,
+            "type": "string",
+            "description": "The name of the customer. This is used for display purposes only."
+          },
+          {
+            "key": "customerEmailAddress",
+            "optional": true,
+            "type": "string",
+            "description": "The email address of the customer. This is used for display purposes only."
+          },
+          {
+            "key": "customerTaxIds",
+            "optional": true,
+            "type": "{ type: genericVatNumber | euVrn, value: string }[]",
+            "description": "Tax IDs for the customer receiving the product"
+          },
+          {
+            "key": "shipFromAddress",
+            "optional": true,
+            "type": "{ country?: string | null, line1?: string | null, city?: string | null, region?: string | null, postalCode?: string | null } | { country: us, line1?: string | null, city?: string | null, state?: string | null, zipCode?: string | null }",
+            "description": "Optional. The address where the product will be shipped from. Some jurisdictions calculate taxes based on the ship-from address. Defaults to your Anrok business address if omitted."
+          },
+          {
+            "key": "accountingDate",
+            "optional": true,
+            "type": "string",
+            "description": "The date that this transaction occurred, for accounting purposes. Accounting date will typically correspond to the invoice date. This is used to determine which tax return the transaction belongs to."
+          },
+          {
+            "key": "accountingTime",
+            "optional": true,
+            "type": "string",
+            "description": "The time that this transaction occurred, for accounting purposes. If `accountingDate` is not provided, `accountingTime` is required to compute an accounting date for the transaction."
+          },
+          {
+            "key": "accountingTimeZone",
+            "optional": true,
+            "type": "UTC | America/New_York | America/Chicago | America/Denver | America/Los_Angeles | America/Anchorage | Pacific/Honolulu | Australia/Perth | Australia/Adelaide | Australia/Darwin | Australia/Brisbane | Australia/Sydney | America/Halifax | America/Toronto | America/Winnipeg | America/Regina | America/Edmonton | America/Vancouver | Europe/Berlin | Europe/Brussels | Europe/Dublin | Europe/Helsinki | Europe/London | Europe/Paris | Europe/Rome | Europe/Stockholm | Asia/Tokyo | Asia/Singapore",
+            "description": "A “tz database” string used to compute an accounting date from the request's `accountingTime`. The request cannot provide both an `accountingDate` and an `accountingTimeZone`. If `accountingTime` is provided without specifying an `accountingTimeZone`, the time zone configured on the seller account will be used."
+          },
+          {
+            "key": "taxDate",
+            "optional": true,
+            "type": "string",
+            "description": "The date to use for tax calculations. If omitted, Anrok will use the accounting date."
+          },
+          {
+            "key": "userFriendlyId",
+            "optional": true,
+            "type": "string",
+            "description": "Optional. A human-readable ID for the transaction. This is typically the invoice number displayed in your billing system."
+          },
+          {
+            "key": "taxAmountAdded",
+            "optional": true,
+            "type": "number",
+            "description": "Optional. The total amount of tax already on this invoice, in the smallest denomination of the currency (e.g. cents). Not used for tax calculation; Anrok compares this against the tax it calculates in order to track tax discrepancies. If omitted, Anrok does not calculate tax discrepancies."
+          },
+          {
+            "key": "customerId",
+            "optional": true,
+            "type": "string",
+            "description": "The Anrok customer ID used to link transactions for the same customer and to look up tax exemption certificates for a customer. This is typically the billing system's customer ID with a prefix to disambiguate. - If customerId is provided without customerName, that customer object must already exist in Anrok. - If both customerId and customerName are provided, the customer object will be created if it is not already present. - Customer IDs are unique across the entire seller account."
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "The ID of the new transaction. This must be unique across the entire seller account. This is typically the billing system's invoice ID with some prefix to disambiguate different systems."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ version?: number | null, taxAmountToCollect?: number | null, lineItems?: { id?: string | null | null, taxAmountToCollect?: number | null, preTaxAmount?: string | null, jurises?: { id?: string | null, name?: string | null, notTaxedReason?: { type?: string | null, reason?: { type?: string | null } | null } | null | null, taxes?: { taxName?: string | null, taxableAmount?: string | null, taxAmount?: string | null, taxRate?: string | null }[] | null | null }[] | null }[] | null, preTaxAmount?: string | null, jurisSummaries?: { id?: string | null, name?: string | null, notTaxedReasons?: { type?: string | null, reason?: { type?: string | null } | null }[] | null | null }[] | null, taxComplianceMessage?: string | null | null } | { success: true, status: number, body?: any }"
+      }
+    },
+    {
+      "path": "anrok.api.transactions.void",
+      "shortPath": "transactions.void",
+      "description": "Mark a previously-created transaction as void. It will no longer be included in returns or sales totals.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "transactionId",
+            "optional": false,
+            "type": "string",
+            "description": "ID of the transaction."
+          },
+          {
+            "key": "transactionExpectedVersion",
+            "optional": true,
+            "type": "number",
+            "description": "The expected transaction version. The void will fail if this is not the latest version of the transaction."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{} | { success: true, status: number, body?: any }"
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}

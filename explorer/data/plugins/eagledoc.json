@@ -1,0 +1,1765 @@
+{
+  "id": "eagledoc",
+  "displayName": "Eagle Doc",
+  "description": "Extract, classify and split documents with Eagle Doc, and manage client usage.",
+  "npmPackageName": "@corsair-dev/eagledoc",
+  "authTypes": ["api_key"],
+  "defaultAuthType": "api_key",
+  "counts": {
+    "api": 30,
+    "webhooks": 0,
+    "db": 0
+  },
+  "category": "docs",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature"]
+    }
+  ],
+  "api": [
+    {
+      "path": "eagledoc.api.businesses.list",
+      "shortPath": "businesses.list",
+      "description": "List businesses the personal key can access and the holder’s role.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | null, name?: string | null, description?: string | null, myRole?: string | null, externalClientRef?: string | null, billingMode?: string | null, parentBusinessId?: string | null, wrapsPersonalAccount?: boolean | null, createdAt?: string | null, updatedAt?: string | null }[]"
+      }
+    },
+    {
+      "path": "eagledoc.api.businessKeys.list",
+      "shortPath": "businessKeys.list",
+      "description": "List business API key metadata. Requires a personal administrator key.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "businessId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | null, name?: string | null, enabled?: boolean | null, createdAt?: string | null, lastUsedAt?: string | null }[]"
+      }
+    },
+    {
+      "path": "eagledoc.api.businessKeys.rename",
+      "shortPath": "businessKeys.rename",
+      "description": "Rename an existing business key without retrieving the credential.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "businessId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "keyId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "enabled",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "createdAt",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "lastUsedAt",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "eagledoc.api.businessKeys.revoke",
+      "shortPath": "businessKeys.revoke",
+      "description": "Revoke the selected business API key.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "businessId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "keyId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "messageCode",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "eagledoc.api.businessUsage.getBreakdown",
+      "shortPath": "businessUsage.getBreakdown",
+      "description": "Read pages, requests and billed credits by client for a billing period.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "businessId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "period",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ subBusinessId?: string | null, subBusinessName?: string | null, externalClientRef?: string | null, pages?: number | null, pageCredits?: number | null, requests?: number | null }[]"
+      }
+    },
+    {
+      "path": "eagledoc.api.businessUsage.getCurrent",
+      "shortPath": "businessUsage.getCurrent",
+      "description": "Read the business-wide current usage using the personal key and business ID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "businessId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "currentMonth",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "contractQuota",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "quotaUsed",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "overUsageAllowed",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "hardLimit",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "overUsage",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "pricePerPageOverUsage",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "overUsageCost",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "eagledoc.api.businessUsage.listMonths",
+      "shortPath": "businessUsage.listMonths",
+      "description": "Read the business-wide monthly usage using the personal key and business ID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "businessId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ quotaUsed?: number | null, quotaDate?: string | null, additionalInfo?: { PricePerPageOverUsage?: number | null, ContractQuota?: number | null } | null }[]"
+      }
+    },
+    {
+      "path": "eagledoc.api.businessUsage.listRequests",
+      "shortPath": "businessUsage.listRequests",
+      "description": "Read the business-wide logs usage using the personal key and business ID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "businessId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "subBusinessId",
+            "optional": true,
+            "type": "string",
+            "description": "Return requests for one client within the selected business."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ pages?: number | null, time?: string | null, timeRequested?: string | null }[]"
+      }
+    },
+    {
+      "path": "eagledoc.api.clients.create",
+      "shortPath": "clients.create",
+      "description": "Create a client under the business for usage attribution.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "businessId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "externalClientRef",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "myRole",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "externalClientRef",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "billingMode",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "parentBusinessId",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "wrapsPersonalAccount",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "createdAt",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "updatedAt",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "eagledoc.api.clients.delete",
+      "shortPath": "clients.delete",
+      "description": "Soft-delete the client while retaining its historical usage records.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "businessId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "subBusinessId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "messageCode",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "eagledoc.api.clients.list",
+      "shortPath": "clients.list",
+      "description": "List active client businesses. Requires a personal key with the member role or higher.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "businessId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | null, name?: string | null, description?: string | null, myRole?: string | null, externalClientRef?: string | null, billingMode?: string | null, parentBusinessId?: string | null, wrapsPersonalAccount?: boolean | null, createdAt?: string | null, updatedAt?: string | null }[]"
+      }
+    },
+    {
+      "path": "eagledoc.api.clients.update",
+      "shortPath": "clients.update",
+      "description": "Change the client name, description or attribution reference.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "businessId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "subBusinessId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "externalClientRef",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "myRole",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "externalClientRef",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "billingMode",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "parentBusinessId",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "wrapsPersonalAccount",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "createdAt",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "updatedAt",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "eagledoc.api.documents.classify",
+      "shortPath": "documents.classify",
+      "description": "Classify an uploaded document without requesting field extraction. Eagle Doc bills by page.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "privacy",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "subBusinessRef",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "subBusinessId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "file",
+            "optional": false,
+            "type": "(string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string } | custom)[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "DocType",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "NumberOfPages",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "FileHash",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "Duration",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "Version",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "eagledoc.api.documents.extract",
+      "shortPath": "documents.extract",
+      "description": "Classify the document and extract its fields using the v1 response. Eagle Doc bills by page.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "privacy",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "saveResult",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "configId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "docType",
+            "optional": true,
+            "type": "BankStatement | TravelTicket | Passport | BusinessCard | EmployeeIDCard | StudentIDCard | DrivingLicense | BirthCertificate | DeliverySheet | Resume"
+          },
+          {
+            "key": "subBusinessRef",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "subBusinessId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "file",
+            "optional": false,
+            "type": "(string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string } | custom)[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "docType",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "general",
+            "optional": true,
+            "type": "{ BankName?: string | null, AccountHolderName?: string | null, AccountNumber?: string | null, StatementPeriod?: string | null, OpeningBalance?: string | null, ClosingBalance?: string | null, TotalDeposits?: string | null, TotalWithdrawals?: string | null, BranchAddress?: string | null, BranchCode?: string | null, IFSCCode?: string | null, MICRCode?: string | null, SWIFTCode?: string | null, Currency?: string | null, AccountType?: string | null, InterestEarned?: string | null, FeesCharged?: string | null, MinimumBalanceRequired?: string | null, AccountStatus?: string | null } | null"
+          },
+          {
+            "key": "lists",
+            "optional": true,
+            "type": "{ TransactionList?: { TransactionAmount?: string | null, TransactionType?: string | null, TransactionDescription?: string | null, TransactionDate?: string | null }[] | null } | null"
+          },
+          {
+            "key": "verification",
+            "optional": true,
+            "type": "{ NonDuplication?: { flagValid?: boolean | null, message?: string | null } | null } | null"
+          },
+          {
+            "key": "processingInfo",
+            "optional": true,
+            "type": "{ Language?: string | null, Version?: string | null, FileHash?: string | null, Duration?: string | null, NumberOfPages?: string | null, DocType?: string | null, DocConfigId?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "eagledoc.api.documents.extractSignatures",
+      "shortPath": "documents.extractSignatures",
+      "description": "Extract signature images from the supplied document. This uploads personally identifying material.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "subBusinessRef",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "subBusinessId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "file",
+            "optional": false,
+            "type": "(string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string } | custom)[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "signatures",
+            "optional": true,
+            "type": "{ image?: string | null, binary?: string | null, boundingBox?: number[] | null, page?: number | null, confidence?: number | null, signatureColor?: number[] | null, numberOfSignaturesExpected?: number | null, hasVisibleBoxSurrounding?: boolean | null, hasSignatureLabelsNearby?: boolean | null }[] | null"
+          },
+          {
+            "key": "fileHash",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "version",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "numberOfPages",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "eagledoc.api.documents.extractWithConfidence",
+      "shortPath": "documents.extractWithConfidence",
+      "description": "Extract structured fields and page coordinates with confidence scores. Eagle Doc bills by page.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "privacy",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "saveResult",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "configId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "docType",
+            "optional": true,
+            "type": "BankStatement | TravelTicket | Passport | BusinessCard | EmployeeIDCard | StudentIDCard | DrivingLicense | BirthCertificate | DeliverySheet | Resume"
+          },
+          {
+            "key": "subBusinessRef",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "subBusinessId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "file",
+            "optional": false,
+            "type": "(string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string } | custom)[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "docType",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "general",
+            "optional": true,
+            "type": "{ DeliveryNoteNumber?: { value?: string | null, confidence?: string | null, ocrConfidence?: number | null, page?: number | null, polygon?: { p1?: number[] | null, p2?: number[] | null, p3?: number[] | null, p4?: number[] | null } | null, agentRounds?: any[] | null } | null, DeliveryDate?: { value?: string | null, confidence?: string | null, ocrConfidence?: number | null, page?: number | null, polygon?: { p1?: number[] | null, p2?: number[] | null, p3?: number[] | null, p4?: number[] | null } | null, agentRounds?: any[] | null } | null } | null"
+          },
+          {
+            "key": "lists",
+            "optional": true,
+            "type": "{ ProductList?: { ProductName?: { value?: string | null, confidence?: string | null, ocrConfidence?: number | null, page?: number | null, polygon?: { p1?: number[] | null, p2?: number[] | null, p3?: number[] | null, p4?: number[] | null } | null, agentRounds?: any[] | null } | null, Quantity?: { value?: string | null, confidence?: string | null, ocrConfidence?: number | null, page?: number | null, polygon?: { p1?: number[] | null, p2?: number[] | null, p3?: number[] | null, p4?: number[] | null } | null, agentRounds?: any[] | null } | null }[] | null } | null"
+          },
+          {
+            "key": "verification",
+            "optional": true,
+            "type": "{ NonDuplication?: { flagValid?: boolean | null, message?: string | null } | null } | null"
+          },
+          {
+            "key": "fullText",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "processingInfo",
+            "optional": true,
+            "type": "{ Language?: string | null, Version?: string | null, FileHash?: string | null, Duration?: string | null, NumberOfPages?: string | null, DocType?: string | null, DocConfigId?: string | null, AgenticLoopCount?: number | null, SignatureDetectionEnabled?: boolean | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "eagledoc.api.documents.split",
+      "shortPath": "documents.split",
+      "description": "Find document page ranges inside a multi-page upload, using one-based inclusive boundaries.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "subBusinessRef",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "subBusinessId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "file",
+            "optional": false,
+            "type": "(string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string } | custom)[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "splits",
+            "optional": true,
+            "type": "number[][] | null"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ emptyPages?: number[] | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "eagledoc.api.finance.extract",
+      "shortPath": "finance.extract",
+      "description": "Classify and extract one receipt or invoice. Eagle Doc bills by page.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "privacy",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "polygon",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "fullText",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "signature",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "subBusinessRef",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "subBusinessId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "file",
+            "optional": false,
+            "type": "(string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string } | custom)[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "docType",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "fullText",
+            "optional": true,
+            "type": "string[][] | null"
+          },
+          {
+            "key": "messages",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "general",
+            "optional": true,
+            "type": "Record<string, { value?: any | null, page?: number | null, confidence?: number | null, polygon?: any | null }> | null"
+          },
+          {
+            "key": "productItems",
+            "optional": true,
+            "type": "Record<string, { value?: any | null, page?: number | null, confidence?: number | null, polygon?: any | null }>[] | null"
+          },
+          {
+            "key": "taxes",
+            "optional": true,
+            "type": "Record<string, { value?: any | null, page?: number | null, confidence?: number | null, polygon?: any | null }>[] | null"
+          },
+          {
+            "key": "payments",
+            "optional": true,
+            "type": "Record<string, { value?: any | null, page?: number | null, confidence?: number | null, polygon?: any | null }>[] | null"
+          },
+          {
+            "key": "paymentBanks",
+            "optional": true,
+            "type": "Record<string, { value?: any | null, page?: number | null, confidence?: number | null, polygon?: any | null }>[] | null"
+          },
+          {
+            "key": "languages",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "mainLanguage",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "fileHash",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "numberOfPages",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "eagledoc.api.invoices.extract",
+      "shortPath": "invoices.extract",
+      "description": "Extract invoice parties, dates, amounts, tax and lines. Eagle Doc bills by page.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "privacy",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "polygon",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "fullText",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "signature",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "subBusinessRef",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "subBusinessId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "file",
+            "optional": false,
+            "type": "(string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string } | custom)[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "docType",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "fullText",
+            "optional": true,
+            "type": "string[][] | null"
+          },
+          {
+            "key": "messages",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "general",
+            "optional": true,
+            "type": "Record<string, { value?: any | null, page?: number | null, confidence?: number | null, polygon?: any | null }> | null"
+          },
+          {
+            "key": "productItems",
+            "optional": true,
+            "type": "Record<string, { value?: any | null, page?: number | null, confidence?: number | null, polygon?: any | null }>[] | null"
+          },
+          {
+            "key": "taxes",
+            "optional": true,
+            "type": "Record<string, { value?: any | null, page?: number | null, confidence?: number | null, polygon?: any | null }>[] | null"
+          },
+          {
+            "key": "payments",
+            "optional": true,
+            "type": "Record<string, { value?: any | null, page?: number | null, confidence?: number | null, polygon?: any | null }>[] | null"
+          },
+          {
+            "key": "paymentBanks",
+            "optional": true,
+            "type": "Record<string, { value?: any | null, page?: number | null, confidence?: number | null, polygon?: any | null }>[] | null"
+          },
+          {
+            "key": "languages",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "mainLanguage",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "fileHash",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "numberOfPages",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "eagledoc.api.invoices.extractBase64",
+      "shortPath": "invoices.extractBase64",
+      "description": "Extract invoice fields from a base64-encoded request body. Eagle Doc bills by page.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "privacy",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "polygon",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "fullText",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "subBusinessRef",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "subBusinessId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "base64",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "docType",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "fullText",
+            "optional": true,
+            "type": "string[][] | null"
+          },
+          {
+            "key": "general",
+            "optional": true,
+            "type": "Record<string, { value?: any | null, page?: number | null, confidence?: number | null, polygon?: any | null }> | null"
+          },
+          {
+            "key": "productItems",
+            "optional": true,
+            "type": "Record<string, { value?: any | null, page?: number | null, confidence?: number | null, polygon?: any | null }>[] | null"
+          },
+          {
+            "key": "taxes",
+            "optional": true,
+            "type": "Record<string, { value?: any | null, page?: number | null, confidence?: number | null, polygon?: any | null }>[] | null"
+          },
+          {
+            "key": "payments",
+            "optional": true,
+            "type": "Record<string, { value?: any | null, page?: number | null, confidence?: number | null, polygon?: any | null }>[] | null"
+          },
+          {
+            "key": "paymentBanks",
+            "optional": true,
+            "type": "Record<string, { value?: any | null, page?: number | null, confidence?: number | null, polygon?: any | null }>[] | null"
+          },
+          {
+            "key": "languages",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "mainLanguage",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "fileHash",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "numberOfPages",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "eagledoc.api.learning.addInstructions",
+      "shortPath": "learning.addInstructions",
+      "description": "Train future extraction using instructions and a corrected result. The overwrite flag replaces earlier learning.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "instructions",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "overwrite",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "subBusinessRef",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "subBusinessId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "corrected",
+            "optional": false,
+            "type": "string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string } | custom",
+            "description": "A file: a public URL to it, or {url, filename?, contentType?}, or {base64, filename?, contentType?} for a small one."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "messageCode",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "eagledoc.api.learning.submitCorrection",
+      "shortPath": "learning.submitCorrection",
+      "description": "Submit a document with its original and corrected extraction JSON to teach Eagle Doc.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "subBusinessRef",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "subBusinessId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "file",
+            "optional": false,
+            "type": "(string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string } | custom)[]"
+          },
+          {
+            "key": "original",
+            "optional": false,
+            "type": "string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string } | custom",
+            "description": "A file: a public URL to it, or {url, filename?, contentType?}, or {base64, filename?, contentType?} for a small one."
+          },
+          {
+            "key": "corrected",
+            "optional": false,
+            "type": "string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string } | custom",
+            "description": "A file: a public URL to it, or {url, filename?, contentType?}, or {base64, filename?, contentType?} for a small one."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "messageCode",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "eagledoc.api.receipts.extract",
+      "shortPath": "receipts.extract",
+      "description": "Extract shop, totals, tax, and line items from a receipt. Eagle Doc bills by page.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "privacy",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "polygon",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "fullText",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "speed",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "subBusinessRef",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "subBusinessId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "file",
+            "optional": false,
+            "type": "(string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string } | custom)[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "general",
+            "optional": true,
+            "type": "{ ShopName?: { value?: string | null, polygon?: { p1?: { x?: number | null, y?: number | null } | null, p2?: { x?: number | null, y?: number | null } | null, p3?: { x?: number | null, y?: number | null } | null, p4?: { x?: number | null, y?: number | null } | null } | null, page?: number | null } | null, ShopStreet?: { value?: string | null, polygon?: { p1?: { x?: number | null, y?: number | null } | null, p2?: { x?: number | null, y?: number | null } | null, p3?: { x?: number | null, y?: number | null } | null, p4?: { x?: number | null, y?: number | null } | null } | null, page?: number | null } | null, ShopCity?: { value?: string | null, polygon?: { p1?: { x?: number | null, y?: number | null } | null, p2?: { x?: number | null, y?: number | null } | null, p3?: { x?: number | null, y?: number | null } | null, p4?: { x?: number | null, y?: number | null } | null } | null, page?: number | null } | null, ShopZip?: { value?: string | null, polygon?: { p1?: { x?: number | null, y?: number | null } | null, p2?: { x?: number | null, y?: number | null } | null, p3?: { x?: number | null, y?: number | null } | null, p4?: { x?: number | null, y?: number | null } | null } | null, page?: number | null } | null, ShopTel?: { value?: string | null, polygon?: { p1?: { x?: number | null, y?: number | null } | null, p2?: { x?: number | null, y?: number | null } | null, p3?: { x?: number | null, y?: number | null } | null, p4?: { x?: number | null, y?: number | null } | null } | null, page?: number | null } | null, ShopEmail?: { value?: string | null, polygon?: { p1?: { x?: number | null, y?: number | null } | null, p2?: { x?: number | null, y?: number | null } | null, p3?: { x?: number | null, y?: number | null } | null, p4?: { x?: number | null, y?: number | null } | null } | null, page?: number | null } | null, Date?: { value?: string | null, polygon?: { p1?: { x?: number | null, y?: number | null } | null, p2?: { x?: number | null, y?: number | null } | null, p3?: { x?: number | null, y?: number | null } | null, p4?: { x?: number | null, y?: number | null } | null } | null, page?: number | null } | null, Time?: { value?: string | null, polygon?: { p1?: { x?: number | null, y?: number | null } | null, p2?: { x?: number | null, y?: number | null } | null, p3?: { x?: number | null, y?: number | null } | null, p4?: { x?: number | null, y?: number | null } | null } | null, page?: number | null } | null, ReceiptNumber?: { value?: string | null, polygon?: { p1?: { x?: number | null, y?: number | null } | null, p2?: { x?: number | null, y?: number | null } | null, p3?: { x?: number | null, y?: number | null } | null, p4?: { x?: number | null, y?: number | null } | null } | null, page?: number | null } | null, TotalPrice?: { value?: string | null, polygon?: { p1?: { x?: number | null, y?: number | null } | null, p2?: { x?: number | null, y?: number | null } | null, p3?: { x?: number | null, y?: number | null } | null, p4?: { x?: number | null, y?: number | null } | null } | null, page?: number | null } | null, Currency?: { value?: string | null, polygon?: { p1?: { x?: number | null, y?: number | null } | null, p2?: { x?: number | null, y?: number | null } | null, p3?: { x?: number | null, y?: number | null } | null, p4?: { x?: number | null, y?: number | null } | null } | null, page?: number | null } | null } | null"
+          },
+          {
+            "key": "productItems",
+            "optional": true,
+            "type": "{ TaxPercentage?: { value?: string | null, polygon?: { p1?: { x?: number | null, y?: number | null } | null, p2?: { x?: number | null, y?: number | null } | null, p3?: { x?: number | null, y?: number | null } | null, p4?: { x?: number | null, y?: number | null } | null } | null, page?: number | null } | null, ProductName?: { value?: string | null, polygon?: { p1?: { x?: number | null, y?: number | null } | null, p2?: { x?: number | null, y?: number | null } | null, p3?: { x?: number | null, y?: number | null } | null, p4?: { x?: number | null, y?: number | null } | null } | null, page?: number | null } | null, ProductPrice?: { value?: string | null, polygon?: { p1?: { x?: number | null, y?: number | null } | null, p2?: { x?: number | null, y?: number | null } | null, p3?: { x?: number | null, y?: number | null } | null, p4?: { x?: number | null, y?: number | null } | null } | null, page?: number | null } | null }[] | null"
+          },
+          {
+            "key": "taxes",
+            "optional": true,
+            "type": "{ TaxAmount?: { value?: string | null, polygon?: { p1?: { x?: number | null, y?: number | null } | null, p2?: { x?: number | null, y?: number | null } | null, p3?: { x?: number | null, y?: number | null } | null, p4?: { x?: number | null, y?: number | null } | null } | null, page?: number | null } | null, TaxNetAmount?: { value?: string | null, polygon?: { p1?: { x?: number | null, y?: number | null } | null, p2?: { x?: number | null, y?: number | null } | null, p3?: { x?: number | null, y?: number | null } | null, p4?: { x?: number | null, y?: number | null } | null } | null, page?: number | null } | null, TaxGrossAmount?: { value?: string | null, polygon?: { p1?: { x?: number | null, y?: number | null } | null, p2?: { x?: number | null, y?: number | null } | null, p3?: { x?: number | null, y?: number | null } | null, p4?: { x?: number | null, y?: number | null } | null } | null, page?: number | null } | null, TaxPercentage?: { value?: string | null, polygon?: { p1?: { x?: number | null, y?: number | null } | null, p2?: { x?: number | null, y?: number | null } | null, p3?: { x?: number | null, y?: number | null } | null, p4?: { x?: number | null, y?: number | null } | null } | null, page?: number | null } | null }[] | null"
+          },
+          {
+            "key": "payments",
+            "optional": true,
+            "type": "{ PaymentMethod?: { value?: string | null, polygon?: { p1?: { x?: number | null, y?: number | null } | null, p2?: { x?: number | null, y?: number | null } | null, p3?: { x?: number | null, y?: number | null } | null, p4?: { x?: number | null, y?: number | null } | null } | null, page?: number | null } | null, PaymentCardNumber?: { value?: string | null, polygon?: { p1?: { x?: number | null, y?: number | null } | null, p2?: { x?: number | null, y?: number | null } | null, p3?: { x?: number | null, y?: number | null } | null, p4?: { x?: number | null, y?: number | null } | null } | null, page?: number | null } | null }[] | null"
+          },
+          {
+            "key": "performanceOption",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "fileHash",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "version",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "numberOfPages",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "fullText",
+            "optional": true,
+            "type": "string[][] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "eagledoc.api.tasks.delete",
+      "shortPath": "tasks.delete",
+      "description": "Delete a document processing task and its saved results.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "taskId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "subBusinessRef",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "subBusinessId",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "messageCode",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "ok",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "eagledoc.api.tasks.get",
+      "shortPath": "tasks.get",
+      "description": "Read the state and results of a submitted document processing task.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "taskId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "subBusinessRef",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "subBusinessId",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "createdTime",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "finishedTime",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "numberOfFiles",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "numberOfPages",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "result",
+            "optional": true,
+            "type": "any | null"
+          },
+          {
+            "key": "results",
+            "optional": true,
+            "type": "any[] | null"
+          },
+          {
+            "key": "queryParams",
+            "optional": true,
+            "type": "{} | null"
+          },
+          {
+            "key": "messages",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null",
+            "description": "Eagle Doc task ID. Supply this value as taskId to poll or delete the task."
+          }
+        ]
+      }
+    },
+    {
+      "path": "eagledoc.api.tasks.startDocuments",
+      "shortPath": "tasks.startDocuments",
+      "description": "Start an extraction task for a batch of documents. Each submitted page can count against the subscription quota.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "privacy",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "docType",
+            "optional": true,
+            "type": "BankStatement | TravelTicket | Passport | BusinessCard | EmployeeIDCard | StudentIDCard | DrivingLicense | BirthCertificate | DeliverySheet | Resume"
+          },
+          {
+            "key": "configId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "subBusinessRef",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "subBusinessId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "file",
+            "optional": false,
+            "type": "(string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string } | custom)[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "createdTime",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "finishedTime",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "numberOfFiles",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "numberOfPages",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "result",
+            "optional": true,
+            "type": "any | null"
+          },
+          {
+            "key": "results",
+            "optional": true,
+            "type": "any[] | null"
+          },
+          {
+            "key": "queryParams",
+            "optional": true,
+            "type": "{} | null"
+          },
+          {
+            "key": "messages",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null",
+            "description": "Eagle Doc task ID. Supply this value as taskId to poll or delete the task."
+          }
+        ]
+      }
+    },
+    {
+      "path": "eagledoc.api.tasks.startFinance",
+      "shortPath": "tasks.startFinance",
+      "description": "Start a receipt or invoice extraction task. Each submitted page can count against the subscription quota.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "privacy",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "polygon",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "fullText",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "docType",
+            "optional": true,
+            "type": "Invoice | Receipt"
+          },
+          {
+            "key": "subBusinessRef",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "subBusinessId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "file",
+            "optional": false,
+            "type": "(string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string } | custom)[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "createdTime",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "finishedTime",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "numberOfFiles",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "numberOfPages",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "result",
+            "optional": true,
+            "type": "any | null"
+          },
+          {
+            "key": "results",
+            "optional": true,
+            "type": "any[] | null"
+          },
+          {
+            "key": "queryParams",
+            "optional": true,
+            "type": "{} | null"
+          },
+          {
+            "key": "messages",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null",
+            "description": "Eagle Doc task ID. Supply this value as taskId to poll or delete the task."
+          }
+        ]
+      }
+    },
+    {
+      "path": "eagledoc.api.usage.getCurrent",
+      "shortPath": "usage.getCurrent",
+      "description": "Read quota and billed overage for the current subscription month.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "currentMonth",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "contractQuota",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "quotaUsed",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "overUsageAllowed",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "hardLimit",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "overUsage",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "pricePerPageOverUsage",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "overUsageCost",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "eagledoc.api.usage.listMonths",
+      "shortPath": "usage.listMonths",
+      "description": "Read usage and contract quota for past billing months.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ quotaUsed?: number | null, quotaDate?: string | null, additionalInfo?: { PricePerPageOverUsage?: number | null, ContractQuota?: number | null } | null }[]"
+      }
+    },
+    {
+      "path": "eagledoc.api.usage.listRequests",
+      "shortPath": "usage.listRequests",
+      "description": "Read the per-request page usage log in reverse time order.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ pages?: number | null, time?: string | null, timeRequested?: string | null }[]"
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}

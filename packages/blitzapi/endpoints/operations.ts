@@ -2,6 +2,10 @@ import type { CorsairEndpoint } from 'corsair/core';
 import { logEventFromContext } from 'corsair/core';
 import { sendBlitzApi } from '../client';
 import type { BlitzApiContext } from '../index';
+import {
+	refuseOnManagedPricing,
+	withoutAccountUsage,
+} from '../managed-pricing';
 import { errorEchoInput, inputFieldsAt } from './error-echo-input';
 import {
 	blitzapiInputFields,
@@ -86,6 +90,8 @@ export function createBlitzApiOperation<Id extends BlitzApiOperationId>(
 	BlitzApiOperationOutputs[Id]
 > {
 	return async (ctx, args) => {
+		const managed = ctx.options.authType === 'managed_pricing';
+		refuseOnManagedPricing(id, managed);
 		const operation = blitzapiOperationFor(id);
 		const parsed = getBlitzApiInputSchema(id).safeParse(args ?? {});
 		if (!parsed.success) {
@@ -117,6 +123,7 @@ export function createBlitzApiOperation<Id extends BlitzApiOperationId>(
 			errorEchoInput(args, operation.input),
 			operation.retryOnServerError ?? false,
 			write,
+			managed,
 		);
 		// Feedback BlitzAPI answered with a 2xx has landed: an answer of another
 		// shape comes back as `{ status, raw }` (credentials already dropped)
@@ -158,6 +165,10 @@ export function createBlitzApiOperation<Id extends BlitzApiOperationId>(
 				{ operationId: id },
 				'completed',
 			);
-		return result.data as BlitzApiOperationOutputs[Id];
+		// Under managed pricing the call ran on Corsair's account, whose record
+		// balance isn't the caller's to see.
+		return (
+			managed ? withoutAccountUsage(result.data) : result.data
+		) as BlitzApiOperationOutputs[Id];
 	};
 }

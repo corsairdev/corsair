@@ -10,7 +10,7 @@ export const createTags: ZohoBiginEndpoints['createTags'] = async (
 	const { module, tags } = input;
 	const response = await makeZohoBiginRequest<
 		ZohoBiginEndpointOutputs['createTags']
-	>('settings/tags', ctx.key, {
+	>('settings/tags', ctx, {
 		method: 'POST',
 		query: { module },
 		body: { tags },
@@ -32,7 +32,7 @@ export const addTagsToRecords: ZohoBiginEndpoints['addTagsToRecords'] = async (
 	const { module, recordId, tags, overWrite } = input;
 	const response = await makeZohoBiginRequest<
 		ZohoBiginEndpointOutputs['addTagsToRecords']
-	>(`${module}/${recordId}/actions/add_tags`, ctx.key, {
+	>(`${module}/${recordId}/actions/add_tags`, ctx, {
 		method: 'POST',
 		query: {
 			tag_names: tags.map(({ name }) => name).join(','),
@@ -54,7 +54,7 @@ export const delinkRelatedRecords: ZohoBiginEndpoints['delinkRelatedRecords'] =
 		const { module, recordId, relatedList, relatedRecordId } = input;
 		const response = await makeZohoBiginRequest<
 			ZohoBiginEndpointOutputs['delinkRelatedRecords']
-		>(`${module}/${recordId}/${relatedList}/${relatedRecordId}`, ctx.key, {
+		>(`${module}/${recordId}/${relatedList}/${relatedRecordId}`, ctx, {
 			method: 'DELETE',
 		});
 

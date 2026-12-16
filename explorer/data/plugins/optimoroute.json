@@ -1,0 +1,289 @@
+{
+  "id": "optimoroute",
+  "displayName": "OptimoRoute",
+  "description": "Reconcile OptimoRoute orders, schedules, dispatch status and driver events.",
+  "npmPackageName": "@corsair-dev/optimoroute",
+  "authTypes": ["api_key"],
+  "counts": {
+    "api": 6,
+    "webhooks": 0,
+    "db": 0
+  },
+  "category": "projects",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature"]
+    }
+  ],
+  "api": [
+    {
+      "path": "optimoroute.api.dispatch.get",
+      "shortPath": "dispatch.get",
+      "description": "Check dispatch status for live routes or a date.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "date",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "includeRouteChanges",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true"
+          },
+          {
+            "key": "date",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "live",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "routes",
+            "optional": false,
+            "type": "{ state: string, sentAtUtc?: string | null, scheduledForUtc?: string | null, changes?: { totalCnt: number, addedCnt: number, modifiedCnt: number, removedCnt: number } | null }"
+          },
+          {
+            "key": "notifications",
+            "optional": true,
+            "type": "{ state: string, sentAtUtc?: string | null, scheduledForUtc?: string | null, changes?: { totalCnt: number, addedCnt: number, modifiedCnt: number, removedCnt: number } | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "optimoroute.api.events.list",
+      "shortPath": "events.list",
+      "description": "Read up to 500 driver events. Pass the returned tag as after_tag.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "after_tag",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true"
+          },
+          {
+            "key": "events",
+            "optional": false,
+            "type": "{ id?: string | null, event: string, unixTimestamp: number, utcTime: string, localTime: string, plannedStartTime?: { unixTimestamp: number, utcTime: string, localTime: string } | null, position?: { timestamp: number, latitude: number, longitude: number, distanceToLocation?: number | null, accuracy?: number | null, speed?: number | null, heading?: number | null } | null, orderNo?: string | null, orderId?: string | null, driverSerial?: string | null, driverExternalId?: string | null }[]"
+          },
+          {
+            "key": "tag",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "remainingEvents",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "optimoroute.api.orders.getSchedule",
+      "shortPath": "orders.getSchedule",
+      "description": "Check whether an order has been scheduled by ID or order number.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "inline",
+        "type": "{ id: string } | { orderNo: string }"
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true"
+          },
+          {
+            "key": "orderScheduled",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "scheduleInformation",
+            "optional": true,
+            "type": "{ liveEstimate?: { arrivalTimeDt: string | null, startTimeDt: string | null } | null, driverSerial: string, driverExternalId?: string | null, vehicleRegistration?: string | null, stopNumber: number, scheduledAt: string, scheduledAtDt?: string | null, arrivalTimeDt?: string | null, travelTime?: number | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "optimoroute.api.orders.search",
+      "shortPath": "orders.search",
+      "description": "Search orders by reference or date range and continue with after_tag.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "orders",
+            "optional": true,
+            "type": "({ id: string } | { orderNo: string })[]"
+          },
+          {
+            "key": "dateRange",
+            "optional": true,
+            "type": "{ from: string, to: string }"
+          },
+          {
+            "key": "orderStatus",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "includeOrderData",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "includeScheduleInformation",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "after_tag",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true"
+          },
+          {
+            "key": "orders",
+            "optional": false,
+            "type": "{ id: string, scheduleInformation?: { liveEstimate?: { arrivalTimeDt: string | null, startTimeDt: string | null } | null, driverSerial: string, driverExternalId?: string | null, vehicleRegistration?: string | null, stopNumber: number, scheduledAt: string, scheduledAtDt?: string | null, arrivalTimeDt?: string | null, travelTime?: number | null } | null, data?: { orderNo?: string | null, date?: string | null, type?: string | null, duration?: number | null, priority?: string | null, id?: string | null, notes?: string | null, email?: string | null, phone?: string | null, customField1?: string | null, customField2?: string | null, customField3?: string | null, customField4?: string | null, customField5?: string | null, notificationPreference?: string | null, load1?: number | null, load2?: number | null, load3?: number | null, load4?: number | null, location?: { locationNo?: string | null, locationName?: string | null, address?: string | null, latitude?: number | null, longitude?: number | null, notes?: string | null, valid?: boolean | null, checkInTime?: number | null } | null, skills?: string[] | null, vehicleFeatures?: string[] | null, allowedWeekdays?: string[] | null } | null }[]"
+          },
+          {
+            "key": "after_tag",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "optimoroute.api.planning.get",
+      "shortPath": "planning.get",
+      "description": "Check progress for an existing planning job.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "planningId",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "N | R | C | F | E"
+          },
+          {
+            "key": "percentageComplete",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "optimoroute.api.routes.list",
+      "shortPath": "routes.list",
+      "description": "List route stops and scheduled times for a date.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "date",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "driverSerial",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "driverExternalId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "vehicleRegistration",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true"
+          },
+          {
+            "key": "routes",
+            "optional": false,
+            "type": "{ driverSerial?: string | null, driverExternalId?: string | null, vehicleRegistration?: string | null, duration?: number | null, distance?: number | null, locked?: boolean | null, stops: { stopNumber: number, orderNo?: string | null, id?: string | null, scheduledAt?: string | null, scheduledAtDt?: string | null, arrivalTimeDt?: string | null, distance?: number | null, travelTime?: number | null }[] }[]"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}

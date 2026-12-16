@@ -1,0 +1,136 @@
+{
+  "id": "fairing",
+  "displayName": "Fairing",
+  "description": "Read Fairing survey questions and responses and publish attribution source options.",
+  "npmPackageName": "@corsair-dev/fairing",
+  "authTypes": ["api_key", "oauth_2"],
+  "counts": {
+    "api": 3,
+    "webhooks": 0,
+    "db": 0
+  },
+  "docsUrl": "https://docs.fairing.co/reference/api",
+  "category": "marketing",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature"]
+    },
+    {
+      "authType": "oauth_2",
+      "integrationFields": ["client_id", "client_secret", "redirect_url"],
+      "accountFields": [
+        "access_token",
+        "refresh_token",
+        "expires_at",
+        "scope",
+        "webhook_signature"
+      ]
+    }
+  ],
+  "api": [
+    {
+      "path": "fairing.api.questions.list",
+      "shortPath": "questions.list",
+      "description": "List questions in the Question Stream. Enable include_targeting to return the configured geographic, product, and surface targeting.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "include_targeting",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ data?: { allow_other?: boolean | null, customer_type?: string | null, frequency_type?: string | null, id?: number | null, inserted_at?: string | null, other_placeholder?: string | null, prompt?: string | null, published_at?: string | null, randomize_responses?: boolean | null, responses?: { clarification_question?: any | null, id?: any | null, value?: any | null }[] | null, submit_text?: string | null, type?: string | null, updated_at?: string | null, targeting?: { surfaces?: any[] | null, geo_targeting?: { option?: any | null, targets?: any | null } | null, product_targeting?: { option?: any | null, product_ids?: any | null } | null } | null }[] | null } | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "fairing.api.responses.list",
+      "shortPath": "responses.list",
+      "description": "List survey responses with cursor pagination. Use inserted or updated timestamps for incremental sync. Pass the last response ID as starting_after to continue.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "starting_after",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "ending_before",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "inserted_at_min",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "inserted_at_max",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "updated_at_min",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "updated_at_max",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "inserted_at_desc | inserted_at_asc | updated_at_desc | updated_at_asc"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "question_id",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ data?: { available_responses?: any | null, clarification_question?: boolean | null, coupon_amount?: any | null, coupon_code?: any | null, coupon_type?: any | null, customer_id?: string | null, customer_order_count?: number | null, id?: string | null, inserted_at?: string | null, landing_page_path?: any | null, order_currency_code?: string | null, order_id?: string | null, order_number?: string | null, order_platform?: string | null, order_source?: string | null, order_total?: string | number | null, order_total_usd?: string | number | null, other?: boolean | null, other_response?: any | null, question?: string | null, question_id?: number | null, question_type?: string | null, referring_question?: any | null, referring_question_id?: any | null, referring_question_response?: any | null, referring_question_response_id?: any | null, referring_site?: string | null, response?: string | null, response_id?: number | null, response_position?: number | null, response_provided_at?: string | null, submit_delta?: number | null, updated_at?: string | null, utm_campaign?: any | null, utm_content?: any | null, utm_medium?: any | null, utm_source?: any | null, utm_term?: any | null }[] | null, next?: string | null, prev?: string | null } | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "fairing.api.sources.createMany",
+      "shortPath": "sources.createMany",
+      "description": "Publish up to 100 creator and media names as choices on attribution questions. Requires approved contributor access and Advanced Attribution. The response separates accepted sources from rejected rows.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ sources: { name: string, channel: Podcast | YouTube | Instagram | TikTok | Facebook, channel_source_id?: string }[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ created?: { name?: string | null, channel?: string | null, channel_source_id?: string | null }[] | null, rejected?: { source?: { channel?: string | null, channel_source_id?: string | null } | null, errors?: { name?: any[] | null } | null }[] | null, summary?: { created?: number | null, rejected?: number | null } | null } | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}

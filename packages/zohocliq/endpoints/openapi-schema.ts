@@ -575,6 +575,8 @@ export type ZohoCliqInputField = {
 	join?: string;
 	/** A path value that may hold slashes (a file path): each segment is encoded on its own. */
 	slashes?: boolean;
+	/** A time filter ZohoCliq reads as epoch milliseconds: an ISO 8601 value is converted before sending. */
+	epochMs?: boolean;
 };
 
 const fieldCache = new Map<string, readonly ZohoCliqInputField[]>();
@@ -607,6 +609,7 @@ export function zohocliqInputFields(id: string): readonly ZohoCliqInputField[] {
 				? { join: record['x-corsair-join'] }
 				: {}),
 			...(record['x-corsair-slashes'] === true ? { slashes: true } : {}),
+			...(record['x-corsair-epoch-ms'] === true ? { epochMs: true } : {}),
 		};
 	});
 	fieldCache.set(id, fields);

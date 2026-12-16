@@ -1,0 +1,68 @@
+displayName: "Apiframe"
+description: "Generate images, videos and music with Apiframe v2."
+category: design
+docsUrl: https://apiframe.ai/docs
+recommendedAuth: api_key
+domain: apiframe.ai
+overviewNote: |
+  Set an Apiframe v2 API key from your dashboard. Generation jobs consume credits and return a job ID. Poll jobs.get until the result is ready. Failed generation jobs refund the reserved credits.
+
+  For a self-hosted webhook receiver, store a unique webhook_routing_id on the tenant and add it to the callback URL query as routing_id. Store the API key on the same tenant. Apiframe's published protocol derives the signing key from the API key. Add the indicated query value to processWebhook. The Hub needs provider verifier support to deliver these events.
+examples:
+  read:
+    path: jobs.list
+    title: List recent jobs
+    args: {"limit": 20}
+  write:
+    path: images.generate
+    title: Generate an image
+    args: {"body": {"prompt": "A mountain landscape at dawn", "model": "nano-banana"}}
+exampleWebhook:
+  path: jobs.completed
+apiExamples:
+  account.get:
+    args: {}
+  models.list:
+    args: {}
+  jobs.list:
+    args: {"limit": 20}
+  jobs.download:
+    args: {"id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890", "resultPath": ["images", 0]}
+  jobs.get:
+    args: {"id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890"}
+  images.generate:
+    args: {"body": {"prompt": "A mountain landscape at dawn", "model": "nano-banana"}}
+  images.upscale:
+    args: {"body": {"model": "clarity-upscale", "clarityUpscaleParams": {"image": "https://example.com/media/mountain-lake.png"}}}
+  images.edit:
+    args: {"body": {"model": "flux-fill-pro", "fluxFillParams": {"image": "https://example.com/media/mountain-lake.png", "prompt": "A mountain landscape at dawn", "mode": "inpaint", "mask": "https://example.com/media/mountain-mask.png"}}}
+  images.removeBackground:
+    args: {"body": {"model": "bria-bg-remove", "briaBgRemoveParams": {"image": "https://example.com/media/mountain-lake.png"}}}
+  videos.generate:
+    args: {"body": {"prompt": "A mountain landscape at dawn", "model": "kling-2.1"}}
+  videos.edit:
+    args: {"body": {"prompt": "A mountain landscape at dawn", "model": "wan-2.7-videoedit", "wan27VideoeditParams": {"video": "https://example.com/media/mountain-lake.mp4"}}}
+  music.generate:
+    args: {"body": {"prompt": "A mountain landscape at dawn", "model": "suno"}}
+  music.runSunoAction:
+    args: {"body": {"action": "extend", "parentJobId": "a1b2c3d4-e5f6-7890-abcd-ef1234567890"}}
+  music.runUdioAction:
+    args: {"body": {"action": "extend", "parentJobId": "a1b2c3d4-e5f6-7890-abcd-ef1234567890"}}
+  music.generateLyrics:
+    args: {"body": {"prompt": "A mountain landscape at dawn"}}
+  music.importAudio:
+    args: {"body": {"audioUrl": "https://example.com/media/lake-theme.mp3"}}
+  uploads.create:
+    args: {"file": {"url": "https://example.com/media/mountain-lake.png"}}
+  loras.train:
+    args: {"name": "Mountain landscape", "subjectKind": "object", "images": [{"url": "https://example.com/photos/subject-1.jpg"}, {"url": "https://example.com/photos/subject-2.jpg"}, {"url": "https://example.com/photos/subject-3.jpg"}, {"url": "https://example.com/photos/subject-4.jpg"}, {"url": "https://example.com/photos/subject-5.jpg"}, {"url": "https://example.com/photos/subject-6.jpg"}, {"url": "https://example.com/photos/subject-7.jpg"}, {"url": "https://example.com/photos/subject-8.jpg"}, {"url": "https://example.com/photos/subject-9.jpg"}, {"url": "https://example.com/photos/subject-10.jpg"}, {"url": "https://example.com/photos/subject-11.jpg"}, {"url": "https://example.com/photos/subject-12.jpg"}, {"url": "https://example.com/photos/subject-13.jpg"}, {"url": "https://example.com/photos/subject-14.jpg"}, {"url": "https://example.com/photos/subject-15.jpg"}]}
+  loras.list:
+    args: {"limit": 20}
+  loras.get:
+    args: {"id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890"}
+  loras.delete:
+    args: {"id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890"}
+  assets.create:
+    args: {"body": {"url": "https://example.com/media/mountain-lake.png", "type": "image"}}
+  assets.get:
+    args: {"assetId": "a1b2c3d4-e5f6-7890-abcd-ef1234567890"}

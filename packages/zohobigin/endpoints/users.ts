@@ -11,7 +11,7 @@ export const getUsers: ZohoBiginEndpoints['getUsers'] = async (
 ) => {
 	return await makeZohoBiginRequest<ZohoBiginEndpointOutputs['getUsers']>(
 		'users',
-		ctx.key,
+		ctx,
 		{
 			method: 'GET',
 			query: input,
@@ -26,7 +26,7 @@ export const getUser: ZohoBiginEndpoints['getUser'] = async (
 	const { id } = input;
 	return await makeZohoBiginRequest<ZohoBiginEndpointOutputs['getUser']>(
 		`users/${id}`,
-		ctx.key,
+		ctx,
 		{
 			method: 'GET',
 		},
@@ -40,7 +40,7 @@ export const updateUser: ZohoBiginEndpoints['updateUser'] = async (
 	const { id, data } = input;
 	return await makeZohoBiginRequest<ZohoBiginEndpointOutputs['updateUser']>(
 		`users/${id}`,
-		ctx.key,
+		ctx,
 		{
 			method: 'PUT',
 			body: { users: [{ ...data, id }] },
@@ -54,7 +54,7 @@ export const updateUsers: ZohoBiginEndpoints['updateUsers'] = async (
 ) => {
 	return await makeZohoBiginRequest<ZohoBiginEndpointOutputs['updateUsers']>(
 		'users',
-		ctx.key,
+		ctx,
 		{
 			method: 'PUT',
 			body: input,
@@ -65,7 +65,7 @@ export const updateUsers: ZohoBiginEndpoints['updateUsers'] = async (
 export const getRoles: ZohoBiginEndpoints['getRoles'] = async (ctx) => {
 	return await makeZohoBiginRequest<ZohoBiginEndpointOutputs['getRoles']>(
 		'settings/roles',
-		ctx.key,
+		ctx,
 		{
 			method: 'GET',
 		},
@@ -75,7 +75,7 @@ export const getRoles: ZohoBiginEndpoints['getRoles'] = async (ctx) => {
 export const getProfiles: ZohoBiginEndpoints['getProfiles'] = async (ctx) => {
 	return await makeZohoBiginRequest<ZohoBiginEndpointOutputs['getProfiles']>(
 		'settings/profiles',
-		ctx.key,
+		ctx,
 		{
 			method: 'GET',
 		},
@@ -87,7 +87,7 @@ export const getOrganization: ZohoBiginEndpoints['getOrganization'] = async (
 ) => {
 	return await makeZohoBiginRequest<
 		ZohoBiginEndpointOutputs['getOrganization']
-	>('org', ctx.key, {
+	>('org', ctx, {
 		method: 'GET',
 	});
 };
@@ -96,7 +96,7 @@ export const uploadOrganizationPhoto: ZohoBiginEndpoints['uploadOrganizationPhot
 	async (ctx, input: ZohoBiginEndpointInputs['uploadOrganizationPhoto']) => {
 		return await makeZohoBiginRequest<
 			ZohoBiginEndpointOutputs['uploadOrganizationPhoto']
-		>('org/photo', ctx.key, {
+		>('org/photo', ctx, {
 			method: 'POST',
 			formData: { file: input.file },
 		});

@@ -1,0 +1,258 @@
+{
+  "id": "recruitcrm",
+  "displayName": "Recruit CRM",
+  "description": "Find open positions, create candidate records and submit job applications through Recruit CRM.",
+  "npmPackageName": "@corsair-dev/recruitcrm",
+  "authTypes": ["api_key"],
+  "counts": {
+    "api": 4,
+    "webhooks": 0,
+    "db": 0
+  },
+  "category": "hr",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature"]
+    }
+  ],
+  "api": [
+    {
+      "path": "recruitcrm.api.candidates.apply",
+      "shortPath": "candidates.apply",
+      "description": "Move a candidate into the Applied stage for a job. This can trigger recruiting workflows.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "candidate_slug",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "job_slug",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "updated_by",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "candidate_slug",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "job_slug",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "{ status_id: string | number, label: string }"
+          },
+          {
+            "key": "stage_date",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "visibility",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "recruitcrm.api.candidates.create",
+      "shortPath": "candidates.create",
+      "description": "Create a candidate from an authorized submission. Retain the returned slug to apply.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "first_name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "last_name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "email",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "contact_number",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "specialization",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "work_ex_year",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "source",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "skill",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "slug",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "recruitcrm.api.jobs.list",
+      "shortPath": "jobs.list",
+      "description": "List jobs including archived and closed positions.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "current_page",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "per_page",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "from",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "to",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string | number, slug: string, name: string, company_slug?: string | null, job_code?: string | null, job_status?: { id: string | number, label: string } | null, number_of_openings?: number | null, minimum_experience?: number | null, maximum_experience?: number | null, city?: string | null, country?: string | null, job_description_text?: string | null, created_on?: string | null, updated_on?: string | null }[]"
+          },
+          {
+            "key": "nextPage",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "recruitcrm.api.jobs.search",
+      "shortPath": "jobs.search",
+      "description": "Search by status ID and optional company name. Use 0 for closed jobs and 1 for open jobs.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "job_status",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "company_name",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "current_page",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "per_page",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "from",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "to",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string | number, slug: string, name: string, company_slug?: string | null, job_code?: string | null, job_status?: { id: string | number, label: string } | null, number_of_openings?: number | null, minimum_experience?: number | null, maximum_experience?: number | null, city?: string | null, country?: string | null, job_description_text?: string | null, created_on?: string | null, updated_on?: string | null }[]"
+          },
+          {
+            "key": "nextPage",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}

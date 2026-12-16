@@ -1,0 +1,189 @@
+---
+title: "Kapso API: Calls"
+sidebarTitle: "Calls"
+description: "Kapso API reference for Calls: 2 `kapso.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Kapso API reference](/plugins/kapso/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`calls.list`
+
+List calls.
+
+**Risk:** `read`
+
+```ts
+await corsair.kapso.api.calls.list({ phone_number_id: 'example', limit: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `phone_number_id` | `string` | Yes | — |
+| `call_id` | `string` | No | — |
+| `direction` | `user_initiated \| business_initiated \| inbound \| outbound` | No | — |
+| `status` | `initiated \| ringing \| answered \| completed \| failed` | No | — |
+| `since` | `string` | No | — |
+| `until` | `string` | No | — |
+| `limit` | `number` | No | — |
+| `before` | `string` | No | — |
+| `after` | `string` | No | — |
+| `fields` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `paging` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  call_id?: string | null,
+  direction?: string | null,
+  status?: string | null,
+  duration_seconds?: number | null,
+  started_at?: string | null,
+  ended_at?: string | null,
+  session_started_at?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  user_wa_id?: string | null,
+  business_scoped_user_id?: string | null,
+  parent_business_scoped_user_id?: string | null,
+  username?: string | null,
+  whatsapp_contact_id?: string | null,
+  whatsapp_conversation_id?: string | null,
+  project_id: string,
+  whatsapp_config_id: string,
+  config_display_name?: string | null,
+  config_display_phone_number?: string | null,
+  phone_number_id: string,
+  whatsapp_contact?: {
+    id: string,
+    wa_id?: string | null,
+    profile_name?: string | null,
+    display_name?: string | null
+  } | null,
+  whatsapp_conversation?: {
+    id: string,
+    phone_number?: string | null,
+    status?: string | null,
+    last_active_at?: string | null
+  } | null
+}[]
+```
+</Accordion>
+
+<Accordion title="paging full type">
+
+```text
+{
+  cursors?: {
+    before?: string | null,
+    after?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## performCallAction
+
+`calls.performCallAction`
+
+Perform a call action. Enable recording or transcription on connect or accept with a purpose and announcement_language.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.kapso.api.calls.performCallAction({
+	phone_number_id: 'example',
+	body: { messaging_product: 'whatsapp', action: 'reject', call_id: 'wacid.123' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `phone_number_id` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  messaging_product: whatsapp,
+  to?: string,
+  call_id?: string,
+  action: connect | pre_accept | accept | reject | terminate,
+  session?: {
+    sdp_type: offer | answer,
+    sdp: string
+  },
+  biz_opaque_callback_data?: string,
+  recording?: {
+    purpose: string,
+    announcement_language: string,
+    status: ENABLED
+  } | {
+    purpose?: string,
+    announcement_language?: string,
+    status: DISABLED
+  },
+  transcription?: {
+    purpose: string,
+    announcement_language: string,
+    status: ENABLED
+  } | {
+    purpose?: string,
+    announcement_language?: string,
+    status: DISABLED
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `messaging_product` | `whatsapp` | Yes | — |
+| `success` | `boolean \| null` | No | — |
+| `calls` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="calls full type">
+
+```text
+{
+  id: string
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

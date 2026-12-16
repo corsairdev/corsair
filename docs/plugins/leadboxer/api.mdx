@@ -1,0 +1,245 @@
+---
+title: "LeadBoxer API reference"
+sidebarTitle: "API"
+description: "API reference for the LeadBoxer plugin in Corsair: every `leadboxer.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Companies
+
+### byDomain
+
+`companies.byDomain`
+
+Look up a bare domain for 10 credits per call.
+
+**Risk:** `read`
+
+```ts
+await corsair.leadboxer.api.companies.byDomain({ domain: 'example.com', datasetId: 'a1d90dccc04df83f26553dc753ed41f2' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string` | Yes | — |
+| `datasetId` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizationName` | `string \| null` | No | — |
+| `organizationType` | `string \| null` | No | — |
+| `organizationStatus` | `string \| null` | No | — |
+| `organizationDomain` | `string` | Yes | — |
+| `organizationDomainAliases` | `string[] \| null` | No | — |
+| `organizationIndustryCode` | `string \| null` | No | — |
+| `organizationIndustryGroup` | `string \| null` | No | — |
+| `organizationIndustryName` | `string \| null` | No | — |
+| `organizationEmployeeCountRangeCode` | `string \| null` | No | — |
+| `organizationEmployeeCountRangeName` | `string \| null` | No | — |
+| `organizationSource` | `string \| null` | No | — |
+| `organizationReportDate` | `string \| null` | No | — |
+| `organizationDescription` | `string \| null` | No | — |
+| `organizationDescriptionShort` | `string \| null` | No | — |
+| `organizationSpecialties` | `string[] \| null` | No | — |
+| `organizationAddress` | `object \| null` | No | — |
+| `organizationSocialLinks` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="organizationAddress full type">
+
+```text
+{
+  organizationStreetName?: string | null,
+  organizationCity?: string | null,
+  organizationState?: string | null,
+  organizationPostalCode?: string | null,
+  organizationCountry?: string | null,
+  organizationCountryCode?: string | null,
+  organizationPhone?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="organizationSocialLinks full type">
+
+```text
+{
+  organizationLinkedinUrl?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### byIp
+
+`companies.byIp`
+
+Look up an IPv4 or IPv6 address for up to 20 credits.
+
+**Risk:** `read`
+
+```ts
+await corsair.leadboxer.api.companies.byIp({ ip: '2001:db8::1', datasetId: 'a1d90dccc04df83f26553dc753ed41f2' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ip` | `string \| string` | Yes | — |
+| `datasetId` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ipRange` | `string \| null` | No | — |
+| `ipCountryCode` | `string \| null` | No | — |
+| `ipCountryName` | `string \| null` | No | — |
+| `ipSubContinent` | `string \| null` | No | — |
+| `ipRegionName` | `string \| null` | No | — |
+| `ipCity` | `string \| null` | No | — |
+| `ipLatitude` | `string \| null` | No | — |
+| `ipLongitude` | `string \| null` | No | — |
+| `ipTimezone` | `string \| null` | No | — |
+| `ipIsp` | `string \| null` | No | — |
+| `ipOrganization` | `string \| null` | No | — |
+| `ipDomain` | `string \| null` | No | — |
+| `ipUsageType` | `string \| null` | No | — |
+| `searchIp` | `string` | Yes | — |
+| `searchResponseTimeMs` | `number \| null` | No | — |
+
+
+
+---
+
+## Contacts
+
+### byEmail
+
+`contacts.byEmail`
+
+Get a professional profile for 50 credits per match. Unmatched addresses return HTTP 404 at no charge.
+
+**Risk:** `read`
+
+```ts
+await corsair.leadboxer.api.contacts.byEmail({
+	email: 'jane.doe@example.com',
+	firstName: 'Jane',
+	lastName: 'Doe',
+	companyDomain: 'example.com',
+	companyName: 'Example',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | Yes | — |
+| `firstName` | `string` | No | — |
+| `lastName` | `string` | No | — |
+| `companyName` | `string` | No | — |
+| `companyDomain` | `string` | No | — |
+| `datasetId` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | Yes | — |
+| `fullName` | `string \| null` | No | — |
+| `headline` | `string \| null` | No | — |
+| `linkedinUrl` | `string \| null` | No | — |
+| `seniority` | `string \| null` | No | — |
+| `jobFunction` | `string \| null` | No | — |
+| `location` | `string \| null` | No | — |
+| `languages` | `object[] \| null` | No | — |
+| `experience` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="languages full type">
+
+```text
+{
+  name?: string | null,
+  proficiency?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="experience full type">
+
+```text
+{
+  title?: string | null,
+  companyName?: string | null,
+  startYear?: number | null,
+  endYear?: number | null,
+  current?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Datasets
+
+### list
+
+`datasets.list`
+
+List all datasets for this account, oldest first, without spending credits.
+
+**Risk:** `read`
+
+```ts
+await corsair.leadboxer.api.datasets.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  datasetId: string,
+  name?: string | null,
+  createdAt?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

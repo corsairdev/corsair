@@ -35,6 +35,7 @@ const COLUMNS: { title: string; links: { label: string; href: string }[] }[] = [
 		title: 'Resources',
 		links: [
 			{ label: 'Blog', href: '/blog' },
+			{ label: 'MCP gateway', href: '/mcp-gateway' },
 			{ label: 'Compare', href: '/compare' },
 			{ label: 'Use cases', href: '/use-cases' },
 			{ label: 'Built with Corsair', href: '/built-with' },
@@ -52,6 +53,7 @@ const COLUMNS: { title: string; links: { label: string; href: string }[] }[] = [
 	{
 		title: 'Company',
 		links: [
+			{ label: 'Partners', href: '/partners' },
 			{ label: 'Brand', href: '/brand' },
 			{ label: 'Security', href: '/security' },
 			{ label: 'Privacy', href: '/privacy-policy' },
@@ -92,7 +94,9 @@ export function SiteFooter() {
 				</nav>
 			</div>
 			<div className="wrap footer-base">
-				<span>© {new Date().getFullYear()} Corsair</span>
+				<span>
+					© {new Date().getFullYear()} Corsair, operated by Demeter AI, Inc.
+				</span>
 				<span>Apache 2.0 SDK</span>
 			</div>
 		</footer>

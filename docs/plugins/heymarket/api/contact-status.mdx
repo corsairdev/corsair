@@ -1,0 +1,131 @@
+---
+title: "Heymarket API: Contact Status"
+sidebarTitle: "Contact Status"
+description: "Heymarket API reference for Contact Status: 2 `heymarket.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Heymarket API reference](/plugins/heymarket/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`contactStatus.get`
+
+Get the status of a given contact to see if they are unsubscribed and/or blocked.
+
+**Risk:** `read`
+
+```ts
+await corsair.heymarket.api.contactStatus.get({
+	body: { phone: '14155551234' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  id?: number,
+  phone?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `phone` | `string \| null` | No | — |
+| `unsubscribed` | `boolean \| null` | No | — |
+| `unsubscribed_contact` | `boolean \| null` | No | — |
+| `unsubscribed_admin` | `boolean \| null` | No | — |
+| `blocked` | `boolean \| null` | No | — |
+| `inbox_opt_outs` | `object[] \| null` | No | — |
+| `global_opt_out` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="inbox_opt_outs full type">
+
+```text
+{
+  inbox_id?: number | null,
+  set_from_contact?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`contactStatus.update`
+
+Set the status for a contact.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.heymarket.api.contactStatus.update({
+	body: { phone: '14155551234', status: 'unsubscribed' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  id?: number,
+  phone?: string,
+  status?: active | blocked | unblocked | subscribed | unsubscribed,
+  inbox_ids?: number[],
+  user_id?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `string \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+string | {
+  applied_scope?: string | null
+} | {
+  ok: true,
+  status: number,
+  body?: JsonValue,
+  warning?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

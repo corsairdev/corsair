@@ -1,0 +1,1147 @@
+{
+  "id": "dixa",
+  "displayName": "Dixa",
+  "description": "Manage Dixa teams and agents and check queue coverage.",
+  "npmPackageName": "@corsair-dev/dixa",
+  "authTypes": ["api_key"],
+  "counts": {
+    "api": 23,
+    "webhooks": 11,
+    "db": 0
+  },
+  "category": "support",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature"]
+    }
+  ],
+  "api": [
+    {
+      "path": "dixa.api.agents.create",
+      "shortPath": "agents.create",
+      "description": "Create an agent with access to the organization.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "displayName",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "firstName",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "lastName",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "email",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, displayName: string, createdAt: string, roles?: string[] | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "dixa.api.agents.downgrade",
+      "shortPath": "agents.downgrade",
+      "description": "Downgrade an agent or admin to an end user.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "agentId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "204"
+          }
+        ]
+      }
+    },
+    {
+      "path": "dixa.api.agents.get",
+      "shortPath": "agents.get",
+      "description": "Read an agent profile without contact details.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "agentId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, displayName: string, createdAt: string, roles?: string[] | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "dixa.api.agents.list",
+      "shortPath": "agents.list",
+      "description": "List agents and their roles by page.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "pageLimit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "pageKey",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, displayName: string, createdAt: string, roles?: string[] | null }[]"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ next?: string | null, previous?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "dixa.api.agents.presence",
+      "shortPath": "agents.presence",
+      "description": "Check one agent’s current connection and active channels.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "agentId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ userId: string, requestTime: string, lastSeen?: string | null, presenceStatus?: string | null, connectionStatus: string, activeChannels?: string[] | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "dixa.api.agents.teams",
+      "shortPath": "agents.teams",
+      "description": "Find the teams an agent belongs to.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "agentId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "dixa.api.agents.update",
+      "shortPath": "agents.update",
+      "description": "Change the name of an agent or admin.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "displayName",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "firstName",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "lastName",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "agentId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, displayName: string, createdAt: string, roles?: string[] | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "dixa.api.hours.list",
+      "shortPath": "hours.list",
+      "description": "List the organization’s business hours schedules.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ schedules?: { id: string, name: string }[] | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "dixa.api.hours.status",
+      "shortPath": "hours.status",
+      "description": "Check whether support is open now or at a specified timestamp.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "scheduleId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "timestamp",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ isOpen: boolean, timestamp: string, opensAt?: string | null, closesAt?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "dixa.api.queues.addMembers",
+      "shortPath": "queues.addMembers",
+      "description": "Add agents to a queue and inspect individual outcomes.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "queueId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "agentIds",
+            "optional": false,
+            "type": "string[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "({ data: string } | { error: { id: string, _type: string, type?: string } })[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "dixa.api.queues.create",
+      "shortPath": "queues.create",
+      "description": "Create a non-default queue.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "request",
+            "optional": false,
+            "type": "{ name: string, callFunctionality: boolean, isDefault: false, isDoNotOfferEnabled: boolean }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, name: string, isDefault: boolean, organizationId: string, slaCalculationMethod: string, offeringAlgorithm?: string | null, memberListType?: string | null, priority?: number | null, offerTimeout?: number | null, isRestricted?: boolean | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "dixa.api.queues.get",
+      "shortPath": "queues.get",
+      "description": "Read a queue’s routing settings.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "queueId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, name: string, isDefault: boolean, organizationId: string, slaCalculationMethod: string, offeringAlgorithm?: string | null, memberListType?: string | null, priority?: number | null, offerTimeout?: number | null, isRestricted?: boolean | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "dixa.api.queues.list",
+      "shortPath": "queues.list",
+      "description": "List support queues and routing priorities.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, name: string, isDefault: boolean, organizationId: string, slaCalculationMethod: string, offeringAlgorithm?: string | null, memberListType?: string | null, priority?: number | null, offerTimeout?: number | null, isRestricted?: boolean | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "dixa.api.queues.members",
+      "shortPath": "queues.members",
+      "description": "List agents assigned to a queue with their priorities.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "queueId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ agentId: string, priority?: number | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "dixa.api.queues.removeMembers",
+      "shortPath": "queues.removeMembers",
+      "description": "Remove agents from a queue.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "queueId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "agentIds",
+            "optional": false,
+            "type": "string[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "204"
+          }
+        ]
+      }
+    },
+    {
+      "path": "dixa.api.teams.addAgents",
+      "shortPath": "teams.addAgents",
+      "description": "Add agents to a team.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "teamId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "agentIds",
+            "optional": false,
+            "type": "string[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "200"
+          }
+        ]
+      }
+    },
+    {
+      "path": "dixa.api.teams.create",
+      "shortPath": "teams.create",
+      "description": "Create a team.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, name: string }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "dixa.api.teams.delete",
+      "shortPath": "teams.delete",
+      "description": "Delete a team.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "teamId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "204"
+          }
+        ]
+      }
+    },
+    {
+      "path": "dixa.api.teams.get",
+      "shortPath": "teams.get",
+      "description": "Look up a team by ID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "teamId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, name: string }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "dixa.api.teams.list",
+      "shortPath": "teams.list",
+      "description": "List all support teams.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, name: string }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "dixa.api.teams.members",
+      "shortPath": "teams.members",
+      "description": "List agents and administrators on the team.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "teamId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, name?: string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "dixa.api.teams.presence",
+      "shortPath": "teams.presence",
+      "description": "Check team availability and active channels by page.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "teamId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "pageLimit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "pageKey",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ userId: string, requestTime: string, lastSeen?: string | null, presenceStatus?: string | null, connectionStatus: string, activeChannels?: string[] | null }[]"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ next?: string | null, previous?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "dixa.api.teams.removeAgents",
+      "shortPath": "teams.removeAgents",
+      "description": "Remove agents from a team.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "teamId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "agentIds",
+            "optional": false,
+            "type": "string[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "204"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [
+    {
+      "path": "dixa.webhooks.conversation.abandoned",
+      "shortPath": "conversation.abandoned",
+      "description": "A conversation closed without an agent.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "event_fqn",
+            "optional": false,
+            "type": "CONVERSATION_ABANDONED"
+          },
+          {
+            "key": "event_version",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "event_timestamp",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "organization",
+            "optional": false,
+            "type": "{ id: string }"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ conversation: { csid: number | string | string, queue?: { id: string } | null, assignee?: { id: string } | null } }"
+          }
+        ]
+      },
+      "responseType": "{ event_id: string, event_fqn: CONVERSATION_ABANDONED, event_version: string, event_timestamp: string, organization: { id: string }, data: { conversation: { csid: number | string | string, queue?: { id: string } | null, assignee?: { id: string } | null } } }",
+      "usageExample": "dixa({\n    webhookHooks: {\n        conversation: {\n            abandoned: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "dixa.webhooks.conversation.assigned",
+      "shortPath": "conversation.assigned",
+      "description": "A conversation was assigned to an agent.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "event_fqn",
+            "optional": false,
+            "type": "CONVERSATION_ASSIGNED"
+          },
+          {
+            "key": "event_version",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "event_timestamp",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "organization",
+            "optional": false,
+            "type": "{ id: string }"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ conversation: { csid: number | string | string, queue?: { id: string } | null, assignee?: { id: string } | null } }"
+          }
+        ]
+      },
+      "responseType": "{ event_id: string, event_fqn: CONVERSATION_ASSIGNED, event_version: string, event_timestamp: string, organization: { id: string }, data: { conversation: { csid: number | string | string, queue?: { id: string } | null, assignee?: { id: string } | null } } }",
+      "usageExample": "dixa({\n    webhookHooks: {\n        conversation: {\n            assigned: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "dixa.webhooks.conversation.closed",
+      "shortPath": "conversation.closed",
+      "description": "A conversation was closed.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "event_fqn",
+            "optional": false,
+            "type": "CONVERSATION_CLOSED"
+          },
+          {
+            "key": "event_version",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "event_timestamp",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "organization",
+            "optional": false,
+            "type": "{ id: string }"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ conversation: { csid: number | string | string, queue?: { id: string } | null, assignee?: { id: string } | null } }"
+          }
+        ]
+      },
+      "responseType": "{ event_id: string, event_fqn: CONVERSATION_CLOSED, event_version: string, event_timestamp: string, organization: { id: string }, data: { conversation: { csid: number | string | string, queue?: { id: string } | null, assignee?: { id: string } | null } } }",
+      "usageExample": "dixa({\n    webhookHooks: {\n        conversation: {\n            closed: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "dixa.webhooks.conversation.created",
+      "shortPath": "conversation.created",
+      "description": "A conversation was created.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "event_fqn",
+            "optional": false,
+            "type": "CONVERSATION_CREATED"
+          },
+          {
+            "key": "event_version",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "event_timestamp",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "organization",
+            "optional": false,
+            "type": "{ id: string }"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ conversation: { csid: number | string | string, queue?: { id: string } | null, assignee?: { id: string } | null } }"
+          }
+        ]
+      },
+      "responseType": "{ event_id: string, event_fqn: CONVERSATION_CREATED, event_version: string, event_timestamp: string, organization: { id: string }, data: { conversation: { csid: number | string | string, queue?: { id: string } | null, assignee?: { id: string } | null } } }",
+      "usageExample": "dixa({\n    webhookHooks: {\n        conversation: {\n            created: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "dixa.webhooks.conversation.enqueued",
+      "shortPath": "conversation.enqueued",
+      "description": "A conversation entered a queue.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "event_fqn",
+            "optional": false,
+            "type": "CONVERSATION_ENQUEUED"
+          },
+          {
+            "key": "event_version",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "event_timestamp",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "organization",
+            "optional": false,
+            "type": "{ id: string }"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ conversation: { csid: number | string | string, queue?: { id: string } | null, assignee?: { id: string } | null } }"
+          }
+        ]
+      },
+      "responseType": "{ event_id: string, event_fqn: CONVERSATION_ENQUEUED, event_version: string, event_timestamp: string, organization: { id: string }, data: { conversation: { csid: number | string | string, queue?: { id: string } | null, assignee?: { id: string } | null } } }",
+      "usageExample": "dixa({\n    webhookHooks: {\n        conversation: {\n            enqueued: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "dixa.webhooks.conversation.messageAdded",
+      "shortPath": "conversation.messageAdded",
+      "description": "A conversation received a message.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "event_fqn",
+            "optional": false,
+            "type": "CONVERSATION_MESSAGE_ADDED"
+          },
+          {
+            "key": "event_version",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "event_timestamp",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "organization",
+            "optional": false,
+            "type": "{ id: string }"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ conversation: { csid: number | string | string, queue?: { id: string } | null, assignee?: { id: string } | null } }"
+          }
+        ]
+      },
+      "responseType": "{ event_id: string, event_fqn: CONVERSATION_MESSAGE_ADDED, event_version: string, event_timestamp: string, organization: { id: string }, data: { conversation: { csid: number | string | string, queue?: { id: string } | null, assignee?: { id: string } | null } } }",
+      "usageExample": "dixa({\n    webhookHooks: {\n        conversation: {\n            messageAdded: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "dixa.webhooks.conversation.noteAdded",
+      "shortPath": "conversation.noteAdded",
+      "description": "A conversation received an internal note.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "event_fqn",
+            "optional": false,
+            "type": "CONVERSATION_NOTE_ADDED"
+          },
+          {
+            "key": "event_version",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "event_timestamp",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "organization",
+            "optional": false,
+            "type": "{ id: string }"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ conversation: { csid: number | string | string, queue?: { id: string } | null, assignee?: { id: string } | null } }"
+          }
+        ]
+      },
+      "responseType": "{ event_id: string, event_fqn: CONVERSATION_NOTE_ADDED, event_version: string, event_timestamp: string, organization: { id: string }, data: { conversation: { csid: number | string | string, queue?: { id: string } | null, assignee?: { id: string } | null } } }",
+      "usageExample": "dixa({\n    webhookHooks: {\n        conversation: {\n            noteAdded: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "dixa.webhooks.conversation.open",
+      "shortPath": "conversation.open",
+      "description": "A conversation was reopened.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "event_fqn",
+            "optional": false,
+            "type": "CONVERSATION_OPEN"
+          },
+          {
+            "key": "event_version",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "event_timestamp",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "organization",
+            "optional": false,
+            "type": "{ id: string }"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ conversation: { csid: number | string | string, queue?: { id: string } | null, assignee?: { id: string } | null } }"
+          }
+        ]
+      },
+      "responseType": "{ event_id: string, event_fqn: CONVERSATION_OPEN, event_version: string, event_timestamp: string, organization: { id: string }, data: { conversation: { csid: number | string | string, queue?: { id: string } | null, assignee?: { id: string } | null } } }",
+      "usageExample": "dixa({\n    webhookHooks: {\n        conversation: {\n            open: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "dixa.webhooks.conversation.pending",
+      "shortPath": "conversation.pending",
+      "description": "A conversation was put on hold.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "event_fqn",
+            "optional": false,
+            "type": "CONVERSATION_PENDING"
+          },
+          {
+            "key": "event_version",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "event_timestamp",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "organization",
+            "optional": false,
+            "type": "{ id: string }"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ conversation: { csid: number | string | string, queue?: { id: string } | null, assignee?: { id: string } | null } }"
+          }
+        ]
+      },
+      "responseType": "{ event_id: string, event_fqn: CONVERSATION_PENDING, event_version: string, event_timestamp: string, organization: { id: string }, data: { conversation: { csid: number | string | string, queue?: { id: string } | null, assignee?: { id: string } | null } } }",
+      "usageExample": "dixa({\n    webhookHooks: {\n        conversation: {\n            pending: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "dixa.webhooks.conversation.pendingExpired",
+      "shortPath": "conversation.pendingExpired",
+      "description": "A conversation reached its follow-up time.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "event_fqn",
+            "optional": false,
+            "type": "CONVERSATION_PENDING_EXPIRED"
+          },
+          {
+            "key": "event_version",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "event_timestamp",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "organization",
+            "optional": false,
+            "type": "{ id: string }"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ conversation: { csid: number | string | string, queue?: { id: string } | null, assignee?: { id: string } | null } }"
+          }
+        ]
+      },
+      "responseType": "{ event_id: string, event_fqn: CONVERSATION_PENDING_EXPIRED, event_version: string, event_timestamp: string, organization: { id: string }, data: { conversation: { csid: number | string | string, queue?: { id: string } | null, assignee?: { id: string } | null } } }",
+      "usageExample": "dixa({\n    webhookHooks: {\n        conversation: {\n            pendingExpired: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "dixa.webhooks.conversation.unassigned",
+      "shortPath": "conversation.unassigned",
+      "description": "A conversation was unassigned from an agent.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "event_fqn",
+            "optional": false,
+            "type": "CONVERSATION_UNASSIGNED"
+          },
+          {
+            "key": "event_version",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "event_timestamp",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "organization",
+            "optional": false,
+            "type": "{ id: string }"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ conversation: { csid: number | string | string, queue?: { id: string } | null, assignee?: { id: string } | null }, agent: { id: string } }"
+          }
+        ]
+      },
+      "responseType": "{ event_id: string, event_fqn: CONVERSATION_UNASSIGNED, event_version: string, event_timestamp: string, organization: { id: string }, data: { conversation: { csid: number | string | string, queue?: { id: string } | null, assignee?: { id: string } | null }, agent: { id: string } } }",
+      "usageExample": "dixa({\n    webhookHooks: {\n        conversation: {\n            unassigned: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    }
+  ],
+  "db": []
+}

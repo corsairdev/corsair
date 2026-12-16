@@ -1,0 +1,2771 @@
+---
+title: "Livestorm API reference"
+sidebarTitle: "API"
+description: "API reference for the Livestorm plugin in Corsair: every `livestorm.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Events
+
+### addTag
+
+`events.addTag`
+
+Assign a tag to an event. If the tag does not exist, it will be created.
+
+**Risk:** `write`
+
+```ts
+await corsair.livestorm.api.events.addTag({
+	id: '030ed9d5-73d8-4dcb-a059-ece61da0ecd6',
+	data: {
+		type: 'tags',
+		attributes: { title: 'customer-demo' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Event ID |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  type: string,
+  attributes?: {
+    title: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  attributes?: {
+    title?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### create
+
+`events.create`
+
+Create a new event or duplicate an existing one.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.livestorm.api.events.create({
+	data: {
+		type: 'events',
+		attributes: { title: 'Example product demo' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  type: string,
+  attributes?: {
+    copy_from_event_id?: string,
+    owner_id?: string,
+    title?: string,
+    slug?: string,
+    everyone_can_speak?: boolean,
+    detailed_registration_page_enabled?: boolean,
+    light_registration_page_enabled?: boolean,
+    description?: string,
+    recording_enabled?: boolean,
+    recording_public?: boolean,
+    show_in_company_page?: boolean,
+    chat_enabled?: boolean,
+    questions_enabled?: boolean,
+    polls_enabled?: boolean
+  },
+  relationships?: {
+    sessions?: {
+      type?: string,
+      attributes?: {
+        estimated_started_at?: string,
+        timezone?: string
+      }
+    }[] | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  attributes?: {
+    title?: string | null | null,
+    slug?: string | null | null,
+    status?: string | null | null,
+    detailed_registration_page_enabled?: boolean | null | null,
+    light_registration_page_enabled?: boolean | null | null,
+    recording_enabled?: boolean | null | null,
+    recording_public?: boolean | null | null,
+    show_in_company_page?: boolean | null | null,
+    chat_enabled?: boolean | null | null,
+    questions_enabled?: boolean | null | null,
+    polls_enabled?: boolean | null | null,
+    registration_link?: string | null | null,
+    estimated_duration?: number | null | null,
+    registration_page_enabled?: boolean | null,
+    everyone_can_speak?: boolean | null,
+    description?: string | null | null,
+    language?: string | null | null,
+    published_at?: number | null | null,
+    created_at?: number | null | null,
+    updated_at?: number | null | null,
+    owner?: {
+    } | null,
+    sessions_count?: number | null | null,
+    fields?: {
+      id?: string | null,
+      type?: string | null,
+      order?: number | null,
+      required?: boolean | null
+    }[] | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### createSession
+
+`events.createSession`
+
+Create a new session for an event.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.livestorm.api.events.createSession({
+	id: '030ed9d5-73d8-4dcb-a059-ece61da0ecd6',
+	data: {
+		type: 'sessions',
+		attributes: { estimated_started_at: '2027-01-11 10:30:00', timezone: 'America/New_York', name: 'Example session' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Event ID |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  type: string,
+  attributes?: {
+    estimated_started_at?: string | null,
+    timezone?: string | null,
+    name?: string | null
+  },
+  relationships?: {
+    people?: {
+      data?: {
+        type?: string,
+        id?: string,
+        role?: string
+      }
+    }[] | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  attributes?: {
+    event_type_id?: string | null | null,
+    status?: string | null,
+    timezone?: string | null,
+    name?: string | null,
+    room_link?: string | null,
+    attendees_count?: number | null,
+    duration?: number | null | null,
+    estimated_started_at?: number | null,
+    started_at?: number | null | null,
+    ended_at?: number | null | null,
+    canceled_at?: number | null | null,
+    created_at?: number | null,
+    updated_at?: number | null,
+    registrants_count?: number | null | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### delete
+
+`events.delete`
+
+Delete a single event.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.livestorm.api.events.delete({ id: '030ed9d5-73d8-4dcb-a059-ece61da0ecd6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Event ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Livestorm accepted the call; it answered with no body. |
+
+
+
+---
+
+### get
+
+`events.get`
+
+Retrieve a single event.
+
+**Risk:** `read`
+
+```ts
+await corsair.livestorm.api.events.get({ id: '030ed9d5-73d8-4dcb-a059-ece61da0ecd6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Event ID |
+| `include` | `tags[]` | No | Include Related Data |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  attributes?: {
+    title?: string | null | null,
+    slug?: string | null | null,
+    status?: string | null | null,
+    detailed_registration_page_enabled?: boolean | null | null,
+    light_registration_page_enabled?: boolean | null | null,
+    recording_enabled?: boolean | null | null,
+    recording_public?: boolean | null | null,
+    show_in_company_page?: boolean | null | null,
+    chat_enabled?: boolean | null | null,
+    questions_enabled?: boolean | null | null,
+    polls_enabled?: boolean | null | null,
+    registration_link?: string | null | null,
+    estimated_duration?: number | null | null,
+    registration_page_enabled?: boolean | null,
+    everyone_can_speak?: boolean | null,
+    description?: string | null | null,
+    language?: string | null | null,
+    published_at?: number | null | null,
+    created_at?: number | null | null,
+    updated_at?: number | null | null,
+    owner?: {
+    } | null,
+    sessions_count?: number | null | null,
+    fields?: {
+      id?: string | null,
+      type?: string | null,
+      order?: number | null,
+      required?: boolean | null
+    }[] | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getPerson
+
+`events.getPerson`
+
+Get the details of someone who engaged with an event (who either registered or attended a session of this event).
+
+**Risk:** `read`
+
+```ts
+await corsair.livestorm.api.events.getPerson({ event_id: '030ed9d5-73d8-4dcb-a059-ece61da0ecd6', id: '030ed9d5-73d8-4dcb-a059-ece61da0ecd6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_id` | `string` | Yes | Event ID |
+| `id` | `string` | Yes | People ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  attributes?: {
+    role?: string | null,
+    created_at?: number | null | null,
+    updated_at?: number | null | null,
+    timezone?: string | null | null,
+    first_name?: string | null | null,
+    last_name?: string | null | null,
+    email?: string | null | null,
+    avatar_link?: string | null | null,
+    registrant_detail?: {
+    } | null | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`events.list`
+
+List the events of your workspace.
+
+**Risk:** `read`
+
+```ts
+await corsair.livestorm.api.events.list({ 'page[number]': '1', 'page[size]': '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page[number]` | `string` | No | Page index to be returned |
+| `page[size]` | `string` | No | Number of record to be returned by page |
+| `filter[title]` | `string` | No | Filter Events by title |
+| `filter[everyone_can_speak]` | `string` | No | Filter Events by everyone_can_speak |
+| `filter[scheduling_status]` | `string` | No | Filter Events by scheduling_status (live, upcoming, on_demand, ended, not_started, draft, cancelled, not_scheduled) |
+| `filter[created_since]` | `string` | No | Filter Events which ‘created_at’ attribute starts from the given date (expressed as a Unix timestamp or an ISO 8601 date). |
+| `filter[created_until]` | `string` | No | Filter Events which ‘created_at’ attribute ends with the given date (expressed as a Unix timestamp or an ISO 8601 date). |
+| `filter[updated_since]` | `string` | No | Filter Events which ‘updated_at’ attribute starts from the given date (expressed as a Unix timestamp or an ISO 8601 date). |
+| `filter[updated_until]` | `string` | No | Filter Events which ‘updated_at’ attribute ends with the given date (expressed as a Unix timestamp or an ISO 8601 date). |
+| `filter[tag]` | `string` | No | Filter Events by tag title (case-insensitive, comma-separated for multiple tags) |
+| `include` | `(sessions \| tags)[]` | No | Include Related Data |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Data |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  attributes?: {
+    title?: string | null | null,
+    slug?: string | null | null,
+    status?: string | null | null,
+    detailed_registration_page_enabled?: boolean | null | null,
+    light_registration_page_enabled?: boolean | null | null,
+    recording_enabled?: boolean | null | null,
+    recording_public?: boolean | null | null,
+    show_in_company_page?: boolean | null | null,
+    chat_enabled?: boolean | null | null,
+    questions_enabled?: boolean | null | null,
+    polls_enabled?: boolean | null | null,
+    registration_link?: string | null | null,
+    estimated_duration?: number | null | null,
+    registration_page_enabled?: boolean | null,
+    everyone_can_speak?: boolean | null,
+    description?: string | null | null,
+    language?: string | null | null,
+    published_at?: number | null | null,
+    created_at?: number | null | null,
+    updated_at?: number | null | null,
+    owner?: {
+    } | null,
+    sessions_count?: number | null | null,
+    fields?: {
+      id?: string | null,
+      type?: string | null,
+      order?: number | null,
+      required?: boolean | null
+    }[] | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  current_page?: number | null,
+  previous_page?: number | null,
+  next_page?: number | null,
+  record_count?: number | null,
+  page_count?: number | null,
+  items_per_page?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listPeople
+
+`events.listPeople`
+
+List all the people linked to all the sessions of an event.
+
+**Risk:** `read`
+
+```ts
+await corsair.livestorm.api.events.listPeople({ id: '030ed9d5-73d8-4dcb-a059-ece61da0ecd6', 'page[number]': '1', 'page[size]': '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Event ID |
+| `page[number]` | `string` | No | Page index to be returned |
+| `page[size]` | `string` | No | Number of record to be returned by page |
+| `filter[role]` | `string` | No | Filter People by role : 'participant', 'team_member' |
+| `filter[email]` | `string` | No | Filter People by their email (exact match) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Data |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  attributes?: {
+    role?: string | null,
+    created_at?: number | null | null,
+    updated_at?: number | null | null,
+    timezone?: string | null | null,
+    first_name?: string | null | null,
+    last_name?: string | null | null,
+    email?: string | null | null,
+    avatar_link?: string | null | null,
+    registrant_detail?: {
+    } | null | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  current_page?: number | null,
+  previous_page?: number | null,
+  next_page?: number | null,
+  record_count?: number | null,
+  page_count?: number | null,
+  items_per_page?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listSessions
+
+`events.listSessions`
+
+List all the sessions of an event.
+
+**Risk:** `read`
+
+```ts
+await corsair.livestorm.api.events.listSessions({ id: '030ed9d5-73d8-4dcb-a059-ece61da0ecd6', 'page[number]': '1', 'page[size]': '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Event ID |
+| `page[number]` | `string` | No | Page index to be returned |
+| `page[size]` | `string` | No | Number of record to be returned by page |
+| `filter[status]` | `string` | No | Filter Sessions by status : 'upcoming', 'live', 'on_demand', 'past', 'past_not_started', 'canceled', 'draft' |
+| `filter[date_from]` | `string` | No | Filter Sessions which ‘estimated_started_at’ attribute starts from the given date (expressed as a Unix timestamp or an ISO 8601 date). |
+| `filter[date_to]` | `string` | No | Filter Sessions which ‘estimated_started_at’ attribute ends with the given date (expressed as a Unix timestamp or an ISO 8601 date). |
+| `filter[created_since]` | `string` | No | Filter Sessions which ‘created_at’ attribute starts from the given date (expressed as a Unix timestamp or an ISO 8601 date). |
+| `filter[created_until]` | `string` | No | Filter Sessions which ‘created_at’ attribute ends with the given date (expressed as a Unix timestamp or an ISO 8601 date). |
+| `filter[updated_since]` | `string` | No | Filter Sessions which ‘updated_at’ attribute starts from the given date (expressed as a Unix timestamp or an ISO 8601 date). |
+| `filter[updated_until]` | `string` | No | Filter Sessions which ‘updated_at’ attribute ends with the given date (expressed as a Unix timestamp or an ISO 8601 date). |
+| `filter[include_breakout_rooms]` | `string` | No | Filter Sessions depending upon if they are breakout room sessions or not |
+| `include` | `(event \| people)[]` | No | Include Related Data |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Data |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  attributes?: {
+    event_type_id?: string | null | null,
+    status?: string | null,
+    timezone?: string | null,
+    name?: string | null,
+    room_link?: string | null,
+    attendees_count?: number | null,
+    duration?: number | null | null,
+    estimated_started_at?: number | null,
+    started_at?: number | null | null,
+    ended_at?: number | null | null,
+    canceled_at?: number | null | null,
+    created_at?: number | null,
+    updated_at?: number | null,
+    registrants_count?: number | null | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  current_page?: number | null,
+  previous_page?: number | null,
+  next_page?: number | null,
+  record_count?: number | null,
+  page_count?: number | null,
+  items_per_page?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### removeTag
+
+`events.removeTag`
+
+Remove a tag from an event. The tag itself is not deleted.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.livestorm.api.events.removeTag({
+	id: '030ed9d5-73d8-4dcb-a059-ece61da0ecd6',
+	data: {
+		type: 'tags',
+		attributes: { title: 'customer-demo' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Event ID |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  type: string,
+  attributes?: {
+    title: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Livestorm accepted the call; it answered with no body. |
+
+
+
+---
+
+### replace
+
+`events.replace`
+
+Update an event with its full list of attributes.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.livestorm.api.events.replace({
+	id: '030ed9d5-73d8-4dcb-a059-ece61da0ecd6',
+	data: {
+		type: 'events',
+		attributes: { title: 'Example product demo' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Event ID |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  type: string,
+  attributes?: {
+    owner_id?: string,
+    title?: string,
+    slug?: string,
+    status?: string,
+    everyone_can_speak?: boolean,
+    detailed_registration_page_enabled?: boolean,
+    light_registration_page_enabled?: boolean,
+    description?: string,
+    recording_enabled?: boolean,
+    recording_public?: boolean,
+    show_in_company_page?: boolean,
+    chat_enabled?: boolean,
+    questions_enabled?: boolean,
+    polls_enabled?: boolean
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  attributes?: {
+    title?: string | null | null,
+    slug?: string | null | null,
+    status?: string | null | null,
+    detailed_registration_page_enabled?: boolean | null | null,
+    light_registration_page_enabled?: boolean | null | null,
+    recording_enabled?: boolean | null | null,
+    recording_public?: boolean | null | null,
+    show_in_company_page?: boolean | null | null,
+    chat_enabled?: boolean | null | null,
+    questions_enabled?: boolean | null | null,
+    polls_enabled?: boolean | null | null,
+    registration_link?: string | null | null,
+    estimated_duration?: number | null | null,
+    registration_page_enabled?: boolean | null,
+    everyone_can_speak?: boolean | null,
+    description?: string | null | null,
+    language?: string | null | null,
+    published_at?: number | null | null,
+    created_at?: number | null | null,
+    updated_at?: number | null | null,
+    owner?: {
+    } | null,
+    sessions_count?: number | null | null,
+    fields?: {
+      id?: string | null,
+      type?: string | null,
+      order?: number | null,
+      required?: boolean | null
+    }[] | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### update
+
+`events.update`
+
+Partially update an event with some of its attributes.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.livestorm.api.events.update({
+	id: '030ed9d5-73d8-4dcb-a059-ece61da0ecd6',
+	data: {
+		type: 'events',
+		attributes: { title: 'Updated demo' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Event ID |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  type: string,
+  attributes?: {
+    owner_id?: string,
+    title?: string,
+    slug?: string,
+    status?: string,
+    everyone_can_speak?: boolean,
+    detailed_registration_page_enabled?: boolean,
+    light_registration_page_enabled?: boolean,
+    description?: string,
+    recording_enabled?: boolean,
+    recording_public?: boolean,
+    show_in_company_page?: boolean,
+    chat_enabled?: boolean,
+    questions_enabled?: boolean,
+    polls_enabled?: boolean
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  attributes?: {
+    title?: string | null | null,
+    slug?: string | null | null,
+    status?: string | null | null,
+    detailed_registration_page_enabled?: boolean | null | null,
+    light_registration_page_enabled?: boolean | null | null,
+    recording_enabled?: boolean | null | null,
+    recording_public?: boolean | null | null,
+    show_in_company_page?: boolean | null | null,
+    chat_enabled?: boolean | null | null,
+    questions_enabled?: boolean | null | null,
+    polls_enabled?: boolean | null | null,
+    registration_link?: string | null | null,
+    estimated_duration?: number | null | null,
+    registration_page_enabled?: boolean | null,
+    everyone_can_speak?: boolean | null,
+    description?: string | null | null,
+    language?: string | null | null,
+    published_at?: number | null | null,
+    created_at?: number | null | null,
+    updated_at?: number | null | null,
+    owner?: {
+    } | null,
+    sessions_count?: number | null | null,
+    fields?: {
+      id?: string | null,
+      type?: string | null,
+      order?: number | null,
+      required?: boolean | null
+    }[] | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Identity
+
+### getOrganization
+
+`identity.getOrganization`
+
+Get the currently connected workspace organization.
+
+**Risk:** `read`
+
+```ts
+await corsair.livestorm.api.identity.getOrganization({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  attributes?: {
+    name?: string | null | null,
+    slug?: string | null | null,
+    parent_id?: string | null | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### ping
+
+`identity.ping`
+
+Test whether your API token or OAuth2 access token works.
+
+**Risk:** `read`
+
+```ts
+await corsair.livestorm.api.identity.ping({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Livestorm accepted the call; it answered with no body. |
+
+
+
+---
+
+## Jobs
+
+### get
+
+`jobs.get`
+
+Retrieve job's status.
+
+**Risk:** `read`
+
+```ts
+await corsair.livestorm.api.jobs.get({ id: '030ed9d5-73d8-4dcb-a059-ece61da0ecd6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Job ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  attributes?: {
+    status?: string | null,
+    total_items?: number | null,
+    total_processed_items?: number | null,
+    total_failed?: number | null,
+    total_succeeded?: number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listTasks
+
+`jobs.listTasks`
+
+List all the tasks of a job.
+
+**Risk:** `read`
+
+```ts
+await corsair.livestorm.api.jobs.listTasks({ id: '030ed9d5-73d8-4dcb-a059-ece61da0ecd6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Job ID |
+| `page[number]` | `string` | No | Page index to be returned |
+| `page[size]` | `string` | No | Number of record to be returned by page |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Data |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  attributes?: {
+    status?: string | null,
+    errors?: {
+      first_name?: string | null,
+      code?: string | null,
+      message?: string | null
+    }[] | null | null,
+    data?: {
+      fields?: {
+        id?: string | null,
+        type?: string | null,
+        email?: string | null
+      }[] | null
+    } | null
+  } | null,
+  status?: string | null,
+  errors?: {
+    first_name?: string | null,
+    code?: string | null,
+    message?: string | null
+  }[] | null | null,
+  data?: {
+    fields?: {
+      id?: string | null,
+      type?: string | null,
+      email?: string | null
+    }[] | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  current_page?: number | null,
+  previous_page?: number | null,
+  next_page?: number | null,
+  record_count?: number | null,
+  page_count?: number | null,
+  items_per_page?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## People
+
+### get
+
+`people.get`
+
+Retrieve someone's details.
+
+**Risk:** `read`
+
+```ts
+await corsair.livestorm.api.people.get({ id: '030ed9d5-73d8-4dcb-a059-ece61da0ecd6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | People ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  attributes?: {
+    role?: string | null,
+    created_at?: number | null | null,
+    updated_at?: number | null | null,
+    timezone?: string | null | null,
+    first_name?: string | null | null,
+    last_name?: string | null | null,
+    email?: string | null | null,
+    avatar_link?: string | null | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`people.list`
+
+List all the people belonging to your workspace, who engaged with one of your event sessions at some point, including your team members.
+
+**Risk:** `read`
+
+```ts
+await corsair.livestorm.api.people.list({ 'page[number]': '1', 'page[size]': '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page[number]` | `string` | No | Page index to be returned |
+| `page[size]` | `string` | No | Number of record to be returned by page |
+| `filter[role]` | `string` | No | Filter People by role : 'participant', 'team_member' |
+| `filter[email]` | `string` | No | Filter People by their email (exact match) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Data |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  attributes?: {
+    role?: string | null,
+    created_at?: number | null | null,
+    updated_at?: number | null | null,
+    timezone?: string | null | null,
+    first_name?: string | null | null,
+    last_name?: string | null | null,
+    email?: string | null | null,
+    avatar_link?: string | null | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  current_page?: number | null,
+  previous_page?: number | null,
+  next_page?: number | null,
+  record_count?: number | null,
+  page_count?: number | null,
+  items_per_page?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listAttributes
+
+`people.listAttributes`
+
+List the people_attributes of your workspace.
+
+**Risk:** `read`
+
+```ts
+await corsair.livestorm.api.people.listAttributes({ 'page[number]': '1', 'page[size]': '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page[number]` | `string` | No | Page index to be returned |
+| `page[size]` | `string` | No | Number of record to be returned by page |
+| `sort` | `string` | No | Sortable Fields: (-)slug, name, placeholder, created_at, updated_at |
+| `filter[builtin]` | `string` | No | Filter PeopleAttributes by builtin |
+| `filter[description]` | `string` | No | Filter PeopleAttributes by description |
+| `filter[name]` | `string` | No | Filter PeopleAttributes by name |
+| `filter[placeholder]` | `string` | No | Filter PeopleAttributes by placeholder |
+| `filter[slug]` | `string` | No | Filter PeopleAttributes by slug |
+| `filter[type]` | `string` | No | Filter PeopleAttributes by type (text, email, avatar, url, consent, unique_select, multiple_select) |
+| `filter[user_id]` | `string` | No | Filter PeopleAttributes by user_id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Data |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  attributes?: {
+    slug?: string | null | null,
+    type?: string | null | null,
+    builtin?: boolean | null | null,
+    name?: string | null | null,
+    placeholder?: string | null | null,
+    description?: string | null | null,
+    user_id?: string | null | null,
+    options?: {
+      label?: string | null,
+      value?: string | null,
+      position?: number | null
+    }[] | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  current_page?: number | null,
+  previous_page?: number | null,
+  next_page?: number | null,
+  record_count?: number | null,
+  page_count?: number | null,
+  items_per_page?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Sessions
+
+### delete
+
+`sessions.delete`
+
+Delete a single session.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.livestorm.api.sessions.delete({ id: '030ed9d5-73d8-4dcb-a059-ece61da0ecd6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Session ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Livestorm accepted the call; it answered with no body. |
+
+
+
+---
+
+### get
+
+`sessions.get`
+
+Retrieve a single session.
+
+**Risk:** `read`
+
+```ts
+await corsair.livestorm.api.sessions.get({ id: '030ed9d5-73d8-4dcb-a059-ece61da0ecd6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Session ID |
+| `include` | `(event \| people \| chat_messages \| questions \| recordings)[]` | No | Include Related Data |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  attributes?: {
+    event_type_id?: string | null | null,
+    status?: string | null,
+    timezone?: string | null,
+    name?: string | null,
+    room_link?: string | null,
+    attendees_count?: number | null,
+    duration?: number | null | null,
+    estimated_started_at?: number | null,
+    started_at?: number | null | null,
+    ended_at?: number | null | null,
+    canceled_at?: number | null | null,
+    created_at?: number | null,
+    updated_at?: number | null,
+    registrants_count?: number | null | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getPerson
+
+`sessions.getPerson`
+
+Get the details of someone who engaged with a session (who either registered or attended the session).
+
+**Risk:** `read`
+
+```ts
+await corsair.livestorm.api.sessions.getPerson({ session_id: '030ed9d5-73d8-4dcb-a059-ece61da0ecd6', id: '030ed9d5-73d8-4dcb-a059-ece61da0ecd6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `session_id` | `string` | Yes | Session ID |
+| `id` | `string` | Yes | People ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  attributes?: {
+    role?: string | null,
+    created_at?: number | null | null,
+    updated_at?: number | null | null,
+    timezone?: string | null | null,
+    first_name?: string | null | null,
+    last_name?: string | null | null,
+    email?: string | null | null,
+    avatar_link?: string | null | null,
+    registrant_detail?: {
+    } | null | null,
+    messages_count?: number | null,
+    questions_count?: number | null,
+    votes_count?: number | null,
+    up_votes_count?: number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`sessions.list`
+
+List all your event sessions.
+
+**Risk:** `read`
+
+```ts
+await corsair.livestorm.api.sessions.list({ 'page[number]': '1', 'page[size]': '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page[number]` | `string` | No | Page index to be returned |
+| `page[size]` | `string` | No | Number of record to be returned by page |
+| `filter[status]` | `string` | No | Filter Sessions by status : 'upcoming', 'live', 'on_demand', 'past', 'past_not_started', 'canceled', 'draft' |
+| `filter[date_from]` | `string` | No | Filter Sessions which ‘estimated_started_at’ attribute starts from the given date (expressed as a Unix timestamp or an ISO 8601 date). |
+| `filter[date_to]` | `string` | No | Filter Sessions which ‘estimated_started_at’ attribute ends with the given date (expressed as a Unix timestamp or an ISO 8601 date). |
+| `filter[created_since]` | `string` | No | Filter Sessions which ‘created_at’ attribute starts from the given date (expressed as a Unix timestamp or an ISO 8601 date). |
+| `filter[created_until]` | `string` | No | Filter Sessions which ‘created_at’ attribute ends with the given date (expressed as a Unix timestamp or an ISO 8601 date). |
+| `filter[updated_since]` | `string` | No | Filter Sessions which ‘updated_at’ attribute starts from the given date (expressed as a Unix timestamp or an ISO 8601 date). |
+| `filter[updated_until]` | `string` | No | Filter Sessions which ‘updated_at’ attribute ends with the given date (expressed as a Unix timestamp or an ISO 8601 date). |
+| `filter[include_breakout_rooms]` | `string` | No | Filter Sessions depending upon if they are breakout room sessions or not |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Data |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  attributes?: {
+    event_type_id?: string | null | null,
+    status?: string | null,
+    timezone?: string | null,
+    name?: string | null,
+    room_link?: string | null,
+    attendees_count?: number | null,
+    duration?: number | null | null,
+    estimated_started_at?: number | null,
+    started_at?: number | null | null,
+    ended_at?: number | null | null,
+    canceled_at?: number | null | null,
+    created_at?: number | null,
+    updated_at?: number | null,
+    registrants_count?: number | null | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  current_page?: number | null,
+  previous_page?: number | null,
+  next_page?: number | null,
+  record_count?: number | null,
+  page_count?: number | null,
+  items_per_page?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listChatMessages
+
+`sessions.listChatMessages`
+
+List all the chat messages of a session.
+
+**Risk:** `read`
+
+```ts
+await corsair.livestorm.api.sessions.listChatMessages({ id: '030ed9d5-73d8-4dcb-a059-ece61da0ecd6', 'page[number]': '1', 'page[size]': '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Session ID |
+| `page[number]` | `string` | No | Page index to be returned |
+| `page[size]` | `string` | No | Number of record to be returned by page |
+| `include` | `people[]` | No | Include Related Data |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Data |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  attributes?: {
+    from_guest_speaker?: boolean | null,
+    from_team_member?: boolean | null,
+    author_id?: string | null,
+    text_content?: string | null | null,
+    html_content?: string | null | null,
+    created_at?: number | null | null,
+    updated_at?: number | null | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  current_page?: number | null,
+  previous_page?: number | null,
+  next_page?: number | null,
+  record_count?: number | null,
+  page_count?: number | null,
+  items_per_page?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listPeople
+
+`sessions.listPeople`
+
+List all the participants of a session.
+
+**Risk:** `read`
+
+```ts
+await corsair.livestorm.api.sessions.listPeople({ id: '030ed9d5-73d8-4dcb-a059-ece61da0ecd6', 'page[number]': '1', 'page[size]': '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Session ID |
+| `page[number]` | `string` | No | Page index to be returned |
+| `page[size]` | `string` | No | Number of record to be returned by page |
+| `filter[role]` | `string` | No | Filter People by role : 'participant', 'team_member' |
+| `filter[attended]` | `boolean` | No | Filter People that attend or not the Session |
+| `filter[email]` | `string` | No | Filter People by their email (exact match) |
+| `filter[created_since]` | `string` | No | Filter People which ‘created_at’ attribute starts from the given date (expressed as a Unix timestamp or an ISO 8601 date). |
+| `filter[created_until]` | `string` | No | Filter People which ‘created_at’ attribute ends with the given date (expressed as a Unix timestamp or an ISO 8601 date). |
+| `filter[updated_since]` | `string` | No | Filter People which ‘updated_at’ attribute starts from the given date (expressed as a Unix timestamp or an ISO 8601 date). |
+| `filter[updated_until]` | `string` | No | Filter People which ‘updated_at’ attribute ends with the given date (expressed as a Unix timestamp or an ISO 8601 date). |
+| `include` | `(event \| session)[]` | No | Include Related Data |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Data |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  attributes?: {
+    role?: string | null,
+    created_at?: number | null | null,
+    updated_at?: number | null | null,
+    timezone?: string | null | null,
+    first_name?: string | null | null,
+    last_name?: string | null | null,
+    email?: string | null | null,
+    avatar_link?: string | null | null,
+    registrant_detail?: {
+    } | null | null,
+    messages_count?: number | null,
+    questions_count?: number | null,
+    votes_count?: number | null,
+    up_votes_count?: number | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  current_page?: number | null,
+  previous_page?: number | null,
+  next_page?: number | null,
+  record_count?: number | null,
+  page_count?: number | null,
+  items_per_page?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listQuestions
+
+`sessions.listQuestions`
+
+List all the questions of a session.
+
+**Risk:** `read`
+
+```ts
+await corsair.livestorm.api.sessions.listQuestions({ id: '030ed9d5-73d8-4dcb-a059-ece61da0ecd6', 'page[number]': '1', 'page[size]': '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Session ID |
+| `page[number]` | `string` | No | Page index to be returned |
+| `page[size]` | `string` | No | Number of record to be returned by page |
+| `include` | `(asker \| responder)[]` | No | Include Related Data |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Data |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  attributes?: {
+    question?: string | null,
+    session_id?: string | null,
+    event_id?: string | null,
+    response?: string | null | null,
+    response_orally?: boolean | null | null,
+    responded_at?: number | null | null,
+    created_at?: number | null | null,
+    updated_at?: number | null | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  current_page?: number | null,
+  previous_page?: number | null,
+  next_page?: number | null,
+  record_count?: number | null,
+  page_count?: number | null,
+  items_per_page?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listRecordings
+
+`sessions.listRecordings`
+
+List all the recordings of a session.
+
+**Risk:** `read`
+
+```ts
+await corsair.livestorm.api.sessions.listRecordings({ id: '030ed9d5-73d8-4dcb-a059-ece61da0ecd6', 'page[number]': '1', 'page[size]': '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Session ID |
+| `page[number]` | `string` | No | Page index to be returned |
+| `page[size]` | `string` | No | Number of record to be returned by page |
+| `url_expires_in[seconds]` | `string` | No | Time before URL link expires. Accepts values between 3600 and 604800 seconds (1 hour to 7 days), and default to 12 hours if not used |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Data |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  attributes?: {
+    event_id?: string | null,
+    session_id?: string | null,
+    file_type?: string | null,
+    mime_type?: string | null | null,
+    file_size?: number | null | null,
+    file_name?: string | null | null,
+    url?: string | null | null,
+    url_generated_at?: number | null | null,
+    url_expires_in?: number | null | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  current_page?: number | null,
+  previous_page?: number | null,
+  next_page?: number | null,
+  record_count?: number | null,
+  page_count?: number | null,
+  items_per_page?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### register
+
+`sessions.register`
+
+Register a new participant for a session (either an external registrant or internal team member).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.livestorm.api.sessions.register({
+	id: '030ed9d5-73d8-4dcb-a059-ece61da0ecd6',
+	data: {
+		type: 'people',
+		attributes: {
+			fields: [{ id: 'first_name', value: 'Taylor' }, { id: 'last_name', value: 'Example' }, { id: 'email', value: 'team@example.com' }],
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Session ID |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  type: string,
+  attributes?: {
+    fields?: {
+      id?: string,
+      value?: string
+    }[] | null,
+    referrer?: string | null,
+    utm_source?: string | null,
+    utm_medium?: string | null,
+    utm_term?: string | null,
+    utm_content?: string | null,
+    utm_campaign?: string | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  attributes?: {
+    role?: string | null,
+    created_at?: number | null | null,
+    updated_at?: number | null | null,
+    timezone?: string | null | null,
+    first_name?: string | null | null,
+    last_name?: string | null | null,
+    email?: string | null | null,
+    avatar_link?: string | null | null,
+    registrant_detail?: {
+      connection_link?: string | null
+    } | null | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### registerBulk
+
+`sessions.registerBulk`
+
+Creates a job for registering multiple registrants to a session in the connected Livestorm workspace.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.livestorm.api.sessions.registerBulk({
+	id: '030ed9d5-73d8-4dcb-a059-ece61da0ecd6',
+	data: {
+		type: 'jobs',
+		attributes: {
+			tasks: [{
+				fields: [{ id: 'first_name', value: 'Taylor' }, { id: 'last_name', value: 'Example' }, { id: 'email', value: 'team@example.com' }],
+			}],
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Session ID |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  type: string,
+  attributes?: {
+    tasks?: {
+      fields: {
+        id?: string,
+        value?: string
+      }[],
+      referrer?: string | null,
+      utm_source?: string | null,
+      utm_medium?: string | null,
+      utm_term?: string | null,
+      utm_content?: string | null,
+      utm_campaign?: string | null
+    }[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  attributes?: {
+    organization_id?: string | null,
+    source?: string | null,
+    status?: string | null,
+    total_tasks?: number | null,
+    total_processed_tasks?: number | null,
+    total_fail?: number | null,
+    total_success?: number | null | null,
+    avatar_link?: string | null | null,
+    input?: {
+      fields?: {
+        id?: string | null,
+        value?: string | null
+      }[] | null,
+      referrer?: string | null,
+      utm_source?: string | null,
+      utm_medium?: string | null,
+      utm_term?: string | null,
+      utm_content?: string | null,
+      utm_campaign?: string | null
+    }[] | null,
+    total_items?: number | null,
+    total_processed_items?: number | null,
+    total_failed?: number | null,
+    total_succeeded?: number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### removePerson
+
+`sessions.removePerson`
+
+Remove a registrant from a session using his/her ID.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.livestorm.api.sessions.removePerson({ id: '030ed9d5-73d8-4dcb-a059-ece61da0ecd6', people_id: '030ed9d5-73d8-4dcb-a059-ece61da0ecd6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Session ID |
+| `people_id` | `string` | Yes | People ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Livestorm accepted the call; it answered with no body. |
+
+
+
+---
+
+### removePersonByEmail
+
+`sessions.removePersonByEmail`
+
+Remove a registrant from a session using his/her email address.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.livestorm.api.sessions.removePersonByEmail({ id: '030ed9d5-73d8-4dcb-a059-ece61da0ecd6', 'filter[email]': 'team@example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Session ID |
+| `filter[email]` | `string` | Yes | Email |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Livestorm accepted the call; it answered with no body. |
+
+
+
+---
+
+### replace
+
+`sessions.replace`
+
+Update a session with its full list of attributes.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.livestorm.api.sessions.replace({
+	id: '030ed9d5-73d8-4dcb-a059-ece61da0ecd6',
+	data: {
+		type: 'sessions',
+		attributes: { estimated_started_at: '2027-01-11 10:30:00', timezone: 'America/New_York', name: 'Example session' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Session ID |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  type: string,
+  attributes?: {
+    estimated_started_at?: string | null,
+    timezone?: string | null,
+    name?: string | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  attributes?: {
+    event_type_id?: string | null | null,
+    status?: string | null,
+    timezone?: string | null,
+    name?: string | null,
+    room_link?: string | null,
+    attendees_count?: number | null,
+    duration?: number | null | null,
+    estimated_started_at?: number | null,
+    started_at?: number | null | null,
+    ended_at?: number | null | null,
+    canceled_at?: number | null | null,
+    created_at?: number | null,
+    updated_at?: number | null,
+    registrants_count?: number | null | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### update
+
+`sessions.update`
+
+Partially update a session with some of its attributes.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.livestorm.api.sessions.update({
+	id: '030ed9d5-73d8-4dcb-a059-ece61da0ecd6',
+	data: {
+		type: 'sessions',
+		attributes: { name: 'Updated session' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Session ID |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  type: string,
+  attributes?: {
+    estimated_started_at?: string | null,
+    timezone?: string | null,
+    name?: string | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  attributes?: {
+    event_type_id?: string | null | null,
+    status?: string | null,
+    timezone?: string | null,
+    name?: string | null,
+    room_link?: string | null,
+    attendees_count?: number | null,
+    duration?: number | null | null,
+    estimated_started_at?: number | null,
+    started_at?: number | null | null,
+    ended_at?: number | null | null,
+    canceled_at?: number | null | null,
+    created_at?: number | null,
+    updated_at?: number | null,
+    registrants_count?: number | null | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### updatePerson
+
+`sessions.updatePerson`
+
+Update a contact's registration data for a specific session. This endpoint allows updating UTM tracking data (referrer, utm_source, utm_medium, etc.) and custom registration fields. Protected fields like email cannot be modified. For a team member, it also sets their role on this session (session_role). The role adds to the event's default roles, the member's event-level role and their workspace role: a lower session role does not remove what those already allow, so an event organizer set to session viewer stays an organizer. The event owner's session role cannot be set.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.livestorm.api.sessions.updatePerson({
+	period_id: '030ed9d5-73d8-4dcb-a059-ece61da0ecd6',
+	id: '030ed9d5-73d8-4dcb-a059-ece61da0ecd6',
+	data: {
+		type: 'people',
+		attributes: { utm_source: 'example' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `period_id` | `string` | Yes | Session ID |
+| `id` | `string` | Yes | Contact (Person) ID |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  type: string,
+  attributes?: {
+    referrer?: string | null,
+    utm_source?: string | null,
+    utm_medium?: string | null,
+    utm_term?: string | null,
+    utm_content?: string | null,
+    utm_campaign?: string | null,
+    session_role?: organizer | moderator | speaker | viewer,
+    fields?: {
+      id: string,
+      value?: string | string[] | null
+    }[] | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  attributes?: {
+    role?: string | null,
+    created_at?: number | null | null,
+    updated_at?: number | null | null,
+    timezone?: string | null | null,
+    first_name?: string | null | null,
+    last_name?: string | null | null,
+    email?: string | null | null,
+    avatar_link?: string | null | null,
+    registrant_detail?: {
+      event_id?: string | null,
+      session_id?: string | null,
+      created_at?: number | null,
+      updated_at?: number | null,
+      referrer?: string | null | null,
+      utm_source?: string | null | null,
+      utm_medium?: string | null | null,
+      utm_term?: string | null | null,
+      utm_content?: string | null | null,
+      utm_campaign?: string | null | null,
+      fields?: {
+        id?: string | null,
+        type?: string | null,
+        value?: string | string[] | null | null
+      }[] | null
+    } | null | null,
+    messages_count?: number | null,
+    questions_count?: number | null,
+    votes_count?: number | null,
+    up_votes_count?: number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Users
+
+### create
+
+`users.create`
+
+Create a new team member user.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.livestorm.api.users.create({
+	data: {
+		type: 'users',
+		attributes: { email: 'member@example.com', role: 'moderator' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  type: string,
+  attributes?: {
+    email?: string | null,
+    role?: host | moderator | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  attributes?: {
+    role?: string | null,
+    created_at?: number | null | null,
+    updated_at?: number | null | null,
+    timezone?: string | null | null,
+    first_name?: string | null | null,
+    last_name?: string | null | null,
+    email?: string | null | null,
+    avatar_link?: string | null | null,
+    locale?: string | null | null,
+    pending_invite?: boolean | null | null,
+    website_link?: string | null | null,
+    linkedin_link?: string | null | null,
+    facebook_link?: string | null | null,
+    twitter_handle?: string | null | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### delete
+
+`users.delete`
+
+Delete a team member user.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.livestorm.api.users.delete({ id: '030ed9d5-73d8-4dcb-a059-ece61da0ecd6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | User ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Livestorm accepted the call; it answered with no body. |
+
+
+
+---
+
+### list
+
+`users.list`
+
+List organization team members.
+
+**Risk:** `read`
+
+```ts
+await corsair.livestorm.api.users.list({ 'page[number]': '1', 'page[size]': '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page[number]` | `string` | No | Page index to be returned |
+| `page[size]` | `string` | No | Number of record to be returned by page |
+| `filter[pending_invite]` | `string` | No | Filter Team Members by pending_invite |
+| `filter[role]` | `string` | No | Filter People by role : 'host', 'moderator' |
+| `filter[email]` | `string` | No | Filter Team Members by their email (case insensitive) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Data |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  attributes?: {
+    role?: string | null,
+    workspace_role?: string | null,
+    account_id?: string | null,
+    created_at?: number | null | null,
+    updated_at?: number | null | null,
+    timezone?: string | null | null,
+    first_name?: string | null | null,
+    last_name?: string | null | null,
+    email?: string | null | null,
+    avatar_link?: string | null | null,
+    locale?: string | null | null,
+    pending_invite?: boolean | null | null,
+    website_link?: string | null | null,
+    linkedin_link?: string | null | null,
+    facebook_link?: string | null | null,
+    twitter_handle?: string | null | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  current_page?: number | null,
+  previous_page?: number | null,
+  next_page?: number | null,
+  record_count?: number | null,
+  page_count?: number | null,
+  items_per_page?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Webhooks
+
+### create
+
+`webhooks.create`
+
+Create a new webhook subscription.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.livestorm.api.webhooks.create({
+	data: {
+		type: 'webhooks',
+		attributes: { url: 'https://example.com/events', event: 'event.created' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  type: string,
+  attributes?: {
+    url?: string | null,
+    event?: string | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  attributes?: {
+    url?: string | null | null,
+    event?: string | null | null,
+    created_at?: number | null | null,
+    updated_at?: number | null | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### delete
+
+`webhooks.delete`
+
+Delete a single webhook subscription.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.livestorm.api.webhooks.delete({ id: '030ed9d5-73d8-4dcb-a059-ece61da0ecd6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Webhook ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Livestorm accepted the call; it answered with no body. |
+
+
+
+---
+
+### list
+
+`webhooks.list`
+
+List all your webhook subscriptions.
+
+**Risk:** `read`
+
+```ts
+await corsair.livestorm.api.webhooks.list({ 'page[number]': '1', 'page[size]': '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page[number]` | `string` | No | Page index to be returned |
+| `page[size]` | `string` | No | Number of record to be returned by page |
+| `filter[event]` | `string` | No | Filter Webhooks by event : event.published, event.created, session.started, session.ended, session.created, people.registered, people.attended, people.not_attended, people.watched_replay, job.ended |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  attributes?: {
+    url?: string | null | null,
+    event?: string | null | null,
+    created_at?: number | null | null,
+    updated_at?: number | null | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  current_page?: number | null,
+  previous_page?: number | null,
+  next_page?: number | null,
+  record_count?: number | null,
+  page_count?: number | null,
+  items_per_page?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

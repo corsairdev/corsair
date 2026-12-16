@@ -1,0 +1,767 @@
+{
+  "id": "growthbook",
+  "displayName": "GrowthBook",
+  "description": "Manage GrowthBook projects and feature flags and inspect experiments.",
+  "npmPackageName": "@corsair-dev/growthbook",
+  "authTypes": ["api_key"],
+  "counts": {
+    "api": 14,
+    "webhooks": 6,
+    "db": 0
+  },
+  "category": "developer",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature"]
+    }
+  ],
+  "api": [
+    {
+      "path": "growthbook.api.environments.list",
+      "shortPath": "environments.list",
+      "description": "Identify production environments and the projects using them.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "environments",
+            "optional": false,
+            "type": "{ id: string, description?: string | null, projects: string[], parent?: string | null, isProduction: boolean, defaultState: boolean }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "growthbook.api.experiments.get",
+      "shortPath": "experiments.get",
+      "description": "Read the experiment status and any recorded result by internal ID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "experiment",
+            "optional": false,
+            "type": "{ id: string, dateCreated: string, dateUpdated: string, description?: string | null, name: string, trackingKey: string, project: string, status: string, type: string, archived: boolean, tags: string[], linkedFeatures?: string[] | null, resultSummary?: { status: string, winner?: string | null, releasedVariationId?: string | null } | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "growthbook.api.experiments.list",
+      "shortPath": "experiments.list",
+      "description": "Find experiments by project, tracking key or status.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "projectId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "datasourceId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "trackingKey",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "draft | running | stopped"
+          },
+          {
+            "key": "tag",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "archived",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "bandits",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "sortBy",
+            "optional": true,
+            "type": "dateCreated | dateUpdated | name"
+          },
+          {
+            "key": "sortOrder",
+            "optional": true,
+            "type": "asc | desc"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "offset",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "count",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "total",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "hasMore",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "nextOffset",
+            "optional": false,
+            "type": "number | null"
+          },
+          {
+            "key": "experiments",
+            "optional": false,
+            "type": "{ id: string, dateCreated: string, dateUpdated: string, description?: string | null, name: string, trackingKey: string, project: string, status: string, type: string, archived: boolean, tags: string[], linkedFeatures?: string[] | null, resultSummary?: { status: string, winner?: string | null, releasedVariationId?: string | null } | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "growthbook.api.features.create",
+      "shortPath": "features.create",
+      "description": "Create a feature flag with a type-checked default value.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "inline",
+        "type": "{ id: string, description?: string, tags?: string[], project?: string, valueType: boolean, defaultValue: true | false } | { id: string, description?: string, tags?: string[], project?: string, valueType: number, defaultValue: string } | { id: string, description?: string, tags?: string[], project?: string, valueType: string, defaultValue: string } | { id: string, description?: string, tags?: string[], project?: string, valueType: json, defaultValue: string }"
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ feature: { id: string, dateCreated: string, dateUpdated: string, description?: string | null, project: string, valueType: string, tags: string[], archived: boolean, environments: Record<string, { enabled: boolean }>, revision: { id?: string | null, version: number, date: string } } } | { confirmation: { id: string, url: string, status: pending | running | completed | rejected | expired }, message: string }"
+      }
+    },
+    {
+      "path": "growthbook.api.features.delete",
+      "shortPath": "features.delete",
+      "description": "Delete a feature flag.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ deletedId: string } | { confirmation: { id: string, url: string, status: pending | running | completed | rejected | expired }, message: string }"
+      }
+    },
+    {
+      "path": "growthbook.api.features.get",
+      "shortPath": "features.get",
+      "description": "Inspect one flag by key, including the active revision date.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "feature",
+            "optional": false,
+            "type": "{ id: string, dateCreated: string, dateUpdated: string, description?: string | null, project: string, valueType: string, tags: string[], archived: boolean, environments: Record<string, { enabled: boolean }>, revision: { id?: string | null, version: number, date: string } }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "growthbook.api.features.keys",
+      "shortPath": "features.keys",
+      "description": "List feature keys, optionally scoped to one project.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "projectId",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "string[]"
+      }
+    },
+    {
+      "path": "growthbook.api.features.list",
+      "shortPath": "features.list",
+      "description": "List flags with their published revision and enabled state in each environment. Set archived to true to also include archived flags.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "projectId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "archived",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "offset",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "count",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "total",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "hasMore",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "nextOffset",
+            "optional": false,
+            "type": "number | null"
+          },
+          {
+            "key": "features",
+            "optional": false,
+            "type": "{ id: string, dateCreated: string, dateUpdated: string, description?: string | null, project: string, valueType: string, tags: string[], archived: boolean, environments: Record<string, { enabled: boolean }>, revision: { id?: string | null, version: number, date: string } }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "growthbook.api.features.update",
+      "shortPath": "features.update",
+      "description": "Update a flag by key, including its default value or archive state.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "tags",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "project",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "defaultValue",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "archived",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ feature: { id: string, dateCreated: string, dateUpdated: string, description?: string | null, project: string, valueType: string, tags: string[], archived: boolean, environments: Record<string, { enabled: boolean }>, revision: { id?: string | null, version: number, date: string } } } | { confirmation: { id: string, url: string, status: pending | running | completed | rejected | expired }, message: string }"
+      }
+    },
+    {
+      "path": "growthbook.api.projects.create",
+      "shortPath": "projects.create",
+      "description": "Create a GrowthBook project.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "allowTargeting",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ project: { id: string, dateCreated: string, dateUpdated: string, description?: string | null, name: string, restrictAccess?: boolean | null, allowTargeting?: boolean | null } } | { confirmation: { id: string, url: string, status: pending | running | completed | rejected | expired }, message: string }"
+      }
+    },
+    {
+      "path": "growthbook.api.projects.delete",
+      "shortPath": "projects.delete",
+      "description": "Delete a project by ID.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ deletedId: string } | { confirmation: { id: string, url: string, status: pending | running | completed | rejected | expired }, message: string }"
+      }
+    },
+    {
+      "path": "growthbook.api.projects.get",
+      "shortPath": "projects.get",
+      "description": "Read one project and its access settings.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "project",
+            "optional": false,
+            "type": "{ id: string, dateCreated: string, dateUpdated: string, description?: string | null, name: string, restrictAccess?: boolean | null, allowTargeting?: boolean | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "growthbook.api.projects.list",
+      "shortPath": "projects.list",
+      "description": "List projects accessible to this key.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "offset",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "count",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "total",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "hasMore",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "nextOffset",
+            "optional": false,
+            "type": "number | null"
+          },
+          {
+            "key": "projects",
+            "optional": false,
+            "type": "{ id: string, dateCreated: string, dateUpdated: string, description?: string | null, name: string, restrictAccess?: boolean | null, allowTargeting?: boolean | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "growthbook.api.projects.update",
+      "shortPath": "projects.update",
+      "description": "Update the name, description or targeting settings of a project.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "allowTargeting",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ project: { id: string, dateCreated: string, dateUpdated: string, description?: string | null, name: string, restrictAccess?: boolean | null, allowTargeting?: boolean | null } } | { confirmation: { id: string, url: string, status: pending | running | completed | rejected | expired }, message: string }"
+      }
+    }
+  ],
+  "webhooks": [
+    {
+      "path": "growthbook.webhooks.experiment.created",
+      "shortPath": "experiment.created",
+      "description": "An experiment was created.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event",
+            "optional": false,
+            "type": "experiment.created"
+          },
+          {
+            "key": "object",
+            "optional": false,
+            "type": "experiment"
+          },
+          {
+            "key": "api_version",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "created",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ object: { id: string } }"
+          }
+        ]
+      },
+      "responseType": "{ event: experiment.created, object: experiment, api_version: string, created: number, data: { object: { id: string } } }",
+      "usageExample": "growthbook({\n    webhookHooks: {\n        experiment: {\n            created: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "growthbook.webhooks.experiment.deleted",
+      "shortPath": "experiment.deleted",
+      "description": "An experiment was deleted.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event",
+            "optional": false,
+            "type": "experiment.deleted"
+          },
+          {
+            "key": "object",
+            "optional": false,
+            "type": "experiment"
+          },
+          {
+            "key": "api_version",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "created",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ object: { id: string } }"
+          }
+        ]
+      },
+      "responseType": "{ event: experiment.deleted, object: experiment, api_version: string, created: number, data: { object: { id: string } } }",
+      "usageExample": "growthbook({\n    webhookHooks: {\n        experiment: {\n            deleted: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "growthbook.webhooks.experiment.updated",
+      "shortPath": "experiment.updated",
+      "description": "An experiment was updated.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event",
+            "optional": false,
+            "type": "experiment.updated"
+          },
+          {
+            "key": "object",
+            "optional": false,
+            "type": "experiment"
+          },
+          {
+            "key": "api_version",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "created",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ object: { id: string } }"
+          }
+        ]
+      },
+      "responseType": "{ event: experiment.updated, object: experiment, api_version: string, created: number, data: { object: { id: string } } }",
+      "usageExample": "growthbook({\n    webhookHooks: {\n        experiment: {\n            updated: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "growthbook.webhooks.feature.created",
+      "shortPath": "feature.created",
+      "description": "A feature flag was created.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event",
+            "optional": false,
+            "type": "feature.created"
+          },
+          {
+            "key": "object",
+            "optional": false,
+            "type": "feature"
+          },
+          {
+            "key": "api_version",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "created",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ object: { id: string } }"
+          }
+        ]
+      },
+      "responseType": "{ event: feature.created, object: feature, api_version: string, created: number, data: { object: { id: string } } }",
+      "usageExample": "growthbook({\n    webhookHooks: {\n        feature: {\n            created: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "growthbook.webhooks.feature.deleted",
+      "shortPath": "feature.deleted",
+      "description": "A feature flag was deleted.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event",
+            "optional": false,
+            "type": "feature.deleted"
+          },
+          {
+            "key": "object",
+            "optional": false,
+            "type": "feature"
+          },
+          {
+            "key": "api_version",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "created",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ object: { id: string } }"
+          }
+        ]
+      },
+      "responseType": "{ event: feature.deleted, object: feature, api_version: string, created: number, data: { object: { id: string } } }",
+      "usageExample": "growthbook({\n    webhookHooks: {\n        feature: {\n            deleted: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "growthbook.webhooks.feature.updated",
+      "shortPath": "feature.updated",
+      "description": "A feature flag was updated.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event",
+            "optional": false,
+            "type": "feature.updated"
+          },
+          {
+            "key": "object",
+            "optional": false,
+            "type": "feature"
+          },
+          {
+            "key": "api_version",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "created",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ object: { id: string } }"
+          }
+        ]
+      },
+      "responseType": "{ event: feature.updated, object: feature, api_version: string, created: number, data: { object: { id: string } } }",
+      "usageExample": "growthbook({\n    webhookHooks: {\n        feature: {\n            updated: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    }
+  ],
+  "db": []
+}

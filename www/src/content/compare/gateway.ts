@@ -29,10 +29,14 @@ export type GatewayComparison = {
 	vsName?: string;
 	url: string;
 	group: CompareGroup;
+	/** Set when this page's facts were checked after CHECKED. */
+	checked?: { date: string; label: string };
 	/** The card line on /compare. */
 	card: string;
 	metaTitle: string;
 	metaDescription: string;
+	/** Two plain sentences that answer the page's main question; shown first when set. */
+	answer?: string;
 	/** What the other product is, in a paragraph, and who should pick which. */
 	intro: string;
 	rows: CompareRow[];
@@ -70,10 +74,13 @@ export const COMPARISONS: GatewayComparison[] = [
 		vsName: 'Composio',
 		url: 'https://composio.dev/for-you',
 		group: 'one-url',
-		card: 'More apps and a free team plan. No built-in file store and no routines; replaced Rube in May 2026.',
-		metaTitle: 'Corsair vs Composio: Rube alternative and SDK compared',
+		checked: { date: '2026-12-15', label: '15 December 2026' },
+		card: 'More apps and a free team plan. No built-in file store and no routines listed; replaced Rube in May 2026.',
+		metaTitle: 'Open-source alternative to Composio: Corsair vs Composio',
 		metaDescription:
-			"Corsair's MCP gateway vs Composio For You, which replaced Rube: apps, pricing, built-in apps, routines and approvals, with sources. Then the two SDKs.",
+			'Corsair is an open-source alternative to Composio: an Apache 2.0 TypeScript SDK and MCP package for 1,000+ apps. Compared on license, hosting and MCP.',
+		answer:
+			"Corsair is an open-source alternative to Composio: its TypeScript SDK, app packages and MCP package for 1,000+ apps are licensed under Apache 2.0, and its hosted MCP gateway is an optional service on top. Composio's SDK is open source too (MIT), so the main difference is where it runs: Corsair stores credentials in your own database and can run without any hosted service.",
 		intro:
 			"Composio For You is Composio's MCP server and CLI for people working in their own accounts, and it's where Rube's users were pointed when Rube shut down on 16 May 2026. Like Corsair it is one URL your agents share. It lists more apps and lets a small team start free. Corsair comes with its own files and memories, runs routines, and holds deletes for your approval on every plan.",
 		rows: [
@@ -90,12 +97,12 @@ export const COMPARISONS: GatewayComparison[] = [
 			{
 				label: 'Your apps',
 				corsair: CORSAIR.apps,
-				them: '1,700+ apps on its marketing pages (its docs say 1,500+). Up to 10 accounts per app.',
+				them: '2,000+ apps on its For You and pricing pages (its Connect docs say 1,500+). Up to 10 accounts per app.',
 			},
 			{
 				label: 'Paid tools per call',
 				corsair: CORSAIR.paid,
-				them: "Instant tools: 89 apps and 2,900 tools on Composio's accounts, priced per tool, for example Exa search at $0.007.",
+				them: "Instant tools: 93 apps and 3,057 tools on Composio's accounts, priced per tool and paid from credits.",
 			},
 			{
 				label: 'Free plan',
@@ -105,7 +112,7 @@ export const COMPARISONS: GatewayComparison[] = [
 			{
 				label: 'Paid plans',
 				corsair: CORSAIR.paidPlans,
-				them: 'Standard $18 per seat a month, marked coming soon. Enterprise custom. Extra tool calls $0.005 each.',
+				them: 'Standard $18 per seat a month with $18 of credits per seat, marked coming soon. Enterprise custom. Extra tool calls $0.005 each.',
 			},
 			{
 				label: 'Built-in apps',
@@ -115,12 +122,12 @@ export const COMPARISONS: GatewayComparison[] = [
 			{
 				label: 'Skills and routines',
 				corsair: CORSAIR.skills,
-				them: 'Team skills (25 shared on Free). No scheduled routines or triggers: its docs send those to the developer platform.',
+				them: "Team skills (25 shared on Free). Its For You plans list no scheduled routines. Composio's developer-platform Triggers send app events to a webhook URL you run.",
 			},
 			{
 				label: 'Approvals and controls',
 				corsair: CORSAIR.approvals,
-				them: 'Firewall: plain-English policies that block calls and scrub secrets, on Standard and Enterprise only.',
+				them: 'Firewall: plain-English policies that block calls and scrub secrets and personal data, on Standard and Enterprise only.',
 			},
 			{
 				label: 'Open source',
@@ -129,14 +136,14 @@ export const COMPARISONS: GatewayComparison[] = [
 			},
 		],
 		pickThem: [
-			`You need an app Corsair doesn't have: Composio lists 1,700+ against Corsair's ${APP_COUNT}.`,
+			`You need an app Corsair doesn't have: Composio lists 2,000+ against Corsair's ${APP_COUNT}.`,
 			'A team of up to 3 wants to start free with its own MCP servers next to the catalog.',
 			"You want SOC 2 Type II and ISO 27001 on paper today. Corsair's pages describe its encryption but state no certification.",
 			"You need Enterprise options Corsair doesn't publish: your own cloud, SCIM, streaming logs to a SIEM.",
 		],
 		pickCorsair: [
 			'You want files, memories and Postgres in the same place as your apps, without another subscription.',
-			'Something should run on its own every morning, or when an email arrives. For You has no routines.',
+			"Something should run on its own every morning, or when an email arrives. For You's plans list no routines.",
 			"Deletes should wait for your yes on every plan. Composio's Firewall needs Standard or Enterprise.",
 			"Work and personal should stay apart: each path on your URL has its own apps, so one agent can't reach the other's accounts.",
 			'One search should cover all your apps: Corsair syncs them into knowledge bases.',
@@ -145,22 +152,34 @@ export const COMPARISONS: GatewayComparison[] = [
 			heading: 'What happened to Rube',
 			body: [
 				"Rube was Composio's MCP app for everyday users. New signups stopped on 9 April 2026, Rube Chat closed on 20 April, and Rube shut down on 16 May 2026 with payments refunded.",
-				"Accounts were not moved to For You. Rube's notice says recipes and chat history were deleted, and users were asked to reconnect their apps and start fresh.",
+				'Accounts were not moved to For You automatically, so users reconnect their apps and start fresh. When we read the notice on 20 November 2026, it also said recipes and chat history were deleted.',
 				"If you're starting fresh anyway, Corsair is the other one-URL option to try: claim a free URL, connect the same apps, and paste one address into your agent.",
 			],
 		},
 		faq: [
+			{
+				q: 'What is an open-source alternative to Composio?',
+				a: "Corsair. It is a TypeScript SDK and MCP gateway for 1,000+ apps, licensed under Apache 2.0. You can run it inside your own app, with credentials in your own database. Composio's SDK is open source too (MIT), so compare where each one runs, not only the license.",
+			},
+			{
+				q: 'Is Composio open source?',
+				a: 'Its SDK is. The ComposioHQ/composio repository is MIT licensed (checked 15 December 2026). Its quickstart needs a Composio API key, and its pricing page lists self-hosting only on the Enterprise plan.',
+			},
+			{
+				q: 'Is Corsair a TypeScript SDK for integrations and MCP tools?',
+				a: 'Yes. Install the corsair package and one @corsair-dev package for each app, then call every app the same typed way. The @corsair-dev/mcp package gives the same apps to an agent as MCP tools, with adapters for the Vercel AI SDK, the Anthropic SDK, OpenAI and Mastra.',
+			},
 			{
 				q: 'Is Corsair a Rube alternative?',
 				a: "Yes. Corsair's MCP gateway does what Rube did, one MCP URL for your apps in Claude, ChatGPT, Cursor and other agents, and adds built-in files and memories, routines and approvals. Rube shut down on 16 May 2026.",
 			},
 			{
 				q: 'Did Rube accounts move to Composio For You?',
-				a: "No. Rube's shutdown notice says accounts were not migrated and recipes and chat history were deleted. Users reconnect their apps from scratch, on For You or anywhere else.",
+				a: "No. Rube's shutdown notice says accounts are not migrated automatically, so users reconnect their apps from scratch, on For You or anywhere else.",
 			},
 			{
 				q: 'Which has more apps?',
-				a: `Composio lists 1,700+ apps; Corsair connects ${APP_COUNT}. Both cover Gmail, Slack, GitHub, Google Calendar, Linear and Notion.`,
+				a: `Composio lists 2,000+ apps; Corsair connects ${APP_COUNT}. Both cover Gmail, Slack, GitHub, Google Calendar, Linear and Notion.`,
 			},
 		],
 		sources: [
@@ -177,11 +196,26 @@ export const COMPARISONS: GatewayComparison[] = [
 				label: 'Composio Connect docs',
 				url: 'https://docs.composio.dev/docs/composio-connect',
 			},
+			{ label: 'Composio Triggers', url: 'https://composio.dev/triggers' },
 			{
 				label: 'Composio approvals (developer platform)',
 				url: 'https://docs.composio.dev/docs/governance/approvals',
 			},
 			{ label: 'Rube shutdown notice', url: 'https://www.rube.app/' },
+			{
+				label: 'Composio on GitHub (README and MIT license)',
+				url: 'https://github.com/ComposioHQ/composio',
+			},
+			{ label: 'Composio pricing', url: 'https://composio.dev/pricing' },
+			{
+				label: 'Corsair on GitHub (Apache 2.0 license)',
+				url: 'https://github.com/corsairdev/corsair',
+			},
+			{
+				label: 'Corsair docs: manual or Hub',
+				url: 'https://docs.corsair.dev/hub/manual-vs-hub',
+			},
+			{ label: 'corsair on npm', url: 'https://www.npmjs.com/package/corsair' },
 		],
 	},
 	{
@@ -189,12 +223,13 @@ export const COMPARISONS: GatewayComparison[] = [
 		name: 'Zapier MCP',
 		url: 'https://zapier.com/mcp',
 		group: 'one-url',
-		card: '9,000+ apps and Zaps behind it, but every tool call uses tasks: 50 calls a month on Free.',
+		checked: { date: '2026-12-15', label: '15 December 2026' },
+		card: '10,000+ apps and Zaps behind it. Tool calls draw on the same tasks as your Zaps: free until 5 January 2027, then 1 task a call (100 calls a month on Free).',
 		metaTitle: 'Zapier MCP alternative: Corsair vs Zapier MCP',
 		metaDescription:
 			'Corsair and Zapier MCP side by side: apps, how calls are billed, built-in apps, skills, routines and approvals, with sources.',
 		intro:
-			"Zapier MCP puts Zapier's 9,000+ apps behind one MCP server, inside every Zapier plan, and lets a chat turn into a Zap. Every successful tool call uses 2 of your Zapier tasks, so the Free plan's 100 tasks come to 50 calls a month. Corsair's Free plan includes 10,000 tool calls a month, and Corsair comes with its own files and memories.",
+			"Zapier MCP puts Zapier's 10,000+ apps behind one MCP server, inside every Zapier plan, and lets a chat turn into a Zap. Successful tool calls use no tasks until 5 January 2027; after that each uses 1 Zapier task, so the Free plan's 100 tasks come to 100 calls a month. Corsair's Free plan includes 10,000 tool calls a month, and Corsair comes with its own files and memories.",
 		rows: [
 			{
 				label: 'What it is',
@@ -209,18 +244,18 @@ export const COMPARISONS: GatewayComparison[] = [
 			{
 				label: 'Your apps',
 				corsair: CORSAIR.apps,
-				them: '9,000+ apps; several accounts per app, picked per call.',
+				them: '10,000+ apps; each app can have several connections, with a default you can change.',
 			},
 			{
 				label: 'How calls are billed',
 				corsair:
 					'Each plan includes tool calls a month (10,000 on Free, 100,000 on Pro); Free has 30 connections and Pro unlimited. Credits pay only for pay-per-call APIs.',
-				them: 'Each successful tool call uses 2 tasks from the same pool as your Zaps. Failed calls use none.',
+				them: 'Free until 5 January 2027. After that each successful tool call uses 1 task from the same pool as your Zaps. Failed calls use none.',
 			},
 			{
 				label: 'Free plan',
 				corsair: CORSAIR.free,
-				them: '100 tasks a month, so 50 MCP calls, 1 seat.',
+				them: '100 tasks a month; MCP calls use none until 5 January 2027, then 1 each (100 calls). 1 seat.',
 			},
 			{
 				label: 'Paid plans',
@@ -230,7 +265,7 @@ export const COMPARISONS: GatewayComparison[] = [
 			{
 				label: 'Built-in apps',
 				corsair: CORSAIR.builtIns,
-				them: 'Zapier Tables and Forms. No synced search across your apps.',
+				them: 'Zapier Tables and Forms. No synced search across your apps is listed (as of 15 December 2026).',
 			},
 			{
 				label: 'Skills and routines',
@@ -240,7 +275,7 @@ export const COMPARISONS: GatewayComparison[] = [
 			{
 				label: 'Approvals and controls',
 				corsair: CORSAIR.approvals,
-				them: 'You choose which apps and actions the agent can use; Enterprise adds app and action restrictions. Every action is logged in History.',
+				them: 'You choose which apps and actions the agent can use; Enterprise adds app and action restrictions, which apply to the whole account. Every action is logged in History.',
 			},
 			{
 				label: 'Open source',
@@ -250,12 +285,12 @@ export const COMPARISONS: GatewayComparison[] = [
 		],
 		pickThem: [
 			'Your team already runs on Zapier: MCP is in the plan you pay for, with the same app connections.',
-			"You need one of the 9,000+ apps that Corsair doesn't connect.",
+			"You need one of the 10,000+ apps that Corsair doesn't connect.",
 			"The agent's work should become a full automation with triggers, filters, paths and run history.",
 			'You need SOC 2 Type II, SAML SSO and SCIM today.',
 		],
 		pickCorsair: [
-			'Your agent makes a lot of calls: Corsair Free includes 10,000 tool calls a month, while Zapier Free stops at 50.',
+			'Your agent makes a lot of calls: Corsair Free includes 10,000 tool calls a month, while Zapier Free has 100 tasks a month, 1 per call, from 5 January 2027.',
 			'You want files, memories and Postgres built in.',
 			'Deletes should wait for your approval by default, path by path.',
 			'You want your apps synced so one search covers all of them.',
@@ -263,7 +298,7 @@ export const COMPARISONS: GatewayComparison[] = [
 		faq: [
 			{
 				q: 'Is Zapier MCP free?',
-				a: "It's included in every Zapier plan, including Free, but each successful tool call uses 2 tasks. Free has 100 tasks a month, which is 50 calls.",
+				a: "It's included in every Zapier plan, including Free. Successful tool calls use no tasks until 5 January 2027; after that each uses 1 task, so Free's 100 tasks cover 100 calls.",
 			},
 			{
 				q: 'Does Corsair charge per call?',
@@ -282,9 +317,10 @@ export const COMPARISONS: GatewayComparison[] = [
 	{
 		slug: 'pipedream-mcp',
 		name: 'Pipedream MCP',
-		url: 'https://mcp.pipedream.com',
+		url: 'https://pipedream.com/docs/connect/mcp/users',
 		group: 'one-url',
-		card: "Free, with 3,000+ APIs. Each app's actions load as separate tools, and there are no approvals, skills or built-ins.",
+		checked: { date: '2026-12-15', label: '15 December 2026' },
+		card: "Free, with 3,000+ APIs. Each app's actions load as separate tools, and no approvals, skills or built-in apps are listed (as of 15 December 2026).",
 		metaTitle: 'Corsair vs Pipedream MCP',
 		metaDescription:
 			"Corsair and Pipedream's free MCP server side by side: apps, tool count, approvals, skills, routines and built-in apps, with sources.",
@@ -294,12 +330,12 @@ export const COMPARISONS: GatewayComparison[] = [
 			{
 				label: 'What it is',
 				corsair: CORSAIR.what,
-				them: "A free MCP server for people, separate from Pipedream's developer product Connect.",
+				them: 'A free MCP server for people. Its accounts are separate from pipedream.com accounts.',
 			},
 			{
 				label: 'How an agent connects',
 				corsair: CORSAIR.connect,
-				them: "One URL (mcp.pipedream.net/v2) with sign-in; each enabled app's actions are listed as tools (24 for Gmail).",
+				them: "One URL (mcp.pipedream.net/v2) with sign-in; each enabled app's actions are listed as tools.",
 			},
 			{
 				label: 'Your apps',
@@ -309,7 +345,7 @@ export const COMPARISONS: GatewayComparison[] = [
 			{
 				label: 'Price',
 				corsair: `${CORSAIR.free} ${CORSAIR.paidPlans}`,
-				them: 'Free for end users; no limits are published.',
+				them: "The end-user docs describe a free account and list no limits (as of 15 December 2026). Pipedream's Connect pricing counts MCP tool calls as usage credits.",
 			},
 			{
 				label: 'Built-in apps',
@@ -324,7 +360,7 @@ export const COMPARISONS: GatewayComparison[] = [
 			{
 				label: 'Approvals and controls',
 				corsair: CORSAIR.approvals,
-				them: 'You choose which apps are on. No approval step is published; Conduit, its gateway for companies, adds policies.',
+				them: 'You choose which apps are on. No approval step is published; Conduit, its gateway for companies, adds policies; Conduit is in early access.',
 			},
 			{
 				label: 'Open source',
@@ -333,7 +369,7 @@ export const COMPARISONS: GatewayComparison[] = [
 			},
 		],
 		pickThem: [
-			'You want it free, with no plan to outgrow.',
+			'You want a free MCP URL to start with.',
 			"You need one of the 3,000+ APIs Corsair doesn't connect.",
 			'You want to read the source of every tool you call.',
 		],
@@ -346,7 +382,7 @@ export const COMPARISONS: GatewayComparison[] = [
 		faq: [
 			{
 				q: 'Is Pipedream MCP still free?',
-				a: "Yes, for end users, as of 20 November 2026. Pipedream's paid plans are for developers building on Connect.",
+				a: "The end-user docs still describe a free account, as of 15 December 2026. Pipedream's paid plans are for developers building on Connect.",
 			},
 		],
 		sources: [
@@ -366,6 +402,7 @@ export const COMPARISONS: GatewayComparison[] = [
 		name: 'Smithery',
 		url: 'https://smithery.ai',
 		group: 'one-url',
+		checked: { date: '2026-12-15', label: '15 December 2026' },
 		card: 'Now a free directory run by Arcade. It stopped hosting and proxying MCP servers on 31 October 2026.',
 		metaTitle: 'Smithery alternative: a hosted MCP URL for your apps',
 		metaDescription:
@@ -386,7 +423,7 @@ export const COMPARISONS: GatewayComparison[] = [
 			{
 				label: 'Your apps',
 				corsair: CORSAIR.apps,
-				them: "215 servers listed, 86 of them Arcade's.",
+				them: "Listed servers include Arcade's own Gmail, Slack, Notion and Linear tools.",
 			},
 			{
 				label: 'Price',
@@ -419,7 +456,6 @@ export const COMPARISONS: GatewayComparison[] = [
 				label: 'Smithery on what changed',
 				url: 'https://www.smithery.ai/future',
 			},
-			{ label: 'Smithery pricing', url: 'https://www.smithery.ai/pricing' },
 			{ label: 'Arcade pricing', url: 'https://www.arcade.dev/pricing' },
 		],
 	},
@@ -428,12 +464,13 @@ export const COMPARISONS: GatewayComparison[] = [
 		name: 'Monid',
 		url: 'https://monid.ai',
 		group: 'paid-data',
-		card: "3,472 paid tools on one balance. It doesn't act in your own apps; it says that isn't its job.",
+		checked: { date: '2026-12-15', label: '15 December 2026' },
+		card: "More than 4,500 paid tools on one balance. It doesn't act in your own apps; it says that isn't its job.",
 		metaTitle: 'Corsair vs Monid',
 		metaDescription:
 			'Corsair and Monid side by side: your own apps vs paid data tools per call, pricing, built-in apps, skills and routines, with sources.',
 		intro:
-			"Monid sells data and tools per call from one prepaid balance: 3,472 tools across 107 providers, with the price in every response. It doesn't connect your own Gmail, Slack or CRM; its own comparison says that's not its job. Corsair is the other half: your own apps on one URL, with a smaller set of pay-per-call APIs. Some teams use both.",
+			"Monid sells data and tools per call from one prepaid balance: more than 4,500 tools, with the price in every response. It doesn't connect your own Gmail, Slack or CRM; its own comparison says that's not its job. Corsair is the other half: your own apps on one URL, with a smaller set of pay-per-call APIs. Some teams use both.",
 		rows: [
 			{
 				label: 'What it is',
@@ -443,7 +480,7 @@ export const COMPARISONS: GatewayComparison[] = [
 			{
 				label: 'How an agent connects',
 				corsair: CORSAIR.connect,
-				them: 'MCP (mcp.monid.ai/v1), a SKILL.md, a CLI or the HTTP API; or pay a single run in USDC with no account.',
+				them: 'MCP (mcp.monid.ai/v1), a SKILL.md, a CLI or the HTTP API; or pay a single run in USDC without a prepaid balance.',
 			},
 			{
 				label: 'Your own apps',
@@ -453,12 +490,12 @@ export const COMPARISONS: GatewayComparison[] = [
 			{
 				label: 'Paid tools per call',
 				corsair: CORSAIR.paid,
-				them: '3,472 tools across 107 providers; 98% at no markup. Example: Exa search $0.007.',
+				them: "More than 4,500 tools; most at no markup, so you pay the provider's rate. Example: Exa search from $0.007.",
 			},
 			{
 				label: 'Price',
 				corsair: `${CORSAIR.free} ${CORSAIR.paidPlans}`,
-				them: '$1 free, then pay per call. No subscriptions.',
+				them: 'A free signup credit, then pay per call. No subscriptions (as of 15 December 2026).',
 			},
 			{
 				label: 'Built-in apps',
@@ -468,16 +505,16 @@ export const COMPARISONS: GatewayComparison[] = [
 			{
 				label: 'Skills and routines',
 				corsair: CORSAIR.skills,
-				them: "Monid ships as a skill; saved skills and routines aren't published.",
+				them: 'Monid ships as a skill; saved skills and routines are not listed (as of 15 December 2026).',
 			},
 			{
 				label: 'Controls',
 				corsair: CORSAIR.approvals,
-				them: 'Spending controls: budget windows, per-run caps and a wallet gate.',
+				them: 'Spending controls: workspace budget windows and per-run caps.',
 			},
 		],
 		pickThem: [
-			'Your agent needs paid data at scale: 3,472 tools, with the price shown before each call.',
+			'Your agent needs paid data at scale: 4,500+ tools, with the price shown before each call.',
 			'You want no plan at all, or to pay a run in USDC.',
 			'The agent needs its own inbox, phone number or machine.',
 		],
@@ -506,16 +543,17 @@ export const COMPARISONS: GatewayComparison[] = [
 		name: 'treg',
 		url: 'https://treg.io',
 		group: 'paid-data',
-		card: "4,200+ data endpoints at the provider's own rate. About 17 of your own accounts, and no routines.",
+		checked: { date: '2026-12-15', label: '15 December 2026' },
+		card: "4,400+ data endpoints at the provider's own rate. Some of your own ad, analytics and social accounts, and no routines.",
 		metaTitle: 'Corsair vs treg',
 		metaDescription:
 			'Corsair and treg side by side: your own apps vs paid data endpoints at cost, pricing, built-in apps, routines and controls, with sources.',
-		intro: `treg routes an agent to 4,200+ paid data endpoints across 136 providers at the provider's own rate, with 0% markup written into its terms. It connects about 17 of your own ad, analytics and social accounts and has no triggers or schedules. Corsair connects ${APP_COUNT} of your own apps and runs routines; for SEO, ad and enrichment data at scale, treg goes deeper.`,
+		intro: `treg routes an agent to 4,400+ paid data endpoints across 150+ providers at the provider's own rate, with 0% markup written into its terms. It connects some of your own ad, analytics and social accounts and has no triggers or schedules. Corsair connects ${APP_COUNT} of your own apps and runs routines; for SEO, ad and enrichment data at scale, treg goes deeper.`,
 		rows: [
 			{
 				label: 'What it is',
 				corsair: CORSAIR.what,
-				them: "One token for 4,200+ paid data endpoints, billed at the provider's rate.",
+				them: "One token for 4,400+ paid data endpoints, billed at the provider's rate.",
 			},
 			{
 				label: 'How an agent connects',
@@ -525,12 +563,12 @@ export const COMPARISONS: GatewayComparison[] = [
 			{
 				label: 'Your own apps',
 				corsair: CORSAIR.apps,
-				them: 'About 17: Google Analytics, Search Console, Google Ads, Meta Ads, Slack, LinkedIn and others.',
+				them: 'Google Analytics, Search Console, Google Ads, Meta Ads, Slack, LinkedIn and others.',
 			},
 			{
 				label: 'Paid tools per call',
 				corsair: CORSAIR.paid,
-				them: '4,200+ endpoints across 136 providers at 0% markup; your own provider keys are never metered.',
+				them: "4,400+ endpoints across 150+ providers at 0% markup; your own provider keys are never metered (X through treg's own X app is billed).",
 			},
 			{
 				label: 'Price',
@@ -540,7 +578,7 @@ export const COMPARISONS: GatewayComparison[] = [
 			{
 				label: 'Built-in apps',
 				corsair: CORSAIR.builtIns,
-				them: 'A team registry for keys, CLIs and skills; no files.',
+				them: 'A team registry for keys, CLIs and skills; no file store listed (as of 15 December 2026).',
 			},
 			{
 				label: 'Skills and routines',
@@ -592,6 +630,7 @@ export const COMPARISONS: GatewayComparison[] = [
 		name: 'GBrain',
 		url: 'https://gbrain.io',
 		group: 'memory',
+		checked: { date: '2026-12-15', label: '15 December 2026' },
 		card: 'A shared written memory and skill packs, from $19 a month. Corsair has a free plan and more apps.',
 		metaTitle: 'Corsair vs GBrain',
 		metaDescription:
@@ -612,7 +651,7 @@ export const COMPARISONS: GatewayComparison[] = [
 			{
 				label: 'Your apps',
 				corsair: CORSAIR.apps,
-				them: '470 connectors listed; any MCP server can be added by address.',
+				them: 'About 470 connectors listed (as of 15 December 2026); any MCP server can be added by address.',
 			},
 			{
 				label: 'Free plan',
@@ -647,14 +686,14 @@ export const COMPARISONS: GatewayComparison[] = [
 		],
 		pickThem: [
 			'Your team wants a written memory every AI reads and writes, about people, companies and decisions.',
-			'You want ready-made business skill packs with a setup call.',
+			'You want ready-made business skill packs you can turn on in one click.',
 			'You want finer controls per app, such as Gmail on Draft for one AI and Read for another.',
 			'A whole team on one flat $199 a month suits you.',
 		],
 		pickCorsair: [
 			"You want to start free: Corsair's Free plan is $0, GBrain's cheapest plan is $19 a month after a trial.",
 			'Pro at $20 a month against GBrain Personal at $49.',
-			`You need more apps: Corsair connects ${APP_COUNT}, GBrain lists 470.`,
+			`You need more apps: Corsair connects ${APP_COUNT}, GBrain lists about 470.`,
 			'You want files, memories and Postgres built in.',
 		],
 		faq: [
@@ -665,6 +704,7 @@ export const COMPARISONS: GatewayComparison[] = [
 		],
 		sources: [
 			{ label: 'GBrain pricing', url: 'https://gbrain.io/pricing' },
+			{ label: 'GBrain Tools', url: 'https://gbrain.io/tools' },
 			{ label: 'GBrain connectors', url: 'https://gbrain.io/applications' },
 			{
 				label: 'GBrain permission levels',
@@ -688,3 +728,50 @@ export function vsName(c: Pick<GatewayComparison, 'name' | 'vsName'>): string {
 export function compareLogo(slug: string): string {
 	return `/compare-logos/${slug}.png`;
 }
+
+/** Facts checked on this date for the open-source table on /compare/composio. */
+export const COMPOSIO_OSS_CHECKED_LABEL = '12 December 2026';
+
+/** The open-source and SDK facts side by side, for /compare/composio. */
+export const COMPOSIO_OSS_ROWS: CompareRow[] = [
+	{
+		label: 'SDK license',
+		corsair: 'Apache 2.0, for the SDK, every app package and the MCP package.',
+		them: 'MIT, for the SDK repository.',
+	},
+	{
+		label: 'Language and package',
+		corsair:
+			'TypeScript. The corsair package on npm, plus one @corsair-dev package for each app.',
+		them: 'TypeScript (@composio/core on npm) and Python (composio on PyPI).',
+	},
+	{
+		label: 'Install',
+		corsair: 'npm install corsair @corsair-dev/github',
+		them: 'npm install @composio/core, plus a provider package for your agent framework.',
+	},
+	{
+		label: 'What the quickstart needs',
+		corsair:
+			'A Hub project key. Credentials are encrypted in your own database, and manual mode needs no key.',
+		them: 'A Composio API key from its dashboard.',
+	},
+	{
+		label: 'Self-hosting',
+		corsair:
+			'Yes. Manual mode needs no hosted service; you host the connect, OAuth callback and approval pages.',
+		them: 'Listed on the Enterprise plan only, as bring your own cloud, private VPC or self-hosted.',
+	},
+	{
+		label: 'Managed OAuth',
+		corsair:
+			'Yes, through Hub: Corsair-managed OAuth apps, or your own. Tokens are delivered to your database.',
+		them: 'Yes. Authentication is built in.',
+	},
+	{
+		label: 'MCP',
+		corsair:
+			'A hosted MCP gateway with one URL for your apps, and @corsair-dev/mcp adapters for agent frameworks.',
+		them: 'A hosted MCP endpoint for each session, and a separate MCP server for personal use.',
+	},
+];

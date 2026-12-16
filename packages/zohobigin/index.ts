@@ -1,5 +1,4 @@
 import type {
-	AuthTypes,
 	BindEndpoints,
 	CorsairEndpoint,
 	CorsairErrorHandler,
@@ -12,8 +11,16 @@ import type {
 	RequiredPluginEndpointMeta,
 	RequiredPluginEndpointSchemas,
 } from 'corsair/core';
+import { getOAuthAccessToken } from 'corsair/core';
+import { attachManagedRefreshAuth, getManagedAccessToken } from 'corsair/hub';
 import type { ZodTypeAny } from 'zod';
 import { z } from 'zod';
+import type { ZohoBiginRegion } from './client';
+import {
+	resolveZohoBiginRegion,
+	zohobiginOAuthAuthUrl,
+	zohobiginOAuthTokenUrl,
+} from './client';
 import {
 	attachments,
 	bulk,
@@ -35,11 +42,36 @@ import {
 import { errorHandlers } from './error-handlers';
 import { ZohoBiginSchema } from './schema';
 
+/**
+ * A Zoho OAuth connection per account (your own app, or Corsair's through
+ * `managed`); the access token goes in `Authorization: Zoho-oauthtoken <token>`.
+ * `api_domain` is the API host Zoho returns with the token (e.g.
+ * https://www.zohoapis.in): the account's data center.
+ */
 export const zohoBiginAuthConfig = {
 	oauth_2: {
-		account: ['tenant_external_id'] as const,
+		account: ['api_domain'] as const,
+	},
+	managed: {
+		account: ['api_domain'] as const,
 	},
 } as const satisfies PluginAuthConfig;
+
+/**
+ * The scopes the plugin asks for: every API area it calls. Zoho takes one
+ * comma-separated list.
+ */
+export const zohobiginOAuthScopes = [
+	// Records, notes, attachments, photos, related lists and tagging records.
+	'ZohoBigin.modules.ALL',
+	// Module metadata, fields, layouts, custom views, related lists, tags, roles and profiles.
+	'ZohoBigin.settings.ALL',
+	'ZohoBigin.users.ALL',
+	// Organization details and photo.
+	'ZohoBigin.org.ALL',
+	'ZohoBigin.bulk.ALL',
+	'ZohoBigin.notifications.ALL',
+] as const;
 
 const zohoBiginEndpointsNested = {
 	records: {
@@ -116,7 +148,14 @@ const zohoBiginEndpointsNested = {
 } as const;
 
 export type ZohoBiginPluginOptions = {
-	authType?: PickAuth<'oauth_2'>;
+	authType?: PickAuth<'oauth_2' | 'managed'>;
+	/**
+	 * The Zoho data center the org lives in: `us` (default), `eu`, `in`, `au`,
+	 * `jp`, `ca`, `cn`, `sa`, `uk`, `ae` or `sg`. Sign-in uses that data center's
+	 * accounts host. API calls use the account's stored `api_domain` first.
+	 */
+	region?: ZohoBiginRegion;
+	/** A Zoho OAuth access token, for scripts and tests. Leave it out to use the connected account's token, which core refreshes. */
 	key?: string;
 	hooks?: InternalZohoBiginPlugin['hooks'];
 	errorHandlers?: CorsairErrorHandler;
@@ -125,11 +164,15 @@ export type ZohoBiginPluginOptions = {
 
 export type ZohoBiginContext = CorsairPluginContext<
 	typeof ZohoBiginSchema,
-	ZohoBiginPluginOptions
+	ZohoBiginPluginOptions,
+	undefined,
+	typeof zohoBiginAuthConfig
 >;
 
-export type ZohoBiginKeyBuilderContext =
-	KeyBuilderContext<ZohoBiginPluginOptions>;
+export type ZohoBiginKeyBuilderContext = KeyBuilderContext<
+	ZohoBiginPluginOptions,
+	typeof zohoBiginAuthConfig
+>;
 
 export type ZohoBiginBoundEndpoints = BindEndpoints<
 	typeof zohoBiginEndpointsNested
@@ -472,7 +515,7 @@ export const zohoBiginEndpointSchemas = {
 	typeof zohoBiginEndpointsNested
 >;
 
-const defaultAuthType: AuthTypes = 'oauth_2' as const;
+const defaultAuthType = 'oauth_2' as const;
 
 export const zohoBiginEndpointMeta = {
 	'records.add': { riskLevel: 'write', description: 'Add records to module' },
@@ -640,7 +683,8 @@ export type BaseZohoBiginPlugin<T extends ZohoBiginPluginOptions> =
 		typeof zohoBiginEndpointsNested,
 		typeof zohoBiginWebhooksNested,
 		T,
-		typeof defaultAuthType
+		typeof defaultAuthType,
+		typeof zohoBiginAuthConfig
 	>;
 
 export type InternalZohoBiginPlugin =
@@ -673,6 +717,44 @@ export function zohobigin<const T extends ZohoBiginPluginOptions>(
 		webhooks: zohoBiginWebhooksNested,
 		endpointMeta: zohoBiginEndpointMeta,
 		endpointSchemas: zohoBiginEndpointSchemas,
+		oauthConfig: {
+			providerName: 'Zoho Bigin',
+			authUrl: zohobiginOAuthAuthUrl(options.region),
+			tokenUrl: zohobiginOAuthTokenUrl(options.region),
+			scopes: [zohobiginOAuthScopes.join(',')],
+			// A refresh token comes only with offline access; consent makes Zoho send it again on a reconnect.
+			authParams: { access_type: 'offline', prompt: 'consent' },
+			tokenAuthMethod: 'body',
+		},
+		keyBuilder: async (ctx: ZohoBiginKeyBuilderContext, source) => {
+			if (source !== 'endpoint') return '';
+			// A key passed in the options is the app's own token; managed sign-in always uses the account's Hub token.
+			if (options.key && (ctx.authType ?? options.authType) !== 'managed')
+				return options.key;
+			if (ctx.authType === 'managed') {
+				if (!ctx.hub) {
+					throw new Error(
+						'[auth-missing:zohobigin:managed]: Hub config is required for managed auth. Pass hub: { ... } to createCorsair().',
+					);
+				}
+				const managedContext = {
+					keys: ctx.keys,
+					hub: ctx.hub,
+					plugin: 'zohobigin',
+					tenantId: ctx.tenantId,
+				};
+				const result = await getManagedAccessToken(managedContext);
+				await attachManagedRefreshAuth(ctx, managedContext);
+				return result.accessToken;
+			}
+			// The connected account's token, refreshed at the region's accounts host.
+			return getOAuthAccessToken(ctx, {
+				plugin: 'zohobigin',
+				// Refresh at the accounts host of the data center the calls go to.
+				tokenUrl: zohobiginOAuthTokenUrl(await resolveZohoBiginRegion(ctx)),
+				tokenAuthMethod: 'body',
+			});
+		},
 	};
 }
 

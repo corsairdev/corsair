@@ -943,7 +943,10 @@ function Badges() {
 							<span className="eyebrow">HTML or Markdown</span>
 							<CopyButton text={badgeSnippet(b)} label={`${b.label} snippet`} />
 						</div>
-						<pre className="overflow-x-auto font-mono text-xs leading-relaxed whitespace-pre-wrap break-all text-foreground/85">
+						<pre
+							translate="no"
+							className="overflow-x-auto font-mono text-xs leading-relaxed whitespace-pre-wrap break-all text-foreground/85"
+						>
 							{badgeSnippet(b)}
 						</pre>
 					</div>
@@ -1379,7 +1382,10 @@ function Extrusion() {
 					<span className="eyebrow">CSS · 4 px</span>
 					<CopyButton text={EXTRUSION_CSS} label="extrusion CSS" />
 				</div>
-				<pre className="overflow-x-auto font-mono text-xs leading-relaxed text-foreground/85">
+				<pre
+					translate="no"
+					className="overflow-x-auto font-mono text-xs leading-relaxed text-foreground/85"
+				>
 					{EXTRUSION_CSS}
 				</pre>
 			</div>

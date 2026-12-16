@@ -1,0 +1,131 @@
+---
+title: "Dixa plugin"
+sidebarTitle: "Overview"
+description: "Manage Dixa teams and agents and check queue coverage."
+---
+
+Use **Dixa** through Corsair: one client, typed API calls, and incoming webhooks.
+
+Grant organization.member for agent changes, organization.team for teams, settings.queue:w for queue creation and settings.queue.members for queue members. [Dixa API](https://docs.dixa.io/) agent removal downgrades the agent or admin to an end user. Team and queue membership changes may affect routing. Inspect each queue membership result for a failure.
+Configure [Dixa conversation webhooks](https://docs.dixa.io/docs/webhooks/webhooks-events) in Integrations → Webhooks. Select conversation lifecycle, queue, assignment, message or note events and set the Corsair HTTPS endpoint. Store the [hex subscription secret](https://docs.dixa.io/docs/webhooks/webhooks-security) unchanged using the account’s set_webhook_signature method. Forward X-Dixa-Signature and the original body within five minutes of the signed timestamp. Deduplicate by event_id. The receiver returns conversation references and available queue and agent IDs. It strips message content, notes and personal details.
+To restrict the plugin to reads, set `permissions: { mode: "readonly" }`. Review destructive operations before enabling them.
+Ask a Dixa administrator for a [Dixa API token](https://docs.dixa.io/docs/tutorial-create-an-api-token) with the relevant permissions. Paste the token without a Bearer prefix. For agent lists and team presence, copy the decoded pageKey query value from meta.next into the next call. Respect the limits in your plan.
+Store the API key on each account. The key option works only when the SDK confirms the default tenant has no account selection. Older SDKs require stored credentials.
+
+**What you get:**
+
+- 23 typed API operations
+- 11 incoming webhook event types
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/dixa better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/dixa better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/dixa better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/dixa better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { dixa } from '@corsair-dev/dixa';
+
+export const corsair = createCorsair({
+	plugins: [
+		dixa(),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+Auth methods depend on how you configure `dixa({ ... })` — check the plugin source `*PluginOptions` type.
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'dixa',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**List all support teams**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.dixa.api.teams.list({});
+```
+
+
+**`agents.create`**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.dixa.api.agents.create({ displayName: 'Demo', email: 'agent@example.test' });
+```
+
+
+See the full list on the [API](/plugins/dixa/api) page.
+
+## Webhooks
+
+This plugin registers **11** webhook event types. Configure the provider to POST to your Corsair HTTP handler, then use `webhookHooks` on the plugin factory.
+
+See [Webhooks](/plugins/dixa/webhooks) for every event path and payload shape, and [Webhooks concept](/concepts/webhooks) for routing.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/dixa/api">
+    Every `dixa.api.*` operation with input and output types.
+  </Card>
+  <Card title="Webhooks" href="/plugins/dixa/webhooks">
+    Event paths, payloads, and `webhookHooks` examples.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

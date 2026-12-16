@@ -6,6 +6,12 @@ description: "AI search and answer API for grounded responses with web citations
 
 Use **Perplexity** through Corsair: one client, typed API calls.
 
+Create a key at https://www.perplexity.ai/account/api and pass it as `key`. It is sent as a Bearer token.
+
+With `authType: 'managed_pricing'`, chat completions run on Corsair's Perplexity key and are billed in Corsair credits for what each call cost: Perplexity returns it in dollars as `usage.cost.total_cost`. Do not pass `key` with managed pricing. If an answer comes back without `usage.cost.total_cost`, the call is charged Corsair's minimum price for this operation instead. Managed pricing runs `sonar`, `sonar-pro` and `sonar-reasoning-pro`; other models (`sonar-deep-research` among them) are refused before Perplexity is called, so use your own key for those. `stream: true` is refused too. On your own key a streamed answer comes back as one buffered text body, not as a stream.
+
+With managed pricing and a database configured, Corsair tries to save each successful call's arguments and result in `managed_result`. The arguments include the messages sent. If the serialized result exceeds 256 KiB, the record keeps the arguments and sets `truncated: true` in place of the result. If the write fails, Corsair logs a warning and returns the call's result.
+
 **What you get:**
 
 - 1 typed API operations

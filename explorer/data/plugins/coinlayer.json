@@ -1,0 +1,444 @@
+{
+  "id": "coinlayer",
+  "displayName": "Coinlayer",
+  "description": "Read cryptocurrency prices, compare dates and convert amounts with Coinlayer.",
+  "npmPackageName": "@corsair-dev/coinlayer",
+  "authTypes": ["api_key"],
+  "counts": {
+    "api": 6,
+    "webhooks": 0,
+    "db": 0
+  },
+  "category": "finance",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature"]
+    }
+  ],
+  "api": [
+    {
+      "path": "coinlayer.api.currencies.list",
+      "shortPath": "currencies.list",
+      "description": "List cryptocurrency details and fiat currencies.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true"
+          },
+          {
+            "key": "terms",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "privacy",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "crypto",
+            "optional": false,
+            "type": "Record<string, { symbol: string, name: string, name_full?: string | null, max_supply?: string | number | null, icon_url?: string | null }>"
+          },
+          {
+            "key": "fiat",
+            "optional": false,
+            "type": "Record<string, string>"
+          }
+        ]
+      }
+    },
+    {
+      "path": "coinlayer.api.rates.change",
+      "shortPath": "rates.change",
+      "description": "Compare rates and percentage changes between two dates.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "target",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "symbols",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "start_date",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "end_date",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true"
+          },
+          {
+            "key": "terms",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "privacy",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "start_date",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "end_date",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "change",
+            "optional": false,
+            "type": "true"
+          },
+          {
+            "key": "target",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "rates",
+            "optional": false,
+            "type": "Record<string, { start_rate: number, end_rate: number, change: number, change_pct: number }>"
+          }
+        ]
+      }
+    },
+    {
+      "path": "coinlayer.api.rates.convert",
+      "shortPath": "rates.convert",
+      "description": "Convert a currency amount using a current or historical rate.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "from",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "to",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "amount",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "date",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true"
+          },
+          {
+            "key": "terms",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "privacy",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "query",
+            "optional": false,
+            "type": "{ from: string, to: string, amount: number }"
+          },
+          {
+            "key": "info",
+            "optional": false,
+            "type": "{ timestamp: number, rate: number }"
+          },
+          {
+            "key": "result",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "date",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "historical",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    {
+      "path": "coinlayer.api.rates.historical",
+      "shortPath": "rates.historical",
+      "description": "Get rates on one date.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "target",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "symbols",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "expand",
+            "optional": true,
+            "type": "0 | 1"
+          },
+          {
+            "key": "compare",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "date",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true"
+          },
+          {
+            "key": "terms",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "privacy",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "timestamp",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "target",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "rates",
+            "optional": false,
+            "type": "Record<string, number | { rate: number, high?: number | null, low?: number | null, vol?: number | null, cap?: number | null, sup?: number | null, change?: number | null, change_pct?: number | null }>"
+          },
+          {
+            "key": "historical",
+            "optional": false,
+            "type": "true"
+          },
+          {
+            "key": "date",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "coinlayer.api.rates.live",
+      "shortPath": "rates.live",
+      "description": "Get recent rates and optional market statistics.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "target",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "symbols",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "expand",
+            "optional": true,
+            "type": "0 | 1"
+          },
+          {
+            "key": "compare",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true"
+          },
+          {
+            "key": "terms",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "privacy",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "timestamp",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "target",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "rates",
+            "optional": false,
+            "type": "Record<string, number | { rate: number, high?: number | null, low?: number | null, vol?: number | null, cap?: number | null, sup?: number | null, change?: number | null, change_pct?: number | null }>"
+          }
+        ]
+      }
+    },
+    {
+      "path": "coinlayer.api.rates.timeframe",
+      "shortPath": "rates.timeframe",
+      "description": "Read daily exchange rates for a window of up to 367 days.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "target",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "symbols",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "start_date",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "end_date",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "expand",
+            "optional": true,
+            "type": "0 | 1"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true"
+          },
+          {
+            "key": "terms",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "privacy",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "start_date",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "end_date",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "timeframe",
+            "optional": false,
+            "type": "true"
+          },
+          {
+            "key": "target",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "rates",
+            "optional": false,
+            "type": "Record<string, Record<string, number | { rate: number, high?: number | null, low?: number | null, vol?: number | null, cap?: number | null, sup?: number | null, change?: number | null, change_pct?: number | null }>>"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}

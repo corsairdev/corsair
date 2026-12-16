@@ -24,6 +24,7 @@ import type {
 	CorsairWebhookHandler,
 	CorsairWebhookMatcher,
 	CorsairWebhookTenantMatcher,
+	PluginWebhookContract,
 	WebhookPathsOf,
 	WebhookRequest,
 	WebhookResponse,
@@ -439,6 +440,12 @@ export type KeyBuilderContext<
 				keys: AccountKeyManagerFor<A, AuthConfig>;
 				/** Tenant ID for this request (always set; defaults to 'default' in single-tenant) */
 				tenantId: string;
+				/**
+				 * True when withTenant explicitly named this plugin's account.
+				 * If that account lacks credentials, do not substitute a configured
+				 * default login. Other key builder entry points may omit this flag.
+				 */
+				hasExplicitAccount?: boolean;
 				/** Hub config when createCorsair({ hub: ... }) is configured */
 				hub?: HubConfig;
 				/**
@@ -550,6 +557,11 @@ export type CorsairPlugin<
 	 * the request cannot be mapped to a tenant.
 	 */
 	pluginTenantWebhookMatcher?: CorsairWebhookTenantMatcher;
+	/**
+	 * How Hub checks and names this plugin's deliveries without running its
+	 * webhook handlers. See `PluginWebhookContract`.
+	 */
+	webhookContract?: PluginWebhookContract;
 	/**
 	 * Resolves the external id to store on the account after OAuth so incoming
 	 * webhooks can be routed to the correct tenant. Return null when unavailable.

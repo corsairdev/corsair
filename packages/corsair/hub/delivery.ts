@@ -385,7 +385,11 @@ export async function handleHubDeliveryPost(
 		return {
 			type: 'json',
 			status: ack.retryable === false ? 400 : 502,
-			body: { error: ack.error ?? 'Tunnel processing failed' },
+			body: {
+				error: ack.error ?? 'Tunnel processing failed',
+				...(ack.code ? { code: ack.code } : {}),
+				...(ack.scope ? { scope: ack.scope } : {}),
+			},
 		};
 	}
 

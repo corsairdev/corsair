@@ -1,0 +1,117 @@
+---
+title: "Recraft plugin"
+sidebarTitle: "Overview"
+description: "Check Recraft credits, generate raster and vector images, edit images and create styles."
+---
+
+Use **Recraft** through Corsair: one client, typed API calls.
+
+Store the API key on each account. The key option applies only when the SDK confirms default scope without an explicit account. Every operation except account.balance spends API units. For images.generate, vector models accept aspect ratios only. Raster models also accept [model-specific pixel sizes](https://www.recraft.ai/docs/api-reference/agents.md). For `recraftv4_styles` or `recraftv4_styles_pro`, save the result of `styles.create` as `style`. Use the same model and pass `style_id: style.id` to `images.generate`. Use HTTPS input URLs. Download temporary outputs within 24 hours or request b64_json for generation. Treat generated SVG and temporary links as private, untrusted data. Responses are capped at 25 MiB.
+
+**What you get:**
+
+- 16 typed API operations
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/recraft better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/recraft better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/recraft better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/recraft better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { recraft } from '@corsair-dev/recraft';
+
+export const corsair = createCorsair({
+	plugins: [
+		recraft(),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+Auth methods depend on how you configure `recraft({ ... })` — check the plugin source `*PluginOptions` type.
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'recraft',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**Read the API unit balance.**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.recraft.api.account.balance({});
+```
+
+
+**Generate up to six images from a prompt. Spends API units.**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.recraft.api.images.generate({ prompt: 'A blue sailboat', model: 'recraftv4_1', size: '1:1' });
+```
+
+
+See the full list on the [API](/plugins/recraft/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/recraft/api">
+    Every `recraft.api.*` operation with input and output types.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

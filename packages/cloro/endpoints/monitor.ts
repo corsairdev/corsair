@@ -1,10 +1,28 @@
 import { logEventFromContext } from 'corsair/core';
 import type { CloroContext, CloroEndpoints } from '..';
-import { makeCloroRequest } from '../client';
+import { sendCloroRequest } from '../client';
 import type { CloroSnapshot } from '../schema';
 import { CloroEndpointInputSchemas, CloroEndpointOutputSchemas } from './types';
 
 type Engine = CloroSnapshot['engine'];
+
+/**
+ * The monitor answer with `creditsCharged` from cloro's X-Credits-Charged
+ * header, so the result says what the call cost (Hub meters managed-pricing
+ * calls by it). The schema then parses the whole answer.
+ */
+async function runMonitor(path: string, key: string, body: object) {
+	const answer = await sendCloroRequest(path, key, { method: 'POST', body });
+	const parsed = answer.body;
+	if (
+		answer.creditsCharged === undefined ||
+		typeof parsed !== 'object' ||
+		parsed === null ||
+		Array.isArray(parsed)
+	)
+		return parsed;
+	return { ...parsed, creditsCharged: answer.creditsCharged };
+}
 
 type Snapshot = Pick<CloroSnapshot, 'text' | 'model' | 'sourceUrls'>;
 
@@ -52,10 +70,7 @@ async function logRun(ctx: CloroContext, engine: Engine, snapshot: Snapshot) {
 export const chatgpt: CloroEndpoints['monitorChatgpt'] = async (ctx, input) => {
 	const parsed = CloroEndpointInputSchemas.monitorChatgpt.parse(input);
 	const response = CloroEndpointOutputSchemas.monitorChatgpt.parse(
-		await makeCloroRequest('v1/monitor/chatgpt', ctx.key, {
-			method: 'POST',
-			body: parsed,
-		}),
+		await runMonitor('v1/monitor/chatgpt', ctx.key, parsed),
 	);
 
 	// A multi-turn request answers each prompt in order; the last one is the
@@ -89,10 +104,7 @@ export const perplexity: CloroEndpoints['monitorPerplexity'] = async (
 ) => {
 	const parsed = CloroEndpointInputSchemas.monitorPerplexity.parse(input);
 	const response = CloroEndpointOutputSchemas.monitorPerplexity.parse(
-		await makeCloroRequest('v1/monitor/perplexity', ctx.key, {
-			method: 'POST',
-			body: parsed,
-		}),
+		await runMonitor('v1/monitor/perplexity', ctx.key, parsed),
 	);
 
 	const snapshot = {
@@ -113,10 +125,7 @@ export const perplexity: CloroEndpoints['monitorPerplexity'] = async (
 export const gemini: CloroEndpoints['monitorGemini'] = async (ctx, input) => {
 	const parsed = CloroEndpointInputSchemas.monitorGemini.parse(input);
 	const response = CloroEndpointOutputSchemas.monitorGemini.parse(
-		await makeCloroRequest('v1/monitor/gemini', ctx.key, {
-			method: 'POST',
-			body: parsed,
-		}),
+		await runMonitor('v1/monitor/gemini', ctx.key, parsed),
 	);
 
 	const snapshot = {
@@ -137,10 +146,7 @@ export const gemini: CloroEndpoints['monitorGemini'] = async (ctx, input) => {
 export const copilot: CloroEndpoints['monitorCopilot'] = async (ctx, input) => {
 	const parsed = CloroEndpointInputSchemas.monitorCopilot.parse(input);
 	const response = CloroEndpointOutputSchemas.monitorCopilot.parse(
-		await makeCloroRequest('v1/monitor/copilot', ctx.key, {
-			method: 'POST',
-			body: parsed,
-		}),
+		await runMonitor('v1/monitor/copilot', ctx.key, parsed),
 	);
 
 	const snapshot = {
@@ -164,10 +170,7 @@ export const googleAiMode: CloroEndpoints['monitorGoogleAiMode'] = async (
 ) => {
 	const parsed = CloroEndpointInputSchemas.monitorGoogleAiMode.parse(input);
 	const response = CloroEndpointOutputSchemas.monitorGoogleAiMode.parse(
-		await makeCloroRequest('v1/monitor/aimode', ctx.key, {
-			method: 'POST',
-			body: parsed,
-		}),
+		await runMonitor('v1/monitor/aimode', ctx.key, parsed),
 	);
 
 	const snapshot = {
@@ -194,10 +197,7 @@ export const googleSearch: CloroEndpoints['monitorGoogleSearch'] = async (
 ) => {
 	const parsed = CloroEndpointInputSchemas.monitorGoogleSearch.parse(input);
 	const response = CloroEndpointOutputSchemas.monitorGoogleSearch.parse(
-		await makeCloroRequest('v1/monitor/google', ctx.key, {
-			method: 'POST',
-			body: parsed,
-		}),
+		await runMonitor('v1/monitor/google', ctx.key, parsed),
 	);
 
 	const snapshot = {
@@ -224,10 +224,7 @@ export const googleNews: CloroEndpoints['monitorGoogleNews'] = async (
 ) => {
 	const parsed = CloroEndpointInputSchemas.monitorGoogleNews.parse(input);
 	const response = CloroEndpointOutputSchemas.monitorGoogleNews.parse(
-		await makeCloroRequest('v1/monitor/google/news', ctx.key, {
-			method: 'POST',
-			body: parsed,
-		}),
+		await runMonitor('v1/monitor/google/news', ctx.key, parsed),
 	);
 
 	const snapshot = { sourceUrls: urls(response.result.newsResults) };

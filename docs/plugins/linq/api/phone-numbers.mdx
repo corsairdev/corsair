@@ -1,0 +1,238 @@
+---
+title: "Linq API: Phone Numbers"
+sidebarTitle: "Phone Numbers"
+description: "Linq API reference for Phone Numbers: 5 `linq.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Linq API reference](/plugins/linq/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getAvailableNumber
+
+`phoneNumbers.getAvailableNumber`
+
+Get an available sending number.
+
+**Risk:** `read`
+
+```ts
+await corsair.linq.api.phoneNumbers.getAvailableNumber({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `to` | `string[]` | No | — |
+| `exclude_from` | `string[]` | No | — |
+| `type` | `RCS \| iMessage` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `phone_number` | `string` | Yes | — |
+| `vcf_url` | `string` | Yes | — |
+
+
+
+---
+
+## getReputationAudit
+
+`phoneNumbers.getReputationAudit`
+
+Get a line reputation audit.
+
+**Risk:** `read`
+
+```ts
+await corsair.linq.api.phoneNumbers.getReputationAudit({ phoneNumber: '+12025550120', auditId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `phoneNumber` | `string` | Yes | — |
+| `auditId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `audit_id` | `string` | Yes | — |
+| `phone` | `string \| null` | No | — |
+| `status` | `pending \| complete \| error` | Yes | — |
+| `generated_at` | `string \| null` | No | — |
+| `report` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="report full type">
+
+```text
+{
+  severity?: HEALTHY | AT_RISK | CRITICAL | null,
+  primary_driver?: string | null,
+  drivers?: {
+    key?: low_engagement | overall_conversation_health | volume_spike | new_conversation_rate | opt_out_handling | flagged | other | null,
+    label?: string | null,
+    summary?: string | null,
+    metric?: string | null
+  }[] | null,
+  action_items?: {
+    priority?: number | null,
+    title?: string | null,
+    detail?: string | null,
+    expected_impact?: high | medium | low | null
+  }[] | null,
+  summary_markdown?: string | null,
+  evidence?: {
+    opt_out_chats?: {
+      chat_id?: string | null,
+      messages_after_stop?: number | null
+    }[] | null,
+    unhealthy_chats?: {
+      chat_id?: string | null,
+      status: AT_RISK | CRITICAL | OPTED_OUT,
+      driver_keys?: (low_engagement | overall_conversation_health | volume_spike | new_conversation_rate | opt_out_handling | flagged | other)[] | null
+    }[] | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`phoneNumbers.list`
+
+List phone numbers.
+
+**Risk:** `read`
+
+```ts
+await corsair.linq.api.phoneNumbers.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `phone_numbers` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="phone_numbers full type">
+
+```text
+{
+  id: string,
+  phone_number: string,
+  forwarding_number?: string | null,
+  line_type?: iMessage | RCS | null,
+  line_status?: ACTIVE | FLAGGED | null,
+  reputation: {
+    state: HEALTHY | WATCH | NEEDS_ATTENTION | DELIVERY_LIMITED,
+    reason_codes: (low_engagement | overall_conversation_health | volume_spike | new_conversation_rate | opt_out_handling | flagged | other)[],
+    status: HEALTHY | AT_RISK | CRITICAL,
+    doc_url: string
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## startReputationAudit
+
+`phoneNumbers.startReputationAudit`
+
+Start a line reputation audit.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.linq.api.phoneNumbers.startReputationAudit({ phoneNumber: '+12025550120' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `phoneNumber` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `audit_id` | `string` | Yes | — |
+| `status` | `pending \| complete \| error` | Yes | — |
+
+
+
+---
+
+## update
+
+`phoneNumbers.update`
+
+Update a phone number.
+
+**Risk:** `write`
+
+```ts
+await corsair.linq.api.phoneNumbers.update({
+	phoneNumberId: 'e85fe415-70f1-4aab-84b7-387ffa301ffa',
+	body: { forwarding_number: '+12025550121' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `phoneNumberId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  forwarding_number: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `phone_number` | `string` | Yes | — |
+| `forwarding_number` | `string \| null` | Yes | — |
+
+
+
+---

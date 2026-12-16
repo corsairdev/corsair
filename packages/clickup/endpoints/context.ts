@@ -7,4 +7,8 @@
 export type ClickupRequestContext = {
 	readonly key: string;
 	readonly $getAccountId: () => Promise<string>;
+	/** Picks the Authorization scheme: raw for api_key, bearer for OAuth. */
+	readonly options?: {
+		readonly authType?: 'api_key' | 'oauth_2' | 'managed';
+	};
 };

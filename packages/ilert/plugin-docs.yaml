@@ -1,0 +1,78 @@
+displayName: ilert
+description: Review ilert incidents, services and on-call schedules, then accept or resolve an alert.
+category: developer
+domain: ilert.com
+recommendedAuth: api_key
+overviewNote: "Use a user API key with access to the relevant teams. Pagination starts at zero. Accepting an alert changes its escalation state and resolving one can notify responders. Store the API key on the account. The key option only applies when the SDK confirms the default tenant with no account selected.\n\nSign up at [ilert](https://www.ilert.com/). In Actions, create a Webhook for Alerts or Incidents. Keep the standard JSON template and add the custom field `corsairAccount` with a unique public account label. Set that label with `set_webhook_id`. Choose API Key authentication and set the header name to `X-Ilert-Token`. See [Webhook actions](https://docs.ilert.com/integrations/actions/templates/webhook.md).\n\n`events.received` returns the public label, IDs, timestamp and event type. Supported events are `alert-created`, `alert-acknowledged`, `alert-assigned`, `alert-auto-escalated`, `alert-escalation-ended`, `alert-raised`, `alert-not-resolved`, `alert-resolved`, `alert-auto-resolved`, `alert-responder-added`, `alert-responder-removed`, `alert-channel-attached`, `alert-channel-detached`, `op-incident-opened`, `op-incident-updated`, `op-incident-status-changed`, `op-incident-resolved`, `op-incident-not-resolved`, `op-incident-deleted`, `op-incident-comment-added`, `op-incident-responder-added`, `op-incident-responder-removed`, `op-incident-responder-updated`, `op-incident-channel-attached`, `op-incident-channel-detached`, `op-incident-postmortem-linked`. Deduplicate by eventId. Legacy Alert actions and custom templates are outside this contract.\n\nUse an HTTPS endpoint and a fresh random alphanumeric header value per account. Save it with `set_webhook_secret`, separately from the API key. Reject duplicate headers before SDK normalization. This static token authenticates the sender without signing the body or preventing replay. Hub strips the credential header on retries. Trusted deliveries still require the matching account and a valid payload."
+examples:
+  read:
+    path: teams.list
+    title: List teams
+    args:
+      start-index: 0
+      max-results: 5
+  write:
+    path: alerts.accept
+    title: Accept an alert
+    args:
+      id: 12
+apiExamples:
+  teams.list:
+    args:
+      start-index: 0
+      max-results: 5
+  teams.get:
+    args:
+      id: 12
+  alerts.list:
+    args:
+      start-index: 0
+      max-results: 5
+  alerts.get:
+    args:
+      id: 12
+  incidents.list:
+    args:
+      start-index: 0
+      max-results: 5
+  incidents.get:
+    args:
+      id: 12
+  schedules.list:
+    args:
+      start-index: 0
+      max-results: 5
+  schedules.get:
+    args:
+      id: 12
+  services.list:
+    args:
+      start-index: 0
+      max-results: 5
+  services.get:
+    args:
+      id: 12
+  statusPages.list:
+    args:
+      start-index: 0
+      max-results: 5
+  statusPages.get:
+    args:
+      id: 12
+  policies.list:
+    args:
+      start-index: 0
+      max-results: 5
+  policies.get:
+    args:
+      id: 12
+  alerts.accept:
+    args:
+      id: 12
+  alerts.resolve:
+    args:
+      id: 12
+  incidents.create:
+    args:
+      title: Slow responses
+      summary: Latency above baseline

@@ -58,10 +58,12 @@ export type GoogleAdsClientConfig = {
 	/** The OAuth access token, which core resolves into `ctx.key`. */
 	accessToken: string;
 	/**
-	 * The developer token from the Google Ads API Center. Every call needs it;
-	 * without one Google answers a `HeaderError` even with a valid token.
+	 * The developer token from the Google Ads API Center, sent only when one is
+	 * stored. Google stopped requiring it on 2026-09-09 and now ignores it: the
+	 * access level comes from the Google Cloud project that owns the OAuth
+	 * client. https://developers.google.com/google-ads/api/docs/api-policy/developer-token
 	 */
-	developerToken: string;
+	developerToken?: string;
 	/**
 	 * The manager account's customer ID, needed only when calling a client
 	 * account as its manager. Hyphens must be removed.
@@ -86,8 +88,10 @@ export async function makeGoogleAdsRequest(
 	// unknown: parsed by the caller's output schema.
 	const headers: Record<string, string> = {
 		Accept: 'application/json',
-		'developer-token': config.developerToken,
 	};
+	if (config.developerToken) {
+		headers['developer-token'] = config.developerToken;
+	}
 	if (config.loginCustomerId) {
 		headers['login-customer-id'] = config.loginCustomerId;
 	}

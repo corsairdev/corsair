@@ -147,8 +147,11 @@ function Command({ code, label }: { code: string; label?: string }) {
 					{label}
 				</figcaption>
 			) : null}
-			<pre className="m-0 overflow-x-auto p-3 font-[family-name:var(--font-code)] text-[12px] leading-[1.6] text-background">
-				<code>{code}</code>
+			<pre
+				translate="no"
+				className="m-0 overflow-x-auto p-3 font-[family-name:var(--font-code)] text-[12px] leading-[1.6] text-background"
+			>
+				<code translate="no">{code}</code>
 			</pre>
 		</figure>
 	);
@@ -236,7 +239,10 @@ function Guide({
 							{s.copy?.map((v) => (
 								<span key={v.label} className="mt-1 block break-all">
 									{v.label}:{' '}
-									<code className="font-[family-name:var(--font-code)] text-[0.9em] text-foreground">
+									<code
+										translate="no"
+										className="font-[family-name:var(--font-code)] text-[0.9em] text-foreground"
+									>
 										{v.value}
 									</code>
 								</span>

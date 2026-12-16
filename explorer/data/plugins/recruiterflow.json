@@ -1,0 +1,1075 @@
+{
+  "id": "recruiterflow",
+  "displayName": "Recruiterflow",
+  "description": "Inspect recruiting pipelines, move candidates, record notes and manage job availability.",
+  "npmPackageName": "@corsair-dev/recruiterflow",
+  "authTypes": ["api_key"],
+  "counts": {
+    "api": 44,
+    "webhooks": 0,
+    "db": 0
+  },
+  "category": "hr",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature"]
+    }
+  ],
+  "api": [
+    {
+      "path": "recruiterflow.api.campaigns.list",
+      "shortPath": "campaigns.list",
+      "description": "List campaigns.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "items_per_page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "current_page",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: number, name?: string | null }[] | { data: { id: number, name?: string | null }[], total_items?: number }"
+      }
+    },
+    {
+      "path": "recruiterflow.api.campaigns.statuses",
+      "shortPath": "campaigns.statuses",
+      "description": "List campaign statuses.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: number, name?: string | null }[] | { data: { id: number, name?: string | null }[], total_items?: number }"
+      }
+    },
+    {
+      "path": "recruiterflow.api.candidates.activityTypes",
+      "shortPath": "candidates.activityTypes",
+      "description": "List candidate activity types.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: number, name?: string | null }[] | { data: { id: number, name?: string | null }[], total_items?: number }"
+      }
+    },
+    {
+      "path": "recruiterflow.api.candidates.addNote",
+      "shortPath": "candidates.addNote",
+      "description": "Add a candidate note. Mentions may notify users.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "created_by",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "value",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "mentions",
+            "optional": true,
+            "type": "number[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "note_id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "recruiterflow.api.candidates.addToJob",
+      "shortPath": "candidates.addToJob",
+      "description": "Add a candidate to a job. Applied status can trigger welcome mail.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "job_id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "applied",
+            "optional": true,
+            "type": "0 | 1"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "RESULT",
+            "optional": false,
+            "type": "SUCCESS"
+          }
+        ]
+      }
+    },
+    {
+      "path": "recruiterflow.api.candidates.get",
+      "shortPath": "candidates.get",
+      "description": "Get a candidate by ID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: number, added_time?: string | null, client_company_id?: number | null, status?: { id?: number | null, name?: string | null } | null }[]"
+      }
+    },
+    {
+      "path": "recruiterflow.api.candidates.list",
+      "shortPath": "candidates.list",
+      "description": "List candidate records.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "items_per_page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "current_page",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: number, added_time?: string | null, client_company_id?: number | null, status?: { id?: number | null, name?: string | null } | null }[] | { data: { id: number, added_time?: string | null, client_company_id?: number | null, status?: { id?: number | null, name?: string | null } | null }[], total_items?: number }"
+      }
+    },
+    {
+      "path": "recruiterflow.api.candidates.moveToStage",
+      "shortPath": "candidates.moveToStage",
+      "description": "Move a candidate to a stage by ID. Stage changes may trigger automations.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "user_id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "stage",
+            "optional": false,
+            "type": "{ id: number }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "RESULT",
+            "optional": false,
+            "type": "SUCCESS"
+          }
+        ]
+      }
+    },
+    {
+      "path": "recruiterflow.api.candidates.rating",
+      "shortPath": "candidates.rating",
+      "description": "Read the current candidate rating.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "rating",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "recruiterflow.api.candidates.setRating",
+      "shortPath": "candidates.setRating",
+      "description": "Set the candidate rating from 1 to 5 or clear it with null.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "user_id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "rating",
+            "optional": false,
+            "type": "number | null"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "RESULT",
+            "optional": false,
+            "type": "SUCCESS"
+          }
+        ]
+      }
+    },
+    {
+      "path": "recruiterflow.api.clients.activityTypes",
+      "shortPath": "clients.activityTypes",
+      "description": "List client activity types.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: number, name?: string | null }[] | { data: { id: number, name?: string | null }[], total_items?: number }"
+      }
+    },
+    {
+      "path": "recruiterflow.api.clients.addNote",
+      "shortPath": "clients.addNote",
+      "description": "Add a client note. Mentions may notify users.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "created_by",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "value",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "mentions",
+            "optional": true,
+            "type": "number[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "note_id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "recruiterflow.api.clients.get",
+      "shortPath": "clients.get",
+      "description": "Get a client by ID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "company_size",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "{ id?: number | null, name?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "recruiterflow.api.clients.list",
+      "shortPath": "clients.list",
+      "description": "List client records.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "items_per_page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "current_page",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: number, name?: string | null, company_size?: number | null, status?: { id?: number | null, name?: string | null } | null }[] | { data: { id: number, name?: string | null, company_size?: number | null, status?: { id?: number | null, name?: string | null } | null }[], total_items?: number }"
+      }
+    },
+    {
+      "path": "recruiterflow.api.clients.sizes",
+      "shortPath": "clients.sizes",
+      "description": "List company sizes.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: number, name?: string | null }[] | { data: { id: number, name?: string | null }[], total_items?: number }"
+      }
+    },
+    {
+      "path": "recruiterflow.api.clients.statuses",
+      "shortPath": "clients.statuses",
+      "description": "List client statuses.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: number, name?: string | null }[] | { data: { id: number, name?: string | null }[], total_items?: number }"
+      }
+    },
+    {
+      "path": "recruiterflow.api.contacts.activityTypes",
+      "shortPath": "contacts.activityTypes",
+      "description": "List contact activity types.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: number, name?: string | null }[] | { data: { id: number, name?: string | null }[], total_items?: number }"
+      }
+    },
+    {
+      "path": "recruiterflow.api.contacts.get",
+      "shortPath": "contacts.get",
+      "description": "Get a contact by ID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "added_time",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "client_company_id",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "{ id?: number | null, name?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "recruiterflow.api.contacts.list",
+      "shortPath": "contacts.list",
+      "description": "List contact records.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "items_per_page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "current_page",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: number, added_time?: string | null, client_company_id?: number | null, status?: { id?: number | null, name?: string | null } | null }[] | { data: { id: number, added_time?: string | null, client_company_id?: number | null, status?: { id?: number | null, name?: string | null } | null }[], total_items?: number }"
+      }
+    },
+    {
+      "path": "recruiterflow.api.contacts.statuses",
+      "shortPath": "contacts.statuses",
+      "description": "List contact statuses.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: number, name?: string | null }[] | { data: { id: number, name?: string | null }[], total_items?: number }"
+      }
+    },
+    {
+      "path": "recruiterflow.api.deals.activityTypes",
+      "shortPath": "deals.activityTypes",
+      "description": "List deal activity types.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: number, name?: string | null }[] | { data: { id: number, name?: string | null }[], total_items?: number }"
+      }
+    },
+    {
+      "path": "recruiterflow.api.deals.get",
+      "shortPath": "deals.get",
+      "description": "Inspect a deal for a user.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "user_id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: number, name?: string | null, current_stage?: { id?: number | null, name?: string | null } | null, close_date?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "recruiterflow.api.deals.list",
+      "shortPath": "deals.list",
+      "description": "List deals for a user.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "items_per_page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "current_page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "user_id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: number, name?: string | null, current_stage?: { id?: number | null, name?: string | null } | null, close_date?: string | null }[] | { data: { id: number, name?: string | null, current_stage?: { id?: number | null, name?: string | null } | null, close_date?: string | null }[], total_items?: number }"
+      }
+    },
+    {
+      "path": "recruiterflow.api.industries.list",
+      "shortPath": "industries.list",
+      "description": "List industries.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: number, name?: string | null }[] | { data: { id: number, name?: string | null }[], total_items?: number }"
+      }
+    },
+    {
+      "path": "recruiterflow.api.jobs.activityTypes",
+      "shortPath": "jobs.activityTypes",
+      "description": "List job activity types.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: number, name?: string | null }[] | { data: { id: number, name?: string | null }[], total_items?: number }"
+      }
+    },
+    {
+      "path": "recruiterflow.api.jobs.addNote",
+      "shortPath": "jobs.addNote",
+      "description": "Add a job note. Mentions may notify users.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "created_by",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "value",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "mentions",
+            "optional": true,
+            "type": "number[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "note_id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "recruiterflow.api.jobs.close",
+      "shortPath": "jobs.close",
+      "description": "Close a job and record the reasons.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "job_id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "user_id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "close_reasons",
+            "optional": false,
+            "type": "string[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "RESULT",
+            "optional": false,
+            "type": "SUCCESS"
+          }
+        ]
+      }
+    },
+    {
+      "path": "recruiterflow.api.jobs.count",
+      "shortPath": "jobs.count",
+      "description": "Count jobs, optionally limiting the count to open jobs.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "only_open",
+            "optional": true,
+            "type": "0 | 1"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "count",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "recruiterflow.api.jobs.departments",
+      "shortPath": "jobs.departments",
+      "description": "List departments.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: number, name?: string | null }[] | { data: { id: number, name?: string | null }[], total_items?: number }"
+      }
+    },
+    {
+      "path": "recruiterflow.api.jobs.employmentTypes",
+      "shortPath": "jobs.employmentTypes",
+      "description": "List employment types.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: number, name?: string | null }[] | { data: { id: number, name?: string | null }[], total_items?: number }"
+      }
+    },
+    {
+      "path": "recruiterflow.api.jobs.engagementTypes",
+      "shortPath": "jobs.engagementTypes",
+      "description": "List engagement types.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: number, name?: string | null }[] | { data: { id: number, name?: string | null }[], total_items?: number }"
+      }
+    },
+    {
+      "path": "recruiterflow.api.jobs.get",
+      "shortPath": "jobs.get",
+      "description": "Get a job by ID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "job_id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "is_open",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "job_status",
+            "optional": true,
+            "type": "{ id?: number | null, name?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "recruiterflow.api.jobs.list",
+      "shortPath": "jobs.list",
+      "description": "List jobs by page and open status.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "items_per_page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "current_page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "only_open",
+            "optional": true,
+            "type": "0 | 1"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: number, name?: string | null, is_open: boolean, job_status?: { id?: number | null, name?: string | null } | null }[] | { data: { id: number, name?: string | null, is_open: boolean, job_status?: { id?: number | null, name?: string | null } | null }[], total_items?: number }"
+      }
+    },
+    {
+      "path": "recruiterflow.api.jobs.open",
+      "shortPath": "jobs.open",
+      "description": "Open a job for recruiting.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "job_id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "user_id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "RESULT",
+            "optional": false,
+            "type": "SUCCESS"
+          }
+        ]
+      }
+    },
+    {
+      "path": "recruiterflow.api.jobs.pipeline",
+      "shortPath": "jobs.pipeline",
+      "description": "Count candidates by hiring stage.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "job_id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "summary",
+            "optional": false,
+            "type": "{ id: number, name?: string | null, count: number }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "recruiterflow.api.jobs.remoteStatuses",
+      "shortPath": "jobs.remoteStatuses",
+      "description": "List remote work options.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: number, name?: string | null }[] | { data: { id: number, name?: string | null }[], total_items?: number }"
+      }
+    },
+    {
+      "path": "recruiterflow.api.jobs.salaryFrequencies",
+      "shortPath": "jobs.salaryFrequencies",
+      "description": "List salary frequencies.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: number, name?: string | null }[] | { data: { id: number, name?: string | null }[], total_items?: number }"
+      }
+    },
+    {
+      "path": "recruiterflow.api.jobs.statuses",
+      "shortPath": "jobs.statuses",
+      "description": "List job statuses.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: number, name?: string | null }[] | { data: { id: number, name?: string | null }[], total_items?: number }"
+      }
+    },
+    {
+      "path": "recruiterflow.api.jobs.templates",
+      "shortPath": "jobs.templates",
+      "description": "List job templates.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: number, name?: string | null }[] | { data: { id: number, name?: string | null }[], total_items?: number }"
+      }
+    },
+    {
+      "path": "recruiterflow.api.jobs.visibilityOptions",
+      "shortPath": "jobs.visibilityOptions",
+      "description": "List job visibility options.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: number, name?: string | null }[] | { data: { id: number, name?: string | null }[], total_items?: number }"
+      }
+    },
+    {
+      "path": "recruiterflow.api.locations.list",
+      "shortPath": "locations.list",
+      "description": "List locations.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: number, name?: string | null }[] | { data: { id: number, name?: string | null }[], total_items?: number }"
+      }
+    },
+    {
+      "path": "recruiterflow.api.tags.list",
+      "shortPath": "tags.list",
+      "description": "List tags.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "items_per_page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "current_page",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: number, name?: string | null }[] | { data: { id: number, name?: string | null }[], total_items?: number }"
+      }
+    },
+    {
+      "path": "recruiterflow.api.users.get",
+      "shortPath": "users.get",
+      "description": "Get a user ID and roles.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "roles",
+            "optional": true,
+            "type": "{ id: number, name?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "recruiterflow.api.users.list",
+      "shortPath": "users.list",
+      "description": "List team IDs and roles.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: number, roles?: { id: number, name?: string | null }[] | null }[] | { data: { id: number, roles?: { id: number, name?: string | null }[] | null }[], total_items?: number }"
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}

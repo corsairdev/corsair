@@ -1,0 +1,145 @@
+---
+title: "Tripo plugin"
+sidebarTitle: "Overview"
+description: "Generate, process and animate Tripo 3D models, take in files, and read asynchronous task status."
+---
+
+Use **Tripo** through Corsair: one client, typed API calls, and incoming webhooks.
+
+Store a separate key for each connected account. The key option applies only to the default tenant when the SDK confirms that no account was selected. Older SDKs require stored credentials. The same rule applies to webhook options. Store the endpoint ID and signing secret together.
+
+Use a key from the international Tripo console. Tripo returns a task_id when it accepts generation or processing. Poll tasks.get until the task finishes and download the result while its assets are available. A successful HTTP response without a task ID is an acceptance receipt. Check the task list in the provider console before attempting another submission. The API retains generated assets for seven days or longer depending on the creation timestamp. Read files_expire_at and files_expired on the task.
+
+Generation, processing and animation submissions can spend credits and are marked destructive for clients that enforce permissions. Uploads return a file_token for later operations. Remote generation and model inputs may also use a public URL or a prior task id when documented by the endpoint.
+
+For self-hosted callbacks, set webhook_endpoint_id and webhook_signature on the tenant connection and link the Tripo endpoint id using webhook_endpoint_id. Verify Tripo delivery headers on the exact body. Hub delivery needs a Tripo verifier.
+
+**What you get:**
+
+- 26 typed API operations
+- 3 incoming webhook event types
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/tripo better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/tripo better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/tripo better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/tripo better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { tripo } from '@corsair-dev/tripo';
+
+export const corsair = createCorsair({
+	plugins: [
+		tripo(),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Store the Tripo API key before the first call: `pnpm corsair setup --plugin=tripo --tenant=acme api_key=<your-key>` (leave out `--tenant` without `multiTenancy`), or pass it as `key` in the plugin options. With Hub, each tenant enters their own key on the connect page. See [API key auth](/concepts/api-key).
+
+```ts
+tripo()
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'tripo',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**Poll a generation task**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.tripo.api.tasks.get({ task_id: '123e4567-e89b-42d3-a456-426614174000' });
+```
+
+
+**Generate a 3D model from text**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.tripo.api.generation.textToModel({ prompt: 'A stylized low-poly lighthouse', model: 'v3.1-20260211' });
+```
+
+
+See the full list on the [API](/plugins/tripo/api) page.
+
+## Webhooks
+
+This plugin registers **3** webhook event types. Configure the provider to POST to your Corsair HTTP handler, then use `webhookHooks` on the plugin factory.
+
+See [Webhooks](/plugins/tripo/webhooks) for every event path and payload shape, and [Webhooks concept](/concepts/webhooks) for routing.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/tripo/api">
+    Every `tripo.api.*` operation with input and output types.
+  </Card>
+  <Card title="Webhooks" href="/plugins/tripo/webhooks">
+    Event paths, payloads, and `webhookHooks` examples.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

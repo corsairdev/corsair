@@ -1,0 +1,1064 @@
+{
+  "id": "quickenrich",
+  "displayName": "QuickEnrich",
+  "description": "Search and enrich companies and contacts, check asynchronous bulk email verification and look up search filter values.",
+  "npmPackageName": "@corsair-dev/quickenrich",
+  "authTypes": ["api_key"],
+  "defaultAuthType": "api_key",
+  "counts": {
+    "api": 18,
+    "webhooks": 0,
+    "db": 0
+  },
+  "category": "crm",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature"]
+    }
+  ],
+  "api": [
+    {
+      "path": "quickenrich.api.companies.search",
+      "shortPath": "companies.search",
+      "description": "Filter-based company search. At least one filter is required. `company_url` supports include only (exclude is rejected). Constrained dimensions (`country_code`, `region_code`, `number_of_employees`, `revenue`, `services`, `industry`) must use exact lookup values. `region_code` is the abbreviation from GET /api/lookups/region-codes, not the full state name. Charges 1 credit per company returned on the page (unless the account has an unlimited Contact Finder subscription). Offset `page` pagination is limited to the first 10,000 results. To continue, pass `meta.next_cursor` as `cursor` (page is ignored when cursor is set). Free plans are limited to the first 5 pages and cannot use `cursor`.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Offset page. Limited to the first 10,000 results. Ignored when `cursor` is set."
+          },
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string",
+            "description": "Opaque cursor from `meta.next_cursor`. Use to fetch past the first 10,000 rows. Echo unchanged."
+          },
+          {
+            "key": "include_full_text",
+            "optional": true,
+            "type": "boolean",
+            "description": "When true, include full home_page_text on each company."
+          },
+          {
+            "key": "company_name",
+            "optional": true,
+            "type": "{ include?: string[], exclude?: string[] }"
+          },
+          {
+            "key": "company_url",
+            "optional": true,
+            "type": "string | { include?: string[] }",
+            "description": "The public guide accepts a single company domain or URL. The API specification also lists an include-only filter."
+          },
+          {
+            "key": "city",
+            "optional": true,
+            "type": "{ include?: string[], exclude?: string[] }"
+          },
+          {
+            "key": "country_code",
+            "optional": true,
+            "type": "{ include?: string[], exclude?: string[] }"
+          },
+          {
+            "key": "region_code",
+            "optional": true,
+            "type": "{ include?: string[], exclude?: string[] } & any"
+          },
+          {
+            "key": "number_of_employees",
+            "optional": true,
+            "type": "{ include?: string[], exclude?: string[] }"
+          },
+          {
+            "key": "revenue",
+            "optional": true,
+            "type": "{ include?: string[], exclude?: string[] }"
+          },
+          {
+            "key": "industry",
+            "optional": true,
+            "type": "{ include?: string[], exclude?: string[] }"
+          },
+          {
+            "key": "services",
+            "optional": true,
+            "type": "{ include?: string[], exclude?: string[] }"
+          },
+          {
+            "key": "home_page_text",
+            "optional": true,
+            "type": "{ include?: string[], exclude?: string[] } & any"
+          },
+          {
+            "key": "bio_li",
+            "optional": true,
+            "type": "{ include?: string[], exclude?: string[] } & any"
+          },
+          {
+            "key": "technology",
+            "optional": true,
+            "type": "{ include?: string[], exclude?: string[] }"
+          },
+          {
+            "key": "press",
+            "optional": true,
+            "type": "{ include?: string[], exclude?: string[] }"
+          },
+          {
+            "key": "hiring_for",
+            "optional": true,
+            "type": "{ include?: string[], exclude?: string[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "code",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "any & { company_name?: string | null | null, url?: string | null | null, email_domain?: string | null | null, final_email_domain?: string | null | null, home_page_email?: string | null | null, phone?: string | null | null, linkedin_url?: string | null | null, city?: string | null | null, region_code?: string | null | null, country_code?: string | null | null, industry?: string | null | null, employee_count?: string | null | null, revenue?: string | null | null, services?: string[] | null, service_count?: number | null, home_page_text_snippet?: string | null | null, bio_li_snippet?: string | null | null, home_page_text?: string | null | null }[] | null"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ page?: number | null, per_page?: number | null, total?: number | null, last_page?: number | null, credits_used?: number | null, remaining_credits?: number | null, next_cursor?: string | null | null, has_more?: boolean | null, max_pages?: number | null, reason?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "quickenrich.api.contacts.reveal",
+      "shortPath": "contacts.reveal",
+      "description": "Unlock email/phone for a contact from a prior search. Provide one of: `document_id`, `emp_id`, `employee_linkedin`, or (`first_name` + `last_name` + `company_url`). Consumes credits when reveal succeeds.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "document_id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "emp_id",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "employee_linkedin",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "first_name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "last_name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "company_url",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "code",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "any & { emp_id?: number | null | null, first_name?: string | null, last_name?: string | null, title?: string | null, employee_linkedin?: string | null, has_email?: boolean | null, has_phone?: boolean | null, has_linkedin?: boolean | null, company_url?: string | null, company_name?: string | null, email_domain?: string | null, home_page_email?: string | null, company_linked?: string | null, company_phone?: string | null, industry?: string | null, revenue?: string | null, employee_count?: string | null, address1?: string | null, address2?: string | null, city?: string | null, region_code?: string | null, zip?: string | null, locality?: string | null, country_code?: string | null, email?: string | null, employee_phone?: string | null, employee_phone_type?: string | null, email_verification_date?: string | null | null } | null"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ credits_used?: number | null, remaining_credits?: number | null, reason?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "quickenrich.api.contacts.search",
+      "shortPath": "contacts.search",
+      "description": "Filter-based contact search. Email and phone values are masked (`has_email` / `has_phone`); use `/reveal` to unlock contact details. At least one filter is required: a non-empty include/exclude dimension, `has_email`, or `has_phone`. Constrained dimensions (`country_code`, `region_code`, `industry_linkedin`, `number_of_employees`, `revenue`, `services`) must use exact values from the Lookups endpoints. `region_code` is the abbreviation from GET /api/lookups/region-codes, not the full state name. Max 100 values per include/exclude list. Offset `page` pagination is limited to the first 10,000 results. To continue, pass `meta.next_cursor` as `cursor` (page is ignored when cursor is set).",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Offset page. Limited to the first 10,000 results. Ignored when `cursor` is set."
+          },
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string",
+            "description": "Opaque cursor from `meta.next_cursor`. Use to fetch past the first 10,000 rows. Echo unchanged."
+          },
+          {
+            "key": "has_email",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "has_phone",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "company_name",
+            "optional": true,
+            "type": "{ include?: string[], exclude?: string[] }"
+          },
+          {
+            "key": "company_url",
+            "optional": true,
+            "type": "{ include?: string[], exclude?: string[] }"
+          },
+          {
+            "key": "city",
+            "optional": true,
+            "type": "{ include?: string[], exclude?: string[] }"
+          },
+          {
+            "key": "country_code",
+            "optional": true,
+            "type": "{ include?: string[], exclude?: string[] } & any"
+          },
+          {
+            "key": "region_code",
+            "optional": true,
+            "type": "{ include?: string[], exclude?: string[] } & any"
+          },
+          {
+            "key": "industry_linkedin",
+            "optional": true,
+            "type": "{ include?: string[], exclude?: string[] } & any"
+          },
+          {
+            "key": "number_of_employees",
+            "optional": true,
+            "type": "{ include?: string[], exclude?: string[] } & any"
+          },
+          {
+            "key": "revenue",
+            "optional": true,
+            "type": "{ include?: string[], exclude?: string[] } & any"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "{ include?: string[], exclude?: string[] }"
+          },
+          {
+            "key": "locality",
+            "optional": true,
+            "type": "{ include?: string[], exclude?: string[] }"
+          },
+          {
+            "key": "bio_li",
+            "optional": true,
+            "type": "{ include?: string[], exclude?: string[] } & any"
+          },
+          {
+            "key": "services",
+            "optional": true,
+            "type": "{ include?: string[], exclude?: string[] } & any"
+          },
+          {
+            "key": "technology",
+            "optional": true,
+            "type": "{ include?: string[], exclude?: string[] }"
+          },
+          {
+            "key": "press",
+            "optional": true,
+            "type": "{ include?: string[], exclude?: string[] }"
+          },
+          {
+            "key": "hiring_for",
+            "optional": true,
+            "type": "{ include?: string[], exclude?: string[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "code",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "any & { emp_id?: number | null | null, first_name?: string | null, last_name?: string | null, title?: string | null, employee_linkedin?: string | null, has_email?: boolean | null, has_phone?: boolean | null, has_linkedin?: boolean | null, company_url?: string | null, company_name?: string | null, email_domain?: string | null, home_page_email?: string | null, company_linked?: string | null, company_phone?: string | null, industry?: string | null, revenue?: string | null, employee_count?: string | null, address1?: string | null, address2?: string | null, city?: string | null, region_code?: string | null, zip?: string | null, locality?: string | null, country_code?: string | null }[] | null"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ page?: number | null, per_page?: number | null, total?: number | null, last_page?: number | null, credits_used?: number | null, remaining_credits?: number | null, next_cursor?: string | null | null, has_more?: boolean | null, max_pages?: number | null, reason?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "quickenrich.api.employees.enrich",
+      "shortPath": "employees.enrich",
+      "description": "Search by LinkedIn URL and/or company + name. Returns one employee record, including email_verification_date. Consumes 1 credit when a real email is returned. Bounceban verification on the fly is available to GTM Unlimited through POST /api/employees/bulk-find-verify.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "linkedin_url",
+            "optional": true,
+            "type": "string",
+            "description": "LinkedIn profile URL. Provide this OR (company_url + first_name + last_name)."
+          },
+          {
+            "key": "company_url",
+            "optional": true,
+            "type": "string",
+            "description": "Company website URL or domain (normalized server-side)."
+          },
+          {
+            "key": "first_name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "last_name",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ success?: boolean | null, message?: string | null, code?: number | null, data?: any & { first_name?: string | null, last_name?: string | null, title?: string | null, email?: string | null, employee_phone?: string | null, employee_phone_type?: string | null, employee_linkedin?: string | null, email_verification_date?: string | null | null, company_url?: string | null, company_name?: string | null, email_domain?: string | null, company_linked?: string | null, company_phone?: string | null, industry?: string | null, revenue?: string | null, employee_count?: string | null, address?: string | null, city?: string | null, region_code?: string | null, zip?: string | null, country_code?: string | null } | null, meta?: { credits_used?: number | null, remaining_credits?: number | null, reason?: string | null } | null } | { success?: boolean | null, message?: string | null, code?: number | null, data?: any & any[] | null, meta?: { credits_used?: number & number | null, remaining_credits?: number | null, reason?: string & string | null } | null }"
+      }
+    },
+    {
+      "path": "quickenrich.api.employees.enrichPhone",
+      "shortPath": "employees.enrichPhone",
+      "description": "Same lookup rules as /search. Returns phone fields (and limited identity/company fields). Consumes 1 credit when a phone is returned.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "linkedin_url",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "company_url",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "first_name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "last_name",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "code",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "any & ({ first_name?: string | null | null, last_name?: string | null | null, company_name?: string | null | null, company_url?: string | null | null, employee_phone?: string | null | null, employee_phone_type?: string | null | null, employee_count?: string | null, address?: string | null, city?: string | null, region_code?: string | null, zip?: string | null, country_code?: string | null } | any[]) | null"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ credits_used?: number | null, remaining_credits?: number | null, reason?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "quickenrich.api.employees.getBulkVerification",
+      "shortPath": "employees.getBulkVerification",
+      "description": "Check a Bulk Find and Verify task with the task_id from the submit response. GTM Unlimited only. data.status can be pending, completed, or failed. data.total_rows is the number of people submitted. When status is completed, data.results is the rows as JSON, 100 per page by default. Each record has status found or not_found, then email_status (deliverable, risky, unknown, or null). The verification date stays in email_verification_date. When status is failed, data.error_message explains why and no credits are used. One credit is used for each real email in the finished result.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "task_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "code",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ task_id?: string | null, status?: string | null, reverify?: boolean | null, include_risky?: boolean | null, total_rows?: number | null, results?: ({ first_name?: string | null, last_name?: string | null, company_url?: string | null, status?: string | null, email_status?: string | null, title?: string | null, email?: string | null, employee_phone?: string | null, employee_phone_type?: string | null, employee_linkedin?: string | null, email_verification_date?: string | null, company_name?: string | null, email_domain?: string | null, company_linked?: string | null, company_phone?: string | null, industry?: string | null, revenue?: string | null, employee_count?: string | null, address?: string | null, city?: string | null, region_code?: string | null, zip?: string | null, country_code?: string | null } | { first_name?: string | null, last_name?: string | null, company_url?: string | null, status?: string | null, email_status?: any | null, title?: string | null, email?: string | null, employee_phone?: string | null, employee_phone_type?: string | null, employee_linkedin?: string | null, email_verification_date?: string | null, company_name?: string | null, email_domain?: string | null, company_linked?: string | null, company_phone?: string | null, industry?: string | null, revenue?: string | null, employee_count?: string | null, address?: string | null, city?: string | null, region_code?: string | null, zip?: string | null, country_code?: string | null })[] | null, error_message?: string | null } | null"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ page?: number | null, per_page?: number | null, total?: number | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "quickenrich.api.employees.reverseEmail",
+      "shortPath": "employees.reverseEmail",
+      "description": "Lookup one employee by exact email. Consumes 1 credit when a real email is present on the returned record.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "email",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "code",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "any & ({ first_name?: string | null, last_name?: string | null, title?: string | null, email?: string | null, employee_phone?: string | null, employee_phone_type?: string | null, employee_linkedin?: string | null, email_verification_date?: string | null | null, company_url?: string | null, company_name?: string | null, email_domain?: string | null, company_linked?: string | null, company_phone?: string | null, industry?: string | null, revenue?: string | null, employee_count?: string | null, address?: string | null, city?: string | null, region_code?: string | null, zip?: string | null, country_code?: string | null } | any[]) | null"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ credits_used?: number | null, remaining_credits?: number | null, reason?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "quickenrich.api.employees.searchDomain",
+      "shortPath": "employees.searchDomain",
+      "description": "Search by normalized company URL. Returns up to 20 contacts per page. Charging: With `title`, 1 credit per contact on the current page that has email or phone. Without `title`, flat 1 credit when the page has results.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "company_url",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string",
+            "description": "Single title or comma-separated titles (e.g. \"CEO, CFO\")."
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "has_email",
+            "optional": true,
+            "type": "boolean",
+            "description": "When true, only contacts with a real email in the dataset."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "code",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "any & { first_name?: string | null, last_name?: string | null, title?: string | null, email?: string | null, employee_phone?: string | null, employee_phone_type?: string | null, employee_linkedin?: string | null, email_verification_date?: string | null | null, company_url?: string | null, company_name?: string | null, email_domain?: string | null, company_linked?: string | null, company_phone?: string | null, industry?: string | null, revenue?: string | null, employee_count?: string | null, address?: string | null, city?: string | null, region_code?: string | null, zip?: string | null, country_code?: string | null }[] | null"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ page?: number | null, per_page?: number | null, total?: number | null, last_page?: number | null, credits_used?: number | null, remaining_credits?: number | null, next_cursor?: string | null | null, has_more?: boolean | null, max_pages?: number | null, reason?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "quickenrich.api.employees.startBulkVerification",
+      "shortPath": "employees.startBulkVerification",
+      "description": "Submit up to 10,000 people in one JSON request and start a bulk email find and verify task. All emails are validated from Bounceban before you receive them. This is only available in the GTM Unlimited subscription. Because Bounceban tests each email on the fly, response times are longer, however the data is much cleaner. reverify and include_risky apply to the whole task. reverify left off returns the cached emails, while reverify=1 reverifies every stored email. Risky and unknown emails are left off the result unless include_risky=1. If a previously valid email is now risky, the last verified date is included in the results. The response data.task_id is a unique 32-character id. The lookup runs after the call returns. Each person in the finished results has status found or not_found. Use GET /api/employees/bulk-verify/{task_id} to check progress. Task status can be pending, completed, or failed. This call allows 5 tasks in progress at one time.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "reverify",
+            "optional": true,
+            "type": "boolean",
+            "description": "Optional. Default false. True reverifies every stored email in the task."
+          },
+          {
+            "key": "include_risky",
+            "optional": true,
+            "type": "boolean",
+            "description": "Optional. Default false. Used only when reverify is true. Returns risky and unknown emails for every row."
+          },
+          {
+            "key": "people",
+            "optional": false,
+            "type": "{ linkedin_url?: string, first_name?: string, last_name?: string, company_url?: string }[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "code",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ task_id?: string | null, status?: string | null, reverify?: boolean | null, include_risky?: boolean | null, total_rows?: number | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "quickenrich.api.lookups.companyServices",
+      "shortPath": "lookups.companyServices",
+      "description": "Without `q`, returns top services by popularity (`value` + `count`). With `q`, autocomplete search. No API key required.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "q",
+            "optional": true,
+            "type": "string",
+            "description": "Optional search query for service autocomplete."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "code",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "any & { value?: string | null, count?: number | null }[] | null"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{} | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "quickenrich.api.lookups.countries",
+      "shortPath": "lookups.countries",
+      "description": "ISO 2-letter country codes for Contact/Company Finder filters. No API key required.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "code",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "any & string[] | null"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{} | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "quickenrich.api.lookups.employeeBands",
+      "shortPath": "lookups.employeeBands",
+      "description": "Return the allowed employee-count range strings for company and contact filter requests.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "code",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "any & string[] | null"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{} | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "quickenrich.api.lookups.employeeRanges",
+      "shortPath": "lookups.employeeRanges",
+      "description": "Allowed values for `number_of_employees`. Alias: `/api/lookups/employee-bands`. No API key required.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "code",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "any & string[] | null"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{} | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "quickenrich.api.lookups.industries",
+      "shortPath": "lookups.industries",
+      "description": "Allowed values for Contact Finder `industry_linkedin`. No API key required.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "code",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "any & string[] | null"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{} | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "quickenrich.api.lookups.press",
+      "shortPath": "lookups.press",
+      "description": "Return press category names for company and contact filters.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "code",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "any & any[] | null"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{} | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "quickenrich.api.lookups.regions",
+      "shortPath": "lookups.regions",
+      "description": "Allowed region/state values for Contact Finder and Company Finder `region_code` filters. Each item has `region_code` (the abbreviation to send, from `statesregions.state_abbrev` where `include = 1`) and `full_state` (the display name). No API key required.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "code",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "any & { region_code?: string | null, full_state?: string | null }[] | null"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{} | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "quickenrich.api.lookups.revenueRanges",
+      "shortPath": "lookups.revenueRanges",
+      "description": "Allowed values for `revenue`. No API key required.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "code",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "any & string[] | null"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{} | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "quickenrich.api.lookups.technologies",
+      "shortPath": "lookups.technologies",
+      "description": "Return technology names usable in company and contact filter searches.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "q",
+            "optional": true,
+            "type": "string",
+            "description": "Search text. Omit to return top values."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "code",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "any & any[] | null"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{} | null"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}

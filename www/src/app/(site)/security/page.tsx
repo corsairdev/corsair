@@ -179,17 +179,24 @@ export default function SecurityPage() {
 					<li>
 						Every credential is encrypted with that account&apos;s data key, and
 						data keys are wrapped by your key-encryption key,{' '}
-						<code className={code}>CORSAIR_KEK</code>. Run the SDK yourself and
-						that key lives in your environment; Corsair never has it.
+						<code translate="no" className={code}>
+							CORSAIR_KEK
+						</code>
+						. Run the SDK yourself and that key lives in your environment;
+						Corsair never has it.
 					</li>
 					<li>
 						Synced records are sealed with the same per-account keys when{' '}
-						<code className={code}>encryptDataAtRest</code> is on. It&apos;s off
-						by default in the SDK: set{' '}
-						<code className={code}>encryptDataAtRest: true</code> in your
-						Corsair config before the first sync, because it seals records as
-						they&apos;re written and leaves records already stored as they were.
-						Corsair Cloud turns it on for every workspace.
+						<code translate="no" className={code}>
+							encryptDataAtRest
+						</code>{' '}
+						is on. It&apos;s off by default in the SDK: set{' '}
+						<code translate="no" className={code}>
+							encryptDataAtRest: true
+						</code>{' '}
+						in your Corsair config before the first sync, because it seals
+						records as they&apos;re written and leaves records already stored as
+						they were. Corsair Cloud turns it on for every workspace.
 					</li>
 					<li>
 						The{' '}
@@ -224,21 +231,35 @@ export default function SecurityPage() {
 				</p>
 				<p>
 					Scripts the agent writes there (
-					<code className={code}>run_script</code>, and the live reads{' '}
-					<code className={code}>search</code> runs) run in an isolated sandbox
-					with no network, filesystem or process access. The only thing a script
-					can reach is the person&apos;s own connected apps, through Corsair.
+					<code translate="no" className={code}>
+						run_script
+					</code>
+					, and the live reads{' '}
+					<code translate="no" className={code}>
+						search
+					</code>{' '}
+					runs) run in an isolated sandbox with no network, filesystem or
+					process access. The only thing a script can reach is the person&apos;s
+					own connected apps, through Corsair.
 				</p>
 				<p>
 					The SDK&apos;s MCP adapter works differently. When you host it in your
-					own app, <code className={code}>run_script</code> runs the
-					agent&apos;s code in your process with the full{' '}
-					<code className={code}>corsair</code> instance, including the methods
-					that read and set an account&apos;s credentials. It isn&apos;t a
-					sandbox, and a script there can read a token, so connect only agents
-					you trust. <code className={code}>readonly: true</code> blocks write
-					and destructive Corsair calls, not credential methods or other side
-					effects of the script.
+					own app,{' '}
+					<code translate="no" className={code}>
+						run_script
+					</code>{' '}
+					runs the agent&apos;s code in your process with the full{' '}
+					<code translate="no" className={code}>
+						corsair
+					</code>{' '}
+					instance, including the methods that read and set an account&apos;s
+					credentials. It isn&apos;t a sandbox, and a script there can read a
+					token, so connect only agents you trust.{' '}
+					<code translate="no" className={code}>
+						readonly: true
+					</code>{' '}
+					blocks write and destructive Corsair calls, not credential methods or
+					other side effects of the script.
 				</p>
 			</LegalSection>
 

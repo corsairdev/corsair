@@ -27,6 +27,7 @@ import { PolarSchema } from './schema';
 import {
 	matchPolarTenantWebhook,
 	matchPolarWebhook,
+	polarWebhookContract,
 	polarWebhookSchemas,
 	polarWebhooks,
 	protectPolarWebhookHooks,
@@ -223,6 +224,7 @@ export function polar<const T extends PolarPluginOptions>(
 		endpointSchemas: polarEndpointSchemas,
 		pluginWebhookMatcher: matchPolarWebhook,
 		pluginTenantWebhookMatcher: matchPolarTenantWebhook,
+		webhookContract: polarWebhookContract,
 		errorHandlers: (() => {
 			// Core uses the first handler whose matcher accepts the error, and
 			// DEFAULT matches everything, so DEFAULT always goes last; otherwise

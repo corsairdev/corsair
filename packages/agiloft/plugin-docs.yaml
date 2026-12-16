@@ -1,0 +1,54 @@
+# Display copy for the generated docs and the catalog, plus one call
+# example per operation. Generated with the plugin from Agiloft's OpenAPI spec;
+# docs-examples.test.ts parses every example with its input schema.
+displayName: Agiloft
+domain: agiloft.com
+category: other
+description: "Manage Agiloft CLM records, table metadata, saved searches, locks and authenticated webhooks."
+recommendedAuth: api_key
+overviewNote: |
+  Create an OAuth 2.0 Client Credentials application in the target Agiloft knowledgebase. Set host, knowledgebase, clientId and clientSecret for the default tenant, or store host, knowledgebase, client_id and client_secret on a connection. Set host to the Agiloft-hosted DNS name without a scheme and knowledgebase to the case-sensitive name. Use tables.list to discover logical table and field names. Outputs omit credential fields and signed links.
+
+  For self-hosted webhooks, configure the callback in Agiloft Webhooks Setup with an Authorization bearer secret and callback query parameters agiloft=events and tenantId for the connection. Store its secret as webhook_signature or set webhookSecret on the default tenant. For the initial GET verification use agiloftWebhookChallenge. Forward POST headers, body and query to processWebhook.
+examples:
+  read:
+    path: tables.list
+    title: List fields in the contracts table
+    args: {"table": "contract", "includeLinkedInfo": true}
+  write:
+    path: records.create
+    title: Create a contract record
+    args: {"table": "contract", "fields": {"contract_title": "Office lease"}}
+apiExamples:
+  actions.run:
+    args: {"table": "contract", "id": 101, "name": "ab_review"}
+  attachments.list:
+    args: {"table": "contract", "id": 101, "field": "attached_file"}
+  jobs.get:
+    args: {"table": "contract", "callbackId": "10100_1"}
+  locks.acquire:
+    args: {"table": "contract", "id": 101}
+  locks.get:
+    args: {"table": "contract", "id": 101}
+  locks.release:
+    args: {"table": "contract", "id": 101}
+  records.create:
+    args: {"table": "contract", "fields": {"contract_title": "Office lease"}}
+  records.delete:
+    args: {"table": "contract", "ids": [101], "deleteRule": "ERROR_IF_DEPENDANTS"}
+  records.get:
+    args: {"table": "contract", "id": 101}
+  records.search:
+    args: {"table": "contract", "query": "status='Active'", "fields": ["id", "contract_title"], "page": 0, "limit": 20}
+  records.update:
+    args: {"table": "contract", "id": 101, "fields": {"contract_title": "Office lease renewal"}}
+  records.upsert:
+    args: {"table": "contract", "query": "external_id='example-101'", "fields": {"contract_title": "Office lease"}}
+  tables.getChoiceId:
+    args: {"table": "contract", "field": "status", "value": "Active"}
+  tables.list:
+    args: {"table": "contract", "includeLinkedInfo": true}
+  tables.listSavedSearches:
+    args: {"table": "contract"}
+  webhookSubscriptions.list:
+    args: {"status": "Active"}
