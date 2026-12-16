@@ -58,10 +58,6 @@ export function RunDetail() {
 
 	return (
 		<div ref={ref} className="bp-detail" aria-label="A request through Corsair">
-			<p className="bp-detail-title">
-				<span className="bp-callout-dot">1</span>
-				Detail · one request
-			</p>
 			<p className="bp-detail-ask">
 				<span>Asked in Claude</span>
 				Chase the unpaid invoices in Stripe and tell #finance.
