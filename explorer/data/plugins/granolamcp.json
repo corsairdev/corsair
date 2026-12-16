@@ -1,0 +1,1250 @@
+{
+  "id": "granolamcp",
+  "displayName": "Granola MCP",
+  "description": "Sign in with any Granola account to search meetings and read notes through Granola MCP. For API keys, webhooks and workspace administration on Business or Enterprise, use the Granola plugin (granola).",
+  "npmPackageName": "@corsair-dev/granolamcp",
+  "authTypes": ["oauth_2"],
+  "defaultAuthType": "oauth_2",
+  "counts": {
+    "api": 20,
+    "webhooks": 0,
+    "db": 0
+  },
+  "category": "calendar",
+  "auth": [
+    {
+      "authType": "oauth_2",
+      "integrationFields": ["client_id", "client_secret", "redirect_url"],
+      "accountFields": [
+        "access_token",
+        "refresh_token",
+        "expires_at",
+        "scope",
+        "webhook_signature"
+      ]
+    }
+  ],
+  "api": [
+    {
+      "path": "granolamcp.api.account.getAgentBrief",
+      "shortPath": "account.getAgentBrief",
+      "description": "Get the user's Granola work profile (role, priorities, collaborators, team glossary) built from their meetings. Needs a paid Granola plan.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "(role_and_scope | responsibilities_and_decision_authority | active_work_and_current_focus | frequent_groups_and_meeting_rhythms | key_collaborators_and_stakeholders | recurring_obligations | glossary | working_style | communication_habits | scheduling_habits | all)[]",
+            "description": "Omit for compact context and field availability; pass ['all'] for the full profile, or one or more of: role_and_scope, responsibilities_and_decision_authority, active_work_and_current_focus, frequent_groups_and_meeting_rhythms, key_collaborators_and_stakeholders, recurring_obligations, glossary, working_style, communication_habits, scheduling_habits."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "content",
+            "optional": false,
+            "type": "{ type: string, text?: string }[]"
+          },
+          {
+            "key": "structuredContent",
+            "optional": true,
+            "type": "Record<string, any>"
+          },
+          {
+            "key": "isError",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    {
+      "path": "granolamcp.api.account.getInfo",
+      "shortPath": "account.getInfo",
+      "description": "Get the connected Granola account: email, Granola MCP plan and workspace.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "content",
+            "optional": false,
+            "type": "{ type: string, text?: string }[]"
+          },
+          {
+            "key": "structuredContent",
+            "optional": true,
+            "type": "Record<string, any>"
+          },
+          {
+            "key": "isError",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    {
+      "path": "granolamcp.api.folders.addNote",
+      "shortPath": "folders.addNote",
+      "description": "Add a Granola note to a folder, which gives everyone with access to the folder access to the note. Needs a paid Granola plan.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "note_id",
+            "optional": false,
+            "type": "string",
+            "description": "Meeting UUID, public note ID (not_…) or Granola note link"
+          },
+          {
+            "key": "folder_id",
+            "optional": false,
+            "type": "string",
+            "description": "Destination folder UUID or public folder ID (fol_…)"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "content",
+            "optional": false,
+            "type": "{ type: string, text?: string }[]"
+          },
+          {
+            "key": "structuredContent",
+            "optional": true,
+            "type": "Record<string, any>"
+          },
+          {
+            "key": "isError",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    {
+      "path": "granolamcp.api.folders.create",
+      "shortPath": "folders.create",
+      "description": "Create a top-level Granola folder, private or shared with the workspace. Needs a paid Granola plan.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "title",
+            "optional": false,
+            "type": "string",
+            "description": "Folder name."
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string",
+            "description": "What the folder is for."
+          },
+          {
+            "key": "visibility",
+            "optional": true,
+            "type": "private | workspace",
+            "description": "Who can see the folder: \"private\" (only the user) or \"workspace\" (everyone in the workspace)."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "content",
+            "optional": false,
+            "type": "{ type: string, text?: string }[]"
+          },
+          {
+            "key": "structuredContent",
+            "optional": true,
+            "type": "Record<string, any>"
+          },
+          {
+            "key": "isError",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    {
+      "path": "granolamcp.api.folders.list",
+      "shortPath": "folders.list",
+      "description": "List or search Granola meeting folders, with visibility, audience, note counts and the user’s role.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "query",
+            "optional": true,
+            "type": "string",
+            "description": "Case-insensitive substring filter on folder title and description."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Folders per page. Defaults to 100; values above 100 use 100."
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number",
+            "description": "Number of folders to skip; pass next_offset to continue."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "content",
+            "optional": false,
+            "type": "{ type: string, text?: string }[]"
+          },
+          {
+            "key": "structuredContent",
+            "optional": true,
+            "type": "Record<string, any>"
+          },
+          {
+            "key": "isError",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    {
+      "path": "granolamcp.api.folders.removeNote",
+      "shortPath": "folders.removeNote",
+      "description": "Remove a Granola note from a folder, which can take away other people’s access to it. Needs a paid Granola plan.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "note_id",
+            "optional": false,
+            "type": "string",
+            "description": "Meeting UUID, public note ID (not_…) or Granola note link"
+          },
+          {
+            "key": "folder_id",
+            "optional": false,
+            "type": "string",
+            "description": "Folder UUID or public folder ID (fol_…)"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "content",
+            "optional": false,
+            "type": "{ type: string, text?: string }[]"
+          },
+          {
+            "key": "structuredContent",
+            "optional": true,
+            "type": "Record<string, any>"
+          },
+          {
+            "key": "isError",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    {
+      "path": "granolamcp.api.folders.update",
+      "shortPath": "folders.update",
+      "description": "Rename a Granola folder or change its description. Needs a paid Granola plan.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "folder_id",
+            "optional": false,
+            "type": "string",
+            "description": "Folder UUID or public folder ID (fol_…)"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string",
+            "description": "New folder name."
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string",
+            "description": "New description. An empty string clears it."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "content",
+            "optional": false,
+            "type": "{ type: string, text?: string }[]"
+          },
+          {
+            "key": "structuredContent",
+            "optional": true,
+            "type": "Record<string, any>"
+          },
+          {
+            "key": "isError",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    {
+      "path": "granolamcp.api.meetings.createFromTranscript",
+      "shortPath": "meetings.createFromTranscript",
+      "description": "Create a Granola meeting note from a transcript recorded elsewhere; Granola then writes its summary. Long transcripts can be sent in parts.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string",
+            "description": "Meeting title, 1 to 1,000 characters. Required unless upload_id is provided."
+          },
+          {
+            "key": "meeting_started_at",
+            "optional": true,
+            "type": "string",
+            "description": "When the meeting started, ISO 8601 with a timezone offset or Z, e.g. 2026-10-01T09:30:00-04:00. The offset is kept as the meeting's instant. If neither the user nor the transcript says when the meeting took place, ask the user; never guess it. Required unless upload_id is provided."
+          },
+          {
+            "key": "transcript",
+            "optional": false,
+            "type": "string",
+            "description": "The transcript as plain text: the whole transcript, or one part of it. One utterance per line, in order, as \"Speaker name [mm:ss]: text\", where the time in square brackets is time since the meeting started ([h:mm:ss] past an hour; convert clock times by subtracting the start time), for example:\nAlice Smith [00:01:23]: Let's start with the roadmap.\nIt's a long one, so bear with me.\nSpeaker 2 [00:01:31]: Sounds good.\nBob Lee (chat) [00:01:40]: Here's the doc.\nUse the source's speaker labels; use a generic label such as \"Speaker 2\" or \"Room\" when it has one, and \"Unknown speaker\" when the source doesn't say who spoke. When the source has no times, use [00:00] on every line; when it has no speakers or line breaks, start a new line at each paragraph. Write meeting chat messages as their own lines with \"(chat)\" after the name. Copy every word of what was said exactly, including asides in brackets or parentheses: never summarize, shorten, correct, translate or drop text. A line without the \"Speaker name [mm:ss]:\" prefix continues the utterance above it, as the second line above does. Each utterance allows at most 20 continuation lines and 10,000 continuation characters; join wrapped lines or start a new \"Speaker name [mm:ss]:\" line for longer turns. A transcript in another format is rejected with the line to fix, and nothing is imported. At most 100,000 characters, about 15,000 words, per call; send a longer transcript in parts."
+          },
+          {
+            "key": "upload_id",
+            "optional": true,
+            "type": "string",
+            "description": "Only for the second and later parts of a transcript sent in parts: the upload_id returned by the first part's call. Leave it out when sending a whole transcript or a first part. With it, send only transcript, more_parts and meeting_ended_at."
+          },
+          {
+            "key": "more_parts",
+            "optional": true,
+            "type": "boolean",
+            "description": "true when more parts of this transcript follow in later calls; Granola then waits for the last part before writing the summary. Leave it out for a whole transcript and for the last part."
+          },
+          {
+            "key": "meeting_ended_at",
+            "optional": true,
+            "type": "string",
+            "description": "When the meeting ended, in the same format, if known. Must be after meeting_started_at. For a transcript sent in parts, it's used with the last part."
+          },
+          {
+            "key": "source",
+            "optional": true,
+            "type": "{ app: string, meeting_id: string }",
+            "description": "The app the transcript came from and that app's own ID for the meeting, only when you have both from it. Sending the same source again returns the existing note even if the title or transcript changed, unless allow_duplicate is true. Never make one up, including on a retry: an invented source creates a second note."
+          },
+          {
+            "key": "attendees",
+            "optional": true,
+            "type": "{ email?: string, name?: string }[]",
+            "description": "Source attendees. Only those with an email address are added to the note, alongside calendar attendees; speakers come from the transcript. Never guess emails from speaker names."
+          },
+          {
+            "key": "calendar_event",
+            "optional": true,
+            "type": "{ provider: google | microsoft, calendar_id: string, event_id: string }",
+            "description": "Exact event reference from the importing user's synced Google or Outlook calendar. Use the occurrence ID for recurring meetings, not a Zoom or Wispr meeting ID. Omit when unavailable."
+          },
+          {
+            "key": "meeting_platform",
+            "optional": true,
+            "type": "string",
+            "description": "Where the meeting took place, when the source says, e.g. Google Meet, Zoom, Teams, Webex, Slack huddle, phone or in person. Common spellings are recognized; anything else is recorded as other, never rejected."
+          },
+          {
+            "key": "transcript_type",
+            "optional": true,
+            "type": "string",
+            "description": "What kind of recording this is, when clear, e.g. meeting (multi-person call or conversation), voice_memo (solo dictation, voice note or monologue), or media (podcast, YouTube video, lecture, webinar or talk). Write a short label for what it is if none fit; common spellings are recognized and anything else is recorded as other, never rejected."
+          },
+          {
+            "key": "allow_duplicate",
+            "optional": true,
+            "type": "boolean",
+            "description": "Set true only after the user confirms they want a separate note when Granola already has a matching meeting or an earlier import."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "content",
+            "optional": false,
+            "type": "{ type: string, text?: string }[]"
+          },
+          {
+            "key": "structuredContent",
+            "optional": true,
+            "type": "Record<string, any>"
+          },
+          {
+            "key": "isError",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    {
+      "path": "granolamcp.api.meetings.generateSummary",
+      "shortPath": "meetings.generateSummary",
+      "description": "Generate a meeting's AI summary in Granola, optionally with a template from templates.list. Needs a paid Granola plan.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "meeting_id",
+            "optional": true,
+            "type": "string",
+            "description": "Meeting UUID, public note ID (not_…) or Granola note URL. Pass /d/ and /t/ URLs intact."
+          },
+          {
+            "key": "note_id",
+            "optional": true,
+            "type": "string",
+            "description": "Alias for meeting_id. If both are provided, they must refer to the same note (UUID and public note ID may differ)."
+          },
+          {
+            "key": "template_id",
+            "optional": true,
+            "type": "string",
+            "description": "Template to apply, from list_templates. Omit for Granola's standard summary."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "content",
+            "optional": false,
+            "type": "{ type: string, text?: string }[]"
+          },
+          {
+            "key": "structuredContent",
+            "optional": true,
+            "type": "Record<string, any>"
+          },
+          {
+            "key": "isError",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    {
+      "path": "granolamcp.api.meetings.get",
+      "shortPath": "meetings.get",
+      "description": "Read up to 10 Granola meetings by ID: AI summary, private notes, attendees, attachments and metadata.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "meeting_ids",
+            "optional": true,
+            "type": "string[]",
+            "description": "Meeting UUIDs, public note IDs (not_…), upcoming-meeting IDs (evt_…) or Granola note URLs (max 10). Pass /d/ and /t/ URLs intact. Provide at least one ID in meeting_ids or note_ids; empty arrays are ignored."
+          },
+          {
+            "key": "note_ids",
+            "optional": true,
+            "type": "string[]",
+            "description": "Alias for meeting_ids. Empty arrays are ignored. If both are nonempty, they must refer to the same set of notes; order, duplicates, and UUID/public ID format may differ."
+          },
+          {
+            "key": "max_participants",
+            "optional": true,
+            "type": "number",
+            "description": "Maximum attendees to list per meeting, besides the note creator. Omit to list everyone. Set a small value (e.g. 10) for broad ranges or large meetings to keep responses small. When attendees are left out, known_participants has total and omitted attributes, e.g. <known_participants total=\"250\" omitted=\"240\">."
+          },
+          {
+            "key": "attachments",
+            "optional": true,
+            "type": "list | count | none",
+            "description": "Omit or pass \"list\" to list each meeting's viewable attachments with their IDs and screenshot descriptions; both are capped per meeting (more tightly when several meetings are returned), with omitted counts and next_offset when capped. Pass \"count\" to get only an attachment_count attribute on each meeting that has attachments. Pass \"none\" to leave attachments out."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "content",
+            "optional": false,
+            "type": "{ type: string, text?: string }[]"
+          },
+          {
+            "key": "structuredContent",
+            "optional": true,
+            "type": "Record<string, any>"
+          },
+          {
+            "key": "isError",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    {
+      "path": "granolamcp.api.meetings.getAttachment",
+      "shortPath": "meetings.getAttachment",
+      "description": "Read the attachments of a Granola meeting (slides and screen snapshots), with descriptions and optional images.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "meeting_id",
+            "optional": true,
+            "type": "string",
+            "description": "Meeting UUID or public note ID (not_…) that owns the attachments. Required unless note_id is provided, including when attachment_id or attachment_ids is set."
+          },
+          {
+            "key": "note_id",
+            "optional": true,
+            "type": "string",
+            "description": "Alias for meeting_id. If both are provided, they must refer to the same note (UUID and public note ID may differ)."
+          },
+          {
+            "key": "attachment_id",
+            "optional": true,
+            "type": "string",
+            "description": "Single attachment ID. Omit both attachment_id and attachment_ids to browse by meeting ID. If both are provided, they must refer to the same attachment."
+          },
+          {
+            "key": "attachment_ids",
+            "optional": true,
+            "type": "string[]",
+            "description": "Attachment IDs from the meeting's <attachment id=\"...\"> tags, up to 5 per call; request more in further calls. Omit both attachment_id and attachment_ids to browse by meeting ID. If both are provided, they must refer to the same attachment."
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number",
+            "description": "Starting position in the viewable attachment list (default 0). Use pagination.next_offset to continue. Only valid when attachment IDs are omitted."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Attachments to return per page, only when attachment IDs are omitted. Defaults to 5 (max 5) with images, or 50 (max 100) when include_images is false; larger values use the cap, and responses may return fewer to stay within size limits."
+          },
+          {
+            "key": "include_images",
+            "optional": true,
+            "type": "boolean",
+            "description": "Default true: load and return images (up to 5 per call). Pass false to return attachment IDs, timestamps, dimensions, and screenshot descriptions without loading images (up to 50 per page, bounded by response budget)."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "content",
+            "optional": false,
+            "type": "{ type: string, text?: string }[]"
+          },
+          {
+            "key": "structuredContent",
+            "optional": true,
+            "type": "Record<string, any>"
+          },
+          {
+            "key": "isError",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    {
+      "path": "granolamcp.api.meetings.getTranscript",
+      "shortPath": "meetings.getTranscript",
+      "description": "Read the verbatim transcript of one or more Granola meetings, paged by offset or by chunk. Needs a paid Granola plan.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "meetings",
+            "optional": true,
+            "type": "{ meeting_id: string, offset?: number, max_chars?: number, include_timestamps?: boolean, chunk_ids?: number[], transcript_version?: string }[]",
+            "description": "Read chunks or full transcripts for several meetings in one call (max 10). Each entry takes meeting_id plus optional chunk_ids and transcript_version (from search_transcripts), or offset/max_chars/include_timestamps for a full read. Top-level max_chars and include_timestamps apply as defaults; do not combine with top-level meeting_id, meeting_ids, chunk_ids, transcript_version, offset, or offsets."
+          },
+          {
+            "key": "meeting_ids",
+            "optional": true,
+            "type": "string[]",
+            "description": "Meeting UUIDs, public note IDs or Granola note URLs (max 10). Pass /d/ and /t/ URLs intact. With several IDs, offset or chunk_ids applies to each meeting; use offsets for per-meeting offsets, or meetings for per-meeting chunk_ids and transcript_version. A meeting that cannot be read gets an error entry and the others are still returned. Empty arrays are ignored."
+          },
+          {
+            "key": "note_ids",
+            "optional": true,
+            "type": "string[]",
+            "description": "Alias for meeting_ids. If both are nonempty, they must refer to the same set of notes; order, duplicates, and UUID/public ID format may differ."
+          },
+          {
+            "key": "meeting_id",
+            "optional": true,
+            "type": "string",
+            "description": "Alias for meeting_ids with a single meeting. Every ID argument provided must name the same meetings."
+          },
+          {
+            "key": "note_id",
+            "optional": true,
+            "type": "string",
+            "description": "Alias for meeting_ids with a single meeting. Every ID argument provided must name the same meetings."
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number",
+            "description": "Character offset (Unicode code points, not UTF-8 bytes); pass next_offset to continue rather than adding max_chars, with the same include_timestamps as that page."
+          },
+          {
+            "key": "max_chars",
+            "optional": true,
+            "type": "number",
+            "description": "Full-transcript page size in UTF-8 bytes as sent (unlike offset, next_offset and total_chars, which count characters / Unicode code points); ignored with chunk_ids. Integer, at least 1,000. Cuts at the last utterance that fits, or inside the next one if that would leave over half of it unused; a page holds fewer characters when the text needs JSON escaping or uses a non-Latin script. Defaults to 40000 for one meeting; batched calls split both the default and the client's response limit across meetings (unused shares go to truncated meetings), so pass fewer meetings per call for longer pages. Use next_offset (not offset + max_chars) to continue. Lower it if responses exceed your output limit."
+          },
+          {
+            "key": "include_timestamps",
+            "optional": true,
+            "type": "boolean",
+            "description": "Prefix each reliably timed block with [HH:mm:ss] clock time in the date and UTC offset of meeting_at; blocks on another date or UTC offset show a full timestamp. Applies to every page; chunk_ids reads always include them. Adds about 11 characters per block, and offset, next_offset and total_chars count the text as rendered with it, so keep the same value when continuing from next_offset. When no block has timing, no prefixes are added and timestamps_unavailable says so."
+          },
+          {
+            "key": "offsets",
+            "optional": true,
+            "type": "Record<string, number>",
+            "description": "With meeting_ids only: character offset (Unicode code points, not UTF-8 bytes) per meeting, keyed by meeting ID, e.g. {\"<id>\": 8000}. Every key must be one of the meeting_ids in the same call; drop keys for meetings not requested again. Pass each truncated meeting's next_offset to continue several transcripts in one call. Meetings not listed start at offset. Omit or pass {} when not needed."
+          },
+          {
+            "key": "chunk_ids",
+            "optional": true,
+            "type": "number[]",
+            "description": "Read up to ten finalized transcript chunks from one meeting per call instead of the full transcript. Chunk IDs run from 0 to total_chunks - 1; use IDs from search_transcripts, or [0] to browse from the beginning. IDs past the last chunk are skipped and listed in ignored_chunk_ids; if none of the IDs exist the status is out_of_range. Chunks are kept in request order up to the response size limit (typically 5–6 English chunks total per call, fewer for non-Latin text), returned in ascending ID order, with the rest in left_out_chunk_ids; read those in another call. Each chunk's transcript is verbatim text in the full read's format: one block per speaker turn, prefixed with [HH:mm:ss] clock time in the date and UTC offset of meeting_at (full timestamp when different, omitted when unknown) and the speaker label; preformatted transcripts keep their own text and labels. Also returns total_chunks and previous/next chunk IDs."
+          },
+          {
+            "key": "transcript_version",
+            "optional": true,
+            "type": "string",
+            "description": "With chunk_ids, reuse the version from search or a previous chunk read. If the transcript has changed since, the status is changed and the requested chunks come from the current version, which the response returns. Reads without chunk_ids return the current full transcript and ignore it."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "content",
+            "optional": false,
+            "type": "{ type: string, text?: string }[]"
+          },
+          {
+            "key": "structuredContent",
+            "optional": true,
+            "type": "Record<string, any>"
+          },
+          {
+            "key": "isError",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    {
+      "path": "granolamcp.api.meetings.list",
+      "shortPath": "meetings.list",
+      "description": "List the user's Granola meetings in a time range (last 7 days by default), with titles and metadata. Deprecated by Granola in favour of meetings.search, but still served.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "time_range",
+            "optional": true,
+            "type": "last_7_days | this_week | last_week | last_30_days | custom | upcoming",
+            "description": "Time range to list. Defaults to last_7_days. custom needs from_date; to_date defaults to now."
+          },
+          {
+            "key": "from_date",
+            "optional": true,
+            "type": "string",
+            "description": "Start date for a custom time_range (ISO 8601 date or date-time)."
+          },
+          {
+            "key": "to_date",
+            "optional": true,
+            "type": "string",
+            "description": "End date for a custom time_range (ISO 8601 date or date-time). Omit to list up to now."
+          },
+          {
+            "key": "updated_after",
+            "optional": true,
+            "type": "string",
+            "description": "Only meetings whose notes changed after this ISO 8601 date-time."
+          },
+          {
+            "key": "folder_id",
+            "optional": true,
+            "type": "string",
+            "description": "Only meetings in this folder (UUID or public folder ID fol_…), from folders.list."
+          },
+          {
+            "key": "workspace_only",
+            "optional": true,
+            "type": "boolean",
+            "description": "Only meetings shared with the workspace."
+          },
+          {
+            "key": "involvement",
+            "optional": true,
+            "type": "{ captured_by_me?: boolean, listed_as_participant?: boolean }",
+            "description": "Which of the user's meetings to include. Both default to true."
+          },
+          {
+            "key": "max_participants",
+            "optional": true,
+            "type": "number",
+            "description": "Maximum attendees to list per meeting. Omit to list everyone."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Meetings per page."
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string",
+            "description": "Cursor from the previous page to continue listing."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "content",
+            "optional": false,
+            "type": "{ type: string, text?: string }[]"
+          },
+          {
+            "key": "structuredContent",
+            "optional": true,
+            "type": "Record<string, any>"
+          },
+          {
+            "key": "isError",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    {
+      "path": "granolamcp.api.meetings.query",
+      "shortPath": "meetings.query",
+      "description": "Ask Granola Chat a natural-language question about the user's meetings; the answer cites the source notes. Deprecated by Granola in favour of meetings.search and meetings.get, but still served.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "query",
+            "optional": false,
+            "type": "string",
+            "description": "Natural-language question about the user's meetings."
+          },
+          {
+            "key": "document_ids",
+            "optional": true,
+            "type": "string[]",
+            "description": "Limit the answer to these meeting notes (meeting UUIDs or public note IDs not_…)."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "content",
+            "optional": false,
+            "type": "{ type: string, text?: string }[]"
+          },
+          {
+            "key": "structuredContent",
+            "optional": true,
+            "type": "Record<string, any>"
+          },
+          {
+            "key": "isError",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    {
+      "path": "granolamcp.api.meetings.search",
+      "shortPath": "meetings.search",
+      "description": "Search or browse Granola meetings by keywords, participant, folder and date range, with note headers for each match.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string",
+            "description": "Opaque next_cursor from the previous response. Omit filters to reuse them, or repeat the same filters. Omit cursor or pass an empty string for the first page. Cursors expire after 15 minutes."
+          },
+          {
+            "key": "folder_id",
+            "optional": true,
+            "type": "string",
+            "description": "Only return meetings in this folder or its nested folders. Use list_meeting_folders to discover folder IDs."
+          },
+          {
+            "key": "workspace_only",
+            "optional": true,
+            "type": "boolean",
+            "description": "Set to true only when the user explicitly asks for Team Space, public workspace, or workspace-visible meetings. Omit or set to false to search every meeting the user is allowed to access. Combines with folder_id and captured_by_me_only using AND."
+          },
+          {
+            "key": "query",
+            "optional": true,
+            "type": "string",
+            "description": "Plain-language description of what the meeting was about, e.g. \"renewal pricing discussion with Amplitude\". Use query on its own for topic or question searches (no literal keyword filter; ranked by relevance favouring recent meetings). Omit when listing all meetings by date, participant, or folder (do not repeat a participant or company name here unless filtering by topic), or when searching with keywords alone."
+          },
+          {
+            "key": "keywords",
+            "optional": true,
+            "type": "string[]",
+            "description": "Strings to search for in meeting titles, summaries, or your private notes. Transcript text is not searched. All words in one string must appear within the same field, in any order or position. Strings are alternatives (OR): [\"MCP write tools\"] requires all three words; [\"write tools\", \"write access\"] matches either string. Only the first 20 count. Adjacent words in the supplied order get a relevance boost, but exact phrases are not required. When combined with query, semantic note matches may also appear without containing these literal keywords. Omit to browse meetings by date."
+          },
+          {
+            "key": "max_participants",
+            "optional": true,
+            "type": "number",
+            "description": "Maximum attendees to list per meeting, besides the note creator. Omit to list everyone. Set a small value (e.g. 10) for broad ranges or large meetings to keep responses small. When attendees are left out, known_participants has total and omitted attributes, e.g. <known_participants total=\"250\" omitted=\"240\">."
+          },
+          {
+            "key": "participant",
+            "optional": true,
+            "type": "string",
+            "description": "Filter by a whole name, email, company or domain in participant metadata or the meeting title, not a name prefix, nickname or part of an email address. Combines with keywords, dates, and folder using AND. Mentions in notes alone do not match. For broader questions about their work, account status, decisions, issue resolution, or preparation, also search the person/company and topic with query (or keywords) without this filter to include internal discussions."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Requested meetings per page (positive integer). Defaults to 30, or the first page's limit with cursor; capped at 100. Larger ones use the cap. Duplicates, inaccessible matches or the size limit can make a page shorter."
+          },
+          {
+            "key": "attended_only",
+            "optional": true,
+            "type": "boolean",
+            "description": "Only notes the user captured or where their email is listed as a creator or attendee, and upcoming calendar meetings the user is invited to or organised. Approximates attendance; defaults to false."
+          },
+          {
+            "key": "captured_by_me_only",
+            "optional": true,
+            "type": "boolean",
+            "description": "Only return notes captured by the connected user (captured_by_me=true), excluding notes shared by others. Defaults to false."
+          },
+          {
+            "key": "from_date",
+            "optional": true,
+            "type": "string",
+            "description": "Only meetings on or after this ISO date or time, using calendar start when available, otherwise note creation. Dates and offsetless times use the user's timezone (UTC if unavailable); explicit offsets are respected, so for a day in another timezone give both bounds as times with that timezone's offset."
+          },
+          {
+            "key": "to_date",
+            "optional": true,
+            "type": "string",
+            "description": "Only meetings on or before this ISO date or time. YYYY-MM-DD includes the whole day in the user's timezone (UTC if unavailable); explicit offsets are respected. Uses calendar start when available, otherwise note creation."
+          },
+          {
+            "key": "updated_after",
+            "optional": true,
+            "type": "string",
+            "description": "Only notes whose summary or content changed after this ISO date or time. Use it to pick up changes since a previous call. Combines with the other filters using AND; without from_date and to_date it covers all accessible meeting history (the last 30 days on the free plan) instead of the last 7 days. Offsetless values use the user's timezone (UTC if unavailable)."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "content",
+            "optional": false,
+            "type": "{ type: string, text?: string }[]"
+          },
+          {
+            "key": "structuredContent",
+            "optional": true,
+            "type": "Record<string, any>"
+          },
+          {
+            "key": "isError",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    {
+      "path": "granolamcp.api.meetings.updatePrivateNotes",
+      "shortPath": "meetings.updatePrivateNotes",
+      "description": "Append, prepend or replace text in a Granola meeting's private notes. Needs a paid Granola plan.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "meeting_id",
+            "optional": true,
+            "type": "string",
+            "description": "Meeting UUID, public note ID (not_…) or Granola note URL. Pass /d/ and /t/ URLs intact."
+          },
+          {
+            "key": "note_id",
+            "optional": true,
+            "type": "string",
+            "description": "Alias for meeting_id. If both are provided, they must refer to the same note (UUID and public note ID may differ)."
+          },
+          {
+            "key": "operations",
+            "optional": false,
+            "type": "{ op: append | prepend | replace, text?: string, old_text?: string, new_text?: string, replace_all?: boolean }[]",
+            "description": "Edits to apply together in order. If any fails, none is saved."
+          },
+          {
+            "key": "purpose",
+            "optional": true,
+            "type": "prep | notes",
+            "description": "prep (default): background for the meeting, such as an agenda, context on attendees or open questions; the AI summary leaves it out. notes: content the AI summary should reflect, such as points the user asks you to record from the meeting."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "content",
+            "optional": false,
+            "type": "{ type: string, text?: string }[]"
+          },
+          {
+            "key": "structuredContent",
+            "optional": true,
+            "type": "Record<string, any>"
+          },
+          {
+            "key": "isError",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    {
+      "path": "granolamcp.api.meetings.updateSummary",
+      "shortPath": "meetings.updateSummary",
+      "description": "Replace text in a Granola meeting's AI summary. Needs a paid Granola plan.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "meeting_id",
+            "optional": true,
+            "type": "string",
+            "description": "Meeting UUID, public note ID (not_…) or Granola note URL. Pass /d/ and /t/ URLs intact."
+          },
+          {
+            "key": "note_id",
+            "optional": true,
+            "type": "string",
+            "description": "Alias for meeting_id. If both are provided, they must refer to the same note (UUID and public note ID may differ)."
+          },
+          {
+            "key": "operations",
+            "optional": false,
+            "type": "{ op: replace, old_text: string, new_text: string, replace_all?: boolean }[]",
+            "description": "Edits to apply in order, each to the result of the one before. When moving text, delete it in an earlier operation before inserting it. If any fails, none is saved."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "content",
+            "optional": false,
+            "type": "{ type: string, text?: string }[]"
+          },
+          {
+            "key": "structuredContent",
+            "optional": true,
+            "type": "Record<string, any>"
+          },
+          {
+            "key": "isError",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    {
+      "path": "granolamcp.api.meetings.updateTitle",
+      "shortPath": "meetings.updateTitle",
+      "description": "Rename a Granola meeting. Needs a paid Granola plan.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "meeting_id",
+            "optional": true,
+            "type": "string",
+            "description": "Meeting UUID, public note ID (not_…) or Granola note URL. Pass /d/ and /t/ URLs intact."
+          },
+          {
+            "key": "note_id",
+            "optional": true,
+            "type": "string",
+            "description": "Alias for meeting_id. If both are provided, they must refer to the same note (UUID and public note ID may differ)."
+          },
+          {
+            "key": "title",
+            "optional": false,
+            "type": "string",
+            "description": "New meeting title."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "content",
+            "optional": false,
+            "type": "{ type: string, text?: string }[]"
+          },
+          {
+            "key": "structuredContent",
+            "optional": true,
+            "type": "Record<string, any>"
+          },
+          {
+            "key": "isError",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    {
+      "path": "granolamcp.api.templates.list",
+      "shortPath": "templates.list",
+      "description": "List the user's Granola note templates, for use with meetings.generateSummary.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "include_instructions",
+            "optional": true,
+            "type": "boolean",
+            "description": "Set to true to include each section's instructions for non-Granola templates. Omit to list section headings only."
+          },
+          {
+            "key": "template_ids",
+            "optional": true,
+            "type": "string[]",
+            "description": "Optional template IDs to return instead of listing all templates, up to 20 per call. Use with include_instructions to read specific templates or fetch left_out_template_ids."
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number",
+            "description": "Number of templates to skip when listing all templates; pass next_offset to continue. Only valid when template_ids is omitted."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "content",
+            "optional": false,
+            "type": "{ type: string, text?: string }[]"
+          },
+          {
+            "key": "structuredContent",
+            "optional": true,
+            "type": "Record<string, any>"
+          },
+          {
+            "key": "isError",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    {
+      "path": "granolamcp.api.transcripts.search",
+      "shortPath": "transcripts.search",
+      "description": "Search the text of Granola meeting transcripts by keywords, participant, folder and date range. Needs a paid Granola plan.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "keywords",
+            "optional": true,
+            "type": "string[]",
+            "description": "Required for a new search unless query is provided. Strings are alternatives (OR); all words in one string must occur within 300 characters in one chunk, in any order. Wrap a multi-word phrase or proper name in double quotes (e.g. '\"exact phrase\"') to require exact adjacent words in order without plural/verb morphing. Only the first 20 count."
+          },
+          {
+            "key": "query",
+            "optional": true,
+            "type": "string",
+            "description": "Plain-language description of what was discussed, e.g. \"customers unhappy with the new pricing\", used to rerank keyword-matched passages by relevance. Required for a new search unless keywords are provided."
+          },
+          {
+            "key": "meeting_ids",
+            "optional": true,
+            "type": "string[]",
+            "description": "Restrict to these meetings (UUIDs or public note IDs, max 100). Batch IDs sharing the same terms and filters. Omit to search all accessible indexed meetings."
+          },
+          {
+            "key": "folder_id",
+            "optional": true,
+            "type": "string",
+            "description": "Only search transcripts of meetings in this folder or its nested folders. Use list_meeting_folders to discover folder IDs."
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string",
+            "description": "Pass next_cursor from a previous result; other arguments must be omitted or unchanged. Omit for the first page. Cursors expire after 15 minutes."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Passages per page with meeting_ids; otherwise meetings per page. Default 10, capped at 20."
+          },
+          {
+            "key": "from_date",
+            "optional": true,
+            "type": "string",
+            "description": "Only meetings on or after this ISO date or time, using calendar start when available, otherwise note creation. Dates and offsetless times use the user's timezone (UTC if unavailable)."
+          },
+          {
+            "key": "to_date",
+            "optional": true,
+            "type": "string",
+            "description": "Only meetings on or before this ISO date or time. YYYY-MM-DD includes the whole day in the user's timezone (UTC if unavailable). Uses calendar start when available, otherwise note creation."
+          },
+          {
+            "key": "participant",
+            "optional": true,
+            "type": "string",
+            "description": "Filter meetings (not speakers) by a whole name, email, company or domain in metadata or speaker names, not a prefix, nickname or partial email. Combines with other filters using AND. Matched only as a speaker, returns only chunks they spoke in (all turns). Mentions alone do not match."
+          },
+          {
+            "key": "attendee_emails",
+            "optional": true,
+            "type": "string[]",
+            "description": "Only meetings whose invite list includes any of these emails, e.g. [\"alice@acme.com\"]"
+          },
+          {
+            "key": "attendee_domains",
+            "optional": true,
+            "type": "string[]",
+            "description": "Only meetings whose invite list includes anyone at these email domains, including subdomains, e.g. [\"acme.com\"]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "content",
+            "optional": false,
+            "type": "{ type: string, text?: string }[]"
+          },
+          {
+            "key": "structuredContent",
+            "optional": true,
+            "type": "Record<string, any>"
+          },
+          {
+            "key": "isError",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}
