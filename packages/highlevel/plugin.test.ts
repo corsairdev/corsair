@@ -5,6 +5,7 @@ import { highlevelOperations } from './endpoints/manifest';
 import { errorHandlers } from './error-handlers';
 import {
 	HIGHLEVEL_AGENCY_ONLY_SCOPES,
+	HIGHLEVEL_MANAGED_SCOPES,
 	HIGHLEVEL_SUB_ACCOUNT_SCOPES,
 	highlevel,
 } from './index';
@@ -136,6 +137,16 @@ describe('highlevel plugin', () => {
 			expect(HIGHLEVEL_SUB_ACCOUNT_SCOPES).toContain('users.write');
 			expect(HIGHLEVEL_SUB_ACCOUNT_SCOPES).toContain('contacts.write');
 			expect(HIGHLEVEL_SUB_ACCOUNT_SCOPES).not.toContain('locations.write');
+		});
+
+		it('asks the managed app for the agency-to-sub-account swap too', () => {
+			expect(HIGHLEVEL_MANAGED_SCOPES).toEqual([
+				...HIGHLEVEL_SUB_ACCOUNT_SCOPES,
+				'oauth.readonly',
+				'oauth.write',
+			]);
+			// An app of your own isn't asked for them unless you opt in.
+			expect(highlevel().oauthConfig?.scopes).not.toContain('oauth.write');
 		});
 	});
 
