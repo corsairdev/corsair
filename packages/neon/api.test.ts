@@ -2,7 +2,11 @@ import { request } from 'corsair/http';
 import { makeNeonRequest, NeonAPIError } from './client';
 import type { OpenApiSchema } from './endpoints/manifest';
 import { definition, neonOperationSpec } from './endpoints/manifest';
-import { encodeNeonPathValue, unwrapLegacyInput } from './endpoints/operations';
+import {
+	encodeNeonPathValue,
+	sameValue,
+	unwrapLegacyInput,
+} from './endpoints/operations';
 import { sqlEndpoint } from './endpoints/sql';
 import type { NeonContext } from './index';
 import { neon, neonEndpointMeta, neonEndpointSchemas } from './index';
@@ -329,6 +333,30 @@ describe('Neon generated operations', () => {
 			query: { limit: 3 },
 		});
 		expect(mockRequest.mock.calls[0]?.[1].query).toEqual({ limit: 3 });
+	});
+
+	it('compares a field given two ways by content, and uploads only by identity', async () => {
+		await handler('databases.createProjectBranchDatabase')(makeCtx(), {
+			project_id: 'proj-1',
+			branch_id: 'br-1',
+			database: { name: 'app', owner_name: 'app_owner' },
+			body: { database: { owner_name: 'app_owner', name: 'app' } },
+		});
+		expect(mockRequest.mock.calls[0]?.[1].body).toEqual({
+			database: { owner_name: 'app_owner', name: 'app' },
+		});
+		expect(sameValue(new Blob(['a']), new Blob(['b']))).toBe(false);
+		const zip = new Blob(['zip']);
+		expect(sameValue(zip, zip)).toBe(true);
+		await expect(
+			handler('functions.createProjectBranchFunctionDeployment')(makeCtx(), {
+				project_id: 'proj-1',
+				branch_id: 'br-1',
+				slug: 'hello',
+				zip: new Blob(['one']),
+				body: { zip: new Blob(['two']) },
+			}),
+		).rejects.toThrow('zip is set both at the top level and in body');
 	});
 
 	it('retries only a real 429, never an error that mentions 429', () => {

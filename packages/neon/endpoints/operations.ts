@@ -51,6 +51,34 @@ export function encodeNeonPathValue(name: string, raw: unknown): string {
 }
 
 /**
+ * Whether two input values are the same: JSON-like values by content, keys
+ * in any order; anything else (a Blob or File upload) only when it is the
+ * same object, since its contents can't be compared here. Values are
+ * `unknown` because they are the caller's input before validation.
+ */
+export function sameValue(a: unknown, b: unknown): boolean {
+	if (a === b) return true;
+	if (Array.isArray(a) || Array.isArray(b)) {
+		return (
+			Array.isArray(a) &&
+			Array.isArray(b) &&
+			a.length === b.length &&
+			a.every((item, index) => sameValue(item, b[index]))
+		);
+	}
+	const plain = (value: unknown): value is Record<string, unknown> =>
+		typeof value === 'object' &&
+		value !== null &&
+		Object.getPrototypeOf(value) === Object.prototype;
+	if (!plain(a) || !plain(b)) return false;
+	const keys = Object.keys(a);
+	return (
+		keys.length === Object.keys(b).length &&
+		keys.every((key) => Object.hasOwn(b, key) && sameValue(a[key], b[key]))
+	);
+}
+
+/**
  * Before 0.2 every Neon operation took its request body as `body` and its
  * query as `query`. Those wrappers still work: each key moves to the field
  * that carries it on the wire, unless the caller also set that field.
@@ -77,7 +105,7 @@ export function unwrapLegacyInput(
 		if (source && wire in source) {
 			if (
 				result[field] !== undefined &&
-				JSON.stringify(result[field]) !== JSON.stringify(source[wire])
+				!sameValue(result[field], source[wire])
 			) {
 				// Two different values for one field: refuse rather than pick one.
 				throw new Error(
