@@ -13,6 +13,11 @@ export const dynamic = 'force-dynamic';
 
 const VARIANTS = [
 	{
+		slug: 'refs',
+		name: 'References',
+		note: 'About 25 sites with a look of their own. Pick the 2 or 3 closest to what corsair.dev should feel like.',
+	},
+	{
 		slug: 'terminal',
 		name: 'Terminal',
 		note: 'Corsair as the airport for agents: gates, departures, clearance.',

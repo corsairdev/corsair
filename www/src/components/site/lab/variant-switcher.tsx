@@ -7,6 +7,7 @@ import { useEffect } from 'react';
 import './variant-switcher.css';
 
 const VARIANTS = [
+	{ slug: 'refs', name: 'References', note: 'Sites to pick from' },
 	{ slug: 'terminal', name: 'Terminal', note: 'The airport for agents' },
 	{ slug: 'poster', name: 'Poster', note: 'Bauhaus 1923 plates' },
 	{ slug: 'concourse', name: 'Concourse', note: 'The product is the picture' },
@@ -28,7 +29,7 @@ export function VariantSwitcher() {
 			if (target?.closest('input, textarea, [contenteditable]')) return;
 			if (event.metaKey || event.ctrlKey || event.altKey) return;
 			let next = -1;
-			if (['1', '2', '3', '4'].includes(event.key))
+			if (['1', '2', '3', '4', '5'].includes(event.key))
 				next = Number(event.key) - 1;
 			if (event.key === 'ArrowRight') next = (at + 1) % VARIANTS.length;
 			if (event.key === 'ArrowLeft')
