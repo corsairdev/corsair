@@ -12,6 +12,7 @@ import type {
 	RequiredPluginEndpointSchemas,
 } from 'corsair/core';
 import { AuthMissingError, getOAuthAccessToken } from 'corsair/core';
+import { resolveManagedAccessToken } from 'corsair/hub';
 import {
 	AdGroupsEndpoints,
 	CampaignBudgetsEndpoints,
@@ -32,20 +33,31 @@ import { errorHandlers, mergeErrorHandlers } from './error-handlers';
 import { GoogleAdsSchema } from './schema';
 
 export type GoogleAdsPluginOptions = {
-	authType?: PickAuth<'oauth_2'>;
+	authType?: PickAuth<'oauth_2' | 'managed'>;
 	hooks?: InternalGoogleAdsPlugin['hooks'];
 	errorHandlers?: CorsairErrorHandler;
 	permissions?: PluginPermissionsConfig<typeof googleAdsEndpointsNested>;
 };
 
 /**
- * Google Ads needs three values: the OAuth token (account), and the developer
- * token and optional manager customer ID (integration). The developer token
- * identifies the application, not the tenant, so it belongs on the integration.
+ * Beyond the OAuth token, a call can send two optional values, both stored on
+ * the oauth_2 integration (core requires neither).
+ *
+ * - `login_customer_id`: the manager account a client account is reached
+ *   through. A call's own `loginCustomerId` wins over it, which is how a
+ *   managed connection, or a user whose manager differs, names one.
+ * - `developer_token`: Google stopped requiring it on 2026-09-09 and ignores
+ *   it now, since the access level comes from the Google Cloud project that
+ *   owns the OAuth client. The field stays so older setups keep working.
+ *
+ * A managed connection stores neither: Corsair holds the OAuth client.
  */
 export const googleAdsAuthConfig = {
 	oauth_2: {
 		integration: ['developer_token', 'login_customer_id'] as const,
+		account: [] as const,
+	},
+	managed: {
 		account: [] as const,
 	},
 } as const satisfies PluginAuthConfig;
@@ -276,17 +288,20 @@ export function googleads<const T extends GoogleAdsPluginOptions>(
 		webhookSchemas: {},
 		pluginWebhookMatcher: () => false,
 		errorHandlers: mergeErrorHandlers(errorHandlers, options.errorHandlers),
-		// The token is the account's OAuth access token. The developer token is
-		// read per call by the endpoints, because the binder resolves only this
-		// one string into ctx.key.
+		// The token is the account's OAuth access token. The optional developer
+		// token and login customer id are read per call by the endpoints, because
+		// the binder resolves only this one string into ctx.key.
 		keyBuilder: async (ctx: GoogleAdsKeyBuilderContext) => {
-			if (ctx.authType !== 'oauth_2') {
-				throw new AuthMissingError('googleads', 'oauth_2');
+			if (ctx.authType === 'managed') {
+				return resolveManagedAccessToken(ctx, 'googleads');
 			}
-			return getOAuthAccessToken(ctx, {
-				plugin: 'googleads',
-				tokenUrl: 'https://oauth2.googleapis.com/token',
-			});
+			if (ctx.authType === 'oauth_2') {
+				return getOAuthAccessToken(ctx, {
+					plugin: 'googleads',
+					tokenUrl: 'https://oauth2.googleapis.com/token',
+				});
+			}
+			throw new AuthMissingError('googleads', 'oauth_2');
 		},
 	} satisfies InternalGoogleAdsPlugin;
 }
