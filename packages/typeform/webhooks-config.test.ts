@@ -155,6 +155,22 @@ it('deletes every matching local row, not just the first', async () => {
 	expect(webhookConfigs.deleteByEntityId).toHaveBeenNthCalledWith(2, 'wh_live');
 });
 
+it('continues cleanup without logging database details when one delete fails', async () => {
+	const { ctx, webhookConfigs } = makeCtx([
+		makeRow('wh_stale'),
+		makeRow('wh_live'),
+	]);
+	webhookConfigs.deleteByEntityId.mockRejectedValueOnce(
+		new Error('private query'),
+	);
+	const warn = jest.spyOn(console, 'warn').mockImplementation(() => undefined);
+	await deleteWebhookConfig(ctx, { form_id: 'frm1', tag: 'orders' });
+	expect(webhookConfigs.deleteByEntityId).toHaveBeenNthCalledWith(2, 'wh_live');
+	expect(warn.mock.calls).toEqual([
+		['Failed to delete webhook config from database.'],
+	]);
+});
+
 it('warns when a matching local row is already gone', async () => {
 	const { ctx, webhookConfigs } = makeCtx();
 	webhookConfigs.deleteByEntityId.mockResolvedValueOnce(false);
@@ -163,7 +179,7 @@ it('warns when a matching local row is already gone', async () => {
 	await deleteWebhookConfig(ctx, { form_id: 'frm1', tag: 'orders' });
 
 	expect(warn).toHaveBeenCalledWith(
-		expect.stringContaining('wh_abc123 was not found'),
+		expect.stringContaining('webhook config was not found'),
 	);
 });
 
@@ -211,8 +227,7 @@ it('warns when the local lookup fails but still deletes remotely', async () => {
 	expect(lastMethod).toBe('DELETE');
 	expect(webhookConfigs.deleteByEntityId).not.toHaveBeenCalled();
 	expect(warn).toHaveBeenCalledWith(
-		'Failed to look up webhook config in database:',
-		lookupError,
+		'Failed to look up webhook config in database.',
 	);
 });
 

@@ -124,8 +124,8 @@ export const deleteWebhookConfig: TypeformEndpoints['webhooksConfigDelete'] =
 						webhookEntityIds.add(row.entity_id);
 					}
 				}
-			} catch (error) {
-				console.warn('Failed to look up webhook config in database:', error);
+			} catch {
+				console.warn('Failed to look up webhook config in database.');
 			}
 		}
 
@@ -142,11 +142,11 @@ export const deleteWebhookConfig: TypeformEndpoints['webhooksConfigDelete'] =
 						await ctx.db.webhookConfigs.deleteByEntityId(entityId);
 					if (!deleted) {
 						console.warn(
-							`Typeform webhook config ${entityId} was not found in the local store; nothing to delete.`,
+							'Typeform webhook config was not found in the local store.',
 						);
 					}
-				} catch (error) {
-					console.warn('Failed to delete webhook config from database:', error);
+				} catch {
+					console.warn('Failed to delete webhook config from database.');
 				}
 			}
 		}
