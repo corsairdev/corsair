@@ -173,6 +173,41 @@ it('reads an OAuth access token from a named tenant', async () => {
 	}
 });
 
+it('reads the token of a connection made through Corsair', async () => {
+	const db = createTestDatabase();
+	try {
+		await createIntegrationAndAccount(db.db, 'dribbble', 'designer');
+		const corsair = createCorsair({
+			plugins: [dribbble({ authType: 'managed' })],
+			database: db.db,
+			multiTenancy: true,
+			kek: '0123456789abcdef0123456789abcdef',
+			hub: {
+				apiUrl: 'https://hub.test',
+				projectApiKey: 'ck_test',
+				signingSecret: 'mock-signing-secret',
+			},
+		});
+		const tenant = corsair.withTenant('designer').dribbble;
+		await tenant.keys.issue_new_dek();
+		await expect(tenant.api.users.getCurrent({})).rejects.toThrow(
+			'auth-missing:dribbble:managed',
+		);
+		// Dribbble's token response has no expiry and no refresh token.
+		await tenant.keys.set_access_token(mockToken);
+		jest
+			.mocked(fetch)
+			.mockResolvedValueOnce(Response.json({ id: 1, login: 'dribbble' }));
+		await expect(tenant.api.users.getCurrent({})).resolves.toHaveProperty(
+			'data.login',
+			'dribbble',
+		);
+		wire('GET', '/user');
+	} finally {
+		await db.cleanup();
+	}
+});
+
 it.each(fixtures)(
 	'honors the public reference for $id',
 	async ({ id, method, path, args, responses, files, body }) => {

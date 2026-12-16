@@ -14,6 +14,7 @@ import type {
 	RequiredPluginWebhookSchemas,
 } from 'corsair/core';
 import { AuthMissingError, getOAuthAccessToken } from 'corsair/core';
+import { resolveManagedAccessToken } from 'corsair/hub';
 import type { SquareEnvironment } from './client';
 import { SQUARE_BASE_URLS } from './client';
 import {
@@ -53,7 +54,7 @@ import { KEY_REQUIRED_OPERATIONS, squareErrorHandlers } from './error-handlers';
 import { SquareSchema } from './schema';
 
 export type SquarePluginOptions = {
-	authType?: PickAuth<'api_key' | 'oauth_2'>;
+	authType?: PickAuth<'api_key' | 'oauth_2' | 'managed'>;
 	key?: string;
 	// Which Square host to call. Sandbox tokens only work on sandbox and
 	// production tokens only on production. Defaults to production.
@@ -1248,6 +1249,9 @@ export const squareAuthConfig = {
 	oauth_2: {
 		account: [] as const,
 	},
+	managed: {
+		account: [] as const,
+	},
 } as const satisfies PluginAuthConfig;
 
 export type BaseSquarePlugin<T extends SquarePluginOptions> = CorsairPlugin<
@@ -1366,6 +1370,12 @@ export function square<const T extends SquarePluginOptions>(
 					tokenAuthMethod: 'body',
 					bodyFormat: 'json',
 				});
+			}
+
+			if (ctx.authType === 'managed') {
+				// Corsair's Square app is a production app: a managed sign-in
+				// only works with the default production environment.
+				return resolveManagedAccessToken(ctx, 'square');
 			}
 
 			throw new AuthMissingError('square', 'oauth_2');

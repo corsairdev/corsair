@@ -7,6 +7,9 @@ const REGION_DOMAIN = {
 	ca: 'ca',
 	sa: 'sa',
 	cn: 'com.cn',
+	uk: 'uk',
+	ae: 'ae',
+	sg: 'sg',
 } as const;
 
 const REGION_ACCOUNTS_DOMAIN: Record<ZohoBillingRegion, string> = {
@@ -18,6 +21,9 @@ const REGION_ACCOUNTS_DOMAIN: Record<ZohoBillingRegion, string> = {
 	ca: 'accounts.zohocloud.ca',
 	sa: 'accounts.zoho.sa',
 	cn: 'accounts.zoho.com.cn',
+	uk: 'accounts.zoho.uk',
+	ae: 'accounts.zoho.ae',
+	sg: 'accounts.zoho.sg',
 };
 
 const API_BASES: Record<ZohoBillingRegion, string> = {
@@ -29,6 +35,9 @@ const API_BASES: Record<ZohoBillingRegion, string> = {
 	ca: 'https://www.zohoapis.ca',
 	sa: 'https://www.zohoapis.sa',
 	cn: 'https://www.zohoapis.com.cn',
+	uk: 'https://www.zohoapis.uk',
+	ae: 'https://www.zohoapis.ae',
+	sg: 'https://www.zohoapis.sg',
 };
 export function zohobillingRegionFromApiDomain(
 	apiDomain: string,

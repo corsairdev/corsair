@@ -40,6 +40,7 @@ describe('twitch plugin', () => {
 		expect(plugin.authConfig).toEqual({
 			api_key: { account: ['client_id'] },
 			oauth_2: {},
+			managed: {},
 		});
 	});
 

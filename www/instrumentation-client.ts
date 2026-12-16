@@ -1,6 +1,21 @@
 import posthog from 'posthog-js';
 
 import { scrubEvent } from '@/lib/posthog-privacy';
+import { installTranslatorGuard } from '@/lib/translator-guard';
+
+// Runs before React hydrates. Browser translators rewrite the page's text
+// under React, and without the guard the next re-render can take the whole
+// page down (see translator-guard.ts). Report it once per page so we can see
+// how many people translate corsair.dev, and into which languages.
+let translatorReported = false;
+installTranslatorGuard((method) => {
+	if (translatorReported || !posthog.__loaded) return;
+	translatorReported = true;
+	posthog.capture('translator_dom_conflict', {
+		method,
+		page_lang: document.documentElement.lang,
+	});
+});
 
 const projectToken = process.env.NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN;
 const host = process.env.NEXT_PUBLIC_POSTHOG_HOST;

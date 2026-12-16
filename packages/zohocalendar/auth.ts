@@ -5,6 +5,11 @@ const REGION_DOMAIN = {
 	au: 'com.au',
 	jp: 'jp',
 	cn: 'com.cn',
+	ca: 'ca',
+	sa: 'sa',
+	uk: 'uk',
+	ae: 'ae',
+	sg: 'sg',
 } as const;
 
 const REGION_ACCOUNTS_DOMAIN: Record<ZohoCalendarRegion, string> = {
@@ -14,6 +19,11 @@ const REGION_ACCOUNTS_DOMAIN: Record<ZohoCalendarRegion, string> = {
 	au: 'accounts.zoho.com.au',
 	jp: 'accounts.zoho.jp',
 	cn: 'accounts.zoho.com.cn',
+	ca: 'accounts.zohocloud.ca',
+	sa: 'accounts.zoho.sa',
+	uk: 'accounts.zoho.uk',
+	ae: 'accounts.zoho.ae',
+	sg: 'accounts.zoho.sg',
 };
 
 export function zohocalendarRegionFromApiDomain(
@@ -37,7 +47,10 @@ export function zohocalendarRegionFromApiDomain(
 			host === `www.zohoapis.${tld}` ||
 			host === `zohoapis.${tld}` ||
 			host === `api.zoho.${tld}` ||
-			host === `calendar.zoho.${tld}`
+			host === `calendar.zoho.${tld}` ||
+			// Canada's api host is on zohocloud.ca; api.zoho.ca stays accepted too.
+			(region === 'ca' &&
+				['api.zohocloud.ca', 'calendar.zohocloud.ca'].includes(host))
 		);
 	});
 }
@@ -76,7 +89,9 @@ export async function resolveZohoCalendarRegion(ctx: {
 export type ZohoCalendarRegion = keyof typeof REGION_DOMAIN;
 
 export function zohocalendarApiBase(region: ZohoCalendarRegion = 'us'): string {
-	return `https://calendar.zoho.${REGION_DOMAIN[region]}`;
+	return region === 'ca'
+		? 'https://calendar.zohocloud.ca'
+		: `https://calendar.zoho.${REGION_DOMAIN[region]}`;
 }
 
 export function zohocalendarOAuthAuthUrl(

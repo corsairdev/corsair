@@ -138,7 +138,7 @@ export function NameStep({
 					TONE_CLASS[tone],
 				)}
 			>
-				{text}
+				<span>{text}</span>
 				{suggestion ? (
 					<>
 						{' '}

@@ -42,7 +42,7 @@ describe('freshbooks plugin', () => {
 		expect(Object.keys(plugin.endpointMeta ?? {}).sort()).toEqual(ids);
 		expect(Object.keys(plugin.endpointSchemas ?? {}).sort()).toEqual(ids);
 		expect(plugin.options?.authType).toBe('oauth_2');
-		expect(plugin.authConfig).toEqual({ oauth_2: {} });
+		expect(plugin.authConfig).toEqual({ oauth_2: {}, managed: {} });
 		expect(plugin.oauthConfig?.authUrl).toBe(FRESHBOOKS_OAUTH_AUTH_URL);
 		expect(plugin.oauthConfig?.tokenUrl).toBe(FRESHBOOKS_OAUTH_TOKEN_URL);
 		expect(plugin.oauthConfig?.scopes).toEqual([

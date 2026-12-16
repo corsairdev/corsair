@@ -106,7 +106,9 @@ export function ClientTabs({ clients }: { clients: readonly ClientGuide[] }) {
 				</ol>
 				{c.code ? (
 					<div className="mg-codebox">
-						<pre tabIndex={0}>{c.code}</pre>
+						<pre translate="no" tabIndex={0}>
+							{c.code}
+						</pre>
 						<button type="button" onClick={copy}>
 							{shown || 'Copy'}
 						</button>

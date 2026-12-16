@@ -55,6 +55,18 @@ function compile(node: SophosCentralOpenApiSchema, input: boolean): z.ZodType {
 	let schema: z.ZodType;
 	switch (node.type) {
 		case 'object': {
+			const extra = node.additionalProperties;
+			if (
+				Object.keys(record(node.properties)).length === 0 &&
+				(extra === true || (typeof extra === 'object' && extra !== null))
+			) {
+				// A map keyed by the caller, such as policy settings by setting key.
+				schema = z.record(
+					z.string(),
+					extra === true ? z.unknown() : compile(record(extra), input),
+				);
+				break;
+			}
 			const required = new Set(
 				Array.isArray(node.required) ? node.required : [],
 			);
@@ -71,16 +83,32 @@ function compile(node: SophosCentralOpenApiSchema, input: boolean): z.ZodType {
 					];
 				}),
 			);
-			// Output schemas project reviewed fields. Newly added provider fields cannot carry secrets through.
-			schema = input ? z.strictObject(shape) : z.object(shape);
+			// Output schemas project reviewed fields. Newly added provider fields cannot carry secrets through,
+			// except where the spec declares the object open (`additionalProperties: true`), such as the
+			// free-form property descriptions in policy setting metadata.
+			schema = input
+				? z.strictObject(shape)
+				: extra === true
+					? z.looseObject(shape)
+					: z.object(shape);
 			break;
 		}
 		case 'array': {
 			const items = z.array(compile(record(node.items), input));
+			let bounded = items;
+			if (input && typeof node.minItems === 'number')
+				bounded = bounded.min(node.minItems);
+			if (input && typeof node.maxItems === 'number')
+				bounded = bounded.max(node.maxItems);
 			schema =
-				input && typeof node.minItems === 'number'
-					? items.min(node.minItems)
-					: items;
+				input && node.uniqueItems === true
+					? bounded.refine(
+							(list) =>
+								new Set(list.map((item) => JSON.stringify(item))).size ===
+								list.length,
+							'Items must be unique',
+						)
+					: bounded;
 			break;
 		}
 		case 'string': {
@@ -128,7 +156,9 @@ function compile(node: SophosCentralOpenApiSchema, input: boolean): z.ZodType {
 			schema = z.boolean();
 			break;
 		default:
-			schema = z.unknown();
+			// An untyped input (a policy setting value) must survive JSON encoding unchanged:
+			// z.json() rejects NaN, Infinity, undefined and other values JSON would alter or drop.
+			schema = input ? z.json() : z.unknown();
 	}
 	if (node.nullable === true) schema = schema.nullable();
 	return typeof node.description === 'string'

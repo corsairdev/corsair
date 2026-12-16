@@ -1,4 +1,8 @@
-import { resolveZohoRecruitRegion } from './auth';
+import {
+	resolveZohoRecruitRegion,
+	zohorecruitApiBase,
+	zohorecruitOAuthTokenUrl,
+} from './auth';
 
 describe('Zoho data-center routing', () => {
 	it('uses the account API domain over the default tenant region', async () => {
@@ -29,5 +33,38 @@ describe('Zoho data-center routing', () => {
 				keys: { get_api_domain: async () => 'https://api.zoho.eu.zylker.com' },
 			}),
 		).resolves.toBeUndefined();
+	});
+});
+
+// Every data center Hub's one-click sign-in accepts (its regionalTokenHost list).
+describe('one-click accounts in each Zoho data center', () => {
+	it.each([
+		['us', 'com'],
+		['eu', 'eu'],
+		['in', 'in'],
+		['au', 'com.au'],
+		['jp', 'jp'],
+		['ca', 'ca'],
+		['sa', 'sa'],
+		['uk', 'uk'],
+		['ae', 'ae'],
+		['sg', 'sg'],
+	] as const)('sends a %s account to its own hosts', async (region, tld) => {
+		const resolved = await resolveZohoRecruitRegion({
+			tenantId: 'tenant-1',
+			options: {},
+			keys: { get_api_domain: async () => `https://www.zohoapis.${tld}` },
+		});
+		expect(resolved).toBe(region);
+		expect(zohorecruitApiBase(resolved)).toBe(
+			region === 'ca'
+				? 'https://recruit.zohocloud.ca'
+				: `https://recruit.zoho.${tld}`,
+		);
+		expect(zohorecruitOAuthTokenUrl(resolved)).toBe(
+			region === 'ca'
+				? 'https://accounts.zohocloud.ca/oauth/v2/token'
+				: `https://accounts.zoho.${tld}/oauth/v2/token`,
+		);
 	});
 });

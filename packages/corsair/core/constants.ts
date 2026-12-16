@@ -395,6 +395,7 @@ export const BaseProviders = [
 	'devto',
 	'dialmycalls',
 	'dialpad',
+	'dictionary',
 	'didit',
 	'diffbot',
 	'dify',
@@ -579,6 +580,7 @@ export const BaseProviders = [
 	'geoapify',
 	'geocodio',
 	'geokeo',
+	'getdpd',
 	'getleadsio',
 	'getprospect',
 	'getresponse',
@@ -1943,6 +1945,7 @@ export const ProviderDisplayNames = {
 	devto: 'DEV Community',
 	dialmycalls: 'DialMyCalls',
 	dialpad: 'Dialpad',
+	dictionary: 'Dictionary API',
 	didit: 'Didit',
 	diffbot: 'Diffbot',
 	dify: 'Dify',
@@ -2127,6 +2130,7 @@ export const ProviderDisplayNames = {
 	geoapify: 'Geoapify',
 	geocodio: 'Geocodio',
 	geokeo: 'Geokeo',
+	getdpd: 'DPD',
 	getleadsio: 'GetLeads.io',
 	getprospect: 'GetProspect',
 	getresponse: 'GetResponse',
@@ -3498,6 +3502,7 @@ export type AllProviders =
 	| 'devto'
 	| 'dialmycalls'
 	| 'dialpad'
+	| 'dictionary'
 	| 'didit'
 	| 'diffbot'
 	| 'dify'
@@ -3682,6 +3687,7 @@ export type AllProviders =
 	| 'geoapify'
 	| 'geocodio'
 	| 'geokeo'
+	| 'getdpd'
 	| 'getleadsio'
 	| 'getprospect'
 	| 'getresponse'

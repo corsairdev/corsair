@@ -1,0 +1,1377 @@
+{
+  "id": "redirectpizza",
+  "displayName": "redirect.pizza",
+  "description": "Manage redirects, DNS settings, forwarding addresses and team access. Inspect traffic and test redirect chains.",
+  "npmPackageName": "@corsair-dev/redirectpizza",
+  "authTypes": ["api_key"],
+  "counts": {
+    "api": 35,
+    "webhooks": 0,
+    "db": 0
+  },
+  "category": "web",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature"]
+    }
+  ],
+  "api": [
+    {
+      "path": "redirectpizza.api.analytics.dimensions",
+      "shortPath": "analytics.dimensions",
+      "description": "Break down traffic by a named dimension.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "dimension",
+            "optional": false,
+            "type": "redirects | sources | countries | referers | referer-hosts | traffic-types | schemes | device-types | full-urls"
+          },
+          {
+            "key": "start",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "end",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "query",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ key?: string, count: number }[]"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ current_page?: number, from?: number | null, per_page?: number, to?: number | null }"
+          },
+          {
+            "key": "filters",
+            "optional": true,
+            "type": "{ start?: string, end?: string, query?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "redirectpizza.api.analytics.hits",
+      "shortPath": "analytics.hits",
+      "description": "Get total hits.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "start",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "end",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "query",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ count: number }"
+          },
+          {
+            "key": "filters",
+            "optional": true,
+            "type": "{ start?: string, end?: string, query?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "redirectpizza.api.analytics.raw",
+      "shortPath": "analytics.raw",
+      "description": "Read individual hits with cursor pagination.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "start",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "end",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "query",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: number | string, created_at?: string, redirect_id?: number, tracking?: string, redirect_type?: string, full_url?: string, destination_url?: string, ip?: string, scheme?: string, method?: string, is_crawler?: number, waf_blocked?: number, waf_rules?: string | null, continent_name?: string, continent?: string, country?: string, subdivision_name?: string, subdivision_code?: string, city?: string, user_agent?: string, referer?: string, referer_host?: string, browser_name?: string, operating_system?: string, platform?: string, device_type?: string }[]"
+          },
+          {
+            "key": "links",
+            "optional": true,
+            "type": "{ first?: string | null, last?: string | null, prev?: string | null, next?: string }"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ path?: string, per_page?: number, next_cursor?: string | null, prev_cursor?: string | null }"
+          },
+          {
+            "key": "filters",
+            "optional": true,
+            "type": "{ start?: string, end?: string, query?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "redirectpizza.api.analytics.timeSeries",
+      "shortPath": "analytics.timeSeries",
+      "description": "Get time series data.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "start",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "end",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "query",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ key?: string, count: number }[]"
+          },
+          {
+            "key": "filters",
+            "optional": true,
+            "type": "{ start?: string, end?: string, query?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "redirectpizza.api.domains.checkDns",
+      "shortPath": "domains.checkDns",
+      "description": "Check DNS Propagation.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: number, fqdn?: string, is_root_domain?: boolean, hsts?: boolean, prevent_foreign_embedding?: boolean, referrer_policy?: string, settings?: { waf?: { status?: string }, hsts?: { status?: string }, prevent_foreign_embedding?: { status?: string }, acme_profile_shortlived?: { status?: string }, referrer_policy?: { status?: string }, robots_txt?: { status?: string } }, dns?: { verified?: boolean, required_settings?: string[], automatic_dns?: { available?: boolean, apply_url?: string | null } }, ssl?: { active?: boolean }, created_at?: string, updated_at?: string }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "redirectpizza.api.domains.configureDns",
+      "shortPath": "domains.configureDns",
+      "description": "Apply DNS changes at the connected provider.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "successful",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "output",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "redirectpizza.api.domains.delete",
+      "shortPath": "domains.delete",
+      "description": "Delete a domain.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "204"
+          }
+        ]
+      }
+    },
+    {
+      "path": "redirectpizza.api.domains.get",
+      "shortPath": "domains.get",
+      "description": "Retrieve a domain.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: number, fqdn?: string, is_root_domain?: boolean, hsts?: boolean, prevent_foreign_embedding?: boolean, referrer_policy?: string, settings?: { waf?: { status?: string }, hsts?: { status?: string }, prevent_foreign_embedding?: { status?: string }, acme_profile_shortlived?: { status?: string }, referrer_policy?: { status?: string }, robots_txt?: { status?: string } }, dns?: { verified?: boolean, required_settings?: string[], automatic_dns?: { available?: boolean, apply_url?: string | null } }, ssl?: { active?: boolean }, created_at?: string, updated_at?: string }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "redirectpizza.api.domains.list",
+      "shortPath": "domains.list",
+      "description": "List all domains.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "query",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: number, fqdn?: string, is_root_domain?: boolean, hsts?: boolean, prevent_foreign_embedding?: boolean, referrer_policy?: string, settings?: { waf?: { status?: string }, hsts?: { status?: string }, prevent_foreign_embedding?: { status?: string }, acme_profile_shortlived?: { status?: string }, referrer_policy?: { status?: string }, robots_txt?: { status?: string } }, dns?: { verified?: boolean, required_settings?: string[], automatic_dns?: { available?: boolean, apply_url?: string | null } }, ssl?: { active?: boolean }, created_at?: string, updated_at?: string }[]"
+          },
+          {
+            "key": "links",
+            "optional": true,
+            "type": "{ first?: string, last?: string, prev?: string | null, next?: string | null }"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ current_page?: number, from?: number | null, last_page?: number, links?: { url: string | null, label?: string, page?: number | string | null, active?: boolean }[], path?: string, per_page?: number, to?: number | null, total?: number }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "redirectpizza.api.domains.update",
+      "shortPath": "domains.update",
+      "description": "Update a domain.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "waf",
+            "optional": true,
+            "type": "{ status?: inherit | enabled | disabled }"
+          },
+          {
+            "key": "hsts",
+            "optional": true,
+            "type": "{ status?: inherit | enabled | disabled, max_age?: number, include_subdomains?: boolean, preload?: boolean }"
+          },
+          {
+            "key": "prevent_foreign_embedding",
+            "optional": true,
+            "type": "{ status?: inherit | enabled | disabled }"
+          },
+          {
+            "key": "acme_profile_shortlived",
+            "optional": true,
+            "type": "{ status?: inherit | enabled | disabled, mode?: strict | preferred }"
+          },
+          {
+            "key": "referrer_policy",
+            "optional": true,
+            "type": "{ status?: inherit | enabled | disabled, value?: string }"
+          },
+          {
+            "key": "robots_txt",
+            "optional": true,
+            "type": "{ status?: inherit | enabled | disabled, type?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: number, fqdn?: string, is_root_domain?: boolean, hsts?: boolean, prevent_foreign_embedding?: boolean, referrer_policy?: string, settings?: { waf?: { status?: string }, hsts?: { status?: string }, prevent_foreign_embedding?: { status?: string }, acme_profile_shortlived?: { status?: string }, referrer_policy?: { status?: string }, robots_txt?: { status?: string } }, dns?: { verified?: boolean, required_settings?: string[], automatic_dns?: { available?: boolean, apply_url?: string | null } }, ssl?: { active?: boolean }, created_at?: string, updated_at?: string }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "redirectpizza.api.emailForwards.create",
+      "shortPath": "emailForwards.create",
+      "description": "Create an email forward.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "alias",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "domain",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "destination",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: number, domain?: { id: number, fqdn?: string, is_root_domain?: boolean, hsts?: boolean, prevent_foreign_embedding?: boolean, referrer_policy?: string, settings?: { waf?: { status?: string }, hsts?: { status?: string }, prevent_foreign_embedding?: { status?: string }, acme_profile_shortlived?: { status?: string }, referrer_policy?: { status?: string }, robots_txt?: { status?: string } }, dns?: { verified?: boolean, required_settings?: string[], automatic_dns?: { available?: boolean, apply_url?: string | null } }, ssl?: { active?: boolean }, created_at?: string, updated_at?: string }, alias?: string, destination?: string, created_at?: string, updated_at?: string }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "redirectpizza.api.emailForwards.delete",
+      "shortPath": "emailForwards.delete",
+      "description": "Delete an email forward.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "204"
+          }
+        ]
+      }
+    },
+    {
+      "path": "redirectpizza.api.emailForwards.get",
+      "shortPath": "emailForwards.get",
+      "description": "Retrieve an email forward.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: number, domain?: { id: number, fqdn?: string, is_root_domain?: boolean, hsts?: boolean, prevent_foreign_embedding?: boolean, referrer_policy?: string, settings?: { waf?: { status?: string }, hsts?: { status?: string }, prevent_foreign_embedding?: { status?: string }, acme_profile_shortlived?: { status?: string }, referrer_policy?: { status?: string }, robots_txt?: { status?: string } }, dns?: { verified?: boolean, required_settings?: string[], automatic_dns?: { available?: boolean, apply_url?: string | null } }, ssl?: { active?: boolean }, created_at?: string, updated_at?: string }, alias?: string, destination?: string, created_at?: string, updated_at?: string }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "redirectpizza.api.emailForwards.list",
+      "shortPath": "emailForwards.list",
+      "description": "List all email forwards.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: number, domain?: { id: number, fqdn?: string, is_root_domain?: boolean, hsts?: boolean, prevent_foreign_embedding?: boolean, referrer_policy?: string, settings?: { waf?: { status?: string }, hsts?: { status?: string }, prevent_foreign_embedding?: { status?: string }, acme_profile_shortlived?: { status?: string }, referrer_policy?: { status?: string }, robots_txt?: { status?: string } }, dns?: { verified?: boolean, required_settings?: string[], automatic_dns?: { available?: boolean, apply_url?: string | null } }, ssl?: { active?: boolean }, created_at?: string, updated_at?: string }, alias?: string, destination?: string, created_at?: string, updated_at?: string }[]"
+          },
+          {
+            "key": "links",
+            "optional": true,
+            "type": "{ first?: string, last?: string, prev?: string | null, next?: string | null }"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ current_page?: number, from?: number | null, last_page?: number, links?: { url: string | null, label?: string, page?: number | string | null, active?: boolean }[], path?: string, per_page?: number, to?: number | null, total?: number }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "redirectpizza.api.emailForwards.logs",
+      "shortPath": "emailForwards.logs",
+      "description": "List email forward logs.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "start",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "end",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "query",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: number, received_at?: string, updated_at?: string, email_forward_id?: number, domain?: string, recipient?: string, mail_from?: string, destination?: string, subject?: string, status?: string, message_id?: string, source_hostname?: string, last_event_message?: string }[]"
+          },
+          {
+            "key": "links",
+            "optional": true,
+            "type": "{ first?: string | null, last?: string | null, prev?: string | null, next?: string }"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ path?: string, per_page?: number, next_cursor?: string | null, prev_cursor?: string | null }"
+          },
+          {
+            "key": "filters",
+            "optional": true,
+            "type": "{ start?: string, end?: string, query?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "redirectpizza.api.emailForwards.update",
+      "shortPath": "emailForwards.update",
+      "description": "Update an email forward.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "destination",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: number, domain?: { id: number, fqdn?: string, is_root_domain?: boolean, hsts?: boolean, prevent_foreign_embedding?: boolean, referrer_policy?: string, settings?: { waf?: { status?: string }, hsts?: { status?: string }, prevent_foreign_embedding?: { status?: string }, acme_profile_shortlived?: { status?: string }, referrer_policy?: { status?: string }, robots_txt?: { status?: string } }, dns?: { verified?: boolean, required_settings?: string[], automatic_dns?: { available?: boolean, apply_url?: string | null } }, ssl?: { active?: boolean }, created_at?: string, updated_at?: string }, alias?: string, destination?: string, created_at?: string, updated_at?: string }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "redirectpizza.api.redirects.create",
+      "shortPath": "redirects.create",
+      "description": "Create a redirect.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sources",
+            "optional": false,
+            "type": "string[]"
+          },
+          {
+            "key": "destination",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "redirect_type",
+            "optional": false,
+            "type": "permanent | temporary | permanent:308 | temporary:307 | frame | meta-refresh"
+          },
+          {
+            "key": "uri_forwarding",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "keep_query_string",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "tracking",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "tags",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "notes",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "merge",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "upsert",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: number, sources?: { id: number, url?: string, regex?: boolean, paused?: boolean }[], domains?: { id: number, fqdn?: string, is_root_domain?: boolean, hsts?: boolean, prevent_foreign_embedding?: boolean, referrer_policy?: string, settings?: { waf?: { status?: string }, hsts?: { status?: string }, prevent_foreign_embedding?: { status?: string }, acme_profile_shortlived?: { status?: string }, referrer_policy?: { status?: string }, robots_txt?: { status?: string } }, dns?: { verified?: boolean, required_settings?: { type?: string, name?: string, value?: string }[], automatic_dns?: { available?: boolean, apply_url?: string | null } }, ssl?: { active?: boolean }, created_at?: string, updated_at?: string }[], destination?: string, redirect_type?: string, keep_query_string?: boolean, uri_forwarding?: boolean, tracking?: boolean, paused?: boolean, tags?: string[], notes?: string | null, created_at?: string, updated_at?: string }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "redirectpizza.api.redirects.delete",
+      "shortPath": "redirects.delete",
+      "description": "Delete redirect.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "204"
+          }
+        ]
+      }
+    },
+    {
+      "path": "redirectpizza.api.redirects.get",
+      "shortPath": "redirects.get",
+      "description": "Retrieve a redirect.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: number, sources?: { id: number, url?: string, regex?: boolean, paused?: boolean }[], domains?: { id: number, fqdn?: string, is_root_domain?: boolean, hsts?: boolean, prevent_foreign_embedding?: boolean, referrer_policy?: string, settings?: { waf?: { status?: string }, hsts?: { status?: string }, prevent_foreign_embedding?: { status?: string }, acme_profile_shortlived?: { status?: string }, referrer_policy?: { status?: string }, robots_txt?: { status?: string } }, dns?: { verified?: boolean, required_settings?: { type?: string, name?: string, value?: string }[], automatic_dns?: { available?: boolean, apply_url?: string | null } }, ssl?: { active?: boolean }, created_at?: string, updated_at?: string }[], destination?: string, redirect_type?: string, keep_query_string?: boolean, uri_forwarding?: boolean, tracking?: boolean, paused?: boolean, tags?: string[], notes?: string | null, created_at?: string, updated_at?: string }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "redirectpizza.api.redirects.getImport",
+      "shortPath": "redirects.getImport",
+      "description": "Retrieve an import.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: number, status?: string, total_rows?: number, success_rows?: number, error_rows?: number, pending_rows?: number, apply_suggestions?: boolean, errors?: string[], finished_at?: string | null, created_at?: string, updated_at?: string }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "redirectpizza.api.redirects.importRows",
+      "shortPath": "redirects.importRows",
+      "description": "Import redirect rows or CSV and overwrite matching sources.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "rows",
+            "optional": false,
+            "type": "string | { source: string, destination: string, redirect_type?: permanent | temporary | permanent:308 | temporary:307 | frame | meta-refresh }[]"
+          },
+          {
+            "key": "apply_suggestions",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: number, status?: string, total_rows?: number, success_rows?: number, error_rows?: number, pending_rows?: number, apply_suggestions?: boolean, errors?: string[], finished_at?: string | null, created_at?: string, updated_at?: string }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "redirectpizza.api.redirects.list",
+      "shortPath": "redirects.list",
+      "description": "List all redirects.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "query",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: number, sources?: { id: number, url?: string, regex?: boolean, paused?: boolean }[], domains?: { id: number, fqdn?: string, is_root_domain?: boolean, hsts?: boolean, prevent_foreign_embedding?: boolean, referrer_policy?: string, settings?: { waf?: { status?: string }, hsts?: { status?: string }, prevent_foreign_embedding?: { status?: string }, acme_profile_shortlived?: { status?: string }, referrer_policy?: { status?: string }, robots_txt?: { status?: string } }, dns?: { verified?: boolean, required_settings?: { type?: string, name?: string, value?: string }[], automatic_dns?: { available?: boolean, apply_url?: string | null } }, ssl?: { active?: boolean }, created_at?: string, updated_at?: string }[], destination?: string, redirect_type?: string, keep_query_string?: boolean, uri_forwarding?: boolean, tracking?: boolean, paused?: boolean, tags?: string[], notes?: string | null, created_at?: string, updated_at?: string }[]"
+          },
+          {
+            "key": "links",
+            "optional": true,
+            "type": "{ first?: string, last?: string, prev?: string | null, next?: string | null }"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ current_page?: number, from?: number | null, last_page?: number, links?: { url: string | null, label?: string, page?: number | string | null, active?: boolean }[], path?: string, per_page?: number, to?: number | null, total?: number }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "redirectpizza.api.redirects.pause",
+      "shortPath": "redirects.pause",
+      "description": "Pause a redirect.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "204"
+          }
+        ]
+      }
+    },
+    {
+      "path": "redirectpizza.api.redirects.pauseSource",
+      "shortPath": "redirects.pauseSource",
+      "description": "Pause a source URL.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "redirect_id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "source_id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "204"
+          }
+        ]
+      }
+    },
+    {
+      "path": "redirectpizza.api.redirects.resume",
+      "shortPath": "redirects.resume",
+      "description": "Resume a redirect.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "204"
+          }
+        ]
+      }
+    },
+    {
+      "path": "redirectpizza.api.redirects.resumeSource",
+      "shortPath": "redirects.resumeSource",
+      "description": "Resume a source URL.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "redirect_id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "source_id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "204"
+          }
+        ]
+      }
+    },
+    {
+      "path": "redirectpizza.api.redirects.update",
+      "shortPath": "redirects.update",
+      "description": "Update a redirect.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "sources",
+            "optional": false,
+            "type": "string[]"
+          },
+          {
+            "key": "destination",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "redirect_type",
+            "optional": false,
+            "type": "permanent | temporary | permanent:308 | temporary:307 | frame | meta-refresh"
+          },
+          {
+            "key": "uri_forwarding",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "keep_query_string",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "tracking",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "tags",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "notes",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: number, sources?: { id: number, url?: string, regex?: boolean, paused?: boolean }[], domains?: { id: number, fqdn?: string, is_root_domain?: boolean, hsts?: boolean, prevent_foreign_embedding?: boolean, referrer_policy?: string, settings?: { waf?: { status?: string }, hsts?: { status?: string }, prevent_foreign_embedding?: { status?: string }, acme_profile_shortlived?: { status?: string }, referrer_policy?: { status?: string }, robots_txt?: { status?: string } }, dns?: { verified?: boolean, required_settings?: { type?: string, name?: string, value?: string }[], automatic_dns?: { available?: boolean, apply_url?: string | null } }, ssl?: { active?: boolean }, created_at?: string, updated_at?: string }[], destination?: string, redirect_type?: string, keep_query_string?: boolean, uri_forwarding?: boolean, tracking?: boolean, paused?: boolean, tags?: string[], notes?: string | null, created_at?: string, updated_at?: string }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "redirectpizza.api.team.get",
+      "shortPath": "team.get",
+      "description": "Get team details.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: number, name?: string, summary_frequency?: string, summary_receivers?: string | null, hostnames?: { current?: number, limit?: number }, hits?: { current?: string | null, projected?: string | null, limit?: number }, users?: { current?: number, limit?: number }, nameservers?: string[], settings?: { broken_destination_monitor?: { status?: string }, flatten?: { status?: string }, waf?: { status?: string }, hsts?: { status?: string }, prevent_foreign_embedding?: { status?: string }, acme_profile_shortlived?: { status?: string }, referrer_policy?: { status?: string, value?: string }, robots_txt?: { status?: string } } }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "redirectpizza.api.team.update",
+      "shortPath": "team.update",
+      "description": "Update team settings.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "summary_frequency",
+            "optional": true,
+            "type": "none | daily | weekly | monthly"
+          },
+          {
+            "key": "summary_receivers",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "broken_destination_monitor",
+            "optional": true,
+            "type": "{ status?: enabled | disabled }"
+          },
+          {
+            "key": "flatten",
+            "optional": true,
+            "type": "{ status?: enabled | disabled }"
+          },
+          {
+            "key": "waf",
+            "optional": true,
+            "type": "{ status?: enabled | disabled }"
+          },
+          {
+            "key": "hsts",
+            "optional": true,
+            "type": "{ status?: enabled | disabled, max_age?: number, include_subdomains?: boolean, preload?: boolean }"
+          },
+          {
+            "key": "prevent_foreign_embedding",
+            "optional": true,
+            "type": "{ status?: enabled | disabled }"
+          },
+          {
+            "key": "acme_profile_shortlived",
+            "optional": true,
+            "type": "{ status?: enabled | disabled, mode?: strict | preferred }"
+          },
+          {
+            "key": "referrer_policy",
+            "optional": true,
+            "type": "{ status?: enabled | disabled, value?: string }"
+          },
+          {
+            "key": "robots_txt",
+            "optional": true,
+            "type": "{ status?: enabled | disabled, type?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: number, name?: string, summary_frequency?: string, summary_receivers?: string | null, hostnames?: { current?: number, limit?: number }, hits?: { current?: string | null, projected?: string | null, limit?: number }, users?: { current?: number, limit?: number }, nameservers?: string[], settings?: { broken_destination_monitor?: { status?: string }, flatten?: { status?: string }, waf?: { status?: string }, hsts?: { status?: string }, prevent_foreign_embedding?: { status?: string }, acme_profile_shortlived?: { status?: string }, referrer_policy?: { status?: string, value?: string }, robots_txt?: { status?: string } } }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "redirectpizza.api.tools.qr",
+      "shortPath": "tools.qr",
+      "description": "Generate a QR code as JSON.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "url",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "format",
+            "optional": true,
+            "type": "json"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "url",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "image",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "destination",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "filename",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "redirectpizza.api.tools.test",
+      "shortPath": "tools.test",
+      "description": "Test one redirect hop and return the next URL.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "url",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ url: string, status_code?: number | null, status?: string, redirect?: { to: string | null, via_redirect_pizza: boolean, hsts: boolean, prevent_foreign_embedding: boolean, removed_hops: boolean } | null, headers?: Record<string, JsonValue>, duration?: number | null, probe?: { name: string, location: string, city: string, country: string, continent: string } | null, explanation?: string, error?: string | null, next_test_url?: string | null } | { url: string, status_code?: number | null, status?: string, redirect?: string | null, headers?: Record<string, JsonValue>, duration?: number | null, probe?: { name: string, location: string, city: string, country: string, continent: string } | null, explanation?: string, error?: string | null, next_test_url?: string | null } | { url: string, status_code?: string | null, status?: string, redirect?: string | null, headers?: Record<string, JsonValue>, duration?: string | null, probe?: string | null, explanation?: string, error?: string | null, next_test_url?: string | null }"
+      }
+    },
+    {
+      "path": "redirectpizza.api.users.delete",
+      "shortPath": "users.delete",
+      "description": "Delete a team member.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "204"
+          }
+        ]
+      }
+    },
+    {
+      "path": "redirectpizza.api.users.invite",
+      "shortPath": "users.invite",
+      "description": "Invite a team member.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "email",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "role",
+            "optional": false,
+            "type": "owner | member | readonly | billing"
+          },
+          {
+            "key": "access_type",
+            "optional": true,
+            "type": "all | allowed | restricted"
+          },
+          {
+            "key": "tags",
+            "optional": true,
+            "type": "string[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: number, email?: string, role?: string, status?: string, access_type?: string, tags?: string[], created_at?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "redirectpizza.api.users.list",
+      "shortPath": "users.list",
+      "description": "List team members.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: number, email?: string, role?: string, status?: string, access_type?: string, tags?: string[], created_at?: string | null }[]"
+          },
+          {
+            "key": "links",
+            "optional": true,
+            "type": "{ first?: string, last?: string, prev?: string | null, next?: string | null }"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ current_page?: number, from?: number | null, last_page?: number, links?: { url: string | null, label?: string, page?: number | string | null, active?: boolean }[], path?: string, per_page?: number, to?: number | null, total?: number }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "redirectpizza.api.users.update",
+      "shortPath": "users.update",
+      "description": "Update a team member.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "role",
+            "optional": false,
+            "type": "owner | member | readonly | billing"
+          },
+          {
+            "key": "access_type",
+            "optional": false,
+            "type": "all | allowed | restricted"
+          },
+          {
+            "key": "tags",
+            "optional": true,
+            "type": "string[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: number, email?: string, role?: string, status?: string, access_type?: string, tags?: string[], created_at?: string | null }"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}

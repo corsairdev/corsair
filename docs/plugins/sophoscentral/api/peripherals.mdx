@@ -1,0 +1,116 @@
+---
+title: "Sophos Central API: Peripherals"
+sidebarTitle: "Peripherals"
+description: "Sophos Central API reference for Peripherals: 2 `sophoscentral.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Sophos Central API reference](/plugins/sophoscentral/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`peripherals.get`
+
+Read the model, type and last recorded action for a detected peripheral.
+
+**Risk:** `read`
+
+```ts
+await corsair.sophoscentral.api.peripherals.get({ peripheralId: 'bc008092-fcee-4ff6-9520-e40ae4970381' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `peripheralId` | `string` | Yes | Peripheral ID. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number
+} | {
+  id?: string | null,
+  type?: string | null,
+  category?: string | null,
+  model?: string | null,
+  modelId?: string | null,
+  lastActionTaken?: string | null,
+  firstSeenAt?: string | null,
+  lastSeenAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`peripherals.list`
+
+List detected peripherals by numbered page. Returns model, type and observation timestamps.
+
+**Risk:** `read`
+
+```ts
+await corsair.sophoscentral.api.peripherals.list({ page: 1, pageSize: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | The page number to fetch, starting with 1. |
+| `pageSize` | `number` | No | The size of the page requested. |
+| `pageTotal` | `boolean` | No | Whether the number of pages should be calculated and returned in the response. |
+| `lastSeenAfter` | `string` | No | Find peripherals that were last seen after the given date and time (UTC) or a duration relative to the current date and time (inclusive). |
+| `lastSeenBefore` | `string` | No | Find peripherals that were last seen strictly before the given date and time (UTC) or a duration relative to the current date and time. Peripherals last seen exactly at the specified time are excluded. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number
+} | {
+  items?: {
+    id?: string | null,
+    type?: string | null,
+    category?: string | null,
+    model?: string | null,
+    modelId?: string | null,
+    lastActionTaken?: string | null,
+    firstSeenAt?: string | null,
+    lastSeenAt?: string | null
+  }[] | null,
+  pages?: {
+    current?: number | null,
+    size?: number | null,
+    total?: number | null,
+    items?: number | null,
+    maxSize?: number | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

@@ -22,7 +22,7 @@ export async function get(
 ): Promise<ViewsGetResponse> {
 	const response = await makeClickupRequest<ViewsGetResponse>(
 		`view/${input.view_id}`,
-		ctx.key,
+		ctx,
 		{ method: 'GET' },
 	);
 
@@ -42,7 +42,7 @@ export async function update(
 	const { view_id, ...body } = input;
 	const response = await makeClickupRequest<ViewsUpdateResponse>(
 		`view/${view_id}`,
-		ctx.key,
+		ctx,
 		{ method: 'PUT', body },
 	);
 
@@ -61,7 +61,7 @@ export async function deleteFn(
 ): Promise<ViewsDeleteResponse> {
 	const response = await makeClickupRequest<ViewsDeleteResponse>(
 		`view/${input.view_id}`,
-		ctx.key,
+		ctx,
 		{ method: 'DELETE' },
 	);
 
@@ -81,7 +81,7 @@ export async function tasks(
 	const { view_id, ...query } = input;
 	const response = await makeClickupRequest<ViewsTasksResponse>(
 		`view/${view_id}/task`,
-		ctx.key,
+		ctx,
 		{ method: 'GET', query },
 	);
 
@@ -101,7 +101,7 @@ export async function chatCommentsGet(
 	const { view_id, ...query } = input;
 	const response = await makeClickupRequest<ViewsChatCommentsGetResponse>(
 		`view/${view_id}/comment`,
-		ctx.key,
+		ctx,
 		{ method: 'GET', query },
 	);
 
@@ -121,7 +121,7 @@ export async function chatCommentsCreate(
 	const { view_id, ...body } = input;
 	const response = await makeClickupRequest<ViewsChatCommentsCreateResponse>(
 		`view/${view_id}/comment`,
-		ctx.key,
+		ctx,
 		{ method: 'POST', body },
 	);
 

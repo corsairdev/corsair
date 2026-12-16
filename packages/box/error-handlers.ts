@@ -1,10 +1,14 @@
 import type { CorsairErrorHandler } from 'corsair/core';
 import { ApiError } from 'corsair/http';
+import { BoxAPIError } from './client';
 
 export const errorHandlers = {
 	RATE_LIMIT_ERROR: {
 		match: (error, context) => {
-			if (error instanceof ApiError && error.status === 429) {
+			if (
+				(error instanceof ApiError || error instanceof BoxAPIError) &&
+				error.status === 429
+			) {
 				return true;
 			}
 			const errorMessage = error.message.toLowerCase();
@@ -16,19 +20,31 @@ export const errorHandlers = {
 		},
 		handler: async (error, context) => {
 			let retryAfterMs: number | undefined;
-			if (error instanceof ApiError && error.retryAfter !== undefined) {
+			if (
+				(error instanceof ApiError || error instanceof BoxAPIError) &&
+				error.retryAfter !== undefined
+			) {
 				retryAfterMs = error.retryAfter;
 			}
 
+			// An error with a status came through request(), which already retried
+			// the 429; don't stack another loop. Uploads use plain fetch and carry no
+			// status, so they still retry here.
+			const alreadyRetried =
+				(error instanceof ApiError || error instanceof BoxAPIError) &&
+				error.status !== undefined;
 			return {
-				maxRetries: 5,
+				maxRetries: alreadyRetried ? 0 : 5,
 				headersRetryAfterMs: retryAfterMs,
 			};
 		},
 	},
 	AUTH_ERROR: {
 		match: (error, context) => {
-			if (error instanceof ApiError && error.status === 401) {
+			if (
+				(error instanceof ApiError || error instanceof BoxAPIError) &&
+				error.status === 401
+			) {
 				return true;
 			}
 			const errorMessage = error.message.toLowerCase();

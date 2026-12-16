@@ -385,8 +385,11 @@ function OpenSource() {
 			}
 		>
 			<div className="grid gap-6 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
-				<pre className="overflow-x-auto rounded-xl border border-foreground/10 bg-[#16181b] p-5 font-[family-name:var(--font-code)] text-[13px] leading-[1.8] text-[#ece9e2]">
-					<code>
+				<pre
+					translate="no"
+					className="overflow-x-auto rounded-xl border border-foreground/10 bg-[#16181b] p-5 font-[family-name:var(--font-code)] text-[13px] leading-[1.8] text-[#ece9e2]"
+				>
+					<code translate="no">
 						<span className="text-[#ece9e2]/45"># 1. Get the repo</span>
 						{'\n'}git clone {GITHUB_URL}.git{'\n'}cd corsair && pnpm install
 						{'\n\n'}

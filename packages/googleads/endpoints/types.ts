@@ -25,6 +25,20 @@ const customerId = z
 		"The account's customer ID, e.g. `1234567890`. A hyphenated `123-456-7890` is accepted and the hyphens are removed, which is what the docs ask",
 	);
 
+/**
+ * The `login-customer-id` header for one call. Google needs it only when the
+ * user reaches the account through a manager account; otherwise it defaults to
+ * the account being called. It overrides the integration's stored
+ * `login_customer_id` for this call.
+ */
+const loginCustomerId = z
+	.string()
+	.min(1)
+	.nullish()
+	.describe(
+		"The manager account's customer ID to call through, sent as `login-customer-id`. Only needed when the account is reached through a manager. Overrides the stored `login_customer_id` for this call; pass the account's own ID to call an account the user reaches directly",
+	);
+
 /** GAQL: https://developers.google.com/google-ads/api/docs/query/overview */
 const query = z
 	.string()
@@ -75,6 +89,7 @@ const resourceName = z
 const SearchInputSchema = z
 	.object({
 		customerId,
+		loginCustomerId,
 		query,
 		pageToken,
 		validateOnly,
@@ -85,6 +100,7 @@ const SearchInputSchema = z
 const SearchStreamInputSchema = z
 	.object({
 		customerId,
+		loginCustomerId,
 		query,
 	})
 	.strict();
@@ -247,6 +263,7 @@ const MutateOperationEntrySchema = z.record(
 const GoogleAdsMutateInputSchema = z
 	.object({
 		customerId,
+		loginCustomerId,
 		mutateOperations: z
 			.array(MutateOperationEntrySchema)
 			.min(1)
@@ -502,6 +519,7 @@ const campaignUpdateMask = z
 const CampaignMutationInputSchema = z
 	.object({
 		customerId,
+		loginCustomerId,
 		campaign: CampaignCreateSchema,
 		validateOnly,
 	})
@@ -510,6 +528,7 @@ const CampaignMutationInputSchema = z
 const CampaignUpdateInputSchema = z
 	.object({
 		customerId,
+		loginCustomerId,
 		campaignId: z
 			.string()
 			.min(1)
@@ -525,6 +544,7 @@ const CampaignUpdateInputSchema = z
 const CampaignRemoveInputSchema = z
 	.object({
 		customerId,
+		loginCustomerId,
 		campaignId: z.string().min(1),
 		validateOnly,
 	})
@@ -565,6 +585,7 @@ const CampaignBudgetUpdateSchema = z
 const CampaignBudgetMutationInputSchema = z
 	.object({
 		customerId,
+		loginCustomerId,
 		campaignBudget: CampaignBudgetCreateSchema,
 		validateOnly,
 	})
@@ -573,6 +594,7 @@ const CampaignBudgetMutationInputSchema = z
 const CampaignBudgetUpdateInputSchema = z
 	.object({
 		customerId,
+		loginCustomerId,
 		campaignBudgetId: z
 			.string()
 			.min(1)
@@ -645,6 +667,7 @@ const AdGroupUpdateSchema = z
 const AdGroupMutationInputSchema = z
 	.object({
 		customerId,
+		loginCustomerId,
 		adGroup: AdGroupCreateSchema,
 		validateOnly,
 	})
@@ -653,6 +676,7 @@ const AdGroupMutationInputSchema = z
 const AdGroupUpdateInputSchema = z
 	.object({
 		customerId,
+		loginCustomerId,
 		adGroupId: z
 			.string()
 			.min(1)
@@ -669,6 +693,7 @@ const AdGroupUpdateInputSchema = z
 const CustomerUpdateInputSchema = z
 	.object({
 		customerId,
+		loginCustomerId,
 		updateMask: z
 			.string()
 			.min(1)

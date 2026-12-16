@@ -11,6 +11,7 @@ import type {
 	RequiredPluginEndpointMeta,
 } from 'corsair/core';
 import { AuthMissingError, getOAuthAccessToken } from 'corsair/core';
+import { resolveManagedAccessToken } from 'corsair/hub';
 import { createTwitchAppAuth, twitchTokenUrl as tokenUrl } from './app-auth';
 import { tryGetStoredKey } from './client';
 import {
@@ -33,7 +34,7 @@ import {
 } from './webhooks';
 
 export type TwitchPluginOptions = {
-	authType?: PickAuth<'api_key' | 'oauth_2'>;
+	authType?: PickAuth<'api_key' | 'oauth_2' | 'managed'>;
 	/** The client ID for a manually supplied Twitch access token. */
 	clientId?: string;
 	/** With clientId, requests and caches an app token via client credentials. */
@@ -58,6 +59,7 @@ export type TwitchPluginOptions = {
 export const twitchAuthConfig = {
 	api_key: { account: ['client_id'] },
 	oauth_2: {},
+	managed: {},
 } as const satisfies PluginAuthConfig;
 
 export type TwitchContext = CorsairPluginContext<
@@ -168,6 +170,20 @@ export function twitch<const T extends TwitchPluginOptions>(
 					tokenUrl,
 					tokenAuthMethod: 'body',
 				});
+			}
+			// Core leaves ctx.authType unset without account storage: a managed
+			// configuration still never falls back to options.key.
+			if (ctx.authType === undefined && options.authType === 'managed') {
+				// No account storage either: say the connection is missing.
+				if (!(ctx as { keys?: unknown }).keys)
+					throw new AuthMissingError('twitch', 'managed');
+				return resolveManagedAccessToken(ctx, 'twitch');
+			}
+			if (ctx.authType === 'managed') {
+				// Corsair's Twitch app issued the token; the client reads its
+				// client ID from Twitch's validate endpoint. options.key never
+				// stands in for a managed token.
+				return resolveManagedAccessToken(ctx, 'twitch');
 			}
 			if (isDefaultTenant && options.key) return options.key;
 			if (isDefaultTenant && appAuth) {

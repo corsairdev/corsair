@@ -159,7 +159,7 @@ describe('read-only apps', () => {
 		);
 		assert.doesNotMatch(text, /0 writes/);
 		assert.match(
-			integrationMcpFaqs('Webvizio', risk)[1].answer,
+			integrationMcpFaqs('Webvizio', risk)[2].answer,
 			/no changes to approve/,
 		);
 	});
@@ -170,10 +170,25 @@ describe('integrationMcpFaqs', () => {
 		const faqs = integrationMcpFaqs('Gmail', countToolsByRisk(gmailOps));
 		assert.deepEqual(
 			faqs.map((faq) => faq.id),
-			['mcp-clients', 'mcp-approval'],
+			['mcp-exists', 'mcp-clients', 'mcp-approval', 'mcp-duet', 'mcp-accounts'],
 		);
-		assert.match(faqs[0].answer, /mcp\.corsair\.dev\/mcp/);
-		assert.match(faqs[1].answer, /1 destructive Gmail operation\./);
+		assert.match(
+			faqs[0].answer,
+			/5 Gmail operations: 2 reads, 2 writes and 1 destructive operation\./,
+		);
+		assert.equal(
+			faqs[1].question,
+			'How do I connect Gmail to Claude, ChatGPT or Cursor?',
+		);
+		assert.match(faqs[1].answer, /mcp\.corsair\.dev\/mcp/);
+		assert.match(faqs[1].answer, /Plugins or Customize > Connectors/);
+		assert.doesNotMatch(faqs[1].answer, /read tools only/);
+		assert.match(faqs[2].answer, /1 destructive Gmail operation\./);
+		assert.equal(faqs[3].question, 'Can I use Gmail in Claude Duet?');
+		assert.match(faqs[3].answer, /mcp\.corsair\.dev\/mcp/);
+		assert.match(faqs[3].answer, /Plugins or Customize > Connectors/);
+		assert.match(faqs[3].answer, /connect Gmail/);
+		assert.match(faqs[4].answer, /up to five Gmail accounts/);
 	});
 });
 

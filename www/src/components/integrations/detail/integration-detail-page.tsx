@@ -24,9 +24,8 @@ import { featuredOperationIds } from '@/lib/use-cases';
 // for the rest, so no page grows with its operation count.
 const MAX_TOOLS_ON_PAGE = 300;
 
-// Order: what the app can do (prompts, then every tool), then how to connect,
-// then related apps and questions. The Connect card near the top links down to
-// the setup steps for anyone ready to connect.
+// Order: how to connect first, then what the app can do (prompts, then every
+// tool), then related apps and questions.
 export function IntegrationDetailPage({
 	integration,
 }: {
@@ -71,6 +70,7 @@ export function IntegrationDetailPage({
 					},
 				}}
 			/>
+			<IntegrationMcpSetup integration={integration} />
 			<IntegrationHubCta
 				pluginId={integration.id}
 				displayName={integration.displayName}
@@ -86,7 +86,6 @@ export function IntegrationDetailPage({
 				toolTotal={countActions(allOperations)}
 				triggers={triggers}
 			/>
-			<IntegrationMcpSetup integration={integration} />
 			<WorksWithSection
 				integrationId={integration.id}
 				displayName={integration.displayName}
