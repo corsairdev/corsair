@@ -32,6 +32,16 @@ const VARIANTS = [
 		name: 'Our building',
 		note: 'The TWA page with our own drawn building.',
 	},
+	{
+		slug: 'walk',
+		name: 'Walkthrough',
+		note: 'TWA on top, then one continuous section drawing: scrolling walks a request through the building.',
+	},
+	{
+		slug: 'living',
+		name: 'Living set',
+		note: 'Cyanotype that grows: add your apps as new bays; the revision table is the real changelog.',
+	},
 ];
 
 /** The review index: which variants are ready to open. */

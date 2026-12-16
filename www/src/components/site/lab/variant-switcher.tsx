@@ -32,7 +32,7 @@ export function VariantSwitcher() {
 			if (target?.closest('input, textarea, [contenteditable]')) return;
 			if (event.metaKey || event.ctrlKey || event.altKey) return;
 			let next = -1;
-			if (/^[1-4]$/.test(event.key)) next = Number(event.key) - 1;
+			if (/^[1-6]$/.test(event.key)) next = Number(event.key) - 1;
 			if (event.key === 'ArrowRight') next = (at + 1) % VARIANTS.length;
 			if (event.key === 'ArrowLeft')
 				next = (at - 1 + VARIANTS.length) % VARIANTS.length;
