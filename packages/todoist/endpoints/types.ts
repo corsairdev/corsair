@@ -112,7 +112,7 @@ const TasksGetManyInputSchema = z.object({
 	filter: z.string().optional(),
 	ids: z.array(z.string()).optional(),
 	cursor: z.string().optional(),
-	limit: z.number().optional(),
+	limit: z.number().int().min(1).max(200).optional(),
 });
 
 // item_move takes exactly one destination. order stays optional so existing callers still compile, and the handler leaves it off the body.
