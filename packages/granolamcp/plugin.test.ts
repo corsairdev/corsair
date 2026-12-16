@@ -2,7 +2,7 @@ import { AuthMissingError } from 'corsair/core';
 import { ApiError } from 'corsair/http';
 import { GranolaMcpToolNames } from './endpoints/types';
 import { errorHandlers } from './error-handlers';
-import { granolamcp } from './index';
+import { granolaMcpEndpointMeta, granolamcp } from './index';
 import { safeEventPayload } from './safe-event';
 
 const getOAuthAccessToken = jest.fn();
@@ -240,5 +240,21 @@ describe('safeEventPayload', () => {
 			}),
 		).toEqual({ limit: 5, offset: 10 });
 		expect(safeEventPayload({ limit: Number.NaN, offset: '3' })).toEqual({});
+	});
+});
+
+describe('deprecated Granola tools', () => {
+	it('steer agents from meetings.list and meetings.query to meetings.search', () => {
+		const meta = granolaMcpEndpointMeta;
+		expect(meta['meetings.list'].description).toMatch(
+			/^Deprecated by Granola: use meetings\.search/,
+		);
+		expect(meta['meetings.query'].description).toMatch(
+			/^Deprecated by Granola: use meetings\.search .* meetings\.get/,
+		);
+		expect(meta['meetings.search'].description).toContain(
+			'Replaces the deprecated meetings.list',
+		);
+		expect(meta['meetings.search'].description).not.toMatch(/deprecated by/i);
 	});
 });
