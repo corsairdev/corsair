@@ -139,7 +139,6 @@ const scopes = [
 	'socialplanner/tag.readonly',
 	'surveys.readonly',
 	'users.readonly',
-	'users.write',
 	'voice-ai-agent-goals.readonly',
 	'voice-ai-agent-goals.write',
 	'voice-ai-agents.write',
