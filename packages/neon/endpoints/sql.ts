@@ -440,7 +440,19 @@ async function withConnection<T>(
 
 type RawResult = z.infer<typeof RawResultSchema>;
 
-function checked<S extends z.ZodType>(schema: S, value: unknown, what: string) {
+/**
+ * Said when Neon answered a statement that could write with something we
+ * can't read: Neon had accepted it, so it may have committed.
+ */
+const MAY_HAVE_APPLIED =
+	' Neon accepted the request, so the statement may already have been applied: check the data before running it again.';
+
+function checked<S extends z.ZodType>(
+	schema: S,
+	value: unknown,
+	what: string,
+	mayHaveWritten = false,
+) {
 	const result = schema.safeParse(value);
 	if (!result.success) {
 		const where = result.error.issues
@@ -448,7 +460,7 @@ function checked<S extends z.ZodType>(schema: S, value: unknown, what: string) {
 			.map((issue) => issue.path.join('.') || 'response')
 			.join(', ');
 		throw new Error(
-			`Unexpected answer from Neon's SQL endpoint for ${what} (${where}).`,
+			`Unexpected answer from Neon's SQL endpoint for ${what} (${where}).${mayHaveWritten ? MAY_HAVE_APPLIED : ''}`,
 		);
 	}
 	return result.data as z.infer<S>;
@@ -469,7 +481,13 @@ function shapeResult(raw: RawResult, maxRows = 1000): SqlResult {
 }
 
 async function runOne(uri: string, statement: Statement): Promise<RawResult> {
-	return checked(RawResultSchema, await postSql(uri, statement), 'a statement');
+	// sql.run is the only caller, and its statement may write.
+	return checked(
+		RawResultSchema,
+		await postSql(uri, statement),
+		'a statement',
+		true,
+	);
 }
 
 async function runBatch(
@@ -477,14 +495,16 @@ async function runBatch(
 	statements: Statement[],
 	options: BatchOptions,
 ): Promise<RawResult[]> {
+	const mayHaveWritten = options.read_only !== true;
 	const raw = checked(
 		RawBatchSchema,
 		await postSql(uri, { queries: statements }, options),
 		'a transaction',
+		mayHaveWritten,
 	);
 	if (raw.results.length !== statements.length) {
 		throw new Error(
-			`Neon's SQL endpoint answered ${raw.results.length} results for ${statements.length} statements.`,
+			`Neon's SQL endpoint answered ${raw.results.length} results for ${statements.length} statements.${mayHaveWritten ? MAY_HAVE_APPLIED : ''}`,
 		);
 	}
 	return raw.results;

@@ -815,6 +815,22 @@ describe('Neon sql', () => {
 		).rejects.toThrow("Unexpected answer from Neon's SQL endpoint");
 	});
 
+	it('says a write may already be applied when its answer is unreadable', async () => {
+		answer({ rows: 'nope' }, { results: [{ command: 'INSERT' }] });
+		await expect(
+			handler('sql.run')(makeCtx(), {
+				project_id: 'proj-bad-write',
+				sql: 'insert into t default values',
+			}),
+		).rejects.toThrow('may already have been applied');
+		await expect(
+			handler('sql.transaction')(makeCtx(), {
+				project_id: 'proj-bad-write',
+				statements: ['insert into t default values', 'select 1'],
+			}),
+		).rejects.toThrow('1 results for 2 statements. Neon accepted the request');
+	});
+
 	it('lists tables in one schema, or every non-system schema', async () => {
 		answer(
 			{
