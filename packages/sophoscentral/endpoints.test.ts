@@ -555,11 +555,17 @@ it('reports bulk isolation results per endpoint and never hides them behind a ba
 		.mockResolvedValueOnce(new Response(null, { status: 202 }))
 		.mockResolvedValueOnce(
 			Response.json({ items: 'unexpected' }, { status: 202 }),
+		)
+		.mockResolvedValueOnce(Response.json({}, { status: 202 }))
+		.mockResolvedValueOnce(
+			Response.json({ errors: reply.errors }, { status: 202 }),
 		);
 	const isolate = createSophosCentralOperation('endpoints.updateIsolationMany');
 	const args = { ids: [accepted, rejected], enabled: true };
 	expect(await isolate(ctx, args)).toEqual(reply);
 	await expect(isolate(ctx, args)).rejects.toThrow('endpoints.getIsolation');
 	await expect(isolate(ctx, args)).rejects.toThrow('endpoints.getIsolation');
-	expect(fetcher).toHaveBeenCalledTimes(3);
+	await expect(isolate(ctx, args)).rejects.toThrow('endpoints.getIsolation');
+	expect(await isolate(ctx, args)).toEqual({ errors: reply.errors });
+	expect(fetcher).toHaveBeenCalledTimes(5);
 });

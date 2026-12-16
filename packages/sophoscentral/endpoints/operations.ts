@@ -135,7 +135,7 @@ export function createSophosCentralOperation<
 			return { ok: true, status: result.status };
 		if (operation.method !== 'GET') return { ok: true, status: result.status };
 		throw new Error(
-			`SophosCentral ${id} response did not match its documented schema: ${output ? describeIssues(id, output.error.issues, 'output') : 'no body'}`,
+			`SophosCentral ${id} response did not match its documented schema: ${output?.error ? describeIssues(id, output.error.issues, 'output') : 'no body'}`,
 		);
 	};
 	return endpoint as SophosCentralOperationEndpoint<Id>;
