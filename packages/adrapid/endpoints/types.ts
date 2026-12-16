@@ -7,7 +7,7 @@ export const EndpointInputSchemas = {
 	'system.me': z.object({}),
 	'banners.list': z.object({
 		limit: z.number().int().min(1).max(50).optional(),
-		offset: z.number().int().min(0).max(10000).optional(),
+		offset: z.number().int().min(0).optional(),
 		search: z.string().trim().min(1).max(80).optional(),
 		status: z
 			.string()

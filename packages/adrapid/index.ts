@@ -50,6 +50,8 @@ const ids = ['system.info', 'system.me', 'banners.list'] as const;
 export const adrapidEndpointSchemas = Object.fromEntries(
 	ids.map((id) => [id, { input: Inputs[id], output: Outputs[id] }]),
 ) as {
+	// Object.fromEntries loses the per-id key types. Each entry pairs Inputs[id]
+	// with Outputs[id] for the same id, so restoring the mapped type is safe.
 	[P in (typeof ids)[number]]: {
 		input: (typeof Inputs)[P];
 		output: (typeof Outputs)[P];

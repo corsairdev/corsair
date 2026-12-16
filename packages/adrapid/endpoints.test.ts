@@ -8,6 +8,8 @@ function calls(token = key) {
 	return createCorsair({ plugins: [adrapid({ key: token })] }).adrapid.api;
 }
 
+// Fixtures are any JSON value, including malformed provider replies, so the
+// body stays unknown; JSON.stringify accepts every value.
 function json(body: unknown, status = 200): Response {
 	return new Response(JSON.stringify(body), {
 		status,
