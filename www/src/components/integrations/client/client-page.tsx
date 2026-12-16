@@ -1,9 +1,18 @@
+import { ArrowRight } from '@phosphor-icons/react/dist/ssr';
 import Link from 'next/link';
-import type { ReactNode } from 'react';
 
-import { IntegrationRiskChip } from '@/components/integrations/detail/integration-risk-chip';
 import { IntegrationLogo } from '@/components/integrations/integration-logo';
-import { CopyableCodeSnippet } from '@/components/landing/copyable-code-snippet';
+import { CodeLine } from '@/components/site/reading/code-line';
+import {
+	AccessLevel,
+	CrumbSeparator,
+	FaqList,
+	ReadingCrumbs,
+	ReadingFrame,
+	ReadingSection,
+} from '@/components/site/reading/reading-frame';
+import type { ReadingTocItem } from '@/components/site/reading/reading-toc';
+import { CopyPromptButton } from '@/components/use-cases/copy-prompt-button';
 import type {
 	ClientPageApp,
 	ClientPageClient,
@@ -28,19 +37,19 @@ const html = (text: string) => ({ __html: text });
 const plain = (text: string) =>
 	text.replaceAll('<code>', '').replaceAll('</code>', '');
 
+/**
+ * The ChatGPT page says "Clip recorded" for a clip the page doesn't show;
+ * what it means is that the steps were run on that day.
+ */
+function checkedLabel(text: string) {
+	return text.replace(/^Clip recorded/, 'Steps tested');
+}
+
 function setupHref(href: string, appId: string) {
 	if (href === 'connect-app') return hubMcpConnectUrl(appId);
 	if (href === 'chatgpt-listing') return CHATGPT_LISTING_URL;
 	return href;
 }
-
-const RICH =
-	'[&_a]:font-medium [&_a]:text-primary [&_a]:no-underline hover:[&_a]:underline [&_b]:font-medium [&_b]:text-foreground [&_code]:font-[family-name:var(--font-code)] [&_code]:text-[0.9em] [&_code]:text-foreground';
-const H2 =
-	'font-[family-name:var(--font-sign)] text-[clamp(1.5rem,3vw,2rem)] tracking-[0.02em] text-foreground';
-const LABEL =
-	'mb-2 font-[family-name:var(--font-code)] text-[11px] uppercase tracking-[0.08em] text-foreground/40';
-const LINK = 'font-medium text-primary no-underline hover:underline';
 
 const RANK: Record<IntegrationRiskLevel, number> = {
 	read: 0,
@@ -53,47 +62,26 @@ const SIGNAL: Record<IntegrationRiskLevel, string> = {
 	destructive: 'asks first in Cautious, refused in Strict and Read',
 };
 type Outcome = 'no' | 'ask' | 'go';
-const MODES: Record<'write' | 'destructive', [string, Outcome][]> = {
-	write: [
-		['Read', 'no'],
-		['Cautious', 'go'],
-		['Strict', 'ask'],
-		['Open', 'go'],
-	],
-	destructive: [
-		['Read', 'no'],
-		['Cautious', 'ask'],
-		['Strict', 'no'],
-		['Open', 'go'],
-	],
-};
+// Strictest first, so "asks you first" moves down the table in one direction.
+const MODES: {
+	mode: string;
+	isDefault?: boolean;
+	write: Outcome;
+	destructive: Outcome;
+}[] = [
+	{ mode: 'Read', write: 'no', destructive: 'no' },
+	{ mode: 'Strict', write: 'ask', destructive: 'no' },
+	{ mode: 'Cautious', isDefault: true, write: 'go', destructive: 'ask' },
+	{ mode: 'Open', write: 'go', destructive: 'go' },
+];
 const OUTCOME: Record<Outcome, { text: string; className: string }> = {
-	no: { text: 'Refused', className: 'text-foreground/40' },
-	ask: { text: 'Asks you first', className: 'text-primary' },
-	go: { text: 'Runs at once', className: 'text-foreground' },
+	no: { text: 'Refused', className: 'text-[var(--read-muted)]' },
+	ask: {
+		text: 'Asks you first',
+		className: 'font-semibold text-[var(--read-ink)]',
+	},
+	go: { text: 'Runs at once', className: 'text-[var(--read-text)]' },
 };
-
-function Section({
-	id,
-	label,
-	title,
-	children,
-}: {
-	id?: string;
-	label: string;
-	title: string;
-	children: ReactNode;
-}) {
-	return (
-		<section id={id} className="scroll-mt-24 py-8 md:py-10">
-			<div className="mx-auto max-w-[960px] px-4 sm:px-6 md:px-10">
-				<p className={LABEL}>{label}</p>
-				<h2 className={H2}>{title}</h2>
-				{children}
-			</div>
-		</section>
-	);
-}
 
 function toolIds(app: ClientPageApp, pair: ClientPagePair) {
 	const ids: string[] = [];
@@ -155,45 +143,47 @@ export function ClientSetupSteps({
 }) {
 	const fill = (text: string) => fillApp(text, app.name, client.name);
 	return (
-		<ol className="mt-6 space-y-7">
-			{client.steps.map((step, i) => (
-				<li
-					key={step.h}
-					className="grid grid-cols-[1.75rem_minmax(0,1fr)] gap-3"
-				>
-					<span className="mt-0.5 flex size-7 items-center justify-center rounded-full border border-border bg-card font-[family-name:var(--font-code)] text-xs text-muted-foreground">
-						{i + 1}
-					</span>
-					<div className="min-w-0">
-						<h3 className="text-base font-medium text-foreground">
-							{fill(step.h)}
-						</h3>
+		<ol className="reading-steps">
+			{client.steps.map((step) => (
+				<li key={step.h} className="reading-step">
+					<div>
+						<h3 className="reading-h3">{fill(step.h)}</h3>
 						<p
-							className={`mt-1.5 text-[15px] leading-relaxed text-muted-foreground ${RICH}`}
+							className="reading-copy"
 							dangerouslySetInnerHTML={html(fill(step.p))}
 						/>
 						{step.link ? (
-							<p className="mt-2 text-[15px]">
+							<div className="mt-4">
 								<a
 									href={setupHref(step.link.href, app.id)}
-									className={LINK}
 									target={
 										step.link.href === 'connect-app' ? '_blank' : undefined
 									}
 									rel="noopener noreferrer"
+									className="reading-button"
+									data-variant="ink"
 								>
 									{fill(step.link.label)}
+									<ArrowRight size={16} weight="bold" aria-hidden />
 								</a>
-							</p>
+							</div>
 						) : null}
-						{step.cmd ? (
-							<CopyableCodeSnippet code={fill(step.cmd)} className="mt-2" />
-						) : null}
+						{step.cmd ? <CodeLine code={fill(step.cmd)} /> : null}
 					</div>
 				</li>
 			))}
 		</ol>
 	);
+}
+
+/** The prompt's riskiest tool decides what the agent may do with it. */
+function promptRisk(app: ClientPageApp, uses: string[]) {
+	return uses
+		.map((op) => app.tools[op].risk)
+		.reduce<IntegrationRiskLevel>(
+			(max, r) => (RANK[r] > RANK[max] ? r : max),
+			'read',
+		);
 }
 
 export function ClientPage({
@@ -217,9 +207,23 @@ export function ClientPage({
 	const compare = pair.compare ?? app.compare;
 	const picks = pair.choose.picks ?? [];
 	const otherClients = CLIENT_IDS.filter((c) => c !== clientId && app.pairs[c]);
+	const kinds = (['write', 'destructive'] as const).filter(
+		(kind) => app.approval[kind],
+	);
+	const tools = toolIds(app, pair);
+
+	const toc: ReadingTocItem[] = [
+		{ id: 'setup', label: 'Setup' },
+		{ id: 'approval', label: 'Approval' },
+		{ id: 'prompts', label: 'Prompts' },
+		{ id: 'compare', label: compare ? 'Compare' : 'Other ways' },
+		{ id: 'tools', label: 'Tools', count: tools.length },
+		...(faqs.length ? [{ id: 'faq', label: 'FAQ' }] : []),
+		{ id: 'related', label: 'Related' },
+	];
 
 	return (
-		<main className="pb-16">
+		<main>
 			<script
 				type="application/ld+json"
 				dangerouslySetInnerHTML={{
@@ -228,346 +232,382 @@ export function ClientPage({
 					),
 				}}
 			/>
-
-			<section className="pb-6 pt-8 md:pt-10">
-				<div className="mx-auto max-w-[960px] px-4 sm:px-6 md:px-10">
-					<nav
-						aria-label="Breadcrumb"
-						className="mb-8 flex flex-wrap items-center gap-1.5 font-[family-name:var(--font-code)] text-[11px] text-foreground/40"
-					>
-						<Link
-							href="/integrations"
-							className="text-foreground/40 no-underline hover:text-foreground"
-						>
-							← All integrations
-						</Link>
-						<span aria-hidden>/</span>
-						<Link
-							href={`/integrations/${app.id}`}
-							className="text-foreground/40 no-underline hover:text-foreground"
-						>
-							{N}
-						</Link>
-						<span aria-hidden>/</span>
-						<span>{C}</span>
-					</nav>
-					<div className="flex items-start gap-4">
-						<IntegrationLogo id={app.id} displayName={N} size={48} />
-						<div className="min-w-0">
-							<h1 className="font-[family-name:var(--font-sign)] text-[clamp(1.75rem,4vw,2.5rem)] leading-tight tracking-[0.02em] text-foreground">
+			<ReadingFrame
+				toc={toc}
+				head={
+					<>
+						<ReadingCrumbs>
+							<Link href="/integrations">Integrations</Link>
+							<CrumbSeparator />
+							<Link href={`/integrations/${app.id}`}>{N}</Link>
+							<CrumbSeparator />
+							<span>{C}</span>
+						</ReadingCrumbs>
+						<div className="flex items-center gap-4">
+							<IntegrationLogo
+								id={app.id}
+								displayName={N}
+								size={48}
+								className="shrink-0 rounded-md"
+							/>
+							<h1 className="reading-title">
 								{N} MCP in {C}
 							</h1>
-							<p
-								className={`mt-3 max-w-[62ch] text-[17px] leading-relaxed text-muted-foreground ${RICH}`}
-								dangerouslySetInnerHTML={html(pair.hero)}
-							/>
-							<p className="mt-4 flex flex-wrap gap-x-4 gap-y-1 font-[family-name:var(--font-code)] text-[12px] text-foreground/50">
-								<span>
-									{app.stats.total} {N} tools
-								</span>
-								<span>{app.stats.read} read</span>
-								<span>{app.stats.write} write</span>
-								<span>{app.stats.destructive} destructive</span>
-							</p>
-							<div className="mt-5 flex flex-wrap items-center gap-3">
-								<a
-									href={client.cta.href}
-									className="rounded-md bg-foreground px-4 py-2 text-sm font-medium text-background no-underline hover:bg-foreground/85"
-								>
-									{fill(client.cta.label)}
-								</a>
-								<span className="text-xs text-foreground/40">
-									{client.checkedShort}
-								</span>
-							</div>
 						</div>
-					</div>
-				</div>
-			</section>
-
-			<Section id="setup" label="Setup" title={fill(client.setupH2)}>
-				<p
-					className={`mt-3 max-w-[62ch] text-[15px] leading-relaxed text-muted-foreground ${RICH}`}
-					dangerouslySetInnerHTML={html(fill(client.sub))}
-				/>
-				<ClientSetupSteps app={app} client={client} />
-				{client.note ? (
-					<p
-						className={`mt-6 text-sm leading-relaxed text-muted-foreground ${RICH}`}
-						dangerouslySetInnerHTML={html(fill(client.note))}
-					/>
-				) : null}
-				<div className="mt-6 rounded-md border border-border bg-card px-4 py-3 text-sm leading-relaxed text-muted-foreground">
-					<p className="font-medium text-foreground">{app.signin.label}</p>
-					<p
-						className={`mt-1 ${RICH}`}
-						dangerouslySetInnerHTML={html(app.signin.text)}
-					/>
-					{app.signin.warn ? (
 						<p
-							className={`mt-2 text-foreground ${RICH}`}
-							dangerouslySetInnerHTML={html(app.signin.warn)}
+							className="reading-lede reading-rich"
+							dangerouslySetInnerHTML={html(pair.hero)}
+						/>
+						<p className="reading-facts">
+							<span>
+								{app.stats.total} {N} tools
+							</span>
+							<span>{app.stats.read} read</span>
+							<span>{app.stats.write} write</span>
+							<span>{app.stats.destructive} destructive</span>
+							<span>{checkedLabel(client.checkedShort)}</span>
+						</p>
+						<div className="reading-actions">
+							<a
+								href={client.cta.href}
+								className="reading-button"
+								data-variant="primary"
+							>
+								{/* One wording on every client page (the data says "Set up" for ChatGPT). */}
+								Add {N} to {C}
+								<ArrowRight size={16} weight="bold" aria-hidden />
+							</a>
+							<a
+								href="#setup"
+								className="reading-button"
+								data-variant="outline"
+							>
+								Setup steps
+							</a>
+						</div>
+					</>
+				}
+			>
+				<ReadingSection
+					id="setup"
+					title={fill(client.setupH2)}
+					intro={
+						<span
+							className="reading-rich"
+							dangerouslySetInnerHTML={html(fill(client.sub))}
+						/>
+					}
+				>
+					<ClientSetupSteps app={app} client={client} />
+					{client.note ? (
+						<p
+							className="reading-note mt-8"
+							dangerouslySetInnerHTML={html(fill(client.note))}
 						/>
 					) : null}
-				</div>
-				<p className="mt-4 flex flex-wrap gap-x-5 gap-y-1 text-sm">
-					{client.guidelinks.map((g) => (
-						<a key={g.href} href={g.href} className={LINK}>
-							{fill(g.label)}
-						</a>
-					))}
-				</p>
-			</Section>
+					<div className="reading-plane mt-6 max-w-[62ch]">
+						<p className="text-[15px] font-semibold text-[var(--read-ink)]">
+							{app.signin.label}
+						</p>
+						<p
+							className="reading-copy reading-rich mt-1.5 text-[15px]"
+							dangerouslySetInnerHTML={html(app.signin.text)}
+						/>
+						{app.signin.warn ? (
+							<p
+								className="reading-copy reading-rich mt-2 text-[15px] text-[var(--read-ink)]"
+								dangerouslySetInnerHTML={html(app.signin.warn)}
+							/>
+						) : null}
+					</div>
+					<p className="reading-note mt-5 flex flex-wrap gap-x-5 gap-y-1">
+						{client.guidelinks.map((g) => (
+							<a key={g.href} href={g.href}>
+								{fill(g.label)}
+							</a>
+						))}
+					</p>
+				</ReadingSection>
 
-			<Section label="Approval" title={`What ${C} may do on its own`}>
-				<p
-					className={`mt-3 max-w-[62ch] text-[15px] leading-relaxed text-muted-foreground ${RICH}`}
-					dangerouslySetInnerHTML={html(fill(client.approvalSub))}
-				/>
-				{(['write', 'destructive'] as const).map((kind) => {
-					const action = app.approval[kind];
-					if (!action) return null;
-					return (
-						<div key={kind} className="mt-5">
-							<p className="text-sm text-muted-foreground">
-								{action.label} (
-								<code className="font-[family-name:var(--font-code)] text-[0.9em]">
-									{action.op}
-								</code>
-								, {kind === 'write' ? 'a write' : 'destructive'})
-							</p>
-							<div className="mt-2 grid grid-cols-2 gap-px overflow-hidden rounded-md border border-border bg-border sm:grid-cols-4">
-								{MODES[kind].map(([mode, outcome]) => (
-									<div key={mode} className="bg-card px-3 py-2.5">
-										<p className="text-sm font-medium text-foreground">
-											{mode}
-											{mode === 'Cautious' ? (
-												<span className="ml-1 text-xs font-normal text-foreground/40">
-													default
-												</span>
-											) : null}
+				{/* The notes stand on their own; the table needs a write example. */}
+				<ReadingSection
+					id="approval"
+					title={`What ${C} may do on its own`}
+					intro={
+						<span
+							className="reading-rich"
+							dangerouslySetInnerHTML={html(fill(client.approvalSub))}
+						/>
+					}
+				>
+					{kinds.length ? (
+						<div className="reading-table-scroll mb-6">
+							<table className="reading-table sm:min-w-[520px]">
+								<thead>
+									<tr>
+										<th scope="col">Mode</th>
+										{kinds.map((kind) => {
+											const action = app.approval[kind];
+											if (!action) return null;
+											return (
+												<th key={kind} scope="col">
+													<span className="block">{action.label}</span>
+													<span className="mt-1 flex items-center gap-3 font-normal">
+														<code
+															translate="no"
+															className="font-[family-name:var(--font-code)] text-[13px]"
+														>
+															{action.op}
+														</code>
+														<AccessLevel level={kind} />
+													</span>
+												</th>
+											);
+										})}
+									</tr>
+								</thead>
+								<tbody>
+									{MODES.map((row) => (
+										<tr key={row.mode}>
+											<th scope="row">
+												{row.mode}
+												{row.isDefault ? (
+													<span className="ml-2 text-[13px] font-normal text-[var(--read-muted)]">
+														default
+													</span>
+												) : null}
+											</th>
+											{kinds.map((kind) => (
+												<td key={kind} className={OUTCOME[row[kind]].className}>
+													{OUTCOME[row[kind]].text}
+												</td>
+											))}
+										</tr>
+									))}
+								</tbody>
+							</table>
+						</div>
+					) : null}
+					<p
+						className="reading-copy reading-rich"
+						dangerouslySetInnerHTML={html(
+							`${pair.approvalNote} ${fill(client.approvalHow)}`,
+						)}
+					/>
+				</ReadingSection>
+
+				<ReadingSection id="prompts" title={`Three things to ask ${C}`}>
+					<ol className="reading-rows">
+						{pair.prompts.map((prompt) => {
+							const risk = promptRisk(app, prompt.uses);
+							return (
+								<li
+									key={prompt.q}
+									className="grid gap-x-8 gap-y-3 py-6 sm:grid-cols-[minmax(0,1fr)_auto]"
+								>
+									<div className="min-w-0">
+										<p className="max-w-[36rem] text-[17px] font-semibold leading-snug text-pretty text-[var(--read-ink)]">
+											&ldquo;{plain(prompt.q)}&rdquo;
 										</p>
-										<p className={`text-sm ${OUTCOME[outcome].className}`}>
-											{OUTCOME[outcome].text}
+										<p
+											className="reading-copy reading-rich mt-2"
+											dangerouslySetInnerHTML={html(prompt.p)}
+										/>
+										<p className="reading-note mt-3 flex flex-wrap items-center gap-x-3 gap-y-1">
+											<AccessLevel level={risk} />
+											<span>{SIGNAL[risk]}</span>
 										</p>
 									</div>
-								))}
-							</div>
-						</div>
-					);
-				})}
-				<p
-					className={`mt-5 text-sm leading-relaxed text-muted-foreground ${RICH}`}
-					dangerouslySetInnerHTML={html(
-						`${pair.approvalNote} ${fill(client.approvalHow)}`,
-					)}
-				/>
-			</Section>
-
-			<Section label="Use it" title={`Three things to ask ${C}`}>
-				<div className="mt-6 grid gap-4 md:grid-cols-3">
-					{pair.prompts.map((prompt) => {
-						const risk = prompt.uses
-							.map((op) => app.tools[op].risk)
-							.reduce<IntegrationRiskLevel>(
-								(max, r) => (RANK[r] > RANK[max] ? r : max),
-								'read',
+									<CopyPromptButton
+										prompt={plain(prompt.q)}
+										className="h-10 self-start border border-[var(--read-line)] bg-transparent text-foreground hover:border-foreground/45 hover:bg-transparent"
+									/>
+								</li>
 							);
-						return (
-							<div
-								key={prompt.q}
-								className="flex flex-col rounded-md border border-border bg-card p-4"
-							>
-								<p className="text-[15px] font-medium leading-snug text-foreground">
-									“{plain(prompt.q)}”
-								</p>
-								<p
-									className={`mt-2 flex-1 text-sm leading-relaxed text-muted-foreground ${RICH}`}
-									dangerouslySetInnerHTML={html(prompt.p)}
-								/>
-								<p className="mt-3 flex items-center gap-2 text-xs text-foreground/50">
-									<IntegrationRiskChip riskLevel={risk} />
-									{SIGNAL[risk]}
-								</p>
-							</div>
-						);
-					})}
-				</div>
-				<p className="mt-3 text-xs text-foreground/40">
-					Example names are made up.
-				</p>
-			</Section>
+						})}
+					</ol>
+					<p className="reading-note mt-4">Example names are made up.</p>
+				</ReadingSection>
 
-			<Section
-				label="Choose"
-				title={compare ? compare.h2 : `Other ways to add ${N}`}
-			>
-				{compare ? (
-					<div className="mt-6 overflow-x-auto">
-						<table className="w-full min-w-[560px] border-collapse text-left text-sm">
-							<thead>
-								<tr className="border-b border-border text-foreground">
-									<th className="py-2 pr-4 font-medium" />
-									{compare.cols.map((col) => (
-										<th
-											key={col}
-											className="py-2 pr-4 font-medium"
-											dangerouslySetInnerHTML={html(col)}
-										/>
-									))}
-									<th className="py-2 font-medium">Corsair</th>
-								</tr>
-							</thead>
-							<tbody className="text-muted-foreground">
-								{compare.rows.map((row) => (
-									<tr key={row.k} className="border-b border-border/60">
-										<td
-											className={`py-2.5 pr-4 align-top font-medium text-foreground ${RICH}`}
-											dangerouslySetInnerHTML={html(row.k)}
-										/>
-										{row.cells.map((cell, i) => (
-											<td
-												key={i}
-												className={`py-2.5 pr-4 align-top ${RICH}`}
-												dangerouslySetInnerHTML={html(cell)}
-											/>
-										))}
-									</tr>
-								))}
-								{pair.choose.inclient ? (
-									<tr className="border-b border-border/60">
-										<td className="py-2.5 pr-4 align-top font-medium text-foreground">
-											In {C}
-										</td>
-										{pair.choose.inclient.map((cell, i) => (
-											<td
-												key={i}
-												className={`py-2.5 pr-4 align-top ${RICH}`}
-												dangerouslySetInnerHTML={html(cell)}
-											/>
-										))}
-									</tr>
-								) : null}
-							</tbody>
-						</table>
-					</div>
-				) : pair.choose.none ? (
-					<p
-						className={`mt-3 max-w-[62ch] text-[15px] leading-relaxed text-muted-foreground ${RICH}`}
-						dangerouslySetInnerHTML={html(pair.choose.none)}
-					/>
-				) : null}
-				{picks.length ? (
-					<div className="mt-5 space-y-2">
-						{picks.map((pick) => (
-							<p
-								key={pick.t}
-								className={`rounded-md border px-4 py-3 text-sm leading-relaxed text-muted-foreground ${pick.us ? 'border-foreground/25 bg-card' : 'border-border'} ${RICH}`}
-								dangerouslySetInnerHTML={html(pick.t)}
-							/>
-						))}
-					</div>
-				) : null}
-				<p className="mt-4 text-xs text-foreground/40">
+				<ReadingSection
+					id="compare"
+					title={compare ? compare.h2 : `Other ways to add ${N}`}
+				>
 					{compare ? (
-						<>
-							Checked {compare.checked}:{' '}
-							{compare.src.map((s, i) => (
-								<span key={s.url}>
-									{i ? ', ' : ''}
-									<a href={s.url} className="text-foreground/50 underline">
-										{s.label}
-									</a>
-								</span>
-							))}
-							.
-						</>
-					) : (
-						(app.noneChecked ?? `Checked ${OPTIONS_CHECKED}.`)
-					)}
-				</p>
-			</Section>
-
-			<Section label="Tools" title={`${N} tools ${C} gets`}>
-				<div className="mt-6 grid gap-3 sm:grid-cols-2">
-					{toolIds(app, pair).map((op) => {
-						const tool = app.tools[op];
-						return (
-							<div
-								key={op}
-								className="rounded-md border border-border bg-card px-4 py-3"
-							>
-								<p className="flex items-center gap-2 text-sm font-medium text-foreground">
-									{tool.label} <IntegrationRiskChip riskLevel={tool.risk} />
-								</p>
-								<code className="font-[family-name:var(--font-code)] text-[12px] text-foreground/50">
-									{op}
-								</code>
-								<p className="mt-1 text-sm text-muted-foreground">
-									{tool.desc}
-								</p>
-							</div>
-						);
-					})}
-				</div>
-				<p className="mt-4 text-sm">
-					<Link href={`/integrations/${app.id}`} className={LINK}>
-						All {app.stats.total} {N} tools
-					</Link>
-				</p>
-			</Section>
-
-			<Section id="faq" label="Questions" title={`${N} in ${C}`}>
-				<div className="mt-6 divide-y divide-border rounded-md border border-border bg-card">
-					{faqs.map((f, i) => (
-						<details key={f.q} open={i === 0} className="group px-4 py-4">
-							<summary className="cursor-pointer text-[15px] font-medium text-foreground">
-								{plain(f.q)}
-							</summary>
-							<p
-								className={`mt-2 text-[15px] leading-relaxed text-muted-foreground ${RICH}`}
-								dangerouslySetInnerHTML={html(f.a)}
-							/>
-						</details>
-					))}
-				</div>
-			</Section>
-
-			<section className="py-8">
-				<div className="mx-auto max-w-[960px] space-y-2 px-4 text-sm sm:px-6 md:px-10">
-					{otherClients.length ? (
-						<p className="flex flex-wrap gap-x-4 gap-y-1">
-							<span className="text-foreground/40">{N} in</span>
-							{otherClients.map((c) => (
-								<Link
-									key={c}
-									href={`/integrations/${app.id}/${c}`}
-									className={LINK}
-								>
-									{clientName(c)}
-								</Link>
-							))}
-						</p>
+						<div className="reading-table-scroll">
+							<table className="reading-table min-w-[600px]">
+								<thead>
+									<tr>
+										<th scope="col">
+											<span className="sr-only">Compared on</span>
+										</th>
+										{compare.cols.map((col) => (
+											<th
+												key={col}
+												scope="col"
+												className="reading-rich"
+												dangerouslySetInnerHTML={html(col)}
+											/>
+										))}
+										<th scope="col">Corsair</th>
+									</tr>
+								</thead>
+								<tbody>
+									{compare.rows.map((row) => (
+										<tr key={row.k}>
+											<th
+												scope="row"
+												className="reading-rich w-[7.5rem]"
+												dangerouslySetInnerHTML={html(row.k)}
+											/>
+											{row.cells.map((cell, i) => (
+												<td
+													key={i}
+													className="reading-rich"
+													dangerouslySetInnerHTML={html(cell)}
+												/>
+											))}
+										</tr>
+									))}
+									{pair.choose.inclient ? (
+										<tr>
+											<th scope="row">In {C}</th>
+											{pair.choose.inclient.map((cell, i) => (
+												<td
+													key={i}
+													className="reading-rich"
+													dangerouslySetInnerHTML={html(cell)}
+												/>
+											))}
+										</tr>
+									) : null}
+								</tbody>
+							</table>
+						</div>
+					) : pair.choose.none ? (
+						<p
+							className="reading-copy reading-rich"
+							dangerouslySetInnerHTML={html(pair.choose.none)}
+						/>
 					) : null}
-					<p className="flex flex-wrap gap-x-4 gap-y-1">
-						<span className="text-foreground/40">{C} with</span>
-						{otherAppsFor(app.id, clientId).map((other) => (
-							<Link
-								key={other.id}
-								href={`/integrations/${other.id}/${clientId}`}
-								className={LINK}
-							>
-								{other.name}
-							</Link>
-						))}
+					{picks.length ? (
+						<ul className="mt-8 grid gap-4 sm:grid-cols-2">
+							{picks.map((pick) => (
+								<li
+									key={pick.t}
+									className={`reading-copy reading-rich border-t-2 pt-4 ${pick.us ? 'border-[var(--read-ink)]' : 'border-[var(--read-line)]'}`}
+									dangerouslySetInnerHTML={html(pick.t)}
+								/>
+							))}
+						</ul>
+					) : null}
+					<p className="reading-note mt-6">
+						{compare ? (
+							<>
+								Checked {compare.checked}:{' '}
+								{compare.src.map((s, i) => (
+									<span key={s.url}>
+										{i ? ', ' : ''}
+										<a href={s.url}>{s.label}</a>
+									</span>
+								))}
+								.
+							</>
+						) : (
+							(app.noneChecked ?? `Checked ${OPTIONS_CHECKED}.`)
+						)}
 					</p>
-					<p className="pt-4 text-xs text-foreground/40">
-						{client.footerChecked} ·{' '}
-						{compare ? 'Comparison' : 'Official options'} checked{' '}
-						{compare ? compare.checked : OPTIONS_CHECKED}
+				</ReadingSection>
+
+				<ReadingSection id="tools" title={`${N} tools ${C} gets`}>
+					<ul className="reading-rows">
+						{tools.map((op) => {
+							const tool = app.tools[op];
+							return (
+								<li
+									key={op}
+									className="grid gap-x-6 gap-y-1.5 py-3.5 sm:grid-cols-[minmax(0,14rem)_minmax(0,1fr)_6.5rem]"
+								>
+									<div className="min-w-0">
+										<p className="text-[15px] font-semibold leading-snug text-[var(--read-ink)]">
+											{tool.label}
+										</p>
+										<p
+											translate="no"
+											className="mt-0.5 font-[family-name:var(--font-code)] text-[13px] text-[var(--read-muted)]"
+										>
+											{op}
+										</p>
+									</div>
+									<p className="self-start text-pretty text-[15px] leading-relaxed text-[var(--read-text)]">
+										{tool.desc}
+									</p>
+									<div className="sm:pt-0.5 sm:text-right">
+										<AccessLevel level={tool.risk} />
+									</div>
+								</li>
+							);
+						})}
+					</ul>
+					<p className="reading-copy mt-6">
+						<Link href={`/integrations/${app.id}`}>
+							All {app.stats.total} {N} tools
+						</Link>
 					</p>
-				</div>
-			</section>
+				</ReadingSection>
+
+				{faqs.length ? (
+					<ReadingSection id="faq" title={`${N} in ${C} FAQ`}>
+						<FaqList
+							items={faqs.map((f) => ({
+								id: f.q,
+								question: plain(f.q),
+								answer: (
+									<p
+										className="reading-rich"
+										dangerouslySetInnerHTML={html(f.a)}
+									/>
+								),
+							}))}
+						/>
+					</ReadingSection>
+				) : null}
+
+				<ReadingSection id="related" title="Related guides">
+					<dl className="reading-related grid gap-y-5 text-[15px]">
+						{otherClients.length ? (
+							<div className="grid gap-x-6 gap-y-1 sm:grid-cols-[10rem_minmax(0,1fr)]">
+								<dt className="text-[var(--read-muted)]">{N} in</dt>
+								<dd className="flex flex-wrap gap-x-5 gap-y-1">
+									{otherClients.map((c) => (
+										<Link
+											key={c}
+											href={`/integrations/${app.id}/${c}`}
+											className="reading-link"
+										>
+											{clientName(c)}
+										</Link>
+									))}
+								</dd>
+							</div>
+						) : null}
+						<div className="grid gap-x-6 gap-y-1 sm:grid-cols-[10rem_minmax(0,1fr)]">
+							<dt className="text-[var(--read-muted)]">{C} with</dt>
+							<dd className="flex flex-wrap gap-x-5 gap-y-1">
+								{otherAppsFor(app.id, clientId).map((other) => (
+									<Link
+										key={other.id}
+										href={`/integrations/${other.id}/${clientId}`}
+										className="reading-link"
+									>
+										{other.name}
+									</Link>
+								))}
+							</dd>
+						</div>
+					</dl>
+				</ReadingSection>
+			</ReadingFrame>
 		</main>
 	);
 }

@@ -12,7 +12,7 @@ import type {
 } from 'corsair/core';
 import { AuthMissingError } from 'corsair/core';
 import {
-	neonEndpointMeta as generatedNeonEndpointMeta,
+	neonEndpointMeta as allNeonEndpointMeta,
 	neonEndpointSchemas,
 	neonEndpointsNested,
 } from './endpoints';
@@ -20,7 +20,7 @@ import { errorHandlers } from './error-handlers';
 import { NeonSchema } from './schema';
 
 export const neonEndpointMeta =
-	generatedNeonEndpointMeta satisfies RequiredPluginEndpointMeta<
+	allNeonEndpointMeta satisfies RequiredPluginEndpointMeta<
 		typeof neonEndpointsNested
 	>;
 
@@ -109,6 +109,9 @@ export type {
 	NeonEndpointInputs,
 	NeonEndpointOutput,
 	NeonEndpointOutputs,
+	NeonOperationId,
+	NeonOperationInputs,
+	NeonOperationOutputs,
 } from './endpoints/types';
 
 export { neonEndpointSchemas, neonEndpointsNested };

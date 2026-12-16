@@ -11,6 +11,7 @@ import type {
 	RequiredPluginEndpointMeta,
 } from 'corsair/core';
 import { AuthMissingError, getOAuthAccessToken } from 'corsair/core';
+import { resolveManagedAccessToken } from 'corsair/hub';
 import { tryGetStoredKey } from './client';
 import {
 	tiktokadsEndpointMeta as generatedEndpointMeta,
@@ -25,7 +26,7 @@ import { errorHandlers } from './error-handlers';
 import { TikTokAdsSchema } from './schema';
 
 export type TikTokAdsPluginOptions = {
-	authType?: PickAuth<'api_key' | 'oauth_2'>;
+	authType?: PickAuth<'api_key' | 'oauth_2' | 'managed'>;
 	/** Override the requested TikTok Ads OAuth scopes. */
 	scopes?: string[];
 	/** A TikTok for Business long-term access token (Marketing API) for manual authentication. */
@@ -39,10 +40,14 @@ export type TikTokAdsPluginOptions = {
 	permissions?: PluginPermissionsConfig<typeof tiktokadsEndpointsNested>;
 };
 
-/** OAuth authorization code with your own TikTok Ads app (`oauth_2`), or a manually issued access token (`api_key`). */
+/**
+ * Corsair's TikTok for Business app through Hub (`managed`), your own app
+ * (`oauth_2`), or a manually issued access token (`api_key`).
+ */
 export const tiktokadsAuthConfig = {
 	api_key: {},
 	oauth_2: {},
+	managed: {},
 } as const satisfies PluginAuthConfig;
 
 export type TikTokAdsContext = CorsairPluginContext<
@@ -190,6 +195,13 @@ export function tiktokads<
 		keyBuilder: async (ctx: TikTokAdsKeyBuilderContext, source) => {
 			const isDefaultTenant = (ctx.tenantId ?? 'default') === 'default';
 			if (source !== 'endpoint') return '';
+			// Hub exchanges the auth_code for a long-term advertiser token
+			// (/oauth2/access_token/): it has no expiry and no refresh token, so
+			// a revoked one asks the tenant to authorize again.
+			if (ctx.authType === 'managed') {
+				if (!ctx.keys) throw new AuthMissingError('tiktokads', 'managed');
+				return resolveManagedAccessToken(ctx, 'tiktokads');
+			}
 			if (ctx.authType === 'oauth_2') {
 				return getOAuthAccessToken(ctx, {
 					plugin: 'tiktokads',

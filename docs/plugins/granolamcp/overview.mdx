@@ -1,0 +1,159 @@
+---
+title: "Granola MCP plugin"
+sidebarTitle: "Overview"
+description: "Sign in with any Granola account to search meetings and read notes through Granola MCP. For API keys, webhooks and workspace administration on Business or Enterprise, use the Granola plugin (granola)."
+---
+
+Use **Granola MCP** through Corsair: one client, typed API calls.
+
+Sign in with any Granola account using OAuth 2.0 with PKCE. Free accounts can read their own notes from the past 30 days. Transcripts, the agent brief and editing tools require a paid plan. Enterprise admins can restrict access.
+For an API key on Business or Enterprise, use [Granola (public API)](/plugins/granola/overview) for notes, webhooks, legal holds and workspace analytics.
+
+**Bring your own OAuth app.** Register a client once with Granola's [dynamic registration endpoint](https://mcp-auth.granola.ai/oauth2/register). Store the returned `client_id` and `client_secret` securely. Corsair uses these credentials for sign-in and refresh. The plugin does not register clients automatically. Granola may show an unverified app warning.
+
+**Managed OAuth** is available only when Corsair has registered and enabled a Granola client for Hub. If Hub does not offer managed sign-in, use your own client.
+
+For Hub, register its callback and enter the returned credentials in the OAuth app settings for Granola MCP.
+```bash
+curl -X POST https://mcp-auth.granola.ai/oauth2/register -H "Content-Type: application/json" -d '{"client_name": "My app", "redirect_uris": ["https://auth.corsair.dev/oauth/callback"], "grant_types": ["authorization_code", "refresh_token"], "response_types": ["code"], "token_endpoint_auth_method": "client_secret_post"}'
+```
+
+For a local CLI flow, register your actual local callback instead. Set `redirect_url` to the same URL.
+```bash
+curl -X POST https://mcp-auth.granola.ai/oauth2/register -H "Content-Type: application/json" -d '{"client_name": "My local app", "redirect_uris": ["http://localhost:3000/api/oauth/callback"], "grant_types": ["authorization_code", "refresh_token"], "response_types": ["code"], "token_endpoint_auth_method": "client_secret_post"}'
+```
+
+Results are Granola's MCP replies as returned: `content` holds text blocks. Meeting operations answer with tagged text written for a model to read; folders, templates and account operations answer with JSON text. Granola has deprecated `meetings.list` and `meetings.query`: use `meetings.search` to list or find meetings (omit `query` and `keywords` to browse by date) and `meetings.get` to read them. The deprecated operations still work.
+
+**What you get:**
+
+- 20 typed API operations
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/granolamcp better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/granolamcp better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/granolamcp better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/granolamcp better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { granolamcp } from '@corsair-dev/granolamcp';
+
+export const corsair = createCorsair({
+	plugins: [
+		granolamcp(),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="OAuth 2.0 (Recommended)">
+
+Open [hub.corsair.dev](https://hub.corsair.dev/dashboard), navigate to your project, and enter the **client ID** and **client secret** from your Granola MCP OAuth app.
+
+```ts
+granolamcp()
+```
+
+More: [OAuth 2.0](/concepts/oauth)
+
+</Tab>
+<Tab title="Managed OAuth">
+
+No setup required. Corsair hosts the OAuth app for **Granola MCP** — your tenants connect through Hub when they sign in.
+
+```ts
+granolamcp({
+	authType: 'managed',
+})
+```
+
+More: [Managed OAuth](/concepts/auth#managed)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'granolamcp',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**Find this week's meetings about pricing**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.granolamcp.api.meetings.search({ query: 'pricing', from_date: '2026-12-07' });
+```
+
+
+**Create a private folder for customer calls**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.granolamcp.api.folders.create({ title: 'Customer calls', visibility: 'private' });
+```
+
+
+See the full list on the [API](/plugins/granolamcp/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/granolamcp/api">
+    Every `granolamcp.api.*` operation with input and output types.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

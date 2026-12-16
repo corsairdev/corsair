@@ -640,6 +640,7 @@ export const BaseProviders = [
 	'grafana',
 	'grain',
 	'granola',
+	'granolamcp',
 	'graphhopper',
 	'greenhouse',
 	'griptape',
@@ -2190,6 +2191,7 @@ export const ProviderDisplayNames = {
 	grafana: 'Grafana',
 	grain: 'Grain',
 	granola: 'Granola',
+	granolamcp: 'Granola MCP',
 	graphhopper: 'GraphHopper',
 	greenhouse: 'Greenhouse',
 	griptape: 'Griptape',
@@ -3747,6 +3749,7 @@ export type AllProviders =
 	| 'grafana'
 	| 'grain'
 	| 'granola'
+	| 'granolamcp'
 	| 'graphhopper'
 	| 'greenhouse'
 	| 'griptape'
