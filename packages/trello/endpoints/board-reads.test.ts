@@ -102,6 +102,17 @@ describe('cards.listOnBoard', () => {
 		expect(db.cards.upsertByEntityId).toHaveBeenCalledWith(card.id, card);
 	});
 
+	it('keeps the board id inside one path segment', async () => {
+		fetchMock.mockResolvedValueOnce(Response.json([]));
+		const { ctx } = context('access');
+
+		await listOnBoard(ctx, { boardId: 'b1/../members/me?fields=id' });
+
+		expect(sent().url.pathname).toBe(
+			'/1/boards/b1%2F..%2Fmembers%2Fme%3Ffields%3Did/cards',
+		);
+	});
+
 	it('refuses an out-of-range limit before calling Trello', async () => {
 		const { ctx } = context('access');
 
@@ -139,18 +150,14 @@ describe('cards.listOnBoard', () => {
 });
 
 describe('lists.list', () => {
-	it("returns a board's lists with their cards in one call", async () => {
-		fetchMock.mockResolvedValueOnce(
-			Response.json([{ ...trelloList, cards: [card] }]),
-		);
+	it("returns a board's lists and stores none when fields are projected", async () => {
+		fetchMock.mockResolvedValueOnce(Response.json([trelloList]));
 		const { ctx, db } = context('access');
 
 		const result = await listLists(ctx, {
 			boardId: 'board1',
 			filter: 'open',
 			fields: 'name,pos',
-			cards: 'open',
-			cardFields: 'name,idList',
 		});
 
 		const { url } = sent();
@@ -158,42 +165,36 @@ describe('lists.list', () => {
 		expect(Object.fromEntries(url.searchParams)).toEqual({
 			filter: 'open',
 			fields: 'name,pos',
-			cards: 'open',
-			card_fields: 'name,idList',
 		});
 		expect(TrelloEndpointOutputSchemas.listsList.parse(result)).toEqual([
-			{ ...trelloList, cards: [card] },
-		]);
-		// Projected lists and cards are partial records, so neither is stored.
-		expect(db.lists.upsertByEntityId).not.toHaveBeenCalled();
-		expect(db.cards.upsertByEntityId).not.toHaveBeenCalled();
-	});
-
-	it('stores whole lists and their whole cards', async () => {
-		fetchMock.mockResolvedValueOnce(
-			Response.json([{ ...trelloList, cards: [card] }]),
-		);
-		const { ctx, db } = context('access');
-
-		await listLists(ctx, { boardId: 'board1', cards: 'open' });
-
-		// The list row is stored without its nested cards; the cards go to the
-		// cards table.
-		expect(db.lists.upsertByEntityId).toHaveBeenCalledWith(
-			trelloList.id,
 			trelloList,
-		);
-		expect(db.cards.upsertByEntityId).toHaveBeenCalledWith(card.id, card);
+		]);
+		// Projected lists are partial records, so they are not stored.
+		expect(db.lists.upsertByEntityId).not.toHaveBeenCalled();
 	});
 
-	it('omits the card params when cards are not asked for', async () => {
+	it('stores whole lists and never reads or stores cards', async () => {
 		fetchMock.mockResolvedValueOnce(Response.json([trelloList]));
 		const { ctx, db } = context('access');
 
 		await listLists(ctx, { boardId: 'board1' });
 
+		// Cards come only from cards.list / cards.listOnBoard, so a rule on
+		// those operations also governs card reads.
 		expect(sent().url.search).toBe('');
+		expect(db.lists.upsertByEntityId).toHaveBeenCalledWith(
+			trelloList.id,
+			trelloList,
+		);
 		expect(db.cards.upsertByEntityId).not.toHaveBeenCalled();
+	});
+
+	it('does not accept a nested cards option', () => {
+		const parsed = TrelloEndpointInputSchemas.listsList.parse({
+			boardId: 'b',
+			cards: 'open',
+		});
+		expect(parsed).not.toHaveProperty('cards');
 	});
 });
 

@@ -358,7 +358,7 @@ const trelloEndpointMeta = {
 	'lists.list': {
 		riskLevel: 'read',
 		description:
-			"List a board's lists (its columns) by board id. Use it to find a list id before creating or moving a card. Set cards to also return each list's cards in the same call.",
+			"List a board's lists (its columns) by board id. Use it to find a list id before creating or moving a card. For the cards themselves, use cards.listOnBoard or cards.list.",
 	},
 	'lists.create': {
 		riskLevel: 'write',

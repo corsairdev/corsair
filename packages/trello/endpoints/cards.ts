@@ -77,7 +77,7 @@ export const listOnBoard: TrelloEndpoints['cardsListOnBoard'] = async (
 	const input = TrelloEndpointInputSchemas.cardsListOnBoard.parse(rawInput);
 	const response = await makeTrelloRequest<
 		TrelloEndpointOutputs['cardsListOnBoard']
-	>(`boards/${input.boardId}/cards`, ctx.key, {
+	>(`boards/${encodeURIComponent(input.boardId)}/cards`, ctx.key, {
 		method: 'GET',
 		query: {
 			filter: input.filter,

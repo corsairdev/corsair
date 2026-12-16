@@ -39,7 +39,7 @@ The default `api_key` mode uses the account fields `api_key` (app key) and `trel
 | `lists.archive` | `trello.api.lists.archive` | `write` | Archive (close) a list |
 | `lists.create` | `trello.api.lists.create` | `write` | Create a new list on a board |
 | `lists.get` | `trello.api.lists.get` | `read` | Get a list by ID |
-| `lists.list` | `trello.api.lists.list` | `read` | List a board's lists; `cards` adds each list's cards |
+| `lists.list` | `trello.api.lists.list` | `read` | List a board's lists (columns) by board id |
 | `lists.update` | `trello.api.lists.update` | `write` | Update a list |
 | `members.get` | `trello.api.members.get` | `read` | Get a member by ID or username |
 | `members.list` | `trello.api.members.list` | `read` | List members of a board |

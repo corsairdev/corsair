@@ -241,10 +241,6 @@ const ListsListInputSchema = z.object({
 	filter: z.enum(['all', 'closed', 'none', 'open']).optional(),
 	// Comma-separated list fields, or `all` (Trello's default)
 	fields: z.string().optional(),
-	// Include each list's cards in the same call
-	cards: z.enum(['all', 'closed', 'none', 'open']).optional(),
-	// Comma-separated card fields for the nested cards, or `all`
-	cardFields: z.string().optional(),
 });
 
 const ListsCreateInputSchema = z.object({

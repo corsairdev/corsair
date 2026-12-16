@@ -45,19 +45,17 @@ export const list: TrelloEndpoints['listsList'] = async (ctx, rawInput) => {
 			query: {
 				filter: input.filter,
 				fields: input.fields,
-				cards: input.cards,
-				card_fields: input.cardFields,
 			},
 		},
 	);
 
 	const result = TrelloEndpointOutputSchemas.listsList.parse(response);
 
-	// A projected list or card lacks the fields that weren't asked for, and an
-	// upsert replaces the stored record, so only whole records are stored.
+	// A projected list lacks the fields that weren't asked for, and an upsert
+	// replaces the stored record, so only whole lists are stored.
 	if (result && ctx.db.lists && returnsAllFields(input.fields)) {
 		try {
-			for (const { cards: _cards, ...trelloList } of result) {
+			for (const trelloList of result) {
 				if (trelloList.id) {
 					await ctx.db.lists.upsertByEntityId(trelloList.id, {
 						...trelloList,
@@ -66,22 +64,6 @@ export const list: TrelloEndpoints['listsList'] = async (ctx, rawInput) => {
 			}
 		} catch (error) {
 			console.warn('Failed to save lists to database:', error);
-		}
-	}
-
-	if (result && ctx.db.cards && returnsAllFields(input.cardFields)) {
-		try {
-			for (const trelloList of result) {
-				for (const card of trelloList.cards ?? []) {
-					if (card.id) {
-						await ctx.db.cards.upsertByEntityId(card.id, {
-							...card,
-						});
-					}
-				}
-			}
-		} catch (error) {
-			console.warn('Failed to save cards to database:', error);
 		}
 	}
 
