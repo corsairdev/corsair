@@ -10,6 +10,7 @@ import { SkillCard } from '@/components/site/catalog/skill-card';
 import { ClaimForm } from '@/components/site/claim-form';
 import { PlayOnView } from '@/components/site/flap';
 import { HeroBoard } from '@/components/site/hero-board';
+import { HomeDarkHero } from '@/components/site/home-dark-hero';
 import { HomeEngineering } from '@/components/site/home-engineering';
 import { HomeHow } from '@/components/site/home-how';
 import { HomeMetrics } from '@/components/site/home-metrics';
@@ -114,197 +115,203 @@ export default async function Home() {
 	]);
 	return (
 		<>
-			<SiteHeader />
+			{/* The landing is dark whatever the theme: the hero sets the mood. */}
+			<div className="dark home-dark">
+				<SiteHeader />
 
-			<main className="home reading">
-				<section className="hero home-hero">
-					<div className="wrap">
-						<h1 className="hero-title">One MCP URL for every app and agent</h1>
-						<div className="cant" />
-						<div className="hero-main">
-							<div className="hero-copy">
-								<p className="hero-lede">
-									Connect 1,000+ apps to Claude, ChatGPT and Cursor, and give
-									your agent memory in a git repo you own.
-								</p>
-								<ClaimForm />
-							</div>
-							<HeroBoard />
-						</div>
-					</div>
-				</section>
+				<main className="home reading">
+					<HomeDarkHero />
 
-				<section className="block proof" aria-label="Where it works">
-					<div className="wrap">
-						<HomeProof />
-					</div>
-				</section>
-
-				<section className="block metrics" id="why" aria-label="Why Corsair">
-					<div className="wrap">
-						<HomeMetrics />
-					</div>
-				</section>
-
-				{/* Compare chart hidden until benchmark numbers replace its sample data */}
-
-				<section className="block" id="how-it-works">
-					<div className="wrap">
-						<HomeHow />
-					</div>
-				</section>
-
-				<section className="block" id="what-else">
-					<div className="wrap">
-						<header className="hs-head">
-							<h2>What else you get</h2>
-							<p>Things a plain MCP server can’t do for you.</p>
-						</header>
-						<HomeQol />
-					</div>
-				</section>
-
-				<section className="block" id="engineering">
-					<div className="wrap">
-						<header className="hs-head">
-							<h2>The engineering behind it</h2>
-							<p>
-								Corsair does the work your agent would otherwise do in its own
-								context window.
-							</p>
-						</header>
-						<HomeEngineering />
-					</div>
-				</section>
-
-				<section className="block" id="pricing">
-					<div className="wrap">
-						<header className="hs-head">
-							<h2>Every MCP URL starts free</h2>
-						</header>
-						<Pricing />
-					</div>
-				</section>
-
-				<section className="block" id="skills">
-					<div className="wrap">
-						<header className="hs-head">
-							<h2>Give your agent a job</h2>
-							<p>
-								A skill is a job your agent does with your apps, once or every
-								morning. Pick one, connect the apps it needs, and paste one
-								prompt.
-							</p>
-						</header>
-						<PlayOnView className="igrid home-skills">
-							{FEATURED_SKILLS.map((slug) => {
-								const skill = skillBySlug(skills, slug);
-								return skill ? (
-									<SkillCard key={slug} skill={skill} nameOf={nameOf} />
-								) : null;
-							})}
-						</PlayOnView>
-						<div className="hs-foot">
-							<Link href="/skills" className="btn outline">
-								{skills.length
-									? `Browse all ${skills.length} skills`
-									: 'Browse skills'}
-							</Link>
-						</div>
-					</div>
-				</section>
-
-				<section className="block" id="hub">
-					<div className="wrap">
-						{/* Hub is a second product: its own panel, so it doesn't read as more of the first */}
-						<div className="also">
-							<div className="also-text">
-								<div className="also-lockup">
-									<Mark />
-									<span>HUB</span>
-								</div>
-								<h2>Also for your users</h2>
+					<section className="block" id="see-it-work">
+						<div className="wrap">
+							<header className="hs-head">
+								<h2>Watch an agent use it</h2>
 								<p>
-									Connect to the apps your users rely on without maintaining the
-									infrastructure that keeps it working.
+									One request, four calls through Corsair, and a pause for your
+									approval before anything is sent.
 								</p>
-								<Link href="/developers" className="btn outline light">
-									Learn more
+							</header>
+							<div className="demo-board">
+								<HeroBoard />
+							</div>
+						</div>
+					</section>
+
+					<section className="block proof" aria-label="Where it works">
+						<div className="wrap">
+							<HomeProof />
+						</div>
+					</section>
+
+					<section className="block metrics" id="why" aria-label="Why Corsair">
+						<div className="wrap">
+							<HomeMetrics />
+						</div>
+					</section>
+
+					{/* Compare chart hidden until benchmark numbers replace its sample data */}
+
+					<section className="block" id="how-it-works">
+						<div className="wrap">
+							<HomeHow />
+						</div>
+					</section>
+
+					<section className="block" id="what-else">
+						<div className="wrap">
+							<header className="hs-head">
+								<h2>What else you get</h2>
+								<p>Things a plain MCP server can’t do for you.</p>
+							</header>
+							<HomeQol />
+						</div>
+					</section>
+
+					<section className="block" id="engineering">
+						<div className="wrap">
+							<header className="hs-head">
+								<h2>The engineering behind it</h2>
+								<p>
+									Corsair does the work your agent would otherwise do in its own
+									context window.
+								</p>
+							</header>
+							<HomeEngineering />
+						</div>
+					</section>
+
+					<section className="block" id="pricing">
+						<div className="wrap">
+							<header className="hs-head">
+								<h2>Every MCP URL starts free</h2>
+							</header>
+							<Pricing />
+						</div>
+					</section>
+
+					<section className="block" id="skills">
+						<div className="wrap">
+							<header className="hs-head">
+								<h2>Give your agent a job</h2>
+								<p>
+									A skill is a job your agent does with your apps, once or every
+									morning. Pick one, connect the apps it needs, and paste one
+									prompt.
+								</p>
+							</header>
+							<PlayOnView className="igrid home-skills">
+								{FEATURED_SKILLS.map((slug) => {
+									const skill = skillBySlug(skills, slug);
+									return skill ? (
+										<SkillCard key={slug} skill={skill} nameOf={nameOf} />
+									) : null;
+								})}
+							</PlayOnView>
+							<div className="hs-foot">
+								<Link href="/skills" className="btn outline">
+									{skills.length
+										? `Browse all ${skills.length} skills`
+										: 'Browse skills'}
 								</Link>
 							</div>
-							<div className="also-stage">
-								<StatusScreen />
-							</div>
 						</div>
-					</div>
-				</section>
+					</section>
 
-				<section className="block" id="faq">
-					<script
-						type="application/ld+json"
-						// biome-ignore lint/security/noDangerouslySetInnerHtml: static JSON-LD built from our own FAQ copy
-						dangerouslySetInnerHTML={{ __html: JSON.stringify(FAQ_JSON_LD) }}
-					/>
-					<div className="wrap">
-						<header className="hs-head">
-							<h2>FAQ</h2>
-						</header>
-						<div className="faq home-faq">
-							{HOME_FAQ.map((item) => (
-								<details key={item.id}>
-									<summary>{item.question}</summary>
+					<section className="block" id="hub">
+						<div className="wrap">
+							{/* Hub is a second product: its own panel, so it doesn't read as more of the first */}
+							<div className="also">
+								<div className="also-text">
+									<div className="also-lockup">
+										<Mark />
+										<span>HUB</span>
+									</div>
+									<h2>Also for your users</h2>
 									<p>
-										{item.answer}
-										{'link' in item ? (
-											<>
-												{' '}
-												<Link href={item.link.href}>{item.link.label} →</Link>
-											</>
-										) : null}
+										Connect to the apps your users rely on without maintaining
+										the infrastructure that keeps it working.
 									</p>
-								</details>
-							))}
-						</div>
-						<p className="hs-foot home-faq-more">
-							More on MCP gateways, proxies and servers:{' '}
-							<Link href="/mcp-gateway#faq">the MCP gateway guide →</Link>
-						</p>
-					</div>
-				</section>
-
-				{/* the page ends where it started: the claim, on a raised plane */}
-				<section className="block home-end" aria-labelledby="home-end-title">
-					<div className="wrap">
-						<div className="home-end-plane">
-							<div className="home-end-copy">
-								<h2 id="home-end-title">Claim your MCP URL</h2>
-								<p>Free for 30 connections and 10,000 tool calls a month.</p>
-							</div>
-							<ClaimForm id="claim-end" />
-						</div>
-					</div>
-				</section>
-
-				<section className="block home-explore" aria-label="More from Corsair">
-					<div className="wrap">
-						<nav className="explore">
-							{EXPLORE.map((g) => (
-								<div key={g.head}>
-									<h3>{g.head}</h3>
-									<ul>
-										{g.links.map(([href, label]) => (
-											<li key={href}>
-												<Link href={href}>{label}</Link>
-											</li>
-										))}
-									</ul>
+									<Link href="/developers" className="btn outline light">
+										Learn more
+									</Link>
 								</div>
-							))}
-						</nav>
-					</div>
-				</section>
-			</main>
-			<SiteFooter />
+								<div className="also-stage">
+									<StatusScreen />
+								</div>
+							</div>
+						</div>
+					</section>
+
+					<section className="block" id="faq">
+						<script
+							type="application/ld+json"
+							// biome-ignore lint/security/noDangerouslySetInnerHtml: static JSON-LD built from our own FAQ copy
+							dangerouslySetInnerHTML={{ __html: JSON.stringify(FAQ_JSON_LD) }}
+						/>
+						<div className="wrap">
+							<header className="hs-head">
+								<h2>FAQ</h2>
+							</header>
+							<div className="faq home-faq">
+								{HOME_FAQ.map((item) => (
+									<details key={item.id}>
+										<summary>{item.question}</summary>
+										<p>
+											{item.answer}
+											{'link' in item ? (
+												<>
+													{' '}
+													<Link href={item.link.href}>{item.link.label} →</Link>
+												</>
+											) : null}
+										</p>
+									</details>
+								))}
+							</div>
+							<p className="hs-foot home-faq-more">
+								More on MCP gateways, proxies and servers:{' '}
+								<Link href="/mcp-gateway#faq">the MCP gateway guide →</Link>
+							</p>
+						</div>
+					</section>
+
+					{/* the page ends where it started: the claim, on a raised plane */}
+					<section className="block home-end" aria-labelledby="home-end-title">
+						<div className="wrap">
+							<div className="home-end-plane">
+								<div className="home-end-copy">
+									<h2 id="home-end-title">Claim your MCP URL</h2>
+									<p>Free for 30 connections and 10,000 tool calls a month.</p>
+								</div>
+								<ClaimForm id="claim-end" />
+							</div>
+						</div>
+					</section>
+
+					<section
+						className="block home-explore"
+						aria-label="More from Corsair"
+					>
+						<div className="wrap">
+							<nav className="explore">
+								{EXPLORE.map((g) => (
+									<div key={g.head}>
+										<h3>{g.head}</h3>
+										<ul>
+											{g.links.map(([href, label]) => (
+												<li key={href}>
+													<Link href={href}>{label}</Link>
+												</li>
+											))}
+										</ul>
+									</div>
+								))}
+							</nav>
+						</div>
+					</section>
+				</main>
+				<SiteFooter />
+			</div>
 		</>
 	);
 }
