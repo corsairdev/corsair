@@ -88,10 +88,27 @@ describe('cards.listOnBoard', () => {
 		});
 		expect(headers.get('Authorization')).toBe('Bearer access');
 		expect(result).toEqual([card]);
+		// A fields projection returns partial cards; storing them would replace
+		// the stored cards' other fields, so they are not stored.
+		expect(db.cards.upsertByEntityId).not.toHaveBeenCalled();
+	});
+
+	it('stores whole cards when no fields projection is asked for', async () => {
+		fetchMock.mockResolvedValueOnce(Response.json([card]));
+		const { ctx, db } = context('access');
+
+		await listOnBoard(ctx, { boardId: 'board1' });
+
 		expect(db.cards.upsertByEntityId).toHaveBeenCalledWith(card.id, card);
-		expect(TrelloEndpointOutputSchemas.cardsListOnBoard.parse(result)).toEqual([
-			card,
-		]);
+	});
+
+	it('refuses an out-of-range limit before calling Trello', async () => {
+		const { ctx } = context('access');
+
+		await expect(
+			listOnBoard(ctx, { boardId: 'board1', limit: 1001 }),
+		).rejects.toThrow();
+		expect(fetchMock).not.toHaveBeenCalled();
 	});
 
 	it('sends the app key and member token as query params for api_key accounts', async () => {
@@ -147,6 +164,19 @@ describe('lists.list', () => {
 		expect(TrelloEndpointOutputSchemas.listsList.parse(result)).toEqual([
 			{ ...trelloList, cards: [card] },
 		]);
+		// Projected lists and cards are partial records, so neither is stored.
+		expect(db.lists.upsertByEntityId).not.toHaveBeenCalled();
+		expect(db.cards.upsertByEntityId).not.toHaveBeenCalled();
+	});
+
+	it('stores whole lists and their whole cards', async () => {
+		fetchMock.mockResolvedValueOnce(
+			Response.json([{ ...trelloList, cards: [card] }]),
+		);
+		const { ctx, db } = context('access');
+
+		await listLists(ctx, { boardId: 'board1', cards: 'open' });
+
 		// The list row is stored without its nested cards; the cards go to the
 		// cards table.
 		expect(db.lists.upsertByEntityId).toHaveBeenCalledWith(

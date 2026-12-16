@@ -2,6 +2,14 @@ import { logEventFromContext } from 'corsair/core';
 import { makeTrelloRequest } from '../client';
 import type { TrelloEndpoints } from '../index';
 import type { TrelloEndpointOutputs } from './types';
+import {
+	TrelloEndpointInputSchemas,
+	TrelloEndpointOutputSchemas,
+} from './types';
+
+/** True when a Trello `fields` value returns whole records, so storing them replaces nothing with less. */
+const returnsAllFields = (fields: string | undefined) =>
+	fields === undefined || fields === 'all';
 
 export const get: TrelloEndpoints['listsGet'] = async (ctx, input) => {
 	const result = await makeTrelloRequest<TrelloEndpointOutputs['listsGet']>(
@@ -27,8 +35,9 @@ export const get: TrelloEndpoints['listsGet'] = async (ctx, input) => {
 	return result;
 };
 
-export const list: TrelloEndpoints['listsList'] = async (ctx, input) => {
-	const result = await makeTrelloRequest<TrelloEndpointOutputs['listsList']>(
+export const list: TrelloEndpoints['listsList'] = async (ctx, rawInput) => {
+	const input = TrelloEndpointInputSchemas.listsList.parse(rawInput);
+	const response = await makeTrelloRequest<TrelloEndpointOutputs['listsList']>(
 		`boards/${input.boardId}/lists`,
 		ctx.key,
 		{
@@ -42,7 +51,11 @@ export const list: TrelloEndpoints['listsList'] = async (ctx, input) => {
 		},
 	);
 
-	if (result && ctx.db.lists) {
+	const result = TrelloEndpointOutputSchemas.listsList.parse(response);
+
+	// A projected list or card lacks the fields that weren't asked for, and an
+	// upsert replaces the stored record, so only whole records are stored.
+	if (result && ctx.db.lists && returnsAllFields(input.fields)) {
 		try {
 			for (const { cards: _cards, ...trelloList } of result) {
 				if (trelloList.id) {
@@ -56,7 +69,7 @@ export const list: TrelloEndpoints['listsList'] = async (ctx, input) => {
 		}
 	}
 
-	if (result && ctx.db.cards) {
+	if (result && ctx.db.cards && returnsAllFields(input.cardFields)) {
 		try {
 			for (const trelloList of result) {
 				for (const card of trelloList.cards ?? []) {

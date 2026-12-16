@@ -2,6 +2,10 @@ import { logEventFromContext } from 'corsair/core';
 import { makeTrelloRequest } from '../client';
 import type { TrelloEndpoints } from '../index';
 import type { TrelloEndpointOutputs } from './types';
+import {
+	TrelloEndpointInputSchemas,
+	TrelloEndpointOutputSchemas,
+} from './types';
 
 export const get: TrelloEndpoints['cardsGet'] = async (ctx, input) => {
 	const result = await makeTrelloRequest<TrelloEndpointOutputs['cardsGet']>(
@@ -68,9 +72,10 @@ export const list: TrelloEndpoints['cardsList'] = async (ctx, input) => {
 
 export const listOnBoard: TrelloEndpoints['cardsListOnBoard'] = async (
 	ctx,
-	input,
+	rawInput,
 ) => {
-	const result = await makeTrelloRequest<
+	const input = TrelloEndpointInputSchemas.cardsListOnBoard.parse(rawInput);
+	const response = await makeTrelloRequest<
 		TrelloEndpointOutputs['cardsListOnBoard']
 	>(`boards/${input.boardId}/cards`, ctx.key, {
 		method: 'GET',
@@ -82,8 +87,12 @@ export const listOnBoard: TrelloEndpoints['cardsListOnBoard'] = async (
 			since: input.since,
 		},
 	});
+	const result = TrelloEndpointOutputSchemas.cardsListOnBoard.parse(response);
 
-	if (result && ctx.db.cards) {
+	// Cards read with a `fields` projection lack the other fields, and an upsert
+	// replaces the stored card, so only whole cards are stored.
+	const wholeCards = input.fields === undefined || input.fields === 'all';
+	if (result && ctx.db.cards && wholeCards) {
 		try {
 			for (const card of result) {
 				if (card.id) {
