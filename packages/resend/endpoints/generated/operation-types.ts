@@ -1,8 +1,9 @@
 // Generated from Resend's OpenAPI 1.5.1 (github.com/resend/resend-openapi resend.yaml). Run the Resend generator (corsair-brain kits/plugin-gen/resend) to update.
 import type { FileInput } from 'corsair/http';
 
+// `unknown` marks values Resend's spec leaves open (free-form maps such as contact properties and event payloads, and fields with no declared type): the spec gives no narrower type, so none is invented here.
 type In_Attachment = {
-	content?: FileInput;
+	content?: string;
 	filename?: string;
 	path?: string;
 	content_type?: string;

@@ -23,8 +23,10 @@ export const errorHandlers = {
 				retryAfter = error.retryAfter;
 			}
 
+			// The request already retried a rate limit (client.ts resendRequest)
+			// and never retries a spent quota, so this adds no retries of its own.
 			return {
-				maxRetries: 3,
+				maxRetries: 0,
 				backoffMs: retryAfter * 1000,
 			};
 		},

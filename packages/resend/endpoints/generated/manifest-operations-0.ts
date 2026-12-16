@@ -262,7 +262,7 @@ export const operationData0: Record<string, () => unknown> = {
 					enum: ['enabled', 'disabled', 'draining'],
 					type: 'string',
 					description:
-						'Filter automations by status. - `enabled`: the automation is on, and new runs start when its trigger event is received. - `disabled`: the automation is off, and no runs start or are in progress. - `draining`: the automation was stopped while runs were in progress. No new runs start, the running...',
+						'Filter automations by status. - `enabled`: the automation is on, and new runs start when its trigger event is received. - `disabled`: the automation is off, and no runs start or are in progress. - `draining`: the automation was stopped while runs were in progress. No new runs start, the running ones finish, and it becomes `disabled` when its last run ends.',
 				},
 				limit: {
 					minimum: 1,
@@ -1173,7 +1173,7 @@ export const operationData0: Record<string, () => unknown> = {
 				domain_id: { type: 'string', description: 'The ID of the domain.' },
 				custom_return_path: {
 					description:
-						'The subdomain for the Forge Return-Path address, for example `forge` on `example.com` produces a `CNAME` record for `forge.example.com`. It must start with a letter, end with a letter or digit, and contain only letters, digits, and hyphens, and is stored lowercased. When omitted, Resend picks a...',
+						'The subdomain for the Forge Return-Path address, for example `forge` on `example.com` produces a `CNAME` record for `forge.example.com`. It must start with a letter, end with a letter or digit, and contain only letters, digits, and hyphens, and is stored lowercased. When omitted, Resend picks a subdomain that is free in your DNS. It is set once, when Forge is enabled, and cannot be changed afterwards.',
 					minLength: 2,
 					maxLength: 63,
 					pattern: '^[a-zA-Z][a-zA-Z0-9-]*[a-zA-Z0-9]$',
@@ -1613,7 +1613,7 @@ export const operationData0: Record<string, () => unknown> = {
 					maxLength: 256,
 					type: 'string',
 					description:
-						'A unique key for the request, so the event starts Automation runs only once. Keys are scoped to the event name and the contact (`contact_id` or `email`, compared case-insensitively), so the same key with another event or contact is a separate request, and the same contact sent once by...',
+						'A unique key for the request, so the event starts Automation runs only once. Keys are scoped to the event name and the contact (`contact_id` or `email`, compared case-insensitively), so the same key with another event or contact is a separate request, and the same contact sent once by `contact_id` and once by `email` counts as two requests.',
 				},
 				event: {
 					description: 'The name of the event to send.',
@@ -1683,7 +1683,7 @@ export const operationData0: Record<string, () => unknown> = {
 				inbox_id: {
 					type: 'string',
 					description:
-						'The Inbox ID or the inbox email address, such as `support@acme.com`. A value that contains `@` must be a valid email address, and any other value must be a UUID, or the request returns a 422. The address match is case-insensitive and never falls back to the inbox `name`. An address that matches...',
+						'The Inbox ID or the inbox email address, such as `support@acme.com`. A value that contains `@` must be a valid email address, and any other value must be a UUID, or the request returns a 422. The address match is case-insensitive and never falls back to the inbox `name`. An address that matches no inbox returns a 404.',
 				},
 				thread_id: { type: 'string', description: 'The Thread ID.' },
 				labels: {
@@ -1726,7 +1726,7 @@ export const operationData0: Record<string, () => unknown> = {
 				},
 				from_name: {
 					description:
-						'The name recipients see when mail is sent from this inbox. A plain name, not a `Name <email>` address. Max 78 characters. It cannot contain a colon, `<`, `>`, line breaks, or other control characters. An email address inside the name must be on a domain the team has verified for sending. An...',
+						'The name recipients see when mail is sent from this inbox. A plain name, not a `Name <email>` address. Max 78 characters. It cannot contain a colon, `<`, `>`, line breaks, or other control characters. An email address inside the name must be on a domain the team has verified for sending. An empty string leaves it unset.',
 					maxLength: 78,
 					type: 'string',
 				},
@@ -1766,12 +1766,12 @@ export const operationData0: Record<string, () => unknown> = {
 					maxLength: 256,
 					type: 'string',
 					description:
-						'A unique key for the request, so the draft is created only once. A retry with the same key within 24 hours returns the first successful (2xx) response, with the `idempotent-replayed: true` header. A failed request is not stored, so it can be retried with the same key. Reusing the key with a...',
+						'A unique key for the request, so the draft is created only once. A retry with the same key within 24 hours returns the first successful (2xx) response, with the `idempotent-replayed: true` header. A failed request is not stored, so it can be retried with the same key. Reusing the key with a different body, or while the first request is still running, returns a 409. An empty key, or one longer than 256 characters, returns a 400 `invalid_idempotency_key`.',
 				},
 				inbox_id: {
 					type: 'string',
 					description:
-						'The Inbox ID or the inbox email address, such as `support@acme.com`. A value that contains `@` must be a valid email address, and any other value must be a UUID, or the request returns a 422. The address match is case-insensitive and never falls back to the inbox `name`. An address that matches...',
+						'The Inbox ID or the inbox email address, such as `support@acme.com`. A value that contains `@` must be a valid email address, and any other value must be a UUID, or the request returns a 422. The address match is case-insensitive and never falls back to the inbox `name`. An address that matches no inbox returns a 404.',
 				},
 				to: {
 					description:
@@ -1816,7 +1816,7 @@ export const operationData0: Record<string, () => unknown> = {
 				},
 				attachments: {
 					description:
-						'Files to store on the draft. Each one needs a `filename` and either `content` or a `path` URL. A `path` file is downloaded when the request is made and stored on the draft. When both are sent, `path` is ignored. A `content_id` returns a 422. The files on a draft, downloaded ones included, can...',
+						'Files to store on the draft. Each one needs a `filename` and either `content` or a `path` URL. A `path` file is downloaded when the request is made and stored on the draft. When both are sent, `path` is ignored. A `content_id` returns a 422. The files on a draft, downloaded ones included, can total at most 25 MB. A `path` that does not start with `http` or `https`, or that cannot be downloaded, returns a 422, and so does a request whose downloads take more than 20 seconds together.',
 					nullable: true,
 					type: 'array',
 					items: { $ref: 'InboxDraftAttachmentInput' },
@@ -1852,7 +1852,7 @@ export const operationData0: Record<string, () => unknown> = {
 				inbox_id: {
 					type: 'string',
 					description:
-						'The Inbox ID or the inbox email address, such as `support@acme.com`. A value that contains `@` must be a valid email address, and any other value must be a UUID, or the request returns a 422. The address match is case-insensitive and never falls back to the inbox `name`. An address that matches...',
+						'The Inbox ID or the inbox email address, such as `support@acme.com`. A value that contains `@` must be a valid email address, and any other value must be a UUID, or the request returns a 422. The address match is case-insensitive and never falls back to the inbox `name`. An address that matches no inbox returns a 404.',
 				},
 				name: {
 					description:
@@ -1884,7 +1884,7 @@ export const operationData0: Record<string, () => unknown> = {
 				inbox_id: {
 					type: 'string',
 					description:
-						'The Inbox ID or the inbox email address, such as `support@acme.com`. A value that contains `@` must be a valid email address, and any other value must be a UUID, or the request returns a 422. The address match is case-insensitive and never falls back to the inbox `name`. An address that matches...',
+						'The Inbox ID or the inbox email address, such as `support@acme.com`. A value that contains `@` must be a valid email address, and any other value must be a UUID, or the request returns a 422. The address match is case-insensitive and never falls back to the inbox `name`. An address that matches no inbox returns a 404.',
 				},
 			},
 			required: ['inbox_id'],
@@ -1906,7 +1906,7 @@ export const operationData0: Record<string, () => unknown> = {
 				inbox_id: {
 					type: 'string',
 					description:
-						'The Inbox ID or the inbox email address, such as `support@acme.com`. A value that contains `@` must be a valid email address, and any other value must be a UUID, or the request returns a 422. The address match is case-insensitive and never falls back to the inbox `name`. An address that matches...',
+						'The Inbox ID or the inbox email address, such as `support@acme.com`. A value that contains `@` must be a valid email address, and any other value must be a UUID, or the request returns a 422. The address match is case-insensitive and never falls back to the inbox `name`. An address that matches no inbox returns a 404.',
 				},
 				draft_id: { type: 'string', description: 'The Draft ID.' },
 			},
@@ -1929,7 +1929,7 @@ export const operationData0: Record<string, () => unknown> = {
 				inbox_id: {
 					type: 'string',
 					description:
-						'The Inbox ID or the inbox email address, such as `support@acme.com`. A value that contains `@` must be a valid email address, and any other value must be a UUID, or the request returns a 422. The address match is case-insensitive and never falls back to the inbox `name`. An address that matches...',
+						'The Inbox ID or the inbox email address, such as `support@acme.com`. A value that contains `@` must be a valid email address, and any other value must be a UUID, or the request returns a 422. The address match is case-insensitive and never falls back to the inbox `name`. An address that matches no inbox returns a 404.',
 				},
 				label_id: { type: 'string', description: 'The Label ID.' },
 			},
@@ -1964,12 +1964,12 @@ export const operationData0: Record<string, () => unknown> = {
 					maxLength: 256,
 					type: 'string',
 					description:
-						'A unique key for the request, so the forward is sent only once. A retry with the same key within 24 hours returns the first successful (2xx) response, with the `idempotent-replayed: true` header. A failed request is not stored, so it can be retried with the same key. Reusing the key with a...',
+						'A unique key for the request, so the forward is sent only once. A retry with the same key within 24 hours returns the first successful (2xx) response, with the `idempotent-replayed: true` header. A failed request is not stored, so it can be retried with the same key. Reusing the key with a different body, or while the first request is still running, returns a 409. An empty key, or one longer than 256 characters, returns a 400 `invalid_idempotency_key`.',
 				},
 				inbox_id: {
 					type: 'string',
 					description:
-						'The Inbox ID or the inbox email address, such as `support@acme.com`. A value that contains `@` must be a valid email address, and any other value must be a UUID, or the request returns a 422. The address match is case-insensitive and never falls back to the inbox `name`. An address that matches...',
+						'The Inbox ID or the inbox email address, such as `support@acme.com`. A value that contains `@` must be a valid email address, and any other value must be a UUID, or the request returns a 422. The address match is case-insensitive and never falls back to the inbox `name`. An address that matches no inbox returns a 404.',
 				},
 				thread_id: { type: 'string', description: 'The Thread ID.' },
 				email_id: {
@@ -2025,14 +2025,14 @@ export const operationData0: Record<string, () => unknown> = {
 				},
 				attachments: {
 					description:
-						'Files to attach, as on `POST /emails`. Each one needs `content` or `path`. They share one limit with the attachments of the original message, which the forward also sends. Together they can have at most 25 MB of `content`. A `path` file does not count toward the 25 MB, because it is fetched when...',
+						'Files to attach, as on `POST /emails`. Each one needs `content` or `path`. They share one limit with the attachments of the original message, which the forward also sends. Together they can have at most 25 MB of `content`. A `path` file does not count toward the 25 MB, because it is fetched when the email is sent. An empty file, a blocked file type, a `path` that does not start with `http` or that starts with `http://localhost:`, or a `content_type` that is not a valid MIME type returns a 422.',
 					nullable: true,
 					type: 'array',
 					items: { $ref: 'Attachment' },
 				},
 				headers: {
 					description:
-						'Custom headers to add to the email. The `In-Reply-To`, `References` and `Reply-To` headers are set by Resend and cannot be set here. Sending one of them, in any letter case, returns a 422. Header names cannot be empty, and names and values cannot contain line breaks or null characters, or the...',
+						'Custom headers to add to the email. The `In-Reply-To`, `References` and `Reply-To` headers are set by Resend and cannot be set here. Sending one of them, in any letter case, returns a 422. Header names cannot be empty, and names and values cannot contain line breaks or null characters, or the request returns a 422. `null` means no custom headers.',
 					additionalProperties: { type: 'string' },
 					nullable: true,
 					type: 'object',
@@ -2054,7 +2054,7 @@ export const operationData0: Record<string, () => unknown> = {
 				inbox_id: {
 					type: 'string',
 					description:
-						'The Inbox ID or the inbox email address, such as `support@acme.com`. A value that contains `@` must be a valid email address, and any other value must be a UUID, or the request returns a 422. The address match is case-insensitive and never falls back to the inbox `name`. An address that matches...',
+						'The Inbox ID or the inbox email address, such as `support@acme.com`. A value that contains `@` must be a valid email address, and any other value must be a UUID, or the request returns a 422. The address match is case-insensitive and never falls back to the inbox `name`. An address that matches no inbox returns a 404.',
 				},
 			},
 			required: ['inbox_id'],
@@ -2073,7 +2073,7 @@ export const operationData0: Record<string, () => unknown> = {
 				inbox_id: {
 					type: 'string',
 					description:
-						'The Inbox ID or the inbox email address, such as `support@acme.com`. A value that contains `@` must be a valid email address, and any other value must be a UUID, or the request returns a 422. The address match is case-insensitive and never falls back to the inbox `name`. An address that matches...',
+						'The Inbox ID or the inbox email address, such as `support@acme.com`. A value that contains `@` must be a valid email address, and any other value must be a UUID, or the request returns a 422. The address match is case-insensitive and never falls back to the inbox `name`. An address that matches no inbox returns a 404.',
 				},
 			},
 			required: ['inbox_id'],
@@ -2095,7 +2095,7 @@ export const operationData0: Record<string, () => unknown> = {
 				inbox_id: {
 					type: 'string',
 					description:
-						'The Inbox ID or the inbox email address, such as `support@acme.com`. A value that contains `@` must be a valid email address, and any other value must be a UUID, or the request returns a 422. The address match is case-insensitive and never falls back to the inbox `name`. An address that matches...',
+						'The Inbox ID or the inbox email address, such as `support@acme.com`. A value that contains `@` must be a valid email address, and any other value must be a UUID, or the request returns a 422. The address match is case-insensitive and never falls back to the inbox `name`. An address that matches no inbox returns a 404.',
 				},
 				draft_id: { type: 'string', description: 'The Draft ID.' },
 			},
@@ -2118,7 +2118,7 @@ export const operationData0: Record<string, () => unknown> = {
 				inbox_id: {
 					type: 'string',
 					description:
-						'The Inbox ID or the inbox email address, such as `support@acme.com`. A value that contains `@` must be a valid email address, and any other value must be a UUID, or the request returns a 422. The address match is case-insensitive and never falls back to the inbox `name`. An address that matches...',
+						'The Inbox ID or the inbox email address, such as `support@acme.com`. A value that contains `@` must be a valid email address, and any other value must be a UUID, or the request returns a 422. The address match is case-insensitive and never falls back to the inbox `name`. An address that matches no inbox returns a 404.',
 				},
 				thread_id: { type: 'string', description: 'The Thread ID.' },
 			},
@@ -2142,7 +2142,7 @@ export const operationData0: Record<string, () => unknown> = {
 				inbox_id: {
 					type: 'string',
 					description:
-						'The Inbox ID or the inbox email address, such as `support@acme.com`. A value that contains `@` must be a valid email address, and any other value must be a UUID, or the request returns a 422. The address match is case-insensitive and never falls back to the inbox `name`. An address that matches...',
+						'The Inbox ID or the inbox email address, such as `support@acme.com`. A value that contains `@` must be a valid email address, and any other value must be a UUID, or the request returns a 422. The address match is case-insensitive and never falls back to the inbox `name`. An address that matches no inbox returns a 404.',
 				},
 				thread_id: { type: 'string', description: 'The Thread ID.' },
 				email_id: {
@@ -2204,7 +2204,7 @@ export const operationData0: Record<string, () => unknown> = {
 				inbox_id: {
 					type: 'string',
 					description:
-						'The Inbox ID or the inbox email address, such as `support@acme.com`. A value that contains `@` must be a valid email address, and any other value must be a UUID, or the request returns a 422. The address match is case-insensitive and never falls back to the inbox `name`. An address that matches...',
+						'The Inbox ID or the inbox email address, such as `support@acme.com`. A value that contains `@` must be a valid email address, and any other value must be a UUID, or the request returns a 422. The address match is case-insensitive and never falls back to the inbox `name`. An address that matches no inbox returns a 404.',
 				},
 				limit: {
 					minimum: 1,
@@ -2237,7 +2237,7 @@ export const operationData0: Record<string, () => unknown> = {
 				inbox_id: {
 					type: 'string',
 					description:
-						'The Inbox ID or the inbox email address, such as `support@acme.com`. A value that contains `@` must be a valid email address, and any other value must be a UUID, or the request returns a 422. The address match is case-insensitive and never falls back to the inbox `name`. An address that matches...',
+						'The Inbox ID or the inbox email address, such as `support@acme.com`. A value that contains `@` must be a valid email address, and any other value must be a UUID, or the request returns a 422. The address match is case-insensitive and never falls back to the inbox `name`. An address that matches no inbox returns a 404.',
 				},
 			},
 			required: ['inbox_id'],
@@ -2262,7 +2262,7 @@ export const operationData0: Record<string, () => unknown> = {
 				inbox_id: {
 					type: 'string',
 					description:
-						'The Inbox ID or the inbox email address, such as `support@acme.com`. A value that contains `@` must be a valid email address, and any other value must be a UUID, or the request returns a 422. The address match is case-insensitive and never falls back to the inbox `name`. An address that matches...',
+						'The Inbox ID or the inbox email address, such as `support@acme.com`. A value that contains `@` must be a valid email address, and any other value must be a UUID, or the request returns a 422. The address match is case-insensitive and never falls back to the inbox `name`. An address that matches no inbox returns a 404.',
 				},
 				thread_id: { type: 'string', description: 'The Thread ID.' },
 				limit: {
@@ -2304,7 +2304,7 @@ export const operationData0: Record<string, () => unknown> = {
 				inbox_id: {
 					type: 'string',
 					description:
-						'The Inbox ID or the inbox email address, such as `support@acme.com`. A value that contains `@` must be a valid email address, and any other value must be a UUID, or the request returns a 422. The address match is case-insensitive and never falls back to the inbox `name`. An address that matches...',
+						'The Inbox ID or the inbox email address, such as `support@acme.com`. A value that contains `@` must be a valid email address, and any other value must be a UUID, or the request returns a 422. The address match is case-insensitive and never falls back to the inbox `name`. An address that matches no inbox returns a 404.',
 				},
 				folders: {
 					anyOf: [
@@ -2318,7 +2318,7 @@ export const operationData0: Record<string, () => unknown> = {
 						{ type: 'string' },
 					],
 					description:
-						'Comma-separated folders to list, for example `inbox,sent`. Repeating the parameter returns a 422 validation_error. A thread is returned when any of its emails is in one of the folders, so a thread in `inbox` with an email you sent matches both `inbox` and `sent`. Defaults to `inbox`, or to...',
+						'Comma-separated folders to list, for example `inbox,sent`. Repeating the parameter returns a 422 validation_error. A thread is returned when any of its emails is in one of the folders, so a thread in `inbox` with an email you sent matches both `inbox` and `sent`. Defaults to `inbox`, or to `inbox,archive,sent` when `labels` is set. `spam` and `trash` are only included when you name them.',
 				},
 				labels: {
 					anyOf: [
@@ -2368,7 +2368,7 @@ export const operationData0: Record<string, () => unknown> = {
 				inbox_id: {
 					type: 'string',
 					description:
-						'The Inbox ID or the inbox email address, such as `support@acme.com`. A value that contains `@` must be a valid email address, and any other value must be a UUID, or the request returns a 422. The address match is case-insensitive and never falls back to the inbox `name`. An address that matches...',
+						'The Inbox ID or the inbox email address, such as `support@acme.com`. A value that contains `@` must be a valid email address, and any other value must be a UUID, or the request returns a 422. The address match is case-insensitive and never falls back to the inbox `name`. An address that matches no inbox returns a 404.',
 				},
 				thread_id: { type: 'string', description: 'The Thread ID.' },
 				label_id: { type: 'string', description: 'The Label ID.' },
@@ -2404,12 +2404,12 @@ export const operationData0: Record<string, () => unknown> = {
 					maxLength: 256,
 					type: 'string',
 					description:
-						'A unique key for the request, so the reply is sent only once. A retry with the same key within 24 hours returns the first successful (2xx) response, with the `idempotent-replayed: true` header. A failed request is not stored, so it can be retried with the same key. Reusing the key with a...',
+						'A unique key for the request, so the reply is sent only once. A retry with the same key within 24 hours returns the first successful (2xx) response, with the `idempotent-replayed: true` header. A failed request is not stored, so it can be retried with the same key. Reusing the key with a different body, or while the first request is still running, returns a 409. An empty key, or one longer than 256 characters, returns a 400 `invalid_idempotency_key`.',
 				},
 				inbox_id: {
 					type: 'string',
 					description:
-						'The Inbox ID or the inbox email address, such as `support@acme.com`. A value that contains `@` must be a valid email address, and any other value must be a UUID, or the request returns a 422. The address match is case-insensitive and never falls back to the inbox `name`. An address that matches...',
+						'The Inbox ID or the inbox email address, such as `support@acme.com`. A value that contains `@` must be a valid email address, and any other value must be a UUID, or the request returns a 422. The address match is case-insensitive and never falls back to the inbox `name`. An address that matches no inbox returns a 404.',
 				},
 				thread_id: { type: 'string', description: 'The Thread ID.' },
 				email_id: {
@@ -2419,7 +2419,7 @@ export const operationData0: Record<string, () => unknown> = {
 				},
 				cc: {
 					description:
-						'CC recipient email address. For multiple addresses, send as an array of strings. Without `reply_all`, the reply copies only these addresses. With `reply_all`, these addresses are merged with the copied recipients, without duplicates. `cc` and `bcc` combined must be fewer than 50 addresses. After...',
+						'CC recipient email address. For multiple addresses, send as an array of strings. Without `reply_all`, the reply copies only these addresses. With `reply_all`, these addresses are merged with the copied recipients, without duplicates. `cc` and `bcc` combined must be fewer than 50 addresses. After the `to` recipients are added, the reply cannot exceed 50 recipients. Each address is `email@example.com` or `Name <email@example.com>`. An address that is not valid returns a 422.',
 					oneOf: [
 						{ type: 'string' },
 						{ maxItems: 49, type: 'array', items: { type: 'string' } },
@@ -2449,19 +2449,19 @@ export const operationData0: Record<string, () => unknown> = {
 				},
 				reply_all: {
 					description:
-						'Reply to everyone on the original message. For a message the inbox received, the reply goes to its `Reply-To` addresses, or to its sender when it has none, and copies the other addresses of its `To` header and its `cc` recipients in `cc`. For a message the inbox sent, the reply goes to that...',
+						"Reply to everyone on the original message. For a message the inbox received, the reply goes to its `Reply-To` addresses, or to its sender when it has none, and copies the other addresses of its `To` header and its `cc` recipients in `cc`. For a message the inbox sent, the reply goes to that message's `Reply-To` addresses when they are not the inbox address, otherwise to its `to` recipients, and copies its `cc` recipients. The inbox address is always excluded, and duplicates are removed.",
 					type: 'boolean',
 				},
 				attachments: {
 					description:
-						'Files to attach, as on `POST /emails`. Each one needs `content` or `path`. The `content` of all files can total at most 25 MB. A `path` file does not count toward the 25 MB, because it is fetched when the email is sent. An empty file, a blocked file type, a `path` that does not start with `http`...',
+						'Files to attach, as on `POST /emails`. Each one needs `content` or `path`. The `content` of all files can total at most 25 MB. A `path` file does not count toward the 25 MB, because it is fetched when the email is sent. An empty file, a blocked file type, a `path` that does not start with `http` or that starts with `http://localhost:`, or a `content_type` that is not a valid MIME type returns a 422. Other `path` problems fail the email when it is sent, not the request.',
 					nullable: true,
 					type: 'array',
 					items: { $ref: 'Attachment' },
 				},
 				headers: {
 					description:
-						'Custom headers to add to the email. The `In-Reply-To`, `References` and `Reply-To` headers are set by Resend and cannot be set here. Sending one of them, in any letter case, returns a 422. Header names cannot be empty, and names and values cannot contain line breaks or null characters, or the...',
+						'Custom headers to add to the email. The `In-Reply-To`, `References` and `Reply-To` headers are set by Resend and cannot be set here. Sending one of them, in any letter case, returns a 422. Header names cannot be empty, and names and values cannot contain line breaks or null characters, or the request returns a 422. `null` means no custom headers.',
 					additionalProperties: { type: 'string' },
 					nullable: true,
 					type: 'object',
@@ -2499,7 +2499,7 @@ export const operationData0: Record<string, () => unknown> = {
 				inbox_id: {
 					type: 'string',
 					description:
-						'The Inbox ID or the inbox email address, such as `support@acme.com`. A value that contains `@` must be a valid email address, and any other value must be a UUID, or the request returns a 422. The address match is case-insensitive and never falls back to the inbox `name`. An address that matches...',
+						'The Inbox ID or the inbox email address, such as `support@acme.com`. A value that contains `@` must be a valid email address, and any other value must be a UUID, or the request returns a 422. The address match is case-insensitive and never falls back to the inbox `name`. An address that matches no inbox returns a 404.',
 				},
 				query: {
 					maxLength: 256,
@@ -2552,7 +2552,7 @@ export const operationData0: Record<string, () => unknown> = {
 				end_date: {
 					type: 'string',
 					description:
-						'Matches emails sent on or before this date. Same formats as `start_date`. A date covers that whole day, so `start_date=2026-09-01&end_date=2026-09-30` covers all of September. A timestamp is used as given. An `end_date` before `start_date` returns a 422 validation_error. An empty value returns a...',
+						'Matches emails sent on or before this date. Same formats as `start_date`. A date covers that whole day, so `start_date=2026-09-01&end_date=2026-09-30` covers all of September. A timestamp is used as given. An `end_date` before `start_date` returns a 422 validation_error. An empty value returns a 422.',
 				},
 				folders: {
 					anyOf: [
@@ -2566,7 +2566,7 @@ export const operationData0: Record<string, () => unknown> = {
 						{ type: 'string' },
 					],
 					description:
-						'Comma-separated folders to search, for example `inbox,sent`. Repeating the parameter returns a 422 validation_error. A thread is returned when any of its emails is in one of the folders. Defaults to `inbox`, or to `inbox,archive,sent` when `labels` is set. `spam` and `trash` are only included...',
+						'Comma-separated folders to search, for example `inbox,sent`. Repeating the parameter returns a 422 validation_error. A thread is returned when any of its emails is in one of the folders. Defaults to `inbox`, or to `inbox,archive,sent` when `labels` is set. `spam` and `trash` are only included when you name them.',
 				},
 				labels: {
 					anyOf: [
@@ -2619,17 +2619,17 @@ export const operationData0: Record<string, () => unknown> = {
 					maxLength: 256,
 					type: 'string',
 					description:
-						'A unique key for the request, so the draft is sent only once. A retry with the same key within 24 hours returns the first successful (2xx) response, with the `idempotent-replayed: true` header. A failed request is not stored, so it can be retried with the same key. Reusing the key with a...',
+						'A unique key for the request, so the draft is sent only once. A retry with the same key within 24 hours returns the first successful (2xx) response, with the `idempotent-replayed: true` header. A failed request is not stored, so it can be retried with the same key. Reusing the key with a different body, or while the first request is still running, returns a 409. An empty key, or one longer than 256 characters, returns a 400 `invalid_idempotency_key`.',
 				},
 				inbox_id: {
 					type: 'string',
 					description:
-						'The Inbox ID or the inbox email address, such as `support@acme.com`. A value that contains `@` must be a valid email address, and any other value must be a UUID, or the request returns a 422. The address match is case-insensitive and never falls back to the inbox `name`. An address that matches...',
+						'The Inbox ID or the inbox email address, such as `support@acme.com`. A value that contains `@` must be a valid email address, and any other value must be a UUID, or the request returns a 422. The address match is case-insensitive and never falls back to the inbox `name`. An address that matches no inbox returns a 404.',
 				},
 				draft_id: { type: 'string', description: 'The Draft ID.' },
 				headers: {
 					description:
-						'Custom headers to add to the email. The `In-Reply-To`, `References` and `Reply-To` headers are set by Resend and cannot be set here. Sending one of them, in any letter case, returns a 422. Header names cannot be empty, and names and values cannot contain line breaks or null characters, or the...',
+						'Custom headers to add to the email. The `In-Reply-To`, `References` and `Reply-To` headers are set by Resend and cannot be set here. Sending one of them, in any letter case, returns a 422. Header names cannot be empty, and names and values cannot contain line breaks or null characters, or the request returns a 422. `null` means no custom headers.',
 					additionalProperties: { type: 'string' },
 					nullable: true,
 					type: 'object',
@@ -2655,7 +2655,7 @@ export const operationData0: Record<string, () => unknown> = {
 				inbox_id: {
 					type: 'string',
 					description:
-						'The Inbox ID or the inbox email address, such as `support@acme.com`. A value that contains `@` must be a valid email address, and any other value must be a UUID, or the request returns a 422. The address match is case-insensitive and never falls back to the inbox `name`. An address that matches...',
+						'The Inbox ID or the inbox email address, such as `support@acme.com`. A value that contains `@` must be a valid email address, and any other value must be a UUID, or the request returns a 422. The address match is case-insensitive and never falls back to the inbox `name`. An address that matches no inbox returns a 404.',
 				},
 				thread_id: { type: 'string', description: 'The Thread ID.' },
 				labels: {
@@ -2685,7 +2685,7 @@ export const operationData0: Record<string, () => unknown> = {
 				inbox_id: {
 					type: 'string',
 					description:
-						'The Inbox ID or the inbox email address, such as `support@acme.com`. A value that contains `@` must be a valid email address, and any other value must be a UUID, or the request returns a 422. The address match is case-insensitive and never falls back to the inbox `name`. An address that matches...',
+						'The Inbox ID or the inbox email address, such as `support@acme.com`. A value that contains `@` must be a valid email address, and any other value must be a UUID, or the request returns a 422. The address match is case-insensitive and never falls back to the inbox `name`. An address that matches no inbox returns a 404.',
 				},
 				thread_id: { type: 'string', description: 'The Thread ID.' },
 			},
@@ -2709,7 +2709,7 @@ export const operationData0: Record<string, () => unknown> = {
 				inbox_id: {
 					type: 'string',
 					description:
-						'The Inbox ID or the inbox email address, such as `support@acme.com`. A value that contains `@` must be a valid email address, and any other value must be a UUID, or the request returns a 422. The address match is case-insensitive and never falls back to the inbox `name`. An address that matches...',
+						'The Inbox ID or the inbox email address, such as `support@acme.com`. A value that contains `@` must be a valid email address, and any other value must be a UUID, or the request returns a 422. The address match is case-insensitive and never falls back to the inbox `name`. An address that matches no inbox returns a 404.',
 				},
 				name: {
 					description:
@@ -2720,7 +2720,7 @@ export const operationData0: Record<string, () => unknown> = {
 				},
 				from_name: {
 					description:
-						'The name recipients see when mail is sent from this inbox. A plain name, not a `Name <email>` address. Max 78 characters. It cannot contain a colon, `<`, `>`, line breaks, or other control characters. An email address inside the name must be on a domain the team has verified for sending. An...',
+						'The name recipients see when mail is sent from this inbox. A plain name, not a `Name <email>` address. Max 78 characters. It cannot contain a colon, `<`, `>`, line breaks, or other control characters. An email address inside the name must be on a domain the team has verified for sending. An empty string removes it.',
 					maxLength: 78,
 					type: 'string',
 				},
@@ -2746,7 +2746,7 @@ export const operationData0: Record<string, () => unknown> = {
 				inbox_id: {
 					type: 'string',
 					description:
-						'The Inbox ID or the inbox email address, such as `support@acme.com`. A value that contains `@` must be a valid email address, and any other value must be a UUID, or the request returns a 422. The address match is case-insensitive and never falls back to the inbox `name`. An address that matches...',
+						'The Inbox ID or the inbox email address, such as `support@acme.com`. A value that contains `@` must be a valid email address, and any other value must be a UUID, or the request returns a 422. The address match is case-insensitive and never falls back to the inbox `name`. An address that matches no inbox returns a 404.',
 				},
 				instructions: {
 					description:
@@ -2813,7 +2813,7 @@ export const operationData0: Record<string, () => unknown> = {
 				inbox_id: {
 					type: 'string',
 					description:
-						'The Inbox ID or the inbox email address, such as `support@acme.com`. A value that contains `@` must be a valid email address, and any other value must be a UUID, or the request returns a 422. The address match is case-insensitive and never falls back to the inbox `name`. An address that matches...',
+						'The Inbox ID or the inbox email address, such as `support@acme.com`. A value that contains `@` must be a valid email address, and any other value must be a UUID, or the request returns a 422. The address match is case-insensitive and never falls back to the inbox `name`. An address that matches no inbox returns a 404.',
 				},
 				draft_id: { type: 'string', description: 'The Draft ID.' },
 				to: {
@@ -2863,7 +2863,7 @@ export const operationData0: Record<string, () => unknown> = {
 				},
 				attachments: {
 					description:
-						'Files to store on the draft. Each one needs a `filename` and either `content` or a `path` URL. A `path` file is downloaded when the request is made and stored on the draft. When both are sent, `path` is ignored. A `content_id` returns a 422. The files on a draft, downloaded ones included, can...',
+						'Files to store on the draft. Each one needs a `filename` and either `content` or a `path` URL. A `path` file is downloaded when the request is made and stored on the draft. When both are sent, `path` is ignored. A `content_id` returns a 422. The files on a draft, downloaded ones included, can total at most 25 MB. A `path` that does not start with `http` or `https`, or that cannot be downloaded, returns a 422, and so does a request whose downloads take more than 20 seconds together.',
 					nullable: true,
 					type: 'array',
 					items: { $ref: 'InboxDraftAttachmentInput' },
@@ -2890,7 +2890,7 @@ export const operationData0: Record<string, () => unknown> = {
 				inbox_id: {
 					type: 'string',
 					description:
-						'The Inbox ID or the inbox email address, such as `support@acme.com`. A value that contains `@` must be a valid email address, and any other value must be a UUID, or the request returns a 422. The address match is case-insensitive and never falls back to the inbox `name`. An address that matches...',
+						'The Inbox ID or the inbox email address, such as `support@acme.com`. A value that contains `@` must be a valid email address, and any other value must be a UUID, or the request returns a 422. The address match is case-insensitive and never falls back to the inbox `name`. An address that matches no inbox returns a 404.',
 				},
 				label_id: { type: 'string', description: 'The Label ID.' },
 				name: {
@@ -2928,7 +2928,7 @@ export const operationData0: Record<string, () => unknown> = {
 				inbox_id: {
 					type: 'string',
 					description:
-						'The Inbox ID or the inbox email address, such as `support@acme.com`. A value that contains `@` must be a valid email address, and any other value must be a UUID, or the request returns a 422. The address match is case-insensitive and never falls back to the inbox `name`. An address that matches...',
+						'The Inbox ID or the inbox email address, such as `support@acme.com`. A value that contains `@` must be a valid email address, and any other value must be a UUID, or the request returns a 422. The address match is case-insensitive and never falls back to the inbox `name`. An address that matches no inbox returns a 404.',
 				},
 				thread_id: { type: 'string', description: 'The Thread ID.' },
 				read: {
@@ -3138,7 +3138,7 @@ export const operationData0: Record<string, () => unknown> = {
 				end_date: {
 					type: 'string',
 					description:
-						'Matches emails received on or before this date. Same formats as `start_date`. A date covers that whole day, so `start_date=2026-09-01&end_date=2026-09-30` covers all of September. A timestamp is used as given. An `end_date` before `start_date` returns a 422 validation_error. A range entirely...',
+						'Matches emails received on or before this date. Same formats as `start_date`. A date covers that whole day, so `start_date=2026-09-01&end_date=2026-09-30` covers all of September. A timestamp is used as given. An `end_date` before `start_date` returns a 422 validation_error. A range entirely outside your data retention also returns a 422.',
 				},
 			},
 			required: [],

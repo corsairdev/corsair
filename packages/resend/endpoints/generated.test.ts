@@ -22,6 +22,7 @@ jest.mock('corsair/core', () => ({
 }));
 const transport = jest.mocked(request);
 const plugin = resend({ authType: 'api_key' });
+// Each operation has its own input and output types; the table-driven cases call them all through one loose signature.
 type Call = (ctx: ResendContext, input: unknown) => Promise<unknown>;
 const api = plugin.endpoints as unknown as Record<string, Record<string, Call>>;
 // A context with only what the generated operations read: the key. They keep no local rows.
@@ -120,8 +121,19 @@ describe('generated catalog', () => {
 			string,
 			{ riskLevel: string; irreversible?: boolean }
 		>;
-		// create with send: true emails the segment right away.
-		expect(meta['broadcasts.create']?.riskLevel).toBe('destructive');
+		// Anything that sends a message asks first (PLUGIN_PR_RULES R8): create
+		// with send: true emails the segment right away, inbox replies, forwards
+		// and drafts go out at once, and an event starts automations that email.
+		for (const id of [
+			'broadcasts.create',
+			'inboxes.replyToThreadEmail',
+			'inboxes.forwardThreadEmail',
+			'inboxes.sendDraft',
+			'events.send',
+			'emails.send',
+			'emails.batch',
+		])
+			expect([id, meta[id]?.riskLevel]).toEqual([id, 'destructive']);
 		expect(meta['broadcasts.send']).toMatchObject({
 			riskLevel: 'destructive',
 			irreversible: true,
@@ -277,6 +289,26 @@ describe('generated requests', () => {
 		).toBe(true);
 	});
 
+	it('sends attachment content as the base64 string Resend reads in JSON', async () => {
+		const reply = {
+			inbox_id: 'i1',
+			thread_id: 't1',
+			email_id: 'e1',
+			text: 'See attached',
+			attachments: [{ filename: 'a.txt', content: 'SGVsbG8=' }],
+		};
+		await call('inboxes.replyToThreadEmail', reply);
+		expect(lastRequest().options.body).toMatchObject({
+			attachments: [{ filename: 'a.txt', content: 'SGVsbG8=' }],
+		});
+		expect(
+			inputSchema('inboxes.replyToThreadEmail').safeParse({
+				...reply,
+				attachments: [{ filename: 'a.txt', content: { base64: 'SGVsbG8=' } }],
+			}).success,
+		).toBe(false);
+	});
+
 	it('sends contact topics as the bare array Resend takes', async () => {
 		const topics = [{ id: 'topic-1', subscription: 'opt_out' }];
 		await call('contacts.updateTopics', { contact_id: 'c1', topics });
@@ -366,6 +398,38 @@ describe('generated validation, errors and logs', () => {
 		await expect(call('topics.get', { id: 'missing' })).rejects.toMatchObject({
 			status: 404,
 			body: { name: 'not_found' },
+		});
+	});
+
+	it('retries a rate limit but never a spent daily or monthly quota', async () => {
+		const tooMany = (name: string) =>
+			new ApiError(
+				{ method: 'POST', url: '/inboxes/i1/drafts/d1/send' },
+				{
+					url: 'https://api.resend.com/inboxes/i1/drafts/d1/send',
+					ok: false,
+					status: 429,
+					statusText: 'Too Many Requests',
+					body: { name, message: name },
+				},
+				'Too Many Requests',
+				{ retryAfter: 0 },
+			);
+		transport.mockRejectedValueOnce(tooMany('daily_quota_exceeded'));
+		await expect(
+			call('inboxes.sendDraft', { inbox_id: 'i1', draft_id: 'd1' }),
+		).rejects.toMatchObject({ status: 429 });
+		expect(transport).toHaveBeenCalledTimes(1);
+		transport.mockReset();
+		transport
+			.mockRejectedValueOnce(tooMany('rate_limit_exceeded'))
+			.mockRejectedValueOnce(tooMany('rate_limit_exceeded'))
+			.mockResolvedValueOnce({ object: 'draft', id: 'd1' });
+		await call('inboxes.sendDraft', { inbox_id: 'i1', draft_id: 'd1' });
+		expect(transport).toHaveBeenCalledTimes(3);
+		// Core sends once each time and leaves the retrying to the plugin.
+		expect(transport.mock.calls[0]?.[2]).toMatchObject({
+			rateLimitConfig: { maxRetries: 0 },
 		});
 	});
 

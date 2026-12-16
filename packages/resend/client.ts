@@ -1,4 +1,8 @@
-import type { ApiRequestOptions, OpenAPIConfig } from 'corsair/http';
+import type {
+	ApiRequestOptions,
+	OpenAPIConfig,
+	RateLimitConfig,
+} from 'corsair/http';
 import {
 	ApiError,
 	BaseWebhookHandler,
@@ -24,6 +28,53 @@ export class ResendAPIError extends Error {
 }
 
 const RESEND_API_BASE = 'https://api.resend.com';
+
+/** Resend's 429 for a spent daily or monthly sending quota: no retry succeeds before it resets. */
+export function isResendQuotaError(error: unknown): boolean {
+	if (!(error instanceof ApiError) || error.status !== 429) return false;
+	const body = error.body as { name?: string } | null | undefined;
+	return (
+		body?.name === 'daily_quota_exceeded' ||
+		body?.name === 'monthly_quota_exceeded'
+	);
+}
+
+// Core retries every 429 three times on its own. Here core sends once and
+// still reads Retry-After into the ApiError; resendRequest retries a rate
+// limit but never a spent quota (PLUGIN_PR_RULES R8, Retries).
+const SEND_ONCE: { rateLimitConfig: RateLimitConfig } = {
+	rateLimitConfig: {
+		enabled: true,
+		maxRetries: 0,
+		initialRetryDelay: 1000,
+		backoffMultiplier: 2,
+		headerNames: { retryAfter: 'retry-after' },
+	},
+};
+const RATE_LIMIT_RETRIES = 3;
+
+async function resendRequest<T>(
+	config: OpenAPIConfig,
+	options: ApiRequestOptions,
+): Promise<T> {
+	for (let attempt = 0; ; attempt++) {
+		try {
+			return await request<T>(config, options, SEND_ONCE);
+		} catch (error) {
+			if (
+				!(error instanceof ApiError) ||
+				error.status !== 429 ||
+				isResendQuotaError(error) ||
+				attempt >= RATE_LIMIT_RETRIES
+			)
+				throw error;
+			const wait = error.retryAfter ?? 1000 * 2 ** attempt;
+			await new Promise((resolve) =>
+				setTimeout(resolve, Math.min(wait, 60_000)),
+			);
+		}
+	}
+}
 
 export async function makeResendRequest<T>(
 	endpoint: string,
@@ -59,7 +110,7 @@ export async function makeResendRequest<T>(
 	};
 
 	try {
-		const response = await request<T>(config, requestOptions);
+		const response = await resendRequest<T>(config, requestOptions);
 		return response;
 	} catch (error: any) {
 		if (error instanceof ApiError) {
@@ -85,7 +136,7 @@ export async function makeResendRequest<T>(
  * One call for the generated operations (endpoints/operations.ts): any method
  * may carry a query, plus headers (Idempotency-Key) and multipart forms.
  * Errors are core's ApiError unchanged, so the plugin's error handlers see the
- * status and Retry-After.
+ * status and Retry-After. A rate limit is retried; a spent quota is not.
  */
 export async function sendResendRequest<T>(
 	apiKey: string,
@@ -98,7 +149,7 @@ export async function sendResendRequest<T>(
 		CREDENTIALS: 'omit',
 		TOKEN: apiKey,
 	};
-	return request<T>(config, options);
+	return resendRequest<T>(config, options);
 }
 
 export type ResendEventHandler<T extends ResendEventName> = (

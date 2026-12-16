@@ -37,6 +37,10 @@ export function encodeResendPathValue(name: string, raw: unknown): string {
 	return encodeURIComponent(value);
 }
 
+// The values here are `unknown` on purpose: they come from input that
+// inputSchema(id) has already validated, and their types differ per operation
+// (generated/operation-types.ts holds them). This builder only places each
+// value where Resend reads it; it never inspects one.
 async function requestOptions(
 	operation: ResendOperation,
 	input: Record<string, unknown>,
@@ -163,7 +167,8 @@ export function describeIssues(id: string, issues: readonly Issue[]): string {
 
 /**
  * Path values that are an email address (a contact, suppression or inbox
- * named by address) are personal: the log keeps ids only.
+ * named by address) are personal: the log keeps ids only. The values are the
+ * validated input's own (`unknown` for the reason above).
  */
 function loggedIds(
 	operation: ResendOperation,
@@ -190,6 +195,7 @@ export function createResendOperation<Id extends ResendOperationId>(
 		const fields = asRecord(validated.data) ?? {};
 		const operation = resendOperation(id);
 		const options = await requestOptions(operation, fields);
+		// `unknown` until outputSchema(id) has checked it, just below.
 		const result = await sendResendRequest<unknown>(ctx.key, options);
 		const parsed = outputSchema(id).safeParse(result);
 		if (!parsed.success) {

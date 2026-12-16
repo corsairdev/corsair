@@ -357,8 +357,9 @@ const defaultAuthType = 'api_key' as const;
  */
 const resendEndpointMeta = {
 	...resendGeneratedEndpointMeta,
+	// Sends a message: destructive (PLUGIN_PR_RULES R8), so cautious mode asks first.
 	'emails.send': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Send an email to one or more recipients',
 	},
 	'emails.get': {
@@ -366,8 +367,9 @@ const resendEndpointMeta = {
 		description: 'Get info about a sent email',
 	},
 	'emails.list': { riskLevel: 'read', description: 'List sent emails' },
+	// Sends a message: destructive (PLUGIN_PR_RULES R8), so cautious mode asks first.
 	'emails.batch': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Send up to 100 emails in a single API call',
 	},
 	'emails.cancel': {

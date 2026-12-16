@@ -29,8 +29,7 @@ export const definitionData0: Record<string, () => unknown> = {
 		type: 'object',
 		properties: {
 			content: {
-				format: 'binary',
-				description: 'Content of an attached file.',
+				description: 'Content of an attached file. Base64-encoded.',
 				type: 'string',
 			},
 			filename: { description: 'Name of attached file.', type: 'string' },
@@ -58,7 +57,7 @@ export const definitionData0: Record<string, () => unknown> = {
 			name: { description: 'The name of the automation.', type: 'string' },
 			status: {
 				description:
-					'The current status of the automation. - `enabled`: the automation is on, and new runs start when its trigger event is received. - `disabled`: the automation is off, and no runs start or are in progress. - `draining`: the automation was stopped while runs were in progress. No new runs start, the...',
+					'The current status of the automation. - `enabled`: the automation is on, and new runs start when its trigger event is received. - `disabled`: the automation is off, and no runs start or are in progress. - `draining`: the automation was stopped while runs were in progress. No new runs start, the running ones finish, and it becomes `disabled` when its last run ends.',
 				enum: ['enabled', 'disabled', 'draining'],
 				type: 'string',
 			},
@@ -183,7 +182,7 @@ export const definitionData0: Record<string, () => unknown> = {
 			},
 			config: {
 				description:
-					'Configuration for the step. Shape depends on `type`: - **trigger**: `{ event_name: string }` - **delay**: `{ duration: string }` — a human-readable duration (e.g. `"30 minutes"`) - **wait_for_event**: `{ event_name: string, timeout?: string, filter_rule?: object }` — `timeout` is a...',
+					'Configuration for the step. Shape depends on `type`: - **trigger**: `{ event_name: string }` - **delay**: `{ duration: string }` — a human-readable duration (e.g. `"30 minutes"`) - **wait_for_event**: `{ event_name: string, timeout?: string, filter_rule?: object }` — `timeout` is a human-readable duration (e.g. `"1 hour"`) - **condition**: A rule tree with `type` (`rule`, `and`, `or`), `field`, `operator`, and `value` - **contact_delete**: `{}` - **add_to_segment**: `{ segment_id: string }`',
 				additionalProperties: true,
 				type: 'object',
 			},
@@ -196,7 +195,7 @@ export const definitionData0: Record<string, () => unknown> = {
 			name: { description: 'The name of the automation.', type: 'string' },
 			status: {
 				description:
-					'The current status of the automation. - `enabled`: the automation is on, and new runs start when its trigger event is received. - `disabled`: the automation is off, and no runs start or are in progress. - `draining`: the automation was stopped while runs were in progress. No new runs start, the...',
+					'The current status of the automation. - `enabled`: the automation is on, and new runs start when its trigger event is received. - `disabled`: the automation is off, and no runs start or are in progress. - `draining`: the automation was stopped while runs were in progress. No new runs start, the running ones finish, and it becomes `disabled` when its last run ends.',
 				enum: ['enabled', 'disabled', 'draining'],
 				type: 'string',
 			},
@@ -422,7 +421,7 @@ export const definitionData0: Record<string, () => unknown> = {
 			},
 			config: {
 				description:
-					'Configuration for the step. Shape depends on `type`. For `delay` steps, config contains `{ duration: string }` with a human-readable duration (e.g. `"30 minutes"`). For `wait_for_event` steps, config contains `{ event_name: string, timeout?: string, filter_rule?: object }` where `timeout` is a...',
+					'Configuration for the step. Shape depends on `type`. For `delay` steps, config contains `{ duration: string }` with a human-readable duration (e.g. `"30 minutes"`). For `wait_for_event` steps, config contains `{ event_name: string, timeout?: string, filter_rule?: object }` where `timeout` is a human-readable duration.',
 				type: 'object',
 			},
 		},
@@ -2076,7 +2075,7 @@ export const definitionData0: Record<string, () => unknown> = {
 			},
 			folder: {
 				description:
-					'The folder the thread is in. Every thread is in exactly one folder. `inbox` holds threads with at least one received email. `archive` and `spam` hold threads moved there. `trash` holds threads scheduled for deletion in 30 days. `sent` holds threads whose emails are all outbound, and is assigned...',
+					'The folder the thread is in. Every thread is in exactly one folder. `inbox` holds threads with at least one received email. `archive` and `spam` hold threads moved there. `trash` holds threads scheduled for deletion in 30 days. `sent` holds threads whose emails are all outbound, and is assigned automatically.',
 				enum: ['inbox', 'archive', 'spam', 'sent', 'trash'],
 				type: 'string',
 			},
@@ -2219,7 +2218,7 @@ export const definitionData0: Record<string, () => unknown> = {
 				properties: {
 					matched_email_id: {
 						description:
-							'The ID of the email in the thread that matched the search. When `query` has words or phrases, it is the most relevant match. Otherwise, it is the newest. It is the same `id` that the list thread emails endpoint returns, so use it as `email_id` with the get, reply and forward endpoints. Null when...',
+							'The ID of the email in the thread that matched the search. When `query` has words or phrases, it is the most relevant match. Otherwise, it is the newest. It is the same `id` that the list thread emails endpoint returns, so use it as `email_id` with the get, reply and forward endpoints. Null when the search index returns no matched email for the thread.',
 						nullable: true,
 						type: 'string',
 					},
@@ -3691,7 +3690,7 @@ export const definitionData0: Record<string, () => unknown> = {
 	}),
 	TemplateVariableValue: () => ({
 		description:
-			'The value of one template variable in a `send_email` step. The key in `variables` is the name of the template variable; the value says where its data comes from. To read the value from data when the step runs, pass `{ "var": "<path>" }`, where the path starts with `event.`, `contact.` or...',
+			'The value of one template variable in a `send_email` step. The key in `variables` is the name of the template variable; the value says where its data comes from. To read the value from data when the step runs, pass `{ "var": "<path>" }`, where the path starts with `event.`, `contact.` or `wait_events.` (see `VariableRef`). `var` is a path to data, not the name of the template variable and not a fixed value. To send a fixed value, pass it directly, for example `"plan": "pro"`.',
 		oneOf: [
 			{ anyOf: [{ type: 'string' }, { type: 'number' }, { type: 'boolean' }] },
 			{ $ref: 'VariableRef' },
@@ -3858,7 +3857,7 @@ export const definitionData0: Record<string, () => unknown> = {
 	}),
 	VariableRef: () => ({
 		description:
-			'A path to data that the automation reads when the step runs. Use it in place of a fixed value. `event.<field>` reads a field of the event that triggered the automation: an event sent with `payload: { "firstName": "Ana" }` is read as `event.firstName`, not `event.payload.firstName` or...',
+			'A path to data that the automation reads when the step runs. Use it in place of a fixed value. `event.<field>` reads a field of the event that triggered the automation: an event sent with `payload: { "firstName": "Ana" }` is read as `event.firstName`, not `event.payload.firstName` or `payload.firstName`. `contact.<field>` reads a field of the contact, for example `contact.first_name`.',
 		required: ['var'],
 		additionalProperties: false,
 		type: 'object',
