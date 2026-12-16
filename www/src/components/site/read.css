@@ -1,0 +1,105 @@
+/* Reading layer for app pages, client pages and blog posts: one type scale,
+   one section rhythm. Unlayered on purpose, so it wins over the Tailwind
+   utilities in the page components and those files stay untouched. */
+
+.read {
+	--read-body: 16px;
+	--read-small: 14.5px;
+	--read-bg: #f7f6f2;
+	--read-measure: 68ch;
+}
+html[data-read="b"] .read {
+	--read-body: 17px;
+	--read-small: 15px;
+	--read-bg: #fbfaf7;
+}
+html:not(.dark) .read {
+	--background: var(--read-bg);
+	--card: var(--read-bg);
+	--muted-foreground: #575044;
+	background: var(--read-bg);
+}
+
+/* body text */
+.read main :is(p, li, summary, dd, td, th, figcaption) {
+	font-size: var(--read-body);
+	line-height: 1.65;
+}
+.read main :is(p, li):not([class*="max-w-"]) {
+	max-width: var(--read-measure);
+}
+.read
+	main
+	:is(p, li, td, summary):is(
+		[class*="text-sm"],
+		[class*="text-[13px]"],
+		[class*="text-[14px]"],
+		[class*="text-[15px]"]
+	) {
+	font-size: var(--read-body);
+}
+.read
+	main
+	:is(p, li, span, a, td):is(
+		[class*="text-xs"],
+		[class*="text-[11px]"],
+		[class*="text-[12px]"]
+	) {
+	font-size: var(--read-small);
+	line-height: 1.5;
+}
+/* hint text was ink at 40%: 2.5:1 on the page. Now about 5:1. */
+.read main [class*="text-foreground/40"],
+.read main [class*="text-foreground/50"] {
+	color: color-mix(in srgb, var(--foreground) 66%, transparent);
+}
+
+/* headings: long headings are sentences, so sentence case in the body face.
+   The H1 and the small Michroma labels keep the sign look. */
+.read main h2 {
+	font-family: var(--font-body);
+	font-weight: 600;
+	font-size: clamp(22px, 2.4vw, 28px);
+	line-height: 1.25;
+	letter-spacing: -0.01em;
+	text-transform: none;
+	text-wrap: balance;
+	margin-bottom: 0.5rem;
+}
+.read main h3 {
+	font-family: var(--font-body);
+	font-weight: 600;
+	font-size: calc(var(--read-body) + 1px);
+	line-height: 1.4;
+	letter-spacing: 0;
+	text-transform: none;
+}
+
+/* sections: one hairline and one gap between them, no stacked paddings */
+.read main > section:not(:first-child) {
+	border-top: 1px solid var(--border);
+	padding-block: 48px;
+}
+@media (min-width: 768px) {
+	.read main > section:not(:first-child) {
+		padding-block: 64px;
+	}
+}
+.read main > section:first-child {
+	padding-bottom: 40px;
+}
+
+/* boxes become rows */
+.read main :is(.bg-card):not(input, button, a) {
+	background: transparent;
+}
+
+/* the hub link card carried a soft shadow and a blue hover glow; hairlines only */
+.read main [class*="shadow-["] {
+	box-shadow: none;
+}
+
+/* cells of a hairline grid keep their fill, or the grid turns into a grey slab */
+.read main .bg-border > .bg-card {
+	background: var(--read-bg);
+}
