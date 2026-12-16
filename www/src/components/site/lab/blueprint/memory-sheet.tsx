@@ -519,7 +519,10 @@ function WideDetail({
 				lines={['Your agent writes here.']}
 			/>
 			<Leader
-				from={[tree.x + 40 * MONO_W, 448 + 21 - 4]}
+				from={[
+					tree.x - 6 + (9 + FILES[selected].log[0][1].length) * MONO_W + 8,
+					448 + 21 - 4,
+				]}
 				to={[760, 520]}
 				lines={['Every change is a commit.']}
 			/>

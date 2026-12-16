@@ -458,7 +458,7 @@ function WidePlan({ id }: { id: string }) {
 
 /* ── the plan, recomposed for a phone: rooms stacked ─────── */
 
-const N_PATH_SLACK = 'M 180 70 L 192 84 V 540 H 268';
+const N_PATH_SLACK = 'M 180 70 L 192 84 V 540 H 228';
 const N_PATH_STRIPE = 'M 180 70 L 168 84 V 418';
 
 function NarrowPlan({ id }: { id: string }) {
@@ -482,8 +482,8 @@ function NarrowPlan({ id }: { id: string }) {
 	];
 	const partitions: Rect[] = [
 		V(130, 70, 170, t),
-		H(40, 76, 170, t),
-		H(112, 140, 170, t),
+		H(40, 92, 170, t),
+		H(124, 140, 170, t),
 		H(220, 230, 170, t),
 		H(40, 158, 330, t),
 		H(202, 245, 330, t),
@@ -555,7 +555,7 @@ function NarrowPlan({ id }: { id: string }) {
 			/>
 
 			<Door leaf="M 158 70 V 114" swing="M 202 70 A 44 44 0 0 1 158 114" />
-			<Door leaf="M 76 170 V 134" swing="M 112 170 A 36 36 0 0 0 76 134" />
+			<Door leaf="M 124 170 V 138" swing="M 92 170 A 32 32 0 0 1 124 138" />
 			<Door leaf="M 158 330 V 374" swing="M 202 330 A 44 44 0 0 1 158 374" />
 			<rect
 				className="bpp-shut"
@@ -622,15 +622,12 @@ function NarrowPlan({ id }: { id: string }) {
 				</text>
 			))}
 
-			<RoomTag x={206} y={98} n="1" name="ENTRY" />
-			<text className="bpp-desc" x={206} y={116}>
-				your agent
-			</text>
+			<RoomTag x={244} y={110} n="1" name="ENTRY" desc="your agent" />
 			<RoomTag x={54} y={198} n="2" name="HALL" desc="Corsair" />
 			<RoomTag x={52} y={356} n="3" name="CHECK" desc="mode · Cautious" />
-			<rect className="bpp-paper" x={219} y={364} width={92} height={46} />
-			<RoomTag x={222} y={380} n="4" name="KEY" />
-			<text className="bpp-desc" x={222} y={400}>
+			<rect className="bpp-paper" x={216} y={364} width={98} height={46} />
+			<RoomTag x={220} y={380} n="4" name="KEY ROOM" />
+			<text className="bpp-desc bpp-desc-sm" x={220} y={400}>
 				agent never enters
 			</text>
 			<g className="bpp-halo-group">
@@ -642,8 +639,8 @@ function NarrowPlan({ id }: { id: string }) {
 			<text className="bpp-tag bpp-halo" x={180} y={634} textAnchor="middle">
 				CONCOURSE
 			</text>
-			<DetailBubble x={66} y={110} />
-			<text className="bpp-tag" x={50} y={150}>
+			<DetailBubble x={64} y={100} />
+			<text className="bpp-tag" x={50} y={136}>
 				MEMORY
 			</text>
 
@@ -654,20 +651,19 @@ function NarrowPlan({ id }: { id: string }) {
 			<g mask={`url(#${id}-reveal-0)`}>
 				<path className="bpp-route" d={N_PATH_SLACK} />
 			</g>
-			<path className="bpp-arrow bpp-after" d="M 270 540 l -11 -5 v 10 z" />
+			<path className="bpp-arrow bpp-after" d="M 236 540 l -11 -5 v 10 z" />
 
 			<g mask={`url(#${id}-reveal-1)`}>
 				<path className="bpp-route" d={N_PATH_STRIPE} />
 			</g>
 			<g className="bpp-after-2">
 				<path className="bpp-hold" d="M 158 422 H 178" />
-				<path className="bpp-pending" d="M 168 430 V 480 H 104" />
+				<path className="bpp-pending" d="M 168 430 V 503 H 120" />
 				<path className="bpp-red" d={cloudPath(154, 402, 28, 28)} />
-				<path className="bpp-red bpp-red-leader" d="M 152 420 L 140 420" />
-				<text className="bpp-red-note bpp-red-op" x={52} y={412}>
+				<text className="bpp-red-note bpp-red-op" x={46} y={402}>
 					refunds.create
 				</text>
-				<text className="bpp-red-note" x={52} y={428}>
+				<text className="bpp-red-note bpp-red-sm" x={46} y={419}>
 					waits for your OK
 				</text>
 			</g>
