@@ -1,4 +1,7 @@
-import type { PortableTextComponents } from '@portabletext/react';
+import type {
+	PortableTextBlockComponent,
+	PortableTextComponents,
+} from '@portabletext/react';
 import type { PortableTextBlock } from '@portabletext/types';
 import Image from 'next/image';
 import { BlogCodeBlock } from '@/components/blog/blog-code-block';
@@ -21,17 +24,31 @@ type SanityImageValue = {
 	caption?: string;
 };
 
-export const portableTextComponents: PortableTextComponents = {
-	// Type, spacing and colour come from .reading-prose (reading.css), so a
-	// post reads like every other reading page.
-	block: {
+// Type, spacing and colour come from .reading-prose (reading.css), so a
+// post reads like every other reading page.
+function blockComponents(
+	headingIds: ReadonlyMap<string, string>,
+): Record<string, PortableTextBlockComponent> {
+	return {
 		h2: ({ children, value }) => (
-			<h2 id={headingId(blockText(value))}>{children}</h2>
+			<h2 id={headingIds.get(value._key ?? '') ?? headingId(blockText(value))}>
+				{children}
+			</h2>
 		),
 		h3: ({ children }) => <h3>{children}</h3>,
 		blockquote: ({ children }) => <blockquote>{children}</blockquote>,
 		normal: ({ children }) => <p>{children}</p>,
-	},
+	};
+}
+
+/** The components, with H2 ids from the post's outline (unique per page). */
+export function makePortableTextComponents(
+	headingIds: ReadonlyMap<string, string> = new Map(),
+): PortableTextComponents {
+	return { ...baseComponents, block: blockComponents(headingIds) };
+}
+
+const baseComponents: PortableTextComponents = {
 	list: {
 		bullet: ({ children }) => <ul>{children}</ul>,
 		number: ({ children }) => <ol>{children}</ol>,
@@ -100,6 +117,9 @@ export const portableTextComponents: PortableTextComponents = {
 		},
 	},
 };
+
+export const portableTextComponents: PortableTextComponents =
+	makePortableTextComponents();
 
 export type BlogPortableTextProps = {
 	value: PortableTextBlock[];

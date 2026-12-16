@@ -21,7 +21,7 @@ export function ReadingToc({
 	label?: string;
 }) {
 	const [active, setActive] = useState(items[0]?.id);
-	const listRef = useRef<HTMLOListElement>(null);
+	const listRef = useRef<HTMLDivElement>(null);
 	const [marker, setMarker] = useState<{ top: number; height: number }>();
 
 	useEffect(() => {
@@ -54,11 +54,21 @@ export function ReadingToc({
 		};
 	}, [items]);
 
+	// Measure the marker when the section changes, and again when the list
+	// changes size: it is display:none below 1024px, and fonts can swap.
 	useEffect(() => {
-		const link = listRef.current?.querySelector<HTMLElement>(
-			`a[href="#${CSS.escape(active ?? '')}"]`,
-		);
-		if (link) setMarker({ top: link.offsetTop, height: link.offsetHeight });
+		const list = listRef.current;
+		if (!list) return;
+		const measure = () => {
+			const link = list.querySelector<HTMLElement>(
+				`a[href="#${CSS.escape(active ?? '')}"]`,
+			);
+			if (link) setMarker({ top: link.offsetTop, height: link.offsetHeight });
+		};
+		measure();
+		const observer = new ResizeObserver(measure);
+		observer.observe(list);
+		return () => observer.disconnect();
 	}, [active]);
 
 	if (items.length < 2) return null;
@@ -66,7 +76,7 @@ export function ReadingToc({
 	return (
 		<nav aria-label={label} className="reading-toc">
 			<p className="reading-toc-label">{label}</p>
-			<ol ref={listRef}>
+			<div ref={listRef} className="reading-toc-list">
 				{marker ? (
 					<span
 						aria-hidden
@@ -78,20 +88,22 @@ export function ReadingToc({
 						}}
 					/>
 				) : null}
-				{items.map((item) => (
-					<li key={item.id}>
-						<a
-							href={`#${item.id}`}
-							aria-current={active === item.id ? 'true' : undefined}
-						>
-							<span>{item.label}</span>
-							{item.count !== undefined ? (
-								<span className="reading-toc-count">{item.count}</span>
-							) : null}
-						</a>
-					</li>
-				))}
-			</ol>
+				<ol>
+					{items.map((item) => (
+						<li key={item.id}>
+							<a
+								href={`#${item.id}`}
+								aria-current={active === item.id ? 'true' : undefined}
+							>
+								<span>{item.label}</span>
+								{item.count !== undefined ? (
+									<span className="reading-toc-count">{item.count}</span>
+								) : null}
+							</a>
+						</li>
+					))}
+				</ol>
+			</div>
 		</nav>
 	);
 }

@@ -209,4 +209,22 @@ describe('toolDisplayLabel', () => {
 			'Delete entry',
 		);
 	});
+
+	it('leaves irregular plurals and dotted names alone', () => {
+		assert.equal(toolDisplayLabel('Movies.Get', 'TMDB'), 'Get movie');
+		assert.equal(toolDisplayLabel('Series.Get', 'TMDB'), 'Get series');
+		assert.equal(toolDisplayLabel('News.Get', 'Feeds'), 'Get news');
+		assert.equal(
+			toolDisplayLabel('Analytics.Get Report', 'Plausible'),
+			'Get analytics report',
+		);
+		assert.equal(
+			toolDisplayLabel('Get Node.js Version', 'Vercel'),
+			'Get node.js version',
+		);
+		assert.equal(
+			toolDisplayLabel('List Cal.com Bookings', 'Cal.com'),
+			'List Cal.com bookings',
+		);
+	});
 });

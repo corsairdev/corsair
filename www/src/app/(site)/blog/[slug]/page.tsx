@@ -120,8 +120,10 @@ export default async function BlogArticlePage({ params }: PageProps) {
 	// Many descriptions repeat the post's first paragraph; show it once.
 	const firstSentence = (text: string) => text.trim().split(/(?<=[.!?])\s/)[0];
 	const showLede =
-		!post.body[0] ||
-		firstSentence(blockText(post.body[0])) !== firstSentence(post.description);
+		post.description.trim() !== '' &&
+		(!post.body[0] ||
+			firstSentence(blockText(post.body[0])) !==
+				firstSentence(post.description));
 	const updated =
 		post.updatedAt &&
 		formatPostDate(post.updatedAt) !== formatPostDate(post.publishedAt)

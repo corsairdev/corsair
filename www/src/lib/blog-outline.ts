@@ -22,15 +22,28 @@ export function headingId(text: string): string {
 	);
 }
 
-/** The post's H2s, in order, for "On this page". */
+// Ids the page around the post already uses.
+const RESERVED_IDS = new Set(['more']);
+
+/**
+ * The post's H2s, in order, for "On this page", each with an id no other
+ * element on the page has: repeats get -2, -3.
+ */
 export function blogOutline(
 	body: PortableTextBlock[],
-): { id: string; label: string }[] {
+): { id: string; label: string; key: string }[] {
+	const used = new Set(RESERVED_IDS);
 	return body
 		.filter((block) => block._type === 'block' && block.style === 'h2')
-		.map((block) => blockText(block))
-		.filter(Boolean)
-		.map((label) => ({ id: headingId(label), label }));
+		.map((block) => ({ key: block._key ?? '', label: blockText(block) }))
+		.filter((item) => item.label)
+		.map((item) => {
+			const base = headingId(item.label);
+			let id = base;
+			for (let n = 2; used.has(id); n++) id = `${base}-${n}`;
+			used.add(id);
+			return { ...item, id };
+		});
 }
 
 /** Minutes to read the post at about 230 words a minute, at least 1. */

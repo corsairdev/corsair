@@ -55,10 +55,14 @@ export async function IntegrationDetailPage({
 		displayName: integration.displayName,
 		faqs,
 	});
-	const allOperations = orderCapabilityGroups(integration.operations, [
-		...featuredOperationIds(integration.id),
-		...(await guideOperationIds(integration.id)),
-	]);
+	// First rank wins: an op both lists name keeps its use-case place.
+	const featured = Array.from(
+		new Set([
+			...featuredOperationIds(integration.id),
+			...(await guideOperationIds(integration.id)),
+		]),
+	);
+	const allOperations = orderCapabilityGroups(integration.operations, featured);
 	const operations = limitCapabilityGroups(allOperations, MAX_TOOLS_ON_PAGE);
 	const triggers = orderCapabilityGroups(
 		visibleTriggerGroups(integration.triggers),

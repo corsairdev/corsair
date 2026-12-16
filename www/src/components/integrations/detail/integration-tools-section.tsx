@@ -228,6 +228,10 @@ export function IntegrationToolsSection({
 							(card) => card.resource === group.resource,
 						);
 						if (groupCards.length === 0) return null;
+						const shownCount = groupCards.filter(
+							(card) =>
+								!(collapsed && visible.indexOf(card) >= COLLAPSED_COUNT),
+						).length;
 						const firstIndex = visible.indexOf(groupCards[0]);
 						return (
 							<div
@@ -238,13 +242,13 @@ export function IntegrationToolsSection({
 							>
 								<h3
 									className="mb-3 flex items-baseline justify-between gap-4 font-[family-name:var(--font-body)] normal-case tracking-normal"
-									aria-label={`${group.resourceLabel}, ${groupCards.length}`}
+									aria-label={`${group.resourceLabel}, ${shownCount}`}
 								>
 									<span className="font-[family-name:var(--font-sign)] text-[11px] font-normal uppercase tracking-[0.18em] text-[var(--read-ink)]">
 										{group.resourceLabel}
 									</span>
 									<span className="font-[family-name:var(--font-code)] text-[13px] tracking-normal text-[var(--read-muted)]">
-										{groupCards.length}
+										{shownCount}
 									</span>
 								</h3>
 								<ul className="reading-rows">

@@ -14,7 +14,7 @@ export function IntegrationStats({
 			{counts.webhooks > 0 ? (
 				<span className="inline-flex items-center gap-1">
 					<span className="icon-lightning" aria-hidden />
-					{counts.webhooks} {counts.webhooks === 1 ? 'trigger' : 'triggers'}
+					{counts.webhooks} {counts.webhooks === 1 ? 'webhook' : 'webhooks'}
 				</span>
 			) : null}
 		</p>

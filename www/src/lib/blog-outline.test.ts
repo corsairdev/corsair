@@ -32,10 +32,25 @@ test('the outline lists H2s only, in order', () => {
 		block('h3', 'Detail'),
 		block('h2', 'Second part'),
 	];
-	assert.deepEqual(blogOutline(body), [
-		{ id: 'first-part', label: 'First part' },
-		{ id: 'second-part', label: 'Second part' },
-	]);
+	assert.deepEqual(
+		blogOutline(body).map(({ id, label }) => ({ id, label })),
+		[
+			{ id: 'first-part', label: 'First part' },
+			{ id: 'second-part', label: 'Second part' },
+		],
+	);
+});
+
+test('repeated and reserved headings get ids of their own', () => {
+	const body = [
+		block('h2', 'Example'),
+		block('h2', 'Example'),
+		block('h2', 'More'),
+	];
+	assert.deepEqual(
+		blogOutline(body).map((item) => item.id),
+		['example', 'example-2', 'more-2'],
+	);
 });
 
 test('reading time counts words in text blocks', () => {

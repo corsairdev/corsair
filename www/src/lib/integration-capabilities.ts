@@ -163,6 +163,32 @@ const MANY_RECORD_VERBS = new Set([
 	'sync',
 ]);
 
+// Plurals the trigger-label singular() gets wrong, and words that are the
+// same in both numbers.
+const NOUN_SINGULAR: Record<string, string> = {
+	cookies: 'cookie',
+	movies: 'movie',
+	zombies: 'zombie',
+};
+const SAME_IN_BOTH = new Set([
+	'analytics',
+	'data',
+	'details',
+	'metadata',
+	'news',
+	'series',
+	'settings',
+	'species',
+	'status',
+]);
+
+function singularNoun(word: string): string {
+	const lower = word.toLowerCase();
+	if (SAME_IN_BOTH.has(lower)) return word;
+	if (NOUN_SINGULAR[lower]) return NOUN_SINGULAR[lower];
+	return singular(word);
+}
+
 /**
  * A catalog tool label as a sentence-case verb phrase, the way the client
  * pages name tools: "Credit Reversals.Create" -> "Create credit reversal",
@@ -170,17 +196,17 @@ const MANY_RECORD_VERBS = new Set([
  * own name, acronyms and mixed-case words such as GitHub.
  */
 export function toolDisplayLabel(label: string, appName: string): string {
-	const appWords = new Set(appName.toLowerCase().split(/\s+/));
+	const name = appName.toLowerCase();
+	const appWords = new Set([...name.split(/\s+/), ...name.split(/[\s.]+/)]);
 	let words = label.trim().split(/\s+/);
-	const dotted = label.lastIndexOf('.');
-	if (dotted > 0) {
-		const noun = label.slice(0, dotted).replaceAll('.', ' ').split(/\s+/);
-		const [verb = '', ...rest] = label
-			.slice(dotted + 1)
-			.trim()
-			.split(/\s+/);
+	// Only "Resource.Verb" dots: a dot between two words with a capital after
+	// it. "Node.js" and "Cal.com" are names, not separators.
+	const parts = label.trim().split(/(?<=\S)\.(?=[A-Z])/);
+	if (parts.length > 1) {
+		const noun = parts.slice(0, -1).join(' ').split(/\s+/);
+		const [verb = '', ...rest] = (parts.at(-1) ?? '').trim().split(/\s+/);
 		if (!MANY_RECORD_VERBS.has(verb.toLowerCase()) && noun.length > 0) {
-			noun[noun.length - 1] = singular(noun[noun.length - 1]);
+			noun[noun.length - 1] = singularNoun(noun[noun.length - 1]);
 		}
 		words = [verb, ...noun, ...rest].filter(Boolean);
 	}

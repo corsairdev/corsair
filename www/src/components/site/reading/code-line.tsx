@@ -1,7 +1,7 @@
 'use client';
 
 import { Check, Copy } from '@phosphor-icons/react';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import { cn } from '@/lib/utils';
 
@@ -14,6 +14,8 @@ export function CodeLine({
 	className?: string;
 }) {
 	const [status, setStatus] = useState<'idle' | 'copied' | 'failed'>('idle');
+	const timer = useRef<number | undefined>(undefined);
+	useEffect(() => () => window.clearTimeout(timer.current), []);
 
 	const copy = async () => {
 		try {
@@ -23,7 +25,8 @@ export function CodeLine({
 			// The browser can refuse the clipboard; the text stays selectable.
 			setStatus('failed');
 		}
-		window.setTimeout(() => setStatus('idle'), 2000);
+		window.clearTimeout(timer.current);
+		timer.current = window.setTimeout(() => setStatus('idle'), 2000);
 	};
 
 	return (
