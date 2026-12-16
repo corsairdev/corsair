@@ -162,12 +162,6 @@ export function ModesSheet() {
 
 	return (
 		<Sheet
-			plate={{
-				src: '/lab-assets/propylaea-elevation.jpg',
-				alt: 'Engraved elevation of the Propylaea, the gateway to the Acropolis: a Doric portico between two wings.',
-				caption:
-					'The Propylaea, gateway to the Acropolis · Stuart & Revett, 1787',
-			}}
 			number="A-201"
 			title="Schedule of modes"
 			scale="4 modes"
