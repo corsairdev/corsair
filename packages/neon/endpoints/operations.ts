@@ -74,7 +74,16 @@ export function unwrapLegacyInput(
 				: location === 'query' || location === 'csv'
 					? query
 					: undefined;
-		if (source && wire in source && result[field] === undefined) {
+		if (source && wire in source) {
+			if (
+				result[field] !== undefined &&
+				JSON.stringify(result[field]) !== JSON.stringify(source[wire])
+			) {
+				// Two different values for one field: refuse rather than pick one.
+				throw new Error(
+					`Invalid Neon request for ${operation.id}: ${field} is set both at the top level and in ${location === 'query' || location === 'csv' ? 'query' : 'body'}, with different values.`,
+				);
+			}
 			result[field] = source[wire];
 		}
 	}

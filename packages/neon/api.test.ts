@@ -1,5 +1,5 @@
 import { request } from 'corsair/http';
-import { makeNeonRequest } from './client';
+import { makeNeonRequest, NeonAPIError } from './client';
 import type { OpenApiSchema } from './endpoints/manifest';
 import { definition, neonOperationSpec } from './endpoints/manifest';
 import { encodeNeonPathValue, unwrapLegacyInput } from './endpoints/operations';
@@ -315,6 +315,33 @@ describe('Neon generated operations', () => {
 		expect(unwrapLegacyInput(spec, { query: { nope: 1 } })).toEqual({
 			query: { nope: 1 },
 		});
+	});
+
+	it('refuses a field given two different ways', async () => {
+		await expect(
+			handler('projects.listProjects')(makeCtx(), {
+				limit: 5,
+				query: { limit: 3 },
+			}),
+		).rejects.toThrow('limit is set both at the top level and in query');
+		await handler('projects.listProjects')(makeCtx(), {
+			limit: 3,
+			query: { limit: 3 },
+		});
+		expect(mockRequest.mock.calls[0]?.[1].query).toEqual({ limit: 3 });
+	});
+
+	it('retries only a real 429, never an error that mentions 429', () => {
+		const rateLimit = plugin.errorHandlers?.RATE_LIMIT_ERROR;
+		expect(
+			rateLimit?.match(new NeonAPIError('Too Many Requests', 429), {} as never),
+		).toBe(true);
+		expect(
+			rateLimit?.match(
+				new Error('Neon SQL error: relation "t429" does not exist'),
+				{} as never,
+			),
+		).toBe(false);
 	});
 
 	it('refuses unknown fields, missing path values, and a caller-set base URL', async () => {
@@ -822,7 +849,9 @@ describe('Neon sql', () => {
 				project_id: 'proj-bad-write',
 				sql: 'insert into t default values',
 			}),
-		).rejects.toThrow('may already have been applied');
+		).rejects.toThrow(
+			/may already have been applied.*It ran on branch br-main, database app, as app_owner\./,
+		);
 		await expect(
 			handler('sql.transaction')(makeCtx(), {
 				project_id: 'proj-bad-write',

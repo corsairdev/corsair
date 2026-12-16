@@ -430,11 +430,22 @@ async function withConnection<T>(
 ): Promise<{ target: ResolvedTarget; result: T }> {
 	let target = await connection(ctx, input);
 	try {
-		return { target, result: await run(target.uri) };
+		try {
+			return { target, result: await run(target.uri) };
+		} catch (error) {
+			if (!isStaleConnection(error)) throw error;
+			target = await connection(ctx, input, true);
+			return { target, result: await run(target.uri) };
+		}
 	} catch (error) {
-		if (!isStaleConnection(error)) throw error;
-		target = await connection(ctx, input, true);
-		return { target, result: await run(target.uri) };
+		// A write that may have landed names where, so the caller checks the
+		// branch and database it actually ran on, not today's defaults.
+		if (error instanceof Error && error.message.includes(MAY_HAVE_APPLIED)) {
+			throw new Error(
+				`${error.message} It ran on branch ${target.branch_id}, database ${target.database_name}, as ${target.role_name}.`,
+			);
+		}
+		throw error;
 	}
 }
 
