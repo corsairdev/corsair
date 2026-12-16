@@ -6,6 +6,7 @@ import { IntegrationToolsSection } from '@/components/integrations/detail/integr
 import { IntegrationUseCasesSection } from '@/components/integrations/detail/integration-use-cases-section';
 import { ReadingFrame } from '@/components/site/reading/reading-frame';
 import type { ReadingTocItem } from '@/components/site/reading/reading-toc';
+import { APP_FAQS } from '@/data/app-faqs';
 import { clientPagesFor, getClientPage } from '@/lib/client-pages';
 import { getWorksWith } from '@/lib/combined-integrations';
 import {
@@ -44,6 +45,7 @@ export async function IntegrationDetailPage({
 	integration: IntegrationDetailData;
 }) {
 	const faqs = pageFaqs([
+		...(APP_FAQS[integration.id] ?? []),
 		...integration.faqs,
 		...integrationMcpFaqs(
 			integration.displayName,
