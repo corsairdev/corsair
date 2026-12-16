@@ -18,9 +18,9 @@ const VARIANTS = [
 		note: 'The TWA drawing hero and the drawing set, as it is.',
 	},
 	{
-		slug: 'twa-blueprint',
-		name: 'TWA blueprint',
-		note: 'The TWA page printed as a real blueprint: white lines on blueprint blue, glass that catches the light.',
+		slug: 'twa-live',
+		name: 'TWA live',
+		note: 'The TWA page, with the elevation drawn live as you watch.',
 	},
 	{
 		slug: 'cyanotype',
