@@ -11,7 +11,6 @@ export const get: TrelloEndpoints['listsGet'] = async (ctx, input) => {
 			method: 'GET',
 			query: { fields: input.fields },
 		},
-		ctx.options.trelloApiKey,
 	);
 
 	if (result && ctx.db.lists) {
@@ -36,7 +35,6 @@ export const list: TrelloEndpoints['listsList'] = async (ctx, input) => {
 			method: 'GET',
 			query: { filter: input.filter },
 		},
-		ctx.options.trelloApiKey,
 	);
 
 	if (result && ctx.db.lists) {
@@ -70,7 +68,6 @@ export const create: TrelloEndpoints['listsCreate'] = async (ctx, input) => {
 			method: 'POST',
 			body: { ...input },
 		},
-		ctx.options.trelloApiKey,
 	);
 
 	if (result && ctx.db.lists) {
@@ -102,7 +99,6 @@ export const update: TrelloEndpoints['listsUpdate'] = async (ctx, input) => {
 			method: 'PUT',
 			body: { ...body },
 		},
-		ctx.options.trelloApiKey,
 	);
 
 	if (result && ctx.db.lists) {
@@ -132,7 +128,6 @@ export const archive: TrelloEndpoints['listsArchive'] = async (ctx, input) => {
 			method: 'PUT',
 			body: { value: true },
 		},
-		ctx.options.trelloApiKey,
 	);
 
 	if (result && ctx.db.lists) {

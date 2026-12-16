@@ -17,11 +17,10 @@ function createContext(db: {
 	boards?: { deleteByEntityId: jest.Mock };
 }) {
 	// The full plugin context carries every entity client, key helper and hook.
-	// These endpoints only read key, options.trelloApiKey and one entity client,
+	// These endpoints only read key and one entity client,
 	// so the test builds just those and casts once here.
 	return {
 		key: 'test-token',
-		options: { trelloApiKey: 'test-api-key' },
 		db,
 	} as unknown as DeleteContext;
 }
@@ -44,7 +43,6 @@ describe('Trello delete endpoints', () => {
 			'cards/card-123',
 			'test-token',
 			{ method: 'DELETE' },
-			'test-api-key',
 		);
 		expect(deleteByEntityId).toHaveBeenCalledWith('card-123');
 	});
@@ -60,7 +58,6 @@ describe('Trello delete endpoints', () => {
 			'boards/board-123',
 			'test-token',
 			{ method: 'DELETE' },
-			'test-api-key',
 		);
 		expect(deleteByEntityId).toHaveBeenCalledWith('board-123');
 	});

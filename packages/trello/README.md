@@ -8,6 +8,11 @@ Trello plugin for Corsair.
 pnpm add @corsair-dev/trello
 ```
 
+## Authentication
+
+Use `trello({ authType: 'managed' })` with Hub or `trello({ authType: 'oauth_2' })` with your own [Trello OAuth client](https://trello.com/apps/admin).
+The default `api_key` mode uses the account fields `api_key` (app key) and `trello_token` (member token). Existing `trello({ trelloApiKey, key })` setups still work.
+
 ## Endpoints
 
 | Operation | Operation ID | Risk | Description |
@@ -37,6 +42,7 @@ pnpm add @corsair-dev/trello
 | `lists.update` | `trello.api.lists.update` | `write` | Update a list |
 | `members.get` | `trello.api.members.get` | `read` | Get a member by ID or username |
 | `members.list` | `trello.api.members.list` | `read` | List members of a board |
+| `webhooks.create` | `trello.api.webhooks.create` | `destructive` | Send future Trello events for a model to a callback URL |
 
 ## Auth
 

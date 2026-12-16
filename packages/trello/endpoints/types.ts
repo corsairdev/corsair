@@ -415,6 +415,11 @@ const ChecklistsDeleteResponseSchema = z.object({
 // ── Endpoint I/O Maps ─────────────────────────────────────────────────────────
 
 export const TrelloEndpointInputSchemas = {
+	webhooksCreate: z.object({
+		idModel: z.string().min(1),
+		callbackURL: z.url({ protocol: /^https?$/ }),
+		description: z.string().optional(),
+	}),
 	boardsGet: BoardsGetInputSchema,
 	boardsList: BoardsListInputSchema,
 	boardsCreate: BoardsCreateInputSchema,
@@ -443,6 +448,15 @@ export const TrelloEndpointInputSchemas = {
 } as const;
 
 export const TrelloEndpointOutputSchemas = {
+	webhooksCreate: z.object({
+		id: z.string(),
+		idModel: z.string(),
+		callbackURL: z.string(),
+		active: z.boolean(),
+		description: z.string().nullable().optional(),
+		consecutiveFailures: z.number().optional(),
+		firstConsecutiveFailDate: z.string().nullable().optional(),
+	}),
 	boardsGet: BoardsGetResponseSchema,
 	boardsList: BoardsListResponseSchema,
 	boardsCreate: BoardsCreateResponseSchema,
