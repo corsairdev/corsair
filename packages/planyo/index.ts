@@ -22,7 +22,7 @@ import { PlanyoSchema } from './schema';
 
 export type PlanyoPluginOptions = {
 	authType?: PickAuth<'api_key'>;
-	/** Planyo API key. Sent as the api_key query parameter. */
+	/** Planyo API key. Sent in the form body. */
 	key?: string;
 	hooks?: InternalPlanyoPlugin['hooks'];
 	errorHandlers?: CorsairErrorHandler;
@@ -74,12 +74,12 @@ const read = (description: string) =>
 // Keep each risk level literal for operation-specific permissions.
 export const planyoEndpointMeta = {
 	'reservations.create': {
-		riskLevel: 'write',
-		description: 'Create a Planyo reservation',
+		riskLevel: 'destructive',
+		description: 'Create a Planyo reservation and send customer notifications',
 	},
 	'users.create': {
 		riskLevel: 'write',
-		description: 'Create a Planyo user',
+		description: 'Create or update a Planyo user',
 	},
 	'addons.list': read('List Planyo add-on products'),
 	'coupons.list': read('List Planyo coupon ids'),
@@ -130,10 +130,14 @@ export function planyo<const T extends PlanyoPluginOptions>(
 		})(),
 		keyBuilder: async (ctx: PlanyoKeyBuilderContext, source) => {
 			if (source !== 'endpoint') return '';
-			if (!ctx.hasExplicitAccount && options.key?.trim())
-				return options.key.trim();
 			const stored = await tryGetStoredKey(ctx.keys?.get_api_key);
 			if (stored) return stored;
+			if (
+				ctx.tenantId === 'default' &&
+				ctx.hasExplicitAccount === false &&
+				options.key?.trim()
+			)
+				return options.key.trim();
 			throw new AuthMissingError('planyo', 'api_key');
 		},
 	} satisfies InternalPlanyoPlugin;

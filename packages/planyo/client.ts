@@ -32,7 +32,7 @@ const envelope = z.object({
 
 function fail(status: number, message: string, retryAfter?: number): never {
 	throw new ApiError(
-		{ method: 'GET', url: '' },
+		{ method: 'POST', url: '' },
 		{
 			ok: false,
 			url: base + '/rest/',
@@ -61,9 +61,10 @@ export async function planyoCall(args: {
 	let body: unknown;
 	try {
 		body = await request(config, {
-			method: 'GET',
+			method: 'POST',
 			url: '/rest/',
-			query: { ...args.query, api_key: key },
+			mediaType: 'application/x-www-form-urlencoded',
+			body: new URLSearchParams({ ...args.query, api_key: key }).toString(),
 		});
 	} catch (error) {
 		if (!(error instanceof ApiError)) throw new Error('Planyo request failed');

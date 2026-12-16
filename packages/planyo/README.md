@@ -16,9 +16,9 @@ pnpm add @corsair-dev/planyo
 | `availability.get` | `planyo.api.availability.get` | `read` | Check whether a Planyo resource is available |
 | `blackouts.list` | `planyo.api.blackouts.list` | `read` | List Planyo resource vacations |
 | `coupons.list` | `planyo.api.coupons.list` | `read` | List Planyo coupon ids |
-| `reservations.create` | `planyo.api.reservations.create` | `write` | Create a Planyo reservation |
+| `reservations.create` | `planyo.api.reservations.create` | `destructive` | Create a Planyo reservation and send customer notifications |
 | `reviews.list` | `planyo.api.reviews.list` | `read` | List Planyo review ratings |
-| `users.create` | `planyo.api.users.create` | `write` | Create a Planyo user |
+| `users.create` | `planyo.api.users.create` | `write` | Create or update a Planyo user |
 
 ## Auth
 

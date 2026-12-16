@@ -55,9 +55,15 @@ function success(data: object, method: string) {
 			'https://www.planyo.com/rest/',
 		);
 		expect(new Headers(init?.headers).has('authorization')).toBe(false);
-		expect(target.searchParams.get('api_key')).toBe(key);
-		expect(target.searchParams.get('method')).toBe(method);
-		return Object.fromEntries(target.searchParams);
+		expect(target.search).toBe('');
+		expect(init?.method).toBe('POST');
+		expect(new Headers(init?.headers).get('content-type')).toBe(
+			'application/x-www-form-urlencoded',
+		);
+		const form = new URLSearchParams(String(init?.body));
+		expect(form.get('api_key')).toBe(key);
+		expect(form.get('method')).toBe(method);
+		return Object.fromEntries(form);
 	};
 }
 it.each([{ user_id: 34 }, customer])(

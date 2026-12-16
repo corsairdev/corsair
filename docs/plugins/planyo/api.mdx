@@ -62,8 +62,8 @@ Check whether a Planyo resource is available
 ```ts
 await corsair.planyo.api.availability.get({
 	resource_id: 12,
-	start_time: '2026-06-01 09:00:00',
-	end_time: '2026-06-01 10:00:00',
+	start_time: '2027-06-01 09:00:00',
+	end_time: '2027-06-01 10:00:00',
 	quantity: 1,
 });
 ```
@@ -105,8 +105,8 @@ List Planyo resource vacations
 ```ts
 await corsair.planyo.api.blackouts.list({
 	resource_id: 12,
-	start_time: '2026-06-01',
-	end_time: '2026-06-30',
+	start_time: '2027-06-01',
+	end_time: '2027-06-30',
 	page: 0,
 });
 ```
@@ -121,7 +121,7 @@ await corsair.planyo.api.blackouts.list({
 | `page` | `number` | No | — |
 | `page_size` | `number` | No | — |
 
-List resource vacations, which Planyo uses for blocked time.
+List resource vacations, which Planyo uses for blocked time. Pages start at zero and page_size can be up to 5000.
 
 
 
@@ -170,7 +170,7 @@ await corsair.planyo.api.coupons.list({ page: 0, page_size: 100 });
 | `page` | `number` | No | — |
 | `page_size` | `number` | No | — |
 
-List coupon ids and types. Emails and coupon codes are left out.
+List coupon ids and types. Pages start at zero and page_size can be up to 5000. Emails and coupon codes are left out.
 
 
 
@@ -202,16 +202,16 @@ List coupon ids and types. Emails and coupon codes are left out.
 
 `reservations.create`
 
-Create a Planyo reservation
+Create a Planyo reservation and send customer notifications
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.planyo.api.reservations.create({
 	user_id: 34,
 	resource_id: 12,
-	start_time: '2026-06-01 09:00:00',
-	end_time: '2026-06-01 10:00:00',
+	start_time: '2027-06-01 09:00:00',
+	end_time: '2027-06-01 10:00:00',
 	quantity: 1,
 });
 ```
@@ -228,7 +228,7 @@ await corsair.planyo.api.reservations.create({
 | `email` | `string` | No | — |
 | `first_name` | `string` | No | — |
 
-Create a reservation and return its id and status.
+Pass user_id or both email and first_name. Booking sends customer notifications by default and may incur commission on PRO-COMM plans.
 
 
 
@@ -297,7 +297,7 @@ List review ratings and dates. Reviewer names are left out.
 
 `users.create`
 
-Create a Planyo user
+Create or update a Planyo user
 
 **Risk:** `write`
 
@@ -312,7 +312,7 @@ await corsair.planyo.api.users.create({ email: 'ada@example.com', first_name: 'A
 | `email` | `string` | Yes | — |
 | `first_name` | `string` | Yes | — |
 
-Create a user and return the user id. A password is not sent.
+Create a user or update the personal details of an existing user. No password is sent.
 
 
 
