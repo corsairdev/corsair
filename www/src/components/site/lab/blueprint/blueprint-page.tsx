@@ -2,7 +2,7 @@ import { AppsSheet } from './apps-sheet';
 import { BpFooter } from './bp-footer';
 import { BpHeader } from './bp-header';
 import { CloseSheet } from './close-sheet';
-import { HeroDrawing } from './hero-drawing';
+import { ElevationSheet } from './elevation-sheet';
 import { MemorySheet } from './memory-sheet';
 import { ModesSheet } from './modes-sheet';
 import { PlanSheet } from './plan-sheet';
@@ -15,7 +15,7 @@ export function BlueprintPage() {
 		<div className="bp">
 			<BpHeader />
 			<main className="bp-set">
-				<HeroDrawing />
+				<ElevationSheet />
 				<PlanSheet />
 				<ModesSheet />
 				<AppsSheet />
