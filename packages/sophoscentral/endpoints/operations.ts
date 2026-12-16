@@ -125,6 +125,10 @@ export function createSophosCentralOperation<
 			!Array.isArray((output.data as { items?: unknown }).items) &&
 			!Array.isArray((output.data as { errors?: unknown }).errors);
 		if (output?.success && !outcomesMissing) return output.data;
+		if (id === 'endpoints.updateIsolation')
+			throw new Error(
+				`Sophos Central accepted the isolation change (HTTP ${result.status}) but its reply did not include the requested state. Check the endpoint with endpoints.getIsolation before sending it again.`,
+			);
 		if (id === 'endpoints.updateIsolationMany')
 			// The per-endpoint results are the only record of which endpoints Sophos
 			// rejected, so a bare `{ ok: true }` would hide them.

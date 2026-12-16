@@ -569,3 +569,21 @@ it('reports bulk isolation results per endpoint and never hides them behind a ba
 	expect(await isolate(ctx, args)).toEqual({ errors: reply.errors });
 	expect(fetcher).toHaveBeenCalledTimes(5);
 });
+
+it('fails a single isolation change whose reply lacks the requested state', async () => {
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(new Response(null, { status: 200 }))
+		.mockResolvedValueOnce(Response.json({ enabled: 'yes' }))
+		.mockResolvedValueOnce(
+			Response.json({ enabled: true, comment: 'Contain' }),
+		);
+	const update = createSophosCentralOperation('endpoints.updateIsolation');
+	const args = { endpointId: tenantId, enabled: true };
+	await expect(update(ctx, args)).rejects.toThrow('endpoints.getIsolation');
+	await expect(update(ctx, args)).rejects.toThrow('endpoints.getIsolation');
+	expect(await update(ctx, args)).toEqual({
+		enabled: true,
+		comment: 'Contain',
+	});
+});
