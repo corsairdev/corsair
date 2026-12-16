@@ -1,6 +1,6 @@
 import { AuthMissingError } from 'corsair/core';
 import type { ApiRequestOptions, OpenAPIConfig } from 'corsair/http';
-import { request } from 'corsair/http';
+import { ApiError, request } from 'corsair/http';
 import type { GranolaMcpToolResult } from './endpoints/types';
 
 /**
@@ -141,8 +141,35 @@ export async function callGranolaMcpTool(
 		mediaType: 'application/json',
 	};
 
-	// HTTP errors (401, 429, 5xx) propagate as core's ApiError unchanged.
-	const reply = parseRpcReply(await request<unknown>(config, requestOptions));
+	let raw: unknown;
+	try {
+		raw = await request<unknown>(config, requestOptions);
+	} catch (error) {
+		// HTTP errors (401, 429, 5xx) stay core's ApiError so refresh-and-retry
+		// and the 429 handler still see status and Retry-After, but without the
+		// request body: its tool arguments can hold a whole transcript or note.
+		if (error instanceof ApiError) {
+			throw new ApiError(
+				{ ...error.request, body: undefined },
+				{
+					url: error.url,
+					ok: false,
+					status: error.status,
+					statusText: error.statusText,
+					body: error.body,
+				},
+				error.message,
+				{
+					retryAfter: error.retryAfter,
+					rateLimitReset: error.rateLimitReset,
+					rateLimitRemaining: error.rateLimitRemaining,
+					rateLimitLimit: error.rateLimitLimit,
+				},
+			);
+		}
+		throw error;
+	}
+	const reply = parseRpcReply(raw);
 
 	if (reply.error) {
 		throw new GranolaMcpAPIError(

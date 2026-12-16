@@ -156,6 +156,22 @@ describe('callGranolaMcpTool', () => {
 		expect((error as Error).message).not.toContain('expired');
 	});
 
+	it('keeps tool arguments out of an HTTP error and keeps its status', async () => {
+		fetchMock.mockResolvedValueOnce(
+			jsonResponse({ message: 'Unauthorized' }, 401),
+		);
+
+		const error = await callGranolaMcpTool(
+			't',
+			'create_meeting_note_from_transcript',
+			{ transcript: 'private transcript line' },
+		).catch((e: unknown) => e);
+		expect(error).toBeInstanceOf(ApiError);
+		expect((error as ApiError).status).toBe(401);
+		expect((error as ApiError).request.body).toBeUndefined();
+		expect(JSON.stringify(error)).not.toContain('private transcript line');
+	});
+
 	it('throws AuthMissingError without calling Granola when there is no token', async () => {
 		await expect(
 			callGranolaMcpTool('', 'get_account_info', {}),
