@@ -495,6 +495,12 @@ export function bindEndpointsRecursively({
 				// is reported as an unverified connection, and its connect link is
 				// recorded for the connect dialog. Anything else is rethrown as is.
 				// unknown: err is a caught value, from a keyBuilder or a refresh.
+				// Set once raiseAuthError has handled an auth failure in this call. A
+				// failed _refreshAuth, from core's 401 retry or called by the endpoint
+				// itself, already went through it, and the error it threw then reaches
+				// the endpoint catch below. Handling it again would report the
+				// connection a second time and mint another connect link.
+				let authErrorRaised = false;
 				const raiseAuthError = async (err: unknown): Promise<never> => {
 					// Hub already minted a scoped connect link and put it on the typed
 					// error — report the connection unverified and rethrow it intact.
@@ -520,6 +526,7 @@ export function bindEndpointsRecursively({
 						throw err;
 					}
 					if (err instanceof AuthMissingError) {
+						authErrorRaised = true;
 						if (plugin && hubConfig) {
 							reportPluginConnectionStatusFromBinding({
 								hub: hubConfig,
@@ -691,7 +698,9 @@ export function bindEndpointsRecursively({
 						// The endpoint found the stored credentials missing or revoked after
 						// the call: mint a connect link and mark the connection unverified,
 						// as the keyBuilder path does.
-						if (error instanceof AuthMissingError) await raiseAuthError(error);
+						if (!authErrorRaised && error instanceof AuthMissingError) {
+							await raiseAuthError(error);
+						}
 						throw error;
 					}
 					await saveResult(args, res);
@@ -758,7 +767,9 @@ export function bindEndpointsRecursively({
 					// The endpoint found the stored credentials missing or revoked after
 					// the call: mint a connect link and mark the connection unverified,
 					// as the keyBuilder path does.
-					if (error instanceof AuthMissingError) await raiseAuthError(error);
+					if (!authErrorRaised && error instanceof AuthMissingError) {
+						await raiseAuthError(error);
+					}
 					throw error;
 				}
 				await saveResult(sentArgs, res);

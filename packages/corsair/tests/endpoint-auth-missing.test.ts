@@ -166,3 +166,136 @@ describe('AuthMissingError thrown by an endpoint', () => {
 		});
 	});
 });
+
+// A 401 whose refresh then fails: _refreshAuth already runs the refresh error
+// through raiseAuthError, so the endpoint catch must not run it again.
+describe('refresh failure that raiseAuthError already handled', () => {
+	const kek = 'test-kek-for-refresh-failure';
+
+	const hubConfig: HubConfig = {
+		apiUrl: 'https://hub.example',
+		projectApiKey: 'ck_dev_test_key',
+		signingSecret: 'signing-secret',
+	};
+
+	const gmailPlugin = {
+		id: 'gmail',
+		options: { authType: 'oauth_2' },
+	} as unknown as CorsairPlugin;
+
+	class UnauthorizedError extends Error {
+		status = 401;
+	}
+
+	const refreshRevoked = () =>
+		new AuthMissingError('gmail', 'oauth_2', 'Refresh token revoked', {
+			connectUrl: null,
+			tenantId: 'tenant-1',
+			reason: 'revoked',
+		});
+
+	type Ctx = Record<string, unknown>;
+
+	function createBoundEndpoint(opts: {
+		withHooks: boolean;
+		connectLinks?: boolean;
+		endpoint: (ctx: Ctx) => Promise<unknown>;
+	}) {
+		const hooks = opts.withHooks
+			? {
+					getProfile: {
+						before: async (ctx: unknown, args: unknown) => ({ ctx, args }),
+					},
+				}
+			: undefined;
+		const tree: Record<string, unknown> = {};
+		bindEndpointsRecursively({
+			endpoints: {
+				getProfile: async (ctx: Ctx, _args: unknown) => opts.endpoint(ctx),
+			},
+			hooks,
+			ctx: {},
+			tree,
+			pluginId: 'gmail',
+			errorHandlers: {},
+			currentPath: [],
+			keyBuilder: async (ctx: Ctx) => {
+				ctx._refreshAuth = async () => {
+					throw refreshRevoked();
+				};
+				return 'stale-token';
+			},
+			hubConfig,
+			plugin: gmailPlugin,
+			kek,
+			allPlugins: [gmailPlugin],
+			database: {} as never,
+			tenantId: 'tenant-1',
+			connectLinks: opts.connectLinks,
+			// Core only refreshes and retries a 401 on reads.
+			endpointMeta: { getProfile: { riskLevel: 'read' } },
+		});
+		return tree.getProfile as (args?: unknown) => Promise<unknown>;
+	}
+
+	const unverifiedReports = () =>
+		reportStatus.mock.calls.filter(
+			([input]) => (input as { verified?: boolean }).verified === false,
+		).length;
+
+	beforeEach(() => {
+		hubSession.mockClear();
+		reportStatus.mockClear();
+	});
+
+	const cases = {
+		// Core sees the 401, refreshes, and the refresh fails.
+		"core's 401 retry": async (_ctx: Ctx) => {
+			throw new UnauthorizedError('401');
+		},
+		// The endpoint refreshes on its own and lets the failure propagate.
+		'the endpoint calling ctx._refreshAuth': async (ctx: Ctx) => {
+			const refresh = ctx._refreshAuth as () => Promise<string>;
+			return refresh();
+		},
+	};
+
+	describe.each([
+		['without hooks', false],
+		['with hooks', true],
+	])('%s', (_label, withHooks) => {
+		describe.each(Object.entries(cases))('%s', (_case, endpoint) => {
+			it('mints one connect link and reports unverified once', async () => {
+				const boundFn = createBoundEndpoint({ withHooks, endpoint });
+
+				const err = await boundFn().catch((e: unknown) => e);
+				expect(err).toBeInstanceOf(AuthMissingError);
+				expect(err).toMatchObject({
+					pluginId: 'gmail',
+					connectUrl: mockHubConnectSession.connectUrl,
+					reason: 'revoked',
+				});
+				expect(hubSession).toHaveBeenCalledTimes(1);
+				expect(unverifiedReports()).toBe(1);
+			});
+
+			it('mints nothing and reports unverified once when connect links are off', async () => {
+				const boundFn = createBoundEndpoint({
+					withHooks,
+					connectLinks: false,
+					endpoint,
+				});
+
+				const err = await boundFn().catch((e: unknown) => e);
+				expect(err).toBeInstanceOf(AuthMissingError);
+				expect(err).toMatchObject({
+					pluginId: 'gmail',
+					connectUrl: null,
+					reason: 'revoked',
+				});
+				expect(hubSession).not.toHaveBeenCalled();
+				expect(unverifiedReports()).toBe(1);
+			});
+		});
+	});
+});
