@@ -22,20 +22,6 @@ function Hit({ op, q }: { op: string; q: string }) {
 	);
 }
 
-function Arrow() {
-	return (
-		<svg
-			className="bpa-arrow"
-			width="14"
-			height="10"
-			viewBox="0 0 14 10"
-			aria-hidden
-		>
-			<path d="M0 5 H12 M8.5 1.5 L12.5 5 L8.5 8.5" />
-		</svg>
-	);
-}
-
 /**
  * Sheet A-301: a schedule of apps, each with its real operation count and a
  * few of its operations, and a field that searches the schedule by app or
@@ -190,10 +176,7 @@ export function AppsSheet() {
 							<td colSpan={4}>
 								<Link href="/integrations" className="bpa-more">
 									<span>+ 1,000 more apps</span>
-									<span className="bpa-more-go">
-										See every app
-										<Arrow />
-									</span>
+									<span className="bpa-more-go">See every app</span>
 								</Link>
 							</td>
 						</tr>

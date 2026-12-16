@@ -84,6 +84,7 @@ export function BpHeader() {
 					)}
 				</nav>
 				<div className="bph-actions">
+					<span className="bph-rule" aria-hidden />
 					<ThemeToggle />
 					<a className="bph-signin" href={hubMeSignInUrl()}>
 						Sign in

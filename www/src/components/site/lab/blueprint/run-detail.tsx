@@ -2,19 +2,35 @@
 
 import { useEffect, useRef, useState } from 'react';
 
+import { integrationIconUrl } from '@/lib/integrations-catalog';
+
 import { RevisionCloud } from './revision-cloud';
 
 const STEPS = [
 	{
 		app: 'stripe',
+		name: 'Stripe',
 		op: 'invoices.list',
 		said: '3 unpaid, past due',
 		ask: false,
 	},
-	{ app: 'gmail', op: 'messages.send', said: '3 reminders sent', ask: false },
-	{ app: 'slack', op: 'messages.post', said: 'Posted to #finance', ask: false },
+	{
+		app: 'gmail',
+		name: 'Gmail',
+		op: 'messages.send',
+		said: '3 reminders sent',
+		ask: false,
+	},
+	{
+		app: 'slack',
+		name: 'Slack',
+		op: 'messages.post',
+		said: 'Posted to #finance',
+		ask: false,
+	},
 	{
 		app: 'stripe',
+		name: 'Stripe',
 		op: 'refunds.create',
 		said: '$1,200 to Acme Ltd',
 		ask: true,
@@ -58,6 +74,11 @@ export function RunDetail() {
 
 	return (
 		<div ref={ref} className="bp-detail" aria-label="A request through Corsair">
+			<p className="bp-detail-title">
+				<span className="bp-callout-dot">1</span>
+				<span>Detail · one request</span>
+				<span className="bp-detail-scale">Scale 1 : 1 request</span>
+			</p>
 			<p className="bp-detail-ask">
 				<span>Asked in Claude</span>
 				Chase the unpaid invoices in Stripe and tell #finance.
@@ -66,9 +87,18 @@ export function RunDetail() {
 				{STEPS.map((s, i) => {
 					const row = (
 						<>
-							<code>
-								<span>{s.app}</span>.{s.op}
-							</code>
+							<span className="bp-detail-tag" aria-hidden>
+								<img
+									src={integrationIconUrl(s.app)}
+									alt=""
+									width={16}
+									height={16}
+								/>
+							</span>
+							<span className="bp-detail-op">
+								<span className="bp-detail-app">{s.name}</span>
+								<code>{s.op}</code>
+							</span>
 							<span className="bp-detail-said">{s.said}</span>
 							{s.ask && !approved ? (
 								<button type="button" onClick={() => setApproved(true)}>
@@ -93,6 +123,11 @@ export function RunDetail() {
 				})}
 			</ol>
 			<p className="bp-detail-foot">
+				<span className="bp-detail-count">
+					{approved
+						? '4 ran'
+						: `${Math.min(shown, 3)} ran · ${shown > 3 ? 1 : 0} waits for you`}
+				</span>
 				{approved
 					? 'Refund sent. Corsair held the Stripe key; Claude never saw it.'
 					: 'Reads and writes run on their own. A refund can’t be undone, so it waits.'}

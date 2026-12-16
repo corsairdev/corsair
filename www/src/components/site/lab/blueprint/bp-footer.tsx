@@ -111,7 +111,49 @@ export function BpFooter() {
 					</span>
 				</div>
 			</div>
+			<LetteringDrawing />
 		</footer>
+	);
+}
+
+/**
+ * The wordmark as a drawing of lettering: outline letters set on labelled
+ * construction lines, cropped by the edge of the page. Only the dot is inked,
+ * in rust, as it is in the logo.
+ */
+function LetteringDrawing() {
+	// Michroma metrics at 200 units: cap height ≈ 146, x-height ≈ 116.
+	const base = 250;
+	const cap = base - 146;
+	const x = base - 116;
+	return (
+		<div className="bpf-letters" aria-hidden>
+			<svg viewBox="0 84 1240 150" preserveAspectRatio="xMinYMin meet">
+				<g className="bpf-guides">
+					<line x1="0" x2="1240" y1={cap} y2={cap} />
+					<line x1="0" x2="1240" y1={x} y2={x} />
+					<line x1="0" x2="1240" y1={base} y2={base} />
+					<text x="1236" y={cap - 8} textAnchor="end">
+						CAP HEIGHT
+					</text>
+					<text x="1236" y={x - 8} textAnchor="end">
+						X-HEIGHT
+					</text>
+					<text x="1236" y={base - 8} textAnchor="end">
+						BASELINE
+					</text>
+				</g>
+				<text
+					className="bpf-word"
+					x="0"
+					y={base}
+					textLength="1100"
+					lengthAdjust="spacingAndGlyphs"
+				>
+					corsair<tspan className="bpf-dot">.</tspan>dev
+				</text>
+			</svg>
+		</div>
 	);
 }
 

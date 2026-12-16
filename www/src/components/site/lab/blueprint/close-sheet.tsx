@@ -84,15 +84,6 @@ export function CloseSheet() {
 											<code>{s.n}</code>
 											<span className="bpc-index-title">{s.title}</span>
 											<span className="bpc-leader" aria-hidden />
-											<svg
-												className="bpc-index-arrow"
-												width="10"
-												height="14"
-												viewBox="0 0 10 14"
-												aria-hidden
-											>
-												<path d="M5 14 V2 M1.5 5.5 L5 1.5 L8.5 5.5" />
-											</svg>
 										</a>
 									</li>
 								))}

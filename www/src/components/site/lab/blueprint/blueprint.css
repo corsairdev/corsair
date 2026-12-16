@@ -277,21 +277,31 @@
 	cursor: pointer;
 }
 
-/* detail 1: the request */
+/* detail 1: the request, drawn as a detail with a double-line frame */
 .bp-detail {
 	padding: 16px 18px 14px;
 	border: var(--bp-line) solid var(--bp-ink);
+	outline: var(--bp-line) solid var(--bp-ink);
+	outline-offset: 4px;
 	background: var(--bp-paper);
 }
 .bp-detail-title {
 	display: flex;
 	align-items: center;
 	gap: 10px;
-	margin: 0 0 12px;
+	margin: 0 0 14px;
+	padding-bottom: 10px;
+	border-bottom: var(--bp-heavy) solid var(--bp-ink);
 	font-size: 10.5px;
 	font-weight: 600;
 	letter-spacing: 0.14em;
 	text-transform: uppercase;
+	color: var(--bp-ink);
+}
+.bp-detail-scale {
+	margin-left: auto;
+	font-weight: 500;
+	letter-spacing: 0.08em;
 	color: var(--bp-muted);
 }
 .bp-detail-ask {
@@ -331,23 +341,58 @@
 }
 .bp-detail-row {
 	display: grid;
-	grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) auto;
+	grid-template-columns: 28px minmax(0, 1.25fr) minmax(0, 1fr) auto;
 	align-items: center;
-	gap: 10px;
-	min-height: 40px;
+	gap: 12px;
+	min-height: 46px;
 	border-bottom: var(--bp-line) solid
 		color-mix(in srgb, var(--bp-joint) 70%, transparent);
 }
 .bp-detail-calls li:last-child .bp-detail-row {
 	border-bottom: 0;
 }
-.bp-detail-row code {
-	font-family: var(--font-code);
-	font-size: 12.5px;
-	white-space: nowrap;
+/* the app as a drafting symbol: its mark printed in ink inside a small tag */
+.bp-detail-tag {
+	display: grid;
+	place-items: center;
+	width: 28px;
+	height: 28px;
+	border: var(--bp-line) solid var(--bp-ink);
+	background-image: repeating-linear-gradient(
+		-45deg,
+		transparent 0 3px,
+		color-mix(in srgb, var(--bp-ink) 9%, transparent) 3px 4px
+	);
 }
-.bp-detail-row code span {
+.bp-detail-tag img {
+	width: 16px;
+	height: 16px;
+	object-fit: contain;
+	filter: grayscale(1) contrast(1.25) brightness(1.05);
+	mix-blend-mode: multiply;
+}
+.dark .bp-detail-tag img {
+	filter: grayscale(1) contrast(1.25) brightness(1.05) invert(1);
+	mix-blend-mode: screen;
+}
+.bp-detail-op {
+	display: grid;
+	min-width: 0;
+	line-height: 1.25;
+}
+.bp-detail-app {
+	font-size: 11px;
+	font-weight: 600;
+	letter-spacing: 0.06em;
+	text-transform: uppercase;
 	color: var(--bp-muted);
+}
+.bp-detail-op code {
+	overflow: hidden;
+	font-family: var(--font-code);
+	font-size: 13px;
+	white-space: nowrap;
+	text-overflow: ellipsis;
 }
 .bp-detail-said {
 	overflow: hidden;
@@ -376,12 +421,19 @@
 	color: var(--primary-foreground);
 }
 .bp-detail-foot {
+	display: grid;
+	gap: 4px;
 	margin: 0;
 	padding-top: 10px;
 	border-top: var(--bp-line) solid var(--bp-joint);
 	font-size: 12.5px;
 	line-height: 1.45;
 	color: var(--bp-muted);
+}
+.bp-detail-count {
+	font-family: var(--font-code);
+	font-size: 11.5px;
+	color: var(--bp-ink);
 }
 
 /* the elevation: printed into the paper, the full width of the sheet */
@@ -454,7 +506,7 @@
 		justify-content: center;
 	}
 	.bp-detail-row {
-		grid-template-columns: minmax(0, 1fr) auto;
+		grid-template-columns: 28px minmax(0, 1fr) auto;
 	}
 	.bp-detail-said {
 		display: none;
