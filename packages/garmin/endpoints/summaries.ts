@@ -282,6 +282,8 @@ export function garminStoreUrl(
 }
 
 /** The core-provided token refresh for a 401, when the account has one. */
+// `unknown` because core's refresh hook is untyped on the context: the caller
+// checks that the result is a non-empty string before using it.
 function refresherOf(ctx: object): (() => Promise<unknown>) | undefined {
 	if (!('_refreshAuth' in ctx)) return undefined;
 	const refresh = ctx._refreshAuth;
@@ -303,6 +305,28 @@ function storeReason(body: unknown, token: string): string | undefined {
 	if (!raw) return undefined;
 	const text = token.length >= 4 ? raw.split(token).join('[REDACTED]') : raw;
 	return text.trim().slice(0, 300) || undefined;
+}
+
+/** A token refresh, held to the same limit as one store read. */
+async function withinStoreLimit<T>(
+	work: Promise<T>,
+	id: string,
+	host: string,
+): Promise<T> {
+	const signal = AbortSignal.timeout(STORE_TIMEOUT_MS);
+	let onAbort: (() => void) | undefined;
+	const late = new Promise<never>((_, reject) => {
+		onAbort = () =>
+			reject(
+				new Error(`garmin ${id}: Corsair Hub (${host}) did not answer in time`),
+			);
+		signal.addEventListener('abort', onAbort, { once: true });
+	});
+	try {
+		return await Promise.race([work, late]);
+	} finally {
+		if (onAbort) signal.removeEventListener('abort', onAbort);
+	}
 }
 
 /** The message for a store answer that isn't a 2xx. */
@@ -401,10 +425,11 @@ async function readStore(
 		if (response.status === 401) {
 			if (refreshes === 0 && refresh) {
 				refreshes += 1;
-				let fresh = await refresh();
+				let fresh = await withinStoreLimit(refresh(), id, host);
 				// A refresh that joined another call's lookup can hand back the
 				// token Hub just refused; that lookup has settled, so ask once more.
-				if (fresh === token) fresh = await refresh();
+				if (fresh === token)
+					fresh = await withinStoreLimit(refresh(), id, host);
 				if (typeof fresh === 'string' && fresh && fresh !== token) {
 					token = fresh;
 					continue;
@@ -422,7 +447,11 @@ async function readStore(
 			);
 		}
 
-		const reason = storeReason(body, token);
+		// Only a 400 carries Hub's own reason (a bad type or date the caller
+		// sent); other refusals use fixed text so nothing from a store answer,
+		// such as a Garmin user's data, can reach the error.
+		const reason =
+			response.status === 400 ? storeReason(body, token) : undefined;
 		const retryAfter = retryAfterHeaderMs(response.headers.get('retry-after'));
 		const error = new ApiError(
 			{ method: 'GET', url: path, query },

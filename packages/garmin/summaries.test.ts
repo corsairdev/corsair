@@ -18,6 +18,9 @@ import type {
 } from './index';
 import { garmin } from './index';
 
+// Casts through `unknown` below are test doubles: a fake setTimeout that runs
+// at once, and contexts holding only the fields a call touches.
+
 const TOKEN = 'garmin-access-token-fixture';
 
 // jest-setup.ts spies on fetch before each test; restoring here gives each
@@ -45,6 +48,8 @@ function context(
 		db: {},
 		$getAccountId: async () => '',
 		...(options.refresh ? { _refreshAuth: options.refresh } : {}),
+		// `as unknown as`: a test double holds only the context fields these
+		// reads touch, not the whole plugin context core builds.
 	} as unknown as GarminContext;
 }
 
@@ -341,8 +346,10 @@ describe('errors from Hub', () => {
 		expect(error).toBeInstanceOf(ApiError);
 		expect((error as ApiError).status).toBe(502);
 		expect((error as Error).message).toMatch(
-			/could not reach Garmin to confirm this sign-in; try again in a minute: Garmin unreachable/,
+			/could not reach Garmin to confirm this sign-in; try again in a minute$/,
 		);
+		// Only a 400 passes Hub's reason on; other refusals use fixed text.
+		expect((error as Error).message).not.toMatch(/Garmin unreachable/);
 		expect(globalThis.fetch).toHaveBeenCalledTimes(4);
 	});
 
