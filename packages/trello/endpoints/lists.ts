@@ -2,6 +2,14 @@ import { logEventFromContext } from 'corsair/core';
 import { makeTrelloRequest } from '../client';
 import type { TrelloEndpoints } from '../index';
 import type { TrelloEndpointOutputs } from './types';
+import {
+	TrelloEndpointInputSchemas,
+	TrelloEndpointOutputSchemas,
+} from './types';
+
+/** True when a Trello `fields` value returns whole records, so storing them replaces nothing with less. */
+const returnsAllFields = (fields: string | undefined) =>
+	fields === undefined || fields === 'all';
 
 export const get: TrelloEndpoints['listsGet'] = async (ctx, input) => {
 	const result = await makeTrelloRequest<TrelloEndpointOutputs['listsGet']>(
@@ -27,17 +35,25 @@ export const get: TrelloEndpoints['listsGet'] = async (ctx, input) => {
 	return result;
 };
 
-export const list: TrelloEndpoints['listsList'] = async (ctx, input) => {
-	const result = await makeTrelloRequest<TrelloEndpointOutputs['listsList']>(
+export const list: TrelloEndpoints['listsList'] = async (ctx, rawInput) => {
+	const input = TrelloEndpointInputSchemas.listsList.parse(rawInput);
+	const response = await makeTrelloRequest<TrelloEndpointOutputs['listsList']>(
 		`boards/${input.boardId}/lists`,
 		ctx.key,
 		{
 			method: 'GET',
-			query: { filter: input.filter },
+			query: {
+				filter: input.filter,
+				fields: input.fields,
+			},
 		},
 	);
 
-	if (result && ctx.db.lists) {
+	const result = TrelloEndpointOutputSchemas.listsList.parse(response);
+
+	// A projected list lacks the fields that weren't asked for, and an upsert
+	// replaces the stored record, so only whole lists are stored.
+	if (result && ctx.db.lists && returnsAllFields(input.fields)) {
 		try {
 			for (const trelloList of result) {
 				if (trelloList.id) {

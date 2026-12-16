@@ -7,6 +7,7 @@ import type {
 	BoardsUpdateResponse,
 	CardsCreateResponse,
 	CardsGetResponse,
+	CardsListOnBoardResponse,
 	CardsListResponse,
 	CardsUpdateResponse,
 	ChecklistsCreateResponse,
@@ -259,6 +260,18 @@ describeLive('Trello API Type Tests', () => {
 			);
 
 			TrelloEndpointOutputSchemas.cardsList.parse(response);
+		});
+
+		it('cardsListOnBoard returns correct type', async () => {
+			const response = await makeTrelloRequest<CardsListOnBoardResponse>(
+				`boards/${boardId}/cards`,
+				credentials,
+				{ method: 'GET', query: { filter: 'open', limit: 50 } },
+			);
+
+			const parsed =
+				TrelloEndpointOutputSchemas.cardsListOnBoard.parse(response);
+			expect(parsed.every((c) => c.idBoard === boardId)).toBe(true);
 		});
 
 		it('cardsGet returns correct type', async () => {

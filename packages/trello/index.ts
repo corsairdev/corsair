@@ -106,6 +106,7 @@ export type TrelloEndpoints = {
 	listsArchive: TrelloEndpoint<'listsArchive'>;
 	cardsGet: TrelloEndpoint<'cardsGet'>;
 	cardsList: TrelloEndpoint<'cardsList'>;
+	cardsListOnBoard: TrelloEndpoint<'cardsListOnBoard'>;
 	cardsCreate: TrelloEndpoint<'cardsCreate'>;
 	cardsUpdate: TrelloEndpoint<'cardsUpdate'>;
 	cardsDelete: TrelloEndpoint<'cardsDelete'>;
@@ -160,6 +161,7 @@ const trelloEndpointsNested = {
 	cards: {
 		get: Cards.get,
 		list: Cards.list,
+		listOnBoard: Cards.listOnBoard,
 		create: Cards.create,
 		update: Cards.update,
 		delete: Cards.del,
@@ -247,6 +249,10 @@ export const trelloEndpointSchemas = {
 	'cards.list': {
 		input: TrelloEndpointInputSchemas.cardsList,
 		output: TrelloEndpointOutputSchemas.cardsList,
+	},
+	'cards.listOnBoard': {
+		input: TrelloEndpointInputSchemas.cardsListOnBoard,
+		output: TrelloEndpointOutputSchemas.cardsListOnBoard,
 	},
 	'cards.create': {
 		input: TrelloEndpointInputSchemas.cardsCreate,
@@ -349,7 +355,11 @@ const trelloEndpointMeta = {
 		description: 'Delete a board',
 	},
 	'lists.get': { riskLevel: 'read', description: 'Get a list by ID' },
-	'lists.list': { riskLevel: 'read', description: 'List all lists on a board' },
+	'lists.list': {
+		riskLevel: 'read',
+		description:
+			"List a board's lists (its columns) by board id. Use it to find a list id before creating or moving a card. For the cards themselves, use cards.listOnBoard or cards.list.",
+	},
 	'lists.create': {
 		riskLevel: 'write',
 		description: 'Create a new list on a board',
@@ -360,7 +370,16 @@ const trelloEndpointMeta = {
 		description: 'Archive (close) a list',
 	},
 	'cards.get': { riskLevel: 'read', description: 'Get a card by ID' },
-	'cards.list': { riskLevel: 'read', description: 'List cards in a list' },
+	'cards.list': {
+		riskLevel: 'read',
+		description:
+			'List the cards in one list by list id. For every card on a board, use cards.listOnBoard.',
+	},
+	'cards.listOnBoard': {
+		riskLevel: 'read',
+		description:
+			"List the cards on a whole board by board id, across all its lists (each card's idList says which list). Defaults to visible cards; up to 1000 per call, page with before/since.",
+	},
 	'cards.create': { riskLevel: 'write', description: 'Create a new card' },
 	'cards.update': { riskLevel: 'write', description: 'Update a card' },
 	'cards.delete': {
@@ -568,6 +587,8 @@ export type {
 	CardsGetInput,
 	CardsGetResponse,
 	CardsListInput,
+	CardsListOnBoardInput,
+	CardsListOnBoardResponse,
 	CardsListResponse,
 	CardsMoveInput,
 	CardsMoveResponse,
