@@ -165,16 +165,8 @@ export const HIGHLEVEL_AGENCY_ONLY_SCOPES: readonly string[] = [
  * HighLevel refuses a scope that isn't enabled on the app, so the app must
  * enable all of these.
  */
-/**
- * Scopes HighLevel marks Sensitive. Corsair's managed app doesn't hold them, so
- * the managed list leaves them out; your own app (`oauth_2`) still asks for them.
- */
-export const HIGHLEVEL_SENSITIVE_SCOPES: readonly string[] = ['users.write'];
-
 export const HIGHLEVEL_SUB_ACCOUNT_SCOPES: readonly string[] = scopes.filter(
-	(scope) =>
-		!HIGHLEVEL_AGENCY_ONLY_SCOPES.includes(scope) &&
-		!HIGHLEVEL_SENSITIVE_SCOPES.includes(scope),
+	(scope) => !HIGHLEVEL_AGENCY_ONLY_SCOPES.includes(scope),
 );
 
 export type HighLevelPluginOptions = HighLevelAuthOptions & {
