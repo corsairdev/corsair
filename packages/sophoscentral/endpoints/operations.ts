@@ -62,6 +62,8 @@ export function createSophosCentralOperation<
 		const pathParameters: Record<string, string> = {};
 		const query: Record<string, unknown> = {};
 		const body: Record<string, unknown> = {};
+		// `unknown` because the whole-body field is a provider map (policy settings by setting key) whose
+		// value types vary per key; the input schema has already validated it.
 		let wholeBody: unknown;
 		for (const field of fields) {
 			const value = parsed.data[field.name];
@@ -88,10 +90,13 @@ export function createSophosCentralOperation<
 		}
 		if (id === 'endpointGroups.update' && Object.keys(body).length === 0)
 			throw new Error('Set a new endpoint group name or description');
+		const sent = operation.bodyField ? wholeBody : body;
 		if (
 			operation.method === 'PATCH' &&
-			!operation.bodyField &&
-			Object.keys(body).length === 0
+			(sent === undefined ||
+				(typeof sent === 'object' &&
+					sent !== null &&
+					Object.keys(sent).length === 0))
 		)
 			throw new Error(
 				`Set at least one field to change for SophosCentral ${id}`,
@@ -106,12 +111,7 @@ export function createSophosCentralOperation<
 				path: operation.path,
 				pathParameters,
 				query,
-				body:
-					operation.request !== 'json'
-						? undefined
-						: operation.bodyField
-							? wholeBody
-							: body,
+				body: operation.request === 'json' ? sent : undefined,
 			},
 			invalidateSophosCentralToken,
 		);

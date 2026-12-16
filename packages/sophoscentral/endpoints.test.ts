@@ -409,3 +409,91 @@ it('returns the actions an alert allows', async () => {
 		}),
 	).toEqual(alert);
 });
+
+it('enforces the documented bulk limits and rejects an empty settings update', async () => {
+	const fetcher = jest.spyOn(globalThis, 'fetch');
+	const ids = (count: number) =>
+		Array.from(
+			{ length: count },
+			(_, i) => `00000000-0000-4000-8000-${String(i).padStart(12, '0')}`,
+		);
+	await expect(
+		createSophosCentralOperation('endpoints.updateIsolationMany')(ctx, {
+			ids: ids(501),
+			enabled: true,
+		}),
+	).rejects.toThrow('Invalid input');
+	await expect(
+		createSophosCentralOperation('endpointGroups.removeEndpoints')(ctx, {
+			groupId: tenantId,
+			ids: ids(51),
+		}),
+	).rejects.toThrow('Invalid input');
+	await expect(
+		createSophosCentralOperation('intrusionPreventionExclusions.create')(ctx, {
+			direction: 'inbound',
+			localPorts: [1433, 1434],
+		}),
+	).rejects.toThrow('Invalid input');
+	await expect(
+		createSophosCentralOperation('policies.updateSettings')(ctx, {
+			policyId: tenantId,
+			settings: {},
+		}),
+	).rejects.toThrow('Set at least one field to change');
+	expect(fetcher).not.toHaveBeenCalled();
+	fetcher.mockResolvedValueOnce(
+		Response.json({ items: [], pages: { size: 0, maxSize: 50 } }),
+	);
+	await createSophosCentralOperation('endpointGroups.removeEndpoints')(ctx, {
+		groupId: tenantId,
+		ids: ids(50),
+	});
+	expect(String(fetcher.mock.calls[0]?.[0])).toContain(
+		`ids=${encodeURIComponent(ids(50).join(','))}`,
+	);
+});
+
+it('clears a scheduled disable time with null', async () => {
+	const fetcher = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(
+			Response.json({ id: tenantId, name: 'SQL servers' }),
+		);
+	await createSophosCentralOperation('policies.update')(ctx, {
+		policyId: tenantId,
+		disableAt: null,
+	});
+	expect(JSON.parse(String(fetcher.mock.calls[0]?.[1]?.body))).toEqual({
+		disableAt: null,
+	});
+});
+
+it('keeps the extra details Sophos gives for each setting property', async () => {
+	const metadata = {
+		version: '2026-12-01',
+		schemas: {
+			scanningExclusion: {
+				type: 'object',
+				description: 'Scanning exclusion',
+				properties: {
+					type: {
+						type: 'string',
+						description: 'Exclusion type.',
+						enum: ['path', 'process'],
+					},
+				},
+				required: ['type'],
+			},
+		},
+		items: [],
+	};
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(Response.json(metadata));
+	expect(
+		await createSophosCentralOperation('policies.getSettingsMetadata')(ctx, {
+			policyType: 'server-threat-protection',
+		}),
+	).toEqual(metadata);
+});

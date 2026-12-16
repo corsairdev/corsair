@@ -353,7 +353,7 @@ export type SophosCentralOperationInputs = {
 		/** Whether the policy is turned on. */
 		enabled?: boolean;
 		/** When the policy should be turned off. Set to null to remove the scheduled disable time. */
-		disableAt?: string;
+		disableAt?: string | null;
 		/** Endpoints and endpoint groups for device policies, or users and user groups for user policies, by ID. */
 		appliesTo?: {
 			endpoints?: Array<string>;
@@ -733,7 +733,7 @@ export type SophosCentralOperationInputs = {
 		/** Default value of scan mode is "onDemandAndOnAccess" for exclusions of type path, posixPath and virtualPath, "onAccess" for process, web, pua, amsi. Behavioral and Detected Exploits (exploitMitigation) type exclusions do not support a scan mode. */
 		scanMode?: 'onDemand' | 'onAccess' | 'onDemandAndOnAccess';
 		/** Comment indicating why the exclusion was created. */
-		comment?: string;
+		comment?: string | null;
 	};
 	'scanningExclusions.delete': {
 		/** Exclusion ID. */
@@ -767,15 +767,15 @@ export type SophosCentralOperationInputs = {
 		/** Exclusion ID. */
 		exclusionId: string;
 		/** Local protected ports. */
-		localPorts?: Array<number>;
+		localPorts?: Array<number> | null;
 		/** Remote protected ports. */
-		remotePorts?: Array<number>;
+		remotePorts?: Array<number> | null;
 		/** Direction property of the intrusion prevention exclusion. */
 		direction?: 'inbound' | 'outbound' | 'both';
 		/** Array of remote addresses for the intrusion prevention exclusion. */
-		remoteAddresses?: Array<string>;
+		remoteAddresses?: Array<string> | null;
 		/** Comment given to the exclusion at the time of creation. */
-		comment?: string;
+		comment?: string | null;
 	};
 	'intrusionPreventionExclusions.delete': {
 		/** Exclusion ID. */
@@ -809,15 +809,15 @@ export type SophosCentralOperationInputs = {
 		/** Exclusion ID. */
 		exclusionId: string;
 		/** Local protected ports. */
-		localPorts?: Array<number>;
+		localPorts?: Array<number> | null;
 		/** Remote protected ports. */
-		remotePorts?: Array<number>;
+		remotePorts?: Array<number> | null;
 		/** IP traffic direction. */
 		direction?: 'inbound' | 'outbound' | 'both';
 		/** Remote addresses to exempt from isolation restrictions. */
-		remoteAddresses?: Array<string>;
+		remoteAddresses?: Array<string> | null;
 		/** Comment given to the exclusion at the time of creation. */
-		comment?: string;
+		comment?: string | null;
 	};
 	'isolationExclusions.delete': {
 		/** Exclusion ID. */
@@ -1639,6 +1639,7 @@ type SophosCentralProviderOutputs = {
 						type?: string | null;
 						/** Object schema property description. */
 						description?: string | null;
+						[key: string]: SophosCentralJsonValue | undefined;
 					}
 				> | null;
 				/** List of required property names. */

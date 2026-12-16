@@ -83,16 +83,24 @@ function compile(node: SophosCentralOpenApiSchema, input: boolean): z.ZodType {
 					];
 				}),
 			);
-			// Output schemas project reviewed fields. Newly added provider fields cannot carry secrets through.
-			schema = input ? z.strictObject(shape) : z.object(shape);
+			// Output schemas project reviewed fields. Newly added provider fields cannot carry secrets through,
+			// except where the spec declares the object open (`additionalProperties: true`), such as the
+			// free-form property descriptions in policy setting metadata.
+			schema = input
+				? z.strictObject(shape)
+				: extra === true
+					? z.looseObject(shape)
+					: z.object(shape);
 			break;
 		}
 		case 'array': {
 			const items = z.array(compile(record(node.items), input));
-			schema =
-				input && typeof node.minItems === 'number'
-					? items.min(node.minItems)
-					: items;
+			let bounded = items;
+			if (input && typeof node.minItems === 'number')
+				bounded = bounded.min(node.minItems);
+			if (input && typeof node.maxItems === 'number')
+				bounded = bounded.max(node.maxItems);
+			schema = bounded;
 			break;
 		}
 		case 'string': {
