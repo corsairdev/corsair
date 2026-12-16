@@ -787,3 +787,210 @@
 		transition: none;
 	}
 }
+
+/* ---------------------------------------------------------------------------
+   Gloss pass: sharp, lit blocks instead of a grainy matte field. */
+.dark-hero-grain {
+	display: none;
+}
+.dark-hero {
+	background: radial-gradient(
+		60% 70% at 74% 34%,
+		#24262d 0%,
+		#15161a 46%,
+		#0e0f11 78%
+	);
+}
+.dark-hero-plane {
+	filter: none;
+}
+/* a dark glass block: lit edge on top-left, a sheen across the face */
+.hg-face {
+	border-radius: 3px;
+	background: var(
+		--tile,
+		linear-gradient(145deg, #3a3c44 0%, #22242a 48%, #15161a 100%)
+	);
+	box-shadow:
+		inset 1px 1px 0 rgb(255 255 255 / 0.14),
+		inset -1px -1px 0 rgb(0 0 0 / 0.45),
+		-1px 1px 0 #08090a,
+		-2px 2px 0 #08090a,
+		-3px 3px 0 #08090a,
+		-4px 4px 0 #08090a;
+}
+.hg-tile[data-accent] .hg-face {
+	opacity: 1;
+	background:
+		linear-gradient(145deg, rgb(255 255 255 / 0.28) 0%, transparent 46%),
+		var(--tile);
+}
+.hg-face::before {
+	content: "";
+	position: absolute;
+	inset: 0;
+	border-radius: inherit;
+	background: linear-gradient(
+		125deg,
+		rgb(255 255 255 / 0.16) 0%,
+		rgb(255 255 255 / 0.04) 32%,
+		transparent 52%
+	);
+	pointer-events: none;
+}
+/* the wave is now light running over glass */
+@keyframes dark-hero-wave {
+	0%,
+	30%,
+	100% {
+		opacity: 0;
+	}
+	12% {
+		opacity: 0.18;
+	}
+}
+.hg-face::after {
+	border-radius: inherit;
+	background: linear-gradient(135deg, #ffffff 0%, rgb(255 255 255 / 0.2) 60%);
+}
+/* the app side: glossy white, rounded like an app icon */
+.hg-app {
+	border-radius: 5px;
+	background: linear-gradient(160deg, #ffffff 0%, #f1efea 55%, #e2dfd8 100%);
+}
+.hg-app::before {
+	content: "";
+	position: absolute;
+	inset: 0;
+	border-radius: inherit;
+	background: linear-gradient(
+		160deg,
+		rgb(255 255 255 / 0.9) 0%,
+		rgb(255 255 255 / 0) 45%
+	);
+	pointer-events: none;
+}
+.hg-app img {
+	position: relative;
+}
+/* a band of light that sweeps the plane now and then */
+.dark-hero-grid::after {
+	content: "";
+	position: absolute;
+	inset: -20%;
+	background: linear-gradient(
+		115deg,
+		transparent 42%,
+		rgb(255 255 255 / 0.09) 50%,
+		transparent 58%
+	);
+	mix-blend-mode: screen;
+	transform: translateX(-60%);
+	animation: dark-hero-sheen 9s var(--ease-cantilever) 2s infinite;
+	pointer-events: none;
+}
+@keyframes dark-hero-sheen {
+	0% {
+		transform: translateX(-60%);
+	}
+	45%,
+	100% {
+		transform: translateX(60%);
+	}
+}
+.dark-hero-grid {
+	position: relative;
+}
+@media (prefers-reduced-motion: reduce) {
+	.dark-hero-grid::after {
+		animation: none;
+		display: none;
+	}
+}
+
+/* Below the hero, app icons sit on the dark ground: no white tile behind
+   them. Logos drawn in black are inverted so they still read. */
+.home-dark .app-logo {
+	background: transparent;
+	border: 0;
+	box-shadow: none;
+}
+.home-dark
+	.app-logo
+	img:is(
+		[src*="/github"],
+		[src*="/notion"],
+		[src*="/linear"],
+		[src*="openai.com"],
+		[src*="cursor.com"],
+		[src*="chatgpt"],
+		[src*="/x."],
+		[src*="vercel"]
+	) {
+	filter: invert(1) brightness(1.1);
+}
+.home-dark .mx-figure {
+	font-family: var(--font-body);
+	font-weight: 650;
+	letter-spacing: -0.02em;
+	text-transform: none;
+	color: #f2eee3;
+}
+
+/* under the pointer: blocks rise a step and catch the light */
+.hg-tile[data-near]:not([data-on]) {
+	transform: translateZ(14px);
+}
+.hg-tile[data-near] .hg-face {
+	filter: brightness(1.45);
+	transition:
+		transform 520ms var(--ease-cantilever),
+		filter 220ms ease;
+}
+.hg-face {
+	transition:
+		transform 520ms var(--ease-cantilever),
+		filter 600ms ease;
+}
+
+/* ---------------------------------------------------------------------------
+   The top bar on the dark landing: the body face with real weight, sentence
+   case, a glass Sign in. */
+.home-dark .topnav {
+	gap: 6px;
+}
+.home-dark .topnav a {
+	font-family: var(--font-body);
+	font-size: 14.5px;
+	font-weight: 500;
+	letter-spacing: -0.005em;
+	text-transform: none;
+	color: rgb(236 233 226 / 0.72);
+	padding: 8px 12px;
+	border-radius: 8px;
+	transition:
+		color 120ms ease,
+		background-color 120ms ease;
+}
+.home-dark .topnav a:hover {
+	color: #f2eee3;
+	background: rgb(255 255 255 / 0.06);
+}
+.home-dark .topbar .signin {
+	height: 36px;
+	padding: 0 16px;
+	border-radius: 9px;
+	border: 1px solid rgb(255 255 255 / 0.14);
+	background: linear-gradient(180deg, rgb(255 255 255 / 0.1), rgb(255 255 255 / 0.03));
+	box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.12);
+	font-family: var(--font-body);
+	font-size: 14px;
+	font-weight: 600;
+	color: #f2eee3;
+	text-transform: none;
+	letter-spacing: 0;
+}
+.home-dark .topbar .signin:hover {
+	border-color: rgb(255 255 255 / 0.28);
+	background: linear-gradient(180deg, rgb(255 255 255 / 0.14), rgb(255 255 255 / 0.05));
+}

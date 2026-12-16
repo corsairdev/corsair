@@ -1,7 +1,7 @@
 'use client';
 
 import type * as React from 'react';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import { integrationIconUrl } from '@/lib/integrations-catalog';
 
@@ -53,6 +53,50 @@ function accentFor(r: number, c: number) {
  */
 export function HeroGrid() {
 	const [on, setOn] = useState<Set<number>>(() => new Set(AT_REST));
+	const gridRef = useRef<HTMLDivElement>(null);
+
+	// Blocks rise under the pointer, like the plane is reaching for it.
+	// Attributes are set on the elements directly, so React doesn't redraw 192
+	// tiles on every mouse move. Off for touch and for reduced motion.
+	useEffect(() => {
+		const grid = gridRef.current;
+		if (!grid) return;
+		const fine = window.matchMedia('(pointer: fine)').matches;
+		const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+		if (!fine || still) return;
+		const hero = grid.closest('.dark-hero');
+		const tiles = Array.from(grid.querySelectorAll<HTMLElement>('.hg-tile'));
+		let frame = 0;
+		let x = -1e4;
+		let y = -1e4;
+		const update = () => {
+			frame = 0;
+			for (const tile of tiles) {
+				const r = tile.getBoundingClientRect();
+				const dx = r.left + r.width / 2 - x;
+				const dy = r.top + r.height / 2 - y;
+				if (dx * dx + dy * dy < 85 * 85) tile.dataset.near = '';
+				else delete tile.dataset.near;
+			}
+		};
+		const move = (event: PointerEvent) => {
+			x = event.clientX;
+			y = event.clientY;
+			if (!frame) frame = window.requestAnimationFrame(update);
+		};
+		const leave = () => {
+			x = -1e4;
+			y = -1e4;
+			if (!frame) frame = window.requestAnimationFrame(update);
+		};
+		hero?.addEventListener('pointermove', move as EventListener);
+		hero?.addEventListener('pointerleave', leave);
+		return () => {
+			hero?.removeEventListener('pointermove', move as EventListener);
+			hero?.removeEventListener('pointerleave', leave);
+			if (frame) window.cancelAnimationFrame(frame);
+		};
+	}, []);
 
 	useEffect(() => {
 		if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -106,7 +150,6 @@ export function HeroGrid() {
 					<span className="hg-face" />
 					{app ? (
 						<span className="hg-app">
-							{/* biome-ignore lint/performance/noImgElement: tiny decorative icon inside a CSS 3D scene */}
 							<img src={integrationIconUrl(app)} alt="" loading="lazy" />
 						</span>
 					) : null}
@@ -117,7 +160,9 @@ export function HeroGrid() {
 
 	return (
 		<div className="dark-hero-plane">
-			<div className="dark-hero-grid">{tiles}</div>
+			<div ref={gridRef} className="dark-hero-grid">
+				{tiles}
+			</div>
 		</div>
 	);
 }

@@ -5,11 +5,12 @@ import '@/components/site/reading/reading.css';
 import './home-hero.css';
 import './home.css';
 
+import { AgentDemo } from '@/components/site/agent-demo';
 import { Mark } from '@/components/site/brand';
 import { SkillCard } from '@/components/site/catalog/skill-card';
 import { ClaimForm } from '@/components/site/claim-form';
 import { PlayOnView } from '@/components/site/flap';
-import { HeroBoard } from '@/components/site/hero-board';
+import '@/components/site/agent-demo.css';
 import { HomeDarkHero } from '@/components/site/home-dark-hero';
 import { HomeEngineering } from '@/components/site/home-engineering';
 import { HomeHow } from '@/components/site/home-how';
@@ -123,17 +124,43 @@ export default async function Home() {
 					<HomeDarkHero />
 
 					<section className="block" id="see-it-work">
-						<div className="wrap">
+						<div className="wrap ad-layout">
 							<header className="hs-head">
 								<h2>Watch an agent use it</h2>
 								<p>
-									One request, four calls through Corsair, and a pause for your
-									approval before anything is sent.
+									One request in Claude. Corsair finds what it needs, works
+									across your apps, and stops for you before anything changes.
 								</p>
+								<ul className="ad-points">
+									<li>
+										<i>1</i>
+										<div>
+											<b>It remembers</b>
+											<span>
+												Notes in your own repo: Priya prefers mornings.
+											</span>
+										</div>
+									</li>
+									<li>
+										<i>2</i>
+										<div>
+											<b>It asks first</b>
+											<span>
+												Writes wait for your approval, in the chat and in the
+												Hub bell.
+											</span>
+										</div>
+									</li>
+									<li>
+										<i>3</i>
+										<div>
+											<b>It works across apps</b>
+											<span>Calendar and Slack through one address.</span>
+										</div>
+									</li>
+								</ul>
 							</header>
-							<div className="demo-board">
-								<HeroBoard />
-							</div>
+							<AgentDemo />
 						</div>
 					</section>
 
