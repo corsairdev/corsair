@@ -209,7 +209,7 @@ describe('summaries.list', () => {
 			{ type: 'sleeps', startDate: '2026-12-10', endDate: '2026-12-01' },
 			/endDate: startDate must not be after endDate/,
 		],
-		[{ type: 'sleeps', userId: 'someone-else' }, /userId/],
+		[{ type: 'sleeps', userId: 'someone-else' }, /1 unknown field/],
 		[{}, /type/],
 	])('refuses %j before calling Hub', async (input, message) => {
 		await expect(
@@ -562,5 +562,160 @@ describe('plugin wiring', () => {
 				options: { authType: 'managed' },
 			} as unknown as GarminKeyBuilderContext),
 		).rejects.toBeInstanceOf(AuthMissingError);
+	});
+});
+
+describe('review follow-ups (CodeRabbit on #3877)', () => {
+	const sleep = () =>
+		jest.spyOn(globalThis, 'setTimeout').mockImplementation(((
+			done: () => void,
+		) => {
+			done();
+			return 0;
+		}) as unknown as typeof setTimeout);
+
+	function keyBuilderContext(
+		authType: GarminKeyBuilderContext['authType'],
+		operation: string,
+	) {
+		const keys = {
+			get_access_token: jest.fn(async () => 'stored-access-token'),
+			get_expires_at: jest.fn(async () => '1'),
+			get_refresh_token: jest.fn(async () => 'stored-refresh-token'),
+			get_integration_credentials: jest.fn(async () => ({
+				client_id: 'client',
+				client_secret: 'fixture-secret',
+			})),
+			get_api_key: jest.fn(async () => null),
+		};
+		const ctx = {
+			authType,
+			tenantId: 'tenant-1',
+			options: { authType },
+			keys,
+			hub: {},
+			meteredOperationId: operation,
+		} as unknown as GarminKeyBuilderContext;
+		return { ctx, keys };
+	}
+
+	function keyFor(
+		authType: GarminKeyBuilderContext['authType'],
+		ctx: GarminKeyBuilderContext,
+	) {
+		const options: GarminPluginOptions = { authType };
+		return garmin(options).keyBuilder?.(ctx, 'endpoint');
+	}
+
+	it.each(['managed', 'oauth_2'] as const)(
+		'refuses a Personal API call on a %s account before touching its tokens',
+		async (authType) => {
+			const { ctx, keys } = keyBuilderContext(authType, 'sleep.getDaily');
+			await expect(keyFor(authType, ctx)).rejects.toThrow(
+				/garmin sleep.getDaily reads Garmin's Personal API.*summaries.list/,
+			);
+			for (const getter of Object.values(keys)) {
+				expect(getter).not.toHaveBeenCalled();
+			}
+			expect(globalThis.fetch).not.toHaveBeenCalled();
+		},
+	);
+
+	it('gives a key account without a key the summaries guidance, not a missing-key error', async () => {
+		const { ctx, keys } = keyBuilderContext('api_key', 'summaries.status');
+		await expect(keyFor('api_key', ctx)).rejects.toThrow(
+			/garmin summaries.status works only for accounts that signed in with Garmin/,
+		);
+		expect(keys.get_api_key).not.toHaveBeenCalled();
+	});
+
+	it('still resolves credentials for the right operation', async () => {
+		const { ctx } = keyBuilderContext('oauth_2', 'summaries.list');
+		(
+			ctx.keys as unknown as { get_expires_at: () => Promise<string> }
+		).get_expires_at = async () => String(Math.floor(Date.now() / 1000) + 3600);
+		await expect(keyFor('oauth_2', ctx)).resolves.toBe('stored-access-token');
+	});
+
+	it.each([
+		'2026-02-30T00:00:00Z',
+		'2026-13-01T00:00:00Z',
+		'2026-01-01T24:00:00Z',
+		'2026-01-01T00:00:00.1239Z',
+	])('refuses the time %s', (startDate) => {
+		const schema = garminEndpointSchemas['summaries.list'].input;
+		expect(schema.safeParse({ type: 'sleeps', startDate }).success).toBe(false);
+	});
+
+	it('takes millisecond times and early years as written', () => {
+		const schema = garminEndpointSchemas['summaries.list'].input;
+		expect(
+			schema.safeParse({
+				type: 'sleeps',
+				startDate: '0099-03-01',
+				endDate: '2026-01-01T00:00:00.123+05:30',
+			}).success,
+		).toBe(true);
+	});
+
+	it('still refreshes after a 401 whose body breaks off', async () => {
+		const refresh = jest.fn(async () => 'fresh-token');
+		jest.mocked(globalThis.fetch).mockImplementationOnce(
+			async () =>
+				new Response(
+					new ReadableStream({
+						start(controller) {
+							controller.error(new Error('connection reset'));
+						},
+					}),
+					{ status: 401 },
+				),
+		);
+		reply({ body: PAGE });
+		const result = await summariesList(context('managed', { refresh }), {
+			type: 'sleeps',
+		});
+		expect(refresh).toHaveBeenCalledTimes(1);
+		expect(result.records).toHaveLength(1);
+	});
+
+	it('asks again when the refresh hands back the refused token', async () => {
+		const refresh = jest
+			.fn<Promise<string>, []>()
+			.mockResolvedValueOnce(TOKEN)
+			.mockResolvedValueOnce('minted-token');
+		const sent = reply({ status: 401 }, { body: PAGE });
+		await summariesList(context('managed', { refresh }), { type: 'sleeps' });
+		expect(refresh).toHaveBeenCalledTimes(2);
+		expect(header(sent[1], 'Authorization')).toBe('Bearer minted-token');
+	});
+
+	it('does not count the 401 refresh against the 503 retries', async () => {
+		sleep();
+		const refresh = jest.fn(async () => 'fresh-token');
+		reply(
+			{ status: 401 },
+			{ status: 503 },
+			{ status: 503 },
+			{ status: 503 },
+			{ body: PAGE },
+		);
+		const result = await summariesList(context('managed', { refresh }), {
+			type: 'sleeps',
+		});
+		expect(result.records).toHaveLength(1);
+		expect(globalThis.fetch).toHaveBeenCalledTimes(5);
+	});
+
+	it('counts unknown fields without repeating their names', async () => {
+		const error = await summariesList(context('managed'), {
+			type: 'sleeps',
+			// @ts-expect-error: deliberately unknown field
+			'someone@example.com': 1,
+		}).catch((caught: unknown) => caught);
+		expect((error as Error).message).toBe(
+			'Invalid input for garmin summaries.list: input: 1 unknown field; this operation takes type, startDate, endDate, limit, cursor',
+		);
+		expect((error as Error).message).not.toContain('example.com');
 	});
 });

@@ -59,22 +59,40 @@ const SYNC_NOTE =
 	'Garmin sends data to Corsair after each sync of the watch or phone app, starting from when the user connected Garmin to Corsair; older data cannot be fetched. Ask the user to sync their device in Garmin Connect, then try again.';
 
 const DAY = /^(\d{4})-(\d{2})-(\d{2})$/;
+/** An ISO time with its offset, to the millisecond (Hub's precision). */
 const ISO_TIME =
-	/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d{1,9})?)?(Z|[+-]\d{2}:\d{2})$/;
+	/^(\d{4}-\d{2}-\d{2})T([01]\d|2[0-3]):[0-5]\d(:[0-5]\d(\.\d{1,3})?)?(Z|[+-]([01]\d|2[0-3]):[0-5]\d)$/;
 
-/** A real calendar day (`YYYY-MM-DD`) or an ISO time with its offset. */
-function isDayOrTime(value: string): boolean {
+/** A real calendar day; `setUTCFullYear` keeps years 0000-0099 as written. */
+function isCalendarDay(value: string): boolean {
 	const day = DAY.exec(value);
-	if (day) {
-		const [, year, month, date] = day.map(Number);
-		const parsed = new Date(Date.UTC(year!, month! - 1, date!));
-		return (
-			parsed.getUTCFullYear() === year &&
-			parsed.getUTCMonth() === month! - 1 &&
-			parsed.getUTCDate() === date
-		);
-	}
-	return ISO_TIME.test(value) && !Number.isNaN(Date.parse(value));
+	if (!day) return false;
+	const [year, month, date] = day.slice(1).map(Number) as [
+		number,
+		number,
+		number,
+	];
+	const parsed = new Date(0);
+	parsed.setUTCFullYear(year, month - 1, date);
+	return (
+		parsed.getUTCFullYear() === year &&
+		parsed.getUTCMonth() === month - 1 &&
+		parsed.getUTCDate() === date
+	);
+}
+
+/**
+ * A real calendar day (`YYYY-MM-DD`), or an ISO time with its offset whose
+ * date part is a real day too (`Date.parse` would roll Feb 30 into March).
+ */
+function isDayOrTime(value: string): boolean {
+	if (DAY.test(value)) return isCalendarDay(value);
+	const time = ISO_TIME.exec(value);
+	return (
+		time !== null &&
+		isCalendarDay(time[1] ?? '') &&
+		!Number.isNaN(Date.parse(value))
+	);
 }
 
 /**
@@ -326,9 +344,11 @@ async function readStore(
 	let token = ctx.key;
 	if (!token) throw new AuthMissingError('garmin', authType);
 	const refresh = refresherOf(ctx);
-	let refreshed = false;
+	let refreshes = 0;
 	let waited = 0;
-	for (let attempt = 1; ; attempt++) {
+	// Counts only the 429/5xx retries, so a 401 refresh doesn't use one up.
+	let transientAttempt = 0;
+	for (;;) {
 		let response: Response;
 		try {
 			response = await fetch(url, {
@@ -359,9 +379,13 @@ async function readStore(
 		try {
 			text = await response.text();
 		} catch {
-			throw new Error(
-				`garmin ${id}: Corsair Hub answered ${response.status}, but the answer broke off; call it again`,
-			);
+			// A 2xx with no readable body has nothing to return. A failure keeps
+			// its status, so a 401 still refreshes and a 503 still backs off.
+			if (response.ok) {
+				throw new Error(
+					`garmin ${id}: Corsair Hub answered ${response.status}, but the answer broke off; call it again`,
+				);
+			}
 		}
 		// `unknown` because the body is untrusted JSON until a schema parses it.
 		let body: unknown;
@@ -375,10 +399,13 @@ async function readStore(
 		if (response.ok) return body;
 
 		if (response.status === 401) {
-			if (!refreshed && refresh) {
-				refreshed = true;
-				const fresh = await refresh();
-				if (typeof fresh === 'string' && fresh) {
+			if (refreshes === 0 && refresh) {
+				refreshes += 1;
+				let fresh = await refresh();
+				// A refresh that joined another call's lookup can hand back the
+				// token Hub just refused; that lookup has settled, so ask once more.
+				if (fresh === token) fresh = await refresh();
+				if (typeof fresh === 'string' && fresh && fresh !== token) {
 					token = fresh;
 					continue;
 				}
@@ -409,7 +436,13 @@ async function readStore(
 			storeFailureMessage(id, response.status, reason),
 			retryAfter === undefined ? undefined : { retryAfter },
 		);
-		const wait = garminRetryWaitMs(error, attempt, { retrySafe: true }, waited);
+		transientAttempt += 1;
+		const wait = garminRetryWaitMs(
+			error,
+			transientAttempt,
+			{ retrySafe: true },
+			waited,
+		);
 		if (wait !== undefined) {
 			waited += wait;
 			await new Promise((done) => setTimeout(done, wait));
@@ -425,16 +458,31 @@ function refuseKeyAccounts(ctx: GarminContext, id: string): void {
 	}
 }
 
-function invalidInput(id: string, error: z.ZodError): Error {
+/**
+ * Issue paths and zod's messages, which name what was expected rather than
+ * the value sent. An unknown key is only counted: its name could be anything
+ * the caller typed, an email address included.
+ */
+function invalidInput(
+	id: string,
+	error: z.ZodError,
+	fields: readonly string[],
+): Error {
 	const issues = error.issues
 		.slice(0, 5)
 		.map((issue) => {
 			const where = issue.path.map(String).join('.') || 'input';
+			if (issue.code === 'unrecognized_keys') {
+				const count = issue.keys.length;
+				return `${where}: ${count} unknown field${count === 1 ? '' : 's'}; this operation takes ${fields.join(', ') || 'no fields'}`;
+			}
 			return `${where}: ${issue.message}`;
 		})
 		.join('; ');
 	return new Error(`Invalid input for garmin ${id}: ${issues}`);
 }
+
+const LIST_FIELDS = ['type', 'startDate', 'endDate', 'limit', 'cursor'];
 
 export const summariesList: CorsairEndpoint<
 	GarminContext,
@@ -444,7 +492,7 @@ export const summariesList: CorsairEndpoint<
 	const id = 'summaries.list';
 	refuseKeyAccounts(ctx, id);
 	const parsed = GarminSummariesListInputSchema.safeParse(input ?? {});
-	if (!parsed.success) throw invalidInput(id, parsed.error);
+	if (!parsed.success) throw invalidInput(id, parsed.error, LIST_FIELDS);
 	const { type, startDate, endDate, limit, cursor } = parsed.data;
 	const body = await readStore(ctx, id, '/v1/garmin/records', {
 		type,
@@ -493,7 +541,7 @@ export const summariesStatus: CorsairEndpoint<
 	const id = 'summaries.status';
 	refuseKeyAccounts(ctx, id);
 	const parsed = GarminSummariesStatusInputSchema.safeParse(input ?? {});
-	if (!parsed.success) throw invalidInput(id, parsed.error);
+	if (!parsed.success) throw invalidInput(id, parsed.error, []);
 	const body = await readStore(ctx, id, '/v1/garmin/status', {});
 	const status = StoreStatusSchema.safeParse(body);
 	if (!status.success) {

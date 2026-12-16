@@ -18,6 +18,10 @@ import {
 	garminEndpointsNested,
 	garminEndpointMeta as generatedEndpointMeta,
 } from './endpoints/catalog';
+import {
+	personalApiOnSignInMessage,
+	summariesOnKeyAccountMessage,
+} from './endpoints/summaries';
 import type {
 	GarminEndpointInputs,
 	GarminEndpointOutputs,
@@ -172,6 +176,21 @@ export function garmin<const T extends GarminPluginOptions>(
 		})(),
 		keyBuilder: async (ctx: GarminKeyBuilderContext, source) => {
 			if (source !== 'endpoint') return '';
+			// The wrong account type is refused before any credential lookup, so
+			// a sign-in account never refreshes a token for a Personal API call
+			// and a key account without a key still gets the right guidance.
+			// Each operation repeats the check for callers that skip core.
+			const operation = ctx.meteredOperationId;
+			if (operation) {
+				const signIn = (ctx.authType ?? options.authType) !== 'api_key';
+				const summaries = operation.startsWith('summaries.');
+				if (signIn && !summaries) {
+					throw new Error(personalApiOnSignInMessage(operation));
+				}
+				if (!signIn && summaries) {
+					throw new Error(summariesOnKeyAccountMessage(operation));
+				}
+			}
 			if (ctx.authType === 'managed') {
 				if (!ctx.keys) throw new AuthMissingError('garmin', 'managed');
 				return resolveManagedAccessToken(ctx, 'garmin');
