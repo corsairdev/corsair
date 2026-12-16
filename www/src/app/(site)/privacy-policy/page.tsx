@@ -806,6 +806,12 @@ export default function PrivacyPolicyPage() {
 							let them use the data only to provide their services to Corsair;
 						</li>
 						<li>
+							to Microsoft Azure OpenAI Service, only when the End User or
+							Customer turns on an optional AI feature described in Section 4,
+							under terms that prohibit it from using the data to train or
+							improve its models;
+						</li>
+						<li>
 							when required by law, or to protect against security incidents and
 							abuse.
 						</li>
