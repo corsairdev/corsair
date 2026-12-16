@@ -151,7 +151,9 @@ describe('HelpDesk read operations', () => {
 		call: () => Promise<unknown>,
 		expected: unknown,
 	) => {
-		const fetch = jest.fn(async (_url: string | URL | Request) => json(response));
+		const fetch = jest.fn(async (_url: string | URL | Request) =>
+			json(response),
+		);
 		global.fetch = fetch;
 		expect(await call()).toEqual(expected);
 		expect(fetch.mock.calls[0]?.[0]).toBe(
