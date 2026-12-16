@@ -101,9 +101,12 @@ function statusLine(
 export function ClaimForm({
 	apps = [],
 	skill,
+	id = 'claim',
 }: {
 	apps?: readonly string[];
 	skill?: string;
+	/** the form's id; a second form on a page needs its own */
+	id?: string;
 } = {}) {
 	const [handle, setHandle] = useState('');
 	const state = useAvailability(handle);
@@ -116,7 +119,7 @@ export function ClaimForm({
 
 	return (
 		<form
-			id="claim"
+			id={id}
 			className="claim"
 			onSubmit={(e) => {
 				e.preventDefault();

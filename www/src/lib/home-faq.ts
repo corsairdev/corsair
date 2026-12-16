@@ -1,4 +1,5 @@
-// The homepage FAQ. Also rendered into /index.md.
+// The homepage FAQ. All of it goes into /index.md; the page shows HOME_FAQ
+// (the gateway questions are answered on /mcp-gateway).
 
 export const FAQ_ITEMS = [
 	{
@@ -86,3 +87,19 @@ export const FAQ_ITEMS = [
 		link: { href: '/developers', label: 'Corsair for developers' },
 	},
 ] as const;
+
+/** The questions the home page shows, in order. Its FAQPage JSON-LD uses the same six. */
+const HOME_FAQ_IDS = [
+	'what-is-it',
+	'clients',
+	'api-keys',
+	'hosted-security',
+	'cost',
+	'what-is-a-gateway',
+] as const;
+
+export const HOME_FAQ = HOME_FAQ_IDS.map((id) => {
+	const item = FAQ_ITEMS.find((f) => f.id === id);
+	if (!item) throw new Error(`home FAQ: no item ${id}`);
+	return item;
+});
