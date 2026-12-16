@@ -157,7 +157,6 @@ export default async function Home() {
 				<section className="block" id="what-else">
 					<div className="wrap">
 						<header className="hs-head">
-							<p className="hs-sign">MORE THAN MCP</p>
 							<h2>What else you get</h2>
 							<p>Things a plain MCP server can’t do for you.</p>
 						</header>
@@ -168,7 +167,6 @@ export default async function Home() {
 				<section className="block" id="engineering">
 					<div className="wrap">
 						<header className="hs-head">
-							<p className="hs-sign">UNDER THE HOOD</p>
 							<h2>The engineering behind it</h2>
 							<p>
 								Corsair does the work your agent would otherwise do in its own
@@ -182,7 +180,6 @@ export default async function Home() {
 				<section className="block" id="pricing">
 					<div className="wrap">
 						<header className="hs-head">
-							<p className="hs-sign">PRICING</p>
 							<h2>Every MCP URL starts free</h2>
 						</header>
 						<Pricing />
@@ -192,7 +189,6 @@ export default async function Home() {
 				<section className="block" id="skills">
 					<div className="wrap">
 						<header className="hs-head">
-							<p className="hs-sign">SKILLS</p>
 							<h2>Give your agent a job</h2>
 							<p>
 								A skill is a job your agent does with your apps, once or every
@@ -251,8 +247,7 @@ export default async function Home() {
 					/>
 					<div className="wrap">
 						<header className="hs-head">
-							<p className="hs-sign">FAQ</p>
-							<h2>Questions</h2>
+							<h2>FAQ</h2>
 						</header>
 						<div className="faq home-faq">
 							{HOME_FAQ.map((item) => (
@@ -282,7 +277,6 @@ export default async function Home() {
 					<div className="wrap">
 						<div className="home-end-plane">
 							<div className="home-end-copy">
-								<p className="hs-sign">START</p>
 								<h2 id="home-end-title">Claim your MCP URL</h2>
 								<p>Free for 30 connections and 10,000 tool calls a month.</p>
 							</div>

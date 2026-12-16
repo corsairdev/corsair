@@ -62,7 +62,6 @@ export function HomeHow() {
 	return (
 		<div className="ow">
 			<div className="ow-copy">
-				<p className="hs-sign">SET UP</p>
 				<h2>One URL, any agent</h2>
 				<p className="ow-lede">
 					Paste it into Claude, ChatGPT, Cursor, Codex or any agent that takes
