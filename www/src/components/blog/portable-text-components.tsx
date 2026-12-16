@@ -62,7 +62,10 @@ export const portableTextComponents: PortableTextComponents = {
 		),
 		em: ({ children }) => <em>{children}</em>,
 		code: ({ children }) => (
-			<code className="rounded bg-foreground/5 px-1.5 py-0.5 font-[family-name:var(--font-code)] text-[0.9em] text-foreground">
+			<code
+				translate="no"
+				className="rounded bg-foreground/5 px-1.5 py-0.5 font-[family-name:var(--font-code)] text-[0.9em] text-foreground"
+			>
 				{children}
 			</code>
 		),

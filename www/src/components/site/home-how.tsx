@@ -416,8 +416,9 @@ function CursorApp() {
 				</div>
 				<div className="cu-msg me">add corsair to my mcp servers</div>
 				<div className="cu-msg">
-					Added <code>corsair</code> to <code>.cursor/mcp.json</code>. It shows
-					under MCP in settings with 11 tools.
+					<span>Added</span> <code translate="no">corsair</code> <span>to</span>{' '}
+					<code translate="no">.cursor/mcp.json</code>. It shows under MCP in
+					settings with 11 tools.
 				</div>
 				<div className="cu-in">
 					<span>Plan, search, build anything</span>

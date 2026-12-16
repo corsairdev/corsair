@@ -22,7 +22,10 @@ export function IntegrationCard({
 					size={40}
 				/>
 				<div className="min-w-0 flex-1">
-					<h3 className="truncate text-[15px] font-medium text-foreground group-hover:text-primary">
+					<h3
+						className="truncate text-[15px] font-medium text-foreground group-hover:text-primary"
+						translate="no"
+					>
 						{integration.displayName}
 					</h3>
 					<IntegrationStats counts={integration.counts} />

@@ -1,0 +1,163 @@
+---
+title: "Sophos Central API: Alerts"
+sidebarTitle: "Alerts"
+description: "Sophos Central API reference for Alerts: 3 `sophoscentral.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Sophos Central API reference](/plugins/sophoscentral/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## act
+
+`alerts.act`
+
+Take one of an alert's allowedActions, such as acknowledge, cleanVirus or clearThreat. Some actions message the user.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sophoscentral.api.alerts.act({ alertId: 'f66ee5e1-9f23-5b14-8031-84fec432eaf1', action: 'acknowledge' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `alertId` | `string` | Yes | Alert ID. |
+| `action` | `acknowledge \| cleanPua \| cleanVirus \| authPua \| clearThreat \| clearHmpa \| sendMsgPua \| sendMsgThreat` | Yes | Actions that you can perform on these alerts. |
+| `message` | `string` | No | Message to send for the action. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number
+} | {
+  id?: string | null,
+  alertId?: string | null,
+  action?: string | null,
+  status?: string | null,
+  requestedAt?: string | null,
+  completedAt?: string | null,
+  startedAt?: string | null,
+  result?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`alerts.get`
+
+Read an alert by ID with its severity, category and raised time.
+
+**Risk:** `read`
+
+```ts
+await corsair.sophoscentral.api.alerts.get({ alertId: 'f66ee5e1-9f23-5b14-8031-84fec432eaf1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `alertId` | `string` | Yes | Alert ID. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number
+} | {
+  id?: string | null,
+  category?: string | null,
+  product?: string | null,
+  raisedAt?: string | null,
+  severity?: string | null,
+  type?: string | null,
+  allowedActions?: string[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`alerts.list`
+
+List alert metadata for a tenant. Use the next key to read a later page of the filtered results.
+
+**Risk:** `read`
+
+```ts
+await corsair.sophoscentral.api.alerts.list({ pageSize: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `from` | `string` | No | You can find alerts that were raised on or after this time. |
+| `to` | `string` | No | You can find alerts that were raised before this time. |
+| `pageSize` | `number` | No | The size of the page requested. |
+| `pageFromKey` | `string` | No | The key of the item from where to fetch a page. |
+| `pageTotal` | `boolean` | No | Whether the number of pages should be calculated and returned in the response. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number
+} | {
+  items?: {
+    id?: string | null,
+    category?: string | null,
+    product?: string | null,
+    raisedAt?: string | null,
+    severity?: string | null,
+    type?: string | null,
+    allowedActions?: string[] | null
+  }[] | null,
+  pages?: {
+    fromKey?: string | null,
+    nextKey?: string | null,
+    size?: number | null,
+    total?: number | null,
+    items?: number | null,
+    maxSize?: number | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

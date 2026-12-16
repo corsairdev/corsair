@@ -3,6 +3,27 @@ import { makeMondayRequest } from '../client';
 import type { MondayEndpoints } from '../index';
 import type { MondayEndpointOutputs } from './types';
 
+type ColumnValueWithColumn = {
+	title?: string;
+	column?: { title?: string | null } | null;
+};
+
+/**
+ * monday's API no longer has `title` on a column value (it moved to
+ * `column { title }`); copy it back so callers keep reading `title`.
+ */
+function withColumnTitles(
+	items: Array<{ column_values?: ColumnValueWithColumn[] }> | undefined,
+): void {
+	for (const item of items ?? []) {
+		for (const value of item.column_values ?? []) {
+			const title = value.column?.title;
+			if (value.title === undefined && typeof title === 'string')
+				value.title = title;
+		}
+	}
+}
+
 export const list: MondayEndpoints['itemsList'] = async (ctx, input) => {
 	const result = await makeMondayRequest<MondayEndpointOutputs['itemsList']>(
 		`query($boardId: ID!, $limit: Int, $cursor: String) {
@@ -21,7 +42,9 @@ export const list: MondayEndpoints['itemsList'] = async (ctx, input) => {
 						}
 						column_values {
 							id
-							title
+							column {
+								title
+							}
 							text
 							value
 							type
@@ -44,6 +67,8 @@ export const list: MondayEndpoints['itemsList'] = async (ctx, input) => {
 		{ ...input },
 		'completed',
 	);
+	for (const board of result.boards ?? [])
+		withColumnTitles(board.items_page?.items);
 	return result;
 };
 
@@ -65,7 +90,9 @@ export const get: MondayEndpoints['itemsGet'] = async (ctx, input) => {
 				}
 				column_values {
 					id
-					title
+					column {
+						title
+					}
 					text
 					value
 					type
@@ -77,6 +104,7 @@ export const get: MondayEndpoints['itemsGet'] = async (ctx, input) => {
 	);
 
 	await logEventFromContext(ctx, 'monday.items.get', { ...input }, 'completed');
+	withColumnTitles(result.items);
 	return result;
 };
 

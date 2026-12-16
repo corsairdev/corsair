@@ -20,7 +20,10 @@ export function CopyableCommand({ command }: { command: string }) {
 
 	return (
 		<div className="mt-2 flex items-start gap-2 rounded-lg border border-border/70 bg-muted/40 p-3">
-			<code className="flex-1 font-mono text-xs leading-relaxed break-all whitespace-pre-wrap">
+			<code
+				translate="no"
+				className="flex-1 font-mono text-xs leading-relaxed break-all whitespace-pre-wrap"
+			>
 				{command}
 			</code>
 			<button

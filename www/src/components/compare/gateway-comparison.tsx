@@ -248,6 +248,7 @@ export function GatewayComparisonPage({
 	const x = mustFind(slug);
 	const path = `/compare/${x.slug}`;
 	const them = vsName(x);
+	const checked = x.checked ?? { date: CHECKED, label: CHECKED_LABEL };
 
 	return (
 		<main>
@@ -286,7 +287,7 @@ export function GatewayComparisonPage({
 			>
 				<div className="flex flex-col items-start gap-3">
 					<CheckedBadge>
-						Facts checked <time dateTime={CHECKED}>{CHECKED_LABEL}</time>,
+						Facts checked <time dateTime={checked.date}>{checked.label}</time>,
 						sources below
 					</CheckedBadge>
 					{heroNote}
@@ -306,13 +307,13 @@ export function GatewayComparisonPage({
 
 			<Section id="which" title="Which one to pick" width="wide">
 				<CardGrid>
-					<Card>
-						<H3>Pick {x.name} if</H3>
-						<PickList items={x.pickThem} />
-					</Card>
 					<Card highlight>
 						<H3>Pick Corsair if</H3>
 						<PickList items={x.pickCorsair} />
+					</Card>
+					<Card>
+						<H3>Pick {x.name} if</H3>
+						<PickList items={x.pickThem} />
 					</Card>
 				</CardGrid>
 			</Section>
@@ -335,7 +336,7 @@ export function GatewayComparisonPage({
 
 			<Section id="sources" title="Sources">
 				<Body>
-					Checked {CHECKED_LABEL}. Prices and limits change; if something here
+					Checked {checked.label}. Prices and limits change; if something here
 					is out of date, tell us at{' '}
 					<a href="mailto:team@corsair.dev" className={textLink}>
 						team@corsair.dev
