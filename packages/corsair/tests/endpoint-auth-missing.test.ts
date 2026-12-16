@@ -382,3 +382,287 @@ describe("AuthMissingError raised by another plugin's endpoint", () => {
 		});
 	});
 });
+
+// An after hook, or an endpoint, that calls another endpoint of the same
+// plugin. The inner binding handles the AuthMissingError first. The outer
+// binding must not mint a second link or report unverified again.
+describe('nested call to the same plugin', () => {
+	const kek = 'test-kek-for-nested-same-plugin';
+	const innerConnectUrl = 'https://hub.example/connect/inner';
+
+	const hubConfig: HubConfig = {
+		apiUrl: 'https://hub.example',
+		projectApiKey: 'ck_dev_test_key',
+		signingSecret: 'signing-secret',
+	};
+
+	const tiktokAdsPlugin = {
+		id: 'tiktokads',
+		options: { authType: 'managed' },
+	} as unknown as CorsairPlugin;
+
+	const revoked = () =>
+		new AuthMissingError(
+			'tiktokads',
+			'managed',
+			'TikTok Ads refused the stored access token (code 40105); reconnect TikTok Ads.',
+			{ connectUrl: null, tenantId: 'tenant-1', reason: 'revoked' },
+		);
+
+	function createBoundCaller(opts: {
+		via: 'after-hook' | 'endpoint';
+		connectLinks?: boolean;
+	}) {
+		const tree: Record<string, unknown> = {};
+		const callInner = () => {
+			const inner = tree.listCampaigns as (args?: unknown) => Promise<unknown>;
+			return inner();
+		};
+		const hooks =
+			opts.via === 'after-hook'
+				? {
+						syncAll: {
+							after: async () => {
+								await callInner();
+							},
+						},
+					}
+				: undefined;
+
+		bindEndpointsRecursively({
+			endpoints: {
+				listCampaigns: async () => {
+					throw revoked();
+				},
+				syncAll: async () => {
+					if (opts.via === 'endpoint') return callInner();
+					return { ok: true };
+				},
+			},
+			hooks,
+			ctx: {},
+			tree,
+			pluginId: 'tiktokads',
+			errorHandlers: {},
+			currentPath: [],
+			keyBuilder: async () => 'stored-token',
+			hubConfig,
+			plugin: tiktokAdsPlugin,
+			kek,
+			allPlugins: [tiktokAdsPlugin],
+			database: {} as never,
+			tenantId: 'tenant-1',
+			connectLinks: opts.connectLinks,
+		});
+
+		return tree.syncAll as (args?: unknown) => Promise<unknown>;
+	}
+
+	const unverifiedReports = () =>
+		reportStatus.mock.calls.filter(
+			([input]) => (input as { verified?: boolean }).verified === false,
+		).length;
+
+	beforeEach(() => {
+		hubSession.mockClear();
+		reportStatus.mockClear();
+	});
+
+	describe.each([
+		['an after hook calling another endpoint', 'after-hook'],
+		['an endpoint calling another endpoint', 'endpoint'],
+	] as const)('%s', (_label, via) => {
+		it('mints one connect link and reports unverified once', async () => {
+			const boundFn = createBoundCaller({ via });
+
+			const err = await boundFn().catch((e: unknown) => e);
+			expect(err).toBeInstanceOf(AuthMissingError);
+			expect(err).toMatchObject({
+				pluginId: 'tiktokads',
+				authType: 'managed',
+				connectUrl: mockHubConnectSession.connectUrl,
+				tenantId: 'tenant-1',
+				reason: 'revoked',
+			});
+			expect((err as Error).message).toContain(
+				mockHubConnectSession.connectUrl,
+			);
+			expect(hubSession).toHaveBeenCalledTimes(1);
+			expect(unverifiedReports()).toBe(1);
+		});
+
+		it('mints nothing and reports unverified once when connect links are off', async () => {
+			const boundFn = createBoundCaller({ via, connectLinks: false });
+
+			const err = await boundFn().catch((e: unknown) => e);
+			expect(err).toBeInstanceOf(AuthMissingError);
+			expect(err).toMatchObject({
+				pluginId: 'tiktokads',
+				authType: 'managed',
+				connectUrl: null,
+				tenantId: 'tenant-1',
+				reason: 'revoked',
+			});
+			expect(hubSession).not.toHaveBeenCalled();
+			expect(unverifiedReports()).toBe(1);
+		});
+
+		it('keeps the inner connect link when another session request would fail', async () => {
+			const boundFn = createBoundCaller({ via });
+			let minted = 0;
+			hubSession.mockImplementation(async () => {
+				minted += 1;
+				if (minted > 1) throw new Error('outer connect session failed');
+				return { ...mockHubConnectSession, connectUrl: innerConnectUrl };
+			});
+
+			try {
+				const err = await boundFn().catch((e: unknown) => e);
+				expect(err).toBeInstanceOf(AuthMissingError);
+				expect(err).toMatchObject({
+					pluginId: 'tiktokads',
+					authType: 'managed',
+					connectUrl: innerConnectUrl,
+					tenantId: 'tenant-1',
+					reason: 'revoked',
+				});
+				expect((err as Error).message).toContain(innerConnectUrl);
+				expect((err as Error).message).not.toContain(
+					'Could not create connect link',
+				);
+				expect(hubSession).toHaveBeenCalledTimes(1);
+				expect(unverifiedReports()).toBe(1);
+			} finally {
+				hubSession.mockImplementation(async () => mockHubConnectSession);
+			}
+		});
+	});
+});
+
+// The other plugin's own binding still enriches its AuthMissingError. The
+// caller must get that link, not a second one minted for this plugin.
+describe("a nested call that raises another plugin's AuthMissingError", () => {
+	const kek = 'test-kek-for-nested-other-plugin';
+
+	const hubConfig: HubConfig = {
+		apiUrl: 'https://hub.example',
+		projectApiKey: 'ck_dev_test_key',
+		signingSecret: 'signing-secret',
+	};
+
+	const gmailPlugin = {
+		id: 'gmail',
+		options: { authType: 'oauth_2' },
+	} as unknown as CorsairPlugin;
+
+	const slackPlugin = {
+		id: 'slack',
+		options: { authType: 'oauth_2' },
+	} as unknown as CorsairPlugin;
+
+	function createBoundCaller(opts: { withHooks: boolean }) {
+		const slackTree: Record<string, unknown> = {};
+		bindEndpointsRecursively({
+			endpoints: {
+				postMessage: async () => {
+					throw new AuthMissingError(
+						'slack',
+						'oauth_2',
+						'Slack credentials are missing.',
+						{ connectUrl: null, tenantId: 'tenant-1' },
+					);
+				},
+			},
+			hooks: undefined,
+			ctx: {},
+			tree: slackTree,
+			pluginId: 'slack',
+			errorHandlers: {},
+			currentPath: [],
+			keyBuilder: async () => 'slack-token',
+			hubConfig,
+			plugin: slackPlugin,
+			kek,
+			allPlugins: [slackPlugin, gmailPlugin],
+			database: {} as never,
+			tenantId: 'tenant-1',
+		});
+
+		const hooks = opts.withHooks
+			? {
+					listMessages: {
+						before: async (ctx: unknown, args: unknown) => ({ ctx, args }),
+					},
+				}
+			: undefined;
+		const gmailTree: Record<string, unknown> = {};
+		bindEndpointsRecursively({
+			endpoints: {
+				listMessages: async () => {
+					const post = slackTree.postMessage as (
+						args?: unknown,
+					) => Promise<unknown>;
+					return post();
+				},
+			},
+			hooks,
+			ctx: {},
+			tree: gmailTree,
+			pluginId: 'gmail',
+			errorHandlers: {},
+			currentPath: [],
+			keyBuilder: async () => 'gmail-token',
+			hubConfig,
+			plugin: gmailPlugin,
+			kek,
+			allPlugins: [gmailPlugin, slackPlugin],
+			database: {} as never,
+			tenantId: 'tenant-1',
+		});
+		return gmailTree.listMessages as (args?: unknown) => Promise<unknown>;
+	}
+
+	const unverifiedReports = () =>
+		reportStatus.mock.calls.filter(
+			([input]) => (input as { verified?: boolean }).verified === false,
+		).length;
+
+	beforeEach(() => {
+		hubSession.mockClear();
+		reportStatus.mockClear();
+	});
+
+	describe.each([
+		['without hooks', false],
+		['with hooks', true],
+	])('%s', (_label, withHooks) => {
+		it("enriches the other plugin's auth error once", async () => {
+			const boundFn = createBoundCaller({ withHooks });
+
+			const err = await boundFn().catch((e: unknown) => e);
+			expect(err).toBeInstanceOf(AuthMissingError);
+			expect(err).toMatchObject({
+				pluginId: 'slack',
+				connectUrl: mockHubConnectSession.connectUrl,
+				tenantId: 'tenant-1',
+			});
+			expect((err as Error).message).toContain(
+				mockHubConnectSession.connectUrl,
+			);
+			expect(hubSession).toHaveBeenCalledTimes(1);
+			expect(unverifiedReports()).toBe(1);
+			expect(reportStatus).toHaveBeenCalledWith(
+				expect.objectContaining({
+					plugin: slackPlugin,
+					verified: false,
+				}),
+			);
+			expect(reportStatus).not.toHaveBeenCalledWith(
+				expect.objectContaining({
+					plugin: gmailPlugin,
+					verified: false,
+				}),
+			);
+		});
+	});
+});

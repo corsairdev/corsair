@@ -68,6 +68,21 @@ function managedPricingCacheFor(pluginId: string): object {
 	return cache;
 }
 
+// Auth errors raiseAuthError has already handled. Each binding has its own
+// authErrorRaised flag, so a nested call into the same plugin (an after hook,
+// or one endpoint calling another) would mint a second connect link and
+// report the connection unverified again. If that second session request
+// failed, the caller would get connectUrl: null instead of the inner link.
+// The set is shared by every binding. Both the error that came in and the
+// one raiseAuthError throws are recorded.
+const handledAuthErrors = new WeakSet<object>();
+
+function markHandledAuthError(error: unknown): void {
+	if (typeof error === 'object' && error !== null) {
+		handledAuthErrors.add(error);
+	}
+}
+
 // ─────────────────────────────────────────────────────────────────────────────
 // Endpoint Utilities
 // ─────────────────────────────────────────────────────────────────────────────
@@ -499,7 +514,8 @@ export function bindEndpointsRecursively({
 				// failed _refreshAuth, from core's 401 retry or called by the endpoint
 				// itself, already went through it, and the error it threw then reaches
 				// the endpoint catch below. Handling it again would report the
-				// connection a second time and mint another connect link.
+				// connection a second time and mint another connect link. A nested
+				// call has its own flag; handledAuthErrors covers that.
 				let authErrorRaised = false;
 				// An AuthMissingError from another plugin's endpoint, called by this
 				// one or its hooks, was already handled by that plugin's binding.
@@ -527,10 +543,15 @@ export function bindEndpointsRecursively({
 							encryptDataAtRest,
 							kek: encryptDataAtRest ? kek : undefined,
 						});
+						markHandledAuthError(err);
 						throw err;
 					}
 					if (err instanceof AuthMissingError) {
 						authErrorRaised = true;
+						// The catch below sees whatever this throws, which is a new
+						// object. Record the original too, so either one is skipped
+						// by a nested binding of this plugin.
+						markHandledAuthError(err);
 						if (plugin && hubConfig) {
 							reportPluginConnectionStatusFromBinding({
 								hub: hubConfig,
@@ -545,7 +566,7 @@ export function bindEndpointsRecursively({
 						// A caller that can't show a link gets none: minting one would only
 						// use up the environment's hourly links on Hub.
 						if (connectLinks === false) {
-							throw new AuthMissingError(
+							const replacement = new AuthMissingError(
 								err.pluginId,
 								err.authType,
 								err.message,
@@ -555,6 +576,8 @@ export function bindEndpointsRecursively({
 									reason: err.reason,
 								},
 							);
+							markHandledAuthError(replacement);
+							throw replacement;
 						}
 						// throwAuthMissingEndpointError mints the scoped link and rethrows
 						// the enriched error; capture that link for the connect dialog.
@@ -571,6 +594,7 @@ export function bindEndpointsRecursively({
 								multiTenancy,
 							});
 						} catch (enriched) {
+							markHandledAuthError(enriched);
 							if (enriched instanceof AuthMissingError) {
 								await recordConnectRequestBestEffort(database, {
 									tenantId: enriched.tenantId ?? tenantId,
@@ -583,6 +607,7 @@ export function bindEndpointsRecursively({
 							throw enriched;
 						}
 					}
+					markHandledAuthError(err);
 					throw err;
 				};
 				try {
@@ -705,7 +730,8 @@ export function bindEndpointsRecursively({
 						if (
 							!authErrorRaised &&
 							error instanceof AuthMissingError &&
-							isOwnAuthError(error)
+							isOwnAuthError(error) &&
+							!handledAuthErrors.has(error)
 						) {
 							await raiseAuthError(error);
 						}
@@ -778,7 +804,8 @@ export function bindEndpointsRecursively({
 					if (
 						!authErrorRaised &&
 						error instanceof AuthMissingError &&
-						isOwnAuthError(error)
+						isOwnAuthError(error) &&
+						!handledAuthErrors.has(error)
 					) {
 						await raiseAuthError(error);
 					}
