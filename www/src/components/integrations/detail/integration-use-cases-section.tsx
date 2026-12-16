@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { ReadingSection } from '@/components/site/reading/reading-frame';
 import { CopyPromptButton } from '@/components/use-cases/copy-prompt-button';
 import { UseCaseAppIcons } from '@/components/use-cases/use-case-parts';
-import { useCasesForApp } from '@/lib/use-cases';
+import { starterPrompt, useCasesForApp } from '@/lib/use-cases';
 
 const MAX_SHOWN = 4;
 
@@ -60,9 +60,27 @@ export function IntegrationUseCasesSection({
 	displayName: string;
 }) {
 	const useCases = useCasesForApp(integrationId).slice(0, MAX_SHOWN);
-	// No written use case: no section. A generic "show me what you can do"
-	// prompt said nothing about the app and pushed the tools further down.
-	if (useCases.length === 0) return null;
+	// Apps without a written use case get one prompt that works for any app:
+	// the agent reads what the app can do (list_operations) and tries a read.
+	if (useCases.length === 0) {
+		return (
+			<ReadingSection
+				id="use-cases"
+				title={`Try ${displayName} with your agent`}
+				intro={
+					<>
+						Connect {displayName}, then paste this into Claude, ChatGPT or
+						Cursor. For ideas from other apps,{' '}
+						<Link href="/use-cases">see the use cases</Link>.
+					</>
+				}
+			>
+				<ul className="reading-rows">
+					<PromptRow prompt={starterPrompt(displayName)} />
+				</ul>
+			</ReadingSection>
+		);
+	}
 
 	return (
 		<ReadingSection

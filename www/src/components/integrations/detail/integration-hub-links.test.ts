@@ -13,7 +13,7 @@ import {
 // tsx compiles the components with the classic JSX runtime (the Next tsconfig
 // has jsx: preserve), so React must be global before they load.
 Object.assign(globalThis, { React });
-const { IntegrationStartPanel } = await import('./integration-detail-hero');
+const { IntegrationHeroActions } = await import('./integration-detail-hero');
 const { IntegrationMcpSetup } = await import('./integration-mcp-setup');
 
 function hubLinks(html: string): string[] {
@@ -23,9 +23,9 @@ function hubLinks(html: string): string[] {
 }
 
 describe('integration page Hub links', () => {
-	it('sends the start panel button to MCP setup and its developer line to SDK sign-in', () => {
+	it('sends the hero button to MCP setup and its developer line to SDK sign-in', () => {
 		const html = renderToStaticMarkup(
-			createElement(IntegrationStartPanel, {
+			createElement(IntegrationHeroActions, {
 				id: 'linear',
 				displayName: 'Linear',
 			}),
@@ -53,7 +53,7 @@ describe('integration page Hub links', () => {
 	it('never links to the agent handoff, which mints a project per click', () => {
 		const html =
 			renderToStaticMarkup(
-				createElement(IntegrationStartPanel, {
+				createElement(IntegrationHeroActions, {
 					id: 'gmail',
 					displayName: 'Gmail',
 				}),
