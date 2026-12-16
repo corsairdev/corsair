@@ -33,6 +33,22 @@ describe('req: routes no Hugging Face sign-in scope covers', () => {
 		},
 	);
 
+	it('sends the call when options.key overrides the sign-in token', async () => {
+		const fetchSpy = respond(401);
+		await expect(
+			req(
+				{
+					key: 'hf_personal',
+					authType: 'oauth_2',
+					options: { key: 'hf_personal' },
+				},
+				'/api/notifications',
+				{ method: 'GET' },
+			),
+		).rejects.toMatchObject({ name: 'ApiError', status: 401 });
+		expect(fetchSpy).toHaveBeenCalledTimes(1);
+	});
+
 	it('lets core ApiError through unchanged for an access token', async () => {
 		respond(401);
 		await expect(

@@ -13,14 +13,16 @@ const ACCESS_TOKEN_ONLY =
  * HTTP failures stay core's `ApiError`, unchanged (status, Retry-After).
  */
 export async function req<T>(
-	ctx: { key: string; authType?: string },
+	ctx: { key: string; authType?: string; options?: { key?: string } },
 	endpoint: string,
 	options: HuggingFaceRequestOptions = {},
 ): Promise<T> {
 	// Refused before any request: no scope exists to ask for, so a call would
-	// only come back 401, and a token refresh could not fix it.
+	// only come back 401, and a token refresh could not fix it. An `options.key`
+	// wins over the sign-in token in keyBuilder, so that call goes through.
 	if (
 		(ctx.authType === 'oauth_2' || ctx.authType === 'managed') &&
+		!ctx.options?.key &&
 		ACCESS_TOKEN_ONLY.test(endpoint)
 	) {
 		throw new HuggingFaceAPIError(
