@@ -119,7 +119,12 @@ export function createSophosCentralOperation<
 			result.body === undefined
 				? undefined
 				: getSophosCentralProviderSchema(operation).safeParse(result.body);
-		if (output?.success) return output.data;
+		const outcomesMissing =
+			id === 'endpoints.updateIsolationMany' &&
+			output?.success === true &&
+			!Array.isArray((output.data as { items?: unknown }).items) &&
+			!Array.isArray((output.data as { errors?: unknown }).errors);
+		if (output?.success && !outcomesMissing) return output.data;
 		if (id === 'endpoints.updateIsolationMany')
 			// The per-endpoint results are the only record of which endpoints Sophos
 			// rejected, so a bare `{ ok: true }` would hide them.
