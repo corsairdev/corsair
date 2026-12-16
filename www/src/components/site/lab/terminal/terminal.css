@@ -1,0 +1,912 @@
+/* Terminal variant (/lab/terminal): Corsair as the airport for agents.
+   Everything is scoped under .tml; tokens come from the site theme. */
+
+.tml {
+	/* the board stays a night surface in both themes, so its colors are fixed */
+	--tml-board-ink: #f2eee3;
+	--tml-board-dim: #8e938f;
+	--tml-board-rule: rgb(242 238 227 / 0.1);
+	--tml-board-green: #7fb3ae;
+	--tml-board-amber: #e3ad4a;
+	--tml-sign-ink: #16181b;
+	--tml-section-pad: clamp(72px, 9vw, 128px);
+	background: var(--background);
+	color: var(--foreground);
+}
+
+/* ---------- drawing classes shared by the scenes ---------- */
+.tml-ink {
+	fill: var(--foreground);
+}
+.tml-paper {
+	fill: var(--background);
+}
+.tml-concrete {
+	fill: var(--secondary);
+}
+.tml-joint {
+	fill: var(--border);
+}
+.tml-cobalt {
+	fill: var(--info);
+}
+.tml-amber {
+	fill: var(--warning);
+}
+.tml-board {
+	fill: var(--board);
+}
+.tml-sign-gate,
+.tml-sign-name,
+.tml-livery {
+	font-family: var(--font-sign);
+	text-transform: uppercase;
+}
+.tml-sign-gate {
+	font-size: 13px;
+	letter-spacing: 0.06em;
+	text-anchor: middle;
+	fill: var(--tml-sign-ink);
+}
+.tml-sign-name {
+	font-size: 12px;
+	letter-spacing: 0.16em;
+	fill: var(--tml-board-ink);
+}
+.tml-livery {
+	font-size: 6.6px;
+	letter-spacing: 0.16em;
+	fill: var(--foreground);
+}
+
+/* ---------- type ---------- */
+.tml h1,
+.tml h2 {
+	font-family: var(--font-body);
+	font-weight: 500;
+	text-transform: none;
+	letter-spacing: -0.028em;
+	line-height: 1.04;
+	color: var(--foreground);
+	text-wrap: balance;
+}
+.tml h1 {
+	font-size: clamp(40px, 5vw, 72px);
+	max-width: none;
+}
+.tml h2 {
+	font-size: clamp(30px, 3.4vw, 46px);
+	letter-spacing: -0.024em;
+	line-height: 1.08;
+}
+.tml-lede {
+	margin: 0;
+	max-width: 40rem;
+	font-size: clamp(16px, 1.3vw, 18.5px);
+	line-height: 1.55;
+	color: var(--muted-foreground);
+	text-wrap: pretty;
+}
+.tml code,
+.tml-mono {
+	font-family: var(--font-code);
+	font-variant-numeric: tabular-nums;
+}
+.tml-link {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	color: var(--foreground);
+	font-weight: 600;
+	text-decoration: underline;
+	text-decoration-color: var(--border);
+	text-underline-offset: 5px;
+	text-decoration-thickness: 1px;
+	transition: text-decoration-color 120ms var(--ease-jetway);
+}
+.tml-link:hover {
+	text-decoration-color: var(--foreground);
+}
+.tml-link svg {
+	width: 14px;
+	height: 14px;
+	fill: currentColor;
+}
+
+/* ---------- hero ---------- */
+.tml-hero-copy {
+	position: relative;
+	z-index: 1;
+	padding-top: clamp(40px, 5vw, 72px);
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	gap: 20px;
+	justify-items: start;
+}
+.tml-actions {
+	justify-self: stretch;
+	margin-top: 8px;
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 12px;
+}
+.tml-actions .btn {
+	height: 48px;
+}
+.tml-actions .tml-copy {
+	width: min(100%, 560px);
+}
+.tml-stage {
+	margin-top: clamp(-210px, -13.5vw, -24px);
+	display: flex;
+	justify-content: center;
+	overflow: hidden;
+}
+.tml-scene {
+	display: block;
+	flex: none;
+	width: max(100%, 1080px);
+	height: auto;
+}
+.tml-taxi {
+	animation: tml-taxi 4.2s var(--ease-cantilever) 0.5s both;
+}
+@keyframes tml-taxi {
+	from {
+		transform: translateX(640px);
+	}
+	to {
+		transform: none;
+	}
+}
+
+/* ---------- copy field: sharp-cornered, one line, a Copy button ---------- */
+.tml-copy {
+	display: flex;
+	align-items: stretch;
+	height: 48px;
+	min-width: 0;
+	border: 1px solid var(--foreground);
+	border-radius: 2px;
+	background: var(--background);
+	overflow: hidden;
+}
+.tml-copy-label {
+	flex: none;
+	display: flex;
+	align-items: center;
+	padding: 0 12px;
+	border-right: 1px solid var(--border);
+	font-family: var(--font-sign);
+	font-size: 9.5px;
+	letter-spacing: 0.2em;
+	text-transform: uppercase;
+	color: var(--muted-foreground);
+}
+.tml-copy-value {
+	flex: 1;
+	min-width: 0;
+	display: flex;
+	align-items: center;
+	padding: 0 14px;
+	font-size: 13.5px;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	user-select: all;
+}
+.tml-copy-btn {
+	flex: none;
+	padding: 0 18px;
+	border: 0;
+	border-left: 1px solid var(--foreground);
+	background: var(--secondary);
+	color: var(--foreground);
+	font-family: var(--font-body);
+	font-size: 14px;
+	font-weight: 600;
+	cursor: pointer;
+	transition: background 120ms var(--ease-jetway);
+}
+.tml-copy-btn:hover {
+	background: var(--border);
+}
+
+/* ---------- sections: planes on one spine ---------- */
+.tml-sec {
+	border-top: 1px solid var(--border);
+}
+.tml-sec > .wrap {
+	padding-block: var(--tml-section-pad);
+	display: grid;
+	gap: clamp(40px, 5vw, 64px);
+}
+.tml-head {
+	display: grid;
+	grid-template-columns: 240px minmax(0, 1fr);
+	gap: 16px 40px;
+	align-items: start;
+}
+.tml-head-text {
+	display: grid;
+	gap: 18px;
+}
+.tml-sign {
+	margin: 0;
+	display: inline-flex;
+	align-items: center;
+	gap: 12px;
+	padding-top: 6px;
+}
+.tml-sign-tile {
+	width: 36px;
+	height: 36px;
+	display: grid;
+	place-items: center;
+	background: var(--foreground);
+	border-radius: 2px;
+}
+.tml-sign-tile svg {
+	width: 22px;
+	height: 22px;
+	fill: var(--background);
+}
+.tml-sign-word {
+	font-family: var(--font-sign);
+	font-size: 11px;
+	letter-spacing: 0.22em;
+	text-transform: uppercase;
+}
+
+/* ---------- departures board ---------- */
+.tml-board {
+	background: var(--board);
+	color: var(--tml-board-ink);
+	border-radius: 2px;
+	font-family: var(--font-code);
+	font-variant-numeric: tabular-nums;
+}
+.tml-board-head {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 16px;
+	padding: 18px 28px;
+	border-bottom: 1px solid var(--tml-board-rule);
+}
+.tml-board-title {
+	display: inline-flex;
+	align-items: center;
+	gap: 12px;
+	font-family: var(--font-sign);
+	font-size: 13px;
+	letter-spacing: 0.24em;
+	text-transform: uppercase;
+}
+.tml-board-title svg {
+	width: 22px;
+	height: 22px;
+	fill: var(--tml-board-amber);
+}
+.tml-board-meta {
+	font-size: 12px;
+	letter-spacing: 0.06em;
+	color: var(--tml-board-dim);
+}
+.tml-board-meta b {
+	font-weight: 500;
+	color: var(--tml-board-ink);
+}
+.tml-cols,
+.tml-row {
+	display: grid;
+	grid-template-columns: 72px 112px 190px minmax(0, 1fr) 210px;
+	gap: 16px;
+	align-items: center;
+	padding-inline: 28px;
+}
+.tml-cols {
+	padding-block: 14px 10px;
+	font-family: var(--font-sign);
+	font-size: 9px;
+	letter-spacing: 0.22em;
+	text-transform: uppercase;
+	color: var(--tml-board-dim);
+}
+.tml-rows {
+	margin: 0;
+	padding: 0 0 10px;
+	list-style: none;
+}
+.tml-row {
+	position: relative;
+	height: 48px;
+	border-top: 1px solid var(--tml-board-rule);
+	font-size: 14px;
+	letter-spacing: 0.03em;
+	white-space: pre;
+}
+.tml-row > span {
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+.tml-c-time,
+.tml-c-dest {
+	color: var(--tml-board-ink);
+}
+.tml-row .tml-c-time {
+	color: var(--tml-board-dim);
+}
+.tml-c-call {
+	color: var(--tml-board-ink);
+}
+.tml-row .tml-c-status {
+	display: inline-flex;
+	align-items: center;
+	gap: 10px;
+	color: var(--tml-board-green);
+}
+.tml-row[data-holding] .tml-c-status {
+	color: var(--tml-board-amber);
+}
+.tml-row[data-holding] {
+	background: rgb(227 173 74 / 0.07);
+}
+.tml-dot {
+	flex: none;
+	display: inline-block;
+	width: 7px;
+	height: 7px;
+	border-radius: 50%;
+	background: currentColor;
+}
+.tml-row[data-holding] .tml-dot,
+.tml-strip[data-clearance="hold"] .tml-dot {
+	animation: tml-blink 2s steps(1) infinite;
+}
+@keyframes tml-blink {
+	50% {
+		opacity: 0.15;
+	}
+}
+.tml-board-note {
+	margin: 0;
+	font-size: 14.5px;
+	color: var(--muted-foreground);
+	max-width: 62ch;
+}
+.tml-board-note b {
+	color: var(--foreground);
+	font-weight: 600;
+}
+
+/* ---------- clearance ---------- */
+.tml-clear-grid {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) 300px;
+	gap: clamp(32px, 5vw, 72px);
+	align-items: start;
+}
+.tml-desk {
+	display: grid;
+	gap: 0;
+}
+.tml-track {
+	position: relative;
+	display: grid;
+	grid-template-columns: repeat(4, minmax(0, 1fr));
+	border-bottom: 2px solid var(--border);
+}
+.tml-track-opt {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	padding: 14px 4px 16px 0;
+	border: 0;
+	background: none;
+	color: var(--muted-foreground);
+	font-family: var(--font-body);
+	font-size: 17px;
+	font-weight: 600;
+	text-align: left;
+	cursor: pointer;
+	transition: color 120ms var(--ease-jetway);
+}
+.tml-track-opt:hover,
+.tml-track-opt[aria-checked="true"] {
+	color: var(--foreground);
+}
+.tml-track-opt:focus-visible {
+	outline-offset: -2px;
+}
+.tml-track-tag {
+	font-family: var(--font-code);
+	font-size: 11px;
+	font-weight: 400;
+	padding: 2px 6px;
+	border: 1px solid var(--border);
+	border-radius: 2px;
+	color: var(--muted-foreground);
+}
+.tml-track-marker {
+	position: absolute;
+	left: calc(var(--at) * 25%);
+	bottom: -2px;
+	width: 25%;
+	height: 2px;
+	background: var(--foreground);
+	transition: left 240ms var(--ease-cantilever);
+}
+.tml-track-rule {
+	margin: 18px 0 28px;
+	min-height: 1.6em;
+	font-size: 15.5px;
+	color: var(--muted-foreground);
+}
+.tml-track-rule b {
+	color: var(--foreground);
+	font-weight: 600;
+}
+.tml-strips {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+	display: grid;
+	gap: 6px;
+}
+.tml-strip {
+	display: grid;
+	grid-template-columns: 150px minmax(0, 1fr) 206px;
+	align-items: stretch;
+	min-height: 64px;
+	background: var(--secondary);
+	border-radius: 2px;
+}
+.tml-strip-kind {
+	display: flex;
+	align-items: center;
+	padding: 0 16px;
+	border-right: 1px solid var(--border);
+	font-family: var(--font-sign);
+	font-size: 9px;
+	letter-spacing: 0.2em;
+	color: var(--muted-foreground);
+}
+.tml-strip-kind[data-kind="destructive"] {
+	color: var(--foreground);
+}
+.tml-strip-route {
+	display: grid;
+	align-content: center;
+	gap: 3px;
+	padding: 10px 18px;
+	min-width: 0;
+}
+.tml-strip-agent {
+	font-family: var(--font-code);
+	font-size: 11px;
+	letter-spacing: 0.08em;
+	color: var(--muted-foreground);
+}
+.tml-strip-call {
+	font-family: var(--font-code);
+	font-size: 14.5px;
+	color: var(--muted-foreground);
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+.tml-strip-call b {
+	font-weight: 500;
+	color: var(--foreground);
+}
+.tml-strip-clear {
+	align-self: center;
+	justify-self: end;
+	margin-right: 14px;
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	height: 30px;
+	padding: 0 12px;
+	border-radius: 2px;
+	font-family: var(--font-code);
+	font-size: 12px;
+	letter-spacing: 0.06em;
+	white-space: pre;
+	color: var(--success);
+	background: color-mix(in srgb, var(--success) 15%, transparent);
+	transition:
+		color 240ms var(--ease-jetway),
+		background 240ms var(--ease-jetway);
+}
+.tml-strip[data-clearance="hold"] .tml-strip-clear {
+	color: color-mix(in srgb, var(--warning) 70%, var(--foreground));
+	background: color-mix(in srgb, var(--warning) 18%, transparent);
+}
+.tml-strip[data-clearance="refused"] .tml-strip-clear {
+	color: var(--muted-foreground);
+	background: color-mix(in srgb, var(--muted-foreground) 14%, transparent);
+}
+.tml-strip[data-clearance="refused"] .tml-strip-call b {
+	color: var(--muted-foreground);
+	text-decoration: line-through;
+	text-decoration-thickness: 1px;
+}
+
+.tml-keys {
+	border-top: 2px solid var(--foreground);
+	padding-top: 20px;
+	display: grid;
+	gap: 20px;
+}
+.tml-keys h3 {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	font-size: 11px;
+	letter-spacing: 0.22em;
+}
+.tml-keys h3 svg {
+	width: 22px;
+	height: 22px;
+	fill: currentColor;
+}
+.tml-keys dl {
+	margin: 0;
+	display: grid;
+	gap: 0;
+}
+.tml-keys dl > div {
+	display: grid;
+	gap: 4px;
+	padding: 14px 0;
+	border-bottom: 1px solid var(--border);
+}
+.tml-keys dl > div:first-child {
+	padding-top: 0;
+}
+.tml-keys dt {
+	font-size: 13.5px;
+	color: var(--muted-foreground);
+}
+.tml-keys dd {
+	margin: 0;
+	font-family: var(--font-code);
+	font-size: 14px;
+}
+.tml-keys p {
+	margin: 0;
+	font-size: 14.5px;
+	line-height: 1.6;
+	color: var(--muted-foreground);
+}
+
+/* ---------- gates ---------- */
+.tml-gates {
+	display: grid;
+	gap: 28px;
+}
+.tml-url {
+	background: var(--board);
+	border-color: var(--board);
+	color: var(--tml-board-ink);
+	height: 56px;
+}
+.tml-url .tml-copy-label {
+	color: var(--tml-board-amber);
+	border-right-color: var(--tml-board-rule);
+	padding: 0 20px;
+}
+.tml-url .tml-copy-value {
+	font-size: 16px;
+	padding: 0 20px;
+}
+.tml-url .tml-copy-btn {
+	background: transparent;
+	color: var(--tml-board-ink);
+	border-left-color: var(--tml-board-rule);
+	padding: 0 22px;
+}
+.tml-url .tml-copy-btn:hover {
+	background: rgb(242 238 227 / 0.08);
+}
+.tml-wall {
+	display: grid;
+	grid-template-columns: repeat(6, minmax(0, 1fr));
+	gap: 28px 10px;
+}
+.tml-concourse ul {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+	display: grid;
+	gap: 3px;
+}
+.tml-concourse-head {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	height: 32px;
+	margin-bottom: 8px;
+	padding-bottom: 8px;
+	border-bottom: 2px solid var(--foreground);
+	box-sizing: content-box;
+}
+.tml-concourse-code {
+	width: 32px;
+	height: 32px;
+	display: grid;
+	place-items: center;
+	background: var(--warning);
+	color: var(--tml-sign-ink);
+	font-size: 14px;
+	letter-spacing: 0;
+}
+.tml-concourse-name {
+	font-size: 10px;
+	letter-spacing: 0.2em;
+	white-space: nowrap;
+}
+.tml-gate {
+	display: flex;
+	align-items: stretch;
+	height: 34px;
+	background: var(--board);
+	border-radius: 1px;
+	font-family: var(--font-sign);
+	text-transform: uppercase;
+}
+.tml-gate-n {
+	flex: none;
+	width: 34px;
+	display: grid;
+	place-items: center;
+	border-right: 1px solid var(--tml-board-rule);
+	font-size: 10px;
+	letter-spacing: 0.04em;
+	color: var(--tml-board-amber);
+}
+.tml-gate-app {
+	display: flex;
+	align-items: center;
+	min-width: 0;
+	padding: 0 10px;
+	font-size: 9px;
+	letter-spacing: 0.14em;
+	color: var(--tml-board-ink);
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+.tml-wall-foot {
+	margin: 0;
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	justify-content: space-between;
+	gap: 12px 24px;
+	font-size: 15px;
+	color: var(--muted-foreground);
+}
+
+/* ---------- closing band ---------- */
+.tml-close {
+	border-top: 1px solid var(--border);
+}
+.tml-close-copy {
+	padding-top: var(--tml-section-pad);
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	gap: 22px;
+	justify-items: start;
+}
+.tml-close h2 {
+	font-size: clamp(38px, 5vw, 70px);
+	letter-spacing: -0.03em;
+}
+.tml-takeoff-stage {
+	margin-top: clamp(8px, 2vw, 24px);
+	display: flex;
+	justify-content: center;
+	overflow: hidden;
+}
+.tml-takeoff {
+	display: block;
+	flex: none;
+	width: max(100%, 1000px);
+	height: auto;
+}
+.tml-lift {
+	transform-box: fill-box;
+	transform-origin: 62% 100%;
+	transition: transform 2.6s var(--ease-cantilever) 0.2s;
+}
+.tml-takeoff[data-seen] .tml-lift {
+	transform: translate(-260px, -30px) rotate(7deg);
+}
+
+/* ---------- responsive ---------- */
+@media (max-width: 1100px) {
+	.tml-cols,
+	.tml-row {
+		grid-template-columns: 60px 100px 160px minmax(0, 1fr) 190px;
+		gap: 12px;
+		padding-inline: 20px;
+	}
+	.tml-wall {
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+	}
+	.tml-clear-grid {
+		grid-template-columns: minmax(0, 1fr);
+	}
+	.tml-keys {
+		max-width: 560px;
+	}
+}
+@media (max-width: 760px) {
+	.tml-head {
+		grid-template-columns: minmax(0, 1fr);
+	}
+	/* crop the sky above the tower's cab, so the gates sit higher on a phone */
+	.tml-stage {
+		justify-content: flex-end;
+		align-items: flex-end;
+		height: 330px;
+		margin-top: 8px;
+	}
+	.tml-scene {
+		width: 960px;
+	}
+	.tml-takeoff-stage {
+		justify-content: center;
+	}
+	.tml-takeoff {
+		width: 900px;
+	}
+	.tml-actions {
+		width: 100%;
+		flex-direction: column;
+		align-items: stretch;
+	}
+	.tml-actions .tml-copy {
+		width: 100%;
+	}
+	.tml-board-head {
+		padding: 16px 18px;
+	}
+	.tml-board-meta {
+		display: none;
+	}
+	.tml-cols {
+		display: none;
+	}
+	.tml-row {
+		grid-template-columns: 46px minmax(0, 1fr) auto;
+		grid-template-areas:
+			"time flight status"
+			"time dest dest"
+			"time call call";
+		gap: 2px 12px;
+		height: auto;
+		padding: 12px 18px;
+		font-size: 13px;
+		align-items: baseline;
+	}
+	.tml-row .tml-c-time {
+		grid-area: time;
+	}
+	.tml-row .tml-c-flight {
+		grid-area: flight;
+		color: var(--tml-board-dim);
+		font-size: 11.5px;
+		letter-spacing: 0.08em;
+	}
+	.tml-row .tml-c-dest {
+		grid-area: dest;
+	}
+	.tml-row .tml-c-call {
+		grid-area: call;
+		color: var(--tml-board-dim);
+	}
+	.tml-row .tml-c-status {
+		grid-area: status;
+		font-size: 11.5px;
+		gap: 7px;
+	}
+	.tml-row:nth-child(n + 8) {
+		display: none;
+	}
+	.tml-track-opt {
+		flex-direction: column;
+		align-items: flex-start;
+		gap: 4px;
+		font-size: 15px;
+		padding-block: 10px 12px;
+	}
+	.tml-track-tag {
+		font-size: 10px;
+		padding: 1px 4px;
+	}
+	.tml-strip {
+		grid-template-columns: minmax(0, 1fr) auto;
+		grid-template-areas:
+			"kind kind"
+			"route clear";
+		min-height: 0;
+	}
+	.tml-strip-kind {
+		grid-area: kind;
+		border-right: 0;
+		border-bottom: 1px solid var(--border);
+		padding: 9px 14px 8px;
+		font-size: 8.5px;
+	}
+	.tml-strip-route {
+		grid-area: route;
+		padding: 10px 14px 12px;
+	}
+	.tml-strip-call {
+		font-size: 13px;
+		white-space: normal;
+		overflow-wrap: anywhere;
+	}
+	.tml-strip-clear {
+		grid-area: clear;
+		margin-right: 10px;
+		padding: 0 8px;
+		font-size: 10.5px;
+		height: 26px;
+		gap: 6px;
+	}
+	.tml-url .tml-copy-label {
+		display: none;
+	}
+	.tml-url .tml-copy-value {
+		font-size: 14px;
+		padding: 0 14px;
+	}
+	.tml-wall {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 24px 8px;
+	}
+	.tml-gate:nth-child(n + 5) {
+		display: none;
+	}
+	.tml-concourse-name {
+		font-size: 9px;
+		letter-spacing: 0.16em;
+	}
+}
+@media (max-width: 420px) {
+	.tml-copy-label {
+		display: none;
+	}
+	.tml-actions .tml-copy {
+		height: auto;
+		min-height: 48px;
+	}
+	.tml-actions .tml-copy-value {
+		padding: 10px 12px;
+		font-size: 13px;
+		line-height: 1.45;
+		white-space: normal;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.tml-taxi {
+		animation: none;
+	}
+	.tml-lift {
+		transition: none;
+	}
+	.tml-row[data-holding] .tml-dot,
+	.tml-strip[data-clearance="hold"] .tml-dot {
+		animation: none;
+	}
+	.tml-track-marker {
+		transition: none;
+	}
+}
