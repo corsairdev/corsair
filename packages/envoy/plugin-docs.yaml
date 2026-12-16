@@ -1,0 +1,119 @@
+displayName: "Envoy"
+description: "Manage workplace visitors, employees, deliveries, desks, and reservations."
+category: hr
+docsUrl: https://developers.envoy.com/hub/reference/overview-1
+recommendedAuth: api_key
+overviewNote: |
+  Use a Client API Key from your organization's private Envoy app. Set only the scopes needed for the operations you use. For signed callbacks, use the app client secret and choose a routing ID of 1–128 ASCII letters, digits, underscores or hyphens. Start the ID with a letter or digit.
+
+  **Default tenant.** Configure `envoy({ webhookSecret, routingId })` and register `/api/webhook?tenantId=default&routing_id=YOUR_ROUTING_ID` with Envoy. Use the same routing ID in both places. The explicit `tenantId=default` keeps the callback on the default tenant if another tenant uses the same routing ID.
+
+  **Named tenant.** After setting up the Envoy account for the tenant, store its app client secret with `corsair.withTenant('acme').envoy.keys.set_webhook_secret(secret)` and its routing ID with `corsair.withTenant('acme').envoy.keys.set_webhook_routing_id(routingId)`. Register `/api/webhook?tenantId=acme&routing_id=YOUR_ROUTING_ID` with the same tenant and routing ID.
+examples:
+  read:
+    path: employees.list
+    title: List employees
+    args: {"ids": ["23"], "name": "example", "email": "person@example.com", "page": 1, "perPage": 1, "sort": "NAME", "order": "ASC"}
+  write:
+    path: entries.create
+    title: Sign in a visitor
+    args: {"body": {"entry": {"locationId": "23", "flowId": "23", "fullName": "example"}}}
+exampleWebhook:
+  path: events.entrySignIn
+apiExamples:
+  blocklists.get:
+    args: {"id": "23"}
+  blocklists.list:
+    args: {"locationIds": ["23"], "email": "person@example.com", "name": "example"}
+  reservations.cancel:
+    args: {"id": "23"}
+  invites.checkIn:
+    args: {"id": "23", "body": {}}
+  reservations.checkIn:
+    args: {"id": "23"}
+  workSchedules.checkIn:
+    args: {"id": "23"}
+  reservations.checkOut:
+    args: {"id": "23"}
+  workSchedules.checkOut:
+    args: {"id": "23"}
+  companies.list:
+    args: {}
+  blocklists.create:
+    args: {"body": {"blocklist": {"emails": ["person@example.com"], "reason": "Example policy", "allLocations": true}}}
+  deliveries.create:
+    args: {"body": {"delivery": {"deliveryAreaId": "23"}}}
+  desks.create:
+    args: {"body": {"desk": {"locationId": "23", "floorId": "23", "name": "example"}}}
+  entries.create:
+    args: {"body": {"entry": {"locationId": "23", "flowId": "23", "fullName": "example"}}}
+  invites.create:
+    args: {"body": {"invite": {"expectedArrivalAt": "2026-12-01T12:00:00Z", "invitee": {"name": "example"}, "locationId": "23"}}}
+  recurringInvites.create:
+    args: {"body": {"recurringInvite": {"startTime": "2026-12-01T12:00:00Z", "recurrenceRule": "FREQ=WEEKLY;BYDAY=TU", "flowId": "23", "locationId": "23", "invitee": {"name": "example"}}}}
+  reservations.create:
+    args: {"body": {"reservation": {"locationId": "23", "spaceType": "DESK", "userEmail": "person@example.com", "startTime": "2026-12-01T12:00:00Z"}}}
+  workSchedules.create:
+    args: {"body": {"workSchedule": {"locationId": "23", "email": "person@example.com", "expectedArrivalAt": "2026-12-01T12:00:00Z"}}}
+  blocklists.delete:
+    args: {"id": "23"}
+  deliveries.delete:
+    args: {"id": "23"}
+  desks.delete:
+    args: {"id": "23"}
+  invites.delete:
+    args: {"id": "23"}
+  workSchedules.delete:
+    args: {"id": "23"}
+  deliveries.list:
+    args: {"page": 1}
+  deliveries.get:
+    args: {"id": "23"}
+  desks.get:
+    args: {"id": "23"}
+  desks.list:
+    args: {"locationIds": ["23"], "floorIds": ["23"], "neighborhoodIds": ["23"], "name": "example", "startDate": "2026-12-01", "endDate": "2026-12-01", "page": 1, "perPage": 1}
+  employees.get:
+    args: {"id": "23"}
+  employees.list:
+    args: {"ids": ["23"], "name": "example", "email": "person@example.com", "page": 1, "perPage": 1, "sort": "NAME", "order": "ASC"}
+  entries.list:
+    args: {"locationIds": ["23"], "signedInAtAfter": "2026-12-01T12:00:00Z", "signedInAtBefore": "2026-12-01T12:00:00Z", "email": "person@example.com", "page": 1, "perPage": 1, "sort": "CREATED_AT", "order": "ASC"}
+  entries.get:
+    args: {"id": "23"}
+  flows.get:
+    args: {"id": "23"}
+  flows.list:
+    args: {"ids": ["23"], "enabled": false, "name": "example", "locationIds": ["23"], "type": "VISITOR", "page": 1, "perPage": 1, "sort": "NAME", "order": "ASC"}
+  invites.get:
+    args: {"id": "23"}
+  invites.list:
+    args: {"locationIds": ["23"], "expectedArrivalAtBefore": "2026-12-01T12:00:00Z", "expectedArrivalAtAfter": "2026-12-01T12:00:00Z", "createdAtBefore": "2026-12-01T12:00:00Z", "createdAtAfter": "2026-12-01T12:00:00Z", "hostEmail": "person@example.com", "inviteeEmail": "person@example.com", "type": "VISITOR", "approvalStatus": "PENDING", "page": 1, "perPage": 1, "sort": "EXPECTED_ARRIVAL_AT", "order": "ASC"}
+  locations.get:
+    args: {"id": "23"}
+  locations.list:
+    args: {"ids": ["23"], "createdAtAfter": "2026-12-01T12:00:00Z", "createdAtBefore": "2026-12-01T12:00:00Z", "sort": "createdAt", "order": "ASC", "enabled": false, "page": 1, "perPage": 1}
+  recurringInvites.get:
+    args: {"id": "23"}
+  reservations.get:
+    args: {"id": "23"}
+  reservations.list:
+    args: {"floorIds": ["23"], "neighborhoodIds": ["23"], "emails": ["person@example.com"], "startTime": "2026-12-01T12:00:00Z", "endTime": "2026-12-01T13:00:00Z", "startDate": "2026-12-01", "endDate": "2026-12-01", "status": "PENDING", "type": "DESK", "page": "1", "perPage": 1}
+  spaces.get:
+    args: {"id": "23"}
+  spaces.list:
+    args: {"locationIds": ["23"], "type": "DESK", "neighborhoodIds": ["23"], "floorIds": ["23"], "name": "example", "page": 1, "perPage": 1}
+  blocklists.update:
+    args: {"id": "23", "body": {"blocklist": {}}}
+  desks.update:
+    args: {"id": "23", "body": {"desk": {}}}
+  entries.update:
+    args: {"id": "23", "body": {"entry": {}}}
+  invites.update:
+    args: {"id": "23", "body": {"invite": {}}}
+  recurringInvites.update:
+    args: {"id": "23", "body": {"recurringInvite": {"startTime": "2026-12-01T12:00:00Z"}}}
+  workSchedules.get:
+    args: {"id": "23"}
+  workSchedules.list:
+    args: {"createdAtAfter": "2026-12-01T12:00:00Z", "createdAtBefore": "2026-12-01T12:00:00Z", "expectedArrivalAtAfter": "2026-12-01T12:00:00Z", "expectedArrivalAtBefore": "2026-12-01T12:00:00Z", "locationIds": ["23"], "userEmails": ["person@example.com"], "page": 1, "perPage": 1}

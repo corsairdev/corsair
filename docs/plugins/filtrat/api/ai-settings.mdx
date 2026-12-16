@@ -1,0 +1,196 @@
+---
+title: "Filtrat API: Ai Settings"
+sidebarTitle: "Ai Settings"
+description: "Filtrat API reference for Ai Settings: 5 `filtrat.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Filtrat API reference](/plugins/filtrat/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## deleteConfig
+
+`aiSettings.deleteConfig`
+
+Switches back to filtrat's AI. Rate limit: 10 requests a minute.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.filtrat.api.aiSettings.deleteConfig({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Choose a Filtrat workspace by ID or name. The account default is used when omitted. |
+
+
+
+**Output:** `any`
+
+
+---
+
+## getConfig
+
+`aiSettings.getConfig`
+
+Whether AI features use filtrat's AI or your own key, and which model. Rate limit: 10 requests a minute.
+
+**Risk:** `read`
+
+```ts
+await corsair.filtrat.api.aiSettings.getConfig({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Choose a Filtrat workspace by ID or name. The account default is used when omitted. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mode` | `string \| null` | No | 'byok' or 'managed' |
+| `provider` | `string \| null \| null` | No | AI provider of your own key, one of the `id`s from `GET /settings/ai/providers`; null in `managed` mode. |
+| `model` | `string \| null \| null` | No | Model used with your key; null if none was chosen (the provider's `default_model` is used). |
+| `masked_key` | `string \| null \| null` | No | Your saved key with most characters hidden; null if no key is saved. |
+| `key_valid` | `boolean \| null` | No | `false` once the provider has rejected your saved key; save a working key to fix it. |
+| `key_validated_at` | `string \| null \| null` | No | When your key last passed a check (ISO 8601, UTC); null if never. |
+| `is_gemini_free_tier` | `boolean \| null` | No | `true` when your key is a Google Gemini free-tier key. |
+| `force_managed` | `boolean \| null` | No | `true` when your account has been set to use filtrat's AI instead of your own key. |
+
+
+
+---
+
+## getStatus
+
+`aiSettings.getStatus`
+
+Rate limit: 10 requests a minute.
+
+**Risk:** `read`
+
+```ts
+await corsair.filtrat.api.aiSettings.getStatus({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Choose a Filtrat workspace by ID or name. The account default is used when omitted. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ready` | `boolean \| null` | No | Whether AI features can run right now. |
+| `mode` | `string \| null \| null` | No | `byok` (your own key) or `managed` (filtrat's AI) when ready; null otherwise. |
+| `message` | `string \| null \| null` | No | What to fix when not ready, or a notice when your key failed and filtrat's AI is used instead. |
+
+
+
+---
+
+## getUsage
+
+`aiSettings.getUsage`
+
+Your AI calls and spend by feature. Rate limit: 10 requests a minute.
+
+**Risk:** `read`
+
+```ts
+await corsair.filtrat.api.aiSettings.getUsage({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Choose a Filtrat workspace by ID or name. The account default is used when omitted. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total_calls` | `number \| null` | No | AI requests made for you in the period. |
+| `total_tokens` | `number \| null` | No | Tokens those requests used. |
+| `total_estimated_cost_usd` | `number \| null` | No | Estimated AI provider cost of those requests, in US dollars. |
+| `by_feature` | `object[] \| null` | No | The same totals per feature. |
+| `period_days` | `number \| null` | No | Days the summary covers, counting back from now. |
+
+<AccordionGroup>
+<Accordion title="by_feature full type">
+
+```text
+{
+  feature?: string | null,
+  calls?: number | null,
+  tokens?: number | null,
+  estimated_cost_usd?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listProviders
+
+`aiSettings.listProviders`
+
+The AI providers and models you can use with your own key. Rate limit: 10 requests a minute.
+
+**Risk:** `read`
+
+```ts
+await corsair.filtrat.api.aiSettings.listProviders({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Choose a Filtrat workspace by ID or name. The account default is used when omitted. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `providers` | `object[] \| null` | No | The AI providers you can connect your own key for. |
+
+<AccordionGroup>
+<Accordion title="providers full type">
+
+```text
+{
+  id?: string | null,
+  label?: string | null,
+  models?: string[] | null,
+  default_model?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

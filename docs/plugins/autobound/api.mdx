@@ -1,0 +1,130 @@
+---
+title: "Autobound API reference"
+sidebarTitle: "API"
+description: "API reference for the Autobound plugin in Corsair: every `autobound.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+Autobound has 42 operations, too many for one page, so each resource has its own page. The tables below list every operation and link to its reference.
+
+## Account
+
+Reference: [Account](/plugins/autobound/api/account)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`account.get`](/plugins/autobound/api/account#get) | `read` | Returns your account details including name, rate limit, and current credit balance. |
+| [`account.getRateLimit`](/plugins/autobound/api/account#getratelimit) | `read` | How many requests your account has made in the current rate-limit window (one minute), and the limit. |
+| [`account.getStats`](/plugins/autobound/api/account#getstats) | `read` | Aggregate signal counts by type, total corpus size, and last-ingested-at timestamp. |
+| [`account.listFilters`](/plugins/autobound/api/account#listfilters) | `read` | Returns every closed-list entity filter in one place: the accepted values, the match semantics, and which endpoints accept it… |
+
+## Alerts
+
+Reference: [Alerts](/plugins/autobound/api/alerts)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`alerts.create`](/plugins/autobound/api/alerts#create) | `destructive` | Watch companies or people for new signals. |
+| [`alerts.delete`](/plugins/autobound/api/alerts#delete) | `destructive` | Deletes the alert and its send history. |
+| [`alerts.get`](/plugins/autobound/api/alerts#get) | `read` | One alert of the API key's workspace, with its settings and its last and next send. |
+| [`alerts.list`](/plugins/autobound/api/alerts#list) | `read` | Every alert of the API key's workspace, newest first. |
+| [`alerts.listRuns`](/plugins/autobound/api/alerts#listruns) | `read` | The last sends, newest first. |
+| [`alerts.listSignalOptions`](/plugins/autobound/api/alerts#listsignaloptions) | `read` | The values the alert settings take: - `groups`: the ready-made signal choices, grouped like the portal. |
+| [`alerts.listSignals`](/plugins/autobound/api/alerts#listsignals) | `read` | The pull API: the signals of the alert's sends, oldest send first. |
+| [`alerts.preview`](/plugins/autobound/api/alerts#preview) | `read` | What the saved alert would have found in the last 7 days, and what that would cost. |
+| [`alerts.update`](/plugins/autobound/api/alerts#update) | `destructive` | Send only the fields to change. |
+
+## Buyer Intent
+
+Reference: [Buyer Intent](/plugins/autobound/api/buyer-intent)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`buyerIntent.downloadExport`](/plugins/autobound/api/buyer-intent#downloadexport) | `read` | Download the JSONL file for a ready buyer-intent export. |
+| [`buyerIntent.exportCompanies`](/plugins/autobound/api/buyer-intent#exportcompanies) | `destructive` | Submit an asynchronous bulk export of week-pinned company intent rows for the requested topics. |
+| [`buyerIntent.exportContacts`](/plugins/autobound/api/buyer-intent#exportcontacts) | `destructive` | Submit an asynchronous bulk export of intent-scored contacts for the requested topics. |
+| [`buyerIntent.getCompanyTimeline`](/plugins/autobound/api/buyer-intent#getcompanytimeline) | `read` | Returns the intent-score timeline for a single company across all topics, drawn from the latest loaded Market Pulse intent snapshot. |
+| [`buyerIntent.getExport`](/plugins/autobound/api/buyer-intent#getexport) | `read` | Poll a buyer-intent export job. |
+| [`buyerIntent.listFilters`](/plugins/autobound/api/buyer-intent#listfilters) | `read` | Returns the valid enum values for seniority, department, revenue buckets, employee-count buckets, countries, and industries accepted by… |
+| [`buyerIntent.listTopics`](/plugins/autobound/api/buyer-intent#listtopics) | `read` | Returns the full catalog of ~38K buyer-intent topics. |
+| [`buyerIntent.searchCompanies`](/plugins/autobound/api/buyer-intent#searchcompanies) | `read` | Given one or more topic IDs, returns companies surging on those topics from the latest loaded Market Pulse intent snapshot, ranked by… |
+| [`buyerIntent.searchContacts`](/plugins/autobound/api/buyer-intent#searchcontacts) | `read` | Given one or more topic IDs (from `/v1/buyer-intent/topics`), returns enriched contacts at companies showing intent for those topics. |
+
+## Companies
+
+Reference: [Companies](/plugins/autobound/api/companies)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`companies.countSearch`](/plugins/autobound/api/companies#countsearch) | `read` | The count of every filter value for the current companies search, so a page can show "Engineering (82)" next to each value. |
+| [`companies.enrich`](/plugins/autobound/api/companies#enrich) | `read` | Returns every signal Autobound has for a given company, identified by `domain` (preferred), `company_name`, or `linkedin_url`. |
+| [`companies.previewSearch`](/plugins/autobound/api/companies#previewsearch) | `read` | The same search as `POST /v1/companies/search` (same body, same filters, same errors), free of charge. |
+| [`companies.search`](/plugins/autobound/api/companies#search) | `read` | Discover distinct companies that have one or more signals matching the filter, sorted by most-recent signal. |
+
+## Contacts
+
+Reference: [Contacts](/plugins/autobound/api/contacts)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`contacts.countSearch`](/plugins/autobound/api/contacts#countsearch) | `read` | The count of every filter value for the current contacts search, so a page can show "Engineering (82)" next to each value. |
+| [`contacts.enrich`](/plugins/autobound/api/contacts#enrich) | `read` | Returns signals for a contact identified by `contact_email` or `contact_linkedin_url`. |
+| [`contacts.previewSearch`](/plugins/autobound/api/contacts#previewsearch) | `read` | The same search as `POST /v1/contacts/search`, free of charge, with the rules of `POST /v1/companies/search/preview`. |
+| [`contacts.search`](/plugins/autobound/api/contacts#search) | `read` | Discover distinct contacts that have one or more signals matching the filter, sorted by most-recent signal. |
+
+## Credits
+
+Reference: [Credits](/plugins/autobound/api/credits)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`credits.get`](/plugins/autobound/api/credits#get) | `read` | Current running credit balance (`{balance, used, granted, since}`) and the per-action cost table for your workspace. |
+| [`credits.listCosts`](/plugins/autobound/api/credits#listcosts) | `read` | The effective per-endpoint credit cost table for your workspace (override-or-default rates). |
+
+## Emails
+
+Reference: [Emails](/plugins/autobound/api/emails)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`emails.verify`](/plugins/autobound/api/emails#verify) | `read` | Checks if one address can receive mail. |
+| [`emails.verifyMany`](/plugins/autobound/api/emails#verifymany) | `read` | Verifies 1 to 1,000 addresses in one call. |
+
+## Monitoring
+
+Reference: [Monitoring](/plugins/autobound/api/monitoring)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`monitoring.add`](/plugins/autobound/api/monitoring#add) | `destructive` | Add 1–100 records to your signal monitoring pool. |
+
+## Request Logs
+
+Reference: [Request Logs](/plugins/autobound/api/request-logs)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`requestLogs.list`](/plugins/autobound/api/request-logs#list) | `read` | Your API request history for the last 30 days. |
+
+## Service
+
+Reference: [Service](/plugins/autobound/api/service)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`service.getHealth`](/plugins/autobound/api/service#gethealth) | `read` | Check the health of the Signal API and its dependencies. |
+
+## Signals
+
+Reference: [Signals](/plugins/autobound/api/signals)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`signals.get`](/plugins/autobound/api/signals#get) | `read` | Retrieve one signal by its canonical `signal_id`. |
+| [`signals.getTypeHistory`](/plugins/autobound/api/signals#gettypehistory) | `read` | Returns detection-date histograms for a single signal type. |
+| [`signals.listFields`](/plugins/autobound/api/signals#listfields) | `read` | The fields of each signal type that `signal_filters` (on `POST /v1/companies/search` and `POST /v1/contacts/search`) can filter on, the… |
+| [`signals.listFieldValues`](/plugins/autobound/api/signals#listfieldvalues) | `read` | Autocomplete for a `tags` or `enum` field of `GET /v1/signals/fields`: up to 20 known values that start with `q` (first) or contain it… |
+| [`signals.listTypes`](/plugins/autobound/api/signals#listtypes) | `read` | Canonical list of signal types served by the API. |

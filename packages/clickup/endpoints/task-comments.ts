@@ -23,7 +23,7 @@ export async function get(
 	const { task_id, ...query } = input;
 	const response = await makeClickupRequest<TaskCommentsGetResponse>(
 		`task/${task_id}/comment`,
-		ctx.key,
+		ctx,
 		{ method: 'GET', query },
 	);
 
@@ -43,7 +43,7 @@ export async function create(
 	const { task_id, custom_task_ids, team_id, ...body } = input;
 	const response = await makeClickupRequest<TaskCommentsCreateResponse>(
 		`task/${task_id}/comment`,
-		ctx.key,
+		ctx,
 		{ method: 'POST', body, query: { custom_task_ids, team_id } },
 	);
 
@@ -63,7 +63,7 @@ export async function update(
 	const { comment_id, ...body } = input;
 	const response = await makeClickupRequest<TaskCommentsUpdateResponse>(
 		`comment/${comment_id}`,
-		ctx.key,
+		ctx,
 		{ method: 'PUT', body },
 	);
 
@@ -82,7 +82,7 @@ export async function deleteFn(
 ): Promise<TaskCommentsDeleteResponse> {
 	const response = await makeClickupRequest<TaskCommentsDeleteResponse>(
 		`comment/${input.comment_id}`,
-		ctx.key,
+		ctx,
 		{ method: 'DELETE' },
 	);
 
@@ -102,7 +102,7 @@ export async function threadedCreate(
 	const { comment_id, ...body } = input;
 	const response = await makeClickupRequest<ThreadedCommentsCreateResponse>(
 		`comment/${comment_id}/reply`,
-		ctx.key,
+		ctx,
 		{ method: 'POST', body },
 	);
 
@@ -121,7 +121,7 @@ export async function threadedGet(
 ): Promise<ThreadedCommentsGetResponse> {
 	const response = await makeClickupRequest<ThreadedCommentsGetResponse>(
 		`comment/${input.comment_id}/reply`,
-		ctx.key,
+		ctx,
 		{ method: 'GET' },
 	);
 

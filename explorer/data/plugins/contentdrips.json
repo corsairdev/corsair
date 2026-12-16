@@ -1,0 +1,144 @@
+{
+  "id": "contentdrips",
+  "displayName": "ContentDrips",
+  "description": "Generate graphics and carousels from ContentDrips templates.",
+  "npmPackageName": "@corsair-dev/contentdrips",
+  "authTypes": ["api_key"],
+  "counts": {
+    "api": 6,
+    "webhooks": 0,
+    "db": 0
+  },
+  "docsUrl": "https://developer.contentdrips.com/",
+  "category": "design",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature"]
+    }
+  ],
+  "api": [
+    {
+      "path": "contentdrips.api.jobs.download",
+      "shortPath": "jobs.download",
+      "description": "Download a completed graphic or a carousel page through its job ID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "jobId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ contentBase64?: string, text?: string, contentType: string, byteLength: number, filename?: string, contentOmitted?: not_requested | over_limit, fileId?: string } | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "contentdrips.api.jobs.getResult",
+      "shortPath": "jobs.getResult",
+      "description": "Read public export URLs. A protected export appears as null; download it by page with jobs.download.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "jobId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ date?: string | null, type?: string | null, export_url?: string | (string | null)[] | null } | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "contentdrips.api.jobs.getStatus",
+      "shortPath": "jobs.getStatus",
+      "description": "Read the progress or failure reason of a render job.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "jobId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ job_id?: string | null, status?: string | null, completedAt?: string | null, error?: string | null } | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "contentdrips.api.queue.getStats",
+      "shortPath": "queue.getStats",
+      "description": "Read total render queue counts for waiting, active, completed, and failed jobs.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ queue_stats?: { waiting?: number | null, active?: number | null, completed?: number | null, failed?: number | null, total_processed?: number | null } | null } | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "contentdrips.api.renders.createCarousel",
+      "shortPath": "renders.createCarousel",
+      "description": "Queue a template carousel in PNG or PDF. Uses one render call. Supplying ai_carousel also uses AI credits.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ template_id: string, output: png | pdf, canvas_background?: { type: fill, color?: string }, content_update?: ({ label: string, opacity?: string | number, type: textbox, value: string, fontSize?: string | number, fontColor?: string, textboxMaxHeight?: string | number } | { label: string, opacity?: string | number, type: image, value: string } | { label: string, opacity?: string | number, type: shape, value?: string, fill?: string })[], branding?: { name?: string, handle?: string, bio?: string, website_url?: string, avatar_image_url?: string }, carousel_content?: { intro_slide?: { elements?: Record<string, { type: text, value: string } | { type: image, value: string }> }, slides?: { elements?: Record<string, { type: text, value: string } | { type: image, value: string }> }[], ending_slide?: { elements?: Record<string, { type: text, value: string } | { type: image, value: string }> } }, carousel?: { intro_slide?: { heading?: string | { text?: string, fontSize?: string | number, fontColor?: string }, description?: string | { text?: string, fontSize?: string | number, fontColor?: string }, image?: string | { url?: string, opacity?: number }, backgroundColor?: string }, slides?: { heading?: string | { text?: string, fontSize?: string | number, fontColor?: string }, description?: string | { text?: string, fontSize?: string | number, fontColor?: string }, image?: string | { url?: string, opacity?: number }, backgroundColor?: string }[], ending_slide?: { heading?: string | { text?: string, fontSize?: string | number, fontColor?: string }, description?: string | { text?: string, fontSize?: string | number, fontColor?: string }, image?: string | { url?: string, opacity?: number }, backgroundColor?: string } }, ai_carousel?: { method: topic, input: string } | { method: blog | youtube | tiktok_reel, input: string } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ job_id?: string | null, status?: string | null, message?: string | null, check_status_url?: string | null } | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "contentdrips.api.renders.createGraphic",
+      "shortPath": "renders.createGraphic",
+      "description": "Queue a template graphic in PNG or PDF. Uses one render call. Read the job status and then its result using the returned job ID.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ template_id: string, output: png | pdf, canvas_background?: { type: fill, color?: string }, content_update?: ({ label: string, opacity?: string | number, type: textbox, value: string, fontSize?: string | number, fontColor?: string, textboxMaxHeight?: string | number } | { label: string, opacity?: string | number, type: image, value: string } | { label: string, opacity?: string | number, type: shape, value?: string, fill?: string })[], branding?: { name?: string, handle?: string, bio?: string, website_url?: string, avatar_image_url?: string } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ job_id?: string | null, status?: string | null, message?: string | null, check_status_url?: string | null } | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}

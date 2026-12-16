@@ -1,0 +1,171 @@
+---
+title: "SavvyCal plugin"
+sidebarTitle: "Overview"
+description: "Schedule SavvyCal meetings, manage scheduling links and subscribe to calendar events."
+---
+
+Use **SavvyCal** through Corsair: one client, typed API calls, and incoming webhooks.
+
+Use a SavvyCal Meetings personal access token or connect a bring-your-own OAuth application. For paged lists, use the after or before value returned in metadata with the same list operation.
+
+**What you get:**
+
+- 22 typed API operations
+- 16 incoming webhook event types
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/savvycal better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/savvycal better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/savvycal better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/savvycal better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { savvycal } from '@corsair-dev/savvycal';
+
+export const corsair = createCorsair({
+	plugins: [
+		savvycal(),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Store the SavvyCal API key before the first call: `pnpm corsair setup --plugin=savvycal --tenant=acme api_key=<your-key>` (leave out `--tenant` without `multiTenancy`), or pass it as `key` in the plugin options. With Hub, each tenant enters their own key on the connect page. See [API key auth](/concepts/api-key).
+
+```ts
+savvycal()
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+<Tab title="OAuth 2.0">
+
+Open [hub.corsair.dev](https://hub.corsair.dev/dashboard), navigate to your project, and enter the **client ID** and **client secret** from your SavvyCal OAuth app.
+
+```ts
+savvycal({
+	authType: 'oauth_2',
+})
+```
+
+More: [OAuth 2.0](/concepts/oauth)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'savvycal',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**Get the current SavvyCal user**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.savvycal.api.users.me({});
+```
+
+
+**Create a reusable meeting link**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.savvycal.api.links.create({
+	description: 'A brief meeting to discuss your needs',
+	name: 'My New Link',
+	private_name: 'Internal meeting name',
+	type: 'recurring',
+});
+```
+
+
+See the full list on the [API](/plugins/savvycal/api) page.
+
+## Webhooks
+
+Copy the SavvyCal signing secret from the integration settings and save it with the webhook ID in the account vault.
+
+```ts
+savvycal({
+    webhookHooks: {
+        events: {
+            created: {
+                after: async (ctx, result) => {
+                    // handle events.created
+                }
+            },
+        },
+    },
+})
+```
+
+Mount your framework handler once (see [Frameworks](/frameworks/next)), then point the provider at that URL. Full event list: [Webhooks](/plugins/savvycal/webhooks). Concepts: [Webhooks](/concepts/webhooks), [Hooks](/concepts/hooks).
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/savvycal/api">
+    Every `savvycal.api.*` operation with input and output types.
+  </Card>
+  <Card title="Webhooks" href="/plugins/savvycal/webhooks">
+    Event paths, payloads, and `webhookHooks` examples.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

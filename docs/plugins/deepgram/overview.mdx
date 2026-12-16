@@ -8,6 +8,8 @@ Use **Deepgram** through Corsair: one client, typed API calls, and incoming webh
 
 Generate a scoped API key for a project in the Deepgram Console. For authenticated callbacks, Deepgram can send Basic authentication when the callback URL has a username and password. Configure those credentials for your tenant callback. Set a base URL for regional deployments. Store matching `username:password` callback credentials in `deepgram({ webhookSecret })` or with `keys.set_webhook_signature` on the receiving tenant.
 
+With `authType: 'managed_pricing'`, transcription, text-to-speech and text analysis run on Corsair's Deepgram key and are billed in Corsair credits. Do not pass `key` or `baseUrl` with managed pricing. That project is shared, so its routes are refused there: keys, members, invites, scopes, usage, billing, balances, purchases, request history, agent configurations and variables, project models, `projects.*`, and `tokens.grant`. A `callback` is refused too, because the result would go elsewhere with no duration to bill by, and so is `media.transcribe` with `multichannel: true`, which Deepgram bills per channel. `media.transcribe` returns the seconds of audio in `metadata.duration`, and `audio.generate` and `audio.generateLegacy` return `characters`, the characters Deepgram bills for the text sent: pause markers are left out and a pronunciation override counts as its `word`.
+
 **What you get:**
 
 - 45 typed API operations

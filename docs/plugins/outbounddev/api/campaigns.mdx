@@ -1,0 +1,1569 @@
+---
+title: "outbound.dev API: Campaigns"
+sidebarTitle: "Campaigns"
+description: "outbound.dev API reference for Campaigns: 26 `outbounddev.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [outbound.dev API reference](/plugins/outbounddev/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addLeadsResume
+
+`campaigns.addLeadsResume`
+
+Resume a lead. Starts a stopped lead's sequence again from where it stopped and queues its next message at once (`nextSend`). A lead who unsubscribed, by an email's unsubscribe link or by asking in a reply, answers `409` `lead_unsubscribed`: nothing is sent and the lead stays stopped.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.outbounddev.api.campaigns.addLeadsResume({ campaignId: 'aaaaaaaaaaaaaaaaaaaaaaaa', leadId: 'aaaaaaaaaaaaaaaaaaaaaaaa' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaignId` | `string` | Yes | — |
+| `leadId` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  nextSend?: {
+    id?: string | null,
+    status?: string | null,
+    channel?: string | null,
+    scheduledAt?: string | null
+  } | null
+} | {
+  ok: true,
+  status: number,
+  body?: JsonValue,
+  warning?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## addLeadsStop
+
+`campaigns.addLeadsStop`
+
+Stop a lead. Stops one lead's sequence in a campaign: nothing more is sent to them from it. Stopping a stopped lead changes nothing. A lead the campaign does not have answers `404` `lead_not_found`.
+
+**Risk:** `write`
+
+```ts
+await corsair.outbounddev.api.campaigns.addLeadsStop({ campaignId: 'aaaaaaaaaaaaaaaaaaaaaaaa', leadId: 'aaaaaaaaaaaaaaaaaaaaaaaa' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaignId` | `string` | Yes | — |
+| `leadId` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: JsonValue,
+  warning?: string
+} | {
+  ok: true,
+  status: number,
+  body?: JsonValue,
+  warning?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## addLists
+
+`campaigns.addLists`
+
+Add a list to a campaign.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.outbounddev.api.campaigns.addLists({
+	campaignId: 'aaaaaaaaaaaaaaaaaaaaaaaa',
+	body: { listId: 'aaaaaaaaaaaaaaaaaaaaaaaa' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaignId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  listId: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  listIds?: string[] | null,
+  alreadyPresent?: boolean | null,
+  enrollmentStarted?: boolean | null
+} | {
+  ok: true,
+  status: number,
+  body?: JsonValue,
+  warning?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## addPeople
+
+`campaigns.addPeople`
+
+Add people to a campaign.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.outbounddev.api.campaigns.addPeople({
+	campaignId: 'aaaaaaaaaaaaaaaaaaaaaaaa',
+	body: {
+		personIds: ['aaaaaaaaaaaaaaaaaaaaaaaa'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaignId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  personIds: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  addedCount?: number | null,
+  activationStarted?: boolean | null,
+  people?: {
+    personId?: string | null,
+    outcome?: string | null,
+    leadId?: string | null,
+    name?: string | null
+  }[] | null
+} | {
+  ok: true,
+  status: number,
+  body?: JsonValue,
+  warning?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## addSteps
+
+`campaigns.addSteps`
+
+Add a step to a campaign.
+
+**Risk:** `write`
+
+```ts
+await corsair.outbounddev.api.campaigns.addSteps({
+	campaignId: 'aaaaaaaaaaaaaaaaaaaaaaaa',
+	body: { channel: 'email', sequenceNumber: 0, daysBetween: 0 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaignId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  channel: email | linkedin_connection | linkedin_message | linkedin_visit | linkedin_like | inmail | condition,
+  type?: manual | ai_generated | ai_reply,
+  sequenceNumber: number,
+  daysBetween: number,
+  subject?: string,
+  body?: string,
+  topic?: string,
+  cc?: string[],
+  parentStepId?: string,
+  branchKey?: yes | no | a | b | null,
+  conditionType?: invite_accepted | clicked_link | ab_split,
+  splitArms?: {
+    key: a | b,
+    label?: string,
+    weight: number
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  channel?: string | null,
+  type?: string | null,
+  sequenceNumber?: number | null,
+  daysBetween?: number | null,
+  title?: string | null,
+  topic?: string | null,
+  subject?: string | null,
+  body?: string | null,
+  cc?: string[] | null,
+  parentStepId?: string | null,
+  branchKey?: string | null,
+  conditionType?: string | null,
+  splitArms?: {
+    key?: string | null,
+    label?: string | null,
+    weight?: number | null
+  }[] | null,
+  splitWeightsChangedAt?: string | null
+} | {
+  ok: true,
+  status: number,
+  body?: JsonValue,
+  warning?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## addStepsCopyVariant
+
+`campaigns.addStepsCopyVariant`
+
+Copy an A/B variant. Replaces the steps of one variant of an A/B split with copies of the other's, so you can change one thing and compare. `stepId` is the split. A step that is not a split answers `422` `step_not_a_split`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.outbounddev.api.campaigns.addStepsCopyVariant({
+	campaignId: 'aaaaaaaaaaaaaaaaaaaaaaaa',
+	stepId: 'aaaaaaaaaaaaaaaaaaaaaaaa',
+	body: { fromBranchKey: 'a', toBranchKey: 'a' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaignId` | `string` | Yes | — |
+| `stepId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  fromBranchKey: a | b,
+  toBranchKey: a | b
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  stepId?: string | null,
+  copiedStepCount?: number | null
+} | {
+  ok: true,
+  status: number,
+  body?: JsonValue,
+  warning?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## addStepsPreview
+
+`campaigns.addStepsPreview`
+
+Preview a step. Writes a step for the first person on the campaign's lists, as they would get it, and answers it with that person. Nothing is saved or sent. A campaign with nobody to write for answers `422` `step_preview_unavailable`.
+
+**Risk:** `read`
+
+```ts
+await corsair.outbounddev.api.campaigns.addStepsPreview({ campaignId: 'aaaaaaaaaaaaaaaaaaaaaaaa', stepId: 'aaaaaaaaaaaaaaaaaaaaaaaa' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaignId` | `string` | Yes | — |
+| `stepId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `stepId` | `string \| null` | No | — |
+| `subject` | `string \| null` | No | — |
+| `body` | `string \| null` | No | — |
+| `channel` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `person` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="person full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  email?: string | null,
+  jobTitle?: string | null,
+  companyName?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## addStepsRegenerate
+
+`campaigns.addStepsRegenerate`
+
+Rewrite a campaign's AI steps. Writes the topic of every `ai_generated` step of the campaign again, from its knowledge hub. Messages already queued keep what they say.
+
+**Risk:** `write`
+
+```ts
+await corsair.outbounddev.api.campaigns.addStepsRegenerate({ campaignId: 'aaaaaaaaaaaaaaaaaaaaaaaa' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaignId` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  totalStepCount?: number | null,
+  regeneratedStepCount?: number | null
+} | {
+  ok: true,
+  status: number,
+  body?: JsonValue,
+  warning?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## addStepsTestEmail
+
+`campaigns.addStepsTestEmail`
+
+Send a step as a test email.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.outbounddev.api.campaigns.addStepsTestEmail({
+	campaignId: 'aaaaaaaaaaaaaaaaaaaaaaaa',
+	stepId: 'aaaaaaaaaaaaaaaaaaaaaaaa',
+	idempotencyKey: 'example',
+	body: { toEmail: 'example' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaignId` | `string` | Yes | — |
+| `stepId` | `string` | Yes | — |
+| `idempotencyKey` | `string` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  toEmail: string,
+  fromEmail?: string,
+  personId?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  toEmail?: string | null,
+  fromEmail?: string | null,
+  subject?: string | null
+} | {
+  ok: true,
+  status: number,
+  body?: JsonValue,
+  warning?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## create
+
+`campaigns.create`
+
+Create a campaign.
+
+**Risk:** `write`
+
+```ts
+await corsair.outbounddev.api.campaigns.create({
+	body: {
+		name: 'example',
+		listIds: ['aaaaaaaaaaaaaaaaaaaaaaaa'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  type?: manual | ai-generated,
+  listIds: string[],
+  channels?: (email | linkedin_connection | linkedin_message | inmail)[],
+  templateId?: string,
+  prompt?: string,
+  writingStyleId?: string,
+  knowledgeHubId?: string,
+  startDate?: string,
+  timezone?: string,
+  emailDays?: (Monday | Tuesday | Wednesday | Thursday | Friday | Saturday | Sunday)[],
+  excludeLists?: string[],
+  excludeCompanyLists?: string[],
+  excludeContacted?: none | ever | last_1_month | last_3_months | last_6_months | last_1_year,
+  excludeEngagedContacts?: boolean,
+  isDynamic?: boolean,
+  addUnsubscribeLink?: true,
+  openRateTrackingEnabledAt?: string,
+  clickTrackingEnabledAt?: string,
+  sendOnlyToValidatedEmailsEnabledAt?: string,
+  dailyEmailLimit?: number,
+  dailyLinkedinConnectionLimit?: number,
+  dailyLinkedinMessageLimit?: number,
+  ctaLink?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  status?: string | null
+} | {
+  ok: true,
+  status: number,
+  body?: JsonValue,
+  warning?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`campaigns.delete`
+
+Delete a campaign. Deletes a campaign: nothing more is sent from it. Its people and lists are kept. Deleting it again answers `404` `campaign_not_found`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.outbounddev.api.campaigns.delete({ campaignId: 'aaaaaaaaaaaaaaaaaaaaaaaa' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaignId` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: JsonValue,
+  warning?: string
+} | {
+  ok: true,
+  status: number,
+  body?: JsonValue,
+  warning?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## duplicate
+
+`campaigns.duplicate`
+
+Duplicate a campaign. Copies a campaign, with its settings and steps, into a new draft named `Copy of` and the original's name. Nobody is enrolled in the copy until you launch it.
+
+**Risk:** `write`
+
+```ts
+await corsair.outbounddev.api.campaigns.duplicate({ campaignId: 'aaaaaaaaaaaaaaaaaaaaaaaa' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaignId` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+} | {
+  ok: true,
+  status: number,
+  body?: JsonValue,
+  warning?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`campaigns.get`
+
+Get a campaign.
+
+**Risk:** `read`
+
+```ts
+await corsair.outbounddev.api.campaigns.get({ campaignId: 'aaaaaaaaaaaaaaaaaaaaaaaa' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaignId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `initializationStatus` | `string \| null` | No | — |
+| `listIds` | `string[] \| null` | No | — |
+| `startDate` | `string \| null` | No | — |
+| `timezone` | `string \| null` | No | — |
+| `emailDays` | `string[] \| null` | No | — |
+| `excludeLists` | `string[] \| null` | No | — |
+| `excludeCompanyLists` | `string[] \| null` | No | — |
+| `excludeContacted` | `string \| null` | No | — |
+| `excludeEngagedContacts` | `boolean \| null` | No | — |
+| `isDynamic` | `boolean \| null` | No | — |
+| `addUnsubscribeLink` | `boolean \| null` | No | — |
+| `openRateTrackingEnabledAt` | `string \| null` | No | — |
+| `clickTrackingEnabledAt` | `string \| null` | No | — |
+| `dailyEmailLimit` | `number \| null` | No | — |
+| `dailyLinkedinConnectionLimit` | `number \| null` | No | — |
+| `dailyLinkedinMessageLimit` | `number \| null` | No | — |
+| `ctaLink` | `string \| null` | No | — |
+
+
+
+---
+
+## getAbResults
+
+`campaigns.getAbResults`
+
+Get a campaign's A/B results.
+
+**Risk:** `read`
+
+```ts
+await corsair.outbounddev.api.campaigns.getAbResults({
+	campaignId: 'aaaaaaaaaaaaaaaaaaaaaaaa',
+	since: '2026-12-01T12:00:00Z',
+	to: '2026-12-01T12:00:00Z',
+	timezone: 'example',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaignId` | `string` | Yes | — |
+| `since` | `string` | No | — |
+| `to` | `string` | No | — |
+| `timezone` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `splits` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="splits full type">
+
+```text
+{
+  splitStepId?: string | null,
+  arms?: {
+    key?: any | null,
+    label?: any | null,
+    weight?: any | null
+  }[] | null,
+  weightsChangedAt?: string | null,
+  waiting?: number | null,
+  allTime?: {
+    entered?: number | null,
+    replied?: number | null,
+    isSmallSample?: boolean | null,
+    arms?: any[] | null
+  } | null,
+  sinceChange?: {
+    entered?: number | null,
+    replied?: number | null,
+    isSmallSample?: boolean | null,
+    arms?: any[] | null
+  } | null,
+  replySeries?: {
+    date?: any | null,
+    isoDate?: any | null,
+    a?: any | null,
+    b?: any | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getQueue
+
+`campaigns.getQueue`
+
+List a campaign's queue. A campaign's messages in one state: `approval_required` (written by AI and waiting for your approval), `scheduled` (going out at `scheduledAt`), `sent`, `skipped`, `stopped` (declined) or `overwritten` (replaced by an edit).
+
+**Risk:** `read`
+
+```ts
+await corsair.outbounddev.api.campaigns.getQueue({
+	campaignId: 'aaaaaaaaaaaaaaaaaaaaaaaa',
+	status: 'approval_required',
+	channel: 'email',
+	pageSize: 1,
+	cursor: 'example',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaignId` | `string` | Yes | — |
+| `status` | `approval_required \| scheduled \| sent \| skipped \| stopped \| overwritten` | Yes | — |
+| `channel` | `email \| linkedin_connection \| linkedin_message \| linkedin_visit \| linkedin_like \| inmail` | No | — |
+| `pageSize` | `number` | No | — |
+| `cursor` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  campaignId?: string | null,
+  status?: string | null,
+  channel?: string | null,
+  type?: string | null,
+  subject?: string | null,
+  body?: string | null,
+  scheduledAt?: string | null,
+  sentAt?: string | null,
+  outcome?: string | null,
+  fromEmail?: string | null,
+  cc?: string[] | null,
+  bcc?: string[] | null,
+  person?: {
+    id?: string | null,
+    name?: string | null,
+    email?: string | null,
+    linkedinUrl?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  pageSize?: number | null,
+  nextCursor?: string | null,
+  total?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getReadiness
+
+`campaigns.getReadiness`
+
+Check a campaign is ready to launch.
+
+**Risk:** `read`
+
+```ts
+await corsair.outbounddev.api.campaigns.getReadiness({ campaignId: 'aaaaaaaaaaaaaaaaaaaaaaaa' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaignId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ready` | `boolean \| null` | No | — |
+| `reason` | `string \| null` | No | — |
+| `people` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="people full type">
+
+```text
+{
+  total?: number | null,
+  withEmail?: number | null,
+  withoutEmail?: number | null,
+  withLinkedin?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getStats
+
+`campaigns.getStats`
+
+Get a campaign's stats. Messages sent, the people who opened and clicked, and replies, since `since` (12 months ago when left out). Opens and clicks are counted only while tracking is on.
+
+**Risk:** `read`
+
+```ts
+await corsair.outbounddev.api.campaigns.getStats({ campaignId: 'aaaaaaaaaaaaaaaaaaaaaaaa', since: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaignId` | `string` | Yes | — |
+| `since` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `totalSent` | `number \| null` | No | — |
+| `totalOpened` | `number \| null` | No | — |
+| `totalClicked` | `number \| null` | No | — |
+| `totalReplied` | `number \| null` | No | — |
+
+
+
+---
+
+## getVariables
+
+`campaigns.getVariables`
+
+List a campaign's variables.
+
+**Risk:** `read`
+
+```ts
+await corsair.outbounddev.api.campaigns.getVariables({ campaignId: 'aaaaaaaaaaaaaaaaaaaaaaaa' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaignId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `variables` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="variables full type">
+
+```text
+{
+  token?: string | null,
+  name?: string | null,
+  type?: string | null,
+  listId?: string | null,
+  listName?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## launch
+
+`campaigns.launch`
+
+Launch a campaign. Starts sending a draft campaign, or a paused one again with the messages it had queued. This is the only route that makes a campaign send.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.outbounddev.api.campaigns.launch({ campaignId: 'aaaaaaaaaaaaaaaaaaaaaaaa', idempotencyKey: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaignId` | `string` | Yes | — |
+| `idempotencyKey` | `string` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  status?: string | null
+} | {
+  ok: true,
+  status: number,
+  body?: JsonValue,
+  warning?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`campaigns.list`
+
+List campaigns. The organization's campaigns, with what each has done: people enrolled, messages sent by kind, and opens, clicks, replies and positive replies as a count and a percentage of messages sent. Narrow them with `status`, `type` or `search`.
+
+**Risk:** `read`
+
+```ts
+await corsair.outbounddev.api.campaigns.list({
+	pageSize: 1,
+	cursor: 'example',
+	search: 'example',
+	type: 'manual',
+	status: 'initializing',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageSize` | `number` | No | — |
+| `cursor` | `string` | No | — |
+| `search` | `string` | No | — |
+| `type` | `manual \| ai-generated` | No | — |
+| `status` | `initializing \| active \| completed \| stopped \| paused_manual \| initialization_failed` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  status?: string | null,
+  isCompleted?: boolean | null,
+  type?: string | null,
+  createdAt?: string | null,
+  startDate?: string | null,
+  leadsStatus?: string | null,
+  channels?: string[] | null,
+  isDynamic?: boolean | null,
+  lists?: {
+    id?: any | null,
+    name?: any | null
+  }[] | null,
+  recipients?: number | null,
+  messagesSent?: number | null,
+  completedActions?: {
+    emails?: number | null,
+    linkedinMessages?: number | null,
+    linkedinInvites?: number | null,
+    inmails?: number | null,
+    profileVisits?: number | null,
+    postsLiked?: number | null
+  } | null,
+  opened?: {
+    count?: number | null,
+    rate?: number | null
+  } | null,
+  clicked?: {
+    count?: number | null,
+    rate?: number | null
+  } | null,
+  replied?: {
+    count?: number | null,
+    rate?: number | null
+  } | null,
+  positiveReplied?: {
+    count?: number | null,
+    rate?: number | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  pageSize?: number | null,
+  nextCursor?: string | null,
+  total?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listLeads
+
+`campaigns.listLeads`
+
+List a campaign's leads. The people enrolled in a campaign, as leads: where each is in the sequence, what they did (opened, clicked, replied, accepted an invitation), the A/B variants they were given and the account that first wrote to them. `search` matches a name or a company.
+
+**Risk:** `read`
+
+```ts
+await corsair.outbounddev.api.campaigns.listLeads({
+	campaignId: 'aaaaaaaaaaaaaaaaaaaaaaaa',
+	pageSize: 1,
+	cursor: 'example',
+	search: 'example',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaignId` | `string` | Yes | — |
+| `pageSize` | `number` | No | — |
+| `cursor` | `string` | No | — |
+| `search` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  personId?: string | null,
+  name?: string | null,
+  email?: string | null,
+  linkedinUrl?: string | null,
+  companyName?: string | null,
+  companyUrl?: string | null,
+  status?: string | null,
+  outcome?: string | null,
+  sentSteps?: number | null,
+  totalSteps?: number | null,
+  openCount?: number | null,
+  clickCount?: number | null,
+  hasOpened?: boolean | null,
+  hasClicked?: boolean | null,
+  hasReplied?: boolean | null,
+  hasConnected?: boolean | null,
+  repliedInOtherCampaignAt?: string | null,
+  repliedInOtherCampaignId?: string | null,
+  firstMessageReceivedAt?: string | null,
+  firstSentBy?: {
+    name?: string | null,
+    email?: string | null,
+    channel?: string | null
+  } | null,
+  arms?: {
+    splitStepId?: any | null,
+    branchKey?: any | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  pageSize?: number | null,
+  nextCursor?: string | null,
+  total?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listSteps
+
+`campaigns.listSteps`
+
+List a campaign's steps. The campaign's steps in the order they run, with their lanes: a step under a condition names it as `parentStepId`, with its lane as `branchKey`.
+
+**Risk:** `read`
+
+```ts
+await corsair.outbounddev.api.campaigns.listSteps({ campaignId: 'aaaaaaaaaaaaaaaaaaaaaaaa' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaignId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `steps` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="steps full type">
+
+```text
+{
+  id?: string | null,
+  channel?: string | null,
+  type?: string | null,
+  sequenceNumber?: number | null,
+  daysBetween?: number | null,
+  title?: string | null,
+  topic?: string | null,
+  subject?: string | null,
+  body?: string | null,
+  cc?: string[] | null,
+  parentStepId?: string | null,
+  branchKey?: string | null,
+  conditionType?: string | null,
+  splitArms?: {
+    key?: any | null,
+    label?: any | null,
+    weight?: any | null
+  }[] | null,
+  splitWeightsChangedAt?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## pause
+
+`campaigns.pause`
+
+Pause a campaign. Stops a campaign from sending: its status becomes `stopped`, and its queued messages wait. Launch it again with `POST /v1/campaigns/{campaignId}/launch` to send them. While a launch or pause of the same campaign is running, it answers `409` `campaign_busy`.
+
+**Risk:** `write`
+
+```ts
+await corsair.outbounddev.api.campaigns.pause({ campaignId: 'aaaaaaaaaaaaaaaaaaaaaaaa' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaignId` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  status?: string | null
+} | {
+  ok: true,
+  status: number,
+  body?: JsonValue,
+  warning?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## removeSteps
+
+`campaigns.removeSteps`
+
+Delete a step. Deletes a step from a campaign. A step the campaign does not have answers `404` `step_not_found`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.outbounddev.api.campaigns.removeSteps({ campaignId: 'aaaaaaaaaaaaaaaaaaaaaaaa', stepId: 'aaaaaaaaaaaaaaaaaaaaaaaa' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaignId` | `string` | Yes | — |
+| `stepId` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: JsonValue,
+  warning?: string
+} | {
+  ok: true,
+  status: number,
+  body?: JsonValue,
+  warning?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`campaigns.update`
+
+Update a campaign. Changes a campaign's settings: its name, start, sending days and time zone, lists and exclusions, tracking, daily limits and link. Send at least one; it answers the campaign as `GET /v1/campaigns/{campaignId}` does.
+
+**Risk:** `write`
+
+```ts
+await corsair.outbounddev.api.campaigns.update({
+	campaignId: 'aaaaaaaaaaaaaaaaaaaaaaaa',
+	body: { name: 'December outreach' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaignId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string,
+  listIds?: string[],
+  startDate?: string,
+  timezone?: string,
+  emailDays?: (Monday | Tuesday | Wednesday | Thursday | Friday | Saturday | Sunday)[],
+  excludeLists?: string[],
+  excludeCompanyLists?: string[],
+  excludeContacted?: none | ever | last_1_month | last_3_months | last_6_months | last_1_year,
+  excludeEngagedContacts?: boolean,
+  isDynamic?: boolean,
+  addUnsubscribeLink?: true,
+  openRateTrackingEnabledAt?: string,
+  clickTrackingEnabledAt?: string,
+  sendOnlyToValidatedEmailsEnabledAt?: string,
+  dailyEmailLimit?: number,
+  dailyLinkedinConnectionLimit?: number,
+  dailyLinkedinMessageLimit?: number,
+  ctaLink?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  type?: string | null,
+  status?: string | null,
+  initializationStatus?: string | null,
+  listIds?: string[] | null,
+  startDate?: string | null,
+  timezone?: string | null,
+  emailDays?: string[] | null,
+  excludeLists?: string[] | null,
+  excludeCompanyLists?: string[] | null,
+  excludeContacted?: string | null,
+  excludeEngagedContacts?: boolean | null,
+  isDynamic?: boolean | null,
+  addUnsubscribeLink?: boolean | null,
+  openRateTrackingEnabledAt?: string | null,
+  clickTrackingEnabledAt?: string | null,
+  dailyEmailLimit?: number | null,
+  dailyLinkedinConnectionLimit?: number | null,
+  dailyLinkedinMessageLimit?: number | null,
+  ctaLink?: string | null
+} | {
+  ok: true,
+  status: number,
+  body?: JsonValue,
+  warning?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateSteps
+
+`campaigns.updateSteps`
+
+Update a step. Changes a step: a `manual` step's `subject` and `body` (sent together: they replace its whole message), an AI step's `topic`, the days it waits, or an A/B split's weights, at any time. A condition takes only `daysBetween`, its window of 1 to 30 days.
+
+**Risk:** `write`
+
+```ts
+await corsair.outbounddev.api.campaigns.updateSteps({
+	campaignId: 'aaaaaaaaaaaaaaaaaaaaaaaa',
+	stepId: 'aaaaaaaaaaaaaaaaaaaaaaaa',
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaignId` | `string` | Yes | — |
+| `stepId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  subject?: string,
+  body?: string,
+  topic?: string,
+  daysBetween?: number,
+  splitArms?: {
+    key: a | b,
+    label?: string,
+    weight: number
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null
+} | {
+  ok: true,
+  status: number,
+  body?: JsonValue,
+  warning?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

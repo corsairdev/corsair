@@ -4,6 +4,8 @@ import { kroger } from './index';
 
 const token = 'mock-kroger-shopper-token';
 const shop = { locationId: '01400751', name: 'Kroger On the Rhine' };
+// Kroger's Identity API reference example.
+const profileId = '53990804-cfd1-43f3-8256-bdc9817a4fd0';
 const product = {
 	productId: '0001111040101',
 	upc: '0001111040101',
@@ -90,10 +92,10 @@ it('sends the detail, collection and existence requests from the public collecti
 		api.departments.exists({ departmentId: 'pharmacy' }),
 	).resolves.toEqual({ exists: false });
 	fetchMock.mockResolvedValueOnce(
-		Response.json({ data: { id: {} }, meta: {} }),
+		Response.json({ data: { id: profileId }, meta: {} }),
 	);
 	await expect(api.identity.getProfile({})).resolves.toEqual({
-		data: { id: {} },
+		data: { id: profileId },
 		meta: {},
 	});
 	expect(
@@ -166,6 +168,23 @@ it('sends the detail, collection and existence requests from the public collecti
 			undefined,
 		],
 	]);
+});
+
+it('accepts the lettered eight-character store IDs Kroger returns', async () => {
+	const { api, fetchMock } = connect();
+	const store = { locationId: '542FC200', name: 'Harris Teeter' };
+	fetchMock.mockResolvedValueOnce(Response.json({ data: store, meta: {} }));
+	await expect(api.locations.get({ locationId: '542FC200' })).resolves.toEqual({
+		data: store,
+		meta: {},
+	});
+	expect(fetchMock.mock.calls[0]?.[0]).toBe(
+		'https://api.kroger.com/v1/locations/542FC200',
+	);
+	await expect(api.locations.get({ locationId: '../12345' })).rejects.toThrow(
+		'locationId (invalid_format)',
+	);
+	expect(fetchMock).toHaveBeenCalledTimes(1);
 });
 
 it('uses the published product pagination example and follows the next page', async () => {
@@ -412,4 +431,28 @@ it('caches tokens per tenant when stored app credentials change', async () => {
 		'east-rotated-token',
 	);
 	expect(fetchMock).toHaveBeenCalledTimes(3);
+});
+
+it('uses the Hub-managed shopper token when Corsair owns the Kroger app', async () => {
+	const fetchMock = jest.spyOn(globalThis, 'fetch');
+	const plugin = kroger();
+	const context = {
+		authType: 'managed',
+		tenantId: 'shopper',
+		options: plugin.options,
+		hub: {
+			apiUrl: 'https://hub.test',
+			projectApiKey: 'ck_test',
+			signingSecret: 'mock-signing-secret',
+		},
+		keys: {
+			get_access_token: async () => 'managed-shopper-token',
+			get_expires_at: async () => String(Math.floor(Date.now() / 1000) + 3600),
+			get_refresh_token: async () => 'managed-refresh-token',
+		},
+	} as unknown as Parameters<NonNullable<typeof plugin.keyBuilder>>[0];
+	await expect(plugin.keyBuilder?.(context, 'endpoint')).resolves.toBe(
+		'managed-shopper-token',
+	);
+	expect(fetchMock).not.toHaveBeenCalled();
 });

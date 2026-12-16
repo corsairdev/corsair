@@ -1,0 +1,221 @@
+---
+title: "GetXAPI API: Monitors"
+sidebarTitle: "Monitors"
+description: "GetXAPI API reference for Monitors: 5 `getxapi.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [GetXAPI API reference](/plugins/getxapi/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`monitors.create`
+
+Start watching an X account and deliver new posts to an existing monitoring webhook. Uses a paid Monitoring plan slot.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.getxapi.api.monitors.create({ userName: 'elonmusk', webhook_id: '8f14e45f-ceea-467a-9f2b-1c3d4e5f6a7b', tier: 'fast' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userName` | `string` | Yes | X handle without @, e.g. elonmusk |
+| `webhook_id` | `string` | Yes | UUID of an existing GetXAPI webhook destination. |
+| `tier` | `standard \| fast` | No | standard is ~10s detection, fast is ~1s |
+| `include_replies` | `boolean` | No | Also deliver the account's replies. Default false. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  monitor_id?: string | null,
+  target_user_id?: string | null,
+  current_username?: string | null,
+  requested_tier?: string | null,
+  effective_tier?: string | null,
+  include_replies?: boolean | null,
+  status?: string | null,
+  webhook_id?: string | null,
+  last_tweet_id?: string | null | null,
+  match_count_24h?: number | null,
+  created_at?: string | null,
+  userName?: string | null,
+  tier?: string | null,
+  reactivated?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`monitors.delete`
+
+Stop watching an account and free the plan slot it occupied. This is the only way to free a slot; pausing keeps it. The webhook is not deleted. **Rate limit:** 30 requests per minute. Shared across every API key on your account.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.getxapi.api.monitors.delete({ monitor_id: 'b7e2c910-4f38-4a5d-9c81-2e6a7f0d3b45' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `monitor_id` | `string` | Yes | UUID of the monitor to remove |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  status?: string | null,
+  monitor_id?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getHealth
+
+`monitors.getHealth`
+
+Service status plus your active and paused monitor counts and pending, delivered and failed delivery counts for the last 24 hours. **Rate limit:** 60 requests per minute. Shared across every API key on your account.
+
+**Risk:** `read`
+
+```ts
+await corsair.getxapi.api.monitors.getHealth({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** _empty object_
+
+
+---
+
+## list
+
+`monitors.list`
+
+Return every monitor on your account, active and paused. Both states hold a plan slot. Includes requested_tier and effective_tier, plus a rolling 24-hour match count. **Rate limit:** 60 requests per minute. Shared across every API key on your account.
+
+**Risk:** `read`
+
+```ts
+await corsair.getxapi.api.monitors.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `monitors` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="monitors full type">
+
+```text
+{
+  monitor_id?: string | null,
+  target_user_id?: string | null,
+  current_username?: string | null,
+  requested_tier?: string | null,
+  effective_tier?: string | null,
+  include_replies?: boolean | null,
+  status?: string | null,
+  webhook_id?: string | null,
+  last_tweet_id?: string | null | null,
+  match_count_24h?: number | null,
+  created_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`monitors.update`
+
+Pause, resume, change detection tier, toggle replies, or repoint a monitor at a different webhook. Resuming re-baselines, so tweets posted while paused are not replayed. At least one changeable field is required. **Rate limit:** 30 requests per minute, or 20 requests per minute when `action` is `resume`. Shared across every API key on your account.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.getxapi.api.monitors.update({ monitor_id: 'b7e2c910-4f38-4a5d-9c81-2e6a7f0d3b45', action: 'pause' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `monitor_id` | `string` | Yes | UUID of the monitor to change |
+| `action` | `pause \| resume` | No | Pause or resume delivery |
+| `tier` | `standard \| fast` | No | — |
+| `webhook_id` | `string` | No | Repoint deliveries to a different webhook |
+| `include_replies` | `boolean` | No | Turn reply delivery on or off |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  monitor_id?: string | null,
+  status?: string | null,
+  requested_tier?: string | null,
+  include_replies?: boolean | null,
+  webhook_id?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

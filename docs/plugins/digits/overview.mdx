@@ -1,0 +1,142 @@
+---
+title: "Digits plugin"
+sidebarTitle: "Overview"
+description: "Manage records and workflows in the Digits accounting ledger."
+---
+
+Use **Digits** through Corsair: one client, typed API calls, and incoming webhooks.
+
+Connect a Digits service account with a client ID and secret, or store an installed OAuth app refresh token with its client credentials. Digits uses organization-level and entity-level tokens. Use the documented entity selector for organization-level ledger requests. For self-hosted delivery, store webhook_secret and webhook_entity_id for each connected entity. The default tenant can supply webhookSecret and webhookEntityId in plugin options.
+
+**What you get:**
+
+- 105 typed API operations
+- 25 incoming webhook event types
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/digits better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/digits better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/digits better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/digits better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { digits } from '@corsair-dev/digits';
+
+export const corsair = createCorsair({
+	plugins: [
+		digits(),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Store the Digits API key before the first call: `pnpm corsair setup --plugin=digits --tenant=acme api_key=<your-key>` (leave out `--tenant` without `multiTenancy`), or pass it as `key` in the plugin options. With Hub, each tenant enters their own key on the connect page. See [API key auth](/concepts/api-key).
+
+```ts
+digits()
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'digits',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**Get the authorized Digits organization**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.digits.api.organization.get({});
+```
+
+
+**Void a synced source transaction**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.digits.api.sourceTransactions.void({
+	entity: { id: 'mock-entity' },
+	voids: [{ externalId: 'mock-transaction', voidDate: '2026-06-20T00:00:00Z' }],
+});
+```
+
+
+See the full list on the [API](/plugins/digits/api) page.
+
+## Webhooks
+
+This plugin registers **25** webhook event types. Configure the provider to POST to your Corsair HTTP handler, then use `webhookHooks` on the plugin factory.
+
+See [Webhooks](/plugins/digits/webhooks) for every event path and payload shape, and [Webhooks concept](/concepts/webhooks) for routing.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/digits/api">
+    Every `digits.api.*` operation with input and output types.
+  </Card>
+  <Card title="Webhooks" href="/plugins/digits/webhooks">
+    Event paths, payloads, and `webhookHooks` examples.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

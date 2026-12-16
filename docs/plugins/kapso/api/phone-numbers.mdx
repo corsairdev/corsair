@@ -1,0 +1,463 @@
+---
+title: "Kapso API: Phone Numbers"
+sidebarTitle: "Phone Numbers"
+description: "Kapso API reference for Phone Numbers: 6 `kapso.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Kapso API reference](/plugins/kapso/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createCustomerPhoneNumber
+
+`phoneNumbers.createCustomerPhoneNumber`
+
+Connect phone number.
+
+**Risk:** `write`
+
+```ts
+await corsair.kapso.api.phoneNumbers.createCustomerPhoneNumber({
+	customer_id: 'e85fe415-70f1-4aab-84b7-387ffa301ffa',
+	body: {
+		whatsapp_phone_number: {
+			name: 'Weekly updates',
+			phone_number_id: 'example',
+			business_account_id: 'example',
+			access_token: 'example',
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customer_id` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  whatsapp_phone_number: {
+    name: string,
+    kind?: production | sandbox,
+    phone_number_id: string,
+    business_account_id: string,
+    access_token: string,
+    webhook_verify_token?: string | null,
+    webhook_destination_url?: string | null,
+    inbound_processing_enabled?: boolean,
+    calls_enabled?: boolean,
+    inbound_call_handler?: external | hybrid | inbox
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  business_portfolio_id?: string | null,
+  business_verification?: {
+    status: string,
+    attempts_left: number,
+    checked_at: string | null,
+    url: string
+  } | null,
+  id: string,
+  internal_id: string,
+  phone_number_id: string,
+  meta_app_id?: string | null,
+  name: string,
+  business_account_id?: string | null,
+  is_coexistence?: boolean | null,
+  inbound_processing_enabled?: boolean | null,
+  calls_enabled?: boolean | null,
+  inbound_call_handler?: external | hybrid | inbox | null,
+  webhook_verified_at?: string | null,
+  created_at: string,
+  updated_at: string,
+  customer_id?: string | null,
+  display_name?: string | null,
+  display_phone_number?: string | null,
+  display_phone_number_normalized?: string | null,
+  verified_name?: string | null,
+  quality_rating?: string | null,
+  code_verification_status?: string | null,
+  name_status?: string | null,
+  status?: string | null,
+  throughput_tier?: string | null,
+  whatsapp_business_manager_messaging_limit?: number | string | null | null,
+  is_official_business_account?: boolean | null,
+  is_pin_enabled?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`phoneNumbers.delete`
+
+Delete phone number.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.kapso.api.phoneNumbers.delete({ phone_number_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `phone_number_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `204` | Yes | — |
+
+
+
+---
+
+## get
+
+`phoneNumbers.get`
+
+Get phone number.
+
+**Risk:** `read`
+
+```ts
+await corsair.kapso.api.phoneNumbers.get({ phone_number_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `phone_number_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  business_portfolio_id?: string | null,
+  business_verification?: {
+    status: string,
+    attempts_left: number,
+    checked_at: string | null,
+    url: string
+  } | null,
+  id: string,
+  internal_id: string,
+  phone_number_id: string,
+  meta_app_id?: string | null,
+  name: string,
+  business_account_id?: string | null,
+  is_coexistence?: boolean | null,
+  inbound_processing_enabled?: boolean | null,
+  calls_enabled?: boolean | null,
+  inbound_call_handler?: external | hybrid | inbox | null,
+  webhook_verified_at?: string | null,
+  created_at: string,
+  updated_at: string,
+  customer_id?: string | null,
+  display_name?: string | null,
+  display_phone_number?: string | null,
+  display_phone_number_normalized?: string | null,
+  verified_name?: string | null,
+  quality_rating?: string | null,
+  code_verification_status?: string | null,
+  name_status?: string | null,
+  status?: string | null,
+  throughput_tier?: string | null,
+  whatsapp_business_manager_messaging_limit?: number | string | null | null,
+  is_official_business_account?: boolean | null,
+  is_pin_enabled?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getPhoneNumberHealth
+
+`phoneNumbers.getPhoneNumberHealth`
+
+Check phone health.
+
+**Risk:** `read`
+
+```ts
+await corsair.kapso.api.phoneNumbers.getPhoneNumberHealth({ phone_number_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `phone_number_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `healthy \| degraded \| unhealthy \| error` | Yes | — |
+| `timestamp` | `string` | Yes | — |
+| `retry_after` | `string \| null` | No | — |
+| `error` | `string \| null` | No | — |
+| `checks` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="checks full type">
+
+```text
+Record<string, {
+  passed?: boolean | null,
+  overall_status?: string | null,
+  details?: Record<string, JsonValue> | null,
+  error?: string | null
+}> | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`phoneNumbers.list`
+
+List phone numbers.
+
+**Risk:** `read`
+
+```ts
+await corsair.kapso.api.phoneNumbers.list({ per_page: 1, page: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `phone_number_id` | `string` | No | — |
+| `business_account_id` | `string` | No | — |
+| `customer_id` | `string` | No | — |
+| `messaging_enabled` | `boolean` | No | — |
+| `name_contains` | `string` | No | — |
+| `created_after` | `string` | No | — |
+| `created_before` | `string` | No | — |
+| `per_page` | `number` | No | — |
+| `page` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  business_portfolio_id?: string | null,
+  business_verification?: {
+    status: string,
+    attempts_left: number,
+    checked_at: string | null,
+    url: string
+  } | null,
+  id: string,
+  internal_id: string,
+  phone_number_id: string,
+  meta_app_id?: string | null,
+  name: string,
+  business_account_id?: string | null,
+  is_coexistence?: boolean | null,
+  inbound_processing_enabled?: boolean | null,
+  calls_enabled?: boolean | null,
+  inbound_call_handler?: external | hybrid | inbox | null,
+  webhook_verified_at?: string | null,
+  created_at: string,
+  updated_at: string,
+  customer_id?: string | null,
+  display_name?: string | null,
+  display_phone_number?: string | null,
+  display_phone_number_normalized?: string | null,
+  verified_name?: string | null,
+  quality_rating?: string | null,
+  code_verification_status?: string | null,
+  name_status?: string | null,
+  status?: string | null,
+  throughput_tier?: string | null,
+  whatsapp_business_manager_messaging_limit?: number | string | null | null,
+  is_official_business_account?: boolean | null,
+  is_pin_enabled?: boolean | null
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  page?: number | null,
+  per_page: number,
+  total_pages: number,
+  total_count: number,
+  current_page?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`phoneNumbers.update`
+
+Update phone number.
+
+**Risk:** `write`
+
+```ts
+await corsair.kapso.api.phoneNumbers.update({
+	phone_number_id: 'example',
+	body: {
+		whatsapp_phone_number: { name: 'Support' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `phone_number_id` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  whatsapp_phone_number: {
+    name?: string,
+    kind?: production | sandbox,
+    phone_number_id?: string,
+    business_account_id?: string,
+    access_token?: string,
+    webhook_verify_token?: string | null,
+    webhook_destination_url?: string | null,
+    inbound_processing_enabled?: boolean,
+    calls_enabled?: boolean,
+    inbound_call_handler?: external | hybrid | inbox
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  business_portfolio_id?: string | null,
+  business_verification?: {
+    status: string,
+    attempts_left: number,
+    checked_at: string | null,
+    url: string
+  } | null,
+  id: string,
+  internal_id: string,
+  phone_number_id: string,
+  meta_app_id?: string | null,
+  name: string,
+  business_account_id?: string | null,
+  is_coexistence?: boolean | null,
+  inbound_processing_enabled?: boolean | null,
+  calls_enabled?: boolean | null,
+  inbound_call_handler?: external | hybrid | inbox | null,
+  webhook_verified_at?: string | null,
+  created_at: string,
+  updated_at: string,
+  customer_id?: string | null,
+  display_name?: string | null,
+  display_phone_number?: string | null,
+  display_phone_number_normalized?: string | null,
+  verified_name?: string | null,
+  quality_rating?: string | null,
+  code_verification_status?: string | null,
+  name_status?: string | null,
+  status?: string | null,
+  throughput_tier?: string | null,
+  whatsapp_business_manager_messaging_limit?: number | string | null | null,
+  is_official_business_account?: boolean | null,
+  is_pin_enabled?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

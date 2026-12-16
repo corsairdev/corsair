@@ -1,18 +1,90 @@
 ---
 title: "Neon API: Auth"
 sidebarTitle: "Auth"
-description: "Neon API reference for Auth: 18 `neon.api.*` operations with input and output types."
+description: "Neon API reference for Auth: 42 `neon.api.*` operations with input and output types."
+robots: "noindex"
 ---
 
 <Info>
 Part of the [Neon API reference](/plugins/neon/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
 </Info>
 
+## addBranchNeonAuthOauthProvider
+
+`auth.addBranchNeonAuthOauthProvider`
+
+Add an OAuth provider. Adds an OAuth provider configuration to the specified branch's Neon Auth integration. After adding, users can authenticate using the configured provider.
+
+**Risk:** `write`
+
+```ts
+await corsair.neon.api.auth.addBranchNeonAuthOauthProvider({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | The Neon project ID |
+| `branch_id` | `string` | Yes | The Neon branch ID |
+| `id` | `google \| github \| microsoft \| vercel \| apple \| discord` | Yes | OAuth provider to configure for Neon Auth. Known values: `google`, `github`, `microsoft`, `vercel`, `apple`, `discord`. `discord` requires custom credentials: set `client_id` and `client_secret` from your Discord application. `apple` requires custom credentials: set `client_id` to the Services ID, `client_secret` to the contents of the `.p8` private key, and supply `apple_team_id` and `apple_key_id`. |
+| `client_id` | `string` | No | The client ID issued by the OAuth provider for your application. Used to identify the application during the OAuth flow. |
+| `client_secret` | `string` | No | OAuth client secret for the provider. For `apple`, the contents of the Sign in with Apple `.p8` private key. For `microsoft`, the client secret value from Microsoft Entra ID. |
+| `microsoft_tenant_id` | `string` | No | Tenant ID for the Microsoft OAuth provider. Only relevant when the OAuth provider is Microsoft; omit or leave blank for other providers. |
+| `apple_team_id` | `string` | No | Apple Developer Team ID. Only relevant when the OAuth provider is Apple; omit for other providers. |
+| `apple_key_id` | `string` | No | Key ID of the Sign in with Apple private key supplied in `client_secret`. Only relevant when the OAuth provider is Apple; omit for other providers. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `google \| github \| microsoft \| vercel \| apple \| discord \| string \| null` | No | The OAuth provider's ID. |
+| `type` | `standard \| shared \| string \| null` | No | OAuth provider key type. `standard` uses your own OAuth credentials. `shared` uses Neon-managed keys intended for development only; they display Neon branding on the OAuth consent screen and must not be used in production. |
+| `client_id` | `string \| null` | No | Public identifier for the OAuth application, issued by the provider when the application is registered. |
+| `client_secret` | `string \| null` | No | Masked OAuth client secret for the provider. For `apple`, a masked fingerprint of the Sign in with Apple `.p8` private key; the key itself is never returned. |
+| `microsoft_tenant_id` | `string \| null` | No | Tenant ID of the Microsoft OAuth provider. Present only for the Microsoft OAuth provider when a tenant is configured. |
+| `apple_team_id` | `string \| null` | No | Apple Developer Team ID. Present only for the Apple OAuth provider. |
+| `apple_key_id` | `string \| null` | No | Key ID of the Sign in with Apple private key. Present only for the Apple OAuth provider. |
+
+
+
+---
+
+## addBranchNeonAuthTrustedDomain
+
+`auth.addBranchNeonAuthTrustedDomain`
+
+Add domain to redirect_uri whitelist. Adds a domain to the redirect URI whitelist for the specified branch. Only domains in this list are permitted as redirect targets after authentication.
+
+**Risk:** `write`
+
+```ts
+await corsair.neon.api.auth.addBranchNeonAuthTrustedDomain({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | The Neon project ID |
+| `branch_id` | `string` | Yes | The Neon branch ID |
+| `domain` | `string` | Yes | URI to add to the redirect URI allowlist for the auth provider. |
+| `auth_provider` | `mock \| stack \| better_auth` | Yes | Authentication provider integrated with this Neon Auth configuration. `better_auth` integrates with Better Auth (the current, recommended provider). `stack` integrates with Stack Auth (deprecated). `mock` is a simulated provider for local development and testing only. |
+
+
+
+**Output:** `any`
+
+
+---
+
 ## createBranchNeonAuthNewUser
 
 `auth.createBranchNeonAuthNewUser`
 
-Create new auth user
+Create new auth user. Creates a new user in the Neon Auth user directory for the specified branch. The user is created in the `neon_auth.users_sync` table and can immediately authenticate using the branch's configured auth providers.
 
 **Risk:** `write`
 
@@ -24,32 +96,19 @@ await corsair.neon.api.auth.createBranchNeonAuthNewUser({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `project_id` | `string` | Yes | — |
-| `branch_id` | `string` | Yes | — |
-| `database_name` | `string` | No | — |
-| `role_name` | `string` | No | — |
-| `endpoint_id` | `string` | No | — |
-| `operation_id` | `string` | No | — |
-| `permission_id` | `string` | No | — |
-| `request_id` | `string` | No | — |
-| `jwks_id` | `string` | No | — |
-| `key_id` | `string` | No | — |
-| `org_id` | `string` | No | — |
-| `member_id` | `string` | No | — |
-| `oauth_provider_id` | `string` | No | — |
-| `auth_user_id` | `string` | No | — |
-| `source_org_id` | `string` | No | — |
-| `region_id` | `string` | No | — |
-| `vpc_endpoint_id` | `string` | No | — |
-| `snapshot_id` | `string` | No | — |
-| `body` | `any` | No | — |
-| `query` | `Record<string, any>` | No | — |
-| `headers` | `Record<string, string>` | No | — |
-| `baseUrl` | `string` | No | — |
+| `project_id` | `string` | Yes | The Neon project ID |
+| `branch_id` | `string` | Yes | The Neon branch ID |
+| `email` | `string` | Yes | Email address of the new Neon Auth user to create. |
+| `name` | `string` | No | Display name for the new user. Optional. Pair with the required email field when creating a new user. |
 
 
 
-**Output:** `any`
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | ID of newly created user |
+
 
 
 ---
@@ -58,7 +117,7 @@ await corsair.neon.api.auth.createBranchNeonAuthNewUser({});
 
 `auth.createNeonAuth`
 
-Enable Neon Auth for the branch
+Enable Neon Auth for the branch. Enables Neon Auth for the specified branch by connecting it to an authentication provider. Creating the integration provisions the `neon_auth` schema in the branch database, which stores user identity data synchronized from the provider.
 
 **Risk:** `write`
 
@@ -70,32 +129,70 @@ await corsair.neon.api.auth.createNeonAuth({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `project_id` | `string` | Yes | — |
-| `branch_id` | `string` | Yes | — |
-| `database_name` | `string` | No | — |
-| `role_name` | `string` | No | — |
-| `endpoint_id` | `string` | No | — |
-| `operation_id` | `string` | No | — |
-| `permission_id` | `string` | No | — |
-| `request_id` | `string` | No | — |
-| `jwks_id` | `string` | No | — |
-| `key_id` | `string` | No | — |
-| `org_id` | `string` | No | — |
-| `member_id` | `string` | No | — |
-| `oauth_provider_id` | `string` | No | — |
-| `auth_user_id` | `string` | No | — |
-| `source_org_id` | `string` | No | — |
-| `region_id` | `string` | No | — |
-| `vpc_endpoint_id` | `string` | No | — |
-| `snapshot_id` | `string` | No | — |
-| `body` | `any` | No | — |
-| `query` | `Record<string, any>` | No | — |
-| `headers` | `Record<string, string>` | No | — |
-| `baseUrl` | `string` | No | — |
+| `project_id` | `string` | Yes | The Neon project ID |
+| `branch_id` | `string` | Yes | The Neon branch ID |
+| `auth_provider` | `mock \| stack \| better_auth` | Yes | Authentication provider integrated with this Neon Auth configuration. `better_auth` integrates with Better Auth (the current, recommended provider). `stack` integrates with Stack Auth (deprecated). `mock` is a simulated provider for local development and testing only. |
+| `database_name` | `string` | No | Name of the database to enable Neon Auth on. When omitted, the integration uses the project's default database. |
 
 
 
-**Output:** `any`
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `auth_provider` | `mock \| stack \| better_auth \| string \| null` | No | Authentication provider integrated with this Neon Auth configuration. `better_auth` integrates with Better Auth (the current, recommended provider). `stack` integrates with Stack Auth (deprecated). `mock` is a simulated provider for local development and testing only. |
+| `auth_provider_project_id` | `string \| null` | No | Project ID assigned by the auth provider for this integration. |
+| `pub_client_key` | `string \| null` | No | Publishable SDK key from the auth provider. Populated only for Stack Auth (deprecated); empty for Better Auth. |
+| `secret_server_key` | `string \| null` | No | Secret server-side SDK key from the auth provider. Populated only for Stack Auth (deprecated); empty for Better Auth. Treat as a credential. |
+| `jwks_url` | `string \| null` | No | URL of the provider's JWKS endpoint used to verify JWTs. |
+| `schema_name` | `string \| null` | No | Postgres schema containing the auth integration tables. Defaults to `neon_auth`. |
+| `table_name` | `string \| null` | No | Postgres table in the integration schema where synced user records are stored. |
+| `base_url` | `string \| null` | No | Base URL of the Neon Auth service for this integration. Set as the NEON_AUTH_BASE_URL environment variable in your application. |
+
+
+
+---
+
+## createNeonAuthOAuthClient
+
+`auth.createNeonAuthOAuthClient`
+
+Create an OAuth client. Registers an OAuth client with the branch's Neon Auth OAuth provider. For `confidential` clients the response includes the `client_secret`, which is shown only once. Every entry in `resources` must be configured on the OAuth provider plugin.
+
+**Risk:** `write`
+
+```ts
+await corsair.neon.api.auth.createNeonAuthOAuthClient({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | The Neon project ID |
+| `branch_id` | `string` | Yes | The Neon branch ID |
+| `name` | `string` | Yes | Display name of the client. |
+| `redirect_uris` | `string[]` | Yes | Redirect URIs the client may use. Must be https, or http on loopback hosts when localhost is allowed. |
+| `type` | `confidential \| public` | Yes | Confidential clients authenticate with a client secret. Public clients have no secret. |
+| `resources` | `string[]` | Yes | Identifiers of the protected resources to link the client to. Each must be configured on the OAuth provider plugin. |
+| `skip_consent` | `boolean` | No | Whether to skip the consent prompt for this client. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `client_id` | `string \| null` | No | The OAuth client ID. |
+| `name` | `string \| null` | No | Display name of the client. |
+| `type` | `confidential \| public \| string \| null` | No | Confidential clients authenticate with a client secret. Public clients have no secret. |
+| `redirect_uris` | `(string \| null)[] \| null` | No | Redirect URIs the client may use. |
+| `resources` | `(string \| null)[] \| null` | No | Identifiers of the protected resources the client is linked to. |
+| `skip_consent` | `boolean \| null` | No | Whether users are not asked for consent when authorizing this client. |
+| `disabled` | `boolean \| null` | No | Whether the client is disabled. |
+| `created_at` | `string \| null` | No | When the client was created. |
+| `client_secret` | `string \| null` | No | The client secret. Returned only for confidential clients and only in this response. |
+
 
 
 ---
@@ -104,7 +201,7 @@ await corsair.neon.api.auth.createNeonAuth({});
 
 `auth.createNeonAuthProviderSDKKeys`
 
-Create Auth Provider SDK keys
+Create Auth Provider SDK keys. Generates SDK or API Keys for the auth provider. These might be called different things depending on the auth provider you're using, but are generally used for setting up the frontend and backend SDKs.
 
 **Risk:** `write`
 
@@ -116,32 +213,24 @@ await corsair.neon.api.auth.createNeonAuthProviderSDKKeys({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `project_id` | `string` | No | — |
-| `branch_id` | `string` | No | — |
-| `database_name` | `string` | No | — |
-| `role_name` | `string` | No | — |
-| `endpoint_id` | `string` | No | — |
-| `operation_id` | `string` | No | — |
-| `permission_id` | `string` | No | — |
-| `request_id` | `string` | No | — |
-| `jwks_id` | `string` | No | — |
-| `key_id` | `string` | No | — |
-| `org_id` | `string` | No | — |
-| `member_id` | `string` | No | — |
-| `oauth_provider_id` | `string` | No | — |
-| `auth_user_id` | `string` | No | — |
-| `source_org_id` | `string` | No | — |
-| `region_id` | `string` | No | — |
-| `vpc_endpoint_id` | `string` | No | — |
-| `snapshot_id` | `string` | No | — |
-| `body` | `any` | No | — |
-| `query` | `Record<string, any>` | No | — |
-| `headers` | `Record<string, string>` | No | — |
-| `baseUrl` | `string` | No | — |
+| `project_id` | `string` | Yes | The Neon project ID. Returned as `id` from `GET /projects`. |
+| `auth_provider` | `mock \| stack \| better_auth` | Yes | Authentication provider integrated with this Neon Auth configuration. `better_auth` integrates with Better Auth (the current, recommended provider). `stack` integrates with Stack Auth (deprecated). `mock` is a simulated provider for local development and testing only. |
 
 
 
-**Output:** `any`
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `auth_provider` | `mock \| stack \| better_auth \| string \| null` | No | Authentication provider integrated with this Neon Auth configuration. `better_auth` integrates with Better Auth (the current, recommended provider). `stack` integrates with Stack Auth (deprecated). `mock` is a simulated provider for local development and testing only. |
+| `auth_provider_project_id` | `string \| null` | No | Project ID assigned by the auth provider for this integration. |
+| `pub_client_key` | `string \| null` | No | Publishable SDK key from the auth provider. Populated only for Stack Auth (deprecated); empty for Better Auth. |
+| `secret_server_key` | `string \| null` | No | Secret server-side SDK key from the auth provider. Populated only for Stack Auth (deprecated); empty for Better Auth. Treat as a credential. |
+| `jwks_url` | `string \| null` | No | URL of the provider's JWKS endpoint used to verify JWTs. |
+| `schema_name` | `string \| null` | No | Postgres schema containing the auth integration tables. Defaults to `neon_auth`. |
+| `table_name` | `string \| null` | No | Postgres table in the integration schema where synced user records are stored. |
+| `base_url` | `string \| null` | No | Base URL of the Neon Auth service for this integration. Set as the NEON_AUTH_BASE_URL environment variable in your application. |
+
 
 
 ---
@@ -150,7 +239,7 @@ await corsair.neon.api.auth.createNeonAuthProviderSDKKeys({});
 
 `auth.deleteBranchNeonAuthOauthProvider`
 
-Delete OAuth provider
+Delete OAuth provider. Deletes an OAuth provider from the specified project.
 
 **Risk:** `destructive`
 
@@ -162,28 +251,9 @@ await corsair.neon.api.auth.deleteBranchNeonAuthOauthProvider({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `project_id` | `string` | Yes | — |
-| `branch_id` | `string` | Yes | — |
-| `database_name` | `string` | No | — |
-| `role_name` | `string` | No | — |
-| `endpoint_id` | `string` | No | — |
-| `operation_id` | `string` | No | — |
-| `permission_id` | `string` | No | — |
-| `request_id` | `string` | No | — |
-| `jwks_id` | `string` | No | — |
-| `key_id` | `string` | No | — |
-| `org_id` | `string` | No | — |
-| `member_id` | `string` | No | — |
-| `oauth_provider_id` | `string` | Yes | — |
-| `auth_user_id` | `string` | No | — |
-| `source_org_id` | `string` | No | — |
-| `region_id` | `string` | No | — |
-| `vpc_endpoint_id` | `string` | No | — |
-| `snapshot_id` | `string` | No | — |
-| `body` | `any` | No | — |
-| `query` | `Record<string, any>` | No | — |
-| `headers` | `Record<string, string>` | No | — |
-| `baseUrl` | `string` | No | — |
+| `project_id` | `string` | Yes | The Neon project ID |
+| `branch_id` | `string` | Yes | The Neon branch ID |
+| `oauth_provider_id` | `google \| github \| microsoft \| vercel \| apple \| discord` | Yes | The OAuth provider ID |
 
 
 
@@ -196,7 +266,7 @@ await corsair.neon.api.auth.deleteBranchNeonAuthOauthProvider({});
 
 `auth.deleteBranchNeonAuthTrustedDomain`
 
-Delete domain from redirect_uri whitelist
+Delete domain from redirect_uri whitelist. Removes a domain from the redirect URI whitelist for the specified branch. After removal, the domain can no longer be used as a redirect target after authentication.
 
 **Risk:** `destructive`
 
@@ -208,28 +278,21 @@ await corsair.neon.api.auth.deleteBranchNeonAuthTrustedDomain({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `project_id` | `string` | Yes | — |
-| `branch_id` | `string` | Yes | — |
-| `database_name` | `string` | No | — |
-| `role_name` | `string` | No | — |
-| `endpoint_id` | `string` | No | — |
-| `operation_id` | `string` | No | — |
-| `permission_id` | `string` | No | — |
-| `request_id` | `string` | No | — |
-| `jwks_id` | `string` | No | — |
-| `key_id` | `string` | No | — |
-| `org_id` | `string` | No | — |
-| `member_id` | `string` | No | — |
-| `oauth_provider_id` | `string` | No | — |
-| `auth_user_id` | `string` | No | — |
-| `source_org_id` | `string` | No | — |
-| `region_id` | `string` | No | — |
-| `vpc_endpoint_id` | `string` | No | — |
-| `snapshot_id` | `string` | No | — |
-| `body` | `any` | No | — |
-| `query` | `Record<string, any>` | No | — |
-| `headers` | `Record<string, string>` | No | — |
-| `baseUrl` | `string` | No | — |
+| `project_id` | `string` | Yes | The Neon project ID |
+| `branch_id` | `string` | Yes | The Neon branch ID |
+| `auth_provider` | `mock \| stack \| better_auth` | Yes | Authentication provider integrated with this Neon Auth configuration. `better_auth` integrates with Better Auth (the current, recommended provider). `stack` integrates with Stack Auth (deprecated). `mock` is a simulated provider for local development and testing only. |
+| `domains` | `object[]` | Yes | Domain names to remove from the redirect URI whitelist for the specified auth provider. |
+
+<AccordionGroup>
+<Accordion title="domains full type">
+
+```text
+{
+  domain: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
 
 
 
@@ -242,7 +305,7 @@ await corsair.neon.api.auth.deleteBranchNeonAuthTrustedDomain({});
 
 `auth.deleteBranchNeonAuthUser`
 
-Delete auth user
+Delete auth user. Deletes the specified user from the Neon Auth user directory for the specified branch. Removes the user record from `neon_auth.users_sync`. This action cannot be undone.
 
 **Risk:** `destructive` · **Irreversible**
 
@@ -254,28 +317,9 @@ await corsair.neon.api.auth.deleteBranchNeonAuthUser({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `project_id` | `string` | Yes | — |
-| `branch_id` | `string` | Yes | — |
-| `database_name` | `string` | No | — |
-| `role_name` | `string` | No | — |
-| `endpoint_id` | `string` | No | — |
-| `operation_id` | `string` | No | — |
-| `permission_id` | `string` | No | — |
-| `request_id` | `string` | No | — |
-| `jwks_id` | `string` | No | — |
-| `key_id` | `string` | No | — |
-| `org_id` | `string` | No | — |
-| `member_id` | `string` | No | — |
-| `oauth_provider_id` | `string` | No | — |
-| `auth_user_id` | `string` | Yes | — |
-| `source_org_id` | `string` | No | — |
-| `region_id` | `string` | No | — |
-| `vpc_endpoint_id` | `string` | No | — |
-| `snapshot_id` | `string` | No | — |
-| `body` | `any` | No | — |
-| `query` | `Record<string, any>` | No | — |
-| `headers` | `Record<string, string>` | No | — |
-| `baseUrl` | `string` | No | — |
+| `project_id` | `string` | Yes | The Neon project ID |
+| `branch_id` | `string` | Yes | The Neon branch ID |
+| `auth_user_id` | `string` | Yes | The Neon user ID |
 
 
 
@@ -288,7 +332,7 @@ await corsair.neon.api.auth.deleteBranchNeonAuthUser({});
 
 `auth.deleteNeonAuthDomainFromRedirectURIWhitelist`
 
-Delete trusted redirect URI domain (deprecated project-level route)
+Deprecated by Neon (sunset 2026-03-01). Delete trusted redirect URI domain. Deprecated. Use `/projects/{project_id}/branches/{branch_id}/auth/domains` instead. Removal scheduled for March 1, 2026.
 
 **Risk:** `destructive`
 
@@ -300,28 +344,47 @@ await corsair.neon.api.auth.deleteNeonAuthDomainFromRedirectURIWhitelist({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `project_id` | `string` | Yes | — |
-| `branch_id` | `string` | No | — |
-| `database_name` | `string` | No | — |
-| `role_name` | `string` | No | — |
-| `endpoint_id` | `string` | No | — |
-| `operation_id` | `string` | No | — |
-| `permission_id` | `string` | No | — |
-| `request_id` | `string` | No | — |
-| `jwks_id` | `string` | No | — |
-| `key_id` | `string` | No | — |
-| `org_id` | `string` | No | — |
-| `member_id` | `string` | No | — |
-| `oauth_provider_id` | `string` | No | — |
-| `auth_user_id` | `string` | No | — |
-| `source_org_id` | `string` | No | — |
-| `region_id` | `string` | No | — |
-| `vpc_endpoint_id` | `string` | No | — |
-| `snapshot_id` | `string` | No | — |
-| `body` | `any` | No | — |
-| `query` | `Record<string, any>` | No | — |
-| `headers` | `Record<string, string>` | No | — |
-| `baseUrl` | `string` | No | — |
+| `project_id` | `string` | Yes | The Neon project ID |
+| `auth_provider` | `mock \| stack \| better_auth` | Yes | Authentication provider integrated with this Neon Auth configuration. `better_auth` integrates with Better Auth (the current, recommended provider). `stack` integrates with Stack Auth (deprecated). `mock` is a simulated provider for local development and testing only. |
+| `domains` | `object[]` | Yes | Domain names to remove from the redirect URI whitelist for the specified auth provider. |
+
+<AccordionGroup>
+<Accordion title="domains full type">
+
+```text
+{
+  domain: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `any`
+
+
+---
+
+## deleteNeonAuthOAuthClient
+
+`auth.deleteNeonAuthOAuthClient`
+
+Delete an OAuth client. Deletes an OAuth client. Tokens already issued to the client are not revoked.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.neon.api.auth.deleteNeonAuthOAuthClient({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | The Neon project ID |
+| `branch_id` | `string` | Yes | The Neon branch ID |
+| `client_id` | `string` | Yes | The OAuth client ID |
 
 
 
@@ -334,7 +397,7 @@ await corsair.neon.api.auth.deleteNeonAuthDomainFromRedirectURIWhitelist({});
 
 `auth.disableNeonAuth`
 
-Disable Neon Auth for the branch
+Disable Neon Auth for the branch. Disables the Neon Auth integration for the specified branch, removing the connection to the authentication provider. If `delete_data` is `true`, also deletes the `neon_auth` schema and all associated tables from the branch database. The integration can be re-enabled by calling `POST /projects/{project_id}/branches/{branch_id}/auth`.
 
 **Risk:** `destructive`
 
@@ -346,28 +409,9 @@ await corsair.neon.api.auth.disableNeonAuth({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `project_id` | `string` | Yes | — |
-| `branch_id` | `string` | Yes | — |
-| `database_name` | `string` | No | — |
-| `role_name` | `string` | No | — |
-| `endpoint_id` | `string` | No | — |
-| `operation_id` | `string` | No | — |
-| `permission_id` | `string` | No | — |
-| `request_id` | `string` | No | — |
-| `jwks_id` | `string` | No | — |
-| `key_id` | `string` | No | — |
-| `org_id` | `string` | No | — |
-| `member_id` | `string` | No | — |
-| `oauth_provider_id` | `string` | No | — |
-| `auth_user_id` | `string` | No | — |
-| `source_org_id` | `string` | No | — |
-| `region_id` | `string` | No | — |
-| `vpc_endpoint_id` | `string` | No | — |
-| `snapshot_id` | `string` | No | — |
-| `body` | `any` | No | — |
-| `query` | `Record<string, any>` | No | — |
-| `headers` | `Record<string, string>` | No | — |
-| `baseUrl` | `string` | No | — |
+| `project_id` | `string` | Yes | The Neon project ID |
+| `branch_id` | `string` | Yes | The Neon branch ID |
+| `delete_data` | `boolean` | No | If true, deletes the `neon_auth` schema from the database |
 
 
 
@@ -380,7 +424,7 @@ await corsair.neon.api.auth.disableNeonAuth({});
 
 `auth.getAuthDetails`
 
-Retrieve details about the current API credentials
+Retrieve request authentication details. Returns authentication details for the credentials used in the request, including the credential type (API key, Bearer token, or OAuth session) and the associated identity.
 
 **Risk:** `read`
 
@@ -388,36 +432,57 @@ Retrieve details about the current API credentials
 await corsair.neon.api.auth.getAuthDetails({});
 ```
 
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string \| null` | No | The ID of the account associated with this authentication record. |
+| `auth_method` | `keycloak \| session_cookie \| api_key_user \| api_key_org \| oauth \| string \| null` | No | Authentication method used for the request: - `keycloak`: Keycloak identity provider authentication. - `session_cookie`: Browser session cookie authentication. - `api_key_user`: API key scoped to a user account. - `api_key_org`: API key scoped to an organization. - `oauth`: OAuth-based authentication. |
+| `auth_data` | `string \| null` | No | — |
+
+
+
+---
+
+## getNeonAuth
+
+`auth.getNeonAuth`
+
+Retrieve Neon Auth details for the branch. Retrieves the Neon Auth integration details for the specified branch, including the auth provider type and integration status.
+
+**Risk:** `read`
+
+```ts
+await corsair.neon.api.auth.getNeonAuth({});
+```
+
 **Input**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `project_id` | `string` | No | — |
-| `branch_id` | `string` | No | — |
-| `database_name` | `string` | No | — |
-| `role_name` | `string` | No | — |
-| `endpoint_id` | `string` | No | — |
-| `operation_id` | `string` | No | — |
-| `permission_id` | `string` | No | — |
-| `request_id` | `string` | No | — |
-| `jwks_id` | `string` | No | — |
-| `key_id` | `string` | No | — |
-| `org_id` | `string` | No | — |
-| `member_id` | `string` | No | — |
-| `oauth_provider_id` | `string` | No | — |
-| `auth_user_id` | `string` | No | — |
-| `source_org_id` | `string` | No | — |
-| `region_id` | `string` | No | — |
-| `vpc_endpoint_id` | `string` | No | — |
-| `snapshot_id` | `string` | No | — |
-| `body` | `any` | No | — |
-| `query` | `Record<string, any>` | No | — |
-| `headers` | `Record<string, string>` | No | — |
-| `baseUrl` | `string` | No | — |
+| `project_id` | `string` | Yes | The Neon project ID |
+| `branch_id` | `string` | Yes | The Neon branch ID |
 
 
 
-**Output:** `any`
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `auth_provider` | `mock \| stack \| better_auth \| string \| null` | No | Authentication provider integrated with this Neon Auth configuration. `better_auth` integrates with Better Auth (the current, recommended provider). `stack` integrates with Stack Auth (deprecated). `mock` is a simulated provider for local development and testing only. |
+| `auth_provider_project_id` | `string \| null` | No | Project identifier assigned by the auth provider for this integration. |
+| `branch_id` | `string \| null` | No | The Neon branch ID. Returned as `id` from `GET /projects/{project_id}/branches`. |
+| `db_name` | `string \| null` | No | Name of the database used by the Neon Auth integration. |
+| `created_at` | `string \| null` | No | Timestamp when the Neon Auth integration was created, in RFC 3339 format (UTC). |
+| `owned_by` | `user \| neon \| string \| null` | No | Owner of the auth provider project. `neon` means the project is created and managed by Neon on your behalf. `user` means the project was created in your own auth provider account and is self-managed. |
+| `transfer_status` | `initiated \| finished \| string \| null` | No | Ownership transfer state for the auth provider project. `initiated` means a transfer was requested but not completed. `finished` means it completed successfully. |
+| `jwks_url` | `string \| null` | No | URL of the provider's JWKS endpoint used to verify JWTs. |
+| `base_url` | `string \| null` | No | Base URL of the Neon Auth service endpoint for this integration. Injected into the project environment as `NEON_AUTH_BASE_URL`. |
+| `name` | `string \| null` | No | Application name shown in auth emails and communications. Defaults to the project name. |
+
 
 
 ---
@@ -426,7 +491,7 @@ await corsair.neon.api.auth.getAuthDetails({});
 
 `auth.getNeonAuthAllowLocalhost`
 
-Retrieve localhost allow setting
+Retrieve localhost allow setting. Retrieves the localhost allow setting for the specified branch's Neon Auth integration. When enabled, authentication flows work from `localhost` without adding it to the redirect URI whitelist.
 
 **Risk:** `read`
 
@@ -438,32 +503,55 @@ await corsair.neon.api.auth.getNeonAuthAllowLocalhost({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `project_id` | `string` | Yes | — |
-| `branch_id` | `string` | Yes | — |
-| `database_name` | `string` | No | — |
-| `role_name` | `string` | No | — |
-| `endpoint_id` | `string` | No | — |
-| `operation_id` | `string` | No | — |
-| `permission_id` | `string` | No | — |
-| `request_id` | `string` | No | — |
-| `jwks_id` | `string` | No | — |
-| `key_id` | `string` | No | — |
-| `org_id` | `string` | No | — |
-| `member_id` | `string` | No | — |
-| `oauth_provider_id` | `string` | No | — |
-| `auth_user_id` | `string` | No | — |
-| `source_org_id` | `string` | No | — |
-| `region_id` | `string` | No | — |
-| `vpc_endpoint_id` | `string` | No | — |
-| `snapshot_id` | `string` | No | — |
-| `body` | `any` | No | — |
-| `query` | `Record<string, any>` | No | — |
-| `headers` | `Record<string, string>` | No | — |
-| `baseUrl` | `string` | No | — |
+| `project_id` | `string` | Yes | The Neon project ID |
+| `branch_id` | `string` | Yes | The Neon branch ID |
 
 
 
-**Output:** `any`
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `allow_localhost` | `boolean \| null` | No | Whether to allow localhost connections |
+
+
+
+---
+
+## getNeonAuthEmailAndPasswordConfig
+
+`auth.getNeonAuthEmailAndPasswordConfig`
+
+Retrieve email and password configuration. Retrieves the email and password authentication configuration for the specified branch's Neon Auth integration, including whether it is enabled and the email verification method.
+
+**Risk:** `read`
+
+```ts
+await corsair.neon.api.auth.getNeonAuthEmailAndPasswordConfig({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | The Neon project ID |
+| `branch_id` | `string` | Yes | The Neon branch ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `enabled` | `boolean \| null` | No | Whether email and password authentication is enabled |
+| `email_verification_method` | `link \| otp \| string \| null` | No | Controls how email addresses are verified during sign-up or sign-in. - `link`: sends a verification link to the user's email address - `otp`: sends a one-time password to the user's email address |
+| `require_email_verification` | `boolean \| null` | No | Whether email verification is required before users can sign in |
+| `auto_sign_in_after_verification` | `boolean \| null` | No | Whether users are automatically signed in after verifying their email |
+| `send_verification_email_on_sign_up` | `boolean \| null` | No | Whether to send a verification email when users sign up |
+| `send_verification_email_on_sign_in` | `boolean \| null` | No | Whether to send a verification email when users sign in |
+| `disable_sign_up` | `boolean \| null` | No | Whether to disable new user sign ups. When true, email and password sign-up is rejected, and an email OTP sign-in for an email with no account returns the same response as for a known account but sends no OTP, so the subsequent verification fails with `INVALID_OTP`. Existing users are unaffected. |
+| `revoke_sessions_on_password_reset` | `boolean \| null` | No | Whether all of a user's sessions are revoked when their password is reset |
+
 
 
 ---
@@ -472,7 +560,7 @@ await corsair.neon.api.auth.getNeonAuthAllowLocalhost({});
 
 `auth.getNeonAuthEmailProvider`
 
-Retrieve email provider configuration
+Retrieve email provider configuration. Retrieves the email provider configuration for the specified branch's Neon Auth integration, including the provider type and server settings.
 
 **Risk:** `read`
 
@@ -484,32 +572,350 @@ await corsair.neon.api.auth.getNeonAuthEmailProvider({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `project_id` | `string` | Yes | — |
-| `branch_id` | `string` | Yes | — |
-| `database_name` | `string` | No | — |
-| `role_name` | `string` | No | — |
-| `endpoint_id` | `string` | No | — |
-| `operation_id` | `string` | No | — |
-| `permission_id` | `string` | No | — |
-| `request_id` | `string` | No | — |
-| `jwks_id` | `string` | No | — |
-| `key_id` | `string` | No | — |
-| `org_id` | `string` | No | — |
-| `member_id` | `string` | No | — |
-| `oauth_provider_id` | `string` | No | — |
-| `auth_user_id` | `string` | No | — |
-| `source_org_id` | `string` | No | — |
-| `region_id` | `string` | No | — |
-| `vpc_endpoint_id` | `string` | No | — |
-| `snapshot_id` | `string` | No | — |
-| `body` | `any` | No | — |
-| `query` | `Record<string, any>` | No | — |
-| `headers` | `Record<string, string>` | No | — |
-| `baseUrl` | `string` | No | — |
+| `project_id` | `string` | Yes | The Neon project ID |
+| `branch_id` | `string` | Yes | The Neon branch ID |
 
 
 
-**Output:** `any`
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  host?: string | null,
+  port?: number | null,
+  username?: string | null,
+  password?: string | null,
+  sender_email?: string | null,
+  sender_name?: string | null
+} | {
+  sender_email?: string | null,
+  sender_name?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getNeonAuthOAuthClient
+
+`auth.getNeonAuthOAuthClient`
+
+Retrieve an OAuth client. Returns an OAuth client registered with the branch's Neon Auth OAuth provider. The client secret is never returned.
+
+**Risk:** `read`
+
+```ts
+await corsair.neon.api.auth.getNeonAuthOAuthClient({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | The Neon project ID |
+| `branch_id` | `string` | Yes | The Neon branch ID |
+| `client_id` | `string` | Yes | The OAuth client ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `client_id` | `string \| null` | No | The OAuth client ID. |
+| `name` | `string \| null` | No | Display name of the client. |
+| `type` | `confidential \| public \| string \| null` | No | Confidential clients authenticate with a client secret. Public clients have no secret. |
+| `redirect_uris` | `(string \| null)[] \| null` | No | Redirect URIs the client may use. |
+| `resources` | `(string \| null)[] \| null` | No | Identifiers of the protected resources the client is linked to. |
+| `skip_consent` | `boolean \| null` | No | Whether users are not asked for consent when authorizing this client. |
+| `disabled` | `boolean \| null` | No | Whether the client is disabled. |
+| `created_at` | `string \| null` | No | When the client was created. |
+
+
+
+---
+
+## getNeonAuthOAuthProviderPlugin
+
+`auth.getNeonAuthOAuthProviderPlugin`
+
+Retrieve OAuth provider plugin configuration. Returns the OAuth provider plugin configuration for Neon Auth. The OAuth provider plugin lets Neon Auth act as an OAuth 2.1 authorization server for your own clients, such as MCP clients.
+
+**Risk:** `read`
+
+```ts
+await corsair.neon.api.auth.getNeonAuthOAuthProviderPlugin({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | The Neon project ID |
+| `branch_id` | `string` | Yes | The Neon branch ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `enabled` | `boolean \| null` | No | Whether the OAuth provider plugin is enabled. |
+| `login_page` | `string \| null` | No | URL of the page that authorization requests redirect to for sign-in. |
+| `consent_page` | `string \| null` | No | URL of the page that authorization requests redirect to for consent. |
+| `mcp` | `object \| null` | No | MCP resource configuration. |
+| `resources` | `object[] \| null` | No | Protected resources that clients can be linked to. |
+
+<AccordionGroup>
+<Accordion title="mcp full type">
+
+```text
+{
+  resource?: string | null,
+  dynamic_registration?: boolean | null,
+  client_id_metadata_documents?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="resources full type">
+
+```text
+(
+  {
+    identifier?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getNeonAuthPhoneNumberPlugin
+
+`auth.getNeonAuthPhoneNumberPlugin`
+
+Retrieve phone number plugin configuration. Returns the phone number plugin configuration for Neon Auth. The phone number plugin enables phone-based OTP authentication.
+
+**Risk:** `read`
+
+```ts
+await corsair.neon.api.auth.getNeonAuthPhoneNumberPlugin({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | The Neon project ID |
+| `branch_id` | `string` | Yes | The Neon branch ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `enabled` | `boolean \| null` | No | Whether the phone number plugin is enabled. |
+| `otp_expires_in` | `number \| null` | No | Time in seconds before the OTP expires |
+
+
+
+---
+
+## getNeonAuthPluginConfigs
+
+`auth.getNeonAuthPluginConfigs`
+
+Retrieve Neon Auth plugin configurations. Returns all plugin configurations for Neon Auth in a single response. This endpoint aggregates organization, email provider, email and password, OAuth providers, and localhost settings.
+
+**Risk:** `read`
+
+```ts
+await corsair.neon.api.auth.getNeonAuthPluginConfigs({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | The Neon project ID |
+| `branch_id` | `string` | Yes | The Neon branch ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization` | `object \| null` | No | Configuration for the Neon Auth organization plugin, which enables user organizations within the authentication system. This is distinct from a Neon platform organization. |
+| `magic_link` | `object \| null` | No | Configuration for passwordless magic-link email authentication. |
+| `phone_number` | `object \| null` | No | Configuration for the phone number authentication plugin. |
+| `oauth_provider` | `object \| null` | No | Configuration for the OAuth provider plugin, which lets Neon Auth act as an OAuth authorization server for your own clients. |
+| `email_provider` | `object \| null` | No | Email server configuration used to send authentication emails. |
+| `email_and_password` | `object \| null` | No | Configuration for email and password authentication. |
+| `oauth_providers` | `object[] \| null` | No | OAuth provider configurations enabled for this auth setup. |
+| `allow_localhost` | `boolean \| null` | No | Permits authentication requests from localhost origins when true. Intended for local development; disable in production environments. |
+| `logs_export` | `object \| null` | No | Whether Neon Auth events for the branch are exported to Neon Platform logs. |
+
+<AccordionGroup>
+<Accordion title="organization full type">
+
+```text
+{
+  enabled?: boolean | null,
+  organization_limit?: number | null,
+  membership_limit?: number | null,
+  creator_role?: admin | owner | string | null,
+  send_invitation_email?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="magic_link full type">
+
+```text
+{
+  enabled?: boolean | null,
+  expires_in?: number | null,
+  disable_sign_up?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="phone_number full type">
+
+```text
+{
+  enabled?: boolean | null,
+  otp_expires_in?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="oauth_provider full type">
+
+```text
+{
+  enabled?: boolean | null,
+  login_page?: string | null,
+  consent_page?: string | null,
+  mcp?: {
+    resource?: string | null,
+    dynamic_registration?: boolean | null,
+    client_id_metadata_documents?: boolean | null
+  } | null,
+  resources?: (
+    {
+      identifier?: string | null
+    } | null
+  )[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="email_provider full type">
+
+```text
+{
+  host?: string | null,
+  port?: number | null,
+  username?: string | null,
+  password?: string | null,
+  sender_email?: string | null,
+  sender_name?: string | null
+} | {
+  sender_email?: string | null,
+  sender_name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="email_and_password full type">
+
+```text
+{
+  enabled?: boolean | null,
+  email_verification_method?: link | otp | string | null,
+  require_email_verification?: boolean | null,
+  auto_sign_in_after_verification?: boolean | null,
+  send_verification_email_on_sign_up?: boolean | null,
+  send_verification_email_on_sign_in?: boolean | null,
+  disable_sign_up?: boolean | null,
+  revoke_sessions_on_password_reset?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="oauth_providers full type">
+
+```text
+(
+  {
+    id?: google | github | microsoft | vercel | apple | discord | string | null,
+    type?: standard | shared | string | null,
+    client_id?: string | null,
+    client_secret?: string | null,
+    microsoft_tenant_id?: string | null,
+    apple_team_id?: string | null,
+    apple_key_id?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="logs_export full type">
+
+```text
+{
+  enabled?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getNeonAuthWebhookConfig
+
+`auth.getNeonAuthWebhookConfig`
+
+Retrieve Neon Auth webhook configuration. Returns the webhook configuration for the specified branch's Neon Auth integration, including the endpoint URL and the events that trigger it.
+
+**Risk:** `read`
+
+```ts
+await corsair.neon.api.auth.getNeonAuthWebhookConfig({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | The Neon project ID |
+| `branch_id` | `string` | Yes | The Neon branch ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `enabled` | `boolean \| null` | No | Whether the webhook is active. |
+| `webhook_url` | `string \| null` | No | Destination URL that receives webhook event payloads. Must use `https://` and a public hostname: `localhost`, IP-address literals, hostnames that resolve to private or link-local addresses, URLs with embedded credentials, and Neon-hosted domains are rejected. The one exception under the Neon domains is a Neon Functions invocation URL (`https://br-<branch_id>-<slug>.compute.c-<N>.<region>.aws.neon.tech/...`), which is accepted. |
+| `enabled_events` | `(user.before_create \| user.created \| send.otp \| send.magic_link \| organization.invitation.created \| organization.invitation.accepted \| phone_number.verified \| string \| null)[] \| null` | No | Event types that trigger this webhook. Covers user lifecycle, email/OTP delivery, organization invitations, and phone verification events; see the enum for exact values. `send.otp` fires whenever an email OTP is sent and, when the phone number plugin is enabled, whenever a phone OTP is sent (`delivery_preference: "sms"`). |
+| `timeout_seconds` | `number \| null` | No | Maximum time, in seconds, to wait for a response from the webhook endpoint. |
+
 
 
 ---
@@ -518,7 +924,7 @@ await corsair.neon.api.auth.getNeonAuthEmailProvider({});
 
 `auth.listBranchNeonAuthOauthProviders`
 
-List OAuth providers for the branch
+List OAuth providers for the branch. Lists the OAuth providers configured for the specified branch's Neon Auth integration.
 
 **Risk:** `read`
 
@@ -530,32 +936,36 @@ await corsair.neon.api.auth.listBranchNeonAuthOauthProviders({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `project_id` | `string` | Yes | — |
-| `branch_id` | `string` | Yes | — |
-| `database_name` | `string` | No | — |
-| `role_name` | `string` | No | — |
-| `endpoint_id` | `string` | No | — |
-| `operation_id` | `string` | No | — |
-| `permission_id` | `string` | No | — |
-| `request_id` | `string` | No | — |
-| `jwks_id` | `string` | No | — |
-| `key_id` | `string` | No | — |
-| `org_id` | `string` | No | — |
-| `member_id` | `string` | No | — |
-| `oauth_provider_id` | `string` | No | — |
-| `auth_user_id` | `string` | No | — |
-| `source_org_id` | `string` | No | — |
-| `region_id` | `string` | No | — |
-| `vpc_endpoint_id` | `string` | No | — |
-| `snapshot_id` | `string` | No | — |
-| `body` | `any` | No | — |
-| `query` | `Record<string, any>` | No | — |
-| `headers` | `Record<string, string>` | No | — |
-| `baseUrl` | `string` | No | — |
+| `project_id` | `string` | Yes | The Neon project ID |
+| `branch_id` | `string` | Yes | The Neon branch ID |
 
 
 
-**Output:** `any`
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `providers` | `object[] \| null` | No | OAuth providers configured for Neon Auth on the project. |
+
+<AccordionGroup>
+<Accordion title="providers full type">
+
+```text
+(
+  {
+    id?: google | github | microsoft | vercel | apple | discord | string | null,
+    type?: standard | shared | string | null,
+    client_id?: string | null,
+    client_secret?: string | null,
+    microsoft_tenant_id?: string | null,
+    apple_team_id?: string | null,
+    apple_key_id?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
 
 
 ---
@@ -564,7 +974,7 @@ await corsair.neon.api.auth.listBranchNeonAuthOauthProviders({});
 
 `auth.listBranchNeonAuthTrustedDomains`
 
-List domains in redirect_uri whitelist
+List domains in redirect_uri whitelist. Lists the trusted domains in the redirect URI whitelist for the specified branch. Only domains in this list are permitted as redirect targets after authentication.
 
 **Risk:** `read`
 
@@ -576,32 +986,82 @@ await corsair.neon.api.auth.listBranchNeonAuthTrustedDomains({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `project_id` | `string` | Yes | — |
-| `branch_id` | `string` | Yes | — |
-| `database_name` | `string` | No | — |
-| `role_name` | `string` | No | — |
-| `endpoint_id` | `string` | No | — |
-| `operation_id` | `string` | No | — |
-| `permission_id` | `string` | No | — |
-| `request_id` | `string` | No | — |
-| `jwks_id` | `string` | No | — |
-| `key_id` | `string` | No | — |
-| `org_id` | `string` | No | — |
-| `member_id` | `string` | No | — |
-| `oauth_provider_id` | `string` | No | — |
-| `auth_user_id` | `string` | No | — |
-| `source_org_id` | `string` | No | — |
-| `region_id` | `string` | No | — |
-| `vpc_endpoint_id` | `string` | No | — |
-| `snapshot_id` | `string` | No | — |
-| `body` | `any` | No | — |
-| `query` | `Record<string, any>` | No | — |
-| `headers` | `Record<string, string>` | No | — |
-| `baseUrl` | `string` | No | — |
+| `project_id` | `string` | Yes | The Neon project ID |
+| `branch_id` | `string` | Yes | The Neon branch ID |
 
 
 
-**Output:** `any`
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domains` | `object[] \| null` | No | Domains permitted as redirect URI targets in the whitelist. |
+
+<AccordionGroup>
+<Accordion title="domains full type">
+
+```text
+(
+  {
+    domain?: string | null,
+    auth_provider?: mock | stack | better_auth | string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listNeonAuthOAuthClients
+
+`auth.listNeonAuthOAuthClients`
+
+List OAuth clients. Lists the OAuth clients registered for the branch's Neon Auth OAuth provider. Client secrets are never returned.
+
+**Risk:** `read`
+
+```ts
+await corsair.neon.api.auth.listNeonAuthOAuthClients({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | The Neon project ID |
+| `branch_id` | `string` | Yes | The Neon branch ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clients` | `object[] \| null` | No | OAuth clients registered for the branch. |
+
+<AccordionGroup>
+<Accordion title="clients full type">
+
+```text
+(
+  {
+    client_id?: string | null,
+    name?: string | null,
+    type?: confidential | public | string | null,
+    redirect_uris?: (string | null)[] | null,
+    resources?: (string | null)[] | null,
+    skip_consent?: boolean | null,
+    disabled?: boolean | null,
+    created_at?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
 
 
 ---
@@ -610,7 +1070,7 @@ await corsair.neon.api.auth.listBranchNeonAuthTrustedDomains({});
 
 `auth.listNeonAuthOauthProviders`
 
-List OAuth providers (deprecated project-level route)
+Deprecated by Neon (sunset 2026-03-01). List OAuth providers. Deprecated. Use `/projects/{project_id}/branches/{branch_id}/auth/oauth_providers` instead. Removal scheduled for March 1, 2026.
 
 **Risk:** `read`
 
@@ -622,32 +1082,101 @@ await corsair.neon.api.auth.listNeonAuthOauthProviders({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `project_id` | `string` | Yes | — |
-| `branch_id` | `string` | No | — |
-| `database_name` | `string` | No | — |
-| `role_name` | `string` | No | — |
-| `endpoint_id` | `string` | No | — |
-| `operation_id` | `string` | No | — |
-| `permission_id` | `string` | No | — |
-| `request_id` | `string` | No | — |
-| `jwks_id` | `string` | No | — |
-| `key_id` | `string` | No | — |
-| `org_id` | `string` | No | — |
-| `member_id` | `string` | No | — |
-| `oauth_provider_id` | `string` | No | — |
-| `auth_user_id` | `string` | No | — |
-| `source_org_id` | `string` | No | — |
-| `region_id` | `string` | No | — |
-| `vpc_endpoint_id` | `string` | No | — |
-| `snapshot_id` | `string` | No | — |
-| `body` | `any` | No | — |
-| `query` | `Record<string, any>` | No | — |
-| `headers` | `Record<string, string>` | No | — |
-| `baseUrl` | `string` | No | — |
+| `project_id` | `string` | Yes | The Neon project ID |
 
 
 
-**Output:** `any`
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `providers` | `object[] \| null` | No | OAuth providers configured for Neon Auth on the project. |
+
+<AccordionGroup>
+<Accordion title="providers full type">
+
+```text
+(
+  {
+    id?: google | github | microsoft | vercel | apple | discord | string | null,
+    type?: standard | shared | string | null,
+    client_id?: string | null,
+    client_secret?: string | null,
+    microsoft_tenant_id?: string | null,
+    apple_team_id?: string | null,
+    apple_key_id?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## rotateNeonAuthOAuthClientSecret
+
+`auth.rotateNeonAuthOAuthClientSecret`
+
+Rotate an OAuth client secret. Generates a new secret for a confidential OAuth client and invalidates the previous one. The new secret is shown only once.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.neon.api.auth.rotateNeonAuthOAuthClientSecret({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | The Neon project ID |
+| `branch_id` | `string` | Yes | The Neon branch ID |
+| `client_id` | `string` | Yes | The OAuth client ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `client_id` | `string \| null` | No | The OAuth client ID. |
+| `client_secret` | `string \| null` | No | The new client secret. Shown only once. |
+
+
+
+---
+
+## sendNeonAuthEmailProviderTest
+
+`auth.sendNeonAuthEmailProviderTest`
+
+Send test email using the saved email provider. Sends a test email using the branch's already-saved custom SMTP configuration. Only the `recipient_email` is provided — the stored SMTP settings and password are used server-side, so the caller does not need to re-supply (or be able to read) the password. This avoids the GET response's masked password being sent back, which would fail SMTP authentication. Requires a configured custom SMTP provider on a Better Auth integration. A shared provider, a missing configuration, or a non-Better-Auth integration is rejected.
+
+**Risk:** `write`
+
+```ts
+await corsair.neon.api.auth.sendNeonAuthEmailProviderTest({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | The Neon project ID |
+| `branch_id` | `string` | Yes | The Neon branch ID |
+| `recipient_email` | `string` | Yes | The email address to send the test email to. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | Whether the test email was sent successfully. |
+| `error_message` | `string \| null` | No | The error message from the email server. |
+
 
 
 ---
@@ -656,7 +1185,7 @@ await corsair.neon.api.auth.listNeonAuthOauthProviders({});
 
 `auth.sendNeonAuthTestEmail`
 
-Send test email
+Deprecated by Neon (sunset 2027-02-28). Send test email. Sends a test email using the SMTP server settings supplied in the request body to verify connectivity and credentials. The request body must include the full SMTP server settings (`host`, `port`, `username`, `password`, `sender_email`, `sender_name`) and the `recipient_email` address. Deprecated: to test a branch's already-saved configuration, use `sendNeonAuthEmailProviderTest`, which reuses the stored SMTP password server-side so the caller never has to re-supply (or be able to read) it. This endpoint remains available for testing an unsaved full configuration and for non-Better-Auth providers.
 
 **Risk:** `write`
 
@@ -668,32 +1197,99 @@ await corsair.neon.api.auth.sendNeonAuthTestEmail({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `project_id` | `string` | Yes | — |
-| `branch_id` | `string` | Yes | — |
-| `database_name` | `string` | No | — |
-| `role_name` | `string` | No | — |
-| `endpoint_id` | `string` | No | — |
-| `operation_id` | `string` | No | — |
-| `permission_id` | `string` | No | — |
-| `request_id` | `string` | No | — |
-| `jwks_id` | `string` | No | — |
-| `key_id` | `string` | No | — |
-| `org_id` | `string` | No | — |
-| `member_id` | `string` | No | — |
-| `oauth_provider_id` | `string` | No | — |
-| `auth_user_id` | `string` | No | — |
-| `source_org_id` | `string` | No | — |
-| `region_id` | `string` | No | — |
-| `vpc_endpoint_id` | `string` | No | — |
-| `snapshot_id` | `string` | No | — |
-| `body` | `any` | No | — |
-| `query` | `Record<string, any>` | No | — |
-| `headers` | `Record<string, string>` | No | — |
-| `baseUrl` | `string` | No | — |
+| `project_id` | `string` | Yes | The Neon project ID |
+| `branch_id` | `string` | Yes | The Neon branch ID |
+| `host` | `string` | Yes | Hostname of the email server. |
+| `port` | `number` | Yes | TCP port of the SMTP server. Common values: 25 (SMTP), 465 (SMTPS), 587 (submission). |
+| `username` | `string` | Yes | Username for authenticating with the SMTP server. |
+| `password` | `string` | Yes | Password for authenticating with the SMTP server. |
+| `sender_email` | `string` | Yes | Email address used as the From address on outgoing auth emails. |
+| `sender_name` | `string` | Yes | Display name shown as the sender in outgoing emails. |
+| `recipient_email` | `string` | Yes | The email address to send the test email to. |
 
 
 
-**Output:** `any`
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | Whether the test email was sent successfully. |
+| `error_message` | `string \| null` | No | The error message from the email server. |
+
+
+
+---
+
+## transferNeonAuthProviderProject
+
+`auth.transferNeonAuthProviderProject`
+
+Transfer Neon-managed auth project to your own account. Transfers ownership of your Neon-managed auth project to your own auth provider account.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.neon.api.auth.transferNeonAuthProviderProject({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | The Neon project ID. Returned as `id` from `GET /projects`. |
+| `auth_provider` | `mock \| stack \| better_auth` | Yes | Authentication provider integrated with this Neon Auth configuration. `better_auth` integrates with Better Auth (the current, recommended provider). `stack` integrates with Stack Auth (deprecated). `mock` is a simulated provider for local development and testing only. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string \| null` | No | URL for completing the process of ownership transfer |
+
+
+
+---
+
+## updateBranchNeonAuthOauthProvider
+
+`auth.updateBranchNeonAuthOauthProvider`
+
+Update OAuth provider. Updates an OAuth provider for the specified project.
+
+**Risk:** `write`
+
+```ts
+await corsair.neon.api.auth.updateBranchNeonAuthOauthProvider({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | The Neon project ID |
+| `branch_id` | `string` | Yes | The Neon branch ID |
+| `oauth_provider_id` | `google \| github \| microsoft \| vercel \| apple \| discord` | Yes | The OAuth provider ID |
+| `client_id` | `string` | No | The OAuth client ID registered with the provider. Omit to keep the currently configured value. |
+| `client_secret` | `string` | No | OAuth client secret for the provider. Omit to leave the existing secret unchanged. For `apple`, a new `.p8` private key must be sent together with its `apple_key_id` in the same request; omit both to keep the stored key. |
+| `microsoft_tenant_id` | `string` | No | The tenant ID scoping the Microsoft OAuth provider. Supply this field when the provider type is microsoft; it has no effect for other provider types. |
+| `apple_team_id` | `string` | No | Apple Developer Team ID. Supply this field when the provider is apple; it has no effect for other providers. |
+| `apple_key_id` | `string` | No | Key ID of the Sign in with Apple private key supplied in `client_secret`. Supply this field when the provider is apple; it has no effect for other providers. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `google \| github \| microsoft \| vercel \| apple \| discord \| string \| null` | No | The OAuth provider's ID. |
+| `type` | `standard \| shared \| string \| null` | No | OAuth provider key type. `standard` uses your own OAuth credentials. `shared` uses Neon-managed keys intended for development only; they display Neon branding on the OAuth consent screen and must not be used in production. |
+| `client_id` | `string \| null` | No | Public identifier for the OAuth application, issued by the provider when the application is registered. |
+| `client_secret` | `string \| null` | No | Masked OAuth client secret for the provider. For `apple`, a masked fingerprint of the Sign in with Apple `.p8` private key; the key itself is never returned. |
+| `microsoft_tenant_id` | `string \| null` | No | Tenant ID of the Microsoft OAuth provider. Present only for the Microsoft OAuth provider when a tenant is configured. |
+| `apple_team_id` | `string \| null` | No | Apple Developer Team ID. Present only for the Apple OAuth provider. |
+| `apple_key_id` | `string \| null` | No | Key ID of the Sign in with Apple private key. Present only for the Apple OAuth provider. |
+
 
 
 ---
@@ -702,7 +1298,7 @@ await corsair.neon.api.auth.sendNeonAuthTestEmail({});
 
 `auth.updateNeonAuthAllowLocalhost`
 
-Update localhost allow setting
+Update localhost allow setting. Updates the localhost allow setting for the specified branch's Neon Auth integration. When enabled, authentication flows work from `localhost` without adding it to the redirect URI whitelist.
 
 **Risk:** `write`
 
@@ -714,32 +1310,64 @@ await corsair.neon.api.auth.updateNeonAuthAllowLocalhost({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `project_id` | `string` | Yes | — |
-| `branch_id` | `string` | Yes | — |
-| `database_name` | `string` | No | — |
-| `role_name` | `string` | No | — |
-| `endpoint_id` | `string` | No | — |
-| `operation_id` | `string` | No | — |
-| `permission_id` | `string` | No | — |
-| `request_id` | `string` | No | — |
-| `jwks_id` | `string` | No | — |
-| `key_id` | `string` | No | — |
-| `org_id` | `string` | No | — |
-| `member_id` | `string` | No | — |
-| `oauth_provider_id` | `string` | No | — |
-| `auth_user_id` | `string` | No | — |
-| `source_org_id` | `string` | No | — |
-| `region_id` | `string` | No | — |
-| `vpc_endpoint_id` | `string` | No | — |
-| `snapshot_id` | `string` | No | — |
-| `body` | `any` | No | — |
-| `query` | `Record<string, any>` | No | — |
-| `headers` | `Record<string, string>` | No | — |
-| `baseUrl` | `string` | No | — |
+| `project_id` | `string` | Yes | The Neon project ID |
+| `branch_id` | `string` | Yes | The Neon branch ID |
+| `allow_localhost` | `boolean` | Yes | Whether to allow localhost connections |
 
 
 
-**Output:** `any`
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `allow_localhost` | `boolean \| null` | No | Whether to allow localhost connections |
+
+
+
+---
+
+## updateNeonAuthEmailAndPasswordConfig
+
+`auth.updateNeonAuthEmailAndPasswordConfig`
+
+Update email and password configuration. Updates the email and password authentication configuration for the specified branch's Neon Auth integration. Only the fields provided in the request body are updated.
+
+**Risk:** `write`
+
+```ts
+await corsair.neon.api.auth.updateNeonAuthEmailAndPasswordConfig({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | The Neon project ID |
+| `branch_id` | `string` | Yes | The Neon branch ID |
+| `enabled` | `boolean` | No | Controls whether email and password authentication is enabled for this project. When omitted from an update request, the current value is unchanged. |
+| `email_verification_method` | `link \| otp` | No | Email verification method. `link`: sends a verification link. `otp`: sends a one-time password. |
+| `require_email_verification` | `boolean` | No | When true, users must verify their email address before they can sign in. Omitting this field from an update request leaves the current value unchanged. |
+| `auto_sign_in_after_verification` | `boolean` | No | Whether users are automatically signed in after verifying their email |
+| `send_verification_email_on_sign_up` | `boolean` | No | Whether to send a verification email when users sign up. |
+| `send_verification_email_on_sign_in` | `boolean` | No | Whether to send a verification email when a user with an unverified email signs in. |
+| `disable_sign_up` | `boolean` | No | Whether to disable new user sign ups. When true, email and password sign-up is rejected, and an email OTP sign-in for an email with no account returns the same response as for a known account but sends no OTP, so the subsequent verification fails with `INVALID_OTP`. Existing users are unaffected. When omitted, the current setting is not changed. |
+| `revoke_sessions_on_password_reset` | `boolean` | No | Whether all of a user's sessions are revoked when their password is reset. When omitted, the current setting is not changed. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `enabled` | `boolean \| null` | No | Whether email and password authentication is enabled |
+| `email_verification_method` | `link \| otp \| string \| null` | No | Controls how email addresses are verified during sign-up or sign-in. - `link`: sends a verification link to the user's email address - `otp`: sends a one-time password to the user's email address |
+| `require_email_verification` | `boolean \| null` | No | Whether email verification is required before users can sign in |
+| `auto_sign_in_after_verification` | `boolean \| null` | No | Whether users are automatically signed in after verifying their email |
+| `send_verification_email_on_sign_up` | `boolean \| null` | No | Whether to send a verification email when users sign up |
+| `send_verification_email_on_sign_in` | `boolean \| null` | No | Whether to send a verification email when users sign in |
+| `disable_sign_up` | `boolean \| null` | No | Whether to disable new user sign ups. When true, email and password sign-up is rejected, and an email OTP sign-in for an email with no account returns the same response as for a known account but sends no OTP, so the subsequent verification fails with `INVALID_OTP`. Existing users are unaffected. |
+| `revoke_sessions_on_password_reset` | `boolean \| null` | No | Whether all of a user's sessions are revoked when their password is reset |
+
 
 
 ---
@@ -748,7 +1376,7 @@ await corsair.neon.api.auth.updateNeonAuthAllowLocalhost({});
 
 `auth.updateNeonAuthEmailProvider`
 
-Update email provider configuration
+Update email provider configuration. Updates the email provider configuration for the specified branch's Neon Auth integration. The email provider handles transactional messages such as verification emails and password reset links. Partial `standard` updates — omitting fields to keep their stored values — are supported only for Better Auth integrations, which merge omitted fields server-side. Legacy Stack Auth integrations do not merge and require all six `standard` fields (`host`, `port`, `username`, `password`, `sender_email`, `sender_name`) on every update; a partial `standard` body is rejected with 400.
 
 **Risk:** `write`
 
@@ -760,32 +1388,117 @@ await corsair.neon.api.auth.updateNeonAuthEmailProvider({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `project_id` | `string` | Yes | — |
-| `branch_id` | `string` | Yes | — |
-| `database_name` | `string` | No | — |
-| `role_name` | `string` | No | — |
-| `endpoint_id` | `string` | No | — |
-| `operation_id` | `string` | No | — |
-| `permission_id` | `string` | No | — |
-| `request_id` | `string` | No | — |
-| `jwks_id` | `string` | No | — |
-| `key_id` | `string` | No | — |
-| `org_id` | `string` | No | — |
-| `member_id` | `string` | No | — |
-| `oauth_provider_id` | `string` | No | — |
-| `auth_user_id` | `string` | No | — |
-| `source_org_id` | `string` | No | — |
-| `region_id` | `string` | No | — |
-| `vpc_endpoint_id` | `string` | No | — |
-| `snapshot_id` | `string` | No | — |
-| `body` | `any` | No | — |
-| `query` | `Record<string, any>` | No | — |
-| `headers` | `Record<string, string>` | No | — |
-| `baseUrl` | `string` | No | — |
+| `project_id` | `string` | Yes | The Neon project ID |
+| `branch_id` | `string` | Yes | The Neon branch ID |
+| `host` | `string` | No | Hostname of the email server. |
+| `port` | `number` | No | TCP port of the SMTP server. Common values: 25 (SMTP), 465 (SMTPS), 587 (submission). |
+| `username` | `string` | No | Username for authenticating with the SMTP server. |
+| `password` | `string` | No | Password for authenticating with the SMTP server. |
+| `sender_email` | `string \| string` | No | — |
+| `sender_name` | `string` | No | Display name shown as the sender in outgoing emails. |
 
 
 
-**Output:** `any`
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  host?: string | null,
+  port?: number | null,
+  username?: string | null,
+  password?: string | null,
+  sender_email?: string | null,
+  sender_name?: string | null
+} | {
+  sender_email?: string | null,
+  sender_name?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateNeonAuthMagicLinkPlugin
+
+`auth.updateNeonAuthMagicLinkPlugin`
+
+Update magic link plugin configuration. Updates the magic link plugin configuration for Neon Auth. The magic link plugin enables passwordless authentication via email magic links.
+
+**Risk:** `write`
+
+```ts
+await corsair.neon.api.auth.updateNeonAuthMagicLinkPlugin({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | The Neon project ID |
+| `branch_id` | `string` | Yes | The Neon branch ID |
+| `enabled` | `boolean` | No | Whether to enable the magic link plugin. |
+| `expires_in` | `number` | No | Minutes until the magic link expires. |
+| `disable_sign_up` | `boolean` | No | When true, sign-up via magic link is disabled. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `enabled` | `boolean \| null` | No | Whether the magic link plugin is enabled. |
+| `expires_in` | `number \| null` | No | Minutes until the magic link expires. |
+| `disable_sign_up` | `boolean \| null` | No | Whether to disable sign-up via magic link. |
+
+
+
+---
+
+## updateNeonAuthOAuthClient
+
+`auth.updateNeonAuthOAuthClient`
+
+Update an OAuth client. Updates an OAuth client. Only the fields provided in the request body are updated. A provided `resources` list replaces the client's stored list. The client `type` cannot be changed.
+
+**Risk:** `write`
+
+```ts
+await corsair.neon.api.auth.updateNeonAuthOAuthClient({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | The Neon project ID |
+| `branch_id` | `string` | Yes | The Neon branch ID |
+| `client_id` | `string` | Yes | The OAuth client ID |
+| `name` | `string` | No | Display name of the client. |
+| `redirect_uris` | `string[]` | No | Redirect URIs the client may use. When provided, replaces the stored list. |
+| `skip_consent` | `boolean` | No | Whether to skip the consent prompt for this client. |
+| `disabled` | `boolean` | No | Whether the client is disabled. |
+| `resources` | `string[]` | No | Identifiers of the protected resources to link the client to. When provided, replaces the stored list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `client_id` | `string \| null` | No | The OAuth client ID. |
+| `name` | `string \| null` | No | Display name of the client. |
+| `type` | `confidential \| public \| string \| null` | No | Confidential clients authenticate with a client secret. Public clients have no secret. |
+| `redirect_uris` | `(string \| null)[] \| null` | No | Redirect URIs the client may use. |
+| `resources` | `(string \| null)[] \| null` | No | Identifiers of the protected resources the client is linked to. |
+| `skip_consent` | `boolean \| null` | No | Whether users are not asked for consent when authorizing this client. |
+| `disabled` | `boolean \| null` | No | Whether the client is disabled. |
+| `created_at` | `string \| null` | No | When the client was created. |
+
 
 
 ---
@@ -794,7 +1507,7 @@ await corsair.neon.api.auth.updateNeonAuthEmailProvider({});
 
 `auth.updateNeonAuthOauthProvider`
 
-Update OAuth provider (deprecated project-level route)
+Deprecated by Neon (sunset 2026-03-01). Update OAuth provider. Deprecated. Use `/projects/{project_id}/branches/{branch_id}/auth/oauth_providers/{oauth_provider_id}` instead. Removal scheduled for March 1, 2026.
 
 **Risk:** `write`
 
@@ -806,32 +1519,259 @@ await corsair.neon.api.auth.updateNeonAuthOauthProvider({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `project_id` | `string` | Yes | — |
-| `branch_id` | `string` | No | — |
-| `database_name` | `string` | No | — |
-| `role_name` | `string` | No | — |
-| `endpoint_id` | `string` | No | — |
-| `operation_id` | `string` | No | — |
-| `permission_id` | `string` | No | — |
-| `request_id` | `string` | No | — |
-| `jwks_id` | `string` | No | — |
-| `key_id` | `string` | No | — |
-| `org_id` | `string` | No | — |
-| `member_id` | `string` | No | — |
-| `oauth_provider_id` | `string` | Yes | — |
-| `auth_user_id` | `string` | No | — |
-| `source_org_id` | `string` | No | — |
-| `region_id` | `string` | No | — |
-| `vpc_endpoint_id` | `string` | No | — |
-| `snapshot_id` | `string` | No | — |
-| `body` | `any` | No | — |
-| `query` | `Record<string, any>` | No | — |
-| `headers` | `Record<string, string>` | No | — |
-| `baseUrl` | `string` | No | — |
+| `project_id` | `string` | Yes | The Neon project ID |
+| `oauth_provider_id` | `google \| github \| microsoft \| vercel \| apple \| discord` | Yes | The OAuth provider ID |
+| `client_id` | `string` | No | The OAuth client ID registered with the provider. Omit to keep the currently configured value. |
+| `client_secret` | `string` | No | OAuth client secret for the provider. Omit to leave the existing secret unchanged. For `apple`, a new `.p8` private key must be sent together with its `apple_key_id` in the same request; omit both to keep the stored key. |
+| `microsoft_tenant_id` | `string` | No | The tenant ID scoping the Microsoft OAuth provider. Supply this field when the provider type is microsoft; it has no effect for other provider types. |
+| `apple_team_id` | `string` | No | Apple Developer Team ID. Supply this field when the provider is apple; it has no effect for other providers. |
+| `apple_key_id` | `string` | No | Key ID of the Sign in with Apple private key supplied in `client_secret`. Supply this field when the provider is apple; it has no effect for other providers. |
 
 
 
-**Output:** `any`
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `google \| github \| microsoft \| vercel \| apple \| discord \| string \| null` | No | The OAuth provider's ID. |
+| `type` | `standard \| shared \| string \| null` | No | OAuth provider key type. `standard` uses your own OAuth credentials. `shared` uses Neon-managed keys intended for development only; they display Neon branding on the OAuth consent screen and must not be used in production. |
+| `client_id` | `string \| null` | No | Public identifier for the OAuth application, issued by the provider when the application is registered. |
+| `client_secret` | `string \| null` | No | Masked OAuth client secret for the provider. For `apple`, a masked fingerprint of the Sign in with Apple `.p8` private key; the key itself is never returned. |
+| `microsoft_tenant_id` | `string \| null` | No | Tenant ID of the Microsoft OAuth provider. Present only for the Microsoft OAuth provider when a tenant is configured. |
+| `apple_team_id` | `string \| null` | No | Apple Developer Team ID. Present only for the Apple OAuth provider. |
+| `apple_key_id` | `string \| null` | No | Key ID of the Sign in with Apple private key. Present only for the Apple OAuth provider. |
+
+
+
+---
+
+## updateNeonAuthOAuthProviderPlugin
+
+`auth.updateNeonAuthOAuthProviderPlugin`
+
+Update OAuth provider plugin configuration. Updates the OAuth provider plugin configuration for Neon Auth. Only the fields provided in the request body are updated; omitted fields retain their current values. A provided `resources` list replaces the stored list. A provided `mcp` object replaces the stored MCP configuration and must include `resource`. The plugin can only be enabled on the project's root branch.
+
+**Risk:** `write`
+
+```ts
+await corsair.neon.api.auth.updateNeonAuthOAuthProviderPlugin({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | The Neon project ID |
+| `branch_id` | `string` | Yes | The Neon branch ID |
+| `enabled` | `boolean` | No | Whether the OAuth provider plugin is enabled. |
+| `login_page` | `string` | No | URL of the page that authorization requests redirect to for sign-in. |
+| `consent_page` | `string` | No | URL of the page that authorization requests redirect to for consent. |
+| `mcp` | `object` | No | MCP resource configuration. When provided, `resource` is required and the stored MCP configuration is replaced as a whole. |
+| `resources` | `object[]` | No | Protected resources that clients can be linked to. When provided, replaces the stored list. |
+
+<AccordionGroup>
+<Accordion title="mcp full type">
+
+```text
+{
+  resource: string,
+  dynamic_registration?: boolean,
+  client_id_metadata_documents?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="resources full type">
+
+```text
+{
+  identifier: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `enabled` | `boolean \| null` | No | Whether the OAuth provider plugin is enabled. |
+| `login_page` | `string \| null` | No | URL of the page that authorization requests redirect to for sign-in. |
+| `consent_page` | `string \| null` | No | URL of the page that authorization requests redirect to for consent. |
+| `mcp` | `object \| null` | No | MCP resource configuration. |
+| `resources` | `object[] \| null` | No | Protected resources that clients can be linked to. |
+
+<AccordionGroup>
+<Accordion title="mcp full type">
+
+```text
+{
+  resource?: string | null,
+  dynamic_registration?: boolean | null,
+  client_id_metadata_documents?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="resources full type">
+
+```text
+(
+  {
+    identifier?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateNeonAuthOrganizationPlugin
+
+`auth.updateNeonAuthOrganizationPlugin`
+
+Update organization plugin configuration. Updates the organization plugin configuration for Neon Auth. The organization plugin enables multi-tenant organization support.
+
+**Risk:** `write`
+
+```ts
+await corsair.neon.api.auth.updateNeonAuthOrganizationPlugin({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | The Neon project ID |
+| `branch_id` | `string` | Yes | The Neon branch ID |
+| `enabled` | `boolean` | No | Controls whether the organization plugin is active for the organization. |
+| `organization_limit` | `number` | No | Maximum organizations a user can belong to (created or joined). At the limit, the user cannot create or join more. |
+| `membership_limit` | `number` | No | Maximum members per organization. |
+| `creator_role` | `admin \| owner` | No | Role of the organization's creator. `owner`: full control, including deleting the org and transferring ownership. `admin`: manage members and settings only. |
+| `send_invitation_email` | `boolean` | No | When true, invited users receive an email containing an accept link. Requires that the invited user has a verified email address. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `enabled` | `boolean \| null` | No | Whether the organization plugin is enabled. |
+| `organization_limit` | `number \| null` | No | Maximum organizations a user can belong to (created or joined). At the limit, the user cannot create or join more. |
+| `membership_limit` | `number \| null` | No | Maximum number of members per organization. |
+| `creator_role` | `admin \| owner \| string \| null` | No | Role of the organization's creator. `owner`: full control, including deleting the org and transferring ownership. `admin`: manage members and settings only. |
+| `send_invitation_email` | `boolean \| null` | No | Whether to send invitation emails when inviting members to an organization. |
+
+
+
+---
+
+## updateNeonAuthPhoneNumberPlugin
+
+`auth.updateNeonAuthPhoneNumberPlugin`
+
+Update phone number plugin configuration. Updates the phone number plugin configuration for Neon Auth. Only the fields provided in the request body are updated; omitted fields retain their current values. The phone number plugin enables phone-based OTP authentication. OTP codes are delivered via the `send.otp` webhook event with `delivery_preference: "sms"`. A webhook must be configured with the `send.otp` event enabled for SMS delivery to work.
+
+**Risk:** `write`
+
+```ts
+await corsair.neon.api.auth.updateNeonAuthPhoneNumberPlugin({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | The Neon project ID |
+| `branch_id` | `string` | Yes | The Neon branch ID |
+| `enabled` | `boolean` | No | Whether the phone number plugin is enabled. |
+| `otp_expires_in` | `number` | No | Time in seconds before the OTP expires |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `enabled` | `boolean \| null` | No | Whether the phone number plugin is enabled. |
+| `otp_expires_in` | `number \| null` | No | Time in seconds before the OTP expires |
+
+
+
+---
+
+## updateNeonAuthUserRole
+
+`auth.updateNeonAuthUserRole`
+
+Update auth user role. Updates the role of a user in the Neon Auth user directory for the specified branch. The role controls the user's level of access within the Neon Auth integration.
+
+**Risk:** `write`
+
+```ts
+await corsair.neon.api.auth.updateNeonAuthUserRole({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | The Neon project ID |
+| `branch_id` | `string` | Yes | The Neon branch ID |
+| `auth_user_id` | `string` | Yes | The Neon user ID |
+| `roles` | `string[]` | Yes | Roles to assign to the user in the Neon Auth (Better Auth) directory. `user` and `admin` are the built-in roles; custom role strings are also supported. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | ID of the updated user |
+
+
+
+---
+
+## updateNeonAuthWebhookConfig
+
+`auth.updateNeonAuthWebhookConfig`
+
+Update Neon Auth webhook configuration. Updates the webhook configuration for the specified branch's Neon Auth integration. Webhooks notify an external endpoint when auth events occur, such as user creation or sign-in.
+
+**Risk:** `write`
+
+```ts
+await corsair.neon.api.auth.updateNeonAuthWebhookConfig({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | The Neon project ID |
+| `branch_id` | `string` | Yes | The Neon branch ID |
+| `enabled` | `boolean` | Yes | Whether the webhook is active. |
+| `webhook_url` | `string` | No | Destination URL that receives webhook event payloads. Must use `https://` and a public hostname: `localhost`, IP-address literals, hostnames that resolve to private or link-local addresses, URLs with embedded credentials, and Neon-hosted domains are rejected. The one exception under the Neon domains is a Neon Functions invocation URL (`https://br-<branch_id>-<slug>.compute.c-<N>.<region>.aws.neon.tech/...`), which is accepted. |
+| `enabled_events` | `(user.before_create \| user.created \| send.otp \| send.magic_link \| organization.invitation.created \| organization.invitation.accepted \| phone_number.verified)[]` | No | Event types that trigger this webhook. Covers user lifecycle, email/OTP delivery, organization invitations, and phone verification events; see the enum for exact values. `send.otp` fires whenever an email OTP is sent and, when the phone number plugin is enabled, whenever a phone OTP is sent (`delivery_preference: "sms"`). |
+| `timeout_seconds` | `number` | No | Maximum time, in seconds, to wait for a response from the webhook endpoint. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `enabled` | `boolean \| null` | No | Whether the webhook is active. |
+| `webhook_url` | `string \| null` | No | Destination URL that receives webhook event payloads. Must use `https://` and a public hostname: `localhost`, IP-address literals, hostnames that resolve to private or link-local addresses, URLs with embedded credentials, and Neon-hosted domains are rejected. The one exception under the Neon domains is a Neon Functions invocation URL (`https://br-<branch_id>-<slug>.compute.c-<N>.<region>.aws.neon.tech/...`), which is accepted. |
+| `enabled_events` | `(user.before_create \| user.created \| send.otp \| send.magic_link \| organization.invitation.created \| organization.invitation.accepted \| phone_number.verified \| string \| null)[] \| null` | No | Event types that trigger this webhook. Covers user lifecycle, email/OTP delivery, organization invitations, and phone verification events; see the enum for exact values. `send.otp` fires whenever an email OTP is sent and, when the phone number plugin is enabled, whenever a phone OTP is sent (`delivery_preference: "sms"`). |
+| `timeout_seconds` | `number \| null` | No | Maximum time, in seconds, to wait for a response from the webhook endpoint. |
+
 
 
 ---

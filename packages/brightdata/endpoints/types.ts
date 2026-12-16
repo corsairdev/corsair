@@ -82,7 +82,12 @@ export type ListWebUnlockerZonesOutput = z.infer<
 >;
 
 export const SerpSearchInputSchema = z.object({
-	zone: z.string(),
+	zone: z
+		.string()
+		.optional()
+		.describe(
+			"Name of a SERP API zone on your Bright Data account; required with your own key. Ignored with authType 'managed_pricing', which uses Corsair's zone.",
+		),
 	q_keywords: z.string(),
 	search_engine: z
 		.enum(['google', 'bing', 'yahoo', 'yandex', 'duckduckgo'])
@@ -111,7 +116,12 @@ export type CrawlApiOutput = BrightDataSnapshotRef;
 
 export const WebUnlockerInputSchema = z.object({
 	url: z.string(),
-	zone: z.string(),
+	zone: z
+		.string()
+		.optional()
+		.describe(
+			"Name of a Web Unlocker zone on your Bright Data account; required with your own key. Ignored with authType 'managed_pricing', which uses Corsair's zone.",
+		),
 	format: z.enum(['json', 'raw']).optional(),
 	country: z.string().optional(),
 	data_format: z.enum(['markdown', 'screenshot']).optional(),

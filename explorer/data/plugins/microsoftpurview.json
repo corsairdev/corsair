@@ -1,0 +1,421 @@
+{
+  "id": "microsoftpurview",
+  "displayName": "Microsoft Purview",
+  "description": "Run Microsoft Purview Audit Search and manage Microsoft 365 retention labels through Microsoft Graph.",
+  "npmPackageName": "@corsair-dev/microsoftpurview",
+  "authTypes": ["api_key", "oauth_2"],
+  "defaultAuthType": "oauth_2",
+  "counts": {
+    "api": 9,
+    "webhooks": 0,
+    "db": 0
+  },
+  "category": "security",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature"]
+    },
+    {
+      "authType": "oauth_2",
+      "integrationFields": ["client_id", "client_secret", "redirect_url"],
+      "accountFields": [
+        "access_token",
+        "refresh_token",
+        "expires_at",
+        "scope",
+        "webhook_signature"
+      ]
+    }
+  ],
+  "api": [
+    {
+      "path": "microsoftpurview.api.auditQueries.create",
+      "shortPath": "auditQueries.create",
+      "description": "Submit an asynchronous Audit Search query for specified dates and optional workload filters. The submission consumes tenant audit-query quota.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "displayName",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "filterStartDateTime",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "filterEndDateTime",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "recordTypeFilters",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "keywordFilter",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "serviceFilter",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "operationFilters",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "userPrincipalNameFilters",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "ipAddressFilters",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "objectIdFilters",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "administrativeUnitIdFilters",
+            "optional": true,
+            "type": "string[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, response?: JsonValue } | { id?: string | null, status?: string | null, displayName?: string | null, filterStartDateTime?: string | null, filterEndDateTime?: string | null, recordTypeFilters?: string[] | null, keywordFilter?: string | null, serviceFilter?: string | null, operationFilters?: string[] | null, objectIdFilters?: string[] | null, administrativeUnitIdFilters?: string[] | null, isRecordCountLimitExceeded?: boolean | null }"
+      }
+    },
+    {
+      "path": "microsoftpurview.api.auditQueries.get",
+      "shortPath": "auditQueries.get",
+      "description": "Read a submitted Audit Search query by its ID, including its status before retrieving records.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "auditLogQueryId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, response?: JsonValue } | { id?: string | null, status?: string | null, displayName?: string | null, filterStartDateTime?: string | null, filterEndDateTime?: string | null, recordTypeFilters?: string[] | null, keywordFilter?: string | null, serviceFilter?: string | null, operationFilters?: string[] | null, objectIdFilters?: string[] | null, administrativeUnitIdFilters?: string[] | null, isRecordCountLimitExceeded?: boolean | null }"
+      }
+    },
+    {
+      "path": "microsoftpurview.api.auditQueries.list",
+      "shortPath": "auditQueries.list",
+      "description": "List recorded Microsoft Purview Audit Search queries and their status. Continue with nextLink from the previous result.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "top",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "skip",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "nextLink",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, response?: JsonValue } | { value?: { id?: string | null, status?: string | null, displayName?: string | null, filterStartDateTime?: string | null, filterEndDateTime?: string | null, recordTypeFilters?: string[] | null, keywordFilter?: string | null, serviceFilter?: string | null, operationFilters?: string[] | null, objectIdFilters?: string[] | null, administrativeUnitIdFilters?: string[] | null, isRecordCountLimitExceeded?: boolean | null }[] | null, @odata.nextLink?: string | null, @odata.count?: number | null }"
+      }
+    },
+    {
+      "path": "microsoftpurview.api.auditRecords.list",
+      "shortPath": "auditRecords.list",
+      "description": "Read the records of one audit query. After the query succeeds, continue through its result pages with nextLink.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "auditLogQueryId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "top",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "skip",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "nextLink",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, response?: JsonValue } | { value?: { id?: string | null, createdDateTime?: string | null, auditLogRecordType?: string | null, operation?: string | null, service?: string | null, auditData?: Record<string, any> | null, userType?: string | null, organizationId?: string | null, objectId?: string | null }[] | null, @odata.nextLink?: string | null, @odata.count?: number | null }"
+      }
+    },
+    {
+      "path": "microsoftpurview.api.retentionLabels.create",
+      "shortPath": "retentionLabels.create",
+      "description": "Create a label that controls how Microsoft 365 content is retained and what happens when retention ends.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "displayName",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "descriptionForAdmins",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "descriptionForUsers",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "actionAfterRetentionPeriod",
+            "optional": false,
+            "type": "none | delete | startDispositionReview"
+          },
+          {
+            "key": "behaviorDuringRetentionPeriod",
+            "optional": false,
+            "type": "doNotRetain | retain | retainAsRecord | retainAsRegulatoryRecord"
+          },
+          {
+            "key": "retentionTrigger",
+            "optional": false,
+            "type": "dateLabeled | dateCreated | dateModified | dateOfEvent"
+          },
+          {
+            "key": "retentionDuration",
+            "optional": false,
+            "type": "{ @odata.type: #microsoft.graph.security.retentionDurationInDays | #microsoft.graph.security.retentionDurationForever, days?: number }"
+          },
+          {
+            "key": "defaultRecordBehavior",
+            "optional": true,
+            "type": "startLocked | startUnlocked"
+          },
+          {
+            "key": "labelToBeApplied",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "dispositionReviewStages",
+            "optional": true,
+            "type": "{ stageNumber?: number, name?: string, reviewersEmailAddresses?: string[] }[]"
+          },
+          {
+            "key": "retentionEventTypeId",
+            "optional": true,
+            "type": "string",
+            "description": "Existing Graph retention event type ID, required for dateOfEvent."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, response?: JsonValue } | { id?: string | null, displayName?: string | null, descriptionForAdmins?: string | null, descriptionForUsers?: string | null, actionAfterRetentionPeriod?: string | null, behaviorDuringRetentionPeriod?: string | null, retentionTrigger?: string | null, retentionDuration?: { @odata.type?: string | null, days?: number | string | null } | null, defaultRecordBehavior?: string | null, labelToBeApplied?: string | null, dispositionReviewStages?: { stageNumber?: number | null, name?: string | null }[] | null, createdDateTime?: string | null, lastModifiedDateTime?: string | null }"
+      }
+    },
+    {
+      "path": "microsoftpurview.api.retentionLabels.delete",
+      "shortPath": "retentionLabels.delete",
+      "description": "Remove the specified records-management retention label from the organization.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "retentionLabelId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true",
+            "description": "MicrosoftPurview accepted the call; it answered with no body."
+          }
+        ]
+      }
+    },
+    {
+      "path": "microsoftpurview.api.retentionLabels.get",
+      "shortPath": "retentionLabels.get",
+      "description": "Read a retention label and optionally expand its defined file plan descriptors or event type.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "retentionLabelId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "expand",
+            "optional": true,
+            "type": "retentionEventType | descriptors"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, response?: JsonValue } | { id?: string | null, displayName?: string | null, descriptionForAdmins?: string | null, descriptionForUsers?: string | null, actionAfterRetentionPeriod?: string | null, behaviorDuringRetentionPeriod?: string | null, retentionTrigger?: string | null, retentionDuration?: { @odata.type?: string | null, days?: number | string | null } | null, defaultRecordBehavior?: string | null, labelToBeApplied?: string | null, dispositionReviewStages?: { stageNumber?: number | null, name?: string | null }[] | null, createdDateTime?: string | null, lastModifiedDateTime?: string | null, retentionEventType?: {} | null, descriptors?: {} | null }"
+      }
+    },
+    {
+      "path": "microsoftpurview.api.retentionLabels.list",
+      "shortPath": "retentionLabels.list",
+      "description": "Read records-management retention labels for the Microsoft 365 organization. Continue through nextLink if present.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "top",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "skip",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "nextLink",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, response?: JsonValue } | { value?: { id?: string | null, displayName?: string | null, descriptionForAdmins?: string | null, descriptionForUsers?: string | null, actionAfterRetentionPeriod?: string | null, behaviorDuringRetentionPeriod?: string | null, retentionTrigger?: string | null, retentionDuration?: { @odata.type?: string | null, days?: number | string | null } | null, defaultRecordBehavior?: string | null, labelToBeApplied?: string | null, dispositionReviewStages?: { stageNumber?: number | null, name?: string | null }[] | null, createdDateTime?: string | null, lastModifiedDateTime?: string | null }[] | null, @odata.nextLink?: string | null, @odata.count?: number | null }"
+      }
+    },
+    {
+      "path": "microsoftpurview.api.retentionLabels.update",
+      "shortPath": "retentionLabels.update",
+      "description": "Change a Microsoft 365 retention label. Reduced retention duration or deletion actions can affect existing labeled items.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "retentionLabelId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "displayName",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "descriptionForAdmins",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "descriptionForUsers",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "actionAfterRetentionPeriod",
+            "optional": true,
+            "type": "none | delete | startDispositionReview"
+          },
+          {
+            "key": "behaviorDuringRetentionPeriod",
+            "optional": true,
+            "type": "doNotRetain | retain | retainAsRecord | retainAsRegulatoryRecord"
+          },
+          {
+            "key": "retentionTrigger",
+            "optional": true,
+            "type": "dateLabeled | dateCreated | dateModified | dateOfEvent"
+          },
+          {
+            "key": "retentionDuration",
+            "optional": true,
+            "type": "{ @odata.type: #microsoft.graph.security.retentionDurationInDays | #microsoft.graph.security.retentionDurationForever, days?: number }"
+          },
+          {
+            "key": "defaultRecordBehavior",
+            "optional": true,
+            "type": "startLocked | startUnlocked"
+          },
+          {
+            "key": "labelToBeApplied",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "dispositionReviewStages",
+            "optional": true,
+            "type": "{ stageNumber?: number, name?: string, reviewersEmailAddresses?: string[] }[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true",
+            "description": "MicrosoftPurview accepted the call; it answered with no body."
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}

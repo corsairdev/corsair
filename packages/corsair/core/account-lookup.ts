@@ -11,6 +11,7 @@ import {
 	generateDEK,
 } from './auth/encryption';
 import { generateUUID } from './utils';
+import { tryGetCorsairInternal } from './utils/corsair-instance';
 
 export type AccountConfig = Selectable<
 	CorsairKyselyDatabase['corsair_accounts']
@@ -747,4 +748,32 @@ async function insertRow(
 		})
 		.execute();
 	return { accountId: id, created: true };
+}
+
+/**
+ * Whether the handler can run as this account. A single-tenant client cannot be
+ * bound to one: it always runs as the first `default` account (findAccountRow).
+ */
+export async function clientCanRunAs(
+	corsair: { withTenant?: unknown },
+	pluginId: string,
+	accountId: string,
+): Promise<boolean> {
+	return clientCanRunAsOrThrow(corsair, pluginId, accountId).catch(() => false);
+}
+
+/** Like {@link clientCanRunAs}, but a failed lookup throws instead of reading as "another account". */
+export async function clientCanRunAsOrThrow(
+	corsair: { withTenant?: unknown },
+	pluginId: string,
+	accountId: string,
+): Promise<boolean> {
+	const database = tryGetCorsairInternal(corsair)?.database;
+	if (corsair.withTenant || !database) return true;
+	const first = await resolveIntegrationAccountIds({
+		database,
+		integrationName: pluginId,
+		tenantId: 'default',
+	});
+	return first?.accountId === accountId;
 }

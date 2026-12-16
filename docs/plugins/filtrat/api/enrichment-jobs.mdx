@@ -1,0 +1,231 @@
+---
+title: "Filtrat API: Enrichment Jobs"
+sidebarTitle: "Enrichment Jobs"
+description: "Filtrat API reference for Enrichment Jobs: 4 `filtrat.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Filtrat API reference](/plugins/filtrat/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## cancel
+
+`enrichmentJobs.cancel`
+
+Cancel a run in the selected Filtrat workspace.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.filtrat.api.enrichmentJobs.cancel({ job_id: '9a0b940a-ae2d-4c82-b30c-a8039fe2018d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string` | Yes | Enrichment run ID. |
+| `workspaceId` | `string` | No | Choose a Filtrat workspace by ID or name. The account default is used when omitted. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Run ID. |
+| `list_id` | `string \| null` | No | The list being enriched. |
+| `list_type` | `string \| null` | No | `lead` or `company`. |
+| `status` | `string \| null` | No | `pending`, `running`, `completed`, `completed_with_issues` (some cells failed or credits ran out), `failed` or `cancelled`. |
+| `columns` | `object[] \| null` | No | The columns being filled, each with its `key` and `target`. |
+| `total_cells` | `number \| null` | No | Cells the run will process. |
+| `done_cells` | `number \| null` | No | Cells processed so far, including those where no answer was found. |
+| `failed_cells` | `number \| null` | No | Cells that couldn't be processed. |
+| `skipped_cells` | `number \| null` | No | Company cells skipped because the row has no company website. |
+| `credits_charged` | `number \| null` | No | Credits charged so far. Use the estimate operation for the expected charge in your workspace. |
+| `error` | `string \| null \| null` | No | Why the run stopped early; null otherwise. |
+| `created_at` | `string \| null` | No | When the run was started (ISO 8601, UTC). |
+| `finished_at` | `string \| null \| null` | No | When the run ended (ISO 8601, UTC); null while it runs. |
+
+<AccordionGroup>
+<Accordion title="columns full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`enrichmentJobs.create`
+
+Fills the given columns for a list's leads or companies in the background. Each found value can consume credits. Use enrichmentJobs.estimate to see the cost with your workspace settings. Rate limit: 20 requests a minute.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.filtrat.api.enrichmentJobs.create({
+	list_id: '571b69bd-90e1-4373-ac5e-5d9f6ff18d56',
+	columns: [{ key: 'uses_crm', target: 'lead' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Choose a Filtrat workspace by ID or name. The account default is used when omitted. |
+| `list_id` | `string` | Yes | Lead list or company list to enrich. |
+| `list_type` | `lead \| company` | No | `lead` (default) or `company`. |
+| `columns` | `object[]` | Yes | The columns to fill (1 to 50). Cells that already have a value are skipped. |
+| `lead_ids` | `string[] \| null` | No | Only these rows (leads or companies) of the list (default: every row). |
+
+<AccordionGroup>
+<Accordion title="columns full type">
+
+```text
+{
+  key: string,
+  target: lead | company
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Run ID. |
+| `list_id` | `string \| null` | No | The list being enriched. |
+| `list_type` | `string \| null` | No | `lead` or `company`. |
+| `status` | `string \| null` | No | `pending`, `running`, `completed`, `completed_with_issues` (some cells failed or credits ran out), `failed` or `cancelled`. |
+| `columns` | `object[] \| null` | No | The columns being filled, each with its `key` and `target`. |
+| `total_cells` | `number \| null` | No | Cells the run will process. |
+| `done_cells` | `number \| null` | No | Cells processed so far, including those where no answer was found. |
+| `failed_cells` | `number \| null` | No | Cells that couldn't be processed. |
+| `skipped_cells` | `number \| null` | No | Company cells skipped because the row has no company website. |
+| `credits_charged` | `number \| null` | No | Credits charged so far. Use the estimate operation for the expected charge in your workspace. |
+| `error` | `string \| null \| null` | No | Why the run stopped early; null otherwise. |
+| `created_at` | `string \| null` | No | When the run was started (ISO 8601, UTC). |
+| `finished_at` | `string \| null \| null` | No | When the run ended (ISO 8601, UTC); null while it runs. |
+
+<AccordionGroup>
+<Accordion title="columns full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## estimate
+
+`enrichmentJobs.estimate`
+
+How many cells a run would fill (filled cells are skipped) and what it would cost. Rate limit: 60 requests a minute.
+
+**Risk:** `read`
+
+```ts
+await corsair.filtrat.api.enrichmentJobs.estimate({
+	list_id: '571b69bd-90e1-4373-ac5e-5d9f6ff18d56',
+	columns: [{ key: 'uses_crm', target: 'lead' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Choose a Filtrat workspace by ID or name. The account default is used when omitted. |
+| `list_id` | `string` | Yes | Lead list or company list to enrich. |
+| `list_type` | `lead \| company` | No | `lead` (default) or `company`. |
+| `columns` | `object[]` | Yes | The columns to fill (1 to 50). Cells that already have a value are skipped. |
+| `lead_ids` | `string[] \| null` | No | Only these rows (leads or companies) of the list (default: every row). |
+
+<AccordionGroup>
+<Accordion title="columns full type">
+
+```text
+{
+  key: string,
+  target: lead | company
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## get
+
+`enrichmentJobs.get`
+
+Get a run in the selected Filtrat workspace.
+
+**Risk:** `read`
+
+```ts
+await corsair.filtrat.api.enrichmentJobs.get({ job_id: '9a0b940a-ae2d-4c82-b30c-a8039fe2018d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string` | Yes | Enrichment run ID. |
+| `workspaceId` | `string` | No | Choose a Filtrat workspace by ID or name. The account default is used when omitted. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Run ID. |
+| `list_id` | `string \| null` | No | The list being enriched. |
+| `list_type` | `string \| null` | No | `lead` or `company`. |
+| `status` | `string \| null` | No | `pending`, `running`, `completed`, `completed_with_issues` (some cells failed or credits ran out), `failed` or `cancelled`. |
+| `columns` | `object[] \| null` | No | The columns being filled, each with its `key` and `target`. |
+| `total_cells` | `number \| null` | No | Cells the run will process. |
+| `done_cells` | `number \| null` | No | Cells processed so far, including those where no answer was found. |
+| `failed_cells` | `number \| null` | No | Cells that couldn't be processed. |
+| `skipped_cells` | `number \| null` | No | Company cells skipped because the row has no company website. |
+| `credits_charged` | `number \| null` | No | Credits charged so far. Use the estimate operation for the expected charge in your workspace. |
+| `error` | `string \| null \| null` | No | Why the run stopped early; null otherwise. |
+| `created_at` | `string \| null` | No | When the run was started (ISO 8601, UTC). |
+| `finished_at` | `string \| null \| null` | No | When the run ended (ISO 8601, UTC); null while it runs. |
+
+<AccordionGroup>
+<Accordion title="columns full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

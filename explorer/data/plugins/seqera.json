@@ -1,0 +1,1250 @@
+{
+  "id": "seqera",
+  "displayName": "Seqera",
+  "description": "Manage Seqera Platform Cloud workspaces and labels and inspect pipelines, workflow runs, and dataset metadata.",
+  "npmPackageName": "@corsair-dev/seqera",
+  "authTypes": ["api_key"],
+  "defaultAuthType": "api_key",
+  "counts": {
+    "api": 34,
+    "webhooks": 0,
+    "db": 0
+  },
+  "category": "cloud",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature"]
+    }
+  ],
+  "api": [
+    {
+      "path": "seqera.api.datasets.get",
+      "shortPath": "datasets.get",
+      "description": "Read metadata for an existing dataset by ID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "workspaceId",
+            "optional": true,
+            "type": "number",
+            "description": "Workspace numeric identifier"
+          },
+          {
+            "key": "datasetId",
+            "optional": false,
+            "type": "string",
+            "description": "Dataset string identifier"
+          },
+          {
+            "key": "attributes",
+            "optional": true,
+            "type": "labels[]",
+            "description": "Additional attribute values to include in the response (`labels`). Returns an empty value (`labels: null`) if omitted."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, response?: JsonValue, responseVerified?: false } | { dataset?: { dateCreated?: string | null, deleted?: boolean | null, description?: string | null, hidden?: boolean | null, id?: string | null, labels?: { dateCreated?: string | null, id?: number | null, isDefault?: boolean | null, isDynamic?: boolean | null, isInterpolated?: boolean | null, name?: string | null, resource?: boolean | null, value?: string | null }[] | null | null, lastUpdated?: string | null, lastUpdatedBy?: { avatar?: string | null | null, email?: string | null, id?: number | null, userName?: string | null } | null, mediaType?: string | null | null, name?: string | null, organizationId?: number | null, runsInfo?: { lastUsed?: string | null | null, runsCount?: number | null } | null, sourceType?: string | null, user?: { avatar?: string | null | null, email?: string | null, id?: number | null, userName?: string | null } | null, version?: number | null, workspaceId?: number | null } | null }"
+      }
+    },
+    {
+      "path": "seqera.api.datasets.list",
+      "shortPath": "datasets.list",
+      "description": "List dataset metadata scoped to the selected workspace using offset pagination.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "workspaceId",
+            "optional": true,
+            "type": "number",
+            "description": "Workspace numeric identifier"
+          },
+          {
+            "key": "max",
+            "optional": true,
+            "type": "number",
+            "description": "Pagination max results"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number",
+            "description": "Pagination offset"
+          },
+          {
+            "key": "search",
+            "optional": true,
+            "type": "string",
+            "description": "Optional dataset search query. Free text matches the dataset name. Supports the `userName`, `createdAfter`, `createdBefore`, `updatedAfter`, `updatedBefore`, `usedAfter`, `usedBefore`, `label`, and `visibility` keywords. A `visibility` search keyword takes precedence over the separate `visibility` query parameter."
+          },
+          {
+            "key": "sortBy",
+            "optional": true,
+            "type": "string",
+            "description": "Sort field supports (`name`, `modified`), defaults to `name`"
+          },
+          {
+            "key": "sortDir",
+            "optional": true,
+            "type": "string",
+            "description": "Sort direction supports (`asc`, `desc`), defaults to `asc`"
+          },
+          {
+            "key": "visibility",
+            "optional": true,
+            "type": "string",
+            "description": "Visibility option supports (`visible`, `hidden`, `all`), defaults to `visible`"
+          },
+          {
+            "key": "attributes",
+            "optional": true,
+            "type": "labels[]",
+            "description": "Additional attribute values to include in the response (`labels`). Returns an empty value (`labels: null`) if omitted."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, response?: JsonValue, responseVerified?: false } | { datasets?: { dateCreated?: string | null, deleted?: boolean | null, description?: string | null, hidden?: boolean | null, id?: string | null, labels?: { dateCreated?: string | null, id?: number | null, isDefault?: boolean | null, isDynamic?: boolean | null, isInterpolated?: boolean | null, name?: string | null, resource?: boolean | null, value?: string | null }[] | null | null, lastUpdated?: string | null, lastUpdatedBy?: { avatar?: string | null | null, email?: string | null, id?: number | null, userName?: string | null } | null, mediaType?: string | null | null, name?: string | null, organizationId?: number | null, runsInfo?: { lastUsed?: string | null | null, runsCount?: number | null } | null, sourceType?: string | null, user?: { avatar?: string | null | null, email?: string | null, id?: number | null, userName?: string | null } | null, version?: number | null, workspaceId?: number | null }[] | null, totalSize?: number | null }"
+      }
+    },
+    {
+      "path": "seqera.api.datasets.listLatestVersions",
+      "shortPath": "datasets.listLatestVersions",
+      "description": "List the newest version of each visible dataset using offset pagination.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "workspaceId",
+            "optional": true,
+            "type": "number",
+            "description": "Workspace numeric identifier"
+          },
+          {
+            "key": "mimeType",
+            "optional": true,
+            "type": "string",
+            "description": "Dataset MIME type"
+          },
+          {
+            "key": "max",
+            "optional": true,
+            "type": "number",
+            "description": "Pagination max results"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number",
+            "description": "Pagination offset"
+          },
+          {
+            "key": "search",
+            "optional": true,
+            "type": "string",
+            "description": "Optional dataset-version search query. Free text matches the dataset name. Supports the `userName`, `createdAfter`, `createdBefore`, `updatedAfter`, `updatedBefore`, `usedAfter`, and `usedBefore` keywords. The `label` and `visibility` keywords supported by dataset search are not supported for dataset versions."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, response?: JsonValue, responseVerified?: false } | { totalSize?: number | null, versions?: { createdBy?: { avatar?: string | null | null, email?: string | null, id?: number | null, userName?: string | null } | null, datasetDescription?: string | null, datasetId?: string | null, datasetName?: string | null, dateCreated?: string | null, disabled?: boolean | null, fileName?: string | null, fileSize?: number | null, hasHeader?: boolean | null, lastUpdated?: string | null, linkedSource?: { changeStatus?: string | null, checkedAt?: string | null, hasChangeIndicators?: boolean | null, url?: string | null } | null | null, mediaType?: string | null, url?: string | null, version?: number | null, workspaceId?: number | null }[] | null }"
+      }
+    },
+    {
+      "path": "seqera.api.datasets.listVersions",
+      "shortPath": "datasets.listVersions",
+      "description": "List the version history for a single dataset, optionally filtered by media type.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "workspaceId",
+            "optional": true,
+            "type": "number",
+            "description": "Workspace numeric identifier"
+          },
+          {
+            "key": "datasetId",
+            "optional": false,
+            "type": "string",
+            "description": "Dataset string identifier"
+          },
+          {
+            "key": "mimeType",
+            "optional": true,
+            "type": "string",
+            "description": "Optional MIME type filter"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, response?: JsonValue, responseVerified?: false } | { totalSize?: number | null, versions?: { createdBy?: { avatar?: string | null | null, email?: string | null, id?: number | null, userName?: string | null } | null, datasetDescription?: string | null, datasetId?: string | null, datasetName?: string | null, dateCreated?: string | null, disabled?: boolean | null, fileName?: string | null, fileSize?: number | null, hasHeader?: boolean | null, lastUpdated?: string | null, linkedSource?: { changeStatus?: string | null, checkedAt?: string | null, hasChangeIndicators?: boolean | null, url?: string | null } | null | null, mediaType?: string | null, url?: string | null, version?: number | null, workspaceId?: number | null }[] | null }"
+      }
+    },
+    {
+      "path": "seqera.api.labels.create",
+      "shortPath": "labels.create",
+      "description": "Create a label. Resource labels can tag cloud resources and affect cost allocation.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "workspaceId",
+            "optional": true,
+            "type": "number",
+            "description": "Workspace numeric identifier"
+          },
+          {
+            "key": "isDefault",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "resource",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "value",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, response?: JsonValue, responseVerified?: false } | { id?: number | null, isDefault?: boolean | null, name?: string | null, resource?: boolean | null, value?: string | null | null }"
+      }
+    },
+    {
+      "path": "seqera.api.labels.delete",
+      "shortPath": "labels.delete",
+      "description": "Remove a workspace label by numeric ID.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "labelId",
+            "optional": false,
+            "type": "number",
+            "description": "Label numeric identifier"
+          },
+          {
+            "key": "workspaceId",
+            "optional": true,
+            "type": "number",
+            "description": "Workspace numeric identifier"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true",
+            "description": "Seqera accepted the call; it answered with no body."
+          }
+        ]
+      }
+    },
+    {
+      "path": "seqera.api.labels.list",
+      "shortPath": "labels.list",
+      "description": "List workspace labels by type, search term, and default status.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "workspaceId",
+            "optional": true,
+            "type": "number",
+            "description": "Workspace numeric identifier"
+          },
+          {
+            "key": "max",
+            "optional": true,
+            "type": "number",
+            "description": "Pagination max results"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number",
+            "description": "Pagination offset"
+          },
+          {
+            "key": "search",
+            "optional": true,
+            "type": "string",
+            "description": "Optional case-insensitive search of label names. Use `name=value` to match the name exactly and the value partially. Explicit wildcards are supported in either part."
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "simple | resource | all"
+          },
+          {
+            "key": "isDefault",
+            "optional": true,
+            "type": "boolean",
+            "description": "Label default flag"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, response?: JsonValue, responseVerified?: false } | { labels?: { dateCreated?: string | null, id?: number | null, isDefault?: boolean | null, isDynamic?: boolean | null, isInterpolated?: boolean | null, name?: string | null, resource?: boolean | null, value?: string | null }[] | null, totalSize?: number | null }"
+      }
+    },
+    {
+      "path": "seqera.api.labels.update",
+      "shortPath": "labels.update",
+      "description": "Update a label’s name, value, or default status. This can affect resource classification.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "labelId",
+            "optional": false,
+            "type": "number",
+            "description": "Label numeric identifier"
+          },
+          {
+            "key": "workspaceId",
+            "optional": true,
+            "type": "number",
+            "description": "Workspace numeric identifier"
+          },
+          {
+            "key": "isDefault",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "value",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, response?: JsonValue, responseVerified?: false } | { id?: number | null, isDefault?: boolean | null, name?: string | null, value?: string | null | null }"
+      }
+    },
+    {
+      "path": "seqera.api.organizations.get",
+      "shortPath": "organizations.get",
+      "description": "Read organization metadata by numeric ID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "orgId",
+            "optional": false,
+            "type": "number",
+            "description": "Organization numeric identifier"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, response?: JsonValue, responseVerified?: false } | { organization?: { description?: string | null | null, fullName?: string | null, location?: string | null | null, logoId?: string | null | null, logoUrl?: string | null | null, memberId?: number | null | null, memberRole?: string | null | null, name?: string | null, orgId?: number | null, paying?: boolean | null, type?: string | null, website?: string | null | null } | null }"
+      }
+    },
+    {
+      "path": "seqera.api.organizations.getQuotas",
+      "shortPath": "organizations.getQuotas",
+      "description": "Read configured quota limits and their current utilization.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "orgId",
+            "optional": false,
+            "type": "number",
+            "description": "Organization numeric identifier"
+          },
+          {
+            "key": "include",
+            "optional": true,
+            "type": "string[]",
+            "description": "Optional list of quota names to include"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, response?: JsonValue, responseVerified?: false } | { quotas?: { maxCustomRolesPerOrg?: number | null | null, maxDataStudiosRunning?: number | null | null, maxDatasetsPerWorkspace?: number | null | null, maxFusionThroughputBytes?: number | null | null, maxLabelsPerWorkspace?: number | null | null, maxMembers?: number | null | null, maxParticipantsPerWorkspace?: number | null | null, maxPipelinesPerWorkspace?: number | null | null, maxRunHistory?: number | null | null, maxRuns?: number | null | null, maxSeqeraComputeComputeEnvs?: number | null | null, maxTeams?: number | null | null, maxVersionsPerDataset?: number | null | null, maxWorkspaces?: number | null | null } | null }"
+      }
+    },
+    {
+      "path": "seqera.api.organizations.list",
+      "shortPath": "organizations.list",
+      "description": "List organizations visible to the token holder, optionally filtered by the holder’s role.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "role",
+            "optional": true,
+            "type": "string",
+            "description": "Organization user role identifier"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, response?: JsonValue, responseVerified?: false } | { organizations?: { description?: string | null | null, fullName?: string | null, location?: string | null | null, logoId?: string | null | null, logoUrl?: string | null | null, memberId?: number | null | null, memberRole?: string | null | null, name?: string | null, orgId?: number | null, paying?: boolean | null, type?: string | null, website?: string | null | null }[] | null, totalSize?: number | null }"
+      }
+    },
+    {
+      "path": "seqera.api.pipelines.get",
+      "shortPath": "pipelines.get",
+      "description": "Read pipeline metadata by numeric ID and optional workspace. Launch settings that can carry credentials are excluded.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "pipelineId",
+            "optional": false,
+            "type": "number",
+            "description": "Pipeline numeric identifier"
+          },
+          {
+            "key": "attributes",
+            "optional": true,
+            "type": "(optimized | labels | computeEnv)[]",
+            "description": "Additional attribute values to include in the response (`labels`, `optimized` status, `computeEnv`). Returns an empty value (`labels: null`, etc.) if omitted."
+          },
+          {
+            "key": "workspaceId",
+            "optional": true,
+            "type": "number",
+            "description": "Workspace numeric identifier"
+          },
+          {
+            "key": "sourceWorkspaceId",
+            "optional": true,
+            "type": "number | null",
+            "description": "Source workspace numeric identifier"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, response?: JsonValue, responseVerified?: false } | { pipeline?: { computeEnv?: { id?: string | null, name?: string | null, platform?: string | null, region?: string | null } | null | null, deleted?: boolean | null, description?: string | null | null, icon?: string | null | null, labels?: { dateCreated?: string | null, id?: number | null, isDefault?: boolean | null, isDynamic?: boolean | null, isInterpolated?: boolean | null, name?: string | null, resource?: boolean | null, value?: string | null }[] | null | null, lastUpdated?: string | null, name?: string | null, optimizationId?: string | null | null, optimizationStatus?: string | null | null, optimizationTargets?: string | null | null, orgId?: number | null | null, orgName?: string | null | null, pipelineId?: number | null, repository?: string | null, userFirstName?: string | null | null, userId?: number | null, userLastName?: string | null | null, userName?: string | null, version?: { creatorAvatarUrl?: string | null | null, creatorFirstName?: string | null | null, creatorLastName?: string | null | null, creatorUserId?: number | null, creatorUserName?: string | null | null, dateCreated?: string | null, hash?: string | null, id?: string | null, isDefault?: boolean | null, lastUpdated?: string | null, name?: string | null | null } | null, visibility?: string | null | null, workspaceId?: number | null | null, workspaceName?: string | null | null } | null }"
+      }
+    },
+    {
+      "path": "seqera.api.pipelines.list",
+      "shortPath": "pipelines.list",
+      "description": "List registered pipelines with filters and offset pagination. Pass workspaceId to inspect an organization workspace.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "attributes",
+            "optional": true,
+            "type": "(optimized | labels | computeEnv)[]",
+            "description": "Additional attribute values to include in the response (`labels`, `optimized` status, `computeEnv`). Returns an empty value (`labels: null`, etc.) if omitted."
+          },
+          {
+            "key": "workspaceId",
+            "optional": true,
+            "type": "number",
+            "description": "Workspace numeric identifier"
+          },
+          {
+            "key": "max",
+            "optional": true,
+            "type": "number",
+            "description": "Pagination max results"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number",
+            "description": "Pagination offset"
+          },
+          {
+            "key": "sortBy",
+            "optional": true,
+            "type": "CREATED_DATE | UPDATED_DATE | NAME | CREATED | MODIFIED"
+          },
+          {
+            "key": "sortDir",
+            "optional": true,
+            "type": "ASCENDING | DESCENDING"
+          },
+          {
+            "key": "search",
+            "optional": true,
+            "type": "string",
+            "description": "Optional case-insensitive search of pipeline names and descriptions. Use double quotes for an exact match, and `*` at the start or end to match any text there."
+          },
+          {
+            "key": "visibility",
+            "optional": true,
+            "type": "string",
+            "description": "Filter visibility parameter"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, response?: JsonValue, responseVerified?: false } | { pipelines?: { computeEnv?: { id?: string | null, name?: string | null, platform?: string | null, region?: string | null } | null | null, deleted?: boolean | null, description?: string | null | null, icon?: string | null | null, labels?: { dateCreated?: string | null, id?: number | null, isDefault?: boolean | null, isDynamic?: boolean | null, isInterpolated?: boolean | null, name?: string | null, resource?: boolean | null, value?: string | null }[] | null | null, lastUpdated?: string | null, name?: string | null, optimizationId?: string | null | null, optimizationStatus?: string | null | null, optimizationTargets?: string | null | null, orgId?: number | null | null, orgName?: string | null | null, pipelineId?: number | null, repository?: string | null, userFirstName?: string | null | null, userId?: number | null, userLastName?: string | null | null, userName?: string | null, version?: { creatorAvatarUrl?: string | null | null, creatorFirstName?: string | null | null, creatorLastName?: string | null | null, creatorUserId?: number | null, creatorUserName?: string | null | null, dateCreated?: string | null, hash?: string | null, id?: string | null, isDefault?: boolean | null, lastUpdated?: string | null, name?: string | null | null } | null, visibility?: string | null | null, workspaceId?: number | null | null, workspaceName?: string | null | null }[] | null, totalSize?: number | null }"
+      }
+    },
+    {
+      "path": "seqera.api.pipelines.listVersions",
+      "shortPath": "pipelines.listVersions",
+      "description": "Read published and unpublished version metadata subject to the caller’s permissions.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "pipelineId",
+            "optional": false,
+            "type": "number",
+            "description": "Pipeline numeric identifier"
+          },
+          {
+            "key": "workspaceId",
+            "optional": true,
+            "type": "number",
+            "description": "Workspace numeric identifier"
+          },
+          {
+            "key": "max",
+            "optional": true,
+            "type": "number",
+            "description": "Pagination max results"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number",
+            "description": "Pagination offset"
+          },
+          {
+            "key": "search",
+            "optional": true,
+            "type": "string",
+            "description": "Optional pipeline-version search query. Free text matches the version name. Supports the `versionId`, `versionName`, and `versionHash` keywords."
+          },
+          {
+            "key": "isPublished",
+            "optional": true,
+            "type": "boolean",
+            "description": "Set to true to retrieve published versions, false to fetch draft versions"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, response?: JsonValue, responseVerified?: false } | { totalSize?: number | null, versions?: { computeEnv?: { id?: string | null, name?: string | null, platform?: string | null, region?: string | null } | null | null, deleted?: boolean | null, description?: string | null | null, icon?: string | null | null, labels?: { dateCreated?: string | null, id?: number | null, isDefault?: boolean | null, isDynamic?: boolean | null, isInterpolated?: boolean | null, name?: string | null, resource?: boolean | null, value?: string | null }[] | null | null, lastUpdated?: string | null, name?: string | null, optimizationId?: string | null | null, optimizationStatus?: string | null | null, optimizationTargets?: string | null | null, orgId?: number | null | null, orgName?: string | null | null, pipelineId?: number | null, repository?: string | null, userFirstName?: string | null | null, userId?: number | null, userLastName?: string | null | null, userName?: string | null, version?: { creatorAvatarUrl?: string | null | null, creatorFirstName?: string | null | null, creatorLastName?: string | null | null, creatorUserId?: number | null, creatorUserName?: string | null | null, dateCreated?: string | null, hash?: string | null, id?: string | null, isDefault?: boolean | null, lastUpdated?: string | null, name?: string | null | null } | null, visibility?: string | null | null, workspaceId?: number | null | null, workspaceName?: string | null | null }[] | null }"
+      }
+    },
+    {
+      "path": "seqera.api.runs.cancel",
+      "shortPath": "runs.cancel",
+      "description": "Request cancellation of an active workflow run. With force enabled, Seqera can mark the run cancelled even if its compute provider could not stop it.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "workflowId",
+            "optional": false,
+            "type": "string",
+            "description": "Workflow string identifier"
+          },
+          {
+            "key": "workspaceId",
+            "optional": true,
+            "type": "number",
+            "description": "Workspace numeric identifier"
+          },
+          {
+            "key": "force",
+            "optional": true,
+            "type": "boolean",
+            "description": "Cancel on the Platform side even if it cannot be cancelled on the CE provider side"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true",
+            "description": "Seqera accepted the call; it answered with no body."
+          }
+        ]
+      }
+    },
+    {
+      "path": "seqera.api.runs.delete",
+      "shortPath": "runs.delete",
+      "description": "Remove a workflow run record. Force can bypass the normal status checks.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "workflowId",
+            "optional": false,
+            "type": "string",
+            "description": "Workflow string identifier"
+          },
+          {
+            "key": "workspaceId",
+            "optional": true,
+            "type": "number",
+            "description": "Workspace numeric identifier"
+          },
+          {
+            "key": "force",
+            "optional": true,
+            "type": "boolean",
+            "description": "Force the deletion even if the workflow is active"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true",
+            "description": "Seqera accepted the call; it answered with no body."
+          }
+        ]
+      }
+    },
+    {
+      "path": "seqera.api.runs.get",
+      "shortPath": "runs.get",
+      "description": "Read a workflow run’s status, timing, and execution metadata. Command lines, configuration text, parameters and error payloads are excluded.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "workflowId",
+            "optional": false,
+            "type": "string",
+            "description": "Workflow string identifier"
+          },
+          {
+            "key": "workspaceId",
+            "optional": true,
+            "type": "number",
+            "description": "Workspace numeric identifier"
+          },
+          {
+            "key": "attributes",
+            "optional": true,
+            "type": "(optimized | labels | messages | minimal | pipelineInfo)[]",
+            "description": "Comma-separated list of attributes to retrieve. Returns an empty value for each attribute not specified."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, response?: JsonValue, responseVerified?: false } | { cost?: number | null | null, costCurrency?: string | null | null, costIsEstimate?: boolean | null | null, instancesOnDemand?: number | null | null, instancesProvisioned?: number | null | null, instancesSpot?: number | null | null, instancesUnknown?: number | null | null, labels?: { dateCreated?: string | null, id?: number | null, isDefault?: boolean | null, isDynamic?: boolean | null, isInterpolated?: boolean | null, name?: string | null, resource?: boolean | null, value?: string | null }[] | null | null, optimized?: boolean | null | null, orgId?: number | null, orgName?: string | null, pipelineInfo?: { id?: number | null, version?: { dateCreated?: string | null, hash?: string | null, id?: string | null, isDefault?: boolean | null, isDraftVersion?: boolean | null, lastUpdated?: string | null, name?: string | null } | null, workspaceId?: number | null } | null | null, platform?: { id?: string | null, name?: string | null } | null | null, progress?: { processesProgress?: { aborted?: number | null, cached?: number | null, cpuEfficiency?: number | null, cpuLoad?: number | null, cpuShareMillis?: number | null | null, cpuShares?: number | null | null, cpuTime?: number | null, cpus?: number | null, dateCreated?: string | null, failed?: number | null, firstSubmit?: string | null | null, ignored?: number | null, invCtxSwitch?: number | null, lastComplete?: string | null | null, lastUpdated?: string | null, loadCpus?: number | null, loadMemory?: number | null, loadTasks?: number | null, memoryEfficiency?: number | null, memoryReq?: number | null, memoryRss?: number | null, peakCpus?: number | null, peakMemory?: number | null, peakTasks?: number | null, pending?: number | null, process?: string | null, readBytes?: number | null, retries?: number | null, running?: number | null, submitted?: number | null, succeeded?: number | null, version?: number | null | null, volCtxSwitch?: number | null, writeBytes?: number | null }[] | null, totalProcesses?: number | null, workflowProgress?: { aborted?: number | null, cached?: number | null, cost?: number | null | null, cpuEfficiency?: number | null, cpuLoad?: number | null, cpuShareMillis?: number | null | null, cpuShares?: number | null | null, cpuTime?: number | null, cpus?: number | null, dateCreated?: string | null, executors?: string[] | null | null, failed?: number | null, ignored?: number | null, invCtxSwitch?: number | null, lastUpdated?: string | null, loadCpus?: number | null, loadMemory?: number | null, loadTasks?: number | null, memoryEfficiency?: number | null, memoryReq?: number | null, memoryRss?: number | null, netCost?: number | null | null, netCpuLoad?: number | null | null, netCpuShareMillis?: number | null | null, netCpuShares?: number | null | null, netCpuTime?: number | null | null, netCpus?: number | null | null, netInvCtxSwitch?: number | null | null, netMemoryConsumption?: number | null | null, netMemoryReq?: number | null | null, netMemoryRss?: number | null | null, netReadBytes?: number | null | null, netVolCtxSwitch?: number | null | null, netWriteBytes?: number | null | null, numSpotInterruptions?: number | null | null, peakCpus?: number | null, peakMemory?: number | null, peakTasks?: number | null, pending?: number | null, readBytes?: number | null, requestedCpuTime?: number | null | null, requestedMemory?: number | null | null, retries?: number | null, running?: number | null, submitted?: number | null, succeeded?: number | null, version?: number | null | null, volCtxSwitch?: number | null, writeBytes?: number | null } | null } | null | null, provisioningModel?: string | null | null, schedConfig?: { additionalRegions?: { network?: { securityGroups?: string[] | null | null, subnetIds?: string[] | null | null, vpcId?: string | null | null } | null | null, region?: string | null }[] | null | null, backendStrategy?: string | null, billingExportTable?: string | null | null, diskAllocation?: string | null, fusionSnapshots?: boolean | null, machineTypes?: string[] | null, maxCpusPerUser?: number | null, maxSpotAttempts?: number | null, nvmeEnabled?: boolean | null, pool?: { desiredWarm?: number | null, enabled?: boolean | null, scaleToZeroSecs?: number | null } | null, predictionModel?: string | null, provisioningModel?: string | null } | null | null, schedEnabled?: boolean | null | null, schedRunId?: string | null | null, workflow?: { commitId?: string | null | null, complete?: string | null | null, container?: string | null | null, containerEngine?: string | null | null, dateCreated?: string | null, deleted?: boolean | null | null, duration?: number | null | null, exitStatus?: number | null | null, homeDir?: string | null | null, id?: string | null, lastUpdated?: string | null, launchId?: string | null, manifest?: { author?: string | null | null, defaultBranch?: string | null, description?: string | null, gitmodules?: string | null | null, homePage?: string | null, icon?: string | null | null, mainScript?: string | null, name?: string | null, nextflowVersion?: string | null, version?: string | null } | null | null, nextflow?: { build?: string | null, timestamp?: string | null, version?: string | null } | null | null, ownerId?: number | null, profile?: string | null | null, projectDir?: string | null | null, projectName?: string | null, repository?: string | null | null, requiresAttention?: boolean | null, resume?: boolean | null, revision?: string | null | null, runName?: string | null, scriptFile?: string | null | null, scriptId?: string | null | null, scriptName?: string | null | null, sessionId?: string | null, start?: string | null | null, stats?: { cachedCount?: number | null, cachedCountFmt?: string | null, cachedDuration?: number | null, cachedPct?: number | null, computeTimeFmt?: string | null, failedCount?: number | null, failedCountFmt?: string | null, failedDuration?: number | null, failedPct?: number | null | null, ignoredCount?: number | null, ignoredCountFmt?: string | null, ignoredPct?: number | null, succeedCount?: number | null, succeedCountFmt?: string | null, succeedDuration?: number | null, succeedPct?: number | null } | null | null, status?: string | null, submit?: string | null, success?: boolean | null | null, userName?: string | null, workDir?: string | null, configProfiles?: string[] | null | null, fusion?: { enabled?: boolean | null, version?: string | null } | null | null, fusionVersion?: string | null | null, globalCachePath?: string | null | null, logFile?: string | null | null, nextflowVersion?: string | null | null, operationId?: string | null | null, outFile?: string | null | null, syntaxParser?: string | null | null, wave?: { enabled?: boolean | null } | null | null } | null, workspaceId?: number | null, workspaceName?: string | null }"
+      }
+    },
+    {
+      "path": "seqera.api.runs.getMetrics",
+      "shortPath": "runs.getMetrics",
+      "description": "Read compute resource and execution metrics for a workflow run.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "workflowId",
+            "optional": false,
+            "type": "string",
+            "description": "Workflow string identifier"
+          },
+          {
+            "key": "workspaceId",
+            "optional": true,
+            "type": "number",
+            "description": "Workspace numeric identifier"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, response?: JsonValue, responseVerified?: false } | { metrics?: { cpu?: { max?: number | null, maxLabel?: string | null, mean?: number | null, min?: number | null, minLabel?: string | null, q1?: number | null, q1Label?: string | null, q2?: number | null, q2Label?: string | null, q3?: number | null, q3Label?: string | null, warnings?: string[] | null } | null, cpuUsage?: { max?: number | null, maxLabel?: string | null, mean?: number | null, min?: number | null, minLabel?: string | null, q1?: number | null, q1Label?: string | null, q2?: number | null, q2Label?: string | null, q3?: number | null, q3Label?: string | null, warnings?: string[] | null } | null, gpuMemAvg?: { max?: number | null, maxLabel?: string | null, mean?: number | null, min?: number | null, minLabel?: string | null, q1?: number | null, q1Label?: string | null, q2?: number | null, q2Label?: string | null, q3?: number | null, q3Label?: string | null, warnings?: string[] | null } | null | null, gpuMemPeak?: { max?: number | null, maxLabel?: string | null, mean?: number | null, min?: number | null, minLabel?: string | null, q1?: number | null, q1Label?: string | null, q2?: number | null, q2Label?: string | null, q3?: number | null, q3Label?: string | null, warnings?: string[] | null } | null | null, gpuUsage?: { max?: number | null, maxLabel?: string | null, mean?: number | null, min?: number | null, minLabel?: string | null, q1?: number | null, q1Label?: string | null, q2?: number | null, q2Label?: string | null, q3?: number | null, q3Label?: string | null, warnings?: string[] | null } | null | null, id?: number | null | null, mem?: { max?: number | null, maxLabel?: string | null, mean?: number | null, min?: number | null, minLabel?: string | null, q1?: number | null, q1Label?: string | null, q2?: number | null, q2Label?: string | null, q3?: number | null, q3Label?: string | null, warnings?: string[] | null } | null | null, memUsage?: { max?: number | null, maxLabel?: string | null, mean?: number | null, min?: number | null, minLabel?: string | null, q1?: number | null, q1Label?: string | null, q2?: number | null, q2Label?: string | null, q3?: number | null, q3Label?: string | null, warnings?: string[] | null } | null | null, process?: string | null, reads?: { max?: number | null, maxLabel?: string | null, mean?: number | null, min?: number | null, minLabel?: string | null, q1?: number | null, q1Label?: string | null, q2?: number | null, q2Label?: string | null, q3?: number | null, q3Label?: string | null, warnings?: string[] | null } | null, time?: { max?: number | null, maxLabel?: string | null, mean?: number | null, min?: number | null, minLabel?: string | null, q1?: number | null, q1Label?: string | null, q2?: number | null, q2Label?: string | null, q3?: number | null, q3Label?: string | null, warnings?: string[] | null } | null, timeUsage?: { max?: number | null, maxLabel?: string | null, mean?: number | null, min?: number | null, minLabel?: string | null, q1?: number | null, q1Label?: string | null, q2?: number | null, q2Label?: string | null, q3?: number | null, q3Label?: string | null, warnings?: string[] | null } | null | null, vmem?: { max?: number | null, maxLabel?: string | null, mean?: number | null, min?: number | null, minLabel?: string | null, q1?: number | null, q1Label?: string | null, q2?: number | null, q2Label?: string | null, q3?: number | null, q3Label?: string | null, warnings?: string[] | null } | null | null, writes?: { max?: number | null, maxLabel?: string | null, mean?: number | null, min?: number | null, minLabel?: string | null, q1?: number | null, q1Label?: string | null, q2?: number | null, q2Label?: string | null, q3?: number | null, q3Label?: string | null, warnings?: string[] | null } | null }[] | null }"
+      }
+    },
+    {
+      "path": "seqera.api.runs.getProgress",
+      "shortPath": "runs.getProgress",
+      "description": "Read task-state counts and progress from a workflow run.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "workflowId",
+            "optional": false,
+            "type": "string",
+            "description": "Workflow string identifier"
+          },
+          {
+            "key": "workspaceId",
+            "optional": true,
+            "type": "number",
+            "description": "Workspace numeric identifier"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, response?: JsonValue, responseVerified?: false } | { progress?: { processesProgress?: { aborted?: number | null, cached?: number | null, cpuEfficiency?: number | null, cpuLoad?: number | null, cpuShareMillis?: number | null | null, cpuShares?: number | null | null, cpuTime?: number | null, cpus?: number | null, dateCreated?: string | null, failed?: number | null, firstSubmit?: string | null | null, ignored?: number | null, invCtxSwitch?: number | null, lastComplete?: string | null | null, lastUpdated?: string | null, loadCpus?: number | null, loadMemory?: number | null, loadTasks?: number | null, memoryEfficiency?: number | null, memoryReq?: number | null, memoryRss?: number | null, peakCpus?: number | null, peakMemory?: number | null, peakTasks?: number | null, pending?: number | null, process?: string | null, readBytes?: number | null, retries?: number | null, running?: number | null, submitted?: number | null, succeeded?: number | null, version?: number | null | null, volCtxSwitch?: number | null, writeBytes?: number | null }[] | null, totalProcesses?: number | null, workflowProgress?: { aborted?: number | null, cached?: number | null, cost?: number | null | null, cpuEfficiency?: number | null, cpuLoad?: number | null, cpuShareMillis?: number | null | null, cpuShares?: number | null | null, cpuTime?: number | null, cpus?: number | null, dateCreated?: string | null, executors?: string[] | null | null, failed?: number | null, ignored?: number | null, invCtxSwitch?: number | null, lastUpdated?: string | null, loadCpus?: number | null, loadMemory?: number | null, loadTasks?: number | null, memoryEfficiency?: number | null, memoryReq?: number | null, memoryRss?: number | null, netCost?: number | null | null, netCpuLoad?: number | null | null, netCpuShareMillis?: number | null | null, netCpuShares?: number | null | null, netCpuTime?: number | null | null, netCpus?: number | null | null, netInvCtxSwitch?: number | null | null, netMemoryConsumption?: number | null | null, netMemoryReq?: number | null | null, netMemoryRss?: number | null | null, netReadBytes?: number | null | null, netVolCtxSwitch?: number | null | null, netWriteBytes?: number | null | null, numSpotInterruptions?: number | null | null, peakCpus?: number | null, peakMemory?: number | null, peakTasks?: number | null, pending?: number | null, readBytes?: number | null, requestedCpuTime?: number | null | null, requestedMemory?: number | null | null, retries?: number | null, running?: number | null, submitted?: number | null, succeeded?: number | null, version?: number | null | null, volCtxSwitch?: number | null, writeBytes?: number | null } | null } | null }"
+      }
+    },
+    {
+      "path": "seqera.api.runs.getStar",
+      "shortPath": "runs.getStar",
+      "description": "Check whether the token holder starred the specified workflow run.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "workflowId",
+            "optional": false,
+            "type": "string",
+            "description": "Workflow string identifier"
+          },
+          {
+            "key": "workspaceId",
+            "optional": true,
+            "type": "number",
+            "description": "Workspace numeric identifier"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, response?: JsonValue, responseVerified?: false } | { workflowId?: string | null }"
+      }
+    },
+    {
+      "path": "seqera.api.runs.list",
+      "shortPath": "runs.list",
+      "description": "List workflow runs with offset pagination. Pass workspaceId for an organization workspace. The default scope is the token holder’s personal workspace.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "attributes",
+            "optional": true,
+            "type": "(optimized | labels | messages | minimal | pipelineInfo)[]",
+            "description": "Additional attribute values to include in the response (`labels`, `optimized` status). Returns an empty value (`labels: null`) if omitted."
+          },
+          {
+            "key": "workspaceId",
+            "optional": true,
+            "type": "number",
+            "description": "Workspace numeric identifier."
+          },
+          {
+            "key": "max",
+            "optional": true,
+            "type": "number",
+            "description": "Maximum number of workflow records to return. Default: `50`. The installation maximum is configurable and defaults to `100`."
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number",
+            "description": "Number of workflow records to skip for pagination. Default: `0`."
+          },
+          {
+            "key": "search",
+            "optional": true,
+            "type": "string",
+            "description": "Optional workflow search query. Free text matches project name, run name, session ID, and pipeline manifest name. Supports `is:starred` and the `workflowId`, `runName`, `projectName`, `sessionId`, `userName`, `status`, `before`, `after`, `label`, `pipelineId`, and `datasetId` keywords. Use the separate `workspaceId` query parameter to select a workspace."
+          },
+          {
+            "key": "includeTotalSize",
+            "optional": true,
+            "type": "boolean",
+            "description": "Whether to calculate `totalSize`. Default: `true`. When `false`, `totalSize` is returned as `-1` (not calculated); use `hasMore` to detect additional pages. `hasMore` is returned in both modes."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, response?: JsonValue, responseVerified?: false } | { hasMore?: boolean | null, totalSize?: number | null, workflows?: { labels?: { dateCreated?: string | null, id?: number | null, isDefault?: boolean | null, isDynamic?: boolean | null, isInterpolated?: boolean | null, name?: string | null, resource?: boolean | null, value?: string | null }[] | null | null, optimized?: boolean | null | null, orgId?: number | null, orgName?: string | null, pipelineInfo?: { id?: number | null, version?: { dateCreated?: string | null, hash?: string | null, id?: string | null, isDefault?: boolean | null, isDraftVersion?: boolean | null, lastUpdated?: string | null, name?: string | null } | null, workspaceId?: number | null } | null | null, progress?: { processesProgress?: { aborted?: number | null, cached?: number | null, cpuEfficiency?: number | null, cpuLoad?: number | null, cpuShareMillis?: number | null | null, cpuShares?: number | null | null, cpuTime?: number | null, cpus?: number | null, dateCreated?: string | null, failed?: number | null, firstSubmit?: string | null | null, ignored?: number | null, invCtxSwitch?: number | null, lastComplete?: string | null | null, lastUpdated?: string | null, loadCpus?: number | null, loadMemory?: number | null, loadTasks?: number | null, memoryEfficiency?: number | null, memoryReq?: number | null, memoryRss?: number | null, peakCpus?: number | null, peakMemory?: number | null, peakTasks?: number | null, pending?: number | null, process?: string | null, readBytes?: number | null, retries?: number | null, running?: number | null, submitted?: number | null, succeeded?: number | null, version?: number | null | null, volCtxSwitch?: number | null, writeBytes?: number | null }[] | null, totalProcesses?: number | null, workflowProgress?: { aborted?: number | null, cached?: number | null, cost?: number | null | null, cpuEfficiency?: number | null, cpuLoad?: number | null, cpuShareMillis?: number | null | null, cpuShares?: number | null | null, cpuTime?: number | null, cpus?: number | null, dateCreated?: string | null, executors?: string[] | null | null, failed?: number | null, ignored?: number | null, invCtxSwitch?: number | null, lastUpdated?: string | null, loadCpus?: number | null, loadMemory?: number | null, loadTasks?: number | null, memoryEfficiency?: number | null, memoryReq?: number | null, memoryRss?: number | null, netCost?: number | null | null, netCpuLoad?: number | null | null, netCpuShareMillis?: number | null | null, netCpuShares?: number | null | null, netCpuTime?: number | null | null, netCpus?: number | null | null, netInvCtxSwitch?: number | null | null, netMemoryConsumption?: number | null | null, netMemoryReq?: number | null | null, netMemoryRss?: number | null | null, netReadBytes?: number | null | null, netVolCtxSwitch?: number | null | null, netWriteBytes?: number | null | null, numSpotInterruptions?: number | null | null, peakCpus?: number | null, peakMemory?: number | null, peakTasks?: number | null, pending?: number | null, readBytes?: number | null, requestedCpuTime?: number | null | null, requestedMemory?: number | null | null, retries?: number | null, running?: number | null, submitted?: number | null, succeeded?: number | null, version?: number | null | null, volCtxSwitch?: number | null, writeBytes?: number | null } | null } | null | null, starred?: boolean | null, workflow?: { commitId?: string | null | null, complete?: string | null | null, container?: string | null | null, containerEngine?: string | null | null, dateCreated?: string | null, deleted?: boolean | null | null, duration?: number | null | null, exitStatus?: number | null | null, homeDir?: string | null | null, id?: string | null, lastUpdated?: string | null, launchId?: string | null, manifest?: { author?: string | null | null, defaultBranch?: string | null, description?: string | null, gitmodules?: string | null | null, homePage?: string | null, icon?: string | null | null, mainScript?: string | null, name?: string | null, nextflowVersion?: string | null, version?: string | null } | null | null, nextflow?: { build?: string | null, timestamp?: string | null, version?: string | null } | null | null, ownerId?: number | null, profile?: string | null | null, projectDir?: string | null | null, projectName?: string | null, repository?: string | null | null, requiresAttention?: boolean | null, resume?: boolean | null, revision?: string | null | null, runName?: string | null, scriptFile?: string | null | null, scriptId?: string | null | null, scriptName?: string | null | null, sessionId?: string | null, start?: string | null | null, stats?: { cachedCount?: number | null, cachedCountFmt?: string | null, cachedDuration?: number | null, cachedPct?: number | null, computeTimeFmt?: string | null, failedCount?: number | null, failedCountFmt?: string | null, failedDuration?: number | null, failedPct?: number | null | null, ignoredCount?: number | null, ignoredCountFmt?: string | null, ignoredPct?: number | null, succeedCount?: number | null, succeedCountFmt?: string | null, succeedDuration?: number | null, succeedPct?: number | null } | null | null, status?: string | null, submit?: string | null, success?: boolean | null | null, userName?: string | null, workDir?: string | null } | null, workspaceId?: number | null, workspaceName?: string | null }[] | null }"
+      }
+    },
+    {
+      "path": "seqera.api.runs.listTasks",
+      "shortPath": "runs.listTasks",
+      "description": "List a run’s tasks by process and search filter. Task scripts, configuration, and execution messages are excluded.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "workflowId",
+            "optional": false,
+            "type": "string",
+            "description": "Workflow string identifier"
+          },
+          {
+            "key": "workspaceId",
+            "optional": true,
+            "type": "number",
+            "description": "Workspace numeric identifier"
+          },
+          {
+            "key": "max",
+            "optional": true,
+            "type": "number",
+            "description": "Pagination max results"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number",
+            "description": "Pagination offset"
+          },
+          {
+            "key": "sortBy",
+            "optional": true,
+            "type": "string",
+            "description": "Field to sort by"
+          },
+          {
+            "key": "sortDir",
+            "optional": true,
+            "type": "string",
+            "description": "Sorting direction (asc|desc)"
+          },
+          {
+            "key": "search",
+            "optional": true,
+            "type": "string",
+            "description": "Optional case-insensitive partial search of task process names, tags, hashes, and statuses."
+          },
+          {
+            "key": "process",
+            "optional": true,
+            "type": "string",
+            "description": "Exact process name filter"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, response?: JsonValue, responseVerified?: false } | { tasks?: { task?: { attempt?: number | null, cloudZone?: string | null, complete?: string | null, container?: string | null, cost?: number | null, cpus?: number | null, dateCreated?: string | null | null, disk?: number | null | null, duration?: number | null, errorAction?: string | null | null, executor?: string | null, exit?: number | null, exitStatus?: number | null, gpuMetrics?: { active_time?: number | null, avg_mem?: number | null, avg_mem_bw_util?: number | null, driver?: string | null, mem?: number | null, name?: string | null, pct?: number | null, pct_mem?: number | null, peak?: number | null, peak_mem?: number | null, peak_mem_bw_util?: number | null, peak_mem_used?: number | null } | null | null, hash?: string | null, id?: number | null | null, invCtxt?: number | null, lastUpdated?: string | null | null, logStreamId?: string | null | null, machineType?: string | null, memory?: number | null | null, module?: string[] | null, name?: string | null, nativeId?: string | null, numSpotInterruptions?: number | null | null, pcpu?: number | null, peakRss?: number | null, peakVmem?: number | null, pmem?: number | null, priceModel?: string | null, process?: string | null, queue?: string | null, rchar?: number | null, readBytes?: number | null, realtime?: number | null, resourceAllocation?: { acceleratorCount?: number | null, acceleratorName?: string | null, acceleratorType?: string | null, cpuShares?: number | null, memoryMiB?: number | null, time?: string | null } | null | null, rss?: number | null, scratch?: string | null | null, start?: string | null, status?: string | null, submit?: string | null, syscr?: number | null, syscw?: number | null, tag?: string | null | null, taskId?: number | null, time?: number | null | null, vmem?: number | null, volCtxt?: number | null, wchar?: number | null, workdir?: string | null, writeBytes?: number | null } | null }[] | null, total?: number | null }"
+      }
+    },
+    {
+      "path": "seqera.api.runs.star",
+      "shortPath": "runs.star",
+      "description": "Add the specified workflow run to the token holder’s starred runs.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "workflowId",
+            "optional": false,
+            "type": "string",
+            "description": "Workflow string identifier"
+          },
+          {
+            "key": "workspaceId",
+            "optional": true,
+            "type": "number",
+            "description": "Workspace numeric identifier"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, response?: JsonValue, responseVerified?: false } | { workflowId?: string | null }"
+      }
+    },
+    {
+      "path": "seqera.api.runs.summarizeTasks",
+      "shortPath": "runs.summarizeTasks",
+      "description": "Read task counts grouped by process name for the run, filtered by the supplied search.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "workflowId",
+            "optional": false,
+            "type": "string",
+            "description": "Workflow string identifier"
+          },
+          {
+            "key": "workspaceId",
+            "optional": true,
+            "type": "number",
+            "description": "Workspace numeric identifier"
+          },
+          {
+            "key": "search",
+            "optional": false,
+            "type": "string",
+            "description": "Search tasks by name; required and must not be blank, since an unfiltered summary would run an unfiltered GROUP BY over every task in the run"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, response?: JsonValue, responseVerified?: false } | { processes?: { firstSubmit?: string | null | null, lastComplete?: string | null | null, process?: string | null, taskCount?: number | null }[] | null }"
+      }
+    },
+    {
+      "path": "seqera.api.runs.unstar",
+      "shortPath": "runs.unstar",
+      "description": "Remove the specified workflow run from the token holder’s starred runs.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "workflowId",
+            "optional": false,
+            "type": "string",
+            "description": "Workflow string identifier"
+          },
+          {
+            "key": "workspaceId",
+            "optional": true,
+            "type": "number",
+            "description": "Workspace numeric identifier"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, response?: JsonValue, responseVerified?: false } | { workflowId?: string | null }"
+      }
+    },
+    {
+      "path": "seqera.api.service.getInfo",
+      "shortPath": "service.getInfo",
+      "description": "Get the API version and the features offered by Seqera Platform Cloud.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, response?: JsonValue, responseVerified?: false } | { serviceInfo?: { allowInstanceCredentials?: boolean | null, allowLocalRepos?: boolean | null, allowNextflowCliLogs?: boolean | null, allowSchedRoleCredentials?: boolean | null, analytics?: { hubspotId?: string | null | null, posthogApiHost?: string | null | null, posthogApiKey?: string | null | null } | null | null, apiVersion?: string | null, authTypes?: string[] | null, commitId?: string | null, contactEmail?: string | null, contentMaxFileSize?: number | null, contentUrl?: string | null, creditPurchasesEnabled?: boolean | null, dataStudioApproachingExpirationThresholdMinutes?: number | null, evalWorkspaceIds?: number[] | null | null, forgePrefix?: string | null, groundswellAllowedWorkspaces?: number[] | null | null, groundswellEnabled?: boolean | null, heartbeatInterval?: number | null, landingUrl?: string | null | null, launchConfigTextMaxSize?: number | null, launchParamsTextMaxSize?: number | null, llmEnabled?: boolean | null, loginPath?: string | null, logoutUrl?: string | null | null, navbar?: { menus?: { label?: string | null, url?: string | null }[] | null | null } | null | null, seqeraAgentBackendUrl?: string | null | null, seqeraAiBaseUrl?: string | null | null, seqeraCloud?: boolean | null, seqeraComputeEnabled?: boolean | null, studiosEnabled?: boolean | null, termsOfUseUrl?: string | null, userWorkspaceEnabled?: boolean | null, version?: string | null, waveEnabled?: boolean | null } | null }"
+      }
+    },
+    {
+      "path": "seqera.api.teams.get",
+      "shortPath": "teams.get",
+      "description": "Read team metadata by organization and team numeric IDs.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "orgId",
+            "optional": false,
+            "type": "number",
+            "description": "Organization numeric identifier"
+          },
+          {
+            "key": "teamId",
+            "optional": false,
+            "type": "number",
+            "description": "Team numeric identifier"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, response?: JsonValue, responseVerified?: false } | { team?: { avatarUrl?: string | null | null, description?: string | null, idpGroupId?: number | null | null, idpGroupName?: string | null | null, membersCount?: number | null, name?: string | null, teamId?: number | null } | null }"
+      }
+    },
+    {
+      "path": "seqera.api.teams.list",
+      "shortPath": "teams.list",
+      "description": "List teams in the organization using offset pagination and an optional search.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "orgId",
+            "optional": false,
+            "type": "number",
+            "description": "Organization numeric identifier"
+          },
+          {
+            "key": "max",
+            "optional": true,
+            "type": "number",
+            "description": "Pagination max results"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number",
+            "description": "Pagination offset"
+          },
+          {
+            "key": "search",
+            "optional": true,
+            "type": "string",
+            "description": "Optional team search query. Free text matches team names and descriptions. Supports the `userName` keyword."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, response?: JsonValue, responseVerified?: false } | { teams?: { avatarUrl?: string | null | null, description?: string | null, idpGroupId?: number | null | null, idpGroupName?: string | null | null, membersCount?: number | null, name?: string | null, teamId?: number | null }[] | null, totalSize?: number | null }"
+      }
+    },
+    {
+      "path": "seqera.api.workspaces.create",
+      "shortPath": "workspaces.create",
+      "description": "Create a workspace with a slug, display name, and visibility. Shared workspaces can be visible to other members of the organization.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "orgId",
+            "optional": false,
+            "type": "number",
+            "description": "Organization numeric identifier"
+          },
+          {
+            "key": "workspace",
+            "optional": false,
+            "type": "{ description?: string, fullName: string, name: string, visibility: PRIVATE | SHARED }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, response?: JsonValue, responseVerified?: false } | { workspace?: { dateCreated?: string | null, description?: string | null, fullName?: string | null, id?: number | null | null, lastUpdated?: string | null, name?: string | null, visibility?: string | null } | null }"
+      }
+    },
+    {
+      "path": "seqera.api.workspaces.delete",
+      "shortPath": "workspaces.delete",
+      "description": "Delete a workspace from its organization. This can remove workspace resources and access.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "orgId",
+            "optional": false,
+            "type": "number",
+            "description": "Organization numeric identifier"
+          },
+          {
+            "key": "workspaceId",
+            "optional": false,
+            "type": "number",
+            "description": "Workspace numeric identifier"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true",
+            "description": "Seqera accepted the call; it answered with no body."
+          }
+        ]
+      }
+    },
+    {
+      "path": "seqera.api.workspaces.get",
+      "shortPath": "workspaces.get",
+      "description": "Read a workspace by organization and workspace numeric IDs.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "orgId",
+            "optional": false,
+            "type": "number",
+            "description": "Organization numeric identifier"
+          },
+          {
+            "key": "workspaceId",
+            "optional": false,
+            "type": "number",
+            "description": "Workspace numeric identifier"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, response?: JsonValue, responseVerified?: false } | { workspace?: { dateCreated?: string | null, description?: string | null, fullName?: string | null, id?: number | null | null, lastUpdated?: string | null, name?: string | null, visibility?: string | null } | null }"
+      }
+    },
+    {
+      "path": "seqera.api.workspaces.list",
+      "shortPath": "workspaces.list",
+      "description": "List workspaces the token holder can access in an organization.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "orgId",
+            "optional": false,
+            "type": "number",
+            "description": "Organization numeric identifier"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, response?: JsonValue, responseVerified?: false } | { workspaces?: { description?: string | null | null, fullName?: string | null, id?: number | null, name?: string | null, visibility?: string | null }[] | null }"
+      }
+    },
+    {
+      "path": "seqera.api.workspaces.update",
+      "shortPath": "workspaces.update",
+      "description": "Update workspace metadata or visibility. Changing visibility can affect who can access it.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "orgId",
+            "optional": false,
+            "type": "number",
+            "description": "Organization numeric identifier"
+          },
+          {
+            "key": "workspaceId",
+            "optional": false,
+            "type": "number",
+            "description": "Workspace numeric identifier"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "fullName",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "visibility",
+            "optional": true,
+            "type": "PRIVATE | SHARED"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, response?: JsonValue, responseVerified?: false } | { workspace?: { dateCreated?: string | null, description?: string | null, fullName?: string | null, id?: number | null | null, lastUpdated?: string | null, name?: string | null, visibility?: string | null } | null }"
+      }
+    },
+    {
+      "path": "seqera.api.workspaces.validateName",
+      "shortPath": "workspaces.validateName",
+      "description": "Check whether a workspace slug is available in the organization. A successful response has no body.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "orgId",
+            "optional": false,
+            "type": "number",
+            "description": "Organization numeric identifier"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "Workspace name to validate"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true",
+            "description": "Seqera accepted the call; it answered with no body."
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}

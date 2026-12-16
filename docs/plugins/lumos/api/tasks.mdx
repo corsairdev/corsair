@@ -1,0 +1,498 @@
+---
+title: "Lumos API: Tasks"
+sidebarTitle: "Tasks"
+description: "Lumos API reference for Tasks: 8 `lumos.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Lumos API reference](/plugins/lumos/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## completeTask
+
+`tasks.completeTask`
+
+Complete a task — transition it to `completed` via its unique completion action. For approval tasks that action is "approve". There is no request body. A task with no action that completes it returns `400 task.no_action_for_status`. If it has one but you can't take it, the request returns 403. `GET /v1/tasks/{task_id}/actions` lists the actions you can take. When more than one action could complete the task this returns `400 task.action_ambiguous` — use `POST /v1/tasks/{task_id}:perform-action` to pick one. To deny instead, use `POST /v1/tasks/{task_id}:dismiss`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lumos.api.tasks.completeTask({ task_id: '85786053-5d8f-4caf-afc4-97f02f1532d3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task_id` | `string` | Yes | The ID of the task. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true,
+  status: number,
+  responseVerified: false,
+  response?: any
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createTaskComment
+
+`tasks.createTaskComment`
+
+Add a comment to a task. Returns 201 with the created comment. The comment must be 1 to 4,000 characters, or the request returns 400. A caller who isn't allowed to comment on the task gets 403.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lumos.api.tasks.createTaskComment({ task_id: '85786053-5d8f-4caf-afc4-97f02f1532d3', comment: '85786053-5d8f-4caf-afc4-97f02f1532d3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task_id` | `string` | Yes | The ID of the task. |
+| `comment` | `string` | Yes | The comment text to add. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true,
+  status: number,
+  responseVerified: false,
+  response?: any
+} | {
+  body?: string | null,
+  created_by?: {
+    id?: string | null,
+    email?: string | null | null,
+    given_name?: string | null | null,
+    family_name?: string | null | null,
+    status?: string | null | null
+  } | null | null,
+  created_at?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## dismissTask
+
+`tasks.dismissTask`
+
+Dismiss a task — transition it to `dismissed` via its unique dismissal action. For approval tasks that action is "deny/reject". For other tasks it cancels the task without doing its work. There is no request body. A task with no action that dismisses it returns `400 task.no_action_for_status`. If it has one but you can't take it, the request returns 403. `GET /v1/tasks/{task_id}/actions` lists the actions you can take. When more than one action could dismiss the task this returns `400 task.action_ambiguous` — use `POST /v1/tasks/{task_id}:perform-action` to pick one. To approve instead, use `POST /v1/tasks/{task_id}:complete`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lumos.api.tasks.dismissTask({ task_id: '85786053-5d8f-4caf-afc4-97f02f1532d3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task_id` | `string` | Yes | The ID of the task. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true,
+  status: number,
+  responseVerified: false,
+  response?: any
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getTask
+
+`tasks.getTask`
+
+Get a task by ID. Returns 404 if the ID is unknown in your organization or the task's type isn't available in v1. You can read a task assigned to you directly, through a group you belong to, or through a custom attribute whose value is you. A task you delegated still counts as assigned to you. Of the built-in roles, Admin, Read Only Admin, and AppStore Read Only Admin can read every task. Anyone else gets 403 for a task that isn't assigned to them.
+
+**Risk:** `read`
+
+```ts
+await corsair.lumos.api.tasks.getTask({ task_id: '85786053-5d8f-4caf-afc4-97f02f1532d3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task_id` | `string` | Yes | The ID of the task. |
+| `expand` | `string[] \| null` | No | Fields to expand: actions, assignees, comments. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The ID of this task. |
+| `type` | `string \| null` | No | The type of this task. |
+| `category` | `string \| null` | No | The category of this task. |
+| `status` | `string \| null` | No | The current status of this task. |
+| `description` | `string \| null \| null` | No | A description of this task. |
+| `instructions` | `string \| null \| null` | No | Instructions for completing this task. |
+| `product_area` | `string \| null \| null` | No | The product area this task is related to. |
+| `app` | `object \| null` | No | The app this task is related to. |
+| `target_user` | `object \| null` | No | The user this task is about. |
+| `resolved_by` | `object \| null` | No | The user who resolved this task. |
+| `created_at` | `string \| null` | No | When this task was created. |
+| `updated_at` | `string \| null` | No | When this task was last updated. |
+| `assignees` | `object[] \| null` | No | The assignees of this task. Requires expand=assignees. |
+| `actions` | `object[] \| null` | No | Available actions for this task. Requires expand=actions. |
+| `comments` | `object[] \| null` | No | Comments on this task. Requires expand=comments. |
+| `access_request_id` | `string \| null \| null` | No | The access request this task is associated with, if applicable. |
+| `entitlement_id` | `string \| null \| null` | No | The entitlement this task grants or removes, if any. |
+
+<AccordionGroup>
+<Accordion title="app full type">
+
+```text
+{
+  id?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="target_user full type">
+
+```text
+{
+  id?: string | null,
+  email?: string | null | null,
+  given_name?: string | null | null,
+  family_name?: string | null | null,
+  status?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="resolved_by full type">
+
+```text
+{
+  id?: string | null,
+  email?: string | null | null,
+  given_name?: string | null | null,
+  family_name?: string | null | null,
+  status?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="assignees full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  name?: string | null | null,
+  email?: string | null | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="actions full type">
+
+```text
+{
+  action_type?: string | null,
+  transitions?: {
+    transition_to?: string | null | null
+  }[] | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="comments full type">
+
+```text
+{
+  body?: string | null,
+  created_by?: {
+    id?: string | null,
+    email?: string | null | null,
+    given_name?: string | null | null,
+    family_name?: string | null | null,
+    status?: string | null | null
+  } | null | null,
+  created_at?: string | null
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTaskActions
+
+`tasks.listTaskActions`
+
+Actions the caller may perform on a task, with the transitions each can produce. Pass an `action_type` from this response to `POST /v1/tasks/{task_id}:perform-action`.
+
+**Risk:** `read`
+
+```ts
+await corsair.lumos.api.tasks.listTaskActions({ task_id: '85786053-5d8f-4caf-afc4-97f02f1532d3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task_id` | `string` | Yes | The ID of the task. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  action_type?: string | null,
+  transitions?: {
+    transition_to?: string | null | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listTasks
+
+`tasks.listTasks`
+
+List tasks visible to the current user. Combine `category`, `product_area`, and `status` to scope results, e.g. `GET /v1/tasks?category=approval&product_area=appstore&status=pending`. Pass `expand=actions` or `expand=assignees` to hydrate those fields. Pass `show_all_tasks=true` to see every task in your organization. It needs permission to view every task, such as the Admin role or a custom role that grants it. Cursor-paginated: pass the previous `next_page_token` back as `page_token`. Rely on `next_page_token` being `null` for the last page — not on getting back a short page.
+
+**Risk:** `read`
+
+```ts
+await corsair.lumos.api.tasks.listTasks({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `order_by` | `string \| null` | No | Sort spec: `created_at`, `type`, `app`, or `target_user`, optionally followed by ` desc` (e.g. `created_at desc`). Defaults to newest first. |
+| `expand` | `string[] \| null` | No | Fields to expand: actions, assignees. |
+| `page_token` | `string \| null` | No | Opaque cursor from a previous response's `next_page_token`. Omit to fetch the first page. Treat as opaque: do not decode, construct, or interpret it. |
+| `page_size` | `number` | No | Maximum number of items to return per page. Values above 100 are clamped to 100 rather than rejected. |
+| `type` | `string \| null` | No | Filter by task type. |
+| `category` | `string \| null` | No | Filter by task category. Ignored when `type` is passed. |
+| `status` | `string \| null` | No | Filter by task status. |
+| `product_area` | `string \| null` | No | Filter by product area. |
+| `search` | `string \| null` | No | Search string. |
+| `assigned_user_ids` | `string[] \| null` | No | Filter by assigned user IDs. |
+| `assigned_group_ids` | `string[] \| null` | No | Filter by assigned group IDs. |
+| `access_request_id` | `string \| null` | No | Filter by access request ID. |
+| `show_all_tasks` | `boolean` | No | Show every task in your organization, not only the tasks assigned to you. Needs permission to view every task, such as the Admin role or a custom role that grants it. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `next_page_token` | `string \| null \| null` | No | Token for the next page, or null when this is the last page. An absent token is the only end-of-results signal. A page holding fewer than `page_size` items does not mean the results are exhausted. Treat the value as opaque: do not decode, construct, or interpret it. |
+| `tasks` | `object[] \| null` | No | The tasks in this page of results. |
+
+<AccordionGroup>
+<Accordion title="tasks full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  category?: string | null,
+  status?: string | null,
+  description?: string | null | null,
+  instructions?: string | null | null,
+  product_area?: string | null | null,
+  app?: {
+    id?: string | null
+  } | null | null,
+  target_user?: {
+    id?: string | null,
+    email?: string | null | null,
+    given_name?: string | null | null,
+    family_name?: string | null | null,
+    status?: string | null | null
+  } | null | null,
+  resolved_by?: {
+    id?: string | null,
+    email?: string | null | null,
+    given_name?: string | null | null,
+    family_name?: string | null | null,
+    status?: string | null | null
+  } | null | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  assignees?: {
+    id?: string | null,
+    type?: string | null,
+    name?: string | null | null,
+    email?: string | null | null
+  }[] | null | null,
+  actions?: {
+    action_type?: string | null,
+    transitions?: {
+      transition_to?: string | null | null
+    }[] | null
+  }[] | null | null,
+  comments?: {
+    body?: string | null,
+    created_by?: {
+      id?: string | null,
+      email?: string | null | null,
+      given_name?: string | null | null,
+      family_name?: string | null | null,
+      status?: string | null | null
+    } | null | null,
+    created_at?: string | null
+  }[] | null | null,
+  access_request_id?: string | null | null,
+  entitlement_id?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## performTaskAction
+
+`tasks.performTaskAction`
+
+Perform a custom action on a task — the escape hatch for workflow-specific actions beyond approve/deny, and for disambiguating when multiple actions produce the same transition. Discover available actions via `GET /v1/tasks/{task_id}/actions`, then pass the returned `action_type` here. `transition_to` is optional when the action has one target. It must be one of the transitions that action lists, otherwise the request is rejected with `400 task.transition_not_allowed`. An action the task doesn't offer in its current status, such as approving a task that is already approved, returns `400 task.no_action_for_status`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lumos.api.tasks.performTaskAction({ task_id: '85786053-5d8f-4caf-afc4-97f02f1532d3', action_type: '85786053-5d8f-4caf-afc4-97f02f1532d3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task_id` | `string` | Yes | The ID of the task. |
+| `action_type` | `string` | Yes | The action to perform, as returned by `GET /v1/tasks/{task_id}/actions`. |
+| `transition_to` | `string \| null` | No | Status to transition to; inferred if omitted and the action has one target. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true,
+  status: number,
+  responseVerified: false,
+  response?: any
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## reassignTask
+
+`tasks.reassignTask`
+
+Reassign a task to the given users/groups. Pass `replace=false` to add to the existing set instead of replacing it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lumos.api.tasks.reassignTask({ task_id: '85786053-5d8f-4caf-afc4-97f02f1532d3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task_id` | `string` | Yes | The ID of the task. |
+| `user_ids` | `string[] \| null` | No | IDs of users to assign. |
+| `group_ids` | `string[] \| null` | No | IDs of groups to assign. |
+| `replace` | `boolean` | No | Whether to replace existing assignees or add to them. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true,
+  status: number,
+  responseVerified: false,
+  response?: any
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

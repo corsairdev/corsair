@@ -1,0 +1,117 @@
+---
+title: "Feedbin plugin"
+sidebarTitle: "Overview"
+description: "Read and organize Feedbin subscriptions, articles, and saved searches."
+---
+
+Use **Feedbin** through Corsair: one client, typed API calls.
+
+Use Feedbin HTTP Basic authentication with the account email (api_email) and password (api_key). The `email` and `key` options work only when the SDK confirms that no account was selected for the default tenant. Explicitly selected accounts and older SDKs require both credentials to be stored on the account. Pass nextPage back as page with the same filters for pagination. Entry pages return ETag and Last-Modified values if the API provides them.
+
+**What you get:**
+
+- 37 typed API operations
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/feedbin better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/feedbin better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/feedbin better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/feedbin better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { feedbin } from '@corsair-dev/feedbin';
+
+export const corsair = createCorsair({
+	plugins: [
+		feedbin(),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+Auth methods depend on how you configure `feedbin({ ... })` — check the plugin source `*PluginOptions` type.
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'feedbin',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**List feed subscriptions**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.feedbin.api.subscriptions.list({ mode: 'extended' });
+```
+
+
+**Subscribe to a feed**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.feedbin.api.subscriptions.create({ feed_url: 'https://example.com/rss.xml' });
+```
+
+
+See the full list on the [API](/plugins/feedbin/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/feedbin/api">
+    Every `feedbin.api.*` operation with input and output types.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

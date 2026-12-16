@@ -1,6 +1,6 @@
 ---
 name: corsair
-description: Use when adding Corsair to a TypeScript app to integrate the app with external services (GitHub, Slack, Linear, Stripe, Gmail, and hundreds more, via OAuth or API keys). Can be used with agents, UIs, webhooks, knowledge bases, etc. Not for using apps already connected to Corsair through the Corsair MCP server.
+description: Use when adding Corsair to a TypeScript app to integrate the app with external services (GitHub, Slack, Linear, Stripe, Gmail, and 1,000+ more, via OAuth or API keys). Can be used with agents, UIs, webhooks, knowledge bases, etc. Not for using apps already connected to Corsair through the Corsair MCP server.
 ---
 
 # Corsair setup

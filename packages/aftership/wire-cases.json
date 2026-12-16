@@ -1,0 +1,263 @@
+[
+  {
+    "id": "couriers.list",
+    "args": {
+      "active": true
+    },
+    "method": "GET",
+    "path": "/couriers?active=true",
+    "body": null,
+    "response": {
+      "data": {
+        "couriers": [
+          {
+            "slug": "ups",
+            "name": "UPS"
+          }
+        ],
+        "total": 1
+      }
+    },
+    "status": 200,
+    "risk": "read",
+    "desc": "List couriers and their required tracking fields."
+  },
+  {
+    "id": "couriers.detect",
+    "args": {
+      "body": {
+        "tracking_number": "1Z999AA10123456784"
+      }
+    },
+    "method": "POST",
+    "path": "/couriers/detect",
+    "body": {
+      "tracking_number": "1Z999AA10123456784"
+    },
+    "response": {
+      "data": {
+        "couriers": [
+          {
+            "slug": "ups",
+            "name": "UPS"
+          }
+        ],
+        "total": 1
+      }
+    },
+    "status": 200,
+    "risk": "read",
+    "desc": "Identify candidate couriers for a tracking number."
+  },
+  {
+    "id": "trackings.list",
+    "args": {
+      "limit": 10,
+      "slug": "ups"
+    },
+    "method": "GET",
+    "path": "/trackings?limit=10&slug=ups",
+    "body": null,
+    "response": {
+      "data": {
+        "pagination": {
+          "total": 1,
+          "has_next_page": false,
+          "next_cursor": null
+        },
+        "trackings": [
+          {
+            "id": "abc123456",
+            "tracking_number": "1Z999AA10123456784",
+            "slug": "ups",
+            "tag": "InTransit"
+          }
+        ]
+      }
+    },
+    "status": 200,
+    "risk": "read",
+    "desc": "Search shipments by carrier, number, order, status or time range."
+  },
+  {
+    "id": "trackings.create",
+    "args": {
+      "body": {
+        "tracking_number": "1Z999AA10123456784",
+        "slug": "ups"
+      }
+    },
+    "method": "POST",
+    "path": "/trackings",
+    "body": {
+      "tracking_number": "1Z999AA10123456784",
+      "slug": "ups"
+    },
+    "response": {
+      "data": {
+        "id": "abc123456",
+        "tracking_number": "1Z999AA10123456784",
+        "slug": "ups",
+        "tag": "InTransit"
+      }
+    },
+    "status": 201,
+    "risk": "destructive",
+    "desc": "Start tracking a shipment. This can use quota and trigger notifications."
+  },
+  {
+    "id": "trackings.get",
+    "args": {
+      "id": "abc123456"
+    },
+    "method": "GET",
+    "path": "/trackings/abc123456",
+    "body": null,
+    "response": {
+      "data": {
+        "id": "abc123456",
+        "tracking_number": "1Z999AA10123456784",
+        "slug": "ups",
+        "tag": "InTransit"
+      }
+    },
+    "status": 200,
+    "risk": "read",
+    "desc": "Get shipment status and checkpoints."
+  },
+  {
+    "id": "trackings.delete",
+    "args": {
+      "id": "abc123456"
+    },
+    "method": "DELETE",
+    "path": "/trackings/abc123456",
+    "body": null,
+    "response": {
+      "data": {
+        "id": "abc123456",
+        "tracking_number": "1Z999AA10123456784",
+        "slug": "ups",
+        "tag": "InTransit"
+      }
+    },
+    "status": 200,
+    "risk": "destructive",
+    "desc": "Delete tracking for this shipment."
+  },
+  {
+    "id": "trackings.retrack",
+    "args": {
+      "id": "abc123456"
+    },
+    "method": "POST",
+    "path": "/trackings/abc123456/retrack",
+    "body": null,
+    "response": {
+      "data": {
+        "id": "abc123456",
+        "tracking_number": "1Z999AA10123456784",
+        "slug": "ups",
+        "tag": "InTransit"
+      }
+    },
+    "status": 200,
+    "risk": "destructive",
+    "desc": "Restart expired tracking. This may consume quota and is limited to three attempts."
+  },
+  {
+    "id": "trackings.complete",
+    "args": {
+      "id": "abc123456",
+      "body": {
+        "reason": "DELIVERED"
+      }
+    },
+    "method": "POST",
+    "path": "/trackings/abc123456/mark-as-completed",
+    "body": {
+      "reason": "DELIVERED"
+    },
+    "response": {
+      "data": {
+        "id": "abc123456",
+        "tracking_number": "1Z999AA10123456784",
+        "slug": "ups",
+        "tag": "InTransit"
+      }
+    },
+    "status": 200,
+    "risk": "destructive",
+    "desc": "Mark a shipment complete and stop automatic updates."
+  },
+  {
+    "id": "trackings.update",
+    "args": {
+      "id": "abc123456",
+      "body": {
+        "note": ""
+      }
+    },
+    "method": "PUT",
+    "path": "/trackings/abc123456",
+    "body": {
+      "note": ""
+    },
+    "response": {
+      "data": {
+        "id": "abc123456",
+        "tracking_number": "1Z999AA10123456784",
+        "slug": "ups",
+        "tag": "InTransit"
+      }
+    },
+    "status": 200,
+    "risk": "write",
+    "desc": "Edit shipment metadata. An empty note clears it."
+  },
+  {
+    "id": "connections.list",
+    "args": {
+      "limit": 10
+    },
+    "method": "GET",
+    "path": "/courier-connections?limit=10",
+    "body": null,
+    "response": {
+      "data": {
+        "pagination": {
+          "total": 1,
+          "has_next_page": false,
+          "next_cursor": null
+        },
+        "courier_connections": [
+          {
+            "id": "connection123",
+            "courier_slug": "ups"
+          }
+        ]
+      }
+    },
+    "status": 200,
+    "risk": "read",
+    "desc": "List connected carrier accounts without their credentials."
+  },
+  {
+    "id": "connections.get",
+    "args": {
+      "id": "connection123"
+    },
+    "method": "GET",
+    "path": "/courier-connections/connection123",
+    "body": null,
+    "response": {
+      "data": {
+        "id": "connection123",
+        "courier_slug": "ups"
+      }
+    },
+    "status": 200,
+    "risk": "read",
+    "desc": "Get carrier connection metadata without credentials."
+  }
+]

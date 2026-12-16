@@ -1,0 +1,412 @@
+---
+title: "outbound.dev API: Conversations"
+sidebarTitle: "Conversations"
+description: "outbound.dev API reference for Conversations: 6 `outbounddev.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [outbound.dev API reference](/plugins/outbounddev/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`conversations.get`
+
+Get a conversation.
+
+**Risk:** `read`
+
+```ts
+await corsair.outbounddev.api.conversations.get({ conversationId: 'example', channel: 'email' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conversationId` | `string` | Yes | — |
+| `channel` | `email \| linkedin` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `channel` | `string \| null` | No | — |
+| `mailbox` | `string \| null` | No | — |
+| `subject` | `string \| null` | No | — |
+| `participants` | `string[] \| null` | No | — |
+| `labels` | `string[] \| null` | No | — |
+| `messages` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="messages full type">
+
+```text
+{
+  messageId?: string | null,
+  direction?: string | null,
+  from?: {
+    name?: string | null,
+    address?: string | null
+  } | null,
+  to?: {
+    name?: any | null,
+    address?: any | null
+  }[] | null,
+  cc?: {
+    name?: any | null,
+    address?: any | null
+  }[] | null,
+  bcc?: {
+    name?: any | null,
+    address?: any | null
+  }[] | null,
+  subject?: string | null,
+  body?: string | null,
+  isRead?: boolean | null,
+  labels?: string[] | null,
+  attachments?: {
+    filename?: any | null
+  }[] | null,
+  text?: string | null,
+  sender?: {
+    name?: string | null,
+    linkedinUrl?: string | null
+  } | null,
+  sentAt?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getCounts
+
+`conversations.getCounts`
+
+Count email conversations. How many email conversations each folder holds: `unread` counts those with an email not yet read. On LinkedIn, the unread count is the `total` of `GET /v1/conversations?channel=linkedin&folder=unread&pageSize=1`.
+
+**Risk:** `read`
+
+```ts
+await corsair.outbounddev.api.conversations.getCounts({ folders: 'example', mailbox: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `folders` | `string` | No | — |
+| `mailbox` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `counts` | `Record<string, number> \| null` | No | — |
+
+
+
+---
+
+## list
+
+`conversations.list`
+
+List conversations.
+
+**Risk:** `read`
+
+```ts
+await corsair.outbounddev.api.conversations.list({
+	channel: 'email',
+	pageSize: 1,
+	cursor: 'example',
+	folder: 'inbox',
+	campaignId: 'aaaaaaaaaaaaaaaaaaaaaaaa',
+	since: '2026-12-01T12:00:00Z',
+	to: '2026-12-01T12:00:00Z',
+	search: 'example',
+	mailbox: 'example',
+	repliesOnly: false,
+	accountId: 'example',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channel` | `email \| linkedin` | Yes | — |
+| `pageSize` | `number` | No | — |
+| `cursor` | `string` | No | — |
+| `folder` | `inbox \| sent \| unread \| favorite \| archived \| spam \| trash` | No | — |
+| `campaignId` | `string` | No | — |
+| `since` | `string` | No | — |
+| `to` | `string` | No | — |
+| `search` | `string` | No | — |
+| `mailbox` | `string` | No | — |
+| `repliesOnly` | `boolean` | No | — |
+| `accountId` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  channel?: string | null,
+  mailbox?: string | null,
+  subject?: string | null,
+  participants?: any[] | null,
+  messageCount?: number | null,
+  unreadCount?: number | null,
+  labels?: string[] | null,
+  accountId?: string | null,
+  campaignId?: string | null,
+  lastMessage?: {
+    messageId?: string | null,
+    direction?: string | null,
+    from?: {
+      name?: any | null,
+      address?: any | null
+    } | null,
+    text?: string | null,
+    subject?: string | null,
+    sentAt?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  pageSize?: number | null,
+  nextCursor?: string | null,
+  total?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## reply
+
+`conversations.reply`
+
+Reply in a conversation.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.outbounddev.api.conversations.reply({
+	conversationId: 'example',
+	idempotencyKey: 'example',
+	body: { channel: 'email', content: 'example' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conversationId` | `string` | Yes | — |
+| `idempotencyKey` | `string` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  channel: email | linkedin,
+  content: string,
+  cc?: string[],
+  bcc?: string[],
+  inReplyToMessageId?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  channel?: string | null,
+  conversationId?: string | null,
+  messageId?: string | null,
+  status?: string | null
+} | {
+  ok: true,
+  status: number,
+  body?: JsonValue,
+  warning?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`conversations.update`
+
+Update a conversation.
+
+**Risk:** `write`
+
+```ts
+await corsair.outbounddev.api.conversations.update({
+	conversationId: 'example',
+	body: { channel: 'email' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conversationId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  channel: email | linkedin,
+  isRead?: boolean,
+  isFavorite?: boolean,
+  isArchived?: boolean,
+  isSpam?: boolean,
+  isDeleted?: boolean,
+  label?: interested | not_interested | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  channel?: string | null,
+  isRead?: boolean | null,
+  isFavorite?: boolean | null,
+  isArchived?: boolean | null,
+  isSpam?: boolean | null,
+  isDeleted?: boolean | null,
+  label?: string | null | null
+} | {
+  ok: true,
+  status: number,
+  body?: JsonValue,
+  warning?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateMany
+
+`conversations.updateMany`
+
+Update conversations in bulk.
+
+**Risk:** `write`
+
+```ts
+await corsair.outbounddev.api.conversations.updateMany({
+	body: {
+		conversationIds: ['example'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  conversationIds: string[],
+  isRead?: boolean,
+  isFavorite?: boolean,
+  isArchived?: boolean,
+  isSpam?: boolean,
+  isDeleted?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  results?: {
+    id?: string | null,
+    status?: string | null
+  }[] | null
+} | {
+  ok: true,
+  status: number,
+  body?: JsonValue,
+  warning?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

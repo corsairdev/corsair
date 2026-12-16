@@ -1,0 +1,31 @@
+displayName: Screenshotbase
+description: "Check Screenshotbase quota, queue website captures and retrieve hosted results."
+category: design
+domain: screenshotbase.com
+recommendedAuth: api_key
+overviewNote: |
+  Use an API key from [Screenshotbase](https://app.screenshotbase.com/). Hosted captures spend quota and publish the result at a public URL. Submit only public pages you have permission to capture. Reuse an idempotency key only for the same request within 24 hours. Poll at most once a second, then fetch the result. For notifications, register a dashboard endpoint and store its distinct signing secret as webhook_secret on the corresponding account. Pass the unmodified body to self-hosted processWebhook. Bind query.tenantId, options.accountId and accountRequired on the server. Reject duplicate signature headers before dispatch. Deduplicate delivery IDs and check sandbox before acting.
+  The default `cautious` mode requires approval for `jobs.createHosted`. Set `permissions.mode` to `open` only if you authorize these calls without approval.
+  Store the API key on each account. The key option works only when the SDK confirms the default tenant has no account selection. Older SDKs require stored credentials.
+examples:
+  read:
+    path: account.quota
+    title: Check monthly usage and remaining quota
+    args: {}
+  write:
+    path: jobs.createHosted
+    title: Publish a hosted capture after approval
+    args: {"url": "https://example.org/", "format": "png", "full_page": true, "viewport_device": "iphone-15-pro", "idempotencyKey": "catalog-shot-1"}
+apiExamples:
+  account.quota:
+    args: {}
+  devices.list:
+    args: {}
+  jobs.createHosted:
+    args: {"url": "https://example.org/", "format": "png", "full_page": true, "viewport_device": "iphone-15-pro", "idempotencyKey": "catalog-shot-1"}
+  jobs.list:
+    args: {"before": "631442883836252161", "limit": 10, "status": "queued"}
+  jobs.get:
+    args: {"job_id": "631442883836252160"}
+  jobs.result:
+    args: {"job_id": "631442883836252160"}

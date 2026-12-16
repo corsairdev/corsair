@@ -1,0 +1,135 @@
+---
+title: "Dayforce plugin"
+sidebarTitle: "Overview"
+description: "Access Dayforce employee, organization, and HR reference records."
+---
+
+Use **Dayforce** through Corsair: one client, typed API calls.
+
+To continue a list response, pass a nonempty Paging.Next URL as nextPage in a new call to the same operation. The URL carries the original filters and cursor.
+Configure a dedicated Dayforce Web Services user with read and write access to the resources you need.
+For the default tenant, call dayforce(&#123; key, companyId, username, environment &#125;). The key is the user password.
+In account storage, set api_key, company_id, username, and optionally environment (production or test).
+Authentication exchanges the credentials with Dayforce Identity for an expiring access token.
+Filter employee lists by update dates or organizational assignment for routine syncs.
+Create and update calls accept the Dayforce record in data. The examples use isValidateOnly to verify input without committing changes.
+
+**What you get:**
+
+- 28 typed API operations
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/dayforce better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/dayforce better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/dayforce better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/dayforce better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { dayforce } from '@corsair-dev/dayforce';
+
+export const corsair = createCorsair({
+	plugins: [
+		dayforce(),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Store the Dayforce API key before the first call: `pnpm corsair setup --plugin=dayforce --tenant=acme api_key=<your-key>` (leave out `--tenant` without `multiTenancy`), or pass it as `key` in the plugin options. With Hub, each tenant enters their own key on the connect page. See [API key auth](/concepts/api-key).
+
+```ts
+dayforce()
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'dayforce',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**List employee reference codes**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.dayforce.api.employees.list({});
+```
+
+
+**`departments.create`**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.dayforce.api.departments.create({});
+```
+
+
+See the full list on the [API](/plugins/dayforce/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/dayforce/api">
+    Every `dayforce.api.*` operation with input and output types.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

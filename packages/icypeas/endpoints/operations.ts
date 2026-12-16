@@ -9,6 +9,11 @@ import {
 	makeIcypeasRequest,
 } from '../client';
 import type { IcypeasContext } from '../index';
+import {
+	managedLeadsPagination,
+	managedPricingRefusal,
+	outOfCredits,
+} from './managed-pricing';
 import type { IcypeasOperationDefinition } from './manifest';
 import {
 	customerMapKeys,
@@ -312,9 +317,23 @@ export function createIcypeasOperation<Id extends IcypeasOperationId>(
 				`Invalid input for icypeas ${id}: ${describeIssues(id, parsedInput.error.issues, 'input', 5)}`,
 			);
 		}
+		const managed = ctx.options.authType === 'managed_pricing';
+		if (managed) {
+			const refusal = managedPricingRefusal(id, parsedInput.data);
+			if (refusal) throw new Error(refusal);
+		}
 		// Send what was validated, not the caller's object.
 		// `unknown` is necessary because the fields differ per operation; each was just validated.
-		const valid: Record<string, unknown> = { ...parsedInput.data };
+		const singleRead = managed && id === 'results.list';
+		// A managed read is scoped to the job Hub authorized. Never forward
+		// pagination, sorting, or other account-wide selectors.
+		const valid: Record<string, unknown> = singleRead
+			? { mode: 'single', id: parsedInput.data.id }
+			: { ...parsedInput.data };
+		const managedPagination = managed
+			? managedLeadsPagination(id, parsedInput.data)
+			: undefined;
+		if (managedPagination) valid.pagination = managedPagination;
 		const fields = icypeasInputFields(id);
 		const wireNames = new Map(fields.map((field) => [field.name, field.wire]));
 		const wire = (name: string) => wireNames.get(name) ?? name;
@@ -465,6 +484,11 @@ export function createIcypeasOperation<Id extends IcypeasOperationId>(
 				result = decodeMaybeEmpty(id, result);
 			}
 			response = result === EMPTY ? { success: true } : result;
+			if (managed && outOfCredits(response)) {
+				throw new Error(
+					`Icypeas ${id} did not run: the account is out of credits (status INSUFFICIENT_FUNDS).`,
+				);
+			}
 		}
 
 		// The output schema is built from the documented response; a body that
@@ -477,6 +501,18 @@ export function createIcypeasOperation<Id extends IcypeasOperationId>(
 			throw new Error(
 				`Icypeas ${id} response did not match its documented schema: ${describeIssues(id, parsedOutput.error.issues, 'output', 3)}`,
 			);
+		}
+
+		if (singleRead) {
+			const { items } =
+				parsedOutput.data as IcypeasOperationOutputs['results.list'];
+			if (
+				!Array.isArray(items) ||
+				items.length !== 1 ||
+				items[0]?._id !== valid.id
+			) {
+				throw new Error('Icypeas did not return the requested search.');
+			}
 		}
 
 		// Inputs and results hold prospect and company lookups: log only which operation ran.

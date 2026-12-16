@@ -1,0 +1,85 @@
+---
+title: "outbound.dev API: Messages"
+sidebarTitle: "Messages"
+description: "outbound.dev API reference for Messages: 1 `outbounddev.api.*` operation with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [outbound.dev API reference](/plugins/outbounddev/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## send
+
+`messages.send`
+
+Send a message.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.outbounddev.api.messages.send({
+	idempotencyKey: 'example',
+	body: {
+		channel: 'email',
+		from: 'sender@example.com',
+		to: ['person@example.com'],
+		subject: 'Scheduling a meeting',
+		content: 'What time works for your team?',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  channel: email | linkedin,
+  content: string,
+  from?: string,
+  to?: string[],
+  cc?: string[],
+  bcc?: string[],
+  subject?: string,
+  scheduledAt?: string,
+  accountId?: string,
+  linkedinUrl?: string,
+  inMail?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  channel?: string | null,
+  conversationId?: string | null,
+  messageId?: string | null,
+  status?: string | null
+} | {
+  ok: true,
+  status: number,
+  body?: JsonValue,
+  warning?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

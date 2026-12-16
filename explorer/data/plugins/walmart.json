@@ -1,0 +1,2262 @@
+{
+  "id": "walmart",
+  "displayName": "Walmart Marketplace",
+  "description": "Manage a US Walmart Marketplace catalog, orders, inventory, prices, returns, notifications and reports.",
+  "npmPackageName": "@corsair-dev/walmart",
+  "authTypes": ["api_key"],
+  "defaultAuthType": "api_key",
+  "counts": {
+    "api": 36,
+    "webhooks": 3,
+    "db": 0
+  },
+  "category": "commerce",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": [
+        "api_key",
+        "webhook_signature",
+        "client_id",
+        "access_token",
+        "sandbox",
+        "channel_type",
+        "webhook_partner_id"
+      ]
+    }
+  ],
+  "api": [
+    {
+      "path": "walmart.api.feeds.downloadFitmentErrors",
+      "shortPath": "feeds.downloadFitmentErrors",
+      "description": "Download a fitment feed’s processing error report as a file.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "feedId",
+            "optional": false,
+            "type": "string",
+            "description": "Feed ID of the feed to retrieve the error report for."
+          },
+          {
+            "key": "feedType",
+            "optional": false,
+            "type": "FITMENT_ACES | FITMENT_PIES",
+            "description": "Feed type for which the error report should be downloaded. Allowed values: FITMENT_ACES, FITMENT_PIES."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contentBase64",
+            "optional": true,
+            "type": "string",
+            "description": "The file, base64-encoded. Missing when the file came back as text or contentOmitted is set."
+          },
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string",
+            "description": "The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8."
+          },
+          {
+            "key": "contentType",
+            "optional": false,
+            "type": "string",
+            "description": "Media type of the file, for example application/pdf."
+          },
+          {
+            "key": "byteLength",
+            "optional": false,
+            "type": "number",
+            "description": "Size of the file in bytes."
+          },
+          {
+            "key": "filename",
+            "optional": true,
+            "type": "string",
+            "description": "The file name, when known."
+          },
+          {
+            "key": "contentOmitted",
+            "optional": true,
+            "type": "not_requested | over_limit",
+            "description": "Set when the content was left out: the caller did not ask for it, or the file was over the limit."
+          },
+          {
+            "key": "fileId",
+            "optional": true,
+            "type": "string",
+            "description": "Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text."
+          }
+        ]
+      }
+    },
+    {
+      "path": "walmart.api.feeds.get",
+      "shortPath": "feeds.get",
+      "description": "Check a bulk feed’s status and optionally retrieve submission results for its items.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "feedId",
+            "optional": false,
+            "type": "string",
+            "description": "A unique ID returned from the Bulk Upload API, used for tracking the feed file. Special characters must be URL-escaped (for example, '...3456@789...' must be encoded as '...3456%40789')."
+          },
+          {
+            "key": "includeDetails",
+            "optional": true,
+            "type": "string",
+            "description": "When true, includes detailed ingestion records for each item in the feed."
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "string",
+            "description": "Zero-based index for pagination of item details. Valid only when `includeDetails` is true."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "string",
+            "description": "Maximum number of item detail records to return per page. Must be ≤ 50 when `includeDetails` is true."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "errors",
+            "optional": true,
+            "type": "{ code?: string | null, field?: string | null, description?: string | null, info?: string | null, severity?: string | null, category?: string | null, causes?: { code?: string | null, field?: string | null, type?: string | null, description?: string | null }[] | null, errorIdentifiers?: Record<string, {}> | null, component?: string | null, type?: string | null, serviceName?: string | null, gatewayErrorCategory?: string | null }[] | null",
+            "description": "Array of errors, if the request was partially successful."
+          },
+          {
+            "key": "feedId",
+            "optional": true,
+            "type": "string | null",
+            "description": "Unique ID used for tracking the feed file."
+          },
+          {
+            "key": "feedStatus",
+            "optional": true,
+            "type": "string | null",
+            "description": "Overall feed processing state. Allowed values: RECEIVED, INPROGRESS, PROCESSED, ERROR."
+          },
+          {
+            "key": "ingestionErrors",
+            "optional": true,
+            "type": "{ ingestionError?: { type?: string | null, code?: string | null, description?: string | null }[] | null } | null",
+            "description": "List of ingestion errors at the feed level."
+          },
+          {
+            "key": "itemsReceived",
+            "optional": true,
+            "type": "number | null",
+            "description": "Number of items received in the feed."
+          },
+          {
+            "key": "itemsSucceeded",
+            "optional": true,
+            "type": "number | null",
+            "description": "Number of items that processed successfully."
+          },
+          {
+            "key": "itemsFailed",
+            "optional": true,
+            "type": "number | null",
+            "description": "Number of items that failed due to a data or system error."
+          },
+          {
+            "key": "itemsProcessing",
+            "optional": true,
+            "type": "number | null",
+            "description": "Number of items still processing"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number | null",
+            "description": "Zero-based index of the first item detail returned in this page."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number | null",
+            "description": "Number of item detail records returned in this page. Cannot be greater than 1000."
+          },
+          {
+            "key": "itemDetails",
+            "optional": true,
+            "type": "{ itemIngestionStatus?: { martId?: number | null, sku?: string | null, wpid?: string | null, index?: number | null, ingestionStatus?: string | null, pendingStatusDescription?: string | null, ingestionErrors?: { ingestionError?: { type?: string | null, code?: string | null, description?: string | null }[] | null } | null }[] | null } | null",
+            "description": "Item-level ingestion status details in the feed."
+          }
+        ]
+      }
+    },
+    {
+      "path": "walmart.api.feeds.list",
+      "shortPath": "feeds.list",
+      "description": "List bulk feed submissions with status and time filters.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "feedId",
+            "optional": true,
+            "type": "string",
+            "description": "A unique ID returned from the Bulk Upload API, used for tracking the feed file. Special characters must be URL-escaped (for example, '...3456@789...' must be encoded as '...3456%40789')."
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "string",
+            "description": "Zero-based index for pagination of detailed results."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "string",
+            "description": "Maximum number of entities to return per page. Cannot be greater than 50."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "errors",
+            "optional": true,
+            "type": "{ code?: string | null, field?: string | null, description?: string | null, info?: string | null, severity?: string | null, category?: string | null, causes?: { code?: string | null, field?: string | null, type?: string | null, description?: string | null }[] | null, errorIdentifiers?: Record<string, {}> | null, component?: string | null, type?: string | null, serviceName?: string | null, gatewayErrorCategory?: string | null }[] | null",
+            "description": "Array of errors, if the request was partially successful."
+          },
+          {
+            "key": "totalResults",
+            "optional": true,
+            "type": "number | null",
+            "description": "Total number of feeds returned."
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number | null",
+            "description": "Zero-based index of the first feed returned in this page."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number | null",
+            "description": "Maximum number of feeds returned in this page."
+          },
+          {
+            "key": "results",
+            "optional": true,
+            "type": "{ feed?: { feedId?: string | null, feedSource?: string | null, feedType?: string | null, partnerId?: string | null, itemsReceived?: number | null, itemsSucceeded?: number | null, itemsFailed?: number | null, itemsProcessing?: number | null, feedStatus?: string | null, feedDate?: number | null, batchId?: string | null, modifiedDtm?: number | null }[] | null } | null",
+            "description": "Feed status results."
+          }
+        ]
+      }
+    },
+    {
+      "path": "walmart.api.feeds.submit",
+      "shortPath": "feeds.submit",
+      "description": "Submit a catalog, price or inventory feed file. The selected feed type determines which records the queued job changes.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "feedType",
+            "optional": false,
+            "type": "MP_ITEM | MP_MAINTENANCE | MP_INVENTORY | inventory | PRICE_AND_PROMOTION | price",
+            "description": "The type of feed specifies the nature of the update. Select an option from the drop-down list based on the item specification version and the type of update you need to perform. Example: MP_WFS_ITEM indicates the new WFS Item set up."
+          },
+          {
+            "key": "file",
+            "optional": false,
+            "type": "string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string } | custom",
+            "description": "Feed file matching the selected Walmart feed type."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "feedId",
+            "optional": true,
+            "type": "string | null",
+            "description": "A unique identifier returned by the bulk item setup API, used to track and manage the status of the feed file."
+          },
+          {
+            "key": "additionalAttributes",
+            "optional": true,
+            "type": "{} | null | null"
+          },
+          {
+            "key": "errors",
+            "optional": true,
+            "type": "{} | null | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "walmart.api.inventory.get",
+      "shortPath": "inventory.get",
+      "description": "Read inventory for one SKU and its specified or default ship node.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sku",
+            "optional": false,
+            "type": "string",
+            "description": "A unique alphanumeric ID you assign to each item. Use the same value in every request that references the item, including your XSD catalog file. If the SKU contains any of the following characters, encode them: \": / ? # [ ] @ ! $ & ' ( ) * + , ; = { } %\" Encode spaces as \"%20\". You do not need to encode any other characters."
+          },
+          {
+            "key": "shipNode",
+            "optional": true,
+            "type": "string",
+            "description": "The unique ID of the ship node (fulfillment center) whose inventory you want to retrieve. If you omit this parameter, the response includes inventory for every ship node linked to your seller account."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sku",
+            "optional": true,
+            "type": "string | null",
+            "description": "A unique alphanumeric ID you assign to each item. The response returns the decoded SKU."
+          },
+          {
+            "key": "quantity",
+            "optional": true,
+            "type": "{ unit?: string | null, amount?: number | null } | null",
+            "description": "The quantity that customers have ordered but you haven't shipped yet."
+          },
+          {
+            "key": "inventoryAvailableDate",
+            "optional": true,
+            "type": "string | null",
+            "description": "Information about when the inventory is expected at the given ship node.Format:YYYY-MM-DD"
+          }
+        ]
+      }
+    },
+    {
+      "path": "walmart.api.inventory.getNodes",
+      "shortPath": "inventory.getNodes",
+      "description": "Retrieve inventory balances by ship node for the requested SKU.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sku",
+            "optional": false,
+            "type": "string",
+            "description": "The unique alphanumeric ID you assign to an item. Use the same value in every request that references the item, including your XSD catalog file. If the SKU contains any of the following characters, encode them: \": / ? # [ ] @ ! $ & ' ( ) * + , ; = { } %\" Encode spaces as \"%20\". You do not need to encode any other characters."
+          },
+          {
+            "key": "shipNode",
+            "optional": true,
+            "type": "string",
+            "description": "The unique ID of the ship node (fulfillment center) whose inventory you want to retrieve. If you omit this parameter, the response includes inventory for every ship node linked to your seller account."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sku",
+            "optional": true,
+            "type": "string | null",
+            "description": "An arbitrary alphanumeric unique ID, specified by the seller, which identifies each item."
+          },
+          {
+            "key": "nodes",
+            "optional": true,
+            "type": "{ shipNode?: string | null, inputQty?: { unit?: string | null, amount?: number | null } | null, availToSellQty?: { unit?: string | null, amount?: number | null } | null, errors?: { code?: string | null, field?: string | null, description?: string | null, info?: string | null, severity?: string | null, category?: string | null, causes?: { code?: string | null, field?: string | null, type?: string | null, description?: string | null }[] | null, errorIdentifiers?: Record<string, {}> | null }[] | null, inventoryAvailableDate?: string | null, reservedQty?: { unit?: string | null, amount?: number | null } | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "walmart.api.inventory.listNodes",
+      "shortPath": "inventory.listNodes",
+      "description": "List seller inventory balances across SKUs and ship nodes.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "string",
+            "description": "The maximum number of records to return (1–50). If you omit this parameter, Walmart returns up to 10 records."
+          },
+          {
+            "key": "nextCursor",
+            "optional": true,
+            "type": "string",
+            "description": "The cursor token for pagination. Pass the `nextCursor` value that Walmart returned in your previous response to fetch the next page (up to 50 inventory items). Omit this parameter on the first request."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ totalCount?: number | null, nextCursor?: string | null } | null"
+          },
+          {
+            "key": "elements",
+            "optional": true,
+            "type": "{ inventories?: { sku?: string | null, nodes?: { shipNode?: string | null, inputQty?: { unit?: string | null, amount?: number | null } | null, availToSellQty?: { unit?: string | null, amount?: number | null } | null, reservedQty?: { unit?: string | null, amount?: number | null } | null }[] | null }[] | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "walmart.api.inventory.listWfs",
+      "shortPath": "inventory.listWfs",
+      "description": "List stock data for items managed by Walmart Fulfillment Services.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sku",
+            "optional": true,
+            "type": "string",
+            "description": "An arbitrary alphanumeric unique ID, specified by the seller, which identifies each item. This will be used by the seller in the XSD file to refer to each item. Special characters in the sku needing encoding are: ':', '/', '?', '#', '[', ']', '@', '!', '$', '&', \"'\", '(', ')', '*', '+', ',', ';', '=', ‘ ’ as well as '%' itself if it's a part of sku. Make sure to encode spaces with %20. Other characters don't need to be encoded."
+          },
+          {
+            "key": "gtin",
+            "optional": true,
+            "type": "string",
+            "description": "Global Trade Item Number is a unique identifier for a product that is recognized internationally. This must be 14 digits."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "string",
+            "description": "Number of SKUs to be returned. Cannot be larger than 300."
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "string",
+            "description": "Offset is the number of records you wish to skip before selecting records."
+          },
+          {
+            "key": "customerFavorite",
+            "optional": true,
+            "type": "boolean",
+            "description": "Filters items by customer favorite status. When set to `true`, only customer favorites are returned. When set to `false`, only non-favorites are returned. If omitted, all items are returned."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "headers",
+            "optional": true,
+            "type": "{ totalCount?: number | null, limit?: number | null, offset?: number | null } | null"
+          },
+          {
+            "key": "payload",
+            "optional": true,
+            "type": "{ inventory?: { itemInformation?: { itemName?: string | null, gtin?: string | null, sku?: string | null, itemID?: string | null, offerID?: string | null, brand?: string | null, itemCondition?: string | null } | null, inventoryData?: { publishingStatus?: string | null, itemLifecycle?: string | null, stockStatus?: string | null, availableUnits?: number | null, reservedUnits?: number | null, inboundUnits?: number | null, unavailableUnits?: { inventoryReviewUnits?: number | null, inventoryMovementUnits?: number | null } | null, onhandUnits?: number | null, inventoryAge?: { 0To90days?: number | null, 91To180days?: number | null, 181To270days?: number | null, 271To365days?: number | null, 365PlusDays?: number | null } | null, firstInStockDate?: string | null } | null, inventoryInsights?: { salesForecastWeek1to4?: number | null, salesForecastWeek5to8?: number | null, salesForecastWeek9to12?: number | null, sellThroughRate?: number | null, daysOfSupply?: string | null, outOfStockDate?: string | null, suggestedUnits?: number | null, surplusUnits?: number | null, customerFavorite?: boolean | null } | null }[] | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "walmart.api.inventory.update",
+      "shortPath": "inventory.update",
+      "description": "Set available inventory for a SKU at the specified or default ship node.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sku",
+            "optional": false,
+            "type": "string",
+            "description": "A unique alphanumeric ID you assign to each item. Use the same value in every request that references the item, including your XSD catalog file. If the SKU contains any of the following characters, encode them: \": / ? # [ ] @ ! $ & ' ( ) * + , ; = { } %\" Encode spaces as \"%20\". You do not need to encode any other characters."
+          },
+          {
+            "key": "shipNode",
+            "optional": true,
+            "type": "string",
+            "description": "The unique ID of the ship node (fulfillment center) where you want to update inventory. If you omit this parameter, Walmart updates inventory at your default ship node."
+          },
+          {
+            "key": "quantity",
+            "optional": false,
+            "type": "{ unit: EACH, amount: number }",
+            "description": "The replacement stock level for this SKU."
+          },
+          {
+            "key": "inventoryAvailableDate",
+            "optional": true,
+            "type": "string",
+            "description": "The date when this inventory becomes available at the ship node. Use ISO 8601 format (YYYY-MM-DD). If you omit this field, Walmart treats the inventory as available today."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sku",
+            "optional": true,
+            "type": "string | null",
+            "description": "A unique alphanumeric ID you assign to each item. The response returns the decoded SKU."
+          },
+          {
+            "key": "quantity",
+            "optional": true,
+            "type": "{ unit?: string | null, amount?: number | null } | null",
+            "description": "The replacement stock level for this SKU."
+          },
+          {
+            "key": "inventoryAvailableDate",
+            "optional": true,
+            "type": "string | null",
+            "description": "Information about when the inventory is expected at the given ship node.Format:YYYY-MM-DD"
+          }
+        ]
+      }
+    },
+    {
+      "path": "walmart.api.inventory.updateNodes",
+      "shortPath": "inventory.updateNodes",
+      "description": "Set inventory quantities for the specified SKU across selected ship nodes.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sku",
+            "optional": false,
+            "type": "string",
+            "description": "The unique alphanumeric ID you assign to an item. Use the same value in every request that references the item, including your XSD catalog file. If the SKU contains any of the following characters, encode them: \": / ? # [ ] @ ! $ & ' ( ) * + , ; = { } %\" Encode spaces as \"%20\". You do not need to encode any other characters."
+          },
+          {
+            "key": "inventories",
+            "optional": false,
+            "type": "{ nodes: { shipNode: string, inputQty: { unit: EACH, amount: number }, inventoryAvailableDate?: string }[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sku",
+            "optional": true,
+            "type": "string | null",
+            "description": "An arbitrary alphanumeric unique ID, specified by the seller, which identifies each item."
+          },
+          {
+            "key": "nodes",
+            "optional": true,
+            "type": "{ shipNode?: string | null, status?: string | null, errors?: { code?: string | null, field?: string | null, description?: string | null, info?: string | null, severity?: string | null, category?: string | null, causes?: { code?: string | null, field?: string | null, type?: string | null, description?: string | null }[] | null, errorIdentifiers?: Record<string, {}> | null }[] | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "walmart.api.items.countByStatus",
+      "shortPath": "items.countByStatus",
+      "description": "Count seller catalog records grouped or filtered by lifecycle and publishing status.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": true,
+            "type": "PUBLISHED | UNPUBLISHED | SYSTEM_PROBLEM | IN_PROGRESS | ALL",
+            "description": "Status of Item"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "published",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "walmart.api.items.get",
+      "shortPath": "items.get",
+      "description": "Get one Marketplace catalog item using a SKU or another supported product identifier.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "A unique seller-specified identifier for the item. Defaults to the SKU code."
+          },
+          {
+            "key": "productIdType",
+            "optional": true,
+            "type": "GTIN | UPC | ISBN | EAN | SKU | ITEM_ID",
+            "description": "Allows users to search by additional supported product identifiers (SKU, GTIN, EAN, ISBN, EAN, and Item ID). Use this parameter if you need to filter results based on a specific product ID type. If not specified, the call searches by SKU by default."
+          },
+          {
+            "key": "condition",
+            "optional": true,
+            "type": "New | New without box | New without tags | Restored Premium | Restored | Remanufactured | Open Box | Pre-Owned: Like New | Pre-Owned: Good | Pre-Owned: Fair | New with defects",
+            "description": "Indicates the condition of the product. Specify this parameter to filter items based on their condition."
+          },
+          {
+            "key": "availability",
+            "optional": true,
+            "type": "In_stock | Out_of_stock | Preorder",
+            "description": "Specifies the product's availability status. Use this parameter to filter items by their availability status."
+          },
+          {
+            "key": "showDuplicateItemDetails",
+            "optional": true,
+            "type": "true | false",
+            "description": "Indicates whether to include details of duplicate items in the response. Set this parameter to true if you want to receive information on duplicate items."
+          },
+          {
+            "key": "includeCustomerFavoritesStatus",
+            "optional": true,
+            "type": "true | false",
+            "description": "Set to `true` to include `isCustomerFavorite` item details in the response."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "responseRecord",
+            "optional": true,
+            "type": "{ mart?: string | null, sku?: string | null, condition?: string | null, wpid?: string | null, upc?: string | null, gtin?: string | null, productName?: string | null, shelf?: string | null, productType?: string | null, price?: { currency?: string | null, amount?: number | null } | null, publishedStatus?: string | null, additionalAttributes?: { nameValueAttribute?: { name?: string | null, type?: string | null, isVariant?: boolean | null, variantResourceType?: string | null, value?: { value?: string | null, group?: string | null, source?: string | null, rank?: number | null, isVariant?: boolean | null }[] | null }[] | null } | null, unpublishedReasons?: { reason?: string[] | null } | null, lifecycleStatus?: string | null, variantGroupId?: string | null | null, variantGroupInfo?: { isPrimary?: boolean | null, groupingAttributes?: { name?: string | null, value?: string | null } | null, primary?: boolean | null } | null | null, isDuplicate?: boolean | null, isCustomerFavorite?: boolean | null, duplicateItemdetails?: { status?: string | null, lastUpdatedDate?: string | null, identifiedDate?: string | null, destinationItem?: { mart?: string | null, wpid?: string | null, gtin?: string | null, upc?: string | null, itemId?: string | null, productName?: string | null, productType?: string | null, additionalAttributes?: string[] | null } | null } | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "walmart.api.items.getSpec",
+      "shortPath": "items.getSpec",
+      "description": "Retrieve the item setup schema for a feed type, product types and schema version.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "feedType",
+            "optional": false,
+            "type": "string",
+            "description": "The type of feed, which specifies the nature of the update. Examples: MP_WFS_ITEM, MP_VIRTUAL_PACK_BUNDLE."
+          },
+          {
+            "key": "version",
+            "optional": false,
+            "type": "string",
+            "description": "Enter the item specification version. Example: 5.0.20250121-19_24_23-api."
+          },
+          {
+            "key": "productTypes",
+            "optional": true,
+            "type": "string[]",
+            "description": "An item type with a specific set of attributes that define the product. Required for product-type-based feeds, such as `MP_WFS_ITEM`. Do not include this field for feeds such as `MP_VIRTUAL_PACK_BUNDLE`; it is not used and should be omitted from the request. Example: Shirts, Shoes."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ $schema?: string | null, type?: string | null, properties?: {} | null, title?: string | null, required?: string[] | null, additionalProperties?: boolean | null } | { schema?: { $schema?: string | null, type?: string | null, properties?: Record<string, {}> | null, title?: string | null, required?: string[] | null, additionalProperties?: boolean | null } | null, errors?: string[] | null }"
+      }
+    },
+    {
+      "path": "walmart.api.items.getTaxonomy",
+      "shortPath": "items.getTaxonomy",
+      "description": "Read the catalog taxonomy and available product types for the selected feed definition.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "version",
+            "optional": true,
+            "type": "string",
+            "description": "This is an enum value. If `ProductType` hierarchy data is needed, the `version` attribute should be included in the request. The currently supported value for this attribute is 5.0."
+          },
+          {
+            "key": "feedType",
+            "optional": true,
+            "type": "MP_ITEM | MP_MAINTENANCE | MP_WFS_ITEM | OMNI_WFS",
+            "description": "The type of feed specifies the nature of the update. Select an option from the drop-down list based on the type of update you need to perform. Example: MP_WFS_ITEM indicates the new WFS Item set up."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "itemTaxonomy",
+            "optional": true,
+            "type": "{ category?: string | null, description?: string | null, productTypeGroup?: { productTypeGroupName?: string | null, description?: string | null, productType?: { productTypeName?: string | null, description?: string | null }[] | null, department?: { departmentName?: string | null, departmentNumber?: string | null }[] | null }[] | null } | null",
+            "description": "This contains the Item Taxonomy."
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null",
+            "description": "The value SUCCESS is returned when the hierarchy data is retrieved successfully."
+          },
+          {
+            "key": "payload",
+            "optional": true,
+            "type": "{ category?: string | null, subcategory?: { subCategoryName?: string | null, subCategoryId?: string | null }[] | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "walmart.api.items.list",
+      "shortPath": "items.list",
+      "description": "List the seller catalog and filter items by SKU, GTIN, or listing status.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "nextCursor",
+            "optional": true,
+            "type": "string",
+            "description": "When more than 200 items are retrieved, use nextCursor for pagination. The cursor remains the same across all page requests and is valid for 2 minutes. If the cursor expires, the API returns a 400 Invalid Cursor error."
+          },
+          {
+            "key": "sku",
+            "optional": true,
+            "type": "string",
+            "description": "Stock Keeping Unit is an arbitrary alphanumeric unique ID specified by the seller. This is used to identify an item."
+          },
+          {
+            "key": "gtin",
+            "optional": true,
+            "type": "string",
+            "description": "Global Trade Item Number is a unique identifier for a product that is recognized internationally. This must be 14 digits."
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "string",
+            "description": "Zero-based index of the first entity to return (starting position of the page). Defaults to 0, must be ≤ 10,000. For large result sets, paginate using `nextCursor`."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "string",
+            "description": "The number of entities to be returned per request. Defaults to 20, cannot be more than 1000 entities per request."
+          },
+          {
+            "key": "lifecycleStatus",
+            "optional": true,
+            "type": "ACTIVE | ARCHIVED | RETIRED",
+            "description": "The status of an item in the overall lifecycle."
+          },
+          {
+            "key": "publishedStatus",
+            "optional": true,
+            "type": "PUBLISHED | UNPUBLISHED",
+            "description": "The status of an item in the submission process."
+          },
+          {
+            "key": "variantGroupId",
+            "optional": true,
+            "type": "string",
+            "description": "Filter items by variant group ID. Returns all items that share this `variantGroupId`."
+          },
+          {
+            "key": "condition",
+            "optional": true,
+            "type": "New | New without box | New without tags | Restored Premium | Restored | Remanufactured | Open Box | Pre-Owned: Like New | Pre-Owned: Good | Pre-Owned: Fair | New with defects",
+            "description": "The condition of a product."
+          },
+          {
+            "key": "availability",
+            "optional": true,
+            "type": "In_stock | Out_of_stock | Preorder",
+            "description": "The availability of a product."
+          },
+          {
+            "key": "showDuplicateItemInfo",
+            "optional": true,
+            "type": "true | false",
+            "description": "Indicates whether to include details of duplicate items in the response. Set this parameter to true if you want to receive information on duplicate items."
+          },
+          {
+            "key": "includeCustomerFavoritesStatus",
+            "optional": true,
+            "type": "true | false",
+            "description": "Set to `true` to include `isCustomerFavorite` item details in the response."
+          },
+          {
+            "key": "bundleType",
+            "optional": true,
+            "type": "VIRTUALPACK",
+            "description": "Filter items by bundle type. Use `VIRTUALPACK` to retrieve virtual pack bundle details. Combine with `gtin` to retrieve virtual packs for a specific component item, or omit a specific item identifier to retrieve items with virtual packs. Allowed values: VIRTUALPACK."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ItemResponse",
+            "optional": true,
+            "type": "{ mart?: string | null, sku?: string | null, condition?: string | null, availability?: string | null, wpid?: string | null, upc?: string | null, gtin?: string | null, productName?: string | null, shelf?: string | null, productType?: string | null, price?: { currency?: string | null, amount?: number | null } | null, publishedStatus?: string | null, additionalAttributes?: { nameValueAttribute?: { name?: string | null, type?: string | null, isVariant?: boolean | null, variantResourceType?: string | null, value?: { value?: string | null, group?: string | null, source?: string | null, rank?: number | null, isVariant?: boolean | null }[] | null }[] | null } | null, unpublishedReasons?: { reason?: string[] | null } | null, lifecycleStatus?: string | null, variantGroupId?: string | null | null, variantGroupInfo?: { isPrimary?: boolean | null, groupingAttributes?: { name?: string | null, value?: string | null } | null, primary?: boolean | null } | null | null, isCustomerFavorite?: boolean | null, isDuplicate?: boolean | null, duplicateItemInfo?: { status?: string | null, lastUpdatedDate?: string | null, identifiedDate?: string | null, destinationItem?: { mart?: string | null, wpid?: string | null, gtin?: string | null, upc?: string | null, itemId?: string | null, productName?: string | null, productType?: string | null } | null } | null, bundles?: { bundleType?: string | null, productName?: string | null, offerPublishStatus?: string | null, itemId?: string | null, sku?: string | null, mainImageUrl?: string | null, price?: { currency?: string | null, amount?: number | null } | null, quantity?: number | null, siteStartDate?: string | null, siteEndDate?: string | null }[] | null }[] | null",
+            "description": "Items included in the response list"
+          },
+          {
+            "key": "additionalAttributes",
+            "optional": true,
+            "type": "{ nameValueAttribute?: { name?: string | null, type?: string | null, isVariant?: boolean | null, variantResourceType?: string | null, value?: { value?: string | null, group?: string | null, source?: string | null, rank?: number | null, isVariant?: boolean | null }[] | null }[] | null } | null",
+            "description": "Bag of additional attributes"
+          },
+          {
+            "key": "totalItems",
+            "optional": true,
+            "type": "number | null",
+            "description": "Total items for the query"
+          },
+          {
+            "key": "nextCursor",
+            "optional": true,
+            "type": "string | null",
+            "description": "Used for pagination to fetch the next set of items"
+          }
+        ]
+      }
+    },
+    {
+      "path": "walmart.api.items.retire",
+      "shortPath": "items.retire",
+      "description": "Retire a Marketplace item by SKU, removing the offer from sale.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sku",
+            "optional": false,
+            "type": "string",
+            "description": "An arbitrary alphanumeric unique ID, specified by the seller, which identifies each item. Special characters in the sku needing encoding are: ':', '/', '?', '#', '[', ']', '@', '!', '$', '&', \"'\", '(', ')', '*', '+', ',', ';', '=', as well as '%' itself. Other characters don't need to be encoded."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sku",
+            "optional": true,
+            "type": "string | null",
+            "description": "An arbitrary alphanumeric unique ID, specified by the seller, which identifies each item."
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null",
+            "description": "Message confirming the deletion or retirement of an item from the Walmart Catalog"
+          }
+        ]
+      }
+    },
+    {
+      "path": "walmart.api.items.searchCatalog",
+      "shortPath": "items.searchCatalog",
+      "description": "Search the merchant catalog by keyword or structured catalog filters.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Indicates which page of results to return when retrieving paginated data. Use this parameter to navigate through multiple pages of results. The value should be a positive integer (for example, 1 for the first page, 2 for the second, and so on)."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Defines the maximum number of items to return per page when retrieving paginated data. Use this parameter to control the number of results included in a single page. The value should be a positive integer."
+          },
+          {
+            "key": "nextCursor",
+            "optional": true,
+            "type": "string",
+            "description": "Used for cursor-based pagination to fetch the next set of results. Pass the cursor value returned from the previous response to retrieve subsequent pages of data."
+          },
+          {
+            "key": "query",
+            "optional": true,
+            "type": "{ field?: productName | sku | gtin | wpid | upc | isbn | ean | itemId | condition, value?: string }"
+          },
+          {
+            "key": "filters",
+            "optional": true,
+            "type": "{ field?: num_reviews | customerRating | lifecycleStatus | publishedStatus | unpublishedReasons | inventoryStatus | price | fulfillmentType, op?: equals | between | greater_than | less_than, values?: string[] }[]"
+          },
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "{ field?: num_reviews | customerRating | lifecycleStatus | publishedStatus | unpublishedReasons | inventoryStatus, order?: ASC | DESC }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null",
+            "description": "Response Status"
+          },
+          {
+            "key": "payload",
+            "optional": true,
+            "type": "{ mart?: string | null, sku?: string | null, condition?: string | null, wpid?: string | null, upc?: string | null, isbn?: string | null, ean?: string | null, gtin?: string | null, itemId?: string | null, productName?: string | null, shelf?: string | null, productType?: string | null, price?: { unit?: string | null, amount?: number | null } | null, brand?: string | null, num_reviews?: string | null, customerRating?: string | null, manufacturer?: string | null, fulfillmentType?: string | null, publishedStatus?: { status?: string | null, reasons?: string[] | null } | null, inventoryStatus?: string | null, lifecycleStatus?: string | null, shop_ref?: string | null, shop_product_id?: string | null, shop_variant_id?: string | null, variantGroupId?: string | null, variantGroupInfo?: { isPrimary?: boolean | null, groupingAttributes?: { name?: string | null, value?: string | null } | null, primary?: boolean | null } | null }[] | null",
+            "description": "Items included in the response list"
+          },
+          {
+            "key": "totalItems",
+            "optional": true,
+            "type": "number | null",
+            "description": "Total items for the query"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number | null",
+            "description": "Number of items shown in this page"
+          },
+          {
+            "key": "nextCursor",
+            "optional": true,
+            "type": "string | null",
+            "description": "Used for pagination to fetch the next set of items"
+          },
+          {
+            "key": "statuss",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "walmart.api.items.searchWalmart",
+      "shortPath": "items.searchWalmart",
+      "description": "Look up matching items in the public Walmart catalog using supported search terms.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "query",
+            "optional": true,
+            "type": "string",
+            "description": "Keyword search text to find items in the Walmart catalog by descriptive terms (e.g., \"books\", \"fitbit\"). Supported when `responseFormat=DEFAULT` or when `responseFormat` is omitted."
+          },
+          {
+            "key": "upc",
+            "optional": true,
+            "type": "string",
+            "description": "Specifies a search by the 12-digit Universal Product Code (UPC)."
+          },
+          {
+            "key": "gtin",
+            "optional": true,
+            "type": "string",
+            "description": "Specifies a search by the 14-digit Global Trade Item Number (GTIN)."
+          },
+          {
+            "key": "ean",
+            "optional": true,
+            "type": "string",
+            "description": "Specifies the European Article Number (EAN) associated with the item."
+          },
+          {
+            "key": "isbn",
+            "optional": true,
+            "type": "string",
+            "description": "Specifies the International Standard Book Number (ISBN) associated with the item."
+          },
+          {
+            "key": "asin",
+            "optional": true,
+            "type": "string",
+            "description": "Specifies a search by the Amazon Standard Identification Number (ASIN). Only supported when `responseFormat=SPEC`."
+          },
+          {
+            "key": "responseFormat",
+            "optional": true,
+            "type": "SPEC | DEFAULT",
+            "description": "Specifies the response format. Accepted values: `DEFAULT` (standard search results) or `SPEC` (spec-compliant payload for item setup workflows). Defaults to `DEFAULT` when omitted."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ items?: { itemId?: string | null, condition?: string | null, isMarketPlaceItem?: boolean | null, images?: { url?: string | null }[] | null, customerRating?: string | null, price?: { amount?: string | null, currency?: string | null } | null, description?: string | null, title?: string | null, brand?: string | null, productType?: string | null, properties?: { variantItemsNum?: string | null, numReviews?: string | null, categories?: string[] | null, variants?: { variantMeta?: { name?: string | null }[] | null, variantData?: { productImageUrl?: string | null, itemId?: string | null, isAvailable?: string | null, title?: string | null, variantValues?: { name?: string | null, value?: string | null }[] | null }[] | null } | null, nextDayEligible?: boolean | null } | null }[] | null, relatedQueries?: { suggested?: string | null, suggestedUrl?: string | null }[] | null } | { items?: { feedType?: string | null, version?: string | null, productType?: string | null, itemSpecPayload?: { MPItemFeedHeader?: { version?: string | null, locale?: string | null, businessUnit?: string | null, sellingChannel?: string | null, subset?: string | null } | null, MPItem?: {}[] | null } | null }[] | null }"
+      }
+    },
+    {
+      "path": "walmart.api.orders.acknowledge",
+      "shortPath": "orders.acknowledge",
+      "description": "Acknowledge receipt of a released purchase order so it can be fulfilled.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "purchaseOrderId",
+            "optional": false,
+            "type": "string",
+            "description": "Unique Walmart `purchaseOrderId` that identifies the purchase order."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "order",
+            "optional": true,
+            "type": "{ purchaseOrderId?: string | null, customerOrderId?: string | null, customerEmailId?: string | null, orderType?: string | null, originalCustomerOrderID?: string | null, orderDate?: number | null, buyerId?: string | null, mart?: string | null, isGuest?: boolean | null, shippingInfo?: { phone?: string | null, estimatedDeliveryDate?: number | null, estimatedShipDate?: number | null, methodCode?: string | null, postalAddress?: { name?: string | null, address1?: string | null, address2?: string | null, city?: string | null, state?: string | null, postalCode?: string | null, country?: string | null, addressType?: string | null } | null, carrierMethodName?: string | null } | null, orderLines?: { orderLine?: { lineNumber?: string | null, item?: { productName?: string | null, sku?: string | null, condition?: string | null, imageUrl?: string | null, weight?: { value?: string | null, unit?: string | null } | null } | null, charges?: { charge?: { chargeType?: string | null, chargeName?: string | null, chargeAmount?: { currency?: string | null, amount?: number | null } | null, tax?: { taxName?: string | null, taxAmount?: { currency?: string | null, amount?: number | null } | null } | null, taxAndOtherFees?: { taxName?: string | null, taxAmount?: { currency?: string | null, amount?: number | null } | null } | null }[] | null } | null, orderLineQuantity?: { unitOfMeasurement?: string | null, amount?: string | null } | null, statusDate?: number | null, orderLineStatuses?: { orderLineStatus?: { status?: string | null, statusQuantity?: { unitOfMeasurement?: string | null, amount?: string | null } | null, cancellationReason?: string | null, trackingInfo?: { shipDateTime?: number | null, carrierName?: { otherCarrier?: string | null, carrier?: string | null } | null, methodCode?: string | null, trackingNumber?: string | null, trackingURL?: string | null } | null, returnCenterAddress?: { name?: string | null, address1?: string | null, address2?: string | null, city?: string | null, state?: string | null, postalCode?: string | null, country?: string | null, dayPhone?: string | null, emailId?: string | null } | null }[] | null } | null, returnOrderId?: string | null, refund?: { refundId?: string | null, refundComments?: string | null, refundCharges?: { refundCharge?: { refundReason?: string | null, charge?: { chargeType?: string | null, chargeName?: string | null, chargeAmount?: { currency?: string | null, amount?: number | null } | null, tax?: { taxName?: string | null, taxAmount?: { currency?: string | null, amount?: number | null } | null } | null, taxAndOtherFees?: { taxName?: string | null, taxAmount?: { currency?: string | null, amount?: number | null } | null } | null } | null }[] | null } | null } | null, originalCarrierMethod?: string | null, referenceLineId?: string | null, fulfillment?: { fulfillmentOption?: string | null, shipMethod?: string | null, storeId?: string | null, pickUpDateTime?: number | null, pickUpBy?: string | null, shippingProgramType?: string | null } | null, serialNumbers?: string[] | null, intentToCancel?: string | null, configId?: string | null, sellerOrderId?: string | null, miscAttributes?: { miscAttribute?: ({ name?: string | null, details?: { detail?: { key?: string | null, value?: string | null }[] | null } | null } | { name?: string | null, details?: { detail?: { key?: string | null, value?: string | null }[] | null } | null } | { name?: string | null, details?: { detail?: { key?: string | null, value?: string | null }[] | null } | null })[] | null } | null }[] | null } | null, paymentTypes?: string[] | null, orderSummary?: { totalAmount?: { currencyAmount?: number | null, currencyUnit?: string | null } | null, orderSubTotals?: { subTotalType?: string | null, totalAmount?: { currencyAmount?: number | null, currencyUnit?: string | null } | null }[] | null } | null, pickupPersons?: { name?: { completeName?: string | null, firstName?: string | null, middleName?: string | null, lastName?: string | null, generalSuffix?: string | null, maturitySuffix?: string | null, titleOfRespect?: string | null, empty?: boolean | null } | null, phone?: { id?: string | null, areaCode?: string | null, extension?: string | null, completeNumber?: string | null, type?: string | null, subscriberNumber?: string | null, countryCode?: string | null, phoneValidity?: { validationType?: string | null, validationStatus?: string | null, validatedDate?: string | null, validatedBy?: string | null } | null } | null }[] | null, shipNode?: { type?: string | null, name?: string | null, id?: string | null } | null } | null",
+            "description": "Information about the purchase order"
+          }
+        ]
+      }
+    },
+    {
+      "path": "walmart.api.orders.cancelLines",
+      "shortPath": "orders.cancelLines",
+      "description": "Cancel selected order lines with cancellation reasons and quantities.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "purchaseOrderId",
+            "optional": false,
+            "type": "string",
+            "description": "Unique Walmart `purchaseOrderId` that identifies the purchase order."
+          },
+          {
+            "key": "orderCancellation",
+            "optional": false,
+            "type": "{ orderLines: { orderLine: { lineNumber: string, orderLineStatuses: { orderLineStatus: { status: Created | Acknowledged | Shipped | Delivered | Cancelled | Refund, cancellationReason: CUSTOMER_REQUESTED_SELLER_TO_CANCEL | SELLER_CANCEL_PRICING_ERROR | SELLER_CANCEL_OUT_OF_STOCK | SELLER_CANCEL_FRAUD_STOP_SHIPMENT | SELLER_CANCEL_ADDRESS_NOT_SERVICEABLE, statusQuantity: { unitOfMeasurement: EACH | EA, amount: string } }[] } }[] } }",
+            "description": "Container for cancellation details on a purchase order, including which lines to cancel and their new statuses."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "order",
+            "optional": true,
+            "type": "{ purchaseOrderId?: string | null, customerOrderId?: string | null, customerEmailId?: string | null, orderType?: string | null, originalCustomerOrderID?: string | null, orderDate?: number | null, buyerId?: string | null, mart?: string | null, isGuest?: boolean | null, shippingInfo?: { phone?: string | null, estimatedDeliveryDate?: number | null, estimatedShipDate?: number | null, methodCode?: string | null, postalAddress?: { name?: string | null, address1?: string | null, address2?: string | null, city?: string | null, state?: string | null, postalCode?: string | null, country?: string | null, addressType?: string | null } | null, carrierMethodName?: string | null } | null, orderLines?: { orderLine?: { lineNumber?: string | null, item?: { productName?: string | null, sku?: string | null, condition?: string | null, imageUrl?: string | null, weight?: { value?: string | null, unit?: string | null } | null } | null, charges?: { charge?: { chargeType?: string | null, chargeName?: string | null, chargeAmount?: { currency?: string | null, amount?: number | null } | null, tax?: { taxName?: string | null, taxAmount?: { currency?: string | null, amount?: number | null } | null } | null, taxAndOtherFees?: { taxName?: string | null, taxAmount?: { currency?: string | null, amount?: number | null } | null } | null }[] | null } | null, orderLineQuantity?: { unitOfMeasurement?: string | null, amount?: string | null } | null, statusDate?: number | null, orderLineStatuses?: { orderLineStatus?: { status?: string | null, statusQuantity?: { unitOfMeasurement?: string | null, amount?: string | null } | null, cancellationReason?: string | null, trackingInfo?: { shipDateTime?: number | null, carrierName?: { otherCarrier?: string | null, carrier?: string | null } | null, methodCode?: string | null, trackingNumber?: string | null, trackingURL?: string | null } | null, returnCenterAddress?: { name?: string | null, address1?: string | null, address2?: string | null, city?: string | null, state?: string | null, postalCode?: string | null, country?: string | null, dayPhone?: string | null, emailId?: string | null } | null }[] | null } | null, returnOrderId?: string | null, refund?: { refundId?: string | null, refundComments?: string | null, refundCharges?: { refundCharge?: { refundReason?: string | null, charge?: { chargeType?: string | null, chargeName?: string | null, chargeAmount?: { currency?: string | null, amount?: number | null } | null, tax?: { taxName?: string | null, taxAmount?: { currency?: string | null, amount?: number | null } | null } | null, taxAndOtherFees?: { taxName?: string | null, taxAmount?: { currency?: string | null, amount?: number | null } | null } | null } | null }[] | null } | null } | null, originalCarrierMethod?: string | null, referenceLineId?: string | null, fulfillment?: { fulfillmentOption?: string | null, shipMethod?: string | null, storeId?: string | null, pickUpDateTime?: number | null, pickUpBy?: string | null, shippingProgramType?: string | null } | null, serialNumbers?: string[] | null, intentToCancel?: string | null, configId?: string | null, sellerOrderId?: string | null, miscAttributes?: { miscAttribute?: ({ name?: string | null, details?: { detail?: { key?: string | null, value?: string | null }[] | null } | null } | { name?: string | null, details?: { detail?: { key?: string | null, value?: string | null }[] | null } | null } | { name?: string | null, details?: { detail?: { key?: string | null, value?: string | null }[] | null } | null })[] | null } | null }[] | null } | null, paymentTypes?: string[] | null, orderSummary?: { totalAmount?: { currencyAmount?: number | null, currencyUnit?: string | null } | null, orderSubTotals?: { subTotalType?: string | null, totalAmount?: { currencyAmount?: number | null, currencyUnit?: string | null } | null }[] | null } | null, pickupPersons?: { name?: { completeName?: string | null, firstName?: string | null, middleName?: string | null, lastName?: string | null, generalSuffix?: string | null, maturitySuffix?: string | null, titleOfRespect?: string | null, empty?: boolean | null } | null, phone?: { id?: string | null, areaCode?: string | null, extension?: string | null, completeNumber?: string | null, type?: string | null, subscriberNumber?: string | null, countryCode?: string | null, phoneValidity?: { validationType?: string | null, validationStatus?: string | null, validatedDate?: string | null, validatedBy?: string | null } | null } | null }[] | null, shipNode?: { type?: string | null, name?: string | null, id?: string | null } | null } | null",
+            "description": "Information about the purchase order"
+          }
+        ]
+      }
+    },
+    {
+      "path": "walmart.api.orders.get",
+      "shortPath": "orders.get",
+      "description": "Get a purchase order and its line items using the Walmart purchase order ID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "purchaseOrderId",
+            "optional": false,
+            "type": "string",
+            "description": "Unique Walmart `purchaseOrderId` that identifies the purchase order."
+          },
+          {
+            "key": "productInfo",
+            "optional": true,
+            "type": "string",
+            "description": "Include product image URL and weight in the response when `true`. Valid values are `true` or `false`."
+          },
+          {
+            "key": "replacementInfo",
+            "optional": true,
+            "type": "string",
+            "description": "Include replacement order attributes (`originalCustomerOrderID`, `orderType`) in the response when `true`. Valid values are `true` or `false`."
+          },
+          {
+            "key": "incentiveInfo",
+            "optional": true,
+            "type": "string",
+            "description": "Include incentive attributes (`incentiveType`, `originalPrice`, `walmartFundedIncentive`, `originalReferralFee`, `reducedReferralFeeDiscount`) in the response when `true`. Valid values are `true` or `false`."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "purchaseOrderId",
+            "optional": true,
+            "type": "string | null",
+            "description": "A unique ID associated with the seller's purchase order"
+          },
+          {
+            "key": "customerOrderId",
+            "optional": true,
+            "type": "string | null",
+            "description": "A unique ID associated with the sales order for specified customer"
+          },
+          {
+            "key": "customerEmailId",
+            "optional": true,
+            "type": "string | null",
+            "description": "The email address of the customer for the sales order"
+          },
+          {
+            "key": "orderDate",
+            "optional": true,
+            "type": "string | null",
+            "description": "The date the customer submitted the sales order, in ISO 8601 format. Example: '2025-06-15T06:00:00Z'"
+          },
+          {
+            "key": "buyerId",
+            "optional": true,
+            "type": "string | null",
+            "description": "Unique ID associated with the specified buyer"
+          },
+          {
+            "key": "mart",
+            "optional": true,
+            "type": "string | null",
+            "description": "Mart information"
+          },
+          {
+            "key": "isGuest",
+            "optional": true,
+            "type": "boolean | null",
+            "description": "Indicates a guest customer"
+          },
+          {
+            "key": "orderType",
+            "optional": true,
+            "type": "string | null",
+            "description": "Specifies if the order is a regular order, replacement order or preorder. Possible values are `REGULAR` , `REPLACEMENT` or `PREORDER`"
+          },
+          {
+            "key": "shippingInfo",
+            "optional": true,
+            "type": "{ phone?: string | null, estimatedDeliveryDate?: number | null, estimatedShipDate?: number | null, methodCode?: string | null, postalAddress?: { name?: string | null, address1?: string | null, address2?: string | null, city?: string | null, state?: string | null, postalCode?: string | null, country?: string | null, addressType?: string | null } | null, carrierMethodName?: string | null } | null",
+            "description": "The shipping information provided by the customer to the seller"
+          },
+          {
+            "key": "orderLines",
+            "optional": true,
+            "type": "{ orderLine?: { lineNumber?: string | null, item?: { productName?: string | null, sku?: string | null, condition?: string | null, imageUrl?: string | null, weight?: { value?: string | null, unit?: string | null } | null } | null, incentive?: { type?: string | null, originalPrice?: { currency?: string | null, amount?: number | null } | null, walmartFundedIncentive?: { currency?: string | null, amount?: number | null } | null, originalReferralFee?: { percentageApplied?: number | null } | null, reducedReferralFeeDiscount?: { percentageApplied?: number | null } | null } | null, charges?: { charge?: { chargeType?: string | null, chargeName?: string | null, chargeAmount?: { currency?: string | null, amount?: number | null } | null, tax?: { taxName?: string | null, taxAmount?: { currency?: string | null, amount?: number | null } | null } | null, taxAndOtherFees?: { taxName?: string | null, taxAmount?: { currency?: string | null, amount?: number | null } | null } | null }[] | null } | null, orderLineQuantity?: { unitOfMeasurement?: string | null, amount?: string | null } | null, statusDate?: number | null, orderLineStatuses?: { orderLineStatus?: { status?: string | null, statusQuantity?: { unitOfMeasurement?: string | null, amount?: string | null } | null, cancellationReason?: string | null, trackingInfo?: { shipDateTime?: number | null, carrierName?: { otherCarrier?: string | null, carrier?: string | null } | null, methodCode?: string | null, carrierMethodCode?: number | null, trackingNumber?: string | null, trackingURL?: string | null } | null, returnCenterAddress?: { name?: string | null, address1?: string | null, address2?: string | null, city?: string | null, state?: string | null, postalCode?: string | null, country?: string | null, dayPhone?: string | null, emailId?: string | null } | null, trackingPackages?: { trackingPackage?: { asn?: { packageASN?: string | null, palletASN?: string | null } | null, shipDateTime?: number | null, carrierName?: { otherCarrier?: string | null, carrier?: string | null } | null, methodCode?: string | null, carrierMethodCode?: number | null, trackingNumber?: string | null, trackingURL?: string | null }[] | null } | null }[] | null } | null, returnOrderId?: string | null, refund?: { refundId?: string | null, refundComments?: string | null, refundCharges?: { refundCharge?: { refundReason?: string | null, charge?: { chargeType?: string | null, chargeName?: string | null, chargeAmount?: { currency?: string | null, amount?: number | null } | null, tax?: { taxName?: string | null, taxAmount?: { currency?: string | null, amount?: number | null } | null } | null, taxAndOtherFees?: { taxName?: string | null, taxAmount?: { currency?: string | null, amount?: number | null } | null } | null } | null }[] | null } | null } | null, originalCarrierMethod?: string | null, referenceLineId?: string | null, fulfillment?: { fulfillmentOption?: string | null, shipMethod?: string | null, storeId?: string | null, pickUpDateTime?: number | null, pickUpBy?: string | null, shippingProgramType?: string | null } | null, serialNumbers?: string[] | null, intentToCancel?: string | null, configId?: string | null, sellerOrderId?: string | null, miscAttributes?: { miscAttribute?: ({ name?: string | null, details?: { detail?: { key?: string | null, value?: string | null }[] | null } | null } | { name?: string | null, details?: { detail?: { key?: string | null, value?: string | null }[] | null } | null } | { name?: string | null, details?: { detail?: { key?: string | null, value?: string | null }[] | null } | null })[] | null } | null }[] | null } | null",
+            "description": "A list of order lines in the order"
+          },
+          {
+            "key": "paymentTypes",
+            "optional": true,
+            "type": "string[] | null",
+            "description": "Payment types"
+          },
+          {
+            "key": "orderSummary",
+            "optional": true,
+            "type": "{ totalAmount?: { currencyAmount?: number | null, currencyUnit?: string | null } | null, orderSubTotals?: { subTotalType?: string | null, totalAmount?: { currencyAmount?: number | null, currencyUnit?: string | null } | null }[] | null } | null",
+            "description": "Order summary"
+          },
+          {
+            "key": "pickupPersons",
+            "optional": true,
+            "type": "{ name?: { completeName?: string | null, firstName?: string | null, middleName?: string | null, lastName?: string | null, generalSuffix?: string | null, maturitySuffix?: string | null, titleOfRespect?: string | null, empty?: boolean | null } | null, phone?: { id?: string | null, areaCode?: string | null, extension?: string | null, completeNumber?: string | null, type?: string | null, subscriberNumber?: string | null, countryCode?: string | null, phoneValidity?: { validationType?: string | null, validationStatus?: string | null, validatedDate?: string | null, validatedBy?: string | null } | null } | null }[] | null",
+            "description": "List of pickup persons"
+          },
+          {
+            "key": "shipNode",
+            "optional": true,
+            "type": "{ type?: string | null, name?: string | null, id?: string | null } | null",
+            "description": "Specifies the type of `shipNode`"
+          }
+        ]
+      }
+    },
+    {
+      "path": "walmart.api.orders.list",
+      "shortPath": "orders.list",
+      "description": "List seller orders with date and status filters. Preserve the opaque nextCursor from the order-list metadata.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sku",
+            "optional": true,
+            "type": "string",
+            "description": "Seller provided product identifier used to filter orders by stock keeping unit."
+          },
+          {
+            "key": "customerOrderId",
+            "optional": true,
+            "type": "string",
+            "description": "Unique identifier assigned by the customer to place the order."
+          },
+          {
+            "key": "purchaseOrderId",
+            "optional": true,
+            "type": "string",
+            "description": "Unique identifier of the Walmart purchase order. A single customer order can map to multiple purchase orders."
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string",
+            "description": "Status of purchase order line. Valid statuses are: `Created`, `Acknowledged`, `Shipped`, `Delivered` and `Cancelled`."
+          },
+          {
+            "key": "createdStartDate",
+            "optional": true,
+            "type": "string",
+            "description": "Fetches all purchase orders that were created after this date. Default is current date - 7 days. Use either UTC or ISO 8601 formats. Date example: '2020-03-16'(yyyy-MM-dd). Date with Timestamp example: '2020-03-16T10:30:15Z'(yyyy-MM-dd'T'HH:mm:ssZ)."
+          },
+          {
+            "key": "createdEndDate",
+            "optional": true,
+            "type": "string",
+            "description": "Fetches all purchase orders that were created before this date. Default is current date. Use either UTC or ISO 8601 formats. Date example: '2020-03-16'(yyyy-MM-dd). Date with Timestamp example: '2020-03-16T10:30:15Z'(yyyy-MM-dd'T'HH:mm:ssZ)."
+          },
+          {
+            "key": "fromExpectedShipDate",
+            "optional": true,
+            "type": "string",
+            "description": "Fetches all purchase orders that have order lines with an expected ship date after this date. Use either UTC or ISO 8601 formats. Date example: '2020-03-16'(yyyy-MM-dd). Date with Timestamp example: '2020-03-16T10:30:15Z'(yyyy-MM-dd'T'HH:mm:ssZ)"
+          },
+          {
+            "key": "toExpectedShipDate",
+            "optional": true,
+            "type": "string",
+            "description": "Fetches all purchase orders that have order lines with an expected ship date before this date. Use either UTC or ISO 8601 formats. Date example: '2020-03-16'(yyyy-MM-dd). Date with Timestamp example: '2020-03-16T10:30:15Z'(yyyy-MM-dd'T'HH:mm:ssZ)"
+          },
+          {
+            "key": "lastModifiedStartDate",
+            "optional": true,
+            "type": "string",
+            "description": "Fetches all purchase orders that were modified after this date. Use either UTC or ISO 8601 formats. Date example: '2020-03-16'(yyyy-MM-dd). Date with Timestamp example: '2020-03-16T10:30:15Z'(yyyy-MM-dd'T'HH:mm:ssZ)."
+          },
+          {
+            "key": "lastModifiedEndDate",
+            "optional": true,
+            "type": "string",
+            "description": "Fetches all purchase orders that were modified before this date. Use either UTC or ISO 8601 formats. Date example: '2020-03-16'(yyyy-MM-dd). Date with Timestamp example: '2020-03-16T10:30:15Z'(yyyy-MM-dd'T'HH:mm:ssZ)."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "string",
+            "description": "Maximum number of orders to return per response. Must not exceed 200."
+          },
+          {
+            "key": "productInfo",
+            "optional": true,
+            "type": "string",
+            "description": "Include product image URL and weight in the response when `true`. Valid values are `true` or `false`."
+          },
+          {
+            "key": "shipNodeType",
+            "optional": true,
+            "type": "string",
+            "description": "Filter by fulfillment node type. Valid values are `SellerFulfilled`, `WFSFulfilled`, and `3PLFulfilled`. Default is `SellerFulfilled`."
+          },
+          {
+            "key": "shippingProgramType",
+            "optional": true,
+            "type": "string",
+            "description": "Filter by shipping program. Valid values are `TWO_DAY` or `ONE_DAY`."
+          },
+          {
+            "key": "replacementInfo",
+            "optional": true,
+            "type": "string",
+            "description": "Include replacement order attributes (`originalCustomerOrderID`, `orderType`) in the response when `true`. Valid values are `true` or `false`."
+          },
+          {
+            "key": "orderType",
+            "optional": true,
+            "type": "string",
+            "description": "Filter by order type. Valid values are `REGULAR`, `REPLACEMENT`, `PREORDER`. Replacement orders appear only if `replacementInfo` is `true`."
+          },
+          {
+            "key": "incentiveInfo",
+            "optional": true,
+            "type": "string",
+            "description": "Include incentive attributes (`incentiveType`, `originalPrice`, `walmartFundedIncentive`, `originalReferralFee`, `reducedReferralFeeDiscount`) in the response when `true`. Valid values are `true` or `false`."
+          },
+          {
+            "key": "nextCursor",
+            "optional": true,
+            "type": "string",
+            "description": "The opaque next cursor from the previous page."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "list",
+            "optional": true,
+            "type": "{ errors?: { code?: string | null, field?: string | null, description?: string | null, info?: string | null, severity?: string | null, category?: string | null, causes?: { code?: string | null, field?: string | null, type?: string | null, description?: string | null }[] | null, errorIdentifiers?: Record<string, {}> | null, component?: string | null, type?: string | null, serviceName?: string | null, gatewayErrorCategory?: string | null }[] | null, meta?: { totalCount?: number | null, limit?: number | null, nextCursor?: string | null } | null, elements?: { order?: { purchaseOrderId?: string | null, customerOrderId?: string | null, customerEmailId?: string | null, orderType?: string | null, originalCustomerOrderID?: string | null, orderDate?: number | null, buyerId?: string | null, mart?: string | null, isGuest?: boolean | null, shippingInfo?: { phone?: string | null, estimatedDeliveryDate?: number | null, estimatedShipDate?: number | null, methodCode?: string | null, postalAddress?: { name?: string | null, address1?: string | null, address2?: string | null, city?: string | null, state?: string | null, postalCode?: string | null, country?: string | null, addressType?: string | null } | null, carrierMethodName?: string | null } | null, orderLines?: { orderLine?: { lineNumber?: string | null, item?: { productName?: string | null, sku?: string | null, condition?: string | null, imageUrl?: string | null, weight?: { value?: string | null, unit?: string | null } | null } | null, incentive?: { type?: string | null, originalPrice?: { currency?: string | null, amount?: number | null } | null, walmartFundedIncentive?: { currency?: string | null, amount?: number | null } | null, originalReferralFee?: { percentageApplied?: number | null } | null, reducedReferralFeeDiscount?: { percentageApplied?: number | null } | null } | null, charges?: { charge?: { chargeType?: string | null, chargeName?: string | null, chargeAmount?: { currency?: string | null, amount?: number | null } | null, tax?: { taxName?: string | null, taxAmount?: { currency?: string | null, amount?: number | null } | null } | null, taxAndOtherFees?: { taxName?: string | null, taxAmount?: { currency?: string | null, amount?: number | null } | null } | null }[] | null } | null, orderLineQuantity?: { unitOfMeasurement?: string | null, amount?: string | null } | null, statusDate?: number | null, orderLineStatuses?: { orderLineStatus?: { status?: string | null, statusQuantity?: { unitOfMeasurement?: string | null, amount?: string | null } | null, cancellationReason?: string | null, trackingInfo?: { shipDateTime?: number | null, carrierName?: { otherCarrier?: string | null, carrier?: string | null } | null, methodCode?: string | null, trackingNumber?: string | null, trackingURL?: string | null, carrierMethodCode?: number | null } | null, returnCenterAddress?: { name?: string | null, address1?: string | null, address2?: string | null, city?: string | null, state?: string | null, postalCode?: string | null, country?: string | null, dayPhone?: string | null, emailId?: string | null } | null, trackingPackages?: { trackingPackage?: { asn?: { packageASN?: string | null, palletASN?: string | null } | null, shipDateTime?: number | null, carrierName?: { otherCarrier?: string | null, carrier?: string | null } | null, methodCode?: string | null, carrierMethodCode?: number | null, trackingNumber?: string | null, trackingURL?: string | null }[] | null } | null }[] | null } | null, returnOrderId?: string | null, refund?: { refundId?: string | null, refundComments?: string | null, refundCharges?: { refundCharge?: { refundReason?: string | null, charge?: { chargeType?: string | null, chargeName?: string | null, chargeAmount?: { currency?: string | null, amount?: number | null } | null, tax?: { taxName?: string | null, taxAmount?: { currency?: string | null, amount?: number | null } | null } | null, taxAndOtherFees?: { taxName?: string | null, taxAmount?: { currency?: string | null, amount?: number | null } | null } | null } | null }[] | null } | null } | null, originalCarrierMethod?: string | null, referenceLineId?: string | null, fulfillment?: { fulfillmentOption?: string | null, shipMethod?: string | null, storeId?: string | null, pickUpDateTime?: number | null, pickUpBy?: string | null, shippingProgramType?: string | null } | null, serialNumbers?: string[] | null, intentToCancel?: string | null, configId?: string | null, sellerOrderId?: string | null, miscAttributes?: { miscAttribute?: ({ name?: string | null, details?: { detail?: { key?: string | null, value?: string | null }[] | null } | null } | { name?: string | null, details?: { detail?: { key?: string | null, value?: string | null }[] | null } | null } | { name?: string | null, details?: { detail?: { key?: string | null, value?: string | null }[] | null } | null })[] | null } | null }[] | null } | null, paymentTypes?: string[] | null, orderSummary?: { totalAmount?: { currencyAmount?: number | null, currencyUnit?: string | null } | null, orderSubTotals?: { subTotalType?: string | null, totalAmount?: { currencyAmount?: number | null, currencyUnit?: string | null } | null }[] | null } | null, pickupPersons?: { name?: { completeName?: string | null, firstName?: string | null, middleName?: string | null, lastName?: string | null, generalSuffix?: string | null, maturitySuffix?: string | null, titleOfRespect?: string | null, empty?: boolean | null } | null, phone?: { id?: string | null, areaCode?: string | null, extension?: string | null, completeNumber?: string | null, type?: string | null, subscriberNumber?: string | null, countryCode?: string | null, phoneValidity?: { validationType?: string | null, validationStatus?: string | null, validatedDate?: string | null, validatedBy?: string | null } | null } | null }[] | null, shipNode?: { type?: string | null, name?: string | null, id?: string | null } | null }[] | null } | null } | null",
+            "description": "List of purchase orders in created state"
+          }
+        ]
+      }
+    },
+    {
+      "path": "walmart.api.orders.listReleased",
+      "shortPath": "orders.listReleased",
+      "description": "List new orders in Released status ready for seller fulfillment.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "createdStartDate",
+            "optional": true,
+            "type": "string",
+            "description": "Fetches all purchase orders that were created after this date. Default is current date - 7 days. Use either UTC or ISO 8601 formats. Date example: '2020-03-16'(yyyy-MM-dd). Date with Timestamp example: '2020-03-16T10:30:15Z'(yyyy-MM-dd'T'HH:mm:ssZ)."
+          },
+          {
+            "key": "createdEndDate",
+            "optional": true,
+            "type": "string",
+            "description": "Fetches all purchase orders that were created before this date. Default is current date. Use either UTC or ISO 8601 formats. Date example: '2020-03-16'(yyyy-MM-dd). Date with Timestamp example: '2020-03-16T10:30:15Z'(yyyy-MM-dd'T'HH:mm:ssZ)."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "string",
+            "description": "Maximum number of orders to return per response. Must not exceed 200."
+          },
+          {
+            "key": "productInfo",
+            "optional": true,
+            "type": "string",
+            "description": "Include product image URL and weight in the response when `true`. Valid values are `true` or `false`."
+          },
+          {
+            "key": "shipNodeType",
+            "optional": true,
+            "type": "string",
+            "description": "Filter by fulfillment node type. Valid values are `SellerFulfilled`, `WFSFulfilled`, and `3PLFulfilled`. Default is `SellerFulfilled`."
+          },
+          {
+            "key": "sku",
+            "optional": true,
+            "type": "string",
+            "description": "Seller provided product identifier used to filter orders by stock keeping unit."
+          },
+          {
+            "key": "customerOrderId",
+            "optional": true,
+            "type": "string",
+            "description": "Unique identifier assigned by the customer to place the order."
+          },
+          {
+            "key": "purchaseOrderId",
+            "optional": true,
+            "type": "string",
+            "description": "Unique identifier of the Walmart purchase order. A single customer order can map to multiple purchase orders."
+          },
+          {
+            "key": "fromExpectedShipDate",
+            "optional": true,
+            "type": "string",
+            "description": "Fetches all purchase orders that have order lines with an expected ship date after this date. Use either UTC or ISO 8601 formats. Date example: '2020-03-16'(yyyy-MM-dd). Date with Timestamp example: '2020-03-16T10:30:15Z'(yyyy-MM-dd'T'HH:mm:ssZ)"
+          },
+          {
+            "key": "toExpectedShipDate",
+            "optional": true,
+            "type": "string",
+            "description": "Fetches all purchase orders that have order lines with an expected ship date before this date. Use either UTC or ISO 8601 formats. Date example: '2020-03-16'(yyyy-MM-dd). Date with Timestamp example: '2020-03-16T10:30:15Z'(yyyy-MM-dd'T'HH:mm:ssZ)"
+          },
+          {
+            "key": "shippingProgramType",
+            "optional": true,
+            "type": "string",
+            "description": "Filter by shipping program. Valid values are `TWO_DAY` or `ONE_DAY`."
+          },
+          {
+            "key": "replacementInfo",
+            "optional": true,
+            "type": "string",
+            "description": "Include replacement order attributes (`originalCustomerOrderID`, `orderType`) in the response when `true`. Valid values are `true` or `false`."
+          },
+          {
+            "key": "orderType",
+            "optional": true,
+            "type": "string",
+            "description": "Filter by order type. Valid values are `REGULAR`, `REPLACEMENT`, `PREORDER`. Replacement orders appear only if `replacementInfo` is `true`."
+          },
+          {
+            "key": "incentiveInfo",
+            "optional": true,
+            "type": "string",
+            "description": "Include incentive attributes (`incentiveType`, `originalPrice`, `walmartFundedIncentive`, `originalReferralFee`, `reducedReferralFeeDiscount`) in the response when `true`. Valid values are `true` or `false`."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "list",
+            "optional": true,
+            "type": "{ errors?: { code?: string | null, field?: string | null, description?: string | null, info?: string | null, severity?: string | null, category?: string | null, causes?: { code?: string | null, field?: string | null, type?: string | null, description?: string | null }[] | null, errorIdentifiers?: Record<string, {}> | null, component?: string | null, type?: string | null, serviceName?: string | null, gatewayErrorCategory?: string | null }[] | null, meta?: { totalCount?: number | null, limit?: number | null, nextCursor?: string | null } | null, elements?: { order?: { purchaseOrderId?: string | null, customerOrderId?: string | null, customerEmailId?: string | null, orderType?: string | null, originalCustomerOrderID?: string | null, orderDate?: number | null, buyerId?: string | null, mart?: string | null, isGuest?: boolean | null, shippingInfo?: { phone?: string | null, estimatedDeliveryDate?: number | null, estimatedShipDate?: number | null, methodCode?: string | null, postalAddress?: { name?: string | null, address1?: string | null, address2?: string | null, city?: string | null, state?: string | null, postalCode?: string | null, country?: string | null, addressType?: string | null } | null, carrierMethodName?: string | null } | null, orderLines?: { orderLine?: { lineNumber?: string | null, item?: { productName?: string | null, sku?: string | null, condition?: string | null, imageUrl?: string | null, weight?: { value?: string | null, unit?: string | null } | null } | null, incentive?: { type?: string | null, originalPrice?: { currency?: string | null, amount?: number | null } | null, walmartFundedIncentive?: { currency?: string | null, amount?: number | null } | null, originalReferralFee?: { percentageApplied?: number | null } | null, reducedReferralFeeDiscount?: { percentageApplied?: number | null } | null } | null, charges?: { charge?: { chargeType?: string | null, chargeName?: string | null, chargeAmount?: { currency?: string | null, amount?: number | null } | null, tax?: { taxName?: string | null, taxAmount?: { currency?: string | null, amount?: number | null } | null } | null, taxAndOtherFees?: { taxName?: string | null, taxAmount?: { currency?: string | null, amount?: number | null } | null } | null }[] | null } | null, orderLineQuantity?: { unitOfMeasurement?: string | null, amount?: string | null } | null, statusDate?: number | null, orderLineStatuses?: { orderLineStatus?: { status?: string | null, statusQuantity?: { unitOfMeasurement?: string | null, amount?: string | null } | null, cancellationReason?: string | null, trackingInfo?: { shipDateTime?: number | null, carrierName?: { otherCarrier?: string | null, carrier?: string | null } | null, methodCode?: string | null, carrierMethodCode?: number | null, trackingNumber?: string | null, trackingURL?: string | null } | null, returnCenterAddress?: { name?: string | null, address1?: string | null, address2?: string | null, city?: string | null, state?: string | null, postalCode?: string | null, country?: string | null, dayPhone?: string | null, emailId?: string | null } | null, trackingPackages?: { trackingPackage?: { asn?: { packageASN?: string | null, palletASN?: string | null } | null, shipDateTime?: number | null, carrierName?: { otherCarrier?: string | null, carrier?: string | null } | null, methodCode?: string | null, carrierMethodCode?: number | null, trackingNumber?: string | null, trackingURL?: string | null }[] | null } | null }[] | null } | null, returnOrderId?: string | null, refund?: { refundId?: string | null, refundComments?: string | null, refundCharges?: { refundCharge?: { refundReason?: string | null, charge?: { chargeType?: string | null, chargeName?: string | null, chargeAmount?: { currency?: string | null, amount?: number | null } | null, tax?: { taxName?: string | null, taxAmount?: { currency?: string | null, amount?: number | null } | null } | null, taxAndOtherFees?: { taxName?: string | null, taxAmount?: { currency?: string | null, amount?: number | null } | null } | null } | null }[] | null } | null } | null, originalCarrierMethod?: string | null, referenceLineId?: string | null, fulfillment?: { fulfillmentOption?: string | null, shipMethod?: string | null, storeId?: string | null, pickUpDateTime?: number | null, pickUpBy?: string | null, shippingProgramType?: string | null } | null, serialNumbers?: string[] | null, intentToCancel?: string | null, configId?: string | null, sellerOrderId?: string | null, miscAttributes?: { miscAttribute?: ({ name?: string | null, details?: { detail?: { key?: string | null, value?: string | null }[] | null } | null } | { name?: string | null, details?: { detail?: { key?: string | null, value?: string | null }[] | null } | null } | { name?: string | null, details?: { detail?: { key?: string | null, value?: string | null }[] | null } | null })[] | null } | null }[] | null } | null, paymentTypes?: string[] | null, orderSummary?: { totalAmount?: { currencyAmount?: number | null, currencyUnit?: string | null } | null, orderSubTotals?: { subTotalType?: string | null, totalAmount?: { currencyAmount?: number | null, currencyUnit?: string | null } | null }[] | null } | null, pickupPersons?: { name?: { completeName?: string | null, firstName?: string | null, middleName?: string | null, lastName?: string | null, generalSuffix?: string | null, maturitySuffix?: string | null, titleOfRespect?: string | null, empty?: boolean | null } | null, phone?: { id?: string | null, areaCode?: string | null, extension?: string | null, completeNumber?: string | null, type?: string | null, subscriberNumber?: string | null, countryCode?: string | null, phoneValidity?: { validationType?: string | null, validationStatus?: string | null, validatedDate?: string | null, validatedBy?: string | null } | null } | null }[] | null, shipNode?: { type?: string | null, name?: string | null, id?: string | null } | null }[] | null } | null } | null",
+            "description": "List of purchase orders in created state"
+          }
+        ]
+      }
+    },
+    {
+      "path": "walmart.api.orders.refundLines",
+      "shortPath": "orders.refundLines",
+      "description": "Issue refunds for selected order lines and charges. This moves money to the customer.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "purchaseOrderId",
+            "optional": false,
+            "type": "string",
+            "description": "Unique Walmart `purchaseOrderId` that identifies the purchase order."
+          },
+          {
+            "key": "orderRefund",
+            "optional": false,
+            "type": "{ orderLines: { orderLine: { lineNumber: string, isFullRefund?: boolean, quantity?: number, refunds: { refund: ({ refundId?: string, refundComments?: string, refundCharges: { refundCharge?: ({ refundReason: BillingError | TaxExemptCustomer | ItemNotAsAdvertised | IncorrectItemReceived | CancelledYetShipped | ItemNotReceivedByCustomer | IncorrectShippingPrice | DamagedItem | DefectiveItem | CustomerChangedMind | CustomerReceivedItemLate | Missing Parts / Instructions | Finance -> Goodwill | Finance -> Rollback | Buyer canceled | Customer returned item | General adjustment | Merchandise not received | Quality -> Missing Parts / Instructions | Shipping & Delivery -> Damaged | Shipping & Delivery -> Shipping Price Discrepancy | Others, charge: { chargeType: string, chargeName: string, chargeAmount: { currency: AED | AFN | ALL | AMD | ANG | AOA | ARS | AUD | AWG | AZN | BAM | BBD | BDT | BGN | BHD | BIF | BMD | BND | BOB | BRL | BSD | BTN | BWP | BYR | BZD | CAD | CDF | CHF | CLP | CNY | COP | CRC | CUP | CVE | CZK | DJF | DKK | DOP | DZD | EGP | ERN | ETB | EUR | FJD | FKP | GBP | GEL | GHS | GIP | GMD | GNF | GTQ | GYD | HKD | HNL | HRK | HTG | HUF | IDR | ILS | INR | IQD | IRR | ISK | JMD | JOD | JPY | KES | KGS | KHR | KMF | KPW | KRW | KWD | KYD | KZT | LAK | LBP | LKR | LRD | LSL | LTL | LVL | LYD | MAD | MDL | MGA | MKD | MMK | MNT | MOP | MRO | MUR | MVR | MWK | MXN | MYR | MZN | NAD | NGN | NIO | NOK | NPR | NZD | OMR | PAB | PEN | PGK | PHP | PKR | PLN | PYG | QAR | RON | RSD | RUB | RUR | RWF | SAR | SBD | SCR | SDG | SEK | SGD | SHP | SLL | SOS | SRD | STD | SYP | SZL | THB | TJS | TMT | TND | TOP | TRY | TTD | TWD | TZS | UAH | UGX | USD | UYU | UZS | VEF | VND | VUV | WST | XAF | XAG | XAU | XBA | XBB | XBC | XBD | XCD | XDR | XFU | XOF | XPD | XPF | XPT | XTS | XXX | YER | ZAR | ZMK | ZWL, amount: number }, tax?: { taxName: string, taxAmount: { currency: AED | AFN | ALL | AMD | ANG | AOA | ARS | AUD | AWG | AZN | BAM | BBD | BDT | BGN | BHD | BIF | BMD | BND | BOB | BRL | BSD | BTN | BWP | BYR | BZD | CAD | CDF | CHF | CLP | CNY | COP | CRC | CUP | CVE | CZK | DJF | DKK | DOP | DZD | EGP | ERN | ETB | EUR | FJD | FKP | GBP | GEL | GHS | GIP | GMD | GNF | GTQ | GYD | HKD | HNL | HRK | HTG | HUF | IDR | ILS | INR | IQD | IRR | ISK | JMD | JOD | JPY | KES | KGS | KHR | KMF | KPW | KRW | KWD | KYD | KZT | LAK | LBP | LKR | LRD | LSL | LTL | LVL | LYD | MAD | MDL | MGA | MKD | MMK | MNT | MOP | MRO | MUR | MVR | MWK | MXN | MYR | MZN | NAD | NGN | NIO | NOK | NPR | NZD | OMR | PAB | PEN | PGK | PHP | PKR | PLN | PYG | QAR | RON | RSD | RUB | RUR | RWF | SAR | SBD | SCR | SDG | SEK | SGD | SHP | SLL | SOS | SRD | STD | SYP | SZL | THB | TJS | TMT | TND | TOP | TRY | TTD | TWD | TZS | UAH | UGX | USD | UYU | UZS | VEF | VND | VUV | WST | XAF | XAG | XAU | XBA | XBB | XBC | XBD | XCD | XDR | XFU | XOF | XPD | XPF | XPT | XTS | XXX | YER | ZAR | ZMK | ZWL, amount: number } }, taxAndOtherFees?: { taxName: string, taxAmount: { currency: AED | AFN | ALL | AMD | ANG | AOA | ARS | AUD | AWG | AZN | BAM | BBD | BDT | BGN | BHD | BIF | BMD | BND | BOB | BRL | BSD | BTN | BWP | BYR | BZD | CAD | CDF | CHF | CLP | CNY | COP | CRC | CUP | CVE | CZK | DJF | DKK | DOP | DZD | EGP | ERN | ETB | EUR | FJD | FKP | GBP | GEL | GHS | GIP | GMD | GNF | GTQ | GYD | HKD | HNL | HRK | HTG | HUF | IDR | ILS | INR | IQD | IRR | ISK | JMD | JOD | JPY | KES | KGS | KHR | KMF | KPW | KRW | KWD | KYD | KZT | LAK | LBP | LKR | LRD | LSL | LTL | LVL | LYD | MAD | MDL | MGA | MKD | MMK | MNT | MOP | MRO | MUR | MVR | MWK | MXN | MYR | MZN | NAD | NGN | NIO | NOK | NPR | NZD | OMR | PAB | PEN | PGK | PHP | PKR | PLN | PYG | QAR | RON | RSD | RUB | RUR | RWF | SAR | SBD | SCR | SDG | SEK | SGD | SHP | SLL | SOS | SRD | STD | SYP | SZL | THB | TJS | TMT | TND | TOP | TRY | TTD | TWD | TZS | UAH | UGX | USD | UYU | UZS | VEF | VND | VUV | WST | XAF | XAG | XAU | XBA | XBB | XBC | XBD | XCD | XDR | XFU | XOF | XPD | XPF | XPT | XTS | XXX | YER | ZAR | ZMK | ZWL, amount: number } } } })[] } })[] } }[] } }",
+            "description": "Object defining refund instructions for a purchase order, including the PO identifier and detailed refund specifications for each order line."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "order",
+            "optional": true,
+            "type": "{ purchaseOrderId?: string | null, customerOrderId?: string | null, customerEmailId?: string | null, orderType?: string | null, originalCustomerOrderID?: string | null, orderDate?: number | null, buyerId?: string | null, mart?: string | null, isGuest?: boolean | null, shippingInfo?: { phone?: string | null, estimatedDeliveryDate?: number | null, estimatedShipDate?: number | null, methodCode?: string | null, postalAddress?: { name?: string | null, address1?: string | null, address2?: string | null, city?: string | null, state?: string | null, postalCode?: string | null, country?: string | null, addressType?: string | null } | null, carrierMethodName?: string | null } | null, orderLines?: { orderLine?: { lineNumber?: string | null, item?: { productName?: string | null, sku?: string | null, condition?: string | null, imageUrl?: string | null, weight?: { value?: string | null, unit?: string | null } | null } | null, charges?: { charge?: { chargeType?: string | null, chargeName?: string | null, chargeAmount?: { currency?: string | null, amount?: number | null } | null, tax?: { taxName?: string | null, taxAmount?: { currency?: string | null, amount?: number | null } | null } | null, taxAndOtherFees?: { taxName?: string | null, taxAmount?: { currency?: string | null, amount?: number | null } | null } | null }[] | null } | null, orderLineQuantity?: { unitOfMeasurement?: string | null, amount?: string | null } | null, statusDate?: number | null, orderLineStatuses?: { orderLineStatus?: { status?: string | null, statusQuantity?: { unitOfMeasurement?: string | null, amount?: string | null } | null, cancellationReason?: string | null, trackingInfo?: { shipDateTime?: number | null, carrierName?: { otherCarrier?: string | null, carrier?: string | null } | null, methodCode?: string | null, trackingNumber?: string | null, trackingURL?: string | null } | null, returnCenterAddress?: { name?: string | null, address1?: string | null, address2?: string | null, city?: string | null, state?: string | null, postalCode?: string | null, country?: string | null, dayPhone?: string | null, emailId?: string | null } | null }[] | null } | null, returnOrderId?: string | null, refund?: { refundId?: string | null, refundComments?: string | null, refundCharges?: { refundCharge?: { refundReason?: string | null, charge?: { chargeType?: string | null, chargeName?: string | null, chargeAmount?: { currency?: string | null, amount?: number | null } | null, tax?: { taxName?: string | null, taxAmount?: { currency?: string | null, amount?: number | null } | null } | null, taxAndOtherFees?: { taxName?: string | null, taxAmount?: { currency?: string | null, amount?: number | null } | null } | null } | null }[] | null } | null } | null, originalCarrierMethod?: string | null, referenceLineId?: string | null, fulfillment?: { fulfillmentOption?: string | null, shipMethod?: string | null, storeId?: string | null, pickUpDateTime?: number | null, pickUpBy?: string | null, shippingProgramType?: string | null } | null, serialNumbers?: string[] | null, intentToCancel?: string | null, configId?: string | null, sellerOrderId?: string | null, miscAttributes?: { miscAttribute?: ({ name?: string | null, details?: { detail?: { key?: string | null, value?: string | null }[] | null } | null } | { name?: string | null, details?: { detail?: { key?: string | null, value?: string | null }[] | null } | null } | { name?: string | null, details?: { detail?: { key?: string | null, value?: string | null }[] | null } | null })[] | null } | null }[] | null } | null, paymentTypes?: string[] | null, orderSummary?: { totalAmount?: { currencyAmount?: number | null, currencyUnit?: string | null } | null, orderSubTotals?: { subTotalType?: string | null, totalAmount?: { currencyAmount?: number | null, currencyUnit?: string | null } | null }[] | null } | null, pickupPersons?: { name?: { completeName?: string | null, firstName?: string | null, middleName?: string | null, lastName?: string | null, generalSuffix?: string | null, maturitySuffix?: string | null, titleOfRespect?: string | null, empty?: boolean | null } | null, phone?: { id?: string | null, areaCode?: string | null, extension?: string | null, completeNumber?: string | null, type?: string | null, subscriberNumber?: string | null, countryCode?: string | null, phoneValidity?: { validationType?: string | null, validationStatus?: string | null, validatedDate?: string | null, validatedBy?: string | null } | null } | null }[] | null, shipNode?: { type?: string | null, name?: string | null, id?: string | null } | null } | null",
+            "description": "Information about the purchase order"
+          }
+        ]
+      }
+    },
+    {
+      "path": "walmart.api.orders.shipLines",
+      "shortPath": "orders.shipLines",
+      "description": "Mark selected order lines shipped and record the carrier and tracking details.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "purchaseOrderId",
+            "optional": false,
+            "type": "string",
+            "description": "Unique Walmart `purchaseOrderId` that identifies the purchase order."
+          },
+          {
+            "key": "orderShipment",
+            "optional": false,
+            "type": "{ processMode?: string, orderLines: { orderLine: { lineNumber: string, intentToCancelOverride?: boolean, sellerOrderId: string, orderLineStatuses: { orderLineStatus: { status: Created | Acknowledged | Shipped | Delivered | Cancelled | Refund, asn?: { packageASN: string, palletASN?: string }, statusQuantity: { unitOfMeasurement: EACH | EA, amount: string }, trackingInfo?: { shipDateTime: number, carrierName: { otherCarrier?: string, carrier?: UPS | USPS | FedEx | Airborne | OnTrac | DHL Ecommerce - US | DHL | LS | UDS | UPSMI | FDX | PILOT | ESTES | SAIA | FDS Express | Seko Worldwide | HIT Delivery | FEDEXSP | RL Carriers | Metropolitan Warehouse & Delivery | China Post | YunExpress | Yellow Freight Sys | AIT Worldwide Logistics | Chukou1 | Sendle | Landmark Global | Sunyou | Yanwen | 4PX | GLS | OSM Worldwide | FIRST MILE | AM Trucking | CEVA | India Post | SF Express | CNE | TForce Freight | AxleHire | LSO | Royal Mail | ABF Freight System | WanB | Roadrunner Freight | Meyer Distribution | AAA Cooper | Canada Post | Southeastern Freight Lines | Japan Post | Correos de Mexico | XPO Logistics | JD Logistics | YDH | JCEX | Flyt | Deutsche Post | Better Trucks | Asendia | SFC | UBI | ePost Global | YF Logistics | RXO | Estes Express | Shypmax | WIN.IT America | PITT OHIO | PostNord Sweden | Equick | Whistl | Tusou | Shiprocket | USPS First Class Mail | DTDC | PTS | ShipGlobal | Western Post | Aramex | Xindus | Spreetail | P2PG | UniUni | GOFO | SwiftX | Exelot | DoorDash | SpeedX }, methodCode: Standard | Express | OneDay | Freight | WhiteGlove | Value, trackingNumber: string, trackingURL?: string }, returnCenterAddress?: { name?: string, address1: string, address2?: string, city: string, state: string, postalCode: string, country: string, dayPhone?: string, emailId?: string }, currentTrackingInfo?: { trackingNumber?: string }, trackingPackages?: { trackingPackage: { packageInfo: { shipDateTime: number, asn?: { packageASN: string, palletASN?: string }, methodCode?: Standard | Express | OneDay | Freight | WhiteGlove | Value, carrierName: { otherCarrier?: string, carrier?: UPS | USPS | FedEx | Airborne | OnTrac | DHL Ecommerce - US | DHL | LS | UDS | UPSMI | FDX | PILOT | ESTES | SAIA | FDS Express | Seko Worldwide | HIT Delivery | FEDEXSP | RL Carriers | Metropolitan Warehouse & Delivery | China Post | YunExpress | Yellow Freight Sys | AIT Worldwide Logistics | Chukou1 | Sendle | Landmark Global | Sunyou | Yanwen | 4PX | GLS | OSM Worldwide | FIRST MILE | AM Trucking | CEVA | India Post | SF Express | CNE | TForce Freight | AxleHire | LSO | Royal Mail | ABF Freight System | WanB | Roadrunner Freight | Meyer Distribution | AAA Cooper | Canada Post | Southeastern Freight Lines | Japan Post | Correos de Mexico | XPO Logistics | JD Logistics | YDH | JCEX | Flyt | Deutsche Post | Better Trucks | Asendia | SFC | UBI | ePost Global | YF Logistics | RXO | Estes Express | Shypmax | WIN.IT America | PITT OHIO | PostNord Sweden | Equick | Whistl | Tusou | Shiprocket | USPS First Class Mail | DTDC | PTS | ShipGlobal | Western Post | Aramex | Xindus | Spreetail | P2PG | UniUni | GOFO | SwiftX | Exelot | DoorDash | SpeedX }, trackingNumber: string, trackingURL?: string }, currentPackageInfo?: { trackingNumber?: string } }[] } }[] }, sellerOrderNo?: string }[] } }",
+            "description": "Information about a shipment, including the shipped order lines, carrier, and tracking details."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "order",
+            "optional": true,
+            "type": "{ purchaseOrderId?: string | null, customerOrderId?: string | null, customerEmailId?: string | null, orderType?: string | null, originalCustomerOrderID?: string | null, orderDate?: number | null, buyerId?: string | null, mart?: string | null, isGuest?: boolean | null, shippingInfo?: { phone?: string | null, estimatedDeliveryDate?: number | null, estimatedShipDate?: number | null, methodCode?: string | null, postalAddress?: { name?: string | null, address1?: string | null, address2?: string | null, city?: string | null, state?: string | null, postalCode?: string | null, country?: string | null, addressType?: string | null } | null, carrierMethodName?: string | null } | null, orderLines?: { orderLine?: { lineNumber?: string | null, item?: { productName?: string | null, sku?: string | null, condition?: string | null, imageUrl?: string | null, weight?: { value?: string | null, unit?: string | null } | null } | null, charges?: { charge?: { chargeType?: string | null, chargeName?: string | null, chargeAmount?: { currency?: string | null, amount?: number | null } | null, tax?: { taxName?: string | null, taxAmount?: { currency?: string | null, amount?: number | null } | null } | null, taxAndOtherFees?: { taxName?: string | null, taxAmount?: { currency?: string | null, amount?: number | null } | null } | null }[] | null } | null, orderLineQuantity?: { unitOfMeasurement?: string | null, amount?: string | null } | null, statusDate?: number | null, orderLineStatuses?: { orderLineStatus?: { status?: string | null, statusQuantity?: { unitOfMeasurement?: string | null, amount?: string | null } | null, cancellationReason?: string | null, trackingInfo?: { shipDateTime?: number | null, carrierName?: { otherCarrier?: string | null, carrier?: string | null } | null, methodCode?: string | null, trackingNumber?: string | null, trackingURL?: string | null } | null, returnCenterAddress?: { name?: string | null, address1?: string | null, address2?: string | null, city?: string | null, state?: string | null, postalCode?: string | null, country?: string | null, dayPhone?: string | null, emailId?: string | null } | null }[] | null } | null, returnOrderId?: string | null, refund?: { refundId?: string | null, refundComments?: string | null, refundCharges?: { refundCharge?: { refundReason?: string | null, charge?: { chargeType?: string | null, chargeName?: string | null, chargeAmount?: { currency?: string | null, amount?: number | null } | null, tax?: { taxName?: string | null, taxAmount?: { currency?: string | null, amount?: number | null } | null } | null, taxAndOtherFees?: { taxName?: string | null, taxAmount?: { currency?: string | null, amount?: number | null } | null } | null } | null }[] | null } | null } | null, originalCarrierMethod?: string | null, referenceLineId?: string | null, fulfillment?: { fulfillmentOption?: string | null, shipMethod?: string | null, storeId?: string | null, pickUpDateTime?: number | null, pickUpBy?: string | null, shippingProgramType?: string | null } | null, serialNumbers?: string[] | null, intentToCancel?: string | null, configId?: string | null, sellerOrderId?: string | null, miscAttributes?: { miscAttribute?: ({ name?: string | null, details?: { detail?: { key?: string | null, value?: string | null }[] | null } | null } | { name?: string | null, details?: { detail?: { key?: string | null, value?: string | null }[] | null } | null } | { name?: string | null, details?: { detail?: { key?: string | null, value?: string | null }[] | null } | null })[] | null } | null }[] | null } | null, paymentTypes?: string[] | null, orderSummary?: { totalAmount?: { currencyAmount?: number | null, currencyUnit?: string | null } | null, orderSubTotals?: { subTotalType?: string | null, totalAmount?: { currencyAmount?: number | null, currencyUnit?: string | null } | null }[] | null } | null, pickupPersons?: { name?: { completeName?: string | null, firstName?: string | null, middleName?: string | null, lastName?: string | null, generalSuffix?: string | null, maturitySuffix?: string | null, titleOfRespect?: string | null, empty?: boolean | null } | null, phone?: { id?: string | null, areaCode?: string | null, extension?: string | null, completeNumber?: string | null, type?: string | null, subscriberNumber?: string | null, countryCode?: string | null, phoneValidity?: { validationType?: string | null, validationStatus?: string | null, validatedDate?: string | null, validatedBy?: string | null } | null } | null }[] | null, shipNode?: { type?: string | null, name?: string | null, id?: string | null } | null } | null",
+            "description": "Information about the purchase order"
+          }
+        ]
+      }
+    },
+    {
+      "path": "walmart.api.prices.getInsights",
+      "shortPath": "prices.getInsights",
+      "description": "Retrieve Walmart pricing recommendations and seller offer insights using the supplied filters.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "filter",
+            "optional": true,
+            "type": "{ name: buyBoxWinRate | priceCompetitiveness | gmvL30D | traffic | itemPublishStatus | isInDemand, operator: BETWEEN | IN, value: number[] | string[] }[]"
+          },
+          {
+            "key": "searchCriteria",
+            "optional": true,
+            "type": "{ searchField?: SKU, searchValue?: string[] }"
+          },
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "{ sortField?: PRICE_COMPETITIVE_SCORE | GMVL30D | PAGE_VIEWS | BUY_BOX_WIN_RATE | REFERENCE_PRICE | IS_IN_DEMAND | TRAFFIC, sortOrder?: ASC | DESC }"
+          },
+          {
+            "key": "pageNumber",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "pageContext",
+            "optional": true,
+            "type": "{ pageNo?: number | null, currentPageCount?: number | null, totalCount?: number | null, totalPages?: number | null } | null"
+          },
+          {
+            "key": "pricingInsightsResponseList",
+            "optional": true,
+            "type": "{ itemName?: string | null, sku?: string | null, currentPrice?: number | null | null, buyBoxBasePrice?: number | null | null, buyBoxTotalPrice?: number | null | null, buyBoxWinRate?: string | null, competitorPrice?: number | null | null, comparisonPrice?: number | null | null, fulfillment?: string | null | null, inventoryCount?: number | null | null, repricerStrategyType?: string | null | null, repricerStrategyName?: string | null | null, repricerStatus?: string | null | null, repricerMinPrice?: number | null | null, repricerMaxPrice?: number | null | null, priceCompetitiveScore?: number | null, promoStatus?: string | null | null, potentialGmvLift?: number | null | null, gmv30?: number | null, inDemand?: boolean | null, priceDifferential?: string | null | null, traffic?: string | null | null, priceCompetitive?: boolean | null, reducedReferralStatus?: string | null | null, walmartFundedStatus?: string | null | null, suggestedPrice?: number | null | null, suggestedPriceDriver?: string | null | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "walmart.api.prices.update",
+      "shortPath": "prices.update",
+      "description": "Replace the Marketplace price on the offer for the selected SKU.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "offerId",
+            "optional": true,
+            "type": "string",
+            "description": "Applicable only for promotions. Identifies the promotional offer being applied."
+          },
+          {
+            "key": "sku",
+            "optional": false,
+            "type": "string",
+            "description": "The seller-defined unique SKU identifying the item whose price is being updated."
+          },
+          {
+            "key": "replaceAll",
+            "optional": true,
+            "type": "true | false",
+            "description": "Applicable only for promotions. Indicates whether to replace all existing promotions."
+          },
+          {
+            "key": "pricing",
+            "optional": false,
+            "type": "{ effectiveDate?: string, expirationDate?: string, promoId?: string, processMode?: UPSERT | DELETE, currentPriceType: BASE | REDUCED | CLEARANCE, currentPrice: { currency?: USD | CAD, amount?: number }, comparisonPriceType?: BASE, comparisonPrice?: { currency?: USD | CAD, amount?: number }, priceDisplayCodes?: CART | CHECKOUT }[]",
+            "description": "List of pricing entries."
+          },
+          {
+            "key": "definitions",
+            "optional": true,
+            "type": "{}"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "errors",
+            "optional": true,
+            "type": "{ code?: string | null, field?: string | null, description?: string | null, info?: string | null, severity?: string | null, category?: string | null, causes?: { code?: string | null, field?: string | null, type?: string | null, description?: string | null }[] | null, errorIdentifiers?: Record<string, {}> | null, component?: string | null, type?: string | null, serviceName?: string | null, gatewayErrorCategory?: string | null }[] | null"
+          },
+          {
+            "key": "statusCode",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "mart",
+            "optional": true,
+            "type": "string | null",
+            "description": "Marketplace name. Example: Walmart-US"
+          },
+          {
+            "key": "sku",
+            "optional": true,
+            "type": "string | null",
+            "description": "An arbitrary alphanumeric unique ID, specified by the seller, which identifies each item."
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null",
+            "description": "A message of acknowledgement for a price update"
+          }
+        ]
+      }
+    },
+    {
+      "path": "walmart.api.reports.download",
+      "shortPath": "reports.download",
+      "description": "Fetch the generated report bytes using the provider’s temporary download URL.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "requestId",
+            "optional": false,
+            "type": "string",
+            "description": "System-generated ID that uniquely identifies the report request."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contentBase64",
+            "optional": true,
+            "type": "string",
+            "description": "The file, base64-encoded. Missing when the file came back as text or contentOmitted is set."
+          },
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string",
+            "description": "The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8."
+          },
+          {
+            "key": "contentType",
+            "optional": false,
+            "type": "string",
+            "description": "Media type of the file, for example application/pdf."
+          },
+          {
+            "key": "byteLength",
+            "optional": false,
+            "type": "number",
+            "description": "Size of the file in bytes."
+          },
+          {
+            "key": "filename",
+            "optional": true,
+            "type": "string",
+            "description": "The file name, when known."
+          },
+          {
+            "key": "contentOmitted",
+            "optional": true,
+            "type": "not_requested | over_limit",
+            "description": "Set when the content was left out: the caller did not ask for it, or the file was over the limit."
+          },
+          {
+            "key": "fileId",
+            "optional": true,
+            "type": "string",
+            "description": "Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text."
+          }
+        ]
+      }
+    },
+    {
+      "path": "walmart.api.reports.get",
+      "shortPath": "reports.get",
+      "description": "Check a report generation request using the provider-issued request ID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "requestId",
+            "optional": false,
+            "type": "string",
+            "description": "System-generated ID that uniquely identifies the report request."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "requestId",
+            "optional": true,
+            "type": "string | null",
+            "description": "System-generated ID that uniquely identifies the report request."
+          },
+          {
+            "key": "requestStatus",
+            "optional": true,
+            "type": "string | null",
+            "description": "Filters report requests by status. Valid values are `RECEIVED`, `INPROGRESS`, `READY`, or `ERROR`."
+          },
+          {
+            "key": "requestSubmissionDate",
+            "optional": true,
+            "type": "string | null",
+            "description": "Date and time on which the report request is submitted."
+          },
+          {
+            "key": "reportType",
+            "optional": true,
+            "type": "string | null",
+            "description": "Specifies the report type to return. For example, use `ITEM` to retrieve Item reports."
+          },
+          {
+            "key": "reportVersion",
+            "optional": true,
+            "type": "string | null",
+            "description": "Version of report for which the request is created. Example, v1."
+          },
+          {
+            "key": "payload",
+            "optional": true,
+            "type": "{ rowFilters?: ({ values?: string[] | null, columnName?: string | null, type?: string | null } | { from?: string | null, to?: string | null, rowFilterType?: string | null, columnName?: string | null } | { values?: string[] | null, columnName?: string | null, type?: string | null })[] | null, excludeColumns?: string[] | null, dataStartTime?: string | null, dataEndTime?: string | null } | null",
+            "description": "Request Payload"
+          },
+          {
+            "key": "reportGenerationDate",
+            "optional": true,
+            "type": "string | null",
+            "description": "Date and time on which the report is generated. Attribute is available only if report is generated."
+          }
+        ]
+      }
+    },
+    {
+      "path": "walmart.api.reports.list",
+      "shortPath": "reports.list",
+      "description": "List report requests for the selected report type and optional status and submission time filters.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "reportType",
+            "optional": false,
+            "type": "ITEM | INVENTORY | CANCELLATION | DELIVERY_DEFECT | ITEM_PERFORMANCE | PROMO | RETURN_OVERRIDES | WALMART_FUNDED_OPTED_OUT_REPORT | RRF_ELIGIBLE_ENROLLED_REPORT | INCENTIVES_ELIGIBLE_ENROLLED_REPORT | SHIPPING_CONFIGURATION | SHIPPING_PROGRAM | BUYBOX | PRICING_INSIGHTS_ISSUES | PRICING_INSIGHTS_STALE_INVENTORY | PRICING_INSIGHTS_IMPROVE_BUYBOX_WINS | PRICING_INSIGHTS_IMPROVE_PCS | PRICING_INSIGHTS_REPRICER_OPPORTUNITIES | PRICING_INSIGHTS_UPDATE_REPRICER_PRICE | PRICING_INSIGHTS_REDUCED_REFERRAL_FEE_OPPORTUNITIES | ASSORTMENT_RECOMMENDATIONS | LAGTIME | SEARCH_INSIGHTS_PERF_REPORT | SEARCH_INSIGHTS_SQR_REPORT | INVENTORY_RECOMMENDATIONS | SEM_PERFORMANCE | SEM_SEARCH_TERMS | INVENTORY_RECON | SETTLEMENT | WFS_ORDERS | WFS_CUSTOMER_RETURNS | CONTENT_QUALITY | LISTING_QUALITY | WFS_STORAGE_FEE | WFS_INVENTORY_HEALTH | WFS_INVENTORY_LOG",
+            "description": "Specifies the report type to return. For example, use `ITEM` to retrieve Item reports."
+          },
+          {
+            "key": "reportVersion",
+            "optional": true,
+            "type": "string",
+            "description": "Specifies the version of the report. For example, `v1`."
+          },
+          {
+            "key": "requestStatus",
+            "optional": true,
+            "type": "RECEIVED | INPROGRESS | READY | ERROR",
+            "description": "Filters report requests by status. Valid values are `RECEIVED`, `INPROGRESS`, `READY`, or `ERROR`."
+          },
+          {
+            "key": "src",
+            "optional": true,
+            "type": "SC | API | Scheduler",
+            "description": "Filters report requests by their creation source. Valid values are `SC` (Seller Center), `API`, or `Scheduler`."
+          },
+          {
+            "key": "requestSubmissionStartDate",
+            "optional": true,
+            "type": "string",
+            "description": "Returns report requests submitted on or after this timestamp. Use ISO 8601 format (`YYYY-MM-DDTHH:mm:ssZ`)."
+          },
+          {
+            "key": "requestSubmissionEndDate",
+            "optional": true,
+            "type": "string",
+            "description": "Returns report requests submitted on or before this timestamp. Use ISO 8601 format (`YYYY-MM-DDTHH:mm:ssZ`)."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number | null",
+            "description": "Current page"
+          },
+          {
+            "key": "totalCount",
+            "optional": true,
+            "type": "number | null",
+            "description": "Number of records fetched."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number | null",
+            "description": "Number of records to be returned. Default is 10."
+          },
+          {
+            "key": "nextCursor",
+            "optional": true,
+            "type": "string | null",
+            "description": "Used for pagination when more than specified limit (or default 10) records are found. Use this param for next API call. Just have to use this value as query param. Need to pass only the cursor value and not the initial API call query params. For e.g. if ['nextCursor'='reportType=ITEM&requestStatus=ERROR&requestSubmissionStartDate=2021-08-20T10:52:59Z&requestSubmissionEndDate=2021-09-14T10:52:59Z&page=2&limit=1'] then subsequent call to will be [marketplace.walmartapis.com/v3/reports/reportRequests?reportType=ITEM&requestStatus=ERROR&requestSubmissionStartDate=2021-08-20T10:52:59Z&requestSubmissionEndDate=2021-09-14T10:52:59Z&page=2&limit=1]. Just have to use nextCursor value instead of query params"
+          },
+          {
+            "key": "requests",
+            "optional": true,
+            "type": "{ requestId?: string | null, requestStatus?: string | null, src?: string | null, requestSubmissionDate?: string | null, reportType?: string | null, reportVersion?: string | null, payload?: { rowFilters?: ({ values?: string[] | null, columnName?: string | null, type?: string | null } | { from?: string | null, to?: string | null, rowFilterType?: string | null, columnName?: string | null } | { values?: string[] | null, columnName?: string | null, type?: string | null })[] | null, excludeColumns?: string[] | null, dataStartTime?: string | null, dataEndTime?: string | null } | null, reportGenerationDate?: string | null }[] | null",
+            "description": "List of requests"
+          }
+        ]
+      }
+    },
+    {
+      "path": "walmart.api.reports.request",
+      "shortPath": "reports.request",
+      "description": "Queue a report of the requested type and keep the returned request ID for polling.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "reportType",
+            "optional": false,
+            "type": "ITEM | INVENTORY | CANCELLATION | DELIVERY_DEFECT | ITEM_PERFORMANCE | PROMO | RETURN_OVERRIDES | WALMART_FUNDED_OPTED_OUT_REPORT | RRF_ELIGIBLE_ENROLLED_REPORT | INCENTIVES_ELIGIBLE_ENROLLED_REPORT | SHIPPING_CONFIGURATION | SHIPPING_PROGRAM | BUYBOX | PRICING_INSIGHTS_ISSUES | PRICING_INSIGHTS_STALE_INVENTORY | PRICING_INSIGHTS_IMPROVE_BUYBOX_WINS | PRICING_INSIGHTS_IMPROVE_PCS | PRICING_INSIGHTS_REPRICER_OPPORTUNITIES | PRICING_INSIGHTS_UPDATE_REPRICER_PRICE | PRICING_INSIGHTS_REDUCED_REFERRAL_FEE_OPPORTUNITIES | ASSORTMENT_RECOMMENDATIONS | LAGTIME | API_traffic_report | SEARCH_INSIGHTS_PERF_REPORT | SEARCH_INSIGHTS_SQR_REPORT | INVENTORY_RECOMMENDATIONS | SEM_PERFORMANCE | SEM_SEARCH_TERMS | INVENTORY_RECON | SETTLEMENT | WFS_ORDERS | WFS_CUSTOMER_RETURNS | CONTENT_QUALITY | LISTING_QUALITY | WFS_STORAGE_FEE | WFS_INVENTORY_HEALTH | WFS_INVENTORY_LOG",
+            "description": "Specifies the report type. For example, use `ITEM` for item reports."
+          },
+          {
+            "key": "reportVersion",
+            "optional": false,
+            "type": "string",
+            "description": "Specifies the version of the report. For `ITEM`, supported values are `v1` through `v6`. For `ITEM_PERFORMANCE`, supported values are `v1` through `v3`. For all other `reportType` values, only `v1` is supported."
+          },
+          {
+            "key": "rowFilters",
+            "optional": true,
+            "type": "({ values?: string[], columnName: string, type: rangeFilter | enumFilter | multiValueFilter } | { from?: string, to?: string, rowFilterType: rangeFilter | enumFilter | multiValueFilter, columnName: string } | { values?: string[], columnName: string, type: rangeFilter | enumFilter | multiValueFilter })[]",
+            "description": "Row-level filters applied to the report output."
+          },
+          {
+            "key": "excludeColumns",
+            "optional": true,
+            "type": "string[]",
+            "description": "List of columns to exclude from the report."
+          },
+          {
+            "key": "dataStartTime",
+            "optional": true,
+            "type": "string",
+            "description": "Start timestamp for the report data range. Use ISO 8601 format for the date (`YYYY-MM-DDTHH:mm:ssZ`). Required when `reportType=ITEM_PERFORMANCE` and `reportVersion=v3`. The date range from `dataStartTime` to `dataEndTime` must not exceed 2 years (730 days)."
+          },
+          {
+            "key": "dataEndTime",
+            "optional": true,
+            "type": "string",
+            "description": "End timestamp for the report data range. Use ISO 8601 format for the date (`YYYY-MM-DDTHH:mm:ssZ`). Required when `reportType=ITEM_PERFORMANCE` and `reportVersion=v3`. Must be greater than or equal to `dataStartTime`."
+          },
+          {
+            "key": "dateGranularity",
+            "optional": true,
+            "type": "DAILY | WEEKLY | MONTHLY | QUARTERLY",
+            "description": "Specifies the date granularity for aggregating report data. Required when `reportType=ITEM_PERFORMANCE` and `reportVersion=v3`. Valid values are `DAILY`, `WEEKLY`, `MONTHLY`, or `QUARTERLY`. Ignored for all other report types and versions."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "requestId",
+            "optional": true,
+            "type": "string | null",
+            "description": "System-generated ID that uniquely identifies the report request."
+          },
+          {
+            "key": "requestStatus",
+            "optional": true,
+            "type": "string | null",
+            "description": "Filters report requests by status. Valid values are `RECEIVED`, `INPROGRESS`, `READY`, or `ERROR`."
+          },
+          {
+            "key": "requestSubmissionDate",
+            "optional": true,
+            "type": "string | null",
+            "description": "Date and time on which the report request is submitted."
+          },
+          {
+            "key": "reportType",
+            "optional": true,
+            "type": "string | null",
+            "description": "Specifies the report type to return. For example, use `ITEM` to retrieve Item reports."
+          },
+          {
+            "key": "reportVersion",
+            "optional": true,
+            "type": "string | null",
+            "description": "Version of report for which the request is created. Example, v1."
+          },
+          {
+            "key": "payload",
+            "optional": true,
+            "type": "{ rowFilters?: ({ values?: string[] | null, columnName?: string | null, type?: string | null } | { from?: string | null, to?: string | null, rowFilterType?: string | null, columnName?: string | null } | { values?: string[] | null, columnName?: string | null, type?: string | null })[] | null, excludeColumns?: string[] | null, dataStartTime?: string | null, dataEndTime?: string | null } | null",
+            "description": "Request Payload"
+          }
+        ]
+      }
+    },
+    {
+      "path": "walmart.api.returns.issueRefund",
+      "shortPath": "returns.issueRefund",
+      "description": "Issue a refund against a return order and selected refund lines. This moves money to the customer.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "returnOrderId",
+            "optional": false,
+            "type": "string",
+            "description": "Return order identifier also known as RMA number. Use to filter results."
+          },
+          {
+            "key": "customerOrderId",
+            "optional": false,
+            "type": "string",
+            "description": "Customer sales order identifier. Use to filter results."
+          },
+          {
+            "key": "refundLines",
+            "optional": false,
+            "type": "{ returnOrderLineNumber: number, quantity?: { unitOfMeasure: string, measurementValue: number } }[]",
+            "description": "List of return order lines to refund."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "returnOrderId",
+            "optional": true,
+            "type": "string | null",
+            "description": "Return order identifier also known as RMA number. Use to filter results."
+          },
+          {
+            "key": "customerOrderId",
+            "optional": true,
+            "type": "string | null",
+            "description": "Customer sales order identifier. Use to filter results."
+          },
+          {
+            "key": "refundLines",
+            "optional": true,
+            "type": "{ returnOrderLineNumber?: number | null, quantity?: { unitOfMeasure?: string | null, measurementValue?: number | null } | null }[] | null",
+            "description": "Array of refund lines"
+          }
+        ]
+      }
+    },
+    {
+      "path": "walmart.api.returns.list",
+      "shortPath": "returns.list",
+      "description": "List Marketplace returns, with optional order, status and time filters.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "returnOrderId",
+            "optional": true,
+            "type": "string",
+            "description": "Return order identifier also known as RMA number. Use to filter results."
+          },
+          {
+            "key": "customerOrderId",
+            "optional": true,
+            "type": "string",
+            "description": "Customer sales order identifier. Use to filter results."
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string",
+            "description": "Filter by return order status. Valid values are INITIATED, DELIVERED, COMPLETED."
+          },
+          {
+            "key": "replacementInfo",
+            "optional": true,
+            "type": "string",
+            "description": "Include replacement return attributes in the response when true. Attributes include replacementCustomerOrderID, returnType, rechargeReason, and returnCancellationReason. Valid values are true or false."
+          },
+          {
+            "key": "returnType",
+            "optional": true,
+            "type": "string",
+            "description": "Filter by return type. Valid values are PREORDER, REPLACEMENT, REFUND."
+          },
+          {
+            "key": "isWFSEnabled",
+            "optional": true,
+            "type": "Y | N",
+            "description": "Filter Walmart Fulfillment Services (WFS) returns. Allowed values: Y (WFS only), N (non-WFS only). Omit to return all."
+          },
+          {
+            "key": "returnCreationStartDate",
+            "optional": true,
+            "type": "string",
+            "description": "Return orders created on or after this date. Accepts ISO 8601 date or date time. For example 2020-03-16 or 2020-03-16T10:30:15Z. To pass a timezone offset in a query string, percent encode the plus sign. For example 2020-04-18T10:42:41.000%2B0000."
+          },
+          {
+            "key": "returnCreationEndDate",
+            "optional": true,
+            "type": "string",
+            "description": "Return orders created on or before this date. Accepts ISO 8601 date or date time. For example 2020-03-16 or 2020-03-16T10:30:15Z. To pass a timezone offset in a query string, percent encode the plus sign. For example 2020-04-18T10:42:41.000%2B0000."
+          },
+          {
+            "key": "returnLastModifiedStartDate",
+            "optional": true,
+            "type": "string",
+            "description": "Return orders modified on or after this date. Accepts ISO 8601 date or date time. For example 2020-03-16 or 2020-03-16T10:30:15Z. To pass a timezone offset in a query string, percent encode the plus sign. For example 2020-04-18T10:42:41.000%2B0000."
+          },
+          {
+            "key": "returnLastModifiedEndDate",
+            "optional": true,
+            "type": "string",
+            "description": "Return orders modified on or before this date. Accepts ISO 8601 date or date time. For example 2020-03-16 or 2020-03-16T10:30:15Z. To pass a timezone offset in a query string, percent encode the plus sign. For example 2020-04-18T10:42:41.000%2B0000."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "string",
+            "description": "Maximum number of return orders per response. Must not exceed 200."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ totalCount?: number | null, limit?: number | null, nextCursor?: string | null } | null"
+          },
+          {
+            "key": "returnOrders",
+            "optional": true,
+            "type": "{ returnOrderId?: string | null, customerEmailId?: string | null, returnType?: string | null, replacementCustomerOrderId?: string | null, customerName?: { firstName?: string | null, lastName?: string | null } | null, customerOrderId?: string | null, returnOrderDate?: string | null, returnByDate?: string | null, refundMode?: string | null, totalRefundAmount?: { currencyAmount?: number | null, currencyUnit?: string | null } | null, returnLineGroups?: { groupNo?: number | null, returnLines?: { returnOrderLineNumber?: number | null }[] | null, labels?: { labelImageURL?: string | null, carrierInfoList?: { carrierId?: string | null, carrierName?: string | null, serviceType?: string | null, trackingNo?: string | null }[] | null }[] | null, returnExpectedFlag?: boolean | null }[] | null, returnOrderLines?: { returnOrderLineNumber?: number | null, salesOrderLineNumber?: number | null, sellerOrderId?: string | null, returnReason?: string | null, returnDescription?: string | null, purchaseOrderId?: string | null, purchaseOrderLineNumber?: number | null, exceptionItemType?: string | null, isReturnForException?: boolean | null, rechargeReason?: string | null, returnCancellationReason?: string | null, item?: { sku?: string | null, condition?: string | null, productName?: string | null, itemWeight?: { unitOfMeasure?: string | null, measurementValue?: number | null } | null } | null, charges?: { chargeCategory?: string | null, chargeName?: string | null, chargePerUnit?: { currencyAmount?: number | null, currencyUnit?: string | null } | null, isDiscount?: boolean | null, isBillable?: boolean | null, tax?: { taxName?: string | null, excessTax?: { currencyAmount?: number | null, currencyUnit?: string | null } | null, taxPerUnit?: { currencyAmount?: number | null, currencyUnit?: string | null } | null }[] | null, excessCharge?: { currencyAmount?: number | null, currencyUnit?: string | null } | null, references?: { name?: string | null, value?: string | null }[] | null }[] | null, unitPrice?: { currencyAmount?: number | null, currencyUnit?: string | null } | null, itemReturnSettings?: { name?: string | null, value?: string | null }[] | null, chargeTotals?: { name?: string | null, value?: { currencyAmount?: number | null, currencyUnit?: string | null } | null }[] | null, cancellableQty?: number | null, quantity?: { unitOfMeasure?: string | null, measurementValue?: number | null } | null, returnExpectedFlag?: boolean | null, isFastReplacement?: boolean | null, isKeepIt?: boolean | null, lastItem?: boolean | null, refundedQty?: number | null, rechargeableQty?: number | null, refundCoveredBy?: string | null, returnTrackingDetail?: { sequenceNo?: number | null, eventTag?: string | null, eventDescription?: string | null, eventTime?: string | null, references?: { name?: string | null, value?: string | null }[] | null }[] | null, status?: string | null, statusTime?: string | null, currentDeliveryStatus?: string | null, currentRefundStatus?: string | null, currentTrackingStatuses?: { status?: string | null, statusTime?: string | null, currentRefundStatus?: string | null, quantity?: { unitOfMeasure?: string | null, measurementValue?: number | null } | null }[] | null, refundChannels?: { refundChannelName?: string | null, quantity?: { unitOfMeasure?: string | null, measurementValue?: number | null } | null }[] | null }[] | null, returnChannel?: { channelName?: string | null } | null }[] | null",
+            "description": "List of returns for the seller."
+          }
+        ]
+      }
+    },
+    {
+      "path": "walmart.api.subscriptions.delete",
+      "shortPath": "subscriptions.delete",
+      "description": "Delete an existing Marketplace event subscription and stop delivery.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "subscriptionId",
+            "optional": false,
+            "type": "string",
+            "description": "Unique identifier of the subscription to delete."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "subscriptionId",
+            "optional": true,
+            "type": "string | null",
+            "description": "Unique identifier of the deleted subscription."
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null",
+            "description": "Confirmation message indicating the subscription was deleted."
+          }
+        ]
+      }
+    },
+    {
+      "path": "walmart.api.subscriptions.list",
+      "shortPath": "subscriptions.list",
+      "description": "List the seller’s notification subscriptions with delivery authentication details masked.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "subscriptionId",
+            "optional": true,
+            "type": "string",
+            "description": "Filter results to a specific subscription by its unique identifier."
+          },
+          {
+            "key": "eventType",
+            "optional": true,
+            "type": "string",
+            "description": "Filter results to a specific event type. Refer to the Event Payload section for the list of available event types."
+          },
+          {
+            "key": "resourceName",
+            "optional": true,
+            "type": "string",
+            "description": "Filter results to a specific resource (functional category). Refer to the Event Payload section for the list of available resource names."
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string",
+            "description": "Filter results by subscription status. Allowed values: ACTIVE, INACTIVE."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "events",
+            "optional": true,
+            "type": "{ event?: { eventType?: string | null, subscriptionId?: string | null, partnerId?: string | null, eventVersion?: string | null, resourceName?: string | null, status?: string | null, eventUrl?: string | null, authDetails?: { authMethod?: string | null, userName?: string | null, password?: string | null, authHeaderName?: string | null, authUrl?: string | null, clientSecret?: string | null, clientId?: string | null } | null, headers?: Record<string, string> | null }[] | null }[] | null",
+            "description": "List of subscriptions that match the request filters."
+          }
+        ]
+      }
+    },
+    {
+      "path": "walmart.api.subscriptions.listEventTypes",
+      "shortPath": "subscriptions.listEventTypes",
+      "description": "List notification event types and supported resource categories and versions.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "eventTypes",
+            "optional": true,
+            "type": "{ resourceName?: string | null, eventType?: string | null, eventVersion?: string | null, description?: string | null }[] | null",
+            "description": "List of event type definitions available for subscription."
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [
+    {
+      "path": "walmart.webhooks.offers.unpublished",
+      "shortPath": "offers.unpublished",
+      "description": "Walmart unpublished an offer in the seller catalog.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "source",
+            "optional": false,
+            "type": "{ eventType: OFFER_UNPUBLISHED, eventTime: string, eventId: string }"
+          },
+          {
+            "key": "payload",
+            "optional": false,
+            "type": "{ partnerId: nonoptional }"
+          }
+        ]
+      },
+      "responseType": "{ source: { eventType: OFFER_UNPUBLISHED, eventTime: string, eventId: string }, payload: { partnerId: nonoptional } }",
+      "usageExample": "walmart({\n    webhookHooks: {\n        offers: {\n            unpublished: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "walmart.webhooks.orders.created",
+      "shortPath": "orders.created",
+      "description": "Walmart created a purchase order. Subscribe to ORDER_UPDATES for PO_CREATED notifications.",
+      "payload": {
+        "kind": "inline",
+        "type": "{ source: { eventType: ORDER_UPDATES, eventTime: string, eventId: string }, payload: { partnerId?: string, meta?: { subEventType: PO_CREATED }, subEventType?: PO_CREATED, order: { purchaseOrderId: string } } } | { source: { eventType: PO_CREATED, eventTime: string, eventId: string }, payload: { partnerId: nonoptional } }"
+      },
+      "responseType": "{ source: { eventType: ORDER_UPDATES, eventTime: string, eventId: string }, payload: { partnerId?: string, meta?: { subEventType: PO_CREATED }, subEventType?: PO_CREATED, order: { purchaseOrderId: string } } } | { source: { eventType: PO_CREATED, eventTime: string, eventId: string }, payload: { partnerId: nonoptional } }",
+      "usageExample": "walmart({\n    webhookHooks: {\n        orders: {\n            created: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "walmart.webhooks.reports.statusChanged",
+      "shortPath": "reports.statusChanged",
+      "description": "A report requested by the seller changed processing status.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "source",
+            "optional": false,
+            "type": "{ eventType: REPORT_STATUS, eventTime: string, eventId: string }"
+          },
+          {
+            "key": "payload",
+            "optional": false,
+            "type": "{ partnerId: nonoptional }"
+          }
+        ]
+      },
+      "responseType": "{ source: { eventType: REPORT_STATUS, eventTime: string, eventId: string }, payload: { partnerId: nonoptional } }",
+      "usageExample": "walmart({\n    webhookHooks: {\n        reports: {\n            statusChanged: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    }
+  ],
+  "db": []
+}

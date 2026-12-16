@@ -1,0 +1,61 @@
+displayName: Importly
+domain: importly.io
+category: web
+docsUrl: https://www.importly.io/docs
+description: Turn any video or audio link into files, transcripts and metadata, and list every item in a playlist, channel or podcast feed.
+recommendedAuth: api_key
+overviewNote: |
+  Importly turns a video or audio link from YouTube, TikTok, X, Instagram, podcasts and 1,000+ other sites into a downloadable file, a transcript or metadata. It is free to try, no card required: create an account at [importly.io](https://www.importly.io) and copy your API key. Full API docs: [importly.io/docs](https://www.importly.io/docs).
+
+  Every job is asynchronous. A `start` operation (`media.startImport`, `transcript.start`, `metadata.start`, `metadata.startBasic`, `collection.start`) returns a `jobId` right away. Call the matching `get` operation with that `jobId` until `status` is `completed` or `failed`. A job that fails still answers with `status: "failed"`, a `message` and a `code`, so check `status` rather than relying on an error being thrown.
+
+  What it adds next to a transcript-only integration: `media.startImport` returns the downloaded video or audio file as a signed link (valid for 7 days), and `collection.start` lists every item in a playlist, channel, profile, album or podcast feed, a page at a time, each with a link you can send to the other operations.
+
+  Pass an `idempotencyKey` to a `start` operation so a retried call never starts a second job or charges twice. `transcript.start` also takes `wait` (up to 60 seconds) to return the finished transcript in the same call. Downloads are billed by the file size, so set `maxCostDollars` on `media.startImport` to cap what one request can cost, and use `account.balance` to check your credit.
+examples:
+  read:
+    path: account.balance
+    title: Check your credit balance
+  write:
+    path: transcript.start
+    title: Get a transcript from captions
+    args:
+      url: https://www.youtube.com/watch?v=jNQXAC9IVRw
+      mode: captions
+      wait: true
+apiNotes:
+  media.startImport: |
+    Downloads the video and/or audio at a link and gives you a signed download link in `result.mediaUrl` once the job is `completed`. Start with `includeVideo: false` for audio only, and set `maxCostDollars` to cap the cost. Billed by file size, with a $0.01 minimum per import.
+  collection.start: |
+    Lists one page of a playlist, channel, profile, album or podcast feed. Send the same `url` again with the previous `result.nextCursor` as `cursor` to get the next page. A single video's link is rejected with `NOT_A_COLLECTION`.
+  transcript.start: |
+    `mode: "captions"` uses the media's own captions only (the cheapest), `ai` always runs speech-to-text, and `auto` (the default) uses captions and falls back to speech-to-text. Set `wait` to get the finished transcript in the same response when it is ready in time.
+apiExamples:
+  account.balance:
+    args: {}
+  media.startImport:
+    args: {"url": "https://www.youtube.com/watch?v=jNQXAC9IVRw", "includeVideo": false, "audioFormat": "mp3", "maxCostDollars": 0.05}
+  media.getImport:
+    args: {"jobId": "a824760e-ece1-4415-8838-ce2a7785ea6b"}
+  transcript.start:
+    args: {"url": "https://www.youtube.com/watch?v=jNQXAC9IVRw", "mode": "captions", "wait": true}
+  transcript.get:
+    args: {"jobId": "95be812f-4a2c-410a-9fcb-3ca5b445cc44"}
+  metadata.start:
+    args: {"url": "https://www.youtube.com/watch?v=jNQXAC9IVRw"}
+  metadata.get:
+    args: {"jobId": "b4285983-b23e-4c6a-996b-28d68f0b91ce"}
+  metadata.startBasic:
+    args: {"url": "https://www.youtube.com/watch?v=jNQXAC9IVRw"}
+  metadata.getBasic:
+    args: {"jobId": "b4285983-b23e-4c6a-996b-28d68f0b91ce"}
+  collection.start:
+    args: {"url": "https://www.youtube.com/playlist?list=PLFgquLnL59alCl_2TQvOiD5Vgm1hCaGSI", "limit": 5}
+  collection.get:
+    args: {"jobId": "b81e0a18-ad5a-4103-bd19-9a659c2ff554"}
+dbExample:
+  entity: transcripts
+  note: >-
+    This table exists, but Importly calls don't fill it yet. This returns only
+    rows you have written yourself.
+  limit: 50

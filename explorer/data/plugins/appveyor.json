@@ -1,0 +1,561 @@
+{
+  "id": "appveyor",
+  "displayName": "AppVeyor",
+  "description": "Inspect AppVeyor CI projects, builds and deployments, and manage build lifecycle.",
+  "npmPackageName": "@corsair-dev/appveyor",
+  "authTypes": ["api_key"],
+  "defaultAuthType": "api_key",
+  "counts": {
+    "api": 17,
+    "webhooks": 2,
+    "db": 0
+  },
+  "category": "developer",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": [
+        "api_key",
+        "webhook_signature",
+        "webhook_account",
+        "webhook_secret"
+      ]
+    }
+  ],
+  "api": [
+    {
+      "path": "appveyor.api.builds.cancel",
+      "shortPath": "builds.cancel",
+      "description": "Cancel a queued or running build by project and build version.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "accountName",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "projectSlug",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "buildVersion",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ok",
+            "optional": false,
+            "type": "true"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "appveyor.api.builds.delete",
+      "shortPath": "builds.delete",
+      "description": "Delete one build by numeric ID and remove its record from build history.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "buildId",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ok",
+            "optional": false,
+            "type": "true"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "appveyor.api.builds.getByVersion",
+      "shortPath": "builds.getByVersion",
+      "description": "Read one build and its project by the build version.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "accountName",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "projectSlug",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "buildVersion",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | { project?: { projectId?: number | null, accountId?: number | null, accountName?: string | null, name?: string | null, slug?: string | null, repositoryType?: string | null, repositoryScm?: string | null, repositoryName?: string | null, repositoryBranch?: string | null, created?: string | null, updated?: string | null, isPrivate?: boolean | null, builds?: { version?: string | null, branch?: string | null, commitId?: string | null, committed?: string | null, status?: string | null, started?: string | null, finished?: string | null, created?: string | null, updated?: string | null, buildId?: number | null, buildNumber?: number | null, isTag?: boolean | null }[] | null } | null, build?: { version?: string | null, branch?: string | null, commitId?: string | null, committed?: string | null, status?: string | null, started?: string | null, finished?: string | null, created?: string | null, updated?: string | null, buildId?: number | null, buildNumber?: number | null, isTag?: boolean | null } | null }"
+      }
+    },
+    {
+      "path": "appveyor.api.builds.latestForBranch",
+      "shortPath": "builds.latestForBranch",
+      "description": "Read the most recent build for one project branch.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "accountName",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "projectSlug",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "buildBranch",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | { project?: { projectId?: number | null, accountId?: number | null, accountName?: string | null, name?: string | null, slug?: string | null, repositoryType?: string | null, repositoryScm?: string | null, repositoryName?: string | null, repositoryBranch?: string | null, created?: string | null, updated?: string | null, isPrivate?: boolean | null, builds?: { version?: string | null, branch?: string | null, commitId?: string | null, committed?: string | null, status?: string | null, started?: string | null, finished?: string | null, created?: string | null, updated?: string | null, buildId?: number | null, buildNumber?: number | null, isTag?: boolean | null }[] | null } | null, build?: { version?: string | null, branch?: string | null, commitId?: string | null, committed?: string | null, status?: string | null, started?: string | null, finished?: string | null, created?: string | null, updated?: string | null, buildId?: number | null, buildNumber?: number | null, isTag?: boolean | null } | null }"
+      }
+    },
+    {
+      "path": "appveyor.api.builds.list",
+      "shortPath": "builds.list",
+      "description": "List recent project builds. Provide startBuildId to continue before the last build in the previous page.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "accountName",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "projectSlug",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "recordsNumber",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "startBuildId",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "branch",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | { project?: { projectId?: number | null, accountId?: number | null, accountName?: string | null, name?: string | null, slug?: string | null, repositoryType?: string | null, repositoryScm?: string | null, repositoryName?: string | null, repositoryBranch?: string | null, created?: string | null, updated?: string | null, isPrivate?: boolean | null, builds?: { version?: string | null, branch?: string | null, commitId?: string | null, committed?: string | null, status?: string | null, started?: string | null, finished?: string | null, created?: string | null, updated?: string | null, buildId?: number | null, buildNumber?: number | null, isTag?: boolean | null }[] | null } | null, builds?: { version?: string | null, branch?: string | null, commitId?: string | null, committed?: string | null, status?: string | null, started?: string | null, finished?: string | null, created?: string | null, updated?: string | null, buildId?: number | null, buildNumber?: number | null, isTag?: boolean | null }[] | null }"
+      }
+    },
+    {
+      "path": "appveyor.api.builds.rerun",
+      "shortPath": "builds.rerun",
+      "description": "Re-run an existing build. Set reRunIncomplete to true to retry only failed and cancelled jobs.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "buildId",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "reRunIncomplete",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ok",
+            "optional": false,
+            "type": "true"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "appveyor.api.builds.start",
+      "shortPath": "builds.start",
+      "description": "Queue a build of the latest commit of an existing project branch. The project uses its configured build and deployment steps.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "accountName",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "projectSlug",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "branch",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | { version?: string | null, branch?: string | null, commitId?: string | null, committed?: string | null, status?: string | null, started?: string | null, finished?: string | null, created?: string | null, updated?: string | null, buildId?: number | null, buildNumber?: number | null, isTag?: boolean | null }"
+      }
+    },
+    {
+      "path": "appveyor.api.deployments.cancel",
+      "shortPath": "deployments.cancel",
+      "description": "Cancel an in-progress deployment by its deployment ID.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "deploymentId",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ok",
+            "optional": false,
+            "type": "true"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "appveyor.api.deployments.get",
+      "shortPath": "deployments.get",
+      "description": "Read one deployment and its project by deployment ID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "deploymentId",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | { project?: { projectId?: number | null, accountId?: number | null, accountName?: string | null, name?: string | null, slug?: string | null, repositoryType?: string | null, repositoryScm?: string | null, repositoryName?: string | null, repositoryBranch?: string | null, created?: string | null, updated?: string | null, isPrivate?: boolean | null, builds?: { version?: string | null, branch?: string | null, commitId?: string | null, committed?: string | null, status?: string | null, started?: string | null, finished?: string | null, created?: string | null, updated?: string | null, buildId?: number | null, buildNumber?: number | null, isTag?: boolean | null }[] | null } | null, deployment?: { status?: string | null, started?: string | null, finished?: string | null, created?: string | null, updated?: string | null, deploymentId?: number | null, build?: { version?: string | null, branch?: string | null, commitId?: string | null, committed?: string | null, status?: string | null, started?: string | null, finished?: string | null, created?: string | null, updated?: string | null, buildId?: number | null, buildNumber?: number | null, isTag?: boolean | null } | null, environment?: { name?: string | null, provider?: string | null, created?: string | null, updated?: string | null, deploymentEnvironmentId?: number | null } | null } | null }"
+      }
+    },
+    {
+      "path": "appveyor.api.deployments.listForEnvironment",
+      "shortPath": "deployments.listForEnvironment",
+      "description": "Read deployments for one environment together with metadata for their projects.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "deploymentEnvironmentId",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | { environment?: { name?: string | null, provider?: string | null, created?: string | null, updated?: string | null, deploymentEnvironmentId?: number | null } | null, deployments?: { project?: { projectId?: number | null, accountId?: number | null, accountName?: string | null, name?: string | null, slug?: string | null, repositoryType?: string | null, repositoryScm?: string | null, repositoryName?: string | null, repositoryBranch?: string | null, created?: string | null, updated?: string | null, isPrivate?: boolean | null, builds?: { version?: string | null, branch?: string | null, commitId?: string | null, committed?: string | null, status?: string | null, started?: string | null, finished?: string | null, created?: string | null, updated?: string | null, buildId?: number | null, buildNumber?: number | null, isTag?: boolean | null }[] | null } | null, deployment?: { status?: string | null, started?: string | null, finished?: string | null, created?: string | null, updated?: string | null, deploymentId?: number | null, build?: { version?: string | null, branch?: string | null, commitId?: string | null, committed?: string | null, status?: string | null, started?: string | null, finished?: string | null, created?: string | null, updated?: string | null, buildId?: number | null, buildNumber?: number | null, isTag?: boolean | null } | null, environment?: { name?: string | null, provider?: string | null, created?: string | null, updated?: string | null, deploymentEnvironmentId?: number | null } | null } | null }[] | null }"
+      }
+    },
+    {
+      "path": "appveyor.api.deployments.listForProject",
+      "shortPath": "deployments.listForProject",
+      "description": "List recent deployments for a project. Pass the last deployment ID to read earlier entries.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "accountName",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "projectSlug",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "recordsNumber",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "startDeploymentId",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | { project?: { projectId?: number | null, accountId?: number | null, accountName?: string | null, name?: string | null, slug?: string | null, repositoryType?: string | null, repositoryScm?: string | null, repositoryName?: string | null, repositoryBranch?: string | null, created?: string | null, updated?: string | null, isPrivate?: boolean | null, builds?: { version?: string | null, branch?: string | null, commitId?: string | null, committed?: string | null, status?: string | null, started?: string | null, finished?: string | null, created?: string | null, updated?: string | null, buildId?: number | null, buildNumber?: number | null, isTag?: boolean | null }[] | null } | null, deployments?: { environment?: { name?: string | null, provider?: string | null, created?: string | null, updated?: string | null, deploymentEnvironmentId?: number | null } | null, deployment?: { status?: string | null, started?: string | null, finished?: string | null, created?: string | null, updated?: string | null, deploymentId?: number | null, build?: { version?: string | null, branch?: string | null, commitId?: string | null, committed?: string | null, status?: string | null, started?: string | null, finished?: string | null, created?: string | null, updated?: string | null, buildId?: number | null, buildNumber?: number | null, isTag?: boolean | null } | null, environment?: { name?: string | null, provider?: string | null, created?: string | null, updated?: string | null, deploymentEnvironmentId?: number | null } | null } | null }[] | null }"
+      }
+    },
+    {
+      "path": "appveyor.api.environments.list",
+      "shortPath": "environments.list",
+      "description": "List deployment environments with their names, providers and timestamps.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | { name?: string | null, provider?: string | null, created?: string | null, updated?: string | null, deploymentEnvironmentId?: number | null }[]"
+      }
+    },
+    {
+      "path": "appveyor.api.projects.clearBuildCache",
+      "shortPath": "projects.clearBuildCache",
+      "description": "Delete cached build dependencies for one project. Future jobs must fetch or rebuild them.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "accountName",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "projectSlug",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ok",
+            "optional": false,
+            "type": "true"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "appveyor.api.projects.get",
+      "shortPath": "projects.get",
+      "description": "Read one CI project and its most recent build.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "accountName",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "projectSlug",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | { project?: { projectId?: number | null, accountId?: number | null, accountName?: string | null, name?: string | null, slug?: string | null, repositoryType?: string | null, repositoryScm?: string | null, repositoryName?: string | null, repositoryBranch?: string | null, created?: string | null, updated?: string | null, isPrivate?: boolean | null, builds?: { version?: string | null, branch?: string | null, commitId?: string | null, committed?: string | null, status?: string | null, started?: string | null, finished?: string | null, created?: string | null, updated?: string | null, buildId?: number | null, buildNumber?: number | null, isTag?: boolean | null }[] | null } | null, build?: { version?: string | null, branch?: string | null, commitId?: string | null, committed?: string | null, status?: string | null, started?: string | null, finished?: string | null, created?: string | null, updated?: string | null, buildId?: number | null, buildNumber?: number | null, isTag?: boolean | null } | null }"
+      }
+    },
+    {
+      "path": "appveyor.api.projects.list",
+      "shortPath": "projects.list",
+      "description": "List CI projects in the account with their repository and build metadata.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | { projectId?: number | null, accountId?: number | null, accountName?: string | null, name?: string | null, slug?: string | null, repositoryType?: string | null, repositoryScm?: string | null, repositoryName?: string | null, repositoryBranch?: string | null, created?: string | null, updated?: string | null, isPrivate?: boolean | null, builds?: { version?: string | null, branch?: string | null, commitId?: string | null, committed?: string | null, status?: string | null, started?: string | null, finished?: string | null, created?: string | null, updated?: string | null, buildId?: number | null, buildNumber?: number | null, isTag?: boolean | null }[] | null }[]"
+      }
+    },
+    {
+      "path": "appveyor.api.projects.setNextBuildNumber",
+      "shortPath": "projects.setNextBuildNumber",
+      "description": "Set the number AppVeyor will assign to the next build of an existing project.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "accountName",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "projectSlug",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "nextBuildNumber",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ok",
+            "optional": false,
+            "type": "true"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "appveyor.api.roles.list",
+      "shortPath": "roles.list",
+      "description": "Read account role names and their system-role flags.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | { name?: string | null, created?: string | null, roleId?: number | null, isSystem?: boolean | null }[]"
+      }
+    }
+  ],
+  "webhooks": [
+    {
+      "path": "appveyor.webhooks.builds.failed",
+      "shortPath": "builds.failed",
+      "description": "AppVeyor completed an unsuccessful build.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "eventName",
+            "optional": false,
+            "type": "build_success | build_failure"
+          },
+          {
+            "key": "eventData",
+            "optional": false,
+            "type": "{ projectId: number, projectName?: string, buildId: number, buildNumber?: number, buildVersion?: string, status: string, passed?: boolean, failed?: boolean, started?: string | null, finished?: string | null, duration?: string | null, repositoryProvider?: string, repositoryScm?: string, repositoryName?: string, branch?: string, commitId?: string, commitDate?: string, isPullRequest?: boolean, pullRequestId?: number | null }"
+          }
+        ]
+      },
+      "usageExample": "appveyor({\n    webhookHooks: {\n        builds: {\n            failed: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "appveyor.webhooks.builds.succeeded",
+      "shortPath": "builds.succeeded",
+      "description": "AppVeyor completed a successful build.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "eventName",
+            "optional": false,
+            "type": "build_success | build_failure"
+          },
+          {
+            "key": "eventData",
+            "optional": false,
+            "type": "{ projectId: number, projectName?: string, buildId: number, buildNumber?: number, buildVersion?: string, status: string, passed?: boolean, failed?: boolean, started?: string | null, finished?: string | null, duration?: string | null, repositoryProvider?: string, repositoryScm?: string, repositoryName?: string, branch?: string, commitId?: string, commitDate?: string, isPullRequest?: boolean, pullRequestId?: number | null }"
+          }
+        ]
+      },
+      "usageExample": "appveyor({\n    webhookHooks: {\n        builds: {\n            succeeded: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    }
+  ],
+  "db": []
+}

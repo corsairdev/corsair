@@ -17,7 +17,7 @@ const GAINS = [
 	},
 	{
 		label: 'Fewer tokens',
-		title: 'Fewer turns',
+		title: 'Less tokens',
 		body: 'Clearer operations mean fewer tool calls, so fewer tokens and faster replies.',
 	},
 ] as const;

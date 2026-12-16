@@ -1,0 +1,826 @@
+{
+  "id": "formstackdocuments",
+  "displayName": "Formstack Documents",
+  "description": "Manage templates, merge data, configure deliveries, and convert files in Formstack Documents.",
+  "npmPackageName": "@corsair-dev/formstackdocuments",
+  "authTypes": ["api_key"],
+  "counts": {
+    "api": 26,
+    "webhooks": 0,
+    "db": 0
+  },
+  "category": "files",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature", "api_secret"]
+    }
+  ],
+  "api": [
+    {
+      "path": "formstackdocuments.api.documents.copy",
+      "shortPath": "documents.copy",
+      "description": "Copy the existing template under a new name.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: string | number, name?: string, type?: string, output?: string, fields?: { key: string, name: string }[] } | { ok: true, status: number, responseVerified?: false, responseError?: Formstack Documents response exceeds the 25 MiB limit, response?: any }"
+      }
+    },
+    {
+      "path": "formstackdocuments.api.documents.create",
+      "shortPath": "documents.create",
+      "description": "Create an HTML or uploaded document template.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "output",
+            "optional": false,
+            "type": "pdf | docx | xlsx | pptx | email"
+          },
+          {
+            "key": "output_name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "folder",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "html",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "size_width",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "size_height",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "file_contents",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "file_url",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "notification",
+            "optional": true,
+            "type": "{ to: string, from: string, subject: string, html: string, security?: low | medium | high, password?: string }"
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "html | pdf | docx | xlsx | pptx"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: string | number, name?: string, type?: string, output?: string, fields?: { key: string, name: string }[] } | { ok: true, status: number, responseVerified?: false, responseError?: Formstack Documents response exceeds the 25 MiB limit, response?: any }"
+      }
+    },
+    {
+      "path": "formstackdocuments.api.documents.createDelivery",
+      "shortPath": "documents.createDelivery",
+      "description": "Add a delivery configuration to the template.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "settings",
+            "optional": false,
+            "type": "Record<string, JsonValue>"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: string | number, type: string, settings?: Record<string, JsonValue> } | { id: string | number, type: string, settings?: Record<string, JsonValue> }[] | { ok: true, status: number, responseVerified?: false, responseError?: Formstack Documents response exceeds the 25 MiB limit, response?: any }"
+      }
+    },
+    {
+      "path": "formstackdocuments.api.documents.delete",
+      "shortPath": "documents.delete",
+      "description": "Delete a template.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ success: 1 | 1 | true } | { ok: true, status: number, responseVerified?: false, responseError?: Formstack Documents response exceeds the 25 MiB limit, response?: any }"
+      }
+    },
+    {
+      "path": "formstackdocuments.api.documents.get",
+      "shortPath": "documents.get",
+      "description": "Read a template and its configuration.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "output",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "{ key: string, name: string }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "formstackdocuments.api.documents.getFile",
+      "shortPath": "documents.getFile",
+      "description": "Retrieve the uploaded template as base64 with its last update timestamp.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "type",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "last_update",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "contents",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "formstackdocuments.api.documents.list",
+      "shortPath": "documents.list",
+      "description": "List templates and optionally filter by search term or folder.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "search",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "folder",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: string | number, name?: string, type?: string, output?: string, fields?: { key: string, name: string }[] }[]"
+      }
+    },
+    {
+      "path": "formstackdocuments.api.documents.listDeliveries",
+      "shortPath": "documents.listDeliveries",
+      "description": "List configured deliveries for the template.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: string | number, type: string, settings?: Record<string, JsonValue> }[]"
+      }
+    },
+    {
+      "path": "formstackdocuments.api.documents.listFields",
+      "shortPath": "documents.listFields",
+      "description": "List the template merge fields.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "attributes",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ key: string, name: string }[]"
+      }
+    },
+    {
+      "path": "formstackdocuments.api.documents.merge",
+      "shortPath": "documents.merge",
+      "description": "Merge field data into the template. The vendor can deliver generated files and consume merge credits. Download mode returns the file or a data route file list, up to 25 MiB.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "Record<string, JsonValue>"
+          },
+          {
+            "key": "test",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "download",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ success: 1 | 1 | true, files?: { name: string, file_contents: string }[] } | { contentBase64?: string, text?: string, contentType: string, byteLength: number, filename?: string, contentOmitted?: not_requested | over_limit, fileId?: string } | { ok: true, status: number, responseVerified?: false, responseError?: Formstack Documents response exceeds the 25 MiB limit, response?: any }"
+      }
+    },
+    {
+      "path": "formstackdocuments.api.documents.update",
+      "shortPath": "documents.update",
+      "description": "Change selected settings or replace the template contents.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "output",
+            "optional": true,
+            "type": "pdf | docx | xlsx | pptx | email"
+          },
+          {
+            "key": "output_name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "folder",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "html",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "size_width",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "size_height",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "file_contents",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "file_url",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "notification",
+            "optional": true,
+            "type": "{ to: string, from: string, subject: string, html: string, security?: low | medium | high, password?: string }"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: string | number, name?: string, type?: string, output?: string, fields?: { key: string, name: string }[] } | { ok: true, status: number, responseVerified?: false, responseError?: Formstack Documents response exceeds the 25 MiB limit, response?: any }"
+      }
+    },
+    {
+      "path": "formstackdocuments.api.routes.create",
+      "shortPath": "routes.create",
+      "description": "Create a data route with document selection rules.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "rules",
+            "optional": false,
+            "type": "{ id?: string | number, document_id?: string | number, file?: string, sort?: number, combine?: 0 | 1, combine_docx?: 0 | 1, loop_field?: string, conditions?: { field: string, exp: == | != | < | <= | > | >= | contains | !contains, value: string | number | boolean | null }[] }[]"
+          },
+          {
+            "key": "output_name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "folder",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: string | number, name?: string, rules?: { id: string | number, document_id?: string | number | null, file?: string | null }[] } | { ok: true, status: number, responseVerified?: false, responseError?: Formstack Documents response exceeds the 25 MiB limit, response?: any }"
+      }
+    },
+    {
+      "path": "formstackdocuments.api.routes.createDelivery",
+      "shortPath": "routes.createDelivery",
+      "description": "Add a delivery configuration to the data route.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "settings",
+            "optional": false,
+            "type": "Record<string, JsonValue>"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: string | number, type: string, settings?: Record<string, JsonValue> } | { id: string | number, type: string, settings?: Record<string, JsonValue> }[] | { ok: true, status: number, responseVerified?: false, responseError?: Formstack Documents response exceeds the 25 MiB limit, response?: any }"
+      }
+    },
+    {
+      "path": "formstackdocuments.api.routes.delete",
+      "shortPath": "routes.delete",
+      "description": "Delete a data route.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ success: 1 | 1 | true } | { ok: true, status: number, responseVerified?: false, responseError?: Formstack Documents response exceeds the 25 MiB limit, response?: any }"
+      }
+    },
+    {
+      "path": "formstackdocuments.api.routes.get",
+      "shortPath": "routes.get",
+      "description": "Read a data route and its configuration.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "rules",
+            "optional": true,
+            "type": "{ id: string | number, document_id?: string | number | null, file?: string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "formstackdocuments.api.routes.list",
+      "shortPath": "routes.list",
+      "description": "List the data routes in the connected account.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: string | number, name?: string, rules?: { id: string | number, document_id?: string | number | null, file?: string | null }[] }[]"
+      }
+    },
+    {
+      "path": "formstackdocuments.api.routes.listDeliveries",
+      "shortPath": "routes.listDeliveries",
+      "description": "List configured deliveries for the data route.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: string | number, type: string, settings?: Record<string, JsonValue> }[]"
+      }
+    },
+    {
+      "path": "formstackdocuments.api.routes.listFields",
+      "shortPath": "routes.listFields",
+      "description": "List merge fields from documents used by the data route.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ key: string, name: string }[]"
+      }
+    },
+    {
+      "path": "formstackdocuments.api.routes.listRules",
+      "shortPath": "routes.listRules",
+      "description": "List the data route rules.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: string | number, document_id?: string | number | null, file?: string | null }[]"
+      }
+    },
+    {
+      "path": "formstackdocuments.api.routes.merge",
+      "shortPath": "routes.merge",
+      "description": "Merge field data into the data route. The vendor can deliver generated files and consume merge credits. Download mode returns the file or a data route file list, up to 25 MiB.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "Record<string, JsonValue>"
+          },
+          {
+            "key": "test",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "download",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ success: 1 | 1 | true, files?: { name: string, file_contents: string }[] } | { contentBase64?: string, text?: string, contentType: string, byteLength: number, filename?: string, contentOmitted?: not_requested | over_limit, fileId?: string } | { ok: true, status: number, responseVerified?: false, responseError?: Formstack Documents response exceeds the 25 MiB limit, response?: any }"
+      }
+    },
+    {
+      "path": "formstackdocuments.api.routes.update",
+      "shortPath": "routes.update",
+      "description": "Change the selected routing settings and rules.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "rules",
+            "optional": true,
+            "type": "{ id?: string | number, document_id?: string | number, file?: string, sort?: number, combine?: 0 | 1, combine_docx?: 0 | 1, loop_field?: string, conditions?: { field: string, exp: == | != | < | <= | > | >= | contains | !contains, value: string | number | boolean | null }[] }[]"
+          },
+          {
+            "key": "output_name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "folder",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: string | number, name?: string, rules?: { id: string | number, document_id?: string | number | null, file?: string | null }[] } | { ok: true, status: number, responseVerified?: false, responseError?: Formstack Documents response exceeds the 25 MiB limit, response?: any }"
+      }
+    },
+    {
+      "path": "formstackdocuments.api.tools.combine",
+      "shortPath": "tools.combine",
+      "description": "Combine files into one PDF or Word file. This operation may consume credits and returns up to 25 MiB.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "output",
+            "optional": false,
+            "type": "pdf | docx"
+          },
+          {
+            "key": "files",
+            "optional": false,
+            "type": "({ name: string, url: string } | { name: string, contents: string })[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ contentBase64?: string, text?: string, contentType: string, byteLength: number, filename?: string, contentOmitted?: not_requested | over_limit, fileId?: string } | { ok: true, status: number, responseVerified?: false, responseError?: Formstack Documents response exceeds the 25 MiB limit, response?: any }"
+      }
+    },
+    {
+      "path": "formstackdocuments.api.tools.compressPdf",
+      "shortPath": "tools.compressPdf",
+      "description": "Compress a PDF. This operation may consume credits and returns up to 25 MiB.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "file",
+            "optional": false,
+            "type": "{ name: string, url: string } | { name: string, contents: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ contentBase64?: string, text?: string, contentType: string, byteLength: number, filename?: string, contentOmitted?: not_requested | over_limit, fileId?: string } | { ok: true, status: number, responseVerified?: false, responseError?: Formstack Documents response exceeds the 25 MiB limit, response?: any }"
+      }
+    },
+    {
+      "path": "formstackdocuments.api.tools.convertToPdf",
+      "shortPath": "tools.convertToPdf",
+      "description": "Convert one file to PDF. This operation may consume credits and returns up to 25 MiB.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "file",
+            "optional": false,
+            "type": "{ name: string, url: string } | { name: string, contents: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ contentBase64?: string, text?: string, contentType: string, byteLength: number, filename?: string, contentOmitted?: not_requested | over_limit, fileId?: string } | { ok: true, status: number, responseVerified?: false, responseError?: Formstack Documents response exceeds the 25 MiB limit, response?: any }"
+      }
+    },
+    {
+      "path": "formstackdocuments.api.tools.encryptPdf",
+      "shortPath": "tools.encryptPdf",
+      "description": "Set PDF owner permissions and an optional open password. This operation may consume credits and returns up to 25 MiB.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "file",
+            "optional": false,
+            "type": "{ name: string, url: string } | { name: string, contents: string }"
+          },
+          {
+            "key": "password",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "user_password",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "permissions",
+            "optional": true,
+            "type": "(Printing | DegradedPrinting | ModifyContents | Assembly | CopyContents | FillIn | AllFeatures)[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ contentBase64?: string, text?: string, contentType: string, byteLength: number, filename?: string, contentOmitted?: not_requested | over_limit, fileId?: string } | { ok: true, status: number, responseVerified?: false, responseError?: Formstack Documents response exceeds the 25 MiB limit, response?: any }"
+      }
+    },
+    {
+      "path": "formstackdocuments.api.tools.splitPdf",
+      "shortPath": "tools.splitPdf",
+      "description": "Split a PDF or extract or remove selected page ranges. This operation may consume credits and returns up to 25 MiB.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "file",
+            "optional": false,
+            "type": "{ name: string, url: string } | { name: string, contents: string }"
+          },
+          {
+            "key": "extract",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "remove",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ contentBase64?: string, text?: string, contentType: string, byteLength: number, filename?: string, contentOmitted?: not_requested | over_limit, fileId?: string } | { ok: true, status: number, responseVerified?: false, responseError?: Formstack Documents response exceeds the 25 MiB limit, response?: any }"
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}

@@ -3,7 +3,12 @@ import { ApiError } from 'corsair/http';
 import { highlevelAccountFields } from './auth';
 import { highlevelOperations } from './endpoints/manifest';
 import { errorHandlers } from './error-handlers';
-import { highlevel } from './index';
+import {
+	HIGHLEVEL_AGENCY_ONLY_SCOPES,
+	HIGHLEVEL_MANAGED_SCOPES,
+	HIGHLEVEL_SUB_ACCOUNT_SCOPES,
+	highlevel,
+} from './index';
 
 // `unknown` because each case gives the key builder only the context fields it reads.
 type KeyBuilder = (
@@ -51,6 +56,7 @@ describe('highlevel plugin', () => {
 		expect(plugin.authConfig).toEqual({
 			api_key: { account: [...highlevelAccountFields] },
 			oauth_2: { account: ['location_id', 'company_id'] },
+			managed: { account: ['location_id', 'company_id'] },
 		});
 	});
 
@@ -89,6 +95,59 @@ describe('highlevel plugin', () => {
 				'endpoint',
 			),
 		).rejects.toBeInstanceOf(AuthMissingError);
+	});
+
+	describe('managed', () => {
+		function managedContext(withHub = true) {
+			return {
+				authType: 'managed',
+				hub: withHub ? {} : undefined,
+				keys: {
+					get_access_token: () => Promise.resolve('managed-token'),
+					get_expires_at: () =>
+						Promise.resolve(String(Math.floor(Date.now() / 1000) + 86_400)),
+					get_refresh_token: () => Promise.resolve('refresh'),
+				},
+			};
+		}
+
+		it('uses the token Hub delivered, never a key from options', async () => {
+			const plugin = highlevel({ authType: 'managed', key: 'from-options' });
+			await expect(
+				keyBuilderOf(plugin)(managedContext(), 'endpoint'),
+			).resolves.toBe('managed-token');
+		});
+
+		it('needs Hub config', async () => {
+			const plugin = highlevel({ authType: 'managed' });
+			await expect(
+				keyBuilderOf(plugin)(managedContext(false), 'endpoint'),
+			).rejects.toThrow('Hub config is required for managed auth');
+		});
+
+		it('requests only scopes a sub-account token can use', () => {
+			const requested = highlevel().oauthConfig?.scopes ?? [];
+			expect(HIGHLEVEL_SUB_ACCOUNT_SCOPES).toEqual(
+				requested.filter((s) => !HIGHLEVEL_AGENCY_ONLY_SCOPES.includes(s)),
+			);
+			expect(requested.length - HIGHLEVEL_SUB_ACCOUNT_SCOPES.length).toBe(
+				HIGHLEVEL_AGENCY_ONLY_SCOPES.length,
+			);
+			// users.write is Sensitive on HighLevel; Corsair's app holds it anyway.
+			expect(HIGHLEVEL_SUB_ACCOUNT_SCOPES).toContain('users.write');
+			expect(HIGHLEVEL_SUB_ACCOUNT_SCOPES).toContain('contacts.write');
+			expect(HIGHLEVEL_SUB_ACCOUNT_SCOPES).not.toContain('locations.write');
+		});
+
+		it('asks the managed app for the agency-to-sub-account swap too', () => {
+			expect(HIGHLEVEL_MANAGED_SCOPES).toEqual([
+				...HIGHLEVEL_SUB_ACCOUNT_SCOPES,
+				'oauth.readonly',
+				'oauth.write',
+			]);
+			// An app of your own isn't asked for them unless you opt in.
+			expect(highlevel().oauthConfig?.scopes).not.toContain('oauth.write');
+		});
 	});
 
 	it('keeps a caller DEFAULT handler last', () => {

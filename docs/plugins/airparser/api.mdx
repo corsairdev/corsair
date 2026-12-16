@@ -1,0 +1,703 @@
+---
+title: "Airparser API reference"
+sidebarTitle: "API"
+description: "API reference for the Airparser plugin in Corsair: every `airparser.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Documents
+
+### get
+
+`documents.get`
+
+Read the parsed webhook-style structure for one document.
+
+**Risk:** `read`
+
+```ts
+await corsair.airparser.api.documents.get({ document_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `document_id` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number
+} | {
+  _id?: string | null,
+  inbox_id?: string | null,
+  name?: string | null,
+  content_type?: string | null,
+  status?: string | null,
+  created_at?: string | null,
+  processed_at?: string | null,
+  filename?: string | null,
+  credits?: number | null,
+  json?: {
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### getExtended
+
+`documents.getExtended`
+
+Read document details, including the extracted and original text when available.
+
+**Risk:** `read`
+
+```ts
+await corsair.airparser.api.documents.getExtended({ document_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `document_id` | `string` | Yes | — |
+| `source` | `parsed` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number
+} | {
+  _id?: string | null,
+  inbox_id?: string | null,
+  name?: string | null,
+  content_type?: string | null,
+  status?: string | null,
+  created_at?: string | null,
+  processed_at?: string | null,
+  filename?: string | null,
+  credits?: number | null,
+  json?: {
+  } | null,
+  owner_id?: string | null,
+  data_text?: string | null,
+  format?: string | null,
+  pages?: {
+  }[] | null,
+  prevId?: string | null,
+  nextId?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### list
+
+`documents.list`
+
+List documents in an inbox with optional date, text and status filters.
+
+**Risk:** `read`
+
+```ts
+await corsair.airparser.api.documents.list({ inbox_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inbox_id` | `string` | Yes | — |
+| `page` | `number` | No | — |
+| `per_page` | `number` | No | — |
+| `from` | `string` | No | — |
+| `to` | `string` | No | — |
+| `q` | `string` | No | — |
+| `status` | `(importing \| new \| converting \| parsing \| parsed \| fail \| fail_pp \| skipped \| skipped_pp \| quota \| exception)[]` | No | — |
+
+
+
+**Output:** `object \| object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number
+} | {
+  _id?: string | null,
+  inbox_id?: string | null,
+  name?: string | null,
+  content_type?: string | null,
+  status?: string | null,
+  created_at?: string | null,
+  processed_at?: string | null,
+  filename?: string | null,
+  credits?: number | null,
+  json?: {
+  } | null
+}[] | {
+  documents?: {
+    _id?: string | null,
+    inbox_id?: string | null,
+    name?: string | null,
+    content_type?: string | null,
+    status?: string | null,
+    created_at?: string | null,
+    processed_at?: string | null,
+    filename?: string | null,
+    credits?: number | null,
+    json?: {
+    } | null
+  }[] | null,
+  docs?: {
+    _id?: string | null,
+    inbox_id?: string | null,
+    name?: string | null,
+    content_type?: string | null,
+    status?: string | null,
+    created_at?: string | null,
+    processed_at?: string | null,
+    filename?: string | null,
+    credits?: number | null,
+    json?: {
+    } | null
+  }[] | null,
+  items?: {
+    _id?: string | null,
+    inbox_id?: string | null,
+    name?: string | null,
+    content_type?: string | null,
+    status?: string | null,
+    created_at?: string | null,
+    processed_at?: string | null,
+    filename?: string | null,
+    credits?: number | null,
+    json?: {
+    } | null
+  }[] | null,
+  data?: {
+    _id?: string | null,
+    inbox_id?: string | null,
+    name?: string | null,
+    content_type?: string | null,
+    status?: string | null,
+    created_at?: string | null,
+    processed_at?: string | null,
+    filename?: string | null,
+    credits?: number | null,
+    json?: {
+    } | null
+  }[] | null,
+  total?: number | null,
+  page?: number | null,
+  per_page?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### parse
+
+`documents.parse`
+
+Upload a document and wait about a minute for extraction. The response indicates when the document is still processing.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.airparser.api.documents.parse({
+	inbox_id: 'example',
+	file: { base64: 'SW52b2ljZSBJTlYtMDAxCkFtb3VudDogMTUwCg==', filename: 'invoice.txt', contentType: 'text/plain' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inbox_id` | `string` | Yes | — |
+| `file` | `string \| object \| custom` | Yes | Document to parse, up to 20 MB. |
+| `meta` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  response?: any
+} | {
+  doc_id?: string | null,
+  parsing_in_progress?: boolean | null,
+  name?: string | null,
+  content_type?: string | null,
+  status?: string | null,
+  created_at?: string | null,
+  processed_at?: string | null,
+  json?: {
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### upload
+
+`documents.upload`
+
+Upload a document or ZIP archive for background parsing. The reply includes the tracking ID.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.airparser.api.documents.upload({
+	inbox_id: 'example',
+	file: { base64: 'SW52b2ljZSBJTlYtMDAxCkFtb3VudDogMTUwCg==', filename: 'invoice.txt', contentType: 'text/plain' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inbox_id` | `string` | Yes | — |
+| `file` | `string \| object \| custom` | Yes | Document to parse, up to 20 MB. |
+| `meta` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| string`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  response?: any
+} | string | {
+  doc_id?: string | null,
+  _id?: string | null,
+  id?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Inboxes
+
+### create
+
+`inboxes.create`
+
+Create an inbox with a name and select its text or vision parsing engine.
+
+**Risk:** `write`
+
+```ts
+await corsair.airparser.api.inboxes.create({ name: 'Invoices', llm_engine: 'text' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `llm_engine` | `text \| vision` | No | — |
+
+
+
+**Output:** `object \| string`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  response?: any
+} | string | {
+  _id?: string | null,
+  id?: string | null,
+  name?: string | null,
+  llm_engine?: string | null,
+  schema?: {
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### delete
+
+`inboxes.delete`
+
+Permanently remove the inbox and stop its document extraction.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.airparser.api.inboxes.delete({ inbox_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inbox_id` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  response?: any
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### get
+
+`inboxes.get`
+
+Fetch the inbox configuration and its current extraction schema.
+
+**Risk:** `read`
+
+```ts
+await corsair.airparser.api.inboxes.get({ inbox_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inbox_id` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number
+} | {
+  _id?: string | null,
+  id?: string | null,
+  name?: string | null,
+  llm_engine?: string | null,
+  schema?: {
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### list
+
+`inboxes.list`
+
+List the inboxes accessible to the current API key.
+
+**Risk:** `read`
+
+```ts
+await corsair.airparser.api.inboxes.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object \| object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number
+} | {
+  _id?: string | null,
+  id?: string | null,
+  name?: string | null,
+  llm_engine?: string | null,
+  schema?: {
+  } | null
+}[] | {
+  inboxes?: {
+    _id?: string | null,
+    id?: string | null,
+    name?: string | null,
+    llm_engine?: string | null,
+    schema?: {
+    } | null
+  }[] | null,
+  items?: {
+    _id?: string | null,
+    id?: string | null,
+    name?: string | null,
+    llm_engine?: string | null,
+    schema?: {
+    } | null
+  }[] | null,
+  data?: {
+    _id?: string | null,
+    id?: string | null,
+    name?: string | null,
+    llm_engine?: string | null,
+    schema?: {
+    } | null
+  }[] | null,
+  total?: number | null,
+  page?: number | null,
+  per_page?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Schemas
+
+### clone
+
+`schemas.clone`
+
+Copy one inbox’s extraction schema to the destination inbox.
+
+**Risk:** `write`
+
+```ts
+await corsair.airparser.api.schemas.clone({ inbox_id: 'sample-inbox', destination_inbox_id: 'target-inbox' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inbox_id` | `string` | Yes | — |
+| `destination_inbox_id` | `string` | Yes | — |
+
+
+
+**Output:** `object \| boolean`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  response?: any
+} | boolean
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### update
+
+`schemas.update`
+
+Replace the inbox extraction fields for future document parsing.
+
+**Risk:** `write`
+
+```ts
+await corsair.airparser.api.schemas.update({
+	inbox_id: 'sample-inbox',
+	fields: [{
+		type: 'scalar',
+		data: { name: 'total_amount', type: 'decimal' },
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inbox_id` | `string` | Yes | — |
+| `fields` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="fields full type">
+
+```text
+(
+  {
+    type: scalar,
+    data: {
+      name: string,
+      description?: string,
+      type: string | integer | decimal | boolean | date,
+      default_value?: string,
+      date_format?: string
+    }
+  } | {
+    type: list | object,
+    data: {
+      name: string,
+      description?: string,
+      attributes: {
+        name: string,
+        description?: string,
+        type: string | integer | decimal | boolean | date,
+        default_value?: string,
+        date_format?: string
+      }[]
+    }
+  } | {
+    type: enum,
+    data: {
+      name: string,
+      description?: string,
+      values: string[]
+    }
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| boolean`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  response?: any
+} | boolean
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

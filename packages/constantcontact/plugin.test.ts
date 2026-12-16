@@ -37,7 +37,11 @@ describe('constantcontact plugin', () => {
 		expect(Object.keys(plugin.endpointMeta ?? {}).sort()).toEqual(ids);
 		expect(Object.keys(plugin.endpointSchemas ?? {}).sort()).toEqual(ids);
 		expect(plugin.options?.authType).toBe('oauth_2');
-		expect(plugin.authConfig).toEqual({ api_key: {}, oauth_2: {} });
+		expect(plugin.authConfig).toEqual({
+			api_key: {},
+			oauth_2: {},
+			managed: {},
+		});
 	});
 
 	it('prefers the key from options', async () => {

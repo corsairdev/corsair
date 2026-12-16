@@ -1,0 +1,15 @@
+export const PAYFIT_OAUTH_SCOPES = [
+	'accounting:read',
+	'collaborators:contracts:write',
+	'collaborators:meal-vouchers:read',
+	'collaborators:read',
+	'collaborators:write',
+	'contracts:compensation:read',
+	'contracts:payslips:read',
+	'contracts:read',
+	'health-insurance:read',
+	'health-insurance:write',
+	'pension:read',
+	'time:read',
+	'time:write',
+] as const;

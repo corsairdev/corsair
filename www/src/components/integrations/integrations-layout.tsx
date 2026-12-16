@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import { SiteFooter } from '@/components/site/site-footer';
 import { SiteHeader } from '@/components/site/site-header';
 import '@/components/landing/theme.css';
+import '@/components/site/reading/reading.css';
 
 export function IntegrationsLayout({ children }: { children: ReactNode }) {
 	return (

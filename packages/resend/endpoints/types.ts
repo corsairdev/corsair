@@ -63,6 +63,12 @@ const DomainsDeleteInputSchema = z.object({
 
 const DomainsVerifyInputSchema = z.object({
 	id: z.string(),
+	scope: z
+		.array(z.enum(['forge']))
+		.optional()
+		.describe(
+			'Limit the check to specific records. forge checks only the Forge record (Forge must be enabled on the domain); omit it to check all records.',
+		),
 });
 
 // Resend's /emails/batch endpoint does not support attachments and accepts at

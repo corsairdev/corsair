@@ -1,0 +1,82 @@
+---
+title: "Leapsome API: Timesheets"
+sidebarTitle: "Timesheets"
+description: "Leapsome API reference for Timesheets: 1 `leapsome.api.*` operation with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Leapsome API reference](/plugins/leapsome/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`timesheets.list`
+
+Get a paginated list of timesheets with optional filtering by username (email) or employee ID. Returns timesheet details including status, dates, and work hour calculations. Requires permission to manage time tracking policies.
+
+**Risk:** `read`
+
+```ts
+await corsair.leapsome.api.timesheets.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `username` | `string` | No | Filter by employee email address |
+| `employeeId` | `string` | No | Filter by Leapsome employee ID |
+| `offset` | `number` | No | Number of results to skip |
+| `limit` | `number` | No | Maximum number of results to return |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  user?: {
+    id?: string | null,
+    name?: string | null,
+    email?: string | null
+  } | null,
+  status?: string | null,
+  startDate?: string | null,
+  endDate?: string | null,
+  hoursWorked?: string | null,
+  compensableHours?: string | null,
+  overtimeHours?: string | null,
+  workDuration?: string | null,
+  projects?: {
+    id?: string | null,
+    title?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  page?: number | null,
+  pageSize?: number | null,
+  totalCount?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

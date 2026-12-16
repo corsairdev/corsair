@@ -1,0 +1,308 @@
+{
+  "id": "desearch",
+  "displayName": "Desearch",
+  "description": "Search the web and public X posts, retrieve ranked results with citations, and extract the contents of public web pages.",
+  "npmPackageName": "@corsair-dev/desearch",
+  "authTypes": ["api_key"],
+  "defaultAuthType": "api_key",
+  "counts": {
+    "api": 4,
+    "webhooks": 0,
+    "db": 0
+  },
+  "docsUrl": "https://www.desearch.ai/docs",
+  "category": "web",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature", "tenant_external_id"]
+    }
+  ],
+  "api": [
+    {
+      "path": "desearch.api.extract.page",
+      "shortPath": "extract.page",
+      "description": "Extract a public web page as text, Markdown or HTML",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "url",
+            "optional": false,
+            "type": "string",
+            "description": "Public HTTP or HTTPS page URL"
+          },
+          {
+            "key": "format",
+            "optional": true,
+            "type": "text | markdown | html"
+          },
+          {
+            "key": "js",
+            "optional": true,
+            "type": "boolean",
+            "description": "Render JavaScript"
+          },
+          {
+            "key": "full_page",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "wait",
+            "optional": true,
+            "type": "number",
+            "description": "Render wait in milliseconds"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "string"
+      }
+    },
+    {
+      "path": "desearch.api.search.ranked",
+      "shortPath": "search.ranked",
+      "description": "Run a ranked web search with optional domain filters and a cited summary",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "query",
+            "optional": false,
+            "type": "string",
+            "description": "Search query"
+          },
+          {
+            "key": "mode",
+            "optional": true,
+            "type": "fast | balanced"
+          },
+          {
+            "key": "count",
+            "optional": true,
+            "type": "10 | 15 | 20"
+          },
+          {
+            "key": "start_date",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "end_date",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "highlights",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "page_text",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "summary",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "include_domains",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "exclude_domains",
+            "optional": true,
+            "type": "string[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "results",
+            "optional": false,
+            "type": "{ url: string, title: string, published_date?: string | null, highlights?: string[] | null, page_text?: string | null }[]"
+          },
+          {
+            "key": "summary",
+            "optional": true,
+            "type": "{ text: string, citations?: { index: number, url: string, title: string }[] } | null"
+          },
+          {
+            "key": "meta",
+            "optional": false,
+            "type": "{ notices?: string[] }"
+          },
+          {
+            "key": "cost_usd",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "usage_count",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "service",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "currency",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "desearch.api.search.web",
+      "shortPath": "search.web",
+      "description": "Search the web with an optional result offset",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "query",
+            "optional": false,
+            "type": "string",
+            "description": "Search query"
+          },
+          {
+            "key": "start",
+            "optional": true,
+            "type": "number",
+            "description": "Result offset"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ title: string, snippet: string, link: string, highlights?: string[] | null, text?: string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "desearch.api.search.x",
+      "shortPath": "search.x",
+      "description": "Search public X posts and return a cursor when another page is available",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "query",
+            "optional": false,
+            "type": "string",
+            "description": "X search query"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string",
+            "description": "Opaque cursor from the previous page"
+          },
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "Top | Latest"
+          },
+          {
+            "key": "user",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "start_date",
+            "optional": true,
+            "type": "string | string"
+          },
+          {
+            "key": "end_date",
+            "optional": true,
+            "type": "string | string"
+          },
+          {
+            "key": "lang",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "verified",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "blue_verified",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "is_quote",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "is_video",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "is_image",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "min_retweets",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "min_replies",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "min_likes",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "posts",
+            "optional": false,
+            "type": "{ id: string, text: string, created_at: string, reply_count: number, retweet_count: number, like_count: number, quote_count: number, bookmark_count: number, view_count?: number | null, url?: string | null, user?: { id?: string | null, name?: string | null, username?: string | null, verified?: boolean | null, is_blue_verified?: boolean | null } | null }[]"
+          },
+          {
+            "key": "nextCursor",
+            "optional": true,
+            "type": "string",
+            "description": "Cursor to request the next page"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}

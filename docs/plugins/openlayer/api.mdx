@@ -1,0 +1,514 @@
+---
+title: "Openlayer API reference"
+sidebarTitle: "API"
+description: "API reference for the Openlayer plugin in Corsair: every `openlayer.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Pipelines
+
+### get
+
+`pipelines.get`
+
+Check one pipeline and its test counts.
+
+**Risk:** `read`
+
+```ts
+await corsair.openlayer.api.pipelines.get({ inferencePipelineId: '12345678-1234-4123-8123-123456789012' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inferencePipelineId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `projectId` | `string` | Yes | — |
+| `status` | `string` | Yes | — |
+| `dateCreated` | `string \| null` | No | — |
+| `passingGoalCount` | `number \| null` | No | — |
+| `failingGoalCount` | `number \| null` | No | — |
+| `totalGoalCount` | `number \| null` | No | — |
+| `name` | `string` | Yes | — |
+| `dateLastEvaluated` | `string \| null` | No | — |
+| `totalRecordsCount` | `number \| null` | No | — |
+
+
+
+---
+
+### list
+
+`pipelines.list`
+
+List monitoring pipelines by page.
+
+**Risk:** `read`
+
+```ts
+await corsair.openlayer.api.pipelines.list({
+	page: 1,
+	perPage: 10,
+	projectId: '12345678-1234-4123-8123-123456789012',
+	name: 'Demo',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | — |
+| `perPage` | `number` | No | — |
+| `projectId` | `string` | Yes | — |
+| `name` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id: string,
+  projectId: string,
+  status: string,
+  dateCreated?: string | null,
+  passingGoalCount?: number | null,
+  failingGoalCount?: number | null,
+  totalGoalCount?: number | null,
+  name: string,
+  dateLastEvaluated?: string | null,
+  totalRecordsCount?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### results
+
+`pipelines.results`
+
+Inspect production test results by page.
+
+**Risk:** `read`
+
+```ts
+await corsair.openlayer.api.pipelines.results({
+	page: 1,
+	perPage: 10,
+	inferencePipelineId: '12345678-1234-4123-8123-123456789012',
+	status: 'passing',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | — |
+| `perPage` | `number` | No | — |
+| `inferencePipelineId` | `string` | Yes | — |
+| `type` | `integrity \| consistency \| performance \| fairness \| robustness` | No | — |
+| `status` | `running \| passing \| failing \| skipped \| error` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id: string,
+  status: string,
+  goalId?: string | null,
+  projectVersionId?: string | null,
+  inferencePipelineId?: string | null,
+  dateCreated?: string | null,
+  dateDataStarts?: string | null,
+  dateDataEnds?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Projects
+
+### list
+
+`projects.list`
+
+Browse projects by name or task by page.
+
+**Risk:** `read`
+
+```ts
+await corsair.openlayer.api.projects.list({ page: 1, perPage: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | — |
+| `perPage` | `number` | No | — |
+| `name` | `string` | No | — |
+| `taskType` | `llm-base \| tabular-classification \| tabular-regression \| text-classification` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id: string,
+  workspaceId: string | null,
+  name: string,
+  taskType: string,
+  versionCount?: number | null,
+  goalCount?: number | null,
+  inferencePipelineCount?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Tests
+
+### list
+
+`tests.list`
+
+Filter tests for a project by page.
+
+**Risk:** `read`
+
+```ts
+await corsair.openlayer.api.tests.list({
+	page: 1,
+	perPage: 10,
+	projectId: '12345678-1234-4123-8123-123456789012',
+	type: 'integrity',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | — |
+| `perPage` | `number` | No | — |
+| `projectId` | `string` | Yes | — |
+| `type` | `integrity \| consistency \| performance \| fairness \| robustness` | No | — |
+| `suggested` | `boolean` | No | — |
+| `includeArchived` | `boolean` | No | — |
+| `originVersionId` | `string` | No | — |
+| `usesProductionData` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id: string,
+  name: string,
+  type: string,
+  subtype?: string | null,
+  suggested?: boolean | null,
+  archived?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### results
+
+`tests.results`
+
+Review the history of a test by page.
+
+**Risk:** `read`
+
+```ts
+await corsair.openlayer.api.tests.results({ page: 1, perPage: 10, testId: '12345678-1234-4123-8123-123456789012' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | — |
+| `perPage` | `number` | No | — |
+| `testId` | `string` | Yes | — |
+| `projectVersionId` | `string` | No | — |
+| `inferencePipelineId` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id: string,
+  status: string,
+  goalId?: string | null,
+  projectVersionId?: string | null,
+  inferencePipelineId?: string | null,
+  dateCreated?: string | null,
+  dateDataStarts?: string | null,
+  dateDataEnds?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Versions
+
+### get
+
+`versions.get`
+
+Check one version and its test counts.
+
+**Risk:** `read`
+
+```ts
+await corsair.openlayer.api.versions.get({ projectVersionId: '12345678-1234-4123-8123-123456789012' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectVersionId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `projectId` | `string` | Yes | — |
+| `status` | `string` | Yes | — |
+| `dateCreated` | `string \| null` | No | — |
+| `passingGoalCount` | `number \| null` | No | — |
+| `failingGoalCount` | `number \| null` | No | — |
+| `totalGoalCount` | `number \| null` | No | — |
+| `archived` | `boolean \| null` | No | — |
+| `deploymentStatus` | `string \| null` | No | — |
+
+
+
+---
+
+### list
+
+`versions.list`
+
+List project commits by page.
+
+**Risk:** `read`
+
+```ts
+await corsair.openlayer.api.versions.list({ page: 1, perPage: 10, projectId: '12345678-1234-4123-8123-123456789012' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | — |
+| `perPage` | `number` | No | — |
+| `projectId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id: string,
+  projectId: string,
+  status: string,
+  dateCreated?: string | null,
+  passingGoalCount?: number | null,
+  failingGoalCount?: number | null,
+  totalGoalCount?: number | null,
+  archived?: boolean | null,
+  deploymentStatus?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### results
+
+`versions.results`
+
+Inspect commit test results by page.
+
+**Risk:** `read`
+
+```ts
+await corsair.openlayer.api.versions.results({
+	page: 1,
+	perPage: 10,
+	projectVersionId: '12345678-1234-4123-8123-123456789012',
+	status: 'failing',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | — |
+| `perPage` | `number` | No | — |
+| `projectVersionId` | `string` | Yes | — |
+| `type` | `integrity \| consistency \| performance \| fairness \| robustness` | No | — |
+| `status` | `running \| passing \| failing \| skipped \| error` | No | — |
+| `includeArchived` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id: string,
+  status: string,
+  goalId?: string | null,
+  projectVersionId?: string | null,
+  inferencePipelineId?: string | null,
+  dateCreated?: string | null,
+  dateDataStarts?: string | null,
+  dateDataEnds?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Workspaces
+
+### get
+
+`workspaces.get`
+
+Read workspace status and project count.
+
+**Risk:** `read`
+
+```ts
+await corsair.openlayer.api.workspaces.get({ workspaceId: '12345678-1234-4123-8123-123456789012' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `slug` | `string` | Yes | — |
+| `projectCount` | `number \| null` | No | — |
+| `status` | `string \| null` | No | — |
+
+
+
+---

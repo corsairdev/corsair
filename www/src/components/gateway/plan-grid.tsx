@@ -63,11 +63,9 @@ export function PlanGrid() {
 							</p>
 							<p className="mt-2 min-h-[3rem] text-sm leading-relaxed text-muted-foreground">
 								{yearly && plan.yearNote ? (
-									<>
-										{plan.yearNote}.<br />
-									</>
+									<span className="block">{`${plan.yearNote}.`}</span>
 								) : null}
-								{plan.blurb}
+								<span>{plan.blurb}</span>
 							</p>
 							<a
 								href={plan.cta.href}

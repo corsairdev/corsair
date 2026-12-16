@@ -1,0 +1,258 @@
+displayName: Blooio
+description: "Send messages, manage chats, calls and contacts, and track deliveries across Blooio channels."
+category: chat
+domain: blooio.com
+recommendedAuth: api_key
+readmeAuthLine: "Use an API key (default) or OAuth 2.0. For an OAuth user with multiple installations, store the target organization ID on each account."
+overviewNote: |
+  Use a [Blooio v4](https://docs.blooio.com/) API key scoped to the required channels. Pass next_cursor as cursor on cursor-based lists. Send request fields inside body. Use dry_run for message previews and a unique Idempotency-Key per intended send. Number purchases, calls and messages can incur charges.
+  To connect on behalf of a user, choose `blooio({ authType: 'oauth_2' })`. Register a confidential [Blooio app](https://docs.blooio.com/oauth-authorization) with the exact redirect URI and the resource scopes you need. Reauthorize when adding scopes. The plugin requests messaging, chat, channel, contact, number, call, webhook, group, ticket and event access. It omits scopes for managing API keys, organization members and billing.
+  The hosted setup below requires a Hub deployment with the Blooio provider and JSON token exchange enabled. If Blooio is unavailable in Hub, use an API key or handle the callback on your server. For a server callback, use the JSON exchange helper `exchangeBlooioCode` from `@corsair-dev/blooio`. Pass `clientId`, `clientSecret`, `redirectUri`, the callback's `code` and `state`, and the one-time `expectedState` from your server session. Include `codeVerifier` if you sent a PKCE challenge. Keep credentials and tokens server-side. Core's generic local callback uses form encoding.
+  For local refresh, save the client ID and secret on the integration. Store the returned access and refresh tokens on the account, and set `expires_at` to the current Unix time in seconds plus `expires_in`, as a string. The SDK refreshes short-lived access tokens using JSON and persists rotated tokens. A scope refusal requires reauthorization.
+  For [multi-organization grants](https://docs.blooio.com/oauth-api-tokens), call `account.keys.set_organization_id` with the target organization ID. The SDK sends this as `X-Organization-Id`. One installation can omit the ID. Revoke unwanted grants in Blooio's Integrations settings.
+  Register a v4 [webhook](https://docs.blooio.com/webhooks) with an HTTPS endpoint. Save the signing secret from the dashboard using set_webhook_signature. Forward X-Blooio-Signature and the exact raw body. Deduplicate deliveries by event ID. Handlers return routing information without message bodies or phone numbers. Legacy v2 payloads are unsupported.
+  When calling webhooks.create, set replaceSigningSecret to true to save the one-time secret on this account. This replaces the previous signing key. Otherwise provision signing separately. The result never exposes the secret.
+  Use stored credentials for each account. The key option applies only to API-key authentication on the default tenant without an explicit account.
+  If a call throws `PermissionRequiredError`, check its `reason` before continuing.
+  - `pending` means approval is required. If the message includes an approval link, share it with the approver. If the message provides a setup hint instead, configure Hub or `manual.approvalBaseUrl` so the approver can reach the request.
+  - `policy` means the configuration blocks the action. Ask the administrator to review the Corsair permission policy. The action can run only if the policy allows it.
+  - `denied` means the approver rejected the action. Stop and await further instructions without retrying.
+  - `timeout` means this caller stopped waiting. The request may still be open. Check its status before taking further action. If the approval timeout is zero, this caller creates no new request. A matching request that is already pending stays open, so check it. Ask the administrator to set a positive timeout.
+examples:
+  read:
+    path: channels.list
+    args: {"limit": 10}
+  write:
+    path: contacts.create
+    args: {"body": {"name": "Robin", "identifier": "+12025550123"}}
+apiExamples:
+  account.get:
+    args: {}
+  account.getContactCard:
+    args: {"number": "+12025550123"}
+  account.getPriority:
+    args: {}
+  account.listNumbers:
+    args: {}
+  account.requestCallForwarding:
+    args: {"number": "+12025550123", "body": {"forward_to": "+12025550123"}}
+  account.updateContactCard:
+    args: {"number": "+12025550123", "body": {"first_name": "Example"}}
+  callerIds.confirm:
+    args: {"phone": "+12025550123", "body": {"code": "123456"}}
+  callerIds.create:
+    args: {"body": {"phone_number": "+12025550123"}}
+  callerIds.delete:
+    args: {"phone": "+12025550123"}
+  callerIds.list:
+    args: {}
+  calls.answer:
+    args: {"callId": "callId_1", "body": {"handler": {"type": "agent"}}}
+  calls.deleteCallRecording:
+    args: {"callId": "callId_1"}
+  calls.get:
+    args: {"callId": "callId_1"}
+  calls.getCallTranscript:
+    args: {"callId": "callId_1"}
+  calls.hangup:
+    args: {"callId": "callId_1"}
+  calls.list:
+    args: {"limit": 10}
+  calls.place:
+    args: {"body": {"to": "+12025550123", "from": "+12025550124", "handler": {"type": "agent"}}}
+  calls.sendCallDtmf:
+    args: {"callId": "callId_1", "body": {"digits": "123"}}
+  calls.transfer:
+    args: {"callId": "callId_1", "body": {"to": "+12025550123"}}
+  channels.get:
+    args: {"channel": "channel_1"}
+  channels.getBlooioPurchase:
+    args: {"purchaseId": "purchaseId_1"}
+  channels.getCapabilities:
+    args: {"channel": "channel_1"}
+  channels.getHealth:
+    args: {"channel": "channel_1"}
+  channels.getLocationContact:
+    args: {"channel": "channel_1", "handle": "handle_1"}
+  channels.getSettings:
+    args: {"channel": "channel_1"}
+  channels.list:
+    args: {"limit": 10}
+  channels.listAvailableBlooioNumbers:
+    args: {"type":"dedicated","area_codes":"202,415","limit":10}
+  channels.listChannelLocationContacts:
+    args: {"channel": "channel_1"}
+  channels.purchaseBlooioNumbers:
+    args: {"Idempotency-Key": "example-request-42", "body": {"plan": "shared_nc"}}
+  channels.refreshChannelLocationContacts:
+    args: {"channel": "channel_1"}
+  channels.removeBlooioNumber:
+    args: {"channel": "channel_1", "body": {"reasons": ["reasons_1"]}}
+  channels.sendMessage:
+    args: {"channel": "channel_1", "Idempotency-Key": "example-request-42", "body": {"to": "+12025550123", "text": "Your order is ready.", "dry_run": true}}
+  channels.updateProfile:
+    args: {"channel": "channel_1", "body": {"display_name": "Support"}}
+  channels.updateSettings:
+    args: {"channel": "channel_1", "body": {"auto_mark_read": false}}
+  chats.addReaction:
+    args: {"chatId": "chatId_1", "messageId": "messageId_1", "body": {"reaction": "+love"}}
+  chats.create:
+    args: {"body": {"channel_id": "channel_1", "to": "+12025550123"}}
+  chats.get:
+    args: {"chatId": "chatId_1"}
+  chats.getBackground:
+    args: {"chatId": "chatId_1"}
+  chats.getFocus:
+    args: {"chatId": "chatId_1"}
+  chats.getMessage:
+    args: {"chatId": "chatId_1", "messageId": "messageId_1"}
+  chats.getMessageStatus:
+    args: {"chatId": "chatId_1", "messageId": "messageId_1"}
+  chats.getPollResults:
+    args: {"chatId": "chatId_1", "pollId": "pollId_1"}
+  chats.list:
+    args: {"limit": 10}
+  chats.listMessageEvents:
+    args: {"chatId": "chatId_1", "messageId": "messageId_1", "limit": 10}
+  chats.listMessages:
+    args: {"chatId": "chatId_1", "limit": 10}
+  chats.markChatRead:
+    args: {"chatId": "chatId_1"}
+  chats.notifyMessage:
+    args: {"chatId": "chatId_1", "messageId": "messageId_1"}
+  chats.removeChatBackground:
+    args: {"chatId": "chatId_1"}
+  chats.sendMessage:
+    args: {"chatId": "chatId_1", "Idempotency-Key": "example-request-42", "body": {"text": "Your order is ready.", "dry_run": true}}
+  chats.sendPoll:
+    args: {"chatId": "chatId_1", "body": {"title": "Meet when?", "options": ["Monday", "Friday"]}}
+  chats.setTyping:
+    args: {"chatId": "chatId_1", "body": {"state": "started"}}
+  chats.shareContactCard:
+    args: {"chatId": "chatId_1"}
+  chats.stopTyping:
+    args: {"chatId": "chatId_1"}
+  chats.update:
+    args: {"chatId": "chatId_1", "body": {"state": "open"}}
+  chats.votePoll:
+    args: {"chatId": "chatId_1", "pollId": "pollId_1", "body": {"option_index": 0}}
+  contacts.addContactTags:
+    args: {"contactId": "contactId_1", "body": {"tags": ["support"]}}
+  contacts.attachContactIdentity:
+    args: {"contactId": "contactId_1", "body": {"identifier": "+12025550123"}}
+  contacts.create:
+    args: {"body": {"name": "Robin", "identifier": "+12025550123"}}
+  contacts.delete:
+    args: {"contactId": "contactId_1"}
+  contacts.detachContactIdentity:
+    args: {"contactId": "contactId_1", "identityId": "identityId_1"}
+  contacts.get:
+    args: {"contactId": "contactId_1"}
+  contacts.getCapabilities:
+    args: {"contactId": "contactId_1"}
+  contacts.getTimeline:
+    args: {"contactId": "contactId_1", "limit": 10}
+  contacts.list:
+    args: {"limit": 10}
+  contacts.listIdentities:
+    args: {"contactId": "contactId_1"}
+  contacts.listTags:
+    args: {"contactId": "contactId_1"}
+  contacts.merge:
+    args: {"contactId": "contactId_1", "body": {"source_contact_id": "source_contact_1"}}
+  contacts.removeContactTag:
+    args: {"contactId": "contactId_1", "tag": "tag_1"}
+  contacts.update:
+    args: {"contactId": "contactId_1", "body": {"name": "Example"}}
+  contacts.updateContactIdentity:
+    args: {"contactId": "contactId_1", "identityId": "identityId_1", "body": {"identifier": "+12025550123"}}
+  events.get:
+    args: {"eventId": "eventId_1"}
+  events.list:
+    args: {"limit": 10}
+  groups.create:
+    args: {"body": {"channel_id": "ch_example", "members": ["+12025550123", "+12025550124"]}}
+  groups.delete:
+    args: {"groupId": "groupId_1"}
+  groups.get:
+    args: {"groupId": "groupId_1"}
+  groups.list:
+    args: {"limit": 10}
+  groups.listGroupMembers:
+    args: {"groupId": "groupId_1"}
+  groups.removeGroupIcon:
+    args: {"groupId": "groupId_1"}
+  groups.update:
+    args: {"groupId": "groupId_1", "body": {"name": "Example"}}
+  location.getLocationContact:
+    args: {"handle": "handle_1"}
+  location.listLocationContacts:
+    args: {}
+  location.refreshLocationContacts:
+    args: {}
+  messages.send:
+    args: {"Idempotency-Key": "example-request-42", "body": {"to": "+12025550123", "text": "Your order is ready.", "dry_run": true}}
+  numbers.buy:
+    args: {"Idempotency-Key": "example-request-42", "body": {"phone_numbers": ["+12025550123"], "products": ["sms"]}}
+  numbers.get:
+    args: {"number": "+12025550123"}
+  numbers.getNumberPurchase:
+    args: {"purchaseId": "purchaseId_1"}
+  numbers.listNumberPurchases:
+    args: {"limit": 10}
+  numbers.listOrg:
+    args: {"limit": 10}
+  numbers.release:
+    args: {"number": "+12025550123"}
+  numbers.searchAvailable:
+    args: {"products": "sms,voice", "limit": 10}
+  numbers.update:
+    args: {"number": "+12025550123", "body": {"products": ["sms"]}}
+  phoneNumbers.batchLookup:
+    args: {"body": {"numbers": ["+12025550123"]}}
+  phoneNumbers.lookup:
+    args: {"number": "+12025550123", "enrich": ["carrier", "caller_name"]}
+  phoneNumbers.lookupPhoneNumberPost:
+    args: {"body": {"number": "+12025550123"}}
+  priorities.createPriority:
+    args: {"body": {"name": "Default", "channels": ["ch_example"]}}
+  priorities.deletePriority:
+    args: {"priorityId": "priorityId_1"}
+  priorities.getPriority:
+    args: {"priorityId": "priorityId_1"}
+  priorities.list:
+    args: {"limit": 10}
+  priorities.updatePriority:
+    args: {"priorityId": "priorityId_1", "body": {"name": "Example"}}
+  tickets.addTicketComment:
+    args: {"ticketId": "ticketId_1", "body": {"content": "Example"}}
+  tickets.create:
+    args: {"body": {"type": "support", "content": "Example"}}
+  tickets.get:
+    args: {"ticketId": "ticketId_1"}
+  tickets.list:
+    args: {"limit": 10}
+  tickets.listTicketComments:
+    args: {"ticketId": "ticketId_1"}
+  tickets.retryTicketReply:
+    args: {"ticketId": "ticketId_1"}
+  tickets.submitTicketResolution:
+    args: {"ticketId": "ticketId_1", "body": {"answered": false}}
+  tickets.update:
+    args: {"ticketId": "ticketId_1", "body": {"status": "open"}}
+  webhooks.create:
+    args: {"body": {"url": "https://example.com/hooks/blooio"}}
+  webhooks.delete:
+    args: {"webhookId": "webhookId_1"}
+  webhooks.get:
+    args: {"webhookId": "webhookId_1"}
+  webhooks.list:
+    args: {"limit": 10}
+  webhooks.listDeliveries:
+    args: {"webhookId": "webhookId_1", "limit": 10}
+  webhooks.listVersions:
+    args: {}
+  webhooks.replayDelivery:
+    args: {"webhookId": "webhookId_1", "deliveryId": "deliveryId_1"}
+  webhooks.update:
+    args: {"webhookId": "webhookId_1", "body": {"url": "https://example.com/hooks/blooio"}}

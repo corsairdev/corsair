@@ -58,8 +58,10 @@ import type {
 	BindWebhooks,
 	CorsairWebhookTenantMatcher,
 	RawWebhookRequest,
+	WebhookSubscribeRequest,
 	WebhookTree,
 } from '../webhooks';
+import { setWebhookSubscription } from '../webhooks';
 import { bindWebhooksRecursively } from '../webhooks/bind';
 import type { CorsairWorkflowsNamespace } from '../workflows';
 import { buildWorkflowsNamespace } from '../workflows';
@@ -717,6 +719,9 @@ export function buildCorsairClient<
 				: {}),
 			// Include tenantId in context for keyBuilder and webhook hooks
 			tenantId: effectiveTenantId,
+			// A scoped call can still have tenantId 'default'. Only expose the
+			// selection signal, since the ref itself may be an email address.
+			hasExplicitAccount: Boolean(accountScope(plugin.id)?.ref),
 			...(internalConfig?.encryptDataAtRest
 				? { encryptDataAtRest: true, kek }
 				: {}),
@@ -823,6 +828,27 @@ export function buildCorsairClient<
 				apiUnsafe[plugin.id]!.pluginTenantWebhookMatcher =
 					plugin.pluginTenantWebhookMatcher;
 			}
+		}
+
+		const contract = plugin.webhookContract;
+		if (contract?.subscribe || contract?.unsubscribe) {
+			const keyBuilder = plugin.keyBuilder as CorsairKeyBuilderBase | undefined;
+			const withKey = async () => ({
+				...ctxForPlugin,
+				key: keyBuilder
+					? await keyBuilder(ctxForPlugin, 'endpoint')
+					: undefined,
+			});
+			setWebhookSubscription(apiUnsafe[plugin.id]!, {
+				subscribe: contract.subscribe
+					? async (request: WebhookSubscribeRequest) =>
+							contract.subscribe!(await withKey(), request)
+					: undefined,
+				unsubscribe: contract.unsubscribe
+					? async (subscription: { vendorId: string; resource: string }) =>
+							contract.unsubscribe!(await withKey(), subscription)
+					: undefined,
+			});
 		}
 	}
 

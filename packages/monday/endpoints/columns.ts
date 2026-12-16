@@ -16,7 +16,7 @@ export const list: MondayEndpoints['columnsList'] = async (ctx, input) => {
 				}
 			}
 		}`,
-		ctx.key,
+		ctx,
 		{ boardId: input.board_id },
 	);
 
@@ -39,7 +39,7 @@ export const create: MondayEndpoints['columnsCreate'] = async (ctx, input) => {
 				title
 			}
 		}`,
-		ctx.key,
+		ctx,
 		{
 			boardId: input.board_id,
 			title: input.title,
@@ -69,7 +69,7 @@ export const changeValue: MondayEndpoints['columnsChangeValue'] = async (
 				id
 			}
 		}`,
-		ctx.key,
+		ctx,
 		{
 			boardId: input.board_id,
 			itemId: input.item_id,

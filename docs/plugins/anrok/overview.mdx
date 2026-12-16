@@ -1,0 +1,161 @@
+---
+title: "Anrok plugin"
+sidebarTitle: "Overview"
+description: "Estimate sales tax and manage Anrok transactions, customers, exemptions, products, and filings."
+---
+
+Use **Anrok** through Corsair: one client, typed API calls.
+
+Connect an Anrok seller API key. Use a sandbox seller key for tests. Transaction and filing operations can affect future tax returns.
+
+**What you get:**
+
+- 26 typed API operations
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/anrok better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/anrok better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/anrok better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/anrok better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { anrok } from '@corsair-dev/anrok';
+
+export const corsair = createCorsair({
+	plugins: [
+		anrok(),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Store the Anrok API key before the first call: `pnpm corsair setup --plugin=anrok --tenant=acme api_key=<your-key>` (leave out `--tenant` without `multiTenancy`), or pass it as `key` in the plugin options. With Hub, each tenant enters their own key on the connect page. See [API key auth](/concepts/api-key).
+
+```ts
+anrok()
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'anrok',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**List configured products**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.anrok.api.products.list({});
+```
+
+
+**Record an invoice**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.anrok.api.transactions.upsert({
+	id: 'stripe:in_1JSW342eZvKYlo2C',
+	currencyCode: 'usd',
+	accountingTime: '2022-01-02T03:30:00Z',
+	accountingTimeZone: 'UTC',
+	lineItems: [{
+		id: 'item-1',
+		productExternalId: 'saas-product-1',
+		amount: 15000,
+		isTaxIncludedInAmount: false,
+		quantity: '1',
+	}, {
+		id: 'item-2',
+		productExternalId: 'saas-product-2',
+		amount: 31000,
+		isTaxIncludedInAmount: true,
+		quantity: '12.3',
+	}, { id: 'item-3', productExternalId: 'not-taxable-3', amount: 24000 }],
+	customerAddress: {
+		country: 'us',
+		line1: '1450 Cherokee St',
+		city: 'Denver',
+		region: 'CO',
+		postalCode: '80204',
+	},
+	shipFromAddress: {
+		country: 'us',
+		line1: '230 S LaSalle St',
+		city: 'Chicago',
+		region: 'IL',
+		postalCode: '60604',
+	},
+});
+```
+
+
+See the full list on the [API](/plugins/anrok/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/anrok/api">
+    Every `anrok.api.*` operation with input and output types.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

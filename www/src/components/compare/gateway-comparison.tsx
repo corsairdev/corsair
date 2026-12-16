@@ -118,7 +118,11 @@ export function OtherComparisons({ current }: { current?: string }) {
 	);
 }
 
-function CompareTable({ x }: { x: GatewayComparison }) {
+export function CompareTable({
+	x,
+}: {
+	x: Pick<GatewayComparison, 'slug' | 'name' | 'rows'>;
+}) {
 	const cell = 'px-5 py-3.5 align-top';
 	const stack = 'max-md:block max-md:w-auto max-md:px-0 max-md:py-1';
 	const label =
@@ -228,12 +232,15 @@ export function SourcesList({
 export function GatewayComparisonPage({
 	slug,
 	heroNote,
+	lead,
 	children,
 	endCtas,
 }: {
 	slug: string;
 	/** A line under the hero, such as a jump link to a later section. */
 	heroNote?: ReactNode;
+	/** Sections only this page has, shown right after the hero. */
+	lead?: ReactNode;
 	/** Sections only this page has, shown after the note and before the questions. */
 	children?: ReactNode;
 	endCtas?: readonly Cta[];
@@ -241,6 +248,7 @@ export function GatewayComparisonPage({
 	const x = mustFind(slug);
 	const path = `/compare/${x.slug}`;
 	const them = vsName(x);
+	const checked = x.checked ?? { date: CHECKED, label: CHECKED_LABEL };
 
 	return (
 		<main>
@@ -271,7 +279,7 @@ export function GatewayComparisonPage({
 						Corsair <span className="text-foreground/40">vs</span> {them}
 					</>
 				}
-				lede={x.intro}
+				lede={x.answer ?? x.intro}
 				ctas={[
 					{ label: 'Try Corsair free', href: CLAIM_HREF },
 					{ label: `${x.name}'s site`, href: x.url, external: true },
@@ -279,26 +287,33 @@ export function GatewayComparisonPage({
 			>
 				<div className="flex flex-col items-start gap-3">
 					<CheckedBadge>
-						Facts checked <time dateTime={CHECKED}>{CHECKED_LABEL}</time>,
+						Facts checked <time dateTime={checked.date}>{checked.label}</time>,
 						sources below
 					</CheckedBadge>
 					{heroNote}
 				</div>
 			</PageHero>
 
-			<Section id="side-by-side" title="Side by side" width="wide">
+			{lead}
+
+			<Section
+				id="side-by-side"
+				title="Side by side"
+				lede={x.answer ? x.intro : undefined}
+				width="wide"
+			>
 				<CompareTable x={x} />
 			</Section>
 
 			<Section id="which" title="Which one to pick" width="wide">
 				<CardGrid>
-					<Card>
-						<H3>Pick {x.name} if</H3>
-						<PickList items={x.pickThem} />
-					</Card>
 					<Card highlight>
 						<H3>Pick Corsair if</H3>
 						<PickList items={x.pickCorsair} />
+					</Card>
+					<Card>
+						<H3>Pick {x.name} if</H3>
+						<PickList items={x.pickThem} />
 					</Card>
 				</CardGrid>
 			</Section>
@@ -321,7 +336,7 @@ export function GatewayComparisonPage({
 
 			<Section id="sources" title="Sources">
 				<Body>
-					Checked {CHECKED_LABEL}. Prices and limits change; if something here
+					Checked {checked.label}. Prices and limits change; if something here
 					is out of date, tell us at{' '}
 					<a href="mailto:team@corsair.dev" className={textLink}>
 						team@corsair.dev

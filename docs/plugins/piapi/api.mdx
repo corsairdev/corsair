@@ -1,0 +1,258 @@
+---
+title: "PiAPI API reference"
+sidebarTitle: "API"
+description: "API reference for the PiAPI plugin in Corsair: every `piapi.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Account
+
+### get
+
+`account.get`
+
+Read the account name, identifier and remaining credits for the API key.
+
+**Risk:** `read`
+
+```ts
+await corsair.piapi.api.account.get({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_name` | `string \| null` | No | — |
+| `account_id` | `string \| null` | No | — |
+| `remaining_credits` | `number \| null` | No | — |
+| `equivalent_in_usd` | `number \| null` | No | — |
+
+
+
+---
+
+## Tasks
+
+### create
+
+`tasks.create`
+
+Submit a billed image, audio, video or other generation task with PiAPI. Select the model and task type, and send that model’s input fields. Poll tasks.get for the result.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.piapi.api.tasks.create({
+	model: 'Qubico/flux1-dev',
+	task_type: 'txt2img',
+	input: { prompt: 'a little cat', width: 1024, height: 1024 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model` | `string` | Yes | — |
+| `task_type` | `string` | Yes | — |
+| `input` | `object` | Yes | — |
+| `config` | `object` | No | — |
+| `notify` | `boolean` | No | Send updates to the webhook configured on the connection. |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="config full type">
+
+```text
+{
+  service_mode?: public | private
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  code?: number | null,
+  data?: {
+    task_id?: string | null,
+    task_type?: string | null,
+    model?: string | null,
+    status?: string | null,
+    output?: {
+    } | null,
+    meta?: {
+    } | null,
+    detail?: {
+    } | null,
+    error?: {
+    } | null
+  } | null,
+  message?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### get
+
+`tasks.get`
+
+Read the current status and output of a Unified API task. Completed outputs can expire under the model’s retention policy.
+
+**Risk:** `read`
+
+```ts
+await corsair.piapi.api.tasks.get({ task_id: '56ea8da3-8507-4118-9f1e-111111111111' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task_id` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  code?: number | null,
+  data?: {
+    task_id?: string | null,
+    task_type?: string | null,
+    model?: string | null,
+    status?: string | null,
+    output?: {
+    } | null,
+    meta?: {
+    } | null,
+    detail?: {
+    } | null,
+    error?: {
+    } | null
+  } | null,
+  message?: string | null
+} | {
+  task_id?: string | null,
+  task_type?: string | null,
+  model?: string | null,
+  status?: string | null,
+  output?: {
+  } | null,
+  meta?: {
+  } | null,
+  detail?: {
+  } | null,
+  error?: {
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### listActive
+
+`tasks.listActive`
+
+List running jobs for the PiAPI account associated with the key.
+
+**Risk:** `read`
+
+```ts
+await corsair.piapi.api.tasks.listActive({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object \| object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  tasks?: {
+    task_id?: string | null,
+    task_type?: string | null,
+    model?: string | null,
+    status?: string | null,
+    output?: {
+    } | null,
+    meta?: {
+    } | null,
+    detail?: {
+    } | null,
+    error?: {
+    } | null
+  }[] | null,
+  data?: {
+    task_id?: string | null,
+    task_type?: string | null,
+    model?: string | null,
+    status?: string | null,
+    output?: {
+    } | null,
+    meta?: {
+    } | null,
+    detail?: {
+    } | null,
+    error?: {
+    } | null
+  }[] | null
+} | {
+  task_id?: string | null,
+  task_type?: string | null,
+  model?: string | null,
+  status?: string | null,
+  output?: {
+  } | null,
+  meta?: {
+  } | null,
+  detail?: {
+  } | null,
+  error?: {
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

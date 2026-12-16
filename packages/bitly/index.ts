@@ -11,6 +11,7 @@ import type {
 	RequiredPluginEndpointMeta,
 } from 'corsair/core';
 import { AuthMissingError, getOAuthAccessToken } from 'corsair/core';
+import { resolveManagedAccessToken } from 'corsair/hub';
 import { tryGetStoredKey } from './client';
 import {
 	bitlyEndpointSchemas,
@@ -25,7 +26,7 @@ import { errorHandlers } from './error-handlers';
 import { BitlySchema } from './schema';
 
 export type BitlyPluginOptions = {
-	authType?: PickAuth<'api_key' | 'oauth_2'>;
+	authType?: PickAuth<'api_key' | 'oauth_2' | 'managed'>;
 	/** A Bitly access token (Settings > API > Generate token, or an OAuth token) for manual authentication. */
 	key?: string;
 	/**
@@ -41,6 +42,7 @@ export type BitlyPluginOptions = {
 export const bitlyAuthConfig = {
 	api_key: {},
 	oauth_2: {},
+	managed: {},
 } as const satisfies PluginAuthConfig;
 
 export type BitlyContext = CorsairPluginContext<
@@ -182,6 +184,19 @@ export function bitly<
 		keyBuilder: async (ctx: BitlyKeyBuilderContext, source) => {
 			const isDefaultTenant = (ctx.tenantId ?? 'default') === 'default';
 			if (source !== 'endpoint') return '';
+			// Core leaves ctx.authType unset without account storage: a managed
+			// configuration still never falls back to options.key.
+			if (ctx.authType === undefined && options.authType === 'managed') {
+				// No account storage either: say the connection is missing.
+				if (!(ctx as { keys?: unknown }).keys)
+					throw new AuthMissingError('bitly', 'managed');
+				return resolveManagedAccessToken(ctx, 'bitly');
+			}
+			if (ctx.authType === 'managed') {
+				// Corsair's Bitly app issued the token. Bitly tokens don't expire and
+				// come without a refresh token; options.key never stands in for one.
+				return resolveManagedAccessToken(ctx, 'bitly');
+			}
 			if (ctx.authType === 'oauth_2') {
 				return getOAuthAccessToken(ctx, {
 					plugin: 'bitly',

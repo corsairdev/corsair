@@ -1,0 +1,166 @@
+---
+title: "Samsara plugin"
+sidebarTitle: "Overview"
+description: "Read and manage a Samsara fleet: vehicles, drivers, assets, trailers and equipment, live and historical locations and stats, hours of service, safety events and scores, DVIRs and maintenance, routes and dispatch, documents, forms, alerts, tags, addresses and webhooks (409 operations)."
+---
+
+Use **Samsara** through Corsair: one client, typed API calls, and incoming webhooks.
+
+Samsara's REST API (developers.samsara.com), built from its published OpenAPI spec. Connect one of two ways:
+
+- **API token (`api_key`, default):** a token from the Samsara dashboard (Settings &gt; API Tokens), with the granular scopes each operation names ("Token scope: ..."). Store the org's region as the account's `region` (`us`, `eu` or `ca`; the dashboard URL tells: cloud.samsara.com, cloud.eu.samsara.com, cloud.ca.samsara.com); it picks api.samsara.com, api.eu.samsara.com or api.ca.samsara.com. The `region` option covers the default tenant only.
+- **OAuth 2 (`oauth_2`):** a Samsara Marketplace app (`client_id`/`client_secret` on the integration). Samsara runs a separate developer portal and app per region, so the plugin's `region` option sets the region for every tenant (sign-in, token exchange, refresh, API calls). Scope `admin:write` (read and write); access tokens refresh with HTTP Basic client authentication.
+
+Lists page with a cursor: pass the answer's `pagination.endCursor` as `after` while `pagination.hasNextPage` is true. Samsara answers 429 with a `Retry-After` in seconds that can be fractional (`0.40235`); the plugin waits it out (at most a minute in all) before retrying. Each operation's description names its rate limit and token scope.
+
+Webhooks: Samsara signs each delivery with `X-Samsara-Signature: v1=<hex>`, the HMAC-SHA256 of `v1:<X-Samsara-Timestamp>:<body>` keyed by the webhook's base64 secret key. Every webhook has its own secret: store each one, one per line, as the account's `webhook_signature`. Events route to the tenant whose stored `org_id` matches the delivery's `X-Samsara-Org-Id` header (Hub keeps that header) or the body's `orgId`. `webhooks.*` answers drop `secretKey` and mask custom header values and the URL path, so the key never passes through the agent: copy it from the dashboard (Settings &gt; Webhooks).
+
+**What you get:**
+
+- 409 typed API operations
+- 1 incoming webhook event types
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/samsara better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/samsara better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/samsara better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/samsara better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { samsara } from '@corsair-dev/samsara';
+
+export const corsair = createCorsair({
+	plugins: [
+		samsara(),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Store the Samsara API key before the first call: `pnpm corsair setup --plugin=samsara --tenant=acme api_key=<your-key>` (leave out `--tenant` without `multiTenancy`), or pass it as `key` in the plugin options. With Hub, each tenant enters their own key on the connect page. See [API key auth](/concepts/api-key).
+
+```ts
+samsara()
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+<Tab title="OAuth 2.0">
+
+Open [hub.corsair.dev](https://hub.corsair.dev/dashboard), navigate to your project, and enter the **client ID** and **client secret** from your Samsara OAuth app.
+
+```ts
+samsara({
+	authType: 'oauth_2',
+})
+```
+
+More: [OAuth 2.0](/concepts/oauth)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'samsara',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**List vehicles**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.samsara.api.vehicles.list({ limit: 50 });
+```
+
+
+**Create an address**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.samsara.api.addresses.create({
+	formattedAddress: '350 Rhode Island St, San Francisco, CA',
+	geofence: {
+		circle: { radiusMeters: 25 },
+	},
+	name: 'Samsara HQ',
+	externalIds: { note: 'Address note' },
+});
+```
+
+
+See the full list on the [API](/plugins/samsara/api) page.
+
+## Webhooks
+
+This plugin registers **1** webhook event type. Configure the provider to POST to your Corsair HTTP handler, then use `webhookHooks` on the plugin factory.
+
+See [Webhooks](/plugins/samsara/webhooks) for every event path and payload shape, and [Webhooks concept](/concepts/webhooks) for routing.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/samsara/api">
+    Every `samsara.api.*` operation with input and output types.
+  </Card>
+  <Card title="Webhooks" href="/plugins/samsara/webhooks">
+    Event paths, payloads, and `webhookHooks` examples.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

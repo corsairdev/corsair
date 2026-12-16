@@ -1,0 +1,277 @@
+---
+title: "Filtrat API: Event Watchers"
+sidebarTitle: "Event Watchers"
+description: "Filtrat API reference for Event Watchers: 7 `filtrat.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Filtrat API reference](/plugins/filtrat/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## cancel
+
+`eventWatchers.cancel`
+
+Stop an event watcher in the selected Filtrat workspace.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.filtrat.api.eventWatchers.cancel({ watcher_id: '0aefabbe-3483-53b4-b63f-bf2606707f1e' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `watcher_id` | `string` | Yes | Event watcher ID, from `GET /monitors/event-watchers`. |
+| `workspaceId` | `string` | No | Choose a Filtrat workspace by ID or name. The account default is used when omitted. |
+
+
+
+**Output:** `any`
+
+
+---
+
+## create
+
+`eventWatchers.create`
+
+Adds an event's attendees to a lead list, now and as new ones join. Attendees are free; people who like, comment on or repost the event's post cost 10 credits each.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.filtrat.api.eventWatchers.create({ event_url: 'https://www.linkedin.com/events/7317810804974686208/', list_id: '571b69bd-90e1-4373-ac5e-5d9f6ff18d56' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Choose a Filtrat workspace by ID or name. The account default is used when omitted. |
+| `event_url` | `string` | Yes | LinkedIn event URL (`linkedin.com/events/<id>`). Short links work too. |
+| `list_id` | `string` | Yes | Lead list to add the event's attendees and engagers to. |
+| `label` | `string` | No | A name for the watcher. |
+| `include_existing` | `boolean` | No | Collect the people already attending or engaging right away, as a capture job (`capture_job_id`). |
+| `find_emails` | `boolean` | No | Find work emails for the people added (20 credits per email found). |
+| `interval_hours` | `number \| null` | No | Hours between automatic checks, 0.5 to 100. Null uses the default schedule: frequent checks in the first days, then daily. |
+| `monthly_credit_cap` | `number` | No | Most credits the watcher may spend in a calendar month. Attendees are free; people who like, comment on or repost the event's post cost 10 credits each. Defaults to 4000. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Event watcher ID. |
+| `list_id` | `string \| null` | No | Lead list new attendees are added to. |
+| `list_name` | `string \| null` | No | Name of the lead list. |
+| `capture_job_id` | `string \| null \| null` | No | Capture job collecting the people already attending or engaging (`GET /capture-jobs/{job_id}`). Only in the create response, with `include_existing`. |
+| `event_url` | `string \| null` | No | The LinkedIn event being watched. |
+| `event_id` | `string \| null` | No | LinkedIn's ID for the event. |
+| `event_name` | `string \| null` | No | The event's name. |
+| `attendee_count` | `number \| null` | No | Attendees at the last check. |
+| `reaction_count` | `number \| null` | No | Reactions on the event's post at the last check. |
+| `comment_count` | `number \| null` | No | Comments on the event's post at the last check. |
+| `repost_count` | `number \| null` | No | Reposts of the event's post at the last check. |
+| `label` | `string \| null` | No | Your name for this watcher. Empty when you didn't set one. |
+| `status` | `string \| null` | No | `active`, `paused` or `cancelled`. |
+| `total_appended` | `number \| null` | No | People this watcher has added to the list. |
+| `interval_hours` | `number \| null \| null` | No | Hours between automatic checks. Null means the default schedule (frequent at first, then daily). |
+| `last_polled_at` | `string \| null \| null` | No | When the watcher last checked, ISO 8601 UTC. Null until the first check. |
+| `created_at` | `string \| null` | No | When the watcher was created, ISO 8601 UTC. |
+| `monthly_credit_cap` | `number \| null` | No | Most credits the watcher may spend in a calendar month. It pauses when it gets there. |
+| `credits_this_month` | `number \| null` | No | Credits this watcher has spent in the current calendar month (UTC). |
+| `pause_reason` | `string \| null \| null` | No | Why the watcher paused itself: `insufficient_credits` (continues once you add credits), `monthly_cap` (continues next month, or when you raise `monthly_credit_cap`), or `pricing_change` (paused when per-person pricing started; resume it to continue). Null otherwise. |
+| `workspace_id` | `string \| null \| null` | No | Workspace (client) it belongs to; null: the account's default workspace. Shown in the All clients view (`workspace=all`). |
+
+
+
+---
+
+## delete
+
+`eventWatchers.delete`
+
+Delete an event watcher in the selected Filtrat workspace.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.filtrat.api.eventWatchers.delete({ watcher_id: '0aefabbe-3483-53b4-b63f-bf2606707f1e' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `watcher_id` | `string` | Yes | Event watcher ID, from `GET /monitors/event-watchers`. |
+| `workspaceId` | `string` | No | Choose a Filtrat workspace by ID or name. The account default is used when omitted. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Filtrat accepted the call; it answered with no body. |
+
+
+
+---
+
+## list
+
+`eventWatchers.list`
+
+List event watchers in the selected Filtrat workspace.
+
+**Risk:** `read`
+
+```ts
+await corsair.filtrat.api.eventWatchers.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list_id` | `string \| null` | No | Only watchers that add to this lead list. |
+| `workspaceId` | `string` | No | Choose a Filtrat workspace by ID or name. The account default is used when omitted. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `watchers` | `object[] \| null` | No | Your event watchers, newest first. |
+| `total` | `number \| null` | No | Number of watchers returned. |
+
+<AccordionGroup>
+<Accordion title="watchers full type">
+
+```text
+{
+  id?: string | null,
+  list_id?: string | null,
+  list_name?: string | null,
+  capture_job_id?: string | null | null,
+  event_url?: string | null,
+  event_id?: string | null,
+  event_name?: string | null,
+  attendee_count?: number | null,
+  reaction_count?: number | null,
+  comment_count?: number | null,
+  repost_count?: number | null,
+  label?: string | null,
+  status?: string | null,
+  total_appended?: number | null,
+  interval_hours?: number | null | null,
+  last_polled_at?: string | null | null,
+  created_at?: string | null,
+  monthly_credit_cap?: number | null,
+  credits_this_month?: number | null,
+  pause_reason?: string | null | null,
+  workspace_id?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## pause
+
+`eventWatchers.pause`
+
+Pause an event watcher in the selected Filtrat workspace.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.filtrat.api.eventWatchers.pause({ watcher_id: '0aefabbe-3483-53b4-b63f-bf2606707f1e' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `watcher_id` | `string` | Yes | Event watcher ID, from `GET /monitors/event-watchers`. |
+| `workspaceId` | `string` | No | Choose a Filtrat workspace by ID or name. The account default is used when omitted. |
+
+
+
+**Output:** `any`
+
+
+---
+
+## refresh
+
+`eventWatchers.refresh`
+
+Check an event watcher now in the selected Filtrat workspace.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.filtrat.api.eventWatchers.refresh({ watcher_id: '0aefabbe-3483-53b4-b63f-bf2606707f1e' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `watcher_id` | `string` | Yes | Event watcher ID, from `GET /monitors/event-watchers`. Must be `active`; checks are at least 10 minutes apart. |
+| `workspaceId` | `string` | No | Choose a Filtrat workspace by ID or name. The account default is used when omitted. |
+
+
+
+**Output:** `any`
+
+
+---
+
+## resume
+
+`eventWatchers.resume`
+
+Resume an event watcher in the selected Filtrat workspace.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.filtrat.api.eventWatchers.resume({ watcher_id: '0aefabbe-3483-53b4-b63f-bf2606707f1e' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `watcher_id` | `string` | Yes | Event watcher ID, from `GET /monitors/event-watchers`. |
+| `workspaceId` | `string` | No | Choose a Filtrat workspace by ID or name. The account default is used when omitted. |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  monthly_credit_cap?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `any`
+
+
+---

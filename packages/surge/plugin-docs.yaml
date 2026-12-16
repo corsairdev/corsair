@@ -1,0 +1,105 @@
+displayName: Surge
+description: "Send SMS and MMS, manage contacts, audiences, campaigns and numbers, and track delivery with Surge."
+category: chat
+domain: surge.app
+recommendedAuth: api_key
+overviewNote: |
+  Use a [Surge API token](https://docs.surge.app/) with access to the target account. Pass account_id on scoped endpoints. For lists, supply next_cursor as after or previous_cursor as before. Send message content in body with either a recipient or an existing conversation. Messages, campaigns and number purchases can incur charges.
+  Configure [Standard Webhooks](https://docs.surge.app/api-reference/webhooks/signature-validation) in the Surge dashboard. Store the full whsec_ signing secret with set_webhook_signature. Forward the raw bytes and webhook-id, webhook-timestamp and webhook-signature. For direct delivery, store the linked Surge account_id with set_webhook_account_id. If more than one Surge connection exists, supply resolveWebhookAccount to return the unique Corsair account row ID for each Surge account ID, or null when the mapping is ambiguous. Unmatched deliveries are rejected before caller hooks. Deduplicate with the event id when present or webhook-id. Event handlers return routing identifiers and status. Fetch the message by ID for its content.
+  Use stored credentials for each account. The key option is limited to the default tenant without an explicit account. If PermissionRequiredError includes an approval link, share it with the approver and wait for a decision before taking further action.
+examples:
+  read:
+    path: accounts.list
+    args: {}
+  write:
+    path: contacts.create
+    args: {"account_id": "account_1", "body": {"phone_number": "+12025550123", "first_name": "Robin"}}
+apiExamples:
+  accounts.archive:
+    args: {"id": "example_1"}
+  accounts.checkStatus:
+    args: {"account_id": "account_1", "capabilities": ["local_messaging"]}
+  accounts.create:
+    args: {"body": {"name": "Example"}}
+  accounts.get:
+    args: {"id": "example_1"}
+  accounts.getUsage:
+    args: {"account_id": "account_1", "start_time": "2026-01-01T00:00:00Z", "end_time": "2026-01-02T00:00:00Z"}
+  accounts.list:
+    args: {}
+  accounts.update:
+    args: {"id": "example_1", "body": {"name": "Example"}}
+  audiences.addContact:
+    args: {"audience_id": "audience_1", "body": {"id": "example_1"}}
+  audiences.create:
+    args: {"account_id": "account_1", "body": {"name": "Example"}}
+  audiences.listContacts:
+    args: {"audience_id": "audience_1"}
+  blasts.send:
+    args: {"account_id": "account_1", "body": {"to": ["aud_example"], "body": "Open today."}}
+  blockedContacts.create:
+    args: {"account_id": "account_1", "body": {"phone_number": "+12025550123"}}
+  blockedContacts.delete:
+    args: {"id": "example_1"}
+  blockedContacts.list:
+    args: {"account_id": "account_1"}
+  campaigns.create:
+    args: {"account_id": "account_1", "body": {"tcr_id": "CABCDE1"}}
+  campaigns.get:
+    args: {"id": "example_1"}
+  campaigns.list:
+    args: {"account_id": "account_1"}
+  campaigns.resendVerification:
+    args: {"account_id": "account_1"}
+  campaigns.update:
+    args: {"id": "example_1", "body": {"description": "Customers receive requested updates about order deliveries and returns."}}
+  contacts.create:
+    args: {"account_id": "account_1", "body": {"phone_number": "+12025550123", "first_name": "Robin"}}
+  contacts.get:
+    args: {"id": "example_1"}
+  contacts.list:
+    args: {"account_id": "account_1"}
+  contacts.update:
+    args: {"id": "example_1", "body": {"phone_number": "+12025550123"}}
+  messages.get:
+    args: {"id": "example_1"}
+  messages.list:
+    args: {"account_id": "account_1"}
+  messages.send:
+    args: {"account_id": "account_1", "body": {"to": "+12025550123", "body": "Your order is ready."}}
+  phoneNumbers.get:
+    args: {"id": "example_1"}
+  phoneNumbers.list:
+    args: {"account_id": "account_1"}
+  phoneNumbers.listAvailable:
+    args: {"account_id": "account_1"}
+  phoneNumbers.purchase:
+    args: {"account_id": "account_1", "body": {"area_code": "202"}}
+  phoneNumbers.release:
+    args: {"id": "example_1"}
+  phoneNumbers.update:
+    args: {"id": "example_1", "body": {"name": "Support"}}
+  recordings.delete:
+    args: {"id": "example_1"}
+  recordings.get:
+    args: {"id": "example_1"}
+  recordings.list:
+    args: {"account_id": "account_1"}
+  tollFreeCampaigns.create:
+    args: {"account_id": "account_1", "body": {"consent_flows": [{"script": "script_1xxxxxxxxxxxx", "type": "verbal"}], "description": "Subscribers receive delivery updates for their orders.", "message_samples": ["message_samples_1"], "phone_number_id": "phone_number_1", "privacy_policy_url": "https://example.com/updates", "terms_and_conditions_url": "https://example.com/updates", "use_cases": ["two_factor_authentication"]}}
+  tollFreeCampaigns.get:
+    args: {"campaign_id": "campaign_1"}
+  tollFreeCampaigns.list:
+    args: {"account_id": "account_1"}
+  tollFreeCampaigns.update:
+    args: {"campaign_id": "campaign_1", "body": {"consent_flows": [{"script": "script_1xxxxxxxxxxxx", "type": "verbal"}]}}
+  users.create:
+    args: {"account_id": "account_1", "body": {"first_name": "Example"}}
+  users.delete:
+    args: {"id": "example_1"}
+  users.get:
+    args: {"id": "example_1"}
+  users.list:
+    args: {"account_id": "account_1"}
+  users.update:
+    args: {"id": "example_1", "body": {"first_name": "Example"}}

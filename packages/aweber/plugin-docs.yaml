@@ -1,0 +1,136 @@
+# Display copy for the generated docs and the catalog, plus one call
+# example per operation. Generated with the plugin from AWeber's OpenAPI spec;
+# docs-examples.test.ts parses every example with its input schema.
+displayName: AWeber
+domain: aweber.com
+category: marketing
+description: "Manage AWeber lists, subscribers, broadcasts, campaigns, custom fields, segments, landing pages and sign-up forms through API 1.0 (56 operations)."
+recommendedAuth: oauth_2
+overviewNote: |
+  AWeber uses OAuth 2 only. Register an app in your AWeber developer account (labs.aweber.com), store its client id and secret on the integration and connect each AWeber account with `oauth_2`: the sign-in link asks for `account.read`, `list.read`, `list.write`, `subscriber.read`, `subscriber.write`, `email.read`, `email.write` and `landing-page.read`. Access tokens last about 2 hours; core refreshes them, and each refresh invalidates the previous token, so a 401 on any call (another connection refreshed first) gets one refresh and one replay. Broadcast create and schedule also need the app's "Manage All Email Communications" permission. A 403 AWeber documents as temporary ("... at this time": try again with backoff) is retried on reads and never read as a sign-in problem; an account on hold, suspended or over its subscriber limit is reported as the account's state, not as a reconnect.
+
+  Every call names the account (`accountId`, from accounts.list) and most name a list (`listId`, from lists.list). A collection returns one page as `{ entries, start, total_size, next_collection_link, prev_collection_link }`: pass `start` (zero-based) and `size` (up to 100). The finds (lists.find, subscribers.find, subscribers.findInAccount, campaigns.find) return `total_size_link` instead of a total; their count operations return the total. AWeber allows 120 calls a minute per customer account and answers a call over the limit with 403 "Rate Limit Error" (not 429); the plugin waits and retries that one.
+
+  Webhooks: AWeber sends subscriber.added, subscriber.subscribed and subscriber.unsubscribed in batches to one `subscribers.events` webhook. Put the app's Verification Key (base64, from the AWeber developer account; several separated by commas or new lines while one replaces another) in the integration's `webhook_secret`, or `webhookSecret` for the default tenant. Each delivery is checked against `AWeber-Signature` (HMAC-SHA256 over the `Date` header and the body) and the app's client id, and routed to the tenant whose `account_uuid` matches its `account` (or, when that is empty, the first event's `payload.account`); the plugin stores that UUID after sign-in, trying the account read again on a rate limit, a 5xx or a dropped connection (three tries). If it still couldn't (core logs why), set it with `keys.set_account_uuid` from accounts.get `uuid`, or reconnect; an app without a database names the default tenant's account with the `accountUuid` option. A signed delivery for an account no tenant stored runs in the default tenant's scope (core's rule), where the plugin parks it unless the default tenant stored that account: it is answered 200 and no hook runs, since a non-2xx may make AWeber stop sending. An event type the plugin doesn't know is returned under `unhandled` and the delivery still gets a 2xx, so AWeber keeps the webhook on.
+examples:
+  read:
+    path: subscribers.find
+    title: Find a subscriber by email
+    args: {"accountId": 123, "listId": 456, "email": "user@example.com"}
+  write:
+    path: customFields.create
+    title: Add a custom field
+    args: {"accountId": 123, "listId": 456, "name": "Favorite color"}
+apiExamples:
+  accounts.get:
+    args: {"accountId": 123}
+  accounts.list:
+    args: {}
+  broadcasts.cancel:
+    args: {"accountId": 123, "listId": 456, "broadcastId": 789}
+  broadcasts.count:
+    args: {"accountId": 123, "listId": 456, "status": "draft"}
+  broadcasts.create:
+    args: {"accountId": 123, "listId": 456, "subject": "Weekly Recipes", "body_html": "<html><h1>Weekly Recipes</h1><body>This week: three soups for cold nights.</body></html>", "body_text": "Weekly Recipes. This week: three soups for cold nights.", "include_lists": ["https://api.aweber.com/1.0/accounts/123/lists/456"]}
+  broadcasts.delete:
+    args: {"accountId": 123, "listId": 456, "broadcastId": 789}
+  broadcasts.get:
+    args: {"accountId": 123, "listId": 456, "broadcastId": 789}
+  broadcasts.getStat:
+    args: {"accountId": 123, "listId": 456, "campaignId": 789, "statsId": "total_opens"}
+  broadcasts.list:
+    args: {"accountId": 123, "listId": 456, "status": "draft"}
+  broadcasts.listClicks:
+    args: {"accountId": 123, "listId": 456, "broadcastId": 789}
+  broadcasts.listOpens:
+    args: {"accountId": 123, "listId": 456, "broadcastId": 789}
+  broadcasts.listStats:
+    args: {"accountId": 123, "listId": 456, "campaignId": 789}
+  broadcasts.schedule:
+    args: {"accountId": 123, "listId": 456, "broadcastId": 789, "scheduled_for": "2026-12-18T15:00:00+00:00"}
+  broadcasts.update:
+    args: {"accountId": 123, "listId": 456, "broadcastId": 789, "subject": "Weekly Recipes: soups"}
+  campaigns.count:
+    args: {"accountId": 123, "listId": 456, "campaign_type": "b"}
+  campaigns.find:
+    args: {"accountId": 123, "listId": 456, "campaign_type": "b"}
+  campaigns.get:
+    args: {"accountId": 123, "listId": 456, "campaignType": "b", "campaignId": 789}
+  campaigns.list:
+    args: {"accountId": 123, "listId": 456}
+  customFields.create:
+    args: {"accountId": 123, "listId": 456, "name": "Favorite color"}
+  customFields.delete:
+    args: {"accountId": 123, "listId": 456, "customFieldId": 1234}
+  customFields.get:
+    args: {"accountId": 123, "listId": 456, "customFieldId": 1234}
+  customFields.list:
+    args: {"accountId": 123, "listId": 456}
+  customFields.update:
+    args: {"accountId": 123, "listId": 456, "customFieldId": 1234, "name": "Favourite color", "is_subscriber_updateable": true}
+  integrations.get:
+    args: {"accountId": 123, "integrationId": 1029}
+  integrations.list:
+    args: {"accountId": 123}
+  landingPages.get:
+    args: {"accountId": 123, "listId": 456, "landingPageId": "1ae84f46-4d8b-4d4e-a5c8-3fd9b2cbbd5c"}
+  landingPages.list:
+    args: {"accountId": 123, "listId": 456}
+  lists.count:
+    args: {"accountId": 123, "name": "Weekly Newsletter"}
+  lists.find:
+    args: {"accountId": 123, "name": "Weekly Newsletter"}
+  lists.get:
+    args: {"accountId": 123, "listId": 456}
+  lists.list:
+    args: {"accountId": 123}
+  lists.listTags:
+    args: {"accountId": 123, "listId": 456}
+  purchases.create:
+    args: {"accountId": 123, "listId": 456, "ad_tracking": "ebook", "currency": "USD", "custom_fields": {"apple": "fuji", "pear": "bosc"}, "email": "user@example.com", "event_note": "123456789", "event_time": "2015-07-31T11:36:34-04:00", "ip_address": "204.194.222.28", "misc_notes": "ebook", "name": "John Doe", "product_name": "Teddy Bear", "tags": ["slow", "fast", "lightspeed"], "url": "https://example.com", "value": 1, "vendor": "Example"}
+  segments.get:
+    args: {"accountId": 123, "listId": 456, "segmentId": 5678}
+  segments.list:
+    args: {"accountId": 123, "listId": 456}
+  subscribers.count:
+    args: {"accountId": 123, "listId": 456, "status": "subscribed", "tags": ["ebook"]}
+  subscribers.countInAccount:
+    args: {"accountId": 123, "status": "subscribed"}
+  subscribers.create:
+    args: {"accountId": 123, "listId": 456, "email": "user@example.com", "name": "John Doe", "tags": ["ebook"], "custom_fields": {"apple": "fuji"}}
+  subscribers.delete:
+    args: {"accountId": 123, "listId": 456, "subscriberId": 2345}
+  subscribers.deleteByEmail:
+    args: {"accountId": 123, "listId": 456, "subscriber_email": "user@example.com"}
+  subscribers.find:
+    args: {"accountId": 123, "listId": 456, "email": "user@example.com"}
+  subscribers.findInAccount:
+    args: {"accountId": 123, "email": "user@example.com"}
+  subscribers.get:
+    args: {"accountId": 123, "listId": 456, "subscriberId": 2345}
+  subscribers.list:
+    args: {"accountId": 123, "listId": 456}
+  subscribers.listActivity:
+    args: {"accountId": 123, "listId": 456, "subscriberId": 2345}
+  subscribers.move:
+    args: {"accountId": 123, "listId": 456, "subscriberId": 2345, "list_link": "https://api.aweber.com/1.0/accounts/123/lists/457", "enforce_custom_field_mapping": true}
+  subscribers.update:
+    args: {"accountId": 123, "listId": 456, "subscriberId": 2345, "tags": {"add": ["fast"], "remove": ["slow"]}}
+  subscribers.updateByEmail:
+    args: {"accountId": 123, "listId": 456, "subscriber_email": "user@example.com", "name": "John Doe", "tags": {"add": ["vip"]}}
+  webFormSplitTests.get:
+    args: {"accountId": 123, "listId": 456, "splitTestId": 4567}
+  webFormSplitTests.getComponent:
+    args: {"accountId": 123, "listId": 456, "splitTestId": 4567, "splitTestComponentId": "4567-1"}
+  webFormSplitTests.list:
+    args: {"accountId": 123, "listId": 456}
+  webFormSplitTests.listComponents:
+    args: {"accountId": 123, "listId": 456, "splitTestId": 4567}
+  webFormSplitTests.listForAccount:
+    args: {"accountId": 123, "start": 0, "size": 100}
+  webForms.get:
+    args: {"accountId": 123, "listId": 456, "webformId": 3456}
+  webForms.list:
+    args: {"accountId": 123, "listId": 456}
+  webForms.listForAccount:
+    args: {"accountId": 123, "start": 0, "size": 100}

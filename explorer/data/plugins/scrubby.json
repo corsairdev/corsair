@@ -1,0 +1,327 @@
+{
+  "id": "scrubby",
+  "displayName": "Scrubby",
+  "description": "Validate an email, submit quick or deep verification batches, and check results by batch identifier.",
+  "npmPackageName": "@corsair-dev/scrubby",
+  "authTypes": ["api_key"],
+  "defaultAuthType": "api_key",
+  "counts": {
+    "api": 5,
+    "webhooks": 0,
+    "db": 0
+  },
+  "category": "crm",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature"]
+    }
+  ],
+  "api": [
+    {
+      "path": "scrubby.api.batches.getResults",
+      "shortPath": "batches.getResults",
+      "description": "Check results for a batch using its `identifier`. Poll every 30-60 seconds. When `status` is `completed`, all results are final, so stop polling.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "identifier",
+            "optional": false,
+            "type": "string",
+            "description": "The identifier returned by the submit endpoint. The API generates this; you do not create it."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null",
+            "description": "`processing` = still running, poll again. `completed` = all results are final, stop polling."
+          },
+          {
+            "key": "identifier",
+            "optional": true,
+            "type": "string | null",
+            "description": "The batch identifier you submitted."
+          },
+          {
+            "key": "retry_after_seconds",
+            "optional": true,
+            "type": "number | null",
+            "description": "Suggested seconds to wait before polling again."
+          },
+          {
+            "key": "results",
+            "optional": true,
+            "type": "Record<string, { result?: string | null, status?: string | null, quick_status?: string | null }> | null",
+            "description": "Each email mapped to its result. Shows `pending` until the batch is `completed`."
+          }
+        ]
+      }
+    },
+    {
+      "path": "scrubby.api.batches.submit",
+      "shortPath": "batches.submit",
+      "description": "Send a list of emails. The API queues them and returns an `identifier`. Next: save the `identifier`, wait `retry_after_seconds`, then call POST /fetch_bulk_results.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "email",
+            "optional": false,
+            "type": "string[]",
+            "description": "List of email addresses to validate."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null",
+            "description": "Always `processing`: the batch is queued, not done yet."
+          },
+          {
+            "key": "identifier",
+            "optional": true,
+            "type": "string | null",
+            "description": "Unique batch ID. Save this to use with /fetch_bulk_results."
+          },
+          {
+            "key": "fetch_result_endpoint",
+            "optional": true,
+            "type": "string | null",
+            "description": "The endpoint to call for results."
+          },
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number | null",
+            "description": "Number of emails in this batch."
+          },
+          {
+            "key": "credits_used",
+            "optional": true,
+            "type": "number | null",
+            "description": "Credits consumed for this batch."
+          },
+          {
+            "key": "remaining_credits",
+            "optional": true,
+            "type": "number | null",
+            "description": "Credits left in your account."
+          },
+          {
+            "key": "retry_after_seconds",
+            "optional": true,
+            "type": "number | null",
+            "description": "Wait this many seconds before your first call to /fetch_bulk_results."
+          }
+        ]
+      }
+    },
+    {
+      "path": "scrubby.api.deepBatches.getResults",
+      "shortPath": "deepBatches.getResults",
+      "description": "Poll for results using the `identifier` from step 1. Results are returned in three time windows: `results_24` (24 hrs), `results_48` (48 hrs), and `results_72` (72 hrs). When `status` is `completed`, all windows are final, so stop polling.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "identifier",
+            "optional": false,
+            "type": "string",
+            "description": "The identifier returned by the submit endpoint. The API generates this; you do not create it."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null",
+            "description": "`processing` = still running, poll again. `completed` = all results are final, stop polling."
+          },
+          {
+            "key": "identifier",
+            "optional": true,
+            "type": "string | null",
+            "description": "The batch identifier you submitted."
+          },
+          {
+            "key": "retry_after_seconds",
+            "optional": true,
+            "type": "number | null",
+            "description": "Suggested seconds to wait before polling again."
+          },
+          {
+            "key": "results_24",
+            "optional": true,
+            "type": "Record<string, { result?: string | null, status?: string | null, quick_status?: string | null }> | null",
+            "description": "Email addresses mapped to their 24-hour verification results."
+          },
+          {
+            "key": "results_48",
+            "optional": true,
+            "type": "Record<string, { result?: string | null, status?: string | null, quick_status?: string | null }> | null",
+            "description": "Email addresses mapped to their 48-hour verification results."
+          },
+          {
+            "key": "results_72",
+            "optional": true,
+            "type": "Record<string, { result?: string | null, status?: string | null, quick_status?: string | null }> | null",
+            "description": "Email addresses mapped to their 72-hour verification results."
+          }
+        ]
+      }
+    },
+    {
+      "path": "scrubby.api.deepBatches.submit",
+      "shortPath": "deepBatches.submit",
+      "description": "Submit a list of emails for deep verification. More thorough than quick bulk. Next: save the `identifier`, wait `retry_after_seconds` (up to 86400s), then call POST /fetch_bulk_results/deep to poll for results.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "email",
+            "optional": false,
+            "type": "string[]",
+            "description": "List of email addresses to validate."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null",
+            "description": "Always `processing`: the batch is queued."
+          },
+          {
+            "key": "identifier",
+            "optional": true,
+            "type": "string | null",
+            "description": "Unique batch ID. Save this to use with /fetch_bulk_results/deep."
+          },
+          {
+            "key": "fetch_result_endpoint",
+            "optional": true,
+            "type": "string | null",
+            "description": "The endpoint to call for results."
+          },
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number | null",
+            "description": "Number of emails in this batch."
+          },
+          {
+            "key": "credits_used",
+            "optional": true,
+            "type": "number | null",
+            "description": "Credits consumed. Deep verification uses more credits per email."
+          },
+          {
+            "key": "remaining_credits",
+            "optional": true,
+            "type": "number | null",
+            "description": "Credits left in your account."
+          },
+          {
+            "key": "retry_after_seconds",
+            "optional": true,
+            "type": "number | null",
+            "description": "Max wait in seconds before polling. Deep verification can take up to 86400s (24 hours)."
+          },
+          {
+            "key": "verification_type",
+            "optional": true,
+            "type": "string | null",
+            "description": "Always `Deep` for this endpoint."
+          }
+        ]
+      }
+    },
+    {
+      "path": "scrubby.api.emails.validate",
+      "shortPath": "emails.validate",
+      "description": "Send one email, get the result back immediately. No polling. Server timeout is 100 seconds. If it times out, you get a 408, and the credit is deducted. within 24 hours of the initial request, resending the same request is free and returns the same verification.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "email",
+            "optional": false,
+            "type": "string",
+            "description": "The email address to validate."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string | null",
+            "description": "The email that was validated."
+          },
+          {
+            "key": "result",
+            "optional": true,
+            "type": "string | null",
+            "description": "`Valid` = safe to send. `Invalid` = do not send. `Risky` = deliverable but risky. `Unknown` = could not be determined."
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null",
+            "description": "Detailed status code (e.g. OK, HARD_BOUNCE, SOFT_BOUNCE)."
+          },
+          {
+            "key": "quick_status",
+            "optional": true,
+            "type": "string | null",
+            "description": "`OK` = safe. `HARD_BOUNCE` = invalid. `SOFT_BOUNCE` = temporarily undeliverable. `UNKNOWN` = undetermined."
+          },
+          {
+            "key": "credits_used",
+            "optional": true,
+            "type": "number | null",
+            "description": "Credits consumed by this request."
+          },
+          {
+            "key": "remaining_credits",
+            "optional": true,
+            "type": "number | null",
+            "description": "Credits left in your account."
+          },
+          {
+            "key": "retry_after_seconds",
+            "optional": true,
+            "type": "number | null",
+            "description": "Seconds to wait before retrying. `0` means no retry needed."
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}
