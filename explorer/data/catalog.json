@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-16T19:54:02.207Z",
-  "corsairVersion": "0.2.141",
+  "generatedAt": "2026-12-16T22:00:13.578Z",
+  "corsairVersion": "0.2.142",
   "catalogVersion": 2,
   "categories": [
     {
@@ -9211,14 +9211,15 @@
     {
       "id": "garmin",
       "displayName": "Garmin",
-      "description": "Read your own Garmin Connect activities, sleep, heart rate, HRV, stress, Body Battery, steps, weight, VO2 max and nutrition through the Garmin Connect Personal API (28 operations).",
+      "description": "Read Garmin Connect activities, sleep, heart rate, HRV, stress, Body Battery, steps, weight, VO2 max and nutrition, with a Personal API key (28 operations) or by signing in with Garmin (data Garmin sends after each sync).",
       "npmPackageName": "@corsair-dev/garmin",
       "authTypes": [
-        "api_key"
+        "api_key",
+        "oauth_2"
       ],
       "defaultAuthType": "api_key",
       "counts": {
-        "api": 28,
+        "api": 30,
         "webhooks": 0,
         "db": 0
       },
@@ -321881,6 +321882,18 @@
       "kind": "api",
       "shortPath": "stress.listDaily",
       "haystack": "stress.listdaily garmin.api.stress.listdaily get daily stress data for a date range, up to a maximum of 28 days. read"
+    },
+    {
+      "pluginId": "garmin",
+      "kind": "api",
+      "shortPath": "summaries.list",
+      "haystack": "summaries.list garmin.api.summaries.list reads garmin data for an account that signed in with garmin, newest first. garmin sends each summary to corsair after the user's watch or phone app syncs, so the data covers only the time since the user connected garmin to corsair; older history can't be fetched, and a new day's data appears only after the next sync. pick `type` by the question: `sleeps` for sleep duration, stages and sleep score; `dailies` for steps, calories, resting heart rate, intensity minutes, stress averages and body battery; `epochs` for 15-minute activity slices through the day; `stressdetails` for stress and body battery through the day; `hrv` for overnight heart rate variability; `pulseox` for blood oxygen (spo2); `alldayrespiration` for breathing rate; `bodycomps` for weight, bmi and body fat; `usermetrics` for vo2 max and fitness age; `healthsnapshot` for health snapshot sessions; `bloodpressures`, `skintemp`, `nutrition`, `hydration` and `breathingvariations` for those readings; `activities` for workouts such as runs, rides, swims and strength sessions (distance, duration, heart rate, pace); `activitydetails` for each workout's per-sample data (heart rate, gps, pace over time); `manuallyupdatedactivities` for workouts the user entered or edited by hand; `moveiqactivities` for activities the device detected on its own; `mct` for menstrual cycle tracking (cycle day, phase, predicted cycle and period length). `startdate` and `enddate` take yyyy-mm-dd or an iso time. up to `limit` records a page (50 by default, 200 at most; a page of large records can hold fewer); while `nextcursor` isn't null, pass it back as `cursor`, with the same `type` and dates, for the next page. each record is garmin's summary with its `summarytype`. an empty answer carries a `note` on when data arrives. credit garmin as the source when you use this data. personal api key accounts use the other garmin operations instead. read"
+    },
+    {
+      "pluginId": "garmin",
+      "kind": "api",
+      "shortPath": "summaries.status",
+      "haystack": "summaries.status garmin.api.summaries.status shows what garmin has sent corsair for an account that signed in with garmin: the garmin user id, the data the user agreed to share (`permissions`), when garmin last sent data (`lastpushat`) and, per summary type, how many records there are and the oldest and newest. use it to explain missing data: garmin's data starts when the user connects and arrives after each device sync, and a `note` says so when nothing has arrived or some data isn't shared. credit garmin as the source. personal api key accounts use the other garmin operations instead. read"
     },
     {
       "pluginId": "garmin",
