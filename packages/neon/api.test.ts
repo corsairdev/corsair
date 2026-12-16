@@ -641,7 +641,7 @@ describe('Neon sql', () => {
 					statusText: 'Bad Request',
 					body: { code: '42P01', message: 'relation "nope" does not exist' },
 				},
-				'Bad Request',
+				'Bad Request: relation "nope" does not exist',
 			),
 		);
 		await expect(
@@ -649,7 +649,7 @@ describe('Neon sql', () => {
 				project_id: 'proj-e',
 				sql: 'select * from nope',
 			}),
-		).rejects.toThrow('Neon SQL error: relation "nope" does not exist');
+		).rejects.toThrow('relation "nope" does not exist');
 	});
 
 	it('describes a table from three catalog queries', async () => {
@@ -923,6 +923,82 @@ describe('Neon sql', () => {
 		await expect(
 			handler('sql.listSlowQueries')(makeCtx(), { project_id: 'proj-slow' }),
 		).rejects.toThrow('CREATE EXTENSION pg_stat_statements');
+	});
+
+	it('keeps SQLSTATE but redacts personal data from Postgres messages', async () => {
+		const { ApiError } = jest.requireActual('corsair/http');
+		const body = {
+			code: '22P02',
+			message: 'invalid input syntax for type integer: "person@example.test"',
+		};
+		answer(
+			new ApiError(
+				{ method: 'POST', url: '/sql' },
+				{
+					url: 'https://api.c-2.us-east-2.aws.neon.tech/sql',
+					ok: false,
+					status: 400,
+					statusText: 'Bad Request',
+					body,
+				},
+				// what core builds: the reason, with the address redacted
+				'Bad Request: invalid input syntax for type integer: "[redacted]"',
+			),
+		);
+		const error = await handler('sql.query')(makeCtx(), {
+			project_id: 'proj-pii',
+			sql: "select 'person@example.test'::integer",
+		}).catch((caught: unknown) => caught);
+		expect(error).toMatchObject({ name: 'NeonAPIError', code: '22P02' });
+		expect((error as Error).message).toContain('invalid input syntax');
+		expect((error as Error).message).not.toContain('person@example.test');
+	});
+
+	it('refreshes the connection on a password failure that has no SQLSTATE', async () => {
+		const { ApiError } = jest.requireActual('corsair/http');
+		const stale = new ApiError(
+			{ method: 'POST', url: '/sql' },
+			{
+				url: 'https://api.c-2.us-east-2.aws.neon.tech/sql',
+				ok: false,
+				status: 400,
+				statusText: 'Bad Request',
+				body: {
+					message: 'password authentication failed for user "app_owner"',
+				},
+			},
+			'Bad Request: password authentication failed for user "app_owner"',
+		);
+		answer(stale, { results: [{ command: 'SELECT', rows: [] }] });
+		await handler('sql.query')(makeCtx(), {
+			project_id: 'proj-stale-nocode',
+			sql: 'select 1',
+		});
+		expect(sqlCalls()).toHaveLength(2);
+	});
+
+	it('does not retry other SQL errors', async () => {
+		const { ApiError } = jest.requireActual('corsair/http');
+		answer(
+			new ApiError(
+				{ method: 'POST', url: '/sql' },
+				{
+					url: 'https://api.c-2.us-east-2.aws.neon.tech/sql',
+					ok: false,
+					status: 400,
+					statusText: 'Bad Request',
+					body: { code: '42601', message: 'syntax error at or near "selec"' },
+				},
+				'Bad Request: syntax error at or near "selec"',
+			),
+		);
+		await expect(
+			handler('sql.query')(makeCtx(), {
+				project_id: 'proj-syntax',
+				sql: 'selec 1',
+			}),
+		).rejects.toThrow('syntax error');
+		expect(sqlCalls()).toHaveLength(1);
 	});
 
 	it('maps a connection host to its SQL-over-HTTP host', () => {

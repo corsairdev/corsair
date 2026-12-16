@@ -159,12 +159,11 @@ function build(schema: OpenApiSchema, mode: Mode): z.ZodType {
 		const merged = structure(schema);
 		if (merged !== schema) return build(merged, mode);
 		const parts = schema.allOf.map((part) => fromOpenApi(part, mode));
-		return parts
-			.slice(1)
-			.reduce(
-				(result, part) => z.intersection(result, part),
-				parts[0] ?? z.unknown(),
-			);
+		return parts.slice(1).reduce(
+			(result, part) => z.intersection(result, part),
+			// An empty allOf constrains nothing, so any value (`unknown`) fits.
+			parts[0] ?? z.unknown(),
+		);
 	}
 	if (schema.format === 'binary') return fileSchema;
 	if (schema.type === 'number' || schema.type === 'integer') {

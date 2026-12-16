@@ -38,7 +38,9 @@ const MAX_UPLOAD_BYTES = 50 * 1024 * 1024;
 
 /**
  * Each path value fills exactly one path segment, so `../api_keys` can't
- * reach a route other than the one whose permission was checked.
+ * reach a route other than the one whose permission was checked. `raw` is
+ * `unknown` because path values are strings or integers (API key ids)
+ * depending on the route; each is already validated by its input schema.
  */
 export function encodeNeonPathValue(name: string, raw: unknown): string {
 	const value = String(raw);

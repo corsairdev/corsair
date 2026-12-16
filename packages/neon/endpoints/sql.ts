@@ -396,15 +396,13 @@ async function postSql(
 		if (error instanceof ApiError) {
 			// Rebuilt so the request (whose config held the connection string)
 			// isn't carried along; status, Retry-After and Postgres's SQLSTATE
-			// stay. Postgres's message (syntax error, missing table …) is the
-			// useful part for the caller who wrote the statement.
-			const body = asRecord(error.body);
-			const detail = body?.message;
-			const code = body?.code;
+			// stay. core's message carries Postgres's reason (syntax error,
+			// missing table …) with email addresses and key-shaped values
+			// redacted; the raw body's message is not used, since a value in it
+			// (a failed cast) can be personal data.
+			const code = asRecord(error.body)?.code;
 			throw new NeonAPIError(
-				typeof detail === 'string'
-					? `Neon SQL error: ${detail}`
-					: error.message,
+				`Neon SQL error: ${error.message}`,
 				error.status,
 				typeof code === 'string' ? code : undefined,
 				error.retryAfter,
@@ -416,7 +414,13 @@ async function postSql(
 
 /** A stale password (the role's was reset) answers SQLSTATE 28P01; resolve once more. */
 function isStaleConnection(error: unknown): boolean {
-	return error instanceof NeonAPIError && error.code === '28P01';
+	if (!(error instanceof NeonAPIError)) return false;
+	// Neon's proxy can reject a reset password without a SQLSTATE.
+	return (
+		error.code === '28P01' ||
+		(!error.code &&
+			/password authentication failed for user/i.test(error.message))
+	);
 }
 
 async function withConnection<T>(
@@ -836,7 +840,7 @@ export const sqlEndpointMeta = {
 	'sql.transaction': {
 		riskLevel: 'destructive',
 		description:
-			'Run several SQL statements on a Neon branch in one transaction: all apply or none does. Set read_only to refuse writes, isolation_level for stricter isolation.',
+			'Run several SQL statements on a Neon branch in one transaction: if one fails, the changes of the others are rolled back (sequence values taken with nextval are not returned, as in any Postgres transaction). Set read_only to refuse writes, isolation_level for stricter isolation.',
 	},
 	'sql.listTables': {
 		riskLevel: 'read',

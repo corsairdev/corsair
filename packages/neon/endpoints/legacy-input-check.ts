@@ -6,6 +6,8 @@ import type { NeonBoundEndpoints } from '../index';
  * package typecheck (tsc over endpoints/) fails if either shape stops being
  * accepted; tests are outside that program, so the check lives here.
  */
+// Only the input is read here: the return type differs per endpoint, so the
+// pattern matches any (`unknown`) and never uses it.
 type Input<
 	G extends keyof NeonBoundEndpoints,
 	N extends keyof NeonBoundEndpoints[G],
