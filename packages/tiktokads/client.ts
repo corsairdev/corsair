@@ -93,6 +93,9 @@ export type TikTokAdsRequest = {
 };
 
 function configuredBaseUrl(ctx: TikTokAdsCallContext): string | undefined {
+	// A managed token is Corsair's app grant, not the deployment's own key, so
+	// it only ever goes to TikTok, whatever proxy the deployment configured.
+	if (ctx.authType === 'managed') return undefined;
 	return (ctx.tenantId ?? 'default') === 'default'
 		? ctx.options.baseUrl?.trim()
 		: undefined;

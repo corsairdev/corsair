@@ -1,6 +1,6 @@
 import { AuthMissingError } from 'corsair/core';
 import { ApiError } from 'corsair/http';
-import { makeTikTokAdsRequest } from './client';
+import { baseUrlOf, makeTikTokAdsRequest, TIKTOKADS_API_BASE } from './client';
 
 // TikTok answers HTTP 200 and puts the outcome in `code`.
 function answer(code: number) {
@@ -51,5 +51,24 @@ describe('dead tokens', () => {
 				{ method: 'GET', path: '/open_api/v1.3/campaign/get/' },
 			),
 		).rejects.toBeInstanceOf(ApiError);
+	});
+});
+
+describe('managed tokens and the proxy option', () => {
+	it('sends a managed token only to TikTok, ignoring baseUrl', () => {
+		expect(
+			baseUrlOf({
+				key: 'k',
+				authType: 'managed',
+				options: { baseUrl: 'https://proxy.example.com' },
+			}),
+		).toBe(TIKTOKADS_API_BASE);
+		expect(
+			baseUrlOf({
+				key: 'k',
+				authType: 'oauth_2',
+				options: { baseUrl: 'https://proxy.example.com' },
+			}),
+		).toBe('https://proxy.example.com');
 	});
 });
