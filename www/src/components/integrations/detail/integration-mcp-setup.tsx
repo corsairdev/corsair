@@ -1,7 +1,9 @@
+import Link from 'next/link';
 import type { ReactNode } from 'react';
 
 import { ClientSetupTabs } from '@/components/integrations/detail/client-setup-tabs';
 import { CopyableCodeSnippet } from '@/components/landing/copyable-code-snippet';
+import { clientPagesFor } from '@/lib/client-pages';
 import type { IntegrationDetailData } from '@/lib/integration-page.types';
 import {
 	countToolsByRisk,
@@ -42,8 +44,9 @@ const CLIENTS: { name: string; body: ReactNode }[] = [
 				<a href={CHATGPT_LISTING_URL} target="_blank" rel="noopener noreferrer">
 					Corsair from ChatGPT&apos;s plugin directory
 				</a>
-				, connect it and sign in. A custom MCP server with the address works
-				too, but personal plans get its read tools only.
+				, connect it and sign in. A custom MCP server with the address also
+				works on the web; OpenAI lists custom MCP servers for Business,
+				Enterprise and Edu plans.
 			</>
 		),
 	},
@@ -79,6 +82,20 @@ const CLIENTS: { name: string; body: ReactNode }[] = [
 				<span>in Claude Code to sign in.</span>
 				<CopyableCodeSnippet
 					code={`claude mcp add --transport http corsair ${MCP_URL}`}
+					className="mt-2"
+				/>
+			</>
+		),
+	},
+	{
+		name: 'Codex',
+		body: (
+			<>
+				<span>Run this, then</span>{' '}
+				<code translate="no">codex mcp login corsair</code>{' '}
+				<span>to sign in. The Codex app and CLI share this setting.</span>
+				<CopyableCodeSnippet
+					code={`codex mcp add corsair --url ${MCP_URL}`}
 					className="mt-2"
 				/>
 			</>
@@ -120,13 +137,14 @@ export function IntegrationMcpSetup({
 }) {
 	const { id, displayName } = integration;
 	const risk = countToolsByRisk(integration.operations);
+	const guides = clientPagesFor(id);
 
 	return (
 		<section id="connect" className="scroll-mt-24 pt-8 pb-4 md:pt-10 md:pb-5">
 			<div className="mx-auto max-w-[960px] px-4 sm:px-6 md:px-10">
 				<h2 className="font-[family-name:var(--font-sign)] text-[clamp(1.5rem,3vw,2rem)] tracking-[0.02em] text-foreground">
 					<span>Connect</span> <span translate="no">{displayName}</span>{' '}
-					<span>to Claude, ChatGPT or Cursor</span>
+					<span>to Claude, ChatGPT, Cursor or Codex</span>
 				</h2>
 
 				<ol className="mt-6 space-y-7">
@@ -144,8 +162,7 @@ export function IntegrationMcpSetup({
 						</p>
 						<p className="mt-2 text-sm">
 							If your link lets the agent add apps, you can skip this: it gives
-							you a sign-in link the first time it needs {displayName}. On a
-							ChatGPT personal plan, connect {displayName} here first.
+							you a sign-in link the first time it needs {displayName}.
 						</p>
 					</Step>
 
@@ -153,11 +170,27 @@ export function IntegrationMcpSetup({
 						<p>Every client uses the same address:</p>
 						<CopyableCodeSnippet code={MCP_URL} className="mt-2 max-w-md" />
 						<ClientSetupTabs clients={CLIENTS} />
+						{guides.length ? (
+							<p className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-sm">
+								<span>
+									Full guide for <span translate="no">{displayName}</span> in
+								</span>
+								{guides.map((g) => (
+									<Link
+										key={g.client}
+										href={g.href}
+										className="font-medium text-primary no-underline hover:underline"
+									>
+										{g.name}
+									</Link>
+								))}
+							</p>
+						) : null}
 						<p className="mt-3 text-sm">
-							Codex, Antigravity, Gemini CLI, VS Code, Zed and other clients
-							with OAuth sign-in work the same way. Clients without it, such as
-							GitHub Copilot&apos;s coding agent, use a link&apos;s own address
-							and an API key.{' '}
+							Antigravity, Gemini CLI, VS Code, Zed and other clients with OAuth
+							sign-in work the same way. Clients without it, such as GitHub
+							Copilot&apos;s coding agent, use a link&apos;s own address and an
+							API key.{' '}
 							<a
 								href={MCP_DOCS_URL}
 								className="font-medium text-primary no-underline hover:underline"

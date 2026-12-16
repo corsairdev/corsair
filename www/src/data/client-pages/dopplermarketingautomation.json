@@ -1,0 +1,316 @@
+{
+  "id": "dopplermarketingautomation",
+  "name": "Doppler Marketing Automation",
+  "signin": {
+    "label": "Doppler key",
+    "text": "Doppler Marketing Automation uses an API key from your Doppler account. Paste it into Corsair when you connect. Your AI client never sees the key.",
+    "warn": "Sending a campaign emails real subscribers. Corsair marks that call destructive, so Cautious mode asks you first."
+  },
+  "compare": null,
+  "noneChecked": "Searched 15 Dec 2026 with Firecrawl. The results were third-party listings and tool directories.",
+  "approval": {
+    "write": {
+      "op": "subscribers.create",
+      "label": "Add or update a subscriber"
+    },
+    "destructive": {
+      "op": "campaigns.createShipping",
+      "label": "Send or schedule a campaign"
+    }
+  },
+  "stats": {
+    "total": 63,
+    "read": 35,
+    "write": 19,
+    "destructive": 9
+  },
+  "tools": {
+    "campaigns.list": {
+      "label": "List campaigns",
+      "desc": "Campaigns by state or scheduled date.",
+      "risk": "read"
+    },
+    "campaigns.resultsSummary": {
+      "label": "Get campaign results",
+      "desc": "Opens, clicks and other results for one campaign.",
+      "risk": "read"
+    },
+    "campaigns.create": {
+      "label": "Create a campaign",
+      "desc": "Start a new campaign with its name and subject.",
+      "risk": "write"
+    },
+    "campaigns.updateContent": {
+      "label": "Update campaign HTML",
+      "desc": "Replace the HTML body of a campaign. Nothing is sent.",
+      "risk": "write"
+    },
+    "campaigns.createShipping": {
+      "label": "Send or schedule a campaign",
+      "desc": "Emails the recipients. Waits for you in Cautious mode.",
+      "risk": "destructive"
+    },
+    "campaigns.getContent": {
+      "label": "Get campaign HTML",
+      "desc": "The HTML body of one campaign.",
+      "risk": "read"
+    },
+    "subscribers.importToList": {
+      "label": "Import subscribers into a list",
+      "desc": "Add many subscribers to one list at once.",
+      "risk": "write"
+    },
+    "campaigns.unsubscribed": {
+      "label": "List campaign unsubscribers",
+      "desc": "People who unsubscribed after one campaign.",
+      "risk": "read"
+    },
+    "automations.summary": {
+      "label": "Get the automation summary",
+      "desc": "Totals for one automation.",
+      "risk": "read"
+    },
+    "automations.opensAndClicks": {
+      "label": "List automation opens and clicks",
+      "desc": "Opens and clicks for one automation.",
+      "risk": "read"
+    },
+    "subscribers.exists": {
+      "label": "Check whether a subscriber exists",
+      "desc": "Look up one email address.",
+      "risk": "read"
+    },
+    "subscribers.create": {
+      "label": "Add or update a subscriber",
+      "desc": "Create a subscriber, or change an existing one.",
+      "risk": "write"
+    },
+    "campaigns.deleteShipping": {
+      "label": "Cancel a scheduled delivery",
+      "desc": "Stop a campaign that is scheduled to go out.",
+      "risk": "destructive"
+    },
+    "campaigns.deliveries": {
+      "label": "List campaign deliveries",
+      "desc": "Each delivery of a campaign, with its outcome.",
+      "risk": "read"
+    },
+    "subscribers.listUnsubscribed": {
+      "label": "List unsubscribed subscribers",
+      "desc": "Everyone who has unsubscribed from the account.",
+      "risk": "read"
+    },
+    "subscribers.unsubscribe": {
+      "label": "Unsubscribe a subscriber",
+      "desc": "Remove one person from the account's mailings.",
+      "risk": "destructive"
+    }
+  },
+  "pairs": {
+    "claude": {
+      "title": "Doppler Marketing Automation MCP in Claude: report and draft campaigns",
+      "desc": "Connect Doppler Marketing Automation to Claude through Corsair: compare campaign results, draft email HTML and send only after you approve.",
+      "hero": "Connect Doppler Marketing Automation to Claude to compare campaign results, draft a newsletter and schedule it, with sending held for your approval.",
+      "approvalNote": "Adding a subscriber is only a write, so it runs at once in Cautious mode. Sending a campaign is destructive and always waits for you in that mode.",
+      "prompts": [
+        {
+          "q": "Compare my last five campaigns in a table: opens, clicks and unsubscribes. Say which subject line did best.",
+          "p": "Claude calls List campaigns and Get campaign results for each one, then builds the table. Nothing is sent or changed.",
+          "uses": ["campaigns.list", "campaigns.resultsSummary"]
+        },
+        {
+          "q": "Write a December newsletter for the customers of Brindle Coffee and save it as a new campaign. Do not send it.",
+          "p": "Claude writes the copy, calls Create a campaign, then Update campaign HTML. The campaign stays unsent.",
+          "uses": ["campaigns.create", "campaigns.updateContent"]
+        },
+        {
+          "q": "Send the Brindle Coffee winter campaign on Friday at 9:00.",
+          "p": "Claude calls Send or schedule a campaign. It emails real people, so in Cautious mode you get an approval link first and nothing goes out until you approve.",
+          "uses": ["campaigns.createShipping"]
+        }
+      ],
+      "choose": {
+        "none": "We found no official Doppler Marketing Automation MCP server as of 15 Dec 2026, so for Claude the choice is Corsair or a community connector.",
+        "picks": []
+      },
+      "faq": [
+        {
+          "q": "Can Claude email my whole list by mistake?",
+          "a": "Not under Cautious, the default. Sending is destructive there, so Claude gives you a link that shows the campaign and waits. Strict refuses it, and Open runs it."
+        },
+        {
+          "q": "Can Claude write the email design too?",
+          "a": "It can write HTML and put it into a campaign with Update campaign HTML. Check the result in Doppler before you send."
+        },
+        {
+          "q": "Where do I get the Doppler key?",
+          "a": "Make an API key in your Doppler account and paste it into Corsair. Claude never sees it."
+        }
+      ]
+    },
+    "claude-code": {
+      "title": "Doppler Marketing Automation MCP for Claude Code: email work from your repo",
+      "desc": "Add Doppler Marketing Automation to Claude Code with Corsair: check links in campaign HTML, import signups from a file and list unsubscribers.",
+      "hero": "Add Doppler Marketing Automation to Claude Code and work on email campaigns from your repo: check campaign HTML, import signups from a file, pull unsubscribers.",
+      "approvalNote": "Importing subscribers is a write and runs at once in Cautious mode, so a wrong file could add the wrong people. Use Strict to review each import.",
+      "prompts": [
+        {
+          "q": "Get the HTML of campaign 4812 and check every link in it against the URLs in this repo's sitemap.xml.",
+          "p": "Claude Code calls Get campaign HTML, then compares the links with your sitemap in the terminal. Doppler is not touched.",
+          "uses": ["campaigns.getContent"]
+        },
+        {
+          "q": "Add the emails in data/new-signups.csv to the Beta users list.",
+          "p": "Claude Code reads the file in your repo, then calls Import subscribers into a list. The people are added at once.",
+          "uses": ["subscribers.importToList"]
+        },
+        {
+          "q": "List who unsubscribed after campaign 4812 and write their addresses to suppress.txt, so our send script in this folder skips them.",
+          "p": "Claude Code calls List campaign unsubscribers and writes the file. No email goes out.",
+          "uses": ["campaigns.unsubscribed"]
+        }
+      ],
+      "choose": {
+        "none": "No official Doppler Marketing Automation MCP server turned up in a 15 Dec 2026 search, so for Claude Code we know of Corsair and community servers only.",
+        "picks": []
+      },
+      "faq": [
+        {
+          "q": "Can Claude Code send a campaign from a script?",
+          "a": "It can call Send or schedule a campaign. Cautious mode asks first on that destructive call, and Strict refuses it."
+        },
+        {
+          "q": "Does Claude Code keep my subscriber emails in the repo?",
+          "a": "Only if you ask it to write them to a file, as in the unsubscribers example. Keep such files out of version control."
+        },
+        {
+          "q": "Can I test with a small list first?",
+          "a": "Yes. Import into a test list, then send to that list only. Corsair applies your mode to every call."
+        }
+      ]
+    },
+    "chatgpt": {
+      "title": "Doppler Marketing Automation MCP in ChatGPT: automation reports and list checks",
+      "desc": "Use Doppler Marketing Automation in ChatGPT through Corsair: chart automation results, check subscribers and cancel a scheduled send.",
+      "hero": "Add Corsair to ChatGPT and connect Doppler Marketing Automation. ChatGPT charts how your automations perform, checks subscribers and can cancel a scheduled send after you approve.",
+      "approvalNote": "Adding a subscriber is a write and runs at once in Cautious mode. Cancelling a scheduled send is destructive and waits for your approval.",
+      "prompts": [
+        {
+          "q": "How is my welcome automation doing? Chart opens and clicks over time and say what stands out.",
+          "p": "ChatGPT calls Get the automation summary and List automation opens and clicks, then draws the chart. Nothing changes.",
+          "uses": ["automations.summary", "automations.opensAndClicks"]
+        },
+        {
+          "q": "Is anna@example.test on any list already? If not, add her to the newsletter list.",
+          "p": "ChatGPT calls Check whether a subscriber exists, then Add or update a subscriber if she is new. The add runs at once in Cautious mode.",
+          "uses": ["subscribers.exists", "subscribers.create"]
+        },
+        {
+          "q": "Cancel the scheduled delivery of the Black Friday campaign.",
+          "p": "ChatGPT calls Cancel a scheduled delivery. In Cautious mode you get an approval link, and the send stays scheduled until you approve.",
+          "uses": ["campaigns.deleteShipping"]
+        }
+      ],
+      "choose": {
+        "none": "We found no official Doppler Marketing Automation MCP server on 15 Dec 2026, so Corsair is the route we know of for ChatGPT.",
+        "picks": []
+      },
+      "faq": [
+        {
+          "q": "Can ChatGPT read the content of my emails?",
+          "a": "Yes. It can get a campaign's HTML and preview it. Say which campaign you mean."
+        },
+        {
+          "q": "What does ChatGPT see about my subscribers?",
+          "a": "Only what Doppler returns for the call, such as an address or a list. It does not see your API key."
+        },
+        {
+          "q": "Can I let ChatGPT report but never send?",
+          "a": "Yes. Put the Doppler link in Read mode. It refuses every write and every destructive call."
+        }
+      ]
+    },
+    "cursor": {
+      "title": "Doppler Marketing Automation MCP in Cursor / Grok Build: email templates in your project",
+      "desc": "Add Doppler Marketing Automation to Cursor / Grok Build with Corsair: pull campaign HTML into your project, push edits back and analyse bounces.",
+      "hero": "Add Doppler Marketing Automation to Cursor / Grok Build, pull campaign HTML into your project to diff it, push template edits back and study bounces.",
+      "approvalNote": "Updating campaign HTML is a write, so it runs at once in Cautious mode and replaces the body. Nothing is sent, but use Strict if you want to see each edit first.",
+      "prompts": [
+        {
+          "q": "Pull the HTML of the latest campaign into emails/latest.html in this project so I can diff it against our template.",
+          "p": "Cursor calls List campaigns, then Get campaign HTML, and saves the file. The Doppler account is left alone.",
+          "uses": ["campaigns.list", "campaigns.getContent"]
+        },
+        {
+          "q": "Replace the body of campaign 4812 with emails/winter.html and show me a diff of what changed.",
+          "p": "Cursor keeps a copy with Get campaign HTML, then calls Update campaign HTML with your file, and shows the diff. Nothing reaches your subscribers.",
+          "uses": ["campaigns.getContent", "campaigns.updateContent"]
+        },
+        {
+          "q": "List the deliveries of campaign 4812 and write a short script in scripts/ that groups bounces by email domain.",
+          "p": "Cursor calls List campaign deliveries, then writes and runs the script in your terminal.",
+          "uses": ["campaigns.deliveries"]
+        }
+      ],
+      "choose": {
+        "none": "A 15 Dec 2026 search found no official Doppler Marketing Automation MCP server, so in Cursor the options are Corsair or a community server.",
+        "picks": []
+      },
+      "faq": [
+        {
+          "q": "Can Cursor undo a bad template push?",
+          "a": "If you kept the old HTML with Get campaign HTML, push it back with Update campaign HTML. Keep that copy before every edit."
+        },
+        {
+          "q": "Can Cursor send the campaign after editing?",
+          "a": "Only through Send or schedule a campaign, which is destructive. Cautious mode asks first and Strict refuses."
+        },
+        {
+          "q": "Does the agent need my Doppler login?",
+          "a": "No. It needs only the Corsair link. The Doppler key stays in Corsair."
+        }
+      ]
+    },
+    "codex": {
+      "title": "Doppler Marketing Automation MCP in Codex: suppression lists and campaign drafts",
+      "desc": "Add Doppler Marketing Automation to Codex with Corsair: export unsubscribers for your tests, build a campaign from a template file and unsubscribe an address.",
+      "hero": "Add Doppler Marketing Automation to Codex and script your email upkeep: export unsubscribers for your tests, build a draft campaign from a template file, remove a bounced address.",
+      "approvalNote": "Unsubscribing someone is destructive, so Cautious mode asks first. Creating a campaign is only a write and runs at once, though it sends nothing.",
+      "prompts": [
+        {
+          "q": "Export the unsubscribed list to unsub.csv in this repo, then run tests/test_suppression.py against it.",
+          "p": "Codex calls List unsubscribed subscribers, writes the file and runs the test in your terminal. Nothing is written to Doppler.",
+          "uses": ["subscribers.listUnsubscribed"]
+        },
+        {
+          "q": "Create a campaign called Spring launch from templates/spring.html. Leave it as a draft.",
+          "p": "Codex calls Create a campaign, then Update campaign HTML with the template file. No mail leaves Doppler.",
+          "uses": ["campaigns.create", "campaigns.updateContent"]
+        },
+        {
+          "q": "Unsubscribe bounce@example.test from the account.",
+          "p": "Codex calls Unsubscribe a subscriber. You approve the call first under Cautious.",
+          "uses": ["subscribers.unsubscribe"]
+        }
+      ],
+      "choose": {
+        "none": "No official Doppler Marketing Automation MCP server was found on 15 Dec 2026, so for Codex we know of Corsair and community servers only.",
+        "picks": []
+      },
+      "faq": [
+        {
+          "q": "Can Codex run this as a scheduled job?",
+          "a": "Corsair does not schedule Codex. Run Codex yourself, or use Corsair's own routines, which are a separate feature."
+        },
+        {
+          "q": "What happens if the template file is broken HTML?",
+          "a": "Codex puts it into the campaign as written. Preview the campaign in Doppler before anyone sends it."
+        },
+        {
+          "q": "Is unsubscribing someone the same as deleting them?",
+          "a": "No. Unsubscribe stops mailings to that person on the account. The list and campaign calls are separate."
+        }
+      ]
+    }
+  }
+}

@@ -1,30 +1,27 @@
 /**
- * Live smoke tests against the Google Ads API. They run only when both
- * GOOGLE_ADS_ACCESS_TOKEN and GOOGLE_ADS_DEVELOPER_TOKEN are set (CI has none,
- * so they skip).
+ * Live smoke tests against the Google Ads API. They run only when
+ * GOOGLE_ADS_ACCESS_TOKEN is set (CI has none, so they skip).
  *
  * Environment:
  *
  * - GOOGLE_ADS_ACCESS_TOKEN (required): an OAuth access token with the
  *   `https://www.googleapis.com/auth/adwords` scope, for a Google user that can
  *   reach at least one Ads account. Access tokens last an hour.
- * - GOOGLE_ADS_DEVELOPER_TOKEN (required): from the API Center of a manager
- *   account. A token at Test Account access only reaches test accounts;
- *   Explorer, Basic or Standard access reaches production accounts.
+ * - GOOGLE_ADS_DEVELOPER_TOKEN (optional): Google stopped requiring it on
+ *   2026-09-09 and ignores it; the access level comes from the Google Cloud
+ *   project that owns the OAuth client. When set, it is sent as before.
  * - GOOGLE_ADS_CUSTOMER_ID (optional for reads, required for the writes): the
  *   account to query, digits with or without hyphens. Without it the reads take
  *   the first id from customers.listAccessible and the writes skip.
  * - GOOGLE_ADS_LOGIN_CUSTOMER_ID (optional): the manager account id, needed
  *   when GOOGLE_ADS_CUSTOMER_ID is a client reached through that manager.
  *
- * A developer token is not optional: Google refuses every call without one,
- * even when the OAuth token is valid, so the suite gates on both and says
- * which one is missing rather than skipping silently.
+ * The suite says what is missing rather than skipping silently.
  *
  * Nothing is created and no money is spent. The reads are listAccessible,
  * googleAdsFields.search, and two small GAQL queries on one account. The writes
  * send `validateOnly: true`, so Google checks the request and applies nothing.
- * Every call still counts against the developer token's daily operations quota.
+ * Every call still counts against the daily operations quota.
  *
  * Run: pnpm --filter @corsair-dev/googleads test:live
  */
@@ -47,7 +44,6 @@ const CUSTOMER_ID = process.env.GOOGLE_ADS_CUSTOMER_ID?.trim();
 
 const missing: string[] = [];
 if (!TOKEN) missing.push('GOOGLE_ADS_ACCESS_TOKEN');
-if (!DEVELOPER_TOKEN) missing.push('GOOGLE_ADS_DEVELOPER_TOKEN');
 const describeLive = missing.length === 0 ? describe : describe.skip;
 
 if (missing.length > 0) {
@@ -70,11 +66,12 @@ if (missing.length === 0 && !CUSTOMER_ID) {
 }
 
 /**
- * The endpoints read `key` and call get_integration_credentials for the
- * developer token, so the fixture supplies exactly that.
+ * The endpoints read `key` and the integration credentials (an optional
+ * developer token and login customer id), so the fixture supplies exactly
+ * those.
  *
- * unknown: only those two things are read; the key manager's full surface is
- * not needed for a live call made outside the binder.
+ * unknown: only those things are read; the key manager's full surface is not
+ * needed for a live call made outside the binder.
  */
 const ctx = {
 	key: TOKEN ?? '',

@@ -112,11 +112,18 @@ export function integrationMcpFaqs(
 				? `None of the ${displayName} operations are destructive, so the default Cautious mode runs them all without asking.`
 				: `Every ${displayName} operation only reads data, so there are no changes to approve today.`;
 
+	const total = risk.read + risk.write + risk.destructive;
+
 	return [
 		{
+			id: 'mcp-exists',
+			question: `Is there a ${withMcp(displayName)} server I can use with Claude or Cursor?`,
+			answer: `Yes. Corsair runs a hosted ${withMcp(displayName)} server with ${plural(total, `${displayName} operation`, `${displayName} operations`)}: ${plural(risk.read, 'read', 'reads')}, ${plural(risk.write, 'write', 'writes')} and ${plural(risk.destructive, 'destructive operation', 'destructive operations')}. Connect ${displayName} once in Corsair, add \`${MCP_URL}\` to Claude, Cursor, ChatGPT, Codex or any client that supports remote MCP servers, and ask in plain words.`,
+		},
+		{
 			id: 'mcp-clients',
-			question: `Does the ${withMcp(displayName)} server work with Claude, ChatGPT and Cursor?`,
-			answer: `Yes. Add \`${MCP_URL}\` as a custom connector or MCP server in Claude, ChatGPT, Cursor, VS Code, Claude Code, Codex or any client that supports remote MCP servers with OAuth sign-in, then sign in to Corsair. On ChatGPT personal plans, custom servers currently get read tools only.`,
+			question: `How do I connect ${displayName} to Claude, ChatGPT or Cursor?`,
+			answer: `Connect ${displayName} once in Corsair, then add \`${MCP_URL}\` to your client and sign in to Corsair. In Claude, open Plugins or Customize > Connectors, choose Add > Add custom connector and paste the address. In ChatGPT, install Corsair from the plugin directory, or add a custom MCP server on the web (OpenAI lists custom servers for Business, Enterprise and Edu). Cursor / Grok Build, VS Code, Claude Code, Codex and any other client that supports remote MCP servers with OAuth sign-in take the same address.`,
 		},
 		{
 			id: 'mcp-approval',
