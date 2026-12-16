@@ -1,19 +1,31 @@
 import { AuthMissingError } from 'corsair/core';
+import type { PlanyoKeyBuilderContext, PlanyoPluginOptions } from './index';
 import { planyo } from './index';
 
 const key = 'planyo_secret_key';
 
+// The resolver reads only these fields. The SDK supplies the other context services.
+function context(hasExplicitAccount = false, stored?: string) {
+	return {
+		hasExplicitAccount,
+		keys: { get_api_key: async () => stored },
+	} as PlanyoKeyBuilderContext;
+}
+
 describe('planyo key builder', () => {
 	it('uses the option key', async () => {
 		await expect(
-			planyo({ key: `  ${key}  ` }).keyBuilder?.({} as never, 'endpoint'),
+			planyo<PlanyoPluginOptions>({ key: `  ${key}  ` }).keyBuilder?.(
+				context(),
+				'endpoint',
+			),
 		).resolves.toBe(key);
 	});
 
 	it('uses a stored key', async () => {
 		await expect(
-			planyo().keyBuilder?.(
-				{ keys: { get_api_key: async () => key } } as never,
+			planyo<PlanyoPluginOptions>().keyBuilder?.(
+				context(false, key),
 				'endpoint',
 			),
 		).resolves.toBe(key);
@@ -21,13 +33,23 @@ describe('planyo key builder', () => {
 
 	it('returns an empty key outside an endpoint', async () => {
 		await expect(
-			planyo({ key }).keyBuilder?.({} as never, 'webhook'),
+			planyo<PlanyoPluginOptions>({ key }).keyBuilder?.(context(), 'webhook'),
 		).resolves.toBe('');
 	});
 
 	it('throws when no key is available', async () => {
 		await expect(
-			planyo().keyBuilder?.({} as never, 'endpoint'),
+			planyo<PlanyoPluginOptions>().keyBuilder?.(context(), 'endpoint'),
 		).rejects.toBeInstanceOf(AuthMissingError);
+	});
+
+	it('uses only the selected account credential', async () => {
+		const resolve = planyo<PlanyoPluginOptions>({ key }).keyBuilder;
+		await expect(
+			resolve?.(context(true, 'selected_key'), 'endpoint'),
+		).resolves.toBe('selected_key');
+		await expect(resolve?.(context(true), 'endpoint')).rejects.toBeInstanceOf(
+			AuthMissingError,
+		);
 	});
 });

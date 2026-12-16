@@ -119,6 +119,7 @@ await corsair.planyo.api.blackouts.list({
 | `start_time` | `string` | Yes | — |
 | `end_time` | `string` | Yes | — |
 | `page` | `number` | No | — |
+| `page_size` | `number` | No | — |
 
 List resource vacations, which Planyo uses for blocked time.
 
@@ -138,7 +139,7 @@ List resource vacations, which Planyo uses for blocked time.
   id: string,
   start_time: string,
   end_time: string,
-  resource_id: string
+  resource_id: string | null
 }[]
 ```
 </Accordion>
@@ -159,12 +160,18 @@ List Planyo coupon ids
 **Risk:** `read`
 
 ```ts
-await corsair.planyo.api.coupons.list({});
+await corsair.planyo.api.coupons.list({ page: 0, page_size: 100 });
 ```
 
-**Input:** _empty object_
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | — |
+| `page_size` | `number` | No | — |
 
 List coupon ids and types. Emails and coupon codes are left out.
+
 
 
 **Output**
@@ -201,6 +208,7 @@ Create a Planyo reservation
 
 ```ts
 await corsair.planyo.api.reservations.create({
+	user_id: 34,
 	resource_id: 12,
 	start_time: '2026-06-01 09:00:00',
 	end_time: '2026-06-01 10:00:00',
@@ -216,6 +224,9 @@ await corsair.planyo.api.reservations.create({
 | `start_time` | `string` | Yes | — |
 | `end_time` | `string` | Yes | — |
 | `quantity` | `number` | Yes | — |
+| `user_id` | `number` | No | — |
+| `email` | `string` | No | — |
+| `first_name` | `string` | No | — |
 
 Create a reservation and return its id and status.
 

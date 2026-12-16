@@ -1,170 +1,153 @@
+import { z } from 'zod';
 import type { PlanyoContext } from '..';
-import { planyoCall, planyoKey } from '../client';
+import { planyoCall } from '../client';
+import {
+	EndpointInputSchemas as inputs,
+	EndpointOutputSchemas as outputs,
+} from './types';
 
-function record(value: unknown): Record<string, unknown> {
-	return value && typeof value === 'object'
-		? (value as Record<string, unknown>)
-		: {};
-}
+const id = z
+	.union([z.number().int().positive(), z.string().regex(/^[1-9]\d*$/)])
+	.transform(String);
+const numeric = z
+	.union([z.number().int(), z.string().regex(/^-?\d+$/)])
+	.transform(Number)
+	.pipe(z.number().int());
+const flag = z
+	.union([z.boolean(), z.literal([1, 0, '1', '0', 'true', 'false'])])
+	.transform((v) => v === true || v === 1 || v === '1' || v === 'true');
+const timestamp = z.string().min(1);
+const status = z
+	.union([z.number().int(), z.string().trim().min(1)])
+	.transform(String);
 
-function text(value: unknown, max: number): string {
-	if (typeof value === 'number' && Number.isFinite(value))
-		return String(value).slice(0, max);
-	return typeof value === 'string' ? value.trim().slice(0, max) : '';
-}
-
-function flag(value: unknown): boolean {
-	return value === true || value === 1 || value === '1' || value === 'true';
-}
-
-function amount(value: unknown): number {
-	const number = typeof value === 'number' ? value : Number(value);
-	return Number.isFinite(number) ? number : 0;
-}
-
-function rows(body: unknown, key: string): Record<string, unknown>[] {
-	const root = record(body);
-	const list = Array.isArray(root[key]) ? root[key] : [];
-	return list
-		.flatMap((item) => {
-			const row = record(item);
-			return Object.keys(row).length ? [row] : [];
-		})
-		.slice(0, 20);
-}
-
-async function run(
-	ctx: PlanyoContext,
-	query: Record<string, string>,
-): Promise<unknown> {
-	return planyoCall({ key: planyoKey(ctx.key), query });
+function endpoint<I extends object, O>(
+	input: z.ZodType<I>,
+	method: string,
+	response: z.ZodType<O>,
+	output: z.ZodType<O>,
+) {
+	return async (ctx: PlanyoContext, args: I): Promise<O> => {
+		const parsed = input.safeParse(args);
+		if (!parsed.success) throw new Error(`Invalid Planyo input for ${method}`);
+		const query: Record<string, string> = { method };
+		for (const [key, value] of Object.entries(parsed.data)) {
+			if (value !== undefined) query[key] = String(value);
+		}
+		if (method === 'list_vacations') query.type = 'all';
+		if (method === 'list_reviews') query.limit ??= '10';
+		const data = await planyoCall({ key: ctx.key, query });
+		const result = response.safeParse(data);
+		if (result.success) {
+			const projected = output.safeParse(result.data);
+			if (projected.success) return projected.data;
+		}
+		throw new Error(`Invalid Planyo response for ${method}`);
+	};
 }
 
 export const planyoEndpointsNested = {
 	reservations: {
-		create: async (
-			input: {
-				resource_id: number;
-				start_time: string;
-				end_time: string;
-				quantity: number;
-			},
-			ctx: PlanyoContext,
-		) => {
-			const row = record(
-				await run(ctx, {
-					method: 'make_reservation',
-					resource_id: String(input.resource_id),
-					start_time: input.start_time,
-					end_time: input.end_time,
-					quantity: String(input.quantity),
-				}),
-			);
-			return { id: text(row.reservation_id, 40), status: text(row.status, 40) };
-		},
+		create: endpoint(
+			inputs['reservations.create'],
+			'make_reservation',
+			z
+				.object({ reservation_id: id, status })
+				.transform(({ reservation_id, status }) => ({
+					id: reservation_id,
+					status,
+				})),
+			outputs['reservations.create'],
+		),
 	},
 	users: {
-		create: async (
-			input: { email: string; first_name: string },
-			ctx: PlanyoContext,
-		) => {
-			const row = record(
-				await run(ctx, {
-					method: 'add_user',
-					email: input.email,
-					first_name: input.first_name,
-				}),
-			);
-			return { id: text(row.user_id, 40), is_new: flag(row.is_new) };
-		},
+		create: endpoint(
+			inputs['users.create'],
+			'add_user',
+			z
+				.object({ user_id: id, is_new: flag })
+				.transform(({ user_id, is_new }) => ({ id: user_id, is_new })),
+			outputs['users.create'],
+		),
 	},
 	addons: {
-		list: async (_input: Record<string, never>, ctx: PlanyoContext) => ({
-			addons: rows(
-				await run(ctx, { method: 'list_additional_products' }),
-				'products',
-			).map((row) => ({ id: text(row.id, 40), name: text(row.name, 200) })),
-		}),
+		list: endpoint(
+			inputs['addons.list'],
+			'list_additional_products',
+			z
+				.object({ products: z.array(z.object({ id, name: z.string() })) })
+				.transform(({ products }) => ({ addons: products })),
+			outputs['addons.list'],
+		),
 	},
 	coupons: {
-		list: async (_input: Record<string, never>, ctx: PlanyoContext) => ({
-			coupons: rows(await run(ctx, { method: 'list_coupons' }), 'results')
-				.filter((row) => text(row.id, 40))
-				.map((row) => ({ id: text(row.id, 40), type: text(row.type, 8) })),
-		}),
+		list: endpoint(
+			inputs['coupons.list'],
+			'list_coupons',
+			z
+				.object({
+					results: z.array(
+						z.object({
+							id,
+							type: numeric.pipe(z.number().positive()).transform(String),
+						}),
+					),
+				})
+				.transform(({ results }) => ({ coupons: results })),
+			outputs['coupons.list'],
+		),
 	},
 	availability: {
-		get: async (
-			input: {
-				resource_id: number;
-				start_time: string;
-				end_time: string;
-				quantity: number;
-			},
-			ctx: PlanyoContext,
-		) => {
-			const row = record(
-				await run(ctx, {
-					method: 'is_resource_available',
-					resource_id: String(input.resource_id),
-					start_time: input.start_time,
-					end_time: input.end_time,
-					quantity: String(input.quantity),
-				}),
-			);
-			return {
-				is_available: flag(row.is_available),
-				quantity_available: amount(row.quantity_available),
-			};
-		},
+		get: endpoint(
+			inputs['availability.get'],
+			'is_resource_available',
+			z.object({
+				is_available: flag,
+				quantity_available: numeric.pipe(z.number().nonnegative()),
+			}),
+			outputs['availability.get'],
+		),
 	},
 	blackouts: {
-		list: async (
-			input: {
-				resource_id: number;
-				start_time: string;
-				end_time: string;
-				page?: number;
-			},
-			ctx: PlanyoContext,
-		) => ({
-			blackouts: rows(
-				await run(ctx, {
-					method: 'list_vacations',
-					resource_id: String(input.resource_id),
-					start_time: input.start_time,
-					end_time: input.end_time,
-					type: 'all',
-					page: String(input.page ?? 0),
-				}),
-				'results',
-			)
-				.filter((row) => text(row.vacation_id, 40))
-				.map((row) => ({
-					id: text(row.vacation_id, 40),
-					start_time: text(row.start_time, 40),
-					end_time: text(row.end_time, 40),
-					resource_id: text(row.resource_id, 40),
-				})),
-		}),
+		list: endpoint(
+			inputs['blackouts.list'],
+			'list_vacations',
+			z
+				.object({
+					results: z.array(
+						z
+							.object({
+								vacation_id: id,
+								start_time: timestamp,
+								end_time: timestamp,
+								resource_id: id.nullable(),
+							})
+							.transform(({ vacation_id, ...row }) => ({
+								id: vacation_id,
+								...row,
+							})),
+					),
+				})
+				.transform(({ results }) => ({ blackouts: results })),
+			outputs['blackouts.list'],
+		),
 	},
 	reviews: {
-		list: async (
-			input: { resource_id: number; limit?: number },
-			ctx: PlanyoContext,
-		) => ({
-			reviews: rows(
-				await run(ctx, {
-					method: 'list_reviews',
-					resource_id: String(input.resource_id),
-					limit: String(input.limit ?? 10),
-				}),
-				'results',
-			).map((row) => ({
-				rating: amount(row.rating),
-				date: text(row.date, 40),
-				resource_id: text(row.resource_id, 40),
-			})),
-		}),
+		list: endpoint(
+			inputs['reviews.list'],
+			'list_reviews',
+			z
+				.object({
+					results: z.array(
+						z.object({
+							rating: numeric.pipe(z.number().min(1).max(5)),
+							date: timestamp,
+							resource_id: id,
+						}),
+					),
+				})
+				.transform(({ results }) => ({ reviews: results })),
+			outputs['reviews.list'],
+		),
 	},
 };

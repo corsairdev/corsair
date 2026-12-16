@@ -29,6 +29,7 @@ export type PlanyoPluginOptions = {
 	permissions?: PluginPermissionsConfig<typeof planyoEndpointsNested>;
 };
 
+// Preserve the literal auth configuration for credential type inference.
 export const planyoAuthConfig = {
 	api_key: {},
 } as const satisfies PluginAuthConfig;
@@ -45,6 +46,7 @@ export type PlanyoKeyBuilderContext = KeyBuilderContext<
 	typeof planyoAuthConfig
 >;
 
+// Keep operation names literal so each id selects its own input and output.
 const ids = [
 	'reservations.create',
 	'users.create',
@@ -55,6 +57,7 @@ const ids = [
 	'reviews.list',
 ] as const;
 
+// Object.fromEntries loses the key-to-schema relationship preserved by the map.
 export const planyoEndpointSchemas = Object.fromEntries(
 	ids.map((id) => [id, { input: Inputs[id], output: Outputs[id] }]),
 ) as {
@@ -64,9 +67,11 @@ export const planyoEndpointSchemas = Object.fromEntries(
 	};
 } satisfies RequiredPluginEndpointSchemas<typeof planyoEndpointsNested>;
 
+// Preserve the read literal required by the permissions registry.
 const read = (description: string) =>
 	({ riskLevel: 'read', description }) as const;
 
+// Keep each risk level literal for operation-specific permissions.
 export const planyoEndpointMeta = {
 	'reservations.create': {
 		riskLevel: 'write',
@@ -83,7 +88,7 @@ export const planyoEndpointMeta = {
 	'reviews.list': read('List Planyo review ratings'),
 } as const satisfies RequiredPluginEndpointMeta<typeof planyoEndpointsNested>;
 
-const defaultAuthType: AuthTypes = 'api_key' as const;
+const defaultAuthType: AuthTypes = 'api_key';
 
 export type BasePlanyoPlugin<T extends PlanyoPluginOptions> = CorsairPlugin<
 	'planyo',
@@ -100,6 +105,7 @@ export type ExternalPlanyoPlugin<T extends PlanyoPluginOptions> =
 	BasePlanyoPlugin<T>;
 
 export function planyo<const T extends PlanyoPluginOptions>(
+	// All options are optional, but TypeScript cannot infer a generic T from an empty default.
 	incomingOptions: PlanyoPluginOptions & T = {} as PlanyoPluginOptions & T,
 ): ExternalPlanyoPlugin<T> {
 	const options = { ...incomingOptions, authType: defaultAuthType };
@@ -124,7 +130,8 @@ export function planyo<const T extends PlanyoPluginOptions>(
 		})(),
 		keyBuilder: async (ctx: PlanyoKeyBuilderContext, source) => {
 			if (source !== 'endpoint') return '';
-			if (options.key?.trim()) return options.key.trim();
+			if (!ctx.hasExplicitAccount && options.key?.trim())
+				return options.key.trim();
 			const stored = await tryGetStoredKey(ctx.keys?.get_api_key);
 			if (stored) return stored;
 			throw new AuthMissingError('planyo', 'api_key');
