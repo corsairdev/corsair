@@ -723,7 +723,9 @@ When a reply gives a `chat_id`, the agent passes it on every later call in that 
 
 An app can be signed in as several accounts, such as a work and a personal Gmail. To add one, ask the agent to connect the app again: `get_connect_link` gives a link that adds another account. `list_integrations` lists every account with its label.
 
-A read with no account named asks each account (up to four) and labels every answer. A change has to name the account it goes out as, with `{ as: "<account>" }` as the action's second argument in the script, so a message never leaves from the wrong address.
+A read with no account named asks each account (up to four) and labels every answer. A change names the account it goes out as, with `{ as: "<account>" }` as the action's second argument in the script, so a message never leaves from the wrong address. When one of the app's accounts is set as the default, a change that names no account goes out as that one. Reads ignore the default and still ask each account.
+
+`as` takes an account's id, its label or the name you gave it. It also takes a short name: the part of an email before the `@`, or a handle without its `@`, so `{ as: "pranay" }` picks `pranay@corsair.dev`. A short name that two accounts share is refused, and the error names both in full.
 
 ## Long jobs
 
@@ -8932,7 +8934,30 @@ export const corsair = createCorsair({
 });
 ```
 
-With it on, every call stores or logs encrypted data, so every call needs the `kek`. A call made without one throws `CorsairKekMissingError` before anything goes out: no provider request, no approval, nothing billed. The trade-off: the stored document becomes a single encrypted field, so JSON field filters and the Postgres full-text index in your database can't see its contents.
+With it on, every call stores or logs encrypted data, so every call needs the `kek`. A call made without one throws `CorsairKekMissingError` before anything goes out: no provider request, no approval, nothing billed. The trade-off: the stored document becomes a single encrypted field, so raw SQL JSON filters and the Postgres full-text index in your database can't see its contents.
+
+`*.db.*.search` still takes `data` filters. Corsair opens candidate rows and checks the filters in memory, with the same rules as unencrypted search: string matching is case-sensitive and a missing or null field matches nothing. One difference: `%` and `_` in a `contains`, `startsWith` or `endsWith` value match themselves, where the SQL path treats them as wildcards. `limit` and `offset` count matches. Filters on entity columns such as `entity_id` still run in SQL.
+
+Without help, search reads the newest rows first, 500 at a time, up to `maxScanRows` (5000 by default, `Infinity` for no cap). Past the cap it throws instead of answering from part of the table. Pass `encryptedSearch` to change the cap, or to give search a `prefilter` that returns candidate row ids (`corsair_entities.id`) from an index you keep beside the ciphertext:
+
+```ts corsair.ts
+import type { EncryptedSearchPrefilter } from 'corsair';
+
+const prefilter: EncryptedSearchPrefilter = async ({ plugin, entityType, accountIds, data }) => {
+    // Return every row id that could match, or null to fall back to the scan.
+    return null;
+};
+
+export const corsair = createCorsair({
+    plugins: [slack()],
+    database: db,
+    kek: process.env.CORSAIR_KEK!,
+    encryptDataAtRest: true,
+    encryptedSearch: { prefilter, maxScanRows: 20_000 },
+});
+```
+
+Search opens only the candidates and checks each one exactly, so extra ids cost time but never change the results. `maxScanRows` doesn't apply when the prefilter returns ids.
 
 ## How to use it
 
@@ -10589,6 +10614,7 @@ pnpm run test
 - **Look at existing plugins** for reference. `packages/github/` and `packages/resend/` are good examples at different complexity levels.
 - **Auth headers** go in `client.ts` inside the `HEADERS` config object. Most APIs use `Authorization: Bearer <key>` or `Authorization: <key>`.
 - **Webhook signature verification**: update the `TODO` in `webhooks/types.ts` with the HMAC logic for your provider. Check it against the raw body (`request.rawBody`), not re-serialized JSON. When a check fails, return `{ success: false, error }` instead of throwing: `processWebhook` reports it as a refusal (400), while a thrown error becomes a 500 that the sender retries.
+- **Saving from webhook handlers**: pass the rows an event changes to `saveChanges` from `corsair/core` instead of writing to `ctx.db` yourself. Each change is `{ type, id, data }` for an upsert or `{ type, id, deleted: true }` for a delete, where `type` is the entity name in `schema/database.ts`. Add `newerBy: '<field>'` to skip the write when the stored row's copy of that time or version field is newer. With no database configured, `saveChanges` stores nothing and the delivery still succeeds. When a save fails, it returns `{ success: false, statusCode: 500, error }`, which the handler returns as-is so the sender retries. Otherwise return its `corsairEntityId` from the handler, as `packages/github/webhooks/issues.ts` does.
 - **Errors from `client.ts`**: let core's `ApiError` through unchanged, as the scaffold does. Its `status` and `retryAfter` are what error handlers match and what core reads to refresh an OAuth token after a 401. Wrapping it in a new error hides both.
 - **Rate limits**: core's `request()` already retries a 429 three times and honors `Retry-After`. Keep the scaffold's `RATE_LIMIT_ERROR` handler at `maxRetries: 0` unless the endpoint needs more, or the attempts multiply.
 - **Mark reads as reads**: give each endpoint that only reads `riskLevel: 'read'` in the plugin's endpoint meta (the scaffold's `example.get` shows it). For OAuth plugins, core refreshes the token once and repeats a read that comes back 401. It leaves writes alone, because repeating one could send a request twice. If your endpoints already decide which 401s deserve a refresh, set `refreshOnUnauthorized: false` on the plugin.
@@ -12840,6 +12866,24 @@ export const corsair = createCorsair({
 });
 ```
 
+## What an API error contains
+
+When a provider refuses a call, Corsair throws an `ApiError` with the HTTP `status`, the provider's response `body`, and a message that includes the provider's own reason. That reason is what your `match` functions read.
+
+For 400, 401, 403, 404, 429, 500, 502 and 503, the message is the status word followed by the reason. When the provider also sends a short error code that the reason doesn't already contain, it follows in parentheses:
+
+```text
+Bad Request: insufficient balance (insufficient_balance)
+```
+
+The message is just the status word when the provider gives no reason. For any other failing status, the message is the reason alone, or `Generic Error: status: <status>; status text: <text>` when there is none.
+
+The reason is one line of at most 300 characters. Corsair replaces key-like values and the call's own credentials in it with `[redacted]`, email addresses with `[email]`, and a URL's query string with `?[redacted]` (the scheme, host and path stay). The full response stays on `error.body`. Corsair doesn't copy it into the message.
+
+When a plugin's request sets its own `errors` text for a status, that text replaces the whole message, word for word.
+
+The default handler logs the error message and a summary of the call's input (ids, numbers and flags), not the input itself.
+
 ## Error handler hierarchy
 
 Corsair checks for error handlers in this order:
@@ -14853,19 +14897,21 @@ const handler = managementHandler(corsair, { basePath: "/api/corsair" });
 
 ## Routes
 
-The handler dispatches 9 read/write routes. Connect/OAuth is covered separately on the [Connect page](https://docs.corsair.dev/management/connect.md).
+The handler dispatches 11 read/write routes. Connect/OAuth is covered separately on the [Connect page](https://docs.corsair.dev/management/connect.md).
 
-| Method | Path                           | Purpose                                   |
-| ------ | ------------------------------ | ----------------------------------------- |
-| GET    | `/ok`                          | Health check, returns `{ ok: true }`      |
-| GET    | `/tenants`                     | List tenants                              |
-| POST   | `/tenants`                     | Create a tenant                           |
-| GET    | `/tenants/:id`                 | Get one tenant                            |
-| GET    | `/plugins`                     | List plugins + whether each is configured |
-| GET    | `/plugins/:id`                 | Get one plugin                            |
-| GET    | `/connection-status`           | Per-plugin OAuth status for a tenant      |
-| GET    | `/permissions/:id`             | Get a permission record                   |
-| POST   | `/permissions/lookup-by-token` | Resolve a permission by email-link token  |
+| Method | Path                           | Purpose                                      |
+| ------ | ------------------------------ | -------------------------------------------- |
+| GET    | `/ok`                          | Health check, returns `{ ok: true }`         |
+| GET    | `/tenants`                     | List tenants                                 |
+| POST   | `/tenants`                     | Create a tenant                              |
+| GET    | `/tenants/:id`                 | Get one tenant                               |
+| GET    | `/plugins`                     | List plugins + whether each is configured    |
+| GET    | `/plugins/:id`                 | Get one plugin                               |
+| GET    | `/connection-status`           | Per-plugin OAuth status for a tenant         |
+| GET    | `/permissions/:id`             | Get a permission record                      |
+| POST   | `/permissions/lookup-by-token` | Resolve a permission by email-link token     |
+| POST   | `/disconnect`                  | Remove a tenant's accounts for a plugin      |
+| POST   | `/accounts/update`             | Name an account, note it, or make it default |
 
 All routes return JSON. Errors return `{ error, message, …extra }` with a non-2xx status. See [Errors](https://docs.corsair.dev/management/handler.md#errors).
 
@@ -14934,9 +14980,51 @@ await corsair.manage.tenants.list();
 await corsair.manage.tenants.create({ id: "acme" });
 await corsair.manage.plugins.get("github");
 await corsair.manage.connectionStatus.get({ tenantId: "acme" });
+await corsair.manage.disconnect({ tenantId: "acme", plugin: "gmail", revoke: true });
+await corsair.manage.accounts.update({ tenantId: "acme", plugin: "gmail", account: "work", default: true });
 ```
 
 Every route on the HTTP handler has a matching `manage.*` method with the same shape.
+
+## Accounts
+
+A tenant can connect more than one account for a plugin, such as a work and a personal Gmail.
+
+### Disconnect
+
+`disconnect` takes `plugin`, `tenantId`, and an optional `account` (row id, provider id, label, name, or short name). Without `account`, it removes every account the tenant has for the plugin, with their stored entities and events. It returns `{ ok: true, disconnected }`, where `disconnected` is `false` when there was nothing to remove, including when `account` matches no account. A label or short name that fits more than one account is refused with `400`.
+
+Pass `revoke: true` to also end the grant at the provider. After the delete commits, Corsair POSTs each removed account's refresh token (or its access token when there is no refresh token) to the plugin's `oauthConfig.revokeUrl`, as RFC 7009 describes. Corsair knows Google's endpoint, so Google plugins need no setting. Plugins without a revocation endpoint only disconnect.
+
+Corsair skips the revoke while another account in the tenant is, or could be, signed in as the same login, since some providers end the grant for the whole login. Revoking is best effort, never throws, and needs a `kek` to read the stored tokens: without one, the call only disconnects. When accounts were removed and a `kek` is set, the result gains a `revoke` object counting each removed account:
+
+| Field     | Meaning                                                                                                            |
+| --------- | ------------------------------------------------------------------------------------------------------------------ |
+| `revoked` | The provider ended the grant                                                                                       |
+| `shared`  | Not sent: another account is, or could be, signed in as that login (an account whose login is unknown counts here) |
+| `failed`  | Sent and refused, or no answer: the grant may still stand                                                          |
+| `noToken` | No stored token to send                                                                                            |
+
+### Name, note, and default
+
+`accounts.update` takes `plugin`, `tenantId`, `account` (row id, provider id, label, name, or short name), and at least one of:
+
+| Field     | Type             | Effect                                                                                                                   |
+| --------- | ---------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| `name`    | `string \| null` | A name `{ as }` picks the account by, up to 60 characters on one line. `null` or `""` clears it.                         |
+| `note`    | `string \| null` | What agents should know when choosing the account, up to 280 characters. Line breaks are kept. `null` or `""` clears it. |
+| `default` | `boolean`        | `true` makes it the default and clears the default on the tenant's other accounts of the plugin. `false` removes it.     |
+
+A call that changes something and names no account goes to the default. A read that names no account among several is still refused, default or not. A name that another account of the plugin already answers to is refused with `409 name_taken`. Names, notes, and the default are sealed with the account's credentials, so setting them needs a `kek`. A reconnect of the same login keeps them.
+
+It returns the account as it now reads:
+
+```json
+{
+  "ok": true,
+  "account": { "id": "…", "ref": "you@example.com", "label": "Account 1", "name": "work", "isDefault": true }
+}
+```
 
 ## Errors
 
@@ -14951,10 +15039,11 @@ Errors come back as JSON in this flat shape:
 
 In-process `corsair.manage.*` calls throw errors with `status`, `code`, `message`, and `extra` fields, the same shape HTTP clients surface as [`CorsairClientError`](https://docs.corsair.dev/adapters/client.md#error-handling). Common codes you'll see from the management routes:
 
-| Status | `error`       | When                                       |
-| ------ | ------------- | ------------------------------------------ |
-| 400    | `bad_request` | Missing or invalid request body / params   |
-| 404    | `not_found`   | Tenant / plugin / permission lookup misses |
+| Status | `error`       | When                                                                                                        |
+| ------ | ------------- | ----------------------------------------------------------------------------------------------------------- |
+| 400    | `bad_request` | Missing or invalid request body / params, or an account label or short name that fits more than one account |
+| 404    | `not_found`   | Tenant / plugin / permission lookup misses, or `accounts.update` names no known account                     |
+| 409    | `name_taken`  | `accounts.update` name already picks another account                                                        |
 
 Connect-route codes are documented on the [Connect page](https://docs.corsair.dev/management/connect.md#errors).
 
@@ -14991,7 +15080,7 @@ If you only run agents server-side, you don't need this. Keep using `corsair.sla
 
 ## The pieces
 
-- [Handler](https://docs.corsair.dev/management/handler.md): The 9 management routes, options, and error shapes. Mounting lives under Adapters.
+- [Handler](https://docs.corsair.dev/management/handler.md): The 11 management routes, options, and error shapes. Mounting lives under Adapters.
 
 * [Vanilla client](https://docs.corsair.dev/adapters/client.md): `createCorsairClient`, a typed fetch wrapper. Works in any JS runtime.
 

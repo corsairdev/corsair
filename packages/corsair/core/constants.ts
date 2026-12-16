@@ -360,6 +360,7 @@ export const BaseProviders = [
 	'daffy',
 	'daily',
 	'dailybot',
+	'darkeye',
 	'dart',
 	'data247',
 	'databox',
@@ -664,6 +665,7 @@ export const BaseProviders = [
 	'hashnode',
 	'headout',
 	'helixdb',
+	'helpdesk',
 	'helpscout',
 	'helpwise',
 	'here',
@@ -1912,6 +1914,7 @@ export const ProviderDisplayNames = {
 	daffy: 'Daffy',
 	daily: 'Daily',
 	dailybot: 'Dailybot',
+	darkeye: 'DarkEye',
 	dart: 'Dart',
 	data247: 'Data247',
 	databox: 'Databox',
@@ -2216,6 +2219,7 @@ export const ProviderDisplayNames = {
 	hashnode: 'Hashnode',
 	headout: 'Headout',
 	helixdb: 'HelixDB',
+	helpdesk: 'HelpDesk',
 	helpscout: 'Help Scout',
 	helpwise: 'Helpwise',
 	here: 'HERE',
@@ -3471,6 +3475,7 @@ export type AllProviders =
 	| 'daffy'
 	| 'daily'
 	| 'dailybot'
+	| 'darkeye'
 	| 'dart'
 	| 'data247'
 	| 'databox'
@@ -3775,6 +3780,7 @@ export type AllProviders =
 	| 'hashnode'
 	| 'headout'
 	| 'helixdb'
+	| 'helpdesk'
 	| 'helpscout'
 	| 'helpwise'
 	| 'here'
