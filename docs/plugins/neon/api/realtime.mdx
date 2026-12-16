@@ -1,0 +1,157 @@
+---
+title: "Neon API: Realtime"
+sidebarTitle: "Realtime"
+description: "Neon API reference for Realtime: 5 `neon.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Neon API reference](/plugins/neon/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## disableProjectBranchRealtime
+
+`realtime.disableProjectBranchRealtime`
+
+Disable Realtime. Disables Realtime for the branch and discards its shared secret. Deprovisioning is asynchronous.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.neon.api.realtime.disableProjectBranchRealtime({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | The project ID |
+| `branch_id` | `string` | Yes | The branch ID |
+
+
+
+**Output:** `Record<string, any>`
+
+
+---
+
+## enableProjectBranchRealtime
+
+`realtime.enableProjectBranchRealtime`
+
+Enable Realtime. Enables Realtime for the branch, or applies new options to an enabled branch. Provisioning is asynchronous; poll the Realtime state until it is no longer pending.
+
+**Risk:** `write`
+
+```ts
+await corsair.neon.api.realtime.enableProjectBranchRealtime({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | The project ID |
+| `branch_id` | `string` | Yes | The branch ID |
+| `allowed_origins` | `string[]` | No | The browser origins allowed to connect, each `http` or `https` with a host and optional port and no path. An empty list, or `*` alone, allows any origin. Omitted keeps the current or inherited value. |
+
+
+
+**Output:** `Record<string, any>`
+
+
+---
+
+## getProjectBranchRealtime
+
+`realtime.getProjectBranchRealtime`
+
+Retrieve Realtime state. Retrieves whether Realtime is enabled for the branch, whether a change is still being applied, and, once provisioned, its invocation URL and allowed origins. The shared secret is returned by `GET /projects/{project_id}/branches/{branch_id}/realtime/secret`.
+
+**Risk:** `read`
+
+```ts
+await corsair.neon.api.realtime.getProjectBranchRealtime({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | The project ID |
+| `branch_id` | `string` | Yes | The branch ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `enabled` | `boolean \| null` | No | Whether Realtime is enabled for the branch. |
+| `pending` | `boolean \| null` | No | Whether a provisioning, settings, rotation or deprovisioning change is still being applied. |
+| `invocation_url` | `string \| null` | No | — |
+| `revision` | `number \| null` | No | — |
+| `allowed_origins` | `(string \| null)[] \| null` | No | — |
+
+
+
+---
+
+## getProjectBranchRealtimeSecret
+
+`realtime.getProjectBranchRealtimeSecret`
+
+Retrieve the Realtime shared secret. Retrieves the secret the application backend issues Realtime tokens with. Requires permission to read the project's credentials. Returns 404 while Realtime is disabled or before the secret is provisioned. After a rotation, this returns the previous secret until `pending` is false.
+
+**Risk:** `write`
+
+```ts
+await corsair.neon.api.realtime.getProjectBranchRealtimeSecret({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | The project ID |
+| `branch_id` | `string` | Yes | The branch ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `secret` | `string \| null` | No | The key the application backend issues Realtime tokens with, `nrt_live_1` followed by the unpadded base64url 32-byte AES-256-GCM key. |
+| `pending` | `boolean \| null` | No | Whether a change is still being applied. After a rotation, the secret changes when this becomes false. |
+
+
+
+---
+
+## rotateProjectBranchRealtimeSecret
+
+`realtime.rotateProjectBranchRealtimeSecret`
+
+Rotate the Realtime shared secret. Replaces the branch's Realtime shared secret. Rotation is asynchronous: once the Realtime state is no longer pending, the previous secret stops working and `GET /projects/{project_id}/branches/{branch_id}/realtime/secret` returns the new one.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.neon.api.realtime.rotateProjectBranchRealtimeSecret({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | The project ID |
+| `branch_id` | `string` | Yes | The branch ID |
+
+
+
+**Output:** `Record<string, any>`
+
+
+---
+

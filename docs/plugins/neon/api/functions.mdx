@@ -1,0 +1,348 @@
+---
+title: "Neon API: Functions"
+sidebarTitle: "Functions"
+description: "Neon API reference for Functions: 5 `neon.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Neon API reference](/plugins/neon/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createProjectBranchFunctionDeployment
+
+`functions.createProjectBranchFunctionDeployment`
+
+Deploy code to a function. Creates a deployment for the function. Supply any subset of zip, environment, config, runtime, and concurrency; omitted fields inherit the function's latest successful deployment. A deployment whose build failed is never inherited from, so resend its changes with the next deployment. At least one field must be supplied. The first deployment of a function must include zip. The newest deployment becomes active. A deployment that changes only concurrency reuses the latest successful deployment's bundle. Environment variables are classified per name as either a **secret** (write-only; set through `environment`) or **config** (readable; set through `config`). A name is in exactly one class. A secret can never be reclassified as config (`409`); a config variable can be made a secret by setting it through `environment`. **Note**: This endpoint is currently in Beta.
+
+**Risk:** `write`
+
+```ts
+await corsair.neon.api.functions.createProjectBranchFunctionDeployment({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | The Neon project ID |
+| `branch_id` | `string` | Yes | The Neon branch ID |
+| `slug` | `string` | Yes | The function slug |
+| `zip` | `string \| object \| custom` | No | Optional ZIP archive of the function source code. Omit to reuse the latest successful deployment's bundle (a config-only change). Required for the first deployment of a function. The file: a public URL, &#123;url, filename?, contentType?&#125;, or &#123;base64, filename?, contentType?&#125;. |
+| `runtime` | `nodejs24 \| python314` | No | The function's runtime. Without it, a new function runs on `nodejs24` and an existing one keeps its runtime; a function's runtime never changes, so naming a different one is refused. `python314` runs a Python ASGI app from a bundle the Neon CLI builds. It is available only to accounts it is enabled for; others get HTTP 403 with code `function_runtime_unavailable`. |
+| `environment` | `string` | No | Optional JSON object (a string-to-string map) patching the deployment's SECRET variables, e.g. &#123;"KEY":"VALUE"&#125;: a non-empty value upserts, an empty string deletes, and names absent from the patch are inherited from the latest successful deployment. Carried as a JSON-encoded string because multipart form data does not support typed object parts. |
+| `config` | `string` | No | Optional JSON object (a string-to-string map) patching the deployment's CONFIG variables, with the same patch semantics as `environment`. Config values are encrypted at rest but ARE returned by the API (the `config` map), so use it only for values that may be read back. Setting a value for a name that is currently a secret is rejected (409, `secret_reclassified`): a secret never becomes readable. Delete the secret first, then set the config variable in a later deployment. |
+| `concurrency` | `number` | No | Maximum number of WebSocket connections one instance of the function holds at the same time. A WebSocket stays on the instance that accepted it until it closes, so this bounds how many sessions share one instance's CPU, memory and failures. HTTP requests do not count toward it; Neon sets HTTP concurrency per instance. If you omit it, Neon keeps the value you last set on a successful deployment, or applies its default. |
+
+<AccordionGroup>
+<Accordion title="zip full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deployment` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="deployment full type">
+
+```text
+{
+  id?: number | null,
+  status?: pending | building | completed | failed | string | null,
+  memory_mib?: number | null,
+  concurrency?: number | null,
+  runtime?: string | null,
+  created_at?: string | null,
+  environment?: (string | null)[] | null,
+  secrets?: (string | null)[] | null,
+  config?: {
+  } | null,
+  error?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteProjectBranchFunction
+
+`functions.deleteProjectBranchFunction`
+
+Delete a function on the branch. Deletes the function identified by its slug. **Note**: This endpoint is currently in Beta.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.neon.api.functions.deleteProjectBranchFunction({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | The Neon project ID |
+| `branch_id` | `string` | Yes | The Neon branch ID |
+| `slug` | `string` | Yes | The function slug |
+
+
+
+**Output:** `Record<string, any>`
+
+
+---
+
+## getProjectBranchFunction
+
+`functions.getProjectBranchFunction`
+
+Get function details. Returns the function identified by its slug. **Note**: This endpoint is currently in Beta.
+
+**Risk:** `read`
+
+```ts
+await corsair.neon.api.functions.getProjectBranchFunction({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | The Neon project ID |
+| `branch_id` | `string` | Yes | The Neon branch ID |
+| `slug` | `string` | Yes | The function slug |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `function` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="function full type">
+
+```text
+{
+  id?: string | null,
+  slug?: string | null,
+  name?: string | null,
+  invocation_url?: string | null,
+  current_deployment?: {
+    id?: number | null,
+    status?: pending | building | completed | failed | string | null,
+    memory_mib?: number | null,
+    concurrency?: number | null,
+    runtime?: string | null,
+    created_at?: string | null,
+    environment?: (string | null)[] | null,
+    secrets?: (string | null)[] | null,
+    config?: {
+    } | null,
+    error?: string | null
+  } | null,
+  active_deployment?: {
+    id?: number | null,
+    status?: pending | building | completed | failed | string | null,
+    memory_mib?: number | null,
+    concurrency?: number | null,
+    runtime?: string | null,
+    created_at?: string | null,
+    environment?: (string | null)[] | null,
+    secrets?: (string | null)[] | null,
+    config?: {
+    } | null,
+    error?: string | null
+  } | null,
+  created_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listProjectBranchFunctions
+
+`functions.listProjectBranchFunctions`
+
+List functions on the branch. Lists functions on the specified branch. **Note**: This endpoint is currently in Beta.
+
+**Risk:** `read`
+
+```ts
+await corsair.neon.api.functions.listProjectBranchFunctions({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | The Neon project ID |
+| `branch_id` | `string` | Yes | The Neon branch ID |
+| `cursor` | `string` | No | A cursor to use in pagination. A cursor defines your place in the data list. Include `response.pagination.next` in subsequent API calls to fetch next page of the list. |
+| `limit` | `number` | No | Specify a value from 1 to 1000 to limit number of functions in the response |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `functions` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | To paginate the response, issue an initial request with `limit` value. Then, add the value returned in the response `.pagination.next` attribute into the request under the `cursor` query parameter to the subsequent request to retrieve next page in pagination. The contents on cursor `next` are opaque, clients are not expected to make any assumptions on the format of the data inside the cursor. |
+
+<AccordionGroup>
+<Accordion title="functions full type">
+
+```text
+(
+  {
+    id?: string | null,
+    slug?: string | null,
+    name?: string | null,
+    invocation_url?: string | null,
+    current_deployment?: {
+      id?: number | null,
+      status?: pending | building | completed | failed | string | null,
+      memory_mib?: number | null,
+      concurrency?: number | null,
+      runtime?: string | null,
+      created_at?: string | null,
+      environment?: (string | null)[] | null,
+      secrets?: (string | null)[] | null,
+      config?: {
+      } | null,
+      error?: string | null
+    } | null,
+    active_deployment?: {
+      id?: number | null,
+      status?: pending | building | completed | failed | string | null,
+      memory_mib?: number | null,
+      concurrency?: number | null,
+      runtime?: string | null,
+      created_at?: string | null,
+      environment?: (string | null)[] | null,
+      secrets?: (string | null)[] | null,
+      config?: {
+      } | null,
+      error?: string | null
+    } | null,
+    created_at?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  next?: string | null,
+  sort_by?: string | null,
+  sort_order?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateProjectBranchFunction
+
+`functions.updateProjectBranchFunction`
+
+Update a function. Updates the function's mutable metadata — currently only the display `name`. A string sets the display name; `null` clears it, after which the function's `name` falls back to its slug. Leading and trailing whitespace is trimmed; a whitespace-only name is rejected. Acts only on a function owned by the branch: a slug that is only inherited from an ancestor branch returns 404 — rename it on the branch that owns it. Like every other change on a branch, a rename is isolated per branch: a branch forked before the rename keeps the name it had at fork time. **Note**: This endpoint is currently in Beta.
+
+**Risk:** `write`
+
+```ts
+await corsair.neon.api.functions.updateProjectBranchFunction({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | The Neon project ID |
+| `branch_id` | `string` | Yes | The Neon branch ID |
+| `slug` | `string` | Yes | The function slug |
+| `name` | `string \| null` | Yes | New display name for the function. `null` clears the display name; the function's `name` then falls back to its slug. Leading and trailing whitespace is trimmed; a whitespace-only name is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `function` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="function full type">
+
+```text
+{
+  id?: string | null,
+  slug?: string | null,
+  name?: string | null,
+  invocation_url?: string | null,
+  current_deployment?: {
+    id?: number | null,
+    status?: pending | building | completed | failed | string | null,
+    memory_mib?: number | null,
+    concurrency?: number | null,
+    runtime?: string | null,
+    created_at?: string | null,
+    environment?: (string | null)[] | null,
+    secrets?: (string | null)[] | null,
+    config?: {
+    } | null,
+    error?: string | null
+  } | null,
+  active_deployment?: {
+    id?: number | null,
+    status?: pending | building | completed | failed | string | null,
+    memory_mib?: number | null,
+    concurrency?: number | null,
+    runtime?: string | null,
+    created_at?: string | null,
+    environment?: (string | null)[] | null,
+    secrets?: (string | null)[] | null,
+    config?: {
+    } | null,
+    error?: string | null
+  } | null,
+  created_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

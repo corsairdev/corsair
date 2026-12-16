@@ -1,6 +1,7 @@
 import type { ApiRequestOptions, OpenAPIConfig } from 'corsair/http';
 import { ApiError, request } from 'corsair/http';
-import type { NeonMethod } from './endpoints/operations';
+
+export type NeonMethod = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
 
 export class NeonAPIError extends Error {
 	constructor(
@@ -14,33 +15,39 @@ export class NeonAPIError extends Error {
 	}
 }
 
-const NEON_API_BASE = 'https://console.neon.tech/api/v2';
+export const NEON_API_BASE = 'https://console.neon.tech/api/v2';
 
 export type NeonRequestOptions = {
 	method?: NeonMethod;
-	// bodies and query values are operation-specific json; the neon api
-	// validates their shape, so they intentionally stay unknown here
+	// JSON bodies and query values differ per operation; the caller has
+	// validated them against Neon's description already.
 	body?: unknown;
 	query?: Record<string, unknown>;
 	headers?: Record<string, string>;
-	baseUrl?: string;
+	// multipart fields (the function deployment upload)
+	formData?: Record<string, unknown>;
 };
+
+/** Neon's error body: `{ code, message }`. */
+function neonErrorDetails(body: unknown): { code?: string; message?: string } {
+	if (typeof body !== 'object' || body === null) return {};
+	const { code, message } = body as { code?: unknown; message?: unknown };
+	return {
+		code: typeof code === 'string' ? code : undefined,
+		message: typeof message === 'string' ? message : undefined,
+	};
+}
 
 export async function makeNeonRequest<T>(
 	endpoint: string,
 	apiKey: string,
 	options: NeonRequestOptions = {},
 ): Promise<T> {
-	const {
-		method = 'GET',
-		body,
-		query,
-		headers,
-		baseUrl = NEON_API_BASE,
-	} = options;
+	const { method = 'GET', body, query, headers, formData } = options;
 
 	const config: OpenAPIConfig = {
-		BASE: baseUrl,
+		// Always Neon's own API: the key is a bearer token and must not go anywhere else.
+		BASE: NEON_API_BASE,
 		VERSION: '2.0.0',
 		WITH_CREDENTIALS: false,
 		CREDENTIALS: 'omit',
@@ -48,7 +55,6 @@ export async function makeNeonRequest<T>(
 		// `Authorization: Bearer` header from it on every request
 		TOKEN: apiKey,
 		HEADERS: {
-			'Content-Type': 'application/json',
 			Accept: 'application/json',
 			...headers,
 		},
@@ -58,19 +64,26 @@ export async function makeNeonRequest<T>(
 	const requestOptions: ApiRequestOptions = {
 		method,
 		url: endpoint,
-		body: hasBody ? body : undefined,
-		mediaType: 'application/json',
 		query,
+		...(formData
+			? // No Content-Type here: fetch writes the multipart boundary.
+				{ formData }
+			: hasBody && body !== undefined
+				? { body, mediaType: 'application/json' }
+				: {}),
 	};
 
 	try {
 		return await request<T>(config, requestOptions);
 	} catch (error) {
 		if (error instanceof ApiError) {
+			const details = neonErrorDetails(error.body);
 			throw new NeonAPIError(
-				error.message,
+				details.message && !error.message.includes(details.message)
+					? `${error.message}: ${details.message}`
+					: error.message,
 				error.status,
-				undefined,
+				details.code,
 				error.retryAfter,
 			);
 		}

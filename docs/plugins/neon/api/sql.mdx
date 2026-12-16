@@ -1,0 +1,397 @@
+---
+title: "Neon API: Sql"
+sidebarTitle: "Sql"
+description: "Neon API reference for Sql: 7 `neon.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Neon API reference](/plugins/neon/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## describeTable
+
+`sql.describeTable`
+
+Describe a table in a Neon database: its columns (type, nullability, default), constraints (primary and foreign keys, unique, check) and indexes.
+
+**Risk:** `read`
+
+```ts
+await corsair.neon.api.sql.describeTable({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | The Neon project ID. |
+| `branch_id` | `string` | No | The branch ID. Defaults to the project's default branch. |
+| `database_name` | `string` | No | The database. Defaults to the branch's only database, or "neondb" when it has several. |
+| `role_name` | `string` | No | The Postgres role to connect as. Defaults to the database's owner. |
+| `table` | `string` | Yes | The table or view name. |
+| `schema` | `string` | No | Its schema (default public). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `branch_id` | `string` | Yes | — |
+| `database_name` | `string` | Yes | — |
+| `role_name` | `string` | Yes | — |
+| `schema` | `string` | Yes | — |
+| `table` | `string` | Yes | — |
+| `columns` | `object[]` | Yes | — |
+| `constraints` | `object[]` | Yes | — |
+| `indexes` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="columns full type">
+
+```text
+{
+  name: string,
+  type: string,
+  nullable: boolean,
+  default: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="constraints full type">
+
+```text
+{
+  name: string,
+  type: string,
+  definition: string
+}[]
+```
+</Accordion>
+
+<Accordion title="indexes full type">
+
+```text
+{
+  name: string,
+  definition: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## explain
+
+`sql.explain`
+
+Show Postgres's query plan for a statement as JSON. With analyze, the statement runs (read-only) to report real timings and buffer use.
+
+**Risk:** `read`
+
+```ts
+await corsair.neon.api.sql.explain({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | The Neon project ID. |
+| `branch_id` | `string` | No | The branch ID. Defaults to the project's default branch. |
+| `database_name` | `string` | No | The database. Defaults to the branch's only database, or "neondb" when it has several. |
+| `role_name` | `string` | No | The Postgres role to connect as. Defaults to the database's owner. |
+| `sql` | `string` | Yes | The statement to explain. |
+| `params` | `any[]` | No | Values for $1, $2, … in the statement, in order. |
+| `analyze` | `boolean` | No | Run the statement to get real timings (EXPLAIN ANALYZE). It runs in a read-only transaction, so only reads can be analyzed. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `branch_id` | `string` | Yes | — |
+| `database_name` | `string` | Yes | — |
+| `role_name` | `string` | Yes | — |
+| `plan` | `any` | Yes | Postgres's plan as JSON (EXPLAIN FORMAT JSON). |
+
+
+
+---
+
+## listSlowQueries
+
+`sql.listSlowQueries`
+
+List the slowest queries by mean execution time from pg_stat_statements, with call counts and total time. Needs the pg_stat_statements extension in the database.
+
+**Risk:** `read`
+
+```ts
+await corsair.neon.api.sql.listSlowQueries({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | The Neon project ID. |
+| `branch_id` | `string` | No | The branch ID. Defaults to the project's default branch. |
+| `database_name` | `string` | No | The database. Defaults to the branch's only database, or "neondb" when it has several. |
+| `role_name` | `string` | No | The Postgres role to connect as. Defaults to the database's owner. |
+| `limit` | `number` | No | How many queries (default 10). |
+| `min_mean_ms` | `number` | No | Only queries whose mean time is at least this (default 0). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `branch_id` | `string` | Yes | — |
+| `database_name` | `string` | Yes | — |
+| `role_name` | `string` | Yes | — |
+| `queries` | `Record<string, any>[]` | Yes | — |
+
+
+
+---
+
+## listTables
+
+`sql.listTables`
+
+List the tables, views and materialized views in a Neon database with their schema, estimated row count and size.
+
+**Risk:** `read`
+
+```ts
+await corsair.neon.api.sql.listTables({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | The Neon project ID. |
+| `branch_id` | `string` | No | The branch ID. Defaults to the project's default branch. |
+| `database_name` | `string` | No | The database. Defaults to the branch's only database, or "neondb" when it has several. |
+| `role_name` | `string` | No | The Postgres role to connect as. Defaults to the database's owner. |
+| `schema` | `string` | No | Only this schema. Default: every schema except the system ones. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `branch_id` | `string` | Yes | — |
+| `database_name` | `string` | Yes | — |
+| `role_name` | `string` | Yes | — |
+| `tables` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="tables full type">
+
+```text
+{
+  schema: string,
+  name: string,
+  type: string,
+  estimated_rows: number | null,
+  total_bytes: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## query
+
+`sql.query`
+
+Run one SQL statement on a Neon branch in a read-only transaction and return its rows. Postgres refuses writes here; use sql.run to change data. Connects with the API key: no connection string needed.
+
+**Risk:** `read`
+
+```ts
+await corsair.neon.api.sql.query({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | The Neon project ID. |
+| `branch_id` | `string` | No | The branch ID. Defaults to the project's default branch. |
+| `database_name` | `string` | No | The database. Defaults to the branch's only database, or "neondb" when it has several. |
+| `role_name` | `string` | No | The Postgres role to connect as. Defaults to the database's owner. |
+| `sql` | `string` | Yes | One SQL statement. |
+| `params` | `any[]` | No | Values for $1, $2, … in the statement, in order. |
+| `max_rows` | `number` | No | Most rows to return (default 1000). rowCount is still the full count. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `command` | `string` | Yes | SELECT, INSERT, UPDATE, CREATE … |
+| `rowCount` | `number \| null` | Yes | Rows returned or changed. |
+| `rows` | `Record<string, any>[]` | Yes | — |
+| `fields` | `object[]` | Yes | Column names and Postgres type ids. |
+| `truncated` | `boolean` | No | true when rows were cut to max_rows. |
+| `branch_id` | `string` | Yes | — |
+| `database_name` | `string` | Yes | — |
+| `role_name` | `string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="fields full type">
+
+```text
+{
+  name: string,
+  dataTypeID?: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## run
+
+`sql.run`
+
+Run one SQL statement on a Neon branch that may change data or schema (INSERT, UPDATE, DELETE, CREATE, ALTER, DROP …). It commits at once. For several statements that must all apply or none, use sql.transaction. To try a change safely, create a branch first and run it there.
+
+**Risk:** `write`
+
+```ts
+await corsair.neon.api.sql.run({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | The Neon project ID. |
+| `branch_id` | `string` | No | The branch ID. Defaults to the project's default branch. |
+| `database_name` | `string` | No | The database. Defaults to the branch's only database, or "neondb" when it has several. |
+| `role_name` | `string` | No | The Postgres role to connect as. Defaults to the database's owner. |
+| `sql` | `string` | Yes | One SQL statement. |
+| `params` | `any[]` | No | Values for $1, $2, … in the statement, in order. |
+| `max_rows` | `number` | No | Most rows to return (default 1000). rowCount is still the full count. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `command` | `string` | Yes | SELECT, INSERT, UPDATE, CREATE … |
+| `rowCount` | `number \| null` | Yes | Rows returned or changed. |
+| `rows` | `Record<string, any>[]` | Yes | — |
+| `fields` | `object[]` | Yes | Column names and Postgres type ids. |
+| `truncated` | `boolean` | No | true when rows were cut to max_rows. |
+| `branch_id` | `string` | Yes | — |
+| `database_name` | `string` | Yes | — |
+| `role_name` | `string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="fields full type">
+
+```text
+{
+  name: string,
+  dataTypeID?: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## transaction
+
+`sql.transaction`
+
+Run several SQL statements on a Neon branch in one transaction: all apply or none does. Set read_only to refuse writes, isolation_level for stricter isolation.
+
+**Risk:** `write`
+
+```ts
+await corsair.neon.api.sql.transaction({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | The Neon project ID. |
+| `branch_id` | `string` | No | The branch ID. Defaults to the project's default branch. |
+| `database_name` | `string` | No | The database. Defaults to the branch's only database, or "neondb" when it has several. |
+| `role_name` | `string` | No | The Postgres role to connect as. Defaults to the database's owner. |
+| `statements` | `object[]` | Yes | Statements run in order in one transaction: a SQL string, or &#123; sql, params &#125;. If one fails, none is applied. |
+| `isolation_level` | `ReadUncommitted \| ReadCommitted \| RepeatableRead \| Serializable` | No | The transaction's isolation level (default ReadCommitted). |
+| `read_only` | `boolean` | No | Run as a read-only transaction: Postgres refuses any write. |
+| `max_rows` | `number` | No | Most rows to return (default 1000). rowCount is still the full count. |
+
+<AccordionGroup>
+<Accordion title="statements full type">
+
+```text
+(string | {
+  sql: string,
+  params?: any[]
+})[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `branch_id` | `string` | Yes | — |
+| `database_name` | `string` | Yes | — |
+| `role_name` | `string` | Yes | — |
+| `results` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  command: string,
+  rowCount: number | null,
+  rows: Record<string, any>[],
+  fields: {
+    name: string,
+    dataTypeID?: number
+  }[],
+  truncated?: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

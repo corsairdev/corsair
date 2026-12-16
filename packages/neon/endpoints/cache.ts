@@ -1,39 +1,10 @@
-import type { CorsairEndpoint } from 'corsair/core';
-import { logEventFromContext } from 'corsair/core';
-import { makeNeonRequest } from '../client';
 import type { NeonContext } from '../index';
-import type { NeonOperation } from './operations';
-import type { NeonEndpointInput } from './types';
 
-const PATH_PARAM_KEYS = [
-	'project_id',
-	'branch_id',
-	'database_name',
-	'role_name',
-	'endpoint_id',
-	'operation_id',
-	'permission_id',
-	'request_id',
-	'jwks_id',
-	'key_id',
-	'org_id',
-	'member_id',
-	'oauth_provider_id',
-	'auth_user_id',
-	'source_org_id',
-	'region_id',
-	'vpc_endpoint_id',
-	'snapshot_id',
-] as const;
-
-const INPUT_CONTROL_KEYS = new Set(['body', 'query', 'headers', 'baseUrl']);
-
-export type NeonEndpoint = CorsairEndpoint<
-	NeonContext,
-	NeonEndpointInput,
-	unknown
->;
-
+/**
+ * Which operations keep a local copy of what Neon returned (projects,
+ * branches, databases, roles, compute endpoints, organizations, snapshots,
+ * API keys), keyed by operation name.
+ */
 type CacheRule = {
 	entity: string;
 	idKeys: string[];
@@ -43,7 +14,7 @@ type CacheRule = {
 	omitKeys?: string[];
 };
 
-const CACHE_RULES: Record<string, CacheRule> = {
+export const CACHE_RULES: Record<string, CacheRule> = {
 	listProjects: {
 		entity: 'projects',
 		idKeys: ['id'],
@@ -202,68 +173,6 @@ const CACHE_RULES: Record<string, CacheRule> = {
 	},
 };
 
-function encodePathPart(value: unknown): string {
-	if (typeof value === 'number') {
-		return encodeURIComponent(String(value));
-	}
-	if (typeof value !== 'string' || value.length === 0) {
-		throw new Error('[neon] missing required path parameter');
-	}
-	return encodeURIComponent(value);
-}
-
-function resolvePath(path: string, input: NeonEndpointInput): string {
-	return path.replace(/\{([^}]+)\}/g, (_, key: string) =>
-		encodePathPart(input[key]),
-	);
-}
-
-function extraInputEntries(operation: NeonOperation, input: NeonEndpointInput) {
-	const pathParams = new Set(operation.pathParams ?? []);
-	return Object.entries(input).filter(([key, value]) => {
-		return (
-			!pathParams.has(key) &&
-			!INPUT_CONTROL_KEYS.has(key) &&
-			value !== undefined
-		);
-	});
-}
-
-function requestBody(
-	operation: NeonOperation,
-	input: NeonEndpointInput,
-): unknown {
-	if ('body' in input) return input.body;
-
-	const body = Object.fromEntries(extraInputEntries(operation, input));
-	return Object.keys(body).length > 0 ? body : undefined;
-}
-
-function requestQuery(
-	operation: NeonOperation,
-	input: NeonEndpointInput,
-): Record<string, unknown> | undefined {
-	if (operation.method !== 'GET') {
-		return input.query;
-	}
-
-	const query = {
-		...Object.fromEntries(extraInputEntries(operation, input)),
-		...input.query,
-	};
-	return Object.keys(query).length > 0 ? query : undefined;
-}
-
-function safeLogInput(input: NeonEndpointInput) {
-	const logInput: Record<string, unknown> = {};
-	for (const key of PATH_PARAM_KEYS) {
-		if (input[key] !== undefined) logInput[key] = input[key];
-	}
-	if (input.query) logInput.query = input.query;
-	if (input.body !== undefined) logInput.hasBody = true;
-	return logInput;
-}
-
 function isRecord(value: unknown): value is Record<string, unknown> {
 	return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
@@ -303,7 +212,7 @@ function cacheEntityId(item: Record<string, unknown>, rule: CacheRule) {
 	return undefined;
 }
 
-function cacheDeleteEntityId(input: NeonEndpointInput, rule: CacheRule) {
+function cacheDeleteEntityId(input: Record<string, unknown>, rule: CacheRule) {
 	for (const key of rule.deleteInputKeys ?? []) {
 		const value = input[key];
 		if (typeof value === 'string' && value.length > 0) return value;
@@ -314,11 +223,12 @@ function cacheDeleteEntityId(input: NeonEndpointInput, rule: CacheRule) {
 
 export async function syncNeonOperationResult(
 	ctx: NeonContext,
-	operation: NeonOperation,
-	input: NeonEndpointInput,
+	name: string,
+	method: string,
+	input: Record<string, unknown>,
 	response: unknown,
 ) {
-	const rule = CACHE_RULES[operation.key];
+	const rule = Object.hasOwn(CACHE_RULES, name) ? CACHE_RULES[name] : undefined;
 	if (!rule) return;
 
 	// ctx.db maps entity names to typed clients, but this shared sync path
@@ -344,7 +254,7 @@ export async function syncNeonOperationResult(
 	// db failure must not surface to the caller, or they may retry an
 	// operation that already completed (duplicate creates, 404s on deletes)
 	try {
-		if (operation.method === 'DELETE' && rule.deleteInputKeys) {
+		if (method === 'DELETE' && rule.deleteInputKeys) {
 			const entityId = cacheDeleteEntityId(input, rule);
 			if (entityId && client?.deleteByEntityId) {
 				await client.deleteByEntityId(entityId);
@@ -362,41 +272,4 @@ export async function syncNeonOperationResult(
 	} catch (error) {
 		console.warn(`[neon] failed to sync ${rule.entity} cache:`, error);
 	}
-}
-
-export async function logNeonOperation(
-	ctx: NeonContext,
-	input: NeonEndpointInput,
-	operation: NeonOperation,
-) {
-	// same rationale as the cache sync above: the api call already
-	// succeeded, so a local event-store failure must not surface to the
-	// caller as an endpoint error
-	try {
-		await logEventFromContext(
-			ctx,
-			`neon.${operation.group}.${operation.name}`,
-			safeLogInput(input),
-			'completed',
-		);
-	} catch (error) {
-		console.warn(
-			`[neon] failed to log ${operation.group}.${operation.name}:`,
-			error,
-		);
-	}
-}
-
-export async function requestNeonOperation(
-	ctx: NeonContext,
-	input: NeonEndpointInput,
-	operation: NeonOperation,
-) {
-	return makeNeonRequest(resolvePath(operation.path, input), ctx.key, {
-		method: operation.method,
-		body: requestBody(operation, input),
-		query: requestQuery(operation, input),
-		headers: input.headers,
-		baseUrl: input.baseUrl,
-	});
 }

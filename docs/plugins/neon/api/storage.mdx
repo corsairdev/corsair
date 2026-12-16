@@ -1,0 +1,358 @@
+---
+title: "Neon API: Storage"
+sidebarTitle: "Storage"
+description: "Neon API reference for Storage: 9 `neon.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Neon API reference](/plugins/neon/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createProjectBranchBucket
+
+`storage.createProjectBranchBucket`
+
+Create a bucket on the branch. Creates a new branchable object storage bucket on the specified branch. Buckets are managed by the Neon Platform branchable object storage service. **Note**: This endpoint is currently in Beta.
+
+**Risk:** `write`
+
+```ts
+await corsair.neon.api.storage.createProjectBranchBucket({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | The Neon project ID |
+| `branch_id` | `string` | Yes | The Neon branch ID |
+| `name` | `string` | Yes | The bucket name. |
+| `access_level` | `private \| public_read` | No | Access level for the bucket. Defaults to `private`. Set to `public_read` to allow anonymous `GetObject`/`HeadObject` on objects in this bucket. For organizations on the per-project role model, creating a `public_read` bucket requires the project Admin role or an organization API key. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bucket` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="bucket full type">
+
+```text
+{
+  name?: string | null,
+  access_level?: private | public_read | string | null,
+  created_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteProjectBranchBucket
+
+`storage.deleteProjectBranchBucket`
+
+Delete a bucket on the branch. Deletes the named bucket from the specified branch. **Note**: This endpoint is currently in Beta.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.neon.api.storage.deleteProjectBranchBucket({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | The Neon project ID |
+| `branch_id` | `string` | Yes | The Neon branch ID |
+| `bucket_name` | `string` | Yes | The bucket name |
+
+
+
+**Output:** `Record<string, any>`
+
+
+---
+
+## deleteProjectBranchBucketObject
+
+`storage.deleteProjectBranchBucketObject`
+
+Delete an object in a bucket. Deletes the named object from the bucket on the specified branch. Served by the user's session (no customer S3 credentials required). **Note**: This endpoint is currently in Beta.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.neon.api.storage.deleteProjectBranchBucketObject({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | The Neon project ID |
+| `branch_id` | `string` | Yes | The Neon branch ID |
+| `bucket_name` | `string` | Yes | The bucket name |
+| `object_key` | `string` | Yes | The object key. Keys may contain `/`; the `/` characters of nested keys must be percent-encoded (`%2F`) in the path segment. |
+
+
+
+**Output:** `Record<string, any>`
+
+
+---
+
+## deleteProjectBranchBucketObjectsByPrefix
+
+`storage.deleteProjectBranchBucketObjectsByPrefix`
+
+Delete every object under a key prefix (folder) in a bucket. Soft-deletes every object on the specified branch whose key starts with `prefix`, in a single call. Intended to back a "delete folder" action in an object browser: a `prefix` of `app/avatars/` removes every object beneath that folder. Served by the user's session (no customer S3 credentials required). `prefix` must be non-empty, end with `/`, be at most 1024 bytes, and contain no control characters - a partial-segment prefix cannot accidentally delete sibling keys. Returns the number of objects soft-deleted (`deleted`), which may be 0 when no live object matched the prefix on this branch. Only objects physically present on this branch are tombstoned; objects inherited from an ancestor branch via copy-on-write (not materialized on this branch) are out of scope. **Note**: This endpoint is currently in Beta.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.neon.api.storage.deleteProjectBranchBucketObjectsByPrefix({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | The Neon project ID |
+| `branch_id` | `string` | Yes | The Neon branch ID |
+| `bucket_name` | `string` | Yes | The bucket name |
+| `prefix` | `string` | Yes | The key prefix (folder) to delete. Must be non-empty and end with `/`. Every object on this branch whose key starts with this prefix is soft-deleted. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deleted` | `number \| null` | No | The number of objects soft-deleted under the prefix. 0 when no live object matched the prefix on this branch. |
+
+
+
+---
+
+## getProjectBranchBucketObject
+
+`storage.getProjectBranchBucketObject`
+
+Download an object's bytes. Streams the raw bytes of the named object from the bucket on the specified branch, including objects inherited from ancestor branches. Served by the user's session (no customer S3 credentials required). For organizations on the per-project role model, downloading object bytes requires the Editor role or higher. Viewers can list objects but not download them. The body is returned as `application/octet-stream` so a browser treats it as a download; the `Content-Length` and `ETag` response headers echo the stored object metadata. BINARY-STREAM EXCEPTION TO THE BUILD-GENERATED-TYPES RULE (#7029): the successful 200 body is the raw object stream, proxied verbatim from the platform object storage admin endpoint. It is modeled as an `application/octet-stream` binary body (not a JSON response schema) and is streamed without buffering the whole object in memory.
+
+**Risk:** `read`
+
+```ts
+await corsair.neon.api.storage.getProjectBranchBucketObject({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | The Neon project ID |
+| `branch_id` | `string` | Yes | The Neon branch ID |
+| `bucket_name` | `string` | Yes | The bucket name |
+| `object_key` | `string` | Yes | The object key. Keys may contain `/`; the `/` characters of nested keys must be percent-encoded (`%2F`) in the path segment. |
+
+
+
+**Output:** `string`
+
+
+---
+
+## getProjectBranchStorage
+
+`storage.getProjectBranchStorage`
+
+Get branch object storage state. Returns whether branchable object storage is usable for the specified branch. A 200 response means the branch is registered in the object storage service and the S3 data plane will accept requests for it. A 404 response includes a `reason` field indicating why object storage is unavailable. **Note**: This endpoint is currently in Beta.
+
+**Risk:** `read`
+
+```ts
+await corsair.neon.api.storage.getProjectBranchStorage({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | The Neon project ID |
+| `branch_id` | `string` | Yes | The Neon branch ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `enabled` | `boolean \| null` | No | Always `true` in 200 responses. Present for forward compatibility: a future version may add intermediate states; callers should treat `true` as "object storage is usable for this branch right now." |
+| `s3_endpoint` | `string \| null` | No | The S3-compatible endpoint URL for this branch. |
+| `region` | `string \| null` | No | The AWS region for this branch's object storage. The platform normalizes the us-east-1 convention server-side: a non-empty region string is always returned in 200 responses (e.g. `"us-east-1"` for the S3 default region). |
+| `force_path_style` | `boolean \| null` | No | Whether the S3 client must use path-style addressing (bucket-in-path rather than virtual-hosted subdomain). Always true: the wildcard TLS cert covers one level of subdomain (*.storage.&lt;suffix&gt;), so the branch ID occupies that label and the bucket name must travel in the request path, not as a further subdomain. Callers must set the S3 SDK's ForcePathStyle (or equivalent) to true. |
+
+
+
+---
+
+## listProjectBranchBucketObjects
+
+`storage.listProjectBranchBucketObjects`
+
+List objects in a bucket. Lists objects visible in the named bucket on the specified branch, including those inherited from ancestor branches. Listing is served by the user's session (no customer S3 credentials required). When `delimiter` is supplied (typically `/`), keys are collapsed into common prefixes (`folders`) so callers can render a folder-style browser; keys that do not contain the delimiter after `prefix` are returned as `objects`. **Note**: This endpoint is currently in Beta.
+
+**Risk:** `read`
+
+```ts
+await corsair.neon.api.storage.listProjectBranchBucketObjects({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | The Neon project ID |
+| `branch_id` | `string` | Yes | The Neon branch ID |
+| `bucket_name` | `string` | Yes | The bucket name |
+| `prefix` | `string` | No | Only list objects whose key starts with this prefix. |
+| `delimiter` | `string` | No | Collapse keys sharing a common prefix up to the first occurrence of this delimiter (typically `/`) into the `folders` array. |
+| `cursor` | `string` | No | Opaque pagination cursor returned as `next_cursor` by a previous call. Resume listing after the last item of the previous page. |
+| `limit` | `number` | No | Maximum number of items (objects + folders) to return. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `folders` | `(string \| null)[] \| null` | No | Common prefixes (folder names) collapsed under the requested `delimiter`. Empty when no `delimiter` was supplied. |
+| `objects` | `object[] \| null` | No | Objects whose keys did not collapse into a folder. |
+| `prefix` | `string \| null` | No | The prefix that was applied to this listing (echoed back). |
+| `next_cursor` | `string \| null` | No | Pagination cursor to pass as `cursor` on the next request. Empty when the listing is not truncated. |
+| `is_truncated` | `boolean \| null` | No | True when more results exist beyond this page. |
+
+<AccordionGroup>
+<Accordion title="objects full type">
+
+```text
+(
+  {
+    key?: string | null,
+    size?: number | null,
+    last_modified?: string | null,
+    etag?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listProjectBranchBuckets
+
+`storage.listProjectBranchBuckets`
+
+List buckets on the branch. Lists branchable object storage buckets visible on the specified branch, including those inherited from ancestor branches. **Note**: This endpoint is currently in Beta.
+
+**Risk:** `read`
+
+```ts
+await corsair.neon.api.storage.listProjectBranchBuckets({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | The Neon project ID |
+| `branch_id` | `string` | Yes | The Neon branch ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `buckets` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="buckets full type">
+
+```text
+(
+  {
+    name?: string | null,
+    access_level?: private | public_read | string | null,
+    created_at?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## presignProjectBranchBucketObject
+
+`storage.presignProjectBranchBucketObject`
+
+Presign an upload or download for an object in a bucket. Returns a presigned URL that transfers bytes directly to or from the object's bucket on the specified branch, without the caller ever handling S3 credentials. The `operation` field selects the direction: - `upload` returns a presigned `PUT` URL (the caller `PUT`s the file bytes straight to `url` with the returned `headers`). Authorized with project write access. - `download` returns a presigned `GET` URL (the caller `GET`s the bytes straight from `url`). Authorized with project read access. For organizations on the per-project role model, it also requires the Editor role or higher, because the URL grants access to the object's bytes. The platform mints a short-lived credential and builds the SigV4-signed URL against the branch's S3 data-plane host, returning it together with the HTTP method, any headers the caller must echo, and the URL's expiry.
+
+**Risk:** `read`
+
+```ts
+await corsair.neon.api.storage.presignProjectBranchBucketObject({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | The Neon project ID |
+| `branch_id` | `string` | Yes | The Neon branch ID |
+| `bucket_name` | `string` | Yes | The bucket name |
+| `object_key` | `string` | Yes | The object key. Keys may contain `/`; the `/` characters of nested keys must be percent-encoded (`%2F`) in the path segment. |
+| `operation` | `upload \| download` | Yes | The transfer direction. `upload` returns a presigned `PUT` URL; `download` returns a presigned `GET` URL. |
+| `content_type` | `string` | No | The `Content-Type` to bind into the signed request. Only meaningful for `upload`: when set, the caller MUST send the same `Content-Type` header on the `PUT`, and the value is echoed back in the response `headers`. Ignored for `download`. |
+| `expires_in_seconds` | `number` | No | How long the presigned URL stays valid, in seconds. Defaults to 900 (15 minutes); capped at 604800 (7 days). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string \| null` | No | The presigned URL. Transfer the object bytes by issuing `method url` with the returned `headers`. |
+| `method` | `string \| null` | No | The HTTP method to use against `url`: `PUT` for an upload, `GET` for a download. |
+| `headers` | `object \| null` | No | Headers the caller MUST send verbatim on the request (e.g. `Content-Type` when it was signed on an upload). May be empty. |
+| `expires_at` | `string \| null` | No | When the presigned URL stops being valid. |
+
+<AccordionGroup>
+<Accordion title="headers full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

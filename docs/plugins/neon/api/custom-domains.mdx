@@ -1,0 +1,144 @@
+---
+title: "Neon API: Custom Domains"
+sidebarTitle: "Custom Domains"
+description: "Neon API reference for Custom Domains: 3 `neon.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Neon API reference](/plugins/neon/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## deleteProjectBranchCustomDomain
+
+`customDomains.deleteProjectBranchCustomDomain`
+
+Delete a custom domain from a branch. Removes a custom domain registered on the branch and stops routing it. For organizations on the per-project role model, deleting a custom domain requires the project Admin role. Other callers receive `403` with code `CUSTOM_DOMAIN_ADMIN_REQUIRED`. Organization API keys keep write-level access. **Note**: This endpoint is currently in Beta.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.neon.api.customDomains.deleteProjectBranchCustomDomain({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | The Neon project ID |
+| `branch_id` | `string` | Yes | The Neon branch ID |
+| `domain` | `string` | Yes | The registered custom domain (case-insensitive). |
+
+
+
+**Output:** `Record<string, any>`
+
+
+---
+
+## listProjectBranchCustomDomains
+
+`customDomains.listProjectBranchCustomDomains`
+
+List the custom domains on a branch. Lists all custom domains registered on the branch, across every target entity. **Note**: This endpoint is currently in Beta.
+
+**Risk:** `read`
+
+```ts
+await corsair.neon.api.customDomains.listProjectBranchCustomDomains({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | The Neon project ID |
+| `branch_id` | `string` | Yes | The Neon branch ID |
+| `cursor` | `string` | No | A cursor to use in pagination. A cursor defines your place in the data list. Include `response.pagination.next` in subsequent API calls to fetch next page of the list. |
+| `limit` | `number` | No | Specify a value from 1 to 1000 to limit number of domains in the response |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `custom_domains` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | To paginate the response, issue an initial request with `limit` value. Then, add the value returned in the response `.pagination.next` attribute into the request under the `cursor` query parameter to the subsequent request to retrieve next page in pagination. The contents on cursor `next` are opaque, clients are not expected to make any assumptions on the format of the data inside the cursor. |
+
+<AccordionGroup>
+<Accordion title="custom_domains full type">
+
+```text
+(
+  {
+    domain?: string | null,
+    entity_type?: string | null,
+    entity_id?: string | null,
+    cname_target?: string | null,
+    status?: string | null,
+    dns_status?: string | null,
+    binding_status?: string | null,
+    status_reason?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  next?: string | null,
+  sort_by?: string | null,
+  sort_order?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## registerProjectBranchCustomDomain
+
+`customDomains.registerProjectBranchCustomDomain`
+
+Register a custom domain on a branch. Registers a customer-owned domain (for example `dashboard.acme.com`) on the branch and points it at a target entity, chosen by `entity_type` + `entity_id`. In v1 only `entity_type: function` is supported (an unsupported type is rejected with `400`), where `entity_id` is the function slug and the function must already exist on the branch (else `404`). The response includes the `cname_target` the customer must point their domain at with a CNAME record; the domain goes live only once that DNS resolves and a certificate is issued on the first request. A domain already registered to another resource is rejected with `409` and no detail about the owner. Re-registering the same domain for the same entity is idempotent. For organizations on the per-project role model, registering a custom domain requires the project Admin role.
+
+**Risk:** `write`
+
+```ts
+await corsair.neon.api.customDomains.registerProjectBranchCustomDomain({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | The Neon project ID |
+| `branch_id` | `string` | Yes | The Neon branch ID |
+| `domain` | `string` | Yes | The custom domain to register (for example `dashboard.acme.com`). Case-insensitive; normalized to lowercase (a trailing root dot is stripped, so the 254-char bound admits a fully-qualified name whose normalized form is 253 chars). Neon-managed and internal hostnames are rejected. |
+| `entity_type` | `string` | Yes | The kind of branch entity to point the domain at. v1 supports only `function`; any other value is rejected with `invalid_entity_type`. |
+| `entity_id` | `string` | Yes | The target entity's identifier within the branch. For `function` this is the function slug (which must already exist on the branch). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string \| null` | No | The registered custom domain (normalized, lowercase). |
+| `entity_type` | `string \| null` | No | The kind of branch entity the domain targets. Possible values: `function` (v1 supports only `function`). Not an `enum`: new values may ship in later spec versions — treat any undocumented value as unknown. |
+| `entity_id` | `string \| null` | No | The target entity's identifier within the branch. For `function` this is the function slug. |
+| `cname_target` | `string \| null` | No | The hostname the customer must point their custom domain at with a CNAME record. Empty when the serving region has no custom-domains front door configured. This is the activation input: point DNS here and the domain goes live (see `status`) once a certificate is issued on the first request. |
+| `status` | `string \| null` | No | The domain's current validity, computed by a background check: `pending` (still converging — point your CNAME at `cname_target` and wait), `active` (live: DNS resolves to the edge, the CA is authorized, and routing is published), or `error` (a fixable problem — see `status_reason`). Not an `enum`: treat any undocumented value as unknown. May be absent briefly right after registration. |
+| `dns_status` | `string \| null` | No | The DNS + CAA portion of the check: `pending` (no records yet), `ok` (resolves to our edge and the CA is authorized), `misconfigured` (your CNAME does not resolve to our edge), or `caa_blocked` (your CAA records forbid Let's Encrypt). Not an `enum`. |
+| `binding_status` | `string \| null` | No | Whether Neon's internal routing for the domain is published: `pending`, `present`, or `missing`. `missing` is an internal fault surfaced for support. Not an `enum`. |
+| `status_reason` | `string \| null` | No | A short, stable machine-readable reason for a non-active `status` (e.g. `cname-not-pointing-at-edge`, `caa-blocks-lets-encrypt`, `binding-missing`), suitable for keying an actionable hint. Empty when active or pending. |
+
+
+
+---
+

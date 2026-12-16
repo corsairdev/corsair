@@ -1,10 +1,12 @@
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
 import { request } from 'corsair/http';
 import { makeNeonRequest } from './client';
-import { neonOperations } from './endpoints';
+import type { OpenApiSchema } from './endpoints/manifest';
+import { definition, neonOperationSpec } from './endpoints/manifest';
+import { encodeNeonPathValue, unwrapLegacyInput } from './endpoints/operations';
+import { sqlEndpoint } from './endpoints/sql';
 import type { NeonContext } from './index';
-import { neon, neonEndpointSchemas } from './index';
+import { neon, neonEndpointMeta, neonEndpointSchemas } from './index';
+import { legacyNeonOperationNames } from './legacy-names-fixture';
 
 jest.mock('corsair/http', () => {
 	const original = jest.requireActual('corsair/http');
@@ -16,15 +18,7 @@ jest.mock('corsair/http', () => {
 
 const mockRequest = request as jest.Mock;
 
-function countLeaves(tree: Record<string, unknown>): number {
-	return Object.values(tree).reduce<number>((count, value) => {
-		if (typeof value === 'function') return count + 1;
-		if (value && typeof value === 'object') {
-			return count + countLeaves(value as Record<string, unknown>);
-		}
-		return count;
-	}, 0);
-}
+type Handler = (ctx: NeonContext, input: unknown) => Promise<unknown>;
 
 function endpointPaths(tree: Record<string, unknown>, prefix = ''): string[] {
 	return Object.entries(tree).flatMap(([key, value]) => {
@@ -37,85 +31,141 @@ function endpointPaths(tree: Record<string, unknown>, prefix = ''): string[] {
 	});
 }
 
-const mockCtx = {
-	key: 'test-token',
-	$getAccountId: () => 'test-account-id',
-	options: {},
-	logEvent: jest.fn(),
-	db: {},
-} as unknown as NeonContext;
+const plugin = neon({ key: 'test-token' });
+const endpoints = plugin.endpoints as unknown as Record<
+	string,
+	Record<string, Handler>
+>;
+
+function handler(id: string): Handler {
+	const [group = '', name = ''] = id.split('.');
+	const found = endpoints[group]?.[name];
+	if (!found) throw new Error(`no endpoint ${id}`);
+	return found;
+}
+
+function makeCtx(db: Record<string, unknown> = {}) {
+	return {
+		key: 'test-token',
+		$getAccountId: () => 'test-account-id',
+		options: {},
+		logEvent: jest.fn(),
+		db,
+	} as unknown as NeonContext;
+}
+
+/** A value that passes the schema: the first enum value, or a sample of its type. */
+function sample(schema: OpenApiSchema, depth = 0): unknown {
+	let target = schema;
+	while (target.$ref) target = definition(target.$ref);
+	const choice = target.oneOf?.[0] ?? target.anyOf?.[0];
+	if (choice && depth < 6) return sample(choice, depth + 1);
+	if (target.allOf && depth < 6)
+		return Object.assign(
+			{},
+			...target.allOf.map((part) => sample(part, depth + 1) ?? {}),
+		);
+	if (target.enum) return target.enum[0];
+	if (target.const !== undefined) return target.const;
+	switch (target.type) {
+		case 'integer':
+		case 'number':
+			return target.minimum ?? 1;
+		case 'boolean':
+			return true;
+		case 'array':
+			return depth < 6 ? [sample(target.items ?? {}, depth + 1)] : [];
+		case 'object': {
+			const keys = target.required?.length
+				? target.required
+				: Object.keys(target.properties ?? {}).slice(
+						0,
+						target.minProperties ?? 0,
+					);
+			return Object.fromEntries(
+				keys.map((key) => [
+					key,
+					sample(target.properties?.[key] ?? {}, depth + 1),
+				]),
+			);
+		}
+		default:
+			if (target.properties)
+				return sample({ ...target, type: 'object' }, depth);
+			// letters and digits fit every id pattern in Neon's spec
+			return 'value1';
+	}
+}
+
+/** The smallest input that passes validation: required fields with a sample value. */
+function minimalInput(id: string): Record<string, unknown> {
+	const spec = neonOperationSpec(id);
+	return Object.fromEntries(
+		(spec.input.required ?? []).map((field) => [
+			field,
+			sample(spec.input.properties?.[field] ?? {}),
+		]),
+	);
+}
+
+beforeEach(() => {
+	mockRequest.mockReset();
+	mockRequest.mockResolvedValue({});
+});
 
 describe('Neon plugin shape', () => {
-	it('keeps endpoint domain files explicit', () => {
-		const projectsSource = readFileSync(
-			join(__dirname, 'endpoints/projects.ts'),
-			'utf8',
-		);
-		const branchesSource = readFileSync(
-			join(__dirname, 'endpoints/branches.ts'),
-			'utf8',
-		);
-
-		expect(projectsSource).toContain('export const getProject');
-		expect(projectsSource).toContain('export const createProject');
-		expect(branchesSource).toContain('export const createProjectBranch');
-		expect(branchesSource).toContain('export const restoreProjectBranch');
-	});
-
-	it('exposes every listed operation with schemas and no webhooks', () => {
-		const plugin = neon();
-		const endpoints = plugin.endpoints as Record<string, unknown>;
-		const paths = endpointPaths(endpoints).sort();
-
-		expect(countLeaves(endpoints)).toBe(110);
-		expect(Object.keys(plugin.endpointMeta ?? {})).toHaveLength(110);
-		expect(Object.keys(neonEndpointSchemas)).toHaveLength(110);
-		expect(Object.keys(plugin.endpointMeta ?? {}).sort()).toEqual(paths);
-		expect(Object.keys(neonEndpointSchemas).sort()).toEqual(paths);
-		expect(Object.keys(plugin.schema?.entities ?? {})).toEqual([
-			'projects',
-			'branches',
-			'databases',
-			'roles',
-			'computeEndpoints',
-			'organizations',
-			'snapshots',
-			'apiKeys',
+	it('exposes every Neon API operation plus the sql group, with meta and schemas', () => {
+		const paths = endpointPaths(
+			plugin.endpoints as Record<string, unknown>,
+		).sort();
+		expect(paths).toHaveLength(192);
+		expect(paths.filter((path) => path.startsWith('sql.'))).toEqual([
+			'sql.describeTable',
+			'sql.explain',
+			'sql.listSlowQueries',
+			'sql.listTables',
+			'sql.query',
+			'sql.run',
+			'sql.transaction',
 		]);
+		expect(Object.keys(neonEndpointMeta).sort()).toEqual(paths);
+		expect(Object.keys(neonEndpointSchemas).sort()).toEqual(paths);
 		expect(plugin.webhooks).toEqual({});
-		expect(plugin.pluginWebhookMatcher?.({ headers: {}, body: '' })).toBe(
-			false,
-		);
+		expect(plugin.authConfig).toEqual({ api_key: {} });
+		expect(plugin.options.authType).toBe('api_key');
 	});
 
-	it('uses api key auth by default', () => {
-		const plugin = neon();
+	it('keeps every operation name callers had before', () => {
+		const paths = new Set(
+			endpointPaths(plugin.endpoints as Record<string, unknown>),
+		);
+		const missing = legacyNeonOperationNames.filter((name) => !paths.has(name));
+		expect(missing).toEqual([]);
+	});
 
-		expect(plugin.options?.authType).toBe('api_key');
-		expect(plugin.authConfig).toEqual({ api_key: {} });
+	it('describes inputs with real fields instead of an opaque body', () => {
+		const schema = neonEndpointSchemas['databases.createProjectBranchDatabase']
+			.input as unknown as { shape: Record<string, unknown> };
+		expect(Object.keys(schema.shape).sort()).toEqual([
+			'branch_id',
+			'database',
+			'project_id',
+		]);
+		const meta = neonEndpointMeta['databases.createProjectBranchDatabase'];
+		expect(meta.description.length).toBeGreaterThan(20);
 	});
 });
 
 describe('Neon request client', () => {
-	beforeEach(() => {
-		mockRequest.mockReset();
-		mockRequest.mockResolvedValue({ ok: true });
-	});
-
-	it('sends bearer auth and JSON bodies to the Neon API', async () => {
+	it('sends bearer auth to Neon only, JSON bodies only when there is one', async () => {
 		await makeNeonRequest('/projects', 'test-token', {
 			method: 'POST',
 			body: { project: { name: 'demo' } },
 		});
-
 		expect(mockRequest).toHaveBeenCalledWith(
 			expect.objectContaining({
 				BASE: 'https://console.neon.tech/api/v2',
 				TOKEN: 'test-token',
-				HEADERS: expect.objectContaining({
-					'Content-Type': 'application/json',
-					Accept: 'application/json',
-				}),
 			}),
 			expect.objectContaining({
 				method: 'POST',
@@ -124,616 +174,503 @@ describe('Neon request client', () => {
 				mediaType: 'application/json',
 			}),
 		);
-		// auth flows only through TOKEN; corsair/http derives the bearer
-		// header from it, so no explicit Authorization header is set
+		// auth flows only through TOKEN
 		expect(
 			mockRequest.mock.calls[0]?.[0].HEADERS?.Authorization,
 		).toBeUndefined();
-	});
 
-	it('drops bodies for GET requests and keeps query params', async () => {
 		await makeNeonRequest('/projects', 'test-token', {
 			method: 'GET',
 			body: { ignored: true },
 			query: { limit: 10 },
 		});
-
-		expect(mockRequest.mock.calls[0]?.[1]).toMatchObject({
+		expect(mockRequest.mock.calls[1]?.[1]).toMatchObject({
 			method: 'GET',
-			url: '/projects',
 			query: { limit: 10 },
 		});
-		expect(mockRequest.mock.calls[0]?.[1].body).toBeUndefined();
+		expect(mockRequest.mock.calls[1]?.[1].body).toBeUndefined();
+	});
+
+	it('keeps Neon error codes and messages', async () => {
+		const { ApiError } = jest.requireActual('corsair/http');
+		mockRequest.mockRejectedValueOnce(
+			new ApiError(
+				{ method: 'GET', url: '/projects/x' },
+				{
+					url: 'https://console.neon.tech/api/v2/projects/x',
+					ok: false,
+					status: 404,
+					statusText: 'Not Found',
+					body: { code: 'NOT_FOUND', message: 'project not found' },
+				},
+				'Not Found',
+			),
+		);
+		await expect(
+			makeNeonRequest('/projects/x', 'test-token'),
+		).rejects.toMatchObject({
+			name: 'NeonAPIError',
+			status: 404,
+			code: 'NOT_FOUND',
+			message: expect.stringContaining('project not found'),
+		});
 	});
 });
 
-describe('Neon endpoints', () => {
-	beforeEach(() => {
-		mockRequest.mockReset();
-		mockRequest.mockResolvedValue({ ok: true });
-	});
-
-	it('routes every operation to its declared path and method', async () => {
-		const plugin = neon({ key: 'test-token' });
-		const endpoints = plugin.endpoints as unknown as Record<
-			string,
-			Record<
-				string,
-				(ctx: NeonContext, input: Record<string, unknown>) => Promise<unknown>
-			>
-		>;
-
-		// the const-asserted operations array narrows away optional fields per
-		// member; widen once so the loop can treat every operation uniformly
-		const allOperations = neonOperations as readonly {
-			group: string;
-			name: string;
-			method: string;
-			path: string;
-			pathParams?: readonly string[];
-		}[];
-
-		for (const operation of allOperations) {
-			const handler = endpoints[operation.group]?.[operation.name];
-			if (!handler) {
-				throw new Error(
-					`[test] missing endpoint ${operation.group}.${operation.name}`,
-				);
-			}
-
-			// synthesize one value per declared path param; the factory must
-			// substitute all of them and reject none
-			const input: Record<string, unknown> = {};
-			let expectedUrl: string = operation.path;
-			for (const param of operation.pathParams ?? []) {
-				const value = `test-${param.replace(/_/g, '-')}`;
-				input[param] = value;
-				expectedUrl = expectedUrl.replace(`{${param}}`, value);
-			}
-
+describe('Neon generated operations', () => {
+	it('routes every operation to its method and path', async () => {
+		const ids = Object.keys(neonEndpointMeta).filter(
+			(id) => !id.startsWith('sql.'),
+		);
+		for (const id of ids) {
 			mockRequest.mockClear();
-			mockRequest.mockResolvedValue({ ok: true });
-			await handler(mockCtx, input);
-
-			const call = mockRequest.mock.calls[0]?.[1];
-			expect(call).toMatchObject({
-				method: operation.method,
-				url: expectedUrl,
+			const spec = neonOperationSpec(id);
+			const input = minimalInput(id);
+			if (spec.request === 'multipart') continue;
+			await handler(id)(makeCtx(), input);
+			const options = mockRequest.mock.calls[0]?.[1];
+			expect(options?.method).toBe(spec.method);
+			const expected = spec.path.replace(/\{[^}]+\}/g, (segment) => {
+				const field = spec.fields.find(
+					([, location, wire]) =>
+						location === 'path' && `{${wire}}` === segment,
+				)?.[0];
+				return encodeURIComponent(String(input[field ?? '']));
 			});
-			// an unresolved placeholder means pathParams and the path template
-			// disagree — exactly the typo class this test exists to catch
-			expect(call.url).not.toContain('{');
+			expect(options?.url).toBe(expected);
 		}
 	});
 
-	it('maps auth, endpoints, orgs, dataApi, snapshots, users and regions to official routes', async () => {
-		const plugin = neon({ key: 'test-token' });
-		const endpoints = plugin.endpoints as unknown as Record<
-			string,
-			| Record<
-					string,
-					| ((
-							ctx: NeonContext,
-							input: Record<string, unknown>,
-					  ) => Promise<unknown>)
-					| undefined
-			  >
-			| undefined
-		>;
-
-		function call(group: string, name: string, input: Record<string, unknown>) {
-			const handler = endpoints[group]?.[name];
-			if (!handler) throw new Error(`[test] missing endpoint ${group}.${name}`);
-			return handler(mockCtx, input);
-		}
-
-		const projectId = 'summer-sound-12345678';
-		const branchId = 'br-aged-salad-637688';
-
-		await call('auth', 'getAuthDetails', {});
-		await call('auth', 'createNeonAuth', {
-			project_id: projectId,
-			branch_id: branchId,
+	it('places query, body and header fields where Neon reads them', async () => {
+		await handler('branches.createProjectBranch')(makeCtx(), {
+			project_id: 'proj-1',
+			branch: { name: 'feature', parent_id: 'br-main' },
+			endpoints: [{ type: 'read_write' }],
 		});
-		await call('auth', 'deleteBranchNeonAuthUser', {
-			project_id: projectId,
-			branch_id: branchId,
-			auth_user_id: 'user-1',
-		});
-		await call('computeEndpoints', 'listProjectEndpoints', {
-			project_id: projectId,
-		});
-		await call('computeEndpoints', 'startProjectEndpoint', {
-			project_id: projectId,
-			endpoint_id: 'ep-cool-darkness-123456',
-		});
-		await call('organizations', 'getOrganization', {
-			org_id: 'org-cool-breeze-12345678',
-		});
-		await call('organizations', 'removeOrganizationMember', {
-			org_id: 'org-cool-breeze-12345678',
-			member_id: 'member-1',
-		});
-		await call('dataApi', 'createProjectBranchDataAPI', {
-			project_id: projectId,
-			branch_id: branchId,
-			database_name: 'neondb',
-		});
-		await call('snapshots', 'createSnapshot', {
-			project_id: projectId,
-			branch_id: branchId,
-		});
-		await call('snapshots', 'restoreSnapshot', {
-			project_id: projectId,
-			snapshot_id: 'snap-1',
-		});
-		await call('users', 'getCurrentUserInfo', {});
-		await call('users', 'getCurrentUserOrganizations', {});
-		await call('regions', 'getActiveRegions', {});
-
-		expect(mockRequest.mock.calls.map((c) => c[1])).toEqual(
-			expect.arrayContaining([
-				expect.objectContaining({ method: 'GET', url: '/auth' }),
-				expect.objectContaining({
-					method: 'POST',
-					url: `/projects/${projectId}/branches/${branchId}/auth`,
-				}),
-				expect.objectContaining({
-					method: 'DELETE',
-					url: `/projects/${projectId}/branches/${branchId}/auth/users/user-1`,
-				}),
-				expect.objectContaining({
-					method: 'GET',
-					url: `/projects/${projectId}/endpoints`,
-				}),
-				expect.objectContaining({
-					method: 'POST',
-					url: `/projects/${projectId}/endpoints/ep-cool-darkness-123456/start`,
-				}),
-				expect.objectContaining({
-					method: 'GET',
-					url: '/organizations/org-cool-breeze-12345678',
-				}),
-				expect.objectContaining({
-					method: 'DELETE',
-					url: '/organizations/org-cool-breeze-12345678/members/member-1',
-				}),
-				expect.objectContaining({
-					method: 'POST',
-					url: `/projects/${projectId}/branches/${branchId}/data-api/neondb`,
-				}),
-				expect.objectContaining({
-					method: 'POST',
-					url: `/projects/${projectId}/branches/${branchId}/snapshot`,
-				}),
-				expect.objectContaining({
-					method: 'POST',
-					url: `/projects/${projectId}/snapshots/snap-1/restore`,
-				}),
-				expect.objectContaining({ method: 'GET', url: '/users/me' }),
-				expect.objectContaining({
-					method: 'GET',
-					url: '/users/me/organizations',
-				}),
-				expect.objectContaining({ method: 'GET', url: '/regions' }),
-			]),
-		);
-	});
-
-	it('maps representative operations to official API routes', async () => {
-		const plugin = neon({ key: 'test-token' });
-		const endpoints = plugin.endpoints as NonNullable<
-			typeof plugin.endpoints
-		> & {
-			projects: {
-				listProjects: (ctx: NeonContext, input: {}) => Promise<unknown>;
-				getProject: (
-					ctx: NeonContext,
-					input: { project_id: string },
-				) => Promise<unknown>;
-			};
-			branches: {
-				createProjectBranch: (
-					ctx: NeonContext,
-					input: { project_id: string; body: unknown },
-				) => Promise<unknown>;
-			};
-			roles: {
-				getProjectBranchRolePassword: (
-					ctx: NeonContext,
-					input: { project_id: string; branch_id: string; role_name: string },
-				) => Promise<unknown>;
-			};
-			vpc: {
-				assignOrganizationVPCEndpoint: (
-					ctx: NeonContext,
-					input: {
-						org_id: string;
-						region_id: string;
-						vpc_endpoint_id: string;
-						body: { label: string };
-					},
-				) => Promise<unknown>;
-			};
-			consumption: {
-				getConsumptionHistoryPerAccount: (
-					ctx: NeonContext,
-					input: { query: Record<string, unknown> },
-				) => Promise<unknown>;
-			};
-		};
-
-		await endpoints.projects.listProjects(mockCtx, {});
-		await endpoints.projects.getProject(mockCtx, {
-			project_id: 'summer-sound-12345678',
-		});
-		await endpoints.branches.createProjectBranch(mockCtx, {
-			project_id: 'summer-sound-12345678',
-			body: { branch: { name: 'preview' } },
-		});
-		await endpoints.roles.getProjectBranchRolePassword(mockCtx, {
-			project_id: 'summer-sound-12345678',
-			branch_id: 'br-aged-salad-637688',
-			role_name: 'casey',
-		});
-		await endpoints.vpc.assignOrganizationVPCEndpoint(mockCtx, {
-			org_id: 'org-cool-breeze-12345678',
-			region_id: 'aws-us-east-2',
-			vpc_endpoint_id: 'vpce-1234567890abcdef0',
-			body: { label: 'prod' },
-		});
-		await endpoints.consumption.getConsumptionHistoryPerAccount(mockCtx, {
-			query: { from: '2024-06-01T00:00:00Z', granularity: 'daily' },
-		});
-
-		expect(mockRequest.mock.calls.map((call) => call[1])).toEqual(
-			expect.arrayContaining([
-				expect.objectContaining({ method: 'GET', url: '/projects' }),
-				expect.objectContaining({
-					method: 'GET',
-					url: '/projects/summer-sound-12345678',
-				}),
-				expect.objectContaining({
-					method: 'POST',
-					url: '/projects/summer-sound-12345678/branches',
-					body: { branch: { name: 'preview' } },
-				}),
-				expect.objectContaining({
-					method: 'GET',
-					url: '/projects/summer-sound-12345678/branches/br-aged-salad-637688/roles/casey/reveal_password',
-				}),
-				expect.objectContaining({
-					method: 'POST',
-					url: '/organizations/org-cool-breeze-12345678/vpc/region/aws-us-east-2/vpc_endpoints/vpce-1234567890abcdef0',
-					body: { label: 'prod' },
-				}),
-				expect.objectContaining({
-					method: 'GET',
-					url: '/consumption_history/account',
-					query: { from: '2024-06-01T00:00:00Z', granularity: 'daily' },
-				}),
-			]),
-		);
-	});
-
-	it('keeps non-path fields in auto-built request bodies', async () => {
-		const plugin = neon({ key: 'test-token' });
-		const endpoints = plugin.endpoints as NonNullable<
-			typeof plugin.endpoints
-		> & {
-			databases: {
-				createProjectBranchDatabase: (
-					ctx: NeonContext,
-					input: {
-						project_id: string;
-						branch_id: string;
-						database: { name: string; owner_name: string };
-					},
-				) => Promise<unknown>;
-			};
-		};
-
-		await endpoints.databases.createProjectBranchDatabase(mockCtx, {
-			project_id: 'summer-sound-12345678',
-			branch_id: 'br-aged-salad-637688',
-			database: { name: 'mydb', owner_name: 'casey' },
-		});
-
 		expect(mockRequest.mock.calls[0]?.[1]).toMatchObject({
 			method: 'POST',
-			url: '/projects/summer-sound-12345678/branches/br-aged-salad-637688/databases',
-			body: { database: { name: 'mydb', owner_name: 'casey' } },
-		});
-	});
-
-	it('folds non-path fields into query params for GET requests', async () => {
-		const plugin = neon({ key: 'test-token' });
-		const endpoints = plugin.endpoints as NonNullable<
-			typeof plugin.endpoints
-		> & {
-			projects: {
-				listProjects: (
-					ctx: NeonContext,
-					input: { limit: number; search: string },
-				) => Promise<unknown>;
-			};
-			branches: {
-				getProjectBranchSchema: (
-					ctx: NeonContext,
-					input: {
-						project_id: string;
-						branch_id: string;
-						db_name: string;
-					},
-				) => Promise<unknown>;
-			};
-		};
-
-		await endpoints.projects.listProjects(mockCtx, {
-			limit: 25,
-			search: 'demo',
-		});
-		await endpoints.branches.getProjectBranchSchema(mockCtx, {
-			project_id: 'summer-sound-12345678',
-			branch_id: 'br-aged-salad-637688',
-			db_name: 'neondb',
+			url: '/projects/proj-1/branches',
+			body: {
+				branch: { name: 'feature', parent_id: 'br-main' },
+				endpoints: [{ type: 'read_write' }],
+			},
 		});
 
-		expect(mockRequest.mock.calls[0]?.[1]).toMatchObject({
-			method: 'GET',
-			url: '/projects',
-			query: { limit: 25, search: 'demo' },
+		await handler('projects.listProjects')(makeCtx(), {
+			limit: 5,
+			org_id: 'org-1',
 		});
 		expect(mockRequest.mock.calls[1]?.[1]).toMatchObject({
 			method: 'GET',
-			url: '/projects/summer-sound-12345678/branches/br-aged-salad-637688/schema',
-			query: { db_name: 'neondb' },
+			url: '/projects',
+			query: { limit: 5, org_id: 'org-1' },
+		});
+		expect(mockRequest.mock.calls[1]?.[1].body).toBeUndefined();
+
+		const role = neonOperationSpec('roles.updateProjectBranchRole');
+		expect(role.fields).toContainEqual([
+			'idempotency_key',
+			'header',
+			'X-Neon-Idempotency-Key',
+		]);
+	});
+
+	it('takes a body field named like a query parameter as body_<name>', async () => {
+		const spec = neonOperationSpec('snapshots.restoreSnapshot');
+		expect(spec.fields).toContainEqual(['body_name', 'body', 'name']);
+		await handler('snapshots.restoreSnapshot')(makeCtx(), {
+			project_id: 'proj-1',
+			snapshot_id: 'snap-1',
+			body_name: 'restored',
+		});
+		expect(mockRequest.mock.calls[0]?.[1].body).toEqual({ name: 'restored' });
+	});
+
+	it('still accepts the old body and query wrappers', async () => {
+		await handler('databases.createProjectBranchDatabase')(makeCtx(), {
+			project_id: 'proj-1',
+			branch_id: 'br-1',
+			body: { database: { name: 'app', owner_name: 'app_owner' } },
+		});
+		expect(mockRequest.mock.calls[0]?.[1]).toMatchObject({
+			url: '/projects/proj-1/branches/br-1/databases',
+			body: { database: { name: 'app', owner_name: 'app_owner' } },
+		});
+
+		await handler('projects.listProjects')(makeCtx(), {
+			query: { limit: 3 },
+		});
+		expect(mockRequest.mock.calls[1]?.[1].query).toEqual({ limit: 3 });
+
+		const spec = neonOperationSpec('projects.listProjects');
+		expect(unwrapLegacyInput(spec, { query: { nope: 1 } })).toEqual({
+			query: { nope: 1 },
 		});
 	});
 
-	it('requires path parameters before sending requests', async () => {
-		const plugin = neon({ key: 'test-token' });
-		const endpoints = plugin.endpoints as NonNullable<
-			typeof plugin.endpoints
-		> & {
-			projects: {
-				getProject: (ctx: NeonContext, input: {}) => Promise<unknown>;
-			};
-		};
-
-		await expect(endpoints.projects.getProject(mockCtx, {})).rejects.toThrow(
-			'missing required path parameter',
+	it('refuses unknown fields, missing path values, and a caller-set base URL', async () => {
+		await expect(handler('projects.getProject')(makeCtx(), {})).rejects.toThrow(
+			'Invalid Neon request for projects.getProject',
 		);
+		await expect(
+			handler('projects.getProject')(makeCtx(), {
+				project_id: 'p',
+				projectid: 'typo',
+			}),
+		).rejects.toThrow('1 unknown field');
+		await expect(
+			handler('projects.listProjects')(makeCtx(), {
+				baseUrl: 'https://attacker.example',
+			}),
+		).rejects.toThrow('unknown field');
+		expect(() => encodeNeonPathValue('project_id', '..')).toThrow(
+			'Invalid Neon path value',
+		);
+		expect(encodeNeonPathValue('object_key', 'a/b c')).toBe('a%2Fb%20c');
 		expect(mockRequest).not.toHaveBeenCalled();
 	});
 
-	it('caches wrapped list and item responses when database clients exist', async () => {
-		const plugin = neon({ key: 'test-token' });
-		const endpoints = plugin.endpoints as NonNullable<
-			typeof plugin.endpoints
-		> & {
-			projects: {
-				listProjects: (ctx: NeonContext, input: {}) => Promise<unknown>;
-			};
-			branches: {
-				getProjectBranch: (
-					ctx: NeonContext,
-					input: { project_id: string; branch_id: string },
-				) => Promise<unknown>;
-			};
-		};
-		const ctxWithDb = {
-			...mockCtx,
-			db: {
-				projects: { upsertByEntityId: jest.fn() },
-				branches: { upsertByEntityId: jest.fn() },
-			},
-		} as unknown as NeonContext;
-
-		mockRequest
-			.mockResolvedValueOnce({
-				projects: [{ id: 'summer-sound-12345678', name: 'Demo' }],
-			})
-			.mockResolvedValueOnce({
-				branch: { id: 'br-aged-salad-637688', name: 'main' },
-			});
-
-		await endpoints.projects.listProjects(ctxWithDb, {});
-		await endpoints.branches.getProjectBranch(ctxWithDb, {
-			project_id: 'summer-sound-12345678',
-			branch_id: 'br-aged-salad-637688',
-		});
-
-		expect(ctxWithDb.db.projects.upsertByEntityId).toHaveBeenCalledWith(
-			'summer-sound-12345678',
-			expect.objectContaining({ name: 'Demo' }),
-		);
-		expect(ctxWithDb.db.branches.upsertByEntityId).toHaveBeenCalledWith(
-			'br-aged-salad-637688',
-			expect.objectContaining({ name: 'main' }),
-		);
-	});
-
-	it('getOrganization unwraps the organization envelope into the cache', async () => {
-		const plugin = neon({ key: 'test-token' });
-		const endpoints = plugin.endpoints as NonNullable<
-			typeof plugin.endpoints
-		> & {
-			organizations: {
-				getOrganization: (
-					ctx: NeonContext,
-					input: { org_id: string },
-				) => Promise<unknown>;
-			};
-		};
-		const ctxWithDb = {
-			...mockCtx,
-			db: {
-				organizations: { upsertByEntityId: jest.fn() },
-			},
-		} as unknown as NeonContext;
-
-		mockRequest.mockResolvedValueOnce({
-			organization: { id: 'org-cool-breeze-12345678', name: 'Acme' },
-		});
-
-		await endpoints.organizations.getOrganization(ctxWithDb, {
-			org_id: 'org-cool-breeze-12345678',
-		});
-
-		expect(ctxWithDb.db.organizations.upsertByEntityId).toHaveBeenCalledWith(
-			'org-cool-breeze-12345678',
-			expect.objectContaining({ name: 'Acme' }),
-		);
-	});
-
-	it('never caches the plaintext token returned by createApiKey', async () => {
-		const plugin = neon({ key: 'test-token' });
-		const endpoints = plugin.endpoints as NonNullable<
-			typeof plugin.endpoints
-		> & {
-			apiKeys: {
-				createApiKey: (
-					ctx: NeonContext,
-					input: { body: unknown },
-				) => Promise<unknown>;
-			};
-		};
-		const ctxWithDb = {
-			...mockCtx,
-			db: {
-				apiKeys: { upsertByEntityId: jest.fn() },
-			},
-		} as unknown as NeonContext;
-
-		mockRequest.mockResolvedValueOnce({
-			id: 165434,
-			key: 'neon-plaintext-token-shown-once',
-			name: 'ci-key',
-			created_at: '2022-11-15T20:13:35Z',
-			created_by: 'user-id',
-		});
-
-		const response = await endpoints.apiKeys.createApiKey(ctxWithDb, {
-			body: { key_name: 'ci-key' },
-		});
-
-		// callers still get the one-time token from the api response
-		expect(response).toMatchObject({ key: 'neon-plaintext-token-shown-once' });
-		// but the cached copy must not contain it
-		expect(ctxWithDb.db.apiKeys.upsertByEntityId).toHaveBeenCalledWith(
-			'165434',
-			expect.objectContaining({ id: 165434, name: 'ci-key' }),
-		);
-		expect(ctxWithDb.db.apiKeys.upsertByEntityId).toHaveBeenCalledWith(
-			'165434',
-			expect.not.objectContaining({ key: expect.anything() }),
-		);
-	});
-
-	it('returns api results even when cache writes fail', async () => {
-		const plugin = neon({ key: 'test-token' });
-		const endpoints = plugin.endpoints as NonNullable<
-			typeof plugin.endpoints
-		> & {
-			projects: {
-				listProjects: (ctx: NeonContext, input: {}) => Promise<unknown>;
-			};
-		};
-		const ctxWithDb = {
-			...mockCtx,
-			db: {
-				projects: {
-					upsertByEntityId: jest.fn().mockRejectedValue(new Error('db down')),
+	it('uploads a function bundle as a multipart file', async () => {
+		await handler('functions.createProjectBranchFunctionDeployment')(
+			makeCtx(),
+			{
+				project_id: 'proj-1',
+				branch_id: 'br-1',
+				slug: 'hello',
+				zip: {
+					base64: Buffer.from('zip-bytes').toString('base64'),
+					filename: 'fn.zip',
 				},
 			},
-		} as unknown as NeonContext;
-
-		mockRequest.mockResolvedValueOnce({
-			projects: [{ id: 'summer-sound-12345678', name: 'Demo' }],
-		});
-
-		const warn = jest.spyOn(console, 'warn').mockImplementation(() => {});
-		// the neon api call succeeded; a local cache failure must not make
-		// the endpoint throw, or callers could retry a completed operation
-		const result = await endpoints.projects.listProjects(ctxWithDb, {});
-		warn.mockRestore();
-
-		expect(result).toMatchObject({
-			projects: [{ id: 'summer-sound-12345678' }],
-		});
-		expect(ctxWithDb.db.projects.upsertByEntityId).toHaveBeenCalled();
-	});
-
-	it('returns api results even when event logging fails', async () => {
-		const plugin = neon({ key: 'test-token' });
-		const endpoints = plugin.endpoints as NonNullable<
-			typeof plugin.endpoints
-		> & {
-			projects: {
-				listProjects: (ctx: NeonContext, input: {}) => Promise<unknown>;
-			};
-		};
-		const ctxWithBrokenLogging = {
-			...mockCtx,
-			$getAccountId: jest.fn().mockRejectedValue(new Error('store down')),
-		} as unknown as NeonContext;
-
-		mockRequest.mockResolvedValueOnce({
-			projects: [{ id: 'summer-sound-12345678', name: 'Demo' }],
-		});
-
-		const warn = jest.spyOn(console, 'warn').mockImplementation(() => {});
-		const result = await endpoints.projects.listProjects(
-			ctxWithBrokenLogging,
-			{},
 		);
-		warn.mockRestore();
-
-		expect(result).toMatchObject({
-			projects: [{ id: 'summer-sound-12345678' }],
-		});
+		const options = mockRequest.mock.calls[0]?.[1];
+		expect(options.url).toBe(
+			'/projects/proj-1/branches/br-1/functions/hello/deployments',
+		);
+		expect(options.formData.zip).toBeInstanceOf(Blob);
+		expect(options.body).toBeUndefined();
 	});
 
-	it('deletes cached entities for destructive operations', async () => {
-		const plugin = neon({ key: 'test-token' });
-		const endpoints = plugin.endpoints as NonNullable<
-			typeof plugin.endpoints
-		> & {
-			projects: {
-				deleteProject: (
-					ctx: NeonContext,
-					input: { project_id: string },
-				) => Promise<unknown>;
-			};
-			branches: {
-				deleteProjectBranch: (
-					ctx: NeonContext,
-					input: { project_id: string; branch_id: string },
-				) => Promise<unknown>;
-			};
+	it('caches projects and branches, and never the one-time API key token', async () => {
+		const db = {
+			projects: { upsertByEntityId: jest.fn() },
+			apiKeys: { upsertByEntityId: jest.fn() },
+			branches: { deleteByEntityId: jest.fn() },
 		};
-		const ctxWithDb = {
-			...mockCtx,
-			db: {
-				projects: { deleteByEntityId: jest.fn() },
-				branches: { deleteByEntityId: jest.fn() },
+		mockRequest
+			.mockResolvedValueOnce({ projects: [{ id: 'p-1', name: 'Demo' }] })
+			.mockResolvedValueOnce({ id: 7, key: 'plaintext-once', name: 'ci' })
+			.mockResolvedValueOnce({});
+		await handler('projects.listProjects')(makeCtx(db), {});
+		const created = await handler('apiKeys.createApiKey')(makeCtx(db), {
+			key_name: 'ci',
+		});
+		await handler('branches.deleteProjectBranch')(makeCtx(db), {
+			project_id: 'p-1',
+			branch_id: 'br-1',
+		});
+		expect(db.projects.upsertByEntityId).toHaveBeenCalledWith(
+			'p-1',
+			expect.objectContaining({ name: 'Demo' }),
+		);
+		expect(created).toMatchObject({ key: 'plaintext-once' });
+		expect(db.apiKeys.upsertByEntityId).toHaveBeenCalledWith(
+			'7',
+			expect.not.objectContaining({ key: expect.anything() }),
+		);
+		expect(db.branches.deleteByEntityId).toHaveBeenCalledWith('br-1');
+	});
+
+	it('returns the result even when the cache or the event log fails', async () => {
+		const db = {
+			projects: {
+				upsertByEntityId: jest.fn().mockRejectedValue(new Error('db down')),
 			},
-		} as unknown as NeonContext;
-
-		await endpoints.projects.deleteProject(ctxWithDb, {
-			project_id: 'summer-sound-12345678',
-		});
-		await endpoints.branches.deleteProjectBranch(ctxWithDb, {
-			project_id: 'summer-sound-12345678',
-			branch_id: 'br-aged-salad-637688',
-		});
-
-		expect(ctxWithDb.db.projects.deleteByEntityId).toHaveBeenCalledWith(
-			'summer-sound-12345678',
+		};
+		const ctx = makeCtx(db);
+		(ctx as unknown as { logEvent: jest.Mock }).logEvent.mockRejectedValue(
+			new Error('log down'),
 		);
-		expect(ctxWithDb.db.branches.deleteByEntityId).toHaveBeenCalledWith(
-			'br-aged-salad-637688',
+		const warn = jest.spyOn(console, 'warn').mockImplementation(() => {});
+		mockRequest.mockResolvedValueOnce({ projects: [{ id: 'p-1' }] });
+		await expect(handler('projects.listProjects')(ctx, {})).resolves.toEqual({
+			projects: [{ id: 'p-1' }],
+		});
+		warn.mockRestore();
+	});
+});
+
+describe('Neon sql', () => {
+	// Built from parts so it can't be mistaken for a real connection string.
+	const PASSWORD = ['s3cret', 'pw'].join('-');
+	const URI = new URL(
+		'/app?sslmode=require',
+		'postgresql://ep-cool-sun-a1b2c3-pooler.c-2.us-east-2.aws.neon.tech',
+	);
+	URI.username = 'app_owner';
+	URI.password = PASSWORD;
+
+	/** Neon API answers for the target lookup, then the given SQL answers. */
+	function answer(...sql: unknown[]) {
+		mockRequest.mockImplementation(async (config, options) => {
+			if (config.BASE === 'https://console.neon.tech/api/v2') {
+				if (options.url.endsWith('/branches'))
+					return {
+						branches: [{ id: 'br-other' }, { id: 'br-main', default: true }],
+					};
+				if (options.url.endsWith('/databases'))
+					return { databases: [{ name: 'app', owner_name: 'app_owner' }] };
+				if (options.url.endsWith('/connection_uri'))
+					return { uri: URI.toString() };
+				throw new Error(`unexpected ${options.url}`);
+			}
+			const next = sql.shift();
+			if (next instanceof Error) throw next;
+			return next;
+		});
+	}
+
+	function sqlCalls() {
+		return mockRequest.mock.calls.filter(
+			([config]) => config.BASE !== 'https://console.neon.tech/api/v2',
+		);
+	}
+
+	it("finds the default branch, its database and owner, and sends SQL to Neon's HTTP endpoint", async () => {
+		answer({
+			results: [
+				{
+					command: 'SELECT',
+					rowCount: 1,
+					rows: [{ n: 1 }],
+					fields: [{ name: 'n', dataTypeID: 23, tableID: 0 }],
+				},
+			],
+		});
+		const ctx = makeCtx();
+		const result = await handler('sql.query')(ctx, {
+			project_id: 'proj-a',
+			sql: 'select $1::int as n',
+			params: [1],
+		});
+		expect(result).toEqual({
+			command: 'SELECT',
+			rowCount: 1,
+			rows: [{ n: 1 }],
+			fields: [{ name: 'n', dataTypeID: 23 }],
+			branch_id: 'br-main',
+			database_name: 'app',
+			role_name: 'app_owner',
+		});
+		const uriCall = mockRequest.mock.calls.find(([, options]) =>
+			options.url.endsWith('/connection_uri'),
+		);
+		expect(uriCall?.[1].query).toEqual({
+			branch_id: 'br-main',
+			database_name: 'app',
+			role_name: 'app_owner',
+			pooled: false,
+		});
+		const [config, options] = sqlCalls()[0] ?? [];
+		expect(config.BASE).toBe('https://api.c-2.us-east-2.aws.neon.tech');
+		expect(config.TOKEN).toBeUndefined();
+		expect(config.HEADERS).toMatchObject({
+			'Neon-Connection-String': URI.toString(),
+			'Neon-Batch-Read-Only': 'true',
+		});
+		expect(options).toMatchObject({
+			method: 'POST',
+			url: '/sql',
+			body: { queries: [{ query: 'select $1::int as n', params: [1] }] },
+		});
+		// the password never reaches the event log or the result
+		const logged = JSON.stringify(
+			(ctx as unknown as { logEvent: jest.Mock }).logEvent.mock.calls,
+		);
+		expect(logged).not.toContain(PASSWORD);
+		expect(JSON.stringify(result)).not.toContain(PASSWORD);
+	});
+
+	it('runs a writable statement without the read-only header and caps rows', async () => {
+		answer({
+			command: 'INSERT',
+			rowCount: 3,
+			rows: [{ id: 1 }, { id: 2 }, { id: 3 }],
+			fields: [{ name: 'id' }],
+		});
+		const result = await handler('sql.run')(makeCtx(), {
+			project_id: 'proj-b',
+			branch_id: 'br-x',
+			database_name: 'app',
+			role_name: 'writer',
+			sql: 'insert into t default values returning id',
+			max_rows: 2,
+		});
+		expect(result).toMatchObject({
+			rowCount: 3,
+			rows: [{ id: 1 }, { id: 2 }],
+			truncated: true,
+			role_name: 'writer',
+		});
+		const [config, options] = sqlCalls()[0] ?? [];
+		expect(config.HEADERS['Neon-Batch-Read-Only']).toBeUndefined();
+		expect(options.body).toEqual({
+			query: 'insert into t default values returning id',
+			params: [],
+		});
+		// branch, database and role were given: only the connection string is looked up
+		expect(
+			mockRequest.mock.calls.filter(
+				([config]) => config.BASE === 'https://console.neon.tech/api/v2',
+			),
+		).toHaveLength(1);
+	});
+
+	it('runs a transaction with its isolation level', async () => {
+		answer({
+			results: [{ command: 'CREATE' }, { command: 'INSERT', rowCount: 1 }],
+		});
+		const result = (await handler('sql.transaction')(makeCtx(), {
+			project_id: 'proj-c',
+			statements: [
+				'create table t (id int)',
+				{ sql: 'insert into t values ($1)', params: [1] },
+			],
+			isolation_level: 'Serializable',
+		})) as { results: unknown[] };
+		expect(result.results).toHaveLength(2);
+		const [config, options] = sqlCalls()[0] ?? [];
+		expect(config.HEADERS['Neon-Batch-Isolation-Level']).toBe('Serializable');
+		expect(options.body.queries).toEqual([
+			{ query: 'create table t (id int)', params: [] },
+			{ query: 'insert into t values ($1)', params: [1] },
+		]);
+	});
+
+	it('looks the connection up again once when the password was reset', async () => {
+		const { ApiError } = jest.requireActual('corsair/http');
+		const stale = new ApiError(
+			{ method: 'POST', url: '/sql' },
+			{
+				url: 'https://api.c-2.us-east-2.aws.neon.tech/sql',
+				ok: false,
+				status: 400,
+				statusText: 'Bad Request',
+				body: { code: '28P01', message: 'password authentication failed' },
+			},
+			'Bad Request',
+		);
+		answer(stale, { results: [{ command: 'SELECT', rows: [] }] });
+		await handler('sql.query')(makeCtx(), {
+			project_id: 'proj-d',
+			sql: 'select 1',
+		});
+		expect(sqlCalls()).toHaveLength(2);
+		expect(
+			mockRequest.mock.calls.filter(([, options]) =>
+				options.url.endsWith('/connection_uri'),
+			),
+		).toHaveLength(2);
+	});
+
+	it("returns Postgres's error message", async () => {
+		const { ApiError } = jest.requireActual('corsair/http');
+		answer(
+			new ApiError(
+				{ method: 'POST', url: '/sql' },
+				{
+					url: 'https://api.c-2.us-east-2.aws.neon.tech/sql',
+					ok: false,
+					status: 400,
+					statusText: 'Bad Request',
+					body: { code: '42P01', message: 'relation "nope" does not exist' },
+				},
+				'Bad Request',
+			),
+		);
+		await expect(
+			handler('sql.query')(makeCtx(), {
+				project_id: 'proj-e',
+				sql: 'select * from nope',
+			}),
+		).rejects.toThrow('Neon SQL error: relation "nope" does not exist');
+	});
+
+	it('describes a table from three catalog queries', async () => {
+		answer({
+			results: [
+				{
+					rows: [
+						{ name: 'id', type: 'integer', nullable: false, default: null },
+					],
+				},
+				{
+					rows: [
+						{
+							name: 't_pkey',
+							type: 'primary key',
+							definition: 'PRIMARY KEY (id)',
+						},
+					],
+				},
+				{
+					rows: [
+						{
+							name: 't_pkey',
+							definition:
+								'CREATE UNIQUE INDEX t_pkey ON public.t USING btree (id)',
+						},
+					],
+				},
+			],
+		});
+		const result = await handler('sql.describeTable')(makeCtx(), {
+			project_id: 'proj-f',
+			table: 't',
+		});
+		expect(result).toMatchObject({
+			schema: 'public',
+			table: 't',
+			columns: [
+				{ name: 'id', type: 'integer', nullable: false, default: null },
+			],
+			constraints: [{ type: 'primary key' }],
+			indexes: [{ name: 't_pkey' }],
+		});
+		const [, options] = sqlCalls()[0] ?? [];
+		expect(
+			options.body.queries.every(
+				(q: { params: unknown[] }) => q.params[1] === 't',
+			),
+		).toBe(true);
+	});
+
+	it('asks for database_name when a branch has several databases', async () => {
+		mockRequest.mockImplementation(async (_config, options) => {
+			if (options.url.endsWith('/databases'))
+				return {
+					databases: [
+						{ name: 'a', owner_name: 'x' },
+						{ name: 'b', owner_name: 'y' },
+					],
+				};
+			return {};
+		});
+		await expect(
+			handler('sql.query')(makeCtx(), {
+				project_id: 'proj-g',
+				branch_id: 'br-1',
+				sql: 'select 1',
+			}),
+		).rejects.toThrow('several databases (a, b): pass database_name');
+	});
+
+	it('maps a connection host to its SQL-over-HTTP host', () => {
+		expect(sqlEndpoint(URI.toString())).toBe(
+			'https://api.c-2.us-east-2.aws.neon.tech',
+		);
+		expect(sqlEndpoint('postgresql://ep-x.us-east-1.aws.neon.tech/db')).toBe(
+			'https://api.us-east-1.aws.neon.tech',
 		);
 	});
 });

@@ -1,7 +1,7 @@
 ---
 title: "Neon API: Roles"
 sidebarTitle: "Roles"
-description: "Neon API reference for Roles: 6 `neon.api.*` operations with input and output types."
+description: "Neon API reference for Roles: 7 `neon.api.*` operations with input and output types."
 robots: "noindex"
 ---
 
@@ -13,7 +13,7 @@ Part of the [Neon API reference](/plugins/neon/api), which lists every operation
 
 `roles.createProjectBranchRole`
 
-Create role
+Create role. Creates a Postgres role in the specified branch. For related information, see [Manage roles](https://neon.com/docs/manage/roles/). Connections established to the active compute endpoint will be dropped. If the compute endpoint is idle, the endpoint becomes active for a short period of time and is suspended afterward.
 
 **Risk:** `write`
 
@@ -25,32 +25,70 @@ await corsair.neon.api.roles.createProjectBranchRole({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `project_id` | `string` | Yes | — |
-| `branch_id` | `string` | Yes | — |
-| `database_name` | `string` | No | — |
-| `role_name` | `string` | No | — |
-| `endpoint_id` | `string` | No | — |
-| `operation_id` | `string` | No | — |
-| `permission_id` | `string` | No | — |
-| `request_id` | `string` | No | — |
-| `jwks_id` | `string` | No | — |
-| `key_id` | `string` | No | — |
-| `org_id` | `string` | No | — |
-| `member_id` | `string` | No | — |
-| `oauth_provider_id` | `string` | No | — |
-| `auth_user_id` | `string` | No | — |
-| `source_org_id` | `string` | No | — |
-| `region_id` | `string` | No | — |
-| `vpc_endpoint_id` | `string` | No | — |
-| `snapshot_id` | `string` | No | — |
-| `body` | `any` | No | — |
-| `query` | `Record<string, any>` | No | — |
-| `headers` | `Record<string, string>` | No | — |
-| `baseUrl` | `string` | No | — |
+| `project_id` | `string` | Yes | The Neon project ID |
+| `branch_id` | `string` | Yes | The branch ID |
+| `role` | `object` | Yes | Properties of the role to create. Omitted membership_roles defaults to ["neon_superuser"]. To set attributes, explicitly send membership_roles: []. |
+
+<AccordionGroup>
+<Accordion title="role full type">
+
+```text
+{
+  name: string,
+  no_login?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
 
 
 
-**Output:** `any`
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `role` | `object \| null` | No | Role details for the requested database role. The `password` field is included in the response when a role is created or its password is reset, and is not returned in subsequent read requests. Store it securely at that time. |
+| `operations` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="role full type">
+
+```text
+{
+  branch_id?: string | null,
+  name?: string | null,
+  password?: string | null,
+  protected?: boolean | null,
+  authentication_method?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="operations full type">
+
+```text
+(
+  {
+    id?: string | null,
+    project_id?: string | null,
+    branch_id?: string | null,
+    endpoint_id?: string | null,
+    action?: create_compute | create_timeline | start_compute | suspend_compute | apply_config | check_availability | delete_timeline | create_branch | import_data | tenant_ignore | tenant_attach | tenant_detach | tenant_detach_safekeepers | tenant_attach_safekeepers | tenant_reattach | replace_safekeeper | disable_maintenance | apply_storage_config | prepare_secondary_pageserver | switch_pageserver | detach_parent_branch | timeline_archive | timeline_unarchive | start_reserved_compute | sync_dbs_and_roles_from_compute | apply_schema_from_branch | timeline_mark_invisible | timeline_update_protected_config | prewarm_replica | promote_replica | set_storage_non_dirty | swap_binding_id | finalize_migration | mark_migration_prepared | update_catalog | epc_sync | epc_endpoint_intent | string | null,
+    status?: scheduling | running | finished | failed | error | cancelling | cancelled | skipped | string | null,
+    error?: string | null,
+    failures_count?: number | null,
+    retry_at?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    total_duration_ms?: number | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
 
 
 ---
@@ -59,7 +97,7 @@ await corsair.neon.api.roles.createProjectBranchRole({});
 
 `roles.deleteProjectBranchRole`
 
-Delete role
+Delete role. Deletes the specified Postgres role from the branch. For related information, see [Manage roles](https://neon.com/docs/manage/roles/).
 
 **Risk:** `destructive`
 
@@ -71,32 +109,48 @@ await corsair.neon.api.roles.deleteProjectBranchRole({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `project_id` | `string` | Yes | — |
-| `branch_id` | `string` | Yes | — |
-| `database_name` | `string` | No | — |
-| `role_name` | `string` | Yes | — |
-| `endpoint_id` | `string` | No | — |
-| `operation_id` | `string` | No | — |
-| `permission_id` | `string` | No | — |
-| `request_id` | `string` | No | — |
-| `jwks_id` | `string` | No | — |
-| `key_id` | `string` | No | — |
-| `org_id` | `string` | No | — |
-| `member_id` | `string` | No | — |
-| `oauth_provider_id` | `string` | No | — |
-| `auth_user_id` | `string` | No | — |
-| `source_org_id` | `string` | No | — |
-| `region_id` | `string` | No | — |
-| `vpc_endpoint_id` | `string` | No | — |
-| `snapshot_id` | `string` | No | — |
-| `body` | `any` | No | — |
-| `query` | `Record<string, any>` | No | — |
-| `headers` | `Record<string, string>` | No | — |
-| `baseUrl` | `string` | No | — |
+| `project_id` | `string` | Yes | The Neon project ID |
+| `branch_id` | `string` | Yes | The branch ID |
+| `role_name` | `string` | Yes | The role name |
 
 
 
-**Output:** `any`
+**Output:** `object \| Record<string, any>`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  role?: {
+    branch_id?: string | null,
+    name?: string | null,
+    password?: string | null,
+    protected?: boolean | null,
+    authentication_method?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | null,
+  operations?: (
+    {
+      id?: string | null,
+      project_id?: string | null,
+      branch_id?: string | null,
+      endpoint_id?: string | null,
+      action?: create_compute | create_timeline | start_compute | suspend_compute | apply_config | check_availability | delete_timeline | create_branch | import_data | tenant_ignore | tenant_attach | tenant_detach | tenant_detach_safekeepers | tenant_attach_safekeepers | tenant_reattach | replace_safekeeper | disable_maintenance | apply_storage_config | prepare_secondary_pageserver | switch_pageserver | detach_parent_branch | timeline_archive | timeline_unarchive | start_reserved_compute | sync_dbs_and_roles_from_compute | apply_schema_from_branch | timeline_mark_invisible | timeline_update_protected_config | prewarm_replica | promote_replica | set_storage_non_dirty | swap_binding_id | finalize_migration | mark_migration_prepared | update_catalog | epc_sync | epc_endpoint_intent | string | null,
+      status?: scheduling | running | finished | failed | error | cancelling | cancelled | skipped | string | null,
+      error?: string | null,
+      failures_count?: number | null,
+      retry_at?: string | null,
+      created_at?: string | null,
+      updated_at?: string | null,
+      total_duration_ms?: number | null
+    } | null
+  )[] | null
+} | Record<string, any>
+```
+</Accordion>
+</AccordionGroup>
 
 
 ---
@@ -105,7 +159,7 @@ await corsair.neon.api.roles.deleteProjectBranchRole({});
 
 `roles.getProjectBranchRole`
 
-Retrieve role details
+Retrieve role details. Retrieves details about the specified role. In Neon, the terms "role" and "user" are synonymous. For related information, see [Manage roles](https://neon.com/docs/manage/roles/).
 
 **Risk:** `read`
 
@@ -117,32 +171,35 @@ await corsair.neon.api.roles.getProjectBranchRole({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `project_id` | `string` | Yes | — |
-| `branch_id` | `string` | Yes | — |
-| `database_name` | `string` | No | — |
-| `role_name` | `string` | Yes | — |
-| `endpoint_id` | `string` | No | — |
-| `operation_id` | `string` | No | — |
-| `permission_id` | `string` | No | — |
-| `request_id` | `string` | No | — |
-| `jwks_id` | `string` | No | — |
-| `key_id` | `string` | No | — |
-| `org_id` | `string` | No | — |
-| `member_id` | `string` | No | — |
-| `oauth_provider_id` | `string` | No | — |
-| `auth_user_id` | `string` | No | — |
-| `source_org_id` | `string` | No | — |
-| `region_id` | `string` | No | — |
-| `vpc_endpoint_id` | `string` | No | — |
-| `snapshot_id` | `string` | No | — |
-| `body` | `any` | No | — |
-| `query` | `Record<string, any>` | No | — |
-| `headers` | `Record<string, string>` | No | — |
-| `baseUrl` | `string` | No | — |
+| `project_id` | `string` | Yes | The Neon project ID |
+| `branch_id` | `string` | Yes | The branch ID |
+| `role_name` | `string` | Yes | The role name |
 
 
 
-**Output:** `any`
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `role` | `object \| null` | No | Role details for the requested database role. The `password` field is included in the response when a role is created or its password is reset, and is not returned in subsequent read requests. Store it securely at that time. |
+
+<AccordionGroup>
+<Accordion title="role full type">
+
+```text
+{
+  branch_id?: string | null,
+  name?: string | null,
+  password?: string | null,
+  protected?: boolean | null,
+  authentication_method?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
 
 
 ---
@@ -151,7 +208,7 @@ await corsair.neon.api.roles.getProjectBranchRole({});
 
 `roles.getProjectBranchRolePassword`
 
-Retrieve role password
+Retrieve role password. Retrieves the password for the specified Postgres role, if possible. For related information, see [Manage roles](https://neon.com/docs/manage/roles/).
 
 **Risk:** `read`
 
@@ -163,32 +220,18 @@ await corsair.neon.api.roles.getProjectBranchRolePassword({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `project_id` | `string` | Yes | — |
-| `branch_id` | `string` | Yes | — |
-| `database_name` | `string` | No | — |
-| `role_name` | `string` | Yes | — |
-| `endpoint_id` | `string` | No | — |
-| `operation_id` | `string` | No | — |
-| `permission_id` | `string` | No | — |
-| `request_id` | `string` | No | — |
-| `jwks_id` | `string` | No | — |
-| `key_id` | `string` | No | — |
-| `org_id` | `string` | No | — |
-| `member_id` | `string` | No | — |
-| `oauth_provider_id` | `string` | No | — |
-| `auth_user_id` | `string` | No | — |
-| `source_org_id` | `string` | No | — |
-| `region_id` | `string` | No | — |
-| `vpc_endpoint_id` | `string` | No | — |
-| `snapshot_id` | `string` | No | — |
-| `body` | `any` | No | — |
-| `query` | `Record<string, any>` | No | — |
-| `headers` | `Record<string, string>` | No | — |
-| `baseUrl` | `string` | No | — |
+| `project_id` | `string` | Yes | The Neon project ID |
+| `branch_id` | `string` | Yes | The branch ID |
+| `role_name` | `string` | Yes | The role name |
 
 
 
-**Output:** `any`
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `password` | `string \| null` | No | The role password |
+
 
 
 ---
@@ -197,7 +240,7 @@ await corsair.neon.api.roles.getProjectBranchRolePassword({});
 
 `roles.listProjectBranchRoles`
 
-List roles
+List roles. Retrieves a list of Postgres roles from the specified branch. For related information, see [Manage roles](https://neon.com/docs/manage/roles/).
 
 **Risk:** `read`
 
@@ -209,32 +252,36 @@ await corsair.neon.api.roles.listProjectBranchRoles({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `project_id` | `string` | Yes | — |
-| `branch_id` | `string` | Yes | — |
-| `database_name` | `string` | No | — |
-| `role_name` | `string` | No | — |
-| `endpoint_id` | `string` | No | — |
-| `operation_id` | `string` | No | — |
-| `permission_id` | `string` | No | — |
-| `request_id` | `string` | No | — |
-| `jwks_id` | `string` | No | — |
-| `key_id` | `string` | No | — |
-| `org_id` | `string` | No | — |
-| `member_id` | `string` | No | — |
-| `oauth_provider_id` | `string` | No | — |
-| `auth_user_id` | `string` | No | — |
-| `source_org_id` | `string` | No | — |
-| `region_id` | `string` | No | — |
-| `vpc_endpoint_id` | `string` | No | — |
-| `snapshot_id` | `string` | No | — |
-| `body` | `any` | No | — |
-| `query` | `Record<string, any>` | No | — |
-| `headers` | `Record<string, string>` | No | — |
-| `baseUrl` | `string` | No | — |
+| `project_id` | `string` | Yes | The Neon project ID |
+| `branch_id` | `string` | Yes | The branch ID |
 
 
 
-**Output:** `any`
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `roles` | `object[] \| null` | No | Roles belonging to the branch. Each role includes fields such as `branch_id`, `name`, `protected`, `created_at`, and `updated_at`. |
+
+<AccordionGroup>
+<Accordion title="roles full type">
+
+```text
+(
+  {
+    branch_id?: string | null,
+    name?: string | null,
+    password?: string | null,
+    protected?: boolean | null,
+    authentication_method?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
 
 
 ---
@@ -243,7 +290,7 @@ await corsair.neon.api.roles.listProjectBranchRoles({});
 
 `roles.resetProjectBranchRolePassword`
 
-Reset role password
+Reset role password. Resets the password for the specified Postgres role. Returns a new password and operations. The new password is ready to use when the last operation finishes. The old password remains valid until last operation finishes. Connections to the compute endpoint are dropped. If idle, the compute endpoint becomes active for a short period of time. For related information, see [Manage roles](https://neon.com/docs/manage/roles/).
 
 **Risk:** `write`
 
@@ -255,32 +302,143 @@ await corsair.neon.api.roles.resetProjectBranchRolePassword({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `project_id` | `string` | Yes | — |
-| `branch_id` | `string` | Yes | — |
-| `database_name` | `string` | No | — |
-| `role_name` | `string` | Yes | — |
-| `endpoint_id` | `string` | No | — |
-| `operation_id` | `string` | No | — |
-| `permission_id` | `string` | No | — |
-| `request_id` | `string` | No | — |
-| `jwks_id` | `string` | No | — |
-| `key_id` | `string` | No | — |
-| `org_id` | `string` | No | — |
-| `member_id` | `string` | No | — |
-| `oauth_provider_id` | `string` | No | — |
-| `auth_user_id` | `string` | No | — |
-| `source_org_id` | `string` | No | — |
-| `region_id` | `string` | No | — |
-| `vpc_endpoint_id` | `string` | No | — |
-| `snapshot_id` | `string` | No | — |
-| `body` | `any` | No | — |
-| `query` | `Record<string, any>` | No | — |
-| `headers` | `Record<string, string>` | No | — |
-| `baseUrl` | `string` | No | — |
+| `project_id` | `string` | Yes | The Neon project ID |
+| `branch_id` | `string` | Yes | The branch ID |
+| `role_name` | `string` | Yes | The role name |
 
 
 
-**Output:** `any`
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `role` | `object \| null` | No | Role details for the requested database role. The `password` field is included in the response when a role is created or its password is reset, and is not returned in subsequent read requests. Store it securely at that time. |
+| `operations` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="role full type">
+
+```text
+{
+  branch_id?: string | null,
+  name?: string | null,
+  password?: string | null,
+  protected?: boolean | null,
+  authentication_method?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="operations full type">
+
+```text
+(
+  {
+    id?: string | null,
+    project_id?: string | null,
+    branch_id?: string | null,
+    endpoint_id?: string | null,
+    action?: create_compute | create_timeline | start_compute | suspend_compute | apply_config | check_availability | delete_timeline | create_branch | import_data | tenant_ignore | tenant_attach | tenant_detach | tenant_detach_safekeepers | tenant_attach_safekeepers | tenant_reattach | replace_safekeeper | disable_maintenance | apply_storage_config | prepare_secondary_pageserver | switch_pageserver | detach_parent_branch | timeline_archive | timeline_unarchive | start_reserved_compute | sync_dbs_and_roles_from_compute | apply_schema_from_branch | timeline_mark_invisible | timeline_update_protected_config | prewarm_replica | promote_replica | set_storage_non_dirty | swap_binding_id | finalize_migration | mark_migration_prepared | update_catalog | epc_sync | epc_endpoint_intent | string | null,
+    status?: scheduling | running | finished | failed | error | cancelling | cancelled | skipped | string | null,
+    error?: string | null,
+    failures_count?: number | null,
+    retry_at?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    total_duration_ms?: number | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateProjectBranchRole
+
+`roles.updateProjectBranchRole`
+
+Switch role authentication. Switches an existing role between password and OIDC authentication without changing its ownership or grants. Requires project write access. Authentication switching must be enabled for the owning organization and project cell; otherwise, this endpoint returns 404. Switching to OIDC removes the password. Switching to password returns a new password, not the old one. Wait for the returned operations to complete before reconnecting. Only password-to-OIDC and OIDC-to-password transitions are supported; same-mode requests, OAuth/no-login roles, and updates to existing OIDC configuration are rejected. OIDC is available only for projects linked to an active Vercel Marketplace installation. Console derives the issuer, signing-key endpoint, and audience; callers cannot supply OIDC trust configuration.
+
+**Risk:** `write`
+
+```ts
+await corsair.neon.api.roles.updateProjectBranchRole({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | The Neon project ID |
+| `branch_id` | `string` | Yes | The branch ID |
+| `role_name` | `string` | Yes | The role name |
+| `idempotency_key` | `string` | No | Reuse this key when retrying the same authentication switch. |
+| `role` | `object` | Yes | Properties of the role to update. Omitted attributes and membership_roles remain unchanged. Attributes can only be set without neon_superuser membership; send membership_roles: [] to remove that membership in the same request. |
+
+<AccordionGroup>
+<Accordion title="role full type">
+
+```text
+{
+  type?: password | oidc
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `role` | `object \| null` | No | Role details for the requested database role. The `password` field is included in the response when a role is created or its password is reset, and is not returned in subsequent read requests. Store it securely at that time. |
+| `operations` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="role full type">
+
+```text
+{
+  branch_id?: string | null,
+  name?: string | null,
+  password?: string | null,
+  protected?: boolean | null,
+  authentication_method?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="operations full type">
+
+```text
+(
+  {
+    id?: string | null,
+    project_id?: string | null,
+    branch_id?: string | null,
+    endpoint_id?: string | null,
+    action?: create_compute | create_timeline | start_compute | suspend_compute | apply_config | check_availability | delete_timeline | create_branch | import_data | tenant_ignore | tenant_attach | tenant_detach | tenant_detach_safekeepers | tenant_attach_safekeepers | tenant_reattach | replace_safekeeper | disable_maintenance | apply_storage_config | prepare_secondary_pageserver | switch_pageserver | detach_parent_branch | timeline_archive | timeline_unarchive | start_reserved_compute | sync_dbs_and_roles_from_compute | apply_schema_from_branch | timeline_mark_invisible | timeline_update_protected_config | prewarm_replica | promote_replica | set_storage_non_dirty | swap_binding_id | finalize_migration | mark_migration_prepared | update_catalog | epc_sync | epc_endpoint_intent | string | null,
+    status?: scheduling | running | finished | failed | error | cancelling | cancelled | skipped | string | null,
+    error?: string | null,
+    failures_count?: number | null,
+    retry_at?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    total_duration_ms?: number | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
 
 
 ---

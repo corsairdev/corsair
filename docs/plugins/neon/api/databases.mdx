@@ -13,7 +13,7 @@ Part of the [Neon API reference](/plugins/neon/api), which lists every operation
 
 `databases.createProjectBranchDatabase`
 
-Create database
+Create database. Creates a database in the specified branch. A branch can have multiple databases. For related information, see [Manage databases](https://neon.com/docs/manage/databases/).
 
 **Risk:** `write`
 
@@ -25,32 +25,69 @@ await corsair.neon.api.databases.createProjectBranchDatabase({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `project_id` | `string` | Yes | — |
-| `branch_id` | `string` | Yes | — |
-| `database_name` | `string` | No | — |
-| `role_name` | `string` | No | — |
-| `endpoint_id` | `string` | No | — |
-| `operation_id` | `string` | No | — |
-| `permission_id` | `string` | No | — |
-| `request_id` | `string` | No | — |
-| `jwks_id` | `string` | No | — |
-| `key_id` | `string` | No | — |
-| `org_id` | `string` | No | — |
-| `member_id` | `string` | No | — |
-| `oauth_provider_id` | `string` | No | — |
-| `auth_user_id` | `string` | No | — |
-| `source_org_id` | `string` | No | — |
-| `region_id` | `string` | No | — |
-| `vpc_endpoint_id` | `string` | No | — |
-| `snapshot_id` | `string` | No | — |
-| `body` | `any` | No | — |
-| `query` | `Record<string, any>` | No | — |
-| `headers` | `Record<string, string>` | No | — |
-| `baseUrl` | `string` | No | — |
+| `project_id` | `string` | Yes | The Neon project ID |
+| `branch_id` | `string` | Yes | The branch ID |
+| `database` | `object` | Yes | Configuration for the new Postgres database. |
+
+<AccordionGroup>
+<Accordion title="database full type">
+
+```text
+{
+  name: string,
+  owner_name: string
+}
+```
+</Accordion>
+</AccordionGroup>
 
 
 
-**Output:** `any`
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `database` | `object \| null` | No | Database object returned by the operation. |
+| `operations` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="database full type">
+
+```text
+{
+  id?: number | null,
+  branch_id?: string | null,
+  name?: string | null,
+  owner_name?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="operations full type">
+
+```text
+(
+  {
+    id?: string | null,
+    project_id?: string | null,
+    branch_id?: string | null,
+    endpoint_id?: string | null,
+    action?: create_compute | create_timeline | start_compute | suspend_compute | apply_config | check_availability | delete_timeline | create_branch | import_data | tenant_ignore | tenant_attach | tenant_detach | tenant_detach_safekeepers | tenant_attach_safekeepers | tenant_reattach | replace_safekeeper | disable_maintenance | apply_storage_config | prepare_secondary_pageserver | switch_pageserver | detach_parent_branch | timeline_archive | timeline_unarchive | start_reserved_compute | sync_dbs_and_roles_from_compute | apply_schema_from_branch | timeline_mark_invisible | timeline_update_protected_config | prewarm_replica | promote_replica | set_storage_non_dirty | swap_binding_id | finalize_migration | mark_migration_prepared | update_catalog | epc_sync | epc_endpoint_intent | string | null,
+    status?: scheduling | running | finished | failed | error | cancelling | cancelled | skipped | string | null,
+    error?: string | null,
+    failures_count?: number | null,
+    retry_at?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    total_duration_ms?: number | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
 
 
 ---
@@ -59,7 +96,7 @@ await corsair.neon.api.databases.createProjectBranchDatabase({});
 
 `databases.deleteProjectBranchDatabase`
 
-Delete database
+Delete database. Deletes the specified database from the branch. For related information, see [Manage databases](https://neon.com/docs/manage/databases/).
 
 **Risk:** `destructive`
 
@@ -71,32 +108,47 @@ await corsair.neon.api.databases.deleteProjectBranchDatabase({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `project_id` | `string` | Yes | — |
-| `branch_id` | `string` | Yes | — |
-| `database_name` | `string` | Yes | — |
-| `role_name` | `string` | No | — |
-| `endpoint_id` | `string` | No | — |
-| `operation_id` | `string` | No | — |
-| `permission_id` | `string` | No | — |
-| `request_id` | `string` | No | — |
-| `jwks_id` | `string` | No | — |
-| `key_id` | `string` | No | — |
-| `org_id` | `string` | No | — |
-| `member_id` | `string` | No | — |
-| `oauth_provider_id` | `string` | No | — |
-| `auth_user_id` | `string` | No | — |
-| `source_org_id` | `string` | No | — |
-| `region_id` | `string` | No | — |
-| `vpc_endpoint_id` | `string` | No | — |
-| `snapshot_id` | `string` | No | — |
-| `body` | `any` | No | — |
-| `query` | `Record<string, any>` | No | — |
-| `headers` | `Record<string, string>` | No | — |
-| `baseUrl` | `string` | No | — |
+| `project_id` | `string` | Yes | The Neon project ID |
+| `branch_id` | `string` | Yes | The branch ID |
+| `database_name` | `string` | Yes | The database name |
 
 
 
-**Output:** `any`
+**Output:** `object \| Record<string, any>`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  database?: {
+    id?: number | null,
+    branch_id?: string | null,
+    name?: string | null,
+    owner_name?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | null,
+  operations?: (
+    {
+      id?: string | null,
+      project_id?: string | null,
+      branch_id?: string | null,
+      endpoint_id?: string | null,
+      action?: create_compute | create_timeline | start_compute | suspend_compute | apply_config | check_availability | delete_timeline | create_branch | import_data | tenant_ignore | tenant_attach | tenant_detach | tenant_detach_safekeepers | tenant_attach_safekeepers | tenant_reattach | replace_safekeeper | disable_maintenance | apply_storage_config | prepare_secondary_pageserver | switch_pageserver | detach_parent_branch | timeline_archive | timeline_unarchive | start_reserved_compute | sync_dbs_and_roles_from_compute | apply_schema_from_branch | timeline_mark_invisible | timeline_update_protected_config | prewarm_replica | promote_replica | set_storage_non_dirty | swap_binding_id | finalize_migration | mark_migration_prepared | update_catalog | epc_sync | epc_endpoint_intent | string | null,
+      status?: scheduling | running | finished | failed | error | cancelling | cancelled | skipped | string | null,
+      error?: string | null,
+      failures_count?: number | null,
+      retry_at?: string | null,
+      created_at?: string | null,
+      updated_at?: string | null,
+      total_duration_ms?: number | null
+    } | null
+  )[] | null
+} | Record<string, any>
+```
+</Accordion>
+</AccordionGroup>
 
 
 ---
@@ -105,7 +157,7 @@ await corsair.neon.api.databases.deleteProjectBranchDatabase({});
 
 `databases.getProjectBranchDatabase`
 
-Retrieve database details
+Retrieve database details. Retrieves information about the specified database. For related information, see [Manage databases](https://neon.com/docs/manage/databases/).
 
 **Risk:** `read`
 
@@ -117,32 +169,34 @@ await corsair.neon.api.databases.getProjectBranchDatabase({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `project_id` | `string` | Yes | — |
-| `branch_id` | `string` | Yes | — |
-| `database_name` | `string` | Yes | — |
-| `role_name` | `string` | No | — |
-| `endpoint_id` | `string` | No | — |
-| `operation_id` | `string` | No | — |
-| `permission_id` | `string` | No | — |
-| `request_id` | `string` | No | — |
-| `jwks_id` | `string` | No | — |
-| `key_id` | `string` | No | — |
-| `org_id` | `string` | No | — |
-| `member_id` | `string` | No | — |
-| `oauth_provider_id` | `string` | No | — |
-| `auth_user_id` | `string` | No | — |
-| `source_org_id` | `string` | No | — |
-| `region_id` | `string` | No | — |
-| `vpc_endpoint_id` | `string` | No | — |
-| `snapshot_id` | `string` | No | — |
-| `body` | `any` | No | — |
-| `query` | `Record<string, any>` | No | — |
-| `headers` | `Record<string, string>` | No | — |
-| `baseUrl` | `string` | No | — |
+| `project_id` | `string` | Yes | The Neon project ID |
+| `branch_id` | `string` | Yes | The branch ID |
+| `database_name` | `string` | Yes | The database name |
 
 
 
-**Output:** `any`
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `database` | `object \| null` | No | Database object returned by the operation. |
+
+<AccordionGroup>
+<Accordion title="database full type">
+
+```text
+{
+  id?: number | null,
+  branch_id?: string | null,
+  name?: string | null,
+  owner_name?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
 
 
 ---
@@ -151,7 +205,7 @@ await corsair.neon.api.databases.getProjectBranchDatabase({});
 
 `databases.listProjectBranchDatabases`
 
-List databases
+List databases. Retrieves a list of databases for the specified branch. A branch can have multiple databases. For related information, see [Manage databases](https://neon.com/docs/manage/databases/).
 
 **Risk:** `read`
 
@@ -163,32 +217,35 @@ await corsair.neon.api.databases.listProjectBranchDatabases({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `project_id` | `string` | Yes | — |
-| `branch_id` | `string` | Yes | — |
-| `database_name` | `string` | No | — |
-| `role_name` | `string` | No | — |
-| `endpoint_id` | `string` | No | — |
-| `operation_id` | `string` | No | — |
-| `permission_id` | `string` | No | — |
-| `request_id` | `string` | No | — |
-| `jwks_id` | `string` | No | — |
-| `key_id` | `string` | No | — |
-| `org_id` | `string` | No | — |
-| `member_id` | `string` | No | — |
-| `oauth_provider_id` | `string` | No | — |
-| `auth_user_id` | `string` | No | — |
-| `source_org_id` | `string` | No | — |
-| `region_id` | `string` | No | — |
-| `vpc_endpoint_id` | `string` | No | — |
-| `snapshot_id` | `string` | No | — |
-| `body` | `any` | No | — |
-| `query` | `Record<string, any>` | No | — |
-| `headers` | `Record<string, string>` | No | — |
-| `baseUrl` | `string` | No | — |
+| `project_id` | `string` | Yes | The Neon project ID |
+| `branch_id` | `string` | Yes | The branch ID |
 
 
 
-**Output:** `any`
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `databases` | `object[] \| null` | No | Databases on the branch. Each includes `id`, `name`, `owner_name`, and `created_at`. |
+
+<AccordionGroup>
+<Accordion title="databases full type">
+
+```text
+(
+  {
+    id?: number | null,
+    branch_id?: string | null,
+    name?: string | null,
+    owner_name?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
 
 
 ---
@@ -197,7 +254,7 @@ await corsair.neon.api.databases.listProjectBranchDatabases({});
 
 `databases.updateProjectBranchDatabase`
 
-Update database
+Update database. Updates the specified database in the branch. For related information, see [Manage databases](https://neon.com/docs/manage/databases/).
 
 **Risk:** `write`
 
@@ -209,32 +266,70 @@ await corsair.neon.api.databases.updateProjectBranchDatabase({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `project_id` | `string` | Yes | — |
-| `branch_id` | `string` | Yes | — |
-| `database_name` | `string` | Yes | — |
-| `role_name` | `string` | No | — |
-| `endpoint_id` | `string` | No | — |
-| `operation_id` | `string` | No | — |
-| `permission_id` | `string` | No | — |
-| `request_id` | `string` | No | — |
-| `jwks_id` | `string` | No | — |
-| `key_id` | `string` | No | — |
-| `org_id` | `string` | No | — |
-| `member_id` | `string` | No | — |
-| `oauth_provider_id` | `string` | No | — |
-| `auth_user_id` | `string` | No | — |
-| `source_org_id` | `string` | No | — |
-| `region_id` | `string` | No | — |
-| `vpc_endpoint_id` | `string` | No | — |
-| `snapshot_id` | `string` | No | — |
-| `body` | `any` | No | — |
-| `query` | `Record<string, any>` | No | — |
-| `headers` | `Record<string, string>` | No | — |
-| `baseUrl` | `string` | No | — |
+| `project_id` | `string` | Yes | The Neon project ID |
+| `branch_id` | `string` | Yes | The branch ID |
+| `database_name` | `string` | Yes | The database name |
+| `database` | `object` | Yes | Properties to update on the database. |
+
+<AccordionGroup>
+<Accordion title="database full type">
+
+```text
+{
+  name?: string,
+  owner_name?: string
+}
+```
+</Accordion>
+</AccordionGroup>
 
 
 
-**Output:** `any`
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `database` | `object \| null` | No | Database object returned by the operation. |
+| `operations` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="database full type">
+
+```text
+{
+  id?: number | null,
+  branch_id?: string | null,
+  name?: string | null,
+  owner_name?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="operations full type">
+
+```text
+(
+  {
+    id?: string | null,
+    project_id?: string | null,
+    branch_id?: string | null,
+    endpoint_id?: string | null,
+    action?: create_compute | create_timeline | start_compute | suspend_compute | apply_config | check_availability | delete_timeline | create_branch | import_data | tenant_ignore | tenant_attach | tenant_detach | tenant_detach_safekeepers | tenant_attach_safekeepers | tenant_reattach | replace_safekeeper | disable_maintenance | apply_storage_config | prepare_secondary_pageserver | switch_pageserver | detach_parent_branch | timeline_archive | timeline_unarchive | start_reserved_compute | sync_dbs_and_roles_from_compute | apply_schema_from_branch | timeline_mark_invisible | timeline_update_protected_config | prewarm_replica | promote_replica | set_storage_non_dirty | swap_binding_id | finalize_migration | mark_migration_prepared | update_catalog | epc_sync | epc_endpoint_intent | string | null,
+    status?: scheduling | running | finished | failed | error | cancelling | cancelled | skipped | string | null,
+    error?: string | null,
+    failures_count?: number | null,
+    retry_at?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    total_duration_ms?: number | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
 
 
 ---

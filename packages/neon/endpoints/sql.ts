@@ -1,0 +1,756 @@
+import type { CorsairEndpoint } from 'corsair/core';
+import { logEventFromContext } from 'corsair/core';
+import type { OpenAPIConfig } from 'corsair/http';
+import { ApiError, request } from 'corsair/http';
+import { z } from 'zod';
+import { makeNeonRequest, NeonAPIError } from '../client';
+import type { NeonContext } from '../index';
+import { encodeNeonPathValue } from './operations';
+
+/**
+ * SQL on a Neon branch with nothing but the API key: the plugin asks Neon's
+ * API for the branch's connection string, then sends the statement to Neon's
+ * SQL-over-HTTP endpoint (the one @neondatabase/serverless uses). The
+ * connection string carries the role's password: it is only ever a request
+ * header here, never logged or returned.
+ */
+
+const target = {
+	project_id: z.string().min(1).describe('The Neon project ID.'),
+	branch_id: z
+		.string()
+		.min(1)
+		.optional()
+		.describe("The branch ID. Defaults to the project's default branch."),
+	database_name: z
+		.string()
+		.min(1)
+		.optional()
+		.describe(
+			'The database. Defaults to the branch\'s only database, or "neondb" when it has several.',
+		),
+	role_name: z
+		.string()
+		.min(1)
+		.optional()
+		.describe(
+			"The Postgres role to connect as. Defaults to the database's owner.",
+		),
+};
+
+const params = z
+	.array(z.unknown())
+	.max(1000)
+	.optional()
+	.describe('Values for $1, $2, … in the statement, in order.');
+
+const maxRows = z
+	.int()
+	.min(1)
+	.max(10_000)
+	.optional()
+	.describe(
+		'Most rows to return (default 1000). rowCount is still the full count.',
+	);
+
+const isolationLevel = z
+	.enum(['ReadUncommitted', 'ReadCommitted', 'RepeatableRead', 'Serializable'])
+	.optional()
+	.describe("The transaction's isolation level (default ReadCommitted).");
+
+const FieldSchema = z.looseObject({
+	name: z.string(),
+	dataTypeID: z.number().optional(),
+});
+
+const ResultSchema = z.object({
+	command: z.string().describe('SELECT, INSERT, UPDATE, CREATE …'),
+	rowCount: z.number().nullable().describe('Rows returned or changed.'),
+	rows: z.array(z.record(z.string(), z.unknown())),
+	fields: z.array(FieldSchema).describe('Column names and Postgres type ids.'),
+	truncated: z
+		.boolean()
+		.optional()
+		.describe('true when rows were cut to max_rows.'),
+});
+
+const TargetOutput = z.object({
+	branch_id: z.string(),
+	database_name: z.string(),
+	role_name: z.string(),
+});
+
+export const SqlQueryInputSchema = z.strictObject({
+	...target,
+	sql: z.string().min(1).describe('One SQL statement.'),
+	params,
+	max_rows: maxRows,
+});
+export const SqlRunInputSchema = SqlQueryInputSchema;
+export const SqlQueryOutputSchema = ResultSchema.extend(TargetOutput.shape);
+
+export const SqlTransactionInputSchema = z.strictObject({
+	...target,
+	statements: z
+		.array(
+			z.union([
+				z.string().min(1),
+				z.strictObject({ sql: z.string().min(1), params }),
+			]),
+		)
+		.min(1)
+		.max(100)
+		.describe(
+			'Statements run in order in one transaction: a SQL string, or { sql, params }. If one fails, none is applied.',
+		),
+	isolation_level: isolationLevel,
+	read_only: z
+		.boolean()
+		.optional()
+		.describe('Run as a read-only transaction: Postgres refuses any write.'),
+	max_rows: maxRows,
+});
+export const SqlTransactionOutputSchema = TargetOutput.extend({
+	results: z.array(ResultSchema),
+});
+
+export const SqlListTablesInputSchema = z.strictObject({
+	...target,
+	schema: z
+		.string()
+		.min(1)
+		.optional()
+		.describe(
+			'Only this schema. Default: every schema except the system ones.',
+		),
+});
+export const SqlListTablesOutputSchema = TargetOutput.extend({
+	tables: z.array(
+		z.object({
+			schema: z.string(),
+			name: z.string(),
+			type: z
+				.string()
+				.describe(
+					'table, view, materialized view, foreign table or partitioned table',
+				),
+			estimated_rows: z.number().nullable(),
+			total_bytes: z.number().nullable(),
+		}),
+	),
+});
+
+export const SqlDescribeTableInputSchema = z.strictObject({
+	...target,
+	table: z.string().min(1).describe('The table or view name.'),
+	schema: z.string().min(1).optional().describe('Its schema (default public).'),
+});
+export const SqlDescribeTableOutputSchema = TargetOutput.extend({
+	schema: z.string(),
+	table: z.string(),
+	columns: z.array(
+		z.object({
+			name: z.string(),
+			type: z.string(),
+			nullable: z.boolean(),
+			default: z.string().nullable(),
+		}),
+	),
+	constraints: z.array(
+		z.object({ name: z.string(), type: z.string(), definition: z.string() }),
+	),
+	indexes: z.array(z.object({ name: z.string(), definition: z.string() })),
+});
+
+export const SqlExplainInputSchema = z.strictObject({
+	...target,
+	sql: z.string().min(1).describe('The statement to explain.'),
+	params,
+	analyze: z
+		.boolean()
+		.optional()
+		.describe(
+			'Run the statement to get real timings (EXPLAIN ANALYZE). It runs in a read-only transaction, so only reads can be analyzed.',
+		),
+});
+export const SqlExplainOutputSchema = TargetOutput.extend({
+	plan: z.unknown().describe("Postgres's plan as JSON (EXPLAIN FORMAT JSON)."),
+});
+
+export const SqlListSlowQueriesInputSchema = z.strictObject({
+	...target,
+	limit: z
+		.int()
+		.min(1)
+		.max(100)
+		.optional()
+		.describe('How many queries (default 10).'),
+	min_mean_ms: z
+		.number()
+		.min(0)
+		.optional()
+		.describe('Only queries whose mean time is at least this (default 0).'),
+});
+export const SqlListSlowQueriesOutputSchema = TargetOutput.extend({
+	queries: z.array(z.record(z.string(), z.unknown())),
+});
+
+type Target = {
+	project_id: string;
+	branch_id?: string;
+	database_name?: string;
+	role_name?: string;
+};
+type ResolvedTarget = {
+	branch_id: string;
+	database_name: string;
+	role_name: string;
+	uri: string;
+};
+type SqlResult = z.infer<typeof ResultSchema>;
+
+type Statement = { query: string; params: unknown[] };
+
+const CACHE_MS = 5 * 60 * 1000;
+const connectionCache = new Map<
+	string,
+	{ at: number; value: ResolvedTarget }
+>();
+
+/** Cache key without the API key itself: a hash of it plus the ids asked for. */
+async function cacheKey(apiKey: string, input: Target): Promise<string> {
+	const digest = await crypto.subtle.digest(
+		'SHA-256',
+		new TextEncoder().encode(apiKey),
+	);
+	const hash = Array.from(new Uint8Array(digest), (b) =>
+		b.toString(16).padStart(2, '0'),
+	).join('');
+	return [
+		hash,
+		input.project_id,
+		input.branch_id ?? '',
+		input.database_name ?? '',
+		input.role_name ?? '',
+	].join('|');
+}
+
+function path(...parts: [name: string, value: string][]) {
+	return parts.map(([name, value]) => encodeNeonPathValue(name, value));
+}
+
+async function resolveTarget(
+	ctx: NeonContext,
+	input: Target,
+): Promise<ResolvedTarget> {
+	const [project] = path(['project_id', input.project_id]);
+	let branchId = input.branch_id;
+	if (!branchId) {
+		const { branches } = await makeNeonRequest<{
+			branches: { id: string; default?: boolean }[];
+		}>(`/projects/${project}/branches`, ctx.key);
+		branchId = branches.find((branch) => branch.default)?.id;
+		if (!branchId)
+			throw new Error(
+				'This Neon project has no default branch: pass branch_id.',
+			);
+	}
+	const [branch] = path(['branch_id', branchId]);
+	let database = input.database_name;
+	let role = input.role_name;
+	if (!database || !role) {
+		const { databases } = await makeNeonRequest<{
+			databases: { name: string; owner_name: string }[];
+		}>(`/projects/${project}/branches/${branch}/databases`, ctx.key);
+		const chosen = database
+			? databases.find((candidate) => candidate.name === database)
+			: databases.length === 1
+				? databases[0]
+				: databases.find((candidate) => candidate.name === 'neondb');
+		if (!chosen) {
+			const names = databases.map((candidate) => candidate.name).join(', ');
+			throw new Error(
+				database
+					? `No database "${database}" on branch ${branchId} (it has: ${names || 'none'}).`
+					: `Branch ${branchId} has several databases (${names}): pass database_name.`,
+			);
+		}
+		database = chosen.name;
+		role = role ?? chosen.owner_name;
+	}
+	const { uri } = await makeNeonRequest<{ uri: string }>(
+		`/projects/${project}/connection_uri`,
+		ctx.key,
+		{
+			query: {
+				branch_id: branchId,
+				database_name: database,
+				role_name: role,
+				pooled: false,
+			},
+		},
+	);
+	return { branch_id: branchId, database_name: database, role_name: role, uri };
+}
+
+async function connection(
+	ctx: NeonContext,
+	input: Target,
+	fresh = false,
+): Promise<ResolvedTarget> {
+	const key = await cacheKey(ctx.key, input);
+	const cached = connectionCache.get(key);
+	if (!fresh && cached && Date.now() - cached.at < CACHE_MS)
+		return cached.value;
+	const value = await resolveTarget(ctx, input);
+	connectionCache.set(key, { at: Date.now(), value });
+	return value;
+}
+
+/** Neon's SQL-over-HTTP host for a connection string's host: ep-x.region… -> api.region… */
+export function sqlEndpoint(uri: string): string {
+	const host = new URL(uri).hostname;
+	return `https://${host.replace(/^[^.]+\./, 'api.')}`;
+}
+
+type BatchOptions = {
+	isolation_level?: string;
+	read_only?: boolean;
+};
+
+async function postSql(
+	uri: string,
+	body: unknown,
+	batch?: BatchOptions,
+): Promise<unknown> {
+	const config: OpenAPIConfig = {
+		BASE: sqlEndpoint(uri),
+		VERSION: '1',
+		WITH_CREDENTIALS: false,
+		CREDENTIALS: 'omit',
+		HEADERS: {
+			Accept: 'application/json',
+			'Neon-Connection-String': uri,
+			...(batch?.isolation_level
+				? { 'Neon-Batch-Isolation-Level': batch.isolation_level }
+				: {}),
+			...(batch?.read_only !== undefined
+				? { 'Neon-Batch-Read-Only': String(batch.read_only) }
+				: {}),
+		},
+	};
+	try {
+		return await request<unknown>(config, {
+			method: 'POST',
+			url: '/sql',
+			body,
+			mediaType: 'application/json',
+		});
+	} catch (error) {
+		if (error instanceof ApiError) {
+			// Postgres's message (syntax error, missing table …) is the useful part.
+			const detail = (error.body as { message?: unknown } | undefined)?.message;
+			throw new NeonAPIError(
+				typeof detail === 'string'
+					? `Neon SQL error: ${detail}`
+					: error.message,
+				error.status,
+				(error.body as { code?: string } | undefined)?.code,
+			);
+		}
+		throw error;
+	}
+}
+
+/** A stale password (the role's was reset) answers 28P01; resolve once more. */
+function isStaleConnection(error: unknown): boolean {
+	return (
+		error instanceof NeonAPIError &&
+		(error.code === '28P01' ||
+			/password authentication failed/i.test(error.message))
+	);
+}
+
+async function withConnection<T>(
+	ctx: NeonContext,
+	input: Target,
+	run: (uri: string) => Promise<T>,
+): Promise<{ target: ResolvedTarget; result: T }> {
+	let target = await connection(ctx, input);
+	try {
+		return { target, result: await run(target.uri) };
+	} catch (error) {
+		if (!isStaleConnection(error)) throw error;
+		target = await connection(ctx, input, true);
+		return { target, result: await run(target.uri) };
+	}
+}
+
+function shapeResult(raw: unknown, maxRows = 1000): SqlResult {
+	const value = raw as Partial<SqlResult>;
+	const rows = Array.isArray(value.rows) ? value.rows : [];
+	return {
+		command: value.command ?? '',
+		rowCount: value.rowCount ?? null,
+		rows: rows.slice(0, maxRows),
+		fields: (value.fields ?? []).map((field) => ({
+			name: field.name,
+			dataTypeID: field.dataTypeID,
+		})),
+		...(rows.length > maxRows ? { truncated: true } : {}),
+	};
+}
+
+async function runBatch(
+	uri: string,
+	statements: Statement[],
+	options: BatchOptions,
+): Promise<unknown[]> {
+	const raw = (await postSql(uri, { queries: statements }, options)) as {
+		results?: unknown[];
+	};
+	return raw.results ?? [];
+}
+
+function targetOutput(target: ResolvedTarget) {
+	return {
+		branch_id: target.branch_id,
+		database_name: target.database_name,
+		role_name: target.role_name,
+	};
+}
+
+async function log(ctx: NeonContext, name: string, input: Target) {
+	try {
+		// ids only: the statement can hold personal data
+		await logEventFromContext(
+			ctx,
+			`neon.sql.${name}`,
+			{
+				project_id: input.project_id,
+				branch_id: input.branch_id,
+				database_name: input.database_name,
+			},
+			'completed',
+		);
+	} catch (error) {
+		console.warn(`[neon] failed to log sql.${name}:`, error);
+	}
+}
+
+type Endpoint<I extends z.ZodType, O extends z.ZodType> = CorsairEndpoint<
+	NeonContext,
+	z.infer<I>,
+	z.infer<O>
+>;
+
+function parse<I extends z.ZodType>(schema: I, name: string, input: unknown) {
+	const result = schema.safeParse(input ?? {});
+	if (!result.success) {
+		const issues = result.error.issues
+			.slice(0, 5)
+			.map((issue) => `${issue.path.join('.') || 'input'}: ${issue.message}`)
+			.join('; ');
+		throw new Error(`Invalid Neon request for sql.${name}: ${issues}`);
+	}
+	return result.data as z.infer<I>;
+}
+
+/** One statement in a read-only transaction: Postgres refuses any write. */
+export const query: Endpoint<
+	typeof SqlQueryInputSchema,
+	typeof SqlQueryOutputSchema
+> = async (ctx, rawInput) => {
+	const input = parse(SqlQueryInputSchema, 'query', rawInput);
+	const { target, result } = await withConnection(ctx, input, (uri) =>
+		runBatch(uri, [{ query: input.sql, params: input.params ?? [] }], {
+			read_only: true,
+		}),
+	);
+	await log(ctx, 'query', input);
+	return { ...shapeResult(result[0], input.max_rows), ...targetOutput(target) };
+};
+
+/** One statement that may change data or schema. */
+export const run: Endpoint<
+	typeof SqlRunInputSchema,
+	typeof SqlQueryOutputSchema
+> = async (ctx, rawInput) => {
+	const input = parse(SqlRunInputSchema, 'run', rawInput);
+	const { target, result } = await withConnection(ctx, input, (uri) =>
+		postSql(uri, { query: input.sql, params: input.params ?? [] }),
+	);
+	await log(ctx, 'run', input);
+	return { ...shapeResult(result, input.max_rows), ...targetOutput(target) };
+};
+
+export const transaction: Endpoint<
+	typeof SqlTransactionInputSchema,
+	typeof SqlTransactionOutputSchema
+> = async (ctx, rawInput) => {
+	const input = parse(SqlTransactionInputSchema, 'transaction', rawInput);
+	const statements = input.statements.map((statement) =>
+		typeof statement === 'string'
+			? { query: statement, params: [] }
+			: { query: statement.sql, params: statement.params ?? [] },
+	);
+	const { target, result } = await withConnection(ctx, input, (uri) =>
+		runBatch(uri, statements, {
+			isolation_level: input.isolation_level,
+			read_only: input.read_only,
+		}),
+	);
+	await log(ctx, 'transaction', input);
+	return {
+		results: result.map((item) => shapeResult(item, input.max_rows)),
+		...targetOutput(target),
+	};
+};
+
+export const listTables: Endpoint<
+	typeof SqlListTablesInputSchema,
+	typeof SqlListTablesOutputSchema
+> = async (ctx, rawInput) => {
+	const input = parse(SqlListTablesInputSchema, 'listTables', rawInput);
+	const sql = `select n.nspname as schema, c.relname as name,
+  case c.relkind when 'r' then 'table' when 'v' then 'view' when 'm' then 'materialized view'
+    when 'f' then 'foreign table' when 'p' then 'partitioned table' end as type,
+  case when c.reltuples < 0 then null else c.reltuples::bigint end as estimated_rows,
+  case when c.relkind in ('r','m','p') then pg_total_relation_size(c.oid) end as total_bytes
+from pg_class c join pg_namespace n on n.oid = c.relnamespace
+where c.relkind in ('r','v','m','f','p')
+  and ($1::text is null or n.nspname = $1::text)
+  and ($1::text is not null or (n.nspname not in ('pg_catalog', 'information_schema') and n.nspname not like 'pg_temp%' and n.nspname not like 'pg_toast%'))
+order by 1, 2`;
+	const { target, result } = await withConnection(ctx, input, (uri) =>
+		runBatch(uri, [{ query: sql, params: [input.schema ?? null] }], {
+			read_only: true,
+		}),
+	);
+	await log(ctx, 'listTables', input);
+	const rows = shapeResult(result[0], 10_000).rows;
+	return {
+		tables: rows.map((row) => ({
+			schema: String(row.schema),
+			name: String(row.name),
+			type: String(row.type),
+			estimated_rows:
+				row.estimated_rows == null ? null : Number(row.estimated_rows),
+			total_bytes: row.total_bytes == null ? null : Number(row.total_bytes),
+		})),
+		...targetOutput(target),
+	};
+};
+
+export const describeTable: Endpoint<
+	typeof SqlDescribeTableInputSchema,
+	typeof SqlDescribeTableOutputSchema
+> = async (ctx, rawInput) => {
+	const input = parse(SqlDescribeTableInputSchema, 'describeTable', rawInput);
+	const schema = input.schema ?? 'public';
+	const args = [schema, input.table];
+	const statements: Statement[] = [
+		{
+			query: `select a.attname as name, format_type(a.atttypid, a.atttypmod) as type,
+  not a.attnotnull as nullable, pg_get_expr(d.adbin, d.adrelid) as default
+from pg_attribute a
+join pg_class c on c.oid = a.attrelid join pg_namespace n on n.oid = c.relnamespace
+left join pg_attrdef d on d.adrelid = a.attrelid and d.adnum = a.attnum
+where n.nspname = $1 and c.relname = $2 and a.attnum > 0 and not a.attisdropped
+order by a.attnum`,
+			params: args,
+		},
+		{
+			query: `select con.conname as name,
+  case con.contype when 'p' then 'primary key' when 'f' then 'foreign key' when 'u' then 'unique'
+    when 'c' then 'check' when 'x' then 'exclusion' else con.contype::text end as type,
+  pg_get_constraintdef(con.oid) as definition
+from pg_constraint con join pg_class c on c.oid = con.conrelid join pg_namespace n on n.oid = c.relnamespace
+where n.nspname = $1 and c.relname = $2 order by 1`,
+			params: args,
+		},
+		{
+			query: `select indexname as name, indexdef as definition from pg_indexes
+where schemaname = $1 and tablename = $2 order by 1`,
+			params: args,
+		},
+	];
+	const { target, result } = await withConnection(ctx, input, (uri) =>
+		runBatch(uri, statements, { read_only: true }),
+	);
+	await log(ctx, 'describeTable', input);
+	const [columns, constraints, indexes] = result.map(
+		(item) => shapeResult(item, 10_000).rows,
+	);
+	if (!columns?.length) {
+		throw new Error(
+			`No table "${schema}.${input.table}" in ${target.database_name}.`,
+		);
+	}
+	return {
+		schema,
+		table: input.table,
+		columns: columns.map((row) => ({
+			name: String(row.name),
+			type: String(row.type),
+			nullable: Boolean(row.nullable),
+			default: row.default == null ? null : String(row.default),
+		})),
+		constraints: (constraints ?? []).map((row) => ({
+			name: String(row.name),
+			type: String(row.type),
+			definition: String(row.definition),
+		})),
+		indexes: (indexes ?? []).map((row) => ({
+			name: String(row.name),
+			definition: String(row.definition),
+		})),
+		...targetOutput(target),
+	};
+};
+
+export const explain: Endpoint<
+	typeof SqlExplainInputSchema,
+	typeof SqlExplainOutputSchema
+> = async (ctx, rawInput) => {
+	const input = parse(SqlExplainInputSchema, 'explain', rawInput);
+	const options = input.analyze
+		? 'ANALYZE, BUFFERS, FORMAT JSON'
+		: 'FORMAT JSON';
+	const { target, result } = await withConnection(ctx, input, (uri) =>
+		runBatch(
+			uri,
+			[
+				{
+					query: `EXPLAIN (${options}) ${input.sql}`,
+					params: input.params ?? [],
+				},
+			],
+			{ read_only: true },
+		),
+	);
+	await log(ctx, 'explain', input);
+	const row = shapeResult(result[0]).rows[0] ?? {};
+	return {
+		plan: row['QUERY PLAN'] ?? Object.values(row)[0] ?? null,
+		...targetOutput(target),
+	};
+};
+
+export const listSlowQueries: Endpoint<
+	typeof SqlListSlowQueriesInputSchema,
+	typeof SqlListSlowQueriesOutputSchema
+> = async (ctx, rawInput) => {
+	const input = parse(
+		SqlListSlowQueriesInputSchema,
+		'listSlowQueries',
+		rawInput,
+	);
+	const { target, result } = await withConnection(ctx, input, async (uri) => {
+		const [installed] = await runBatch(
+			uri,
+			[
+				{
+					query:
+						"select 1 from pg_extension where extname = 'pg_stat_statements'",
+					params: [],
+				},
+			],
+			{ read_only: true },
+		);
+		if (!shapeResult(installed).rows.length) {
+			throw new Error(
+				'pg_stat_statements is not installed in this database. Install it with sql.run: CREATE EXTENSION pg_stat_statements',
+			);
+		}
+		return runBatch(
+			uri,
+			[
+				{
+					query: `select query, calls, round(mean_exec_time::numeric, 2) as mean_ms,
+  round(total_exec_time::numeric, 2) as total_ms, rows
+from pg_stat_statements
+where mean_exec_time >= $1 and query not ilike '%pg_stat_statements%'
+order by mean_exec_time desc limit $2`,
+					params: [input.min_mean_ms ?? 0, input.limit ?? 10],
+				},
+			],
+			{ read_only: true },
+		);
+	});
+	await log(ctx, 'listSlowQueries', input);
+	return { queries: shapeResult(result[0]).rows, ...targetOutput(target) };
+};
+
+export const sqlEndpoints = {
+	query,
+	run,
+	transaction,
+	listTables,
+	describeTable,
+	explain,
+	listSlowQueries,
+} as const;
+
+export const sqlEndpointSchemas = {
+	'sql.query': { input: SqlQueryInputSchema, output: SqlQueryOutputSchema },
+	'sql.run': { input: SqlRunInputSchema, output: SqlQueryOutputSchema },
+	'sql.transaction': {
+		input: SqlTransactionInputSchema,
+		output: SqlTransactionOutputSchema,
+	},
+	'sql.listTables': {
+		input: SqlListTablesInputSchema,
+		output: SqlListTablesOutputSchema,
+	},
+	'sql.describeTable': {
+		input: SqlDescribeTableInputSchema,
+		output: SqlDescribeTableOutputSchema,
+	},
+	'sql.explain': {
+		input: SqlExplainInputSchema,
+		output: SqlExplainOutputSchema,
+	},
+	'sql.listSlowQueries': {
+		input: SqlListSlowQueriesInputSchema,
+		output: SqlListSlowQueriesOutputSchema,
+	},
+} as const;
+
+export const sqlEndpointMeta = {
+	'sql.query': {
+		riskLevel: 'read',
+		description:
+			'Run one SQL statement on a Neon branch in a read-only transaction and return its rows. Postgres refuses writes here; use sql.run to change data. Connects with the API key: no connection string needed.',
+	},
+	'sql.run': {
+		riskLevel: 'write',
+		description:
+			'Run one SQL statement on a Neon branch that may change data or schema (INSERT, UPDATE, DELETE, CREATE, ALTER, DROP …). It commits at once. For several statements that must all apply or none, use sql.transaction. To try a change safely, create a branch first and run it there.',
+	},
+	'sql.transaction': {
+		riskLevel: 'write',
+		description:
+			'Run several SQL statements on a Neon branch in one transaction: all apply or none does. Set read_only to refuse writes, isolation_level for stricter isolation.',
+	},
+	'sql.listTables': {
+		riskLevel: 'read',
+		description:
+			'List the tables, views and materialized views in a Neon database with their schema, estimated row count and size.',
+	},
+	'sql.describeTable': {
+		riskLevel: 'read',
+		description:
+			'Describe a table in a Neon database: its columns (type, nullability, default), constraints (primary and foreign keys, unique, check) and indexes.',
+	},
+	'sql.explain': {
+		riskLevel: 'read',
+		description:
+			"Show Postgres's query plan for a statement as JSON. With analyze, the statement runs (read-only) to report real timings and buffer use.",
+	},
+	'sql.listSlowQueries': {
+		riskLevel: 'read',
+		description:
+			'List the slowest queries by mean execution time from pg_stat_statements, with call counts and total time. Needs the pg_stat_statements extension in the database.',
+	},
+} as const;

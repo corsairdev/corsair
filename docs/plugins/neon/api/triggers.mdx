@@ -1,0 +1,342 @@
+---
+title: "Neon API: Triggers"
+sidebarTitle: "Triggers"
+description: "Neon API reference for Triggers: 5 `neon.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Neon API reference](/plugins/neon/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createProjectBranchTrigger
+
+`triggers.createProjectBranchTrigger`
+
+Create a trigger. Creates a trigger for a Function visible on the branch. The required `type` discriminator selects the trigger-specific configuration. The supported types are `schedule` and `storage_object_created`. A schedule trigger uses a numeric five-field cron expression interpreted in UTC. A storage-object-created trigger fires only after a successful upload to one exact bucket and may narrow matches to an object-key prefix. The name must be unique among triggers visible on the branch, including inherited triggers. **Note**: This endpoint is currently in Beta.
+
+**Risk:** `write`
+
+```ts
+await corsair.neon.api.triggers.createProjectBranchTrigger({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | The Neon project ID |
+| `branch_id` | `string` | Yes | The Neon branch ID |
+| `type` | `schedule \| storage_object_created` | Yes | — |
+| `function_slug` | `string` | Yes | The branch-local Function slug to invoke. |
+| `name` | `string` | Yes | Human-readable name, unique among triggers visible on the branch. |
+| `function_path` | `string` | No | Path passed to the target Function. Defaults to `/`. |
+| `schedule` | `object` | No | A numeric five-field cron schedule interpreted in UTC. |
+| `enabled` | `boolean \| boolean` | No | — |
+| `storage_object_created` | `object` | No | Matches successful uploads to one exact bucket and, when configured, an object-key prefix. The Function receives a JSON request body with `type` set to `storage_object_created` and a `data` object containing exactly `bucket_name` and `object_key`. |
+
+<AccordionGroup>
+<Accordion title="schedule full type">
+
+```text
+{
+  cron: string
+}
+```
+</Accordion>
+
+<Accordion title="storage_object_created full type">
+
+```text
+{
+  bucket_name: string,
+  prefix?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `trigger` | `object \| null` | No | A branch-effective trigger discriminated by `type`. The supported trigger types are `schedule` and `storage_object_created`. |
+
+<AccordionGroup>
+<Accordion title="trigger full type">
+
+```text
+{
+  type?: schedule | string | null,
+  trigger_id?: string | null,
+  function_slug?: string | null,
+  name?: string | null,
+  function_path?: string | null,
+  schedule?: any | null,
+  enabled?: boolean | null,
+  version?: number | null,
+  next_run_at?: string | null | null,
+  inherited?: boolean | null
+} | {
+  type?: storage_object_created | string | null,
+  trigger_id?: string | null,
+  function_slug?: string | null,
+  name?: string | null,
+  function_path?: string | null,
+  storage_object_created?: any | null,
+  enabled?: boolean | null,
+  version?: number | null,
+  inherited?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteProjectBranchTrigger
+
+`triggers.deleteProjectBranchTrigger`
+
+Delete a trigger. Deletes a branch-local trigger or writes a branch-local tombstone for an inherited trigger so it does not reappear. Deletion stops future scheduling or storage-event matching but does not cancel invocations already committed for delivery. The supported trigger types are `schedule` and `storage_object_created`. **Note**: This endpoint is currently in Beta.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.neon.api.triggers.deleteProjectBranchTrigger({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | The Neon project ID |
+| `branch_id` | `string` | Yes | The Neon branch ID |
+| `trigger_id` | `string` | Yes | The opaque, project-wide trigger ID |
+
+
+
+**Output:** `Record<string, any>`
+
+
+---
+
+## getProjectBranchTrigger
+
+`triggers.getProjectBranchTrigger`
+
+Get a trigger. Returns the trigger visible on the branch. The supported trigger types are `schedule` and `storage_object_created`. **Note**: This endpoint is currently in Beta.
+
+**Risk:** `read`
+
+```ts
+await corsair.neon.api.triggers.getProjectBranchTrigger({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | The Neon project ID |
+| `branch_id` | `string` | Yes | The Neon branch ID |
+| `trigger_id` | `string` | Yes | The opaque, project-wide trigger ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `trigger` | `object \| null` | No | A branch-effective trigger discriminated by `type`. The supported trigger types are `schedule` and `storage_object_created`. |
+
+<AccordionGroup>
+<Accordion title="trigger full type">
+
+```text
+{
+  type?: schedule | string | null,
+  trigger_id?: string | null,
+  function_slug?: string | null,
+  name?: string | null,
+  function_path?: string | null,
+  schedule?: any | null,
+  enabled?: boolean | null,
+  version?: number | null,
+  next_run_at?: string | null | null,
+  inherited?: boolean | null
+} | {
+  type?: storage_object_created | string | null,
+  trigger_id?: string | null,
+  function_slug?: string | null,
+  name?: string | null,
+  function_path?: string | null,
+  storage_object_created?: any | null,
+  enabled?: boolean | null,
+  version?: number | null,
+  inherited?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listProjectBranchTriggers
+
+`triggers.listProjectBranchTriggers`
+
+List triggers on the branch. Lists the complete project-bounded set of triggers visible on the branch, ordered by `trigger_id`. An inherited trigger keeps its project-wide ID and configuration, and is disabled on the child until explicitly enabled there. The supported trigger types are `schedule` and `storage_object_created`. A storage-object-created trigger watches one exact bucket and fires only after an object upload succeeds. **Note**: This endpoint is currently in Beta.
+
+**Risk:** `read`
+
+```ts
+await corsair.neon.api.triggers.listProjectBranchTriggers({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | The Neon project ID |
+| `branch_id` | `string` | Yes | The Neon branch ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `triggers` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="triggers full type">
+
+```text
+(
+  {
+    type?: schedule | string | null,
+    trigger_id?: string | null,
+    function_slug?: string | null,
+    name?: string | null,
+    function_path?: string | null,
+    schedule?: any | null,
+    enabled?: boolean | null,
+    version?: number | null,
+    next_run_at?: string | null | null,
+    inherited?: boolean | null
+  } | {
+    type?: storage_object_created | string | null,
+    trigger_id?: string | null,
+    function_slug?: string | null,
+    name?: string | null,
+    function_path?: string | null,
+    storage_object_created?: any | null,
+    enabled?: boolean | null,
+    version?: number | null,
+    inherited?: boolean | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateProjectBranchTrigger
+
+`triggers.updateProjectBranchTrigger`
+
+Update a trigger. Applies a partial update. The required `type` discriminator must identify the existing trigger kind. The supported types are `schedule` and `storage_object_created`. Editing an inherited trigger creates a child-local shadow with the same `trigger_id`; it remains disabled unless this request explicitly enables it. For a schedule trigger, updating the schedule or enabled state increments `version` and recomputes `next_run_at`. Disabling stops future scheduling but does not cancel occurrences already committed for delivery. For `storage_object_created`, the configuration selects one exact bucket. An omitted object-key prefix matches every key in that bucket; a present prefix is matched byte-for-byte and case-sensitively against the full key, without path normalization or a path-segment boundary. **Note**: This endpoint is currently in Beta.
+
+**Risk:** `write`
+
+```ts
+await corsair.neon.api.triggers.updateProjectBranchTrigger({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | The Neon project ID |
+| `branch_id` | `string` | Yes | The Neon branch ID |
+| `trigger_id` | `string` | Yes | The opaque, project-wide trigger ID |
+| `type` | `schedule \| storage_object_created` | Yes | — |
+| `function_slug` | `string` | No | Replacement branch-local Function slug. |
+| `name` | `string` | No | — |
+| `function_path` | `string` | No | — |
+| `schedule` | `object` | No | A numeric five-field cron schedule interpreted in UTC. |
+| `enabled` | `boolean \| boolean` | No | — |
+| `storage_object_created` | `object` | No | Matches successful uploads to one exact bucket and, when configured, an object-key prefix. The Function receives a JSON request body with `type` set to `storage_object_created` and a `data` object containing exactly `bucket_name` and `object_key`. |
+
+<AccordionGroup>
+<Accordion title="schedule full type">
+
+```text
+{
+  cron: string
+}
+```
+</Accordion>
+
+<Accordion title="storage_object_created full type">
+
+```text
+{
+  bucket_name: string,
+  prefix?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `trigger` | `object \| null` | No | A branch-effective trigger discriminated by `type`. The supported trigger types are `schedule` and `storage_object_created`. |
+
+<AccordionGroup>
+<Accordion title="trigger full type">
+
+```text
+{
+  type?: schedule | string | null,
+  trigger_id?: string | null,
+  function_slug?: string | null,
+  name?: string | null,
+  function_path?: string | null,
+  schedule?: any | null,
+  enabled?: boolean | null,
+  version?: number | null,
+  next_run_at?: string | null | null,
+  inherited?: boolean | null
+} | {
+  type?: storage_object_created | string | null,
+  trigger_id?: string | null,
+  function_slug?: string | null,
+  name?: string | null,
+  function_path?: string | null,
+  storage_object_created?: any | null,
+  enabled?: boolean | null,
+  version?: number | null,
+  inherited?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
