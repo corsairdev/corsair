@@ -70,7 +70,14 @@ function isRpcReply(value: unknown): value is JsonRpcReply {
 // id matches the request.
 // unknown: request() returns whatever the server sent; this narrows it.
 export function parseRpcReply(body: unknown): JsonRpcReply {
-	if (isRpcReply(body)) return body;
+	if (isRpcReply(body)) {
+		if (body.id !== RPC_ID) {
+			throw new GranolaMcpAPIError(
+				'Granola MCP returned a mismatched JSON-RPC response ID',
+			);
+		}
+		return body;
+	}
 	if (typeof body !== 'string') {
 		throw new GranolaMcpAPIError('Granola MCP server returned an empty reply');
 	}

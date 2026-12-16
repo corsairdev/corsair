@@ -95,7 +95,7 @@ describe('callGranolaMcpTool', () => {
 		expect((error as Error).message).toBe('Granola MCP request failed');
 	});
 
-	it("raises a tool result with isError as GranolaMcpAPIError carrying Granola's text", async () => {
+	it('returns safe guidance when a tool requires a paid plan', async () => {
 		fetchMock.mockResolvedValueOnce(
 			sseResponse({
 				jsonrpc: '2.0',
@@ -180,6 +180,12 @@ describe('parseRpcReply', () => {
 			'',
 		].join('\n\n');
 		expect(parseRpcReply(body).result).toEqual(okResult);
+	});
+
+	it('rejects a plain JSON response for a different request', () => {
+		expect(() =>
+			parseRpcReply({ jsonrpc: '2.0', id: 2, result: okResult }),
+		).toThrow('mismatched JSON-RPC response ID');
 	});
 
 	it('accepts CRLF line breaks', () => {
