@@ -688,6 +688,10 @@ export function bindEndpointsRecursively({
 						await onPermissionComplete?.();
 					} catch (error) {
 						await reportIfCharged(error);
+						// The endpoint found the stored credentials missing or revoked after
+						// the call: mint a connect link and mark the connection unverified,
+						// as the keyBuilder path does.
+						if (error instanceof AuthMissingError) await raiseAuthError(error);
 						throw error;
 					}
 					await saveResult(args, res);
@@ -751,6 +755,10 @@ export function bindEndpointsRecursively({
 					await onPermissionComplete?.();
 				} catch (error) {
 					await reportIfCharged(error);
+					// The endpoint found the stored credentials missing or revoked after
+					// the call: mint a connect link and mark the connection unverified,
+					// as the keyBuilder path does.
+					if (error instanceof AuthMissingError) await raiseAuthError(error);
 					throw error;
 				}
 				await saveResult(sentArgs, res);
