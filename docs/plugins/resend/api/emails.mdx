@@ -1,0 +1,484 @@
+---
+title: "Resend API: Emails"
+sidebarTitle: "Emails"
+description: "Resend API reference for Emails: 10 `resend.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Resend API reference](/plugins/resend/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## batch
+
+`emails.batch`
+
+Send up to 100 emails in a single API call
+
+**Risk:** `write`
+
+```ts
+await corsair.resend.api.emails.batch({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `emails` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="emails full type">
+
+```text
+{
+  from: string,
+  to: string | string[],
+  subject: string,
+  html?: string,
+  text?: string,
+  cc?: string | string[],
+  bcc?: string | string[],
+  reply_to?: string | string[],
+  scheduled_at?: string,
+  tags?: {
+    name: string,
+    value: string
+  }[],
+  headers?: Record<string, string>
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## cancel
+
+`emails.cancel`
+
+Cancel a scheduled email
+
+**Risk:** `write`
+
+```ts
+await corsair.resend.api.emails.cancel({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `object` | `string` | No | — |
+| `cancelled` | `boolean` | No | — |
+
+
+
+---
+
+## get
+
+`emails.get`
+
+Get info about a sent email
+
+**Risk:** `read`
+
+```ts
+await corsair.resend.api.emails.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `from` | `string` | Yes | — |
+| `to` | `string[]` | Yes | — |
+| `created_at` | `Date \| null` | No | — |
+| `subject` | `string` | No | — |
+
+
+
+---
+
+## getAttachment
+
+`emails.getAttachment`
+
+One attachment of a sent email, with a signed download_url.
+
+**Risk:** `read`
+
+```ts
+await corsair.resend.api.emails.getAttachment({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email_id` | `string` | Yes | The ID of the email. |
+| `attachment_id` | `string` | Yes | The ID of the attachment. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | The type of object. |
+| `id` | `string \| null` | No | The ID of the attachment. |
+| `filename` | `string \| null \| null` | No | The filename of the attachment. |
+| `content_type` | `string \| null` | No | The MIME type of the attachment. |
+| `content_id` | `string \| null` | No | The content ID for inline attachments. |
+| `content_disposition` | `inline \| attachment \| null \| null \| null` | No | How the attachment should be displayed. |
+| `download_url` | `string \| null` | No | Signed URL to download the attachment content. |
+| `expires_at` | `string \| null` | No | Timestamp when the download URL expires. |
+| `size` | `number \| null` | No | Size of the attachment in bytes. |
+
+
+
+---
+
+## list
+
+`emails.list`
+
+List sent emails
+
+**Risk:** `read`
+
+```ts
+await corsair.resend.api.emails.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | — |
+| `cursor` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string` | No | — |
+| `has_more` | `boolean` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  from: string,
+  to: string[],
+  created_at?: Date | null,
+  subject?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listAttachments
+
+`emails.listAttachments`
+
+The attachments of a sent email, each with a signed download_url.
+
+**Risk:** `read`
+
+```ts
+await corsair.resend.api.emails.listAttachments({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email_id` | `string` | Yes | The ID of the email. |
+| `limit` | `number` | No | Maximum number of attachments to return. |
+| `after` | `string` | No | Pagination cursor to fetch results after this attachment ID. Cannot be used with 'before'. |
+| `before` | `string` | No | Pagination cursor to fetch results before this attachment ID. Cannot be used with 'after'. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | Type of the response object. |
+| `has_more` | `boolean \| null` | No | Indicates if there are more results available. |
+| `data` | `object[] \| null` | No | Array containing attachment information. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+(
+  {
+    id?: string | null,
+    filename?: string | null | null,
+    content_type?: string | null,
+    content_id?: string | null,
+    content_disposition?: inline | attachment | null | null | null,
+    download_url?: string | null,
+    expires_at?: string | null,
+    size?: number | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## metrics
+
+`emails.metrics`
+
+Account-level email metrics over a date range, optionally broken down by period, domain, email or broadcast.
+
+**Risk:** `read`
+
+```ts
+await corsair.resend.api.emails.metrics({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start_date` | `string` | No | The start of the date range, as an ISO 8601 date or datetime. Must be on or before `end_date`. Defaults to 6 days before `end_date`. |
+| `end_date` | `string` | No | The end of the date range, as an ISO 8601 date or datetime. Values in the future are clamped to the current time. Defaults to now. |
+| `timezone` | `string` | No | The IANA timezone (e.g. `America/New_York`) used to bucket periods when `period` is in `dimensions`. |
+| `granularity` | `hourly \| daily \| weekly \| monthly` | No | The bucket size used when `period` is in `dimensions`. The date range can't produce more than 10,000 periods at the chosen granularity. |
+| `metrics` | `(received \| delivered \| complained \| suppressed \| bounced \| bounced_transient \| bounced_permanent \| bounced_undetermined \| opened \| clicked \| unsubscribed \| delivery_delayed \| failed \| sent \| unique_opened \| unique_clicked \| delivery_rate \| open_rate \| click_rate \| bounce_rate \| complaint_rate \| unsubscribe_rate)[]` | No | List of metrics to include in the response. Defaults to all metrics. Accepts a comma-separated value, the parameter repeated, or a mix of both. |
+| `dimensions` | `(period \| domain \| email \| broadcast)[]` | No | List of dimensions to break the response down by. `email` cannot be combined with `broadcast`. Defaults to `[]`, returning a single `totals` row for the whole range, with no `data`. Accepts a comma-separated value, the parameter repeated, or a mix of both. |
+| `domain_id` | `string[]` | No | List of sending domain IDs to restrict the response to, up to 100. Accepts a comma-separated value, the parameter repeated, or a mix of both. |
+| `email_id` | `string[]` | No | List of email IDs to restrict the response to, up to 100. Cannot be combined with the `broadcast` dimension or `broadcast_id`. Accepts a comma-separated value, the parameter repeated, or a mix of both. |
+| `broadcast_id` | `string[]` | No | List of broadcast IDs to restrict the response to, up to 100. Cannot be combined with the `email` dimension or `email_id`. Accepts a comma-separated value, the parameter repeated, or a mix of both. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | Type of the response object. |
+| `start_date` | `string \| null` | No | The start of the requested date range, as an ISO 8601 datetime. |
+| `end_date` | `string \| null` | No | The end of the requested date range, as an ISO 8601 datetime. |
+| `metrics` | `(string \| null)[] \| null` | No | The metrics included in the response. |
+| `dimensions` | `(period \| domain \| email \| broadcast \| string \| null)[] \| null` | No | The dimensions the response is broken down by. |
+| `granularity` | `hourly \| daily \| weekly \| monthly \| string \| null` | No | The bucket size used when `period` is in `dimensions`. |
+| `totals` | `object \| null` | No | The requested metrics, totaled over the whole date range. |
+| `data` | `object[] \| null` | No | One row per unique combination of the requested `dimensions`. Omitted when `dimensions` is empty. |
+
+<AccordionGroup>
+<Accordion title="totals full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+(
+  {
+    period?: string | null,
+    domain_id?: string | null,
+    domain_name?: string | null,
+    email_id?: string | null,
+    broadcast_id?: string | null,
+    broadcast_name?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## send
+
+`emails.send`
+
+Send an email to one or more recipients
+
+**Risk:** `write`
+
+```ts
+await corsair.resend.api.emails.send({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `from` | `string` | Yes | — |
+| `to` | `string \| string[]` | Yes | — |
+| `subject` | `string` | Yes | — |
+| `html` | `string` | No | — |
+| `text` | `string` | No | — |
+| `cc` | `string \| string[]` | No | — |
+| `bcc` | `string \| string[]` | No | — |
+| `reply_to` | `string \| string[]` | No | — |
+| `scheduled_at` | `string` | No | — |
+| `attachments` | `object[]` | No | — |
+| `tags` | `object[]` | No | — |
+| `headers` | `Record<string, string>` | No | — |
+
+<AccordionGroup>
+<Accordion title="attachments full type">
+
+```text
+{
+  filename: string,
+  content: string | custom,
+  path?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="tags full type">
+
+```text
+{
+  name: string,
+  value: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+---
+
+## share
+
+`emails.share`
+
+Create a link to a sent or received email that anyone holding it can open, for expires_in (default and most 48 hours).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.resend.api.emails.share({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email_id` | `string` | Yes | The ID of the email. |
+| `expires_in` | `string` | No | How long the link stays valid for, as a duration like `10m`, `2 hours`, or `1 day`. Defaults to `48h` and cannot exceed 48 hours. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | The type of object. |
+| `id` | `string \| null` | No | The ID of the email. |
+| `url` | `string \| null` | No | The shareable link, valid until it expires. |
+
+
+
+---
+
+## update
+
+`emails.update`
+
+Change when a scheduled email goes out (scheduled_at, ISO 8601).
+
+**Risk:** `write`
+
+```ts
+await corsair.resend.api.emails.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email_id` | `string` | Yes | The ID of the email. |
+| `scheduled_at` | `string` | Yes | Schedule email to be sent later. The date should be in ISO 8601 format. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | The type of object. |
+| `id` | `string \| null` | No | The ID of the updated email. |
+
+
+
+---
+

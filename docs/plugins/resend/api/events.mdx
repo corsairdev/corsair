@@ -1,0 +1,238 @@
+---
+title: "Resend API: Events"
+sidebarTitle: "Events"
+description: "Resend API reference for Events: 6 `resend.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Resend API reference](/plugins/resend/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`events.create`
+
+Create an event
+
+**Risk:** `write`
+
+```ts
+await corsair.resend.api.events.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | The name of the event. Cannot start with the reserved `resend:` prefix. |
+| `schema` | `Record<string, any> \| null` | No | An optional flat key/type map defining the event payload schema. Supported types are `string`, `number`, `boolean`, and `date`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | Type of the response object. |
+| `id` | `string \| null` | No | The ID of the created event. |
+
+
+
+---
+
+## delete
+
+`events.delete`
+
+Delete an event
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.resend.api.events.delete({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `identifier` | `string` | Yes | The event ID (UUID) or event name. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | Type of the response object. |
+| `id` | `string \| null` | No | The ID of the deleted event. |
+| `deleted` | `boolean \| null` | No | Indicates whether the event was deleted. |
+
+
+
+---
+
+## get
+
+`events.get`
+
+Retrieve a single event
+
+**Risk:** `read`
+
+```ts
+await corsair.resend.api.events.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `identifier` | `string` | Yes | The event ID (UUID) or event name. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | Type of the response object. |
+| `id` | `string \| null` | No | The event ID. |
+| `name` | `string \| null` | No | The event name. |
+| `schema` | `Record<string, any> \| null \| null` | No | A flat key/type map defining the event payload schema. Supported types are `string`, `number`, `boolean`, and `date`. |
+| `created_at` | `string \| null` | No | The date and time the event was created. |
+| `updated_at` | `string \| null \| null` | No | The date and time the event was last updated. |
+
+
+
+---
+
+## list
+
+`events.list`
+
+Retrieve a list of events
+
+**Risk:** `read`
+
+```ts
+await corsair.resend.api.events.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Number of items to return. |
+| `after` | `string` | No | Return items after this cursor. |
+| `before` | `string` | No | Return items before this cursor. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | Type of the response object. |
+| `has_more` | `boolean \| null` | No | Indicates if there are more results available. |
+| `data` | `object[] \| null` | No | Array containing event information. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+(
+  {
+    id?: string | null,
+    name?: string | null,
+    schema?: Record<string, any> | null | null,
+    created_at?: string | null,
+    updated_at?: string | null | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## send
+
+`events.send`
+
+Send an event for a contact (by email or contact id) to start the automations listening for it. Those automations can email the contact.
+
+**Risk:** `write`
+
+```ts
+await corsair.resend.api.events.send({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotency_key` | `string` | No | A unique key for the request, so the event starts Automation runs only once. Keys are scoped to the event name and the contact (`contact_id` or `email`, compared case-insensitively), so the same key with another event or contact is a separate request, and the same contact sent once by... |
+| `event` | `string` | Yes | The name of the event to send. |
+| `contact_id` | `string` | No | The ID of the contact to associate with this event. Exactly one of `contact_id` or `email` must be provided. |
+| `email` | `string` | No | The email address to associate with this event. Exactly one of `contact_id` or `email` must be provided. |
+| `payload` | `object` | No | An optional payload of key/value pairs to include with the event. |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | Type of the response object. |
+| `event` | `string \| null` | No | The name of the event that was sent. |
+
+
+
+---
+
+## update
+
+`events.update`
+
+Update an event
+
+**Risk:** `write`
+
+```ts
+await corsair.resend.api.events.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `identifier` | `string` | Yes | The event ID (UUID) or event name. |
+| `schema` | `Record<string, any> \| null` | Yes | A flat key/type map defining the event payload schema. Set to `null` to clear the schema. Supported types are `string`, `number`, `boolean`, and `date`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | Type of the response object. |
+| `id` | `string \| null` | No | The ID of the updated event. |
+
+
+
+---
+

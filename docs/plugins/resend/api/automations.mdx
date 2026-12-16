@@ -1,0 +1,551 @@
+---
+title: "Resend API: Automations"
+sidebarTitle: "Automations"
+description: "Resend API reference for Automations: 10 `resend.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Resend API reference](/plugins/resend/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## cancelRun
+
+`automations.cancelRun`
+
+Stops a running automation run. Steps that have not started yet are skipped. Returns 422 if the run has already finished.
+
+**Risk:** `write`
+
+```ts
+await corsair.resend.api.automations.cancelRun({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `automation_id` | `string` | Yes | The ID of the automation. |
+| `run_id` | `string` | Yes | The ID of the automation run. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | Type of the response object. |
+| `id` | `string \| null` | No | The ID of the cancelled automation run. |
+| `status` | `string \| null` | No | The status of the automation run after cancelling. |
+
+
+
+---
+
+## create
+
+`automations.create`
+
+Create an automation
+
+**Risk:** `write`
+
+```ts
+await corsair.resend.api.automations.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | The name of the automation. |
+| `status` | `enabled \| disabled` | No | The initial status of the automation. Defaults to `disabled`. |
+| `steps` | `object[]` | Yes | The steps that compose the automation workflow. Must include at least one `trigger` step. |
+| `connections` | `object[]` | Yes | The connections between steps in the automation graph. |
+
+<AccordionGroup>
+<Accordion title="steps full type">
+
+```text
+(
+  {
+    key: string,
+    type: send_email,
+    config: {
+      template: {
+        id: string,
+        variables?: {
+        }
+      },
+      subject?: string,
+      from?: string,
+      reply_to?: string,
+      topic_id?: string
+    }
+  } | {
+    key: string,
+    type: contact_update,
+    config: {
+      first_name?: string | null | {
+        var: string
+      },
+      last_name?: string | null | {
+        var: string
+      },
+      unsubscribed?: boolean | {
+        var: string
+      },
+      properties?: {
+      }
+    }
+  } | {
+    key: string,
+    type: trigger | delay | wait_for_event | condition | contact_delete | add_to_segment,
+    config: {
+    }
+  }
+)[]
+```
+</Accordion>
+
+<Accordion title="connections full type">
+
+```text
+{
+  from: string,
+  to: string,
+  type?: default | condition_met | condition_not_met | timeout | event_received
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | Type of the response object. |
+| `id` | `string \| null` | No | The ID of the created automation. |
+
+
+
+---
+
+## delete
+
+`automations.delete`
+
+Delete an automation
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.resend.api.automations.delete({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `automation_id` | `string` | Yes | The ID of the automation. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | Type of the response object. |
+| `id` | `string \| null` | No | The ID of the deleted automation. |
+| `deleted` | `boolean \| null` | No | Indicates whether the automation was successfully deleted. |
+
+
+
+---
+
+## duplicate
+
+`automations.duplicate`
+
+Duplicate an automation
+
+**Risk:** `write`
+
+```ts
+await corsair.resend.api.automations.duplicate({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `automation_id` | `string` | Yes | The ID of the automation. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | Type of the response object. |
+| `id` | `string \| null` | No | The ID of the duplicated automation. |
+
+
+
+---
+
+## get
+
+`automations.get`
+
+Retrieve a single automation
+
+**Risk:** `read`
+
+```ts
+await corsair.resend.api.automations.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `automation_id` | `string` | Yes | The ID of the automation. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | Type of the response object. |
+| `id` | `string \| null` | No | The ID of the automation. |
+| `name` | `string \| null` | No | The name of the automation. |
+| `status` | `enabled \| disabled \| draining \| string \| null` | No | The current status of the automation. - `enabled`: the automation is on, and new runs start when its trigger event is received. - `disabled`: the automation is off, and no runs start or are in progress. - `draining`: the automation was stopped while runs were in progress. No new runs start, the... |
+| `created_at` | `string \| null` | No | The date and time the automation was created. |
+| `updated_at` | `string \| null \| null` | No | The date and time the automation was last updated. |
+| `steps` | `object[] \| null` | No | The steps in the active version of the automation. |
+| `connections` | `object[] \| null` | No | The connections between steps in the active version of the automation. |
+
+<AccordionGroup>
+<Accordion title="steps full type">
+
+```text
+(
+  {
+    key?: string | null,
+    type?: trigger | send_email | delay | wait_for_event | condition | contact_update | contact_delete | add_to_segment | string | null,
+    config?: Record<string, any> | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="connections full type">
+
+```text
+(
+  {
+    from?: string | null,
+    to?: string | null,
+    type?: default | condition_met | condition_not_met | timeout | event_received | string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getRun
+
+`automations.getRun`
+
+Retrieve a single automation run
+
+**Risk:** `read`
+
+```ts
+await corsair.resend.api.automations.getRun({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `automation_id` | `string` | Yes | The ID of the automation. |
+| `run_id` | `string` | Yes | The ID of the automation run. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | Type of the response object. |
+| `id` | `string \| null` | No | The ID of the automation run. |
+| `status` | `running \| completed \| failed \| cancelled \| quota_exceeded \| skipped \| string \| null` | No | The current status of the automation run. `cancelled` runs were stopped on purpose, `skipped` runs ended on their own. |
+| `status_reason` | `string \| null` | No | The reason behind the run's status, for example `missing_variable` or `contact_deleted`. Only present on `failed` and `skipped` runs. |
+| `started_at` | `string \| null \| null` | No | The date and time the run started. |
+| `completed_at` | `string \| null \| null` | No | The date and time the run completed. |
+| `created_at` | `string \| null` | No | The date and time the run was created. |
+| `steps` | `object[] \| null` | No | The steps executed in this run, sorted in graph order. |
+
+<AccordionGroup>
+<Accordion title="steps full type">
+
+```text
+(
+  {
+    key?: string | null,
+    type?: trigger | send_email | delay | wait_for_event | condition | contact_update | contact_delete | add_to_segment | string | null,
+    status?: string | null,
+    started_at?: string | null | null,
+    completed_at?: string | null | null,
+    output?: Record<string, any> | null | null,
+    error?: Record<string, any> | null | null,
+    created_at?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`automations.list`
+
+Retrieve a list of automations
+
+**Risk:** `read`
+
+```ts
+await corsair.resend.api.automations.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `enabled \| disabled \| draining` | No | Filter automations by status. - `enabled`: the automation is on, and new runs start when its trigger event is received. - `disabled`: the automation is off, and no runs start or are in progress. - `draining`: the automation was stopped while runs were in progress. No new runs start, the running... |
+| `limit` | `number` | No | Number of items to return. |
+| `after` | `string` | No | Return items after this cursor. |
+| `before` | `string` | No | Return items before this cursor. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | Type of the response object. |
+| `has_more` | `boolean \| null` | No | Indicates if there are more results available. |
+| `data` | `object[] \| null` | No | Array of automations. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+(
+  {
+    id?: string | null,
+    name?: string | null,
+    status?: enabled | disabled | draining | string | null,
+    created_at?: string | null,
+    updated_at?: string | null | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listRuns
+
+`automations.listRuns`
+
+Retrieve a list of automation runs
+
+**Risk:** `read`
+
+```ts
+await corsair.resend.api.automations.listRuns({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `automation_id` | `string` | Yes | The ID of the automation. |
+| `status` | `string` | No | Filter runs by status. Comma-separated list of: running, completed, failed, cancelled, quota_exceeded, skipped. |
+| `limit` | `number` | No | Number of items to return. |
+| `after` | `string` | No | Return items after this cursor. |
+| `before` | `string` | No | Return items before this cursor. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | Type of the response object. |
+| `has_more` | `boolean \| null` | No | Indicates if there are more results available. |
+| `data` | `object[] \| null` | No | Array of automation runs. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+(
+  {
+    id?: string | null,
+    status?: running | completed | failed | cancelled | quota_exceeded | skipped | string | null,
+    status_reason?: string | null,
+    started_at?: string | null | null,
+    completed_at?: string | null | null,
+    created_at?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## stop
+
+`automations.stop`
+
+Stop an automation
+
+**Risk:** `write`
+
+```ts
+await corsair.resend.api.automations.stop({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `automation_id` | `string` | Yes | The ID of the automation. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | Type of the response object. |
+| `id` | `string \| null` | No | The ID of the stopped automation. |
+| `status` | `string \| null` | No | The status of the automation after stopping. |
+
+
+
+---
+
+## update
+
+`automations.update`
+
+Update an automation
+
+**Risk:** `write`
+
+```ts
+await corsair.resend.api.automations.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `automation_id` | `string` | Yes | The ID of the automation. |
+| `name` | `string` | No | The name of the automation. |
+| `status` | `enabled \| disabled` | No | The status of the automation. Setting `enabled` checks the send email steps first. |
+| `steps` | `object[]` | No | The steps that compose the automation workflow. Must be provided together with `connections`. |
+| `connections` | `object[]` | No | The connections between steps in the automation graph. Must be provided together with `steps`. |
+
+<AccordionGroup>
+<Accordion title="steps full type">
+
+```text
+(
+  {
+    key: string,
+    type: send_email,
+    config: {
+      template: {
+        id: string,
+        variables?: {
+        }
+      },
+      subject?: string,
+      from?: string,
+      reply_to?: string,
+      topic_id?: string
+    }
+  } | {
+    key: string,
+    type: contact_update,
+    config: {
+      first_name?: string | null | {
+        var: string
+      },
+      last_name?: string | null | {
+        var: string
+      },
+      unsubscribed?: boolean | {
+        var: string
+      },
+      properties?: {
+      }
+    }
+  } | {
+    key: string,
+    type: trigger | delay | wait_for_event | condition | contact_delete | add_to_segment,
+    config: {
+    }
+  }
+)[]
+```
+</Accordion>
+
+<Accordion title="connections full type">
+
+```text
+{
+  from: string,
+  to: string,
+  type?: default | condition_met | condition_not_met | timeout | event_received
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | Type of the response object. |
+| `id` | `string \| null` | No | The ID of the updated automation. |
+
+
+
+---
+

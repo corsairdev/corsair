@@ -81,6 +81,26 @@ export async function makeResendRequest<T>(
 	}
 }
 
+/**
+ * One call for the generated operations (endpoints/operations.ts): any method
+ * may carry a query, plus headers (Idempotency-Key) and multipart forms.
+ * Errors are core's ApiError unchanged, so the plugin's error handlers see the
+ * status and Retry-After.
+ */
+export async function sendResendRequest<T>(
+	apiKey: string,
+	options: ApiRequestOptions,
+): Promise<T> {
+	const config: OpenAPIConfig = {
+		BASE: RESEND_API_BASE,
+		VERSION: '1.0.0',
+		WITH_CREDENTIALS: false,
+		CREDENTIALS: 'omit',
+		TOKEN: apiKey,
+	};
+	return request<T>(config, options);
+}
+
 export type ResendEventHandler<T extends ResendEventName> = (
 	event: ResendEventMap[T],
 ) => void | Promise<void>;
