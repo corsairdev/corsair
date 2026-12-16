@@ -1,16 +1,8 @@
-import type { OpenAPIConfig, RateLimitConfig } from 'corsair/http';
+import type { OpenAPIConfig } from 'corsair/http';
 import { ApiError, request } from 'corsair/http';
 
 const base = 'https://api.serveravatar.com';
 const noDek = /no dek found/i;
-const rateLimit: RateLimitConfig = {
-	enabled: true,
-	maxRetries: 0,
-	initialRetryDelay: 0,
-	backoffMultiplier: 1,
-	headerNames: { retryAfter: 'retry-after' },
-};
-
 export async function tryGetStoredKey(
 	getter: (() => Promise<string | null | undefined>) | undefined,
 ): Promise<string | undefined> {
@@ -36,8 +28,8 @@ export async function serveravatarCall(args: {
 	method: 'GET' | 'POST';
 	url: string;
 	query?: Record<string, string>;
-	body?: Record<string, unknown>;
-}): Promise<unknown> {
+	body?: { ids: number[] };
+}) {
 	const key = serveravatarKey(args.key);
 	const config: OpenAPIConfig = {
 		BASE: base,
@@ -51,30 +43,27 @@ export async function serveravatarCall(args: {
 		},
 	};
 	try {
-		return await request(
-			config,
-			{
-				method: args.method,
-				url: args.url,
-				...(args.query ? { query: args.query } : {}),
-				...(args.body
-					? { body: args.body, mediaType: 'application/json' }
-					: {}),
-			},
-			{ rateLimitConfig: rateLimit },
-		);
+		// No endpoint can trust raw JSON until its response schema validates it.
+		return await request<unknown>(config, {
+			method: args.method,
+			url: args.url,
+			...(args.query ? { query: args.query } : {}),
+			...(args.body ? { body: args.body, mediaType: 'application/json' } : {}),
+		});
 	} catch (error) {
-		if (!(error instanceof ApiError)) throw error;
+		if (!(error instanceof ApiError))
+			throw new Error('ServerAvatar request failed');
 		throw new ApiError(
 			{ method: args.method, url: '' },
 			{
 				ok: false,
-				url: error.url.split(key).join('[redacted]'),
+				url: base,
 				status: error.status,
-				statusText: error.statusText,
+				statusText: '',
 				body: undefined,
 			},
 			`ServerAvatar HTTP ${error.status}`,
+			{ retryAfter: error.retryAfter },
 		);
 	}
 }

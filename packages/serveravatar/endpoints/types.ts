@@ -3,7 +3,7 @@ import { z } from 'zod';
 const orgId = z.number().int().min(1).max(2_000_000_000);
 const id = z.string().min(1).max(40);
 const name = z.string().max(200);
-const page = z.number().int().min(1).max(20).optional();
+const page = z.number().int().positive().optional();
 
 export const EndpointInputSchemas = {
 	'backups.destroy': z.object({
@@ -14,7 +14,7 @@ export const EndpointInputSchemas = {
 	'applications.list': z.object({ organization_id: orgId, page }),
 	'backups.archived': z.object({
 		organization_id: orgId,
-		type: z.string().regex(/^(filesystem|database|application)$/),
+		type: z.enum(['filesystem', 'database', 'application']),
 		page,
 	}),
 	'backups.presets': z.object({ organization_id: orgId, server_id: orgId }),
@@ -26,10 +26,10 @@ export const EndpointInputSchemas = {
 	'databases.list': z.object({ organization_id: orgId, page }),
 	'providers.git': z.object({ organization_id: orgId, page }),
 	'members.list': z.object({ organization_id: orgId, page }),
-	'organizations.list': z.object({}),
+	'organizations.list': z.strictObject({}),
 	'servers.list': z.object({ organization_id: orgId, page }),
-	'timezones.list': z.object({}),
-	'languages.list': z.object({}),
+	'timezones.list': z.strictObject({}),
+	'languages.list': z.strictObject({}),
 };
 
 const named = z.object({ id, name });

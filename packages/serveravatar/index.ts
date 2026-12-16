@@ -29,6 +29,7 @@ export type ServeravatarPluginOptions = {
 	permissions?: PluginPermissionsConfig<typeof serveravatarEndpointsNested>;
 };
 
+// Preserve the literal auth configuration for credential type inference.
 export const serveravatarAuthConfig = {
 	api_key: {},
 } as const satisfies PluginAuthConfig;
@@ -45,6 +46,7 @@ export type ServeravatarKeyBuilderContext = KeyBuilderContext<
 	typeof serveravatarAuthConfig
 >;
 
+// Keep operation names literal so each id selects its own input and output.
 const ids = [
 	'backups.destroy',
 	'organizations.get',
@@ -65,6 +67,7 @@ const ids = [
 	'languages.list',
 ] as const;
 
+// Object.fromEntries loses the key-to-schema relationship preserved by the map.
 export const serveravatarEndpointSchemas = Object.fromEntries(
 	ids.map((id) => [id, { input: Inputs[id], output: Outputs[id] }]),
 ) as {
@@ -74,9 +77,11 @@ export const serveravatarEndpointSchemas = Object.fromEntries(
 	};
 } satisfies RequiredPluginEndpointSchemas<typeof serveravatarEndpointsNested>;
 
+// Preserve the read literal required by the permissions registry.
 const read = (description: string) =>
 	({ riskLevel: 'read', description }) as const;
 
+// Keep each risk level literal for operation-specific permissions.
 export const serveravatarEndpointMeta = {
 	'backups.destroy': {
 		riskLevel: 'destructive',
@@ -104,7 +109,7 @@ export const serveravatarEndpointMeta = {
 	typeof serveravatarEndpointsNested
 >;
 
-const defaultAuthType: AuthTypes = 'api_key' as const;
+const defaultAuthType: AuthTypes = 'api_key';
 
 export type BaseServeravatarPlugin<T extends ServeravatarPluginOptions> =
 	CorsairPlugin<
@@ -123,6 +128,7 @@ export type ExternalServeravatarPlugin<T extends ServeravatarPluginOptions> =
 	BaseServeravatarPlugin<T>;
 
 export function serveravatar<const T extends ServeravatarPluginOptions>(
+	// All options are optional, but TypeScript cannot infer a generic T from an empty default.
 	incomingOptions: ServeravatarPluginOptions &
 		T = {} as ServeravatarPluginOptions & T,
 ): ExternalServeravatarPlugin<T> {
@@ -148,7 +154,8 @@ export function serveravatar<const T extends ServeravatarPluginOptions>(
 		})(),
 		keyBuilder: async (ctx: ServeravatarKeyBuilderContext, source) => {
 			if (source !== 'endpoint') return '';
-			if (options.key?.trim()) return options.key.trim();
+			if (!ctx.hasExplicitAccount && options.key?.trim())
+				return options.key.trim();
 			const stored = await tryGetStoredKey(ctx.keys?.get_api_key);
 			if (stored) return stored;
 			throw new AuthMissingError('serveravatar', 'api_key');

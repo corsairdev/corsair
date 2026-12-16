@@ -1,319 +1,244 @@
+import { z } from 'zod';
 import type { ServeravatarContext } from '..';
-import { serveravatarCall, serveravatarKey } from '../client';
+import { serveravatarCall } from '../client';
+import {
+	EndpointInputSchemas as inputs,
+	EndpointOutputSchemas as outputs,
+} from './types';
 
-function record(value: unknown): Record<string, unknown> {
-	return value && typeof value === 'object'
-		? (value as Record<string, unknown>)
-		: {};
+const id = z
+	.union([z.number().int().positive(), z.string().regex(/^[1-9]\d*$/)])
+	.transform(String);
+const name = z.string().min(1);
+const named = z.object({ id, name });
+const provider = z.object({ id, provider: name });
+const backup = z.object({ id, status: name });
+const backupPage = z
+	.object({ data: z.array(backup) })
+	.transform(({ data }) => ({ backups: data }));
+const providerPage = z
+	.object({ data: z.array(provider) })
+	.transform(({ data }) => ({ providers: data }));
+const namedPage = z
+	.object({ data: z.array(named) })
+	.transform(({ data }) => data);
+type RequestOptions = Omit<
+	Parameters<typeof serveravatarCall>[0],
+	'key' | 'method'
+>;
+function endpoint<I, O>(
+	input: z.ZodType<I>,
+	options: (args: I) => RequestOptions,
+	response: z.ZodType<O>,
+	output: z.ZodType<O>,
+) {
+	return async (ctx: ServeravatarContext, args: I): Promise<O> => {
+		const parsed = input.safeParse(args);
+		if (!parsed.success) throw new Error('Invalid ServerAvatar input');
+		const params = options(parsed.data);
+		const data = await serveravatarCall({
+			...params,
+			key: ctx.key,
+			method: params.body ? 'POST' : 'GET',
+		});
+		const result = response.safeParse(data);
+		if (result.success) {
+			const projected = output.safeParse(result.data);
+			if (projected.success) return projected.data;
+		}
+		throw new Error('Invalid ServerAvatar response');
+	};
 }
 
-function text(value: unknown, max: number): string {
-	if (typeof value === 'number' && Number.isFinite(value))
-		return String(value).slice(0, max);
-	return typeof value === 'string' ? value.trim().slice(0, max) : '';
+type Org = { organization_id: number };
+function org(input: Org) {
+	return `/organizations/${input.organization_id}`;
 }
-
-function listRows(body: unknown, key?: string): Record<string, unknown>[] {
-	const root = record(body);
-	const node = key ? root[key] : root;
-	const boxed = record(node);
-	const list = Array.isArray(node)
-		? node
-		: Array.isArray(boxed.data)
-			? boxed.data
-			: !key && Array.isArray(root.data)
-				? root.data
-				: [];
-	return list
-		.flatMap((item) => {
-			const row = record(item);
-			return Object.keys(row).length ? [row] : [];
-		})
-		.slice(0, 20);
+function server(input: Org & { server_id: number }) {
+	return `${org(input)}/servers/${input.server_id}`;
 }
-
-function named(row: Record<string, unknown>) {
-	return { id: text(row.id, 40), name: text(row.name, 200) };
-}
-
-function withId(rows: Record<string, unknown>[]) {
-	return rows.filter((row) => text(row.id, 40));
-}
-
-async function run(
-	ctx: ServeravatarContext,
-	method: 'GET' | 'POST',
-	url: string,
-	extra?: { query?: Record<string, string>; body?: Record<string, unknown> },
-): Promise<unknown> {
-	return serveravatarCall({
-		key: serveravatarKey(ctx.key),
-		method,
-		url,
-		...(extra?.query ? { query: extra.query } : {}),
-		...(extra?.body ? { body: extra.body } : {}),
-	});
-}
-
-function pageQuery(page?: number): Record<string, string> {
-	return { page: String(page ?? 1) };
-}
-
-function org(id: number): string {
-	return `/organizations/${id}`;
+function paged(
+	input: Org & { page?: number },
+	path: string,
+	pagination = false,
+) {
+	return {
+		url: `${org(input)}/${path}`,
+		query: {
+			...(pagination ? { pagination: '1' } : {}),
+			page: String(input.page ?? 1),
+		},
+	};
 }
 
 export const serveravatarEndpointsNested = {
 	backups: {
-		destroy: async (
-			input: { organization_id: number; ids: number[] },
-			ctx: ServeravatarContext,
-		) => {
-			await run(ctx, 'POST', `${org(input.organization_id)}/backups/destroy`, {
+		destroy: endpoint(
+			inputs['backups.destroy'],
+			(input) => ({
+				url: org(input) + '/backups/destroy',
 				body: { ids: input.ids },
-			});
-			return { ok: true as const };
-		},
-		archived: async (
-			input: { organization_id: number; type: string; page?: number },
-			ctx: ServeravatarContext,
-		) => ({
-			backups: withId(
-				listRows(
-					await run(
-						ctx,
-						'GET',
-						`${org(input.organization_id)}/backups/archive/${input.type}`,
-						{ query: pageQuery(input.page) },
-					),
-				),
-			).map((row) => ({ id: text(row.id, 40), status: text(row.status, 40) })),
-		}),
-		presets: async (
-			input: { organization_id: number; server_id: number },
-			ctx: ServeravatarContext,
-		) => {
-			const row = record(
-				await run(
-					ctx,
-					'GET',
-					`${org(input.organization_id)}/servers/${input.server_id}/backups/presets`,
-				),
-			);
-			const strings = (value: unknown) =>
-				(Array.isArray(value) ? value : [])
-					.flatMap((item) =>
-						typeof item === 'string' ? [item.slice(0, 40)] : [],
-					)
-					.slice(0, 20);
-			return {
-				schedules: strings(row.schedules),
-				retention: strings(row.retentionPeriod),
-			};
-		},
-		list: async (
-			input: { organization_id: number; page?: number },
-			ctx: ServeravatarContext,
-		) => ({
-			backups: withId(
-				listRows(
-					await run(ctx, 'GET', `${org(input.organization_id)}/backups`, {
-						query: pageQuery(input.page),
-					}),
-				),
-			).map((row) => ({ id: text(row.id, 40), status: text(row.status, 40) })),
-		}),
-		deletedServers: async (
-			input: { organization_id: number },
-			ctx: ServeravatarContext,
-		) => ({
-			servers: withId(
-				listRows(
-					await run(
-						ctx,
-						'GET',
-						`${org(input.organization_id)}/backups/deleted-server`,
-					),
-					'servers',
-				),
-			).map(named),
-		}),
+			}),
+			z
+				.object({
+					message: z
+						.string()
+						.regex(
+							/^Backup files successfully deleted(?: from your cloud storage provider)?\.?$/i,
+						),
+				})
+				.transform((): { ok: true } => ({ ok: true })),
+			outputs['backups.destroy'],
+		),
+		archived: endpoint(
+			inputs['backups.archived'],
+			(input) => paged(input, `backups/archive/${input.type}`),
+			backupPage,
+			outputs['backups.archived'],
+		),
+		presets: endpoint(
+			inputs['backups.presets'],
+			(input) => ({ url: server(input) + '/backups/presets' }),
+			z
+				.object({ schedules: z.array(name), retentionPeriod: z.array(name) })
+				.transform(({ schedules, retentionPeriod }) => ({
+					schedules,
+					retention: retentionPeriod,
+				})),
+			outputs['backups.presets'],
+		),
+		list: endpoint(
+			inputs['backups.list'],
+			(input) => paged(input, 'backups'),
+			backupPage,
+			outputs['backups.list'],
+		),
+		deletedServers: endpoint(
+			inputs['backups.deletedServers'],
+			(input) => ({ url: org(input) + '/backups/deleted-server' }),
+			z.object({ servers: z.array(named) }),
+			outputs['backups.deletedServers'],
+		),
 	},
 	organizations: {
-		get: async (input: { organization_id: number }, ctx: ServeravatarContext) =>
-			named(
-				record(
-					record(await run(ctx, 'GET', org(input.organization_id)))
-						.organization,
-				),
-			),
-		list: async (_input: Record<string, never>, ctx: ServeravatarContext) => ({
-			organizations: withId(
-				listRows(await run(ctx, 'GET', '/organizations'), 'organizations'),
-			).map(named),
-		}),
+		get: endpoint(
+			inputs['organizations.get'],
+			(input) => ({ url: org(input) }),
+			z
+				.object({ organization: named })
+				.transform(({ organization }) => organization),
+			outputs['organizations.get'],
+		),
+		list: endpoint(
+			inputs['organizations.list'],
+			() => ({ url: '/organizations' }),
+			z.object({ organizations: z.array(named) }),
+			outputs['organizations.list'],
+		),
 	},
 	applications: {
-		list: async (
-			input: { organization_id: number; page?: number },
-			ctx: ServeravatarContext,
-		) => ({
-			applications: withId(
-				listRows(
-					await run(ctx, 'GET', `${org(input.organization_id)}/applications`, {
-						query: pageQuery(input.page),
-					}),
-					'applications',
-				),
-			).map(named),
-		}),
+		list: endpoint(
+			inputs['applications.list'],
+			(input) => paged(input, 'applications'),
+			z.object({ applications: namedPage }),
+			outputs['applications.list'],
+		),
 	},
 	providers: {
-		servers: async (
-			input: { organization_id: number; page?: number },
-			ctx: ServeravatarContext,
-		) => ({
-			providers: withId(
-				listRows(
-					await run(
-						ctx,
-						'GET',
-						`${org(input.organization_id)}/cloud-server-providers`,
-						{ query: { pagination: '1', ...pageQuery(input.page) } },
-					),
-				),
-			).map((row) => ({
-				id: text(row.id, 40),
-				name: text(row.name, 200),
-				provider: text(row.provider, 40),
-			})),
-		}),
-		storage: async (
-			input: { organization_id: number; page?: number },
-			ctx: ServeravatarContext,
-		) => ({
-			providers: withId(
-				listRows(
-					await run(
-						ctx,
-						'GET',
-						`${org(input.organization_id)}/cloud-storage-providers`,
-						{ query: { pagination: '1', ...pageQuery(input.page) } },
-					),
-				),
-			).map((row) => ({
-				id: text(row.id, 40),
-				provider: text(row.provider, 40),
-			})),
-		}),
-		git: async (
-			input: { organization_id: number; page?: number },
-			ctx: ServeravatarContext,
-		) => ({
-			providers: withId(
-				listRows(
-					await run(ctx, 'GET', `${org(input.organization_id)}/git-providers`, {
-						query: pageQuery(input.page),
-					}),
-				),
-			).map((row) => ({
-				id: text(row.id, 40),
-				provider: text(row.provider, 40),
-			})),
-		}),
+		servers: endpoint(
+			inputs['providers.servers'],
+			(input) => paged(input, 'cloud-server-providers', true),
+			z
+				.object({ data: z.array(provider.extend({ name: z.string() })) })
+				.transform(({ data }) => ({ providers: data })),
+			outputs['providers.servers'],
+		),
+		storage: endpoint(
+			inputs['providers.storage'],
+			(input) => paged(input, 'cloud-storage-providers', true),
+			providerPage,
+			outputs['providers.storage'],
+		),
+		git: endpoint(
+			inputs['providers.git'],
+			(input) => paged(input, 'git-providers'),
+			providerPage,
+			outputs['providers.git'],
+		),
 	},
 	cronjobs: {
-		presets: async (
-			input: { organization_id: number; server_id: number },
-			ctx: ServeravatarContext,
-		) => {
-			const presets = record(
-				record(
-					await run(
-						ctx,
-						'GET',
-						`${org(input.organization_id)}/servers/${input.server_id}/cronjobs/presets`,
-					),
-				).presets,
-			);
-			return {
-				presets: Object.entries(presets)
-					.flatMap(([id, label]) =>
-						typeof label === 'string'
-							? [{ id: id.slice(0, 40), label: label.slice(0, 80) }]
-							: [],
-					)
-					.slice(0, 20),
-			};
-		},
+		presets: endpoint(
+			inputs['cronjobs.presets'],
+			(input) => ({ url: server(input) + '/cronjobs/presets' }),
+			z.object({ presets: z.record(name, name) }).transform(({ presets }) => ({
+				presets: Object.entries(presets).map(([id, label]) => ({
+					id,
+					label,
+				})),
+			})),
+			outputs['cronjobs.presets'],
+		),
 	},
 	databases: {
-		list: async (
-			input: { organization_id: number; page?: number },
-			ctx: ServeravatarContext,
-		) => ({
-			databases: withId(
-				listRows(
-					await run(ctx, 'GET', `${org(input.organization_id)}/databases`, {
-						query: { pagination: '1', ...pageQuery(input.page) },
-					}),
-					'databases',
-				),
-			).map(named),
-		}),
+		list: endpoint(
+			inputs['databases.list'],
+			(input) => paged(input, 'databases', true),
+			z.object({ databases: namedPage }),
+			outputs['databases.list'],
+		),
 	},
 	members: {
-		list: async (
-			input: { organization_id: number; page?: number },
-			ctx: ServeravatarContext,
-		) => ({
-			members: withId(
-				listRows(
-					await run(ctx, 'GET', `${org(input.organization_id)}/members`, {
-						query: pageQuery(input.page),
+		list: endpoint(
+			inputs['members.list'],
+			(input) => paged(input, 'members'),
+			z
+				.object({
+					members: z.object({
+						data: z.array(z.object({ id, designation: name })),
 					}),
-					'members',
-				),
-			).map((row) => ({
-				id: text(row.id, 40),
-				designation: text(row.designation, 80),
-			})),
-		}),
+				})
+				.transform(({ members }) => ({ members: members.data })),
+			outputs['members.list'],
+		),
 	},
 	servers: {
-		list: async (
-			input: { organization_id: number; page?: number },
-			ctx: ServeravatarContext,
-		) => ({
-			servers: withId(
-				listRows(
-					await run(ctx, 'GET', `${org(input.organization_id)}/servers`, {
-						query: { pagination: '1', ...pageQuery(input.page) },
-					}),
-					'servers',
-				),
-			).map(named),
-		}),
+		list: endpoint(
+			inputs['servers.list'],
+			(input) => paged(input, 'servers', true),
+			z.object({ servers: namedPage }),
+			outputs['servers.list'],
+		),
 	},
 	timezones: {
-		list: async (_input: Record<string, never>, ctx: ServeravatarContext) => ({
-			timezones: Object.entries(record(await run(ctx, 'GET', '/timezone')))
-				.flatMap(([id, label]) =>
-					id.includes('/') && typeof label === 'string'
-						? [{ id: id.slice(0, 80), label: label.slice(0, 80) }]
-						: [],
+		list: endpoint(
+			inputs['timezones.list'],
+			() => ({ url: '/timezone' }),
+			z
+				.record(
+					z.string().regex(/^(?:UTC|[A-Za-z_]+\/[A-Za-z0-9_+\-/]+)$/),
+					name,
 				)
-				.slice(0, 20),
-		}),
+				.transform((rows) => ({
+					timezones: Object.entries(rows).map(([id, label]) => ({ id, label })),
+				})),
+			outputs['timezones.list'],
+		),
 	},
 	languages: {
-		list: async (_input: Record<string, never>, ctx: ServeravatarContext) => ({
-			languages: listRows(await run(ctx, 'GET', '/wp/languages'), 'languages')
-				.flatMap((row) => {
-					const code = text(row.language, 20);
-					return code ? [{ code, name: text(row.english_name, 80) }] : [];
-				})
-				.slice(0, 20),
-		}),
+		list: endpoint(
+			inputs['languages.list'],
+			() => ({ url: '/wp/languages' }),
+			z.object({
+				languages: z.array(
+					z
+						.object({ language: name, english_name: name })
+						.transform(({ language, english_name }) => ({
+							code: language,
+							name: english_name,
+						})),
+				),
+			}),
+			outputs['languages.list'],
+		),
 	},
 };
