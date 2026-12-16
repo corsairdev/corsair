@@ -27,7 +27,7 @@ export const metadata: Metadata = {
 };
 
 const CONTACT_EMAIL = 'team@corsair.dev';
-const LAST_UPDATED = 'December 15, 2026';
+const LAST_UPDATED = 'December 17, 2026';
 const LOG_RETENTION_PERIOD = '90 days';
 
 export default function PrivacyPolicyPage() {
@@ -220,7 +220,7 @@ export default function PrivacyPolicyPage() {
 						. Integration-level settings, such as your OAuth application&apos;s
 						client ID and client secret, and approval requests are retained
 						until you delete the applicable Hub project or Cloud environment (or
-						as otherwise described in Section 9). This is separate from
+						as otherwise described in Section 10). This is separate from
 						operational logging: when integration calls pass through the hosted
 						runtime, Corsair also retains call{' '}
 						<strong className="font-medium text-foreground">metadata</strong>{' '}
@@ -298,7 +298,7 @@ export default function PrivacyPolicyPage() {
 							Customers{' '}
 							<strong className="font-medium text-foreground">not</strong> using
 							Corsair Cloud, these logs are retained for {LOG_RETENTION_PERIOD}{' '}
-							and then deleted or anonymized, as described in Section 9.
+							and then deleted or anonymized, as described in Section 10.
 						</li>
 					</ul>
 				</LegalSubsection>
@@ -357,7 +357,7 @@ export default function PrivacyPolicyPage() {
 						history: the event that started the run, and each step&apos;s output
 						and any error. These records can contain third-party integration
 						data. They are deleted 30 days after the run finishes, as described
-						in Section 9.
+						in Section 10.
 					</p>
 				</LegalSubsection>
 
@@ -387,7 +387,7 @@ export default function PrivacyPolicyPage() {
 						identifier). We use this information to create and maintain your Hub
 						account, authenticate you, display your identity in the dashboard,
 						email you about your account, and send you the product and marketing
-						emails described in Section 6, which you can unsubscribe from at any
+						emails described in Section 7, which you can unsubscribe from at any
 						time. We do not use it to show you ads, and we do not sell, rent, or
 						trade it to third parties. You can revoke Hub&apos;s access through
 						your{' '}
@@ -531,7 +531,7 @@ export default function PrivacyPolicyPage() {
 							only for requests the End User makes;
 						</li>
 						<li>
-							to the service providers described in Section 8 that host and run
+							to the service providers described in Section 9 that host and run
 							the Service, under contracts that let them use the data only to
 							provide their services to Corsair;
 						</li>
@@ -728,7 +728,112 @@ export default function PrivacyPolicyPage() {
 				</LegalSubsection>
 			</LegalSection>
 
-			<LegalSection title="6. How We Use Information">
+			<LegalSection title="6. Garmin User Data">
+				<p>
+					This section applies to data Corsair receives from the Garmin Connect
+					Developer Program when an End User signs in with Garmin to connect a
+					Garmin Connect account through Corsair. For that data, it takes
+					precedence over any other part of this policy. Data an End User
+					fetches with their own Garmin Connect Personal API key is handled
+					under the rest of this policy.
+				</p>
+
+				<LegalSubsection title="What we receive">
+					<p>
+						The End User sees Garmin&apos;s consent screen and chooses which
+						kinds of data to share. Depending on that choice, Garmin sends
+						Corsair the End User&apos;s daily summaries (such as steps,
+						calories, heart rate, stress, and Body Battery), sleep, heart rate
+						variability, Pulse Ox, respiration, body composition, fitness
+						metrics, recorded activities and workouts, and women&apos;s health
+						data. Garmin sends this data to Corsair after each device sync,
+						starting from when the End User connects. We receive Garmin&apos;s
+						user identifier for the account and the permissions the End User
+						granted.
+					</p>
+				</LegalSubsection>
+
+				<LegalSubsection title="How we use it">
+					<p>
+						We use Garmin data only to show the End User their own data when
+						they, or an AI assistant or application they connected, ask for it.
+						We do not sell Garmin data, use it for advertising, combine it
+						across users, or use it to build profiles. We credit Garmin as the
+						source wherever we show it.
+					</p>
+				</LegalSubsection>
+
+				<LegalSubsection title="AI Transparency Statement">
+					<p>
+						Many End Users connect Corsair to an AI assistant, such as Claude,
+						ChatGPT, or Cursor. When the End User&apos;s assistant asks Corsair
+						for their Garmin data (for example, &ldquo;how did I sleep this
+						week?&rdquo;), Corsair sends the requested records to that assistant
+						so it can answer. The assistant is chosen and connected by the End
+						User, and its provider handles the data under its own terms. Corsair
+						itself does not run AI models over Garmin data, except through the
+						optional AI features described in Section 4 when the End User or
+						Customer turns them on.
+					</p>
+					<p>
+						Signing in with Garmin on Corsair&apos;s connect screen, after
+						reading this notice, is the End User&apos;s explicit consent to this
+						processing. The End User can withdraw that consent at any time by
+						disconnecting Garmin in Corsair, or by removing Corsair under
+						Connected Apps in their Garmin Connect account settings. After that,
+						Garmin stops sending data and we delete the Garmin data we hold for
+						the account, as described below.
+					</p>
+					<p>
+						We do not use Garmin data, or prompts, responses, or other
+						conversation content that contains or is derived from it, to train,
+						test, evaluate, or improve any AI or machine learning model, and we
+						do not keep it in any form intended for that purpose.
+					</p>
+				</LegalSubsection>
+
+				<LegalSubsection title="Who receives it">
+					<p>We transfer Garmin data only:</p>
+					<ul className="list-disc space-y-2 pl-6">
+						<li>
+							to the AI assistant or application the End User connects to
+							Corsair, only for requests made by or for that End User;
+						</li>
+						<li>
+							to the service providers that host and run the Service: Neon
+							(database), Fly.io and Vercel (application hosting), and
+							Cloudflare (network delivery and security), under contracts that
+							let them use the data only to provide their services to Corsair;
+						</li>
+						<li>
+							to Microsoft Azure OpenAI Service, only when the End User or
+							Customer turns on an optional AI feature described in Section 4,
+							under terms that prohibit it from using the data to train or
+							improve its models;
+						</li>
+						<li>
+							when required by law, or to protect against security incidents and
+							abuse.
+						</li>
+					</ul>
+				</LegalSubsection>
+
+				<LegalSubsection title="Access, correction, deletion, and export">
+					<p>
+						We keep Garmin data for as long as the Garmin connection exists, and
+						for at most 400 days for any single record. When the End User
+						disconnects Garmin in Corsair, we tell Garmin to stop sharing data
+						and delete the Garmin data we hold for that account; when Garmin
+						tells us the End User removed Corsair on Garmin&apos;s side, we do
+						the same. An End User can ask their AI assistant to read their data
+						through Corsair at any time, and can ask us to export or delete it
+						by contacting {CONTACT_EMAIL}. Corrections are made in Garmin
+						Connect, and Garmin sends us the updated records.
+					</p>
+				</LegalSubsection>
+			</LegalSection>
+
+			<LegalSection title="7. How We Use Information">
 				<p>We use information we collect to:</p>
 				<ul className="list-disc space-y-2 pl-6">
 					<li>Provide, operate, maintain, and secure the Service;</li>
@@ -798,7 +903,7 @@ export default function PrivacyPolicyPage() {
 				</LegalSubsection>
 			</LegalSection>
 
-			<LegalSection title="7. How We Protect Information">
+			<LegalSection title="8. How We Protect Information">
 				<ul className="list-disc space-y-2 pl-6">
 					<li>
 						Communication between the Corsair SDK and Hub is encrypted and
@@ -820,7 +925,7 @@ export default function PrivacyPolicyPage() {
 				</ul>
 			</LegalSection>
 
-			<LegalSection title="8. Data Sharing and Subprocessors">
+			<LegalSection title="9. Data Sharing and Subprocessors">
 				<p>
 					We do not sell third-party integration data or Hub account
 					information. We may share information with:
@@ -865,7 +970,7 @@ export default function PrivacyPolicyPage() {
 				</p>
 			</LegalSection>
 
-			<LegalSection title="9. Data Retention">
+			<LegalSection title="10. Data Retention">
 				<p>
 					<strong className="font-medium text-foreground">
 						Corsair Cloud — credentials and SDK database:
@@ -921,7 +1026,7 @@ export default function PrivacyPolicyPage() {
 				</p>
 			</LegalSection>
 
-			<LegalSection title="10. Your Rights">
+			<LegalSection title="11. Your Rights">
 				<p>
 					If you are an End User of a Customer Application, direct requests
 					regarding personal data (access, deletion, correction) to the Customer
@@ -978,7 +1083,7 @@ export default function PrivacyPolicyPage() {
 				</p>
 			</LegalSection>
 
-			<LegalSection title="11. Children's Privacy">
+			<LegalSection title="12. Children's Privacy">
 				<p>
 					The Service is not directed to children under 13 (or the relevant age
 					of digital consent in your jurisdiction), and we do not knowingly
@@ -986,7 +1091,7 @@ export default function PrivacyPolicyPage() {
 				</p>
 			</LegalSection>
 
-			<LegalSection title="12. Changes to This Policy">
+			<LegalSection title="13. Changes to This Policy">
 				<p>
 					We may update this Privacy Policy from time to time. If we make
 					material changes to how we handle personal information or third-party
@@ -995,7 +1100,7 @@ export default function PrivacyPolicyPage() {
 				</p>
 			</LegalSection>
 
-			<LegalSection title="13. Contact Us">
+			<LegalSection title="14. Contact Us">
 				<p>Corsair</p>
 				<p>
 					<a href={`mailto:${CONTACT_EMAIL}`} className={legalLinkClassName}>
