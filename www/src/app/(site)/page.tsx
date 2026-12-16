@@ -19,7 +19,7 @@ import { StatusScreen } from '@/components/site/hub-visuals';
 import { Pricing } from '@/components/site/pricing';
 import { SiteFooter } from '@/components/site/site-footer';
 import { SiteHeader } from '@/components/site/site-header';
-import { FAQ_ITEMS } from '@/lib/home-faq';
+import { HOME_FAQ } from '@/lib/home-faq';
 import { getAppNames } from '@/lib/site/catalog';
 import { getSkills, skillBySlug } from '@/lib/site/skills';
 
@@ -71,7 +71,7 @@ const FAQ_JSON_LD = {
 	'@context': 'https://schema.org',
 	'@type': 'FAQPage',
 	'@id': 'https://corsair.dev/#faq',
-	mainEntity: FAQ_ITEMS.map((f) => ({
+	mainEntity: HOME_FAQ.map((f) => ({
 		'@type': 'Question',
 		name: f.question,
 		acceptedAnswer: { '@type': 'Answer', text: f.answer },
@@ -156,28 +156,69 @@ export default async function Home() {
 
 				<section className="block" id="what-else">
 					<div className="wrap">
-						<div className="center-head">
+						<header className="hs-head">
+							<p className="hs-sign">MORE THAN MCP</p>
 							<h2>What else you get</h2>
 							<p>Things a plain MCP server can’t do for you.</p>
-						</div>
+						</header>
 						<HomeQol />
 					</div>
 				</section>
 
 				<section className="block" id="engineering">
 					<div className="wrap">
-						<div className="center-head">
+						<header className="hs-head">
+							<p className="hs-sign">UNDER THE HOOD</p>
 							<h2>The engineering behind it</h2>
 							<p>
 								Corsair does the work your agent would otherwise do in its own
 								context window.
 							</p>
-						</div>
+						</header>
 						<HomeEngineering />
 					</div>
 				</section>
 
-				<section className="block">
+				<section className="block" id="pricing">
+					<div className="wrap">
+						<header className="hs-head">
+							<p className="hs-sign">PRICING</p>
+							<h2>Every MCP URL starts free</h2>
+						</header>
+						<Pricing />
+					</div>
+				</section>
+
+				<section className="block" id="skills">
+					<div className="wrap">
+						<header className="hs-head">
+							<p className="hs-sign">SKILLS</p>
+							<h2>Give your agent a job</h2>
+							<p>
+								A skill is a job your agent does with your apps, once or every
+								morning. Pick one, connect the apps it needs, and paste one
+								prompt.
+							</p>
+						</header>
+						<PlayOnView className="igrid home-skills">
+							{FEATURED_SKILLS.map((slug) => {
+								const skill = skillBySlug(skills, slug);
+								return skill ? (
+									<SkillCard key={slug} skill={skill} nameOf={nameOf} />
+								) : null;
+							})}
+						</PlayOnView>
+						<div className="hs-foot">
+							<Link href="/skills" className="btn outline">
+								{skills.length
+									? `Browse all ${skills.length} skills`
+									: 'Browse skills'}
+							</Link>
+						</div>
+					</div>
+				</section>
+
+				<section className="block" id="hub">
 					<div className="wrap">
 						{/* Hub is a second product: its own panel, so it doesn't read as more of the first */}
 						<div className="also">
@@ -201,43 +242,56 @@ export default async function Home() {
 						</div>
 					</div>
 				</section>
-				<section className="block" id="pricing">
+
+				<section className="block" id="faq">
+					<script
+						type="application/ld+json"
+						// biome-ignore lint/security/noDangerouslySetInnerHtml: static JSON-LD built from our own FAQ copy
+						dangerouslySetInnerHTML={{ __html: JSON.stringify(FAQ_JSON_LD) }}
+					/>
 					<div className="wrap">
-						<div className="center-head">
-							<h2>Every MCP URL starts free</h2>
+						<header className="hs-head">
+							<p className="hs-sign">FAQ</p>
+							<h2>Questions</h2>
+						</header>
+						<div className="faq home-faq">
+							{HOME_FAQ.map((item) => (
+								<details key={item.id}>
+									<summary>{item.question}</summary>
+									<p>
+										{item.answer}
+										{'link' in item ? (
+											<>
+												{' '}
+												<Link href={item.link.href}>{item.link.label} →</Link>
+											</>
+										) : null}
+									</p>
+								</details>
+							))}
 						</div>
-						<Pricing />
+						<p className="hs-foot home-faq-more">
+							More on MCP gateways, proxies and servers:{' '}
+							<Link href="/mcp-gateway#faq">the MCP gateway guide →</Link>
+						</p>
 					</div>
 				</section>
-				<section className="block">
+
+				{/* the page ends where it started: the claim, on a raised plane */}
+				<section className="block home-end" aria-labelledby="home-end-title">
 					<div className="wrap">
-						<div className="center-head">
-							<h2>Give your agent a job</h2>
-							<p>
-								A skill is a job your agent does with your apps, once or every
-								morning. Pick one, connect the apps it needs, and paste one
-								prompt. With a Corsair repo, every agent on your URL can run it
-								after that.
-							</p>
-						</div>
-						<PlayOnView className="igrid home-skills">
-							{FEATURED_SKILLS.map((slug) => {
-								const skill = skillBySlug(skills, slug);
-								return skill ? (
-									<SkillCard key={slug} skill={skill} nameOf={nameOf} />
-								) : null;
-							})}
-						</PlayOnView>
-						<div className="center-cta">
-							<Link href="/skills" className="btn outline">
-								{skills.length
-									? `Browse all ${skills.length} skills`
-									: 'Browse skills'}
-							</Link>
+						<div className="home-end-plane">
+							<div className="home-end-copy">
+								<p className="hs-sign">START</p>
+								<h2 id="home-end-title">Claim your MCP URL</h2>
+								<p>Free for 30 connections and 10,000 tool calls a month.</p>
+							</div>
+							<ClaimForm id="claim-end" />
 						</div>
 					</div>
 				</section>
-				<section className="block" aria-label="More from Corsair">
+
+				<section className="block home-explore" aria-label="More from Corsair">
 					<div className="wrap">
 						<nav className="explore">
 							{EXPLORE.map((g) => (
@@ -253,34 +307,6 @@ export default async function Home() {
 								</div>
 							))}
 						</nav>
-					</div>
-				</section>
-				<section className="block" id="faq">
-					<script
-						type="application/ld+json"
-						// biome-ignore lint/security/noDangerouslySetInnerHtml: static JSON-LD built from our own FAQ copy
-						dangerouslySetInnerHTML={{ __html: JSON.stringify(FAQ_JSON_LD) }}
-					/>
-					<div className="wrap">
-						<div className="center-head">
-							<h2>FAQ</h2>
-						</div>
-						<div className="faq home-faq">
-							{FAQ_ITEMS.map((item) => (
-								<details key={item.id}>
-									<summary>{item.question}</summary>
-									<p>
-										{item.answer}
-										{'link' in item ? (
-											<>
-												{' '}
-												<Link href={item.link.href}>{item.link.label} →</Link>
-											</>
-										) : null}
-									</p>
-								</details>
-							))}
-						</div>
 					</div>
 				</section>
 			</main>
