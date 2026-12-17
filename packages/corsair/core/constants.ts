@@ -751,6 +751,7 @@ export const BaseProviders = [
 	'itglue',
 	'jamf',
 	'jazzhr',
+	'jfrog',
 	'jibble',
 	'jigsawstack',
 	'jiminny',
@@ -2327,6 +2328,7 @@ export const ProviderDisplayNames = {
 	itglue: 'IT Glue',
 	jamf: 'Jamf Pro',
 	jazzhr: 'JazzHR',
+	jfrog: 'JFrog',
 	jibble: 'Jibble',
 	jigsawstack: 'JigsawStack',
 	jiminny: 'Jiminny',
@@ -3910,6 +3912,7 @@ export type AllProviders =
 	| 'itglue'
 	| 'jamf'
 	| 'jazzhr'
+	| 'jfrog'
 	| 'jibble'
 	| 'jigsawstack'
 	| 'jiminny'
