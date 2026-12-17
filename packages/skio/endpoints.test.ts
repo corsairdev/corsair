@@ -63,6 +63,8 @@ it.each(cases)('$id checks wire format, risk and output', async (test) => {
 		...{ Authorization: 'API fixture' },
 		...(test.body ? { 'Content-Type': 'application/json' } : {}),
 	});
+	if (test.method === 'POST')
+		expect(JSON.parse(String(init?.body)).query).not.toMatch(/\bqaToken\b/);
 	expect(init?.body ? JSON.parse(String(init.body)) : null).toEqual(test.body);
 	expect(
 		plugin.endpointMeta?.[test.id as keyof typeof skioEndpointSchemas]
