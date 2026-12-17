@@ -47,6 +47,7 @@ const page = z.strictObject({
 });
 const status = z.enum(['active', 'archived']).optional();
 const callback = z.literal('callback').optional();
+// Keep contact details, recipient identities and policy links out of reports.
 const account = z.object({
 	name: text,
 	type: z.string().nullish(),
@@ -54,8 +55,8 @@ const account = z.object({
 	current_risk_score: z.number().nullish(),
 	subscription_level: z.string().nullish(),
 });
-const risk = z.object({ risk_score: z.number().nullish(), date: text });
-const group = z.object({
+const risk = z.looseObject({ risk_score: z.number().nullish(), date: text });
+const group = z.looseObject({
 	id,
 	name: text,
 	group_type: z.string().nullish(),
@@ -72,14 +73,14 @@ const user = z.object({
 	phish_prone_percentage: z.number().nullish(),
 	status: z.string().nullish(),
 });
-const phishing = z.object({
+const phishing = z.looseObject({
 	campaign_id: id,
 	name: text,
 	status: z.string().nullish(),
 	last_phish_prone_percentage: z.number().nullish(),
 	psts_count: z.number().nullish(),
 });
-const securityTest = z.object({
+const securityTest = z.looseObject({
 	pst_id: id,
 	campaign_id: id.nullish(),
 	name: z.string().nullish(),
@@ -113,7 +114,7 @@ const policy = z.object({
 	minimum_time: z.number().nullish(),
 	status: z.union([z.number(), z.string()]).nullish(),
 });
-const campaign = z.object({
+const campaign = z.looseObject({
 	campaign_id: id,
 	name: text,
 	status: z.string().nullish(),
@@ -134,6 +135,15 @@ const enrollment = z.object({
 	policy_acknowledged: z.boolean().nullish(),
 });
 
+// Reporting reuses single-record schemas for lists and array schemas for individual phishing reports.
+// Normalize both wire formats without silently discarding additional records.
+function list<T extends z.ZodType>(item: T) {
+	return z.union([z.array(item), item.transform((value) => [value])]);
+}
+function single<T extends z.ZodType>(item: T) {
+	return z.union([item, z.tuple([item]).transform(([value]) => value)]);
+}
+
 const operations = {
 	'account.get': operation(
 		'Get Account and Subscription Data',
@@ -146,7 +156,7 @@ const operations = {
 		'Get Account Risk Score History',
 		'read',
 		page.extend({ full: z.boolean().optional() }),
-		z.array(risk),
+		list(risk),
 		(a) => ({ path: `/v1/account/risk_score_history`, query: a }),
 	),
 	'users.list': operation(
@@ -157,7 +167,7 @@ const operations = {
 			group_id: id.optional(),
 			expand: z.literal('group').optional(),
 		}),
-		z.array(user),
+		list(user),
 		(a) => ({ path: `/v1/users`, query: a }),
 	),
 	'users.get': operation(
@@ -171,7 +181,7 @@ const operations = {
 		'Get a List of Users in a Specific Group',
 		'read',
 		page.extend({ group_id: id }),
-		z.array(user),
+		list(user),
 		(a) => ({
 			path: `/v1/groups/${a.group_id}/members`,
 			query: { per_page: a.per_page, cursor: a.cursor },
@@ -181,7 +191,7 @@ const operations = {
 		"Get a Specific User's Risk Score History",
 		'read',
 		z.strictObject({ user_id: id, full: z.boolean().optional() }),
-		z.array(risk),
+		list(risk),
 		(a) => ({
 			path: `/v1/users/${a.user_id}/risk_score_history`,
 			query: { full: a.full },
@@ -191,7 +201,7 @@ const operations = {
 		'Get a List of All Groups',
 		'read',
 		page.extend({ status: status }),
-		z.array(group),
+		list(group),
 		(a) => ({ path: `/v1/groups`, query: a }),
 	),
 	'groups.get': operation(
@@ -205,7 +215,7 @@ const operations = {
 		"Get a Specific Group's Risk Score History",
 		'read',
 		page.extend({ group_id: id, full: z.boolean().optional() }),
-		z.array(risk),
+		list(risk),
 		(a) => ({
 			path: `/v1/groups/${a.group_id}/risk_score_history`,
 			query: { full: a.full, per_page: a.per_page, cursor: a.cursor },
@@ -222,7 +232,7 @@ const operations = {
 		'Get a Specific Phishing Campaign',
 		'read',
 		z.strictObject({ campaign_id: id, campaign_type: callback }),
-		phishing,
+		single(phishing),
 		(a) => ({
 			path: `/v1/phishing/campaigns/${a.campaign_id}`,
 			query: { campaign_type: a.campaign_type },
@@ -253,7 +263,7 @@ const operations = {
 		'Get a Specific PST',
 		'read',
 		z.strictObject({ pst_id: id, campaign_type: callback }),
-		securityTest,
+		single(securityTest),
 		(a) => ({
 			path: `/v1/phishing/security_tests/${a.pst_id}`,
 			query: { campaign_type: a.campaign_type },
@@ -277,7 +287,7 @@ const operations = {
 		"Get a Specific Recipient's Results",
 		'read',
 		z.strictObject({ pst_id: id, recipient_id: id, campaign_type: callback }),
-		recipient,
+		single(recipient),
 		(a) => ({
 			path: `/v1/phishing/security_tests/${a.pst_id}/recipients/${a.recipient_id}`,
 			query: { campaign_type: a.campaign_type },
@@ -287,7 +297,7 @@ const operations = {
 		'Get all Store Purchases',
 		'read',
 		page.extend({}),
-		z.array(purchase),
+		list(purchase),
 		(a) => ({ path: `/v1/training/store_purchases`, query: a }),
 	),
 	'training.purchase': operation(
@@ -301,7 +311,7 @@ const operations = {
 		'Get all Policies',
 		'read',
 		page.extend({}),
-		z.array(policy),
+		list(policy),
 		(a) => ({ path: `/v1/training/policies`, query: a }),
 	),
 	'training.policy': operation(
@@ -315,7 +325,7 @@ const operations = {
 		'Get all Training Campaigns',
 		'read',
 		page.extend({ exclude_percentages: z.boolean().optional() }),
-		z.array(campaign),
+		list(campaign),
 		(a) => ({ path: `/v1/training/campaigns`, query: a }),
 	),
 	'training.campaign': operation(
@@ -337,7 +347,7 @@ const operations = {
 			include_store_purchase_id: z.boolean().optional(),
 			include_employee_number: z.boolean().optional(),
 		}),
-		z.array(enrollment),
+		list(enrollment),
 		(a) => ({ path: `/v1/training/enrollments`, query: a }),
 	),
 	'training.enrollment': operation(
