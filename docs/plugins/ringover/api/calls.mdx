@@ -1,0 +1,843 @@
+---
+title: "Ringover API: Calls"
+sidebarTitle: "Calls"
+description: "Ringover API reference for Calls: 8 `ringover.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Ringover API reference](/plugins/ringover/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## archiveCallLogs
+
+`calls.archiveCallLogs`
+
+Archive call logs
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ringover.api.calls.archiveCallLogs({
+	body: {
+		channel_ids: ['channels_1'],
+		archive_cdr: false,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  channel_ids: string[],
+  archive_cdr: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `200` | Yes | — |
+
+
+
+---
+
+## deleteCallsCallid
+
+`calls.deleteCallsCallid`
+
+Archive a call by call ID
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ringover.api.calls.deleteCallsCallid({ callId: 'callid_1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `callId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `200` | Yes | — |
+
+
+
+---
+
+## deleteCallsCallidChannelsChannelid
+
+`calls.deleteCallsCallidChannelsChannelid`
+
+Archive a specific call channel
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ringover.api.calls.deleteCallsCallidChannelsChannelid({ callId: 'callid_1', channelId: 'channelid_1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `callId` | `string` | Yes | — |
+| `channelId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `200` | Yes | — |
+
+
+
+---
+
+## getCalls
+
+`calls.getCalls`
+
+List terminated calls
+
+**Risk:** `read`
+
+```ts
+await corsair.ringover.api.calls.getCalls({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start_date` | `string` | No | — |
+| `end_date` | `string` | No | — |
+| `limit_count` | `number` | No | — |
+| `limit_offset` | `number` | No | — |
+| `last_id_returned` | `number` | No | — |
+| `call_type` | `ANSWERED \| MISSED \| OUT \| VOICEMAIL` | No | — |
+| `ascending_order` | `boolean` | No | — |
+| `expand` | `(summary \| transcription)[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `number` | No | — |
+| `team_id` | `number` | No | — |
+| `limit_count_setted` | `number` | No | — |
+| `limit_offset_setted` | `number` | No | — |
+| `last_id_offset_setted` | `number` | No | — |
+| `filter` | `string` | No | — |
+| `call_list_count` | `number` | No | — |
+| `call_list` | `object[]` | No | — |
+| `total_call_count` | `number` | No | — |
+| `total_missed_call_count` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="call_list full type">
+
+```text
+{
+  cdr_id?: number,
+  call_id?: string,
+  channel_id?: string,
+  type?: string,
+  direction?: in | out,
+  is_answered?: boolean,
+  last_state?: CANCELLED | ANSWERED | MISSED | FAILED | QUEUE_TIMEOUT | BLIND_TRANSFERED | VOICEMAIL | PERMANENT_TRANSFERED | NOANSWER_TRANSFERED | FAX_RECEIVED | FAX_FAILED | FAX_OUT_SENT | INCORRECT_PINCODE | FAX_OUT_NOT_SENT | ANNOUNCE,
+  start_time?: string,
+  answered_time?: string,
+  end_time?: string,
+  incall_duration?: number,
+  total_duration?: number,
+  contact_number?: string,
+  queue_duration?: number,
+  ringing_duration?: number,
+  hold_duration?: number,
+  aftercall_duration?: number,
+  ivr_duration?: number,
+  hangup_by?: string,
+  from_number?: string,
+  to_number?: string,
+  note?: string,
+  star?: string,
+  tags?: {
+    tag_id?: number,
+    name?: string,
+    color?: ff6b6b | F06292 | BA68C8 | 9575CD | 7986CB | 64B5F6 | 4FC3F7 | 4DD0E1 | 4DB6AC | 81C784 | AED581 | DCE775 | FFD54F | FFB74D | FF8A65 | A1887F | E0E0E0 | 90A4AE,
+    description?: string,
+    creation_date?: string
+  }[],
+  voicemail?: string,
+  record?: string,
+  private_record?: string,
+  fax?: string,
+  user?: {
+    user_id?: number,
+    team_id?: number,
+    initial?: string,
+    color?: string,
+    firstname?: string,
+    lastname?: string,
+    company?: string,
+    email?: string,
+    picture?: string,
+    concat_name?: string
+  },
+  conference?: {
+    conference_id?: number,
+    name?: string,
+    numbers?: {
+      number?: number,
+      label?: string,
+      type?: string,
+      user_id?: number,
+      ivr_id?: number,
+      conference_id?: number,
+      is_sms?: boolean,
+      is_sms_write?: boolean,
+      is_callable?: boolean,
+      format?: {
+        raw?: number,
+        country_code?: string,
+        country?: string,
+        e164?: string,
+        international?: string,
+        international_alt?: string,
+        national?: string,
+        national_alt?: string,
+        rfc3966?: string,
+        is_short_code?: boolean
+      }
+    }[]
+  },
+  ivr?: {
+    ivr_id?: number,
+    name?: string,
+    color?: ff6b6b | F06292 | BA68C8 | 9575CD | 7986CB | 64B5F6 | 4FC3F7 | 4DD0E1 | 4DB6AC | 81C784 | AED581 | DCE775 | FFD54F | FFB74D | FF8A65 | A1887F | E0E0E0 | 90A4AE
+  },
+  contact?: {
+    contact_id?: number,
+    is_shared?: boolean,
+    im_owner?: string,
+    social_service?: string | null,
+    social_service_id?: string,
+    social_profile_url?: string | null,
+    social_data?: string | null,
+    firstname?: string,
+    lastname?: string,
+    company?: string,
+    concat_name?: string,
+    color?: string,
+    initial?: string,
+    profile_picture?: string | null,
+    creation_date?: string,
+    numbers?: number[] | null
+  } | null,
+  summary?: {
+    status?: string,
+    language?: string,
+    text?: string | null,
+    error?: {
+      code?: unavailable | error | invalid,
+      message?: string
+    }
+  } | null,
+  transcription?: {
+    status?: string,
+    status_message?: string,
+    duration?: number,
+    speech_duration?: number | null,
+    prediction_time?: number,
+    language?: string,
+    speeches?: {
+      channelId?: number,
+      speaker_id?: number,
+      start?: number,
+      end?: number,
+      duration?: number,
+      text?: string
+    }[],
+    error?: {
+      code?: unavailable | error | invalid,
+      message?: string
+    }
+  } | null,
+  amd?: boolean,
+  is_archived?: number,
+  scenario_name?: string,
+  scenario_id?: string,
+  digits_entered?: string[],
+  missed?: string,
+  notes?: Record<string, JsonValue>,
+  locations?: string,
+  groups?: number[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getCallsCallid
+
+`calls.getCallsCallid`
+
+Get a specific call by ID
+
+**Risk:** `read`
+
+```ts
+await corsair.ringover.api.calls.getCallsCallid({ callId: 'callid_1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `callId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list_count` | `number` | No | — |
+| `list` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="list full type">
+
+```text
+{
+  cdr_id?: number,
+  call_id?: string,
+  channel_id?: string,
+  type?: string,
+  direction?: in | out,
+  is_answered?: boolean,
+  last_state?: CANCELLED | ANSWERED | MISSED | FAILED | QUEUE_TIMEOUT | BLIND_TRANSFERED | VOICEMAIL | PERMANENT_TRANSFERED | NOANSWER_TRANSFERED | FAX_RECEIVED | FAX_FAILED | FAX_OUT_SENT | INCORRECT_PINCODE | FAX_OUT_NOT_SENT | ANNOUNCE,
+  start_time?: string,
+  answered_time?: string,
+  end_time?: string,
+  incall_duration?: number,
+  total_duration?: number,
+  contact_number?: string,
+  queue_duration?: number,
+  ringing_duration?: number,
+  hold_duration?: number,
+  aftercall_duration?: number,
+  ivr_duration?: number,
+  hangup_by?: string,
+  from_number?: string,
+  to_number?: string,
+  note?: string,
+  star?: string,
+  tags?: {
+    tag_id?: number,
+    name?: string,
+    color?: ff6b6b | F06292 | BA68C8 | 9575CD | 7986CB | 64B5F6 | 4FC3F7 | 4DD0E1 | 4DB6AC | 81C784 | AED581 | DCE775 | FFD54F | FFB74D | FF8A65 | A1887F | E0E0E0 | 90A4AE,
+    description?: string,
+    creation_date?: string
+  }[],
+  voicemail?: string,
+  record?: string,
+  private_record?: string,
+  fax?: string,
+  user?: {
+    user_id?: number,
+    team_id?: number,
+    initial?: string,
+    color?: string,
+    firstname?: string,
+    lastname?: string,
+    company?: string,
+    email?: string,
+    picture?: string,
+    concat_name?: string
+  },
+  conference?: {
+    conference_id?: number,
+    name?: string,
+    numbers?: {
+      number?: number,
+      label?: string,
+      type?: string,
+      user_id?: number,
+      ivr_id?: number,
+      conference_id?: number,
+      is_sms?: boolean,
+      is_sms_write?: boolean,
+      is_callable?: boolean,
+      format?: {
+        raw?: number,
+        country_code?: string,
+        country?: string,
+        e164?: string,
+        international?: string,
+        international_alt?: string,
+        national?: string,
+        national_alt?: string,
+        rfc3966?: string,
+        is_short_code?: boolean
+      }
+    }[]
+  },
+  ivr?: {
+    ivr_id?: number,
+    name?: string,
+    color?: ff6b6b | F06292 | BA68C8 | 9575CD | 7986CB | 64B5F6 | 4FC3F7 | 4DD0E1 | 4DB6AC | 81C784 | AED581 | DCE775 | FFD54F | FFB74D | FF8A65 | A1887F | E0E0E0 | 90A4AE
+  },
+  contact?: {
+    contact_id?: number,
+    is_shared?: boolean,
+    im_owner?: string,
+    social_service?: string | null,
+    social_service_id?: string,
+    social_profile_url?: string | null,
+    social_data?: string | null,
+    firstname?: string,
+    lastname?: string,
+    company?: string,
+    concat_name?: string,
+    color?: string,
+    initial?: string,
+    profile_picture?: string | null,
+    creation_date?: string,
+    numbers?: number[] | null
+  } | null,
+  summary?: {
+    status?: string,
+    language?: string,
+    text?: string | null,
+    error?: {
+      code?: unavailable | error | invalid,
+      message?: string
+    }
+  } | null,
+  transcription?: {
+    status?: string,
+    status_message?: string,
+    duration?: number,
+    speech_duration?: number | null,
+    prediction_time?: number,
+    language?: string,
+    speeches?: {
+      channelId?: number,
+      speaker_id?: number,
+      start?: number,
+      end?: number,
+      duration?: number,
+      text?: string
+    }[],
+    error?: {
+      code?: unavailable | error | invalid,
+      message?: string
+    }
+  } | null,
+  amd?: boolean,
+  is_archived?: number,
+  scenario_name?: string,
+  scenario_id?: string,
+  digits_entered?: string[],
+  missed?: string,
+  notes?: Record<string, JsonValue>,
+  locations?: string,
+  groups?: number[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getCallsCallidSurveys
+
+`calls.getCallsCallidSurveys`
+
+Get survey answers for a call
+
+**Risk:** `read`
+
+```ts
+await corsair.ringover.api.calls.getCallsCallidSurveys({ callId: 'callid_1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `callId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total_count` | `number` | No | — |
+| `survey_list` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="survey_list full type">
+
+```text
+{
+  channel_id?: number,
+  name?: string,
+  value?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## postCalls
+
+`calls.postCalls`
+
+List terminated calls with advanced filters
+
+**Risk:** `read`
+
+```ts
+await corsair.ringover.api.calls.postCalls({
+	body: { filter: 'ALL' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `expand` | `(summary \| transcription)[]` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  filter?: ALL | DIRECT | IVR | ADVANCED | null,
+  start_date?: string | null,
+  end_date?: string | null,
+  ascending_order?: boolean,
+  call_type?: (ANSWERED | MISSED | OUT | VOICEMAIL)[] | null,
+  advanced?: {
+    ivrs?: {
+      ivr_id?: number,
+      numbers?: number[] | null,
+      scenarios?: number[] | null
+    }[] | null,
+    groups?: number[] | null,
+    users?: number[] | null,
+    ext_numbers?: number[] | null,
+    int_numbers?: number[] | null
+  } | null,
+  stars?: (STAR1 | STAR2 | STAR3 | CHECK | WARNING)[] | null,
+  contacts?: number[] | null,
+  tags?: number[] | null,
+  out_planning?: boolean | null,
+  no_digit?: boolean | null,
+  ringing?: boolean | null,
+  note?: boolean | null,
+  tag?: boolean | null,
+  short?: boolean | null,
+  long?: boolean | null,
+  amd?: boolean | null,
+  exclude_short_value?: number | null,
+  exclude_long_value?: number | null,
+  limit_count?: number | null,
+  limit_offset?: number | null,
+  last_id_returned?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `number` | No | — |
+| `team_id` | `number` | No | — |
+| `limit_count_setted` | `number` | No | — |
+| `limit_offset_setted` | `number` | No | — |
+| `last_id_offset_setted` | `number` | No | — |
+| `filter` | `string` | No | — |
+| `call_list_count` | `number` | No | — |
+| `call_list` | `object[]` | No | — |
+| `total_call_count` | `number` | No | — |
+| `total_missed_call_count` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="call_list full type">
+
+```text
+{
+  cdr_id?: number,
+  call_id?: string,
+  channel_id?: string,
+  type?: string,
+  direction?: in | out,
+  is_answered?: boolean,
+  last_state?: CANCELLED | ANSWERED | MISSED | FAILED | QUEUE_TIMEOUT | BLIND_TRANSFERED | VOICEMAIL | PERMANENT_TRANSFERED | NOANSWER_TRANSFERED | FAX_RECEIVED | FAX_FAILED | FAX_OUT_SENT | INCORRECT_PINCODE | FAX_OUT_NOT_SENT | ANNOUNCE,
+  start_time?: string,
+  answered_time?: string,
+  end_time?: string,
+  incall_duration?: number,
+  total_duration?: number,
+  contact_number?: string,
+  queue_duration?: number,
+  ringing_duration?: number,
+  hold_duration?: number,
+  aftercall_duration?: number,
+  ivr_duration?: number,
+  hangup_by?: string,
+  from_number?: string,
+  to_number?: string,
+  note?: string,
+  star?: string,
+  tags?: {
+    tag_id?: number,
+    name?: string,
+    color?: ff6b6b | F06292 | BA68C8 | 9575CD | 7986CB | 64B5F6 | 4FC3F7 | 4DD0E1 | 4DB6AC | 81C784 | AED581 | DCE775 | FFD54F | FFB74D | FF8A65 | A1887F | E0E0E0 | 90A4AE,
+    description?: string,
+    creation_date?: string
+  }[],
+  voicemail?: string,
+  record?: string,
+  private_record?: string,
+  fax?: string,
+  user?: {
+    user_id?: number,
+    team_id?: number,
+    initial?: string,
+    color?: string,
+    firstname?: string,
+    lastname?: string,
+    company?: string,
+    email?: string,
+    picture?: string,
+    concat_name?: string
+  },
+  conference?: {
+    conference_id?: number,
+    name?: string,
+    numbers?: {
+      number?: number,
+      label?: string,
+      type?: string,
+      user_id?: number,
+      ivr_id?: number,
+      conference_id?: number,
+      is_sms?: boolean,
+      is_sms_write?: boolean,
+      is_callable?: boolean,
+      format?: {
+        raw?: number,
+        country_code?: string,
+        country?: string,
+        e164?: string,
+        international?: string,
+        international_alt?: string,
+        national?: string,
+        national_alt?: string,
+        rfc3966?: string,
+        is_short_code?: boolean
+      }
+    }[]
+  },
+  ivr?: {
+    ivr_id?: number,
+    name?: string,
+    color?: ff6b6b | F06292 | BA68C8 | 9575CD | 7986CB | 64B5F6 | 4FC3F7 | 4DD0E1 | 4DB6AC | 81C784 | AED581 | DCE775 | FFD54F | FFB74D | FF8A65 | A1887F | E0E0E0 | 90A4AE
+  },
+  contact?: {
+    contact_id?: number,
+    is_shared?: boolean,
+    im_owner?: string,
+    social_service?: string | null,
+    social_service_id?: string,
+    social_profile_url?: string | null,
+    social_data?: string | null,
+    firstname?: string,
+    lastname?: string,
+    company?: string,
+    concat_name?: string,
+    color?: string,
+    initial?: string,
+    profile_picture?: string | null,
+    creation_date?: string,
+    numbers?: number[] | null
+  } | null,
+  summary?: {
+    status?: string,
+    language?: string,
+    text?: string | null,
+    error?: {
+      code?: unavailable | error | invalid,
+      message?: string
+    }
+  } | null,
+  transcription?: {
+    status?: string,
+    status_message?: string,
+    duration?: number,
+    speech_duration?: number | null,
+    prediction_time?: number,
+    language?: string,
+    speeches?: {
+      channelId?: number,
+      speaker_id?: number,
+      start?: number,
+      end?: number,
+      duration?: number,
+      text?: string
+    }[],
+    error?: {
+      code?: unavailable | error | invalid,
+      message?: string
+    }
+  } | null,
+  amd?: boolean,
+  is_archived?: number,
+  scenario_name?: string,
+  scenario_id?: string,
+  digits_entered?: string[],
+  missed?: string,
+  notes?: Record<string, JsonValue>,
+  locations?: string,
+  groups?: number[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## postCallsCurrent
+
+`calls.postCallsCurrent`
+
+List current (live) calls
+
+**Risk:** `read`
+
+```ts
+await corsair.ringover.api.calls.postCallsCurrent({
+	body: {
+		status: ['ANSWERED'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  status?: (ANSWERED | RINGING)[] | null,
+  interface?: (WEBRTC | SIP | MOBILE | APP)[] | null,
+  direction?: IN | OUT | null,
+  advanced?: {
+    ivrs?: {
+      ivr_id?: number,
+      numbers?: number[] | null,
+      scenarios?: number[] | null
+    }[] | null,
+    groups?: number[] | null,
+    users?: number[] | null
+  } | null,
+  limit_count?: number | null,
+  limit_offset?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `number` | No | — |
+| `team_id` | `number` | No | — |
+| `limit_offset_setted` | `number` | No | — |
+| `limit_count_setted` | `number` | No | — |
+| `total_current_calls_count` | `number` | No | — |
+| `current_calls_list_count` | `number` | No | — |
+| `current_calls_list` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="current_calls_list full type">
+
+```text
+{
+  call_id?: string,
+  type?: string,
+  direction?: IN | OUT,
+  user_id?: number,
+  ivr_id?: number,
+  from_number?: string,
+  to_number?: string,
+  interface?: WEBRTC | SIP | MOBILE | APP | null,
+  status?: ANSWERED | RINGING | null,
+  recording?: boolean,
+  mute?: boolean,
+  hold?: boolean,
+  channel_id?: string,
+  creation_date?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

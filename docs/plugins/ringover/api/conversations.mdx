@@ -1,0 +1,971 @@
+---
+title: "Ringover API: Conversations"
+sidebarTitle: "Conversations"
+description: "Ringover API reference for Conversations: 8 `ringover.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Ringover API reference](/plugins/ringover/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## conversationDeleteArchive
+
+`conversations.conversationDeleteArchive`
+
+Permanently archive a conversation (level 2)
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ringover.api.conversations.conversationDeleteArchive({ convId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `convId` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `200` | Yes | — |
+
+
+
+---
+
+## conversationPostArchive
+
+`conversations.conversationPostArchive`
+
+Archive a conversation (level 1 — soft)
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ringover.api.conversations.conversationPostArchive({ convId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `convId` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `200` | Yes | — |
+
+
+
+---
+
+## conversationSetPurpose
+
+`conversations.conversationSetPurpose`
+
+Set the purpose of a conversation
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ringover.api.conversations.conversationSetPurpose({
+	convId: 1,
+	body: { purpose: 'purpose_1' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `convId` | `number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  purpose?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `200` | Yes | — |
+
+
+
+---
+
+## getConversations
+
+`conversations.getConversations`
+
+List conversations
+
+**Risk:** `read`
+
+```ts
+await corsair.ringover.api.conversations.getConversations({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `(ALL \| INTERNAL \| EXTERNAL \| COLLABORATIVE)[]` | No | — |
+| `limit_count` | `number` | No | — |
+| `limit_offset` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `team_id` | `number` | No | — |
+| `user_id` | `number` | No | — |
+| `filter` | `ALL \| INTERNAL \| EXTERNAL \| COLLABORATIVE` | No | — |
+| `limit_offset_setted` | `number` | No | — |
+| `limit_count_setted` | `number` | No | — |
+| `total_conversation_count` | `number` | No | — |
+| `conversation_list` | `object[] \| null` | No | — |
+| `conversation_list_count` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="conversation_list full type">
+
+```text
+{
+  conversation_id?: number,
+  is_sms_write?: boolean,
+  is_mms_write?: boolean,
+  type?: INTERNAL | EXTERNAL | COLLABORATIVE,
+  tags?: string[],
+  star?: (STAR1 | STAR2 | STAR3 | CHECK | WARNING)[] | null,
+  favorite?: boolean,
+  name?: string,
+  purpose?: string,
+  user_list?: {
+    user_id?: number,
+    initial?: string,
+    color?: string,
+    firstname?: string,
+    lastname?: string,
+    company?: string,
+    concat_name?: string,
+    email?: string,
+    picture?: string,
+    is_sms_write?: boolean,
+    is_administrator?: boolean
+  },
+  internal?: {
+    conversation_user_id?: number,
+    user?: {
+      user_id?: number,
+      initial?: string,
+      color?: string,
+      firstname?: string,
+      lastname?: string,
+      company?: string,
+      concat_name?: string,
+      email?: string,
+      picture?: string,
+      is_sms_write?: boolean,
+      is_administrator?: boolean
+    },
+    ivr?: {
+      id?: number,
+      name?: string,
+      scenario_id?: number,
+      color?: string
+    },
+    group?: {
+      id?: number,
+      name?: string,
+      color?: string
+    },
+    alphanumeric?: string | null,
+    number?: {
+      raw?: number,
+      country_code?: string,
+      country?: string,
+      e164?: string,
+      international?: string,
+      international_alt?: string,
+      national?: string,
+      national_alt?: string,
+      rfc3966?: string,
+      is_short_code?: boolean
+    },
+    contact?: {
+      contact_id?: number,
+      is_shared?: boolean,
+      im_owner?: string,
+      social_service?: string | null,
+      social_service_id?: string,
+      social_profile_url?: string | null,
+      social_data?: string | null,
+      firstname?: string,
+      lastname?: string,
+      company?: string,
+      concat_name?: string,
+      color?: string,
+      initial?: string,
+      profile_picture?: string | null,
+      creation_date?: string,
+      numbers?: number[] | null
+    },
+    picture?: string | null,
+    is_administrator?: boolean
+  }[] | null,
+  external?: {
+    conversation_user_id?: number,
+    user?: {
+      user_id?: number,
+      initial?: string,
+      color?: string,
+      firstname?: string,
+      lastname?: string,
+      company?: string,
+      concat_name?: string,
+      email?: string,
+      picture?: string,
+      is_sms_write?: boolean,
+      is_administrator?: boolean
+    },
+    ivr?: {
+      id?: number,
+      name?: string,
+      scenario_id?: number,
+      color?: string
+    },
+    group?: {
+      id?: number,
+      name?: string,
+      color?: string
+    },
+    alphanumeric?: string | null,
+    number?: {
+      raw?: number,
+      country_code?: string,
+      country?: string,
+      e164?: string,
+      international?: string,
+      international_alt?: string,
+      national?: string,
+      national_alt?: string,
+      rfc3966?: string,
+      is_short_code?: boolean
+    },
+    contact?: {
+      contact_id?: number,
+      is_shared?: boolean,
+      im_owner?: string,
+      social_service?: string | null,
+      social_service_id?: string,
+      social_profile_url?: string | null,
+      social_data?: string | null,
+      firstname?: string,
+      lastname?: string,
+      company?: string,
+      concat_name?: string,
+      color?: string,
+      initial?: string,
+      profile_picture?: string | null,
+      creation_date?: string,
+      numbers?: number[] | null
+    },
+    picture?: string | null,
+    is_administrator?: boolean
+  }[] | null,
+  unread_messages_count?: number,
+  last_message?: {
+    message_id?: number,
+    mdr_uuid?: string,
+    thread?: {
+      thread_uuid?: string,
+      conversation_id_linked?: number,
+      conversation_sms_id_linked?: number,
+      nb_response?: number,
+      buffer_section?: number
+    },
+    conversation_id?: number,
+    conversation_user_id?: number,
+    user?: {
+      user_id?: number,
+      team_id?: number,
+      initial?: string,
+      color?: string,
+      firstname?: string,
+      lastname?: string,
+      company?: string,
+      email?: string,
+      picture?: string,
+      concat_name?: string
+    },
+    contact?: {
+      contact_id?: number,
+      is_shared?: boolean,
+      im_owner?: string,
+      social_service?: string | null,
+      social_service_id?: string,
+      social_profile_url?: string | null,
+      social_data?: string | null,
+      firstname?: string,
+      lastname?: string,
+      company?: string,
+      concat_name?: string,
+      color?: string,
+      initial?: string,
+      profile_picture?: string | null,
+      creation_date?: string,
+      numbers?: number[] | null
+    },
+    number?: {
+      raw?: number,
+      country_code?: string,
+      country?: string,
+      e164?: string,
+      international?: string,
+      international_alt?: string,
+      national?: string,
+      national_alt?: string,
+      rfc3966?: string,
+      is_short_code?: boolean
+    },
+    buffer?: string,
+    total_price?: number,
+    total_plan?: number,
+    is_failed?: boolean,
+    nb_fragments?: number,
+    direction?: IN | OUT | null,
+    is_archived?: boolean,
+    archive_date?: string,
+    creation_date?: string,
+    update_date?: string
+  },
+  total_messages_count?: number,
+  is_archived?: boolean,
+  adminrules?: {
+    can_invite?: boolean,
+    can_leave?: boolean,
+    can_kick?: boolean,
+    can_join?: boolean,
+    can_view_history?: boolean
+  }[],
+  can_thread_in?: number,
+  is_commented_by?: number,
+  unread_comment?: number,
+  creation_date?: string,
+  update_date?: string
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getConversationsConvid
+
+`conversations.getConversationsConvid`
+
+Get a specific conversation
+
+**Risk:** `read`
+
+```ts
+await corsair.ringover.api.conversations.getConversationsConvid({ convId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `convId` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conversation_id` | `number` | No | — |
+| `is_sms_write` | `boolean` | No | — |
+| `is_mms_write` | `boolean` | No | — |
+| `type` | `INTERNAL \| EXTERNAL \| COLLABORATIVE` | No | — |
+| `tags` | `string[]` | No | — |
+| `star` | `(STAR1 \| STAR2 \| STAR3 \| CHECK \| WARNING)[] \| null` | No | — |
+| `favorite` | `boolean` | No | — |
+| `name` | `string` | No | — |
+| `purpose` | `string` | No | — |
+| `user_list` | `object` | No | — |
+| `internal` | `object[] \| null` | No | — |
+| `external` | `object[] \| null` | No | — |
+| `unread_messages_count` | `number` | No | — |
+| `last_message` | `object` | No | — |
+| `total_messages_count` | `number` | No | — |
+| `is_archived` | `boolean` | No | — |
+| `adminrules` | `object[]` | No | — |
+| `can_thread_in` | `number` | No | — |
+| `is_commented_by` | `number` | No | — |
+| `unread_comment` | `number` | No | — |
+| `creation_date` | `string` | No | — |
+| `update_date` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="user_list full type">
+
+```text
+{
+  user_id?: number,
+  initial?: string,
+  color?: string,
+  firstname?: string,
+  lastname?: string,
+  company?: string,
+  concat_name?: string,
+  email?: string,
+  picture?: string,
+  is_sms_write?: boolean,
+  is_administrator?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="internal full type">
+
+```text
+{
+  conversation_user_id?: number,
+  user?: {
+    user_id?: number,
+    initial?: string,
+    color?: string,
+    firstname?: string,
+    lastname?: string,
+    company?: string,
+    concat_name?: string,
+    email?: string,
+    picture?: string,
+    is_sms_write?: boolean,
+    is_administrator?: boolean
+  },
+  ivr?: {
+    id?: number,
+    name?: string,
+    scenario_id?: number,
+    color?: string
+  },
+  group?: {
+    id?: number,
+    name?: string,
+    color?: string
+  },
+  alphanumeric?: string | null,
+  number?: {
+    raw?: number,
+    country_code?: string,
+    country?: string,
+    e164?: string,
+    international?: string,
+    international_alt?: string,
+    national?: string,
+    national_alt?: string,
+    rfc3966?: string,
+    is_short_code?: boolean
+  },
+  contact?: {
+    contact_id?: number,
+    is_shared?: boolean,
+    im_owner?: string,
+    social_service?: string | null,
+    social_service_id?: string,
+    social_profile_url?: string | null,
+    social_data?: string | null,
+    firstname?: string,
+    lastname?: string,
+    company?: string,
+    concat_name?: string,
+    color?: string,
+    initial?: string,
+    profile_picture?: string | null,
+    creation_date?: string,
+    numbers?: number[] | null
+  },
+  picture?: string | null,
+  is_administrator?: boolean
+}[] | null
+```
+</Accordion>
+
+<Accordion title="external full type">
+
+```text
+{
+  conversation_user_id?: number,
+  user?: {
+    user_id?: number,
+    initial?: string,
+    color?: string,
+    firstname?: string,
+    lastname?: string,
+    company?: string,
+    concat_name?: string,
+    email?: string,
+    picture?: string,
+    is_sms_write?: boolean,
+    is_administrator?: boolean
+  },
+  ivr?: {
+    id?: number,
+    name?: string,
+    scenario_id?: number,
+    color?: string
+  },
+  group?: {
+    id?: number,
+    name?: string,
+    color?: string
+  },
+  alphanumeric?: string | null,
+  number?: {
+    raw?: number,
+    country_code?: string,
+    country?: string,
+    e164?: string,
+    international?: string,
+    international_alt?: string,
+    national?: string,
+    national_alt?: string,
+    rfc3966?: string,
+    is_short_code?: boolean
+  },
+  contact?: {
+    contact_id?: number,
+    is_shared?: boolean,
+    im_owner?: string,
+    social_service?: string | null,
+    social_service_id?: string,
+    social_profile_url?: string | null,
+    social_data?: string | null,
+    firstname?: string,
+    lastname?: string,
+    company?: string,
+    concat_name?: string,
+    color?: string,
+    initial?: string,
+    profile_picture?: string | null,
+    creation_date?: string,
+    numbers?: number[] | null
+  },
+  picture?: string | null,
+  is_administrator?: boolean
+}[] | null
+```
+</Accordion>
+
+<Accordion title="last_message full type">
+
+```text
+{
+  message_id?: number,
+  mdr_uuid?: string,
+  thread?: {
+    thread_uuid?: string,
+    conversation_id_linked?: number,
+    conversation_sms_id_linked?: number,
+    nb_response?: number,
+    buffer_section?: number
+  },
+  conversation_id?: number,
+  conversation_user_id?: number,
+  user?: {
+    user_id?: number,
+    team_id?: number,
+    initial?: string,
+    color?: string,
+    firstname?: string,
+    lastname?: string,
+    company?: string,
+    email?: string,
+    picture?: string,
+    concat_name?: string
+  },
+  contact?: {
+    contact_id?: number,
+    is_shared?: boolean,
+    im_owner?: string,
+    social_service?: string | null,
+    social_service_id?: string,
+    social_profile_url?: string | null,
+    social_data?: string | null,
+    firstname?: string,
+    lastname?: string,
+    company?: string,
+    concat_name?: string,
+    color?: string,
+    initial?: string,
+    profile_picture?: string | null,
+    creation_date?: string,
+    numbers?: number[] | null
+  },
+  number?: {
+    raw?: number,
+    country_code?: string,
+    country?: string,
+    e164?: string,
+    international?: string,
+    international_alt?: string,
+    national?: string,
+    national_alt?: string,
+    rfc3966?: string,
+    is_short_code?: boolean
+  },
+  buffer?: string,
+  total_price?: number,
+  total_plan?: number,
+  is_failed?: boolean,
+  nb_fragments?: number,
+  direction?: IN | OUT | null,
+  is_archived?: boolean,
+  archive_date?: string,
+  creation_date?: string,
+  update_date?: string
+}
+```
+</Accordion>
+
+<Accordion title="adminrules full type">
+
+```text
+{
+  can_invite?: boolean,
+  can_leave?: boolean,
+  can_kick?: boolean,
+  can_join?: boolean,
+  can_view_history?: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getConversationsConvidMembers
+
+`conversations.getConversationsConvidMembers`
+
+List members of a conversation
+
+**Risk:** `read`
+
+```ts
+await corsair.ringover.api.conversations.getConversationsConvidMembers({ convId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `convId` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conversation_id` | `number` | No | — |
+| `list_member` | `object[] \| null` | No | — |
+| `list_member_count` | `number \| null` | No | — |
+| `list_internal_member` | `object[] \| null` | No | — |
+| `list_internal_member_count` | `number \| null` | No | — |
+| `list_external_member` | `object[] \| null` | No | — |
+| `list_external_member_count` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="list_member full type">
+
+```text
+{
+  conversation_user_id?: number,
+  user?: {
+    user_id?: number,
+    initial?: string,
+    color?: string,
+    firstname?: string,
+    lastname?: string,
+    company?: string,
+    concat_name?: string,
+    email?: string,
+    picture?: string,
+    is_sms_write?: boolean,
+    is_administrator?: boolean
+  },
+  ivr?: {
+    id?: number,
+    name?: string,
+    scenario_id?: number,
+    color?: string
+  },
+  group?: {
+    id?: number,
+    name?: string,
+    color?: string
+  },
+  alphanumeric?: string | null,
+  number?: {
+    raw?: number,
+    country_code?: string,
+    country?: string,
+    e164?: string,
+    international?: string,
+    international_alt?: string,
+    national?: string,
+    national_alt?: string,
+    rfc3966?: string,
+    is_short_code?: boolean
+  },
+  contact?: {
+    contact_id?: number,
+    is_shared?: boolean,
+    im_owner?: string,
+    social_service?: string | null,
+    social_service_id?: string,
+    social_profile_url?: string | null,
+    social_data?: string | null,
+    firstname?: string,
+    lastname?: string,
+    company?: string,
+    concat_name?: string,
+    color?: string,
+    initial?: string,
+    profile_picture?: string | null,
+    creation_date?: string,
+    numbers?: number[] | null
+  },
+  picture?: string | null,
+  is_administrator?: boolean
+}[] | null
+```
+</Accordion>
+
+<Accordion title="list_internal_member full type">
+
+```text
+{
+  conversation_user_id?: number,
+  user?: {
+    user_id?: number,
+    initial?: string,
+    color?: string,
+    firstname?: string,
+    lastname?: string,
+    company?: string,
+    concat_name?: string,
+    email?: string,
+    picture?: string,
+    is_sms_write?: boolean,
+    is_administrator?: boolean
+  },
+  ivr?: {
+    id?: number,
+    name?: string,
+    scenario_id?: number,
+    color?: string
+  },
+  group?: {
+    id?: number,
+    name?: string,
+    color?: string
+  },
+  alphanumeric?: string | null,
+  number?: {
+    raw?: number,
+    country_code?: string,
+    country?: string,
+    e164?: string,
+    international?: string,
+    international_alt?: string,
+    national?: string,
+    national_alt?: string,
+    rfc3966?: string,
+    is_short_code?: boolean
+  },
+  contact?: {
+    contact_id?: number,
+    is_shared?: boolean,
+    im_owner?: string,
+    social_service?: string | null,
+    social_service_id?: string,
+    social_profile_url?: string | null,
+    social_data?: string | null,
+    firstname?: string,
+    lastname?: string,
+    company?: string,
+    concat_name?: string,
+    color?: string,
+    initial?: string,
+    profile_picture?: string | null,
+    creation_date?: string,
+    numbers?: number[] | null
+  },
+  picture?: string | null,
+  is_administrator?: boolean
+}[] | null
+```
+</Accordion>
+
+<Accordion title="list_external_member full type">
+
+```text
+{
+  conversation_user_id?: number,
+  user?: {
+    user_id?: number,
+    initial?: string,
+    color?: string,
+    firstname?: string,
+    lastname?: string,
+    company?: string,
+    concat_name?: string,
+    email?: string,
+    picture?: string,
+    is_sms_write?: boolean,
+    is_administrator?: boolean
+  },
+  ivr?: {
+    id?: number,
+    name?: string,
+    scenario_id?: number,
+    color?: string
+  },
+  group?: {
+    id?: number,
+    name?: string,
+    color?: string
+  },
+  alphanumeric?: string | null,
+  number?: {
+    raw?: number,
+    country_code?: string,
+    country?: string,
+    e164?: string,
+    international?: string,
+    international_alt?: string,
+    national?: string,
+    national_alt?: string,
+    rfc3966?: string,
+    is_short_code?: boolean
+  },
+  contact?: {
+    contact_id?: number,
+    is_shared?: boolean,
+    im_owner?: string,
+    social_service?: string | null,
+    social_service_id?: string,
+    social_profile_url?: string | null,
+    social_data?: string | null,
+    firstname?: string,
+    lastname?: string,
+    company?: string,
+    concat_name?: string,
+    color?: string,
+    initial?: string,
+    profile_picture?: string | null,
+    creation_date?: string,
+    numbers?: number[] | null
+  },
+  picture?: string | null,
+  is_administrator?: boolean
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## postConversationsConvidRenameNewname
+
+`conversations.postConversationsConvidRenameNewname`
+
+Rename a conversation
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ringover.api.conversations.postConversationsConvidRenameNewname({ convId: 1, newName: 'newname_1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `convId` | `number` | Yes | — |
+| `newName` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `200` | Yes | — |
+
+
+
+---
+
+## postConversationsConvidUnarchive
+
+`conversations.postConversationsConvidUnarchive`
+
+Unarchive a conversation
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ringover.api.conversations.postConversationsConvidUnarchive({ convId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `convId` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `200` | Yes | — |
+
+
+
+---
