@@ -93,11 +93,13 @@ export function marketo<const T extends MarketoPluginOptions>(
 			const useDefaults =
 				ctx.tenantId === 'default' &&
 				'hasExplicitAccount' in ctx &&
-				ctx.hasExplicitAccount === false &&
-				!(key || clientId || munchkinId);
-			const parsed = connection.safeParse(
-				useDefaults ? options : { key, clientId, munchkinId },
-			);
+				ctx.hasExplicitAccount === false;
+			const parsed = connection.safeParse({
+				key: key ?? (useDefaults ? options.key : undefined),
+				clientId: clientId ?? (useDefaults ? options.clientId : undefined),
+				munchkinId:
+					munchkinId ?? (useDefaults ? options.munchkinId : undefined),
+			});
 			if (!parsed.success) throw new AuthMissingError('marketo', 'api_key');
 			return JSON.stringify(parsed.data);
 		},
