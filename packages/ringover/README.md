@@ -61,11 +61,11 @@ pnpm add @corsair-dev/ringover
 | `campaigns.putCampaignsCallCampaignscalllistuuidScript` | `ringover.api.campaigns.putCampaignsCallCampaignscalllistuuidScript` | `destructive` | Assign or remove a call script |
 | `campaigns.putCampaignsCallCampaignscalllistuuidTags` | `ringover.api.campaigns.putCampaignsCallCampaignscalllistuuidTags` | `destructive` | Replace all tags on a campaign |
 | `channels.postChannelsChannelidEventsDtmf` | `ringover.api.channels.postChannelsChannelidEventsDtmf` | `destructive` | Send DTMF tones during a live call |
-| `channels.postChannelsChannelidEventsHangup` | `ringover.api.channels.postChannelsChannelidEventsHangup` | `write` | Hang up a live call channel |
+| `channels.postChannelsChannelidEventsHangup` | `ringover.api.channels.postChannelsChannelidEventsHangup` | `destructive` | Hang up a live call channel |
 | `channels.postChannelsChannelidEventsHoldToggle` | `ringover.api.channels.postChannelsChannelidEventsHoldToggle` | `write` | Toggle hold on a live call channel |
 | `channels.postChannelsChannelidEventsMuteToggle` | `ringover.api.channels.postChannelsChannelidEventsMuteToggle` | `write` | Toggle mute on a live call channel |
-| `channels.postChannelsChannelidEventsRecordToggle` | `ringover.api.channels.postChannelsChannelidEventsRecordToggle` | `write` | Toggle recording on a live call channel |
-| `channels.postChannelsChannelidEventsTransfer` | `ringover.api.channels.postChannelsChannelidEventsTransfer` | `write` | Transfer a live call to another number or user |
+| `channels.postChannelsChannelidEventsRecordToggle` | `ringover.api.channels.postChannelsChannelidEventsRecordToggle` | `destructive` | Toggle recording on a live call channel |
+| `channels.postChannelsChannelidEventsTransfer` | `ringover.api.channels.postChannelsChannelidEventsTransfer` | `destructive` | Transfer a live call to another number or user |
 | `conferences.getConferences` | `ringover.api.conferences.getConferences` | `read` | List all conference rooms |
 | `conferences.getConferencesConferenceid` | `ringover.api.conferences.getConferencesConferenceid` | `read` | Get a conference room by ID |
 | `conferences.patchConferencesConferenceidPincodePincodeid` | `ringover.api.conferences.patchConferencesConferenceidPincodePincodeid` | `destructive` | Update a conference participant PIN code |
@@ -99,7 +99,7 @@ pnpm add @corsair-dev/ringover
 | `empower.getEmpowerFlags` | `ringover.api.empower.getEmpowerFlags` | `read` | List team flags |
 | `empower.getEmpowerPlatformPlatformnameChannelChannelid` | `ringover.api.empower.getEmpowerPlatformPlatformnameChannelChannelid` | `read` | Get call UUID from platform and channel |
 | `empower.getSummaryByDateOrUserID` | `ringover.api.empower.getSummaryByDateOrUserID` | `read` | Retrieve call summaries by date range or user |
-| `empower.postEmpowerAnalytics` | `ringover.api.empower.postEmpowerAnalytics` | `write` | Download Empower analytics and statistics |
+| `empower.postEmpowerAnalytics` | `ringover.api.empower.postEmpowerAnalytics` | `read` | Download Empower analytics and statistics |
 | `empower.postEmpowerChat` | `ringover.api.empower.postEmpowerChat` | `destructive` | Send a message to Empower AI chat |
 | `empower.postEmpowerFlagFlagidCallCalluuid` | `ringover.api.empower.postEmpowerFlagFlagidCallCalluuid` | `write` | Associate a flag with a call |
 | `empower.postEmpowerLogsCalls` | `ringover.api.empower.postEmpowerLogsCalls` | `read` | Get Empower call logs |

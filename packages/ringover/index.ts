@@ -104,7 +104,13 @@ export function ringover<const T extends RingoverPluginOptions>(
 			}
 			if (source !== 'endpoint') return '';
 			const apiKey = await resolveApiKey(ctx, options.key);
-			const savedRegion = await ctx.keys?.get_region?.();
+			const savedRegion = await ctx.keys
+				?.get_region?.()
+				.catch((error: unknown) => {
+					if (error instanceof Error && /no dek found/i.test(error.message))
+						return undefined;
+					throw error;
+				});
 			const region =
 				savedRegion ??
 				(ctx.tenantId === 'default' && ctx.hasExplicitAccount === false

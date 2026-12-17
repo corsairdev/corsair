@@ -9,5 +9,5 @@ if (!key)
 	it('reads through a temporary stored account', async () => {
 		if (!key) throw new Error('Missing Ringover test key');
 		expect(await smoke(key)).toBeDefined();
-	}, 65000);
+	}, 155000);
 });

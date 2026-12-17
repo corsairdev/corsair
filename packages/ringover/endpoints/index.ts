@@ -22,13 +22,7 @@ function operation<
 		z.output<O>
 	> = async (ctx, raw) => {
 		const parsed = input.safeParse(raw);
-		if (!parsed.success)
-			throw new Error(
-				'Invalid Ringover ' +
-					id +
-					' input at ' +
-					(parsed.error.issues[0]?.path.join('.') || 'root'),
-			);
+		if (!parsed.success) throw new Error('Invalid Ringover ' + id + ' input');
 		const response = await send(
 			ctx.key,
 			method,
@@ -2439,6 +2433,8 @@ const outputmeetparticipants = z
 		contacts: z.array(outputmeetcontact).optional(),
 	})
 	.refine((value) => Object.keys(value).length > 0, 'Missing result fields');
+// Only operations that document a no-content variant accept this receipt.
+const noContent = z.strictObject({ status: z.literal(204) });
 const operations = {
 	'blacklist.deleteBlacklistsNumbersPhonenumber': operation(
 		'blacklist.deleteBlacklistsNumbersPhonenumber',
@@ -2497,7 +2493,7 @@ const operations = {
 			limit_count: z.number().refine(Number.isInteger).optional(),
 			limit_offset: z.number().refine(Number.isInteger).optional(),
 		}),
-		outputblacklistlist,
+		z.union([noContent, outputblacklistlist]),
 		'List team-wide blacklisted numbers',
 		'read',
 	),
@@ -2537,7 +2533,7 @@ const operations = {
 					'Use a resource ID',
 				),
 		}),
-		outputblacklistlist,
+		z.union([noContent, outputblacklistlist]),
 		"Get a user's personal blacklist",
 		'read',
 	),
@@ -2770,7 +2766,7 @@ const operations = {
 			ascending_order: z.boolean().optional(),
 			expand: z.array(z.enum(['summary', 'transcription'])).optional(),
 		}),
-		outputcallslist,
+		z.union([noContent, outputcallslist]),
 		'List terminated calls',
 		'read',
 	),
@@ -2788,7 +2784,7 @@ const operations = {
 					'Use a resource ID',
 				),
 		}),
-		outputcallslistid,
+		z.union([noContent, outputcallslistid]),
 		'Get a specific call by ID',
 		'read',
 	),
@@ -2806,7 +2802,7 @@ const operations = {
 					'Use a resource ID',
 				),
 		}),
-		outputsurveyslist,
+		z.union([noContent, outputsurveyslist]),
 		'Get survey answers for a call',
 		'read',
 	),
@@ -2818,7 +2814,7 @@ const operations = {
 			expand: z.array(z.enum(['summary', 'transcription'])).optional(),
 			body: inputcallsfilter,
 		}),
-		outputcallslist,
+		z.union([noContent, outputcallslist]),
 		'List terminated calls with advanced filters',
 		'read',
 	),
@@ -2827,7 +2823,7 @@ const operations = {
 		'POST',
 		'/calls/current',
 		z.strictObject({ body: inputcurrentcallsfilter }),
-		outputcurrentcallslist,
+		z.union([noContent, outputcurrentcallslist]),
 		'List current (live) calls',
 		'read',
 	),
@@ -2977,7 +2973,7 @@ const operations = {
 			ascending_order: z.enum(['asc']).optional(),
 			is_running: z.boolean().optional(),
 		}),
-		outputcampaigncalllistlist,
+		z.union([noContent, outputcampaigncalllistlist]),
 		'List all outbound call campaigns',
 		'read',
 	),
@@ -3085,7 +3081,7 @@ const operations = {
 			limit_count: z.number().refine(Number.isInteger).optional(),
 			limit_offset: z.number().refine(Number.isInteger).optional(),
 		}),
-		outputcampaigncalllistlist,
+		z.union([noContent, outputcampaigncalllistlist]),
 		'List active campaigns assigned to the current user',
 		'read',
 	),
@@ -3458,7 +3454,7 @@ const operations = {
 		}),
 		z.object({ status: z.literal(201) }),
 		'Hang up a live call channel',
-		'write',
+		'destructive',
 		201,
 	),
 	'channels.postChannelsChannelidEventsHoldToggle': operation(
@@ -3515,7 +3511,7 @@ const operations = {
 		}),
 		z.object({ status: z.literal(201) }),
 		'Toggle recording on a live call channel',
-		'write',
+		'destructive',
 		201,
 	),
 	'channels.postChannelsChannelidEventsTransfer': operation(
@@ -3535,7 +3531,7 @@ const operations = {
 		}),
 		z.object({ status: z.literal(201) }),
 		'Transfer a live call to another number or user',
-		'write',
+		'destructive',
 		201,
 	),
 	'conferences.getConferences': operation(
@@ -3543,7 +3539,7 @@ const operations = {
 		'GET',
 		'/conferences',
 		z.strictObject({}),
-		outputconferencelist,
+		z.union([noContent, outputconferencelist]),
 		'List all conference rooms',
 		'read',
 	),
@@ -3675,7 +3671,7 @@ const operations = {
 			limit_count: z.number().refine(Number.isInteger).optional(),
 			limit_offset: z.number().refine(Number.isInteger).optional(),
 		}),
-		outputcontactlist,
+		z.union([noContent, outputcontactlist]),
 		'List your contacts',
 		'read',
 	),
@@ -3809,7 +3805,7 @@ const operations = {
 		z.strictObject({
 			body: z.union([inputcontactfilter, inputnewcontactrequest]),
 		}),
-		outputcontactlist,
+		z.union([noContent, outputcontactlist]),
 		'Retrieve or create contacts',
 		'write',
 	),
@@ -3955,7 +3951,7 @@ const operations = {
 			limit_count: z.number().refine(Number.isInteger).optional(),
 			limit_offset: z.number().refine(Number.isInteger).optional(),
 		}),
-		outputconversationlist,
+		z.union([noContent, outputconversationlist]),
 		'List conversations',
 		'read',
 	),
@@ -3993,7 +3989,7 @@ const operations = {
 					'Use a resource ID',
 				),
 		}),
-		outputmemberlist,
+		z.union([noContent, outputmemberlist]),
 		'List members of a conversation',
 		'read',
 	),
@@ -4188,24 +4184,27 @@ const operations = {
 		'GET',
 		'/empower/flags',
 		z.strictObject({}),
-		z.array(
-			z
-				.object({
-					flag_id: z.string().optional(),
-					team_id: z.number().refine(Number.isInteger).optional(),
-					name: z.string().optional(),
-					description: z.string().optional(),
-					color: z.string().optional(),
-					created_by: z.number().refine(Number.isInteger).optional(),
-					reason: z.string().optional(),
-					creation_date: z.string().optional(),
-					update_date: z.string().optional(),
-				})
-				.refine(
-					(value) => Object.keys(value).length > 0,
-					'Missing result fields',
-				),
-		),
+		z.union([
+			noContent,
+			z.array(
+				z
+					.object({
+						flag_id: z.string().optional(),
+						team_id: z.number().refine(Number.isInteger).optional(),
+						name: z.string().optional(),
+						description: z.string().optional(),
+						color: z.string().optional(),
+						created_by: z.number().refine(Number.isInteger).optional(),
+						reason: z.string().optional(),
+						creation_date: z.string().optional(),
+						update_date: z.string().optional(),
+					})
+					.refine(
+						(value) => Object.keys(value).length > 0,
+						'Missing result fields',
+					),
+			),
+		]),
 		'List team flags',
 		'read',
 	),
@@ -4249,101 +4248,110 @@ const operations = {
 				offset: z.int(),
 			}),
 		}),
-		z.array(
-			z
-				.object({
-					recap: z
-						.object({
-							summary: z
-								.object({
-									french: z.string().optional(),
-									english: z.string().nullable().optional(),
-									spanish: z.string().nullable().optional(),
-								})
-								.refine(
-									(value) => Object.keys(value).length > 0,
-									'Missing result fields',
-								)
-								.optional(),
-							type: z.string().optional(),
-							important: z.boolean().optional(),
-							importance_score: z.number().refine(Number.isInteger).optional(),
-							review_reasons: z.array(z.string()).optional(),
-							customer_satisfaction_score: z
-								.number()
-								.refine(Number.isInteger)
-								.nullable()
-								.optional(),
-							information_accuracy: z.string().nullable().optional(),
-							politeness_professionalism: z.boolean().optional(),
-							call_reasons: z.array(z.string()).optional(),
-							pain_points: z.array(z.string()).optional(),
-							follow_up_actions: z.array(z.string()).optional(),
-							resolution_steps: z.array(z.string()).optional(),
-							call_outcome: z.string().optional(),
-							customer_sentiment: z.string().optional(),
-							sales_opportunities: z.array(z.string()).optional(),
-							call_rating: z.number().refine(Number.isInteger).optional(),
-						})
-						.refine(
-							(value) => Object.keys(value).length > 0,
-							'Missing result fields',
-						)
-						.optional(),
-					call_score: z.number().refine(Number.isInteger).optional(),
-					moments: z.array(outputmoment).optional(),
-					transcription: z
-						.object({
-							duration: z.number().optional(),
-							num_channels: z
-								.number()
-								.refine(Number.isInteger)
-								.nullable()
-								.optional(),
-							speeches: z
-								.array(
-									z
-										.object({
-											channelId: z.number().refine(Number.isInteger).optional(),
-											start: z.number().optional(),
-											end: z.number().optional(),
-											duration: z.number().optional(),
-											text: z.string().optional(),
-											words: z
-												.array(
-													z
-														.object({
-															text: z.string().optional(),
-															start: z.number().optional(),
-															end: z.number().optional(),
-														})
-														.refine(
-															(value) => Object.keys(value).length > 0,
-															'Missing result fields',
-														),
-												)
-												.optional(),
-										})
-										.refine(
-											(value) => Object.keys(value).length > 0,
-											'Missing result fields',
-										),
-								)
-								.optional(),
-							text: z.string().nullable().optional(),
-							prediction_time: z.number().optional(),
-						})
-						.refine(
-							(value) => Object.keys(value).length > 0,
-							'Missing result fields',
-						)
-						.optional(),
-				})
-				.refine(
-					(value) => Object.keys(value).length > 0,
-					'Missing result fields',
-				),
-		),
+		z.union([
+			noContent,
+			z.array(
+				z
+					.object({
+						recap: z
+							.object({
+								summary: z
+									.object({
+										french: z.string().optional(),
+										english: z.string().nullable().optional(),
+										spanish: z.string().nullable().optional(),
+									})
+									.refine(
+										(value) => Object.keys(value).length > 0,
+										'Missing result fields',
+									)
+									.optional(),
+								type: z.string().optional(),
+								important: z.boolean().optional(),
+								importance_score: z
+									.number()
+									.refine(Number.isInteger)
+									.optional(),
+								review_reasons: z.array(z.string()).optional(),
+								customer_satisfaction_score: z
+									.number()
+									.refine(Number.isInteger)
+									.nullable()
+									.optional(),
+								information_accuracy: z.string().nullable().optional(),
+								politeness_professionalism: z.boolean().optional(),
+								call_reasons: z.array(z.string()).optional(),
+								pain_points: z.array(z.string()).optional(),
+								follow_up_actions: z.array(z.string()).optional(),
+								resolution_steps: z.array(z.string()).optional(),
+								call_outcome: z.string().optional(),
+								customer_sentiment: z.string().optional(),
+								sales_opportunities: z.array(z.string()).optional(),
+								call_rating: z.number().refine(Number.isInteger).optional(),
+							})
+							.refine(
+								(value) => Object.keys(value).length > 0,
+								'Missing result fields',
+							)
+							.optional(),
+						call_score: z.number().refine(Number.isInteger).optional(),
+						moments: z.array(outputmoment).optional(),
+						transcription: z
+							.object({
+								duration: z.number().optional(),
+								num_channels: z
+									.number()
+									.refine(Number.isInteger)
+									.nullable()
+									.optional(),
+								speeches: z
+									.array(
+										z
+											.object({
+												channelId: z
+													.number()
+													.refine(Number.isInteger)
+													.optional(),
+												start: z.number().optional(),
+												end: z.number().optional(),
+												duration: z.number().optional(),
+												text: z.string().optional(),
+												words: z
+													.array(
+														z
+															.object({
+																text: z.string().optional(),
+																start: z.number().optional(),
+																end: z.number().optional(),
+															})
+															.refine(
+																(value) => Object.keys(value).length > 0,
+																'Missing result fields',
+															),
+													)
+													.optional(),
+											})
+											.refine(
+												(value) => Object.keys(value).length > 0,
+												'Missing result fields',
+											),
+									)
+									.optional(),
+								text: z.string().nullable().optional(),
+								prediction_time: z.number().optional(),
+							})
+							.refine(
+								(value) => Object.keys(value).length > 0,
+								'Missing result fields',
+							)
+							.optional(),
+					})
+					.refine(
+						(value) => Object.keys(value).length > 0,
+						'Missing result fields',
+					),
+			),
+		]),
 		'Retrieve call summaries by date range or user',
 		'read',
 	),
@@ -4358,113 +4366,116 @@ const operations = {
 				time_frame: z
 					.strictObject({ start_time: z.string(), end_time: z.string() })
 					.optional(),
-				output: z.enum(['json', 'csv']).optional(),
+				output: z.literal('json').optional(),
 				type: z.string().optional(),
 			}),
 		}),
-		z
-			.object({
-				charts: z.record(z.string(), z.json()).optional(),
-				graph: z
-					.array(
-						z
-							.object({
-								t_date: z.string().optional(),
-								avg_talk_ratio: z.number().optional(),
-								avg_longest_monologue: z.number().optional(),
-								avg_number_of_interruptions: z
-									.number()
-									.refine(Number.isInteger)
-									.optional(),
-								avg_words_rate: z.number().optional(),
-								avg_call_rating: z.number().optional(),
-								avg_number_of_interactivity: z
-									.number()
-									.refine(Number.isInteger)
-									.optional(),
-								avg_duration_in_s: z.number().optional(),
-								sum_mood_positive: z
-									.number()
-									.refine(Number.isInteger)
-									.optional(),
-								sum_mood_neutral: z
-									.number()
-									.refine(Number.isInteger)
-									.optional(),
-								sum_mood_negative: z
-									.number()
-									.refine(Number.isInteger)
-									.optional(),
-								sum_mood_slightly_positive: z
-									.number()
-									.refine(Number.isInteger)
-									.optional(),
-								sum_mood_slightly_negative: z
-									.number()
-									.refine(Number.isInteger)
-									.optional(),
-								sum_mood_is_null: z
-									.number()
-									.refine(Number.isInteger)
-									.optional(),
-							})
-							.refine(
-								(value) => Object.keys(value).length > 0,
-								'Missing result fields',
-							),
-					)
-					.optional(),
-				users: z
-					.array(
-						z
-							.object({
-								user_id: z.number().refine(Number.isInteger).optional(),
-								total_call: z.number().refine(Number.isInteger).optional(),
-								min_longest_monologue: z.number().optional(),
-								max_longest_monologue: z.number().optional(),
-								avg_talk_ratio: z.number().optional(),
-								avg_longest_monologue: z.number().optional(),
-								avg_call_rating: z.number().optional(),
-								avg_duration_in_s: z.number().optional(),
-								sum_mood_neutral: z
-									.number()
-									.refine(Number.isInteger)
-									.optional(),
-								sum_mood_slightly_negative: z
-									.number()
-									.refine(Number.isInteger)
-									.optional(),
-								most_used_moments: z
-									.array(
-										z
-											.object({
-												moment_id: z
-													.number()
-													.refine(Number.isInteger)
-													.optional(),
-												moment_label: z.string().optional(),
-												count: z.number().refine(Number.isInteger).optional(),
-											})
-											.refine(
-												(value) => Object.keys(value).length > 0,
-												'Missing result fields',
-											),
-									)
-									.optional(),
-							})
-							.refine(
-								(value) => Object.keys(value).length > 0,
-								'Missing result fields',
-							),
-					)
-					.optional(),
-			})
-			.refine(
-				(value) => Object.keys(value).length > 0,
-				'Missing result fields',
-			),
+		z.union([
+			noContent,
+			z
+				.object({
+					charts: z.record(z.string(), z.json()).optional(),
+					graph: z
+						.array(
+							z
+								.object({
+									t_date: z.string().optional(),
+									avg_talk_ratio: z.number().optional(),
+									avg_longest_monologue: z.number().optional(),
+									avg_number_of_interruptions: z
+										.number()
+										.refine(Number.isInteger)
+										.optional(),
+									avg_words_rate: z.number().optional(),
+									avg_call_rating: z.number().optional(),
+									avg_number_of_interactivity: z
+										.number()
+										.refine(Number.isInteger)
+										.optional(),
+									avg_duration_in_s: z.number().optional(),
+									sum_mood_positive: z
+										.number()
+										.refine(Number.isInteger)
+										.optional(),
+									sum_mood_neutral: z
+										.number()
+										.refine(Number.isInteger)
+										.optional(),
+									sum_mood_negative: z
+										.number()
+										.refine(Number.isInteger)
+										.optional(),
+									sum_mood_slightly_positive: z
+										.number()
+										.refine(Number.isInteger)
+										.optional(),
+									sum_mood_slightly_negative: z
+										.number()
+										.refine(Number.isInteger)
+										.optional(),
+									sum_mood_is_null: z
+										.number()
+										.refine(Number.isInteger)
+										.optional(),
+								})
+								.refine(
+									(value) => Object.keys(value).length > 0,
+									'Missing result fields',
+								),
+						)
+						.optional(),
+					users: z
+						.array(
+							z
+								.object({
+									user_id: z.number().refine(Number.isInteger).optional(),
+									total_call: z.number().refine(Number.isInteger).optional(),
+									min_longest_monologue: z.number().optional(),
+									max_longest_monologue: z.number().optional(),
+									avg_talk_ratio: z.number().optional(),
+									avg_longest_monologue: z.number().optional(),
+									avg_call_rating: z.number().optional(),
+									avg_duration_in_s: z.number().optional(),
+									sum_mood_neutral: z
+										.number()
+										.refine(Number.isInteger)
+										.optional(),
+									sum_mood_slightly_negative: z
+										.number()
+										.refine(Number.isInteger)
+										.optional(),
+									most_used_moments: z
+										.array(
+											z
+												.object({
+													moment_id: z
+														.number()
+														.refine(Number.isInteger)
+														.optional(),
+													moment_label: z.string().optional(),
+													count: z.number().refine(Number.isInteger).optional(),
+												})
+												.refine(
+													(value) => Object.keys(value).length > 0,
+													'Missing result fields',
+												),
+										)
+										.optional(),
+								})
+								.refine(
+									(value) => Object.keys(value).length > 0,
+									'Missing result fields',
+								),
+						)
+						.optional(),
+				})
+				.refine(
+					(value) => Object.keys(value).length > 0,
+					'Missing result fields',
+				),
+		]),
 		'Download Empower analytics and statistics',
-		'write',
+		'read',
 	),
 	'empower.postEmpowerChat': operation(
 		'empower.postEmpowerChat',
@@ -4525,7 +4536,7 @@ const operations = {
 		'POST',
 		'/empower/logs/calls',
 		z.strictObject({ body: inputempowerLogsCallsRequest }),
-		outputempowerLogsCallsResponse,
+		z.union([noContent, outputempowerLogsCallsResponse]),
 		'Get Empower call logs',
 		'read',
 	),
@@ -4667,7 +4678,7 @@ const operations = {
 		'GET',
 		'/ivrs',
 		z.strictObject({}),
-		outputivrlist,
+		z.union([noContent, outputivrlist]),
 		'List IVRs (Interactive Voice Response)',
 		'read',
 	),
@@ -4705,7 +4716,7 @@ const operations = {
 					'Use a resource ID',
 				),
 		}),
-		outputscenariolist,
+		z.union([noContent, outputscenariolist]),
 		'List scenarios for a specific IVR',
 		'read',
 	),
@@ -4742,7 +4753,7 @@ const operations = {
 		'GET',
 		'/scenarios',
 		z.strictObject({}),
-		outputscenariolist,
+		z.union([noContent, outputscenariolist]),
 		'List all scenarios across all IVRs',
 		'read',
 	),
@@ -4965,7 +4976,7 @@ const operations = {
 					'Use a resource ID',
 				),
 		}),
-		outputconversationmessagelist,
+		z.union([noContent, outputconversationmessagelist]),
 		'List messages from a conversation',
 		'read',
 	),
@@ -4980,7 +4991,7 @@ const operations = {
 			is_conference: z.boolean().optional(),
 			is_available: z.boolean().optional(),
 		}),
-		outputnumberlist,
+		z.union([noContent, outputnumberlist]),
 		'List team phone numbers',
 		'read',
 	),
@@ -5061,7 +5072,7 @@ const operations = {
 		'GET',
 		'/profiles',
 		z.strictObject({}),
-		outputprofilelist,
+		z.union([noContent, outputprofilelist]),
 		'List all team profiles',
 		'read',
 	),
@@ -5155,7 +5166,7 @@ const operations = {
 		'GET',
 		'/tags',
 		z.strictObject({}),
-		outputtaglist,
+		z.union([noContent, outputtaglist]),
 		'List all call tags',
 		'read',
 	),
@@ -5229,7 +5240,7 @@ const operations = {
 		'POST',
 		'/tasks/team/create_batch',
 		z.strictObject({ body: inputcreatetaskbatch }),
-		z.array(z.string()),
+		z.union([noContent, z.array(z.string())]),
 		'Create a batch of tasks from a list of numbers',
 		'destructive',
 	),
@@ -5264,7 +5275,7 @@ const operations = {
 			created_from: z.string().optional(),
 			created_to: z.string().optional(),
 		}),
-		outputtranscriptionlist,
+		z.union([noContent, outputtranscriptionlist]),
 		'List call transcriptions',
 		'read',
 	),

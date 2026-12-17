@@ -273,3 +273,24 @@ it('uses the configured region with a stored key and lets storage override it', 
 		cleanup();
 	}
 });
+
+it('uses configured default credentials and region before account keys are issued', async () => {
+	const { db, cleanup } = createTestDatabase();
+	try {
+		await createIntegrationAndAccount(db, 'ringover');
+		const app = createCorsair({
+			database: db,
+			kek: Buffer.alloc(32, 7).toString('base64'),
+			plugins: [ringover({ region: 'us', key })],
+		}).ringover;
+		const wire = jest
+			.spyOn(globalThis, 'fetch')
+			.mockResolvedValueOnce(Response.json(fixture));
+		await app.api.teams.getTeams({});
+		expect(new URL(String(wire.mock.calls[0]?.[0])).hostname).toBe(
+			'public-api-us.ringover.com',
+		);
+	} finally {
+		cleanup();
+	}
+});

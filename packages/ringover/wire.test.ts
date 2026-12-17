@@ -500,7 +500,9 @@ it('calls.deleteCallsCallidChannelsChannelid sends DELETE with destructive permi
 	expect(init?.body).toBeUndefined();
 });
 it('calls.getCalls sends GET with read permissions', async () => {
-	const args: Parameters<typeof api.calls.getCalls>[0] = {};
+	const args: Parameters<typeof api.calls.getCalls>[0] = {
+		expand: ['summary', 'transcription'],
+	};
 	const expected = { user_id: 1 } as const;
 	const wire = jest
 		.spyOn(globalThis, 'fetch')
@@ -519,7 +521,7 @@ it('calls.getCalls sends GET with read permissions', async () => {
 		Object.fromEntries(
 			[...url.searchParams.keys()].map((k) => [k, url.searchParams.getAll(k)]),
 		),
-	).toEqual({});
+	).toEqual({ expand: ['summary', 'transcription'] });
 	expect(new Headers(init?.headers).get('Authorization')).toBe('fixture');
 	expect(init?.body).toBeUndefined();
 });
@@ -1688,7 +1690,7 @@ it('channels.postChannelsChannelidEventsDtmf sends POST with destructive permiss
 	expect(new Headers(init?.headers).get('Authorization')).toBe('fixture');
 	expect(JSON.parse(String(init?.body))).toEqual(args.body);
 });
-it('channels.postChannelsChannelidEventsHangup sends POST with write permissions', async () => {
+it('channels.postChannelsChannelidEventsHangup sends POST with destructive permissions', async () => {
 	const args: Parameters<
 		typeof api.channels.postChannelsChannelidEventsHangup
 	>[0] = { channelId: 'channelid_1' };
@@ -1699,7 +1701,7 @@ it('channels.postChannelsChannelidEventsHangup sends POST with write permissions
 	expect(
 		ringoverEndpointMeta['channels.postChannelsChannelidEventsHangup']
 			.riskLevel,
-	).toBe('write');
+	).toBe('destructive');
 	await expect(
 		readonly.channels.postChannelsChannelidEventsHangup(args),
 	).rejects.toThrow();
@@ -1793,7 +1795,7 @@ it('channels.postChannelsChannelidEventsMuteToggle sends POST with write permiss
 	expect(new Headers(init?.headers).get('Authorization')).toBe('fixture');
 	expect(init?.body).toBeUndefined();
 });
-it('channels.postChannelsChannelidEventsRecordToggle sends POST with write permissions', async () => {
+it('channels.postChannelsChannelidEventsRecordToggle sends POST with destructive permissions', async () => {
 	const args: Parameters<
 		typeof api.channels.postChannelsChannelidEventsRecordToggle
 	>[0] = { channelId: 'channelid_1' };
@@ -1804,7 +1806,7 @@ it('channels.postChannelsChannelidEventsRecordToggle sends POST with write permi
 	expect(
 		ringoverEndpointMeta['channels.postChannelsChannelidEventsRecordToggle']
 			.riskLevel,
-	).toBe('write');
+	).toBe('destructive');
 	await expect(
 		readonly.channels.postChannelsChannelidEventsRecordToggle(args),
 	).rejects.toThrow();
@@ -1828,7 +1830,7 @@ it('channels.postChannelsChannelidEventsRecordToggle sends POST with write permi
 	expect(new Headers(init?.headers).get('Authorization')).toBe('fixture');
 	expect(init?.body).toBeUndefined();
 });
-it('channels.postChannelsChannelidEventsTransfer sends POST with write permissions', async () => {
+it('channels.postChannelsChannelidEventsTransfer sends POST with destructive permissions', async () => {
 	const args: Parameters<
 		typeof api.channels.postChannelsChannelidEventsTransfer
 	>[0] = { channelId: 'channelid_1', body: { phone_number: 1 } };
@@ -1839,7 +1841,7 @@ it('channels.postChannelsChannelidEventsTransfer sends POST with write permissio
 	expect(
 		ringoverEndpointMeta['channels.postChannelsChannelidEventsTransfer']
 			.riskLevel,
-	).toBe('write');
+	).toBe('destructive');
 	await expect(
 		readonly.channels.postChannelsChannelidEventsTransfer(args),
 	).rejects.toThrow();
@@ -2905,7 +2907,7 @@ it('empower.getSummaryByDateOrUserID sends POST with read permissions', async ()
 	expect(new Headers(init?.headers).get('Authorization')).toBe('fixture');
 	expect(JSON.parse(String(init?.body))).toEqual(args.body);
 });
-it('empower.postEmpowerAnalytics sends POST with write permissions', async () => {
+it('empower.postEmpowerAnalytics sends POST with read permissions', async () => {
 	const args: Parameters<typeof api.empower.postEmpowerAnalytics>[0] = {
 		body: { type: 'type_1' },
 	};
@@ -2914,11 +2916,9 @@ it('empower.postEmpowerAnalytics sends POST with write permissions', async () =>
 		.spyOn(globalThis, 'fetch')
 		.mockResolvedValueOnce(Response.json(expected, { status: 200 }));
 	expect(ringoverEndpointMeta['empower.postEmpowerAnalytics'].riskLevel).toBe(
-		'write',
+		'read',
 	);
-	await expect(readonly.empower.postEmpowerAnalytics(args)).rejects.toThrow();
-	expect(wire).not.toHaveBeenCalled();
-	expect(await api.empower.postEmpowerAnalytics(args)).toEqual(expected);
+	expect(await readonly.empower.postEmpowerAnalytics(args)).toEqual(expected);
 	expect(wire).toHaveBeenCalledTimes(1);
 	const [target, init] = wire.mock.calls[0]!;
 	const url = new URL(String(target));
@@ -5338,4 +5338,28 @@ it('workflow.setWorkflowCampaignStatus sends PATCH with destructive permissions'
 	).toEqual({});
 	expect(new Headers(init?.headers).get('Authorization')).toBe('fixture');
 	expect(JSON.parse(String(init?.body))).toEqual(args.body);
+});
+
+it('distinguishes documented 204 call searches from an empty 200', async () => {
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(new Response(null, { status: 204 }))
+		.mockResolvedValueOnce(new Response(null));
+	expect(await api.calls.getCalls({})).toEqual({ status: 204 });
+	await expect(api.calls.getCalls({})).rejects.toThrow(/response/);
+});
+it('does not echo arbitrary template variable names in input errors', async () => {
+	const wire = jest.spyOn(globalThis, 'fetch');
+	await expect(
+		Reflect.apply(api.whatsapp.sendWhatsappTemplate, undefined, [
+			{
+				body: {
+					template_uuid: 'fixture',
+					external_number: 1,
+					variables: { privateKey: 5 },
+				},
+			},
+		]),
+	).rejects.toThrow(/^Invalid Ringover whatsapp.sendWhatsappTemplate input$/);
+	expect(wire).not.toHaveBeenCalled();
 });

@@ -504,13 +504,15 @@ await corsair.ringover.api.empower.getEmpowerFlags({});
 **Input:** _empty object_
 
 
-**Output:** `object[]`
+**Output:** `object \| object[]`
 
 <AccordionGroup>
 <Accordion title="Output full type">
 
 ```text
 {
+  status: 204
+} | {
   flag_id?: string,
   team_id?: number,
   name?: string,
@@ -597,13 +599,15 @@ await corsair.ringover.api.empower.getSummaryByDateOrUserID({
 
 
 
-**Output:** `object[]`
+**Output:** `object \| object[]`
 
 <AccordionGroup>
 <Accordion title="Output full type">
 
 ```text
 {
+  status: 204
+} | {
   recap?: {
     summary?: {
       french?: string,
@@ -679,7 +683,7 @@ await corsair.ringover.api.empower.getSummaryByDateOrUserID({
 
 Download Empower analytics and statistics
 
-**Risk:** `write`
+**Risk:** `read`
 
 ```ts
 await corsair.ringover.api.empower.postEmpowerAnalytics({
@@ -704,7 +708,7 @@ await corsair.ringover.api.empower.postEmpowerAnalytics({
     start_time: string,
     end_time: string
   },
-  output?: json | csv,
+  output?: json,
   type?: string
 }
 ```
@@ -713,61 +717,53 @@ await corsair.ringover.api.empower.postEmpowerAnalytics({
 
 
 
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `charts` | `Record<string, JsonValue>` | No | — |
-| `graph` | `object[]` | No | — |
-| `users` | `object[]` | No | — |
+**Output:** `object`
 
 <AccordionGroup>
-<Accordion title="graph full type">
+<Accordion title="Output full type">
 
 ```text
 {
-  t_date?: string,
-  avg_talk_ratio?: number,
-  avg_longest_monologue?: number,
-  avg_number_of_interruptions?: number,
-  avg_words_rate?: number,
-  avg_call_rating?: number,
-  avg_number_of_interactivity?: number,
-  avg_duration_in_s?: number,
-  sum_mood_positive?: number,
-  sum_mood_neutral?: number,
-  sum_mood_negative?: number,
-  sum_mood_slightly_positive?: number,
-  sum_mood_slightly_negative?: number,
-  sum_mood_is_null?: number
-}[]
-```
-</Accordion>
-
-<Accordion title="users full type">
-
-```text
-{
-  user_id?: number,
-  total_call?: number,
-  min_longest_monologue?: number,
-  max_longest_monologue?: number,
-  avg_talk_ratio?: number,
-  avg_longest_monologue?: number,
-  avg_call_rating?: number,
-  avg_duration_in_s?: number,
-  sum_mood_neutral?: number,
-  sum_mood_slightly_negative?: number,
-  most_used_moments?: {
-    moment_id?: number,
-    moment_label?: string,
-    count?: number
+  status: 204
+} | {
+  charts?: Record<string, JsonValue>,
+  graph?: {
+    t_date?: string,
+    avg_talk_ratio?: number,
+    avg_longest_monologue?: number,
+    avg_number_of_interruptions?: number,
+    avg_words_rate?: number,
+    avg_call_rating?: number,
+    avg_number_of_interactivity?: number,
+    avg_duration_in_s?: number,
+    sum_mood_positive?: number,
+    sum_mood_neutral?: number,
+    sum_mood_negative?: number,
+    sum_mood_slightly_positive?: number,
+    sum_mood_slightly_negative?: number,
+    sum_mood_is_null?: number
+  }[],
+  users?: {
+    user_id?: number,
+    total_call?: number,
+    min_longest_monologue?: number,
+    max_longest_monologue?: number,
+    avg_talk_ratio?: number,
+    avg_longest_monologue?: number,
+    avg_call_rating?: number,
+    avg_duration_in_s?: number,
+    sum_mood_neutral?: number,
+    sum_mood_slightly_negative?: number,
+    most_used_moments?: {
+      moment_id?: number,
+      moment_label?: string,
+      count?: number
+    }[]
   }[]
-}[]
+}
 ```
 </Accordion>
 </AccordionGroup>
-
 
 
 ---
@@ -930,69 +926,68 @@ await corsair.ringover.api.empower.postEmpowerLogsCalls({
 
 
 
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `total_calls` | `number` | No | — |
-| `total_pages` | `number` | No | — |
-| `limit_offset_setted` | `number` | No | — |
-| `limit_count_setted` | `number` | No | — |
-| `cdr_list_count` | `number` | No | — |
-| `cdr_list` | `object[]` | No | — |
+**Output:** `object`
 
 <AccordionGroup>
-<Accordion title="cdr_list full type">
+<Accordion title="Output full type">
 
 ```text
 {
-  call_uuid?: string,
-  external_id?: string,
-  provider?: string | null,
-  call_date?: string,
-  audio_duration?: number,
-  context?: string | null,
-  call_source?: string,
-  is_favorite?: boolean,
-  language?: string,
-  transcription_state?: string,
-  moments?: number[],
-  call_category_uuid?: string,
-  speakers?: {
-    phone_number?: number,
-    user_id?: string,
-    nickname?: string,
-    speaker_type?: string,
-    mood_label?: string,
-    CallUUIstr?: string
-  }[],
-  tags?: number[] | null,
-  recap_url?: string,
-  sales_analysis_url?: string,
-  transcription_url?: string,
-  call_rating?: number,
-  sales_framework_score?: number,
-  framework_uuid?: string | null,
-  updated_by?: number,
-  update_date?: string,
-  platform_name?: string | null,
-  moment_keywords?: {
-    moment_id?: number,
-    keyword_count?: number
-  }[],
-  call_url?: string,
-  meet_url?: string,
-  meeting_name?: string,
-  call_name?: string,
-  is_private?: number,
-  flags?: number[] | null,
-  persona_uuid?: string | null,
-  metadata?: string
-}[]
+  status: 204
+} | {
+  total_calls?: number,
+  total_pages?: number,
+  limit_offset_setted?: number,
+  limit_count_setted?: number,
+  cdr_list_count?: number,
+  cdr_list?: {
+    call_uuid?: string,
+    external_id?: string,
+    provider?: string | null,
+    call_date?: string,
+    audio_duration?: number,
+    context?: string | null,
+    call_source?: string,
+    is_favorite?: boolean,
+    language?: string,
+    transcription_state?: string,
+    moments?: number[],
+    call_category_uuid?: string,
+    speakers?: {
+      phone_number?: number,
+      user_id?: string,
+      nickname?: string,
+      speaker_type?: string,
+      mood_label?: string,
+      CallUUIstr?: string
+    }[],
+    tags?: number[] | null,
+    recap_url?: string,
+    sales_analysis_url?: string,
+    transcription_url?: string,
+    call_rating?: number,
+    sales_framework_score?: number,
+    framework_uuid?: string | null,
+    updated_by?: number,
+    update_date?: string,
+    platform_name?: string | null,
+    moment_keywords?: {
+      moment_id?: number,
+      keyword_count?: number
+    }[],
+    call_url?: string,
+    meet_url?: string,
+    meeting_name?: string,
+    call_name?: string,
+    is_private?: number,
+    flags?: number[] | null,
+    persona_uuid?: string | null,
+    metadata?: string
+  }[]
+}
 ```
 </Accordion>
 </AccordionGroup>
-
 
 
 ---

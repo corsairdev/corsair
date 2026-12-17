@@ -101,7 +101,7 @@ export async function send(
 			continue;
 
 		if (Array.isArray(value)) {
-			url.searchParams.set(field, value.join(','));
+			for (const item of value) url.searchParams.append(field, String(item));
 		} else url.searchParams.set(field, String(value));
 	}
 	const payload = args.body;
@@ -132,7 +132,7 @@ export async function send(
 					throw new Error('Unexpected Ringover response status');
 				return { status: emptyStatus };
 			}
-			return body;
+			return response.status === 204 ? { status: 204 } : body;
 		}
 		const retry = response.headers.get('Retry-After');
 		const delay = retry
