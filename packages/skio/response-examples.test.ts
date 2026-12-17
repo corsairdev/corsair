@@ -10,3 +10,18 @@ const examples = require('./response-examples.json') as {
 it.each(examples)('parses vendor example $# for $id', ({ id, response }) => {
 	expect(outputs[id].parse(response)).toBeDefined();
 });
+
+it('accepts missing products and jsonb arrays without treating GraphQL errors as success', () => {
+	const output = outputs['queries.productByPk'];
+	for (const ProductByPk of [
+		null,
+		{ id: 'p', images: [], metafields: [], shopifyTags: 'sale' },
+	]) {
+		const response = { data: { ProductByPk } };
+		expect(output.parse(response)).toEqual(response);
+		expect(
+			output.safeParse({ ...response, errors: [{ message: 'failed' }] })
+				.success,
+		).toBe(false);
+	}
+});

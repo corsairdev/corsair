@@ -277,62 +277,64 @@ const operations = {
 		z.looseObject({
 			errors: z.never().optional(),
 			data: z.looseObject({
-				AddressByPk: z.looseObject({
-					PaymentMethod: z
-						.looseObject({
-							billingAddressId: z.string().nullish(),
-							brand: z.string().nullish(),
-							createdAt: z.string().nullish(),
-							expiryMonth: z.number().nullish(),
-							expiryYear: z.number().nullish(),
-							id: z.string(),
-							inactive: z.boolean().nullish(),
-							instrumentType: z.string().nullish(),
-							lastDigits: z.number().nullish(),
-							paypalAccountEmail: z.string().nullish(),
-							platformId: z.string().nullish(),
-							revokedAt: z.string().nullish(),
-							skioRevoke: z.boolean().nullish(),
-							storefrontUserId: z.string().nullish(),
-							updatedAt: z.string().nullish(),
-						})
-						.nullish(),
-					StorefrontUser: z
-						.looseObject({
-							createdAt: z.string().nullish(),
-							email: z.string().nullish(),
-							emailLower: z.string().nullish(),
-							firstName: z.string().nullish(),
-							id: z.string(),
-							lastName: z.string().nullish(),
-							phoneNumber: z.string().nullish(),
-							platformId: z.string().nullish(),
-							redactedAt: z.string().nullish(),
-							removedAt: z.json().nullish(),
-							siteId: z.string().nullish(),
-							smsTransactionalOptIn: z.boolean().nullish(),
-							tempSmsTransactionalOptIn: z.boolean().nullish(),
-							updatedAt: z.string().nullish(),
-						})
-						.nullish(),
-					Subscriptions: z.array(z.looseObject({ id: z.string() })).nullish(),
-					address1: z.string().nullish(),
-					address2: z.string().nullish(),
-					city: z.string().nullish(),
-					company: z.string().nullish(),
-					country: z.string().nullish(),
-					createdAt: z.string().nullish(),
-					doorCode: z.string().nullish(),
-					firstName: z.string().nullish(),
-					id: z.string(),
-					lastName: z.string().nullish(),
-					phoneNumber: z.string().nullish(),
-					platformId: z.string().nullish(),
-					province: z.string().nullish(),
-					storefrontUserId: z.string().nullish(),
-					updatedAt: z.string().nullish(),
-					zip: z.string().nullish(),
-				}),
+				AddressByPk: z
+					.looseObject({
+						PaymentMethod: z
+							.looseObject({
+								billingAddressId: z.string().nullish(),
+								brand: z.string().nullish(),
+								createdAt: z.string().nullish(),
+								expiryMonth: z.number().nullish(),
+								expiryYear: z.number().nullish(),
+								id: z.string(),
+								inactive: z.boolean().nullish(),
+								instrumentType: z.string().nullish(),
+								lastDigits: z.number().nullish(),
+								paypalAccountEmail: z.string().nullish(),
+								platformId: z.string().nullish(),
+								revokedAt: z.string().nullish(),
+								skioRevoke: z.boolean().nullish(),
+								storefrontUserId: z.string().nullish(),
+								updatedAt: z.string().nullish(),
+							})
+							.nullish(),
+						StorefrontUser: z
+							.looseObject({
+								createdAt: z.string().nullish(),
+								email: z.string().nullish(),
+								emailLower: z.string().nullish(),
+								firstName: z.string().nullish(),
+								id: z.string(),
+								lastName: z.string().nullish(),
+								phoneNumber: z.string().nullish(),
+								platformId: z.string().nullish(),
+								redactedAt: z.string().nullish(),
+								removedAt: z.json().nullish(),
+								siteId: z.string().nullish(),
+								smsTransactionalOptIn: z.boolean().nullish(),
+								tempSmsTransactionalOptIn: z.boolean().nullish(),
+								updatedAt: z.string().nullish(),
+							})
+							.nullish(),
+						Subscriptions: z.array(z.looseObject({ id: z.string() })).nullish(),
+						address1: z.string().nullish(),
+						address2: z.string().nullish(),
+						city: z.string().nullish(),
+						company: z.string().nullish(),
+						country: z.string().nullish(),
+						createdAt: z.string().nullish(),
+						doorCode: z.string().nullish(),
+						firstName: z.string().nullish(),
+						id: z.string(),
+						lastName: z.string().nullish(),
+						phoneNumber: z.string().nullish(),
+						platformId: z.string().nullish(),
+						province: z.string().nullish(),
+						storefrontUserId: z.string().nullish(),
+						updatedAt: z.string().nullish(),
+						zip: z.string().nullish(),
+					})
+					.nullable(),
 			}),
 		}),
 		(a) => ({
@@ -389,123 +391,125 @@ const operations = {
 		z.looseObject({
 			errors: z.never().optional(),
 			data: z.looseObject({
-				DiscountByPk: z.looseObject({
-					CancelFlowSession: z
-						.looseObject({
-							cancelFlowId: z.string().nullish(),
-							createdAt: z.string().nullish(),
-							id: z.string(),
-							status: z.string().nullish(),
-							subscriptionId: z.string().nullish(),
-							updatedAt: z.string().nullish(),
-						})
-						.nullish(),
-					OrderLineItem: z
-						.looseObject({
-							attributionGroupId: z.string().nullish(),
-							createdAt: z.string().nullish(),
-							currencyCode: z.string().nullish(),
-							groupId: z.string().nullish(),
-							id: z.string(),
-							orderId: z.string().nullish(),
-							platformId: z.string().nullish(),
-							pricePresentmentAmount: z.number().nullish(),
-							pricePresentmentCurrencyCode: z.string().nullish(),
-							priceWithoutDiscount: z.number().nullish(),
-							productVariantId: z.string().nullish(),
-							quantity: z.number().nullish(),
-							subscriptionLineId: z.string().nullish(),
-							updatedAt: z.string().nullish(),
-						})
-						.nullish(),
-					ShippingLine: z
-						.looseObject({
-							createdAt: z.string().nullish(),
-							id: z.string(),
-							orderId: z.string().nullish(),
-							platformId: z.string().nullish(),
-							pricePresentmentAmount: z.number().nullish(),
-							pricePresentmentCurrencyCode: z.string().nullish(),
-							priceWithoutDiscount: z.number().nullish(),
-							title: z.string().nullish(),
-							updatedAt: z.string().nullish(),
-						})
-						.nullish(),
-					Subscription: z
-						.looseObject({
-							billingPolicyId: z.string().nullish(),
-							cancelledAt: z.json().nullish(),
-							churnPredictedAt: z.string().nullish(),
-							churnScore: z.number().nullish(),
-							createdAt: z.string().nullish(),
-							currencyCode: z.string().nullish(),
-							cyclesCompleted: z.number().nullish(),
-							deliveryPolicyId: z.string().nullish(),
-							deliveryPrice: z.number().nullish(),
-							deliveryPriceOverride: z.json().nullish(),
-							id: z.string(),
-							isPickup: z.boolean().nullish(),
-							lastBillingAttemptAt: z.string().nullish(),
-							maxStreakCount: z.number().nullish(),
-							migrationIndex: z.json().nullish(),
-							nextBillingDate: z.string().nullish(),
-							nextRenewalDate: z.string().nullish(),
-							note: z.string().nullish(),
-							originOrderId: z.string().nullish(),
-							platformId: z.string().nullish(),
-							prepaidDeliveryPolicyId: z.string().nullish(),
-							remainingCyclesUntilRenewal: z.number().nullish(),
-							shippingAddressId: z.string().nullish(),
-							siteId: z.string().nullish(),
-							status: z.string().nullish(),
-							statusContext: z.json().nullish(),
-							storefrontUserId: z.string().nullish(),
-							streakCount: z.number().nullish(),
-							streakExpiresAt: z.string().nullish(),
-							updatedAt: z.string().nullish(),
-						})
-						.nullish(),
-					SubscriptionLine: z
-						.looseObject({
-							createdAt: z.string().nullish(),
-							groupId: z.string().nullish(),
-							id: z.string(),
-							isPrepaid: z.boolean().nullish(),
-							ordersRemaining: z.number().nullish(),
-							platformId: z.string().nullish(),
-							prepaidSubscriptionId: z.string().nullish(),
-							priceWithoutDiscount: z.number().nullish(),
-							productVariantId: z.string().nullish(),
-							quantity: z.number().nullish(),
-							reChargeId: z.string().nullish(),
-							removedAt: z.json().nullish(),
-							sellingPlanId: z.string().nullish(),
-							subscriptionId: z.string().nullish(),
-							taxable: z.boolean().nullish(),
-							titleOverride: z.json().nullish(),
-							updatedAt: z.string().nullish(),
-						})
-						.nullish(),
-					allocationPresentmentAmount: z.number().nullish(),
-					allocationPresentmentCurrencyCode: z.string().nullish(),
-					appliesOnEachItem: z.boolean().nullish(),
-					cancelFlowSessionId: z.string().nullish(),
-					createdAt: z.string().nullish(),
-					fixedValue: z.number().nullish(),
-					id: z.string(),
-					maxTimesUsed: z.number().nullish(),
-					orderLineItemId: z.string().nullish(),
-					percentage: z.number().nullish(),
-					platformId: z.string().nullish(),
-					redeemCode: z.string().nullish(),
-					shippingLineId: z.string().nullish(),
-					subscriptionId: z.string().nullish(),
-					subscriptionLineId: z.string().nullish(),
-					timesUsed: z.number().nullish(),
-					title: z.string().nullish(),
-					type: z.string().nullish(),
-					updatedAt: z.string().nullish(),
-				}),
+				DiscountByPk: z
+					.looseObject({
+						CancelFlowSession: z
+							.looseObject({
+								cancelFlowId: z.string().nullish(),
+								createdAt: z.string().nullish(),
+								id: z.string(),
+								status: z.string().nullish(),
+								subscriptionId: z.string().nullish(),
+								updatedAt: z.string().nullish(),
+							})
+							.nullish(),
+						OrderLineItem: z
+							.looseObject({
+								attributionGroupId: z.string().nullish(),
+								createdAt: z.string().nullish(),
+								currencyCode: z.string().nullish(),
+								groupId: z.string().nullish(),
+								id: z.string(),
+								orderId: z.string().nullish(),
+								platformId: z.string().nullish(),
+								pricePresentmentAmount: z.number().nullish(),
+								pricePresentmentCurrencyCode: z.string().nullish(),
+								priceWithoutDiscount: z.number().nullish(),
+								productVariantId: z.string().nullish(),
+								quantity: z.number().nullish(),
+								subscriptionLineId: z.string().nullish(),
+								updatedAt: z.string().nullish(),
+							})
+							.nullish(),
+						ShippingLine: z
+							.looseObject({
+								createdAt: z.string().nullish(),
+								id: z.string(),
+								orderId: z.string().nullish(),
+								platformId: z.string().nullish(),
+								pricePresentmentAmount: z.number().nullish(),
+								pricePresentmentCurrencyCode: z.string().nullish(),
+								priceWithoutDiscount: z.number().nullish(),
+								title: z.string().nullish(),
+								updatedAt: z.string().nullish(),
+							})
+							.nullish(),
+						Subscription: z
+							.looseObject({
+								billingPolicyId: z.string().nullish(),
+								cancelledAt: z.json().nullish(),
+								churnPredictedAt: z.string().nullish(),
+								churnScore: z.number().nullish(),
+								createdAt: z.string().nullish(),
+								currencyCode: z.string().nullish(),
+								cyclesCompleted: z.number().nullish(),
+								deliveryPolicyId: z.string().nullish(),
+								deliveryPrice: z.number().nullish(),
+								deliveryPriceOverride: z.json().nullish(),
+								id: z.string(),
+								isPickup: z.boolean().nullish(),
+								lastBillingAttemptAt: z.string().nullish(),
+								maxStreakCount: z.number().nullish(),
+								migrationIndex: z.json().nullish(),
+								nextBillingDate: z.string().nullish(),
+								nextRenewalDate: z.string().nullish(),
+								note: z.string().nullish(),
+								originOrderId: z.string().nullish(),
+								platformId: z.string().nullish(),
+								prepaidDeliveryPolicyId: z.string().nullish(),
+								remainingCyclesUntilRenewal: z.number().nullish(),
+								shippingAddressId: z.string().nullish(),
+								siteId: z.string().nullish(),
+								status: z.string().nullish(),
+								statusContext: z.json().nullish(),
+								storefrontUserId: z.string().nullish(),
+								streakCount: z.number().nullish(),
+								streakExpiresAt: z.string().nullish(),
+								updatedAt: z.string().nullish(),
+							})
+							.nullish(),
+						SubscriptionLine: z
+							.looseObject({
+								createdAt: z.string().nullish(),
+								groupId: z.string().nullish(),
+								id: z.string(),
+								isPrepaid: z.boolean().nullish(),
+								ordersRemaining: z.number().nullish(),
+								platformId: z.string().nullish(),
+								prepaidSubscriptionId: z.string().nullish(),
+								priceWithoutDiscount: z.number().nullish(),
+								productVariantId: z.string().nullish(),
+								quantity: z.number().nullish(),
+								reChargeId: z.string().nullish(),
+								removedAt: z.json().nullish(),
+								sellingPlanId: z.string().nullish(),
+								subscriptionId: z.string().nullish(),
+								taxable: z.boolean().nullish(),
+								titleOverride: z.json().nullish(),
+								updatedAt: z.string().nullish(),
+							})
+							.nullish(),
+						allocationPresentmentAmount: z.number().nullish(),
+						allocationPresentmentCurrencyCode: z.string().nullish(),
+						appliesOnEachItem: z.boolean().nullish(),
+						cancelFlowSessionId: z.string().nullish(),
+						createdAt: z.string().nullish(),
+						fixedValue: z.number().nullish(),
+						id: z.string(),
+						maxTimesUsed: z.number().nullish(),
+						orderLineItemId: z.string().nullish(),
+						percentage: z.number().nullish(),
+						platformId: z.string().nullish(),
+						redeemCode: z.string().nullish(),
+						shippingLineId: z.string().nullish(),
+						subscriptionId: z.string().nullish(),
+						subscriptionLineId: z.string().nullish(),
+						timesUsed: z.number().nullish(),
+						title: z.string().nullish(),
+						type: z.string().nullish(),
+						updatedAt: z.string().nullish(),
+					})
+					.nullable(),
 			}),
 		}),
 		(a) => ({
@@ -584,157 +588,161 @@ const operations = {
 		z.looseObject({
 			errors: z.never().optional(),
 			data: z.looseObject({
-				OrderByPk: z.looseObject({
-					OrderDiscountApplications: z
-						.array(z.looseObject({ id: z.string() }))
-						.nullish(),
-					OrderLineItems: z.array(z.looseObject({ id: z.string() })).nullish(),
-					OriginSubscriptions: z
-						.array(z.looseObject({ id: z.string() }))
-						.nullish(),
-					PrepaidSubscription: z
-						.looseObject({
-							billingPolicyId: z.string().nullish(),
-							cancelledAt: z.json().nullish(),
-							churnPredictedAt: z.string().nullish(),
-							churnScore: z.number().nullish(),
-							createdAt: z.string().nullish(),
-							currencyCode: z.string().nullish(),
-							cyclesCompleted: z.number().nullish(),
-							deliveryPolicyId: z.string().nullish(),
-							deliveryPrice: z.number().nullish(),
-							deliveryPriceOverride: z.json().nullish(),
-							id: z.string(),
-							isPickup: z.boolean().nullish(),
-							lastBillingAttemptAt: z.string().nullish(),
-							maxStreakCount: z.number().nullish(),
-							migrationIndex: z.json().nullish(),
-							nextBillingDate: z.string().nullish(),
-							nextRenewalDate: z.string().nullish(),
-							note: z.string().nullish(),
-							originOrderId: z.string().nullish(),
-							platformId: z.string().nullish(),
-							prepaidDeliveryPolicyId: z.string().nullish(),
-							remainingCyclesUntilRenewal: z.number().nullish(),
-							shippingAddressId: z.string().nullish(),
-							siteId: z.string().nullish(),
-							status: z.string().nullish(),
-							statusContext: z.json().nullish(),
-							storefrontUserId: z.string().nullish(),
-							streakCount: z.number().nullish(),
-							streakExpiresAt: z.string().nullish(),
-							updatedAt: z.string().nullish(),
-						})
-						.nullish(),
-					ShippingAddress: z
-						.looseObject({
-							address1: z.string().nullish(),
-							address2: z.string().nullish(),
-							city: z.string().nullish(),
-							company: z.string().nullish(),
-							country: z.string().nullish(),
-							createdAt: z.string().nullish(),
-							doorCode: z.string().nullish(),
-							firstName: z.string().nullish(),
-							id: z.string(),
-							lastName: z.string().nullish(),
-							phoneNumber: z.string().nullish(),
-							platformId: z.string().nullish(),
-							province: z.string().nullish(),
-							storefrontUserId: z.string().nullish(),
-							updatedAt: z.string().nullish(),
-							zip: z.string().nullish(),
-						})
-						.nullish(),
-					ShippingLines: z.array(z.looseObject({ id: z.string() })).nullish(),
-					Site: z
-						.looseObject({
-							appProxyPathPrefix: z.string().nullish(),
-							currencyCode: z.string().nullish(),
-							ianaTimezone: z.string().nullish(),
-							id: z.string(),
-						})
-						.nullish(),
-					StorefrontUser: z
-						.looseObject({
-							createdAt: z.string().nullish(),
-							email: z.string().nullish(),
-							emailLower: z.string().nullish(),
-							firstName: z.string().nullish(),
-							id: z.string(),
-							lastName: z.string().nullish(),
-							phoneNumber: z.string().nullish(),
-							platformId: z.string().nullish(),
-							redactedAt: z.string().nullish(),
-							removedAt: z.json().nullish(),
-							siteId: z.string().nullish(),
-							smsTransactionalOptIn: z.boolean().nullish(),
-							tempSmsTransactionalOptIn: z.boolean().nullish(),
-							updatedAt: z.string().nullish(),
-						})
-						.nullish(),
-					Subscription: z
-						.looseObject({
-							billingPolicyId: z.string().nullish(),
-							cancelledAt: z.json().nullish(),
-							churnPredictedAt: z.string().nullish(),
-							churnScore: z.number().nullish(),
-							createdAt: z.string().nullish(),
-							currencyCode: z.string().nullish(),
-							cyclesCompleted: z.number().nullish(),
-							deliveryPolicyId: z.string().nullish(),
-							deliveryPrice: z.number().nullish(),
-							deliveryPriceOverride: z.json().nullish(),
-							id: z.string(),
-							isPickup: z.boolean().nullish(),
-							lastBillingAttemptAt: z.string().nullish(),
-							maxStreakCount: z.number().nullish(),
-							migrationIndex: z.json().nullish(),
-							nextBillingDate: z.string().nullish(),
-							nextRenewalDate: z.string().nullish(),
-							note: z.string().nullish(),
-							originOrderId: z.string().nullish(),
-							platformId: z.string().nullish(),
-							prepaidDeliveryPolicyId: z.string().nullish(),
-							remainingCyclesUntilRenewal: z.number().nullish(),
-							shippingAddressId: z.string().nullish(),
-							siteId: z.string().nullish(),
-							status: z.string().nullish(),
-							statusContext: z.json().nullish(),
-							storefrontUserId: z.string().nullish(),
-							streakCount: z.number().nullish(),
-							streakExpiresAt: z.string().nullish(),
-							updatedAt: z.string().nullish(),
-						})
-						.nullish(),
-					Tags: z.array(z.looseObject({ id: z.string() })).nullish(),
-					appId: z.string().nullish(),
-					cancelledAt: z.json().nullish(),
-					clientIp: z.string().nullish(),
-					createdAt: z.string().nullish(),
-					currencyCode: z.string().nullish(),
-					deletedAt: z.json().nullish(),
-					deliveredAt: z.string().nullish(),
-					firstOrderInPrepaidSequence: z.boolean().nullish(),
-					fulfillAt: z.string().nullish(),
-					fulfillmentOrderCredit: z.number().nullish(),
-					id: z.string(),
-					name: z.string().nullish(),
-					note: z.string().nullish(),
-					platformId: z.string().nullish(),
-					platformNumber: z.string().nullish(),
-					prepaidSubscriptionId: z.string().nullish(),
-					processedAt: z.string().nullish(),
-					shippingAddressId: z.string().nullish(),
-					siteId: z.string().nullish(),
-					storefrontUserId: z.string().nullish(),
-					subscriptionId: z.json().nullish(),
-					taxExempt: z.boolean().nullish(),
-					taxesIncluded: z.boolean().nullish(),
-					totalPrice: z.number().nullish(),
-					totalPricePresentmentAmount: z.number().nullish(),
-					updatedAt: z.string().nullish(),
-				}),
+				OrderByPk: z
+					.looseObject({
+						OrderDiscountApplications: z
+							.array(z.looseObject({ id: z.string() }))
+							.nullish(),
+						OrderLineItems: z
+							.array(z.looseObject({ id: z.string() }))
+							.nullish(),
+						OriginSubscriptions: z
+							.array(z.looseObject({ id: z.string() }))
+							.nullish(),
+						PrepaidSubscription: z
+							.looseObject({
+								billingPolicyId: z.string().nullish(),
+								cancelledAt: z.json().nullish(),
+								churnPredictedAt: z.string().nullish(),
+								churnScore: z.number().nullish(),
+								createdAt: z.string().nullish(),
+								currencyCode: z.string().nullish(),
+								cyclesCompleted: z.number().nullish(),
+								deliveryPolicyId: z.string().nullish(),
+								deliveryPrice: z.number().nullish(),
+								deliveryPriceOverride: z.json().nullish(),
+								id: z.string(),
+								isPickup: z.boolean().nullish(),
+								lastBillingAttemptAt: z.string().nullish(),
+								maxStreakCount: z.number().nullish(),
+								migrationIndex: z.json().nullish(),
+								nextBillingDate: z.string().nullish(),
+								nextRenewalDate: z.string().nullish(),
+								note: z.string().nullish(),
+								originOrderId: z.string().nullish(),
+								platformId: z.string().nullish(),
+								prepaidDeliveryPolicyId: z.string().nullish(),
+								remainingCyclesUntilRenewal: z.number().nullish(),
+								shippingAddressId: z.string().nullish(),
+								siteId: z.string().nullish(),
+								status: z.string().nullish(),
+								statusContext: z.json().nullish(),
+								storefrontUserId: z.string().nullish(),
+								streakCount: z.number().nullish(),
+								streakExpiresAt: z.string().nullish(),
+								updatedAt: z.string().nullish(),
+							})
+							.nullish(),
+						ShippingAddress: z
+							.looseObject({
+								address1: z.string().nullish(),
+								address2: z.string().nullish(),
+								city: z.string().nullish(),
+								company: z.string().nullish(),
+								country: z.string().nullish(),
+								createdAt: z.string().nullish(),
+								doorCode: z.string().nullish(),
+								firstName: z.string().nullish(),
+								id: z.string(),
+								lastName: z.string().nullish(),
+								phoneNumber: z.string().nullish(),
+								platformId: z.string().nullish(),
+								province: z.string().nullish(),
+								storefrontUserId: z.string().nullish(),
+								updatedAt: z.string().nullish(),
+								zip: z.string().nullish(),
+							})
+							.nullish(),
+						ShippingLines: z.array(z.looseObject({ id: z.string() })).nullish(),
+						Site: z
+							.looseObject({
+								appProxyPathPrefix: z.string().nullish(),
+								currencyCode: z.string().nullish(),
+								ianaTimezone: z.string().nullish(),
+								id: z.string(),
+							})
+							.nullish(),
+						StorefrontUser: z
+							.looseObject({
+								createdAt: z.string().nullish(),
+								email: z.string().nullish(),
+								emailLower: z.string().nullish(),
+								firstName: z.string().nullish(),
+								id: z.string(),
+								lastName: z.string().nullish(),
+								phoneNumber: z.string().nullish(),
+								platformId: z.string().nullish(),
+								redactedAt: z.string().nullish(),
+								removedAt: z.json().nullish(),
+								siteId: z.string().nullish(),
+								smsTransactionalOptIn: z.boolean().nullish(),
+								tempSmsTransactionalOptIn: z.boolean().nullish(),
+								updatedAt: z.string().nullish(),
+							})
+							.nullish(),
+						Subscription: z
+							.looseObject({
+								billingPolicyId: z.string().nullish(),
+								cancelledAt: z.json().nullish(),
+								churnPredictedAt: z.string().nullish(),
+								churnScore: z.number().nullish(),
+								createdAt: z.string().nullish(),
+								currencyCode: z.string().nullish(),
+								cyclesCompleted: z.number().nullish(),
+								deliveryPolicyId: z.string().nullish(),
+								deliveryPrice: z.number().nullish(),
+								deliveryPriceOverride: z.json().nullish(),
+								id: z.string(),
+								isPickup: z.boolean().nullish(),
+								lastBillingAttemptAt: z.string().nullish(),
+								maxStreakCount: z.number().nullish(),
+								migrationIndex: z.json().nullish(),
+								nextBillingDate: z.string().nullish(),
+								nextRenewalDate: z.string().nullish(),
+								note: z.string().nullish(),
+								originOrderId: z.string().nullish(),
+								platformId: z.string().nullish(),
+								prepaidDeliveryPolicyId: z.string().nullish(),
+								remainingCyclesUntilRenewal: z.number().nullish(),
+								shippingAddressId: z.string().nullish(),
+								siteId: z.string().nullish(),
+								status: z.string().nullish(),
+								statusContext: z.json().nullish(),
+								storefrontUserId: z.string().nullish(),
+								streakCount: z.number().nullish(),
+								streakExpiresAt: z.string().nullish(),
+								updatedAt: z.string().nullish(),
+							})
+							.nullish(),
+						Tags: z.array(z.looseObject({ id: z.string() })).nullish(),
+						appId: z.string().nullish(),
+						cancelledAt: z.json().nullish(),
+						clientIp: z.string().nullish(),
+						createdAt: z.string().nullish(),
+						currencyCode: z.string().nullish(),
+						deletedAt: z.json().nullish(),
+						deliveredAt: z.string().nullish(),
+						firstOrderInPrepaidSequence: z.boolean().nullish(),
+						fulfillAt: z.string().nullish(),
+						fulfillmentOrderCredit: z.number().nullish(),
+						id: z.string(),
+						name: z.string().nullish(),
+						note: z.string().nullish(),
+						platformId: z.string().nullish(),
+						platformNumber: z.string().nullish(),
+						prepaidSubscriptionId: z.string().nullish(),
+						processedAt: z.string().nullish(),
+						shippingAddressId: z.string().nullish(),
+						siteId: z.string().nullish(),
+						storefrontUserId: z.string().nullish(),
+						subscriptionId: z.json().nullish(),
+						taxExempt: z.boolean().nullish(),
+						taxesIncluded: z.boolean().nullish(),
+						totalPrice: z.number().nullish(),
+						totalPricePresentmentAmount: z.number().nullish(),
+						updatedAt: z.string().nullish(),
+					})
+					.nullable(),
 			}),
 		}),
 		(a) => ({
@@ -853,35 +861,37 @@ const operations = {
 		z.looseObject({
 			errors: z.never().optional(),
 			data: z.looseObject({
-				PolicyByPk: z.looseObject({
-					Anchors: z.array(z.looseObject({ id: z.string() })).nullish(),
-					SellingPlansByBillingPolicy: z
-						.array(z.looseObject({ id: z.string() }))
-						.nullish(),
-					SellingPlansByDeliveryPolicy: z
-						.array(z.looseObject({ id: z.string() }))
-						.nullish(),
-					SellingPlansByPrepaidDeliveryPolicy: z
-						.array(z.looseObject({ id: z.string() }))
-						.nullish(),
-					SubscriptionsByBillingPolicy: z
-						.array(z.looseObject({ id: z.string() }))
-						.nullish(),
-					SubscriptionsByDeliveryPolicy: z
-						.array(z.looseObject({ id: z.string() }))
-						.nullish(),
-					SubscriptionsByPrepaidDeliveryPolicy: z
-						.array(z.looseObject({ id: z.string() }))
-						.nullish(),
-					createdAt: z.string().nullish(),
-					id: z.string(),
-					interval: z.string().nullish(),
-					intervalCount: z.number().nullish(),
-					isMaxCycleV2: z.boolean().nullish(),
-					maxCycles: z.number().nullish(),
-					minCycles: z.number().nullish(),
-					updatedAt: z.string().nullish(),
-				}),
+				PolicyByPk: z
+					.looseObject({
+						Anchors: z.array(z.looseObject({ id: z.string() })).nullish(),
+						SellingPlansByBillingPolicy: z
+							.array(z.looseObject({ id: z.string() }))
+							.nullish(),
+						SellingPlansByDeliveryPolicy: z
+							.array(z.looseObject({ id: z.string() }))
+							.nullish(),
+						SellingPlansByPrepaidDeliveryPolicy: z
+							.array(z.looseObject({ id: z.string() }))
+							.nullish(),
+						SubscriptionsByBillingPolicy: z
+							.array(z.looseObject({ id: z.string() }))
+							.nullish(),
+						SubscriptionsByDeliveryPolicy: z
+							.array(z.looseObject({ id: z.string() }))
+							.nullish(),
+						SubscriptionsByPrepaidDeliveryPolicy: z
+							.array(z.looseObject({ id: z.string() }))
+							.nullish(),
+						createdAt: z.string().nullish(),
+						id: z.string(),
+						interval: z.string().nullish(),
+						intervalCount: z.number().nullish(),
+						isMaxCycleV2: z.boolean().nullish(),
+						maxCycles: z.number().nullish(),
+						minCycles: z.number().nullish(),
+						updatedAt: z.string().nullish(),
+					})
+					.nullable(),
 			}),
 		}),
 		(a) => ({
@@ -935,37 +945,39 @@ const operations = {
 		z.looseObject({
 			errors: z.never().optional(),
 			data: z.looseObject({
-				PricingPolicyByPk: z.looseObject({
-					SellingPlan: z
-						.looseObject({
-							availableInCustomerPortal: z.boolean().nullish(),
-							availableInDashboard: z.boolean().nullish(),
-							availableOnStorefront: z.boolean().nullish(),
-							availableViaApi: z.boolean().nullish(),
-							billingPolicyId: z.string().nullish(),
-							createdAt: z.string().nullish(),
-							deliveryPolicyId: z.string().nullish(),
-							id: z.string(),
-							name: z.string().nullish(),
-							option: z.string().nullish(),
-							platformId: z.string().nullish(),
-							position: z.number().nullish(),
-							prepaidDeliveryPolicyId: z.string().nullish(),
-							productVariantIdToSwapToAfterFirstOrder: z.string().nullish(),
-							sellingPlanGroupId: z.string().nullish(),
-							siteId: z.string().nullish(),
-							updatedAt: z.string().nullish(),
-						})
-						.nullish(),
-					afterCycle: z.number().nullish(),
-					createdAt: z.string().nullish(),
-					fixedPrice: z.number().nullish(),
-					id: z.string(),
-					percentageOff: z.number().nullish(),
-					sellingPlanId: z.string().nullish(),
-					sellingPlanPricingPolicyAdjustmentType: z.string().nullish(),
-					updatedAt: z.string().nullish(),
-				}),
+				PricingPolicyByPk: z
+					.looseObject({
+						SellingPlan: z
+							.looseObject({
+								availableInCustomerPortal: z.boolean().nullish(),
+								availableInDashboard: z.boolean().nullish(),
+								availableOnStorefront: z.boolean().nullish(),
+								availableViaApi: z.boolean().nullish(),
+								billingPolicyId: z.string().nullish(),
+								createdAt: z.string().nullish(),
+								deliveryPolicyId: z.string().nullish(),
+								id: z.string(),
+								name: z.string().nullish(),
+								option: z.string().nullish(),
+								platformId: z.string().nullish(),
+								position: z.number().nullish(),
+								prepaidDeliveryPolicyId: z.string().nullish(),
+								productVariantIdToSwapToAfterFirstOrder: z.string().nullish(),
+								sellingPlanGroupId: z.string().nullish(),
+								siteId: z.string().nullish(),
+								updatedAt: z.string().nullish(),
+							})
+							.nullish(),
+						afterCycle: z.number().nullish(),
+						createdAt: z.string().nullish(),
+						fixedPrice: z.number().nullish(),
+						id: z.string(),
+						percentageOff: z.number().nullish(),
+						sellingPlanId: z.string().nullish(),
+						sellingPlanPricingPolicyAdjustmentType: z.string().nullish(),
+						updatedAt: z.string().nullish(),
+					})
+					.nullable(),
 			}),
 		}),
 		(a) => ({
@@ -985,40 +997,44 @@ const operations = {
 		z.looseObject({
 			errors: z.never().optional(),
 			data: z.looseObject({
-				ProductByPk: z.looseObject({
-					DynamicBox: z.looseObject({ id: z.string() }).nullish(),
-					ProductVariants: z.array(z.looseObject({ id: z.string() })).nullish(),
-					Site: z
-						.looseObject({
-							appProxyPathPrefix: z.string().nullish(),
-							currencyCode: z.string().nullish(),
-							ianaTimezone: z.string().nullish(),
-							id: z.string(),
-						})
-						.nullish(),
-					Tags: z.array(z.looseObject({ id: z.string() })).nullish(),
-					canUpsell: z.boolean().nullish(),
-					createdAt: z.string().nullish(),
-					deletedAt: z.json().nullish(),
-					description: z.string().nullish(),
-					hideOn1TimeUpsells: z.boolean().nullish(),
-					hideOnEditProductsPage: z.boolean().nullish(),
-					id: z.string(),
-					imageSrc: z.string().nullish(),
-					images: z.looseObject({}).nullish(),
-					isDigitalOverride: z.boolean().nullish(),
-					limitOneTimeUpsellQuantity: z.boolean().nullish(),
-					metafields: z.looseObject({}).nullish(),
-					oneTimeUpsellPercentageOff: z.number().nullish(),
-					platformId: z.string().nullish(),
-					shopifyTags: z.looseObject({}).nullish(),
-					siteId: z.string().nullish(),
-					slug: z.string().nullish(),
-					smsOrder: z.number().nullish(),
-					status: z.string().nullish(),
-					title: z.string().nullish(),
-					updatedAt: z.string().nullish(),
-				}),
+				ProductByPk: z
+					.looseObject({
+						DynamicBox: z.looseObject({ id: z.string() }).nullish(),
+						ProductVariants: z
+							.array(z.looseObject({ id: z.string() }))
+							.nullish(),
+						Site: z
+							.looseObject({
+								appProxyPathPrefix: z.string().nullish(),
+								currencyCode: z.string().nullish(),
+								ianaTimezone: z.string().nullish(),
+								id: z.string(),
+							})
+							.nullish(),
+						Tags: z.array(z.looseObject({ id: z.string() })).nullish(),
+						canUpsell: z.boolean().nullish(),
+						createdAt: z.string().nullish(),
+						deletedAt: z.json().nullish(),
+						description: z.string().nullish(),
+						hideOn1TimeUpsells: z.boolean().nullish(),
+						hideOnEditProductsPage: z.boolean().nullish(),
+						id: z.string(),
+						imageSrc: z.string().nullish(),
+						images: z.json().nullish(),
+						isDigitalOverride: z.boolean().nullish(),
+						limitOneTimeUpsellQuantity: z.boolean().nullish(),
+						metafields: z.json().nullish(),
+						oneTimeUpsellPercentageOff: z.number().nullish(),
+						platformId: z.string().nullish(),
+						shopifyTags: z.json().nullish(),
+						siteId: z.string().nullish(),
+						slug: z.string().nullish(),
+						smsOrder: z.number().nullish(),
+						status: z.string().nullish(),
+						title: z.string().nullish(),
+						updatedAt: z.string().nullish(),
+					})
+					.nullable(),
 			}),
 		}),
 		(a) => ({
@@ -1038,60 +1054,64 @@ const operations = {
 		z.looseObject({
 			errors: z.never().optional(),
 			data: z.looseObject({
-				ProductVariantByPk: z.looseObject({
-					DynamicBox_SelectableProductVariants: z
-						.array(z.looseObject({ deletedAt: z.json() }))
-						.nullish(),
-					OrderLineItems: z.array(z.looseObject({ id: z.string() })).nullish(),
-					Product: z
-						.looseObject({
-							canUpsell: z.boolean().nullish(),
-							createdAt: z.string().nullish(),
-							deletedAt: z.json().nullish(),
-							description: z.string().nullish(),
-							hideOn1TimeUpsells: z.boolean().nullish(),
-							hideOnEditProductsPage: z.boolean().nullish(),
-							id: z.string(),
-							imageSrc: z.string().nullish(),
-							isDigitalOverride: z.boolean().nullish(),
-							limitOneTimeUpsellQuantity: z.boolean().nullish(),
-							oneTimeUpsellPercentageOff: z.number().nullish(),
-							platformId: z.string().nullish(),
-							siteId: z.string().nullish(),
-							slug: z.string().nullish(),
-							smsOrder: z.number().nullish(),
-							status: z.string().nullish(),
-							title: z.string().nullish(),
-							updatedAt: z.string().nullish(),
-						})
-						.nullish(),
-					ProductVariantsCreditRedemptionConfigs: z
-						.array(z.looseObject({ id: z.string() }))
-						.nullish(),
-					SellingPlanGroupResources: z
-						.array(z.looseObject({ id: z.string() }))
-						.nullish(),
-					SubscriptionLines: z
-						.array(z.looseObject({ id: z.string() }))
-						.nullish(),
-					compareAtPrice: z.number().nullish(),
-					createdAt: z.string().nullish(),
-					deletedAt: z.json().nullish(),
-					enableOneTimeUpsell: z.boolean().nullish(),
-					hideOnEditProduct: z.boolean().nullish(),
-					id: z.string(),
-					image: z.string().nullish(),
-					marketPrices: z.looseObject({}).nullish(),
-					outOfStockAt: z.json().nullish(),
-					platformId: z.string().nullish(),
-					position: z.number().nullish(),
-					price: z.number().nullish(),
-					productId: z.string().nullish(),
-					requiresShipping: z.boolean().nullish(),
-					sku: z.string().nullish(),
-					title: z.string().nullish(),
-					updatedAt: z.string().nullish(),
-				}),
+				ProductVariantByPk: z
+					.looseObject({
+						DynamicBox_SelectableProductVariants: z
+							.array(z.looseObject({ deletedAt: z.json() }))
+							.nullish(),
+						OrderLineItems: z
+							.array(z.looseObject({ id: z.string() }))
+							.nullish(),
+						Product: z
+							.looseObject({
+								canUpsell: z.boolean().nullish(),
+								createdAt: z.string().nullish(),
+								deletedAt: z.json().nullish(),
+								description: z.string().nullish(),
+								hideOn1TimeUpsells: z.boolean().nullish(),
+								hideOnEditProductsPage: z.boolean().nullish(),
+								id: z.string(),
+								imageSrc: z.string().nullish(),
+								isDigitalOverride: z.boolean().nullish(),
+								limitOneTimeUpsellQuantity: z.boolean().nullish(),
+								oneTimeUpsellPercentageOff: z.number().nullish(),
+								platformId: z.string().nullish(),
+								siteId: z.string().nullish(),
+								slug: z.string().nullish(),
+								smsOrder: z.number().nullish(),
+								status: z.string().nullish(),
+								title: z.string().nullish(),
+								updatedAt: z.string().nullish(),
+							})
+							.nullish(),
+						ProductVariantsCreditRedemptionConfigs: z
+							.array(z.looseObject({ id: z.string() }))
+							.nullish(),
+						SellingPlanGroupResources: z
+							.array(z.looseObject({ id: z.string() }))
+							.nullish(),
+						SubscriptionLines: z
+							.array(z.looseObject({ id: z.string() }))
+							.nullish(),
+						compareAtPrice: z.number().nullish(),
+						createdAt: z.string().nullish(),
+						deletedAt: z.json().nullish(),
+						enableOneTimeUpsell: z.boolean().nullish(),
+						hideOnEditProduct: z.boolean().nullish(),
+						id: z.string(),
+						image: z.string().nullish(),
+						marketPrices: z.json().nullish(),
+						outOfStockAt: z.json().nullish(),
+						platformId: z.string().nullish(),
+						position: z.number().nullish(),
+						price: z.number().nullish(),
+						productId: z.string().nullish(),
+						requiresShipping: z.boolean().nullish(),
+						sku: z.string().nullish(),
+						title: z.string().nullish(),
+						updatedAt: z.string().nullish(),
+					})
+					.nullable(),
 			}),
 		}),
 		(a) => ({
@@ -1177,70 +1197,74 @@ const operations = {
 		z.looseObject({
 			errors: z.never().optional(),
 			data: z.looseObject({
-				SiteByPk: z.looseObject({
-					CancelFlowV3s: z
-						.array(z.looseObject({ cancelFlowId: z.string() }))
-						.nullish(),
-					CreditRewards: z.array(z.looseObject({ id: z.string() })).nullish(),
-					Holidays: z.array(z.looseObject({ id: z.string() })).nullish(),
-					Notifications: z.array(z.looseObject({ id: z.string() })).nullish(),
-					Products: z.array(z.looseObject({ id: z.string() })).nullish(),
-					SkioSmsMessagingHistory: z
-						.array(z.looseObject({ id: z.string() }))
-						.nullish(),
-					StorefrontUsers: z.array(z.looseObject({ id: z.string() })).nullish(),
-					Tags: z.array(z.looseObject({ id: z.string() })).nullish(),
-					Theme: z.looseObject({ id: z.string() }).nullish(),
-					Theme2: z
-						.looseObject({
-							accentColor: z.string().nullish(),
-							accentTextColor: z.string().nullish(),
-							badgeBGColor: z.string().nullish(),
-							badgeTextColor: z.string().nullish(),
-							buttonBGColor: z.string().nullish(),
-							buttonBorderRadius: z.number().nullish(),
-							buttonTextColor: z.string().nullish(),
-							cardBorderRadius: z.number().nullish(),
-							cardBorderWidth: z.number().nullish(),
-							carouselSlideSeconds: z.number().nullish(),
-							disableHalfSkip: z.boolean().nullish(),
-							expandAllButtons: z.boolean().nullish(),
-							headingColor: z.string().nullish(),
-							headingWeight: z.string().nullish(),
-							hideQuantityEditing: z.boolean().nullish(),
-							id: z.string(),
-							isPreview: z.boolean().nullish(),
-							loyaltyGradientEndColor: z.string().nullish(),
-							loyaltyGradientStartColor: z.string().nullish(),
-							loyaltyIconBgColor: z.string().nullish(),
-							loyaltyIconColor: z.string().nullish(),
-							neverHideOTUCards: z.boolean().nullish(),
-							noSecondaryButtons: z.boolean().nullish(),
-							primaryColor: z.string().nullish(),
-							qaPrimaryAccentColor: z.string().nullish(),
-							qaSecondaryAccentColor: z.string().nullish(),
-							radioBorderRadius: z.number().nullish(),
-							showTaxAndDuties: z.boolean().nullish(),
-							siteId: z.string().nullish(),
-							tagBGColor: z.string().nullish(),
-							tagBorderRadius: z.number().nullish(),
-							tagTextColor: z.string().nullish(),
-							textAnchorColor: z.string().nullish(),
-							textApplyDiscountCode: z.string().nullish(),
-							textCancelNow: z.string().nullish(),
-							textColor: z.string().nullish(),
-							textEditFrequency: z.string().nullish(),
-							textOrderNow: z.string().nullish(),
-							textWeight: z.string().nullish(),
-							updated_at: z.string().nullish(),
-						})
-						.nullish(),
-					appProxyPathPrefix: z.string().nullish(),
-					currencyCode: z.string().nullish(),
-					ianaTimezone: z.string().nullish(),
-					id: z.string(),
-					qaAuthSettings: z.looseObject({}).nullish(),
-				}),
+				SiteByPk: z
+					.looseObject({
+						CancelFlowV3s: z
+							.array(z.looseObject({ cancelFlowId: z.string() }))
+							.nullish(),
+						CreditRewards: z.array(z.looseObject({ id: z.string() })).nullish(),
+						Holidays: z.array(z.looseObject({ id: z.string() })).nullish(),
+						Notifications: z.array(z.looseObject({ id: z.string() })).nullish(),
+						Products: z.array(z.looseObject({ id: z.string() })).nullish(),
+						SkioSmsMessagingHistory: z
+							.array(z.looseObject({ id: z.string() }))
+							.nullish(),
+						StorefrontUsers: z
+							.array(z.looseObject({ id: z.string() }))
+							.nullish(),
+						Tags: z.array(z.looseObject({ id: z.string() })).nullish(),
+						Theme: z.looseObject({ id: z.string() }).nullish(),
+						Theme2: z
+							.looseObject({
+								accentColor: z.string().nullish(),
+								accentTextColor: z.string().nullish(),
+								badgeBGColor: z.string().nullish(),
+								badgeTextColor: z.string().nullish(),
+								buttonBGColor: z.string().nullish(),
+								buttonBorderRadius: z.number().nullish(),
+								buttonTextColor: z.string().nullish(),
+								cardBorderRadius: z.number().nullish(),
+								cardBorderWidth: z.number().nullish(),
+								carouselSlideSeconds: z.number().nullish(),
+								disableHalfSkip: z.boolean().nullish(),
+								expandAllButtons: z.boolean().nullish(),
+								headingColor: z.string().nullish(),
+								headingWeight: z.string().nullish(),
+								hideQuantityEditing: z.boolean().nullish(),
+								id: z.string(),
+								isPreview: z.boolean().nullish(),
+								loyaltyGradientEndColor: z.string().nullish(),
+								loyaltyGradientStartColor: z.string().nullish(),
+								loyaltyIconBgColor: z.string().nullish(),
+								loyaltyIconColor: z.string().nullish(),
+								neverHideOTUCards: z.boolean().nullish(),
+								noSecondaryButtons: z.boolean().nullish(),
+								primaryColor: z.string().nullish(),
+								qaPrimaryAccentColor: z.string().nullish(),
+								qaSecondaryAccentColor: z.string().nullish(),
+								radioBorderRadius: z.number().nullish(),
+								showTaxAndDuties: z.boolean().nullish(),
+								siteId: z.string().nullish(),
+								tagBGColor: z.string().nullish(),
+								tagBorderRadius: z.number().nullish(),
+								tagTextColor: z.string().nullish(),
+								textAnchorColor: z.string().nullish(),
+								textApplyDiscountCode: z.string().nullish(),
+								textCancelNow: z.string().nullish(),
+								textColor: z.string().nullish(),
+								textEditFrequency: z.string().nullish(),
+								textOrderNow: z.string().nullish(),
+								textWeight: z.string().nullish(),
+								updated_at: z.string().nullish(),
+							})
+							.nullish(),
+						appProxyPathPrefix: z.string().nullish(),
+						currencyCode: z.string().nullish(),
+						ianaTimezone: z.string().nullish(),
+						id: z.string(),
+						qaAuthSettings: z.json().nullish(),
+					})
+					.nullable(),
 			}),
 		}),
 		(a) => ({
@@ -1293,21 +1317,23 @@ const operations = {
 		z.looseObject({
 			errors: z.never().optional(),
 			data: z.looseObject({
-				SubscriptionByPk: z.looseObject({
-					id: z.string(),
-					platformId: z.string().nullish(),
-					status: z.string().nullish(),
-					statusContext: z.json().nullish(),
-					nextBillingDate: z.string().nullish(),
-					cyclesCompleted: z.number().nullish(),
-					deliveryPrice: z.number().nullish(),
-					BillingPolicy: z
-						.looseObject({
-							interval: z.string(),
-							intervalCount: z.number().nullish(),
-						})
-						.nullish(),
-				}),
+				SubscriptionByPk: z
+					.looseObject({
+						id: z.string(),
+						platformId: z.string().nullish(),
+						status: z.string().nullish(),
+						statusContext: z.json().nullish(),
+						nextBillingDate: z.string().nullish(),
+						cyclesCompleted: z.number().nullish(),
+						deliveryPrice: z.number().nullish(),
+						BillingPolicy: z
+							.looseObject({
+								interval: z.string(),
+								intervalCount: z.number().nullish(),
+							})
+							.nullish(),
+					})
+					.nullable(),
 			}),
 		}),
 		(a) => ({
@@ -2050,10 +2076,12 @@ const operations = {
 		z.looseObject({
 			errors: z.never().optional(),
 			data: z.looseObject({
-				updateSubscription: z.looseObject({
-					ok: z.boolean(),
-					message: z.string().nullish(),
-				}),
+				updateSubscription: z
+					.looseObject({
+						ok: z.boolean(),
+						message: z.string().nullish(),
+					})
+					.nullable(),
 			}),
 		}),
 		(a) => ({
