@@ -69,7 +69,9 @@ it.each(cases)(
 		const fetcher = jest
 			.spyOn(globalThis, 'fetch')
 			.mockResolvedValueOnce(new Response(test.empty ? 'invalid' : null))
-			.mockResolvedValueOnce(Response.json({ error: 'bad' }));
+			.mockResolvedValueOnce(
+				Response.json(test.id === 'account.validate' ? [] : { error: 'bad' }),
+			);
 		await expect(invoke(test)).rejects.toThrow();
 		await expect(invoke(test)).rejects.toThrow();
 		expect(fetcher).toHaveBeenCalledTimes(2);

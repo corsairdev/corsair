@@ -43,7 +43,7 @@ const operations = {
 		'Validate Your Triple Whale API Key',
 		'read',
 		z.strictObject({}),
-		z.strictObject({}),
+		z.looseObject({}),
 		(a) => ({ path: `/developers/api-keys/me` }),
 	),
 	'imports.createAdRecord': operation(
@@ -460,16 +460,14 @@ const operations = {
 			endDate: z.string(),
 			page: z.number().nullish(),
 			ordersWithJourneys: z.array(
-				z
-					.looseObject({
-						order_id: z.number(),
-						created_at: z.string().nullish(),
-						order_name: z.string().nullish(),
-						customer_id: z.number().nullish(),
-						total_price: z.string().nullish(),
-						currency: z.string().nullish(),
-					})
-					.refine((v) => Object.keys(v).length > 0),
+				z.looseObject({
+					order_id: z.number(),
+					created_at: z.string().nullish(),
+					order_name: z.string().nullish(),
+					customer_id: z.number().nullish(),
+					total_price: z.string().nullish(),
+					currency: z.string().nullish(),
+				}),
 			),
 			earliestDate: z.string(),
 			error: z.string().nullish(),
@@ -510,9 +508,7 @@ const operations = {
 		}),
 		z.looseObject({
 			metrics: z.array(
-				z
-					.looseObject({ metricName: z.string(), value: z.number().nullish() })
-					.refine((v) => Object.keys(v).length > 0),
+				z.looseObject({ metricName: z.string(), value: z.number().nullish() }),
 			),
 		}),
 		(a) => ({ path: `/summary-page/get-data`, method: 'POST', body: a.body }),
