@@ -558,7 +558,11 @@ async function viaDownloadUrl(
 		const response = await fetch(link, {
 			signal: AbortSignal.timeout(LINK_DOWNLOAD_TIMEOUT_MS),
 		});
-		if (!response.ok) return null;
+		if (!response.ok) {
+			// Freed before the fallback starts its own request.
+			await response.body?.cancel().catch(() => undefined);
+			return null;
+		}
 		const bytes = new Uint8Array(await response.arrayBuffer());
 		const served = response.headers.get('content-type');
 		// The download host serves most files as octet-stream; the item knows better.

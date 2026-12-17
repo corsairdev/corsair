@@ -26,28 +26,33 @@ const authorized: boolean[] = [];
 
 const LINK = 'https://public.example.com/onedrive/dl?tempauth=abc';
 
-const authOf = (init: unknown, url: unknown) => {
-	const headers = new Headers(
-		(init as RequestInit | undefined)?.headers ??
-			(url instanceof Request ? url.headers : undefined),
-	);
-	return headers.has('Authorization');
-};
+const authOf = (url: RequestInfo | URL, init?: RequestInit) =>
+	new Headers(
+		init?.headers ?? (url instanceof Request ? url.headers : undefined),
+	).has('Authorization');
 
 /**
  * Graph as these downloads see it: an item read (no /content) answers `item`,
  * the item's own link answers `link`, and every /content answers the bytes.
  */
+// The parts of a Graph drive item these downloads read.
+type Item = {
+	id?: string;
+	name?: string;
+	file?: { mimeType?: string };
+	'@microsoft.graph.downloadUrl'?: string;
+};
+
 function graph(opts: {
 	body: Uint8Array;
 	contentType: string;
-	item?: Record<string, unknown>;
+	item?: Item;
 	link?: { status: number; contentType?: string };
 }) {
-	global.fetch = (async (url: unknown, init?: unknown) => {
+	global.fetch = (async (url: RequestInfo | URL, init?: RequestInit) => {
 		const address = url instanceof Request ? url.url : String(url);
 		asked.push(address);
-		authorized.push(authOf(init, url));
+		authorized.push(authOf(url, init));
 		if (address.startsWith(LINK)) {
 			const status = opts.link?.status ?? 200;
 			return new Response(status === 200 ? opts.body : 'denied', {
@@ -65,7 +70,7 @@ function graph(opts: {
 			status: 200,
 			headers: { 'Content-Type': opts.contentType },
 		});
-	}) as unknown as typeof fetch;
+	}) as typeof fetch;
 }
 
 // The old behaviour: no link on the item, so the bytes come from /content.
