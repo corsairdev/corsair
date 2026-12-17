@@ -97,6 +97,10 @@ const webhookMetadata = z.object({
 	created_at: z.string().nullish(),
 	disabled_at: z.string().nullish(),
 });
+const report = z.looseObject({
+	id: z.string().min(1),
+	status: z.string().nullish(),
+});
 const operations = {
 	'shipments.list': operation(
 		'List shipments',
@@ -192,7 +196,7 @@ const operations = {
 		z.looseObject({
 			id: z.string().min(1),
 			object: z.string().nullish(),
-			status: z.string().nullish(),
+			status: z.union([z.string(), z.record(z.string(), z.int())]).nullish(),
 			mode: z.string().nullish(),
 		}),
 		(a) => ({ path: `/batches/${encodeURIComponent(a['id'])}` }),
@@ -652,7 +656,7 @@ const operations = {
 			end_datetime: z.string().optional(),
 		}),
 		z.looseObject({
-			reports: z.array(z.string()),
+			reports: z.array(z.union([z.string(), report])),
 			has_more: z.boolean().optional(),
 		}),
 		(a) => ({
@@ -835,7 +839,7 @@ const operations = {
 		z.looseObject({
 			id: z.string().min(1),
 			object: z.string().nullish(),
-			status: z.string().nullish(),
+			status: z.union([z.string(), z.record(z.string(), z.int())]).nullish(),
 			mode: z.string().nullish(),
 		}),
 		(a) => ({
@@ -851,7 +855,7 @@ const operations = {
 		z.looseObject({
 			id: z.string().min(1),
 			object: z.string().nullish(),
-			status: z.string().nullish(),
+			status: z.union([z.string(), z.record(z.string(), z.int())]).nullish(),
 			mode: z.string().nullish(),
 		}),
 		(a) => ({
@@ -870,7 +874,7 @@ const operations = {
 		z.looseObject({
 			id: z.string().min(1),
 			object: z.string().nullish(),
-			status: z.string().nullish(),
+			status: z.union([z.string(), z.record(z.string(), z.int())]).nullish(),
 			mode: z.string().nullish(),
 		}),
 		(a) => ({ path: `/batches`, method: 'POST', body: a.body }),
@@ -885,7 +889,7 @@ const operations = {
 		z.looseObject({
 			id: z.string().min(1),
 			object: z.string().nullish(),
-			status: z.string().nullish(),
+			status: z.union([z.string(), z.record(z.string(), z.int())]).nullish(),
 			mode: z.string().nullish(),
 		}),
 		(a) => ({
@@ -904,7 +908,7 @@ const operations = {
 		z.looseObject({
 			id: z.string().min(1),
 			object: z.string().nullish(),
-			status: z.string().nullish(),
+			status: z.union([z.string(), z.record(z.string(), z.int())]).nullish(),
 			mode: z.string().nullish(),
 		}),
 		(a) => ({
@@ -920,7 +924,7 @@ const operations = {
 		z.looseObject({
 			id: z.string().min(1),
 			object: z.string().nullish(),
-			status: z.string().nullish(),
+			status: z.union([z.string(), z.record(z.string(), z.int())]).nullish(),
 			mode: z.string().nullish(),
 		}),
 		(a) => ({
@@ -1315,17 +1319,26 @@ const operations = {
 		}),
 	),
 	'webhooks.update': operation(
-		'Update webhooks',
+		'Re-enable a webhook or update its secret and custom headers',
 		'destructive',
 		z.strictObject({
 			id: segment,
-			body: z.strictObject({ disabled: z.boolean() }),
+			body: z
+				.strictObject({
+					webhook_secret: z.string().min(1).optional(),
+					custom_headers: z
+						.array(
+							z.strictObject({ name: z.string().min(1), value: z.string() }),
+						)
+						.optional(),
+				})
+				.optional(),
 		}),
 		webhookMetadata,
 		(a) => ({
 			path: `/webhooks/${encodeURIComponent(a['id'])}`,
 			method: 'PATCH',
-			body: a.body,
+			body: a.body ?? {},
 		}),
 	),
 };

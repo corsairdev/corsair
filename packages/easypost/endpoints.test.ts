@@ -204,3 +204,19 @@ it.each([
 		.mockResolvedValueOnce(reply(withSecrets(test.response) as object));
 	await expect(invoke(test)).resolves.toEqual(test.response);
 });
+
+it('re-enables a webhook without accepting a disabled flag', async () => {
+	const test = cases.find((x) => x.id === 'webhooks.update')!;
+	const fetcher = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(reply(test.response));
+	await expect(
+		invoke({ ...test, args: { id: 'hook', body: { disabled: true } } }),
+	).rejects.toThrow();
+	expect(fetcher).not.toHaveBeenCalled();
+	await invoke({ ...test, args: { id: 'hook' } });
+	expect(fetcher.mock.calls[0]?.[1]).toMatchObject({
+		method: 'PATCH',
+		body: '{}',
+	});
+});

@@ -92,7 +92,7 @@ pnpm add @corsair-dev/easypost
 | `webhooks.delete` | `easypost.api.webhooks.delete` | `destructive` | Delete webhooks |
 | `webhooks.get` | `easypost.api.webhooks.get` | `read` | Get webhooks |
 | `webhooks.list` | `easypost.api.webhooks.list` | `read` | List webhooks |
-| `webhooks.update` | `easypost.api.webhooks.update` | `destructive` | Update webhooks |
+| `webhooks.update` | `easypost.api.webhooks.update` | `destructive` | Re-enable a webhook or update its secret and custom headers |
 
 ## Auth
 
