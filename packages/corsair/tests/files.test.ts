@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import type { FileSink } from '../async-core/files';
 import {
 	FILE_OUTPUT_MAX_BYTES,
 	FileInputSchema,
@@ -754,9 +755,9 @@ describe('setFileSink', () => {
 
 	it("keeps the app's link beside the host's id, and never hands the link to the sink", () => {
 		const big = new Uint8Array(FILE_OUTPUT_MAX_BYTES + 1);
-		const seen: Array<Record<string, unknown>> = [];
+		const seen: Array<Parameters<FileSink>[0]> = [];
 		setFileSink(() => (file) => {
-			seen.push(file as unknown as Record<string, unknown>);
+			seen.push(file);
 			return 'held_2';
 		});
 		const out = toFileOutput(big, 'application/pdf', {
