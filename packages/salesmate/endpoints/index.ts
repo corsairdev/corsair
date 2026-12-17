@@ -47,7 +47,6 @@ const operations = {
 			method: 'GET',
 			path: `/apis/core/v4/users`,
 			query: a.query,
-			headers: { accessToken: 'fixture', 'x-linkname': 'acme.salesmate.io' },
 		}),
 	),
 	'moduleIds.getModuleIDs': operation(
@@ -66,7 +65,6 @@ const operations = {
 		(a) => ({
 			method: 'GET',
 			path: `/apis/module/v4/modules/${encodeURIComponent(String(a['internalName']))}`,
-			headers: { accessToken: 'fixture', 'x-linkname': 'acme.salesmate.io' },
 		}),
 	),
 	'products.addAProduct': operation(
@@ -91,7 +89,6 @@ const operations = {
 			method: 'POST',
 			path: `/apis/v1/products`,
 			body: a.body,
-			headers: { sessionToken: 'session', 'x-linkname': 'acme' },
 		}),
 	),
 	'products.addProductWithVariant': operation(
@@ -117,7 +114,6 @@ const operations = {
 			method: 'POST',
 			path: `/apis/v1/products/${encodeURIComponent(String(a['recordId']))}/variations`,
 			body: a.body,
-			headers: { sessionToken: 'session', 'x-linkname': 'acme' },
 		}),
 	),
 	'products.updateAProduct': operation(
@@ -145,7 +141,6 @@ const operations = {
 			method: 'PUT',
 			path: `/apis/v1/products/${encodeURIComponent(String(a['recordId']))}`,
 			body: a.body,
-			headers: { sessionToken: 'session', 'x-linkname': 'acme' },
 		}),
 	),
 	'products.searchAProduct': operation(
@@ -169,7 +164,6 @@ const operations = {
 			method: 'POST',
 			path: `/apis/v3/products/search`,
 			query: a.query,
-			headers: { sessionToken: 'session', 'x-linkname': 'acme' },
 		}),
 	),
 	'products.deleteAProduct': operation(
@@ -185,7 +179,6 @@ const operations = {
 		(a) => ({
 			method: 'DELETE',
 			path: `/apis/v1/products/${encodeURIComponent(String(a['recordId']))}`,
-			headers: { sessionToken: 'session', 'x-linkname': 'acme' },
 		}),
 	),
 	'products.deleteMultipleProductsInBulk': operation(
@@ -204,7 +197,6 @@ const operations = {
 			method: 'PUT',
 			path: `/apis/v1/products/bulkDelete`,
 			body: a.body,
-			headers: { sessionToken: 'session', 'x-linkname': 'acme' },
 		}),
 	),
 	'lookUpFields.fetchDetailsOfALookupField': operation(
@@ -235,7 +227,6 @@ const operations = {
 			method: 'GET',
 			path: `/apis/${encodeURIComponent(String(a['module']))}/v1/${encodeURIComponent(String(a['recordId']))}/lookup-fields/${encodeURIComponent(String(a['field']))}/associated-records`,
 			query: a.query,
-			headers: { accessToken: 'fixture', 'x-linkname': 'acme.salesmate.io' },
 		}),
 	),
 	'contact.getAContact': operation(
@@ -249,7 +240,6 @@ const operations = {
 		(a) => ({
 			method: 'GET',
 			path: `/apis/contact/v4/${encodeURIComponent(String(a['recordId']))}`,
-			headers: { accessToken: 'fixture', 'x-linkname': 'acme.salesmate.io' },
 		}),
 	),
 	'contact.addAContact': operation(
@@ -289,7 +279,6 @@ const operations = {
 			method: 'POST',
 			path: `/apis/contact/v4`,
 			body: a.body,
-			headers: { accessToken: 'fixture', 'x-linkname': 'acme.salesmate.io' },
 		}),
 	),
 	'contact.updateAContact': operation(
@@ -333,7 +322,6 @@ const operations = {
 			method: 'PUT',
 			path: `/apis/contact/v4/${encodeURIComponent(String(a['recordId']))}`,
 			body: a.body,
-			headers: { accessToken: 'fixture', 'x-linkname': 'acme.salesmate.io' },
 		}),
 	),
 	'contact.searchContacts': operation(
@@ -364,7 +352,6 @@ const operations = {
 			path: `/apis/contact/v4/search`,
 			query: a.query,
 			body: a.body,
-			headers: { accessToken: 'fixture', 'x-linkname': 'acme.salesmate.io' },
 		}),
 	),
 	'contact.deleteAContact': operation(
@@ -380,7 +367,6 @@ const operations = {
 		(a) => ({
 			method: 'DELETE',
 			path: `/apis/contact/v4/${encodeURIComponent(String(a['recordId']))}`,
-			headers: { accessToken: 'fixture', 'x-linkname': 'acme.salesmate.io' },
 		}),
 	),
 	'company.getACompany': operation(
@@ -394,7 +380,6 @@ const operations = {
 		(a) => ({
 			method: 'GET',
 			path: `/apis/company/v4/${encodeURIComponent(String(a['recordId']))}`,
-			headers: { accessToken: 'fixture', 'x-linkname': 'acme.salesmate.io' },
 		}),
 	),
 	'company.addACompany': operation(
@@ -434,7 +419,6 @@ const operations = {
 			method: 'POST',
 			path: `/apis/company/v4`,
 			body: a.body,
-			headers: { accessToken: 'fixture', 'x-linkname': 'acme.salesmate.io' },
 		}),
 	),
 	'company.updateACompany': operation(
@@ -474,7 +458,6 @@ const operations = {
 			method: 'PUT',
 			path: `/apis/company/v4/${encodeURIComponent(String(a['recordId']))}`,
 			body: a.body,
-			headers: { accessToken: 'fixture', 'x-linkname': 'acme.salesmate.io' },
 		}),
 	),
 	'company.searchACompany': operation(
@@ -505,7 +488,6 @@ const operations = {
 			path: `/apis/company/v4/search`,
 			query: a.query,
 			body: a.body,
-			headers: { accessToken: 'fixture', 'x-linkname': 'acme.salesmate.io' },
 		}),
 	),
 	'company.deleteACompany': operation(
@@ -521,7 +503,6 @@ const operations = {
 		(a) => ({
 			method: 'DELETE',
 			path: `/apis/company/v4/${encodeURIComponent(String(a['recordId']))}`,
-			headers: { accessToken: 'fixture', 'x-linkname': 'acme.salesmate.io' },
 		}),
 	),
 	'deal.getADeal': operation(
@@ -535,7 +516,6 @@ const operations = {
 		(a) => ({
 			method: 'GET',
 			path: `/apis/deal/v4/${encodeURIComponent(String(a['recordId']))}`,
-			headers: { accessToken: 'fixture', 'x-linkname': 'acme.salesmate.io' },
 		}),
 	),
 	'deal.addADeal': operation(
@@ -569,7 +549,6 @@ const operations = {
 			method: 'POST',
 			path: `/apis/deal/v4`,
 			body: a.body,
-			headers: { accessToken: 'fixture', 'x-linkname': 'acme.salesmate.io' },
 		}),
 	),
 	'deal.updateADeal': operation(
@@ -606,7 +585,6 @@ const operations = {
 			method: 'PUT',
 			path: `/apis/deal/v4/${encodeURIComponent(String(a['recordId']))}`,
 			body: a.body,
-			headers: { accessToken: 'fixture', 'x-linkname': 'acme.salesmate.io' },
 		}),
 	),
 	'deal.searchADeal': operation(
@@ -638,7 +616,6 @@ const operations = {
 			path: `/apis/deal/v4/search`,
 			query: a.query,
 			body: a.body,
-			headers: { accessToken: 'fixture', 'x-linkname': 'acme.salesmate.io' },
 		}),
 	),
 	'deal.deleteADeal': operation(
@@ -654,7 +631,6 @@ const operations = {
 		(a) => ({
 			method: 'DELETE',
 			path: `/apis/deal/v4/${encodeURIComponent(String(a['recordId']))}`,
-			headers: { accessToken: 'fixture', 'x-linkname': 'acme.salesmate.io' },
 		}),
 	),
 	'activity.getAnActivity': operation(
@@ -668,7 +644,6 @@ const operations = {
 		(a) => ({
 			method: 'GET',
 			path: `/apis/activity/v4/${encodeURIComponent(String(a['recordId']))}`,
-			headers: { accessToken: 'fixture', 'x-linkname': 'acme.salesmate.io' },
 		}),
 	),
 	'activity.addAnActivity': operation(
@@ -697,7 +672,6 @@ const operations = {
 			method: 'POST',
 			path: `/apis/activity/v4`,
 			body: a.body,
-			headers: { accessToken: 'fixture', 'x-linkname': 'acme.salesmate.io' },
 		}),
 	),
 	'activity.updateAnActivity': operation(
@@ -729,7 +703,6 @@ const operations = {
 			method: 'PUT',
 			path: `/apis/activity/v4/${encodeURIComponent(String(a['recordId']))}`,
 			body: a.body,
-			headers: { accessToken: 'fixture', 'x-linkname': 'acme.salesmate.io' },
 		}),
 	),
 	'activity.searchAnActivity': operation(
@@ -761,7 +734,6 @@ const operations = {
 			path: `/apis/activity/v4/search`,
 			query: a.query,
 			body: a.body,
-			headers: { accessToken: 'fixture', 'x-linkname': 'acme.salesmate.io' },
 		}),
 	),
 	'activity.deleteAnActivity': operation(
@@ -781,7 +753,6 @@ const operations = {
 			method: 'DELETE',
 			path: `/apis/activity/v4/${encodeURIComponent(String(a['recordId']))}`,
 			query: a.query,
-			headers: { accessToken: 'fixture', 'x-linkname': 'acme.salesmate.io' },
 		}),
 	),
 	'lookUpFields.addUpdateSingleLookupField': operation(
@@ -805,7 +776,6 @@ const operations = {
 			method: 'PUT',
 			path: `/apis/${encodeURIComponent(String(a['module']))}/v4/${encodeURIComponent(String(a['recordId']))}`,
 			body: a.body,
-			headers: { accessToken: 'fixture', 'x-linkname': 'acme.salesmate.io' },
 		}),
 	),
 	'lookUpFields.addUpdateMultipleLookupField': operation(
@@ -832,7 +802,6 @@ const operations = {
 			method: 'PUT',
 			path: `/apis/${encodeURIComponent(String(a['module']))}/v4/${encodeURIComponent(String(a['recordId']))}`,
 			body: a.body,
-			headers: { accessToken: 'fixture', 'x-linkname': 'acme.salesmate.io' },
 		}),
 	),
 	'contactNotes.addNewNote': operation(
@@ -856,7 +825,6 @@ const operations = {
 			method: 'POST',
 			path: `/apis/contact/v4/modules/1/object/${encodeURIComponent(String(a['recordId']))}/notes`,
 			body: a.body,
-			headers: { accessToken: 'fixture', 'x-linkname': 'acme.salesmate.io' },
 		}),
 	),
 	'contactNotes.updateNote': operation(
@@ -881,7 +849,6 @@ const operations = {
 			method: 'PUT',
 			path: `/apis/contact/v4/modules/1/object/${encodeURIComponent(String(a['recordId']))}/notes/${encodeURIComponent(String(a['noteId']))}`,
 			body: a.body,
-			headers: { accessToken: 'fixture', 'x-linkname': 'acme.salesmate.io' },
 		}),
 	),
 	'contactNotes.pinNoteInContact': operation(
@@ -902,7 +869,6 @@ const operations = {
 			method: 'PATCH',
 			path: `/apis/contact/v4/modules/1/object/${encodeURIComponent(String(a['recordId']))}/notes/${encodeURIComponent(String(a['noteId']))}/pin-it`,
 			body: a.body,
-			headers: { accessToken: 'fixture', 'x-linkname': 'acme.salesmate.io' },
 		}),
 	),
 	'contactNotes.unPinNoteInContact': operation(
@@ -923,7 +889,6 @@ const operations = {
 			method: 'PATCH',
 			path: `/apis/contact/v4/modules/1/object/${encodeURIComponent(String(a['objectId']))}/notes/${encodeURIComponent(String(a['noteId']))}/unpin-it`,
 			body: a.body,
-			headers: { accessToken: 'fixture', 'x-linkname': 'acme.salesmate.io' },
 		}),
 	),
 	'contactNotes.deleteNote': operation(
@@ -939,7 +904,6 @@ const operations = {
 		(a) => ({
 			method: 'DELETE',
 			path: `/apis/contact/v4/modules/1/object/${encodeURIComponent(String(a['recordId']))}/notes/${encodeURIComponent(String(a['noteId']))}`,
-			headers: { accessToken: 'fixture', 'x-linkname': 'acme.salesmate.io' },
 		}),
 	),
 	'companyNotes.createNewNote': operation(
@@ -963,7 +927,6 @@ const operations = {
 			method: 'POST',
 			path: `/apis/company/v4/modules/5/object/${encodeURIComponent(String(a['recordId']))}/notes`,
 			body: a.body,
-			headers: { accessToken: 'fixture', 'x-linkname': 'acme.salesmate.io' },
 		}),
 	),
 	'companyNotes.updateNote': operation(
@@ -988,7 +951,6 @@ const operations = {
 			method: 'PUT',
 			path: `/apis/company/v4/modules/5/object/${encodeURIComponent(String(a['recordId']))}/notes/${encodeURIComponent(String(a['noteId']))}`,
 			body: a.body,
-			headers: { accessToken: 'fixture', 'x-linkname': 'acme.salesmate.io' },
 		}),
 	),
 	'companyNotes.pinNote': operation(
@@ -1009,7 +971,6 @@ const operations = {
 			method: 'PATCH',
 			path: `/apis/company/v4/modules/5/object/${encodeURIComponent(String(a['recordId']))}/notes/${encodeURIComponent(String(a['noteId']))}/pin-it`,
 			body: a.body,
-			headers: { accessToken: 'fixture', 'x-linkname': 'acme.salesmate.io' },
 		}),
 	),
 	'companyNotes.unPinNote': operation(
@@ -1030,7 +991,6 @@ const operations = {
 			method: 'PATCH',
 			path: `/apis/company/v4/modules/5/object/${encodeURIComponent(String(a['recordId']))}/notes/${encodeURIComponent(String(a['noteId']))}/unpin-it`,
 			body: a.body,
-			headers: { accessToken: 'fixture', 'x-linkname': 'acme.salesmate.io' },
 		}),
 	),
 	'companyNotes.deleteNote': operation(
@@ -1046,7 +1006,6 @@ const operations = {
 		(a) => ({
 			method: 'DELETE',
 			path: `/apis/company/v4/modules/5/object/${encodeURIComponent(String(a['recordId']))}/notes/${encodeURIComponent(String(a['noteId']))}`,
-			headers: { accessToken: 'fixture', 'x-linkname': 'acme.salesmate.io' },
 		}),
 	),
 	'dealNotes.addNewNote': operation(
@@ -1070,7 +1029,6 @@ const operations = {
 			method: 'POST',
 			path: `/apis/deal/v4/modules/4/object/${encodeURIComponent(String(a['recordId']))}/notes`,
 			body: a.body,
-			headers: { accessToken: 'fixture', 'x-linkname': 'acme.salesmate.io' },
 		}),
 	),
 	'dealNotes.updateANote': operation(
@@ -1095,7 +1053,6 @@ const operations = {
 			method: 'PUT',
 			path: `/apis/deal/v4/modules/4/object/${encodeURIComponent(String(a['recordId']))}/notes/${encodeURIComponent(String(a['noteId']))}`,
 			body: a.body,
-			headers: { accessToken: 'fixture', 'x-linkname': 'acme.salesmate.io' },
 		}),
 	),
 	'dealNotes.pinANote': operation(
@@ -1116,7 +1073,6 @@ const operations = {
 			method: 'PATCH',
 			path: `/apis/deal/v4/modules/4/object/${encodeURIComponent(String(a['recordId']))}/notes/${encodeURIComponent(String(a['noteId']))}/pin-it`,
 			body: a.body,
-			headers: { accessToken: 'fixture', 'x-linkname': 'acme.salesmate.io' },
 		}),
 	),
 	'dealNotes.unPinANote': operation(
@@ -1137,7 +1093,6 @@ const operations = {
 			method: 'PATCH',
 			path: `/apis/deal/v4/modules/4/object/${encodeURIComponent(String(a['recordId']))}/notes/${encodeURIComponent(String(a['noteId']))}/unpin-it`,
 			body: a.body,
-			headers: { accessToken: 'fixture', 'x-linkname': 'acme.salesmate.io' },
 		}),
 	),
 	'dealNotes.deleteANote': operation(
@@ -1153,7 +1108,6 @@ const operations = {
 		(a) => ({
 			method: 'DELETE',
 			path: `/apis/deal/v4/modules/4/object/${encodeURIComponent(String(a['recordId']))}/notes/${encodeURIComponent(String(a['noteId']))}`,
-			headers: { accessToken: 'fixture', 'x-linkname': 'acme.salesmate.io' },
 		}),
 	),
 	'activityNotes.addNewNote': operation(
@@ -1177,7 +1131,6 @@ const operations = {
 			method: 'POST',
 			path: `/apis/activity/v4/modules/2/object/${encodeURIComponent(String(a['recordId']))}/notes`,
 			body: a.body,
-			headers: { accessToken: 'fixture', 'x-linkname': 'acme.salesmate.io' },
 		}),
 	),
 	'activityNotes.updateANote': operation(
@@ -1202,7 +1155,6 @@ const operations = {
 			method: 'PUT',
 			path: `/apis/activity/v4/modules/2/object/${encodeURIComponent(String(a['recordId']))}/notes/${encodeURIComponent(String(a['noteId']))}`,
 			body: a.body,
-			headers: { accessToken: 'fixture', 'x-linkname': 'acme.salesmate.io' },
 		}),
 	),
 	'activityNotes.pinANote': operation(
@@ -1223,7 +1175,6 @@ const operations = {
 			method: 'PATCH',
 			path: `/apis/activity/v4/modules/2/object/${encodeURIComponent(String(a['recordId']))}/notes/${encodeURIComponent(String(a['noteId']))}/pin-it`,
 			body: a.body,
-			headers: { accessToken: 'fixture', 'x-linkname': 'acme.salesmate.io' },
 		}),
 	),
 	'activityNotes.unPinANote': operation(
@@ -1244,7 +1195,6 @@ const operations = {
 			method: 'PATCH',
 			path: `/apis/activity/v4/modules/2/object/${encodeURIComponent(String(a['recordId']))}/notes/${encodeURIComponent(String(a['noteId']))}/unpin-it`,
 			body: a.body,
-			headers: { accessToken: 'fixture', 'x-linkname': 'acme.salesmate.io' },
 		}),
 	),
 	'activityNotes.deleteANote': operation(
@@ -1260,7 +1210,6 @@ const operations = {
 		(a) => ({
 			method: 'DELETE',
 			path: `/apis/activity/v4/modules/2/object/${encodeURIComponent(String(a['recordId']))}/notes/${encodeURIComponent(String(a['noteId']))}`,
-			headers: { accessToken: 'fixture', 'x-linkname': 'acme.salesmate.io' },
 		}),
 	),
 	'customModulesTicketQuotesNote.addNewNote': operation(
@@ -1285,7 +1234,6 @@ const operations = {
 			method: 'POST',
 			path: `/apis/module/v4/modules/${encodeURIComponent(String(a['moduleId']))}/objects/${encodeURIComponent(String(a['objectId']))}/notes`,
 			body: a.body,
-			headers: { accessToken: 'fixture', 'x-linkname': 'acme.salesmate.io' },
 		}),
 	),
 	'customModulesTicketQuotesNote.updateANote': operation(
@@ -1311,7 +1259,6 @@ const operations = {
 			method: 'PUT',
 			path: `/apis/module/v4/modules/${encodeURIComponent(String(a['moduleId']))}/objects/${encodeURIComponent(String(a['objectId']))}/notes/${encodeURIComponent(String(a['noteId']))}`,
 			body: a.body,
-			headers: { accessToken: 'fixture', 'x-linkname': 'acme.salesmate.io' },
 		}),
 	),
 	'customModulesTicketQuotesNote.pinANote': operation(
@@ -1333,7 +1280,6 @@ const operations = {
 			method: 'PATCH',
 			path: `/apis/module/v4/modules/${encodeURIComponent(String(a['moduleId']))}/objects/${encodeURIComponent(String(a['objectId']))}/notes/${encodeURIComponent(String(a['noteId']))}/pin-it`,
 			body: a.body,
-			headers: { accessToken: 'fixture', 'x-linkname': 'acme.salesmate.io' },
 		}),
 	),
 	'customModulesTicketQuotesNote.unPinANote': operation(
@@ -1355,7 +1301,6 @@ const operations = {
 			method: 'PATCH',
 			path: `/apis/module/v4/modules/${encodeURIComponent(String(a['moduleId']))}/objects/${encodeURIComponent(String(a['objectId']))}/notes/${encodeURIComponent(String(a['noteId']))}/unpin`,
 			body: a.body,
-			headers: { accessToken: 'fixture', 'x-linkname': 'acme.salesmate.io' },
 		}),
 	),
 	'customModulesTicketQuotesNote.deleteANote': operation(
@@ -1371,7 +1316,6 @@ const operations = {
 		(a) => ({
 			method: 'DELETE',
 			path: `/apis/module/v4/modules/${encodeURIComponent(String(a['moduleId']))}/objects/${encodeURIComponent(String(a['objectId']))}/notes/${encodeURIComponent(String(a['noteId']))}`,
-			headers: { accessToken: 'fixture', 'x-linkname': 'acme.salesmate.io' },
 		}),
 	),
 	'notes.getAllNotesOfARecord': operation(
@@ -1385,7 +1329,6 @@ const operations = {
 		(a) => ({
 			method: 'GET',
 			path: `/apis/module/v4/modules/${encodeURIComponent(String(a['moduleId']))}/objects/${encodeURIComponent(String(a['objectId']))}/notes`,
-			headers: { accessToken: 'fixture', 'x-linkname': 'acme.salesmate.io' },
 		}),
 	),
 	'notes.getNoteAttachment': operation(
@@ -1404,7 +1347,6 @@ const operations = {
 		(a) => ({
 			method: 'GET',
 			path: `/apis/module/v4/modules/${encodeURIComponent(String(a['moduleId']))}/objects/${encodeURIComponent(String(a['objectId']))}/notes/${encodeURIComponent(String(a['noteId']))}/attachments/${encodeURIComponent(String(a['attachmentId']))}`,
-			headers: { accessToken: 'fixture', 'x-linkname': 'acme.salesmate.io' },
 		}),
 	),
 	'notes.getNotesDetailsById': operation(
@@ -1418,7 +1360,6 @@ const operations = {
 		(a) => ({
 			method: 'GET',
 			path: `/apis/module/v4/modules/${encodeURIComponent(String(a['moduleId']))}/objects/${encodeURIComponent(String(a['objectId']))}/notes/${encodeURIComponent(String(a['noteId']))}`,
-			headers: { accessToken: 'fixture', 'x-linkname': 'acme.salesmate.io' },
 		}),
 	),
 	'customModule.createACustomModuleRecord': operation(
@@ -1441,7 +1382,6 @@ const operations = {
 			method: 'POST',
 			path: `/apis/module/v4/${encodeURIComponent(String(a['moduleId']))}/records`,
 			body: a.body,
-			headers: { accessToken: 'fixture', 'x-linkname': 'acme.salesmate.io' },
 		}),
 	),
 	'customModule.updateACustomModuleRecord': operation(
@@ -1462,7 +1402,6 @@ const operations = {
 			method: 'PUT',
 			path: `/apis/module/v4/${encodeURIComponent(String(a['moduleId']))}/records/${encodeURIComponent(String(a['recordId']))}`,
 			body: a.body,
-			headers: { accessToken: 'fixture', 'x-linkname': 'acme.salesmate.io' },
 		}),
 	),
 	'customModule.getACustomModuleRecordDetails': operation(
@@ -1483,7 +1422,6 @@ const operations = {
 			method: 'GET',
 			path: `/apis/module/v4/${encodeURIComponent(String(a['moduleId']))}/records/${encodeURIComponent(String(a['recordId']))}`,
 			query: a.query,
-			headers: { accessToken: 'fixture', 'x-linkname': 'acme.salesmate.io' },
 		}),
 	),
 	'customModule.deleteACustomModuleRecord': operation(
@@ -1504,7 +1442,6 @@ const operations = {
 			method: 'DELETE',
 			path: `/apis/module/v4/${encodeURIComponent(String(a['moduleId']))}/records/${encodeURIComponent(String(a['recordId']))}`,
 			query: a.query,
-			headers: { accessToken: 'fixture', 'x-linkname': 'acme.salesmate.io' },
 		}),
 	),
 	'customModule.searchACustomModuleRecord': operation(
@@ -1537,7 +1474,6 @@ const operations = {
 			path: `/apis/module/v4/records/search`,
 			query: a.query,
 			body: a.body,
-			headers: { accessToken: 'fixture', 'x-linkname': 'acme.salesmate.io' },
 		}),
 	),
 };
