@@ -88,20 +88,24 @@ export function okendo<const T extends OkendoPluginOptions>(
 			ctx: KeyBuilderContext<OkendoPluginOptions, typeof okendoAuthConfig>,
 			source,
 		) => {
-			if (source === 'webhook') {
-				const [user, secret] = await Promise.all([
-					storedValue(() => ctx.keys?.get_user_id?.()),
-					storedValue(() => ctx.keys?.get_webhook_signing_secret?.()),
-				]);
-				return user && secret ? user + '\n' + secret : '';
-			}
-			if (source !== 'endpoint') return '';
-			const second = await storedValue(() => ctx.keys?.get_user_id?.());
-			const saved = await storedValue(() => ctx.keys?.get_api_key?.());
 			const fallback =
 				ctx.tenantId === 'default' &&
 				'hasExplicitAccount' in ctx &&
 				ctx.hasExplicitAccount === false;
+			if (source === 'webhook') {
+				const [savedIdentity, secret] = await Promise.all([
+					storedValue(() => ctx.keys?.get_user_id?.()),
+					storedValue(() => ctx.keys?.get_webhook_signing_secret?.()),
+				]);
+				const user = savedIdentity ?? (fallback ? options.userId : undefined);
+				return user && secret && !/[\r\n]/.test(user) && !/[\r\n]/.test(secret)
+					? user + '\n' + secret
+					: '';
+			}
+			if (source !== 'endpoint') return '';
+			const second = await storedValue(() => ctx.keys?.get_user_id?.());
+			const saved = await storedValue(() => ctx.keys?.get_api_key?.());
+
 			const key = saved ?? (fallback ? options.key : undefined);
 			const other = second ?? (fallback ? options.userId : undefined);
 			if (

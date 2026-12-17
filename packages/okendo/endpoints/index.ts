@@ -38,6 +38,15 @@ const segment = z
 	.min(1)
 	.refine((v) => v !== '.' && v !== '..' && !/[\x00-\x1f\x7f]/.test(v));
 
+// Receiver URLs, credentials and custom headers must stay out of responses.
+const webhookMetadata = z.object({
+	subscriberId: z.string().nullish(),
+	webhookSubscriptionId: z.string(),
+	version: z.string().nullish(),
+	isEnabled: z.boolean().nullish(),
+	dateCreated: z.string().nullish(),
+	dateModified: z.string().nullish(),
+});
 const operations = {
 	'reviews.list': operation(
 		'List reviews',
@@ -698,19 +707,7 @@ const operations = {
 		'Retrieve a webhook subscription',
 		'read',
 		z.strictObject({ webhookSubscriptionId: segment }),
-		z.looseObject({
-			webhookSubscription: z
-				.looseObject({
-					subscriberId: z.string().nullish(),
-					webhookSubscriptionId: z.string().nullish(),
-					endpointUrl: z.string().nullish(),
-					version: z.string().nullish(),
-					isEnabled: z.boolean().nullish(),
-					dateCreated: z.string().nullish(),
-					dateModified: z.string().nullish(),
-				})
-				.refine((v) => Object.keys(v).length > 0),
-		}),
+		z.object({ webhookSubscription: webhookMetadata }),
 		(a) => ({
 			path: `/webhook_subscriptions/${encodeURIComponent(a['webhookSubscriptionId'])}`,
 		}),
@@ -723,20 +720,8 @@ const operations = {
 			lastEvaluated: z.string().optional(),
 			orderBy: z.string().optional(),
 		}),
-		z.looseObject({
-			webhookSubscriptions: z.array(
-				z
-					.looseObject({
-						subscriberId: z.string().nullish(),
-						webhookSubscriptionId: z.string().nullish(),
-						endpointUrl: z.string().nullish(),
-						version: z.string().nullish(),
-						isEnabled: z.boolean().nullish(),
-						dateCreated: z.string().nullish(),
-						dateModified: z.string().nullish(),
-					})
-					.refine((v) => Object.keys(v).length > 0),
-			),
+		z.object({
+			webhookSubscriptions: z.array(webhookMetadata),
 			nextUrl: z.string().nullish(),
 		}),
 		(a) => ({
@@ -1055,19 +1040,7 @@ const operations = {
 				isEnabled: z.boolean().optional(),
 			}),
 		}),
-		z.looseObject({
-			webhookSubscription: z
-				.looseObject({
-					subscriberId: z.string().nullish(),
-					webhookSubscriptionId: z.string().nullish(),
-					endpointUrl: z.string().nullish(),
-					version: z.string().nullish(),
-					isEnabled: z.boolean().nullish(),
-					dateCreated: z.string().nullish(),
-					dateModified: z.string().nullish(),
-				})
-				.refine((v) => Object.keys(v).length > 0),
-		}),
+		z.object({ webhookSubscription: webhookMetadata }),
 		(a) => ({
 			path: `/webhook_subscriptions/${encodeURIComponent(a['webhookSubscriptionId'])}`,
 			method: 'PUT',
