@@ -1758,9 +1758,6 @@ const responseAddOnsItem95 = z.object({
 	updated_at: z.string().nullish(),
 	expired_at: z.string().nullish(),
 });
-const responseBillingInfo96 = z
-	.object({ three_d_secure_action_result_token_id: z.string().nullish() })
-	.refine((value) => Object.keys(value).length > 0);
 const responseRampIntervalsItem97 = z
 	.object({
 		starting_billing_cycle: z.int().nullish(),
@@ -1791,7 +1788,6 @@ const responsePendingChange98 = z.object({
 	created_at: z.string().nullish(),
 	updated_at: z.string().nullish(),
 	deleted_at: z.string().nullish(),
-	billing_info: responseBillingInfo96.nullish(),
 	ramp_intervals: z.array(responseRampIntervalsItem97).nullish(),
 	next_bill_date: z.string().nullish(),
 });

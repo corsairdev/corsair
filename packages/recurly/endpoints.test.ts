@@ -184,3 +184,21 @@ it('uses the stored key and option-only connection fields for implicit default c
 		'Basic ' + Buffer.from('stored:').toString('base64'),
 	);
 });
+
+it('strips billing authentication tokens from subscription changes', async () => {
+	const fixture = cases.find(
+		(c) => c.id === 'subscriptionChange.getSubscriptionChange',
+	)!;
+	mock.mockResolvedValueOnce(
+		reply({
+			...fixture,
+			response: {
+				id: 'sample',
+				billing_info: { three_d_secure_action_result_token_id: credential },
+				headers: { Authorization: credential },
+				secret: credential,
+			},
+		}),
+	);
+	expect(await request(fixture, await resolve())).toEqual({ id: 'sample' });
+});
