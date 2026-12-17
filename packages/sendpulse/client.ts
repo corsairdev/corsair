@@ -108,7 +108,7 @@ export async function send(
 			continue;
 
 		if (Array.isArray(value)) {
-			url.searchParams.set(field, value.join(','));
+			for (const item of value) url.searchParams.append(field, String(item));
 		} else url.searchParams.set(field, String(value));
 	}
 	const payload = args.body;

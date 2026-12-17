@@ -1,5 +1,9 @@
 import { createHmac } from 'node:crypto';
-import { sendpulseWebhookSchemas, webhookContract } from './webhooks';
+import {
+	matchWebhook,
+	sendpulseWebhookSchemas,
+	webhookContract,
+} from './webhooks';
 
 it('authenticates exact bytes and discards private content', () => {
 	const secret = Buffer.alloc(24, 6).toString('hex');
@@ -16,6 +20,14 @@ it('authenticates exact bytes and discards private content', () => {
 		url: 'https://example.org',
 		query: {},
 	};
+	expect(matchWebhook({ ...request, body: payload })).toBe(true);
+	expect(
+		matchWebhook({
+			...request,
+			body: payload,
+			headers: { 'X-Signature': 'other-provider' },
+		}),
+	).toBe(false);
 	expect(webhookContract.verify(request, secret)).toBe(true);
 	expect(webhookContract.eventName(request)).toBe('events.received');
 	expect(

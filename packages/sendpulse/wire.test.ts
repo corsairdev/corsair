@@ -13612,7 +13612,10 @@ it('edu.listCourseSectionsWithLessons sends GET with read permissions', async ()
 	expect(init?.body).toBeUndefined();
 });
 it('edu.listCourseTariffs sends GET with read permissions', async () => {
-	const args: Parameters<typeof api.edu.listCourseTariffs>[0] = { courseId: 1 };
+	const args: Parameters<typeof api.edu.listCourseTariffs>[0] = {
+		courseId: 1,
+		'ids[]': [1, 2],
+	};
 	const expected = [] as const;
 	const wire = jest
 		.spyOn(globalThis, 'fetch')
@@ -13631,7 +13634,7 @@ it('edu.listCourseTariffs sends GET with read permissions', async () => {
 		Object.fromEntries(
 			[...url.searchParams.keys()].map((k) => [k, url.searchParams.getAll(k)]),
 		),
-	).toEqual({});
+	).toEqual({ 'ids[]': ['1', '2'] });
 	expect(new Headers(init?.headers).get('Authorization')).toBe('Bearer mock');
 	expect(init?.body).toBeUndefined();
 });
@@ -22915,7 +22918,14 @@ it('viber.addViberBlacklist sends POST with destructive permissions', async () =
 });
 it('viber.createViberCampaign sends POST with destructive permissions', async () => {
 	const args: Parameters<typeof api.viber.createViberCampaign>[0] = {
-		body: '_1',
+		body: {
+			message_type: 2,
+			sender_id: 1,
+			message_live_time: 600,
+			send_date: 'now',
+			recipients: [12025550123],
+			message: 'Hello',
+		},
 	};
 	const expected = { result: false } as const;
 	const wire = jest
@@ -24939,7 +24949,7 @@ it('whatsapp.deleteContactTag sends POST with destructive permissions', async ()
 });
 it('whatsapp.deleteContactVariable sends POST with destructive permissions', async () => {
 	const args: Parameters<typeof api.whatsapp.deleteContactVariable>[0] = {
-		body: { contact_id: 'contact_1' },
+		body: { contact_id: 'contact_1', variable_names: ['age'] },
 	};
 	const expected = { success: false, data: false } as const;
 	const wire = jest
@@ -25117,7 +25127,7 @@ it('whatsapp.getBotStatistics sends GET with read permissions', async () => {
 	expect(init?.body).toBeUndefined();
 });
 it('whatsapp.getBots sends GET with read permissions', async () => {
-	const args: Parameters<typeof api.whatsapp.getBots>[0] = {};
+	const args: Parameters<typeof api.whatsapp.getBots>[0] = { with_stats: true };
 	const expected = { success: false, data: [] } as const;
 	const wire = jest
 		.spyOn(globalThis, 'fetch')
@@ -25136,7 +25146,7 @@ it('whatsapp.getBots sends GET with read permissions', async () => {
 		Object.fromEntries(
 			[...url.searchParams.keys()].map((k) => [k, url.searchParams.getAll(k)]),
 		),
-	).toEqual({});
+	).toEqual({ with_stats: ['true'] });
 	expect(new Headers(init?.headers).get('Authorization')).toBe('Bearer mock');
 	expect(init?.body).toBeUndefined();
 });
@@ -25144,7 +25154,7 @@ it('whatsapp.getCampaignRecipients sends GET with read permissions', async () =>
 	const args: Parameters<typeof api.whatsapp.getCampaignRecipients>[0] = {
 		id: 'example_1',
 	};
-	const expected = { success: false, data: { list: [] } } as const;
+	const expected = { success: false, data: { list: [], sort: [] } } as const;
 	const wire = jest
 		.spyOn(globalThis, 'fetch')
 		.mockResolvedValueOnce(Response.json(expected, { status: 200 }));
@@ -25260,7 +25270,10 @@ it('whatsapp.getContact sends GET with read permissions', async () => {
 	const args: Parameters<typeof api.whatsapp.getContact>[0] = {
 		id: 'example_1',
 	};
-	const expected = { success: false, data: { id: 'example_1' } } as const;
+	const expected = {
+		success: false,
+		data: { id: 'example_1', variables: [] },
+	} as const;
 	const wire = jest
 		.spyOn(globalThis, 'fetch')
 		.mockResolvedValueOnce(Response.json(expected, { status: 200 }));
@@ -25403,6 +25416,7 @@ it('whatsapp.getContactsByTag sends GET with read permissions', async () => {
 });
 it('whatsapp.getContactsByVariable sends GET with read permissions', async () => {
 	const args: Parameters<typeof api.whatsapp.getContactsByVariable>[0] = {
+		variable_id: 'id_1',
 		variable_value: 'variable_value_1',
 	};
 	const expected = {
@@ -25429,7 +25443,7 @@ it('whatsapp.getContactsByVariable sends GET with read permissions', async () =>
 		Object.fromEntries(
 			[...url.searchParams.keys()].map((k) => [k, url.searchParams.getAll(k)]),
 		),
-	).toEqual({ variable_value: ['variable_value_1'] });
+	).toEqual({ variable_id: ['id_1'], variable_value: ['variable_value_1'] });
 	expect(new Headers(init?.headers).get('Authorization')).toBe('Bearer mock');
 	expect(init?.body).toBeUndefined();
 });
@@ -25774,8 +25788,16 @@ it('whatsapp.sendCampaign sends POST with destructive permissions', async () => 
 	expect(JSON.parse(String(init?.body))).toEqual(args.body);
 });
 it('whatsapp.sendMessage sends POST with destructive permissions', async () => {
-	const args: Parameters<typeof api.whatsapp.sendMessage>[0] = { body: '_1' };
-	const expected = { success: false, data: { id: 'example_1' } } as const;
+	const args: Parameters<typeof api.whatsapp.sendMessage>[0] = {
+		body: {
+			contact_id: 'contact_1',
+			message: { type: 'text', text: { body: 'Hello' } },
+		},
+	};
+	const expected = {
+		success: true,
+		data: { data: { text: 'Hello' } },
+	} as const;
 	const wire = jest
 		.spyOn(globalThis, 'fetch')
 		.mockResolvedValueOnce(Response.json(expected, { status: 200 }));
@@ -25867,9 +25889,16 @@ it('whatsapp.sendTemplateCampaign sends POST with destructive permissions', asyn
 });
 it('whatsapp.sendTemplateMessage sends POST with destructive permissions', async () => {
 	const args: Parameters<typeof api.whatsapp.sendTemplateMessage>[0] = {
-		body: '_1',
+		body: {
+			contact_id: 'contact_1',
+			template: { name: 'welcome', language: { code: 'en_US' } },
+		},
 	};
-	const expected = { success: false, data: { id: 'example_1' } } as const;
+	const expected = {
+		success: false,
+		data: false,
+		message: 'Internal error',
+	} as const;
 	const wire = jest
 		.spyOn(globalThis, 'fetch')
 		.mockResolvedValueOnce(Response.json(expected, { status: 200 }));
@@ -26055,7 +26084,10 @@ it('whatsapp.setContactTags sends POST with write permissions', async () => {
 });
 it('whatsapp.setContactVariable sends POST with write permissions', async () => {
 	const args: Parameters<typeof api.whatsapp.setContactVariable>[0] = {
-		body: { contact_id: 'contact_1' },
+		body: {
+			contact_id: 'contact_1',
+			variables: [{ variable_name: 'age', variable_value: 25 }],
+		},
 	};
 	const expected = { success: false, data: false } as const;
 	const wire = jest

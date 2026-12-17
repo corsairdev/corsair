@@ -174,7 +174,7 @@ await corsair.sendpulse.api.whatsapp.createContact({
   tags?: string[],
   variables?: {
     name: string,
-    value: string
+    value: string | number | boolean
   }[]
 }
 ```
@@ -193,7 +193,7 @@ await corsair.sendpulse.api.whatsapp.createContact({
 | `type` | `number` | No | — |
 | `channel_data` | `object` | No | — |
 | `tags` | `string[]` | No | — |
-| `variables` | `Record<string, string>` | No | — |
+| `variables` | `Record<string, string \| number \| boolean> \| []` | No | — |
 | `is_chat_opened` | `boolean` | No | — |
 | `is_banned` | `boolean` | No | — |
 | `last_activity_at` | `string \| null` | No | — |
@@ -725,7 +725,10 @@ Delete a variable from the selected contact
 
 ```ts
 await corsair.sendpulse.api.whatsapp.deleteContactVariable({
-	body: { contact_id: 'contact_1' },
+	body: {
+		contact_id: 'contact_1',
+		variable_names: ['age'],
+	},
 });
 ```
 
@@ -959,6 +962,7 @@ await corsair.sendpulse.api.whatsapp.getBots({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
+| `with_stats` | `boolean` | No | — |
 | `size` | `number` | No | — |
 | `skip` | `number` | No | — |
 
@@ -1141,7 +1145,7 @@ await corsair.sendpulse.api.whatsapp.getCampaignRecipients({ id: 'example_1' });
     created_at?: string,
     updated_at?: string
   }[],
-  sort?: Record<string, asc | desc>,
+  sort?: Record<string, asc | desc> | [],
   total?: number,
   size?: number,
   skip?: number,
@@ -1277,7 +1281,10 @@ await corsair.sendpulse.api.whatsapp.getChatMessages({ contact_id: 'contact_1' }
   contact_id?: string,
   bot_id?: string,
   data?: {
-    message_id?: string
+    message_id?: string,
+    text?: string | {
+      body?: string
+    }
   },
   type?: text | template | image | video | document | audio | voice | sticker | userInput | button | interactive | location | contacts | service_payment | order | system | unknown | unsupported | reaction | operator | operator_note | ephemeral | request_welcome | manual_start_flow | operator_group_assigned | typing | call | a360_start_flow | pixel_start_flow | edit | revoke,
   direction?: number,
@@ -1404,7 +1411,7 @@ await corsair.sendpulse.api.whatsapp.getChats({});
       photo?: null
     },
     tags?: string[],
-    variables?: Record<string, string>,
+    variables?: Record<string, string | number | boolean> | [],
     is_chat_opened?: boolean,
     is_banned?: boolean,
     last_activity_at?: string | null,
@@ -1497,7 +1504,10 @@ await corsair.sendpulse.api.whatsapp.getChats({});
     contact_id?: string,
     bot_id?: string,
     data?: {
-      message_id?: string
+      message_id?: string,
+      text?: string | {
+        body?: string
+      }
     },
     type?: text | template | image | video | document | audio | voice | sticker | userInput | button | interactive | location | contacts | service_payment | order | system | unknown | unsupported | reaction | operator | operator_note | ephemeral | request_welcome | manual_start_flow | operator_group_assigned | typing | call | a360_start_flow | pixel_start_flow | edit | revoke,
     direction?: number,
@@ -1621,7 +1631,7 @@ await corsair.sendpulse.api.whatsapp.getContact({ id: 'example_1' });
     photo?: null
   },
   tags?: string[],
-  variables?: Record<string, string>,
+  variables?: Record<string, string | number | boolean> | [],
   is_chat_opened?: boolean,
   is_banned?: boolean,
   last_activity_at?: string | null,
@@ -1762,7 +1772,7 @@ await corsair.sendpulse.api.whatsapp.getContactByPhone({ phone: '+12025550123', 
     photo?: null
   },
   tags?: string[],
-  variables?: Record<string, string>,
+  variables?: Record<string, string | number | boolean> | [],
   is_chat_opened?: boolean,
   is_banned?: boolean,
   last_activity_at?: string | null,
@@ -2013,7 +2023,7 @@ await corsair.sendpulse.api.whatsapp.getContactsByTag({ tag: 'tag_1', bot_id: 'b
     photo?: null
   },
   tags?: string[],
-  variables?: Record<string, string>,
+  variables?: Record<string, string | number | boolean> | [],
   is_chat_opened?: boolean,
   is_banned?: boolean,
   last_activity_at?: string | null,
@@ -2137,7 +2147,7 @@ Get contacts by variable
 **Risk:** `read`
 
 ```ts
-await corsair.sendpulse.api.whatsapp.getContactsByVariable({ variable_value: 'variable_value_1' });
+await corsair.sendpulse.api.whatsapp.getContactsByVariable({ variable_id: 'id_1', variable_value: 'variable_value_1' });
 ```
 
 **Input**
@@ -2147,7 +2157,7 @@ await corsair.sendpulse.api.whatsapp.getContactsByVariable({ variable_value: 'va
 | `variable_id` | `string` | No | — |
 | `variable_name` | `string` | No | — |
 | `bot_id` | `string` | No | — |
-| `variable_value` | `string` | Yes | — |
+| `variable_value` | `string \| number \| boolean` | Yes | — |
 | `size` | `number` | No | — |
 | `skip` | `number` | No | — |
 
@@ -2179,7 +2189,7 @@ await corsair.sendpulse.api.whatsapp.getContactsByVariable({ variable_value: 'va
     photo?: null
   },
   tags?: string[],
-  variables?: Record<string, string>,
+  variables?: Record<string, string | number | boolean> | [],
   is_chat_opened?: boolean,
   is_banned?: boolean,
   last_activity_at?: string | null,
@@ -2869,7 +2879,10 @@ await corsair.sendpulse.api.whatsapp.sendCampaign({
 	body: {
 		title: 'title_1',
 		bot_id: 'bot_1',
-		messages: [{ type: 'text' }],
+		messages: [{
+			type: 'text',
+			text: { body: 'Hello' },
+		}],
 	},
 });
 ```
@@ -2962,14 +2975,38 @@ Send a message to a contact
 **Risk:** `destructive`
 
 ```ts
-await corsair.sendpulse.api.whatsapp.sendMessage({ body: '_1' });
+await corsair.sendpulse.api.whatsapp.sendMessage({
+	body: {
+		contact_id: 'contact_1',
+		message: {
+			type: 'text',
+			text: { body: 'Hello' },
+		},
+	},
+});
 ```
 
 **Input**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `body` | `JsonValue` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  contact_id?: string,
+  bot_id?: string,
+  bsuid?: string,
+  message: {
+    type: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
 
 
 
@@ -2978,7 +3015,8 @@ await corsair.sendpulse.api.whatsapp.sendMessage({ body: '_1' });
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `success` | `boolean` | Yes | — |
-| `data` | `object` | Yes | — |
+| `data` | `object \| false` | Yes | — |
+| `message` | `string` | No | — |
 
 <AccordionGroup>
 <Accordion title="data full type">
@@ -2989,7 +3027,10 @@ await corsair.sendpulse.api.whatsapp.sendMessage({ body: '_1' });
   contact_id?: string,
   bot_id?: string,
   data?: {
-    message_id?: string
+    message_id?: string,
+    text?: string | {
+      body?: string
+    }
   },
   type?: text | template | image | video | document | audio | voice | sticker | userInput | button | interactive | location | contacts | service_payment | order | system | unknown | unsupported | reaction | operator | operator_note | ephemeral | request_welcome | manual_start_flow | operator_group_assigned | typing | call | a360_start_flow | pixel_start_flow | edit | revoke,
   direction?: number,
@@ -3039,7 +3080,7 @@ await corsair.sendpulse.api.whatsapp.sendMessage({ body: '_1' });
   }[] | null,
   redirected_from_contact_id?: string,
   created_at?: string
-}
+} | false
 ```
 </Accordion>
 </AccordionGroup>
@@ -3061,7 +3102,10 @@ await corsair.sendpulse.api.whatsapp.sendMessageByPhone({
 	body: {
 		bot_id: 'bot_1',
 		phone: '+12025550123',
-		message: { type: 'text' },
+		message: {
+			type: 'text',
+			text: { body: 'Hello' },
+		},
 	},
 });
 ```
@@ -3141,7 +3185,8 @@ await corsair.sendpulse.api.whatsapp.sendMessageByPhone({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `success` | `boolean` | Yes | — |
-| `data` | `object` | Yes | — |
+| `data` | `object \| false` | Yes | — |
+| `message` | `string` | No | — |
 
 <AccordionGroup>
 <Accordion title="data full type">
@@ -3152,7 +3197,10 @@ await corsair.sendpulse.api.whatsapp.sendMessageByPhone({
   contact_id?: string,
   bot_id?: string,
   data?: {
-    message_id?: string
+    message_id?: string,
+    text?: string | {
+      body?: string
+    }
   },
   type?: text | template | image | video | document | audio | voice | sticker | userInput | button | interactive | location | contacts | service_payment | order | system | unknown | unsupported | reaction | operator | operator_note | ephemeral | request_welcome | manual_start_flow | operator_group_assigned | typing | call | a360_start_flow | pixel_start_flow | edit | revoke,
   direction?: number,
@@ -3202,7 +3250,7 @@ await corsair.sendpulse.api.whatsapp.sendMessageByPhone({
   }[] | null,
   redirected_from_contact_id?: string,
   created_at?: string
-}
+} | false
 ```
 </Accordion>
 </AccordionGroup>
@@ -3333,14 +3381,66 @@ Send a template message to the specified contact
 **Risk:** `destructive`
 
 ```ts
-await corsair.sendpulse.api.whatsapp.sendTemplateMessage({ body: '_1' });
+await corsair.sendpulse.api.whatsapp.sendTemplateMessage({
+	body: {
+		contact_id: 'contact_1',
+		template: {
+			name: 'welcome',
+			language: { code: 'en_US' },
+		},
+	},
+});
 ```
 
 **Input**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `body` | `JsonValue` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  contact_id?: string,
+  bot_id?: string,
+  bsuid?: string,
+  template: {
+    name: string,
+    language: {
+      code: string
+    },
+    components?: {
+      type: string,
+      sub_type?: string,
+      index?: number,
+      parameters?: {
+        type: text | image | document | video | payload | action | coupon_code,
+        text?: string,
+        parameter_name?: string,
+        image?: {
+          link: string
+        },
+        document?: {
+          link: string,
+          filename?: string
+        },
+        video?: {
+          link: string
+        },
+        payload?: {
+          to_chain_id?: string
+        },
+        action?: Record<string, JsonValue>,
+        coupon_code?: string
+      }[]
+    }[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
 
 
 
@@ -3349,7 +3449,8 @@ await corsair.sendpulse.api.whatsapp.sendTemplateMessage({ body: '_1' });
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `success` | `boolean` | Yes | — |
-| `data` | `object` | Yes | — |
+| `data` | `object \| false` | Yes | — |
+| `message` | `string` | No | — |
 
 <AccordionGroup>
 <Accordion title="data full type">
@@ -3360,7 +3461,10 @@ await corsair.sendpulse.api.whatsapp.sendTemplateMessage({ body: '_1' });
   contact_id?: string,
   bot_id?: string,
   data?: {
-    message_id?: string
+    message_id?: string,
+    text?: string | {
+      body?: string
+    }
   },
   type?: text | template | image | video | document | audio | voice | sticker | userInput | button | interactive | location | contacts | service_payment | order | system | unknown | unsupported | reaction | operator | operator_note | ephemeral | request_welcome | manual_start_flow | operator_group_assigned | typing | call | a360_start_flow | pixel_start_flow | edit | revoke,
   direction?: number,
@@ -3410,7 +3514,7 @@ await corsair.sendpulse.api.whatsapp.sendTemplateMessage({ body: '_1' });
   }[] | null,
   redirected_from_contact_id?: string,
   created_at?: string
-}
+} | false
 ```
 </Accordion>
 </AccordionGroup>
@@ -3496,7 +3600,8 @@ await corsair.sendpulse.api.whatsapp.sendTemplateMessageByPhone({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `success` | `boolean` | Yes | — |
-| `data` | `object` | Yes | — |
+| `data` | `object \| false` | Yes | — |
+| `message` | `string` | No | — |
 
 <AccordionGroup>
 <Accordion title="data full type">
@@ -3507,7 +3612,10 @@ await corsair.sendpulse.api.whatsapp.sendTemplateMessageByPhone({
   contact_id?: string,
   bot_id?: string,
   data?: {
-    message_id?: string
+    message_id?: string,
+    text?: string | {
+      body?: string
+    }
   },
   type?: text | template | image | video | document | audio | voice | sticker | userInput | button | interactive | location | contacts | service_payment | order | system | unknown | unsupported | reaction | operator | operator_note | ephemeral | request_welcome | manual_start_flow | operator_group_assigned | typing | call | a360_start_flow | pixel_start_flow | edit | revoke,
   direction?: number,
@@ -3557,7 +3665,7 @@ await corsair.sendpulse.api.whatsapp.sendTemplateMessageByPhone({
   }[] | null,
   redirected_from_contact_id?: string,
   created_at?: string
-}
+} | false
 ```
 </Accordion>
 </AccordionGroup>
@@ -3758,7 +3866,10 @@ Assign a variable to contact
 
 ```ts
 await corsair.sendpulse.api.whatsapp.setContactVariable({
-	body: { contact_id: 'contact_1' },
+	body: {
+		contact_id: 'contact_1',
+		variables: [{ variable_name: 'age', variable_value: 25 }],
+	},
 });
 ```
 
@@ -3774,10 +3885,10 @@ await corsair.sendpulse.api.whatsapp.setContactVariable({
 ```text
 {
   contact_id: string,
-  variables?: {
+  variables: {
     variable_id?: string,
     variable_name?: string,
-    variable_value: string
+    variable_value: string | number | boolean
   }[]
 }
 ```

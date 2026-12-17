@@ -70,7 +70,9 @@ function verify(
 
 export function matchWebhook(request: RawWebhookRequest) {
 	return (
-		!!header(request.headers, 'x-signature') && actionOf(request.body) !== null
+		/^sha256=[a-f0-9]{64}$/.test(
+			header(request.headers, 'x-signature') ?? '',
+		) && actionOf(request.body) !== null
 	);
 }
 export const webhookContract = {
