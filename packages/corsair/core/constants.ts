@@ -1199,6 +1199,7 @@ export const BaseProviders = [
 	'salesflare',
 	'salesforce',
 	'salesloft',
+	'salesmate',
 	'salesmsg',
 	'samsara',
 	'sanity',
@@ -2754,6 +2755,7 @@ export const ProviderDisplayNames = {
 	salesflare: 'Salesflare',
 	salesforce: 'Salesforce',
 	salesloft: 'Salesloft',
+	salesmate: 'Salesmate',
 	salesmsg: 'Salesmsg',
 	samsara: 'Samsara',
 	sanity: 'Sanity',
@@ -4316,6 +4318,7 @@ export type AllProviders =
 	| 'salesflare'
 	| 'salesforce'
 	| 'salesloft'
+	| 'salesmate'
 	| 'salesmsg'
 	| 'samsara'
 	| 'sanity'
