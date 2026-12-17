@@ -36,10 +36,10 @@ pnpm add @corsair-dev/sevenio
 | `journal.outbound` | `sevenio.api.journal.outbound` | `read` | Get outbound messages |
 | `journal.replies` | `sevenio.api.journal.replies` | `read` | Get message replies |
 | `journal.voice` | `sevenio.api.journal.voice` | `read` | Get voice journal |
-| `lookup.cnam` | `sevenio.api.lookup.cnam` | `read` | Lookup Caller Name |
+| `lookup.cnam` | `sevenio.api.lookup.cnam` | `destructive` | Lookup Caller Name |
 | `lookup.format` | `sevenio.api.lookup.format` | `read` | Lookup Format |
-| `lookup.hlr` | `sevenio.api.lookup.hlr` | `read` | Lookup HLR |
-| `lookup.mnp` | `sevenio.api.lookup.mnp` | `read` | Lookup MNP |
+| `lookup.hlr` | `sevenio.api.lookup.hlr` | `destructive` | Lookup HLR |
+| `lookup.mnp` | `sevenio.api.lookup.mnp` | `destructive` | Lookup MNP |
 | `numbers.delete` | `sevenio.api.numbers.delete` | `destructive` | Delete Number |
 | `numbers.get` | `sevenio.api.numbers.get` | `read` | Get Number |
 | `numbers.listActive` | `sevenio.api.numbers.listActive` | `read` | List Active Numbers |

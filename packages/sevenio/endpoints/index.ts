@@ -544,7 +544,7 @@ const operations = {
 		'GET',
 		'/status',
 		z.strictObject({ msg_id: z.string() }),
-		z.array(outputSmsStatus),
+		outputSmsStatus,
 		'Get SMS Status',
 		'read',
 	),
@@ -934,50 +934,36 @@ const operations = {
 		'GET',
 		'/hooks',
 		z.strictObject({}),
-		z
-			.object({
-				data: z
-					.array(
-						z
-							.object({
-								hooks: z
-									.object({
-										id: z.string().optional(),
-										event_type: z
-											.enum([
-												'all',
-												'rcs',
-												'sms_mo',
-												'dlr',
-												'voice_call',
-												'voice_status',
-												'voice_dtmf',
-												'tracking',
-											])
-											.optional(),
-										event_filter: z.string().optional(),
-										request_method: z.enum(['GET', 'JSON', 'POST']).optional(),
-										enabled: z.boolean().optional(),
-										created: z.string().optional(),
-									})
-									.refine(
-										(value) => Object.keys(value).length > 0,
-										'Missing result fields',
-									)
-									.optional(),
-								success: z.boolean().optional(),
-							})
-							.refine(
-								(value) => Object.keys(value).length > 0,
-								'Missing result fields',
-							),
-					)
-					.optional(),
-			})
-			.refine(
-				(value) => Object.keys(value).length > 0,
-				'Missing result fields',
+		z.object({
+			success: z.boolean(),
+			code: z.string().nullable().optional(),
+			hooks: z.array(
+				z
+					.object({
+						id: z.union([z.string(), z.int()]).optional(),
+						event_type: z
+							.enum([
+								'all',
+								'rcs',
+								'sms_mo',
+								'dlr',
+								'voice_call',
+								'voice_status',
+								'voice_dtmf',
+								'tracking',
+							])
+							.optional(),
+						event_filter: z.string().optional(),
+						request_method: z.enum(['GET', 'JSON', 'POST']).optional(),
+						enabled: z.boolean().optional(),
+						created: z.string().optional(),
+					})
+					.refine(
+						(value) => Object.keys(value).length > 0,
+						'Missing hook fields',
+					),
 			),
+		}),
 		'List Hooks',
 		'read',
 	),
@@ -1107,7 +1093,7 @@ const operations = {
 				'Missing result fields',
 			),
 		'Lookup Caller Name',
-		'read',
+		'destructive',
 	),
 	'lookup.format': operation(
 		'lookup.format',
@@ -1144,7 +1130,7 @@ const operations = {
 				'Missing result fields',
 			),
 		'Lookup HLR',
-		'read',
+		'destructive',
 	),
 	'lookup.mnp': operation(
 		'lookup.mnp',
@@ -1163,7 +1149,7 @@ const operations = {
 				'Missing result fields',
 			),
 		'Lookup MNP',
-		'read',
+		'destructive',
 	),
 	'numbers.delete': operation(
 		'numbers.delete',

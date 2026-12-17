@@ -59,7 +59,7 @@ it('account.pricing sends GET with read permissions', async () => {
 });
 it('account.status sends GET with read permissions', async () => {
 	const args: Parameters<typeof api.account.status>[0] = { msg_id: 'msg_1' };
-	const expected = [] as const;
+	const expected = [{ id: '123', status: 'DELIVERED' }] as const;
 	const wire = jest
 		.spyOn(globalThis, 'fetch')
 		.mockResolvedValueOnce(Response.json(expected, { status: 200 }));
@@ -527,7 +527,13 @@ it('hooks.delete sends DELETE with destructive permissions', async () => {
 });
 it('hooks.list sends GET with read permissions', async () => {
 	const args: Parameters<typeof api.hooks.list>[0] = {};
-	const expected = { data: [] } as const;
+	const expected = {
+		success: true,
+		code: null,
+		hooks: [
+			{ id: '123', event_type: 'dlr', request_method: 'JSON', enabled: true },
+		],
+	} as const;
 	const wire = jest
 		.spyOn(globalThis, 'fetch')
 		.mockResolvedValueOnce(Response.json(expected, { status: 200 }));
@@ -652,7 +658,7 @@ it('journal.voice sends GET with read permissions', async () => {
 	expect(new Headers(init?.headers).get('X-Api-Key')).toBe('fixture');
 	expect(init?.body).toBeUndefined();
 });
-it('lookup.cnam sends GET with read permissions', async () => {
+it('lookup.cnam sends GET with destructive permissions', async () => {
 	const args: Parameters<typeof api.lookup.cnam>[0] = {
 		number: '+12025550123',
 	};
@@ -660,7 +666,9 @@ it('lookup.cnam sends GET with read permissions', async () => {
 	const wire = jest
 		.spyOn(globalThis, 'fetch')
 		.mockResolvedValueOnce(Response.json(expected, { status: 200 }));
-	expect(sevenioEndpointMeta['lookup.cnam'].riskLevel).toBe('read');
+	expect(sevenioEndpointMeta['lookup.cnam'].riskLevel).toBe('destructive');
+	await expect(readonly.lookup.cnam(args)).rejects.toThrow();
+	expect(wire).not.toHaveBeenCalled();
 	expect(await api.lookup.cnam(args)).toEqual(expected);
 	expect(wire).toHaveBeenCalledTimes(1);
 	const [target, init] = wire.mock.calls[0]!;
@@ -704,7 +712,7 @@ it('lookup.format sends GET with read permissions', async () => {
 	expect(new Headers(init?.headers).get('X-Api-Key')).toBe('fixture');
 	expect(init?.body).toBeUndefined();
 });
-it('lookup.hlr sends GET with read permissions', async () => {
+it('lookup.hlr sends GET with destructive permissions', async () => {
 	const args: Parameters<typeof api.lookup.hlr>[0] = { number: '+12025550123' };
 	const expected = {
 		international_formatted: 'international_formatted_1',
@@ -712,7 +720,9 @@ it('lookup.hlr sends GET with read permissions', async () => {
 	const wire = jest
 		.spyOn(globalThis, 'fetch')
 		.mockResolvedValueOnce(Response.json(expected, { status: 200 }));
-	expect(sevenioEndpointMeta['lookup.hlr'].riskLevel).toBe('read');
+	expect(sevenioEndpointMeta['lookup.hlr'].riskLevel).toBe('destructive');
+	await expect(readonly.lookup.hlr(args)).rejects.toThrow();
+	expect(wire).not.toHaveBeenCalled();
 	expect(await api.lookup.hlr(args)).toEqual(expected);
 	expect(wire).toHaveBeenCalledTimes(1);
 	const [target, init] = wire.mock.calls[0]!;
@@ -730,13 +740,15 @@ it('lookup.hlr sends GET with read permissions', async () => {
 	expect(new Headers(init?.headers).get('X-Api-Key')).toBe('fixture');
 	expect(init?.body).toBeUndefined();
 });
-it('lookup.mnp sends GET with read permissions', async () => {
+it('lookup.mnp sends GET with destructive permissions', async () => {
 	const args: Parameters<typeof api.lookup.mnp>[0] = { number: '+12025550123' };
 	const expected = { code: 100 } as const;
 	const wire = jest
 		.spyOn(globalThis, 'fetch')
 		.mockResolvedValueOnce(Response.json(expected, { status: 200 }));
-	expect(sevenioEndpointMeta['lookup.mnp'].riskLevel).toBe('read');
+	expect(sevenioEndpointMeta['lookup.mnp'].riskLevel).toBe('destructive');
+	await expect(readonly.lookup.mnp(args)).rejects.toThrow();
+	expect(wire).not.toHaveBeenCalled();
 	expect(await api.lookup.mnp(args)).toEqual(expected);
 	expect(wire).toHaveBeenCalledTimes(1);
 	const [target, init] = wire.mock.calls[0]!;
