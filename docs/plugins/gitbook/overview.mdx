@@ -1,0 +1,120 @@
+---
+title: "GitBook plugin"
+sidebarTitle: "Overview"
+description: "Search GitBook documentation, edit spaces through change requests, and manage sites, organizations and permissions."
+---
+
+Use **GitBook** through Corsair: one client, typed API calls.
+
+Use a GitBook personal access token as api_key. Pass path parameters directly and filters in query. For paginated results pass the next cursor as query.page. A 204 or 205 receipt preserves the HTTP status so callers can distinguish an absent resource from a completed deletion. Factory options apply only to the default tenant when the SDK confirms that no account was selected. Store a complete set on each account.
+
+**What you get:**
+
+- 386 typed API operations
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/gitbook better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/gitbook better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/gitbook better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/gitbook better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { gitbook } from '@corsair-dev/gitbook';
+
+export const corsair = createCorsair({
+	plugins: [
+		gitbook(),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+Auth methods depend on how you configure `gitbook({ ... })` — check the plugin source `*PluginOptions` type.
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'gitbook',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**Get profile of authenticated user**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.gitbook.api.users.getAuthenticatedUser({});
+```
+
+
+**Update a user by its ID**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.gitbook.api.users.updateUserById({
+	userId: 'sample',
+	body: { displayName: 'sample' },
+});
+```
+
+
+See the full list on the [API](/plugins/gitbook/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/gitbook/api">
+    Every `gitbook.api.*` operation with input and output types.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>
