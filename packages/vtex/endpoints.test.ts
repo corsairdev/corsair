@@ -316,3 +316,19 @@ it.each([
 		await expect(invoke(test)).resolves.toEqual(expected);
 	},
 );
+
+it.each([
+	'logistics.createBatchInventoryJob',
+	'logistics.getBatchInventoryErrors',
+	'logistics.getBatchInventoryStatus',
+	'pickPack.getBinLocation',
+	'pickPack.listBinLocations',
+	'promotions.getPriceBySKUID',
+	'promotions.getPriceBySKUIDAndTradePolicy',
+	'pickPack.createBinLocation',
+	'pickPack.deleteAllBinLocations',
+	'pickPack.deleteBinLocation',
+	'pickPack.updateBinLocation',
+])('does not expose unsupported route %s', (id) => {
+	expect(Object.hasOwn(vtexEndpointSchemas, id)).toBe(false);
+});

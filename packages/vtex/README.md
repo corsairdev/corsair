@@ -238,7 +238,6 @@ pnpm add @corsair-dev/vtex
 | `logistics.activateDock` | `vtex.api.logistics.activateDock` | `write` | Activate dock |
 | `logistics.addBlockedDeliveryWindows` | `vtex.api.logistics.addBlockedDeliveryWindows` | `write` | Add blocked delivery windows |
 | `logistics.calculateSLA` | `vtex.api.logistics.calculateSLA` | `read` | Calculate SLA |
-| `logistics.createBatchInventoryJob` | `vtex.api.logistics.createBatchInventoryJob` | `destructive` | Create batch inventory job |
 | `logistics.createOrUpdateDock` | `vtex.api.logistics.createOrUpdateDock` | `write` | Create or update dock |
 | `logistics.createOrUpdatePickupPoint` | `vtex.api.logistics.createOrUpdatePickupPoint` | `write` | Create or update pickup point |
 | `logistics.createOrUpdatePolygon` | `vtex.api.logistics.createOrUpdatePolygon` | `write` | Create or update polygon |
@@ -247,8 +246,6 @@ pnpm add @corsair-dev/vtex
 | `logistics.deleteDock` | `vtex.api.logistics.deleteDock` | `destructive` | Delete dock |
 | `logistics.deletePickupPoint` | `vtex.api.logistics.deletePickupPoint` | `destructive` | Delete pickup point |
 | `logistics.deletePolygon` | `vtex.api.logistics.deletePolygon` | `destructive` | Delete polygon |
-| `logistics.getBatchInventoryErrors` | `vtex.api.logistics.getBatchInventoryErrors` | `read` | Get batch inventory errors |
-| `logistics.getBatchInventoryStatus` | `vtex.api.logistics.getBatchInventoryStatus` | `read` | Get batch inventory status |
 | `logistics.getCapacityReservationUsageByWindow` | `vtex.api.logistics.getCapacityReservationUsageByWindow` | `read` | Get capacity reservation usage by window |
 | `logistics.getPickupPointSearchRadius` | `vtex.api.logistics.getPickupPointSearchRadius` | `read` | Get pickup point search radius |
 | `logistics.getWeightRangeConfiguration` | `vtex.api.logistics.getWeightRangeConfiguration` | `read` | Get weight range configuration |
@@ -324,12 +321,6 @@ pnpm add @corsair-dev/vtex
 | `orders.updateOrderModificationsSettings` | `vtex.api.orders.updateOrderModificationsSettings` | `destructive` | Update Order modifications settings |
 | `orders.updateOrderSPartialInvoiceSendTrackingNumber` | `vtex.api.orders.updateOrderSPartialInvoiceSendTrackingNumber` | `destructive` | Update order's partial invoice (send tracking number) |
 | `orders.updateOrderTrackingStatus` | `vtex.api.orders.updateOrderTrackingStatus` | `destructive` | Update order tracking status |
-| `pickPack.createBinLocation` | `vtex.api.pickPack.createBinLocation` | `destructive` | Create bin location |
-| `pickPack.deleteAllBinLocations` | `vtex.api.pickPack.deleteAllBinLocations` | `destructive` | Delete all bin locations |
-| `pickPack.deleteBinLocation` | `vtex.api.pickPack.deleteBinLocation` | `destructive` | Delete bin location |
-| `pickPack.getBinLocation` | `vtex.api.pickPack.getBinLocation` | `read` | Get bin location |
-| `pickPack.listBinLocations` | `vtex.api.pickPack.listBinLocations` | `read` | List bin locations |
-| `pickPack.updateBinLocation` | `vtex.api.pickPack.updateBinLocation` | `destructive` | Update bin location |
 | `pickPack.updateOrderDeadline` | `vtex.api.pickPack.updateOrderDeadline` | `destructive` | Update order deadline |
 | `pricing.getAllPriceTablesAndTheirRules` | `vtex.api.pricing.getAllPriceTablesAndTheirRules` | `read` | Get all price tables and their rules |
 | `pricing.getComputedPriceByPriceTableOrTradePolicy` | `vtex.api.pricing.getComputedPriceByPriceTableOrTradePolicy` | `read` | Get computed price by price table or trade policy |
@@ -356,8 +347,6 @@ pnpm add @corsair-dev/vtex
 | `promotions.getCampaignAudienceConfiguration` | `vtex.api.promotions.getCampaignAudienceConfiguration` | `read` | Get campaign audience configuration |
 | `promotions.getCouponByCouponCode` | `vtex.api.promotions.getCouponByCouponCode` | `read` | Get coupon by coupon code |
 | `promotions.getCouponUsage` | `vtex.api.promotions.getCouponUsage` | `read` | Get coupon usage |
-| `promotions.getPriceBySKUID` | `vtex.api.promotions.getPriceBySKUID` | `read` | Get price by SKU ID |
-| `promotions.getPriceBySKUIDAndTradePolicy` | `vtex.api.promotions.getPriceBySKUIDAndTradePolicy` | `read` | Get price by SKU ID and trade policy |
 | `promotions.getPromotionOrTaxByID` | `vtex.api.promotions.getPromotionOrTaxByID` | `read` | Get promotion or tax by ID |
 | `promotions.listArchivedPromotions` | `vtex.api.promotions.listArchivedPromotions` | `read` | List archived promotions |
 | `promotions.listArchivedTaxes` | `vtex.api.promotions.listArchivedTaxes` | `read` | List archived taxes |
