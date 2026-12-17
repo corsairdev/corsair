@@ -3,6 +3,7 @@ import { z } from 'zod';
 import type { Route } from '../client';
 import { send } from '../client';
 import type { MetronomeContext } from '../index';
+import { responseObject } from './response';
 
 function operation<I extends z.ZodType, O extends z.ZodType>(
 	id: string,
@@ -50,14 +51,14 @@ const responseStatus2 = z.literal([
 	'execution_error',
 	'expired',
 ]);
-const responseApprovalRequestPayload3 = z.object({
+const responseApprovalRequestPayload3 = responseObject({
 	name: z.string(),
 	description: z.string(),
 	method: z.string(),
 	path: z.string(),
 	body: z.record(z.string(), z.json()),
 });
-const responseData4 = z.object({
+const responseData4 = responseObject({
 	id: z.string().min(1),
 	status: responseStatus2,
 	token_name: z.string(),
@@ -68,7 +69,7 @@ const responseData4 = z.object({
 	reviewed_at: z.string().nullable(),
 	completed_at: z.string().nullable(),
 	approval_request_payload: responseApprovalRequestPayload3,
-	response: z.object({ response_status: z.number().nullable() }),
+	response: responseObject({ response_status: z.number().nullable() }),
 });
 const args0 = z.strictObject({
 	'Idempotency-Key': z
@@ -78,8 +79,8 @@ const args0 = z.strictObject({
 		.optional(),
 	body: inputSubmitApprovalRequestsV1Body1,
 });
-const result0 = z.object({ data: responseData4 });
-const responseListApprovalRequestsV1Result5 = z.object({
+const result0 = responseObject({ data: responseData4 });
+const responseListApprovalRequestsV1Result5 = responseObject({
 	data: z.array(responseData4),
 	next_page: z.string().nullable(),
 });
@@ -121,7 +122,9 @@ const args5 = z.strictObject({
 		.optional(),
 	body: inputArchiveAlertV1Body6.optional(),
 });
-const result5 = z.object({ data: z.object({ id: z.string().min(1) }) });
+const result5 = responseObject({
+	data: responseObject({ id: z.string().min(1) }),
+});
 const inputAlertType7 = z.literal([
 	'spend_threshold_reached',
 	'monthly_invoice_total_spend_threshold_reached',
@@ -279,56 +282,54 @@ const responseType23 = z.literal([
 	'low_remaining_seat_balance_reached',
 	'invoice_total_reached',
 ]);
-const responseCustomFieldFiltersItem24 = z.object({
+const responseCustomFieldFiltersItem24 = responseObject({
 	entity: inputEntity8,
 	key: z.string(),
 	value: z.string(),
 });
 const responseGroupValues25 = z.array(
-	z.object({ key: z.string(), value: z.string().nullish() }),
+	responseObject({ key: z.string(), value: z.string().nullish() }),
 );
-const responseSeatFilter26 = z.object({
+const responseSeatFilter26 = responseObject({
 	seat_group_key: z.string(),
 	seat_group_value: z.string().nullish(),
 });
-const responseCustomFieldFiltersItem27 = z.object({
+const responseCustomFieldFiltersItem27 = responseObject({
 	entity: inputEntity8,
 	key: z.string(),
 	value: z.string().nullish(),
 });
-const responseExcludeItem28 = z
-	.object({
-		custom_field_filters: z.array(responseCustomFieldFiltersItem24).nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseAlertSpecifiersItem29 = z
-	.object({
-		custom_field_filters: z.array(responseCustomFieldFiltersItem27).nullish(),
-		exclude: z.array(responseExcludeItem28).nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseAlert30 = z.object({
+const responseExcludeItem28 = responseObject({
+	custom_field_filters: z.array(responseCustomFieldFiltersItem24).nullish(),
+});
+const responseAlertSpecifiersItem29 = responseObject({
+	custom_field_filters: z.array(responseCustomFieldFiltersItem27).nullish(),
+	exclude: z.array(responseExcludeItem28).nullish(),
+});
+const responseAlert30 = responseObject({
 	id: z.string().min(1),
 	name: z.string(),
 	uniqueness_key: z.string().nullish(),
-	type: responseType23,
+	type: z.string(),
 	status: z.literal(['enabled', 'archived', 'disabled']),
-	credit_type: z
-		.object({ name: z.string(), id: z.string().min(1) })
+	credit_type: responseObject({ name: z.string(), id: z.string().min(1) })
 		.nullable()
 		.nullish(),
 	threshold: z.number(),
 	updated_at: z.string(),
 	credit_grant_type_filters: z.array(z.string()).nullish(),
 	custom_field_filters: z.array(responseCustomFieldFiltersItem24).nullish(),
-	group_key_filter: z.object({ key: z.string(), value: z.string() }).nullish(),
+	group_key_filter: responseObject({
+		key: z.string(),
+		value: z.string(),
+	}).nullish(),
 	invoice_types_filter: z.array(z.string()).nullish(),
 	group_values: responseGroupValues25.nullish(),
 	seat_filter: responseSeatFilter26.nullish(),
 	access_type: z.literal(['SPEND', 'QUANTITY']).nullish(),
 	alert_specifiers: z.array(responseAlertSpecifiersItem29).nullish(),
 });
-const responseData31 = z.object({
+const responseData31 = responseObject({
 	customer_status: z.literal(['ok', 'in_alarm', 'evaluating']).nullable(),
 	triggered_by: z.string().nullable().nullish(),
 	alert: responseAlert30,
@@ -341,7 +342,7 @@ const args9 = z.strictObject({
 		.optional(),
 	body: inputGetCustomerAlertV1Body22.optional(),
 });
-const result9 = z.object({ data: responseData31 });
+const result9 = responseObject({ data: responseData31 });
 const inputAlertStatusesItem32 = z.literal([
 	'enabled',
 	'disabled',
@@ -357,7 +358,7 @@ const inputListCustomerAlertsV1Body33 = z.strictObject({
 	customer_id: z.uuid(),
 	alert_statuses: z.array(inputAlertStatusesItem32).min(1).optional(),
 });
-const responseListCustomerAlertsV1Result34 = z.object({
+const responseListCustomerAlertsV1Result34 = responseObject({
 	data: z.array(responseData31),
 	next_page: z.string().nullable(),
 });
@@ -380,13 +381,13 @@ const args11 = z.strictObject({
 		.strictObject({ customer_id: z.uuid(), alert_id: z.uuid() })
 		.optional(),
 });
-const result11 = z.object({ status: z.literal(200) });
-const responseDataItem35 = z.object({
+const result11 = responseObject({ status: z.literal(200) });
+const responseDataItem35 = responseObject({
 	name: z.string().nullish(),
 	id: z.string().min(1),
 	is_currency: z.boolean().nullish(),
 });
-const responseListCreditTypesV1Result36 = z.object({
+const responseListCreditTypesV1Result36 = responseObject({
 	data: z.array(responseDataItem35),
 	next_page: z.string().nullable(),
 });
@@ -442,7 +443,7 @@ const inputGetPagedUsageV1Body40 = z.strictObject({
 	group_key: z.array(z.string().min(1)).min(1).optional(),
 	group_filters: z.record(z.string(), z.array(z.string().min(1))).optional(),
 });
-const responseDataItem41 = z.object({
+const responseDataItem41 = responseObject({
 	starting_on: z.string(),
 	ending_before: z.string(),
 	group_key: z.string().nullable(),
@@ -450,7 +451,7 @@ const responseDataItem41 = z.object({
 	group: z.record(z.string(), z.string()).nullish(),
 	value: z.number().nullable(),
 });
-const responseGetPagedUsageV1Result42 = z.object({
+const responseGetPagedUsageV1Result42 = responseObject({
 	data: z.array(responseDataItem41),
 	next_page: z.string().nullable(),
 });
@@ -479,7 +480,7 @@ const inputGetUsageBatchV1Body45 = z.strictObject({
 	starting_on: z.iso.datetime({ offset: true }),
 	ending_before: z.iso.datetime({ offset: true }),
 });
-const responseDataItem46 = z.object({
+const responseDataItem46 = responseObject({
 	customer_id: z.string(),
 	billable_metric_id: z.string(),
 	billable_metric_name: z.string(),
@@ -488,7 +489,7 @@ const responseDataItem46 = z.object({
 	value: z.number().nullable(),
 	groups: z.record(z.string(), z.number().nullable()).nullish(),
 });
-const responseGetUsageBatchV1Result47 = z.object({
+const responseGetUsageBatchV1Result47 = responseObject({
 	data: z.array(responseDataItem46),
 	next_page: z.string().nullable(),
 });
@@ -501,13 +502,11 @@ const args17 = z.strictObject({
 		.optional(),
 	body: inputGetUsageBatchV1Body45.optional(),
 });
-const responseEventTypeFilter48 = z
-	.object({
-		in_values: z.array(z.string()).nullish(),
-		not_in_values: z.array(z.string()).nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responsePropertyFiltersItem49 = z.object({
+const responseEventTypeFilter48 = responseObject({
+	in_values: z.array(z.string()).nullish(),
+	not_in_values: z.array(z.string()).nullish(),
+});
+const responsePropertyFiltersItem49 = responseObject({
 	name: z.string(),
 	exists: z.boolean().nullish(),
 	in_values: z.array(z.string()).nullish(),
@@ -531,7 +530,7 @@ const responseAggregationType50 = z.literal([
 	'UNIQUE',
 	'custom_sql',
 ]);
-const responseMatchedBillableMetricsItem51 = z.object({
+const responseMatchedBillableMetricsItem51 = responseObject({
 	group_by: z.array(z.string()).nullish(),
 	group_keys: z.array(z.array(z.string())).nullish(),
 	name: z.string(),
@@ -546,7 +545,7 @@ const responseMatchedBillableMetricsItem51 = z.object({
 	archived_at: z.string().nullish(),
 	aggregation_type: responseAggregationType50.nullish(),
 });
-const responseSearchEventsV1ResultItem52 = z.object({
+const responseSearchEventsV1ResultItem52 = responseObject({
 	id: z.string().min(1),
 	customer_id: z.string(),
 	event_type: z.string(),
@@ -555,9 +554,10 @@ const responseSearchEventsV1ResultItem52 = z.object({
 	transaction_id: z.string(),
 	is_duplicate: z.boolean().nullish(),
 	processed_at: z.string().nullish(),
-	matched_customer: z
-		.object({ id: z.string().min(1), name: z.string().nullish() })
-		.nullish(),
+	matched_customer: responseObject({
+		id: z.string().min(1),
+		name: z.string().nullish(),
+	}).nullish(),
 	matched_billable_metrics: z
 		.array(responseMatchedBillableMetricsItem51)
 		.nullish(),
@@ -571,7 +571,7 @@ const args18 = z.strictObject({
 	body: z.strictObject({ transactionIds: z.array(z.string()) }).optional(),
 });
 const result18 = z.array(responseSearchEventsV1ResultItem52);
-const responseData53 = z.object({
+const responseData53 = responseObject({
 	id: z.string().min(1),
 	name: z.string(),
 	event_type_filter: responseEventTypeFilter48.nullish(),
@@ -589,7 +589,7 @@ const args19 = z.strictObject({
 			/^[a-zA-Z0-9_~:@+-][a-zA-Z0-9._~:@+-]*$/.test(String(value)),
 		),
 });
-const result19 = z.object({ data: responseData53 });
+const result19 = responseObject({ data: responseData53 });
 const args20 = z.strictObject({
 	billable_metric_id: z
 		.uuid()
@@ -598,7 +598,7 @@ const args20 = z.strictObject({
 		),
 	body: z.strictObject({ name: z.string() }).optional(),
 });
-const responseListAllBillableMetricsV1Result54 = z.object({
+const responseListAllBillableMetricsV1Result54 = responseObject({
 	data: z.array(responseData53),
 	next_page: z.string().nullable(),
 });
@@ -612,7 +612,7 @@ const inputSetCustomerBillableStatusV1Body55 = z.strictObject({
 	billable_status: z.literal(['billable', 'unbillable']),
 	effective_at: z.iso.datetime({ offset: true }),
 });
-const responseData56 = z.object({
+const responseData56 = responseObject({
 	id: z.string().min(1),
 	current_billable_status: z.literal(['billable', 'unbillable']),
 });
@@ -624,17 +624,19 @@ const args22 = z.strictObject({
 		.optional(),
 	body: inputSetCustomerBillableStatusV1Body55.optional(),
 });
-const result22 = z.object({ data: responseData56 });
-const responseCurrentBillableStatus57 = z.object({
+const result22 = responseObject({ data: responseData56 });
+const responseCurrentBillableStatus57 = responseObject({
 	value: z.literal(['billable', 'unbillable']),
 	effective_at: z.string().nullable().nullish(),
 });
-const responseData58 = z.object({
+const responseData58 = responseObject({
 	id: z.string().min(1),
 	external_id: z.string(),
 	ingest_aliases: z.array(z.string()),
 	name: z.string(),
-	customer_config: z.object({ salesforce_account_id: z.string().nullable() }),
+	customer_config: responseObject({
+		salesforce_account_id: z.string().nullable(),
+	}),
 	created_at: z.string(),
 	archived_at: z.string().nullable().nullish(),
 	updated_at: z.string(),
@@ -647,8 +649,8 @@ const args24 = z.strictObject({
 			/^[a-zA-Z0-9_~:@+-][a-zA-Z0-9._~:@+-]*$/.test(String(value)),
 		),
 });
-const result24 = z.object({ data: responseData58 });
-const responseDataItem59 = z.object({
+const result24 = responseObject({ data: responseData58 });
+const responseDataItem59 = responseObject({
 	group_by: z.array(z.string()).nullish(),
 	group_keys: z.array(z.array(z.string())).nullish(),
 	name: z.string(),
@@ -663,7 +665,7 @@ const responseDataItem59 = z.object({
 	archived_at: z.string().nullish(),
 	aggregation_type: inputAggregationType18.nullish(),
 });
-const responseListBillableMetricsV1Result60 = z.object({
+const responseListBillableMetricsV1Result60 = responseObject({
 	data: z.array(responseDataItem59),
 	next_page: z.string().nullable(),
 });
@@ -678,7 +680,7 @@ const args25 = z.strictObject({
 	on_current_plan: z.boolean().optional(),
 	include_archived: z.boolean().optional(),
 });
-const responseListCustomersV1Result61 = z.object({
+const responseListCustomersV1Result61 = responseObject({
 	data: z.array(responseData58),
 	next_page: z.string().nullable(),
 });
@@ -733,7 +735,7 @@ const inputCreateCustomerV1Body66 = z.strictObject({
 		.optional(),
 	custom_fields: z.record(z.string(), z.string()).optional(),
 });
-const responseData67 = z.object({
+const responseData67 = responseObject({
 	id: z.string().min(1),
 	external_id: z.string(),
 	ingest_aliases: z.array(z.string()),
@@ -747,7 +749,7 @@ const args27 = z.strictObject({
 		.optional(),
 	body: inputCreateCustomerV1Body66.optional(),
 });
-const result27 = z.object({ data: responseData67 });
+const result27 = responseObject({ data: responseData67 });
 const inputSetIngestAliasesV1Body68 = z.strictObject({
 	ingest_aliases: z.array(z.string().min(1).max(128)).max(2000),
 });
@@ -813,36 +815,39 @@ const responseRateType71 = z.literal([
 	'tiered_percentage',
 ]);
 const responseTiers72 = z.array(
-	z.object({ size: z.number().nullish(), price: z.number() }),
+	responseObject({ size: z.number().nullish(), price: z.number() }),
 );
-const responseListPrice73 = z.object({
+const responseListPrice73 = responseObject({
 	rate_type: responseRateType71,
 	price: z.number().nullish(),
 	custom_rate: z.record(z.string(), z.json()).nullish(),
 	quantity: z.number().nullish(),
 	is_prorated: z.boolean().nullish(),
 	tiers: responseTiers72.nullish(),
-	minimum_config: z.object({ minimum: z.number() }).nullish(),
+	minimum_config: responseObject({ minimum: z.number() }).nullish(),
 	pricing_group_values: z.record(z.string(), z.string()).nullish(),
-	credit_type: z.object({ name: z.string(), id: z.string().min(1) }).nullish(),
+	credit_type: responseObject({
+		name: z.string(),
+		id: z.string().min(1),
+	}).nullish(),
 });
-const responseAppliedCommitOrCredit74 = z.object({
+const responseAppliedCommitOrCredit74 = responseObject({
 	access_type: z.literal(['SPEND', 'QUANTITY']).nullish(),
 	id: z.string().min(1),
 	type: z.literal(['PREPAID', 'POSTPAID', 'CREDIT']),
 });
-const responseTier75 = z.object({
+const responseTier75 = responseObject({
 	size: z.string().nullable().nullish(),
 	level: z.number(),
 	starting_at: z.string(),
 });
-const responseOrigin76 = z.object({
+const responseOrigin76 = responseObject({
 	line_item_id: z.string(),
 	invoice_id: z.string(),
 	customer_id: z.string(),
 	contract_id: z.string(),
 });
-const responseLineItemsItem77 = z.object({
+const responseLineItemsItem77 = responseObject({
 	name: z.string(),
 	quantity: z.number().nullish(),
 	total: z.number(),
@@ -855,7 +860,7 @@ const responseLineItemsItem77 = z.object({
 	type: z.string(),
 	netsuite_item_id: z.string().nullish(),
 	is_prorated: z.boolean().nullish(),
-	credit_type: z.object({ name: z.string(), id: z.string().min(1) }),
+	credit_type: responseObject({ name: z.string(), id: z.string().min(1) }),
 	starting_at: z.string().nullish(),
 	ending_before: z.string().nullish(),
 	commit_id: z.string().nullish(),
@@ -865,7 +870,7 @@ const responseLineItemsItem77 = z.object({
 	commit_type: z.string().nullish(),
 	commit_netsuite_sales_order_id: z.string().nullish(),
 	commit_netsuite_item_id: z.string().nullish(),
-	postpaid_commit: z.object({ id: z.string().min(1) }).nullish(),
+	postpaid_commit: responseObject({ id: z.string().min(1) }).nullish(),
 	reseller_type: z
 		.literal(['AWS', 'AWS_PRO_SERVICE', 'GCP', 'GCP_PRO_SERVICE'])
 		.nullish(),
@@ -915,35 +920,31 @@ const responseExternalStatus79 = z.literal([
 	'SENT',
 	'QUEUED',
 ]);
-const responseTax80 = z
-	.object({
-		total_tax_amount: z.number().nullish(),
-		total_taxable_amount: z.number().nullish(),
-		transaction_id: z.string().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseExternalInvoice81 = z
-	.object({
-		billing_provider_type: responseBillingProviderType78,
-		invoice_id: z.string().nullish(),
-		issued_at_timestamp: z.string().nullish(),
-		external_status: responseExternalStatus79.nullish(),
-		pdf_url: z.string().nullish(),
-		tax: responseTax80.nullish(),
-		invoiced_total: z.number().nullish(),
-		invoiced_sub_total: z.number().nullish(),
-		billing_provider_error: z.string().nullish(),
-		external_payment_id: z.string().nullish(),
-	})
-	.nullable();
-const responseRevenueSystemInvoicesItem82 = z.object({
+const responseTax80 = responseObject({
+	total_tax_amount: z.number().nullish(),
+	total_taxable_amount: z.number().nullish(),
+	transaction_id: z.string().nullish(),
+});
+const responseExternalInvoice81 = responseObject({
+	billing_provider_type: responseBillingProviderType78,
+	invoice_id: z.string().nullish(),
+	issued_at_timestamp: z.string().nullish(),
+	external_status: responseExternalStatus79.nullish(),
+	pdf_url: z.string().nullish(),
+	tax: responseTax80.nullish(),
+	invoiced_total: z.number().nullish(),
+	invoiced_sub_total: z.number().nullish(),
+	billing_provider_error: z.string().nullish(),
+	external_payment_id: z.string().nullish(),
+}).nullable();
+const responseRevenueSystemInvoicesItem82 = responseObject({
 	revenue_system_provider: z.string(),
 	revenue_system_external_entity_id: z.string().nullish(),
 	sync_status: z.string(),
 	revenue_system_external_entity_type: z.string(),
 	error_message: z.string().nullish(),
 });
-const responseCorrectedExternalInvoice83 = z.object({
+const responseCorrectedExternalInvoice83 = responseObject({
 	billing_provider_type: responseBillingProviderType78,
 	invoice_id: z.string().nullish(),
 	issued_at_timestamp: z.string().nullish(),
@@ -955,26 +956,22 @@ const responseCorrectedExternalInvoice83 = z.object({
 	billing_provider_error: z.string().nullish(),
 	external_payment_id: z.string().nullish(),
 });
-const responseCorrectionRecord84 = z.object({
+const responseCorrectionRecord84 = responseObject({
 	reason: z.string(),
 	memo: z.string(),
 	corrected_invoice_id: z.string(),
 	corrected_external_invoice: responseCorrectedExternalInvoice83.nullish(),
 });
-const responseAwsOptions85 = z
-	.object({
-		aws_account_number: z.string().nullish(),
-		aws_payer_reference_id: z.string().nullish(),
-		aws_offer_id: z.string().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseGcpOptions86 = z
-	.object({
-		gcp_account_id: z.string().nullish(),
-		gcp_offer_id: z.string().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseResellerRoyalty87 = z.object({
+const responseAwsOptions85 = responseObject({
+	aws_account_number: z.string().nullish(),
+	aws_payer_reference_id: z.string().nullish(),
+	aws_offer_id: z.string().nullish(),
+});
+const responseGcpOptions86 = responseObject({
+	gcp_account_id: z.string().nullish(),
+	gcp_offer_id: z.string().nullish(),
+});
+const responseResellerRoyalty87 = responseObject({
 	reseller_type: z.literal([
 		'AWS',
 		'AWS_PRO_SERVICE',
@@ -986,19 +983,19 @@ const responseResellerRoyalty87 = z.object({
 	aws_options: responseAwsOptions85.nullish(),
 	gcp_options: responseGcpOptions86.nullish(),
 });
-const responseConstituentInvoicesItem88 = z.object({
+const responseConstituentInvoicesItem88 = responseObject({
 	contract_id: z.string(),
 	invoice_id: z.string(),
 	customer_id: z.string(),
 });
-const responseChargeSeatsV1Result89 = z.object({
+const responseChargeSeatsV1Result89 = responseObject({
 	id: z.string().min(1),
 	customer_id: z.string(),
 	customer_custom_fields: z.record(z.string(), z.string()).nullish(),
 	netsuite_sales_order_id: z.string().nullish(),
 	salesforce_opportunity_id: z.string().nullish(),
 	net_payment_terms_days: z.number().nullish(),
-	credit_type: z.object({ name: z.string(), id: z.string().min(1) }),
+	credit_type: responseObject({ name: z.string(), id: z.string().min(1) }),
 	line_items: z.array(responseLineItemsItem77),
 	start_timestamp: z.string().nullish(),
 	end_timestamp: z.string().nullish(),
@@ -1019,9 +1016,10 @@ const responseChargeSeatsV1Result89 = z.object({
 	reseller_royalty: responseResellerRoyalty87.nullish(),
 	billable_status: z.literal(['billable', 'unbillable']).nullish(),
 	constituent_invoices: z.array(responseConstituentInvoicesItem88).nullish(),
-	payer: z
-		.object({ contract_id: z.string(), customer_id: z.string() })
-		.nullish(),
+	payer: responseObject({
+		contract_id: z.string(),
+		customer_id: z.string(),
+	}).nullish(),
 	regenerated_from_invoice_id: z.string().nullish(),
 });
 const args31 = z.strictObject({
@@ -1039,7 +1037,7 @@ const args31 = z.strictObject({
 		.strictObject({ seat_charges: z.array(inputSeatChargesItem70) })
 		.optional(),
 });
-const responseListInvoicesV1Result90 = z.object({
+const responseListInvoicesV1Result90 = responseObject({
 	data: z.array(responseChargeSeatsV1Result89),
 	next_page: z.string().nullable(),
 });
@@ -1062,14 +1060,14 @@ const args32 = z.strictObject({
 	webhook_notification_id: z.string().optional(),
 	include_historical_commit_invoices: z.boolean().optional(),
 });
-const responseDataItem91 = z.object({
+const responseDataItem91 = responseObject({
 	id: z.string().min(1),
 	customer_id: z.string(),
 	customer_custom_fields: z.record(z.string(), z.string()).nullish(),
 	netsuite_sales_order_id: z.string().nullish(),
 	salesforce_opportunity_id: z.string().nullish(),
 	net_payment_terms_days: z.number().nullish(),
-	credit_type: z.object({ name: z.string(), id: z.string().min(1) }),
+	credit_type: responseObject({ name: z.string(), id: z.string().min(1) }),
 	line_items: z.array(responseLineItemsItem77),
 	start_timestamp: z.string().nullish(),
 	end_timestamp: z.string().nullish(),
@@ -1090,14 +1088,15 @@ const responseDataItem91 = z.object({
 	reseller_royalty: responseResellerRoyalty87.nullish(),
 	billable_status: z.literal(['billable', 'unbillable']).nullish(),
 	constituent_invoices: z.array(responseConstituentInvoicesItem88).nullish(),
-	payer: z
-		.object({ contract_id: z.string(), customer_id: z.string() })
-		.nullish(),
+	payer: responseObject({
+		contract_id: z.string(),
+		customer_id: z.string(),
+	}).nullish(),
 	regenerated_from_invoice_id: z.string().nullish(),
 	breakdown_start_timestamp: z.string(),
 	breakdown_end_timestamp: z.string(),
 });
-const responseListBreakdownInvoicesV1Result92 = z.object({
+const responseListBreakdownInvoicesV1Result92 = responseObject({
 	data: z.array(responseDataItem91),
 	next_page: z.string().nullable(),
 });
@@ -1132,7 +1131,7 @@ const args34 = z.strictObject({
 		),
 	skip_zero_qty_line_items: z.boolean().optional(),
 });
-const result34 = z.object({ data: responseChargeSeatsV1Result89 });
+const result34 = responseObject({ data: responseChargeSeatsV1Result89 });
 const inputListSpendBreakdownInvoicesV1Body93 = z.strictObject({
 	starting_on: z.iso.datetime({ offset: true }),
 	ending_before: z.iso.datetime({ offset: true }),
@@ -1147,7 +1146,7 @@ const inputListSpendBreakdownInvoicesV1Body93 = z.strictObject({
 	limit: z.int().min(1).max(100).optional(),
 	next_page: z.string().optional(),
 });
-const responseLineItemsItem94 = z.object({
+const responseLineItemsItem94 = responseObject({
 	name: z.string(),
 	quantity: z.number().nullish(),
 	total: z.number(),
@@ -1160,7 +1159,7 @@ const responseLineItemsItem94 = z.object({
 	type: z.string(),
 	netsuite_item_id: z.string().nullish(),
 	is_prorated: z.boolean().nullish(),
-	credit_type: z.object({ name: z.string(), id: z.string().min(1) }),
+	credit_type: responseObject({ name: z.string(), id: z.string().min(1) }),
 	starting_at: z.string().nullish(),
 	ending_before: z.string().nullish(),
 	commit_id: z.string().nullish(),
@@ -1179,10 +1178,10 @@ const responseLineItemsItem94 = z.object({
 	tier: responseTier75.nullish(),
 	origin: responseOrigin76.nullish(),
 });
-const responseDataItem95 = z.object({
+const responseDataItem95 = responseObject({
 	id: z.string().min(1),
 	customer_id: z.string(),
-	credit_type: z.object({ name: z.string(), id: z.string().min(1) }),
+	credit_type: responseObject({ name: z.string(), id: z.string().min(1) }),
 	line_items: z.array(responseLineItemsItem94),
 	start_timestamp: z.string().nullish(),
 	end_timestamp: z.string().nullish(),
@@ -1193,7 +1192,7 @@ const responseDataItem95 = z.object({
 	breakdown_start_timestamp: z.string(),
 	breakdown_end_timestamp: z.string(),
 });
-const responseListSpendBreakdownInvoicesV1Result96 = z.object({
+const responseListSpendBreakdownInvoicesV1Result96 = responseObject({
 	data: z.array(responseDataItem95),
 	next_page: z.string().nullable(),
 });
@@ -1211,9 +1210,9 @@ const args35 = z.strictObject({
 		.optional(),
 	body: inputListSpendBreakdownInvoicesV1Body93.optional(),
 });
-const responseVoidInvoiceV1Result97 = z
-	.object({ data: z.object({ id: z.string().min(1) }).nullish() })
-	.refine((value: object) => Object.keys(value).length > 0);
+const responseVoidInvoiceV1Result97 = responseObject({
+	data: responseObject({ id: z.string().min(1) }).nullish(),
+});
 const inputEventsItem98 = z.strictObject({
 	event_type: z.string().min(1),
 	timestamp: z.string().optional(),
@@ -1238,8 +1237,10 @@ const args38 = z.strictObject({
 		.optional(),
 	body: inputPreviewCustomerEventsV1Body99.optional(),
 });
-const result38 = z.object({ data: z.array(responseChargeSeatsV1Result89) });
-const responseDataItem100 = z.object({
+const result38 = responseObject({
+	data: z.array(responseChargeSeatsV1Result89),
+});
+const responseDataItem100 = responseObject({
 	billing_provider: responseBillingProviderType78,
 	delivery_method_id: z.string(),
 	delivery_method: z.literal([
@@ -1249,7 +1250,7 @@ const responseDataItem100 = z.object({
 	]),
 	delivery_method_configuration: z.record(z.string(), z.json()),
 });
-const responseListConfiguredBillingProvidersV1Result101 = z.object({
+const responseListConfiguredBillingProvidersV1Result101 = responseObject({
 	data: z.array(responseDataItem100),
 	next_page: z.string().nullable().nullish(),
 });
@@ -1267,12 +1268,12 @@ const inputGetCustomerBillingProviderConfigurationsV1Body102 = z.strictObject({
 	customer_id: z.uuid(),
 	include_archived: z.boolean().optional(),
 });
-const responseUnbillableInvoicesConfigurationItem103 = z.object({
+const responseUnbillableInvoicesConfigurationItem103 = responseObject({
 	invoice_type: z.literal(['USAGE', 'SCHEDULED', 'usage', 'scheduled']),
 	fiat_credit_type_id: z.string().nullish(),
 	max_amount: z.number().nullish(),
 });
-const responseDataItem104 = z.object({
+const responseDataItem104 = responseObject({
 	id: z.string().min(1),
 	billing_provider: responseBillingProviderType78,
 	customer_id: z.string(),
@@ -1297,13 +1298,13 @@ const args40 = z.strictObject({
 		.optional(),
 	body: inputGetCustomerBillingProviderConfigurationsV1Body102.optional(),
 });
-const result40 = z.object({ data: z.array(responseDataItem104) });
+const result40 = responseObject({ data: z.array(responseDataItem104) });
 const inputGetCustomerRevenueSystemConfigurationsV1Body105 = z.strictObject({
 	customer_id: z.uuid(),
 	provider: z.literal(['netsuite']).optional(),
 	include_archived: z.boolean().optional(),
 });
-const responseDataItem106 = z.object({
+const responseDataItem106 = responseObject({
 	id: z.string().min(1),
 	customer_id: z.string(),
 	delivery_method_id: z.string(),
@@ -1323,7 +1324,7 @@ const args41 = z.strictObject({
 		.optional(),
 	body: inputGetCustomerRevenueSystemConfigurationsV1Body105.optional(),
 });
-const result41 = z.object({ data: z.array(responseDataItem106) });
+const result41 = responseObject({ data: z.array(responseDataItem106) });
 const inputDataItem107 = z.strictObject({
 	billing_provider: responseBillingProviderType78,
 	customer_id: z.uuid(),
@@ -1337,7 +1338,7 @@ const inputDataItem107 = z.strictObject({
 		.array(inputUnbillableInvoicesConfigurationItem63)
 		.optional(),
 });
-const responseDataItem108 = z.object({
+const responseDataItem108 = responseObject({
 	id: z.string().min(1),
 	billing_provider: responseBillingProviderType78.nullish(),
 	customer_id: z.string().nullish(),
@@ -1353,13 +1354,13 @@ const args42 = z.strictObject({
 		.optional(),
 	body: z.strictObject({ data: z.array(inputDataItem107) }).optional(),
 });
-const result42 = z.object({ data: z.array(responseDataItem108) });
+const result42 = responseObject({ data: z.array(responseDataItem108) });
 const inputArchiveCustomerBillingProviderConfigurationsV1Body109 =
 	z.strictObject({
 		customer_billing_provider_configuration_ids: z.array(z.uuid()),
 		customer_id: z.uuid(),
 	});
-const responseData110 = z.object({
+const responseData110 = responseObject({
 	customer_billing_provider_configuration_ids: z.array(z.string()),
 	customer_id: z.string(),
 });
@@ -1371,7 +1372,7 @@ const args43 = z.strictObject({
 		.optional(),
 	body: inputArchiveCustomerBillingProviderConfigurationsV1Body109.optional(),
 });
-const result43 = z.object({ data: responseData110 });
+const result43 = responseObject({ data: responseData110 });
 const inputDataItem111 = z.strictObject({
 	provider: z.literal(['netsuite']),
 	customer_id: z.uuid(),
@@ -1392,7 +1393,7 @@ const inputArchiveCustomerRevenueSystemConfigurationsV1Body112 = z.strictObject(
 		customer_id: z.uuid(),
 	},
 );
-const responseData113 = z.object({
+const responseData113 = responseObject({
 	customer_revenue_system_configuration_ids: z.array(z.string()),
 	customer_id: z.string(),
 });
@@ -1404,16 +1405,16 @@ const args45 = z.strictObject({
 		.optional(),
 	body: inputArchiveCustomerRevenueSystemConfigurationsV1Body112.optional(),
 });
-const result45 = z.object({ data: responseData113 });
-const responseRequest114 = z.object({
+const result45 = responseObject({ data: responseData113 });
+const responseRequest114 = responseObject({
 	id: z.string().min(1),
 	ip: z.string().nullish(),
 	user_agent: z.string().nullish(),
 });
-const responseDataItem115 = z.object({
+const responseDataItem115 = responseObject({
 	id: z.string().min(1),
 	timestamp: z.string(),
-	actor: z.object({ id: z.string().min(1), name: z.string() }).nullish(),
+	actor: responseObject({ id: z.string().min(1), name: z.string() }).nullish(),
 	request: responseRequest114,
 	resource_type: z.string().nullish(),
 	resource_id: z.string().nullish(),
@@ -1421,7 +1422,7 @@ const responseDataItem115 = z.object({
 	status: z.literal(['success', 'failure', 'pending']).nullish(),
 	description: z.string().nullish(),
 });
-const responseGetAuditLogsV1Result116 = z.object({
+const responseGetAuditLogsV1Result116 = responseObject({
 	data: z.array(responseDataItem115),
 	next_page: z.string().nullable(),
 });
@@ -1434,13 +1435,13 @@ const args46 = z.strictObject({
 	resource_id: z.string().optional(),
 	resource_type: z.string().optional(),
 });
-const responseServicesItem117 = z.object({
+const responseServicesItem117 = responseObject({
 	name: z.string(),
 	usage: z.literal(['makes_connections_from', 'accepts_connections_at']),
 	ips: z.array(z.string()),
 });
 const args47 = z.strictObject({});
-const result47 = z.object({ services: z.array(responseServicesItem117) });
+const result47 = responseObject({ services: z.array(responseServicesItem117) });
 const inputEntity118 = z.literal([
 	'alert',
 	'billable_metric',
@@ -1513,12 +1514,12 @@ const args51 = z.strictObject({
 		.optional(),
 	body: inputDeleteCustomFieldsV1Body121.optional(),
 });
-const responseDataItem122 = z.object({
+const responseDataItem122 = responseObject({
 	entity: inputEntity118,
 	key: z.string(),
 	enforce_uniqueness: z.boolean(),
 });
-const responseListCustomFieldKeysV1Result123 = z.object({
+const responseListCustomFieldKeysV1Result123 = responseObject({
 	data: z.array(responseDataItem122),
 	next_page: z.string().nullable(),
 });
@@ -1540,13 +1541,11 @@ const responseType124 = z.literal([
 	'FIXED',
 	'PRO_SERVICE',
 ]);
-const responseQuantityConversion125 = z
-	.object({
-		name: z.string().nullish(),
-		conversion_factor: z.number(),
-		operation: z.literal(['multiply', 'divide', 'MULTIPLY', 'DIVIDE']),
-	})
-	.nullable();
+const responseQuantityConversion125 = responseObject({
+	name: z.string().nullish(),
+	conversion_factor: z.number(),
+	operation: z.literal(['multiply', 'divide', 'MULTIPLY', 'DIVIDE']),
+}).nullable();
 const responseRoundingMethod126 = z.literal([
 	'round_up',
 	'round_down',
@@ -1555,13 +1554,11 @@ const responseRoundingMethod126 = z.literal([
 	'ROUND_DOWN',
 	'ROUND_HALF_UP',
 ]);
-const responseQuantityRounding127 = z
-	.object({
-		rounding_method: responseRoundingMethod126,
-		decimal_places: z.number(),
-	})
-	.nullable();
-const responseInitial128 = z.object({
+const responseQuantityRounding127 = responseObject({
+	rounding_method: responseRoundingMethod126,
+	decimal_places: z.number(),
+}).nullable();
+const responseInitial128 = responseObject({
 	name: z.string(),
 	starting_at: z.string().nullish(),
 	netsuite_internal_item_id: z.string().nullish(),
@@ -1581,7 +1578,7 @@ const responseInitial128 = z.object({
 	pricing_group_key: z.array(z.string()).nullish(),
 	presentation_group_key: z.array(z.string()).nullish(),
 });
-const responseUpdatesItem129 = z.object({
+const responseUpdatesItem129 = responseObject({
 	name: z.string().nullish(),
 	starting_at: z.string().nullish(),
 	is_refundable: z.boolean().nullish(),
@@ -1600,7 +1597,7 @@ const responseUpdatesItem129 = z.object({
 	pricing_group_key: z.array(z.string()).nullish(),
 	presentation_group_key: z.array(z.string()).nullish(),
 });
-const responseData130 = z.object({
+const responseData130 = responseObject({
 	id: z.string().min(1),
 	type: responseType124,
 	archived_at: z.string().nullable().nullish(),
@@ -1608,11 +1605,11 @@ const responseData130 = z.object({
 	current: responseInitial128,
 	updates: z.array(responseUpdatesItem129),
 });
-const result53 = z.object({ data: responseData130 });
+const result53 = responseObject({ data: responseData130 });
 const inputListProductsV1Body131 = z.strictObject({
 	archive_filter: z.literal(['ARCHIVED', 'NOT_ARCHIVED', 'ALL']).optional(),
 });
-const responseListProductsV1Result132 = z.object({
+const responseListProductsV1Result132 = responseObject({
 	data: z.array(responseData130),
 	next_page: z.string().nullable(),
 });
@@ -1764,11 +1761,11 @@ const responseRateType141 = z.literal([
 	'CUSTOM',
 	'custom',
 ]);
-const responseCommitRate142 = z.object({
+const responseCommitRate142 = responseObject({
 	rate_type: responseRateType141,
 	price: z.number().nullish(),
 	tiers: responseTiers72.nullish(),
-	minimum_config: z.object({ minimum: z.number() }).nullish(),
+	minimum_config: responseObject({ minimum: z.number() }).nullish(),
 });
 const responseBillingFrequency143 = z.literal([
 	'MONTHLY',
@@ -1777,7 +1774,7 @@ const responseBillingFrequency143 = z.literal([
 	'ANNUAL',
 	'WEEKLY',
 ]);
-const responseDataItem144 = z.object({
+const responseDataItem144 = responseObject({
 	product_id: z.string(),
 	product_name: z.string(),
 	product_tags: z.array(z.string()),
@@ -1790,7 +1787,7 @@ const responseDataItem144 = z.object({
 	commit_rate: responseCommitRate142.nullish(),
 	billing_frequency: responseBillingFrequency143.nullish(),
 });
-const responseGetRateScheduleV1Result145 = z.object({
+const responseGetRateScheduleV1Result145 = responseObject({
 	next_page: z.string().nullable().nullish(),
 	data: z.array(responseDataItem144),
 });
@@ -1826,31 +1823,35 @@ const args59 = z.strictObject({
 		.optional(),
 	body: inputGetRatesV1Body147.optional(),
 });
-const responseCreditTypeConversionsItem148 = z.object({
+const responseCreditTypeConversionsItem148 = responseObject({
 	fiat_per_custom_credit: z.string(),
-	custom_credit_type: z.object({ name: z.string(), id: z.string().min(1) }),
+	custom_credit_type: responseObject({
+		name: z.string(),
+		id: z.string().min(1),
+	}),
 });
-const responseAliasesItem149 = z.object({
+const responseAliasesItem149 = responseObject({
 	name: z.string(),
 	starting_at: z.string().nullish(),
 	ending_before: z.string().nullish(),
 });
-const responseData150 = z.object({
+const responseData150 = responseObject({
 	id: z.string().min(1),
 	name: z.string(),
 	created_at: z.string(),
 	created_by: z.string(),
 	description: z.string().nullish(),
-	fiat_credit_type: z
-		.object({ name: z.string(), id: z.string().min(1) })
-		.nullish(),
+	fiat_credit_type: responseObject({
+		name: z.string(),
+		id: z.string().min(1),
+	}).nullish(),
 	credit_type_conversions: z
 		.array(responseCreditTypeConversionsItem148)
 		.nullish(),
 	aliases: z.array(responseAliasesItem149).nullish(),
 });
-const result60 = z.object({ data: responseData150 });
-const responseListRateCardsV1Result151 = z.object({
+const result60 = responseObject({ data: responseData150 });
+const responseListRateCardsV1Result151 = responseObject({
 	data: z.array(responseData150),
 	next_page: z.string().nullable(),
 });
@@ -1948,7 +1949,7 @@ const inputAddRateV1Body159 = z.strictObject({
 	custom_rate: z.record(z.string(), z.json()).optional(),
 	commit_rate: inputCommitRate158.optional(),
 });
-const responseData160 = z.object({
+const responseData160 = responseObject({
 	rate_type: responseRateType71,
 	price: z.number().nullish(),
 	custom_rate: z.record(z.string(), z.json()).nullish(),
@@ -1956,7 +1957,10 @@ const responseData160 = z.object({
 	is_prorated: z.boolean().nullish(),
 	tiers: responseTiers72.nullish(),
 	pricing_group_values: z.record(z.string(), z.string()).nullish(),
-	credit_type: z.object({ name: z.string(), id: z.string().min(1) }).nullish(),
+	credit_type: responseObject({
+		name: z.string(),
+		id: z.string().min(1),
+	}).nullish(),
 	commit_rate: responseCommitRate142.nullish(),
 });
 const args65 = z.strictObject({
@@ -1967,7 +1971,7 @@ const args65 = z.strictObject({
 		.optional(),
 	body: inputAddRateV1Body159.optional(),
 });
-const result65 = z.object({ data: responseData160 });
+const result65 = responseObject({ data: responseData160 });
 const inputRatesItem161 = z.strictObject({
 	product_id: z.uuid(),
 	pricing_group_values: z.record(z.string(), z.string()).optional(),
@@ -2031,18 +2035,21 @@ const inputGetContractV1Body166 = z.strictObject({
 	include_ledgers: z.boolean().optional(),
 	include_balance: z.boolean().optional(),
 });
-const responseScheduleItemsItem167 = z.object({
+const responseScheduleItemsItem167 = responseObject({
 	id: z.string().min(1),
 	amount: z.number(),
 	starting_at: z.string(),
 	ending_before: z.string(),
 });
-const responseAccessSchedule168 = z.object({
+const responseAccessSchedule168 = responseObject({
 	access_type: z.literal(['SPEND', 'QUANTITY']).nullish(),
-	credit_type: z.object({ name: z.string(), id: z.string().min(1) }).nullish(),
+	credit_type: responseObject({
+		name: z.string(),
+		id: z.string().min(1),
+	}).nullish(),
 	schedule_items: z.array(responseScheduleItemsItem167),
 });
-const responseScheduleItemsItem169 = z.object({
+const responseScheduleItemsItem169 = responseObject({
 	id: z.string().min(1),
 	invoice_id: z.string().nullable().nullish(),
 	amount: z.number(),
@@ -2050,49 +2057,44 @@ const responseScheduleItemsItem169 = z.object({
 	quantity: z.number(),
 	timestamp: z.string(),
 });
-const responseInvoiceSchedule170 = z
-	.object({
-		quantity_to_fiat_conversion_rate: z.number().nullish(),
-		credit_type: z
-			.object({ name: z.string(), id: z.string().min(1) })
-			.nullish(),
-		schedule_items: z.array(responseScheduleItemsItem169).nullish(),
-		do_not_invoice: z.boolean().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
+const responseInvoiceSchedule170 = responseObject({
+	quantity_to_fiat_conversion_rate: z.number().nullish(),
+	credit_type: responseObject({
+		name: z.string(),
+		id: z.string().min(1),
+	}).nullish(),
+	schedule_items: z.array(responseScheduleItemsItem169).nullish(),
+	do_not_invoice: z.boolean().nullish(),
+});
 const responseAccessPolicy171 = z.literal([
 	'BILLING_PERIOD_PAID',
 	'INITIAL_BILLING_PERIOD_PAID_ONLY',
 ]);
-const responseSubscriptionConfig172 = z
-	.object({
-		subscription_id: z.string().nullish(),
-		allocation: z.literal(['INDIVIDUAL', 'POOLED']).nullish(),
-		apply_seat_increase_config: z
-			.object({ is_prorated: z.boolean() })
-			.nullish(),
-		access_policy: responseAccessPolicy171.nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseExcludeItem173 = z
-	.object({ product_tags: z.array(z.string()).nullish() })
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseSpecifiersItem174 = z
-	.object({
-		product_id: z.string().nullish(),
-		product_tags: z.array(z.string()).nullish(),
-		pricing_group_values: z.record(z.string(), z.string()).nullish(),
-		presentation_group_values: z.record(z.string(), z.string()).nullish(),
-		exclude: z.array(responseExcludeItem173).nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseLedgerItem175 = z.object({
+const responseSubscriptionConfig172 = responseObject({
+	subscription_id: z.string().nullish(),
+	allocation: z.literal(['INDIVIDUAL', 'POOLED']).nullish(),
+	apply_seat_increase_config: responseObject({
+		is_prorated: z.boolean(),
+	}).nullish(),
+	access_policy: responseAccessPolicy171.nullish(),
+});
+const responseExcludeItem173 = responseObject({
+	product_tags: z.array(z.string()).nullish(),
+});
+const responseSpecifiersItem174 = responseObject({
+	product_id: z.string().nullish(),
+	product_tags: z.array(z.string()).nullish(),
+	pricing_group_values: z.record(z.string(), z.string()).nullish(),
+	presentation_group_values: z.record(z.string(), z.string()).nullish(),
+	exclude: z.array(responseExcludeItem173).nullish(),
+});
+const responseLedgerItem175 = responseObject({
 	type: z.literal(['PREPAID_COMMIT_SEGMENT_START']),
 	timestamp: z.string(),
 	amount: z.number(),
 	segment_id: z.string(),
 });
-const responseLedgerItem176 = z.object({
+const responseLedgerItem176 = responseObject({
 	type: z.literal(['PREPAID_COMMIT_AUTOMATED_INVOICE_DEDUCTION']),
 	timestamp: z.string(),
 	amount: z.number(),
@@ -2100,20 +2102,20 @@ const responseLedgerItem176 = z.object({
 	invoice_id: z.string(),
 	contract_id: z.string().nullish(),
 });
-const responseLedgerItem177 = z.object({
+const responseLedgerItem177 = responseObject({
 	type: z.literal(['PREPAID_COMMIT_ROLLOVER']),
 	timestamp: z.string(),
 	amount: z.number(),
 	segment_id: z.string(),
 	new_contract_id: z.string(),
 });
-const responseLedgerItem178 = z.object({
+const responseLedgerItem178 = responseObject({
 	type: z.literal(['PREPAID_COMMIT_EXPIRATION']),
 	timestamp: z.string(),
 	amount: z.number(),
 	segment_id: z.string(),
 });
-const responseLedgerItem179 = z.object({
+const responseLedgerItem179 = responseObject({
 	type: z.literal(['PREPAID_COMMIT_CANCELED']),
 	timestamp: z.string(),
 	amount: z.number(),
@@ -2121,7 +2123,7 @@ const responseLedgerItem179 = z.object({
 	invoice_id: z.string(),
 	contract_id: z.string().nullish(),
 });
-const responseLedgerItem180 = z.object({
+const responseLedgerItem180 = responseObject({
 	type: z.literal(['PREPAID_COMMIT_CREDITED']),
 	timestamp: z.string(),
 	amount: z.number(),
@@ -2129,18 +2131,18 @@ const responseLedgerItem180 = z.object({
 	invoice_id: z.string(),
 	contract_id: z.string().nullish(),
 });
-const responseLedgerItem181 = z.object({
+const responseLedgerItem181 = responseObject({
 	type: z.literal(['PREPAID_COMMIT_SEAT_BASED_ADJUSTMENT']),
 	timestamp: z.string(),
 	amount: z.number(),
 	segment_id: z.string(),
 });
-const responseLedgerItem182 = z.object({
+const responseLedgerItem182 = responseObject({
 	type: z.literal(['POSTPAID_COMMIT_INITIAL_BALANCE']),
 	timestamp: z.string(),
 	amount: z.number(),
 });
-const responseLedgerItem183 = z.object({
+const responseLedgerItem183 = responseObject({
 	type: z.literal(['POSTPAID_COMMIT_AUTOMATED_INVOICE_DEDUCTION']),
 	timestamp: z.string(),
 	amount: z.number(),
@@ -2148,33 +2150,33 @@ const responseLedgerItem183 = z.object({
 	invoice_id: z.string(),
 	contract_id: z.string().nullish(),
 });
-const responseLedgerItem184 = z.object({
+const responseLedgerItem184 = responseObject({
 	type: z.literal(['POSTPAID_COMMIT_ROLLOVER']),
 	timestamp: z.string(),
 	amount: z.number(),
 	segment_id: z.string(),
 	new_contract_id: z.string(),
 });
-const responseLedgerItem185 = z.object({
+const responseLedgerItem185 = responseObject({
 	type: z.literal(['POSTPAID_COMMIT_TRUEUP']),
 	timestamp: z.string(),
 	amount: z.number(),
 	invoice_id: z.string(),
 	contract_id: z.string().nullish(),
 });
-const responseLedgerItem186 = z.object({
+const responseLedgerItem186 = responseObject({
 	type: z.literal(['PREPAID_COMMIT_MANUAL']),
 	timestamp: z.string(),
 	amount: z.number(),
 	reason: z.string(),
 });
-const responseLedgerItem187 = z.object({
+const responseLedgerItem187 = responseObject({
 	type: z.literal(['POSTPAID_COMMIT_MANUAL']),
 	timestamp: z.string(),
 	amount: z.number(),
 	reason: z.string(),
 });
-const responseLedgerItem188 = z.object({
+const responseLedgerItem188 = responseObject({
 	type: z.literal(['POSTPAID_COMMIT_EXPIRATION']),
 	timestamp: z.string(),
 	amount: z.number(),
@@ -2195,32 +2197,33 @@ const responseLedgerItem189 = z.union([
 	responseLedgerItem187,
 	responseLedgerItem188,
 ]);
-const responseChildAccess190 = z.object({
+const responseChildAccess190 = responseObject({
 	type: z.literal(['CONTRACT_IDS', 'contract_ids']),
 	contract_ids: z.array(z.string()),
 });
 const responseChildAccess191 = z.union([
-	z.object({ type: z.literal(['ALL', 'all']) }),
-	z.object({ type: z.literal(['NONE', 'none']) }),
+	responseObject({ type: z.literal(['ALL', 'all']) }),
+	responseObject({ type: z.literal(['NONE', 'none']) }),
 	responseChildAccess190,
 ]);
-const responseCommitsItem192 = z.object({
+const responseCommitsItem192 = responseObject({
 	id: z.string().min(1),
-	contract: z.object({ id: z.string().min(1) }).nullish(),
+	contract: responseObject({ id: z.string().min(1) }).nullish(),
 	type: z.literal(['PREPAID', 'POSTPAID']),
 	rate_type: z.literal(['COMMIT_RATE', 'LIST_RATE']).nullish(),
 	name: z.string().nullish(),
 	priority: z.number().nullish(),
 	cost_basis: z.number().nullish(),
-	product: z.object({ id: z.string().min(1), name: z.string() }),
+	product: responseObject({ id: z.string().min(1), name: z.string() }),
 	access_schedule: responseAccessSchedule168.nullish(),
 	invoice_schedule: responseInvoiceSchedule170.nullish(),
-	invoice_contract: z.object({ id: z.string().min(1) }).nullish(),
+	invoice_contract: responseObject({ id: z.string().min(1) }).nullish(),
 	recurring_commit_id: z.string().nullish(),
 	subscription_config: responseSubscriptionConfig172.nullish(),
-	rolled_over_from: z
-		.object({ commit_id: z.string(), contract_id: z.string() })
-		.nullish(),
+	rolled_over_from: responseObject({
+		commit_id: z.string(),
+		contract_id: z.string(),
+	}).nullish(),
 	description: z.string().nullish(),
 	rollover_fraction: z.number().nullish(),
 	applicable_product_ids: z.array(z.string()).nullish(),
@@ -2234,22 +2237,22 @@ const responseCommitsItem192 = z.object({
 	balance: z.number().nullish(),
 	uniqueness_key: z.string().nullish(),
 	archived_at: z.string().nullish(),
-	hierarchy_configuration: z
-		.object({ child_access: responseChildAccess191 })
-		.nullish(),
-	spend_tracker_attributes: z
-		.object({ counts_as_discounted: z.boolean() })
-		.nullish(),
+	hierarchy_configuration: responseObject({
+		child_access: responseChildAccess191,
+	}).nullish(),
+	spend_tracker_attributes: responseObject({
+		counts_as_discounted: z.boolean(),
+	}).nullish(),
 	created_at: z.string(),
 	created_by: z.string().nullish(),
 });
-const responseLedgerItem193 = z.object({
+const responseLedgerItem193 = responseObject({
 	type: z.literal(['CREDIT_SEGMENT_START']),
 	timestamp: z.string(),
 	amount: z.number(),
 	segment_id: z.string(),
 });
-const responseLedgerItem194 = z.object({
+const responseLedgerItem194 = responseObject({
 	type: z.literal(['CREDIT_AUTOMATED_INVOICE_DEDUCTION']),
 	timestamp: z.string(),
 	amount: z.number(),
@@ -2257,13 +2260,13 @@ const responseLedgerItem194 = z.object({
 	invoice_id: z.string(),
 	contract_id: z.string().nullish(),
 });
-const responseLedgerItem195 = z.object({
+const responseLedgerItem195 = responseObject({
 	type: z.literal(['CREDIT_EXPIRATION']),
 	timestamp: z.string(),
 	amount: z.number(),
 	segment_id: z.string(),
 });
-const responseLedgerItem196 = z.object({
+const responseLedgerItem196 = responseObject({
 	type: z.literal(['CREDIT_CANCELED']),
 	timestamp: z.string(),
 	amount: z.number(),
@@ -2271,7 +2274,7 @@ const responseLedgerItem196 = z.object({
 	invoice_id: z.string(),
 	contract_id: z.string().nullish(),
 });
-const responseLedgerItem197 = z.object({
+const responseLedgerItem197 = responseObject({
 	type: z.literal(['CREDIT_CREDITED']),
 	timestamp: z.string(),
 	amount: z.number(),
@@ -2279,19 +2282,19 @@ const responseLedgerItem197 = z.object({
 	invoice_id: z.string(),
 	contract_id: z.string().nullish(),
 });
-const responseLedgerItem198 = z.object({
+const responseLedgerItem198 = responseObject({
 	type: z.literal(['CREDIT_MANUAL']),
 	timestamp: z.string(),
 	amount: z.number(),
 	reason: z.string(),
 });
-const responseLedgerItem199 = z.object({
+const responseLedgerItem199 = responseObject({
 	type: z.literal(['CREDIT_SEAT_BASED_ADJUSTMENT']),
 	timestamp: z.string(),
 	amount: z.number(),
 	segment_id: z.string(),
 });
-const responseLedgerItem200 = z.object({
+const responseLedgerItem200 = responseObject({
 	type: z.literal(['CREDIT_ROLLOVER']),
 	timestamp: z.string(),
 	amount: z.number(),
@@ -2308,13 +2311,13 @@ const responseLedgerItem201 = z.union([
 	responseLedgerItem199,
 	responseLedgerItem200,
 ]);
-const responseCreditsItem202 = z.object({
+const responseCreditsItem202 = responseObject({
 	id: z.string().min(1),
-	contract: z.object({ id: z.string().min(1) }).nullish(),
+	contract: responseObject({ id: z.string().min(1) }).nullish(),
 	type: z.literal(['CREDIT']),
 	name: z.string().nullish(),
 	priority: z.number().nullish(),
-	product: z.object({ id: z.string().min(1), name: z.string() }),
+	product: responseObject({ id: z.string().min(1), name: z.string() }),
 	access_schedule: responseAccessSchedule168.nullish(),
 	description: z.string().nullish(),
 	recurring_credit_id: z.string().nullish(),
@@ -2329,22 +2332,23 @@ const responseCreditsItem202 = z.object({
 	balance: z.number().nullish(),
 	rate_type: z.literal(['COMMIT_RATE', 'LIST_RATE']).nullish(),
 	uniqueness_key: z.string().nullish(),
-	hierarchy_configuration: z
-		.object({ child_access: responseChildAccess191 })
-		.nullish(),
-	rolled_over_from: z
-		.object({ credit_id: z.string(), contract_id: z.string() })
-		.nullish(),
+	hierarchy_configuration: responseObject({
+		child_access: responseChildAccess191,
+	}).nullish(),
+	rolled_over_from: responseObject({
+		credit_id: z.string(),
+		contract_id: z.string(),
+	}).nullish(),
 	created_at: z.string().nullish(),
 	created_by: z.string().nullish(),
 });
-const responseAccessAmount203 = z.object({
+const responseAccessAmount203 = responseObject({
 	access_type: z.literal(['SPEND', 'QUANTITY']).nullish(),
 	unit_price: z.number(),
 	quantity: z.number().nullish(),
 	credit_type_id: z.string(),
 });
-const responseCommitDuration204 = z.object({
+const responseCommitDuration204 = responseObject({
 	value: z.number(),
 	unit: z.literal(['periods', 'PERIODS']).nullish(),
 });
@@ -2372,13 +2376,13 @@ const responseProration206 = z.literal([
 	'FIRST_AND_LAST',
 	'first_and_last',
 ]);
-const responseSubscriptionConfig207 = z.object({
+const responseSubscriptionConfig207 = responseObject({
 	allocation: z.literal(['INDIVIDUAL', 'POOLED']),
-	apply_seat_increase_config: z.object({ is_prorated: z.boolean() }),
+	apply_seat_increase_config: responseObject({ is_prorated: z.boolean() }),
 	subscription_id: z.string(),
 	access_policy: responseAccessPolicy171.nullish(),
 });
-const responseInvoiceAmount208 = z.object({
+const responseInvoiceAmount208 = responseObject({
 	unit_price: z.number(),
 	quantity: z.number(),
 	credit_type_id: z.string(),
@@ -2391,22 +2395,19 @@ const responseRoundingMethod209 = z.literal([
 	'floor',
 	'ceiling',
 ]);
-const responseAccess210 = z.object({
+const responseAccess210 = responseObject({
 	rounding_method: responseRoundingMethod209,
 	decimal_places: z.number(),
 });
-const responseProrationRounding211 = z
-	.object({
-		access: responseAccess210.nullish(),
-		invoice: responseAccess210.nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0)
-	.nullable();
-const responseRecurringCommitsItem212 = z.object({
+const responseProrationRounding211 = responseObject({
+	access: responseAccess210.nullish(),
+	invoice: responseAccess210.nullish(),
+}).nullable();
+const responseRecurringCommitsItem212 = responseObject({
 	id: z.string().min(1),
-	contract: z.object({ id: z.string().min(1) }).nullish(),
+	contract: responseObject({ id: z.string().min(1) }).nullish(),
 	name: z.string().nullish(),
-	product: z.object({ id: z.string().min(1), name: z.string() }),
+	product: responseObject({ id: z.string().min(1), name: z.string() }),
 	access_amount: responseAccessAmount203,
 	description: z.string().nullish(),
 	rollover_fraction: z.number().nullish(),
@@ -2428,21 +2429,20 @@ const responseRecurringCommitsItem212 = z.object({
 	anchor_date: z.string(),
 	proration: responseProration206.nullish(),
 	subscription_config: responseSubscriptionConfig207.nullish(),
-	hierarchy_configuration: z
-		.object({ child_access: responseChildAccess191 })
-		.nullish(),
+	hierarchy_configuration: responseObject({
+		child_access: responseChildAccess191,
+	}).nullish(),
 	invoice_amount: responseInvoiceAmount208.nullish(),
 	proration_rounding: responseProrationRounding211.nullish(),
 });
-const responseProrationRounding213 = z
-	.object({ access: responseAccess210.nullish() })
-	.refine((value: object) => Object.keys(value).length > 0)
-	.nullable();
-const responseRecurringCreditsItem214 = z.object({
+const responseProrationRounding213 = responseObject({
+	access: responseAccess210.nullish(),
+}).nullable();
+const responseRecurringCreditsItem214 = responseObject({
 	id: z.string().min(1),
-	contract: z.object({ id: z.string().min(1) }).nullish(),
+	contract: responseObject({ id: z.string().min(1) }).nullish(),
 	name: z.string().nullish(),
-	product: z.object({ id: z.string().min(1), name: z.string() }),
+	product: responseObject({ id: z.string().min(1), name: z.string() }),
 	access_amount: responseAccessAmount203,
 	description: z.string().nullish(),
 	rollover_fraction: z.number().nullish(),
@@ -2464,43 +2464,47 @@ const responseRecurringCreditsItem214 = z.object({
 	anchor_date: z.string(),
 	proration: responseProration206.nullish(),
 	subscription_config: responseSubscriptionConfig207.nullish(),
-	hierarchy_configuration: z
-		.object({ child_access: responseChildAccess191 })
-		.nullish(),
+	hierarchy_configuration: responseObject({
+		child_access: responseChildAccess191,
+	}).nullish(),
 	proration_rounding: responseProrationRounding213.nullish(),
 });
-const responseOverrideSpecifiersItem215 = z
-	.object({
-		product_id: z.string().nullish(),
-		product_tags: z.array(z.string()).nullish(),
-		pricing_group_values: z.record(z.string(), z.string()).nullish(),
-		presentation_group_values: z
-			.record(z.string(), z.string().nullable())
-			.nullish(),
-		commit_ids: z.array(z.string()).nullish(),
-		recurring_commit_ids: z.array(z.string()).nullish(),
-		any_commit_or_credit_ids: z.array(z.string()).nullish(),
-		billing_frequency: inputBillingFrequency156.nullish(),
-		exclude: z.array(responseExcludeItem173).nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseOverwriteRate216 = z.object({
+const responseOverrideSpecifiersItem215 = responseObject({
+	product_id: z.string().nullish(),
+	product_tags: z.array(z.string()).nullish(),
+	pricing_group_values: z.record(z.string(), z.string()).nullish(),
+	presentation_group_values: z
+		.record(z.string(), z.string().nullable())
+		.nullish(),
+	commit_ids: z.array(z.string()).nullish(),
+	recurring_commit_ids: z.array(z.string()).nullish(),
+	any_commit_or_credit_ids: z.array(z.string()).nullish(),
+	billing_frequency: inputBillingFrequency156.nullish(),
+	exclude: z.array(responseExcludeItem173).nullish(),
+});
+const responseOverwriteRate216 = responseObject({
 	rate_type: responseRateType141,
 	price: z.number().nullish(),
 	quantity: z.number().nullish(),
 	is_prorated: z.boolean().nullish(),
 	tiers: responseTiers72.nullish(),
-	minimum_config: z.object({ minimum: z.number() }).nullish(),
+	minimum_config: responseObject({ minimum: z.number() }).nullish(),
 	custom_rate: z.record(z.string(), z.json()).nullish(),
-	credit_type: z.object({ name: z.string(), id: z.string().min(1) }).nullish(),
+	credit_type: responseObject({
+		name: z.string(),
+		id: z.string().min(1),
+	}).nullish(),
 });
 const responseOverrideTiers217 = z.array(
-	z.object({ size: z.number().nullish(), multiplier: z.number() }),
+	responseObject({ size: z.number().nullish(), multiplier: z.number() }),
 );
-const responseOverridesItem218 = z.object({
+const responseOverridesItem218 = responseObject({
 	id: z.string().min(1),
 	created_at: z.string(),
-	product: z.object({ id: z.string().min(1), name: z.string() }).nullish(),
+	product: responseObject({
+		id: z.string().min(1),
+		name: z.string(),
+	}).nullish(),
 	applicable_product_tags: z.array(z.string()).nullish(),
 	override_specifiers: z.array(responseOverrideSpecifiersItem215).nullish(),
 	starting_at: z.string(),
@@ -2519,16 +2523,19 @@ const responseOverridesItem218 = z.object({
 	is_prorated: z.boolean().nullish(),
 	tiers: responseTiers72.nullish(),
 	value: z.record(z.string(), z.json()).nullish(),
-	credit_type: z.object({ name: z.string(), id: z.string().min(1) }).nullish(),
+	credit_type: responseObject({
+		name: z.string(),
+		id: z.string().min(1),
+	}).nullish(),
 });
-const responseDiscountsItem219 = z.object({
+const responseDiscountsItem219 = responseObject({
 	id: z.string().min(1),
-	product: z.object({ id: z.string().min(1), name: z.string() }),
+	product: responseObject({ id: z.string().min(1), name: z.string() }),
 	schedule: responseInvoiceSchedule170,
 	name: z.string().nullish(),
 	netsuite_sales_order_id: z.string().nullish(),
 });
-const responseProfessionalServicesItem220 = z.object({
+const responseProfessionalServicesItem220 = responseObject({
 	id: z.string().min(1),
 	description: z.string().nullish(),
 	product_id: z.string(),
@@ -2537,20 +2544,20 @@ const responseProfessionalServicesItem220 = z.object({
 	quantity: z.number(),
 	max_amount: z.number(),
 });
-const responseScheduledChargesItem221 = z.object({
+const responseScheduledChargesItem221 = responseObject({
 	id: z.string().min(1),
-	product: z.object({ id: z.string().min(1), name: z.string() }),
+	product: responseObject({ id: z.string().min(1), name: z.string() }),
 	schedule: responseInvoiceSchedule170,
 	name: z.string().nullish(),
 	netsuite_sales_order_id: z.string().nullish(),
 	archived_at: z.string().nullish(),
 });
-const responseTransitionsItem222 = z.object({
+const responseTransitionsItem222 = responseObject({
 	type: z.literal(['RENEWAL']),
 	from_contract_id: z.string(),
 	to_contract_id: z.string(),
 });
-const responseResellerRoyaltiesItem223 = z.object({
+const responseResellerRoyaltiesItem223 = responseObject({
 	reseller_type: z.literal([
 		'AWS',
 		'AWS_PRO_SERVICE',
@@ -2570,24 +2577,22 @@ const responseResellerRoyaltiesItem223 = z.object({
 	gcp_account_id: z.string().nullish(),
 	gcp_offer_id: z.string().nullish(),
 });
-const responseInitial224 = z.object({
+const responseInitial224 = responseObject({
 	group_key: z.string(),
 	group_values: z.array(z.string()),
 	starting_at: z.string().nullish(),
 });
-const responseCurrent225 = z
-	.object({
-		group_key: z.string(),
-		group_values: z.array(z.string()),
-		starting_at: z.string().nullish(),
-	})
-	.nullable();
-const responseUpdatesItem226 = z.object({
+const responseCurrent225 = responseObject({
+	group_key: z.string(),
+	group_values: z.array(z.string()),
+	starting_at: z.string().nullish(),
+}).nullable();
+const responseUpdatesItem226 = responseObject({
 	group_key: z.string(),
 	group_values: z.array(z.string()),
 	starting_at: z.string(),
 });
-const responseUsageFilter227 = z.object({
+const responseUsageFilter227 = responseObject({
 	initial: responseInitial224,
 	current: responseCurrent225,
 	updates: z.array(responseUpdatesItem226),
@@ -2604,48 +2609,49 @@ const responseFrequency228 = z.literal([
 	'WEEKLY',
 	'weekly',
 ]);
-const responseUsageStatementSchedule229 = z.object({
+const responseUsageStatementSchedule229 = responseObject({
 	frequency: responseFrequency228,
 	billing_anchor_date: z.string(),
 });
-const responseCommit230 = z.object({
+const responseCommit230 = responseObject({
 	product_id: z.string(),
 	name: z.string().nullish(),
 	description: z.string().nullish(),
 	priority: z.number().nullish(),
 });
-const responseStripeConfig231 = z.object({
+const responseStripeConfig231 = responseObject({
 	payment_type: z.literal(['INVOICE', 'PAYMENT_INTENT']),
 	invoice_metadata: z.record(z.string(), z.string()).nullish(),
 });
-const responsePrecalculatedTaxConfig232 = z.object({
+const responsePrecalculatedTaxConfig232 = responseObject({
 	tax_amount: z.number(),
 	tax_name: z.string().nullish(),
 });
-const responsePaymentGateConfig233 = z.object({
+const responsePaymentGateConfig233 = responseObject({
 	payment_gate_type: z.literal(['NONE', 'STRIPE', 'EXTERNAL']),
 	tax_type: z.literal(['NONE', 'STRIPE', 'ANROK', 'PRECALCULATED']).nullish(),
 	stripe_config: responseStripeConfig231.nullish(),
 	precalculated_tax_config: responsePrecalculatedTaxConfig232.nullish(),
 });
-const responseDiscountConfiguration234 = z.object({
+const responseDiscountConfiguration234 = responseObject({
 	payment_fraction: z.number(),
-	cap: z
-		.object({ spend_tracker_alias: z.string(), amount: z.number() })
-		.nullish(),
+	cap: responseObject({
+		spend_tracker_alias: z.string(),
+		amount: z.number(),
+	}).nullish(),
 });
-const responseSpendThresholdConfiguration235 = z.object({
+const responseSpendThresholdConfiguration235 = responseObject({
 	is_enabled: z.boolean(),
 	threshold_amount: z.number(),
 	commit: responseCommit230,
 	payment_gate_config: responsePaymentGateConfig233,
 	discount_configuration: responseDiscountConfiguration234.nullish(),
 });
-const responseDuration236 = z.object({
+const responseDuration236 = responseObject({
 	value: z.int(),
 	unit: z.literal(['DAYS', 'WEEKS', 'MONTHS', 'YEARS']),
 });
-const responseCommit237 = z.object({
+const responseCommit237 = responseObject({
 	product_id: z.string(),
 	name: z.string().nullish(),
 	description: z.string().nullish(),
@@ -2659,15 +2665,15 @@ const responseCommit237 = z.object({
 	applicable_product_tags: z.array(z.string()).nullish(),
 	specifiers: z.array(responseSpecifiersItem174).nullish(),
 });
-const responseCustomFieldFiltersItem238 = z.object({
+const responseCustomFieldFiltersItem238 = responseObject({
 	entity: z.literal(['Commit', 'ContractCredit', 'ContractCreditOrCommit']),
 	key: z.string(),
 	value: z.string(),
 });
-const responseExcludeItem239 = z.object({
+const responseExcludeItem239 = responseObject({
 	custom_field_filters: z.array(responseCustomFieldFiltersItem238),
 });
-const responsePrepaidBalanceThresholdConfiguration240 = z.object({
+const responsePrepaidBalanceThresholdConfiguration240 = responseObject({
 	is_enabled: z.boolean(),
 	threshold_amount: z.number(),
 	recharge_to_amount: z.number(),
@@ -2676,22 +2682,22 @@ const responsePrepaidBalanceThresholdConfiguration240 = z.object({
 	payment_gate_config: responsePaymentGateConfig233,
 	discount_configuration: responseDiscountConfiguration234.nullish(),
 	threshold_balance_specifiers: z
-		.array(z.object({ exclude: z.array(responseExcludeItem239) }))
+		.array(responseObject({ exclude: z.array(responseExcludeItem239) }))
 		.nullish(),
 });
-const responseApplicableSpendSpecifiersItem241 = z.object({
+const responseApplicableSpendSpecifiersItem241 = responseObject({
 	spend_type: z.literal(['COMMIT_PURCHASE']),
 	sources: z.array(z.literal(['THRESHOLD_RECHARGE', 'MANUAL'])),
 	discounted: z
 		.literal(['ANY', 'DISCOUNTED_ONLY', 'UNDISCOUNTED_ONLY'])
 		.nullish(),
 });
-const responseAccumulatedSpend242 = z.object({
+const responseAccumulatedSpend242 = responseObject({
 	amount: z.number(),
 	period_starting_at: z.string(),
 	period_ending_before: z.string(),
 });
-const responseSpendTrackersItem243 = z.object({
+const responseSpendTrackersItem243 = responseObject({
 	alias: z.string(),
 	credit_type_id: z.string(),
 	reset_frequency: z.literal(['BILLING_PERIOD']),
@@ -2701,19 +2707,17 @@ const responseSpendTrackersItem243 = z.object({
 	accumulated_spend: responseAccumulatedSpend242.nullish(),
 });
 const responseChildren244 = z.array(
-	z.object({ contract_id: z.string(), customer_id: z.string() }),
+	responseObject({ contract_id: z.string(), customer_id: z.string() }),
 );
-const responseParentBehavior245 = z
-	.object({
-		invoice_consolidation_type: z.literal(['CONCATENATE', 'NONE']).nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseHierarchyConfiguration246 = z.object({
+const responseParentBehavior245 = responseObject({
+	invoice_consolidation_type: z.literal(['CONCATENATE', 'NONE']).nullish(),
+});
+const responseHierarchyConfiguration246 = responseObject({
 	children: responseChildren244,
 	parent_behavior: responseParentBehavior245.nullish(),
 });
-const responseHierarchyConfiguration247 = z.object({
-	parent: z.object({ contract_id: z.string(), customer_id: z.string() }),
+const responseHierarchyConfiguration247 = responseObject({
+	parent: responseObject({ contract_id: z.string(), customer_id: z.string() }),
 	payer: z.literal(['SELF', 'PARENT']).nullish(),
 	usage_statement_behavior: z.literal(['CONSOLIDATE', 'SEPARATE']).nullish(),
 });
@@ -2721,7 +2725,7 @@ const responseHierarchyConfiguration248 = z.union([
 	responseHierarchyConfiguration246,
 	responseHierarchyConfiguration247,
 ]);
-const responseInitial249 = z.object({
+const responseInitial249 = responseObject({
 	name: z.string().nullish(),
 	salesforce_opportunity_id: z.string().nullish(),
 	rate_card_id: z.string().nullish(),
@@ -2752,35 +2756,34 @@ const responseInitial249 = z.object({
 	spend_trackers: z.array(responseSpendTrackersItem243).nullish(),
 	hierarchy_configuration: responseHierarchyConfiguration248.nullish(),
 });
-const responseExcludeItem250 = z
-	.object({ product_tags: z.array(z.json()).nullish() })
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseSpecifiersItem251 = z
-	.object({
-		product_id: z.string().nullish(),
-		product_tags: z.array(z.string()).nullish(),
-		pricing_group_values: z.record(z.string(), z.string()).nullish(),
-		presentation_group_values: z.record(z.string(), z.string()).nullish(),
-		exclude: z.array(responseExcludeItem250).nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseCommitsItem252 = z.object({
+const responseExcludeItem250 = responseObject({
+	product_tags: z.array(z.json()).nullish(),
+});
+const responseSpecifiersItem251 = responseObject({
+	product_id: z.string().nullish(),
+	product_tags: z.array(z.string()).nullish(),
+	pricing_group_values: z.record(z.string(), z.string()).nullish(),
+	presentation_group_values: z.record(z.string(), z.string()).nullish(),
+	exclude: z.array(responseExcludeItem250).nullish(),
+});
+const responseCommitsItem252 = responseObject({
 	id: z.string().min(1),
-	contract: z.object({ id: z.string().min(1) }).nullish(),
+	contract: responseObject({ id: z.string().min(1) }).nullish(),
 	type: z.literal(['PREPAID', 'POSTPAID']),
 	rate_type: z.literal(['COMMIT_RATE', 'LIST_RATE']).nullish(),
 	name: z.string().nullish(),
 	priority: z.number().nullish(),
 	cost_basis: z.number().nullish(),
-	product: z.object({ id: z.string().min(1), name: z.string() }),
+	product: responseObject({ id: z.string().min(1), name: z.string() }),
 	access_schedule: responseAccessSchedule168.nullish(),
 	invoice_schedule: responseInvoiceSchedule170.nullish(),
-	invoice_contract: z.object({ id: z.string().min(1) }).nullish(),
+	invoice_contract: responseObject({ id: z.string().min(1) }).nullish(),
 	recurring_commit_id: z.string().nullish(),
 	subscription_config: responseSubscriptionConfig172.nullish(),
-	rolled_over_from: z
-		.object({ commit_id: z.string(), contract_id: z.string() })
-		.nullish(),
+	rolled_over_from: responseObject({
+		commit_id: z.string(),
+		contract_id: z.string(),
+	}).nullish(),
 	description: z.string().nullish(),
 	rollover_fraction: z.number().nullish(),
 	applicable_product_ids: z.array(z.string()).nullish(),
@@ -2794,22 +2797,22 @@ const responseCommitsItem252 = z.object({
 	balance: z.number().nullish(),
 	uniqueness_key: z.string().nullish(),
 	archived_at: z.string().nullish(),
-	hierarchy_configuration: z
-		.object({ child_access: responseChildAccess191 })
-		.nullish(),
-	spend_tracker_attributes: z
-		.object({ counts_as_discounted: z.boolean() })
-		.nullish(),
+	hierarchy_configuration: responseObject({
+		child_access: responseChildAccess191,
+	}).nullish(),
+	spend_tracker_attributes: responseObject({
+		counts_as_discounted: z.boolean(),
+	}).nullish(),
 	created_at: z.string(),
 	created_by: z.string().nullish(),
 });
-const responseCreditsItem253 = z.object({
+const responseCreditsItem253 = responseObject({
 	id: z.string().min(1),
-	contract: z.object({ id: z.string().min(1) }).nullish(),
+	contract: responseObject({ id: z.string().min(1) }).nullish(),
 	type: z.literal(['CREDIT']),
 	name: z.string().nullish(),
 	priority: z.number().nullish(),
-	product: z.object({ id: z.string().min(1), name: z.string() }),
+	product: responseObject({ id: z.string().min(1), name: z.string() }),
 	access_schedule: responseAccessSchedule168.nullish(),
 	description: z.string().nullish(),
 	recurring_credit_id: z.string().nullish(),
@@ -2824,34 +2827,36 @@ const responseCreditsItem253 = z.object({
 	balance: z.number().nullish(),
 	rate_type: z.literal(['COMMIT_RATE', 'LIST_RATE']).nullish(),
 	uniqueness_key: z.string().nullish(),
-	hierarchy_configuration: z
-		.object({ child_access: responseChildAccess191 })
-		.nullish(),
-	rolled_over_from: z
-		.object({ credit_id: z.string(), contract_id: z.string() })
-		.nullish(),
+	hierarchy_configuration: responseObject({
+		child_access: responseChildAccess191,
+	}).nullish(),
+	rolled_over_from: responseObject({
+		credit_id: z.string(),
+		contract_id: z.string(),
+	}).nullish(),
 	created_at: z.string().nullish(),
 	created_by: z.string().nullish(),
 });
-const responseOverrideSpecifiersItem254 = z
-	.object({
-		product_id: z.string().nullish(),
-		product_tags: z.array(z.string()).nullish(),
-		pricing_group_values: z.record(z.string(), z.string()).nullish(),
-		presentation_group_values: z
-			.record(z.string(), z.string().nullable())
-			.nullish(),
-		commit_ids: z.array(z.string()).nullish(),
-		recurring_commit_ids: z.array(z.string()).nullish(),
-		any_commit_or_credit_ids: z.array(z.string()).nullish(),
-		billing_frequency: inputBillingFrequency156.nullish(),
-		exclude: z.array(responseExcludeItem250).nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseOverridesItem255 = z.object({
+const responseOverrideSpecifiersItem254 = responseObject({
+	product_id: z.string().nullish(),
+	product_tags: z.array(z.string()).nullish(),
+	pricing_group_values: z.record(z.string(), z.string()).nullish(),
+	presentation_group_values: z
+		.record(z.string(), z.string().nullable())
+		.nullish(),
+	commit_ids: z.array(z.string()).nullish(),
+	recurring_commit_ids: z.array(z.string()).nullish(),
+	any_commit_or_credit_ids: z.array(z.string()).nullish(),
+	billing_frequency: inputBillingFrequency156.nullish(),
+	exclude: z.array(responseExcludeItem250).nullish(),
+});
+const responseOverridesItem255 = responseObject({
 	id: z.string().min(1),
 	created_at: z.string(),
-	product: z.object({ id: z.string().min(1), name: z.string() }).nullish(),
+	product: responseObject({
+		id: z.string().min(1),
+		name: z.string(),
+	}).nullish(),
 	applicable_product_tags: z.array(z.string()).nullish(),
 	override_specifiers: z.array(responseOverrideSpecifiersItem254).nullish(),
 	starting_at: z.string(),
@@ -2870,9 +2875,12 @@ const responseOverridesItem255 = z.object({
 	is_prorated: z.boolean().nullish(),
 	tiers: responseTiers72.nullish(),
 	value: z.record(z.string(), z.json()).nullish(),
-	credit_type: z.object({ name: z.string(), id: z.string().min(1) }).nullish(),
+	credit_type: responseObject({
+		name: z.string(),
+		id: z.string().min(1),
+	}).nullish(),
 });
-const responseResellerRoyaltiesItem256 = z.object({
+const responseResellerRoyaltiesItem256 = responseObject({
 	reseller_type: z.literal([
 		'AWS',
 		'AWS_PRO_SERVICE',
@@ -2890,7 +2898,7 @@ const responseResellerRoyaltiesItem256 = z.object({
 	gcp_account_id: z.string().nullish(),
 	gcp_offer_id: z.string().nullish(),
 });
-const responseAmendmentsItem257 = z.object({
+const responseAmendmentsItem257 = responseObject({
 	id: z.string().min(1),
 	salesforce_opportunity_id: z.string().nullish(),
 	starting_at: z.string(),
@@ -2905,9 +2913,9 @@ const responseAmendmentsItem257 = z.object({
 	created_by: z.string(),
 	netsuite_sales_order_id: z.string().nullish(),
 });
-const responseSubscriptionRate258 = z.object({
+const responseSubscriptionRate258 = responseObject({
 	billing_frequency: inputBillingFrequency156,
-	product: z.object({ id: z.string().min(1), name: z.string() }),
+	product: responseObject({ id: z.string().min(1), name: z.string() }),
 });
 const responseInvoiceBehavior259 = z.literal([
 	'BILL_IMMEDIATELY',
@@ -2915,29 +2923,30 @@ const responseInvoiceBehavior259 = z.literal([
 	'bill_immediately',
 	'bill_on_next_collection_date',
 ]);
-const responseProration260 = z.object({
+const responseProration260 = responseObject({
 	is_prorated: z.boolean(),
 	invoice_behavior: responseInvoiceBehavior259,
 	rounding: responseAccess210.nullish(),
 });
-const responseQuantityScheduleItem261 = z.object({
+const responseQuantityScheduleItem261 = responseObject({
 	quantity: z.number(),
 	starting_at: z.string(),
 	ending_before: z.string().nullish(),
 });
-const responseBillingPeriods262 = z
-	.object({
-		previous: z
-			.object({ starting_at: z.string(), ending_before: z.string() })
-			.nullish(),
-		current: z
-			.object({ starting_at: z.string(), ending_before: z.string() })
-			.nullish(),
-		next: z
-			.object({ starting_at: z.string(), ending_before: z.string() })
-			.nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
+const responseBillingPeriods262 = responseObject({
+	previous: responseObject({
+		starting_at: z.string(),
+		ending_before: z.string(),
+	}).nullish(),
+	current: responseObject({
+		starting_at: z.string(),
+		ending_before: z.string(),
+	}).nullish(),
+	next: responseObject({
+		starting_at: z.string(),
+		ending_before: z.string(),
+	}).nullish(),
+});
 const responseQuantityManagementMode263 = z.literal([
 	'SEAT_BASED',
 	'seat_based',
@@ -2950,11 +2959,11 @@ const responseAddSeatPolicy264 = z.literal([
 	'reuse_payment',
 	'always_invoice',
 ]);
-const responseSeatConfig265 = z.object({
+const responseSeatConfig265 = responseObject({
 	seat_group_key: z.string(),
 	add_seat_policy: responseAddSeatPolicy264.nullish(),
 });
-const responseBillingCycleConfig266 = z.object({
+const responseBillingCycleConfig266 = responseObject({
 	anchor_date: z.string(),
 	invoice_placement: z.literal(['ON_SCHEDULED_INVOICE', 'ON_USAGE_INVOICE']),
 });
@@ -2965,11 +2974,11 @@ const responseStatus267 = z.literal([
 	'UNPAID',
 	'ENDED',
 ]);
-const responsePaymentGateConfig268 = z.object({
+const responsePaymentGateConfig268 = responseObject({
 	payment_gate_type: z.literal(['STRIPE']),
 	tax_type: z.literal(['NONE', 'STRIPE']).nullish(),
 });
-const responseSubscriptionsItem269 = z.object({
+const responseSubscriptionsItem269 = responseObject({
 	id: z.string().min(1).nullish(),
 	subscription_rate: responseSubscriptionRate258,
 	name: z.string().nullish(),
@@ -2991,7 +3000,7 @@ const responseSubscriptionsItem269 = z.object({
 	paid_quantity: z.number().nullish(),
 	payment_gate_config: responsePaymentGateConfig268.nullish(),
 });
-const responseData270 = z.object({
+const responseData270 = responseObject({
 	id: z.string().min(1),
 	archived_at: z.string().nullish(),
 	customer_id: z.string(),
@@ -3017,7 +3026,7 @@ const args69 = z.strictObject({
 		.optional(),
 	body: inputGetContractV1Body166.optional(),
 });
-const result69 = z.object({ data: responseData270 });
+const result69 = responseObject({ data: responseData270 });
 const inputListContractsV1Body271 = z.strictObject({
 	customer_id: z.uuid(),
 	include_ledgers: z.boolean().optional(),
@@ -3028,11 +3037,11 @@ const inputListContractsV1Body271 = z.strictObject({
 	limit: z.int().min(1).optional(),
 	cursor: z.string().optional(),
 });
-const responseRecurringCommitsItem272 = z.object({
+const responseRecurringCommitsItem272 = responseObject({
 	id: z.string().min(1),
-	contract: z.object({ id: z.string().min(1) }).nullish(),
+	contract: responseObject({ id: z.string().min(1) }).nullish(),
 	name: z.string().nullish(),
-	product: z.object({ id: z.string().min(1), name: z.string() }),
+	product: responseObject({ id: z.string().min(1), name: z.string() }),
 	access_amount: responseAccessAmount203,
 	description: z.string().nullish(),
 	rollover_fraction: z.number().nullish(),
@@ -3054,17 +3063,17 @@ const responseRecurringCommitsItem272 = z.object({
 	anchor_date: z.string(),
 	proration: responseProration206.nullish(),
 	subscription_config: responseSubscriptionConfig207.nullish(),
-	hierarchy_configuration: z
-		.object({ child_access: responseChildAccess191 })
-		.nullish(),
+	hierarchy_configuration: responseObject({
+		child_access: responseChildAccess191,
+	}).nullish(),
 	invoice_amount: responseInvoiceAmount208.nullish(),
 	proration_rounding: responseProrationRounding211.nullish(),
 });
-const responseRecurringCreditsItem273 = z.object({
+const responseRecurringCreditsItem273 = responseObject({
 	id: z.string().min(1),
-	contract: z.object({ id: z.string().min(1) }).nullish(),
+	contract: responseObject({ id: z.string().min(1) }).nullish(),
 	name: z.string().nullish(),
-	product: z.object({ id: z.string().min(1), name: z.string() }),
+	product: responseObject({ id: z.string().min(1), name: z.string() }),
 	access_amount: responseAccessAmount203,
 	description: z.string().nullish(),
 	rollover_fraction: z.number().nullish(),
@@ -3086,12 +3095,12 @@ const responseRecurringCreditsItem273 = z.object({
 	anchor_date: z.string(),
 	proration: responseProration206.nullish(),
 	subscription_config: responseSubscriptionConfig207.nullish(),
-	hierarchy_configuration: z
-		.object({ child_access: responseChildAccess191 })
-		.nullish(),
+	hierarchy_configuration: responseObject({
+		child_access: responseChildAccess191,
+	}).nullish(),
 	proration_rounding: responseProrationRounding213.nullish(),
 });
-const responseCommit274 = z.object({
+const responseCommit274 = responseObject({
 	product_id: z.string(),
 	name: z.string().nullish(),
 	description: z.string().nullish(),
@@ -3106,12 +3115,12 @@ const responseCommit274 = z.object({
 	specifiers: z.array(responseSpecifiersItem251).nullish(),
 });
 const responseCustomFieldFilters275 = z.array(
-	z.object({ entity: z.json(), key: z.json(), value: z.json() }),
+	responseObject({ entity: z.json(), key: z.json(), value: z.json() }),
 );
 const responseExclude276 = z.array(
-	z.object({ custom_field_filters: responseCustomFieldFilters275 }),
+	responseObject({ custom_field_filters: responseCustomFieldFilters275 }),
 );
-const responsePrepaidBalanceThresholdConfiguration277 = z.object({
+const responsePrepaidBalanceThresholdConfiguration277 = responseObject({
 	is_enabled: z.boolean(),
 	threshold_amount: z.number(),
 	recharge_to_amount: z.number(),
@@ -3120,10 +3129,10 @@ const responsePrepaidBalanceThresholdConfiguration277 = z.object({
 	payment_gate_config: responsePaymentGateConfig233,
 	discount_configuration: responseDiscountConfiguration234.nullish(),
 	threshold_balance_specifiers: z
-		.array(z.object({ exclude: responseExclude276 }))
+		.array(responseObject({ exclude: responseExclude276 }))
 		.nullish(),
 });
-const responseInitial278 = z.object({
+const responseInitial278 = responseObject({
 	name: z.string().nullish(),
 	salesforce_opportunity_id: z.string().nullish(),
 	rate_card_id: z.string().nullish(),
@@ -3154,44 +3163,43 @@ const responseInitial278 = z.object({
 	spend_trackers: z.array(responseSpendTrackersItem243).nullish(),
 	hierarchy_configuration: responseHierarchyConfiguration248.nullish(),
 });
-const responseExcludeItem279 = z
-	.object({ product_tags: z.json().nullish() })
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseSpecifiersItem280 = z
-	.object({
-		product_id: z.string().nullish(),
-		product_tags: z.array(z.string()).nullish(),
-		pricing_group_values: z.record(z.string(), z.string()).nullish(),
-		presentation_group_values: z.record(z.string(), z.string()).nullish(),
-		exclude: z.array(responseExcludeItem279).nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseChildAccess281 = z.object({
+const responseExcludeItem279 = responseObject({
+	product_tags: z.json().nullish(),
+});
+const responseSpecifiersItem280 = responseObject({
+	product_id: z.string().nullish(),
+	product_tags: z.array(z.string()).nullish(),
+	pricing_group_values: z.record(z.string(), z.string()).nullish(),
+	presentation_group_values: z.record(z.string(), z.string()).nullish(),
+	exclude: z.array(responseExcludeItem279).nullish(),
+});
+const responseChildAccess281 = responseObject({
 	type: z.literal(['CONTRACT_IDS', 'contract_ids']),
 	contract_ids: z.array(z.json()),
 });
 const responseChildAccess282 = z.union([
-	z.object({ type: z.literal(['ALL', 'all']) }),
-	z.object({ type: z.literal(['NONE', 'none']) }),
+	responseObject({ type: z.literal(['ALL', 'all']) }),
+	responseObject({ type: z.literal(['NONE', 'none']) }),
 	responseChildAccess281,
 ]);
-const responseCommitsItem283 = z.object({
+const responseCommitsItem283 = responseObject({
 	id: z.string().min(1),
-	contract: z.object({ id: z.string().min(1) }).nullish(),
+	contract: responseObject({ id: z.string().min(1) }).nullish(),
 	type: z.literal(['PREPAID', 'POSTPAID']),
 	rate_type: z.literal(['COMMIT_RATE', 'LIST_RATE']).nullish(),
 	name: z.string().nullish(),
 	priority: z.number().nullish(),
 	cost_basis: z.number().nullish(),
-	product: z.object({ id: z.string().min(1), name: z.string() }),
+	product: responseObject({ id: z.string().min(1), name: z.string() }),
 	access_schedule: responseAccessSchedule168.nullish(),
 	invoice_schedule: responseInvoiceSchedule170.nullish(),
-	invoice_contract: z.object({ id: z.string().min(1) }).nullish(),
+	invoice_contract: responseObject({ id: z.string().min(1) }).nullish(),
 	recurring_commit_id: z.string().nullish(),
 	subscription_config: responseSubscriptionConfig172.nullish(),
-	rolled_over_from: z
-		.object({ commit_id: z.string(), contract_id: z.string() })
-		.nullish(),
+	rolled_over_from: responseObject({
+		commit_id: z.string(),
+		contract_id: z.string(),
+	}).nullish(),
 	description: z.string().nullish(),
 	rollover_fraction: z.number().nullish(),
 	applicable_product_ids: z.array(z.string()).nullish(),
@@ -3205,22 +3213,22 @@ const responseCommitsItem283 = z.object({
 	balance: z.number().nullish(),
 	uniqueness_key: z.string().nullish(),
 	archived_at: z.string().nullish(),
-	hierarchy_configuration: z
-		.object({ child_access: responseChildAccess282 })
-		.nullish(),
-	spend_tracker_attributes: z
-		.object({ counts_as_discounted: z.boolean() })
-		.nullish(),
+	hierarchy_configuration: responseObject({
+		child_access: responseChildAccess282,
+	}).nullish(),
+	spend_tracker_attributes: responseObject({
+		counts_as_discounted: z.boolean(),
+	}).nullish(),
 	created_at: z.string(),
 	created_by: z.string().nullish(),
 });
-const responseCreditsItem284 = z.object({
+const responseCreditsItem284 = responseObject({
 	id: z.string().min(1),
-	contract: z.object({ id: z.string().min(1) }).nullish(),
+	contract: responseObject({ id: z.string().min(1) }).nullish(),
 	type: z.literal(['CREDIT']),
 	name: z.string().nullish(),
 	priority: z.number().nullish(),
-	product: z.object({ id: z.string().min(1), name: z.string() }),
+	product: responseObject({ id: z.string().min(1), name: z.string() }),
 	access_schedule: responseAccessSchedule168.nullish(),
 	description: z.string().nullish(),
 	recurring_credit_id: z.string().nullish(),
@@ -3235,34 +3243,36 @@ const responseCreditsItem284 = z.object({
 	balance: z.number().nullish(),
 	rate_type: z.literal(['COMMIT_RATE', 'LIST_RATE']).nullish(),
 	uniqueness_key: z.string().nullish(),
-	hierarchy_configuration: z
-		.object({ child_access: responseChildAccess282 })
-		.nullish(),
-	rolled_over_from: z
-		.object({ credit_id: z.string(), contract_id: z.string() })
-		.nullish(),
+	hierarchy_configuration: responseObject({
+		child_access: responseChildAccess282,
+	}).nullish(),
+	rolled_over_from: responseObject({
+		credit_id: z.string(),
+		contract_id: z.string(),
+	}).nullish(),
 	created_at: z.string().nullish(),
 	created_by: z.string().nullish(),
 });
-const responseOverrideSpecifiersItem285 = z
-	.object({
-		product_id: z.string().nullish(),
-		product_tags: z.array(z.string()).nullish(),
-		pricing_group_values: z.record(z.string(), z.string()).nullish(),
-		presentation_group_values: z
-			.record(z.string(), z.string().nullable())
-			.nullish(),
-		commit_ids: z.array(z.string()).nullish(),
-		recurring_commit_ids: z.array(z.string()).nullish(),
-		any_commit_or_credit_ids: z.array(z.string()).nullish(),
-		billing_frequency: inputBillingFrequency156.nullish(),
-		exclude: z.array(responseExcludeItem279).nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseOverridesItem286 = z.object({
+const responseOverrideSpecifiersItem285 = responseObject({
+	product_id: z.string().nullish(),
+	product_tags: z.array(z.string()).nullish(),
+	pricing_group_values: z.record(z.string(), z.string()).nullish(),
+	presentation_group_values: z
+		.record(z.string(), z.string().nullable())
+		.nullish(),
+	commit_ids: z.array(z.string()).nullish(),
+	recurring_commit_ids: z.array(z.string()).nullish(),
+	any_commit_or_credit_ids: z.array(z.string()).nullish(),
+	billing_frequency: inputBillingFrequency156.nullish(),
+	exclude: z.array(responseExcludeItem279).nullish(),
+});
+const responseOverridesItem286 = responseObject({
 	id: z.string().min(1),
 	created_at: z.string(),
-	product: z.object({ id: z.string().min(1), name: z.string() }).nullish(),
+	product: responseObject({
+		id: z.string().min(1),
+		name: z.string(),
+	}).nullish(),
 	applicable_product_tags: z.array(z.string()).nullish(),
 	override_specifiers: z.array(responseOverrideSpecifiersItem285).nullish(),
 	starting_at: z.string(),
@@ -3281,9 +3291,12 @@ const responseOverridesItem286 = z.object({
 	is_prorated: z.boolean().nullish(),
 	tiers: responseTiers72.nullish(),
 	value: z.record(z.string(), z.json()).nullish(),
-	credit_type: z.object({ name: z.string(), id: z.string().min(1) }).nullish(),
+	credit_type: responseObject({
+		name: z.string(),
+		id: z.string().min(1),
+	}).nullish(),
 });
-const responseAmendmentsItem287 = z.object({
+const responseAmendmentsItem287 = responseObject({
 	id: z.string().min(1),
 	salesforce_opportunity_id: z.string().nullish(),
 	starting_at: z.string(),
@@ -3298,7 +3311,7 @@ const responseAmendmentsItem287 = z.object({
 	created_by: z.string(),
 	netsuite_sales_order_id: z.string().nullish(),
 });
-const responseDataItem288 = z.object({
+const responseDataItem288 = responseObject({
 	id: z.string().min(1),
 	archived_at: z.string().nullish(),
 	customer_id: z.string(),
@@ -3316,7 +3329,7 @@ const responseDataItem288 = z.object({
 		responsePrepaidBalanceThresholdConfiguration240.nullish(),
 	spend_trackers: z.array(responseSpendTrackersItem243).nullish(),
 });
-const responseListContractsV1Result289 = z.object({
+const responseListContractsV1Result289 = responseObject({
 	data: z.array(responseDataItem288),
 	cursor: z.string().nullable(),
 });
@@ -4034,22 +4047,25 @@ const inputCreateContractV1Body366 = z.strictObject({
 	hierarchy_configuration: inputHierarchyConfiguration365.optional(),
 	stripe_metadata: z.strictObject({ subscription_id: z.string() }).optional(),
 });
-const responseUsageFilterItem367 = z.object({
+const responseUsageFilterItem367 = responseObject({
 	group_key: z.string(),
 	group_values: z.array(z.string()),
 	starting_at: z.string(),
 	ending_before: z.string().nullish(),
 });
-const responseSegmentsItem368 = z.object({
+const responseSegmentsItem368 = responseObject({
 	starting_at: z.string(),
 	ending_before: z.string().nullish(),
 	fiat_per_custom_credit: z.number().nullable(),
 });
-const responseCreditTypeConversionSchedulesItem369 = z.object({
-	custom_credit_type: z.object({ name: z.string(), id: z.string().min(1) }),
+const responseCreditTypeConversionSchedulesItem369 = responseObject({
+	custom_credit_type: responseObject({
+		name: z.string(),
+		id: z.string().min(1),
+	}),
 	segments: z.array(responseSegmentsItem368),
 });
-const responseContract370 = z.object({
+const responseContract370 = responseObject({
 	id: z.string().min(1),
 	customer_id: z.string(),
 	created_at: z.string(),
@@ -4068,7 +4084,10 @@ const responseContract370 = z.object({
 	usage_filter: z.array(responseUsageFilterItem367),
 	commits: z.array(responseCommitsItem192),
 	credits: z.array(responseCreditsItem202).nullish(),
-	has_more: z.object({ commits: z.boolean(), credits: z.boolean() }).nullish(),
+	has_more: responseObject({
+		commits: z.boolean(),
+		credits: z.boolean(),
+	}).nullish(),
 	recurring_commits: z.array(responseRecurringCommitsItem212).nullish(),
 	recurring_credits: z.array(responseRecurringCreditsItem214).nullish(),
 	overrides: z.array(responseOverridesItem218),
@@ -4085,7 +4104,7 @@ const responseContract370 = z.object({
 		.nullish(),
 	hierarchy_configuration: responseHierarchyConfiguration248.nullish(),
 });
-const responseData371 = z.object({
+const responseData371 = responseObject({
 	id: z.string().min(1),
 	contract: responseContract370.nullish(),
 });
@@ -4097,7 +4116,7 @@ const args71 = z.strictObject({
 		.optional(),
 	body: inputCreateContractV1Body366.optional(),
 });
-const result71 = z.object({ data: responseData371 });
+const result71 = responseObject({ data: responseData371 });
 const inputResellerRoyaltiesItem372 = z.strictObject({
 	reseller_type: z.literal([
 		'AWS',
@@ -4231,7 +4250,7 @@ const inputGetContractRateScheduleV1Body380 = z.strictObject({
 	at: z.iso.datetime({ offset: true }).optional(),
 	selectors: z.array(inputSelectorsItem146).optional(),
 });
-const responseDataItem381 = z.object({
+const responseDataItem381 = responseObject({
 	rate_card_id: z.string(),
 	product_id: z.string(),
 	product_name: z.string(),
@@ -4246,7 +4265,7 @@ const responseDataItem381 = z.object({
 	commit_rate: responseCommitRate142.nullish(),
 	billing_frequency: responseBillingFrequency143.nullish(),
 });
-const responseGetContractRateScheduleV1Result382 = z.object({
+const responseGetContractRateScheduleV1Result382 = responseObject({
 	next_page: z.string().nullable().nullish(),
 	data: z.array(responseDataItem381),
 });
@@ -4265,23 +4284,21 @@ const inputGetSubscriptionQuantityHistoryV1Body383 = z.strictObject({
 	contract_id: z.uuid(),
 	subscription_id: z.uuid(),
 });
-const responseDataItem384 = z.object({
+const responseDataItem384 = responseObject({
 	quantity: z.number(),
 	total: z.number(),
 	unit_price: z.number(),
 });
-const responseHistoryItem385 = z.object({
+const responseHistoryItem385 = responseObject({
 	starting_at: z.string(),
 	data: z.array(responseDataItem384),
 });
-const responseData386 = z
-	.object({
-		subscription_id: z.string().nullish(),
-		fiat_credit_type_id: z.string().nullish(),
-		custom_credit_type_id: z.string().nullish(),
-		history: z.array(responseHistoryItem385).nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
+const responseData386 = responseObject({
+	subscription_id: z.string().nullish(),
+	fiat_credit_type_id: z.string().nullish(),
+	custom_credit_type_id: z.string().nullish(),
+	history: z.array(responseHistoryItem385).nullish(),
+});
 const args80 = z.strictObject({
 	'Idempotency-Key': z
 		.string()
@@ -4290,7 +4307,7 @@ const args80 = z.strictObject({
 		.optional(),
 	body: inputGetSubscriptionQuantityHistoryV1Body383.optional(),
 });
-const result80 = z.object({ data: responseData386 });
+const result80 = responseObject({ data: responseData386 });
 const inputGetSubscriptionSeatsHistoryV1Body387 = z.strictObject({
 	customer_id: z.uuid(),
 	contract_id: z.uuid(),
@@ -4301,13 +4318,13 @@ const inputGetSubscriptionSeatsHistoryV1Body387 = z.strictObject({
 	starting_at: z.iso.datetime({ offset: true }).nullable().optional(),
 	ending_before: z.iso.datetime({ offset: true }).nullable().optional(),
 });
-const responseDataItem388 = z.object({
+const responseDataItem388 = responseObject({
 	starting_at: z.string(),
 	ending_before: z.string().nullable(),
 	total_quantity: z.int(),
 	assigned_seat_ids: z.array(z.string()),
 });
-const responseGetSubscriptionSeatsHistoryV1Result389 = z.object({
+const responseGetSubscriptionSeatsHistoryV1Result389 = responseObject({
 	data: z.array(responseDataItem388),
 	next_page: z.string().nullable(),
 });
@@ -4319,23 +4336,19 @@ const args81 = z.strictObject({
 		.optional(),
 	body: inputGetSubscriptionSeatsHistoryV1Body387.optional(),
 });
-const responseExternalInvoice390 = z
-	.object({
-		invoice_id: z.string().nullish(),
-		external_status: responseExternalStatus79,
-		billing_provider_error: z.string().nullish(),
-	})
-	.nullable();
-const responseLatestCycleInvoice391 = z
-	.object({
-		id: z.string().min(1),
-		start_timestamp: z.string(),
-		end_timestamp: z.string(),
-		quantity: z.number(),
-		external_invoice: responseExternalInvoice390,
-	})
-	.nullable();
-const responseOpenInvoicesItem392 = z.object({
+const responseExternalInvoice390 = responseObject({
+	invoice_id: z.string().nullish(),
+	external_status: responseExternalStatus79,
+	billing_provider_error: z.string().nullish(),
+}).nullable();
+const responseLatestCycleInvoice391 = responseObject({
+	id: z.string().min(1),
+	start_timestamp: z.string(),
+	end_timestamp: z.string(),
+	quantity: z.number(),
+	external_invoice: responseExternalInvoice390,
+}).nullable();
+const responseOpenInvoicesItem392 = responseObject({
 	id: z.string().min(1),
 	start_timestamp: z.string(),
 	end_timestamp: z.string(),
@@ -4343,7 +4356,7 @@ const responseOpenInvoicesItem392 = z.object({
 	reason: z.literal(['subscription_cycle', 'subscription_quantity_update']),
 	external_invoice: responseExternalInvoice390,
 });
-const responseData393 = z.object({
+const responseData393 = responseObject({
 	id: z.string().min(1),
 	status: responseStatus267,
 	paid_quantity: z.number(),
@@ -4358,7 +4371,7 @@ const args82 = z.strictObject({
 		.optional(),
 	body: inputGetSubscriptionQuantityHistoryV1Body383,
 });
-const result82 = z.object({ data: responseData393 });
+const result82 = responseObject({ data: responseData393 });
 const inputListCustomerCommitsV1Body394 = z.strictObject({
 	customer_id: z.uuid(),
 	commit_id: z.uuid().optional(),
@@ -4373,7 +4386,7 @@ const inputListCustomerCommitsV1Body394 = z.strictObject({
 	next_page: z.string().optional(),
 	limit: z.int().min(1).max(25).optional(),
 });
-const responseListCustomerCommitsV1Result395 = z.object({
+const responseListCustomerCommitsV1Result395 = responseObject({
 	data: z.array(responseCommitsItem192),
 	next_page: z.string().nullable(),
 });
@@ -4468,7 +4481,7 @@ const inputListCustomerCreditsV1Body400 = z.strictObject({
 	next_page: z.string().optional(),
 	limit: z.int().min(1).max(25).optional(),
 });
-const responseListCustomerCreditsV1Result401 = z.object({
+const responseListCustomerCreditsV1Result401 = responseObject({
 	data: z.array(responseCreditsItem202),
 	next_page: z.string().nullable(),
 });
@@ -4533,23 +4546,24 @@ const inputListHistoricalBalancesV1Body404 = z.strictObject({
 	next_page: z.string().optional(),
 	limit: z.int().min(1).max(25).optional(),
 });
-const responseDataItem405 = z.object({
+const responseDataItem405 = responseObject({
 	id: z.string().min(1),
-	contract: z.object({ id: z.string().min(1) }).nullish(),
+	contract: responseObject({ id: z.string().min(1) }).nullish(),
 	type: z.literal(['PREPAID', 'POSTPAID']),
 	rate_type: z.literal(['COMMIT_RATE', 'LIST_RATE']).nullish(),
 	name: z.string().nullish(),
 	priority: z.number().nullish(),
 	cost_basis: z.number().nullish(),
-	product: z.object({ id: z.string().min(1), name: z.string() }),
+	product: responseObject({ id: z.string().min(1), name: z.string() }),
 	access_schedule: responseAccessSchedule168.nullish(),
 	invoice_schedule: responseInvoiceSchedule170.nullish(),
-	invoice_contract: z.object({ id: z.string().min(1) }).nullish(),
+	invoice_contract: responseObject({ id: z.string().min(1) }).nullish(),
 	recurring_commit_id: z.string().nullish(),
 	subscription_config: responseSubscriptionConfig172.nullish(),
-	rolled_over_from: z
-		.object({ commit_id: z.string(), contract_id: z.string() })
-		.nullish(),
+	rolled_over_from: responseObject({
+		commit_id: z.string(),
+		contract_id: z.string(),
+	}).nullish(),
 	description: z.string().nullish(),
 	rollover_fraction: z.number().nullish(),
 	applicable_product_ids: z.array(z.string()).nullish(),
@@ -4563,23 +4577,23 @@ const responseDataItem405 = z.object({
 	balance: z.number(),
 	uniqueness_key: z.string().nullish(),
 	archived_at: z.string().nullish(),
-	hierarchy_configuration: z
-		.object({ child_access: responseChildAccess191 })
-		.nullish(),
-	spend_tracker_attributes: z
-		.object({ counts_as_discounted: z.boolean() })
-		.nullish(),
+	hierarchy_configuration: responseObject({
+		child_access: responseChildAccess191,
+	}).nullish(),
+	spend_tracker_attributes: responseObject({
+		counts_as_discounted: z.boolean(),
+	}).nullish(),
 	created_at: z.string(),
 	created_by: z.string().nullish(),
 	moved_to_history_at: z.string(),
 });
-const responseDataItem406 = z.object({
+const responseDataItem406 = responseObject({
 	id: z.string().min(1),
-	contract: z.object({ id: z.string().min(1) }).nullish(),
+	contract: responseObject({ id: z.string().min(1) }).nullish(),
 	type: z.literal(['CREDIT']),
 	name: z.string().nullish(),
 	priority: z.number().nullish(),
-	product: z.object({ id: z.string().min(1), name: z.string() }),
+	product: responseObject({ id: z.string().min(1), name: z.string() }),
 	access_schedule: responseAccessSchedule168.nullish(),
 	description: z.string().nullish(),
 	recurring_credit_id: z.string().nullish(),
@@ -4594,17 +4608,18 @@ const responseDataItem406 = z.object({
 	balance: z.number(),
 	rate_type: z.literal(['COMMIT_RATE', 'LIST_RATE']).nullish(),
 	uniqueness_key: z.string().nullish(),
-	hierarchy_configuration: z
-		.object({ child_access: responseChildAccess191 })
-		.nullish(),
-	rolled_over_from: z
-		.object({ credit_id: z.string(), contract_id: z.string() })
-		.nullish(),
+	hierarchy_configuration: responseObject({
+		child_access: responseChildAccess191,
+	}).nullish(),
+	rolled_over_from: responseObject({
+		credit_id: z.string(),
+		contract_id: z.string(),
+	}).nullish(),
 	created_at: z.string().nullish(),
 	created_by: z.string().nullish(),
 	moved_to_history_at: z.string(),
 });
-const responseListHistoricalBalancesV1Result407 = z.object({
+const responseListHistoricalBalancesV1Result407 = responseObject({
 	data: z.array(z.union([responseDataItem405, responseDataItem406])),
 	next_page: z.string().nullable(),
 });
@@ -4635,7 +4650,7 @@ const inputListCustomerBalancesV1Body408 = z.strictObject({
 const responseData409 = z.array(
 	z.union([responseCommitsItem192, responseCreditsItem202]),
 );
-const responseListCustomerBalancesV1Result410 = z.object({
+const responseListCustomerBalancesV1Result410 = responseObject({
 	data: responseData409,
 	next_page: z.string().nullable(),
 });
@@ -4664,8 +4679,8 @@ const inputGetNetBalanceV1Body413 = z.strictObject({
 		.literal(['FINALIZED', 'FINALIZED_AND_DRAFT'])
 		.optional(),
 });
-const responseGetNetBalanceV1Result414 = z.object({
-	data: z.object({ balance: z.number(), credit_type_id: z.string() }),
+const responseGetNetBalanceV1Result414 = responseObject({
+	data: responseObject({ balance: z.number(), credit_type_id: z.string() }),
 });
 const args93 = z.strictObject({
 	'Idempotency-Key': z
@@ -4689,7 +4704,7 @@ const inputListSeatBalancesV1Body415 = z.strictObject({
 	limit: z.int().optional(),
 	cursor: z.string().optional(),
 });
-const responseBalancesItem416 = z.object({
+const responseBalancesItem416 = responseObject({
 	access_type: z.literal(['SPEND', 'QUANTITY']).nullish(),
 	credit_type_id: z.string(),
 	balance: z.number(),
@@ -4705,12 +4720,12 @@ const responseType417 = z.literal([
 	'PREPAID_COMMIT_MANUAL',
 	'PREPAID_COMMIT_SEAT_BASED_ADJUSTMENT',
 ]);
-const responseLedgerEntriesItem418 = z.object({
+const responseLedgerEntriesItem418 = responseObject({
 	type: responseType417,
 	amount: z.number(),
 	timestamp: z.string(),
 });
-const responseCommitsItem419 = z.object({
+const responseCommitsItem419 = responseObject({
 	id: z.string().min(1),
 	access_type: z.literal(['SPEND', 'QUANTITY']).nullish(),
 	credit_type_id: z.string().nullish(),
@@ -4729,12 +4744,12 @@ const responseType420 = z.literal([
 	'CREDIT_SEAT_BASED_ADJUSTMENT',
 	'CREDIT_ROLLOVER',
 ]);
-const responseLedgerEntriesItem421 = z.object({
+const responseLedgerEntriesItem421 = responseObject({
 	type: responseType420,
 	amount: z.number(),
 	timestamp: z.string(),
 });
-const responseCreditsItem422 = z.object({
+const responseCreditsItem422 = responseObject({
 	id: z.string().min(1),
 	access_type: z.literal(['SPEND', 'QUANTITY']).nullish(),
 	credit_type_id: z.string().nullish(),
@@ -4743,18 +4758,18 @@ const responseCreditsItem422 = z.object({
 	end_date: z.string().nullable().nullish(),
 	ledger_entries: z.array(responseLedgerEntriesItem421).nullish(),
 });
-const responseDataItem423 = z.object({
+const responseDataItem423 = responseObject({
 	seat_id: z.string(),
 	balances: z.array(responseBalancesItem416),
 	commits: z.array(responseCommitsItem419).nullable().nullish(),
 	credits: z.array(responseCreditsItem422).nullish(),
 });
-const responsePagination424 = z.object({
+const responsePagination424 = responseObject({
 	seats_included: z.number(),
 	seats_available_for_next_page: z.number(),
 	next_page: z.string().nullable().nullish(),
 });
-const responseListSeatBalancesV1Result425 = z.object({
+const responseListSeatBalancesV1Result425 = responseObject({
 	data: z.array(responseDataItem423),
 	pagination: responsePagination424,
 });
@@ -4889,7 +4904,7 @@ const inputCreateCustomerWithContractV1Body434 = z.strictObject({
 	customer: inputCustomer432,
 	contract: inputContract433,
 });
-const responseData435 = z.object({
+const responseData435 = responseObject({
 	customer_id: z.string(),
 	ingest_aliases: z.array(z.string()),
 	customer_name: z.string(),
@@ -4903,13 +4918,13 @@ const args97 = z.strictObject({
 		.optional(),
 	body: inputCreateCustomerWithContractV1Body434.optional(),
 });
-const result97 = z.object({ data: responseData435 });
+const result97 = responseObject({ data: responseData435 });
 const inputGetCustomerNamedScheduleV1Body436 = z.strictObject({
 	customer_id: z.uuid(),
 	schedule_name: z.string(),
 	covering_date: z.iso.datetime({ offset: true }).optional(),
 });
-const responseDataItem437 = z.object({
+const responseDataItem437 = responseObject({
 	value: z.json(),
 	starting_at: z.string(),
 	ending_before: z.string().nullish(),
@@ -4922,7 +4937,7 @@ const args98 = z.strictObject({
 		.optional(),
 	body: inputGetCustomerNamedScheduleV1Body436.optional(),
 });
-const result98 = z.object({ data: z.array(responseDataItem437) });
+const result98 = responseObject({ data: z.array(responseDataItem437) });
 const inputUpdateCustomerNamedScheduleV1Body438 = z.strictObject({
 	customer_id: z.uuid(),
 	schedule_name: z.string(),
@@ -4962,13 +4977,13 @@ const inputListContractsNamedSchedulesV1Body440 = z.strictObject({
 	limit: z.int().optional(),
 	next_page: z.string().optional(),
 });
-const responseDataItem441 = z.object({
+const responseDataItem441 = responseObject({
 	contract_id: z.string(),
 	schedule_name: z.string(),
 	properties: z.record(z.string(), z.string()).nullish(),
 	segments: z.array(responseDataItem437),
 });
-const responseListContractsNamedSchedulesV1Result442 = z.object({
+const responseListContractsNamedSchedulesV1Result442 = responseObject({
 	data: z.array(responseDataItem441),
 	next_page: z.string().nullable(),
 });
@@ -5253,36 +5268,36 @@ const args105 = z.strictObject({
 		.optional(),
 	body: inputCreatePackageV1Body464.optional(),
 });
-const responseScheduleItemsItem465 = z.object({
+const responseScheduleItemsItem465 = responseObject({
 	id: z.string().min(1),
 	starting_at_offset: responseDuration236,
 	duration: responseDuration236,
 	amount: z.number(),
 });
-const responseAccessSchedule466 = z.object({
+const responseAccessSchedule466 = responseObject({
 	access_type: z.literal(['SPEND', 'QUANTITY']).nullish(),
-	credit_type: z.object({ name: z.string(), id: z.string().min(1) }),
+	credit_type: responseObject({ name: z.string(), id: z.string().min(1) }),
 	schedule_items: z.array(responseScheduleItemsItem465),
 });
-const responseScheduleItemsItem467 = z.object({
+const responseScheduleItemsItem467 = responseObject({
 	id: z.string().min(1),
 	unit_price: z.number(),
 	quantity: z.number(),
 	date_offset: responseDuration236,
 });
-const responseInvoiceSchedule468 = z.object({
+const responseInvoiceSchedule468 = responseObject({
 	quantity_to_fiat_conversion_rate: z.number().nullish(),
-	credit_type: z.object({ name: z.string(), id: z.string().min(1) }),
+	credit_type: responseObject({ name: z.string(), id: z.string().min(1) }),
 	schedule_items: z.array(responseScheduleItemsItem467),
 	do_not_invoice: z.boolean(),
 });
-const responseCommitsItem469 = z.object({
+const responseCommitsItem469 = responseObject({
 	id: z.string().min(1),
 	type: z.literal(['PREPAID', 'POSTPAID']),
 	rate_type: z.literal(['COMMIT_RATE', 'LIST_RATE']).nullish(),
 	name: z.string().nullish(),
 	priority: z.number().nullish(),
-	product: z.object({ id: z.string().min(1), name: z.string() }),
+	product: responseObject({ id: z.string().min(1), name: z.string() }),
 	access_schedule: responseAccessSchedule466.nullish(),
 	invoice_schedule: responseInvoiceSchedule468.nullish(),
 	description: z.string().nullish(),
@@ -5291,36 +5306,37 @@ const responseCommitsItem469 = z.object({
 	applicable_product_tags: z.array(z.string()).nullish(),
 	specifiers: z.array(responseSpecifiersItem174).nullish(),
 });
-const responseCreditsItem470 = z.object({
+const responseCreditsItem470 = responseObject({
 	id: z.string().min(1),
 	name: z.string().nullish(),
 	description: z.string().nullish(),
 	priority: z.number().nullish(),
-	product: z.object({ id: z.string().min(1), name: z.string() }),
+	product: responseObject({ id: z.string().min(1), name: z.string() }),
 	applicable_product_ids: z.array(z.string()).nullish(),
 	applicable_product_tags: z.array(z.string()).nullish(),
 	specifiers: z.array(responseSpecifiersItem174).nullish(),
 	access_schedule: responseAccessSchedule466.nullish(),
 	rate_type: z.literal(['COMMIT_RATE', 'LIST_RATE']).nullish(),
 });
-const responseOverrideSpecifiersItem471 = z
-	.object({
-		product_id: z.string().nullish(),
-		product_tags: z.array(z.string()).nullish(),
-		pricing_group_values: z.record(z.string(), z.string()).nullish(),
-		presentation_group_values: z
-			.record(z.string(), z.string().nullable())
-			.nullish(),
-		commit_template_ids: z.array(z.string()).nullish(),
-		recurring_commit_template_ids: z.array(z.string()).nullish(),
-		any_commit_or_credit_template_ids: z.array(z.string()).nullish(),
-		billing_frequency: responseBillingFrequency143.nullish(),
-		exclude: z.array(responseExcludeItem173).nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseOverridesItem472 = z.object({
+const responseOverrideSpecifiersItem471 = responseObject({
+	product_id: z.string().nullish(),
+	product_tags: z.array(z.string()).nullish(),
+	pricing_group_values: z.record(z.string(), z.string()).nullish(),
+	presentation_group_values: z
+		.record(z.string(), z.string().nullable())
+		.nullish(),
+	commit_template_ids: z.array(z.string()).nullish(),
+	recurring_commit_template_ids: z.array(z.string()).nullish(),
+	any_commit_or_credit_template_ids: z.array(z.string()).nullish(),
+	billing_frequency: responseBillingFrequency143.nullish(),
+	exclude: z.array(responseExcludeItem173).nullish(),
+});
+const responseOverridesItem472 = responseObject({
 	id: z.string().min(1),
-	product: z.object({ id: z.string().min(1), name: z.string() }).nullish(),
+	product: responseObject({
+		id: z.string().min(1),
+		name: z.string(),
+	}).nullish(),
 	applicable_product_tags: z.array(z.string()).nullish(),
 	override_specifiers: z.array(responseOverrideSpecifiersItem471),
 	starting_at_offset: responseDuration236,
@@ -5334,23 +5350,23 @@ const responseOverridesItem472 = z.object({
 	is_commit_specific: z.boolean().nullish(),
 	target: z.literal(['COMMIT_RATE', 'LIST_RATE']).nullish(),
 });
-const responseSchedule473 = z.object({
+const responseSchedule473 = responseObject({
 	quantity_to_fiat_conversion_rate: z.number().nullish(),
-	credit_type: z.object({ name: z.string(), id: z.string().min(1) }),
+	credit_type: responseObject({ name: z.string(), id: z.string().min(1) }),
 	schedule_items: z.array(responseScheduleItemsItem467),
 });
-const responseScheduledChargesItem474 = z.object({
+const responseScheduledChargesItem474 = responseObject({
 	id: z.string().min(1),
-	product: z.object({ id: z.string().min(1), name: z.string() }),
+	product: responseObject({ id: z.string().min(1), name: z.string() }),
 	schedule: responseSchedule473,
 	name: z.string().nullish(),
 	description: z.string().nullish(),
 });
-const responseUsageStatementSchedule475 = z.object({
+const responseUsageStatementSchedule475 = responseObject({
 	frequency: responseBillingFrequency143,
 	day: z.literal(['FIRST_OF_MONTH', 'CONTRACT_START', 'CUSTOM_DATE']).nullish(),
 });
-const responseCommitDuration476 = z.object({
+const responseCommitDuration476 = responseObject({
 	value: z.number(),
 	unit: z.literal(['PERIODS']).nullish(),
 });
@@ -5368,16 +5384,16 @@ const responseAnchorDate478 = z.literal([
 	'USAGE_STATEMENT_ANCHOR',
 	'CUSTOM_DATE',
 ]);
-const responseSubscriptionConfig479 = z.object({
+const responseSubscriptionConfig479 = responseObject({
 	allocation: z.literal(['INDIVIDUAL', 'POOLED']),
-	apply_seat_increase_config: z.object({ is_prorated: z.boolean() }),
+	apply_seat_increase_config: responseObject({ is_prorated: z.boolean() }),
 	subscription_template_id: z.string(),
 	access_policy: responseAccessPolicy171.nullish(),
 });
-const responseRecurringCommitsItem480 = z.object({
+const responseRecurringCommitsItem480 = responseObject({
 	id: z.string().min(1),
 	name: z.string().nullish(),
-	product: z.object({ id: z.string().min(1), name: z.string() }),
+	product: responseObject({ id: z.string().min(1), name: z.string() }),
 	access_amount: responseAccessAmount203,
 	description: z.string().nullish(),
 	rollover_fraction: z.number().nullish(),
@@ -5396,10 +5412,10 @@ const responseRecurringCommitsItem480 = z.object({
 	invoice_amount: responseInvoiceAmount208.nullish(),
 	proration_rounding: responseProrationRounding211.nullish(),
 });
-const responseRecurringCreditsItem481 = z.object({
+const responseRecurringCreditsItem481 = responseObject({
 	id: z.string().min(1),
 	name: z.string().nullish(),
-	product: z.object({ id: z.string().min(1), name: z.string() }),
+	product: responseObject({ id: z.string().min(1), name: z.string() }),
 	access_amount: responseAccessAmount203,
 	description: z.string().nullish(),
 	rollover_fraction: z.number().nullish(),
@@ -5417,7 +5433,7 @@ const responseRecurringCreditsItem481 = z.object({
 	subscription_config: responseSubscriptionConfig479.nullish(),
 	proration_rounding: responseProrationRounding213.nullish(),
 });
-const responseSpendTrackersItem482 = z.object({
+const responseSpendTrackersItem482 = responseObject({
 	alias: z.string(),
 	credit_type_id: z.string(),
 	reset_frequency: z.literal(['BILLING_PERIOD']),
@@ -5425,7 +5441,7 @@ const responseSpendTrackersItem482 = z.object({
 		responseApplicableSpendSpecifiersItem241,
 	),
 });
-const responseCreditTypeConversionOverridesItem483 = z.object({
+const responseCreditTypeConversionOverridesItem483 = responseObject({
 	id: z.string().min(1),
 	custom_credit_type_id: z.string(),
 	fiat_per_custom_credit: z.number().nullable(),
@@ -5438,15 +5454,13 @@ const responseBillingCycleAnchor484 = z.literal([
 	'CUSTOM_DATE',
 	'USAGE_STATEMENT_ANCHOR',
 ]);
-const responseBillingCycleConfig485 = z
-	.object({
-		invoice_placement: z
-			.literal(['ON_SCHEDULED_INVOICE', 'ON_USAGE_INVOICE'])
-			.nullish(),
-		billing_cycle_anchor: responseBillingCycleAnchor484.nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseSubscriptionsItem486 = z.object({
+const responseBillingCycleConfig485 = responseObject({
+	invoice_placement: z
+		.literal(['ON_SCHEDULED_INVOICE', 'ON_USAGE_INVOICE'])
+		.nullish(),
+	billing_cycle_anchor: responseBillingCycleAnchor484.nullish(),
+});
+const responseSubscriptionsItem486 = responseObject({
 	id: z.string().min(1).nullish(),
 	subscription_rate: responseSubscriptionRate258,
 	name: z.string().nullish(),
@@ -5464,7 +5478,7 @@ const responseSubscriptionsItem486 = z.object({
 	billing_cycle_config: responseBillingCycleConfig485.nullish(),
 	payment_gate_config: responsePaymentGateConfig268.nullish(),
 });
-const responseData487 = z.object({
+const responseData487 = responseObject({
 	id: z.string().min(1),
 	uniqueness_key: z.string().nullish(),
 	name: z.string().nullish(),
@@ -5509,7 +5523,7 @@ const args106 = z.strictObject({
 		.optional(),
 	body: z.strictObject({ package_id: z.uuid() }).optional(),
 });
-const result106 = z.object({ data: responseData487 });
+const result106 = responseObject({ data: responseData487 });
 const inputArchiveFilter488 = z.literal([
 	'ARCHIVED',
 	'NOT_ARCHIVED',
@@ -5521,7 +5535,7 @@ const inputArchiveFilter488 = z.literal([
 const inputListPackagesV1Body489 = z.strictObject({
 	archive_filter: inputArchiveFilter488.optional(),
 });
-const responseListPackagesV1Result490 = z.object({
+const responseListPackagesV1Result490 = responseObject({
 	data: z.array(responseData487),
 	next_page: z.string().nullable(),
 });
@@ -5541,14 +5555,14 @@ const inputListContractsOnPackageV1Body491 = z.strictObject({
 	covering_date: z.iso.datetime({ offset: true }).optional(),
 	include_archived: z.boolean().optional(),
 });
-const responseDataItem492 = z.object({
+const responseDataItem492 = responseObject({
 	customer_id: z.string(),
 	contract_id: z.string(),
 	starting_at: z.string(),
 	ending_before: z.string().nullish(),
 	archived_at: z.string().nullish(),
 });
-const responseListContractsOnPackageV1Result493 = z.object({
+const responseListContractsOnPackageV1Result493 = responseObject({
 	data: z.array(responseDataItem492),
 	next_page: z.string().nullable().nullish(),
 });
@@ -5574,7 +5588,7 @@ const inputListWebhookDeliveriesV1Body495 = z.strictObject({
 	limit: z.number().min(1).max(100).optional(),
 	next_page: z.string().optional(),
 });
-const responseDataItem496 = z.object({
+const responseDataItem496 = responseObject({
 	id: z.string().min(1),
 	webhook_id: z.string(),
 	customer_id: z.string().nullable(),
@@ -5585,7 +5599,7 @@ const responseDataItem496 = z.object({
 	last_response_status_code: z.number(),
 	num_attempts: z.number(),
 });
-const responseListWebhookDeliveriesV1Result497 = z.object({
+const responseListWebhookDeliveriesV1Result497 = responseObject({
 	data: z.array(responseDataItem496),
 	next_page: z.string().nullable().nullish(),
 });
@@ -5602,11 +5616,11 @@ const args110 = z.strictObject({
 		.optional(),
 	body: inputListWebhookDeliveriesV1Body495,
 });
-const responseAttemptsItem498 = z.object({
+const responseAttemptsItem498 = responseObject({
 	attempted_at: z.string(),
 	response_status_code: z.number(),
 });
-const responseData499 = z.object({
+const responseData499 = responseObject({
 	id: z.string().min(1),
 	webhook_id: z.string(),
 	customer_id: z.string().nullable(),
@@ -5627,7 +5641,7 @@ const args111 = z.strictObject({
 			/^[a-zA-Z0-9_~:@+-][a-zA-Z0-9._~:@+-]*$/.test(String(value)),
 		),
 });
-const result111 = z.object({ data: responseData499 });
+const result111 = responseObject({ data: responseData499 });
 const inputGetContractV2Body500 = z.strictObject({
 	customer_id: z.uuid(),
 	contract_id: z.uuid(),
@@ -5636,21 +5650,22 @@ const inputGetContractV2Body500 = z.strictObject({
 	include_balance: z.boolean().optional(),
 	webhook_notification_id: z.string().optional(),
 });
-const responseCommitsItem501 = z.object({
+const responseCommitsItem501 = responseObject({
 	id: z.string().min(1),
-	contract: z.object({ id: z.string().min(1) }).nullish(),
+	contract: responseObject({ id: z.string().min(1) }).nullish(),
 	type: z.literal(['PREPAID', 'POSTPAID']),
 	rate_type: z.literal(['COMMIT_RATE', 'LIST_RATE']).nullish(),
 	name: z.string().nullish(),
 	priority: z.number().nullish(),
 	cost_basis: z.number().nullish(),
-	product: z.object({ id: z.string().min(1), name: z.string() }),
+	product: responseObject({ id: z.string().min(1), name: z.string() }),
 	access_schedule: responseAccessSchedule168.nullish(),
 	invoice_schedule: responseInvoiceSchedule170.nullish(),
-	invoice_contract: z.object({ id: z.string().min(1) }).nullish(),
-	rolled_over_from: z
-		.object({ commit_id: z.string(), contract_id: z.string() })
-		.nullish(),
+	invoice_contract: responseObject({ id: z.string().min(1) }).nullish(),
+	rolled_over_from: responseObject({
+		commit_id: z.string(),
+		contract_id: z.string(),
+	}).nullish(),
 	description: z.string().nullish(),
 	rollover_fraction: z.number().nullish(),
 	applicable_product_ids: z.array(z.string()).nullish(),
@@ -5662,24 +5677,24 @@ const responseCommitsItem501 = z.object({
 	ledger: z.array(responseLedgerItem189).nullish(),
 	balance: z.number().nullish(),
 	archived_at: z.string().nullish(),
-	hierarchy_configuration: z
-		.object({ child_access: responseChildAccess191 })
-		.nullish(),
-	spend_tracker_attributes: z
-		.object({ counts_as_discounted: z.boolean() })
-		.nullish(),
+	hierarchy_configuration: responseObject({
+		child_access: responseChildAccess191,
+	}).nullish(),
+	spend_tracker_attributes: responseObject({
+		counts_as_discounted: z.boolean(),
+	}).nullish(),
 	created_at: z.string(),
 	created_by: z.string().nullish(),
 	recurring_commit_id: z.string().nullish(),
 	subscription_config: responseSubscriptionConfig207.nullish(),
 });
-const responseCreditsItem502 = z.object({
+const responseCreditsItem502 = responseObject({
 	id: z.string().min(1),
-	contract: z.object({ id: z.string().min(1) }).nullish(),
+	contract: responseObject({ id: z.string().min(1) }).nullish(),
 	type: z.literal(['CREDIT']),
 	name: z.string().nullish(),
 	priority: z.number().nullish(),
-	product: z.object({ id: z.string().min(1), name: z.string() }),
+	product: responseObject({ id: z.string().min(1), name: z.string() }),
 	access_schedule: responseAccessSchedule168.nullish(),
 	description: z.string().nullish(),
 	applicable_product_ids: z.array(z.string()).nullish(),
@@ -5691,36 +5706,38 @@ const responseCreditsItem502 = z.object({
 	ledger: z.array(responseLedgerItem201).nullish(),
 	balance: z.number().nullish(),
 	archived_at: z.string().nullish(),
-	hierarchy_configuration: z
-		.object({ child_access: responseChildAccess191 })
-		.nullish(),
-	rolled_over_from: z
-		.object({ credit_id: z.string(), contract_id: z.string() })
-		.nullish(),
+	hierarchy_configuration: responseObject({
+		child_access: responseChildAccess191,
+	}).nullish(),
+	rolled_over_from: responseObject({
+		credit_id: z.string(),
+		contract_id: z.string(),
+	}).nullish(),
 	created_at: z.string().nullish(),
 	created_by: z.string().nullish(),
 	recurring_credit_id: z.string().nullish(),
 	subscription_config: responseSubscriptionConfig207.nullish(),
 });
-const responseOverrideSpecifiersItem503 = z
-	.object({
-		commit_ids: z.array(z.string()).nullish(),
-		recurring_commit_ids: z.array(z.string()).nullish(),
-		any_commit_or_credit_ids: z.array(z.string()).nullish(),
-		product_id: z.string().nullish(),
-		product_tags: z.array(z.string()).nullish(),
-		pricing_group_values: z.record(z.string(), z.string()).nullish(),
-		presentation_group_values: z
-			.record(z.string(), z.string().nullable())
-			.nullish(),
-		billing_frequency: responseBillingFrequency143.nullish(),
-		exclude: z.array(responseExcludeItem173).nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseOverridesItem504 = z.object({
+const responseOverrideSpecifiersItem503 = responseObject({
+	commit_ids: z.array(z.string()).nullish(),
+	recurring_commit_ids: z.array(z.string()).nullish(),
+	any_commit_or_credit_ids: z.array(z.string()).nullish(),
+	product_id: z.string().nullish(),
+	product_tags: z.array(z.string()).nullish(),
+	pricing_group_values: z.record(z.string(), z.string()).nullish(),
+	presentation_group_values: z
+		.record(z.string(), z.string().nullable())
+		.nullish(),
+	billing_frequency: responseBillingFrequency143.nullish(),
+	exclude: z.array(responseExcludeItem173).nullish(),
+});
+const responseOverridesItem504 = responseObject({
 	id: z.string().min(1),
 	created_at: z.string(),
-	product: z.object({ id: z.string().min(1), name: z.string() }).nullish(),
+	product: responseObject({
+		id: z.string().min(1),
+		name: z.string(),
+	}).nullish(),
 	applicable_product_tags: z.array(z.string()).nullish(),
 	override_specifiers: z.array(responseOverrideSpecifiersItem503).nullish(),
 	starting_at: z.string(),
@@ -5734,7 +5751,7 @@ const responseOverridesItem504 = z.object({
 	is_commit_specific: z.boolean().nullish(),
 	target: z.literal(['COMMIT_RATE', 'LIST_RATE']).nullish(),
 });
-const responseResellerRoyaltiesItem505 = z.object({
+const responseResellerRoyaltiesItem505 = responseObject({
 	reseller_type: z.literal([
 		'AWS',
 		'AWS_PRO_SERVICE',
@@ -5743,54 +5760,50 @@ const responseResellerRoyaltiesItem505 = z.object({
 	]),
 	segments: z.array(responseResellerRoyaltiesItem223),
 });
-const responseBillingProviderConfiguration506 = z
-	.object({
-		id: z.string().min(1),
-		billing_provider: responseBillingProviderType78,
-		customer_id: z.string(),
-		configuration: z.record(z.string(), z.json()),
-		delivery_method_id: z.string(),
-		delivery_method: z.literal([
-			'direct_to_billing_provider',
-			'aws_sqs',
-			'aws_sns',
-		]),
-		delivery_method_configuration: z.record(z.string(), z.json()),
-		archived_at: z.string().nullable(),
-		unbillable_invoices_configuration: z
-			.array(responseUnbillableInvoicesConfigurationItem103)
-			.nullish(),
-	})
-	.nullable();
-const responseBillingProviderConfigurationScheduleItem507 = z.object({
+const responseBillingProviderConfiguration506 = responseObject({
+	id: z.string().min(1),
+	billing_provider: responseBillingProviderType78,
+	customer_id: z.string(),
+	configuration: z.record(z.string(), z.json()),
+	delivery_method_id: z.string(),
+	delivery_method: z.literal([
+		'direct_to_billing_provider',
+		'aws_sqs',
+		'aws_sns',
+	]),
+	delivery_method_configuration: z.record(z.string(), z.json()),
+	archived_at: z.string().nullable(),
+	unbillable_invoices_configuration: z
+		.array(responseUnbillableInvoicesConfigurationItem103)
+		.nullish(),
+}).nullable();
+const responseBillingProviderConfigurationScheduleItem507 = responseObject({
 	billing_provider_configuration: responseBillingProviderConfiguration506,
 	effective_at: z.string(),
 	effective_until: z.string().nullish(),
 });
-const responseRevenueSystemConfiguration508 = z
-	.object({
-		id: z.string().min(1),
-		customer_id: z.string(),
-		delivery_method_id: z.string(),
-		provider: z.literal(['netsuite']),
-		configuration: z.record(z.string(), z.json()),
-		delivery_method: z
-			.literal(['direct_to_billing_provider', 'aws_sqs', 'aws_sns'])
-			.nullish(),
-		delivery_method_configuration: z.record(z.string(), z.json()).nullish(),
-		archived_at: z.string().nullable().nullish(),
-	})
-	.nullable();
-const responseRevenueSystemConfigurationScheduleItem509 = z.object({
+const responseRevenueSystemConfiguration508 = responseObject({
+	id: z.string().min(1),
+	customer_id: z.string(),
+	delivery_method_id: z.string(),
+	provider: z.literal(['netsuite']),
+	configuration: z.record(z.string(), z.json()),
+	delivery_method: z
+		.literal(['direct_to_billing_provider', 'aws_sqs', 'aws_sns'])
+		.nullish(),
+	delivery_method_configuration: z.record(z.string(), z.json()).nullish(),
+	archived_at: z.string().nullable().nullish(),
+}).nullable();
+const responseRevenueSystemConfigurationScheduleItem509 = responseObject({
 	revenue_system_configuration: responseRevenueSystemConfiguration508,
 	effective_at: z.string(),
 	effective_until: z.string().nullish(),
 });
-const responseRecurringCommitsItem510 = z.object({
+const responseRecurringCommitsItem510 = responseObject({
 	id: z.string().min(1),
-	contract: z.object({ id: z.string().min(1) }).nullish(),
+	contract: responseObject({ id: z.string().min(1) }).nullish(),
 	name: z.string().nullish(),
-	product: z.object({ id: z.string().min(1), name: z.string() }),
+	product: responseObject({ id: z.string().min(1), name: z.string() }),
 	access_amount: responseAccessAmount203,
 	description: z.string().nullish(),
 	rollover_fraction: z.number().nullish(),
@@ -5811,18 +5824,18 @@ const responseRecurringCommitsItem510 = z.object({
 	recurrence_frequency: responseRecurrenceFrequency205.nullish(),
 	anchor_date: z.string(),
 	proration: responseProration206.nullish(),
-	hierarchy_configuration: z
-		.object({ child_access: responseChildAccess191 })
-		.nullish(),
+	hierarchy_configuration: responseObject({
+		child_access: responseChildAccess191,
+	}).nullish(),
 	subscription_config: responseSubscriptionConfig207.nullish(),
 	invoice_amount: responseInvoiceAmount208.nullish(),
 	proration_rounding: responseProrationRounding211.nullish(),
 });
-const responseRecurringCreditsItem511 = z.object({
+const responseRecurringCreditsItem511 = responseObject({
 	id: z.string().min(1),
-	contract: z.object({ id: z.string().min(1) }).nullish(),
+	contract: responseObject({ id: z.string().min(1) }).nullish(),
 	name: z.string().nullish(),
-	product: z.object({ id: z.string().min(1), name: z.string() }),
+	product: responseObject({ id: z.string().min(1), name: z.string() }),
 	access_amount: responseAccessAmount203,
 	description: z.string().nullish(),
 	rollover_fraction: z.number().nullish(),
@@ -5843,13 +5856,13 @@ const responseRecurringCreditsItem511 = z.object({
 	recurrence_frequency: responseRecurrenceFrequency205.nullish(),
 	anchor_date: z.string(),
 	proration: responseProration206.nullish(),
-	hierarchy_configuration: z
-		.object({ child_access: responseChildAccess191 })
-		.nullish(),
+	hierarchy_configuration: responseObject({
+		child_access: responseChildAccess191,
+	}).nullish(),
 	subscription_config: responseSubscriptionConfig207.nullish(),
 	proration_rounding: responseProrationRounding213.nullish(),
 });
-const responseCommit512 = z.object({
+const responseCommit512 = responseObject({
 	product_id: z.string(),
 	name: z.string().nullish(),
 	description: z.string().nullish(),
@@ -5863,7 +5876,7 @@ const responseCommit512 = z.object({
 		.literal(['COMMIT_RATE', 'commit_rate', 'LIST_RATE', 'list_rate'])
 		.nullish(),
 });
-const responsePrepaidBalanceThresholdConfiguration513 = z.object({
+const responsePrepaidBalanceThresholdConfiguration513 = responseObject({
 	is_enabled: z.boolean(),
 	threshold_amount: z.number(),
 	recharge_to_amount: z.number(),
@@ -5872,13 +5885,13 @@ const responsePrepaidBalanceThresholdConfiguration513 = z.object({
 	payment_gate_config: responsePaymentGateConfig233,
 	discount_configuration: responseDiscountConfiguration234.nullish(),
 	threshold_balance_specifiers: z
-		.array(z.object({ exclude: z.array(responseExcludeItem239) }))
+		.array(responseObject({ exclude: z.array(responseExcludeItem239) }))
 		.nullish(),
 });
-const responseStripeMetadata514 = z
-	.object({ subscription_id: z.string().nullish() })
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseData515 = z.object({
+const responseStripeMetadata514 = responseObject({
+	subscription_id: z.string().nullish(),
+});
+const responseData515 = responseObject({
 	id: z.string().min(1),
 	customer_id: z.string(),
 	package_id: z.string().nullish(),
@@ -5889,7 +5902,10 @@ const responseData515 = z.object({
 	starting_at: z.string(),
 	commits: z.array(responseCommitsItem501),
 	credits: z.array(responseCreditsItem502).nullish(),
-	has_more: z.object({ commits: z.boolean(), credits: z.boolean() }).nullish(),
+	has_more: responseObject({
+		commits: z.boolean(),
+		credits: z.boolean(),
+	}).nullish(),
 	overrides: z.array(responseOverridesItem504),
 	discounts: z.array(responseDiscountsItem219).nullish(),
 	professional_services: z.array(responseProfessionalServicesItem220).nullish(),
@@ -5938,14 +5954,14 @@ const args112 = z.strictObject({
 		.optional(),
 	body: inputGetContractV2Body500.optional(),
 });
-const result112 = z.object({ data: responseData515 });
-const responseAddCreditTypeConversionOverridesItem516 = z.object({
+const result112 = responseObject({ data: responseData515 });
+const responseAddCreditTypeConversionOverridesItem516 = responseObject({
 	custom_credit_type_id: z.string(),
 	fiat_per_custom_credit: z.number().nullable(),
 	starting_at: z.string(),
 	ending_before: z.string().nullish(),
 });
-const responseAddResellerRoyaltiesItem517 = z.object({
+const responseAddResellerRoyaltiesItem517 = responseObject({
 	reseller_type: z.literal([
 		'AWS',
 		'AWS_PRO_SERVICE',
@@ -5965,7 +5981,7 @@ const responseAddResellerRoyaltiesItem517 = z.object({
 	gcp_account_id: z.string().nullish(),
 	gcp_offer_id: z.string().nullish(),
 });
-const responseScheduleItemsItem518 = z.object({
+const responseScheduleItemsItem518 = responseObject({
 	id: z.string().min(1),
 	invoice_id: z.string().nullable().nullish(),
 	amount: z.number().nullish(),
@@ -5973,34 +5989,33 @@ const responseScheduleItemsItem518 = z.object({
 	quantity: z.number().nullish(),
 	timestamp: z.string(),
 });
-const responseInvoiceSchedule519 = z
-	.object({
-		quantity_to_fiat_conversion_rate: z.number().nullish(),
-		credit_type: z
-			.object({ name: z.string(), id: z.string().min(1) })
-			.nullish(),
-		schedule_items: z.array(responseScheduleItemsItem518).nullish(),
-		do_not_invoice: z.boolean().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseStripeConfig520 = z.object({
+const responseInvoiceSchedule519 = responseObject({
+	quantity_to_fiat_conversion_rate: z.number().nullish(),
+	credit_type: responseObject({
+		name: z.string(),
+		id: z.string().min(1),
+	}).nullish(),
+	schedule_items: z.array(responseScheduleItemsItem518).nullish(),
+	do_not_invoice: z.boolean().nullish(),
+});
+const responseStripeConfig520 = responseObject({
 	payment_type: z.literal(['INVOICE', 'PAYMENT_INTENT']),
 	invoice_metadata: z.record(z.string(), z.string()).nullish(),
 	on_session_payment: z.boolean().nullish(),
 });
-const responsePaymentGateConfig521 = z.object({
+const responsePaymentGateConfig521 = responseObject({
 	payment_gate_type: z.literal(['NONE', 'STRIPE', 'EXTERNAL']),
 	tax_type: z.literal(['NONE', 'STRIPE', 'ANROK', 'PRECALCULATED']).nullish(),
 	stripe_config: responseStripeConfig520.nullish(),
 	precalculated_tax_config: responsePrecalculatedTaxConfig232.nullish(),
 });
-const responseAddCommitsItem522 = z.object({
+const responseAddCommitsItem522 = responseObject({
 	id: z.string().min(1),
 	type: z.literal(['PREPAID', 'POSTPAID']),
 	rate_type: z.literal(['COMMIT_RATE', 'LIST_RATE']).nullish(),
 	name: z.string().nullish(),
 	priority: z.number().nullish(),
-	product: z.object({ id: z.string().min(1), name: z.string() }),
+	product: responseObject({ id: z.string().min(1), name: z.string() }),
 	access_schedule: responseAccessSchedule168.nullish(),
 	invoice_schedule: responseInvoiceSchedule519.nullish(),
 	description: z.string().nullish(),
@@ -6010,17 +6025,17 @@ const responseAddCommitsItem522 = z.object({
 	applicable_product_tags: z.array(z.string()).nullish(),
 	netsuite_sales_order_id: z.string().nullish(),
 	salesforce_opportunity_id: z.string().nullish(),
-	hierarchy_configuration: z
-		.object({ child_access: responseChildAccess191 })
-		.nullish(),
+	hierarchy_configuration: responseObject({
+		child_access: responseChildAccess191,
+	}).nullish(),
 	payment_gate_config: responsePaymentGateConfig521.nullish(),
 });
-const responseAddCreditsItem523 = z.object({
+const responseAddCreditsItem523 = responseObject({
 	id: z.string().min(1),
 	type: z.literal(['CREDIT']),
 	name: z.string().nullish(),
 	priority: z.number().nullish(),
-	product: z.object({ id: z.string().min(1), name: z.string() }),
+	product: responseObject({ id: z.string().min(1), name: z.string() }),
 	access_schedule: responseAccessSchedule168.nullish(),
 	description: z.string().nullish(),
 	rollover_fraction: z.number().nullish(),
@@ -6030,17 +6045,17 @@ const responseAddCreditsItem523 = z.object({
 	specifiers: z.array(responseSpecifiersItem174).nullish(),
 	netsuite_sales_order_id: z.string().nullish(),
 	salesforce_opportunity_id: z.string().nullish(),
-	hierarchy_configuration: z
-		.object({ child_access: responseChildAccess191 })
-		.nullish(),
+	hierarchy_configuration: responseObject({
+		child_access: responseChildAccess191,
+	}).nullish(),
 });
-const responseScheduleItemsItem524 = z.object({
+const responseScheduleItemsItem524 = responseObject({
 	unit_price: z.number().nullish(),
 	quantity: z.number().nullish(),
 	amount: z.number().nullish(),
 	timestamp: z.string(),
 });
-const responseRecurringSchedule525 = z.object({
+const responseRecurringSchedule525 = responseObject({
 	starting_at: z.string(),
 	ending_before: z.string(),
 	frequency: responseFrequency228,
@@ -6049,75 +6064,65 @@ const responseRecurringSchedule525 = z.object({
 	amount: z.number().nullish(),
 	amount_distribution: inputAmountDistribution302,
 });
-const responseSchedule526 = z
-	.object({
-		quantity_to_fiat_conversion_rate: z.number().nullish(),
-		credit_type_id: z.string().nullish(),
-		schedule_items: z.array(responseScheduleItemsItem524).nullish(),
-		recurring_schedule: responseRecurringSchedule525.nullish(),
-		do_not_invoice: z.boolean().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseUpdateDiscountsItem527 = z.object({
+const responseSchedule526 = responseObject({
+	quantity_to_fiat_conversion_rate: z.number().nullish(),
+	credit_type_id: z.string().nullish(),
+	schedule_items: z.array(responseScheduleItemsItem524).nullish(),
+	recurring_schedule: responseRecurringSchedule525.nullish(),
+	do_not_invoice: z.boolean().nullish(),
+});
+const responseUpdateDiscountsItem527 = responseObject({
 	id: z.string().min(1),
 	name: z.string().nullish(),
 	netsuite_sales_order_id: z.string().nullish(),
 	schedule: responseSchedule526.nullish(),
 });
-const responseAddScheduleItemsItem528 = z.object({
+const responseAddScheduleItemsItem528 = responseObject({
 	timestamp: z.string(),
 	amount: z.number().nullish(),
 	quantity: z.number().nullish(),
 	unit_price: z.number().nullish(),
 });
-const responseUpdateScheduleItemsItem529 = z.object({
+const responseUpdateScheduleItemsItem529 = responseObject({
 	id: z.string().min(1),
 	timestamp: z.string().nullish(),
 	amount: z.number().nullish(),
 	quantity: z.number().nullish(),
 	unit_price: z.number().nullish(),
 });
-const responseInvoiceSchedule530 = z
-	.object({
-		quantity_to_fiat_conversion_rate: z.number().nullish(),
-		add_schedule_items: z.array(responseAddScheduleItemsItem528).nullish(),
-		update_schedule_items: z
-			.array(responseUpdateScheduleItemsItem529)
-			.nullish(),
-		remove_schedule_items: z
-			.array(z.object({ id: z.string().min(1) }))
-			.nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseUpdateScheduledChargesItem531 = z.object({
+const responseInvoiceSchedule530 = responseObject({
+	quantity_to_fiat_conversion_rate: z.number().nullish(),
+	add_schedule_items: z.array(responseAddScheduleItemsItem528).nullish(),
+	update_schedule_items: z.array(responseUpdateScheduleItemsItem529).nullish(),
+	remove_schedule_items: z
+		.array(responseObject({ id: z.string().min(1) }))
+		.nullish(),
+});
+const responseUpdateScheduledChargesItem531 = responseObject({
 	id: z.string().min(1),
 	name: z.string().nullish(),
 	netsuite_sales_order_id: z.string().nullable().nullish(),
 	invoice_schedule: responseInvoiceSchedule530.nullish(),
 });
-const responseAddScheduleItemsItem532 = z.object({
+const responseAddScheduleItemsItem532 = responseObject({
 	amount: z.number(),
 	starting_at: z.string(),
 	ending_before: z.string(),
 });
-const responseUpdateScheduleItemsItem533 = z.object({
+const responseUpdateScheduleItemsItem533 = responseObject({
 	id: z.string().min(1),
 	amount: z.number().nullish(),
 	starting_at: z.string().nullish(),
 	ending_before: z.string().nullish(),
 });
-const responseAccessSchedule534 = z
-	.object({
-		add_schedule_items: z.array(responseAddScheduleItemsItem532).nullish(),
-		update_schedule_items: z
-			.array(responseUpdateScheduleItemsItem533)
-			.nullish(),
-		remove_schedule_items: z
-			.array(z.object({ id: z.string().min(1) }))
-			.nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseUpdateCommitsItem535 = z.object({
+const responseAccessSchedule534 = responseObject({
+	add_schedule_items: z.array(responseAddScheduleItemsItem532).nullish(),
+	update_schedule_items: z.array(responseUpdateScheduleItemsItem533).nullish(),
+	remove_schedule_items: z
+		.array(responseObject({ id: z.string().min(1) }))
+		.nullish(),
+});
+const responseUpdateCommitsItem535 = responseObject({
 	id: z.string().min(1),
 	name: z.string().nullish(),
 	description: z.string().nullish(),
@@ -6129,13 +6134,13 @@ const responseUpdateCommitsItem535 = z.object({
 	specifiers: z.array(responseSpecifiersItem174).nullable().nullish(),
 	applicable_product_tags: z.array(z.string()).nullable().nullish(),
 	product_id: z.string().nullish(),
-	hierarchy_configuration: z
-		.object({ child_access: responseChildAccess191 })
-		.nullish(),
+	hierarchy_configuration: responseObject({
+		child_access: responseChildAccess191,
+	}).nullish(),
 	priority: z.number().nullable().nullish(),
 	rate_type: z.literal(['COMMIT_RATE', 'LIST_RATE']).nullish(),
 });
-const responseUpdateCreditsItem536 = z.object({
+const responseUpdateCreditsItem536 = responseObject({
 	id: z.string().min(1),
 	name: z.string().nullish(),
 	description: z.string().nullish(),
@@ -6146,16 +6151,17 @@ const responseUpdateCreditsItem536 = z.object({
 	specifiers: z.array(responseSpecifiersItem174).nullable().nullish(),
 	applicable_product_tags: z.array(z.string()).nullable().nullish(),
 	product_id: z.string().nullish(),
-	hierarchy_configuration: z
-		.object({ child_access: responseChildAccess191 })
-		.nullish(),
+	hierarchy_configuration: responseObject({
+		child_access: responseChildAccess191,
+	}).nullish(),
 	priority: z.number().nullable().nullish(),
 	rate_type: z.literal(['LIST_RATE', 'COMMIT_RATE']).nullish(),
 });
-const responseAccessAmount537 = z
-	.object({ unit_price: z.number().nullish(), quantity: z.number().nullish() })
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseUpdateRecurringCommitsItem538 = z.object({
+const responseAccessAmount537 = responseObject({
+	unit_price: z.number().nullish(),
+	quantity: z.number().nullish(),
+});
+const responseUpdateRecurringCommitsItem538 = responseObject({
 	id: z.string().min(1),
 	ending_before: z.string().nullish(),
 	access_amount: responseAccessAmount537.nullish(),
@@ -6165,7 +6171,7 @@ const responseUpdateRecurringCommitsItem538 = z.object({
 	invoice_amount: responseAccessAmount537.nullish(),
 	proration_rounding: responseProrationRounding211.nullish(),
 });
-const responseUpdateRecurringCreditsItem539 = z.object({
+const responseUpdateRecurringCreditsItem539 = responseObject({
 	id: z.string().min(1),
 	ending_before: z.string().nullish(),
 	access_amount: responseAccessAmount537.nullish(),
@@ -6174,103 +6180,88 @@ const responseUpdateRecurringCreditsItem539 = z.object({
 		.nullish(),
 	proration_rounding: responseProrationRounding213.nullish(),
 });
-const responseQuantityUpdatesItem540 = z.object({
+const responseQuantityUpdatesItem540 = responseObject({
 	quantity: z.number().nullish(),
 	quantity_delta: z.number().nullish(),
 	starting_at: z.string(),
 });
-const responseAddSeatIdsItem541 = z.object({
+const responseAddSeatIdsItem541 = responseObject({
 	seat_ids: z.array(z.string()),
 	starting_at: z.string(),
 });
 const responseAddUnassignedSeats542 = z.array(
-	z.object({ quantity: z.number(), starting_at: z.string() }),
+	responseObject({ quantity: z.number(), starting_at: z.string() }),
 );
-const responseSeatUpdates543 = z
-	.object({
-		add_seat_ids: z.array(responseAddSeatIdsItem541).nullish(),
-		remove_seat_ids: z.array(responseAddSeatIdsItem541).nullish(),
-		add_unassigned_seats: responseAddUnassignedSeats542.nullish(),
-		remove_unassigned_seats: responseAddUnassignedSeats542.nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseUpdateSubscriptionsItem544 = z.object({
+const responseSeatUpdates543 = responseObject({
+	add_seat_ids: z.array(responseAddSeatIdsItem541).nullish(),
+	remove_seat_ids: z.array(responseAddSeatIdsItem541).nullish(),
+	add_unassigned_seats: responseAddUnassignedSeats542.nullish(),
+	remove_unassigned_seats: responseAddUnassignedSeats542.nullish(),
+});
+const responseUpdateSubscriptionsItem544 = responseObject({
 	id: z.string().min(1),
 	name: z.string().nullish(),
 	ending_before: z.string().nullish(),
 	quantity_updates: z.array(responseQuantityUpdatesItem540).nullish(),
 	seat_updates: responseSeatUpdates543.nullish(),
 });
-const responseDuration545 = z
-	.object({
-		value: z.int(),
-		unit: z.literal(['DAYS', 'WEEKS', 'MONTHS', 'YEARS']),
-	})
-	.nullable();
+const responseDuration545 = responseObject({
+	value: z.int(),
+	unit: z.literal(['DAYS', 'WEEKS', 'MONTHS', 'YEARS']),
+}).nullable();
 const responseRateType546 = z
 	.literal(['COMMIT_RATE', 'commit_rate', 'LIST_RATE', 'list_rate'])
 	.nullable();
-const responseCommit547 = z
-	.object({
-		product_id: z.string().nullish(),
-		name: z.string().nullish(),
-		description: z.string().nullish(),
-		priority: z.number().nullable().nullish(),
-		applicable_product_ids: z.array(z.string()).nullable().nullish(),
-		applicable_product_tags: z.array(z.string()).nullable().nullish(),
-		specifiers: z.array(responseSpecifiersItem174).nullable().nullish(),
-		duration: responseDuration545.nullish(),
-		rollover_fraction: z.number().nullable().nullish(),
-		rate_type: responseRateType546.nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseCap548 = z
-	.object({ spend_tracker_alias: z.string(), amount: z.number() })
-	.nullable();
-const responseDiscountConfiguration549 = z
-	.object({
-		payment_fraction: z.number().nullable().nullish(),
-		cap: responseCap548.nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0)
-	.nullable();
+const responseCommit547 = responseObject({
+	product_id: z.string().nullish(),
+	name: z.string().nullish(),
+	description: z.string().nullish(),
+	priority: z.number().nullable().nullish(),
+	applicable_product_ids: z.array(z.string()).nullable().nullish(),
+	applicable_product_tags: z.array(z.string()).nullable().nullish(),
+	specifiers: z.array(responseSpecifiersItem174).nullable().nullish(),
+	duration: responseDuration545.nullish(),
+	rollover_fraction: z.number().nullable().nullish(),
+	rate_type: responseRateType546.nullish(),
+});
+const responseCap548 = responseObject({
+	spend_tracker_alias: z.string(),
+	amount: z.number(),
+}).nullable();
+const responseDiscountConfiguration549 = responseObject({
+	payment_fraction: z.number().nullable().nullish(),
+	cap: responseCap548.nullish(),
+}).nullable();
 const responseThresholdBalanceSpecifiers550 = z
-	.array(z.object({ exclude: z.array(responseExcludeItem239) }))
+	.array(responseObject({ exclude: z.array(responseExcludeItem239) }))
 	.nullable();
-const responseUpdatePrepaidBalanceThresholdConfiguration551 = z
-	.object({
-		is_enabled: z.boolean().nullish(),
-		threshold_amount: z.number().nullish(),
-		recharge_to_amount: z.number().nullish(),
-		custom_credit_type_id: z.string().nullable().nullish(),
-		commit: responseCommit547.nullish(),
-		payment_gate_config: responsePaymentGateConfig233.nullish(),
-		discount_configuration: responseDiscountConfiguration549.nullish(),
-		threshold_balance_specifiers:
-			responseThresholdBalanceSpecifiers550.nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseCommit552 = z
-	.object({
-		product_id: z.string().nullish(),
-		name: z.string().nullish(),
-		description: z.string().nullish(),
-		priority: z.number().nullable().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseUpdateSpendThresholdConfiguration553 = z
-	.object({
-		is_enabled: z.boolean().nullish(),
-		threshold_amount: z.number().nullish(),
-		commit: responseCommit552.nullish(),
-		payment_gate_config: responsePaymentGateConfig233.nullish(),
-		discount_configuration: responseDiscountConfiguration549.nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseUpdateStripeMetadata554 = z
-	.object({ subscription_id: z.string().nullable().nullish() })
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseDataItem555 = z.object({
+const responseUpdatePrepaidBalanceThresholdConfiguration551 = responseObject({
+	is_enabled: z.boolean().nullish(),
+	threshold_amount: z.number().nullish(),
+	recharge_to_amount: z.number().nullish(),
+	custom_credit_type_id: z.string().nullable().nullish(),
+	commit: responseCommit547.nullish(),
+	payment_gate_config: responsePaymentGateConfig233.nullish(),
+	discount_configuration: responseDiscountConfiguration549.nullish(),
+	threshold_balance_specifiers: responseThresholdBalanceSpecifiers550.nullish(),
+});
+const responseCommit552 = responseObject({
+	product_id: z.string().nullish(),
+	name: z.string().nullish(),
+	description: z.string().nullish(),
+	priority: z.number().nullable().nullish(),
+});
+const responseUpdateSpendThresholdConfiguration553 = responseObject({
+	is_enabled: z.boolean().nullish(),
+	threshold_amount: z.number().nullish(),
+	commit: responseCommit552.nullish(),
+	payment_gate_config: responsePaymentGateConfig233.nullish(),
+	discount_configuration: responseDiscountConfiguration549.nullish(),
+});
+const responseUpdateStripeMetadata554 = responseObject({
+	subscription_id: z.string().nullable().nullish(),
+});
+const responseDataItem555 = responseObject({
 	id: z.string().min(1),
 	timestamp: z.string().nullish(),
 	uniqueness_key: z.string().nullish(),
@@ -6309,19 +6300,21 @@ const responseDataItem555 = z.object({
 		.nullish(),
 	update_contract_end_date: z.string().nullish(),
 	update_refund_invoices: z
-		.array(z.object({ invoice_id: z.string(), date: z.string() }))
+		.array(responseObject({ invoice_id: z.string(), date: z.string() }))
 		.nullish(),
 	update_subscriptions: z.array(responseUpdateSubscriptionsItem544).nullish(),
 	update_prepaid_balance_threshold_configuration:
 		responseUpdatePrepaidBalanceThresholdConfiguration551.nullish(),
 	update_spend_threshold_configuration:
 		responseUpdateSpendThresholdConfiguration553.nullish(),
-	archive_commits: z.array(z.object({ id: z.string().min(1) })).nullish(),
-	archive_credits: z.array(z.object({ id: z.string().min(1) })).nullish(),
+	archive_commits: z.array(responseObject({ id: z.string().min(1) })).nullish(),
+	archive_credits: z.array(responseObject({ id: z.string().min(1) })).nullish(),
 	archive_scheduled_charges: z
-		.array(z.object({ id: z.string().min(1) }))
+		.array(responseObject({ id: z.string().min(1) }))
 		.nullish(),
-	remove_overrides: z.array(z.object({ id: z.string().min(1) })).nullish(),
+	remove_overrides: z
+		.array(responseObject({ id: z.string().min(1) }))
+		.nullish(),
 	add_stripe_metadata: responseStripeMetadata514.nullish(),
 	update_stripe_metadata: responseUpdateStripeMetadata554.nullish(),
 });
@@ -6335,7 +6328,7 @@ const args113 = z.strictObject({
 		.strictObject({ customer_id: z.uuid(), contract_id: z.uuid() })
 		.optional(),
 });
-const result113 = z.object({ data: z.array(responseDataItem555) });
+const result113 = responseObject({ data: z.array(responseDataItem555) });
 const inputListContractsV2Body556 = z.strictObject({
 	customer_id: z.uuid(),
 	include_ledgers: z.boolean().optional(),
@@ -6346,7 +6339,7 @@ const inputListContractsV2Body556 = z.strictObject({
 	limit: z.number().min(1).optional(),
 	cursor: z.string().optional(),
 });
-const responseListContractsV2Result557 = z.object({
+const responseListContractsV2Result557 = responseObject({
 	data: z.array(responseData515),
 	cursor: z.string().nullable().nullish(),
 });
@@ -6828,7 +6821,7 @@ const inputEditContractV2Body604 = z.strictObject({
 		.strictObject({ subscription_id: z.string().nullable() })
 		.optional(),
 });
-const responseData605 = z.object({
+const responseData605 = responseObject({
 	id: z.string().min(1),
 	edit: responseDataItem555.nullish(),
 });
@@ -6840,7 +6833,7 @@ const args115 = z.strictObject({
 		.optional(),
 	body: inputEditContractV2Body604.optional(),
 });
-const result115 = z.object({ data: responseData605 });
+const result115 = responseObject({ data: responseData605 });
 const inputEditCommitV2Body606 = z.strictObject({
 	customer_id: z.uuid(),
 	commit_id: z.uuid(),
@@ -6924,15 +6917,15 @@ const inputMoveToHistoryV2Body608 = z.strictObject({
 	credit_ids: z.array(z.uuid()).optional(),
 	dry_run: z.boolean().optional(),
 });
-const responseData609 = z.object({
+const responseData609 = responseObject({
 	historical_count: z.number(),
 	historical_commit_ids: z.array(z.string()),
 	historical_credit_ids: z.array(z.string()),
 	skipped_commit_reasons: z.array(
-		z.object({ commit_id: z.string(), reason: z.string() }),
+		responseObject({ commit_id: z.string(), reason: z.string() }),
 	),
 	skipped_credit_reasons: z.array(
-		z.object({ credit_id: z.string(), reason: z.string() }),
+		responseObject({ credit_id: z.string(), reason: z.string() }),
 	),
 	skipped_count: z.number(),
 });
@@ -6944,17 +6937,17 @@ const args120 = z.strictObject({
 		.optional(),
 	body: inputMoveToHistoryV2Body608.optional(),
 });
-const result120 = z.object({ data: responseData609 });
+const result120 = responseObject({ data: responseData609 });
 const inputCreateNotificationConfigV2Body610 = z.strictObject({
 	name: z.string(),
 	policy: z.strictObject({ type: z.string(), offset: z.string() }),
 	uniqueness_key: z.string().min(1).max(128).optional(),
 });
-const responseData611 = z.object({
+const responseData611 = responseObject({
 	id: z.string().min(1),
 	name: z.string(),
 	type: z.string(),
-	policy: z.object({ type: z.string(), offset: z.string() }),
+	policy: responseObject({ type: z.string(), offset: z.string() }),
 	environment_type: z.string(),
 	created_at: z.string(),
 	created_by: z.string(),
@@ -6968,13 +6961,13 @@ const args121 = z.strictObject({
 		.optional(),
 	body: inputCreateNotificationConfigV2Body610.optional(),
 });
-const result121 = z.object({ data: responseData611 });
+const result121 = responseObject({ data: responseData611 });
 const inputListOffsetNotificationConfigsV2Body612 = z.strictObject({
 	limit: z.number().optional(),
 	cursor: z.string().optional(),
 	archive_filter: z.literal(['ARCHIVED', 'NOT_ARCHIVED', 'ALL']).optional(),
 });
-const responseListOffsetNotificationConfigsV2Result613 = z.object({
+const responseListOffsetNotificationConfigsV2Result613 = responseObject({
 	data: z.array(responseData611),
 	cursor: z.string().nullable().nullish(),
 });
@@ -6986,12 +6979,12 @@ const args123 = z.strictObject({
 		.optional(),
 	body: inputListOffsetNotificationConfigsV2Body612.optional(),
 });
-const responseDataItem614 = z.object({
+const responseDataItem614 = responseObject({
 	type: z.string(),
 	is_enabled: z.boolean().nullish(),
-	policy: z.object({ type: z.string() }),
+	policy: responseObject({ type: z.string() }),
 });
-const responseListSystemNotificationConfigsV2Result615 = z.object({
+const responseListSystemNotificationConfigsV2Result615 = responseObject({
 	data: z.array(responseDataItem614),
 	cursor: z.string().nullable().nullish(),
 });
@@ -7011,7 +7004,7 @@ const inputEditNotificationConfigV2Body617 = z.strictObject({
 	is_enabled: z.boolean().optional(),
 	policy: inputPolicy616,
 });
-const responseEditNotificationConfigV2Result618 = z.object({
+const responseEditNotificationConfigV2Result618 = responseObject({
 	data: z.union([responseDataItem614, responseData611]),
 });
 const args125 = z.strictObject({
