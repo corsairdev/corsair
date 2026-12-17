@@ -10,6 +10,12 @@ const event = z.object({
 				id: z.string().min(1),
 				resource_type: z.string().min(1),
 				action: z.string().min(1),
+				links: z
+					.object({
+						payment: z.string().nullish(),
+						mandate: z.string().nullish(),
+					})
+					.nullish(),
 				created_at: z.string().optional(),
 			}),
 		)
@@ -23,7 +29,13 @@ function header(req: Pick<RawWebhookRequest, 'headers'>, key: string) {
 	return matches.length === 1 && typeof value === 'string' ? value : undefined;
 }
 export function match(req: RawWebhookRequest) {
-	return Boolean(header(req, 'webhook-signature'));
+	if (!header(req, 'webhook-signature')) return false;
+	try {
+		const body = typeof req.body === 'string' ? JSON.parse(req.body) : req.body;
+		return event.safeParse(body).success;
+	} catch {
+		return false;
+	}
 }
 function equal(a: string, b: string) {
 	const x = Buffer.from(a),
