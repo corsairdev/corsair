@@ -191,7 +191,7 @@ const operations = {
 		'Fetch updated and deleted record IDs',
 		'read',
 		z.strictObject({
-			modifiedTime: z.int().nonnegative(),
+			modifiedTime: z.union([z.int().nonnegative(), z.string().regex(/^\d+$/)]),
 			elementType: text,
 			syncType: z.enum(['user', 'userandgroup', 'application']),
 		}),

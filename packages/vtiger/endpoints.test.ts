@@ -248,3 +248,32 @@ it('uses saved credentials and fills missing default fields from options on the 
 		'https://sample.od1.vtiger.com/restapi/v1/vtiger/default/me',
 	);
 });
+
+it('passes a string sync cursor into the next request unchanged', async () => {
+	const page = {
+		success: true,
+		result: {
+			updated: [],
+			deleted: [],
+			more: true,
+			lastModifiedTime: '1670000001',
+		},
+	};
+	const wire = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(Response.json(page))
+		.mockResolvedValueOnce(Response.json(page));
+	const input = { elementType: 'Contacts', syncType: 'user' } as const;
+	const first = await api.records.sync({ ...input, modifiedTime: 0 });
+	await api.records.sync({
+		...input,
+		modifiedTime: first.result.lastModifiedTime,
+	});
+	expect(
+		new URL(String(wire.mock.calls[1]?.[0])).searchParams.get('modifiedTime'),
+	).toBe('1670000001');
+	await expect(
+		api.records.sync({ ...input, modifiedTime: 'invalid' }),
+	).rejects.toThrow();
+	expect(wire).toHaveBeenCalledTimes(2);
+});
