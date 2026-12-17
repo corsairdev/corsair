@@ -353,7 +353,7 @@ it('groups.create sends POST with write permissions', async () => {
 it('groups.delete sends DELETE with destructive permissions', async () => {
 	const args: Parameters<typeof api.groups.delete>[0] = {
 		id: 'example_1',
-		body: { delete_contacts: 'delete_contacts_1' },
+		body: { delete_contacts: false },
 	};
 	const expected = { success: false } as const;
 	const wire = jest
@@ -381,7 +381,7 @@ it('groups.delete sends DELETE with destructive permissions', async () => {
 		'application/x-www-form-urlencoded',
 	);
 	expect(Object.fromEntries(new URLSearchParams(String(init?.body)))).toEqual({
-		delete_contacts: 'delete_contacts_1',
+		delete_contacts: 'false',
 	});
 });
 it('groups.get sends GET with read permissions', async () => {
@@ -409,7 +409,7 @@ it('groups.get sends GET with read permissions', async () => {
 	expect(init?.body).toBeUndefined();
 });
 it('groups.list sends GET with read permissions', async () => {
-	const args: Parameters<typeof api.groups.list>[0] = {};
+	const args: Parameters<typeof api.groups.list>[0] = { limit: 30, offset: 10 };
 	const expected = { data: [] } as const;
 	const wire = jest
 		.spyOn(globalThis, 'fetch')
@@ -426,7 +426,7 @@ it('groups.list sends GET with read permissions', async () => {
 		Object.fromEntries(
 			[...url.searchParams.keys()].map((k) => [k, url.searchParams.getAll(k)]),
 		),
-	).toEqual({});
+	).toEqual({ limit: ['30'], offset: ['10'] });
 	expect(new Headers(init?.headers).get('X-Api-Key')).toBe('fixture');
 	expect(init?.body).toBeUndefined();
 });
@@ -531,6 +531,8 @@ it('hooks.list sends GET with read permissions', async () => {
 		success: true,
 		code: null,
 		hooks: [
+			{ id: '124', event_type: 'wa_mo', event_filter: null },
+			{ id: '125', event_type: 'hlr' },
 			{ id: '123', event_type: 'dlr', request_method: 'JSON', enabled: true },
 		],
 	} as const;
@@ -769,7 +771,7 @@ it('lookup.mnp sends GET with destructive permissions', async () => {
 it('numbers.delete sends DELETE with destructive permissions', async () => {
 	const args: Parameters<typeof api.numbers.delete>[0] = {
 		number: '+12025550123',
-		body: { delete_immediately: 'delete_immediately_1' },
+		body: { delete_immediately: false },
 	};
 	const expected = { success: false } as const;
 	const wire = jest
@@ -797,7 +799,7 @@ it('numbers.delete sends DELETE with destructive permissions', async () => {
 		'application/x-www-form-urlencoded',
 	);
 	expect(Object.fromEntries(new URLSearchParams(String(init?.body)))).toEqual({
-		delete_immediately: 'delete_immediately_1',
+		delete_immediately: 'false',
 	});
 });
 it('numbers.get sends GET with read permissions', async () => {
