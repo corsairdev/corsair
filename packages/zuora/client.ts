@@ -175,6 +175,15 @@ export async function send(
 		if (location === 'query') {
 			if (wire.endsWith('[]') && Array.isArray(value)) {
 				for (const part of value) query.append(wire, String(part));
+				// Object queries project only the selected fields. Keep the resource ID
+				// required by the response schema without changing unprojected reads.
+				if (
+					wire === 'fields[]' &&
+					id.startsWith('objectQueries.') &&
+					value.length &&
+					!value.includes('id')
+				)
+					query.append(wire, 'id');
 			} else query.append(wire, String(value));
 		}
 		if (location === 'header') headers.set(wire, String(value));

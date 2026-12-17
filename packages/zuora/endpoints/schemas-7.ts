@@ -1572,10 +1572,12 @@ export const args674 = z.strictObject({
 		.optional(),
 	body: inputActionPostqueryMoreBody1919,
 });
-export const inputObjectsItem1920 = z.strictObject({
-	Id: z.string(),
-	fieldsToNull: z.array(z.string()).optional(),
-});
+export const inputObjectsItem1920 = z
+	.strictObject({
+		Id: z.string(),
+		fieldsToNull: z.array(z.string()).optional(),
+	})
+	.catchall(z.json());
 export const inputActionPostupdateBody1921 = z.strictObject({
 	objects: z.array(inputObjectsItem1920),
 	type: z.string(),

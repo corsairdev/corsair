@@ -333,3 +333,45 @@ it.each(['getEinvoicingServiceProvider', 'getEinvoicingServiceProviders'])(
 		expect(await request(fixture, await resolve())).toEqual(wrap(provider));
 	},
 );
+
+it('sends type-specific Zuora update fields while requiring an object ID', async () => {
+	const fixture = cases.find((c) => c.id === 'actions.actionPostupdate')!;
+	const body = {
+		type: 'RatePlanCharge',
+		objects: [
+			{ Id: 'charge', TriggerEvent: 'SpecificDate', TriggerDate: '2027-01-01' },
+		],
+	};
+	const key = await resolve();
+	mock.mockResolvedValueOnce(reply(fixture));
+	await request({ ...fixture, args: { body } }, key);
+	expect(JSON.parse(String(mock.mock.calls[0]![1]?.body))).toEqual(body);
+	await expect(
+		request(
+			{
+				...fixture,
+				args: { body: { ...body, objects: [{ TriggerDate: '2027-01-01' }] } },
+			},
+			key,
+		),
+	).rejects.toThrow();
+	expect(mock).toHaveBeenCalledTimes(1);
+});
+
+it.each(['querySubscriptions', 'queryUsageByKey'])(
+	'requests the ID on projected %s reads',
+	async (name) => {
+		const fixture = cases.find((c) => c.id === 'objectQueries.' + name)!;
+		const args = { ...fixture.args, 'fields[]': ['accountId'] };
+		const record = { accountId: 'account', id: 'item' };
+		const response =
+			name === 'querySubscriptions' ? { data: [record] } : record;
+		mock.mockResolvedValueOnce(reply({ ...fixture, response }));
+		expect(await request({ ...fixture, args }, await resolve())).toEqual(
+			response,
+		);
+		expect(
+			new URL(String(mock.mock.calls[0]![0])).searchParams.getAll('fields[]'),
+		).toEqual(['accountId', 'id']);
+	},
+);
