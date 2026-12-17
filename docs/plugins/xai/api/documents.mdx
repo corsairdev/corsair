@@ -1,0 +1,123 @@
+---
+title: "xAI API: Documents"
+sidebarTitle: "Documents"
+description: "xAI API reference for Documents: 1 `xai.api.*` operation with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [xAI API reference](/plugins/xai/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## search
+
+`documents.search`
+
+Search for content related to the query within the given collections.
+
+**Risk:** `read`
+
+```ts
+await corsair.xai.api.documents.search({
+	body: {
+		query: 'sample',
+		source: {
+			collection_ids: ['sample'],
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  filter?: string | null,
+  group_by?: null | {
+    aggregate?: null | {
+      min_k: {
+        k: JsonValue,
+        keys: JsonValue
+      }
+    } | {
+      max_k: {
+        k: JsonValue,
+        keys: JsonValue
+      }
+    },
+    keys: string[]
+  },
+  instructions?: string | null,
+  limit?: number | null,
+  query: string,
+  ranking_metric?: null | RANKING_METRIC_UNKNOWN | RANKING_METRIC_L2_DISTANCE | RANKING_METRIC_COSINE_SIMILARITY,
+  retrieval_mode?: null | {
+    reranker?: null | {
+      instructions?: JsonValue,
+      model?: JsonValue,
+      type: JsonValue
+    } | {
+      embedding_weight?: JsonValue,
+      k?: JsonValue,
+      text_weight?: JsonValue,
+      type: JsonValue
+    },
+    search_multiplier?: number | null,
+    type: hybrid
+  } | {
+    reranker?: null | {
+      instructions?: string | null,
+      model?: string | null
+    },
+    type: semantic
+  } | {
+    reranker?: null | {
+      instructions?: string | null,
+      model?: string | null
+    },
+    type: keyword
+  },
+  source: {
+    collection_ids: string[],
+    rag_pipeline?: null | chroma_db | es
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `matches` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="matches full type">
+
+```text
+{
+  chunk_content: string,
+  chunk_id: string,
+  collection_ids: string[],
+  fields: Record<string, string>,
+  file_id: string,
+  page_number?: number | null,
+  score: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

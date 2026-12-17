@@ -1,0 +1,290 @@
+---
+title: "xAI API: Videos"
+sidebarTitle: "Videos"
+description: "xAI API reference for Videos: 4 `xai.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [xAI API reference](/plugins/xai/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`videos.create`
+
+Generate a video from a text prompt and optionally an image.
+This is an asynchronous operation that returns a request_id for polling.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.xai.api.videos.create({
+	body: { model: 'sample', prompt: 'sample' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  aspect_ratio?: null | 1:1 | 16:9 | 9:16 | 4:3 | 3:4 | 3:2 | 2:3 | 21:9 | 5:2,
+  duration?: number | null,
+  image?: null | {
+    file_id?: string | null,
+    url?: string
+  },
+  keyframes?: {
+    image: {
+      file_id?: string | null,
+      url?: string
+    },
+    timestamp_s: number
+  }[],
+  model: string | null,
+  output?: null | {
+    upload_url: string
+  },
+  prompt: string,
+  reference_audios?: {
+    url?: string | null,
+    voice_id?: string | null
+  }[],
+  reference_images?: {
+    file_id?: string | null,
+    url?: string
+  }[],
+  resolution?: null | 480p | 720p | 1080p,
+  storage_options?: null | {
+    expires_after?: number | null,
+    filename: string,
+    public_url?: null | boolean | {
+      expires_after?: number | null
+    }
+  },
+  user?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string` | Yes | — |
+
+
+
+---
+
+## edit
+
+`videos.edit`
+
+Edit a video based on a prompt.
+This is an asynchronous operation that returns a request_id for polling.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.xai.api.videos.edit({
+	body: {
+		model: 'sample',
+		prompt: 'sample',
+		video: { file_id: 'sample' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  model: string | null,
+  output?: null | {
+    upload_url: string
+  },
+  prompt: string,
+  storage_options?: null | {
+    expires_after?: number | null,
+    filename: string,
+    public_url?: null | boolean | {
+      expires_after?: number | null
+    }
+  },
+  user?: string | null,
+  video: {
+    file_id?: string | null,
+    url?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string` | Yes | — |
+
+
+
+---
+
+## extend
+
+`videos.extend`
+
+Extend a video by generating continuation content.
+This is an asynchronous operation that returns a request_id for polling.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.xai.api.videos.extend({
+	body: {
+		model: 'sample',
+		prompt: 'sample',
+		video: { file_id: 'sample' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  duration?: number | null,
+  model: string | null,
+  output?: null | {
+    upload_url: string
+  },
+  prompt: string,
+  storage_options?: null | {
+    expires_after?: number | null,
+    filename: string,
+    public_url?: null | boolean | {
+      expires_after?: number | null
+    }
+  },
+  video: {
+    file_id?: string | null,
+    url?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string` | Yes | — |
+
+
+
+---
+
+## get
+
+`videos.get`
+
+Get the result of a deferred video generation request.
+
+**Risk:** `read`
+
+```ts
+await corsair.xai.api.videos.get({ request_id: 'item' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  error?: null | {
+    code: invalid_argument | permission_denied | failed_precondition | service_unavailable | internal_error,
+    message: string
+  } | null,
+  model?: string | null | null,
+  progress?: number | null | null,
+  status: string,
+  usage?: null | {
+    cost_in_usd_ticks: number,
+    input_tokens?: number | null | null,
+    input_tokens_details?: null | {
+      cached_tokens: number,
+      image_tokens: number,
+      text_tokens: number
+    } | null,
+    output_tokens?: number | null | null,
+    output_tokens_details?: null | {
+      image_tokens: number,
+      reasoning_tokens: number,
+      text_tokens: number
+    } | null,
+    total_tokens?: number | null | null
+  } | null,
+  video?: null | {
+    duration: number,
+    file_output?: null | {
+      expires_at?: number | null | null,
+      file_id: string,
+      filename: string,
+      public_url?: string | null | null,
+      public_url_error?: string | null | null,
+      public_url_expires_at?: number | null | null
+    } | null,
+    respect_moderation: boolean,
+    storage_error?: string | null | null,
+    url?: string | null | null
+  } | null
+} | {
+  httpStatus: 202
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

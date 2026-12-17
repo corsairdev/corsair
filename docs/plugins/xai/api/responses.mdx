@@ -1,0 +1,872 @@
+---
+title: "xAI API: Responses"
+sidebarTitle: "Responses"
+description: "xAI API reference for Responses: 5 `xai.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [xAI API reference](/plugins/xai/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## compact
+
+`responses.compact`
+
+Compacts a full Responses API input window into a shorter canonical window.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.xai.api.responses.compact({
+	body: { input: 'sample', model: 'sample' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  input: string | (
+    {
+      content: string | JsonValue[],
+      name?: string | null,
+      role: string,
+      type?: string | null
+    } | JsonValue | {
+      call_id: string,
+      output: string | JsonValue[],
+      type: string
+    } | {
+      call_id: string,
+      max_output_length?: number | null,
+      output: {
+        outcome: JsonValue,
+        stderr?: JsonValue,
+        stdout?: JsonValue
+      }[],
+      type: string
+    } | {
+      encrypted_content: string,
+      id?: string | null,
+      type: compaction
+    }
+  )[],
+  model: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created_at` | `number` | Yes | — |
+| `id` | `string` | Yes | — |
+| `model` | `string` | Yes | — |
+| `object` | `string` | Yes | — |
+| `output` | `object[]` | Yes | — |
+| `usage` | `null \| object` | No | — |
+
+<AccordionGroup>
+<Accordion title="output full type">
+
+```text
+(
+  {
+    content: string | JsonValue[],
+    name?: string | null | null,
+    role: string,
+    type?: string | null | null
+  } | JsonValue | {
+    call_id: string,
+    output: string | JsonValue[],
+    type: string
+  } | {
+    call_id: string,
+    max_output_length?: number | null | null,
+    output: {
+      outcome: JsonValue,
+      stderr?: string | null,
+      stdout?: string | null
+    }[],
+    type: string
+  } | {
+    encrypted_content: string,
+    id?: string | null | null,
+    type: compaction
+  }
+)[]
+```
+</Accordion>
+
+<Accordion title="usage full type">
+
+```text
+null | {
+  dropped_message_count: number,
+  input_tokens: number,
+  input_tokens_details: {
+    cached_tokens: number
+  },
+  output_tokens: number,
+  output_tokens_details: {
+    reasoning_tokens: number
+  },
+  total_tokens: number
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`responses.create`
+
+Generates a response based on text or image prompts. The response ID can be used to retrieve the response later or to continue the conversation without repeating prior context. New responses will be stored for 30 days and then permanently deleted.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.xai.api.responses.create({
+	body: { model: 'grok-4', input: 'Summarize this release.' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  background?: boolean | null,
+  context_management?: JsonValue[] | null,
+  guidelines?: {
+    behavior: decline | allow,
+    category: nsfw | violence | profanity | cyber,
+    type: string
+  }[] | null,
+  include?: string[] | null,
+  input: string | (
+    {
+      content: string | JsonValue[],
+      name?: string | null,
+      role: string,
+      type?: string | null
+    } | JsonValue | {
+      call_id: string,
+      output: string | JsonValue[],
+      type: string
+    } | {
+      call_id: string,
+      max_output_length?: number | null,
+      output: {
+        outcome: JsonValue,
+        stderr?: JsonValue,
+        stdout?: JsonValue
+      }[],
+      type: string
+    } | {
+      encrypted_content: string,
+      id?: string | null,
+      type: compaction
+    }
+  )[],
+  instructions?: string | null,
+  logprobs?: boolean | null,
+  max_output_tokens?: number | null,
+  max_turns?: number | null,
+  metadata?: JsonValue,
+  min_p?: number | null,
+  model: string,
+  parallel_tool_calls?: boolean | null,
+  previous_response_id?: string | null,
+  prompt_cache_key?: string | null,
+  reasoning?: null | {
+    effort?: string | null,
+    generate_summary?: string | null,
+    summary?: string | null
+  },
+  reasoning_effort?: string | null,
+  safety_identifier?: string | null,
+  search_parameters?: null | {
+    from_date?: string | null,
+    max_search_results?: number | null,
+    mode?: string | null,
+    return_citations?: boolean | null,
+    sources?: (
+      {
+        excluded_x_handles?: JsonValue[] | null,
+        included_x_handles?: JsonValue[] | null,
+        post_favorite_count?: number | null,
+        post_view_count?: number | null,
+        type: x,
+        x_handles?: JsonValue[] | null
+      } | {
+        allowed_websites?: JsonValue[] | null,
+        country?: string | null,
+        excluded_websites?: JsonValue[] | null,
+        safe_search?: boolean | null,
+        type: web
+      } | {
+        country?: string | null,
+        excluded_websites?: JsonValue[] | null,
+        safe_search?: boolean | null,
+        type: news
+      } | {
+        links: JsonValue[],
+        type: rss
+      }
+    )[] | null,
+    to_date?: string | null
+  },
+  service_tier?: null | default | priority | fast,
+  store?: boolean | null,
+  stream?: false,
+  temperature?: number | null,
+  text?: null | {
+    format?: null | {
+      type: text
+    } | {
+      type: json_object
+    } | {
+      description?: string | null,
+      name?: string | null,
+      schema: JsonValue,
+      strict?: boolean | null,
+      type: json_schema
+    }
+  },
+  tool_choice?: null | string | {
+    name: string,
+    type: string
+  },
+  tools?: (
+    {
+      defer_loading?: boolean | null,
+      description?: string | null,
+      name: string,
+      parameters: JsonValue,
+      strict?: boolean | null,
+      type: function
+    } | {
+      filters?: null | {
+        allowed_domains?: JsonValue[] | null,
+        excluded_domains?: JsonValue[] | null
+      },
+      search_context_size?: string | null,
+      user_location?: null | {
+        city?: string | null,
+        country?: string | null,
+        region?: string | null,
+        timezone?: string | null,
+        type: string
+      },
+      allowed_domains?: string[] | null,
+      enable_image_search?: boolean | null,
+      enable_image_understanding?: boolean | null,
+      excluded_domains?: string[] | null,
+      external_web_access?: boolean | null,
+      type: web_search
+    } | {
+      allowed_x_handles?: string[] | null,
+      enable_image_understanding?: boolean | null,
+      enable_video_understanding?: boolean | null,
+      excluded_x_handles?: string[] | null,
+      from_date?: string | null,
+      to_date?: string | null,
+      type: x_search
+    } | {
+      action?: string | null,
+      type: image_generation
+    } | {
+      filters?: JsonValue,
+      max_num_results?: number | null,
+      ranking_options?: JsonValue,
+      type: file_search,
+      vector_store_ids: string[]
+    } | {
+      container?: JsonValue,
+      type: code_interpreter
+    } | {
+      allowed_tools?: string[] | null,
+      authorization?: string | null,
+      connector_id?: string | null,
+      defer_loading?: boolean | null,
+      headers?: Record<string, string> | null,
+      require_approval?: string | null,
+      server_description?: string | null,
+      server_label: string,
+      server_url: string,
+      type: mcp
+    } | {
+      environment: {
+        skills?: {
+          description: JsonValue,
+          name: JsonValue,
+          path: JsonValue
+        }[],
+        type: string
+      },
+      type: shell
+    } | {
+      execution?: string | null,
+      type: tool_search
+    }
+  )[] | null,
+  top_k?: number | null,
+  top_logprobs?: number | null,
+  top_p?: number | null,
+  truncation?: string | null,
+  user?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `background` | `boolean` | Yes | — |
+| `completed_at` | `number \| null \| null` | No | — |
+| `created_at` | `number` | Yes | — |
+| `error` | `JsonValue \| null` | No | — |
+| `frequency_penalty` | `number` | Yes | — |
+| `id` | `string` | Yes | — |
+| `incomplete_details` | `null \| object` | No | — |
+| `instructions` | `string \| null \| null` | No | — |
+| `max_output_tokens` | `number \| null \| null` | No | — |
+| `max_tool_calls` | `number \| null \| null` | No | — |
+| `metadata` | `JsonValue` | Yes | — |
+| `model` | `string` | Yes | — |
+| `object` | `string` | Yes | — |
+| `output` | `JsonValue[]` | Yes | — |
+| `parallel_tool_calls` | `boolean` | Yes | — |
+| `presence_penalty` | `number` | Yes | — |
+| `previous_response_id` | `string \| null \| null` | No | — |
+| `prompt_cache_key` | `string \| null \| null` | No | — |
+| `reasoning` | `null \| object` | No | — |
+| `safety_identifier` | `string \| null \| null` | No | — |
+| `service_tier` | `default \| priority \| fast` | Yes | — |
+| `status` | `string` | Yes | — |
+| `store` | `boolean` | Yes | — |
+| `temperature` | `number \| null \| null` | No | — |
+| `text` | `object` | Yes | — |
+| `tool_choice` | `string \| object` | Yes | — |
+| `tools` | `object[]` | Yes | — |
+| `top_logprobs` | `number` | Yes | — |
+| `top_p` | `number \| null \| null` | No | — |
+| `truncation` | `string` | Yes | — |
+| `usage` | `null \| object` | No | — |
+| `user` | `string \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="incomplete_details full type">
+
+```text
+null | {
+  reason: max_output_tokens
+} | {
+  reason: max_prompt_tokens
+} | {
+  reason: max_time_limit
+} | {
+  reason: content_filter
+} | null
+```
+</Accordion>
+
+<Accordion title="reasoning full type">
+
+```text
+null | {
+  effort?: string | null | null,
+  generate_summary?: string | null | null,
+  summary?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="text full type">
+
+```text
+{
+  format?: null | {
+    type: text
+  } | {
+    type: json_object
+  } | {
+    description?: string | null | null,
+    name?: string | null | null,
+    schema: JsonValue,
+    strict?: boolean | null | null,
+    type: json_schema
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="tool_choice full type">
+
+```text
+string | {
+  name: string,
+  type: string
+}
+```
+</Accordion>
+
+<Accordion title="tools full type">
+
+```text
+(
+  {
+    defer_loading?: boolean | null | null,
+    description?: string | null | null,
+    name: string,
+    parameters: JsonValue,
+    strict?: boolean | null | null,
+    type: function
+  } | {
+    filters?: null | {
+      allowed_domains?: JsonValue[] | null | null,
+      excluded_domains?: JsonValue[] | null | null
+    } | null,
+    search_context_size?: string | null | null,
+    user_location?: null | {
+      city?: string | null | null,
+      country?: string | null | null,
+      region?: string | null | null,
+      timezone?: string | null | null,
+      type: string
+    } | null,
+    allowed_domains?: string[] | null | null,
+    enable_image_search?: boolean | null | null,
+    enable_image_understanding?: boolean | null | null,
+    excluded_domains?: string[] | null | null,
+    external_web_access?: boolean | null | null,
+    type: web_search
+  } | {
+    allowed_x_handles?: string[] | null | null,
+    enable_image_understanding?: boolean | null | null,
+    enable_video_understanding?: boolean | null | null,
+    excluded_x_handles?: string[] | null | null,
+    from_date?: string | null | null,
+    to_date?: string | null | null,
+    type: x_search
+  } | {
+    action?: string | null | null,
+    type: image_generation
+  } | {
+    filters?: JsonValue | null,
+    max_num_results?: number | null | null,
+    ranking_options?: JsonValue | null,
+    type: file_search,
+    vector_store_ids: string[]
+  } | {
+    container?: JsonValue | null,
+    type: code_interpreter
+  } | {
+    allowed_tools?: string[] | null | null,
+    authorization?: string | null | null,
+    connector_id?: string | null | null,
+    defer_loading?: boolean | null | null,
+    headers?: Record<string, string> | null | null,
+    require_approval?: string | null | null,
+    server_description?: string | null | null,
+    server_label: string,
+    server_url: string,
+    type: mcp
+  } | {
+    environment: {
+      skills?: {
+        description: JsonValue,
+        name: JsonValue,
+        path: JsonValue
+      }[] | null,
+      type: string
+    },
+    type: shell
+  } | {
+    execution?: string | null | null,
+    type: tool_search
+  }
+)[]
+```
+</Accordion>
+
+<Accordion title="usage full type">
+
+```text
+null | {
+  context_details?: null | {
+    input_tokens: number,
+    output_tokens: number
+  } | null,
+  cost_in_nano_usd?: number | null | null,
+  cost_in_usd_ticks?: number | null | null,
+  input_tokens: number,
+  input_tokens_details: {
+    cached_tokens: number
+  },
+  num_server_side_tools_used: number,
+  num_sources_used: number,
+  output_tokens: number,
+  output_tokens_details: {
+    reasoning_tokens: number
+  },
+  server_side_tool_usage_details?: null | {
+    code_interpreter_calls: number,
+    document_search_calls: number,
+    file_search_calls: number,
+    image_generation_calls: number,
+    mcp_calls: number,
+    web_search_calls: number,
+    x_posts_fetched: number,
+    x_search_calls: number,
+    x_users_fetched: number
+  } | null,
+  total_tokens: number
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`responses.delete`
+
+Delete a previously generated response.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.xai.api.responses.delete({ response_id: 'item' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `response_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deleted` | `boolean` | Yes | — |
+| `id` | `string` | Yes | — |
+| `object` | `string` | Yes | — |
+
+
+
+---
+
+## get
+
+`responses.get`
+
+Retrieve a previously generated response.
+
+**Risk:** `read`
+
+```ts
+await corsair.xai.api.responses.get({ response_id: 'item' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `response_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `background` | `boolean` | Yes | — |
+| `completed_at` | `number \| null \| null` | No | — |
+| `created_at` | `number` | Yes | — |
+| `error` | `JsonValue \| null` | No | — |
+| `frequency_penalty` | `number` | Yes | — |
+| `id` | `string` | Yes | — |
+| `incomplete_details` | `null \| object` | No | — |
+| `instructions` | `string \| null \| null` | No | — |
+| `max_output_tokens` | `number \| null \| null` | No | — |
+| `max_tool_calls` | `number \| null \| null` | No | — |
+| `metadata` | `JsonValue` | Yes | — |
+| `model` | `string` | Yes | — |
+| `object` | `string` | Yes | — |
+| `output` | `JsonValue[]` | Yes | — |
+| `parallel_tool_calls` | `boolean` | Yes | — |
+| `presence_penalty` | `number` | Yes | — |
+| `previous_response_id` | `string \| null \| null` | No | — |
+| `prompt_cache_key` | `string \| null \| null` | No | — |
+| `reasoning` | `null \| object` | No | — |
+| `safety_identifier` | `string \| null \| null` | No | — |
+| `service_tier` | `default \| priority \| fast` | Yes | — |
+| `status` | `string` | Yes | — |
+| `store` | `boolean` | Yes | — |
+| `temperature` | `number \| null \| null` | No | — |
+| `text` | `object` | Yes | — |
+| `tool_choice` | `string \| object` | Yes | — |
+| `tools` | `object[]` | Yes | — |
+| `top_logprobs` | `number` | Yes | — |
+| `top_p` | `number \| null \| null` | No | — |
+| `truncation` | `string` | Yes | — |
+| `usage` | `null \| object` | No | — |
+| `user` | `string \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="incomplete_details full type">
+
+```text
+null | {
+  reason: max_output_tokens
+} | {
+  reason: max_prompt_tokens
+} | {
+  reason: max_time_limit
+} | {
+  reason: content_filter
+} | null
+```
+</Accordion>
+
+<Accordion title="reasoning full type">
+
+```text
+null | {
+  effort?: string | null | null,
+  generate_summary?: string | null | null,
+  summary?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="text full type">
+
+```text
+{
+  format?: null | {
+    type: text
+  } | {
+    type: json_object
+  } | {
+    description?: string | null | null,
+    name?: string | null | null,
+    schema: JsonValue,
+    strict?: boolean | null | null,
+    type: json_schema
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="tool_choice full type">
+
+```text
+string | {
+  name: string,
+  type: string
+}
+```
+</Accordion>
+
+<Accordion title="tools full type">
+
+```text
+(
+  {
+    defer_loading?: boolean | null | null,
+    description?: string | null | null,
+    name: string,
+    parameters: JsonValue,
+    strict?: boolean | null | null,
+    type: function
+  } | {
+    filters?: null | {
+      allowed_domains?: JsonValue[] | null | null,
+      excluded_domains?: JsonValue[] | null | null
+    } | null,
+    search_context_size?: string | null | null,
+    user_location?: null | {
+      city?: string | null | null,
+      country?: string | null | null,
+      region?: string | null | null,
+      timezone?: string | null | null,
+      type: string
+    } | null,
+    allowed_domains?: string[] | null | null,
+    enable_image_search?: boolean | null | null,
+    enable_image_understanding?: boolean | null | null,
+    excluded_domains?: string[] | null | null,
+    external_web_access?: boolean | null | null,
+    type: web_search
+  } | {
+    allowed_x_handles?: string[] | null | null,
+    enable_image_understanding?: boolean | null | null,
+    enable_video_understanding?: boolean | null | null,
+    excluded_x_handles?: string[] | null | null,
+    from_date?: string | null | null,
+    to_date?: string | null | null,
+    type: x_search
+  } | {
+    action?: string | null | null,
+    type: image_generation
+  } | {
+    filters?: JsonValue | null,
+    max_num_results?: number | null | null,
+    ranking_options?: JsonValue | null,
+    type: file_search,
+    vector_store_ids: string[]
+  } | {
+    container?: JsonValue | null,
+    type: code_interpreter
+  } | {
+    allowed_tools?: string[] | null | null,
+    authorization?: string | null | null,
+    connector_id?: string | null | null,
+    defer_loading?: boolean | null | null,
+    headers?: Record<string, string> | null | null,
+    require_approval?: string | null | null,
+    server_description?: string | null | null,
+    server_label: string,
+    server_url: string,
+    type: mcp
+  } | {
+    environment: {
+      skills?: {
+        description: JsonValue,
+        name: JsonValue,
+        path: JsonValue
+      }[] | null,
+      type: string
+    },
+    type: shell
+  } | {
+    execution?: string | null | null,
+    type: tool_search
+  }
+)[]
+```
+</Accordion>
+
+<Accordion title="usage full type">
+
+```text
+null | {
+  context_details?: null | {
+    input_tokens: number,
+    output_tokens: number
+  } | null,
+  cost_in_nano_usd?: number | null | null,
+  cost_in_usd_ticks?: number | null | null,
+  input_tokens: number,
+  input_tokens_details: {
+    cached_tokens: number
+  },
+  num_server_side_tools_used: number,
+  num_sources_used: number,
+  output_tokens: number,
+  output_tokens_details: {
+    reasoning_tokens: number
+  },
+  server_side_tool_usage_details?: null | {
+    code_interpreter_calls: number,
+    document_search_calls: number,
+    file_search_calls: number,
+    image_generation_calls: number,
+    mcp_calls: number,
+    web_search_calls: number,
+    x_posts_fetched: number,
+    x_search_calls: number,
+    x_users_fetched: number
+  } | null,
+  total_tokens: number
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## inputItems
+
+`responses.inputItems`
+
+List input items for a previously generated response.
+
+**Risk:** `read`
+
+```ts
+await corsair.xai.api.responses.inputItems({ response_id: 'item', limit: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `response_id` | `string` | Yes | — |
+| `limit` | `number` | No | — |
+| `order` | `asc \| desc` | No | — |
+| `after` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `first_id` | `string \| null \| null` | No | — |
+| `has_more` | `boolean` | Yes | — |
+| `last_id` | `string \| null \| null` | No | — |
+| `object` | `string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

@@ -1,0 +1,122 @@
+---
+title: "xAI plugin"
+sidebarTitle: "Overview"
+description: "Call Grok through Responses, Chat Completions and Messages, generate images and videos, and manage files and batches."
+---
+
+Use **xAI** through Corsair: one client, typed API calls.
+
+Store credentials on each account. The key option applies only when the SDK confirms default scope without an explicit account. Use an inference API key. List models to select a model ID. All generation requests require destructive permission. Streaming is disabled. For deferred requests, poll with the returned request_id. A pending HTTP 202 without a body returns httpStatus 202. Do not submit a second paid request after a timeout.
+
+**What you get:**
+
+- 48 typed API operations
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/xai better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/xai better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/xai better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/xai better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { xai } from '@corsair-dev/xai';
+
+export const corsair = createCorsair({
+	plugins: [
+		xai(),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+Auth methods depend on how you configure `xai({ ... })` — check the plugin source `*PluginOptions` type.
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'xai',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**List all models available to the authenticating API key, including model names (ID), creation times, and pricing.**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.xai.api.models.list({});
+```
+
+
+**Create a chat response from text/image chat prompts. This is the endpoint for making requests to chat and image understanding models.**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.xai.api.chat.create({
+	body: {
+		model: 'grok-4',
+		messages: [{ role: 'user', content: 'Summarize the launch notes.' }],
+	},
+});
+```
+
+
+See the full list on the [API](/plugins/xai/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/xai/api">
+    Every `xai.api.*` operation with input and output types.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

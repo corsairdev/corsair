@@ -1517,6 +1517,7 @@ export const BaseProviders = [
 	'wrike',
 	'writer',
 	'wufoo',
+	'xai',
 	'xero',
 	'xquik',
 	'yandex',
@@ -3072,6 +3073,7 @@ export const ProviderDisplayNames = {
 	wrike: 'Wrike',
 	writer: 'Writer',
 	wufoo: 'Wufoo',
+	xai: 'xAI',
 	xero: 'Xero',
 	xquik: 'XQuik',
 	yandex: 'Yandex',
@@ -4634,6 +4636,7 @@ export type AllProviders =
 	| 'wrike'
 	| 'writer'
 	| 'wufoo'
+	| 'xai'
 	| 'xero'
 	| 'xquik'
 	| 'yandex'

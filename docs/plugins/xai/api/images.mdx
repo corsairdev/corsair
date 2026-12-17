@@ -1,0 +1,291 @@
+---
+title: "xAI API: Images"
+sidebarTitle: "Images"
+description: "xAI API reference for Images: 3 `xai.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [xAI API reference](/plugins/xai/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`images.create`
+
+Generate an image based on a prompt. This is the endpoint for making generation requests to image generation models.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.xai.api.images.create({
+	body: { model: 'sample', prompt: 'sample' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  aspect_ratio?: null | 1:1 | 3:4 | 4:3 | 9:16 | 16:9 | 2:3 | 3:2 | 9:19.5 | 19.5:9 | 9:20 | 20:9 | 1:2 | 2:1 | 21:9 | 5:2 | auto,
+  deferred?: boolean | null,
+  model: string | null,
+  n?: number | null,
+  output?: null | {
+    upload_urls: string[]
+  },
+  prompt: string,
+  resolution?: null | 1k | 2k | 1.5k,
+  response_format?: string | null,
+  storage_options?: null | {
+    expires_after?: number | null,
+    filename: string,
+    public_url?: null | boolean | {
+      expires_after?: number | null
+    }
+  },
+  user?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data: {
+    b64_json?: string | null | null,
+    file_output?: null | {
+      expires_at?: number | null | null,
+      file_id: string,
+      filename: string,
+      public_url?: string | null | null,
+      public_url_error?: string | null | null,
+      public_url_expires_at?: number | null | null
+    } | null,
+    mime_type?: string | null | null,
+    storage_error?: string | null | null,
+    url?: string | null | null
+  }[],
+  usage?: null | {
+    cost_in_usd_ticks: number,
+    input_tokens?: number | null | null,
+    input_tokens_details?: null | {
+      cached_tokens: number,
+      image_tokens: number,
+      text_tokens: number
+    } | null,
+    output_tokens?: number | null | null,
+    output_tokens_details?: null | {
+      image_tokens: number,
+      reasoning_tokens: number,
+      text_tokens: number
+    } | null,
+    total_tokens?: number | null | null
+  } | null
+} | {
+  request_id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## edit
+
+`images.edit`
+
+Edit an image based on a prompt. This is the endpoint for making edit requests to image generation models.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.xai.api.images.edit({
+	body: {
+		model: 'grok-imagine-image',
+		prompt: 'Change the sky to blue',
+		image: { url: 'https://example.org/photo.png' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  aspect_ratio?: null | 1:1 | 3:4 | 4:3 | 9:16 | 16:9 | 2:3 | 3:2 | 9:19.5 | 19.5:9 | 9:20 | 20:9 | 1:2 | 2:1 | 21:9 | 5:2 | auto,
+  deferred?: boolean | null,
+  image?: null | {
+    file_id?: string | null,
+    url?: string
+  },
+  images?: {
+    file_id?: string | null,
+    url?: string
+  }[],
+  model: string | null,
+  n?: number | null,
+  output?: null | {
+    upload_urls: string[]
+  },
+  prompt: string,
+  resolution?: null | 1k | 2k | 1.5k,
+  response_format?: string | null,
+  storage_options?: null | {
+    expires_after?: number | null,
+    filename: string,
+    public_url?: null | boolean | {
+      expires_after?: number | null
+    }
+  },
+  user?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data: {
+    b64_json?: string | null | null,
+    file_output?: null | {
+      expires_at?: number | null | null,
+      file_id: string,
+      filename: string,
+      public_url?: string | null | null,
+      public_url_error?: string | null | null,
+      public_url_expires_at?: number | null | null
+    } | null,
+    mime_type?: string | null | null,
+    storage_error?: string | null | null,
+    url?: string | null | null
+  }[],
+  usage?: null | {
+    cost_in_usd_ticks: number,
+    input_tokens?: number | null | null,
+    input_tokens_details?: null | {
+      cached_tokens: number,
+      image_tokens: number,
+      text_tokens: number
+    } | null,
+    output_tokens?: number | null | null,
+    output_tokens_details?: null | {
+      image_tokens: number,
+      reasoning_tokens: number,
+      text_tokens: number
+    } | null,
+    total_tokens?: number | null | null
+  } | null
+} | {
+  request_id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`images.get`
+
+`GET /v1/images/{request_id}`: 202 while pending, 200 with `data` when
+done or with `error` when failed (a failed generation is a body, not an
+HTTP error, so pollers do not retry-storm).
+
+**Risk:** `read`
+
+```ts
+await corsair.xai.api.images.get({ request_id: 'item' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    b64_json?: string | null | null,
+    file_output?: null | {
+      expires_at?: number | null | null,
+      file_id: string,
+      filename: string,
+      public_url?: string | null | null,
+      public_url_error?: string | null | null,
+      public_url_expires_at?: number | null | null
+    } | null,
+    mime_type?: string | null | null,
+    storage_error?: string | null | null,
+    url?: string | null | null
+  }[] | null | null,
+  error?: null | {
+    code: string,
+    message: string
+  } | null,
+  request_id: string,
+  status: string,
+  usage?: null | {
+    cost_in_usd_ticks: number,
+    input_tokens?: number | null | null,
+    input_tokens_details?: null | {
+      cached_tokens: number,
+      image_tokens: number,
+      text_tokens: number
+    } | null,
+    output_tokens?: number | null | null,
+    output_tokens_details?: null | {
+      image_tokens: number,
+      reasoning_tokens: number,
+      text_tokens: number
+    } | null,
+    total_tokens?: number | null | null
+  } | null
+} | {
+  httpStatus: 202
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
