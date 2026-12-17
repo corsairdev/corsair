@@ -94,9 +94,11 @@ export function orb<const T extends OrbPluginOptions>(
 			const fallback =
 				ctx.tenantId === 'default' &&
 				'hasExplicitAccount' in ctx &&
-				ctx.hasExplicitAccount === false &&
-				saved.every((value) => value === undefined);
-			const values = fallback ? [options.key] : saved;
+				ctx.hasExplicitAccount === false;
+			const optionValues = [options.key];
+			const values = saved.map(
+				(value, index) => value ?? (fallback ? optionValues[index] : undefined),
+			);
 			const [key] = values;
 			if (!key) throw new AuthMissingError('orb', 'api_key');
 			return key;
