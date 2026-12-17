@@ -854,31 +854,42 @@ describe('ninox plugin definition', () => {
 		).toBe(false);
 	});
 
-	it('exposes exactly the 19 catalog operations', () => {
+	it('exposes the 19 hand-written operations beside the 70 generated ones', () => {
 		const nested = Object.entries(ninoxEndpointsNested).flatMap(
 			([group, fns]) => Object.keys(fns).map((name) => `${group}.${name}`),
 		);
-		expect(nested.sort()).toEqual([
-			'fields.create',
-			'fields.delete',
-			'fields.list',
-			'modules.get',
-			'modules.list',
-			'records.changes',
-			'records.create',
-			'records.delete',
-			'records.get',
-			'records.list',
-			'records.update',
-			'records.upsert',
-			'scripts.execute',
-			'tables.create',
-			'tables.delete',
-			'tables.get',
-			'tables.list',
-			'views.list',
-			'workspace.get',
-		]);
+		expect(nested).toHaveLength(89);
+		expect(new Set(nested).size).toBe(89);
+		expect(nested).toEqual(
+			expect.arrayContaining([
+				'fields.create',
+				'fields.delete',
+				'fields.list',
+				'modules.get',
+				'modules.list',
+				'records.changes',
+				'records.create',
+				'records.delete',
+				'records.get',
+				'records.list',
+				'records.update',
+				'records.upsert',
+				'scripts.execute',
+				'tables.create',
+				'tables.delete',
+				'tables.get',
+				'tables.list',
+				'views.list',
+				'workspace.get',
+			]),
+		);
+		const plugin = ninox();
+		expect(Object.keys(plugin.endpointMeta ?? {}).sort()).toEqual(
+			[...nested].sort(),
+		);
+		expect(Object.keys(plugin.endpointSchemas ?? {}).sort()).toEqual(
+			[...nested].sort(),
+		);
 	});
 
 	it('marks the delete destructive and the writes as writes', () => {

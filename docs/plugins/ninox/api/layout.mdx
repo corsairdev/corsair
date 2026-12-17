@@ -1,0 +1,159 @@
+---
+title: "Ninox API: Layout"
+sidebarTitle: "Layout"
+description: "Ninox API reference for Layout: 3 `ninox.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Ninox API reference](/plugins/ninox/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## applyBatch
+
+`layout.applyBatch`
+
+Change form and page layout in one atomic batch: pages, views and components. Pass `expectedRevision` to refuse the write if the layout changed since. layout.getPage reads a page first; schema.undo takes a batch back.
+
+**Risk:** `write`
+
+```ts
+await corsair.ninox.api.layout.applyBatch({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `moduleId` | `string` | Yes | Module id |
+| `workspaceId` | `string` | No | The Ninox workspace id (twelve lowercase letters or digits, the second id in go.ninox.com/&lt;organization id&gt;/&lt;workspace id&gt;/home). Optional: defaults to the workspace saved with the connection. |
+| `create` | `object[]` | No | — |
+| `remove` | `object[]` | No | — |
+| `update` | `object[]` | No | — |
+| `expectedRevision` | `number` | No | The schema revision the request was planned on. A different current revision answers 409. Omitted: the current one |
+| `operations` | `object` | No | The create, update and remove lists, as one object |
+| `reason` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="create full type">
+
+```text
+{
+}[]
+```
+</Accordion>
+
+<Accordion title="remove full type">
+
+```text
+{
+}[]
+```
+</Accordion>
+
+<Accordion title="update full type">
+
+```text
+{
+}[]
+```
+</Accordion>
+
+<Accordion title="operations full type">
+
+```text
+{
+  create?: {
+  }[],
+  remove?: {
+  }[],
+  update?: {
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `changes` | `object \| null` | No | — |
+| `historyEntryId` | `string \| null` | No | Pass to the undo route |
+| `revision` | `number \| null` | No | The schema revision after the change |
+
+<AccordionGroup>
+<Accordion title="changes full type">
+
+```text
+{
+  created?: {
+  } | null,
+  removedObjects?: number | null,
+  updated?: {
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getPage
+
+`layout.getPage`
+
+Read one page's layout (its components and their placement), to plan a layout.applyBatch.
+
+**Risk:** `read`
+
+```ts
+await corsair.ninox.api.layout.getPage({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `moduleId` | `string` | Yes | Module id |
+| `workspaceId` | `string` | No | The Ninox workspace id (twelve lowercase letters or digits, the second id in go.ninox.com/&lt;organization id&gt;/&lt;workspace id&gt;/home). Optional: defaults to the workspace saved with the connection. |
+| `componentId` | `string` | Yes | Id of the Page component, or a root: page:&lt;page slug&gt; or table:&lt;table slug&gt; |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## validatePage
+
+`layout.validatePage`
+
+Runs every native query of one dashboard page and reports status per component. Writes nothing. Needs the schema:read grant.
+
+**Risk:** `read`
+
+```ts
+await corsair.ninox.api.layout.validatePage({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `moduleId` | `string` | Yes | Module id |
+| `workspaceId` | `string` | No | The Ninox workspace id (twelve lowercase letters or digits, the second id in go.ninox.com/&lt;organization id&gt;/&lt;workspace id&gt;/home). Optional: defaults to the workspace saved with the connection. |
+| `componentId` | `string` | Yes | Id of the Page component, or its root page:&lt;page slug&gt; |
+
+
+
+**Output:** _empty object_
+
+
+---
+

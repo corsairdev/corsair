@@ -145,7 +145,7 @@ export function describeNinoxError(
 export type NinoxQuery = Record<string, string | number | boolean | undefined>;
 
 export type NinoxRequest = {
-	method: 'GET' | 'POST' | 'PATCH' | 'DELETE';
+	method: 'GET' | 'POST' | 'PATCH' | 'PUT' | 'DELETE';
 	/** The path after the workspace id, or the whole path for a workspace read. */
 	path: string;
 	query?: NinoxQuery;
@@ -158,21 +158,37 @@ export async function makeNinoxRequest(
 	apiKey: string,
 	{ method, path, query, body }: NinoxRequest,
 ): Promise<unknown> {
-	const config: OpenAPIConfig = {
-		BASE: NINOX_API_BASE,
-		VERSION: '1.0.0',
-		WITH_CREDENTIALS: false,
-		CREDENTIALS: 'omit',
-		HEADERS: { Accept: 'application/json', Authorization: `Bearer ${apiKey}` },
-	};
-
-	const requestOptions: ApiRequestOptions = {
+	return sendNinoxRequest(apiKey, {
 		method,
 		url: path,
 		query,
 		body,
 		mediaType: body === undefined ? undefined : 'application/json',
+	});
+}
+
+/**
+ * Sends one request as the generated operations build it: a JSON or multipart
+ * body, and `responseType: 'binary'` for the routes that answer a file. Errors
+ * go through the same sanitising as the hand-written operations.
+ */
+// unknown: callers parse the body with the operation's output schema.
+export async function sendNinoxRequest(
+	apiKey: string,
+	requestOptions: ApiRequestOptions,
+): Promise<unknown> {
+	const config: OpenAPIConfig = {
+		BASE: NINOX_API_BASE,
+		VERSION: '1.0.0',
+		WITH_CREDENTIALS: false,
+		CREDENTIALS: 'omit',
+		HEADERS: {
+			Accept:
+				requestOptions.responseType === 'binary' ? '*/*' : 'application/json',
+			Authorization: `Bearer ${apiKey}`,
+		},
 	};
+	const { method } = requestOptions;
 
 	try {
 		return await request<unknown>(config, requestOptions, {

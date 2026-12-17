@@ -1,0 +1,1955 @@
+---
+title: "Ninox API: Modules"
+sidebarTitle: "Modules"
+description: "Ninox API reference for Modules: 10 `ninox.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Ninox API reference](/plugins/ninox/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addSampleData
+
+`modules.addSampleData`
+
+Writes sample rows of several tables in one transaction. A row id names the row inside the body and a reference field holds that id. At most 25 rows per table. A refused body writes nothing. Needs the records:write grant.
+
+**Risk:** `write`
+
+```ts
+await corsair.ninox.api.modules.addSampleData({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `moduleId` | `string` | Yes | Module id |
+| `workspaceId` | `string` | No | The Ninox workspace id (twelve lowercase letters or digits, the second id in go.ninox.com/&lt;organization id&gt;/&lt;workspace id&gt;/home). Optional: defaults to the workspace saved with the connection. |
+| `tables` | `object` | Yes | Rows by table name, at most 25 rows each. A row id names the row, a reference field holds that id |
+
+<AccordionGroup>
+<Accordion title="tables full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created` | `object \| null` | No | Rows created, by table name |
+
+<AccordionGroup>
+<Accordion title="created full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## applyDefinition
+
+`modules.applyDefinition`
+
+Apply a module definition (the format modules.getDefinition gives) onto an app: matched objects are updated, the rest created; nothing is deleted. Applying the same definition twice changes nothing the second time.
+
+**Risk:** `write`
+
+```ts
+await corsair.ninox.api.modules.applyDefinition({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `moduleName` | `string` | Yes | Module name |
+| `workspaceId` | `string` | No | The Ninox workspace id (twelve lowercase letters or digits, the second id in go.ninox.com/&lt;organization id&gt;/&lt;workspace id&gt;/home). Optional: defaults to the workspace saved with the connection. |
+| `capabilities` | `string[]` | No | — |
+| `checksum` | `string` | No | — |
+| `documentation` | `object` | No | — |
+| `formatVersion` | `1` | Yes | — |
+| `gettingStartedComponentId` | `string` | No | — |
+| `objects` | `object[]` | Yes | — |
+| `requiredConnections` | `string[]` | No | — |
+| `roles` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="documentation full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="objects full type">
+
+```text
+{
+  id: string,
+  kind: string
+}[]
+```
+</Accordion>
+
+<Accordion title="roles full type">
+
+```text
+{
+  alias: string,
+  name: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  created?: number | null,
+  skipped?: {
+  } | null,
+  updated?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`modules.create`
+
+Creates a new module in a workspace
+
+**Risk:** `write`
+
+```ts
+await corsair.ninox.api.modules.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | The Ninox workspace id (twelve lowercase letters or digits, the second id in go.ninox.com/&lt;organization id&gt;/&lt;workspace id&gt;/home). Optional: defaults to the workspace saved with the connection. |
+| `afterOpen` | `string` | No | Script expression run in the browser each time the app is opened. Needs schema:write plus records:write |
+| `name` | `string` | Yes | Module name |
+| `hideNavigation` | `boolean` | No | Hide module from navigation |
+| `icon` | `object` | No | Module icon |
+| `isHidden` | `boolean` | No | Hide module |
+| `labels` | `object` | No | Module labels (localized) |
+| `openRoles` | `(admin \| editor)[]` | No | Module open roles |
+
+<AccordionGroup>
+<Accordion title="icon full type">
+
+```text
+{
+  color?: string,
+  filling?: 0 | 1,
+  icon?: string
+}
+```
+</Accordion>
+
+<Accordion title="labels full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Module details |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  afterOpen?: string | null,
+  components?: (
+    {
+      afterHide?: string | null,
+      aggregation?: avg | count | max | median | min | sum | string | null,
+      annualRecurring?: boolean | null,
+      arrangement?: grid | ltr | row | ttb | string | null,
+      background?: string | {
+        $nx?: string | null
+      } | null,
+      beforeShow?: string | null,
+      border?: {
+        color?: string | null,
+        style?: dashed | dotted | double | none | solid | string | null,
+        width?: string | null
+      } | {
+        $nx?: string | null
+      } | null,
+      calendarType?: string | null,
+      cardBorder?: string | null,
+      cardFont?: string | null,
+      cardPadding?: number | null,
+      cardRadius?: number | null,
+      chartConfig?: {
+        areaFill?: gradient | solid | string | null,
+        chartType?: bar | line | pie | funnel | ranking | board | area | scatter | radar | treemap | gauge | heatmap | calendar | sankey | string | null,
+        colorRange?: (any | null)[] | null,
+        dataSets?: (
+          {
+            aggregation?: average | count | max | median | min | none | sum | string | null,
+            color?: string | null,
+            fieldName?: string | null,
+            labels?: {
+            } | null
+          } | null
+        )[] | null,
+        donut?: boolean | null,
+        gauge?: {
+          max?: number | null,
+          min?: number | null,
+          target?: number | null,
+          unit?: string | null
+        } | null,
+        gridLines?: boolean | null,
+        labelPosition?: bottom | center | inside | outside | top | string | null,
+        legend?: {
+          show?: boolean | null
+        } | null,
+        limit?: number | null,
+        orientation?: horizontal | vertical | string | null,
+        radarShape?: circle | polygon | string | null,
+        seriesAxis?: {
+          fieldName?: string | null | null,
+          groupBy?: daily | monthly | none | quarterly | weekly | yearly | string | null,
+          show?: boolean | null
+        } | null,
+        showDataTable?: boolean | null,
+        showLabels?: boolean | null,
+        showPoints?: boolean | null,
+        showTitle?: boolean | null,
+        smooth?: boolean | null,
+        stacked?: boolean | null,
+        style?: default | half_donut | pad_angle | rounded_corner | string | null,
+        symbolSize?: number | null,
+        tooltips?: {
+          show?: boolean | null
+        } | null,
+        xAxis?: {
+          fieldName?: string | null | null,
+          groupBy?: daily | monthly | none | quarterly | weekly | yearly | string | null,
+          show?: boolean | null
+        } | null,
+        yAxis?: {
+          show?: boolean | null
+        } | null
+      } | null,
+      color?: string | {
+        $nx?: string | null
+      } | null,
+      colorFieldName?: string | null,
+      constraints?: string | null,
+      content?: {
+      } | {
+        $nx?: string | null
+      } | null,
+      customStyle?: {
+      } | null,
+      dataPoint?: conditional | normal | string | null,
+      defaultValue?: boolean | number | string | {
+        $nx?: string | null
+      } | null,
+      disabled?: boolean | {
+        $nx?: string | null
+      } | null,
+      display?: {
+        color?: string | null,
+        format?: compact | currency | number | percentage | string | null,
+        icon?: string | null,
+        trend?: {
+          customPeriodEnd?: string | null,
+          customPeriodStart?: string | null,
+          format?: absolute | percentage | string | null,
+          isShown?: boolean | null,
+          period?: custom | last_month | last_week | last_year | previous_period | yesterday | string | null,
+          positiveDirection?: down | up | string | null
+        } | null
+      } | null,
+      displayAs?: string | null,
+      expression?: string | null,
+      fieldIdDataPoint?: conditional | normal | string | null,
+      fieldIdValue?: string | null,
+      fieldName?: string | null,
+      filter?: (
+        {
+          field?: string | null,
+          id?: string | null,
+          operator?: string | null,
+          value?: string | null
+        } | null
+      )[] | null,
+      flex?: string | {
+        $nx?: string | null
+      } | null,
+      ganttConfig?: {
+        baselineEndFieldName?: string | null | null,
+        baselineStartFieldName?: string | null | null,
+        dependencyDirection?: predecessor | successor | string | null,
+        dependencyFieldName?: string | null | null,
+        disableDragAndDrop?: boolean | null,
+        endFieldName?: string | null | null,
+        hideTitleColumn?: boolean | null,
+        hideWeekends?: boolean | null,
+        milestoneFieldName?: string | null | null,
+        progressFieldName?: string | null | null,
+        showCriticalPath?: boolean | null,
+        showWeekends?: boolean | null,
+        startFieldName?: string | null | null,
+        timeScale?: day | month | quarter | week | string | null,
+        titleColumnFieldName?: string | null | null,
+        titleColumnWidth?: number | null
+      } | null,
+      gap?: string | {
+        $nx?: string | null
+      } | null,
+      globalFilterBinding?: (string | null)[] | null,
+      gridPreset?: string | {
+        $nx?: string | null
+      } | null,
+      groupByFieldName?: string | null,
+      height?: number | null,
+      icon?: {
+        color?: string | null,
+        filling?: 0 | 1 | null,
+        icon?: string | null
+      } | null,
+      iconLeft?: {
+        color?: string | null,
+        filling?: 0 | 1 | null,
+        icon?: string | null
+      } | {
+        $nx?: string | null
+      } | null,
+      iconRight?: {
+        color?: string | null,
+        filling?: 0 | 1 | null,
+        icon?: string | null
+      } | {
+        $nx?: string | null
+      } | null,
+      id?: string | null,
+      imagePosition?: {
+        position?: string | null,
+        size?: string | null
+      } | null,
+      initialView?: fit-markers | current-location | string | null,
+      isCompact?: boolean | null,
+      isHidden?: boolean | null,
+      isMarkdownEnabled?: boolean | null,
+      isSpreadsheetMode?: boolean | null,
+      labelPosition?: string | null,
+      labels?: {
+      } | null,
+      mapTypeId?: string | null,
+      margin?: string | {
+        $nx?: string | null
+      } | null,
+      name?: string | null,
+      onChange?: string | null,
+      onClick?: string | null,
+      order?: number | null,
+      overflow?: string | {
+        $nx?: string | null
+      } | null,
+      padding?: string | {
+        $nx?: string | null
+      } | null,
+      parentId?: string | null,
+      placeholder?: {
+      } | string | {
+        $nx?: string | null
+      } | null,
+      quickStyle?: body-md | body-sm | custom | title-lg | title-md | title-sm | string | {
+        $nx?: string | null
+      } | null,
+      radius?: string | {
+        $nx?: string | null
+      } | null,
+      remember?: localStorage | memory | url | string | null,
+      shadow?: string | {
+        $nx?: string | null
+      } | null,
+      shadowDom?: boolean | null,
+      showAs?: string | null,
+      showBulkActions?: boolean | null,
+      showCalendarType?: boolean | null,
+      showCreateButton?: boolean | null,
+      showCreateRow?: boolean | null,
+      showDataAs?: string | null,
+      showEmptyLane?: boolean | null,
+      showLinkExistingRecord?: boolean | null,
+      showMetadata?: boolean | null,
+      showOutlines?: boolean | null,
+      showSearchField?: boolean | null,
+      showTimeScaleSelector?: boolean | null,
+      showTitle?: boolean | null,
+      size?: string | {
+        $nx?: string | null
+      } | null,
+      tableName?: string | null,
+      textAlign?: text-center | text-left | text-right | string | null,
+      titleFieldName?: string | null,
+      tooltip?: string | null,
+      type?: string | null,
+      value?: string | null,
+      valueSpec?: {
+        type?: string | null
+      } | null,
+      valueType?: string | null,
+      variant?: string | {
+        $nx?: string | null
+      } | null,
+      view?: {
+        columns?: (
+          {
+            agg?: string | null,
+            conditionalStyling?: (
+              {
+                background?: string | null,
+                cell?: string | null,
+                color?: string | null,
+                icon?: string | null,
+                operand?: string | null,
+                value?: string | null
+              } | null
+            )[] | null,
+            field?: string | null,
+            hidden?: boolean | null,
+            id?: string | null,
+            labels?: {
+            } | null,
+            order?: number | null,
+            pinned?: boolean | null,
+            role?: string | null,
+            width?: number | null
+          } | null
+        )[] | null,
+        conditionalFormatting?: (
+          {
+            backgroundColor?: string | null,
+            bold?: boolean | null,
+            comparator?: contains | does_not_contain | ends_with | gt | gte | is | is_empty | is_not | is_not_empty | logic | lt | lte | starts_with | string | null,
+            expression?: string | null,
+            fieldName?: string | null,
+            highlightColor?: string | null,
+            icon?: {
+              color?: string | null,
+              filling?: 0 | 1 | null,
+              icon?: string | null
+            } | null,
+            id?: string | null,
+            italic?: boolean | null,
+            order?: number | null,
+            strikethrough?: boolean | null,
+            target?: cell | row | string | null,
+            textColor?: string | null,
+            value?: any | null
+          } | null
+        )[] | null,
+        filter?: (
+          {
+            field?: string | null,
+            id?: string | null,
+            operator?: string | null,
+            value?: string | null
+          } | null
+        )[] | null,
+        groupBy?: (
+          {
+            direction?: asc | desc | string | null,
+            fieldName?: string | null
+          } | null
+        )[] | null,
+        sort?: {
+          direction?: asc | desc | string | null,
+          fieldName?: string | null
+        } | null
+      } | null,
+      visible?: boolean | {
+        $nx?: string | null
+      } | null,
+      visibleRoles?: (string | null)[] | null,
+      widgetName?: string | null,
+      widgetProps?: {
+      } | null,
+      width?: number | string | null
+    } | null
+  )[] | null,
+  hideNavigation?: boolean | null,
+  icon?: {
+    color?: string | null,
+    filling?: 0 | 1 | null,
+    icon?: string | null
+  } | null,
+  isHidden?: boolean | null,
+  labels?: {
+  } | null,
+  moduleId?: string | null,
+  name?: string | null,
+  openRoles?: (string | null)[] | null,
+  tables?: (
+    {
+      canCreate?: string | null,
+      canDelete?: string | null,
+      canRead?: string | null,
+      canWrite?: string | null,
+      createRoles?: (string | null)[] | null,
+      deleteRoles?: (string | null)[] | null,
+      fields?: (
+        {
+          binding?: string | null,
+          canRead?: string | null,
+          canWrite?: string | null,
+          defaultValue?: {
+            $nx?: string | null
+          } | boolean | number | string | null | (string | null)[] | null,
+          expression?: string | null,
+          index?: boolean | null,
+          isAnniversary?: boolean | null,
+          labels?: {
+          } | null,
+          name?: string | null,
+          onUpdate?: string | null,
+          optionColor?: string | null,
+          optionIcon?: string | null,
+          optionName?: string | null,
+          options?: (
+            {
+              color?: string | null,
+              icon?: string | null,
+              id?: string | null,
+              label?: string | null,
+              labels?: {
+              } | null,
+              order?: number | null,
+              textColor?: string | null
+            } | null
+          )[] | string | null,
+          readRoles?: (string | null)[] | null,
+          refTableName?: string | null,
+          required?: boolean | null,
+          search?: boolean | null,
+          syncedFrom?: string | null,
+          type?: any | appointment | boolean | choice | color | date | dchoice | dmulti | file | function | html | icon | lambda | multi | number | react | reference | reverse | rowId | string | styled | time | timeinterval | timestamp | unknown | user | void | string | null,
+          unique?: boolean | null,
+          variant?: string | null,
+          writeRoles?: (string | null)[] | null
+        } | null
+      )[] | null,
+      hasFiles?: boolean | null,
+      hasGlobalSearch?: boolean | null,
+      hasHistory?: boolean | null,
+      icon?: {
+        color?: string | null,
+        filling?: 0 | 1 | null,
+        icon?: string | null
+      } | null,
+      isEmailLinkingEnabled?: boolean | null,
+      isHidden?: boolean | null,
+      labels?: {
+      } | null,
+      name?: string | null,
+      onCreate?: string | null,
+      onDelete?: string | null,
+      onUpdate?: string | null,
+      readRoles?: (string | null)[] | null,
+      writeRoles?: (string | null)[] | null
+    } | null
+  )[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`modules.delete`
+
+Deletes a module in a workspace
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.ninox.api.modules.delete({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `moduleName` | `string` | Yes | Module name |
+| `workspaceId` | `string` | No | The Ninox workspace id (twelve lowercase letters or digits, the second id in go.ninox.com/&lt;organization id&gt;/&lt;workspace id&gt;/home). Optional: defaults to the workspace saved with the connection. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## draftDefinition
+
+`modules.draftDefinition`
+
+Answers the module definition a schema batch would leave, in the format of the definition GET, without writing anything: the batch runs on a copy of the workspace through the same checks and object creation. An app that does not exist yet is drafted as new. Ids are those of the copy. Needs the schema:edit grant.
+
+**Risk:** `read`
+
+```ts
+await corsair.ninox.api.modules.draftDefinition({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `moduleName` | `string` | Yes | Module name |
+| `workspaceId` | `string` | No | The Ninox workspace id (twelve lowercase letters or digits, the second id in go.ninox.com/&lt;organization id&gt;/&lt;workspace id&gt;/home). Optional: defaults to the workspace saved with the connection. |
+| `create` | `object[]` | No | — |
+| `remove` | `object[]` | No | — |
+| `update` | `object[]` | No | — |
+| `operations` | `object` | No | The create, update and remove lists, as one object |
+
+<AccordionGroup>
+<Accordion title="create full type">
+
+```text
+{
+}[]
+```
+</Accordion>
+
+<Accordion title="remove full type">
+
+```text
+{
+}[]
+```
+</Accordion>
+
+<Accordion title="update full type">
+
+```text
+{
+}[]
+```
+</Accordion>
+
+<Accordion title="operations full type">
+
+```text
+{
+  create?: {
+  }[],
+  remove?: {
+  }[],
+  update?: {
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  capabilities?: (ai | connections | cross-module-access | custom-widget | dynamic-html | email | geocoding | http | scripts | string | null)[] | null,
+  checksum?: string | null,
+  formatVersion?: 1 | null,
+  objects?: (
+    {
+      id?: string | null,
+      kind?: string | null
+    } | null
+  )[] | null,
+  requiredConnections?: (string | null)[] | null,
+  roles?: (
+    {
+      alias?: string | null,
+      name?: string | null
+    } | null
+  )[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`modules.get`
+
+Read one module (app) by its internal name
+
+**Risk:** `read`
+
+```ts
+await corsair.ninox.api.modules.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | The workspace id, twelve lowercase letters or digits. Leave it out to use the plugin's workspaceId option, or without one the workspace saved with the connection. In the Ninox address bar it is the second id (go.ninox.com/&lt;organization id&gt;/&lt;workspace id&gt;/home), not the first. |
+| `moduleName` | `string` | Yes | The module name, as it appears in the workspace. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `module` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="module full type">
+
+```text
+{
+  moduleId?: string | null,
+  name?: string | null,
+  labels?: Record<string, any> | null,
+  description?: string | null,
+  afterOpen?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getDefinition
+
+`modules.getDefinition`
+
+Read a whole app (module) as one definition: tables, fields, views, reports, pages, components and scripts. modules.applyDefinition takes the same format.
+
+**Risk:** `read`
+
+```ts
+await corsair.ninox.api.modules.getDefinition({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `moduleName` | `string` | Yes | Module name |
+| `workspaceId` | `string` | No | The Ninox workspace id (twelve lowercase letters or digits, the second id in go.ninox.com/&lt;organization id&gt;/&lt;workspace id&gt;/home). Optional: defaults to the workspace saved with the connection. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  capabilities?: (ai | connections | cross-module-access | custom-widget | dynamic-html | email | geocoding | http | scripts | string | null)[] | null,
+  checksum?: string | null,
+  formatVersion?: 1 | null,
+  objects?: (
+    {
+      id?: string | null,
+      kind?: string | null
+    } | null
+  )[] | null,
+  requiredConnections?: (string | null)[] | null,
+  roles?: (
+    {
+      alias?: string | null,
+      name?: string | null
+    } | null
+  )[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`modules.list`
+
+List the workspace’s modules, paged by limit and offset
+
+**Risk:** `read`
+
+```ts
+await corsair.ninox.api.modules.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | The workspace id, twelve lowercase letters or digits. Leave it out to use the plugin's workspaceId option, or without one the workspace saved with the connection. In the Ninox address bar it is the second id (go.ninox.com/&lt;organization id&gt;/&lt;workspace id&gt;/home), not the first. |
+| `limit` | `number` | No | Most rows to return, 1 to 100. |
+| `offset` | `number` | No | Rows to skip. Starts at 0. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `modules` | `object[]` | Yes | — |
+| `page_info` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="modules full type">
+
+```text
+{
+  moduleId?: string | null,
+  name?: string | null,
+  labels?: Record<string, any> | null,
+  description?: string | null,
+  afterOpen?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="page_info full type">
+
+```text
+{
+  has_more?: boolean | null,
+  limit?: number | null,
+  offset?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`modules.update`
+
+Updates an existing module in a workspace
+
+**Risk:** `write`
+
+```ts
+await corsair.ninox.api.modules.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `moduleName` | `string` | Yes | Module name |
+| `workspaceId` | `string` | No | The Ninox workspace id (twelve lowercase letters or digits, the second id in go.ninox.com/&lt;organization id&gt;/&lt;workspace id&gt;/home). Optional: defaults to the workspace saved with the connection. |
+| `afterOpen` | `string[]` | No | Script expression run in the browser each time the app is opened. Needs schema:write plus records:write; null removes the script and is accepted |
+| `name` | `string` | No | Module name |
+| `hideNavigation` | `boolean` | No | Hide module from navigation |
+| `icon` | `object` | No | Module icon |
+| `isHidden` | `boolean` | No | Hide module |
+| `labels` | `object` | No | Module labels (localized) |
+| `openRoles` | `(admin \| editor)[] \| null` | No | Module open roles; an empty list or null opens the module to every role |
+
+<AccordionGroup>
+<Accordion title="icon full type">
+
+```text
+{
+  color?: string,
+  filling?: 0 | 1,
+  icon?: string
+}
+```
+</Accordion>
+
+<Accordion title="labels full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Module details |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  afterOpen?: string | null,
+  components?: (
+    {
+      afterHide?: string | null,
+      aggregation?: avg | count | max | median | min | sum | string | null,
+      annualRecurring?: boolean | null,
+      arrangement?: grid | ltr | row | ttb | string | null,
+      background?: string | {
+        $nx?: string | null
+      } | null,
+      beforeShow?: string | null,
+      border?: {
+        color?: string | null,
+        style?: dashed | dotted | double | none | solid | string | null,
+        width?: string | null
+      } | {
+        $nx?: string | null
+      } | null,
+      calendarType?: string | null,
+      cardBorder?: string | null,
+      cardFont?: string | null,
+      cardPadding?: number | null,
+      cardRadius?: number | null,
+      chartConfig?: {
+        areaFill?: gradient | solid | string | null,
+        chartType?: bar | line | pie | funnel | ranking | board | area | scatter | radar | treemap | gauge | heatmap | calendar | sankey | string | null,
+        colorRange?: (any | null)[] | null,
+        dataSets?: (
+          {
+            aggregation?: average | count | max | median | min | none | sum | string | null,
+            color?: string | null,
+            fieldName?: string | null,
+            labels?: {
+            } | null
+          } | null
+        )[] | null,
+        donut?: boolean | null,
+        gauge?: {
+          max?: number | null,
+          min?: number | null,
+          target?: number | null,
+          unit?: string | null
+        } | null,
+        gridLines?: boolean | null,
+        labelPosition?: bottom | center | inside | outside | top | string | null,
+        legend?: {
+          show?: boolean | null
+        } | null,
+        limit?: number | null,
+        orientation?: horizontal | vertical | string | null,
+        radarShape?: circle | polygon | string | null,
+        seriesAxis?: {
+          fieldName?: string | null | null,
+          groupBy?: daily | monthly | none | quarterly | weekly | yearly | string | null,
+          show?: boolean | null
+        } | null,
+        showDataTable?: boolean | null,
+        showLabels?: boolean | null,
+        showPoints?: boolean | null,
+        showTitle?: boolean | null,
+        smooth?: boolean | null,
+        stacked?: boolean | null,
+        style?: default | half_donut | pad_angle | rounded_corner | string | null,
+        symbolSize?: number | null,
+        tooltips?: {
+          show?: boolean | null
+        } | null,
+        xAxis?: {
+          fieldName?: string | null | null,
+          groupBy?: daily | monthly | none | quarterly | weekly | yearly | string | null,
+          show?: boolean | null
+        } | null,
+        yAxis?: {
+          show?: boolean | null
+        } | null
+      } | null,
+      color?: string | {
+        $nx?: string | null
+      } | null,
+      colorFieldName?: string | null,
+      constraints?: string | null,
+      content?: {
+      } | {
+        $nx?: string | null
+      } | null,
+      customStyle?: {
+      } | null,
+      dataPoint?: conditional | normal | string | null,
+      defaultValue?: boolean | number | string | {
+        $nx?: string | null
+      } | null,
+      disabled?: boolean | {
+        $nx?: string | null
+      } | null,
+      display?: {
+        color?: string | null,
+        format?: compact | currency | number | percentage | string | null,
+        icon?: string | null,
+        trend?: {
+          customPeriodEnd?: string | null,
+          customPeriodStart?: string | null,
+          format?: absolute | percentage | string | null,
+          isShown?: boolean | null,
+          period?: custom | last_month | last_week | last_year | previous_period | yesterday | string | null,
+          positiveDirection?: down | up | string | null
+        } | null
+      } | null,
+      displayAs?: string | null,
+      expression?: string | null,
+      fieldIdDataPoint?: conditional | normal | string | null,
+      fieldIdValue?: string | null,
+      fieldName?: string | null,
+      filter?: (
+        {
+          field?: string | null,
+          id?: string | null,
+          operator?: string | null,
+          value?: string | null
+        } | null
+      )[] | null,
+      flex?: string | {
+        $nx?: string | null
+      } | null,
+      ganttConfig?: {
+        baselineEndFieldName?: string | null | null,
+        baselineStartFieldName?: string | null | null,
+        dependencyDirection?: predecessor | successor | string | null,
+        dependencyFieldName?: string | null | null,
+        disableDragAndDrop?: boolean | null,
+        endFieldName?: string | null | null,
+        hideTitleColumn?: boolean | null,
+        hideWeekends?: boolean | null,
+        milestoneFieldName?: string | null | null,
+        progressFieldName?: string | null | null,
+        showCriticalPath?: boolean | null,
+        showWeekends?: boolean | null,
+        startFieldName?: string | null | null,
+        timeScale?: day | month | quarter | week | string | null,
+        titleColumnFieldName?: string | null | null,
+        titleColumnWidth?: number | null
+      } | null,
+      gap?: string | {
+        $nx?: string | null
+      } | null,
+      globalFilterBinding?: (string | null)[] | null,
+      gridPreset?: string | {
+        $nx?: string | null
+      } | null,
+      groupByFieldName?: string | null,
+      height?: number | null,
+      icon?: {
+        color?: string | null,
+        filling?: 0 | 1 | null,
+        icon?: string | null
+      } | null,
+      iconLeft?: {
+        color?: string | null,
+        filling?: 0 | 1 | null,
+        icon?: string | null
+      } | {
+        $nx?: string | null
+      } | null,
+      iconRight?: {
+        color?: string | null,
+        filling?: 0 | 1 | null,
+        icon?: string | null
+      } | {
+        $nx?: string | null
+      } | null,
+      id?: string | null,
+      imagePosition?: {
+        position?: string | null,
+        size?: string | null
+      } | null,
+      initialView?: fit-markers | current-location | string | null,
+      isCompact?: boolean | null,
+      isHidden?: boolean | null,
+      isMarkdownEnabled?: boolean | null,
+      isSpreadsheetMode?: boolean | null,
+      labelPosition?: string | null,
+      labels?: {
+      } | null,
+      mapTypeId?: string | null,
+      margin?: string | {
+        $nx?: string | null
+      } | null,
+      name?: string | null,
+      onChange?: string | null,
+      onClick?: string | null,
+      order?: number | null,
+      overflow?: string | {
+        $nx?: string | null
+      } | null,
+      padding?: string | {
+        $nx?: string | null
+      } | null,
+      parentId?: string | null,
+      placeholder?: {
+      } | string | {
+        $nx?: string | null
+      } | null,
+      quickStyle?: body-md | body-sm | custom | title-lg | title-md | title-sm | string | {
+        $nx?: string | null
+      } | null,
+      radius?: string | {
+        $nx?: string | null
+      } | null,
+      remember?: localStorage | memory | url | string | null,
+      shadow?: string | {
+        $nx?: string | null
+      } | null,
+      shadowDom?: boolean | null,
+      showAs?: string | null,
+      showBulkActions?: boolean | null,
+      showCalendarType?: boolean | null,
+      showCreateButton?: boolean | null,
+      showCreateRow?: boolean | null,
+      showDataAs?: string | null,
+      showEmptyLane?: boolean | null,
+      showLinkExistingRecord?: boolean | null,
+      showMetadata?: boolean | null,
+      showOutlines?: boolean | null,
+      showSearchField?: boolean | null,
+      showTimeScaleSelector?: boolean | null,
+      showTitle?: boolean | null,
+      size?: string | {
+        $nx?: string | null
+      } | null,
+      tableName?: string | null,
+      textAlign?: text-center | text-left | text-right | string | null,
+      titleFieldName?: string | null,
+      tooltip?: string | null,
+      type?: string | null,
+      value?: string | null,
+      valueSpec?: {
+        type?: string | null
+      } | null,
+      valueType?: string | null,
+      variant?: string | {
+        $nx?: string | null
+      } | null,
+      view?: {
+        columns?: (
+          {
+            agg?: string | null,
+            conditionalStyling?: (
+              {
+                background?: string | null,
+                cell?: string | null,
+                color?: string | null,
+                icon?: string | null,
+                operand?: string | null,
+                value?: string | null
+              } | null
+            )[] | null,
+            field?: string | null,
+            hidden?: boolean | null,
+            id?: string | null,
+            labels?: {
+            } | null,
+            order?: number | null,
+            pinned?: boolean | null,
+            role?: string | null,
+            width?: number | null
+          } | null
+        )[] | null,
+        conditionalFormatting?: (
+          {
+            backgroundColor?: string | null,
+            bold?: boolean | null,
+            comparator?: contains | does_not_contain | ends_with | gt | gte | is | is_empty | is_not | is_not_empty | logic | lt | lte | starts_with | string | null,
+            expression?: string | null,
+            fieldName?: string | null,
+            highlightColor?: string | null,
+            icon?: {
+              color?: string | null,
+              filling?: 0 | 1 | null,
+              icon?: string | null
+            } | null,
+            id?: string | null,
+            italic?: boolean | null,
+            order?: number | null,
+            strikethrough?: boolean | null,
+            target?: cell | row | string | null,
+            textColor?: string | null,
+            value?: any | null
+          } | null
+        )[] | null,
+        filter?: (
+          {
+            field?: string | null,
+            id?: string | null,
+            operator?: string | null,
+            value?: string | null
+          } | null
+        )[] | null,
+        groupBy?: (
+          {
+            direction?: asc | desc | string | null,
+            fieldName?: string | null
+          } | null
+        )[] | null,
+        sort?: {
+          direction?: asc | desc | string | null,
+          fieldName?: string | null
+        } | null
+      } | null,
+      visible?: boolean | {
+        $nx?: string | null
+      } | null,
+      visibleRoles?: (string | null)[] | null,
+      widgetName?: string | null,
+      widgetProps?: {
+      } | null,
+      width?: number | string | null
+    } | null
+  )[] | null,
+  hideNavigation?: boolean | null,
+  icon?: {
+    color?: string | null,
+    filling?: 0 | 1 | null,
+    icon?: string | null
+  } | null,
+  isHidden?: boolean | null,
+  labels?: {
+  } | null,
+  moduleId?: string | null,
+  name?: string | null,
+  openRoles?: (string | null)[] | null,
+  tables?: (
+    {
+      canCreate?: string | null,
+      canDelete?: string | null,
+      canRead?: string | null,
+      canWrite?: string | null,
+      createRoles?: (string | null)[] | null,
+      deleteRoles?: (string | null)[] | null,
+      fields?: (
+        {
+          binding?: string | null,
+          canRead?: string | null,
+          canWrite?: string | null,
+          defaultValue?: {
+            $nx?: string | null
+          } | boolean | number | string | null | (string | null)[] | null,
+          expression?: string | null,
+          index?: boolean | null,
+          isAnniversary?: boolean | null,
+          labels?: {
+          } | null,
+          name?: string | null,
+          onUpdate?: string | null,
+          optionColor?: string | null,
+          optionIcon?: string | null,
+          optionName?: string | null,
+          options?: (
+            {
+              color?: string | null,
+              icon?: string | null,
+              id?: string | null,
+              label?: string | null,
+              labels?: {
+              } | null,
+              order?: number | null,
+              textColor?: string | null
+            } | null
+          )[] | string | null,
+          readRoles?: (string | null)[] | null,
+          refTableName?: string | null,
+          required?: boolean | null,
+          search?: boolean | null,
+          syncedFrom?: string | null,
+          type?: any | appointment | boolean | choice | color | date | dchoice | dmulti | file | function | html | icon | lambda | multi | number | react | reference | reverse | rowId | string | styled | time | timeinterval | timestamp | unknown | user | void | string | null,
+          unique?: boolean | null,
+          variant?: string | null,
+          writeRoles?: (string | null)[] | null
+        } | null
+      )[] | null,
+      hasFiles?: boolean | null,
+      hasGlobalSearch?: boolean | null,
+      hasHistory?: boolean | null,
+      icon?: {
+        color?: string | null,
+        filling?: 0 | 1 | null,
+        icon?: string | null
+      } | null,
+      isEmailLinkingEnabled?: boolean | null,
+      isHidden?: boolean | null,
+      labels?: {
+      } | null,
+      name?: string | null,
+      onCreate?: string | null,
+      onDelete?: string | null,
+      onUpdate?: string | null,
+      readRoles?: (string | null)[] | null,
+      writeRoles?: (string | null)[] | null
+    } | null
+  )[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateLabels
+
+`modules.updateLabels`
+
+Updates labels across a module, its tables, their fields, and choice/multi option labels in a single transaction. Labels are replaced wholesale per object, same as the single-field PATCH — send every locale you want kept, not just the one changing. Every option id in an `options` entry must already exist on that field; an unknown id rejects the whole request. Writes against a synced field are rejected.
+
+**Risk:** `write`
+
+```ts
+await corsair.ninox.api.modules.updateLabels({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `moduleName` | `string` | Yes | Module name |
+| `workspaceId` | `string` | No | The Ninox workspace id (twelve lowercase letters or digits, the second id in go.ninox.com/&lt;organization id&gt;/&lt;workspace id&gt;/home). Optional: defaults to the workspace saved with the connection. |
+| `labels` | `object` | No | — |
+| `tables` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="labels full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="tables full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  fields?: (
+    {
+      binding?: string | null,
+      canRead?: string | null,
+      canWrite?: string | null,
+      defaultValue?: {
+        $nx?: string | null
+      } | boolean | number | string | null | (string | null)[] | null,
+      expression?: string | null,
+      index?: boolean | null,
+      isAnniversary?: boolean | null,
+      labels?: {
+      } | null,
+      name?: string | null,
+      onUpdate?: string | null,
+      optionColor?: string | null,
+      optionIcon?: string | null,
+      optionName?: string | null,
+      options?: (
+        {
+          color?: string | null,
+          icon?: string | null,
+          id?: string | null,
+          label?: string | null,
+          labels?: {
+          } | null,
+          order?: number | null,
+          textColor?: string | null
+        } | null
+      )[] | string | null,
+      readRoles?: (string | null)[] | null,
+      refTableName?: string | null,
+      required?: boolean | null,
+      search?: boolean | null,
+      syncedFrom?: string | null,
+      type?: any | appointment | boolean | choice | color | date | dchoice | dmulti | file | function | html | icon | lambda | multi | number | react | reference | reverse | rowId | string | styled | time | timeinterval | timestamp | unknown | user | void | string | null,
+      unique?: boolean | null,
+      variant?: string | null,
+      writeRoles?: (string | null)[] | null
+    } | null
+  )[] | null,
+  module?: {
+    afterOpen?: string | null,
+    components?: (
+      {
+        afterHide?: string | null,
+        aggregation?: avg | count | max | median | min | sum | string | null,
+        annualRecurring?: boolean | null,
+        arrangement?: grid | ltr | row | ttb | string | null,
+        background?: string | {
+          $nx?: string | null
+        } | null,
+        beforeShow?: string | null,
+        border?: {
+          color?: string | null,
+          style?: dashed | dotted | double | none | solid | string | null,
+          width?: string | null
+        } | {
+          $nx?: string | null
+        } | null,
+        calendarType?: string | null,
+        cardBorder?: string | null,
+        cardFont?: string | null,
+        cardPadding?: number | null,
+        cardRadius?: number | null,
+        chartConfig?: {
+          areaFill?: gradient | solid | string | null,
+          chartType?: bar | line | pie | funnel | ranking | board | area | scatter | radar | treemap | gauge | heatmap | calendar | sankey | string | null,
+          colorRange?: (any | null)[] | null,
+          dataSets?: (
+            {
+              aggregation?: average | count | max | median | min | none | sum | string | null,
+              color?: string | null,
+              fieldName?: string | null,
+              labels?: {
+              } | null
+            } | null
+          )[] | null,
+          donut?: boolean | null,
+          gauge?: {
+            max?: number | null,
+            min?: number | null,
+            target?: number | null,
+            unit?: string | null
+          } | null,
+          gridLines?: boolean | null,
+          labelPosition?: bottom | center | inside | outside | top | string | null,
+          legend?: {
+            show?: boolean | null
+          } | null,
+          limit?: number | null,
+          orientation?: horizontal | vertical | string | null,
+          radarShape?: circle | polygon | string | null,
+          seriesAxis?: {
+            fieldName?: string | null | null,
+            groupBy?: daily | monthly | none | quarterly | weekly | yearly | string | null,
+            show?: boolean | null
+          } | null,
+          showDataTable?: boolean | null,
+          showLabels?: boolean | null,
+          showPoints?: boolean | null,
+          showTitle?: boolean | null,
+          smooth?: boolean | null,
+          stacked?: boolean | null,
+          style?: default | half_donut | pad_angle | rounded_corner | string | null,
+          symbolSize?: number | null,
+          tooltips?: {
+            show?: boolean | null
+          } | null,
+          xAxis?: {
+            fieldName?: string | null | null,
+            groupBy?: daily | monthly | none | quarterly | weekly | yearly | string | null,
+            show?: boolean | null
+          } | null,
+          yAxis?: {
+            show?: boolean | null
+          } | null
+        } | null,
+        color?: string | {
+          $nx?: string | null
+        } | null,
+        colorFieldName?: string | null,
+        constraints?: string | null,
+        content?: {
+        } | {
+          $nx?: string | null
+        } | null,
+        customStyle?: {
+        } | null,
+        dataPoint?: conditional | normal | string | null,
+        defaultValue?: boolean | number | string | {
+          $nx?: string | null
+        } | null,
+        disabled?: boolean | {
+          $nx?: string | null
+        } | null,
+        display?: {
+          color?: string | null,
+          format?: compact | currency | number | percentage | string | null,
+          icon?: string | null,
+          trend?: {
+            customPeriodEnd?: string | null,
+            customPeriodStart?: string | null,
+            format?: absolute | percentage | string | null,
+            isShown?: boolean | null,
+            period?: custom | last_month | last_week | last_year | previous_period | yesterday | string | null,
+            positiveDirection?: down | up | string | null
+          } | null
+        } | null,
+        displayAs?: string | null,
+        expression?: string | null,
+        fieldIdDataPoint?: conditional | normal | string | null,
+        fieldIdValue?: string | null,
+        fieldName?: string | null,
+        filter?: (
+          {
+            field?: string | null,
+            id?: string | null,
+            operator?: string | null,
+            value?: string | null
+          } | null
+        )[] | null,
+        flex?: string | {
+          $nx?: string | null
+        } | null,
+        ganttConfig?: {
+          baselineEndFieldName?: string | null | null,
+          baselineStartFieldName?: string | null | null,
+          dependencyDirection?: predecessor | successor | string | null,
+          dependencyFieldName?: string | null | null,
+          disableDragAndDrop?: boolean | null,
+          endFieldName?: string | null | null,
+          hideTitleColumn?: boolean | null,
+          hideWeekends?: boolean | null,
+          milestoneFieldName?: string | null | null,
+          progressFieldName?: string | null | null,
+          showCriticalPath?: boolean | null,
+          showWeekends?: boolean | null,
+          startFieldName?: string | null | null,
+          timeScale?: day | month | quarter | week | string | null,
+          titleColumnFieldName?: string | null | null,
+          titleColumnWidth?: number | null
+        } | null,
+        gap?: string | {
+          $nx?: string | null
+        } | null,
+        globalFilterBinding?: (string | null)[] | null,
+        gridPreset?: string | {
+          $nx?: string | null
+        } | null,
+        groupByFieldName?: string | null,
+        height?: number | null,
+        icon?: {
+          color?: string | null,
+          filling?: 0 | 1 | null,
+          icon?: string | null
+        } | null,
+        iconLeft?: {
+          color?: string | null,
+          filling?: 0 | 1 | null,
+          icon?: string | null
+        } | {
+          $nx?: string | null
+        } | null,
+        iconRight?: {
+          color?: string | null,
+          filling?: 0 | 1 | null,
+          icon?: string | null
+        } | {
+          $nx?: string | null
+        } | null,
+        id?: string | null,
+        imagePosition?: {
+          position?: string | null,
+          size?: string | null
+        } | null,
+        initialView?: fit-markers | current-location | string | null,
+        isCompact?: boolean | null,
+        isHidden?: boolean | null,
+        isMarkdownEnabled?: boolean | null,
+        isSpreadsheetMode?: boolean | null,
+        labelPosition?: string | null,
+        labels?: {
+        } | null,
+        mapTypeId?: string | null,
+        margin?: string | {
+          $nx?: string | null
+        } | null,
+        name?: string | null,
+        onChange?: string | null,
+        onClick?: string | null,
+        order?: number | null,
+        overflow?: string | {
+          $nx?: string | null
+        } | null,
+        padding?: string | {
+          $nx?: string | null
+        } | null,
+        parentId?: string | null,
+        placeholder?: {
+        } | string | {
+          $nx?: string | null
+        } | null,
+        quickStyle?: body-md | body-sm | custom | title-lg | title-md | title-sm | string | {
+          $nx?: string | null
+        } | null,
+        radius?: string | {
+          $nx?: string | null
+        } | null,
+        remember?: localStorage | memory | url | string | null,
+        shadow?: string | {
+          $nx?: string | null
+        } | null,
+        shadowDom?: boolean | null,
+        showAs?: string | null,
+        showBulkActions?: boolean | null,
+        showCalendarType?: boolean | null,
+        showCreateButton?: boolean | null,
+        showCreateRow?: boolean | null,
+        showDataAs?: string | null,
+        showEmptyLane?: boolean | null,
+        showLinkExistingRecord?: boolean | null,
+        showMetadata?: boolean | null,
+        showOutlines?: boolean | null,
+        showSearchField?: boolean | null,
+        showTimeScaleSelector?: boolean | null,
+        showTitle?: boolean | null,
+        size?: string | {
+          $nx?: string | null
+        } | null,
+        tableName?: string | null,
+        textAlign?: text-center | text-left | text-right | string | null,
+        titleFieldName?: string | null,
+        tooltip?: string | null,
+        type?: string | null,
+        value?: string | null,
+        valueSpec?: {
+          type?: string | null
+        } | null,
+        valueType?: string | null,
+        variant?: string | {
+          $nx?: string | null
+        } | null,
+        view?: {
+          columns?: (
+            {
+              agg?: string | null,
+              conditionalStyling?: (
+                {
+                  background?: string | null,
+                  cell?: string | null,
+                  color?: string | null,
+                  icon?: string | null,
+                  operand?: string | null,
+                  value?: string | null
+                } | null
+              )[] | null,
+              field?: string | null,
+              hidden?: boolean | null,
+              id?: string | null,
+              labels?: {
+              } | null,
+              order?: number | null,
+              pinned?: boolean | null,
+              role?: string | null,
+              width?: number | null
+            } | null
+          )[] | null,
+          conditionalFormatting?: (
+            {
+              backgroundColor?: string | null,
+              bold?: boolean | null,
+              comparator?: contains | does_not_contain | ends_with | gt | gte | is | is_empty | is_not | is_not_empty | logic | lt | lte | starts_with | string | null,
+              expression?: string | null,
+              fieldName?: string | null,
+              highlightColor?: string | null,
+              icon?: {
+                color?: string | null,
+                filling?: 0 | 1 | null,
+                icon?: string | null
+              } | null,
+              id?: string | null,
+              italic?: boolean | null,
+              order?: number | null,
+              strikethrough?: boolean | null,
+              target?: cell | row | string | null,
+              textColor?: string | null,
+              value?: any | null
+            } | null
+          )[] | null,
+          filter?: (
+            {
+              field?: string | null,
+              id?: string | null,
+              operator?: string | null,
+              value?: string | null
+            } | null
+          )[] | null,
+          groupBy?: (
+            {
+              direction?: asc | desc | string | null,
+              fieldName?: string | null
+            } | null
+          )[] | null,
+          sort?: {
+            direction?: asc | desc | string | null,
+            fieldName?: string | null
+          } | null
+        } | null,
+        visible?: boolean | {
+          $nx?: string | null
+        } | null,
+        visibleRoles?: (string | null)[] | null,
+        widgetName?: string | null,
+        widgetProps?: {
+        } | null,
+        width?: number | string | null
+      } | null
+    )[] | null,
+    hideNavigation?: boolean | null,
+    icon?: {
+      color?: string | null,
+      filling?: 0 | 1 | null,
+      icon?: string | null
+    } | null,
+    isHidden?: boolean | null,
+    labels?: {
+    } | null,
+    moduleId?: string | null,
+    name?: string | null,
+    openRoles?: (string | null)[] | null,
+    tables?: (
+      {
+        canCreate?: string | null,
+        canDelete?: string | null,
+        canRead?: string | null,
+        canWrite?: string | null,
+        createRoles?: (string | null)[] | null,
+        deleteRoles?: (string | null)[] | null,
+        fields?: (
+          {
+            binding?: string | null,
+            canRead?: string | null,
+            canWrite?: string | null,
+            defaultValue?: {
+              $nx?: string | null
+            } | boolean | number | string | null | (string | null)[] | null,
+            expression?: string | null,
+            index?: boolean | null,
+            isAnniversary?: boolean | null,
+            labels?: {
+            } | null,
+            name?: string | null,
+            onUpdate?: string | null,
+            optionColor?: string | null,
+            optionIcon?: string | null,
+            optionName?: string | null,
+            options?: (
+              {
+                color?: string | null,
+                icon?: string | null,
+                id?: string | null,
+                label?: string | null,
+                labels?: {
+                } | null,
+                order?: number | null,
+                textColor?: string | null
+              } | null
+            )[] | string | null,
+            readRoles?: (string | null)[] | null,
+            refTableName?: string | null,
+            required?: boolean | null,
+            search?: boolean | null,
+            syncedFrom?: string | null,
+            type?: any | appointment | boolean | choice | color | date | dchoice | dmulti | file | function | html | icon | lambda | multi | number | react | reference | reverse | rowId | string | styled | time | timeinterval | timestamp | unknown | user | void | string | null,
+            unique?: boolean | null,
+            variant?: string | null,
+            writeRoles?: (string | null)[] | null
+          } | null
+        )[] | null,
+        hasFiles?: boolean | null,
+        hasGlobalSearch?: boolean | null,
+        hasHistory?: boolean | null,
+        icon?: {
+          color?: string | null,
+          filling?: 0 | 1 | null,
+          icon?: string | null
+        } | null,
+        isEmailLinkingEnabled?: boolean | null,
+        isHidden?: boolean | null,
+        labels?: {
+        } | null,
+        name?: string | null,
+        onCreate?: string | null,
+        onDelete?: string | null,
+        onUpdate?: string | null,
+        readRoles?: (string | null)[] | null,
+        writeRoles?: (string | null)[] | null
+      } | null
+    )[] | null
+  } | null,
+  tables?: (
+    {
+      canCreate?: string | null,
+      canDelete?: string | null,
+      canRead?: string | null,
+      canWrite?: string | null,
+      createRoles?: (string | null)[] | null,
+      deleteRoles?: (string | null)[] | null,
+      fields?: (
+        {
+          binding?: string | null,
+          canRead?: string | null,
+          canWrite?: string | null,
+          defaultValue?: {
+            $nx?: string | null
+          } | boolean | number | string | null | (string | null)[] | null,
+          expression?: string | null,
+          index?: boolean | null,
+          isAnniversary?: boolean | null,
+          labels?: {
+          } | null,
+          name?: string | null,
+          onUpdate?: string | null,
+          optionColor?: string | null,
+          optionIcon?: string | null,
+          optionName?: string | null,
+          options?: (
+            {
+              color?: string | null,
+              icon?: string | null,
+              id?: string | null,
+              label?: string | null,
+              labels?: {
+              } | null,
+              order?: number | null,
+              textColor?: string | null
+            } | null
+          )[] | string | null,
+          readRoles?: (string | null)[] | null,
+          refTableName?: string | null,
+          required?: boolean | null,
+          search?: boolean | null,
+          syncedFrom?: string | null,
+          type?: any | appointment | boolean | choice | color | date | dchoice | dmulti | file | function | html | icon | lambda | multi | number | react | reference | reverse | rowId | string | styled | time | timeinterval | timestamp | unknown | user | void | string | null,
+          unique?: boolean | null,
+          variant?: string | null,
+          writeRoles?: (string | null)[] | null
+        } | null
+      )[] | null,
+      hasFiles?: boolean | null,
+      hasGlobalSearch?: boolean | null,
+      hasHistory?: boolean | null,
+      icon?: {
+        color?: string | null,
+        filling?: 0 | 1 | null,
+        icon?: string | null
+      } | null,
+      isEmailLinkingEnabled?: boolean | null,
+      isHidden?: boolean | null,
+      labels?: {
+      } | null,
+      name?: string | null,
+      onCreate?: string | null,
+      onDelete?: string | null,
+      onUpdate?: string | null,
+      readRoles?: (string | null)[] | null,
+      writeRoles?: (string | null)[] | null
+    } | null
+  )[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

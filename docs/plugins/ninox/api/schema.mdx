@@ -1,0 +1,244 @@
+---
+title: "Ninox API: Schema"
+sidebarTitle: "Schema"
+description: "Ninox API reference for Schema: 4 `ninox.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Ninox API reference](/plugins/ninox/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## applyBatch
+
+`schema.applyBatch`
+
+Create, change or remove apps, tables and fields in one atomic batch, the way Ninox's own agent does. Pass `expectedRevision` to refuse the write if the schema changed since; the answer carries a historyEntryId that schema.undo takes back.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ninox.api.schema.applyBatch({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `moduleId` | `string` | Yes | Module id |
+| `workspaceId` | `string` | No | The Ninox workspace id (twelve lowercase letters or digits, the second id in go.ninox.com/&lt;organization id&gt;/&lt;workspace id&gt;/home). Optional: defaults to the workspace saved with the connection. |
+| `create` | `object[]` | No | — |
+| `remove` | `object[]` | No | — |
+| `update` | `object[]` | No | — |
+| `expectedRevision` | `number` | No | The schema revision the request was planned on. A different current revision answers 409. Omitted: the current one |
+| `operations` | `object` | No | The create, update and remove lists, as one object |
+| `reason` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="create full type">
+
+```text
+{
+}[]
+```
+</Accordion>
+
+<Accordion title="remove full type">
+
+```text
+{
+}[]
+```
+</Accordion>
+
+<Accordion title="update full type">
+
+```text
+{
+}[]
+```
+</Accordion>
+
+<Accordion title="operations full type">
+
+```text
+{
+  create?: {
+  }[],
+  remove?: {
+  }[],
+  update?: {
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `changes` | `object \| null` | No | — |
+| `historyEntryId` | `string \| null` | No | Pass to the undo route |
+| `revision` | `number \| null` | No | The schema revision after the change |
+
+<AccordionGroup>
+<Accordion title="changes full type">
+
+```text
+{
+  created?: {
+  } | null,
+  removedObjects?: number | null,
+  updated?: {
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## changes
+
+`schema.changes`
+
+Retrieves the log of changes to modules, tables, and fields since a given timestamp, for incremental sync. One entry per recorded change, oldest first, so an object edited three times in the window appears three times. Pass the response's `meta.asOf` as `since` on the next poll to avoid gaps or duplicates. When paging through one poll with `limit`/`offset`, also pass the first page's `meta.asOf` back as `asOf` on every subsequent page of that same poll. Changes older than `meta.retentionCutoff` are no longer available; fetch the full schema instead.
+
+**Risk:** `read`
+
+```ts
+await corsair.ninox.api.schema.changes({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | The Ninox workspace id (twelve lowercase letters or digits, the second id in go.ninox.com/&lt;organization id&gt;/&lt;workspace id&gt;/home). Optional: defaults to the workspace saved with the connection. |
+| `asOf` | `string` | No | Pin the poll window to this timestamp (a prior response's `meta.asOf`) when fetching page 2+ of the same poll; omit on the first page |
+| `limit` | `number` | No | Maximum number of changes to return (1-100) |
+| `offset` | `number` | No | Number of changes to skip (starts with 0) |
+| `sinceSeq` | `any` | No | — |
+| `sinceSq` | `any` | No | — |
+| `since` | `string` | Yes | Return changes at or after this ISO 8601 timestamp |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | One entry per recorded change, oldest first |
+| `meta` | `object \| null` | No | — |
+| `page_info` | `object \| null` | No | Pagination information |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+(
+  {
+    action?: created | deleted | restored | updated | string | null,
+    changedAt?: string | null,
+    id?: string | null,
+    kind?: Field | Module | Table | string | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  asOf?: string | null,
+  retentionCutoff?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="page_info full type">
+
+```text
+{
+  has_more?: boolean | null,
+  limit?: number | null,
+  offset?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`schema.get`
+
+Read the workspace schema: apps, tables, fields with their settings, and the current revision that settings.applyBatch, layout.applyBatch and schema.applyBatch take as expectedRevision.
+
+**Risk:** `read`
+
+```ts
+await corsair.ninox.api.schema.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | The Ninox workspace id (twelve lowercase letters or digits, the second id in go.ninox.com/&lt;organization id&gt;/&lt;workspace id&gt;/home). Optional: defaults to the workspace saved with the connection. |
+| `limit` | `number` | No | Items to return, at most 100 |
+| `moduleId` | `string` | No | Exact app id from the app directory |
+| `moduleName` | `string` | No | Exact app slug from the app directory |
+| `offset` | `number` | No | Items to skip; pass a previous nextOffset |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## undo
+
+`schema.undo`
+
+Undo one schema, settings or layout batch by the historyEntryId its answer gave. Refused once any later schema change was made.
+
+**Risk:** `write`
+
+```ts
+await corsair.ninox.api.schema.undo({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `moduleId` | `string` | Yes | Module id |
+| `workspaceId` | `string` | No | The Ninox workspace id (twelve lowercase letters or digits, the second id in go.ninox.com/&lt;organization id&gt;/&lt;workspace id&gt;/home). Optional: defaults to the workspace saved with the connection. |
+| `historyEntryId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `removedCreated` | `number \| null` | No | — |
+| `restoredRemoved` | `number \| null` | No | — |
+| `revertedUpdated` | `number \| null` | No | — |
+| `revision` | `number \| null` | No | — |
+
+
+
+---
+

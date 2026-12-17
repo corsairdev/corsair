@@ -8,960 +8,233 @@ description: "API reference for the Ninox plugin in Corsair: every `ninox.api.*`
 **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
 </Info>
 
+Ninox has 89 operations, too many for one page, so each resource has its own page. The tables below list every operation and link to its reference.
+
+## Components
+
+Reference: [Components](/plugins/ninox/api/components)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`components.create`](/plugins/ninox/api/components#create) | `write` | Creates a page or component in a module. |
+| [`components.delete`](/plugins/ninox/api/components#delete) | `destructive` · irreversible | Deletes a page or component, and every component nested under it |
+| [`components.get`](/plugins/ninox/api/components#get) | `read` | Retrieves a specific page or component by id |
+| [`components.update`](/plugins/ninox/api/components#update) | `write` | Updates a page or component. |
+
 ## Fields
 
-### create
+Reference: [Fields](/plugins/ninox/api/fields)
 
-`fields.create`
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`fields.create`](/plugins/ninox/api/fields#create) | `write` | Add a field to a table: text, number, choice, date, reference and the other Ninox types |
+| [`fields.createBatch`](/plugins/ninox/api/fields#createbatch) | `write` | Creates multiple fields in a table within a single transaction. |
+| [`fields.delete`](/plugins/ninox/api/fields#delete) | `destructive` · irreversible | Delete a field and the value every record held in it |
+| [`fields.deleteBatch`](/plugins/ninox/api/fields#deletebatch) | `destructive` · irreversible | Deletes multiple fields in a table within a single transaction. |
+| [`fields.get`](/plugins/ninox/api/fields#get) | `read` | Retrieves detailed information about a specific field in a table. |
+| [`fields.list`](/plugins/ninox/api/fields#list) | `read` | List a table’s field names and types, which decide what a record write may set |
+| [`fields.update`](/plugins/ninox/api/fields#update) | `write` | Change an existing field: its labels, choice options (and their order), dynamic-choice label/order expressions (options, optionName)… |
+| [`fields.updateBatch`](/plugins/ninox/api/fields#updatebatch) | `write` | Change several existing fields of one table in one call, with the same settings fields.update takes (each item names its field). |
 
-Add a field to a table: text, number, choice, date, reference and the other Ninox types
+## Files
 
-**Risk:** `write`
+Reference: [Files](/plugins/ninox/api/files)
 
-```ts
-await corsair.ninox.api.fields.create({ workspaceId: 'abcdefghijkl', moduleName: 'CRM', tableName: 'orders', field: { name: 'tags', labels: { '': 'Tags' }, type: 'multi', options: [{ label: 'red' }, { label: 'blue' }] } });
-```
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`files.completeUpload`](/plugins/ninox/api/files#completeupload) | `write` | Confirms a completed direct upload and returns the file-type field value. |
+| [`files.createUploadUrl`](/plugins/ninox/api/files#createuploadurl) | `write` | Generates presigned URLs for uploading a file directly to storage — the first step of a file-type field upload. |
+| [`files.uploadToRecord`](/plugins/ninox/api/files#uploadtorecord) | `write` | Uploads a file and attaches it to a record in a single multipart/form-data request, with the file in the `file` form field, like the Ninox… |
 
-**Input**
+## Functions
 
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `workspaceId` | `string` | No | The workspace id, twelve lowercase letters or digits. Leave it out to use the plugin's workspaceId option, or without one the workspace saved with the connection. In the Ninox address bar it is the second id (go.ninox.com/&lt;organization id&gt;/&lt;workspace id&gt;/home), not the first. |
-| `moduleName` | `string` | Yes | The module name, as it appears in the workspace. |
-| `tableName` | `string` | Yes | The table name, as it appears in the module. |
-| `field` | `object` | Yes | — |
+Reference: [Functions](/plugins/ninox/api/functions)
 
-Choice and multi options are [&#123; label &#125;]; Ninox assigns the ids.
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`functions.create`](/plugins/ninox/api/functions#create) | `write` | Creates a script of global function definitions, callable from every script of the module. |
+| [`functions.delete`](/plugins/ninox/api/functions#delete) | `destructive` · irreversible | Deletes a global function script. |
+| [`functions.get`](/plugins/ninox/api/functions#get) | `read` | Retrieves a global function script by name |
+| [`functions.list`](/plugins/ninox/api/functions#list) | `read` | Lists the module's global function scripts, in the name order they compile in |
+| [`functions.update`](/plugins/ninox/api/functions#update) | `write` | Updates or renames a global function script. |
+| [`functions.validate`](/plugins/ninox/api/functions#validate) | `read` | Compiles a script against the live schema without installing it. |
 
-<AccordionGroup>
-<Accordion title="field full type">
+## History
 
-```text
-{
-  name: string,
-  labels: Record<string, string>,
-  type: string | html | number | boolean | choice | dchoice | multi | dmulti | file | date | timestamp | time | appointment | reference | reverse | function | color | icon,
-  required?: boolean,
-  unique?: boolean,
-  variant?: string,
-  options?: any,
-  refTableName?: string,
-  expression?: string
-}
-```
-</Accordion>
-</AccordionGroup>
+Reference: [History](/plugins/ninox/api/history)
 
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`history.feed`](/plugins/ninox/api/history#feed) | `read` | Retrieves the audit log oldest first: record changes, data model changes and access changes, with the actor, the state before and after… |
 
+## Layout
 
-**Output**
+Reference: [Layout](/plugins/ninox/api/layout)
 
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `field` | `object` | Yes | — |
-
-<AccordionGroup>
-<Accordion title="field full type">
-
-```text
-{
-  name?: string | null,
-  type?: string | null,
-  required?: boolean | null,
-  unique?: boolean | null,
-  canRead?: string | null,
-  canWrite?: string | null,
-  binding?: string | null
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
-### delete
-
-`fields.delete`
-
-Delete a field and the value every record held in it
-
-**Risk:** `destructive` · **Irreversible**
-
-```ts
-await corsair.ninox.api.fields.delete({ workspaceId: 'abcdefghijkl', moduleName: 'CRM', tableName: 'orders', fieldName: 'tags' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `workspaceId` | `string` | No | The workspace id, twelve lowercase letters or digits. Leave it out to use the plugin's workspaceId option, or without one the workspace saved with the connection. In the Ninox address bar it is the second id (go.ninox.com/&lt;organization id&gt;/&lt;workspace id&gt;/home), not the first. |
-| `moduleName` | `string` | Yes | The module name, as it appears in the workspace. |
-| `tableName` | `string` | Yes | The table name, as it appears in the module. |
-| `fieldName` | `string` | Yes | The internal field name. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `deleted` | `true` | Yes | — |
-| `name` | `string` | Yes | — |
-
-
-
----
-
-### list
-
-`fields.list`
-
-List a table’s field names and types, which decide what a record write may set
-
-**Risk:** `read`
-
-```ts
-await corsair.ninox.api.fields.list({ workspaceId: 'abcdefghijkl', moduleName: 'CRM', tableName: 'Contacts' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `workspaceId` | `string` | No | The workspace id, twelve lowercase letters or digits. Leave it out to use the plugin's workspaceId option, or without one the workspace saved with the connection. In the Ninox address bar it is the second id (go.ninox.com/&lt;organization id&gt;/&lt;workspace id&gt;/home), not the first. |
-| `moduleName` | `string` | Yes | The module name, as it appears in the workspace. |
-| `tableName` | `string` | Yes | The table name, as it appears in the module. |
-| `limit` | `number` | No | Most rows to return, 1 to 100. |
-| `offset` | `number` | No | Rows to skip. Starts at 0. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `fields` | `object[]` | Yes | — |
-| `page_info` | `object \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="fields full type">
-
-```text
-{
-  name?: string | null,
-  type?: string | null,
-  required?: boolean | null,
-  unique?: boolean | null,
-  canRead?: string | null,
-  canWrite?: string | null,
-  binding?: string | null
-}[]
-```
-</Accordion>
-
-<Accordion title="page_info full type">
-
-```text
-{
-  has_more?: boolean | null,
-  limit?: number | null,
-  offset?: number | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`layout.applyBatch`](/plugins/ninox/api/layout#applybatch) | `write` | Change form and page layout in one atomic batch: pages, views and components. |
+| [`layout.getPage`](/plugins/ninox/api/layout#getpage) | `read` | Read one page's layout (its components and their placement), to plan a layout.applyBatch. |
+| [`layout.validatePage`](/plugins/ninox/api/layout#validatepage) | `read` | Runs every native query of one dashboard page and reports status per component. |
 
 ## Modules
 
-### get
+Reference: [Modules](/plugins/ninox/api/modules)
 
-`modules.get`
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`modules.addSampleData`](/plugins/ninox/api/modules#addsampledata) | `write` | Writes sample rows of several tables in one transaction. |
+| [`modules.applyDefinition`](/plugins/ninox/api/modules#applydefinition) | `write` | Apply a module definition (the format modules.getDefinition gives) onto an app: matched objects are updated, the rest created; nothing is… |
+| [`modules.create`](/plugins/ninox/api/modules#create) | `write` | Creates a new module in a workspace |
+| [`modules.delete`](/plugins/ninox/api/modules#delete) | `destructive` · irreversible | Deletes a module in a workspace |
+| [`modules.draftDefinition`](/plugins/ninox/api/modules#draftdefinition) | `read` | Answers the module definition a schema batch would leave, in the format of the definition GET, without writing anything: the batch runs on… |
+| [`modules.get`](/plugins/ninox/api/modules#get) | `read` | Read one module (app) by its internal name |
+| [`modules.getDefinition`](/plugins/ninox/api/modules#getdefinition) | `read` | Read a whole app (module) as one definition: tables, fields, views, reports, pages, components and scripts. |
+| [`modules.list`](/plugins/ninox/api/modules#list) | `read` | List the workspace’s modules, paged by limit and offset |
+| [`modules.update`](/plugins/ninox/api/modules#update) | `write` | Updates an existing module in a workspace |
+| [`modules.updateLabels`](/plugins/ninox/api/modules#updatelabels) | `write` | Updates labels across a module, its tables, their fields, and choice/multi option labels in a single transaction. |
 
-Read one module (app) by its internal name
+## Objects
 
-**Risk:** `read`
+Reference: [Objects](/plugins/ninox/api/objects)
 
-```ts
-await corsair.ninox.api.modules.get({ workspaceId: 'abcdefghijkl', moduleName: 'CRM' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `workspaceId` | `string` | No | The workspace id, twelve lowercase letters or digits. Leave it out to use the plugin's workspaceId option, or without one the workspace saved with the connection. In the Ninox address bar it is the second id (go.ninox.com/&lt;organization id&gt;/&lt;workspace id&gt;/home), not the first. |
-| `moduleName` | `string` | Yes | The module name, as it appears in the workspace. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `module` | `object` | Yes | — |
-
-<AccordionGroup>
-<Accordion title="module full type">
-
-```text
-{
-  moduleId?: string | null,
-  name?: string | null,
-  labels?: Record<string, any> | null,
-  description?: string | null,
-  afterOpen?: string | null
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
-### list
-
-`modules.list`
-
-List the workspace’s modules, paged by limit and offset
-
-**Risk:** `read`
-
-```ts
-await corsair.ninox.api.modules.list({ workspaceId: 'abcdefghijkl', limit: 20 });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `workspaceId` | `string` | No | The workspace id, twelve lowercase letters or digits. Leave it out to use the plugin's workspaceId option, or without one the workspace saved with the connection. In the Ninox address bar it is the second id (go.ninox.com/&lt;organization id&gt;/&lt;workspace id&gt;/home), not the first. |
-| `limit` | `number` | No | Most rows to return, 1 to 100. |
-| `offset` | `number` | No | Rows to skip. Starts at 0. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `modules` | `object[]` | Yes | — |
-| `page_info` | `object \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="modules full type">
-
-```text
-{
-  moduleId?: string | null,
-  name?: string | null,
-  labels?: Record<string, any> | null,
-  description?: string | null,
-  afterOpen?: string | null
-}[]
-```
-</Accordion>
-
-<Accordion title="page_info full type">
-
-```text
-{
-  has_more?: boolean | null,
-  limit?: number | null,
-  offset?: number | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`objects.browse`](/plugins/ninox/api/objects#browse) | `read` | Find objects in the workspace (apps, tables, fields, views, reports, pages, components, scripts) by kind, app or part of the name, with… |
+| [`objects.get`](/plugins/ninox/api/objects#get) | `read` | Read one object (app, table, field, view, report, page, component or script) by kind and id, with its parent chain and children. |
 
 ## Records
 
-### changes
-
-`records.changes`
-
-Poll a table’s row-level change feed since a timestamp, which needs history tracking enabled on that table
-
-**Risk:** `read`
-
-```ts
-await corsair.ninox.api.records.changes({ workspaceId: 'abcdefghijkl', moduleName: 'CRM', tableName: 'Contacts', since: '2026-11-16T09:00:00Z' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `workspaceId` | `string` | No | The workspace id, twelve lowercase letters or digits. Leave it out to use the plugin's workspaceId option, or without one the workspace saved with the connection. In the Ninox address bar it is the second id (go.ninox.com/&lt;organization id&gt;/&lt;workspace id&gt;/home), not the first. |
-| `moduleName` | `string` | Yes | The module name, as it appears in the workspace. |
-| `tableName` | `string` | Yes | The table name, as it appears in the module. |
-| `since` | `string` | Yes | Return changes at or after this instant. Only tables with history tracking enabled answer; others return 400. |
-| `asOf` | `string` | No | The first page's meta.asOf, when paging through one poll so the window stays fixed. |
-| `limit` | `number` | No | Most rows to return, 1 to 100. |
-| `offset` | `number` | No | Rows to skip. Starts at 0. |
-
-Needs history tracking on the table, which otherwise answers 400. Pass result.asOf back as since on the next poll.
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `changes` | `object[]` | Yes | — |
-| `asOf` | `string \| null` | No | Pass as `since` on the next poll to avoid a gap or a repeat. |
-| `page_info` | `object \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="changes full type">
-
-```text
-{
-  id?: string | null,
-  changeType?: string | null,
-  changedAt?: string | null
-}[]
-```
-</Accordion>
-
-<Accordion title="page_info full type">
-
-```text
-{
-  has_more?: boolean | null,
-  limit?: number | null,
-  offset?: number | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
-### create
-
-`records.create`
-
-Create rows in one transaction, so a single bad record rolls the whole batch back
-
-**Risk:** `write`
-
-```ts
-await corsair.ninox.api.records.create({ workspaceId: 'abcdefghijkl', moduleName: 'CRM', tableName: 'Contacts', records: [{ Name: 'Dana Okafor', Email: 'dana@northwind.example' }] });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `workspaceId` | `string` | No | The workspace id, twelve lowercase letters or digits. Leave it out to use the plugin's workspaceId option, or without one the workspace saved with the connection. In the Ninox address bar it is the second id (go.ninox.com/&lt;organization id&gt;/&lt;workspace id&gt;/home), not the first. |
-| `moduleName` | `string` | Yes | The module name, as it appears in the workspace. |
-| `tableName` | `string` | Yes | The table name, as it appears in the module. |
-| `records` | `Record<string, string \| number \| boolean \| null \| (string \| number)[]>[]` | Yes | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `ids` | `string[]` | Yes | — |
-
-
-
----
-
-### delete
-
-`records.delete`
-
-Delete rows in one transaction, rolling the whole set back if any id is wrong; there is no restore call
-
-**Risk:** `destructive` · **Irreversible**
-
-```ts
-await corsair.ninox.api.records.delete({ workspaceId: 'abcdefghijkl', moduleName: 'CRM', tableName: 'Contacts', recordIds: [12, 13] });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `workspaceId` | `string` | No | The workspace id, twelve lowercase letters or digits. Leave it out to use the plugin's workspaceId option, or without one the workspace saved with the connection. In the Ninox address bar it is the second id (go.ninox.com/&lt;organization id&gt;/&lt;workspace id&gt;/home), not the first. |
-| `moduleName` | `string` | Yes | The module name, as it appears in the workspace. |
-| `tableName` | `string` | Yes | The table name, as it appears in the module. |
-| `recordIds` | `number[]` | Yes | Records to delete. Ninox deletes them in one transaction and rolls the whole set back if any id is wrong. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `deletedIds` | `string[]` | Yes | — |
-
-
-
----
-
-### get
-
-`records.get`
-
-Read one row by id, which is the only way to fetch a known record because the id is not filterable
-
-**Risk:** `read`
-
-```ts
-await corsair.ninox.api.records.get({ workspaceId: 'abcdefghijkl', moduleName: 'CRM', tableName: 'Contacts', recordId: 12 });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `workspaceId` | `string` | No | The workspace id, twelve lowercase letters or digits. Leave it out to use the plugin's workspaceId option, or without one the workspace saved with the connection. In the Ninox address bar it is the second id (go.ninox.com/&lt;organization id&gt;/&lt;workspace id&gt;/home), not the first. |
-| `moduleName` | `string` | Yes | The module name, as it appears in the workspace. |
-| `tableName` | `string` | Yes | The table name, as it appears in the module. |
-| `recordId` | `number` | Yes | The numeric record id. |
-| `fields` | `string[]` | No | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string \| null` | No | — |
-| `values` | `Record<string, string \| number \| boolean \| null \| (string \| number)[]> \| null` | No | Field name to value. Ninox accepts a date, timestamp or appointment as an ISO 8601 string or a Unix millisecond value, and a choice or multi field as an option id or label. |
-
-
-
----
-
-### list
-
-`records.list`
-
-Read rows from a table with a field filter, sort order and offset paging; only columns the table marks filterable are accepted
-
-**Risk:** `read`
-
-```ts
-await corsair.ninox.api.records.list({ workspaceId: 'abcdefghijkl', moduleName: 'CRM', tableName: 'Contacts', filter: '{"Email":"dana@northwind.example"}', limit: 10 });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `workspaceId` | `string` | No | The workspace id, twelve lowercase letters or digits. Leave it out to use the plugin's workspaceId option, or without one the workspace saved with the connection. In the Ninox address bar it is the second id (go.ninox.com/&lt;organization id&gt;/&lt;workspace id&gt;/home), not the first. |
-| `moduleName` | `string` | Yes | The module name, as it appears in the workspace. |
-| `tableName` | `string` | Yes | The table name, as it appears in the module. |
-| `fields` | `string[]` | No | Only these field names, sent comma-separated. |
-| `filter` | `string` | No | A JSON object of field name to value, e.g. &#123;"email":"a@b.com"&#125;. A filter on a choice field takes an option id or a label. |
-| `sort` | `string` | No | Comma-separated field names; prefix one with - for descending. |
-| `limit` | `number` | No | Most rows to return, 1 to 100. |
-| `offset` | `number` | No | Rows to skip. Starts at 0. |
-
-filter is a JSON string, and only columns the table marks filterable are accepted.
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `rows` | `object[]` | Yes | — |
-| `page_info` | `object \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="rows full type">
-
-```text
-{
-  id?: string | null,
-  values?: Record<string, string | number | boolean | null | (string | number)[]> | null
-}[]
-```
-</Accordion>
-
-<Accordion title="page_info full type">
-
-```text
-{
-  has_more?: boolean | null,
-  limit?: number | null,
-  offset?: number | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
-### update
-
-`records.update`
-
-Update rows in one transaction, optionally rejecting a write when a field no longer holds the value the caller read
-
-**Risk:** `write`
-
-```ts
-await corsair.ninox.api.records.update({ workspaceId: 'abcdefghijkl', moduleName: 'CRM', tableName: 'Contacts', records: [{ id: 12, Name: 'Dana O.' }] });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `workspaceId` | `string` | No | The workspace id, twelve lowercase letters or digits. Leave it out to use the plugin's workspaceId option, or without one the workspace saved with the connection. In the Ninox address bar it is the second id (go.ninox.com/&lt;organization id&gt;/&lt;workspace id&gt;/home), not the first. |
-| `moduleName` | `string` | Yes | The module name, as it appears in the workspace. |
-| `tableName` | `string` | Yes | The table name, as it appears in the module. |
-| `override` | `boolean` | No | Write the values even when one no longer matches its _expected entry, instead of answering 409. |
-| `records` | `object[]` | Yes | — |
-
-Put values you read into _expected; a mismatch answers 409 unless override is true.
-
-<AccordionGroup>
-<Accordion title="records full type">
-
-```text
-{
-  id: number,
-  _expected?: Record<string, string | number | boolean | null | (string | number)[]>
-}[]
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `updatedIds` | `string[]` | Yes | — |
-
-
-
----
-
-### upsert
-
-`records.upsert`
-
-Create or update rows matched by one unique field, refusing an ambiguous match rather than picking a row
-
-**Risk:** `write`
-
-```ts
-await corsair.ninox.api.records.upsert({ workspaceId: 'abcdefghijkl', moduleName: 'CRM', tableName: 'Contacts', matchField: 'Email', records: [{ Email: 'dana@northwind.example', Name: 'Dana Okafor' }] });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `workspaceId` | `string` | No | The workspace id, twelve lowercase letters or digits. Leave it out to use the plugin's workspaceId option, or without one the workspace saved with the connection. In the Ninox address bar it is the second id (go.ninox.com/&lt;organization id&gt;/&lt;workspace id&gt;/home), not the first. |
-| `moduleName` | `string` | Yes | The module name, as it appears in the workspace. |
-| `tableName` | `string` | Yes | The table name, as it appears in the module. |
-| `matchField` | `string` | Yes | The unique field to match on. Ninox refuses a field not marked unique, and a non-unique match answers 409. |
-| `records` | `Record<string, string \| number \| boolean \| null \| (string \| number)[]>[]` | Yes | — |
-
-matchField must be a field marked unique; an ambiguous match answers 409 rather than picking a row.
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `createdIds` | `string[]` | Yes | — |
-| `updatedIds` | `string[]` | Yes | — |
-
-
-
----
+Reference: [Records](/plugins/ninox/api/records)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`records.changes`](/plugins/ninox/api/records#changes) | `read` | Poll a table’s row-level change feed since a timestamp, which needs history tracking enabled on that table |
+| [`records.create`](/plugins/ninox/api/records#create) | `write` | Create rows in one transaction, so a single bad record rolls the whole batch back |
+| [`records.delete`](/plugins/ninox/api/records#delete) | `destructive` · irreversible | Delete rows in one transaction, rolling the whole set back if any id is wrong; there is no restore call |
+| [`records.get`](/plugins/ninox/api/records#get) | `read` | Read one row by id, which is the only way to fetch a known record because the id is not filterable |
+| [`records.importCsv`](/plugins/ninox/api/records#importcsv) | `write` | Import records from a CSV file into an existing table. |
+| [`records.list`](/plugins/ninox/api/records#list) | `read` | Read rows from a table with a field filter, sort order and offset paging; only columns the table marks filterable are accepted |
+| [`records.update`](/plugins/ninox/api/records#update) | `write` | Update rows in one transaction, optionally rejecting a write when a field no longer holds the value the caller read |
+| [`records.upsert`](/plugins/ninox/api/records#upsert) | `write` | Create or update rows matched by one unique field, refusing an ambiguous match rather than picking a row |
+
+## Reports
+
+Reference: [Reports](/plugins/ninox/api/reports)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`reports.create`](/plugins/ninox/api/reports#create) | `write` | Creates a report (print layout) for a table. |
+| [`reports.delete`](/plugins/ninox/api/reports#delete) | `destructive` · irreversible | Deletes a report. |
+| [`reports.deleteTemplate`](/plugins/ninox/api/reports#deletetemplate) | `destructive` · irreversible | Removes a report’s template, like the Ninox 3 report files endpoint. |
+| [`reports.downloadTemplate`](/plugins/ninox/api/reports#downloadtemplate) | `read` | Download a dynamic report's template file (the print layout's .docx/.xlsx/.html template). |
+| [`reports.get`](/plugins/ninox/api/reports#get) | `read` | Retrieves a specific report by id |
+| [`reports.list`](/plugins/ninox/api/reports#list) | `read` | Retrieves all reports for a table |
+| [`reports.listTemplates`](/plugins/ninox/api/reports#listtemplates) | `read` | Lists a report’s template files. |
+| [`reports.print`](/plugins/ninox/api/reports#print) | `read` | Render a report (print layout) for a record, or one merged run across several, as a PDF. |
+| [`reports.update`](/plugins/ninox/api/reports#update) | `write` | Replaces the keys the body names and leaves the rest of the report as it is. |
+| [`reports.uploadTemplate`](/plugins/ninox/api/reports#uploadtemplate) | `write` | Upload or replace a dynamic report's template file (the print layout). |
+
+## Roles
+
+Reference: [Roles](/plugins/ninox/api/roles)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`roles.ensure`](/plugins/ninox/api/roles#ensure) | `write` | Makes each named role exist in the workspace. |
+| [`roles.list`](/plugins/ninox/api/roles#list) | `read` | Lists the roles of the workspace, id and name. |
+
+## Runs
+
+Reference: [Runs](/plugins/ninox/api/runs)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`runs.cancel`](/plugins/ninox/api/runs#cancel) | `write` | Cancels a script run. |
+| [`runs.get`](/plugins/ninox/api/runs#get) | `read` | A script run, with its result once it succeeded or its error once it failed or paused, where it came from and the settings it ran with. |
+| [`runs.list`](/plugins/ninox/api/runs#list) | `read` | Script runs, newest first, filtered by status, what started them, who started them and when. |
+| [`runs.listEvents`](/plugins/ninox/api/runs#listevents) | `read` | The timeline of a run, oldest first: ids, counts and durations only. |
+
+## Schema
+
+Reference: [Schema](/plugins/ninox/api/schema)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`schema.applyBatch`](/plugins/ninox/api/schema#applybatch) | `destructive` | Create, change or remove apps, tables and fields in one atomic batch, the way Ninox's own agent does. |
+| [`schema.changes`](/plugins/ninox/api/schema#changes) | `read` | Retrieves the log of changes to modules, tables, and fields since a given timestamp, for incremental sync. |
+| [`schema.get`](/plugins/ninox/api/schema#get) | `read` | Read the workspace schema: apps, tables, fields with their settings, and the current revision that settings.applyBatch, layout.applyBatch… |
+| [`schema.undo`](/plugins/ninox/api/schema#undo) | `write` | Undo one schema, settings or layout batch by the historyEntryId its answer gave. |
 
 ## Scripts
 
-### execute
+Reference: [Scripts](/plugins/ninox/api/scripts)
 
-`scripts.execute`
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`scripts.execute`](/plugins/ninox/api/scripts#execute) | `destructive` · irreversible | Run Ninox script in a module and return its result; a script can change or delete records |
+| [`scripts.executeAsync`](/plugins/ninox/api/scripts#executeasync) | `destructive` · irreversible | Start Ninox script against a record as a background run and answer the run at once; runs.get follows it. |
 
-Run Ninox script in a module and return its result; a script can change or delete records
+## Settings
 
-**Risk:** `destructive` · **Irreversible**
+Reference: [Settings](/plugins/ninox/api/settings)
 
-```ts
-await corsair.ninox.api.scripts.execute({ workspaceId: 'abcdefghijkl', moduleName: 'CRM', script: 'count(select Contacts)' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `workspaceId` | `string` | No | The workspace id, twelve lowercase letters or digits. Leave it out to use the plugin's workspaceId option, or without one the workspace saved with the connection. In the Ninox address bar it is the second id (go.ninox.com/&lt;organization id&gt;/&lt;workspace id&gt;/home), not the first. |
-| `moduleName` | `string` | Yes | The module the script runs in; `do as database` stays inside it. |
-| `script` | `string` | Yes | Ninox script, e.g. count(select customers). |
-| `tableName` | `string` | No | The table name, as it appears in the module. |
-| `rowId` | `number` | No | A record the script runs against (as `this`). |
-| `mode` | `wait \| background` | No | wait (default) answers the result when the script ends in time; background answers the run at once. |
-
-A script can write and delete, so this is destructive. A long script, or mode background, answers &#123; run: &#123; id, status &#125; &#125; instead of &#123; result &#125;.
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `result` | `any` | No | — |
-| `run` | `object` | No | — |
-
-<AccordionGroup>
-<Accordion title="run full type">
-
-```text
-{
-  id?: string | null,
-  status?: string | null
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`settings.applyBatch`](/plugins/ninox/api/settings#applybatch) | `write` | Change display settings of apps, tables, fields and pages in one atomic batch, the way Ninox's own agent does: labels, icons, visibility… |
 
 ## Tables
 
-### create
-
-`tables.create`
-
-Create a table in a module; add its fields with fields.create
-
-**Risk:** `write`
-
-```ts
-await corsair.ninox.api.tables.create({ workspaceId: 'abcdefghijkl', moduleName: 'CRM', table: { name: 'orders', labels: { '': 'Orders' } } });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `workspaceId` | `string` | No | The workspace id, twelve lowercase letters or digits. Leave it out to use the plugin's workspaceId option, or without one the workspace saved with the connection. In the Ninox address bar it is the second id (go.ninox.com/&lt;organization id&gt;/&lt;workspace id&gt;/home), not the first. |
-| `moduleName` | `string` | Yes | The module name, as it appears in the workspace. |
-| `table` | `object` | Yes | — |
-
-<AccordionGroup>
-<Accordion title="table full type">
-
-```text
-{
-  name: string,
-  labels: Record<string, string>,
-  hasFiles?: boolean,
-  hasHistory?: boolean,
-  isHidden?: boolean
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `table` | `object` | Yes | — |
-
-<AccordionGroup>
-<Accordion title="table full type">
-
-```text
-{
-  name?: string | null,
-  description?: string | null,
-  canCreate?: string | null,
-  canDelete?: string | null,
-  fields?: {
-    name?: string | null,
-    type?: string | null,
-    required?: boolean | null,
-    unique?: boolean | null,
-    canRead?: string | null,
-    canWrite?: string | null,
-    binding?: string | null
-  }[] | null
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
-### delete
-
-`tables.delete`
-
-Delete a table and every record in it
-
-**Risk:** `destructive` · **Irreversible**
-
-```ts
-await corsair.ninox.api.tables.delete({ workspaceId: 'abcdefghijkl', moduleName: 'CRM', tableName: 'orders' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `workspaceId` | `string` | No | The workspace id, twelve lowercase letters or digits. Leave it out to use the plugin's workspaceId option, or without one the workspace saved with the connection. In the Ninox address bar it is the second id (go.ninox.com/&lt;organization id&gt;/&lt;workspace id&gt;/home), not the first. |
-| `moduleName` | `string` | Yes | The module name, as it appears in the workspace. |
-| `tableName` | `string` | Yes | The table name, as it appears in the module. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `deleted` | `true` | Yes | — |
-| `name` | `string` | Yes | — |
-
-
-
----
-
-### get
-
-`tables.get`
-
-Read one table with all of its field definitions
-
-**Risk:** `read`
-
-```ts
-await corsair.ninox.api.tables.get({ workspaceId: 'abcdefghijkl', moduleName: 'CRM', tableName: 'Contacts' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `workspaceId` | `string` | No | The workspace id, twelve lowercase letters or digits. Leave it out to use the plugin's workspaceId option, or without one the workspace saved with the connection. In the Ninox address bar it is the second id (go.ninox.com/&lt;organization id&gt;/&lt;workspace id&gt;/home), not the first. |
-| `moduleName` | `string` | Yes | The module name, as it appears in the workspace. |
-| `tableName` | `string` | Yes | The table name, as it appears in the module. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `table` | `object` | Yes | — |
-
-<AccordionGroup>
-<Accordion title="table full type">
-
-```text
-{
-  name?: string | null,
-  description?: string | null,
-  canCreate?: string | null,
-  canDelete?: string | null,
-  fields?: {
-    name?: string | null,
-    type?: string | null,
-    required?: boolean | null,
-    unique?: boolean | null,
-    canRead?: string | null,
-    canWrite?: string | null,
-    binding?: string | null
-  }[] | null
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
-### list
-
-`tables.list`
-
-List the tables inside one module
-
-**Risk:** `read`
-
-```ts
-await corsair.ninox.api.tables.list({ workspaceId: 'abcdefghijkl', moduleName: 'CRM' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `workspaceId` | `string` | No | The workspace id, twelve lowercase letters or digits. Leave it out to use the plugin's workspaceId option, or without one the workspace saved with the connection. In the Ninox address bar it is the second id (go.ninox.com/&lt;organization id&gt;/&lt;workspace id&gt;/home), not the first. |
-| `moduleName` | `string` | Yes | The module name, as it appears in the workspace. |
-| `limit` | `number` | No | Most rows to return, 1 to 100. |
-| `offset` | `number` | No | Rows to skip. Starts at 0. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `tables` | `object[]` | Yes | — |
-| `page_info` | `object \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="tables full type">
-
-```text
-{
-  name?: string | null,
-  description?: string | null,
-  canCreate?: string | null,
-  canDelete?: string | null
-}[]
-```
-</Accordion>
-
-<Accordion title="page_info full type">
-
-```text
-{
-  has_more?: boolean | null,
-  limit?: number | null,
-  offset?: number | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
+Reference: [Tables](/plugins/ninox/api/tables)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`tables.create`](/plugins/ninox/api/tables#create) | `write` | Create a table in a module; add its fields with fields.create |
+| [`tables.delete`](/plugins/ninox/api/tables#delete) | `destructive` · irreversible | Delete a table and every record in it |
+| [`tables.get`](/plugins/ninox/api/tables#get) | `read` | Read one table with all of its field definitions |
+| [`tables.list`](/plugins/ninox/api/tables#list) | `read` | List the tables inside one module |
+| [`tables.update`](/plugins/ninox/api/tables#update) | `write` | Change a table's labels, icon, flags (hidden, history, files, global search) and its row triggers: onCreate, onUpdate and onDelete scripts… |
 
 ## Views
 
-### list
+Reference: [Views](/plugins/ninox/api/views)
 
-`views.list`
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`views.create`](/plugins/ninox/api/views#create) | `write` | Creates a view in a table. |
+| [`views.delete`](/plugins/ninox/api/views#delete) | `destructive` · irreversible | Deletes a view |
+| [`views.exportXlsx`](/plugins/ninox/api/views#exportxlsx) | `read` | Export a view's rows as an XLSX workbook, columns in the view's order. |
+| [`views.get`](/plugins/ninox/api/views#get) | `read` | Retrieves a specific view by id |
+| [`views.list`](/plugins/ninox/api/views#list) | `read` | List a table's saved views |
+| [`views.update`](/plugins/ninox/api/views#update) | `write` | Updates a view. |
 
-List a table's saved views
+## Webhooks
 
-**Risk:** `read`
+Reference: [Webhooks](/plugins/ninox/api/webhooks)
 
-```ts
-await corsair.ninox.api.views.list({ workspaceId: 'abcdefghijkl', moduleName: 'CRM', tableName: 'Contacts' });
-```
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`webhooks.create`](/plugins/ninox/api/webhooks#create) | `write` | Returns the signing secret once. |
+| [`webhooks.delete`](/plugins/ninox/api/webhooks#delete) | `destructive` · irreversible | Delete an outgoing webhook |
+| [`webhooks.get`](/plugins/ninox/api/webhooks#get) | `read` | Get an outgoing webhook |
+| [`webhooks.list`](/plugins/ninox/api/webhooks#list) | `read` | List outgoing webhooks |
 
-**Input**
+## Widgets
 
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `workspaceId` | `string` | No | The workspace id, twelve lowercase letters or digits. Leave it out to use the plugin's workspaceId option, or without one the workspace saved with the connection. In the Ninox address bar it is the second id (go.ninox.com/&lt;organization id&gt;/&lt;workspace id&gt;/home), not the first. |
-| `moduleName` | `string` | Yes | The module name, as it appears in the workspace. |
-| `tableName` | `string` | Yes | The table name, as it appears in the module. |
+Reference: [Widgets](/plugins/ninox/api/widgets)
 
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `views` | `object[]` | Yes | — |
-
-<AccordionGroup>
-<Accordion title="views full type">
-
-```text
-{
-  id?: string | number | null,
-  name?: string | null,
-  type?: string | null
-}[]
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`widgets.create`](/plugins/ninox/api/widgets#create) | `write` | Creates a custom widget folder with its files, which a CustomWidget component can then show by its widgetName. |
+| [`widgets.delete`](/plugins/ninox/api/widgets#delete) | `destructive` · irreversible | Deletes a custom widget folder and all its files. |
+| [`widgets.get`](/plugins/ninox/api/widgets#get) | `read` | Retrieves a custom widget with the text content of each of its files |
+| [`widgets.list`](/plugins/ninox/api/widgets#list) | `read` | Lists the module's custom widgets in name order, with the paths of their files |
+| [`widgets.update`](/plugins/ninox/api/widgets#update) | `write` | Replaces or adds the given files of a custom widget, a null value removes that file, files left out stay as they are. |
 
 ## Workspace
 
-### get
+Reference: [Workspace](/plugins/ninox/api/workspace)
 
-`workspace.get`
-
-Read the workspace and the modules in it
-
-**Risk:** `read`
-
-```ts
-await corsair.ninox.api.workspace.get({ workspaceId: 'abcdefghijkl' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `workspaceId` | `string` | No | The workspace id, twelve lowercase letters or digits. Leave it out to use the plugin's workspaceId option, or without one the workspace saved with the connection. In the Ninox address bar it is the second id (go.ninox.com/&lt;organization id&gt;/&lt;workspace id&gt;/home), not the first. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `modules` | `object[]` | Yes | — |
-
-<AccordionGroup>
-<Accordion title="modules full type">
-
-```text
-{
-  moduleId?: string | null,
-  name?: string | null,
-  labels?: Record<string, any> | null,
-  description?: string | null,
-  afterOpen?: string | null
-}[]
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`workspace.get`](/plugins/ninox/api/workspace#get) | `read` | Read the workspace and the modules in it |

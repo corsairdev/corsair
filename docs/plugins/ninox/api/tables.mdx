@@ -1,0 +1,375 @@
+---
+title: "Ninox API: Tables"
+sidebarTitle: "Tables"
+description: "Ninox API reference for Tables: 5 `ninox.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Ninox API reference](/plugins/ninox/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`tables.create`
+
+Create a table in a module; add its fields with fields.create
+
+**Risk:** `write`
+
+```ts
+await corsair.ninox.api.tables.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | The workspace id, twelve lowercase letters or digits. Leave it out to use the plugin's workspaceId option, or without one the workspace saved with the connection. In the Ninox address bar it is the second id (go.ninox.com/&lt;organization id&gt;/&lt;workspace id&gt;/home), not the first. |
+| `moduleName` | `string` | Yes | The module name, as it appears in the workspace. |
+| `table` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="table full type">
+
+```text
+{
+  name: string,
+  labels: Record<string, string>,
+  hasFiles?: boolean,
+  hasHistory?: boolean,
+  isHidden?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `table` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="table full type">
+
+```text
+{
+  name?: string | null,
+  description?: string | null,
+  canCreate?: string | null,
+  canDelete?: string | null,
+  fields?: {
+    name?: string | null,
+    type?: string | null,
+    required?: boolean | null,
+    unique?: boolean | null,
+    canRead?: string | null,
+    canWrite?: string | null,
+    binding?: string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`tables.delete`
+
+Delete a table and every record in it
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.ninox.api.tables.delete({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | The workspace id, twelve lowercase letters or digits. Leave it out to use the plugin's workspaceId option, or without one the workspace saved with the connection. In the Ninox address bar it is the second id (go.ninox.com/&lt;organization id&gt;/&lt;workspace id&gt;/home), not the first. |
+| `moduleName` | `string` | Yes | The module name, as it appears in the workspace. |
+| `tableName` | `string` | Yes | The table name, as it appears in the module. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deleted` | `true` | Yes | — |
+| `name` | `string` | Yes | — |
+
+
+
+---
+
+## get
+
+`tables.get`
+
+Read one table with all of its field definitions
+
+**Risk:** `read`
+
+```ts
+await corsair.ninox.api.tables.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | The workspace id, twelve lowercase letters or digits. Leave it out to use the plugin's workspaceId option, or without one the workspace saved with the connection. In the Ninox address bar it is the second id (go.ninox.com/&lt;organization id&gt;/&lt;workspace id&gt;/home), not the first. |
+| `moduleName` | `string` | Yes | The module name, as it appears in the workspace. |
+| `tableName` | `string` | Yes | The table name, as it appears in the module. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `table` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="table full type">
+
+```text
+{
+  name?: string | null,
+  description?: string | null,
+  canCreate?: string | null,
+  canDelete?: string | null,
+  fields?: {
+    name?: string | null,
+    type?: string | null,
+    required?: boolean | null,
+    unique?: boolean | null,
+    canRead?: string | null,
+    canWrite?: string | null,
+    binding?: string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`tables.list`
+
+List the tables inside one module
+
+**Risk:** `read`
+
+```ts
+await corsair.ninox.api.tables.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | The workspace id, twelve lowercase letters or digits. Leave it out to use the plugin's workspaceId option, or without one the workspace saved with the connection. In the Ninox address bar it is the second id (go.ninox.com/&lt;organization id&gt;/&lt;workspace id&gt;/home), not the first. |
+| `moduleName` | `string` | Yes | The module name, as it appears in the workspace. |
+| `limit` | `number` | No | Most rows to return, 1 to 100. |
+| `offset` | `number` | No | Rows to skip. Starts at 0. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tables` | `object[]` | Yes | — |
+| `page_info` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="tables full type">
+
+```text
+{
+  name?: string | null,
+  description?: string | null,
+  canCreate?: string | null,
+  canDelete?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="page_info full type">
+
+```text
+{
+  has_more?: boolean | null,
+  limit?: number | null,
+  offset?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`tables.update`
+
+Change a table's labels, icon, flags (hidden, history, files, global search) and its row triggers: onCreate, onUpdate and onDelete scripts, plus read/write/create/delete guards and roles.
+
+**Risk:** `write`
+
+```ts
+await corsair.ninox.api.tables.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `moduleName` | `string` | Yes | Module name |
+| `tableName` | `string` | Yes | Table name |
+| `workspaceId` | `string` | No | The Ninox workspace id (twelve lowercase letters or digits, the second id in go.ninox.com/&lt;organization id&gt;/&lt;workspace id&gt;/home). Optional: defaults to the workspace saved with the connection. |
+| `icon` | `object` | No | Table icon |
+| `labels` | `object` | No | Table labels (localized) |
+| `name` | `string` | No | Table name |
+| `canCreate` | `string \| null` | No | Script expression that must allow creating a record; null removes the guard |
+| `canDelete` | `string \| null` | No | Script expression that must allow deleting a record; null removes the guard |
+| `canRead` | `string \| null` | No | Script expression that must allow reading a record; null removes the guard |
+| `canWrite` | `string \| null` | No | Script expression that must allow updating a record; null removes the guard |
+| `createRoles` | `(admin \| editor)[]` | No | Roles allowed to create records |
+| `deleteRoles` | `(admin \| editor)[]` | No | Roles allowed to delete records |
+| `hasFiles` | `boolean` | No | Enable files for the table |
+| `hasGlobalSearch` | `boolean` | No | Enable global search for the table |
+| `hasHistory` | `boolean` | No | Enable history for the table |
+| `isEmailLinkingEnabled` | `boolean` | No | Enable email linking for the table |
+| `isHidden` | `boolean` | No | Hide the table |
+| `onCreate` | `string` | No | Script expression run as a trigger after a record is created |
+| `onDelete` | `string` | No | Script expression run as a trigger when a record is deleted |
+| `onUpdate` | `string` | No | Script expression run as a trigger after a record is updated |
+| `readRoles` | `(admin \| editor)[]` | No | Roles allowed to read records |
+| `writeRoles` | `(admin \| editor)[]` | No | Roles allowed to update records |
+
+<AccordionGroup>
+<Accordion title="icon full type">
+
+```text
+{
+  color?: string,
+  filling?: 0 | 1,
+  icon?: string
+}
+```
+</Accordion>
+
+<Accordion title="labels full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Table details |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  canCreate?: string | null,
+  canDelete?: string | null,
+  canRead?: string | null,
+  canWrite?: string | null,
+  createRoles?: (string | null)[] | null,
+  deleteRoles?: (string | null)[] | null,
+  fields?: (
+    {
+      binding?: string | null,
+      canRead?: string | null,
+      canWrite?: string | null,
+      defaultValue?: {
+        $nx?: string | null
+      } | boolean | number | string | null | (string | null)[] | null,
+      expression?: string | null,
+      index?: boolean | null,
+      isAnniversary?: boolean | null,
+      labels?: {
+      } | null,
+      name?: string | null,
+      onUpdate?: string | null,
+      optionColor?: string | null,
+      optionIcon?: string | null,
+      optionName?: string | null,
+      options?: (
+        {
+          color?: string | null,
+          icon?: string | null,
+          id?: string | null,
+          label?: string | null,
+          labels?: {
+          } | null,
+          order?: number | null,
+          textColor?: string | null
+        } | null
+      )[] | string | null,
+      readRoles?: (string | null)[] | null,
+      refTableName?: string | null,
+      required?: boolean | null,
+      search?: boolean | null,
+      syncedFrom?: string | null,
+      type?: any | appointment | boolean | choice | color | date | dchoice | dmulti | file | function | html | icon | lambda | multi | number | react | reference | reverse | rowId | string | styled | time | timeinterval | timestamp | unknown | user | void | string | null,
+      unique?: boolean | null,
+      variant?: string | null,
+      writeRoles?: (string | null)[] | null
+    } | null
+  )[] | null,
+  hasFiles?: boolean | null,
+  hasGlobalSearch?: boolean | null,
+  hasHistory?: boolean | null,
+  icon?: {
+    color?: string | null,
+    filling?: 0 | 1 | null,
+    icon?: string | null
+  } | null,
+  isEmailLinkingEnabled?: boolean | null,
+  isHidden?: boolean | null,
+  labels?: {
+  } | null,
+  name?: string | null,
+  onCreate?: string | null,
+  onDelete?: string | null,
+  onUpdate?: string | null,
+  readRoles?: (string | null)[] | null,
+  writeRoles?: (string | null)[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

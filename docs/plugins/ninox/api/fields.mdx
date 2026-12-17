@@ -1,0 +1,724 @@
+---
+title: "Ninox API: Fields"
+sidebarTitle: "Fields"
+description: "Ninox API reference for Fields: 8 `ninox.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Ninox API reference](/plugins/ninox/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`fields.create`
+
+Add a field to a table: text, number, choice, date, reference and the other Ninox types
+
+**Risk:** `write`
+
+```ts
+await corsair.ninox.api.fields.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | The workspace id, twelve lowercase letters or digits. Leave it out to use the plugin's workspaceId option, or without one the workspace saved with the connection. In the Ninox address bar it is the second id (go.ninox.com/&lt;organization id&gt;/&lt;workspace id&gt;/home), not the first. |
+| `moduleName` | `string` | Yes | The module name, as it appears in the workspace. |
+| `tableName` | `string` | Yes | The table name, as it appears in the module. |
+| `field` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="field full type">
+
+```text
+{
+  name: string,
+  labels: Record<string, string>,
+  type: string | html | number | boolean | choice | dchoice | multi | dmulti | file | date | timestamp | time | appointment | reference | reverse | function | color | icon,
+  required?: boolean,
+  unique?: boolean,
+  variant?: string,
+  options?: any,
+  refTableName?: string,
+  expression?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `field` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="field full type">
+
+```text
+{
+  name?: string | null,
+  type?: string | null,
+  required?: boolean | null,
+  unique?: boolean | null,
+  canRead?: string | null,
+  canWrite?: string | null,
+  binding?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createBatch
+
+`fields.createBatch`
+
+Creates multiple fields in a table within a single transaction. If any field creation fails, all changes are rolled back. The same rules as the single-create endpoint apply per field: choice/multi fields accept an initial `options` array; dchoice/dmulti fields require an `options` expression; logic fields accept an optional `expression`. Every script property — `expression`, `options`, `optionName`, `optionIcon`, `optionColor`, `canRead`, `canWrite` — is compiled before the transaction, on every field in the batch: one field with an expression that does not parse returns 400 and no field in the batch is created.
+
+**Risk:** `write`
+
+```ts
+await corsair.ninox.api.fields.createBatch({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `moduleName` | `string` | Yes | Module name |
+| `tableName` | `string` | Yes | Table name |
+| `workspaceId` | `string` | No | The Ninox workspace id (twelve lowercase letters or digits, the second id in go.ninox.com/&lt;organization id&gt;/&lt;workspace id&gt;/home). Optional: defaults to the workspace saved with the connection. |
+| `fields` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="fields full type">
+
+```text
+{
+  canRead?: string,
+  canWrite?: string,
+  expression?: string,
+  labels: {
+  },
+  name: string,
+  optionColor?: string,
+  optionIcon?: string,
+  optionName?: string,
+  options?: {
+    color?: string,
+    icon?: string,
+    id?: string,
+    label: string,
+    labels?: {
+    },
+    order?: number,
+    previousId?: string,
+    textColor?: string
+  }[] | string,
+  refTableName?: string | null,
+  showInTable?: boolean,
+  type: string | html | number | boolean | choice | dchoice | multi | dmulti | file | date | timestamp | time | timeinterval | appointment | icon | color | user | reference | reverse | function,
+  variant?: multiline-text | text | phone | email | url | location | signature,
+  defaultValue?: {
+    $nx: string
+  } | string[] | boolean | number | string | null,
+  index?: boolean,
+  isAnniversary?: boolean,
+  onUpdate?: string,
+  readRoles?: (admin | editor | user)[],
+  required?: boolean,
+  search?: boolean,
+  unique?: boolean,
+  writeRoles?: (admin | editor | user)[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | List of fields |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+(
+  {
+    binding?: string | null,
+    canRead?: string | null,
+    canWrite?: string | null,
+    defaultValue?: {
+      $nx?: string | null
+    } | boolean | number | string | null | (string | null)[] | null,
+    expression?: string | null,
+    index?: boolean | null,
+    isAnniversary?: boolean | null,
+    labels?: {
+    } | null,
+    name?: string | null,
+    onUpdate?: string | null,
+    optionColor?: string | null,
+    optionIcon?: string | null,
+    optionName?: string | null,
+    options?: (
+      {
+        color?: string | null,
+        icon?: string | null,
+        id?: string | null,
+        label?: string | null,
+        labels?: {
+        } | null,
+        order?: number | null,
+        textColor?: string | null
+      } | null
+    )[] | string | null,
+    readRoles?: (string | null)[] | null,
+    refTableName?: string | null,
+    required?: boolean | null,
+    search?: boolean | null,
+    syncedFrom?: string | null,
+    type?: any | appointment | boolean | choice | color | date | dchoice | dmulti | file | function | html | icon | lambda | multi | number | react | reference | reverse | rowId | string | styled | time | timeinterval | timestamp | unknown | user | void | string | null,
+    unique?: boolean | null,
+    variant?: string | null,
+    writeRoles?: (string | null)[] | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`fields.delete`
+
+Delete a field and the value every record held in it
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.ninox.api.fields.delete({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | The workspace id, twelve lowercase letters or digits. Leave it out to use the plugin's workspaceId option, or without one the workspace saved with the connection. In the Ninox address bar it is the second id (go.ninox.com/&lt;organization id&gt;/&lt;workspace id&gt;/home), not the first. |
+| `moduleName` | `string` | Yes | The module name, as it appears in the workspace. |
+| `tableName` | `string` | Yes | The table name, as it appears in the module. |
+| `fieldName` | `string` | Yes | The internal field name. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deleted` | `true` | Yes | — |
+| `name` | `string` | Yes | — |
+
+
+
+---
+
+## deleteBatch
+
+`fields.deleteBatch`
+
+Deletes multiple fields in a table within a single transaction. If any field deletion fails, all changes are rolled back.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.ninox.api.fields.deleteBatch({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `moduleName` | `string` | Yes | Module name |
+| `tableName` | `string` | Yes | Table name |
+| `workspaceId` | `string` | No | The Ninox workspace id (twelve lowercase letters or digits, the second id in go.ninox.com/&lt;organization id&gt;/&lt;workspace id&gt;/home). Optional: defaults to the workspace saved with the connection. |
+| `fieldNames` | `string[]` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | List of fields |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+(
+  {
+    binding?: string | null,
+    canRead?: string | null,
+    canWrite?: string | null,
+    defaultValue?: {
+      $nx?: string | null
+    } | boolean | number | string | null | (string | null)[] | null,
+    expression?: string | null,
+    index?: boolean | null,
+    isAnniversary?: boolean | null,
+    labels?: {
+    } | null,
+    name?: string | null,
+    onUpdate?: string | null,
+    optionColor?: string | null,
+    optionIcon?: string | null,
+    optionName?: string | null,
+    options?: (
+      {
+        color?: string | null,
+        icon?: string | null,
+        id?: string | null,
+        label?: string | null,
+        labels?: {
+        } | null,
+        order?: number | null,
+        textColor?: string | null
+      } | null
+    )[] | string | null,
+    readRoles?: (string | null)[] | null,
+    refTableName?: string | null,
+    required?: boolean | null,
+    search?: boolean | null,
+    syncedFrom?: string | null,
+    type?: any | appointment | boolean | choice | color | date | dchoice | dmulti | file | function | html | icon | lambda | multi | number | react | reference | reverse | rowId | string | styled | time | timeinterval | timestamp | unknown | user | void | string | null,
+    unique?: boolean | null,
+    variant?: string | null,
+    writeRoles?: (string | null)[] | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`fields.get`
+
+Retrieves detailed information about a specific field in a table. For choice/multi fields the response includes an `options` array with stable ids. For dchoice/dmulti fields the response includes the `options` expression and any configured `optionName`, `optionIcon`, `optionColor` formulas. For function fields the response includes the `expression`. Any configured `canRead` / `canWrite` permission guards are included for every type.
+
+**Risk:** `read`
+
+```ts
+await corsair.ninox.api.fields.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fieldName` | `string` | Yes | Field name |
+| `moduleName` | `string` | Yes | Module name |
+| `tableName` | `string` | Yes | Table name |
+| `workspaceId` | `string` | No | The Ninox workspace id (twelve lowercase letters or digits, the second id in go.ninox.com/&lt;organization id&gt;/&lt;workspace id&gt;/home). Optional: defaults to the workspace saved with the connection. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Field details |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  binding?: string | null,
+  canRead?: string | null,
+  canWrite?: string | null,
+  defaultValue?: {
+    $nx?: string | null
+  } | boolean | number | string | null | (string | null)[] | null,
+  expression?: string | null,
+  index?: boolean | null,
+  isAnniversary?: boolean | null,
+  labels?: {
+  } | null,
+  name?: string | null,
+  onUpdate?: string | null,
+  optionColor?: string | null,
+  optionIcon?: string | null,
+  optionName?: string | null,
+  options?: (
+    {
+      color?: string | null,
+      icon?: string | null,
+      id?: string | null,
+      label?: string | null,
+      labels?: {
+      } | null,
+      order?: number | null,
+      textColor?: string | null
+    } | null
+  )[] | string | null,
+  readRoles?: (string | null)[] | null,
+  refTableName?: string | null,
+  required?: boolean | null,
+  search?: boolean | null,
+  syncedFrom?: string | null,
+  type?: any | appointment | boolean | choice | color | date | dchoice | dmulti | file | function | html | icon | lambda | multi | number | react | reference | reverse | rowId | string | styled | time | timeinterval | timestamp | unknown | user | void | string | null,
+  unique?: boolean | null,
+  variant?: string | null,
+  writeRoles?: (string | null)[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`fields.list`
+
+List a table’s field names and types, which decide what a record write may set
+
+**Risk:** `read`
+
+```ts
+await corsair.ninox.api.fields.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | The workspace id, twelve lowercase letters or digits. Leave it out to use the plugin's workspaceId option, or without one the workspace saved with the connection. In the Ninox address bar it is the second id (go.ninox.com/&lt;organization id&gt;/&lt;workspace id&gt;/home), not the first. |
+| `moduleName` | `string` | Yes | The module name, as it appears in the workspace. |
+| `tableName` | `string` | Yes | The table name, as it appears in the module. |
+| `limit` | `number` | No | Most rows to return, 1 to 100. |
+| `offset` | `number` | No | Rows to skip. Starts at 0. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fields` | `object[]` | Yes | — |
+| `page_info` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="fields full type">
+
+```text
+{
+  name?: string | null,
+  type?: string | null,
+  required?: boolean | null,
+  unique?: boolean | null,
+  canRead?: string | null,
+  canWrite?: string | null,
+  binding?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="page_info full type">
+
+```text
+{
+  has_more?: boolean | null,
+  limit?: number | null,
+  offset?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`fields.update`
+
+Change an existing field: its labels, choice options (and their order), dynamic-choice label/order expressions (options, optionName), default value, required/unique/index flags, the onUpdate trigger script, and read/write guards and roles. `options` replaces the whole option list: keep each existing option's `id`.
+
+**Risk:** `write`
+
+```ts
+await corsair.ninox.api.fields.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fieldName` | `string` | Yes | Field name |
+| `moduleName` | `string` | Yes | Module name |
+| `tableName` | `string` | Yes | Table name |
+| `workspaceId` | `string` | No | The Ninox workspace id (twelve lowercase letters or digits, the second id in go.ninox.com/&lt;organization id&gt;/&lt;workspace id&gt;/home). Optional: defaults to the workspace saved with the connection. |
+| `canRead` | `string \| null` | No | Script expression that must allow reading this field's value; null removes the guard |
+| `canWrite` | `string \| null` | No | Script expression that must allow writing this field's value; null removes the guard |
+| `expression` | `string` | No | Expression (for function type) |
+| `labels` | `object` | No | Field labels (localized) |
+| `name` | `string` | No | Field name |
+| `optionColor` | `string` | No | Color expression (for dchoice/dmulti types) |
+| `optionIcon` | `string` | No | Icon expression (for dchoice/dmulti types) |
+| `optionName` | `string` | No | Display name expression (for dchoice/dmulti types) |
+| `options` | `object[] \| string` | No | Options array (for choice/multi types) or selection expression (for dchoice/dmulti types) |
+| `defaultValue` | `object \| string[] \| boolean \| number \| string \| null` | No | Default value applied when a record is created: a literal value (an array of option ids for multi/dmulti), or a script expression (as &#123; $nx: &lt;script&gt; &#125;) evaluated at creation time |
+| `index` | `boolean` | No | Field is indexed |
+| `isAnniversary` | `boolean` | No | Date/appointment only: every calendar repeats the records of this field on the same day and month in each year, ignoring the year that is stored |
+| `onUpdate` | `string` | No | Script expression run as a row trigger when the field value changes |
+| `readRoles` | `(admin \| editor \| user)[]` | No | Roles allowed to read the field ("user" is a deprecated alias for "editor") |
+| `required` | `boolean` | No | Field is required |
+| `search` | `boolean` | No | Field is searchable |
+| `unique` | `boolean` | No | Field is unique |
+| `writeRoles` | `(admin \| editor \| user)[]` | No | Roles allowed to write to the field ("user" is a deprecated alias for "editor") |
+
+<AccordionGroup>
+<Accordion title="labels full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="options full type">
+
+```text
+{
+  color?: string,
+  icon?: string,
+  id?: string,
+  label: string,
+  labels?: {
+  },
+  order?: number,
+  previousId?: string,
+  textColor?: string
+}[] | string
+```
+</Accordion>
+
+<Accordion title="defaultValue full type">
+
+```text
+{
+  $nx: string
+} | string[] | boolean | number | string | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Field details |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  binding?: string | null,
+  canRead?: string | null,
+  canWrite?: string | null,
+  defaultValue?: {
+    $nx?: string | null
+  } | boolean | number | string | null | (string | null)[] | null,
+  expression?: string | null,
+  index?: boolean | null,
+  isAnniversary?: boolean | null,
+  labels?: {
+  } | null,
+  name?: string | null,
+  onUpdate?: string | null,
+  optionColor?: string | null,
+  optionIcon?: string | null,
+  optionName?: string | null,
+  options?: (
+    {
+      color?: string | null,
+      icon?: string | null,
+      id?: string | null,
+      label?: string | null,
+      labels?: {
+      } | null,
+      order?: number | null,
+      textColor?: string | null
+    } | null
+  )[] | string | null,
+  readRoles?: (string | null)[] | null,
+  refTableName?: string | null,
+  required?: boolean | null,
+  search?: boolean | null,
+  syncedFrom?: string | null,
+  type?: any | appointment | boolean | choice | color | date | dchoice | dmulti | file | function | html | icon | lambda | multi | number | react | reference | reverse | rowId | string | styled | time | timeinterval | timestamp | unknown | user | void | string | null,
+  unique?: boolean | null,
+  variant?: string | null,
+  writeRoles?: (string | null)[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateBatch
+
+`fields.updateBatch`
+
+Change several existing fields of one table in one call, with the same settings fields.update takes (each item names its field).
+
+**Risk:** `write`
+
+```ts
+await corsair.ninox.api.fields.updateBatch({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `moduleName` | `string` | Yes | Module name |
+| `tableName` | `string` | Yes | Table name |
+| `workspaceId` | `string` | No | The Ninox workspace id (twelve lowercase letters or digits, the second id in go.ninox.com/&lt;organization id&gt;/&lt;workspace id&gt;/home). Optional: defaults to the workspace saved with the connection. |
+| `fields` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="fields full type">
+
+```text
+{
+  canRead?: string | null,
+  canWrite?: string | null,
+  expression?: string,
+  labels?: {
+  },
+  name?: string,
+  optionColor?: string,
+  optionIcon?: string,
+  optionName?: string,
+  options?: {
+    color?: string,
+    icon?: string,
+    id?: string,
+    label: string,
+    labels?: {
+    },
+    order?: number,
+    previousId?: string,
+    textColor?: string
+  }[] | string,
+  defaultValue?: {
+    $nx: string
+  } | string[] | boolean | number | string | null,
+  index?: boolean,
+  isAnniversary?: boolean,
+  onUpdate?: string,
+  readRoles?: (admin | editor | user)[],
+  required?: boolean,
+  search?: boolean,
+  unique?: boolean,
+  writeRoles?: (admin | editor | user)[],
+  fieldName: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | List of fields |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+(
+  {
+    binding?: string | null,
+    canRead?: string | null,
+    canWrite?: string | null,
+    defaultValue?: {
+      $nx?: string | null
+    } | boolean | number | string | null | (string | null)[] | null,
+    expression?: string | null,
+    index?: boolean | null,
+    isAnniversary?: boolean | null,
+    labels?: {
+    } | null,
+    name?: string | null,
+    onUpdate?: string | null,
+    optionColor?: string | null,
+    optionIcon?: string | null,
+    optionName?: string | null,
+    options?: (
+      {
+        color?: string | null,
+        icon?: string | null,
+        id?: string | null,
+        label?: string | null,
+        labels?: {
+        } | null,
+        order?: number | null,
+        textColor?: string | null
+      } | null
+    )[] | string | null,
+    readRoles?: (string | null)[] | null,
+    refTableName?: string | null,
+    required?: boolean | null,
+    search?: boolean | null,
+    syncedFrom?: string | null,
+    type?: any | appointment | boolean | choice | color | date | dchoice | dmulti | file | function | html | icon | lambda | multi | number | react | reference | reverse | rowId | string | styled | time | timeinterval | timestamp | unknown | user | void | string | null,
+    unique?: boolean | null,
+    variant?: string | null,
+    writeRoles?: (string | null)[] | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,175 @@
+---
+title: "Ninox API: Files"
+sidebarTitle: "Files"
+description: "Ninox API reference for Files: 3 `ninox.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Ninox API reference](/plugins/ninox/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## completeUpload
+
+`files.completeUpload`
+
+Confirms a completed direct upload and returns the file-type field value. Pass `documentId`, `documentVersionId`, and `uploadId` from the generate-upload-url step, and the `etags` S3 returned for each uploaded part. The returned object is the complete field value — pass it as-is when creating/updating a record.
+
+**Risk:** `write`
+
+```ts
+await corsair.ninox.api.files.completeUpload({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | The Ninox workspace id (twelve lowercase letters or digits, the second id in go.ninox.com/&lt;organization id&gt;/&lt;workspace id&gt;/home). Optional: defaults to the workspace saved with the connection. |
+| `contentType` | `string` | Yes | MIME type of the uploaded file |
+| `documentId` | `string` | Yes | `documentId` returned by the generate-upload-url step |
+| `documentVersionId` | `string` | Yes | `documentVersionId` returned by the generate-upload-url step |
+| `etags` | `string[]` | Yes | ETag returned by S3 for each uploaded part, in order |
+| `fileName` | `string` | Yes | Original file name |
+| `fileSize` | `number` | Yes | File size in bytes |
+| `uploadId` | `string` | Yes | `uploadId` returned by the generate-upload-url step |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | The complete file-type field value — pass this object as-is when creating/updating a record |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  documentId?: string | null,
+  documentVersionId?: string | null,
+  fileName?: string | null,
+  fileSize?: number | null,
+  fileType?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createUploadUrl
+
+`files.createUploadUrl`
+
+Generates presigned URLs for uploading a file directly to storage — the first step of a file-type field upload. Upload the file bytes directly to the returned URL(s) (one per part), then call `.../files/complete` with the resulting ETags to finish. This never sends file bytes through this API. Up to 10,000 parts of up to 5 GiB each, so a file of up to 5 TiB, storage's own limit; use this flow for a file larger than the single-request upload takes. The URLs expire, so request them shortly before the upload.
+
+**Risk:** `write`
+
+```ts
+await corsair.ninox.api.files.createUploadUrl({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | The Ninox workspace id (twelve lowercase letters or digits, the second id in go.ninox.com/&lt;organization id&gt;/&lt;workspace id&gt;/home). Optional: defaults to the workspace saved with the connection. |
+| `contentType` | `string` | Yes | MIME type of the file being uploaded |
+| `parts` | `number` | Yes | Number of multipart upload parts (1 for a single-part upload, max 10,000 per S3 limits) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  documentId?: string | null,
+  documentVersionId?: string | null,
+  preSignedUrls?: (string | null)[] | null,
+  uploadId?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## uploadToRecord
+
+`files.uploadToRecord`
+
+Uploads a file and attaches it to a record in a single multipart/form-data request, with the file in the `file` form field, like the Ninox 3 files endpoint. No presigned URL or complete step is needed. The file is streamed to storage without being held in memory whole, up to about 448 GiB per file, or the storage quota if that is lower. For a larger file, up to 5 TiB, use the presigned upload (`.../files/upload-url`, then `.../files/complete`). The returned object can also be stored in a file-type field.
+
+**Risk:** `write`
+
+```ts
+await corsair.ninox.api.files.uploadToRecord({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `moduleName` | `string` | Yes | Module name |
+| `recordId` | `number` | Yes | Record ID |
+| `tableName` | `string` | Yes | Table name |
+| `workspaceId` | `string` | No | The Ninox workspace id (twelve lowercase letters or digits, the second id in go.ninox.com/&lt;organization id&gt;/&lt;workspace id&gt;/home). Optional: defaults to the workspace saved with the connection. |
+| `file` | `string \| object \| custom` | Yes | The file: a public URL, &#123;url, filename?, contentType?&#125;, or &#123;base64, filename?, contentType?&#125;. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | The file now attached to the record. The same object can also be stored in a file-type field |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  documentId?: string | null,
+  documentVersionId?: string | null,
+  fileName?: string | null,
+  fileSize?: number | null,
+  fileType?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

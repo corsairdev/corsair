@@ -1,0 +1,1373 @@
+---
+title: "Ninox API: Reports"
+sidebarTitle: "Reports"
+description: "Ninox API reference for Reports: 10 `ninox.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Ninox API reference](/plugins/ninox/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`reports.create`
+
+Creates a report (print layout) for a table. Omit `objects` to auto-generate a layout from the table's current fields, matching the report designer's automatic layout option. Send an **array** instead to create, update and remove several reports in one call, like the Ninox 3 reports endpoint: an entry with no `id` is created, one with an `id` is updated, and one with `_deleted: true` is removed. The array form answers 200 with `{createdAndUpdated, removed}`; a single object answers 201 with the report, as before. Entries are applied in order and are not one transaction, so a failure part-way leaves the earlier entries applied.
+
+**Risk:** `write`
+
+```ts
+await corsair.ninox.api.reports.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `moduleName` | `string` | Yes | Module name |
+| `tableName` | `string` | Yes | Table name |
+| `workspaceId` | `string` | No | The Ninox workspace id (twelve lowercase letters or digits, the second id in go.ninox.com/&lt;organization id&gt;/&lt;workspace id&gt;/home). Optional: defaults to the workspace saved with the connection. |
+| `fontFamily` | `string` | No | Default font family |
+| `fontSize` | `number` | No | Default font size |
+| `footHeight` | `number` | No | Footer height |
+| `headHeight` | `number` | No | Header height |
+| `inlineStyle` | `string` | No | Inline CSS applied to the report |
+| `labels` | `object` | No | Report labels (localized) |
+| `marginB` | `number` | No | Bottom page margin |
+| `marginL` | `number` | No | Left page margin |
+| `marginR` | `number` | No | Right page margin |
+| `marginT` | `number` | No | Top page margin |
+| `name` | `string` | Yes | Report name |
+| `objects` | `object[]` | No | Report layout objects. Omit to auto-generate a layout from the table’s current fields. |
+| `paperHeight` | `number` | No | Paper height |
+| `paperWidth` | `number` | No | Paper width |
+| `printAttachments` | `boolean` | No | Include row attachments when printing |
+
+<AccordionGroup>
+<Accordion title="labels full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="objects full type">
+
+```text
+{
+  backgroundColor?: string,
+  base: html | image | imagefield | rev | text,
+  borderColor?: string,
+  borderRadius?: number,
+  borderStyle?: string,
+  borderWidth?: number,
+  expression?: string,
+  fid?: string,
+  file?: string,
+  fn?: string,
+  fontFamily?: string,
+  fontSize?: number,
+  fontStyle?: italic,
+  fontWeight?: bold,
+  h: number,
+  id?: string,
+  isAutoHeight?: boolean,
+  lineHeight?: number,
+  paddingB?: number,
+  paddingL?: number,
+  paddingR?: number,
+  paddingT?: number,
+  position: foot | head | page,
+  showFoot?: boolean,
+  showHead?: boolean,
+  tableBorderStyle?: 0 | 1 | 2 | 3 | 4 | 5 | 6,
+  text?: string,
+  textAlign?: center | left | right,
+  textColor?: string,
+  textDecoration?: underline,
+  verticalAlign?: string,
+  viewConfig?: {
+    columns: {
+      agg?: string,
+      conditionalStyling?: {
+        background?: string,
+        cell?: string,
+        color?: string,
+        icon?: string,
+        operand: string,
+        value: string
+      }[],
+      field: string,
+      hidden?: boolean,
+      id?: string,
+      labels?: {
+      },
+      order: number,
+      pinned?: boolean,
+      role?: string,
+      width?: number
+    }[],
+    conditionalFormatting?: {
+      backgroundColor?: string,
+      bold?: boolean,
+      comparator: contains | does_not_contain | ends_with | gt | gte | is | is_empty | is_not | is_not_empty | logic | lt | lte | starts_with,
+      expression?: string,
+      fieldName: string,
+      highlightColor?: string,
+      icon?: {
+        color?: string,
+        filling?: 0 | 1,
+        icon: string
+      },
+      id: string,
+      italic?: boolean,
+      order: number,
+      strikethrough?: boolean,
+      target: cell | row,
+      textColor?: string,
+      value?: any
+    }[],
+    filter?: {
+      field?: string,
+      id: string,
+      operator?: string,
+      value?: string
+    }[],
+    groupBy?: {
+      direction?: asc | desc,
+      fieldName: string
+    }[],
+    search?: string,
+    sort?: {
+      direction: asc | desc,
+      fieldName: string
+    },
+    viewType: Calendar | Chart | Gallery | Gantt | Kanban | List | Maps | Pivot | Table
+  },
+  w: number,
+  x: number,
+  y: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    createdAndUpdated?: (
+      {
+        fontFamily?: string | null,
+        fontSize?: number | null,
+        footHeight?: number | null,
+        headHeight?: number | null,
+        id?: string | null,
+        inlineStyle?: string | null,
+        labels?: {
+        } | null,
+        layout?: default | dynamic | string | null,
+        marginB?: number | null,
+        marginL?: number | null,
+        marginR?: number | null,
+        marginT?: number | null,
+        moduleName?: string | null,
+        name?: string | null,
+        objects?: (
+          {
+            backgroundColor?: string | null,
+            base?: html | image | imagefield | rev | text | string | null,
+            borderColor?: string | null,
+            borderRadius?: number | null,
+            borderStyle?: string | null,
+            borderWidth?: number | null,
+            expression?: string | null,
+            fid?: string | null,
+            file?: string | null,
+            fn?: string | null,
+            fontFamily?: string | null,
+            fontSize?: number | null,
+            fontStyle?: italic | string | null,
+            fontWeight?: bold | string | null,
+            h?: number | null,
+            id?: string | null,
+            isAutoHeight?: boolean | null,
+            lineHeight?: number | null,
+            paddingB?: number | null,
+            paddingL?: number | null,
+            paddingR?: number | null,
+            paddingT?: number | null,
+            position?: foot | head | page | string | null,
+            showFoot?: boolean | null,
+            showHead?: boolean | null,
+            tableBorderStyle?: 0 | 1 | 2 | 3 | 4 | 5 | 6 | null,
+            text?: string | null,
+            textAlign?: center | left | right | string | null,
+            textColor?: string | null,
+            textDecoration?: underline | string | null,
+            verticalAlign?: string | null,
+            viewConfig?: {
+              columns?: (
+                {
+                  agg?: string | null,
+                  conditionalStyling?: (
+                    {
+                      background?: string | null,
+                      cell?: string | null,
+                      color?: string | null,
+                      icon?: string | null,
+                      operand?: string | null,
+                      value?: string | null
+                    } | null
+                  )[] | null,
+                  field?: string | null,
+                  hidden?: boolean | null,
+                  id?: string | null,
+                  labels?: {
+                  } | null,
+                  order?: number | null,
+                  pinned?: boolean | null,
+                  role?: string | null,
+                  width?: number | null
+                } | null
+              )[] | null,
+              conditionalFormatting?: (
+                {
+                  backgroundColor?: string | null,
+                  bold?: boolean | null,
+                  comparator?: contains | does_not_contain | ends_with | gt | gte | is | is_empty | is_not | is_not_empty | logic | lt | lte | starts_with | string | null,
+                  expression?: string | null,
+                  fieldName?: string | null,
+                  highlightColor?: string | null,
+                  icon?: {
+                    color?: string | null,
+                    filling?: 0 | 1 | null,
+                    icon?: string | null
+                  } | null,
+                  id?: string | null,
+                  italic?: boolean | null,
+                  order?: number | null,
+                  strikethrough?: boolean | null,
+                  target?: cell | row | string | null,
+                  textColor?: string | null,
+                  value?: any | null
+                } | null
+              )[] | null,
+              filter?: (
+                {
+                  field?: string | null,
+                  id?: string | null,
+                  operator?: string | null,
+                  value?: string | null
+                } | null
+              )[] | null,
+              groupBy?: (
+                {
+                  direction?: asc | desc | string | null,
+                  fieldName?: string | null
+                } | null
+              )[] | null,
+              search?: string | null,
+              sort?: {
+                direction?: asc | desc | string | null,
+                fieldName?: string | null
+              } | null,
+              viewType?: Calendar | Chart | Gallery | Gantt | Kanban | List | Maps | Pivot | Table | string | null
+            } | null,
+            w?: number | null,
+            x?: number | null,
+            y?: number | null
+          } | null
+        )[] | null,
+        paperHeight?: number | null,
+        paperWidth?: number | null,
+        printAttachments?: boolean | null,
+        tableName?: string | null,
+        template?: {
+          fileName?: string | null,
+          format?: string | null
+        } | null
+      } | null
+    )[] | null,
+    removed?: (string | null)[] | null
+  } | null
+} | {
+  data?: {
+    fontFamily?: string | null,
+    fontSize?: number | null,
+    footHeight?: number | null,
+    headHeight?: number | null,
+    id?: string | null,
+    inlineStyle?: string | null,
+    labels?: {
+    } | null,
+    layout?: default | dynamic | string | null,
+    marginB?: number | null,
+    marginL?: number | null,
+    marginR?: number | null,
+    marginT?: number | null,
+    moduleName?: string | null,
+    name?: string | null,
+    objects?: (
+      {
+        backgroundColor?: string | null,
+        base?: html | image | imagefield | rev | text | string | null,
+        borderColor?: string | null,
+        borderRadius?: number | null,
+        borderStyle?: string | null,
+        borderWidth?: number | null,
+        expression?: string | null,
+        fid?: string | null,
+        file?: string | null,
+        fn?: string | null,
+        fontFamily?: string | null,
+        fontSize?: number | null,
+        fontStyle?: italic | string | null,
+        fontWeight?: bold | string | null,
+        h?: number | null,
+        id?: string | null,
+        isAutoHeight?: boolean | null,
+        lineHeight?: number | null,
+        paddingB?: number | null,
+        paddingL?: number | null,
+        paddingR?: number | null,
+        paddingT?: number | null,
+        position?: foot | head | page | string | null,
+        showFoot?: boolean | null,
+        showHead?: boolean | null,
+        tableBorderStyle?: 0 | 1 | 2 | 3 | 4 | 5 | 6 | null,
+        text?: string | null,
+        textAlign?: center | left | right | string | null,
+        textColor?: string | null,
+        textDecoration?: underline | string | null,
+        verticalAlign?: string | null,
+        viewConfig?: {
+          columns?: (
+            {
+              agg?: string | null,
+              conditionalStyling?: (
+                {
+                  background?: string | null,
+                  cell?: string | null,
+                  color?: string | null,
+                  icon?: string | null,
+                  operand?: string | null,
+                  value?: string | null
+                } | null
+              )[] | null,
+              field?: string | null,
+              hidden?: boolean | null,
+              id?: string | null,
+              labels?: {
+              } | null,
+              order?: number | null,
+              pinned?: boolean | null,
+              role?: string | null,
+              width?: number | null
+            } | null
+          )[] | null,
+          conditionalFormatting?: (
+            {
+              backgroundColor?: string | null,
+              bold?: boolean | null,
+              comparator?: contains | does_not_contain | ends_with | gt | gte | is | is_empty | is_not | is_not_empty | logic | lt | lte | starts_with | string | null,
+              expression?: string | null,
+              fieldName?: string | null,
+              highlightColor?: string | null,
+              icon?: {
+                color?: string | null,
+                filling?: 0 | 1 | null,
+                icon?: string | null
+              } | null,
+              id?: string | null,
+              italic?: boolean | null,
+              order?: number | null,
+              strikethrough?: boolean | null,
+              target?: cell | row | string | null,
+              textColor?: string | null,
+              value?: any | null
+            } | null
+          )[] | null,
+          filter?: (
+            {
+              field?: string | null,
+              id?: string | null,
+              operator?: string | null,
+              value?: string | null
+            } | null
+          )[] | null,
+          groupBy?: (
+            {
+              direction?: asc | desc | string | null,
+              fieldName?: string | null
+            } | null
+          )[] | null,
+          search?: string | null,
+          sort?: {
+            direction?: asc | desc | string | null,
+            fieldName?: string | null
+          } | null,
+          viewType?: Calendar | Chart | Gallery | Gantt | Kanban | List | Maps | Pivot | Table | string | null
+        } | null,
+        w?: number | null,
+        x?: number | null,
+        y?: number | null
+      } | null
+    )[] | null,
+    paperHeight?: number | null,
+    paperWidth?: number | null,
+    printAttachments?: boolean | null,
+    tableName?: string | null,
+    template?: {
+      fileName?: string | null,
+      format?: string | null
+    } | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`reports.delete`
+
+Deletes a report. A dynamic layout’s uploaded template is released with it and removed from storage; no other layout that shares the file is affected.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.ninox.api.reports.delete({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reportId` | `string` | Yes | Report ID |
+| `workspaceId` | `string` | No | The Ninox workspace id (twelve lowercase letters or digits, the second id in go.ninox.com/&lt;organization id&gt;/&lt;workspace id&gt;/home). Optional: defaults to the workspace saved with the connection. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteTemplate
+
+`reports.deleteTemplate`
+
+Removes a report’s template, like the Ninox 3 report files endpoint. The report becomes a default layout again, since a dynamic one with no template can’t print. Accepts either the `carbone-{reportId}.{ext}` name or the name the file was uploaded under.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.ninox.api.reports.deleteTemplate({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reportId` | `string` | Yes | Report ID |
+| `workspaceId` | `string` | No | The Ninox workspace id (twelve lowercase letters or digits, the second id in go.ninox.com/&lt;organization id&gt;/&lt;workspace id&gt;/home). Optional: defaults to the workspace saved with the connection. |
+| `fileName` | `string` | Yes | Template file name |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  fileName?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## downloadTemplate
+
+`reports.downloadTemplate`
+
+Download a dynamic report's template file (the print layout's .docx/.xlsx/.html template).
+
+**Risk:** `read`
+
+```ts
+await corsair.ninox.api.reports.downloadTemplate({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reportId` | `string` | Yes | Report ID |
+| `workspaceId` | `string` | No | The Ninox workspace id (twelve lowercase letters or digits, the second id in go.ninox.com/&lt;organization id&gt;/&lt;workspace id&gt;/home). Optional: defaults to the workspace saved with the connection. |
+| `fileName` | `string` | Yes | Template file name |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## get
+
+`reports.get`
+
+Retrieves a specific report by id
+
+**Risk:** `read`
+
+```ts
+await corsair.ninox.api.reports.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reportId` | `string` | Yes | Report ID |
+| `workspaceId` | `string` | No | The Ninox workspace id (twelve lowercase letters or digits, the second id in go.ninox.com/&lt;organization id&gt;/&lt;workspace id&gt;/home). Optional: defaults to the workspace saved with the connection. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Report details |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  fontFamily?: string | null,
+  fontSize?: number | null,
+  footHeight?: number | null,
+  headHeight?: number | null,
+  id?: string | null,
+  inlineStyle?: string | null,
+  labels?: {
+  } | null,
+  layout?: default | dynamic | string | null,
+  marginB?: number | null,
+  marginL?: number | null,
+  marginR?: number | null,
+  marginT?: number | null,
+  moduleName?: string | null,
+  name?: string | null,
+  objects?: (
+    {
+      backgroundColor?: string | null,
+      base?: html | image | imagefield | rev | text | string | null,
+      borderColor?: string | null,
+      borderRadius?: number | null,
+      borderStyle?: string | null,
+      borderWidth?: number | null,
+      expression?: string | null,
+      fid?: string | null,
+      file?: string | null,
+      fn?: string | null,
+      fontFamily?: string | null,
+      fontSize?: number | null,
+      fontStyle?: italic | string | null,
+      fontWeight?: bold | string | null,
+      h?: number | null,
+      id?: string | null,
+      isAutoHeight?: boolean | null,
+      lineHeight?: number | null,
+      paddingB?: number | null,
+      paddingL?: number | null,
+      paddingR?: number | null,
+      paddingT?: number | null,
+      position?: foot | head | page | string | null,
+      showFoot?: boolean | null,
+      showHead?: boolean | null,
+      tableBorderStyle?: 0 | 1 | 2 | 3 | 4 | 5 | 6 | null,
+      text?: string | null,
+      textAlign?: center | left | right | string | null,
+      textColor?: string | null,
+      textDecoration?: underline | string | null,
+      verticalAlign?: string | null,
+      viewConfig?: {
+        columns?: (
+          {
+            agg?: string | null,
+            conditionalStyling?: (
+              {
+                background?: string | null,
+                cell?: string | null,
+                color?: string | null,
+                icon?: string | null,
+                operand?: string | null,
+                value?: string | null
+              } | null
+            )[] | null,
+            field?: string | null,
+            hidden?: boolean | null,
+            id?: string | null,
+            labels?: {
+            } | null,
+            order?: number | null,
+            pinned?: boolean | null,
+            role?: string | null,
+            width?: number | null
+          } | null
+        )[] | null,
+        conditionalFormatting?: (
+          {
+            backgroundColor?: string | null,
+            bold?: boolean | null,
+            comparator?: contains | does_not_contain | ends_with | gt | gte | is | is_empty | is_not | is_not_empty | logic | lt | lte | starts_with | string | null,
+            expression?: string | null,
+            fieldName?: string | null,
+            highlightColor?: string | null,
+            icon?: {
+              color?: string | null,
+              filling?: 0 | 1 | null,
+              icon?: string | null
+            } | null,
+            id?: string | null,
+            italic?: boolean | null,
+            order?: number | null,
+            strikethrough?: boolean | null,
+            target?: cell | row | string | null,
+            textColor?: string | null,
+            value?: any | null
+          } | null
+        )[] | null,
+        filter?: (
+          {
+            field?: string | null,
+            id?: string | null,
+            operator?: string | null,
+            value?: string | null
+          } | null
+        )[] | null,
+        groupBy?: (
+          {
+            direction?: asc | desc | string | null,
+            fieldName?: string | null
+          } | null
+        )[] | null,
+        search?: string | null,
+        sort?: {
+          direction?: asc | desc | string | null,
+          fieldName?: string | null
+        } | null,
+        viewType?: Calendar | Chart | Gallery | Gantt | Kanban | List | Maps | Pivot | Table | string | null
+      } | null,
+      w?: number | null,
+      x?: number | null,
+      y?: number | null
+    } | null
+  )[] | null,
+  paperHeight?: number | null,
+  paperWidth?: number | null,
+  printAttachments?: boolean | null,
+  tableName?: string | null,
+  template?: {
+    fileName?: string | null,
+    format?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`reports.list`
+
+Retrieves all reports for a table
+
+**Risk:** `read`
+
+```ts
+await corsair.ninox.api.reports.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `moduleName` | `string` | Yes | Module name |
+| `tableName` | `string` | Yes | Table name |
+| `workspaceId` | `string` | No | The Ninox workspace id (twelve lowercase letters or digits, the second id in go.ninox.com/&lt;organization id&gt;/&lt;workspace id&gt;/home). Optional: defaults to the workspace saved with the connection. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | List of reports |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+(
+  {
+    fontFamily?: string | null,
+    fontSize?: number | null,
+    footHeight?: number | null,
+    headHeight?: number | null,
+    id?: string | null,
+    inlineStyle?: string | null,
+    labels?: {
+    } | null,
+    layout?: default | dynamic | string | null,
+    marginB?: number | null,
+    marginL?: number | null,
+    marginR?: number | null,
+    marginT?: number | null,
+    moduleName?: string | null,
+    name?: string | null,
+    objects?: (
+      {
+        backgroundColor?: string | null,
+        base?: html | image | imagefield | rev | text | string | null,
+        borderColor?: string | null,
+        borderRadius?: number | null,
+        borderStyle?: string | null,
+        borderWidth?: number | null,
+        expression?: string | null,
+        fid?: string | null,
+        file?: string | null,
+        fn?: string | null,
+        fontFamily?: string | null,
+        fontSize?: number | null,
+        fontStyle?: italic | string | null,
+        fontWeight?: bold | string | null,
+        h?: number | null,
+        id?: string | null,
+        isAutoHeight?: boolean | null,
+        lineHeight?: number | null,
+        paddingB?: number | null,
+        paddingL?: number | null,
+        paddingR?: number | null,
+        paddingT?: number | null,
+        position?: foot | head | page | string | null,
+        showFoot?: boolean | null,
+        showHead?: boolean | null,
+        tableBorderStyle?: 0 | 1 | 2 | 3 | 4 | 5 | 6 | null,
+        text?: string | null,
+        textAlign?: center | left | right | string | null,
+        textColor?: string | null,
+        textDecoration?: underline | string | null,
+        verticalAlign?: string | null,
+        viewConfig?: {
+          columns?: (
+            {
+              agg?: string | null,
+              conditionalStyling?: (
+                {
+                  background?: string | null,
+                  cell?: string | null,
+                  color?: string | null,
+                  icon?: string | null,
+                  operand?: string | null,
+                  value?: string | null
+                } | null
+              )[] | null,
+              field?: string | null,
+              hidden?: boolean | null,
+              id?: string | null,
+              labels?: {
+              } | null,
+              order?: number | null,
+              pinned?: boolean | null,
+              role?: string | null,
+              width?: number | null
+            } | null
+          )[] | null,
+          conditionalFormatting?: (
+            {
+              backgroundColor?: string | null,
+              bold?: boolean | null,
+              comparator?: contains | does_not_contain | ends_with | gt | gte | is | is_empty | is_not | is_not_empty | logic | lt | lte | starts_with | string | null,
+              expression?: string | null,
+              fieldName?: string | null,
+              highlightColor?: string | null,
+              icon?: {
+                color?: string | null,
+                filling?: 0 | 1 | null,
+                icon?: string | null
+              } | null,
+              id?: string | null,
+              italic?: boolean | null,
+              order?: number | null,
+              strikethrough?: boolean | null,
+              target?: cell | row | string | null,
+              textColor?: string | null,
+              value?: any | null
+            } | null
+          )[] | null,
+          filter?: (
+            {
+              field?: string | null,
+              id?: string | null,
+              operator?: string | null,
+              value?: string | null
+            } | null
+          )[] | null,
+          groupBy?: (
+            {
+              direction?: asc | desc | string | null,
+              fieldName?: string | null
+            } | null
+          )[] | null,
+          search?: string | null,
+          sort?: {
+            direction?: asc | desc | string | null,
+            fieldName?: string | null
+          } | null,
+          viewType?: Calendar | Chart | Gallery | Gantt | Kanban | List | Maps | Pivot | Table | string | null
+        } | null,
+        w?: number | null,
+        x?: number | null,
+        y?: number | null
+      } | null
+    )[] | null,
+    paperHeight?: number | null,
+    paperWidth?: number | null,
+    printAttachments?: boolean | null,
+    tableName?: string | null,
+    template?: {
+      fileName?: string | null,
+      format?: string | null
+    } | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTemplates
+
+`reports.listTemplates`
+
+Lists a report’s template files. A layout holds one template, so this is an empty array for a default layout and a single entry for a dynamic one.
+
+**Risk:** `read`
+
+```ts
+await corsair.ninox.api.reports.listTemplates({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reportId` | `string` | Yes | Report ID |
+| `workspaceId` | `string` | No | The Ninox workspace id (twelve lowercase letters or digits, the second id in go.ninox.com/&lt;organization id&gt;/&lt;workspace id&gt;/home). Optional: defaults to the workspace saved with the connection. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | The layout’s template files |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+(
+  {
+    contentType?: string | null,
+    fileName?: string | null,
+    format?: string | null,
+    uploadedName?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## print
+
+`reports.print`
+
+Render a report (print layout) for a record, or one merged run across several, as a PDF. Answers the file name, type and a presigned download URL.
+
+**Risk:** `read`
+
+```ts
+await corsair.ninox.api.reports.print({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reportId` | `string` | Yes | Report ID |
+| `workspaceId` | `string` | No | The Ninox workspace id (twelve lowercase letters or digits, the second id in go.ninox.com/&lt;organization id&gt;/&lt;workspace id&gt;/home). Optional: defaults to the workspace saved with the connection. |
+| `rowId` | `number` | Yes | Record to render the report for |
+| `rowIds` | `number[]` | No | Additional records to render into the same document (a merged print run). rowId is always included alongside these, so rowId plus rowIds together may not exceed 250 records. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  fileName?: string | null,
+  mimeType?: string | null,
+  url?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`reports.update`
+
+Replaces the keys the body names and leaves the rest of the report as it is. A dynamic layout’s print defaults go in `output`; its template is set by uploading one to `/reports/{reportId}/files`, not here.
+
+**Risk:** `write`
+
+```ts
+await corsair.ninox.api.reports.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reportId` | `string` | Yes | Report ID |
+| `workspaceId` | `string` | No | The Ninox workspace id (twelve lowercase letters or digits, the second id in go.ninox.com/&lt;organization id&gt;/&lt;workspace id&gt;/home). Optional: defaults to the workspace saved with the connection. |
+| `fontFamily` | `string` | No | Default font family |
+| `fontSize` | `number` | No | Default font size |
+| `footHeight` | `number` | No | Footer height |
+| `headHeight` | `number` | No | Header height |
+| `inlineStyle` | `string` | No | Inline CSS applied to the report |
+| `labels` | `object` | No | Report labels (localized) |
+| `marginB` | `number` | No | Bottom page margin |
+| `marginL` | `number` | No | Left page margin |
+| `marginR` | `number` | No | Right page margin |
+| `marginT` | `number` | No | Top page margin |
+| `name` | `string` | No | Report name |
+| `objects` | `object[]` | No | Report layout objects. Omit to auto-generate a layout from the table’s current fields. |
+| `paperHeight` | `number` | No | Paper height |
+| `paperWidth` | `number` | No | Paper width |
+| `printAttachments` | `boolean` | No | Include row attachments when printing |
+| `output` | `object` | No | Print defaults for a dynamic (template-backed) layout. Ignored by a default layout. |
+
+<AccordionGroup>
+<Accordion title="labels full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="objects full type">
+
+```text
+{
+  backgroundColor?: string,
+  base: html | image | imagefield | rev | text,
+  borderColor?: string,
+  borderRadius?: number,
+  borderStyle?: string,
+  borderWidth?: number,
+  expression?: string,
+  fid?: string,
+  file?: string,
+  fn?: string,
+  fontFamily?: string,
+  fontSize?: number,
+  fontStyle?: italic,
+  fontWeight?: bold,
+  h: number,
+  id?: string,
+  isAutoHeight?: boolean,
+  lineHeight?: number,
+  paddingB?: number,
+  paddingL?: number,
+  paddingR?: number,
+  paddingT?: number,
+  position: foot | head | page,
+  showFoot?: boolean,
+  showHead?: boolean,
+  tableBorderStyle?: 0 | 1 | 2 | 3 | 4 | 5 | 6,
+  text?: string,
+  textAlign?: center | left | right,
+  textColor?: string,
+  textDecoration?: underline,
+  verticalAlign?: string,
+  viewConfig?: {
+    columns: {
+      agg?: string,
+      conditionalStyling?: {
+        background?: string,
+        cell?: string,
+        color?: string,
+        icon?: string,
+        operand: string,
+        value: string
+      }[],
+      field: string,
+      hidden?: boolean,
+      id?: string,
+      labels?: {
+      },
+      order: number,
+      pinned?: boolean,
+      role?: string,
+      width?: number
+    }[],
+    conditionalFormatting?: {
+      backgroundColor?: string,
+      bold?: boolean,
+      comparator: contains | does_not_contain | ends_with | gt | gte | is | is_empty | is_not | is_not_empty | logic | lt | lte | starts_with,
+      expression?: string,
+      fieldName: string,
+      highlightColor?: string,
+      icon?: {
+        color?: string,
+        filling?: 0 | 1,
+        icon: string
+      },
+      id: string,
+      italic?: boolean,
+      order: number,
+      strikethrough?: boolean,
+      target: cell | row,
+      textColor?: string,
+      value?: any
+    }[],
+    filter?: {
+      field?: string,
+      id: string,
+      operator?: string,
+      value?: string
+    }[],
+    groupBy?: {
+      direction?: asc | desc,
+      fieldName: string
+    }[],
+    search?: string,
+    sort?: {
+      direction: asc | desc,
+      fieldName: string
+    },
+    viewType: Calendar | Chart | Gallery | Gantt | Kanban | List | Maps | Pivot | Table
+  },
+  w: number,
+  x: number,
+  y: number
+}[]
+```
+</Accordion>
+
+<Accordion title="output full type">
+
+```text
+{
+  customDataExpression?: string,
+  format?: pdf | docx | odt | png | jpg | xlsx | ods | csv | pptx | odp | xml | idml,
+  pdfPassword?: string,
+  pdfVersion?: default | 1.5 | 1.6 | 1.7 | pdf-a-1 | pdf-a-2 | pdf-a-3,
+  recursionLevel?: number,
+  testPrint?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Report details |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  fontFamily?: string | null,
+  fontSize?: number | null,
+  footHeight?: number | null,
+  headHeight?: number | null,
+  id?: string | null,
+  inlineStyle?: string | null,
+  labels?: {
+  } | null,
+  layout?: default | dynamic | string | null,
+  marginB?: number | null,
+  marginL?: number | null,
+  marginR?: number | null,
+  marginT?: number | null,
+  moduleName?: string | null,
+  name?: string | null,
+  objects?: (
+    {
+      backgroundColor?: string | null,
+      base?: html | image | imagefield | rev | text | string | null,
+      borderColor?: string | null,
+      borderRadius?: number | null,
+      borderStyle?: string | null,
+      borderWidth?: number | null,
+      expression?: string | null,
+      fid?: string | null,
+      file?: string | null,
+      fn?: string | null,
+      fontFamily?: string | null,
+      fontSize?: number | null,
+      fontStyle?: italic | string | null,
+      fontWeight?: bold | string | null,
+      h?: number | null,
+      id?: string | null,
+      isAutoHeight?: boolean | null,
+      lineHeight?: number | null,
+      paddingB?: number | null,
+      paddingL?: number | null,
+      paddingR?: number | null,
+      paddingT?: number | null,
+      position?: foot | head | page | string | null,
+      showFoot?: boolean | null,
+      showHead?: boolean | null,
+      tableBorderStyle?: 0 | 1 | 2 | 3 | 4 | 5 | 6 | null,
+      text?: string | null,
+      textAlign?: center | left | right | string | null,
+      textColor?: string | null,
+      textDecoration?: underline | string | null,
+      verticalAlign?: string | null,
+      viewConfig?: {
+        columns?: (
+          {
+            agg?: string | null,
+            conditionalStyling?: (
+              {
+                background?: string | null,
+                cell?: string | null,
+                color?: string | null,
+                icon?: string | null,
+                operand?: string | null,
+                value?: string | null
+              } | null
+            )[] | null,
+            field?: string | null,
+            hidden?: boolean | null,
+            id?: string | null,
+            labels?: {
+            } | null,
+            order?: number | null,
+            pinned?: boolean | null,
+            role?: string | null,
+            width?: number | null
+          } | null
+        )[] | null,
+        conditionalFormatting?: (
+          {
+            backgroundColor?: string | null,
+            bold?: boolean | null,
+            comparator?: contains | does_not_contain | ends_with | gt | gte | is | is_empty | is_not | is_not_empty | logic | lt | lte | starts_with | string | null,
+            expression?: string | null,
+            fieldName?: string | null,
+            highlightColor?: string | null,
+            icon?: {
+              color?: string | null,
+              filling?: 0 | 1 | null,
+              icon?: string | null
+            } | null,
+            id?: string | null,
+            italic?: boolean | null,
+            order?: number | null,
+            strikethrough?: boolean | null,
+            target?: cell | row | string | null,
+            textColor?: string | null,
+            value?: any | null
+          } | null
+        )[] | null,
+        filter?: (
+          {
+            field?: string | null,
+            id?: string | null,
+            operator?: string | null,
+            value?: string | null
+          } | null
+        )[] | null,
+        groupBy?: (
+          {
+            direction?: asc | desc | string | null,
+            fieldName?: string | null
+          } | null
+        )[] | null,
+        search?: string | null,
+        sort?: {
+          direction?: asc | desc | string | null,
+          fieldName?: string | null
+        } | null,
+        viewType?: Calendar | Chart | Gallery | Gantt | Kanban | List | Maps | Pivot | Table | string | null
+      } | null,
+      w?: number | null,
+      x?: number | null,
+      y?: number | null
+    } | null
+  )[] | null,
+  paperHeight?: number | null,
+  paperWidth?: number | null,
+  printAttachments?: boolean | null,
+  tableName?: string | null,
+  template?: {
+    fileName?: string | null,
+    format?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## uploadTemplate
+
+`reports.uploadTemplate`
+
+Upload or replace a dynamic report's template file (the print layout).
+
+**Risk:** `write`
+
+```ts
+await corsair.ninox.api.reports.uploadTemplate({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reportId` | `string` | Yes | Report ID |
+| `workspaceId` | `string` | No | The Ninox workspace id (twelve lowercase letters or digits, the second id in go.ninox.com/&lt;organization id&gt;/&lt;workspace id&gt;/home). Optional: defaults to the workspace saved with the connection. |
+| `file` | `string \| object \| custom` | Yes | The file: a public URL, &#123;url, filename?, contentType?&#125;, or &#123;base64, filename?, contentType?&#125;. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | The stored template |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  contentType?: string | null,
+  fileName?: string | null,
+  format?: string | null,
+  uploadedName?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
