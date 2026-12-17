@@ -39,16 +39,36 @@ function reply(value: unknown, test?: Case) {
 	if (test?.download) return new Response('col1,col2');
 	return Response.json(value);
 }
+beforeAll(async () => {
+	const wire = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(grant())
+		.mockResolvedValueOnce(reply(cases[0]!.response));
+	try {
+		await invoke(cases[0]!);
+	} finally {
+		wire.mockRestore();
+	}
+});
+it('requires fields for listening messages', () => {
+	for (const fields of [undefined, []])
+		expect(
+			sproutsocialEndpointSchemas['listening.messages'].input.safeParse({
+				topicId: '123',
+				body: { filters: ['created_time.in(2026-01-01...2026-01-02)'], fields },
+			}).success,
+		).toBe(false);
+});
 it('covers every operation', () =>
 	expect(cases.map((x) => x.id).sort()).toEqual(
 		Object.keys(sproutsocialEndpointSchemas).sort(),
 	));
 it.each(cases)('$id checks wire format, risk and output', async (test) => {
 	const fetcher = jest.spyOn(globalThis, 'fetch');
-	if (test === cases[0]) fetcher.mockResolvedValueOnce(grant());
+
 	fetcher.mockResolvedValueOnce(reply(test.response, test));
 	await expect(invoke(test)).resolves.toEqual(test.response);
-	expect(fetcher).toHaveBeenCalledTimes(test === cases[0] ? 2 : 1);
+	expect(fetcher).toHaveBeenCalledTimes(1);
 	const [url, init] = fetcher.mock.calls.at(-1) ?? [];
 	expect(url).toBe('https://api.sproutsocial.com' + test.path);
 	expect(init).toMatchObject({

@@ -273,7 +273,10 @@ const operations = {
 	'listening.messages': operation(
 		'Query listening messages',
 		'read',
-		z.strictObject({ topicId: segment, body: report }),
+		z.strictObject({
+			topicId: segment,
+			body: report.extend({ fields: strings.min(1) }),
+		}),
 		z.looseObject({
 			data: z.array(
 				z.looseObject({
