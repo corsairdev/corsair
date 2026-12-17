@@ -1508,6 +1508,7 @@ export const BaseProviders = [
 	'woodpeckerco',
 	'wordpress',
 	'workable',
+	'workato',
 	'workday',
 	'workdayadaptiveplanning',
 	'workiom',
@@ -3063,6 +3064,7 @@ export const ProviderDisplayNames = {
 	woodpeckerco: 'Woodpecker Co',
 	wordpress: 'WordPress',
 	workable: 'Workable',
+	workato: 'Workato',
 	workday: 'Workday',
 	workdayadaptiveplanning: 'Workday Adaptive Planning',
 	workiom: 'Workiom',
@@ -4625,6 +4627,7 @@ export type AllProviders =
 	| 'woodpeckerco'
 	| 'wordpress'
 	| 'workable'
+	| 'workato'
 	| 'workday'
 	| 'workdayadaptiveplanning'
 	| 'workiom'
