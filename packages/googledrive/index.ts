@@ -321,7 +321,7 @@ const googleDriveEndpointMeta = {
 	'files.download': {
 		riskLevel: 'read',
 		description:
-			"Download a file with its name, type and size. Up to about 700 KB the content comes back inline: a text file as text, any other file as base64. A larger file comes back with fileId, where the host saved it (on Corsair, a Files id to pass to another app or read with files.read_text), or with contentOmitted when the host keeps no files. Google Docs, Sheets and Slides can't be downloaded; use files.export.",
+			"Download a file with its name, type and size. Up to about 700 KB the content comes back inline: a text file as text, any other file as base64. A larger file comes back without its content: where the host keeps files, with an id to pass to another app (on Corsair, a fileId with a download url and the start of its text), otherwise with contentOmitted. Google Docs, Sheets and Slides can't be downloaded; use files.export.",
 	},
 	'files.export': {
 		riskLevel: 'read',
