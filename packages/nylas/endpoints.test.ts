@@ -259,3 +259,24 @@ it('selects the EU API and encodes the grant in each request', async () => {
 		'https://api.eu.nylas.com/v3/grants/a%2Fb/messages?limit=1',
 	);
 });
+
+it('uses configured default credentials and region before account keys are issued', async () => {
+	const { db, cleanup } = createTestDatabase();
+	try {
+		await createIntegrationAndAccount(db, 'nylas');
+		const app = createCorsair({
+			database: db,
+			kek: Buffer.alloc(32, 7).toString('base64'),
+			plugins: [nylas({ region: 'eu', key })],
+		}).nylas;
+		const wire = jest
+			.spyOn(globalThis, 'fetch')
+			.mockResolvedValueOnce(Response.json(fixture));
+		await app.api.messages.list({ grant_id: 'me' });
+		expect(new URL(String(wire.mock.calls[0]?.[0])).hostname).toBe(
+			'api.eu.nylas.com',
+		);
+	} finally {
+		cleanup();
+	}
+});
