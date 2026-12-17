@@ -846,6 +846,7 @@ export const BaseProviders = [
 	'linq',
 	'listclean',
 	'listennotes',
+	'listmonk',
 	'litescrape',
 	'litmos',
 	'livechat',
@@ -2454,6 +2455,7 @@ export const ProviderDisplayNames = {
 	linq: 'Linq',
 	listclean: 'Listclean',
 	listennotes: 'Listen Notes',
+	listmonk: 'Listmonk',
 	litescrape: 'LiteScrape',
 	litmos: 'Litmos',
 	livechat: 'LiveChat',
@@ -4069,6 +4071,7 @@ export type AllProviders =
 	| 'linq'
 	| 'listclean'
 	| 'listennotes'
+	| 'listmonk'
 	| 'litescrape'
 	| 'litmos'
 	| 'livechat'
