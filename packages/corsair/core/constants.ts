@@ -344,6 +344,7 @@ export const BaseProviders = [
 	'creem',
 	'crisp',
 	'crowdin',
+	'crowdstrike',
 	'crowterminal',
 	'crustdata',
 	'curated',
@@ -1900,6 +1901,7 @@ export const ProviderDisplayNames = {
 	creem: 'Creem',
 	crisp: 'Crisp',
 	crowdin: 'Crowdin',
+	crowdstrike: 'CrowdStrike',
 	crowterminal: 'CrowTerminal',
 	crustdata: 'Crustdata',
 	curated: 'Curated',
@@ -3463,6 +3465,7 @@ export type AllProviders =
 	| 'creem'
 	| 'crisp'
 	| 'crowdin'
+	| 'crowdstrike'
 	| 'crowterminal'
 	| 'crustdata'
 	| 'curated'
