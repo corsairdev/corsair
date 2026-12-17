@@ -1538,7 +1538,7 @@ const operations = {
 		}),
 		outputInboundDomain,
 		'Provision domain',
-		'write',
+		'destructive',
 	),
 	'inbound.removeDomain': operation(
 		'inbound.removeDomain',

@@ -6,6 +6,9 @@ const key = 'fixture';
 const api = createCorsair({
 	plugins: [mailchannels({ key, permissions: { mode: 'open' } })],
 }).mailchannels.api;
+const cautious = createCorsair({
+	plugins: [mailchannels({ key, permissions: { mode: 'cautious' } })],
+}).mailchannels.api;
 const readonly = createCorsair({
 	plugins: [mailchannels({ key, permissions: { mode: 'readonly' } })],
 }).mailchannels.api;
@@ -1614,8 +1617,9 @@ it('inbound.listSubscriptions sends GET with read permissions', async () => {
 	expect(new Headers(init?.headers).get('X-Api-Key')).toBe('fixture');
 	expect(init?.body).toBeUndefined();
 });
-it('inbound.provisionDomain sends POST with write permissions', async () => {
+it('inbound.provisionDomain sends POST with destructive permissions', async () => {
 	const args: Parameters<typeof api.inbound.provisionDomain>[0] = {
+		overwrite: true,
 		body: {
 			domain: 'domain_1',
 			subscriptionHandle: 'subscriptionhandle_1',
@@ -1637,9 +1641,9 @@ it('inbound.provisionDomain sends POST with write permissions', async () => {
 		.spyOn(globalThis, 'fetch')
 		.mockResolvedValueOnce(Response.json(expected, { status: 200 }));
 	expect(mailchannelsEndpointMeta['inbound.provisionDomain'].riskLevel).toBe(
-		'write',
+		'destructive',
 	);
-	await expect(readonly.inbound.provisionDomain(args)).rejects.toThrow();
+	await expect(cautious.inbound.provisionDomain(args)).rejects.toThrow();
 	expect(wire).not.toHaveBeenCalled();
 	expect(await api.inbound.provisionDomain(args)).toEqual(expected);
 	expect(wire).toHaveBeenCalledTimes(1);
@@ -1654,7 +1658,7 @@ it('inbound.provisionDomain sends POST with write permissions', async () => {
 		Object.fromEntries(
 			[...url.searchParams.keys()].map((k) => [k, url.searchParams.getAll(k)]),
 		),
-	).toEqual({});
+	).toEqual({ overwrite: ['true'] });
 	expect(new Headers(init?.headers).get('X-Api-Key')).toBe('fixture');
 	expect(JSON.parse(String(init?.body))).toEqual(args.body);
 });

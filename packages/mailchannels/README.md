@@ -63,7 +63,7 @@ pnpm add @corsair-dev/mailchannels
 | `inbound.getRecipientListEntries` | `mailchannels.api.inbound.getRecipientListEntries` | `read` | Get recipient list entries |
 | `inbound.listDomains` | `mailchannels.api.inbound.listDomains` | `read` | List domains |
 | `inbound.listSubscriptions` | `mailchannels.api.inbound.listSubscriptions` | `read` | Get a list of your subscriptions to MailChannels Inbound |
-| `inbound.provisionDomain` | `mailchannels.api.inbound.provisionDomain` | `write` | Provision domain |
+| `inbound.provisionDomain` | `mailchannels.api.inbound.provisionDomain` | `destructive` | Provision domain |
 | `inbound.removeDomain` | `mailchannels.api.inbound.removeDomain` | `destructive` | Remove domain |
 | `inbound.removeDomainAlias` | `mailchannels.api.inbound.removeDomainAlias` | `destructive` | Remove domain alias |
 | `inbound.setDownstreamAddress` | `mailchannels.api.inbound.setDownstreamAddress` | `destructive` | Set downstream address |
