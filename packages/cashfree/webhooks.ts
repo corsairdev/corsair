@@ -19,7 +19,17 @@ function header(req: Pick<RawWebhookRequest, 'headers'>, key: string) {
 	return matches.length === 1 && typeof value === 'string' ? value : undefined;
 }
 export function match(req: RawWebhookRequest) {
-	return Boolean(header(req, 'x-webhook-signature'));
+	if (
+		!header(req, 'x-webhook-signature') ||
+		!header(req, 'x-webhook-timestamp')
+	)
+		return false;
+	try {
+		const body = typeof req.body === 'string' ? JSON.parse(req.body) : req.body;
+		return event.safeParse(body).success;
+	} catch {
+		return false;
+	}
 }
 function equal(a: string, b: string) {
 	const x = Buffer.from(a),

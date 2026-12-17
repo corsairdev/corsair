@@ -19,3 +19,17 @@ it.each(examples)('parses $op response %#', ({ op, body }) => {
 		);
 	expect(result.success).toBe(true);
 });
+
+it('removes payment signatures from the published card and eNACH examples', () => {
+	const op = 'subscription.subsCreatePayment';
+	const signed = examples.filter(
+		(e) => e.op === op && JSON.stringify(e.body).includes('"signature"'),
+	);
+	expect(signed).toHaveLength(2);
+	for (const { body } of signed) {
+		const result = outputs[op].parse(body);
+		expect(result.data?.payload).toBeDefined();
+		expect(result.data?.payload).not.toHaveProperty('signature');
+		expect(result.cf_payment_id).toBeTruthy();
+	}
+});

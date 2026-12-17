@@ -3,7 +3,7 @@ import { z } from 'zod';
 import type { Route } from '../client';
 import { send } from '../client';
 import type { CashfreeContext } from '../index';
-import { responseObject } from './response';
+import { responseObject, responseRecord } from './response';
 
 function operation<I extends z.ZodType, O extends z.ZodType>(
 	id: string,
@@ -382,7 +382,7 @@ const responseOrderSplitsItem40 = responseObject({
 	vendor_id: z.string().nullish(),
 	amount: z.number().nullish(),
 	percentage: z.number().nullish(),
-	tags: z.record(z.string(), z.json()).nullish(),
+	tags: responseRecord.nullish(),
 });
 const responsePlanDetails41 = responseObject({
 	plan_id: z.string().nullish(),
@@ -1026,7 +1026,7 @@ const inputPgpayOrderBody104 = z.strictObject({
 	transaction_expiry_time: z.string().optional(),
 });
 const responseData105 = responseObject({
-	payload: z.record(z.string(), z.json()).nullish(),
+	payload: responseRecord.nullish(),
 	content_type: z.string().nullish(),
 	method: z.string().nullish(),
 	redirect_to_bank: z.string().nullish(),
@@ -1393,7 +1393,7 @@ const orderRefund = responseObject({
 	refund_arn: z.string().nullish(),
 	refund_charge: z.number().nullish(),
 	status_description: z.string().nullish(),
-	metadata: z.record(z.string(), z.json()).nullish(),
+	metadata: responseRecord.nullish(),
 	refund_splits: z.array(responseOrderSplitsItem40).nullish(),
 	refund_type: responseRefundType134.nullish(),
 	refund_mode: z.string().nullish(),
@@ -1484,7 +1484,7 @@ const responseOrderDetails138 = responseObject({
 	order_id: z.string().nullish(),
 	order_amount: z.number().nullish(),
 	order_currency: z.string().nullish(),
-	order_tags: z.record(z.string(), z.json()).nullish(),
+	order_tags: responseRecord.nullish(),
 });
 const responseChargeType139 = z.literal([
 	'PREPAID',
@@ -1949,7 +1949,7 @@ const responseVendorsItem178 = responseObject({
 });
 const responsePgsplitOrderReconResult179 = responseObject({
 	settlement: responseSettlement177.nullish(),
-	refunds: z.array(z.record(z.string(), z.json())).nullish(),
+	refunds: z.array(responseRecord).nullish(),
 	vendors: z.array(responseVendorsItem178).nullish(),
 });
 const args39 = z.strictObject({
@@ -1986,7 +1986,7 @@ const inputPgesorderReconBody182 = z.strictObject({
 const responseSplitItem183 = responseObject({
 	merchant_vendor_id: z.string().nullish(),
 	percentage: z.number().nullish(),
-	tags: z.record(z.string(), z.json()).nullish(),
+	tags: responseRecord.nullish(),
 });
 const responseOrderSplitsItem184 = responseObject({
 	split: z.array(responseSplitItem183).nullish(),
@@ -3044,7 +3044,7 @@ const responseSubsFetchSubscriptionResult251 = responseObject({
 		.array(responseSubscriptionPaymentSplitsItem250)
 		.nullish(),
 	subscription_status: z.string().nullish(),
-	subscription_tags: z.record(z.string(), z.json()).nullish(),
+	subscription_tags: responseRecord.nullish(),
 	next_schedule_date: z.string().nullish(),
 });
 const args68 = z.strictObject({
@@ -3396,7 +3396,7 @@ const responseSubsCreatePaymentResult272 = responseObject({
 	payment_status: z.string().nullish(),
 	payment_type: z.string().nullish(),
 	subscription_id: z.string().nullish(),
-	data: z.record(z.string(), z.json()).nullish(),
+	data: responseRecord.nullish(),
 	payment_tags: z.record(z.string(), z.string()).nullable().nullish(),
 });
 const args78 = z.strictObject({

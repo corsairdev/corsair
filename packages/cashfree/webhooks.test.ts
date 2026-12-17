@@ -1,5 +1,5 @@
 import { createHmac, randomBytes } from 'node:crypto';
-import { webhooks } from './webhooks';
+import { match, webhooks } from './webhooks';
 
 const key = randomBytes(32).toString('hex');
 const raw = JSON.stringify({
@@ -60,4 +60,14 @@ it('trusts only the Hub verification flag and still requires a valid raw event',
 	await expect(deliver(false, raw)).resolves.toMatchObject({ success: false });
 	await expect(deliver(true, '{}')).resolves.toMatchObject({ success: false });
 	await expect(deliver(true, '')).resolves.toMatchObject({ success: false });
+});
+
+it('leaves Daily events with shared headers for the next matcher', () => {
+	const headers = sign(raw, key);
+	expect(match({ headers, body: raw })).toBe(true);
+	expect(match({ headers, body: JSON.parse(raw) })).toBe(true);
+	expect(match({ headers, body: '{' })).toBe(false);
+	const other = { type: 'meeting.started', event_ts: 1708526033, payload: {} };
+	expect(match({ headers, body: other })).toBe(false);
+	expect(match({ headers, body: JSON.stringify(other) })).toBe(false);
 });

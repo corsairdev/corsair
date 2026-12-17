@@ -66,14 +66,24 @@ function cleanExtra(value: unknown, depth = 0): unknown {
 			.map(([key, item]) => [key, cleanExtra(item, depth + 1)]),
 	);
 }
+
+function scrubFields(fields: Record<string, unknown>, shape: z.ZodRawShape) {
+	for (const key of Object.keys(fields)) {
+		if (Object.hasOwn(shape, key)) continue;
+		if (sensitive(key)) delete fields[key];
+		else fields[key] = cleanExtra(fields[key]);
+	}
+}
 export function responseObject<T extends z.ZodRawShape>(shape: T) {
 	return z.looseObject(shape).overwrite((value) => {
-		const fields: Record<string, unknown> = value;
-		for (const key of Object.keys(fields)) {
-			if (Object.hasOwn(shape, key)) continue;
-			if (sensitive(key)) delete fields[key];
-			else fields[key] = cleanExtra(fields[key]);
-		}
+		scrubFields(value, shape);
 		return value;
 	});
 }
+// Free-form JSON has no declared child fields. Scrub even nested payment signatures.
+export const responseRecord = z
+	.record(z.string(), z.json())
+	.overwrite((value) => {
+		scrubFields(value, {});
+		return value;
+	});
