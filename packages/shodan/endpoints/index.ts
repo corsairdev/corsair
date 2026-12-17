@@ -40,6 +40,7 @@ function operation<I extends z.ZodType, O extends z.ZodType>(
 	return { endpoint, description, riskLevel, input, output };
 }
 const text = z.string().min(1);
+// Alerts can echo api_key and notifier settings. Hosts expose only network attribution.
 const alert = z.object({
 	id: text,
 	name: z.string(),
@@ -61,7 +62,7 @@ const operations = {
 			query_credits: z.number(),
 			monitored_ips: z.number().nullish(),
 			usage_limits: z
-				.object({
+				.looseObject({
 					query_credits: z.number().nullish(),
 					monitored_ips: z.number().nullish(),
 				})
@@ -87,7 +88,7 @@ const operations = {
 		'List available network alert triggers',
 		'read',
 		z.strictObject({}),
-		z.array(z.object({ name: text, description: z.string() })),
+		z.array(z.looseObject({ name: text, description: z.string() })),
 		(a) => ({ path: '/shodan/alert/triggers' }),
 	),
 	'hosts.attribution': operation(
