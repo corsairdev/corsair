@@ -389,6 +389,7 @@ export const BaseProviders = [
 	'demodesk',
 	'deployhq',
 	'deputy',
+	'descope',
 	'desearch',
 	'desktime',
 	'detrack',
@@ -1944,6 +1945,7 @@ export const ProviderDisplayNames = {
 	demodesk: 'Demodesk',
 	deployhq: 'DeployHQ',
 	deputy: 'Deputy',
+	descope: 'Descope',
 	desearch: 'Desearch',
 	desktime: 'DeskTime',
 	detrack: 'Detrack',
@@ -3506,6 +3508,7 @@ export type AllProviders =
 	| 'demodesk'
 	| 'deployhq'
 	| 'deputy'
+	| 'descope'
 	| 'desearch'
 	| 'desktime'
 	| 'detrack'
