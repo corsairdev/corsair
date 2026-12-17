@@ -1278,6 +1278,7 @@ export const BaseProviders = [
 	'siteleaf',
 	'sitespeakai',
 	'sixtyfour',
+	'skio',
 	'skyfire',
 	'skyvern',
 	'slack',
@@ -2833,6 +2834,7 @@ export const ProviderDisplayNames = {
 	siteleaf: 'Siteleaf',
 	sitespeakai: 'SiteSpeakAI',
 	sixtyfour: 'Sixtyfour',
+	skio: 'Skio',
 	skyfire: 'Skyfire',
 	skyvern: 'Skyvern',
 	slack: 'Slack',
@@ -4395,6 +4397,7 @@ export type AllProviders =
 	| 'siteleaf'
 	| 'sitespeakai'
 	| 'sixtyfour'
+	| 'skio'
 	| 'skyfire'
 	| 'skyvern'
 	| 'slack'
