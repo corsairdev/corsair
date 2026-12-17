@@ -1230,6 +1230,7 @@ export const BaseProviders = [
 	'semanticscholar',
 	'semrush',
 	'sendbird',
+	'sendcloud',
 	'sender',
 	'sendfox',
 	'sendgrid',
@@ -2785,6 +2786,7 @@ export const ProviderDisplayNames = {
 	semanticscholar: 'Semantic Scholar',
 	semrush: 'Semrush',
 	sendbird: 'Sendbird',
+	sendcloud: 'Sendcloud',
 	sender: 'Sender',
 	sendfox: 'SendFox',
 	sendgrid: 'SendGrid',
@@ -4347,6 +4349,7 @@ export type AllProviders =
 	| 'semanticscholar'
 	| 'semrush'
 	| 'sendbird'
+	| 'sendcloud'
 	| 'sender'
 	| 'sendfox'
 	| 'sendgrid'

@@ -1,0 +1,988 @@
+---
+title: "Sendcloud API: Shipments"
+sidebarTitle: "Shipments"
+description: "Sendcloud API reference for Shipments: 9 `sendcloud.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Sendcloud API reference](/plugins/sendcloud/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## allShipments
+
+`shipments.allShipments`
+
+Retrieve shipments
+
+**Risk:** `read`
+
+```ts
+await corsair.sendcloud.api.shipments.allShipments({ cursor: 'sample', page_size: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `parcel_status` | `string \| number` | No | — |
+| `tracking_number` | `string` | No | — |
+| `external_reference_id` | `string` | No | — |
+| `order_number` | `string` | No | — |
+| `integration_id` | `string` | No | — |
+| `updated_before` | `string` | No | — |
+| `updated_after` | `string` | No | — |
+| `announced_before` | `string` | No | — |
+| `announced_after` | `string` | No | — |
+| `ids` | `string` | No | — |
+| `shipment_uuids` | `string` | No | — |
+| `cursor` | `string` | No | — |
+| `page_size` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  brand_id: number,
+  order_number?: string | null,
+  total_order_price?: JsonValue | null,
+  reference?: string | null,
+  external_reference_id?: string | null,
+  customs_information?: {
+  } | null,
+  id?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## announceShipment
+
+`shipments.announceShipment`
+
+Create and announce a shipment synchronously
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sendcloud.api.shipments.announceShipment({
+	body: { brand_id: 1 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  brand_id?: number,
+  ship_with?: {
+    type: shipping_option_code,
+    properties: {
+      shipping_option_code?: string,
+      contract_id?: number
+    }
+  },
+  to_address?: {
+    name?: string,
+    company_name?: string,
+    address_line_1?: string,
+    house_number?: string,
+    address_line_2?: string,
+    postal_code?: string,
+    city?: string,
+    po_box?: string,
+    state_province_code?: string,
+    country_code?: string,
+    email?: string,
+    phone_number?: string
+  },
+  order_number?: string,
+  total_order_price?: string,
+  reference?: string,
+  external_reference_id?: string,
+  validation_methods?: here[],
+  carrier_fields?: Record<string, JsonValue> | {
+    hide_sender?: boolean
+  } | {
+    tail_lift_loading?: boolean,
+    tail_lift_unloading?: boolean,
+    fixed_delivery_date?: {
+      date: string
+    },
+    time_slot_booking_delivery?: boolean
+  } | {
+    expiry_date?: string
+  },
+  customs_information?: {
+    additional_documents?: string[]
+  },
+  from_address?: {
+    sender_address_id: number
+  } | {
+    name?: string,
+    company_name?: string,
+    address_line_1?: string,
+    house_number?: string,
+    address_line_2?: string,
+    postal_code?: string,
+    city?: string,
+    po_box?: string,
+    state_province_code?: string,
+    country_code?: string,
+    email?: string,
+    phone_number?: string
+  },
+  to_service_point?: Record<string, JsonValue>,
+  label_details?: {
+    mime_type?: application/pdf | application/zpl | image/png,
+    dpi?: number
+  },
+  delivery_dates?: {
+    handover_at?: string,
+    deliver_at?: string,
+    earliest_delivery_time?: string,
+    latest_delivery_time?: string
+  } | string,
+  parcels?: {
+    dimensions?: {
+      length: string,
+      width: string,
+      height: string,
+      unit: cm | mm | m | yd | ft | in
+    },
+    weight?: {
+      value: string,
+      unit: kg | g | lbs | oz
+    },
+    additional_insured_price?: string,
+    label_notes?: string[],
+    sscc?: string,
+    package_type?: string,
+    carrier_fields?: Record<string, JsonValue> | {
+      collo_barcode?: string
+    } | {
+      expiration_date?: string
+    },
+    parcel_items?: (
+      {
+        item_id?: JsonValue,
+        description?: JsonValue,
+        quantity?: JsonValue,
+        weight?: JsonValue,
+        price?: JsonValue,
+        hs_code?: JsonValue,
+        origin_country?: JsonValue,
+        sku?: JsonValue,
+        product_id?: JsonValue,
+        mid_code?: JsonValue,
+        material_content?: JsonValue,
+        intended_use?: JsonValue,
+        dangerous_goods?: JsonValue,
+        cpsc?: JsonValue,
+        dds_reference?: JsonValue,
+        taric_doc_code?: JsonValue,
+        manufacturer_product_id?: JsonValue,
+        manufacturer_product_id_std?: JsonValue,
+        properties?: JsonValue
+      } | {
+        item_id?: JsonValue,
+        description?: JsonValue,
+        quantity?: JsonValue,
+        weight?: JsonValue,
+        price?: JsonValue,
+        hs_code?: JsonValue,
+        origin_country?: JsonValue,
+        sku?: JsonValue,
+        product_id?: JsonValue,
+        mid_code?: JsonValue,
+        material_content?: JsonValue,
+        intended_use?: JsonValue,
+        dangerous_goods?: JsonValue,
+        cpsc?: JsonValue,
+        dds_reference?: JsonValue,
+        taric_doc_code?: JsonValue,
+        manufacturer_product_id?: JsonValue,
+        manufacturer_product_id_std?: JsonValue,
+        properties?: JsonValue
+      }
+    )[]
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  brand_id: number,
+  order_number?: string | null,
+  total_order_price?: JsonValue | null,
+  reference?: string | null,
+  external_reference_id?: string | null,
+  customs_information?: {
+  } | null,
+  id?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## announceShipmentWithRules
+
+`shipments.announceShipmentWithRules`
+
+Create a shipment with rules and/or defaults and announce it synchronously
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sendcloud.api.shipments.announceShipmentWithRules({
+	body: { brand_id: 1 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  brand_id?: number,
+  ship_with?: {
+    type: shipping_option_code,
+    properties: {
+      shipping_option_code?: string,
+      contract_id?: number
+    }
+  },
+  to_address?: {
+    name?: string,
+    company_name?: string,
+    address_line_1?: string,
+    house_number?: string,
+    address_line_2?: string,
+    postal_code?: string,
+    city?: string,
+    po_box?: string,
+    state_province_code?: string,
+    country_code?: string,
+    email?: string,
+    phone_number?: string
+  },
+  order_number?: string,
+  total_order_price?: string,
+  reference?: string,
+  external_reference_id?: string,
+  validation_methods?: here[],
+  carrier_fields?: Record<string, JsonValue> | {
+    hide_sender?: boolean
+  } | {
+    tail_lift_loading?: boolean,
+    tail_lift_unloading?: boolean,
+    fixed_delivery_date?: {
+      date: string
+    },
+    time_slot_booking_delivery?: boolean
+  } | {
+    expiry_date?: string
+  },
+  from_address?: {
+    sender_address_id: number
+  } | {
+    name?: string,
+    company_name?: string,
+    address_line_1?: string,
+    house_number?: string,
+    address_line_2?: string,
+    postal_code?: string,
+    city?: string,
+    po_box?: string,
+    state_province_code?: string,
+    country_code?: string,
+    email?: string,
+    phone_number?: string
+  },
+  customs_information?: {
+    additional_documents?: string[]
+  },
+  to_service_point?: Record<string, JsonValue>,
+  label_details?: {
+    mime_type?: application/pdf | application/zpl | image/png,
+    dpi?: number
+  },
+  delivery_dates?: {
+    handover_at?: string,
+    deliver_at?: string,
+    earliest_delivery_time?: string,
+    latest_delivery_time?: string
+  } | string,
+  parcels?: string[],
+  apply_shipping_defaults?: boolean,
+  apply_shipping_rules?: boolean,
+  delivery_indicator?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  brand_id: number,
+  order_number?: string | null,
+  total_order_price?: JsonValue | null,
+  reference?: string | null,
+  external_reference_id?: string | null,
+  customs_information?: {
+  } | null,
+  id?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## cancelShipment
+
+`shipments.cancelShipment`
+
+Cancel a shipment
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sendcloud.api.shipments.cancelShipment({ id: 'sample 42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  status: string,
+  message?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createShipment
+
+`shipments.createShipment`
+
+Create and announce a shipment asynchronously
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sendcloud.api.shipments.createShipment({
+	body: { brand_id: 1 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  brand_id?: number,
+  ship_with?: {
+    type: shipping_option_code,
+    properties: {
+      shipping_option_code?: string,
+      contract_id?: number
+    }
+  },
+  to_address?: {
+    name?: string,
+    company_name?: string,
+    address_line_1?: string,
+    house_number?: string,
+    address_line_2?: string,
+    postal_code?: string,
+    city?: string,
+    po_box?: string,
+    state_province_code?: string,
+    country_code?: string,
+    email?: string,
+    phone_number?: string
+  },
+  order_number?: string,
+  total_order_price?: string,
+  reference?: string,
+  external_reference_id?: string,
+  validation_methods?: here[],
+  carrier_fields?: Record<string, JsonValue> | {
+    hide_sender?: boolean
+  } | {
+    tail_lift_loading?: boolean,
+    tail_lift_unloading?: boolean,
+    fixed_delivery_date?: {
+      date: string
+    },
+    time_slot_booking_delivery?: boolean
+  } | {
+    expiry_date?: string
+  },
+  customs_information?: {
+    additional_documents?: string[]
+  },
+  from_address?: {
+    sender_address_id: number
+  } | {
+    name?: string,
+    company_name?: string,
+    address_line_1?: string,
+    house_number?: string,
+    address_line_2?: string,
+    postal_code?: string,
+    city?: string,
+    po_box?: string,
+    state_province_code?: string,
+    country_code?: string,
+    email?: string,
+    phone_number?: string
+  },
+  to_service_point?: Record<string, JsonValue>,
+  label_details?: {
+    mime_type?: application/pdf | application/zpl | image/png,
+    dpi?: number
+  },
+  delivery_dates?: {
+    handover_at?: string,
+    deliver_at?: string,
+    earliest_delivery_time?: string,
+    latest_delivery_time?: string
+  } | string,
+  parcels?: {
+    dimensions?: {
+      length: string,
+      width: string,
+      height: string,
+      unit: cm | mm | m | yd | ft | in
+    },
+    weight?: {
+      value: string,
+      unit: kg | g | lbs | oz
+    },
+    additional_insured_price?: string,
+    label_notes?: string[],
+    sscc?: string,
+    package_type?: string,
+    carrier_fields?: Record<string, JsonValue> | {
+      collo_barcode?: string
+    } | {
+      expiration_date?: string
+    },
+    parcel_items?: (
+      {
+        item_id?: JsonValue,
+        description?: JsonValue,
+        quantity?: JsonValue,
+        weight?: JsonValue,
+        price?: JsonValue,
+        hs_code?: JsonValue,
+        origin_country?: JsonValue,
+        sku?: JsonValue,
+        product_id?: JsonValue,
+        mid_code?: JsonValue,
+        material_content?: JsonValue,
+        intended_use?: JsonValue,
+        dangerous_goods?: JsonValue,
+        cpsc?: JsonValue,
+        dds_reference?: JsonValue,
+        taric_doc_code?: JsonValue,
+        manufacturer_product_id?: JsonValue,
+        manufacturer_product_id_std?: JsonValue,
+        properties?: JsonValue
+      } | {
+        item_id?: JsonValue,
+        description?: JsonValue,
+        quantity?: JsonValue,
+        weight?: JsonValue,
+        price?: JsonValue,
+        hs_code?: JsonValue,
+        origin_country?: JsonValue,
+        sku?: JsonValue,
+        product_id?: JsonValue,
+        mid_code?: JsonValue,
+        material_content?: JsonValue,
+        intended_use?: JsonValue,
+        dangerous_goods?: JsonValue,
+        cpsc?: JsonValue,
+        dds_reference?: JsonValue,
+        taric_doc_code?: JsonValue,
+        manufacturer_product_id?: JsonValue,
+        manufacturer_product_id_std?: JsonValue,
+        properties?: JsonValue
+      }
+    )[]
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  brand_id: number,
+  order_number?: string | null,
+  total_order_price?: JsonValue | null,
+  reference?: string | null,
+  external_reference_id?: string | null,
+  customs_information?: {
+  } | null,
+  id?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createShipmentWithRules
+
+`shipments.createShipmentWithRules`
+
+Create a shipment with rules and/or defaults and announce it asynchronously
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sendcloud.api.shipments.createShipmentWithRules({
+	body: { brand_id: 1 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  brand_id?: number,
+  ship_with?: {
+    type: shipping_option_code,
+    properties: {
+      shipping_option_code?: string,
+      contract_id?: number
+    }
+  },
+  to_address?: {
+    name?: string,
+    company_name?: string,
+    address_line_1?: string,
+    house_number?: string,
+    address_line_2?: string,
+    postal_code?: string,
+    city?: string,
+    po_box?: string,
+    state_province_code?: string,
+    country_code?: string,
+    email?: string,
+    phone_number?: string
+  },
+  order_number?: string,
+  total_order_price?: string,
+  reference?: string,
+  external_reference_id?: string,
+  validation_methods?: here[],
+  carrier_fields?: Record<string, JsonValue> | {
+    hide_sender?: boolean
+  } | {
+    tail_lift_loading?: boolean,
+    tail_lift_unloading?: boolean,
+    fixed_delivery_date?: {
+      date: string
+    },
+    time_slot_booking_delivery?: boolean
+  } | {
+    expiry_date?: string
+  },
+  from_address?: {
+    sender_address_id: number
+  } | {
+    name?: string,
+    company_name?: string,
+    address_line_1?: string,
+    house_number?: string,
+    address_line_2?: string,
+    postal_code?: string,
+    city?: string,
+    po_box?: string,
+    state_province_code?: string,
+    country_code?: string,
+    email?: string,
+    phone_number?: string
+  },
+  customs_information?: {
+    additional_documents?: string[]
+  },
+  to_service_point?: Record<string, JsonValue>,
+  label_details?: {
+    mime_type?: application/pdf | application/zpl | image/png,
+    dpi?: number
+  },
+  delivery_dates?: {
+    handover_at?: string,
+    deliver_at?: string,
+    earliest_delivery_time?: string,
+    latest_delivery_time?: string
+  } | string,
+  parcels?: {
+    dimensions?: {
+      length: string,
+      width: string,
+      height: string,
+      unit: cm | mm | m | yd | ft | in
+    },
+    weight?: {
+      value: string,
+      unit: kg | g | lbs | oz
+    },
+    additional_insured_price?: string,
+    label_notes?: string[],
+    sscc?: string,
+    package_type?: string,
+    carrier_fields?: Record<string, JsonValue> | {
+      collo_barcode?: string
+    } | {
+      expiration_date?: string
+    },
+    parcel_items?: (
+      {
+        item_id?: JsonValue,
+        description?: JsonValue,
+        quantity?: JsonValue,
+        weight?: JsonValue,
+        price?: JsonValue,
+        hs_code?: JsonValue,
+        origin_country?: JsonValue,
+        sku?: JsonValue,
+        product_id?: JsonValue,
+        mid_code?: JsonValue,
+        material_content?: JsonValue,
+        intended_use?: JsonValue,
+        dangerous_goods?: JsonValue,
+        cpsc?: JsonValue,
+        dds_reference?: JsonValue,
+        taric_doc_code?: JsonValue,
+        manufacturer_product_id?: JsonValue,
+        manufacturer_product_id_std?: JsonValue,
+        properties?: JsonValue
+      } | {
+        item_id?: JsonValue,
+        description?: JsonValue,
+        quantity?: JsonValue,
+        weight?: JsonValue,
+        price?: JsonValue,
+        hs_code?: JsonValue,
+        origin_country?: JsonValue,
+        sku?: JsonValue,
+        product_id?: JsonValue,
+        mid_code?: JsonValue,
+        material_content?: JsonValue,
+        intended_use?: JsonValue,
+        dangerous_goods?: JsonValue,
+        cpsc?: JsonValue,
+        dds_reference?: JsonValue,
+        taric_doc_code?: JsonValue,
+        manufacturer_product_id?: JsonValue,
+        manufacturer_product_id_std?: JsonValue,
+        properties?: JsonValue
+      }
+    )[]
+  }[],
+  apply_shipping_defaults?: boolean,
+  apply_shipping_rules?: boolean,
+  delivery_indicator?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  brand_id: number,
+  order_number?: string | null,
+  total_order_price?: JsonValue | null,
+  reference?: string | null,
+  external_reference_id?: string | null,
+  customs_information?: {
+  } | null,
+  id?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## returnPortalUrl
+
+`shipments.returnPortalUrl`
+
+Retrieve a return portal URL
+
+**Risk:** `read`
+
+```ts
+await corsair.sendcloud.api.shipments.returnPortalUrl({ id: 'sample 42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  url: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## shipmentById
+
+`shipments.shipmentById`
+
+Retrieve a shipment
+
+**Risk:** `read`
+
+```ts
+await corsair.sendcloud.api.shipments.shipmentById({ id: 'sample 42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  brand_id: number,
+  order_number?: string | null,
+  total_order_price?: JsonValue | null,
+  reference?: string | null,
+  external_reference_id?: string | null,
+  customs_information?: {
+  } | null,
+  id?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## validateAddress
+
+`shipments.validateAddress`
+
+Validate an address
+
+**Risk:** `read`
+
+```ts
+await corsair.sendcloud.api.shipments.validateAddress({
+	body: {
+		address: {},
+		carrier_code: 'sample',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  address: {
+    address_line_1?: string,
+    house_number?: string,
+    address_line_2?: string,
+    postal_code?: string,
+    city?: string,
+    po_box?: string,
+    state_province_code?: string,
+    country_code?: string
+  },
+  carrier_code: string,
+  validation_methods?: here[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `input_address_is_valid` | `JsonValue \| null` | No | — |
+| `results` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  address: JsonValue,
+  validation_method?: JsonValue | null,
+  recommended?: boolean | null,
+  analysis?: JsonValue | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

@@ -1,0 +1,731 @@
+---
+title: "Sendcloud API: Pickups"
+sidebarTitle: "Pickups"
+description: "Sendcloud API reference for Pickups: 4 `sendcloud.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Sendcloud API reference](/plugins/sendcloud/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## allPickups
+
+`pickups.allPickups`
+
+Retrieve a list of pickups
+
+**Risk:** `read`
+
+```ts
+await corsair.sendcloud.api.pickups.allPickups({ page_size: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page_size` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: number,
+  carrier_code?: string | null,
+  country?: string | null,
+  tracking_number?: string | null,
+  status?: string | null,
+  created_at?: string | null,
+  cancelled_at?: string | null,
+  contract_id?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## cancelPickup
+
+`pickups.cancelPickup`
+
+Cancel a pickup
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sendcloud.api.pickups.cancelPickup({ id: 'sample 42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `JsonValue` | Yes | — |
+
+
+
+---
+
+## pickup
+
+`pickups.pickup`
+
+Retrieve a pickup
+
+**Risk:** `read`
+
+```ts
+await corsair.sendcloud.api.pickups.pickup({ id: 'sample 42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `JsonValue` | Yes | — |
+
+
+
+---
+
+## pickupPost
+
+`pickups.pickupPost`
+
+Create a pickup
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sendcloud.api.pickups.pickupPost({
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  time_slots?: {
+    start_at?: string,
+    end_at?: string
+  }[],
+  items?: {
+    quantity: number,
+    container_type: parcel,
+    total_weight: {
+      value: string,
+      unit: kg | g | lbs | oz
+    }
+  }[],
+  reference?: string,
+  special_instructions?: string,
+  carrier_code?: brt,
+  contract_id?: number,
+  quantity?: number,
+  total_weight?: {
+    value: string,
+    unit: kg | g | lbs | oz
+  },
+  address?: {
+    name: string,
+    company_name?: string,
+    address_line_1: string,
+    house_number?: string,
+    address_line_2?: string,
+    postal_code: string,
+    city: string,
+    state_province_code: string,
+    country_code: string,
+    email?: string,
+    phone_number?: string
+  }
+} | {
+  carrier_code: chronopost,
+  address: {
+    name?: string,
+    company_name?: string,
+    address_line_1?: string,
+    house_number?: string,
+    address_line_2?: string,
+    postal_code?: string,
+    city?: string,
+    po_box?: string,
+    state_province_code?: string,
+    country_code?: string,
+    email?: string,
+    phone_number?: string
+  },
+  time_slots: {
+    start_at?: string,
+    end_at?: string
+  }[],
+  items: {
+    quantity: number,
+    container_type?: parcel,
+    total_weight?: {
+      value: string,
+      unit: kg | g | lbs | oz
+    }
+  }[],
+  parcel_numbers: string,
+  reference?: string,
+  special_instructions?: string,
+  contract_id?: number
+} | {
+  time_slots?: {
+    start_at?: string,
+    end_at?: string
+  }[],
+  items?: {
+    quantity: number,
+    container_type: parcel,
+    total_weight: {
+      value: string,
+      unit: kg | g | lbs | oz
+    },
+    volumetric_weight_kind: envelope | small | medium | large | very_large | pallet
+  }[],
+  reference?: string,
+  special_instructions?: string,
+  carrier_code?: correos,
+  contract_id?: number,
+  quantity?: number,
+  total_weight?: {
+    value: string,
+    unit: kg | g | lbs | oz
+  },
+  address?: {
+    name: string,
+    company_name?: string,
+    address_line_1: string,
+    house_number?: string,
+    address_line_2?: string,
+    postal_code: string,
+    city: string,
+    state_province_code?: string,
+    country_code: string,
+    email?: string,
+    phone_number?: string
+  }
+} | {
+  time_slots?: {
+    start_at?: string,
+    end_at?: string
+  }[],
+  items?: {
+    quantity: number,
+    container_type: parcel,
+    total_weight: {
+      value: string,
+      unit: kg | g | lbs | oz
+    }
+  }[],
+  reference?: string,
+  special_instructions?: string,
+  carrier_code?: correos_express,
+  contract_id?: number,
+  quantity?: number,
+  total_weight?: {
+    value: string,
+    unit: kg | g | lbs | oz
+  },
+  address?: {
+    name: string,
+    company_name?: string,
+    address_line_1: string,
+    house_number?: string,
+    address_line_2?: string,
+    postal_code: string,
+    city: string,
+    state_province_code?: string,
+    country_code: string,
+    email?: string,
+    phone_number: string
+  }
+} | {
+  time_slots?: {
+    start_at?: string,
+    end_at?: string
+  }[],
+  items?: {
+    quantity: number,
+    container_type: parcel | pallet,
+    total_weight: {
+      value: string,
+      unit: kg | g | lbs | oz
+    }
+  }[],
+  reference?: string,
+  special_instructions?: string,
+  carrier_code?: dhl,
+  contract_id?: number,
+  total_weight?: {
+    value: string,
+    unit: kg | g | lbs | oz
+  },
+  address?: {
+    name: string,
+    company_name?: string,
+    address_line_1: string,
+    house_number?: string,
+    address_line_2?: string,
+    postal_code: string,
+    city: string,
+    state_province_code?: string,
+    country_code: string,
+    email?: string,
+    phone_number?: string
+  }
+} | {
+  time_slots?: {
+    start_at?: string,
+    end_at?: string
+  }[],
+  items?: {
+    quantity: number,
+    container_type: parcel | pallet,
+    total_weight: {
+      value: string,
+      unit: kg | g | lbs | oz
+    }
+  }[],
+  reference?: string,
+  special_instructions?: string,
+  carrier_code?: dpd_at,
+  contract_id?: number,
+  quantity?: number,
+  total_weight?: {
+    value: string,
+    unit: kg | g | lbs | oz
+  },
+  address?: {
+    name: string,
+    company_name?: string,
+    address_line_1: string,
+    house_number?: string,
+    address_line_2?: string,
+    postal_code: string,
+    city: string,
+    state_province_code?: string,
+    country_code: string,
+    email?: string,
+    phone_number?: string
+  }
+} | {
+  time_slots?: {
+    start_at?: string,
+    end_at?: string
+  }[],
+  items?: {
+    quantity: number,
+    container_type?: parcel,
+    total_weight?: {
+      value: string,
+      unit: kg | g | lbs | oz
+    }
+  }[],
+  reference?: string,
+  special_instructions?: string,
+  carrier_code?: dhl_de,
+  contract_id?: number,
+  quantity?: number,
+  total_weight?: {
+    value: string,
+    unit: kg | g | lbs | oz
+  },
+  address?: {
+    name: string,
+    company_name?: string,
+    address_line_1: string,
+    house_number?: string,
+    address_line_2?: string,
+    postal_code: string,
+    city: string,
+    state_province_code?: string,
+    country_code: string,
+    email?: string,
+    phone_number?: string
+  }
+} | {
+  time_slots?: {
+    start_at?: string,
+    end_at?: string
+  }[],
+  items?: {
+    quantity: number,
+    container_type: parcel,
+    total_weight: {
+      value: string,
+      unit: kg | g | lbs | oz
+    }
+  }[],
+  reference?: string,
+  special_instructions?: string,
+  carrier_code?: dhl_express,
+  contract_id?: number,
+  quantity?: number,
+  total_weight?: {
+    value: string,
+    unit: kg | g | lbs | oz
+  },
+  address?: {
+    name: string,
+    company_name?: string,
+    address_line_1: string,
+    house_number?: string,
+    address_line_2?: string,
+    postal_code: string,
+    city: string,
+    state_province_code?: string,
+    country_code: string,
+    email?: string,
+    phone_number: string
+  }
+} | {
+  time_slots?: {
+    start_at?: string,
+    end_at?: string
+  }[],
+  items?: {
+    quantity: number,
+    container_type: parcel,
+    total_weight: {
+      value: string,
+      unit: kg | g | lbs | oz
+    }
+  }[],
+  reference?: string,
+  special_instructions?: string,
+  carrier_code?: dhl_parcel_iberia,
+  contract_id?: number,
+  quantity?: number,
+  total_weight?: {
+    value: string,
+    unit: kg | g | lbs | oz
+  },
+  address?: {
+    name: string,
+    company_name?: string,
+    address_line_1: string,
+    house_number?: string,
+    address_line_2?: string,
+    postal_code: string,
+    city: string,
+    state_province_code?: string,
+    country_code: string,
+    email?: string,
+    phone_number?: string
+  }
+} | {
+  time_slots: {
+    start_at?: string,
+    end_at?: string
+  }[],
+  items?: {
+    quantity: number,
+    container_type: parcel,
+    total_weight: {
+      value: string,
+      unit: kg | g | lbs | oz
+    }
+  }[],
+  reference?: string,
+  special_instructions?: string,
+  carrier_code: dhl_parcel_gb,
+  contract_id?: number,
+  quantity: number,
+  total_weight: {
+    value: string,
+    unit: kg | g | lbs | oz
+  },
+  address: {
+    name: string,
+    company_name?: string,
+    address_line_1: string,
+    house_number?: string,
+    address_line_2?: string,
+    postal_code: string,
+    city: string,
+    state_province_code?: string,
+    country_code: string,
+    email?: string,
+    phone_number?: string
+  },
+  customer_account_number: string,
+  trading_location_id: string
+} | {
+  time_slots?: {
+    start_at?: string,
+    end_at?: string
+  }[],
+  items?: {
+    quantity: number,
+    container_type: parcel,
+    total_weight: {
+      value: string,
+      unit: kg | g | lbs | oz
+    }
+  }[],
+  reference?: string,
+  special_instructions?: string,
+  carrier_code?: dpd,
+  contract_id?: number,
+  quantity?: number,
+  total_weight?: {
+    value: string,
+    unit: kg | g | lbs | oz
+  },
+  address?: {
+    name: string,
+    company_name?: string,
+    address_line_1: string,
+    house_number?: string,
+    address_line_2?: string,
+    postal_code: string,
+    city: string,
+    state_province_code?: string,
+    country_code: string,
+    email?: string,
+    phone_number?: string
+  }
+} | {
+  time_slots: {
+    start_at?: string,
+    end_at?: string
+  }[],
+  items?: {
+    quantity: number,
+    container_type: parcel,
+    total_weight: {
+      value: string,
+      unit: kg | g | lbs | oz
+    }
+  }[],
+  reference?: string,
+  special_instructions?: string,
+  carrier_code: fedex,
+  contract_id?: number,
+  quantity: number,
+  total_weight: {
+    value: string,
+    unit: kg | g | lbs | oz
+  },
+  address: {
+    name: string,
+    company_name?: string,
+    address_line_1: string,
+    house_number?: string,
+    address_line_2?: string,
+    postal_code: string,
+    city: string,
+    state_province_code?: string,
+    country_code: string,
+    email?: string,
+    phone_number: string
+  },
+  origin_detail: {
+    package_location: front | none | rear | side,
+    building_part: apartment | building | department | floor | room | suite,
+    building_part_description?: string,
+    company_close_time: string
+  }
+} | {
+  time_slots?: {
+    start_at?: string,
+    end_at?: string
+  }[],
+  items?: {
+    quantity: number,
+    container_type: parcel,
+    total_weight: {
+      value: string,
+      unit: kg | g | lbs | oz
+    }
+  }[],
+  reference?: string,
+  special_instructions?: string,
+  carrier_code?: gls_it,
+  contract_id?: number,
+  quantity?: number,
+  total_weight?: {
+    value: string,
+    unit: kg | g | lbs | oz
+  },
+  address?: {
+    name: string,
+    company_name?: string,
+    address_line_1: string,
+    house_number?: string,
+    address_line_2?: string,
+    postal_code: string,
+    city: string,
+    state_province_code: string,
+    country_code: string,
+    email?: string,
+    phone_number?: string
+  }
+} | {
+  time_slots?: {
+    start_at?: string,
+    end_at?: string
+  }[],
+  items?: {
+    quantity: number,
+    container_type: parcel,
+    total_weight: {
+      value: string,
+      unit: kg | g | lbs | oz
+    }
+  }[],
+  reference?: string,
+  special_instructions?: string,
+  carrier_code?: hermes_de,
+  contract_id?: number,
+  quantity?: number,
+  total_weight?: {
+    value: string,
+    unit: kg | g | lbs | oz
+  },
+  address?: {
+    name: string,
+    company_name?: string,
+    address_line_1: string,
+    house_number?: string,
+    address_line_2?: string,
+    postal_code: string,
+    city: string,
+    state_province_code?: string,
+    country_code: string,
+    email?: string,
+    phone_number?: string
+  }
+} | {
+  time_slots?: {
+    start_at?: string,
+    end_at?: string
+  }[],
+  items?: {
+    quantity: number,
+    container_type: parcel,
+    total_weight: {
+      value: string,
+      unit: kg | g | lbs | oz
+    }
+  }[],
+  reference?: string,
+  special_instructions?: string,
+  carrier_code?: poste_it_delivery,
+  contract_id?: number,
+  quantity?: number,
+  total_weight?: {
+    value: string,
+    unit: kg | g | lbs | oz
+  },
+  address?: {
+    name: string,
+    company_name?: string,
+    address_line_1: string,
+    house_number?: string,
+    address_line_2?: string,
+    postal_code: string,
+    city: string,
+    state_province_code: string,
+    country_code: string,
+    email?: string,
+    phone_number?: string
+  }
+} | {
+  time_slots: {
+    start_at?: string,
+    end_at?: string
+  }[],
+  items?: {
+    quantity: number,
+    container_type: parcel | pallet,
+    total_weight: {
+      value: string,
+      unit: kg | g | lbs | oz
+    },
+    destination_country_code: string,
+    shipping_option: standard | express | express_saver
+  }[],
+  reference?: string,
+  special_instructions?: string,
+  carrier_code: ups,
+  contract_id?: number,
+  quantity?: number,
+  total_weight: {
+    value: string,
+    unit: kg | g | lbs | oz
+  },
+  address: {
+    name: string,
+    company_name?: string,
+    address_line_1: string,
+    house_number?: string,
+    address_line_2?: string,
+    postal_code: string,
+    city: string,
+    state_province_code?: string,
+    country_code: string,
+    email?: string,
+    phone_number?: string,
+    floor?: string,
+    room?: string,
+    is_alternate_address?: boolean,
+    is_residential?: boolean
+  },
+  is_overweight?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `JsonValue` | Yes | — |
+
+
+
+---
