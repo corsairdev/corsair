@@ -119,7 +119,7 @@ function fields(value: object, repeat = false, form = false) {
 export const connection = z.object({ key: z.string().regex(/^[!-~]+$/) });
 
 export async function send(resolved: string, request: Request) {
-	const credentials = connection.parse(JSON.parse(resolved));
+	const credentials = connection.parse({ key: resolved });
 	const { method, path, query, encoding } = request;
 	const url = new URL('https://api.gitbook.com' + path);
 	if (query) url.search = fields(query, request.repeat).toString();

@@ -122,7 +122,7 @@ for (const storage of [true, false]) {
 				'endpoint',
 			);
 			if (tenantId === 'default' && hasExplicitAccount === false)
-				await expect(result).resolves.toBe(JSON.stringify(values));
+				await expect(result).resolves.toBe(values.key);
 			else await expect(result).rejects.toBeInstanceOf(AuthMissingError);
 		},
 	);
@@ -140,7 +140,7 @@ it.each([true, false])(
 				} as unknown as Parameters<typeof build>[0],
 				'endpoint',
 			),
-		).resolves.toBe(JSON.stringify({ ...values, key: 'stored' }));
+		).resolves.toBe('stored');
 	},
 );
 it.each(['7234', '!@!!'])(

@@ -401,11 +401,11 @@ pnpm add @corsair-dev/gitbook
 
 ## Auth
 
-Authentication depends on how you configure the plugin factory. See the full reference for supported methods.
+Auth: API key, OAuth 2.0 (default API key). Set `authType` on the plugin factory to pick one.
 
 ## Webhooks
 
-No webhooks.
+Handles 3 webhook events. See the reference for payloads and `webhookHooks`.
 
 ## Reference
 
