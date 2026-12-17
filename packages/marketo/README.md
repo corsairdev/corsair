@@ -289,7 +289,7 @@ pnpm add @corsair-dev/marketo
 | `programMembers.getProgramMemberFields` | `marketo.api.programMembers.getProgramMemberFields` | `read` | Get Program Member Fields |
 | `programMembers.getProgramMembers` | `marketo.api.programMembers.getProgramMembers` | `read` | Get Program Members |
 | `programMembers.syncProgramMemberData` | `marketo.api.programMembers.syncProgramMemberData` | `write` | Sync Program Member Data |
-| `programMembers.syncProgramMemberStatus` | `marketo.api.programMembers.syncProgramMemberStatus` | `write` | Sync Program Member Status |
+| `programMembers.syncProgramMemberStatus` | `marketo.api.programMembers.syncProgramMemberStatus` | `destructive` | Sync Program Member Status |
 | `programMembers.updateProgramMemberField` | `marketo.api.programMembers.updateProgramMemberField` | `write` | Update Program Member Field |
 | `programs.approveProgram` | `marketo.api.programs.approveProgram` | `destructive` | Approve Program |
 | `programs.cloneProgram` | `marketo.api.programs.cloneProgram` | `write` | Clone Program |
@@ -300,7 +300,7 @@ pnpm add @corsair-dev/marketo
 | `programs.getPrograms` | `marketo.api.programs.getPrograms` | `read` | Get Programs |
 | `programs.getProgramsByTag` | `marketo.api.programs.getProgramsByTag` | `read` | Get Programs by Tag |
 | `programs.getSmartListByProgramId` | `marketo.api.programs.getSmartListByProgramId` | `read` | Get Smart List by Program Id |
-| `programs.unapproveProgram` | `marketo.api.programs.unapproveProgram` | `write` | Unapprove Program |
+| `programs.unapproveProgram` | `marketo.api.programs.unapproveProgram` | `destructive` | Unapprove Program |
 | `programs.updateProgramMetadata` | `marketo.api.programs.updateProgramMetadata` | `write` | Update Program Metadata |
 | `salesPersons.deleteSalesPersons` | `marketo.api.salesPersons.deleteSalesPersons` | `destructive` | Delete SalesPersons |
 | `salesPersons.describeSalesPersons` | `marketo.api.salesPersons.describeSalesPersons` | `read` | Describe SalesPersons |

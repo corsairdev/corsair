@@ -105,9 +105,7 @@ export const operations = {
 		'write',
 		z.strictObject({
 			body: z.looseObject({
-				columnHeaderNames: z
-					.looseObject({ name: z.string(), value: z.string() })
-					.optional(),
+				columnHeaderNames: z.record(z.string(), z.string()).optional(),
 				fields: z.array(z.string()).min(1),
 				filter: z.looseObject({
 					activityTypeIds: z.array(z.int()).min(1).optional(),
@@ -588,9 +586,7 @@ export const operations = {
 		'write',
 		z.strictObject({
 			body: z.looseObject({
-				columnHeaderNames: z
-					.looseObject({ name: z.string(), value: z.string() })
-					.optional(),
+				columnHeaderNames: z.record(z.string(), z.string()).optional(),
 				fields: z.array(z.string()).min(1),
 				filter: z.looseObject({
 					createdAt: z
@@ -818,9 +814,7 @@ export const operations = {
 				.min(1)
 				.regex(/^(?!\.{1,2}$)[^/\\?#%]+$/),
 			body: z.looseObject({
-				columnHeaderNames: z
-					.looseObject({ name: z.string(), value: z.string() })
-					.optional(),
+				columnHeaderNames: z.record(z.string(), z.string()).optional(),
 				fields: z.array(z.string()).min(1),
 				filter: z.looseObject({
 					updatedAt: z
@@ -1050,9 +1044,7 @@ export const operations = {
 		'write',
 		z.strictObject({
 			body: z.looseObject({
-				columnHeaderNames: z
-					.looseObject({ name: z.string(), value: z.string() })
-					.optional(),
+				columnHeaderNames: z.record(z.string(), z.string()).optional(),
 				fields: z.array(z.string()).min(1),
 				filter: z.looseObject({
 					programId: z.int().optional(),
