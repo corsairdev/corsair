@@ -1,3 +1,6 @@
+import { randomBytes } from 'node:crypto';
+import { createIntegrationAndAccount, createTestDatabase } from 'corsair/tests';
+
 const second = 'account';
 
 import { AuthMissingError, createCorsair } from 'corsair/core';
@@ -204,16 +207,42 @@ it('strips secret fields from roles and the envelope', async () => {
 it.each([
 	{ get_api_key: async () => 'stored' },
 	{ get_project_id: async () => second },
-])('rejects partial stored accounts', async (keys) => {
+])('isolates partial selected accounts', async (keys) => {
 	const build = plugin.keyBuilder!;
 	await expect(
 		build(
 			{
 				keys,
 				tenantId: 'default',
-				hasExplicitAccount: false,
+				hasExplicitAccount: true,
 			} as unknown as Parameters<typeof build>[0],
 			'endpoint',
 		),
 	).rejects.toBeInstanceOf(AuthMissingError);
+});
+
+it('keeps a stored key and resolves only missing default account fields from options', async () => {
+	const { db, cleanup } = createTestDatabase();
+	try {
+		await createIntegrationAndAccount(db, 'descope');
+		const app = createCorsair({
+			plugins: [descope({ key: 'unused', project_id: second })],
+			database: db,
+			kek: randomBytes(32).toString('base64'),
+		});
+		await app.descope.keys.issue_new_dek();
+		await app.descope.keys.set_api_key('stored');
+		const fetcher = jest
+			.spyOn(globalThis, 'fetch')
+			.mockResolvedValueOnce(reply(cases[0]!.response));
+		await app.descope.api.role.loadAllRoles({});
+		expect(fetcher).toHaveBeenCalledWith(
+			'https://api.descope.com/v1/mgmt/role/all',
+			expect.objectContaining({
+				headers: { Authorization: 'Bearer ' + second + ':stored' },
+			}),
+		);
+	} finally {
+		cleanup();
+	}
 });

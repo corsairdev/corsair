@@ -17,6 +17,13 @@ import {
 } from './endpoints';
 import { errorHandlers } from './error-handlers';
 import { DescopeSchema } from './schema';
+import {
+	authenticatedHooks,
+	match,
+	webhookContract,
+	webhookSchemas,
+	webhooks,
+} from './webhooks';
 
 export const descopeAuthConfig = {
 	api_key: { account: ['project_id'] as const },
@@ -27,6 +34,7 @@ export type DescopePluginOptions = {
 	/** API key for the default tenant. */
 	key?: string;
 	project_id?: string;
+	webhookHooks?: DescopePlugin<DescopePluginOptions>['webhookHooks'];
 	hooks?: DescopePlugin<DescopePluginOptions>['hooks'];
 	errorHandlers?: CorsairErrorHandler;
 	permissions?: PluginPermissionsConfig<typeof descopeEndpoints>;
@@ -44,7 +52,7 @@ export type DescopePlugin<T extends DescopePluginOptions> = CorsairPlugin<
 	'descope',
 	typeof DescopeSchema,
 	typeof descopeEndpoints,
-	{},
+	typeof webhooks,
 	T,
 	'api_key',
 	typeof descopeAuthConfig
@@ -65,12 +73,15 @@ export function descope<const T extends DescopePluginOptions>(
 		options,
 		hooks: options.hooks,
 		endpoints: descopeEndpoints,
-		webhooks: {},
+		webhooks,
+		webhookSchemas,
+		webhookContract,
+		webhookHooks: authenticatedHooks(options.webhookHooks),
 		endpointMeta: descopeEndpointMeta satisfies RequiredPluginEndpointMeta<
 			typeof descopeEndpoints
 		>,
 		endpointSchemas: descopeEndpointSchemas,
-		pluginWebhookMatcher: () => false,
+		pluginWebhookMatcher: match,
 		errorHandlers: {
 			...caller,
 			...Object.fromEntries(
@@ -84,19 +95,25 @@ export function descope<const T extends DescopePluginOptions>(
 			ctx: KeyBuilderContext<DescopePluginOptions, typeof descopeAuthConfig>,
 			source,
 		) => {
+			if (source === 'webhook') {
+				const secret = await storedValue(() =>
+					ctx.keys?.get_webhook_signature?.(),
+				);
+				if (!secret?.trim())
+					throw new AuthMissingError('descope', 'webhook_signature');
+				return secret;
+			}
 			if (source !== 'endpoint') return '';
 			const [saved, field] = await Promise.all([
 				storedValue(() => ctx.keys?.get_api_key?.()),
 				storedValue(() => ctx.keys?.get_project_id?.()),
 			]);
 			const fallback =
-				!saved &&
-				!field &&
 				ctx.tenantId === 'default' &&
 				'hasExplicitAccount' in ctx &&
 				ctx.hasExplicitAccount === false;
-			const value = fallback ? options.project_id : field;
-			const key = fallback ? options.key : saved;
+			const value = field ?? (fallback ? options.project_id : undefined);
+			const key = saved ?? (fallback ? options.key : undefined);
 			if (!key || !/^[!-~]+$/.test(key))
 				throw new AuthMissingError('descope', 'api_key');
 			if (!value || !/^[!-~]+$/.test(value))
