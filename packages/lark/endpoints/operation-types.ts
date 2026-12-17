@@ -26348,7 +26348,7 @@ export type LarkOperationOutputs = {
 				/** Internationalized description of app scopes */
 				description?: string | null;
 				/** Scope level description - `1`: General scope - `2`: Advanced scope - `3`: Highly sensitive scope - `0`: Unknown level */
-				level?: string | null;
+				level?: (string | number) | null;
 			}> | null;
 			/** Admin homepage address */
 			back_home_url?: string | null;
@@ -26419,7 +26419,7 @@ export type LarkOperationOutputs = {
 				/** Internationalized description of app scopes */
 				description?: string | null;
 				/** Scope level description - `1`: General scope - `2`: Advanced scope - `3`: Highly sensitive scope - `0`: Unknown level */
-				level?: string | null;
+				level?: (string | number) | null;
 			}> | null;
 			/** Admin homepage address */
 			back_home_url?: string | null;
