@@ -34,7 +34,22 @@ async function read(response: Response): Promise<unknown> {
 	const text = Buffer.concat(chunks).toString('utf8');
 	if (!response.ok) return text;
 	try {
-		return JSON.parse(text);
+		// The reviver receives the original token before conversion to a JS number.
+		return JSON.parse(
+			text,
+			(_key, value: unknown, context?: { source?: string }) => {
+				if (
+					typeof value === 'number' &&
+					Number.isInteger(value) &&
+					!Number.isSafeInteger(value)
+				) {
+					if (!context?.source)
+						throw new Error('Cannot decode an unsafe integer');
+					return context.source;
+				}
+				return value;
+			},
+		);
 	} catch {
 		return undefined;
 	}

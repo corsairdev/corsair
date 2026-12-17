@@ -3,6 +3,9 @@ import { z } from 'zod';
 import { send } from '../client';
 import type { MailjetContext } from '../index';
 
+// Mailjet uses 64-bit identifiers. Callers must pass large IDs as decimal strings.
+const exactId = z.union([z.int().positive(), z.string().regex(/^\d+$/)]);
+
 function operation<
 	I extends z.ZodType<Record<string, unknown>>,
 	O extends z.ZodType,
@@ -147,7 +150,7 @@ const outputMailjetOutputSendAPIv31Send = z.object({
 				.object({
 					Email: z.string().optional(),
 					MessageUUID: z.string().optional(),
-					MessageID: z.number().refine(Number.isInteger).optional(),
+					MessageID: exactId.optional(),
 					MessageHref: z.string().optional(),
 				})
 				.refine(
@@ -162,7 +165,7 @@ const outputMailjetOutputSendAPIv31Send = z.object({
 				.object({
 					Email: z.string().optional(),
 					MessageUUID: z.string().optional(),
-					MessageID: z.number().refine(Number.isInteger).optional(),
+					MessageID: exactId.optional(),
 					MessageHref: z.string().optional(),
 				})
 				.refine(
@@ -177,7 +180,7 @@ const outputMailjetOutputSendAPIv31Send = z.object({
 				.object({
 					Email: z.string().optional(),
 					MessageUUID: z.string().optional(),
-					MessageID: z.number().refine(Number.isInteger).optional(),
+					MessageID: exactId.optional(),
 					MessageHref: z.string().optional(),
 				})
 				.refine(
@@ -225,7 +228,7 @@ const inputMailjetNewMessageSendAPIv3Send = z.strictObject({
 const outputMailjetOutputSendAPIv3Send = z
 	.object({
 		Email: z.string().optional(),
-		MessageID: z.number().refine(Number.isInteger).optional(),
+		MessageID: exactId.optional(),
 		MessageUUID: z.string().optional(),
 	})
 	.refine((value) => Object.keys(value).length > 0, 'Missing result fields');
@@ -240,7 +243,7 @@ const outputMailjetOutputMessage = z
 		Delay: z.number().optional(),
 		DestinationID: z.number().refine(Number.isInteger).optional(),
 		FilterTime: z.number().refine(Number.isInteger).optional(),
-		ID: z.number().refine(Number.isInteger).optional(),
+		ID: exactId.optional(),
 		IsClickTracked: z.boolean().optional(),
 		IsHTMLPartIncluded: z.boolean().optional(),
 		IsOpenTracked: z.boolean().optional(),
@@ -273,7 +276,7 @@ const outputMailjetOutputMessageinformation = z
 		ClickTrackedCount: z.number().refine(Number.isInteger).optional(),
 		ContactID: z.number().refine(Number.isInteger).optional(),
 		CreatedAt: z.string().optional(),
-		ID: z.number().refine(Number.isInteger).optional(),
+		ID: exactId.optional(),
 		MessageSize: z.number().refine(Number.isInteger).optional(),
 		OpenTrackedCount: z.number().refine(Number.isInteger).optional(),
 		QueuedCount: z.number().refine(Number.isInteger).optional(),
@@ -288,8 +291,8 @@ const outputMailjetOutputOpeninformation = z
 		ArrivedAt: z.string().optional(),
 		CampaignID: z.number().refine(Number.isInteger).optional(),
 		ContactID: z.number().refine(Number.isInteger).optional(),
-		ID: z.number().refine(Number.isInteger).optional(),
-		MessageID: z.number().refine(Number.isInteger).optional(),
+		ID: exactId.optional(),
+		MessageID: exactId.optional(),
 		OpenedAt: z.string().optional(),
 		UserAgentFull: z.string().optional(),
 		UserAgentID: z.number().refine(Number.isInteger).optional(),
@@ -300,8 +303,8 @@ const outputMailjetOutputClickstatistics = z
 		ClickedAt: z.string().optional(),
 		ClickedDelay: z.number().refine(Number.isInteger).optional(),
 		ContactID: z.number().refine(Number.isInteger).optional(),
-		ID: z.number().refine(Number.isInteger).optional(),
-		MessageID: z.number().refine(Number.isInteger).optional(),
+		ID: exactId.optional(),
+		MessageID: exactId.optional(),
 		Url: z.string().optional(),
 		UserAgentID: z.number().refine(Number.isInteger).optional(),
 	})
@@ -311,7 +314,7 @@ const outputMailjetOutputBouncestatistics = z
 		BouncedAt: z.string().optional(),
 		CampaignID: z.number().refine(Number.isInteger).optional(),
 		ContactID: z.number().refine(Number.isInteger).optional(),
-		ID: z.number().refine(Number.isInteger).optional(),
+		ID: exactId.optional(),
 		IsBlocked: z.boolean().optional(),
 		IsStatePermanent: z.boolean().optional(),
 		StateID: z.number().refine(Number.isInteger).optional(),
@@ -719,7 +722,7 @@ const inputMailjetNewCsvimport = z.strictObject({
 	ImportOptions: z.string().optional(),
 	Method: z.string().optional(),
 	ContactsListID: z.int().optional(),
-	DataID: z.int(),
+	DataID: exactId,
 });
 const outputMailjetOutputCsvimport = z
 	.object({
@@ -730,7 +733,7 @@ const outputMailjetOutputCsvimport = z
 		ContactsListID: z.number().refine(Number.isInteger).optional(),
 		Count: z.number().refine(Number.isInteger).optional(),
 		Current: z.number().refine(Number.isInteger).optional(),
-		DataID: z.number().refine(Number.isInteger).optional(),
+		DataID: exactId.optional(),
 		Errcount: z.number().refine(Number.isInteger).optional(),
 		ID: z.number().refine(Number.isInteger).optional(),
 		JobEnd: z.string().optional(),
@@ -744,7 +747,7 @@ const inputMailjetUpdateCsvimport = z.strictObject({
 	ImportOptions: z.string().optional(),
 	Method: z.string().optional(),
 	ContactsListID: z.int().optional(),
-	DataID: z.int().optional(),
+	DataID: exactId.optional(),
 	Status: z.string().optional(),
 });
 const inputMailjetNewContactslistVerify = z.strictObject({
@@ -1014,7 +1017,7 @@ const outputMailjetOutputCampaign = z
 		ClickTracked: z.number().refine(Number.isInteger).optional(),
 		CreatedAt: z.string().optional(),
 		CustomValue: z.string().optional(),
-		FirstMessageID: z.number().refine(Number.isInteger).optional(),
+		FirstMessageID: exactId.optional(),
 		FromEmail: z.string().optional(),
 		FromID: z.number().refine(Number.isInteger).optional(),
 		FromName: z.string().optional(),
@@ -1364,14 +1367,7 @@ const operations = {
 		'GET',
 		'/v3/REST/bouncestatistics/{message_ID}',
 		z.strictObject({
-			message_ID: z
-				.int()
-				.refine(
-					(v) =>
-						String(v).trim().length > 0 &&
-						!['.', '..'].includes(String(v).trim()),
-					'Use a resource ID',
-				),
+			message_ID: exactId,
 		}),
 		z.object({
 			Count: z.number().refine(Number.isInteger).optional(),
@@ -1547,7 +1543,7 @@ const operations = {
 			FromType: z.int().optional(),
 			IsDeleted: z.boolean().optional(),
 			IsNewsletterTool: z.boolean().optional(),
-			MessageID: z.int().optional(),
+			MessageID: exactId.optional(),
 			MessageStatus: z.int().optional(),
 			Period: z.string().optional(),
 			ToTS: z.string().optional(),
@@ -3281,14 +3277,7 @@ const operations = {
 		'GET',
 		'/v3/REST/messagehistory/{message_ID}',
 		z.strictObject({
-			message_ID: z
-				.int()
-				.refine(
-					(v) =>
-						String(v).trim().length > 0 &&
-						!['.', '..'].includes(String(v).trim()),
-					'Use a resource ID',
-				),
+			message_ID: exactId,
 		}),
 		z.object({
 			Count: z.number().refine(Number.isInteger).optional(),
@@ -3303,14 +3292,7 @@ const operations = {
 		'GET',
 		'/v3/REST/messageinformation/{message_ID}',
 		z.strictObject({
-			message_ID: z
-				.int()
-				.refine(
-					(v) =>
-						String(v).trim().length > 0 &&
-						!['.', '..'].includes(String(v).trim()),
-					'Use a resource ID',
-				),
+			message_ID: exactId,
 		}),
 		z.object({
 			Count: z.number().refine(Number.isInteger).optional(),
@@ -3356,14 +3338,7 @@ const operations = {
 		'GET',
 		'/v3/REST/message/{message_ID}',
 		z.strictObject({
-			message_ID: z
-				.int()
-				.refine(
-					(v) =>
-						String(v).trim().length > 0 &&
-						!['.', '..'].includes(String(v).trim()),
-					'Use a resource ID',
-				),
+			message_ID: exactId,
 		}),
 		z.object({
 			Count: z.number().refine(Number.isInteger).optional(),
@@ -3512,14 +3487,7 @@ const operations = {
 		'GET',
 		'/v3/REST/openinformation/{message_ID}',
 		z.strictObject({
-			message_ID: z
-				.int()
-				.refine(
-					(v) =>
-						String(v).trim().length > 0 &&
-						!['.', '..'].includes(String(v).trim()),
-					'Use a resource ID',
-				),
+			message_ID: exactId,
 		}),
 		z.object({
 			Count: z.number().refine(Number.isInteger).optional(),

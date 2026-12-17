@@ -13,7 +13,7 @@ const readonly = createCorsair({
 }).mailjet.api;
 it('bouncestatistics.get sends GET with read permissions', async () => {
 	const args: Parameters<typeof api.bouncestatistics.get>[0] = {
-		message_ID: 1,
+		message_ID: '576460762915860600',
 	};
 	const expected = { Data: [] } as const;
 	const wire = jest
@@ -25,7 +25,7 @@ it('bouncestatistics.get sends GET with read permissions', async () => {
 	const [target, init] = wire.mock.calls[0]!;
 	const url = new URL(String(target));
 	expect(url.origin + url.pathname).toBe(
-		'https://api.mailjet.com/v3/REST/bouncestatistics/1',
+		'https://api.mailjet.com/v3/REST/bouncestatistics/576460762915860600',
 	);
 	expect(init?.method).toBe('GET');
 	expect(init?.redirect).toBe('manual');
@@ -889,7 +889,7 @@ it('contactstatistics.list sends GET with read permissions', async () => {
 });
 it('csvimport.create sends POST with destructive permissions', async () => {
 	const args: Parameters<typeof api.csvimport.create>[0] = {
-		body: { DataID: 1 },
+		body: { DataID: '57646076291586060' },
 	};
 	const expected = { Data: [] } as const;
 	const wire = jest
@@ -946,7 +946,7 @@ it('csvimport.get sends GET with read permissions', async () => {
 it('csvimport.update sends PUT with destructive permissions', async () => {
 	const args: Parameters<typeof api.csvimport.update>[0] = {
 		importjob_ID: 1,
-		body: { Status: 'status_1' },
+		body: { DataID: '57646076291586060', Status: 'status_1' },
 	};
 	const expected = { Data: [] } as const;
 	const wire = jest
@@ -2605,7 +2605,9 @@ it('lists.verify sends POST with destructive permissions', async () => {
 	expect(JSON.parse(String(init?.body))).toEqual(args.body);
 });
 it('messagehistory.get sends GET with read permissions', async () => {
-	const args: Parameters<typeof api.messagehistory.get>[0] = { message_ID: 1 };
+	const args: Parameters<typeof api.messagehistory.get>[0] = {
+		message_ID: '576460762915860600',
+	};
 	const expected = { Data: [] } as const;
 	const wire = jest
 		.spyOn(globalThis, 'fetch')
@@ -2616,7 +2618,7 @@ it('messagehistory.get sends GET with read permissions', async () => {
 	const [target, init] = wire.mock.calls[0]!;
 	const url = new URL(String(target));
 	expect(url.origin + url.pathname).toBe(
-		'https://api.mailjet.com/v3/REST/messagehistory/1',
+		'https://api.mailjet.com/v3/REST/messagehistory/576460762915860600',
 	);
 	expect(init?.method).toBe('GET');
 	expect(init?.redirect).toBe('manual');
@@ -2632,7 +2634,7 @@ it('messagehistory.get sends GET with read permissions', async () => {
 });
 it('messageinformation.get sends GET with read permissions', async () => {
 	const args: Parameters<typeof api.messageinformation.get>[0] = {
-		message_ID: 1,
+		message_ID: '576460762915860600',
 	};
 	const expected = { Data: [] } as const;
 	const wire = jest
@@ -2644,7 +2646,7 @@ it('messageinformation.get sends GET with read permissions', async () => {
 	const [target, init] = wire.mock.calls[0]!;
 	const url = new URL(String(target));
 	expect(url.origin + url.pathname).toBe(
-		'https://api.mailjet.com/v3/REST/messageinformation/1',
+		'https://api.mailjet.com/v3/REST/messageinformation/576460762915860600',
 	);
 	expect(init?.method).toBe('GET');
 	expect(init?.redirect).toBe('manual');
@@ -2688,7 +2690,9 @@ it('messageinformation.list sends GET with read permissions', async () => {
 	expect(init?.body).toBeUndefined();
 });
 it('messages.get sends GET with read permissions', async () => {
-	const args: Parameters<typeof api.messages.get>[0] = { message_ID: 1 };
+	const args: Parameters<typeof api.messages.get>[0] = {
+		message_ID: '576460762915860600',
+	};
 	const expected = { Data: [] } as const;
 	const wire = jest
 		.spyOn(globalThis, 'fetch')
@@ -2699,7 +2703,7 @@ it('messages.get sends GET with read permissions', async () => {
 	const [target, init] = wire.mock.calls[0]!;
 	const url = new URL(String(target));
 	expect(url.origin + url.pathname).toBe(
-		'https://api.mailjet.com/v3/REST/message/1',
+		'https://api.mailjet.com/v3/REST/message/576460762915860600',
 	);
 	expect(init?.method).toBe('GET');
 	expect(init?.redirect).toBe('manual');
@@ -2916,7 +2920,9 @@ it('myprofile.update sends PUT with write permissions', async () => {
 	expect(JSON.parse(String(init?.body))).toEqual(args.body);
 });
 it('openinformation.get sends GET with read permissions', async () => {
-	const args: Parameters<typeof api.openinformation.get>[0] = { message_ID: 1 };
+	const args: Parameters<typeof api.openinformation.get>[0] = {
+		message_ID: '576460762915860600',
+	};
 	const expected = { Data: [] } as const;
 	const wire = jest
 		.spyOn(globalThis, 'fetch')
@@ -2927,7 +2933,7 @@ it('openinformation.get sends GET with read permissions', async () => {
 	const [target, init] = wire.mock.calls[0]!;
 	const url = new URL(String(target));
 	expect(url.origin + url.pathname).toBe(
-		'https://api.mailjet.com/v3/REST/openinformation/1',
+		'https://api.mailjet.com/v3/REST/openinformation/576460762915860600',
 	);
 	expect(init?.method).toBe('GET');
 	expect(init?.redirect).toBe('manual');
@@ -3855,4 +3861,38 @@ it('useragentstatistics.list sends GET with read permissions', async () => {
 		'Basic Zml4dHVyZTpzZWNvbmQ=',
 	);
 	expect(init?.body).toBeUndefined();
+});
+
+it('round trips a numeric Mailjet message ID without rounding', async () => {
+	const wire = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(
+			new Response(
+				'{"Messages":[{"Status":"success","To":[{"MessageID":576460762915860600}]}]}',
+			),
+		)
+		.mockResolvedValueOnce(
+			new Response('{"Data":[{"ID":576460762915860600}]}'),
+		);
+	const sent = await api.email.send({
+		body: {
+			SandboxMode: true,
+			Messages: [
+				{
+					From: { Email: 'sender@example.com' },
+					To: [{ Email: 'reader@example.com' }],
+					Subject: 'Hello',
+					TextPart: 'Welcome',
+				},
+			],
+		},
+	});
+	const id = sent.Messages[0]!.To![0]!.MessageID!;
+	expect(id).toBe('576460762915860600');
+	expect(await api.messages.get({ message_ID: id })).toEqual({
+		Data: [{ ID: id }],
+	});
+	expect(String(wire.mock.calls[1]![0])).toMatch(
+		/message\/576460762915860600$/,
+	);
 });
