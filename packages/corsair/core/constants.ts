@@ -1179,6 +1179,7 @@ export const BaseProviders = [
 	'recruitcrm',
 	'recruitee',
 	'recruiterflow',
+	'recurly',
 	'redcircle',
 	'reddit',
 	'redditads',
@@ -2777,6 +2778,7 @@ export const ProviderDisplayNames = {
 	recruitcrm: 'Recruit CRM',
 	recruitee: 'Recruitee',
 	recruiterflow: 'Recruiterflow',
+	recurly: 'Recurly',
 	redcircle: 'RedCircle API',
 	reddit: 'Reddit',
 	redditads: 'Reddit Ads',
@@ -4382,6 +4384,7 @@ export type AllProviders =
 	| 'recruitcrm'
 	| 'recruitee'
 	| 'recruiterflow'
+	| 'recurly'
 	| 'redcircle'
 	| 'reddit'
 	| 'redditads'
