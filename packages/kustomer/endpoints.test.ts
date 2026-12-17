@@ -197,10 +197,36 @@ it('fails closed on partial storage', async () => {
 		build(
 			{
 				tenantId: 'default',
-				hasExplicitAccount: false,
+				hasExplicitAccount: true,
 				keys: { get_api_key: async () => 'stored' },
 			} as unknown as Parameters<typeof build>[0],
 			'endpoint',
 		),
 	).rejects.toBeInstanceOf(AuthMissingError);
+});
+
+it('uses saved credentials and fills missing default fields from options on the wire', async () => {
+	const build = plugin.keyBuilder!;
+	const resolved = await build(
+		{
+			tenantId: 'default',
+			hasExplicitAccount: false,
+			keys: {
+				get_api_key: async () => 'saved',
+				get_organization: async () => null,
+			},
+		} as unknown as Parameters<typeof build>[0],
+		'endpoint',
+	);
+	expect(JSON.parse(resolved)).toEqual({ ...values, key: 'saved' });
+	const spy = jest.spyOn(globalThis, 'fetch');
+
+	spy.mockResolvedValueOnce(reply(cases[0]!.response, cases[0]));
+	const send = plugin.endpoints!.customers.getCustomers;
+	await send({ key: resolved } as Parameters<typeof send>[0], {
+		query: { page: 1, pageSize: 1 },
+	});
+	expect(spy.mock.calls.at(-1)?.[0]).toBe(
+		'https://acme.api.kustomerapp.com/v1/customers?page=1&pageSize=1',
+	);
 });

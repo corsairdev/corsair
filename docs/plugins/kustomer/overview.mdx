@@ -6,7 +6,7 @@ description: "Manage Kustomer conversations, customers, messages, knowledge arti
 
 Use **Kustomer** through Corsair: one client, typed API calls, and incoming webhooks.
 
-Store api_key and the organization subdomain as organization. Pass filters in query and page through collections with page and pageSize. Self-hosted webhook receivers need a stored hook_secret and organization_id. Link the organization ID, preserve the raw body, and deduplicate by event ID. The plugin verifies X-Kustomer-Webhook-Signature as a hex HMAC-SHA256 of the original bytes and returns identifiers only. Factory options apply only to the default tenant when the SDK confirms that no account was selected. Store a complete set on each account.
+For authorization code OAuth with PKCE set authType to oauth_2 and provide organization at plugin setup. Register the app for that organization, store the same subdomain on the OAuth account and use a confidential client for refresh tokens. Store api_key and the organization subdomain as organization. Pass filters in query and page through collections with page and pageSize. Self-hosted webhook receivers need a stored hook_secret and organization_id. Link the organization ID, preserve the raw body, and deduplicate by event ID. The plugin verifies X-Kustomer-Webhook-Signature as a hex HMAC-SHA256 of the original bytes and returns identifiers only. Factory options apply only to the default tenant when the SDK confirms that no account was selected. Store a complete set on each account.
 
 **What you get:**
 
@@ -47,7 +47,9 @@ import { kustomer } from '@corsair-dev/kustomer';
 
 export const corsair = createCorsair({
 	plugins: [
-		kustomer(),
+		kustomer({
+			authType: 'api_key',
+		}),
 	],
 	database: new Database('corsair.db'),
 	kek: process.env.CORSAIR_KEK!,
@@ -64,7 +66,34 @@ With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick
 </Step>
 
 <Step title="Choose authentication">
-Auth methods depend on how you configure `kustomer({ ... })` — check the plugin source `*PluginOptions` type.
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Store the Kustomer API key before the first call: `pnpm corsair setup --plugin=kustomer --tenant=acme api_key=<your-key>` (leave out `--tenant` without `multiTenancy`), or pass it as `key` in the plugin options. With Hub, each tenant enters their own key on the connect page. See [API key auth](/concepts/api-key).
+
+```ts
+kustomer({
+	authType: 'api_key',
+})
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+<Tab title="OAuth 2.0">
+
+Open [hub.corsair.dev](https://hub.corsair.dev/dashboard), navigate to your project, and enter the **client ID** and **client secret** from your Kustomer OAuth app.
+
+```ts
+kustomer({
+	authType: 'oauth_2',
+})
+```
+
+More: [OAuth 2.0](/concepts/oauth)
+
+</Tab>
+</Tabs>
 
 </Step>
 

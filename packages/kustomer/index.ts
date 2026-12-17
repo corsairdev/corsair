@@ -4,11 +4,12 @@ import type {
 	CorsairPlugin,
 	CorsairPluginContext,
 	KeyBuilderContext,
+	PickAuth,
 	PluginAuthConfig,
 	PluginPermissionsConfig,
 	RequiredPluginEndpointMeta,
 } from 'corsair/core';
-import { AuthMissingError } from 'corsair/core';
+import { AuthMissingError, getOAuthAccessToken } from 'corsair/core';
 import { connection, storedValue } from './client';
 import {
 	kustomerEndpointMeta,
@@ -20,13 +21,16 @@ import { KustomerSchema } from './schema';
 import { matches, schemas, tenant, webhooks } from './webhooks';
 
 export const kustomerAuthConfig = {
+	oauth_2: {
+		account: ['organization', 'hook_secret', 'organization_id'] as const,
+	},
 	api_key: {
 		account: ['organization', 'organization_id', 'hook_secret'] as const,
 	},
 } as const satisfies PluginAuthConfig;
 
 export type KustomerPluginOptions = {
-	authType?: 'api_key';
+	authType?: PickAuth<'api_key' | 'oauth_2'>;
 	key?: string;
 	organization?: string;
 	webhookHooks?: KustomerPlugin<KustomerPluginOptions>['webhookHooks'];
@@ -58,12 +62,38 @@ export { kustomerEndpointSchemas };
 export function kustomer<const T extends KustomerPluginOptions>(
 	incoming: KustomerPluginOptions & T = {} as KustomerPluginOptions & T,
 ): KustomerPlugin<T> {
-	const options = { ...incoming, authType: 'api_key' as const };
+	const oauthOrganization = connection.shape.organization.safeParse(
+		incoming.organization,
+	).data;
+	if (incoming.authType === 'oauth_2' && !oauthOrganization)
+		throw new AuthMissingError('kustomer', 'oauth_2');
+	const options = {
+		...incoming,
+		authType: incoming.authType ?? ('api_key' as const),
+	};
 	const { DEFAULT, ...specific } = errorHandlers;
 	const { DEFAULT: callerDefault, ...caller } = options.errorHandlers ?? {};
 	return {
 		id: 'kustomer',
 		authConfig: kustomerAuthConfig,
+		oauthConfig: oauthOrganization
+			? {
+					providerName: 'kustomer',
+					authUrl:
+						'https://' + oauthOrganization + '.kustomerapp.com/oauth/authorize',
+					tokenUrl:
+						'https://' + oauthOrganization + '.api.kustomerapp.com/oauth/token',
+					scopes: [
+						'org.permission.customer',
+						'org.permission.conversation',
+						'org.permission.message',
+						'offline_access',
+					],
+					pkce: true,
+					requiresRegisteredRedirect: true,
+					tokenAuthMethod: 'body' as const,
+				}
+			: undefined,
 		schema: KustomerSchema,
 		options,
 		hooks: options.hooks,
@@ -97,22 +127,36 @@ export function kustomer<const T extends KustomerPluginOptions>(
 					throw new AuthMissingError('kustomer', 'api_key');
 				return org + '\n' + secret;
 			}
+			if (options.authType === 'oauth_2' && ctx.authType !== 'oauth_2')
+				throw new AuthMissingError('kustomer', 'oauth_2');
+			if (ctx.authType === 'oauth_2') {
+				if (!ctx.keys) throw new AuthMissingError('kustomer', 'oauth_2');
+				if (
+					!oauthOrganization ||
+					(await ctx.keys.get_organization()) !== oauthOrganization
+				)
+					throw new AuthMissingError('kustomer', 'oauth_2');
+				const key = await getOAuthAccessToken(ctx, {
+					plugin: 'kustomer',
+					tokenUrl:
+						'https://' + oauthOrganization + '.api.kustomerapp.com/oauth/token',
+					tokenAuthMethod: 'body',
+				});
+				return JSON.stringify({ key, organization: oauthOrganization });
+			}
 			const [key, organization] = await Promise.all([
 				storedValue(() => ctx.keys?.get_api_key?.()),
 				storedValue(() => ctx.keys?.get_organization?.()),
 			]);
-			const hasHook =
-				(await storedValue(() => ctx.keys?.get_hook_secret?.())) ||
-				(await storedValue(() => ctx.keys?.get_organization_id?.()));
 			const useDefaults =
-				!hasHook &&
 				ctx.tenantId === 'default' &&
 				'hasExplicitAccount' in ctx &&
-				ctx.hasExplicitAccount === false &&
-				!(key || organization);
-			const parsed = connection.safeParse(
-				useDefaults ? options : { key, organization },
-			);
+				ctx.hasExplicitAccount === false;
+			const parsed = connection.safeParse({
+				key: key ?? (useDefaults ? options.key : undefined),
+				organization:
+					organization ?? (useDefaults ? options.organization : undefined),
+			});
 			if (!parsed.success) throw new AuthMissingError('kustomer', 'api_key');
 			return JSON.stringify(parsed.data);
 		},

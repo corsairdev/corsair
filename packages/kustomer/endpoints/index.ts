@@ -21,7 +21,17 @@ function operation<I extends z.ZodType, O extends z.ZodType>(
 			throw new Error(
 				'Invalid Kustomer input (' + parsed.error.issues[0]?.code + ')',
 			);
-		const result = output.safeParse(await send(ctx.key, wire(parsed.data)));
+		const result = output.safeParse(
+			await send(
+				ctx.key.startsWith('{')
+					? ctx.key
+					: JSON.stringify({
+							key: ctx.key,
+							organization: await ctx.keys.get_organization(),
+						}),
+				wire(parsed.data),
+			),
+		);
 		if (!result.success)
 			throw new Error(
 				'Unexpected Kustomer response. ' +
