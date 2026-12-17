@@ -54,81 +54,67 @@ const inputEmailCheckDomainBody = z.strictObject({
 	envelope_from_domain: z.string().optional(),
 	sender_id: z.string().optional(),
 });
-const outputEmailDkimResult = z
-	.object({
-		dkim_domain: z.string().optional(),
-		dkim_key_status: z.string().optional(),
-		dkim_selector: z.string().optional(),
-		reason: z.string().optional(),
-		verdict: z.enum(['passed', 'failed']).optional(),
-	})
-	.refine((value) => Object.keys(value).length > 0, 'Missing result fields');
-const outputEmailLockdownResult = z
-	.object({
-		reason: z.string().optional(),
-		verdict: z.enum(['passed', 'failed']).optional(),
-	})
-	.refine((value) => Object.keys(value).length > 0, 'Missing result fields');
-const outputEmailSenderDomainResult = z
-	.object({
-		a: z
-			.object({
-				reason: z.string().optional(),
-				verdict: z.enum(['passed', 'failed']).optional(),
-			})
-			.refine((value) => Object.keys(value).length > 0, 'Missing result fields')
-			.optional(),
-		mx: z
-			.object({
-				reason: z.string().optional(),
-				verdict: z.enum(['passed', 'failed']).optional(),
-			})
-			.refine((value) => Object.keys(value).length > 0, 'Missing result fields')
-			.optional(),
-		verdict: z.enum(['passed', 'failed']).optional(),
-	})
-	.refine((value) => Object.keys(value).length > 0, 'Missing result fields');
-const outputEmailSpfResult = z
-	.object({
-		reason: z.string().optional(),
-		spfRecord: z.string().optional(),
-		spfRecordError: z.string().optional(),
-		verdict: z
-			.enum([
-				'passed',
-				'failed',
-				'soft failed',
-				'temporary error',
-				'permanent error',
-				'neutral',
-				'none',
-				'unknown',
-			])
-			.optional(),
-	})
-	.refine((value) => Object.keys(value).length > 0, 'Missing result fields');
-const outputEmailCheckResults = z
-	.object({
-		dkim: z.array(outputEmailDkimResult).optional(),
-		domain_lockdown: outputEmailLockdownResult.optional(),
-		sender_domain: outputEmailSenderDomainResult.optional(),
-		spf: outputEmailSpfResult.optional(),
-	})
-	.refine((value) => Object.keys(value).length > 0, 'Missing result fields');
-const outputEmailCheckDomainResult = z
-	.object({
-		check_results: outputEmailCheckResults.optional(),
-		references: z.array(z.string()).optional(),
-	})
-	.refine((value) => Object.keys(value).length > 0, 'Missing result fields');
-const outputEmailCustomTrackingDomain = z.object({
+const outputEmailDkimResult = z.looseObject({
+	dkim_domain: z.string().optional(),
+	dkim_key_status: z.string().optional(),
+	dkim_selector: z.string().optional(),
+	reason: z.string().optional(),
+	verdict: z.enum(['passed', 'failed']).optional(),
+});
+const outputEmailLockdownResult = z.looseObject({
+	reason: z.string().optional(),
+	verdict: z.enum(['passed', 'failed']).optional(),
+});
+const outputEmailSenderDomainResult = z.looseObject({
+	a: z
+		.looseObject({
+			reason: z.string().optional(),
+			verdict: z.enum(['passed', 'failed']).optional(),
+		})
+		.optional(),
+	mx: z
+		.looseObject({
+			reason: z.string().optional(),
+			verdict: z.enum(['passed', 'failed']).optional(),
+		})
+		.optional(),
+	verdict: z.enum(['passed', 'failed']).optional(),
+});
+const outputEmailSpfResult = z.looseObject({
+	reason: z.string().optional(),
+	spfRecord: z.string().optional(),
+	spfRecordError: z.string().optional(),
+	verdict: z
+		.enum([
+			'passed',
+			'failed',
+			'soft failed',
+			'temporary error',
+			'permanent error',
+			'neutral',
+			'none',
+			'unknown',
+		])
+		.optional(),
+});
+const outputEmailCheckResults = z.looseObject({
+	dkim: z.array(outputEmailDkimResult).optional(),
+	domain_lockdown: outputEmailLockdownResult.optional(),
+	sender_domain: outputEmailSenderDomainResult.optional(),
+	spf: outputEmailSpfResult.optional(),
+});
+const outputEmailCheckDomainResult = z.looseObject({
+	check_results: outputEmailCheckResults.optional(),
+	references: z.array(z.string()).optional(),
+});
+const outputEmailCustomTrackingDomain = z.looseObject({
 	created_at: z.string(),
 	hostname: z.string(),
 	name: z.string(),
 	scope: z.enum(['click', 'open', 'unsubscribe']),
 	status: z.enum(['active', 'disabled']),
 });
-const outputEmailCustomTrackingDomainListResponse = z.object({
+const outputEmailCustomTrackingDomainListResponse = z.looseObject({
 	custom_tracking_domains: z.array(outputEmailCustomTrackingDomain),
 	total: z.number().refine(Number.isInteger),
 });
@@ -142,7 +128,7 @@ const inputEmailPatchCustomTrackingDomainRequest = z.strictObject({
 	status: z.enum(['active', 'disabled']).optional(),
 });
 const outputEmailDKIMDnsRecord = z
-	.object({ name: z.string(), type: z.string(), value: z.string() })
+	.looseObject({ name: z.string(), type: z.string(), value: z.string() })
 	.nullable();
 const outputEmailDKIMKeyInfo = z.object({
 	algorithm: z.string(),
@@ -157,7 +143,7 @@ const outputEmailDKIMKeyInfo = z.object({
 	status: z.enum(['active', 'retired', 'revoked', 'rotated']),
 	status_modified_at: z.string().nullable().optional(),
 });
-const outputEmailDKIMKeyList = z.object({
+const outputEmailDKIMKeyList = z.looseObject({
 	keys: z.array(outputEmailDKIMKeyInfo),
 });
 const inputEmailDKIMKeyPairCreateRequest = z.strictObject({
@@ -174,16 +160,16 @@ const inputEmailNewKey = z.strictObject({
 const inputEmailDKIMKeyRotateRequest = z.strictObject({
 	new_key: inputEmailNewKey,
 });
-const outputEmailDKIMKeyRotateResponse = z.object({
+const outputEmailDKIMKeyRotateResponse = z.looseObject({
 	new_key: outputEmailDKIMKeyInfo,
 	rotated_key: outputEmailDKIMKeyInfo,
 });
-const outputEmailMetricsBucket = z.object({
+const outputEmailMetricsBucket = z.looseObject({
 	count: z.number().refine(Number.isInteger),
 	period_start: z.string(),
 });
-const outputEmailMetricsEngagement = z.object({
-	buckets: z.object({
+const outputEmailMetricsEngagement = z.looseObject({
+	buckets: z.looseObject({
 		click: z.array(outputEmailMetricsBucket),
 		click_tracking_delivered: z.array(outputEmailMetricsBucket),
 		open: z.array(outputEmailMetricsBucket),
@@ -214,9 +200,9 @@ const outputEmailMetricsEngagement = z.object({
 		.refine(Number.isInteger)
 		.optional(),
 });
-const outputEmailMetricsPerformance = z.object({
+const outputEmailMetricsPerformance = z.looseObject({
 	bounced: z.number().refine(Number.isInteger),
-	buckets: z.object({
+	buckets: z.looseObject({
 		bounced: z.array(outputEmailMetricsBucket),
 		complained: z.array(outputEmailMetricsBucket),
 		delivered: z.array(outputEmailMetricsBucket),
@@ -228,8 +214,8 @@ const outputEmailMetricsPerformance = z.object({
 	processed: z.number().refine(Number.isInteger),
 	start_time: z.string().optional(),
 });
-const outputEmailMetricsRecipientBehaviour = z.object({
-	buckets: z.object({
+const outputEmailMetricsRecipientBehaviour = z.looseObject({
+	buckets: z.looseObject({
 		unsubscribe_delivered: z.array(outputEmailMetricsBucket),
 		unsubscribed: z.array(outputEmailMetricsBucket),
 	}),
@@ -238,14 +224,14 @@ const outputEmailMetricsRecipientBehaviour = z.object({
 	unsubscribe_delivered: z.number().refine(Number.isInteger),
 	unsubscribed: z.number().refine(Number.isInteger),
 });
-const outputEmailMetricsSender = z.object({
+const outputEmailMetricsSender = z.looseObject({
 	bounced: z.number().refine(Number.isInteger),
 	delivered: z.number().refine(Number.isInteger),
 	dropped: z.number().refine(Number.isInteger),
 	name: z.string(),
 	processed: z.number().refine(Number.isInteger),
 });
-const outputEmailMetricsSenderResponse = z.object({
+const outputEmailMetricsSenderResponse = z.looseObject({
 	end_time: z.string().optional(),
 	limit: z.number().refine(Number.isInteger),
 	offset: z.number().refine(Number.isInteger),
@@ -253,8 +239,8 @@ const outputEmailMetricsSenderResponse = z.object({
 	start_time: z.string().optional(),
 	total: z.number().refine(Number.isInteger),
 });
-const outputEmailMetricsVolume = z.object({
-	buckets: z.object({
+const outputEmailMetricsVolume = z.looseObject({
+	buckets: z.looseObject({
 		delivered: z.array(outputEmailMetricsBucket),
 		dropped: z.array(outputEmailMetricsBucket),
 		processed: z.array(outputEmailMetricsBucket),
@@ -326,22 +312,22 @@ const inputEmailMailSendBody = z.strictObject({
 		.strictObject({ custom_domain_name: z.string().max(64).optional() })
 		.optional(),
 });
-const outputEmailMessage = z.object({ data: z.array(z.string()) });
-const outputEmailSendResult = z.object({
-	index: z.number().refine(Number.isInteger),
+const outputEmailMessage = z.looseObject({ data: z.array(z.string()) });
+const outputEmailSendResult = z.looseObject({
+	index: z.number().refine(Number.isInteger).optional(),
 	message_id: z.string().optional(),
 	reason: z.string().optional(),
 	status: z.enum(['sent', 'failed']).optional(),
 });
-const outputEmailSendResults = z.object({
+const outputEmailSendResults = z.looseObject({
 	request_id: z.string().optional(),
 	results: z.array(outputEmailSendResult),
 });
-const outputEmailAsyncSendResponse = z.object({
+const outputEmailAsyncSendResponse = z.looseObject({
 	queued_at: z.string(),
 	request_id: z.string(),
 });
-const outputEmailSubAccountDetails = z.object({
+const outputEmailSubAccountDetails = z.looseObject({
 	company_name: z.string().optional(),
 	enabled: z.boolean(),
 	handle: z.string(),
@@ -350,20 +336,20 @@ const inputEmailSubAccountData = z.strictObject({
 	company_name: z.string(),
 	handle: z.string().optional(),
 });
-const outputEmailLimit = z.object({
+const outputEmailLimit = z.looseObject({
 	sends: z.number().refine(Number.isInteger),
 });
 const inputEmailLimitInput = z.strictObject({ sends: z.int().min(0) });
-const outputEmailLimitUpdateResult = z
-	.object({ limit: outputEmailLimit.optional() })
-	.refine((value) => Object.keys(value).length > 0, 'Missing result fields');
-const outputEmailUsageStats = z.object({
+const outputEmailLimitUpdateResult = z.looseObject({
+	limit: outputEmailLimit.optional(),
+});
+const outputEmailUsageStats = z.looseObject({
 	monthly_limit: z.number().refine(Number.isInteger),
 	period_end_date: z.string().optional(),
 	period_start_date: z.string().optional(),
 	total_usage: z.number().refine(Number.isInteger),
 });
-const outputEmailSuppressionEntryResponse = z.object({
+const outputEmailSuppressionEntryResponse = z.looseObject({
 	created_at: z.string().optional(),
 	notes: z.string().nullable().optional(),
 	recipient: z.string(),
@@ -381,7 +367,7 @@ const outputEmailSuppressionEntryResponse = z.object({
 		.array(z.enum(['transactional', 'non-transactional']))
 		.optional(),
 });
-const outputEmailSuppressionListResponse = z.object({
+const outputEmailSuppressionListResponse = z.looseObject({
 	suppression_list: z.array(outputEmailSuppressionEntryResponse),
 });
 const inputEmailSuppressionEntry = z.strictObject({
@@ -402,7 +388,7 @@ const outputEmailWebhook = z.object({
 const inputEmailWebhookPatchRequestBody = z.strictObject({
 	failure_threshold: z.int().min(1),
 });
-const outputEmailWebhookBatchDuration = z.object({
+const outputEmailWebhookBatchDuration = z.looseObject({
 	unit: z.enum(['milliseconds']),
 	value: z.number().refine(Number.isInteger),
 });
@@ -423,10 +409,10 @@ const outputEmailWebhookBatch = z.object({
 	status_code: z.number().refine(Number.isInteger).nullable().optional(),
 	webhook: z.string(),
 });
-const outputEmailWebhookBatchResult = z.object({
+const outputEmailWebhookBatchResult = z.looseObject({
 	webhook_batches: z.array(outputEmailWebhookBatch),
 });
-const outputEmailWebhookResendResponse = z.object({
+const outputEmailWebhookResendResponse = z.looseObject({
 	batch_id: z.number().refine(Number.isInteger),
 	created_at: z.string(),
 	customer_handle: z.string(),
@@ -444,38 +430,34 @@ const outputEmailWebhookResponse = z
 		status: z.number().refine(Number.isInteger),
 	})
 	.nullable();
-const outputEmailWebhookValidationResult = z.object({
+const outputEmailWebhookValidationResult = z.looseObject({
 	response: outputEmailWebhookResponse,
 	result: z.enum(['passed', 'failed']),
 	webhook: z.string(),
 });
-const outputEmailWebhookValidationResults = z.object({
+const outputEmailWebhookValidationResults = z.looseObject({
 	all_passed: z.boolean(),
 	results: z.array(outputEmailWebhookValidationResult),
 });
-const outputInboundListItem = z
-	.object({
-		item: z.string().optional(),
-		item_type: z.string().optional(),
-		action: z.string().optional(),
-	})
-	.refine((value) => Object.keys(value).length > 0, 'Missing result fields');
+const outputInboundListItem = z.looseObject({
+	item: z.string().optional(),
+	item_type: z.string().optional(),
+	action: z.string().optional(),
+});
 const inputInboundListPost = z.strictObject({ item: z.string() });
-const outputInboundDomainSettings = z
-	.object({
-		abusePolicy: z.enum(['block', 'flag', 'quarantine']).nullable().optional(),
-		abusePolicyOverride: z.boolean().nullable().optional(),
-		spamHeaderName: z.string().nullable().optional(),
-		spamHeaderValue: z.string().nullable().optional(),
-	})
-	.refine((value) => Object.keys(value).length > 0, 'Missing result fields');
-const outputInboundDownstreamAddress = z.object({
+const outputInboundDomainSettings = z.looseObject({
+	abusePolicy: z.enum(['block', 'flag', 'quarantine']).nullable().optional(),
+	abusePolicyOverride: z.boolean().nullable().optional(),
+	spamHeaderName: z.string().nullable().optional(),
+	spamHeaderValue: z.string().nullable().optional(),
+});
+const outputInboundDownstreamAddress = z.looseObject({
 	priority: z.number().refine(Number.isInteger),
 	weight: z.number().refine(Number.isInteger),
 	port: z.number().refine(Number.isInteger),
 	target: z.string(),
 });
-const outputInboundDomain = z.object({
+const outputInboundDomain = z.looseObject({
 	domain: z.string(),
 	subscriptionHandle: z.string(),
 	settings: outputInboundDomainSettings.optional(),
@@ -483,7 +465,7 @@ const outputInboundDomain = z.object({
 	downstreamAddresses: z.array(outputInboundDownstreamAddress),
 	aliases: z.array(z.string()),
 });
-const outputInboundGetDomainsResponse = z.object({
+const outputInboundGetDomainsResponse = z.looseObject({
 	domains: z.array(outputInboundDomain),
 	total: z.number().refine(Number.isInteger),
 });
@@ -507,12 +489,12 @@ const inputInboundDomain = z.strictObject({
 	downstreamAddresses: z.array(inputInboundDownstreamAddress),
 	aliases: z.array(z.string()),
 });
-const outputInboundCommentedDomain = z.object({
+const outputInboundCommentedDomain = z.looseObject({
 	domain: outputInboundDomain,
 	code: z.number().refine(Number.isInteger),
 	comment: z.string().optional(),
 });
-const outputInboundAlias = z.object({
+const outputInboundAlias = z.looseObject({
 	domain: outputInboundDomain,
 	alias: z.string(),
 });
@@ -525,12 +507,15 @@ const inputInboundCompleteDomainSettings = z.strictObject({
 	downstreamAddresses: z.array(inputInboundDownstreamAddress).optional(),
 	aliases: z.array(z.string()).optional(),
 });
-const outputInboundPlan = z.object({ handle: z.string(), name: z.string() });
-const outputInboundLimit = z.object({
+const outputInboundPlan = z.looseObject({
+	handle: z.string(),
+	name: z.string(),
+});
+const outputInboundLimit = z.looseObject({
 	featureHandle: z.string(),
 	value: z.string(),
 });
-const outputInboundSubscription = z.object({
+const outputInboundSubscription = z.looseObject({
 	handle: z.string(),
 	active: z.boolean(),
 	plan: outputInboundPlan,
@@ -571,32 +556,28 @@ const inputOutboundSearchRequest = z.strictObject({
 		.enum(['CONFIRMED', 'HIGH', 'MEDIUM', 'UNKNOWN'])
 		.optional(),
 });
-const outputOutboundSearchResult = z
-	.object({
-		'@timestamp': z.string().optional(),
-		auth: z.string().optional(),
-		delivered: z.string().optional(),
-		lastcmd: z.string().optional(),
-		message_id: z.string().optional(),
-		rcpt: z.string().optional(),
-		remediation_options: z.enum(['DELIST']).optional(),
-		rspcode: z.string().optional(),
-		rspmsg: z.string().optional(),
-		sender: z.string().optional(),
-		sender_id: z.string().optional(),
-		size: z.number().refine(Number.isInteger).optional(),
-		spam_disposition: z.string().optional(),
-		subject: z.string().optional(),
-		upstream_hostname: z.string().optional(),
-		virus_disposition: z.string().optional(),
-	})
-	.refine((value) => Object.keys(value).length > 0, 'Missing result fields');
-const outputOutboundSearchResults = z
-	.object({
-		notice: z.string().optional(),
-		results: z.array(outputOutboundSearchResult).optional(),
-	})
-	.refine((value) => Object.keys(value).length > 0, 'Missing result fields');
+const outputOutboundSearchResult = z.looseObject({
+	'@timestamp': z.string().optional(),
+	auth: z.string().optional(),
+	delivered: z.string().optional(),
+	lastcmd: z.string().optional(),
+	message_id: z.string().optional(),
+	rcpt: z.string().optional(),
+	remediation_options: z.enum(['DELIST']).optional(),
+	rspcode: z.string().optional(),
+	rspmsg: z.string().optional(),
+	sender: z.string().optional(),
+	sender_id: z.string().optional(),
+	size: z.number().refine(Number.isInteger).optional(),
+	spam_disposition: z.string().optional(),
+	subject: z.string().optional(),
+	upstream_hostname: z.string().optional(),
+	virus_disposition: z.string().optional(),
+});
+const outputOutboundSearchResults = z.looseObject({
+	notice: z.string().optional(),
+	results: z.array(outputOutboundSearchResult).optional(),
+});
 const operations = {
 	'email.activateSubAccount': operation(
 		'email.activateSubAccount',
@@ -612,7 +593,7 @@ const operations = {
 					'Use a resource ID',
 				),
 		}),
-		z.object({ status: z.literal(204) }),
+		z.looseObject({ status: z.literal(204) }),
 		'Activate Sub-account',
 		'destructive',
 		204,
@@ -659,7 +640,7 @@ const operations = {
 		'POST',
 		'/tx/v1/suppression-list',
 		z.strictObject({ body: inputEmailSuppressionListInput }),
-		z.object({ status: z.literal(201) }),
+		z.looseObject({ status: z.literal(201) }),
 		'Create Suppression Entries',
 		'destructive',
 		201,
@@ -686,7 +667,7 @@ const operations = {
 					'Use a resource ID',
 				),
 		}),
-		z.object({ status: z.literal(204) }),
+		z.looseObject({ status: z.literal(204) }),
 		'Delete Custom Tracking Domain',
 		'destructive',
 		204,
@@ -696,7 +677,7 @@ const operations = {
 		'DELETE',
 		'/tx/v1/webhook',
 		z.strictObject({}),
-		z.object({ status: z.literal(204) }),
+		z.looseObject({ status: z.literal(204) }),
 		'Delete Customer Webhooks',
 		'destructive',
 		204,
@@ -715,7 +696,7 @@ const operations = {
 					'Use a resource ID',
 				),
 		}),
-		z.object({ status: z.literal(204) }),
+		z.looseObject({ status: z.literal(204) }),
 		'Delete Sub-account',
 		'destructive',
 		204,
@@ -734,7 +715,7 @@ const operations = {
 					'Use a resource ID',
 				),
 		}),
-		z.object({ status: z.literal(204) }),
+		z.looseObject({ status: z.literal(204) }),
 		'Delete Sub-account Limit',
 		'destructive',
 		204,
@@ -763,7 +744,7 @@ const operations = {
 				])
 				.optional(),
 		}),
-		z.object({ status: z.literal(204) }),
+		z.looseObject({ status: z.literal(204) }),
 		'Delete Suppression Entry',
 		'destructive',
 		204,
@@ -785,7 +766,15 @@ const operations = {
 		'POST',
 		'/tx/v1/custom-tracking-domains',
 		z.strictObject({ body: inputEmailPostCustomTrackingDomainRequest }),
-		outputEmailCustomTrackingDomain,
+		z.union([
+			outputEmailCustomTrackingDomain,
+			z.looseObject({
+				token: z.string(),
+				txt_record_name: z.string(),
+				txt_record_value: z.string(),
+				instructions: z.string(),
+			}),
+		]),
 		'Register Custom Tracking Domain',
 		'write',
 	),
@@ -794,7 +783,7 @@ const operations = {
 		'DELETE',
 		'/tx/v1/webhook/failure-threshold',
 		z.strictObject({ endpoint: z.string().max(8000) }),
-		z.object({ status: z.literal(204) }),
+		z.looseObject({ status: z.literal(204) }),
 		'Remove Webhook Failure Threshold',
 		'destructive',
 		204,
@@ -1114,7 +1103,7 @@ const operations = {
 					'Use a resource ID',
 				),
 		}),
-		z.object({ status: z.literal(204) }),
+		z.looseObject({ status: z.literal(204) }),
 		'Suspend Sub-account',
 		'destructive',
 		204,
@@ -1171,7 +1160,7 @@ const operations = {
 				),
 			body: inputEmailDKIMKeyPairUpdateRequest,
 		}),
-		z.object({ status: z.literal(204) }),
+		z.looseObject({ status: z.literal(204) }),
 		'Update DKIM Key Status',
 		'destructive',
 		204,
@@ -1184,7 +1173,7 @@ const operations = {
 			endpoint: z.string().max(8000),
 			body: inputEmailWebhookPatchRequestBody,
 		}),
-		z.object({ status: z.literal(204) }),
+		z.looseObject({ status: z.literal(204) }),
 		'Update Webhook Settings',
 		'destructive',
 		204,
@@ -1305,7 +1294,7 @@ const operations = {
 					.optional(),
 			}),
 		}),
-		z.object({
+		z.looseObject({
 			successes: z.array(outputInboundCommentedDomain),
 			errors: z.array(outputInboundCommentedDomain),
 		}),
@@ -1362,7 +1351,7 @@ const operations = {
 				),
 			item: z.string(),
 		}),
-		z.object({ status: z.literal(204) }),
+		z.looseObject({ status: z.literal(204) }),
 		'Delete domain list entry',
 		'destructive',
 		204,
@@ -1382,7 +1371,7 @@ const operations = {
 				),
 			item: z.string(),
 		}),
-		z.object({ status: z.literal(204) }),
+		z.looseObject({ status: z.literal(204) }),
 		'Delete item from customer list',
 		'destructive',
 		204,
@@ -1410,7 +1399,7 @@ const operations = {
 				),
 			item: z.string(),
 		}),
-		z.object({ status: z.literal(204) }),
+		z.looseObject({ status: z.literal(204) }),
 		'Delete item from recipient list',
 		'destructive',
 		204,
@@ -1431,7 +1420,7 @@ const operations = {
 			limit: z.int().min(1).optional(),
 			offset: z.int().min(0).optional(),
 		}),
-		z.object({ records: z.array(outputInboundDownstreamAddress) }),
+		z.looseObject({ records: z.array(outputInboundDownstreamAddress) }),
 		'Fetch downstream addresses',
 		'read',
 	),
@@ -1554,7 +1543,7 @@ const operations = {
 					'Use a resource ID',
 				),
 		}),
-		z.object({ status: z.literal(204) }),
+		z.looseObject({ status: z.literal(204) }),
 		'Remove domain',
 		'destructive',
 		204,
@@ -1582,7 +1571,7 @@ const operations = {
 					'Use a resource ID',
 				),
 		}),
-		z.object({ status: z.literal(204) }),
+		z.looseObject({ status: z.literal(204) }),
 		'Remove domain alias',
 		'destructive',
 		204,
@@ -1604,7 +1593,7 @@ const operations = {
 				records: z.array(inputInboundDownstreamAddress).max(10).optional(),
 			}),
 		}),
-		z.object({ records: z.array(outputInboundDownstreamAddress) }),
+		z.looseObject({ records: z.array(outputInboundDownstreamAddress) }),
 		'Set downstream address',
 		'destructive',
 	),
@@ -1613,7 +1602,7 @@ const operations = {
 		'GET',
 		'/inbound/v1/status',
 		z.strictObject({}),
-		z.object({ status: z.literal(200) }),
+		z.looseObject({ status: z.literal(200) }),
 		'Retrieve the condition of the service',
 		'read',
 		200,
@@ -1626,7 +1615,7 @@ const operations = {
 			report_type: z.enum(['false_negative', 'false_positive']),
 			body: inputInboundReport,
 		}),
-		z.object({ status: z.literal(204) }),
+		z.looseObject({ status: z.literal(204) }),
 		'Submit a false negative or false positive report',
 		'destructive',
 		204,
@@ -1646,7 +1635,7 @@ const operations = {
 				),
 			body: inputInboundCompleteDomainSettings,
 		}),
-		z.object({ status: z.literal(200) }),
+		z.looseObject({ status: z.literal(200) }),
 		'Update domain settings',
 		'destructive',
 		200,
@@ -1699,30 +1688,21 @@ const operations = {
 			}),
 		}),
 		z.array(
-			z
-				.object({
-					auth_id: z.string().optional(),
-					condition: z
-						.object({
-							description: z.string().optional(),
-							type: z.string().optional(),
-						})
-						.refine(
-							(value) => Object.keys(value).length > 0,
-							'Missing result fields',
-						)
-						.optional(),
-					condition_name: z.string().optional(),
-					envelope_sender: z.string().optional(),
-					ip_address: z.string().optional(),
-					parent: z.string().nullable().optional(),
-					sender_id: z.string().optional(),
-					timestamp: z.string().optional(),
-				})
-				.refine(
-					(value) => Object.keys(value).length > 0,
-					'Missing result fields',
-				),
+			z.looseObject({
+				auth_id: z.string().optional(),
+				condition: z
+					.looseObject({
+						description: z.string().optional(),
+						type: z.string().optional(),
+					})
+					.optional(),
+				condition_name: z.string().optional(),
+				envelope_sender: z.string().optional(),
+				ip_address: z.string().optional(),
+				parent: z.string().nullable().optional(),
+				sender_id: z.string().optional(),
+				timestamp: z.string().optional(),
+			}),
 		),
 		'Get alerts',
 		'read',
@@ -1739,10 +1719,10 @@ const operations = {
 				start_date: z.string(),
 			}),
 		}),
-		z.object({
+		z.looseObject({
 			counts: z.record(
 				z.string(),
-				z.object({
+				z.looseObject({
 					blocked: z.number().refine(Number.isInteger),
 					delivered: z.number().refine(Number.isInteger),
 					queued: z.number().refine(Number.isInteger),
@@ -1763,7 +1743,7 @@ const operations = {
 			message_id: z.string().optional(),
 			sender: z.string().optional(),
 		}),
-		z.object({ status: z.literal(200) }),
+		z.looseObject({ status: z.literal(200) }),
 		'Request sender delisting',
 		'destructive',
 		200,

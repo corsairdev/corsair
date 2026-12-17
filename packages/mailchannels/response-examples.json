@@ -1,0 +1,161 @@
+[
+  [
+    "email.createDKIMKeyPair",
+    "public key and the DNS TXT record to publish.",
+    {
+      "domain": "example.com",
+      "selector": "mc1",
+      "public_key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8A...",
+      "status": "active",
+      "algorithm": "rsa",
+      "key_length": 2048,
+      "created_at": "2026-05-13T18:30:00Z",
+      "dkim_dns_records": [
+        {
+          "name": "mc1._domainkey.example.com",
+          "type": "TXT",
+          "value": "v=DKIM1; k=rsa; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8A..."
+        }
+      ]
+    }
+  ],
+  [
+    "email.rotateDKIMKeyPair",
+    "Rotate an active DKIM key.",
+    {
+      "new_key": {
+        "domain": "example.com",
+        "selector": "mc2",
+        "public_key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8A...new...",
+        "status": "active",
+        "algorithm": "rsa",
+        "key_length": 2048,
+        "created_at": "2026-05-13T18:30:00Z",
+        "dkim_dns_records": [
+          {
+            "name": "mc2._domainkey.example.com",
+            "type": "TXT",
+            "value": "v=DKIM1; k=rsa; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8A...new..."
+          }
+        ]
+      },
+      "rotated_key": {
+        "domain": "example.com",
+        "selector": "mc1",
+        "public_key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8A...",
+        "status": "rotated",
+        "algorithm": "rsa",
+        "key_length": 2048,
+        "status_modified_at": "2026-05-13T18:30:00Z",
+        "gracePeriodExpiresAt": "2026-05-16T18:30:00Z",
+        "retiresAt": "2026-05-27T18:30:00Z",
+        "dkim_dns_records": [
+          {
+            "name": "mc1._domainkey.example.com",
+            "type": "TXT",
+            "value": "v=DKIM1; k=rsa; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8A..."
+          }
+        ]
+      }
+    }
+  ],
+  [
+    "email.registerCustomTrackingDomain",
+    "Register a custom click-tracking domain.",
+    {
+      "token": "redacted",
+      "txt_record_name": "_mailchannels-verify.click.example.com",
+      "txt_record_value": "550e8400-e29b-41d4-a716-446655440000",
+      "instructions": "Add a DNS TXT record: _mailchannels-verify.click.example.com → \"550e8400-e29b-41d4-a716-446655440000\" and a CNAME record: click.example.com → links.mailchannels.net, then retry this request."
+    }
+  ],
+  [
+    "email.retrieveCustomerWebhooks",
+    "List all webhook endpoints currently enrolled for the account.",
+    [
+      {
+        "webhook": "https://example.com/webhooks/mailchannels",
+        "failure_threshold": 5
+      }
+    ]
+  ],
+  [
+    "email.validateEnrolledWebhook",
+    "with a 2xx status. request_id is optional; if omitted, one is generated.",
+    {
+      "all_passed": true,
+      "results": [
+        {
+          "result": "passed",
+          "webhook": "https://example.com/webhooks/mailchannels",
+          "response": {
+            "status": 200,
+            "body": "Webhook received successfully"
+          }
+        }
+      ]
+    }
+  ],
+  [
+    "email.send",
+    "Make your first request",
+    {
+      "results": [
+        {
+          "@timestamp": "2026-11-18T14:02:31.000Z",
+          "auth": "examplehost",
+          "delivered": "N",
+          "lastcmd": "DATA",
+          "message_id": "<example@example.org>",
+          "rcpt": "example@example.org",
+          "remediation_options": "DELIST",
+          "rspcode": "550",
+          "rspmsg": "5.7.1 [ESA] Blocked. See https://console.mailchannels.net/insights/bounce?...",
+          "sender": "example@example.org",
+          "sender_id": "examplehost|x-authuser|example@example.org",
+          "size": 18342,
+          "spam_disposition": "CONFIRMED",
+          "subject": "Your invoice",
+          "upstream_hostname": "web01.examplehost.net",
+          "virus_disposition": "UNKNOWN"
+        }
+      ]
+    }
+  ],
+  [
+    "outbound.getAlertCounts",
+    "Count alerts over time",
+    {
+      "2026-11-12T00:00:00Z": 0,
+      "2026-11-13T00:00:00Z": 0,
+      "2026-11-14T00:00:00Z": 0,
+      "2026-11-15T00:00:00Z": 0,
+      "2026-11-16T00:00:00Z": 3,
+      "2026-11-17T00:00:00Z": 5,
+      "2026-11-18T00:00:00Z": 1
+    }
+  ],
+  [
+    "outbound.getSenderProfile",
+    "Read the response",
+    {
+      "counts": {
+        "2026.11.16 00:00:00Z": {
+          "queued": 2873,
+          "sent": 1104,
+          "delivered": 1062,
+          "blocked": 1769,
+          "rejected": 42
+        },
+        "2026.11.17 00:00:00Z": {
+          "queued": 4120,
+          "sent": 915,
+          "delivered": 880,
+          "blocked": 3205,
+          "rejected": 35
+        }
+      },
+      "policyDisposition": "Sender was rejected by policy. Message: 550 5.7.1 [ESA] Blocked. See https://console.mailchannels.net/insights/bounce?..."
+    }
+  ]
+]
