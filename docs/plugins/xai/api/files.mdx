@@ -1,0 +1,226 @@
+---
+title: "xAI API: Files"
+sidebarTitle: "Files"
+description: "xAI API reference for Files: 5 `xai.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [xAI API reference](/plugins/xai/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## delete
+
+`files.delete`
+
+Delete a file by ID. After this returns, the file no longer appears in
+`GET /v1/files`, content download returns 404, and the ID can no longer
+be referenced in chat attachments.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.xai.api.files.delete({ file_id: 'item' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deleted` | `boolean` | Yes | — |
+| `id` | `string` | Yes | — |
+| `object` | `string \| null` | No | — |
+
+
+
+---
+
+## get
+
+`files.get`
+
+Retrieve metadata for a single file by ID. Errors with 404 if the file
+doesn't exist, has been deleted, or has passed its `expires_at`.
+
+**Risk:** `read`
+
+```ts
+await corsair.xai.api.files.get({ file_id: 'item' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bytes` | `number` | Yes | — |
+| `created_at` | `number` | Yes | — |
+| `expires_at` | `number \| null \| null` | No | — |
+| `filename` | `string` | Yes | — |
+| `id` | `string` | Yes | — |
+| `object` | `string` | Yes | — |
+| `public_url` | `string \| null \| null` | No | — |
+| `public_url_expires_at` | `number \| null \| null` | No | — |
+| `purpose` | `string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`files.list`
+
+List files owned by the authenticated team, paginated. The response
+always returns a `pagination_token`; pass it back as a query parameter
+to fetch the next page. The end of the list is reached when the
+returned `data` array is shorter than `limit`.
+
+**Risk:** `read`
+
+```ts
+await corsair.xai.api.files.list({ limit: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | — |
+| `order` | `string` | No | — |
+| `sort_by` | `string` | No | — |
+| `pagination_token` | `string` | No | — |
+| `after` | `string` | No | — |
+| `filter` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `pagination_token` | `string \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  bytes: number,
+  created_at: number,
+  expires_at?: number | null | null,
+  filename: string,
+  id: string,
+  object: string,
+  public_url?: string | null | null,
+  public_url_expires_at?: number | null | null,
+  purpose?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## revoke
+
+`files.revoke`
+
+Revoke the active public URL for a file. The underlying file remains
+available through the authenticated content endpoint. Revoke is idempotent
+— calling it on a file without an active public URL returns
+`revoked: false` without an error.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.xai.api.files.revoke({ file_id: 'item' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `public_url` | `string \| null \| null` | No | — |
+| `revoked` | `boolean` | Yes | — |
+
+
+
+---
+
+## share
+
+`files.share`
+
+Create a permanent, unauthenticated public URL for an existing file. The
+underlying file is unaffected and can still be fetched through the
+authenticated content endpoint. Use this when you want to share a stored
+asset (image, video, PDF) outside your API-keyed environment. Public URLs
+can be revoked at any time via `POST /v1/files/{file_id}/public-url/revoke`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.xai.api.files.share({
+	file_id: 'item',
+	body: { expires_after: 1 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file_id` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  expires_after?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `expires_at` | `number \| null \| null` | No | — |
+| `public_url` | `string` | Yes | — |
+
+
+
+---
