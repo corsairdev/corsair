@@ -42,7 +42,10 @@ export function tooLargeForUpload(size: number): Error {
 	);
 }
 
-/** A multipart/related body: the JSON metadata, then the bytes. */
+/**
+ * A multipart/related body: the JSON metadata, then the bytes. Metadata is `Record<string, unknown>` because Drive's
+ * File resource takes many optional fields of different types and this only JSON-encodes them.
+ */
 export function multipartBody(
 	metadata: Record<string, unknown>,
 	media: { bytes: Uint8Array; contentType: string },
@@ -59,7 +62,7 @@ export function multipartBody(
 	};
 }
 
-/** Metadata with its unset fields left out, so an update changes only what was given. */
+/** Metadata with its unset fields left out, so an update changes only what was given. Values are passed through unread, hence `unknown`. */
 export function definedFields(
 	fields: Record<string, unknown>,
 ): Record<string, unknown> {
@@ -79,6 +82,7 @@ export async function sendContent<T>(
 	call: {
 		method: 'POST' | 'PATCH';
 		path: string;
+		// Drive File fields of mixed types, only JSON-encoded here.
 		metadata: Record<string, unknown>;
 		media: { bytes: Uint8Array; contentType: string };
 		query?: Record<string, string | number | boolean | undefined>;
@@ -99,6 +103,7 @@ export async function sendContent<T>(
 		});
 	}
 
+	// `unknown`: this call resolves with the Location header (responseHeader), checked as a string below.
 	const location = await makeAuthenticatedGoogleDriveRequest<unknown>(
 		path,
 		ctx,

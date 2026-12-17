@@ -18,6 +18,7 @@ const API_BASE = 'https://www.googleapis.com/drive/v3';
 const SHEET = 'application/vnd.google-apps.spreadsheet';
 const DOC = 'application/vnd.google-apps.document';
 
+// Test doubles record what the handlers sent; `unknown` is used where the test only compares or casts what was captured.
 type Call = {
 	base: string;
 	method: string;
@@ -418,6 +419,34 @@ describe('files.update', () => {
 		expect(json(metadata!)).toEqual({ name: 'Scores v2' });
 		expect(media?.contentType).toBe('text/csv');
 		expect(text(media!)).toBe('name,score\nAda,4\n');
+	});
+
+	it('drops the text saved from the old content when it replaces the content, and only then', async () => {
+		const dropped: string[] = [];
+		const withSavedText = (c: object) =>
+			({
+				...c,
+				db: {
+					fileContents: {
+						deleteByEntityId: async (id: string) => void dropped.push(id),
+					},
+				},
+			}) as never;
+		mockRequest
+			.mockResolvedValueOnce({ name: 'Notes', mimeType: 'text/plain' })
+			.mockResolvedValueOnce({ id: 'doc-1' })
+			.mockResolvedValueOnce({ id: 'doc-1' });
+
+		await update(withSavedText(ctx().ctx as object), {
+			fileId: 'doc-1',
+			content: 'new text',
+		});
+		expect(dropped).toEqual(['doc-1']);
+		await update(withSavedText(ctx().ctx as object), {
+			fileId: 'doc-1',
+			name: 'Renamed',
+		});
+		expect(dropped).toEqual(['doc-1']);
 	});
 
 	it('stays a metadata-only PATCH when no content is given', async () => {

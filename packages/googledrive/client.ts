@@ -19,7 +19,7 @@ export const GOOGLE_DOCS_API_BASE = 'https://docs.googleapis.com/v1';
 
 type GoogleDriveRequestOptions = {
 	method?: 'GET' | 'POST' | 'PUT' | 'DELETE' | 'PATCH';
-	/** JSON, or a prepared body (a multipart upload) sent as it is with `mediaType`. */
+	/** JSON (Drive request bodies of mixed field types, hence `unknown`), or a prepared body (a multipart upload) sent as it is. */
 	body?: Record<string, unknown> | Blob;
 	query?: Record<string, string | number | boolean | undefined>;
 	/** Return the body as bytes (`BinaryResponse`) instead of decoding it as text. */

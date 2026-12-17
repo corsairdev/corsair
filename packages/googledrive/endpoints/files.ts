@@ -260,6 +260,15 @@ export const update: GoogleDriveEndpoints['filesUpdate'] = async (
 				query,
 			});
 
+	// New bytes make any text saved from the old ones (exportText) wrong; a metadata-only update keeps it.
+	if (media && ctx.db.fileContents) {
+		try {
+			await ctx.db.fileContents.deleteByEntityId(input.fileId);
+		} catch (error) {
+			console.warn('Failed to drop the saved text of a replaced file:', error);
+		}
+	}
+
 	if (result.id) {
 		const endpoints = ctx.endpoints as GoogleDriveBoundEndpoints;
 		await endpoints.files.get({ fileId: result.id });
