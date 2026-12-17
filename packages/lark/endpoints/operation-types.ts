@@ -91175,8 +91175,6 @@ export type LarkOperationOutputs = {
 					imageList?: Array<{
 						/** Image token, obtained through the upload image interface */
 						fileToken?: string | null;
-						/** src */
-						src?: string | null;
 						/** Picture width in px */
 						width?: number | null;
 						/** Picture height, unit px */
@@ -91275,8 +91273,6 @@ export type LarkOperationOutputs = {
 					imageList?: Array<{
 						/** Image token, obtained through the upload image interface */
 						fileToken?: string | null;
-						/** src */
-						src?: string | null;
 						/** Picture width in px */
 						width?: number | null;
 						/** Picture height, unit px */
@@ -91374,8 +91370,6 @@ export type LarkOperationOutputs = {
 					imageList?: Array<{
 						/** Image token, obtained through the upload image interface */
 						fileToken?: string | null;
-						/** src */
-						src?: string | null;
 						/** Picture width in px */
 						width?: number | null;
 						/** Picture height, unit px */

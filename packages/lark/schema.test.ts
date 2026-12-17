@@ -190,6 +190,8 @@ describe('risk levels (R8)', () => {
 		'mailMessages.send': 'destructive',
 		'mailDrafts.send': 'destructive',
 		'mailMessages.getAttachmentUrls': 'destructive',
+		'minutes.getMedia': 'destructive',
+		'mailGroupManagers.deleteMany': 'destructive',
 		// A CalDAV password that works until it is revoked in the Lark client.
 		'calendars.createCaldavConfig': 'destructive',
 		// Who may see or edit (review 6, 2-3): sheet protection and deletes,
@@ -377,6 +379,9 @@ describe('links and secrets in outputs (Y54, Y62)', () => {
 		['events.update', 'event.vchat.meeting_settings', 'password'],
 		['externalApprovals.syncInstance', 'data', 'trusteeship_url_token'],
 		['mailboxes.listSignatures', 'signatures.[].images.[]', 'download_url'],
+		['okrProgress.create', 'content.blocks.[].gallery.imageList.[]', 'src'],
+		['okrProgress.get', 'content.blocks.[].gallery.imageList.[]', 'src'],
+		['okrProgress.update', 'content.blocks.[].gallery.imageList.[]', 'src'],
 		['taskAttachments.list', 'items.[]', 'url'],
 		['taskAttachments.upload', 'items.[]', 'url'],
 		['tasks.addMembers', 'task.attachments.[]', 'url'],

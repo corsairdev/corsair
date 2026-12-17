@@ -3825,7 +3825,7 @@ export const larkEndpointMeta = {
 	'mailDrafts.send': {
 		riskLevel: 'destructive',
 		description:
-			'Send draft. The draft is sent to its recipients right away. Needs a user token: the `oauth_2` sign-in. Scopes (any one): `mail:user_mailbox.message:send`. Rate limit: 5 per second.',
+			'Send draft. The draft is sent to its recipients, right away or at `send_time`. Needs a user token: the `oauth_2` sign-in. Scopes (any one): `mail:user_mailbox.message:send`. Rate limit: 5 per second.',
 	},
 	'mailDrafts.update': {
 		riskLevel: 'write',
@@ -3890,9 +3890,9 @@ export const larkEndpointMeta = {
 			'Create Mailing List Managers In Batch. Adds managers to a mailing list. The managers can change the group and its members. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `mail:mailgroup`. Rate limit: 50 per second.',
 	},
 	'mailGroupManagers.deleteMany': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Batch Delete Mail Group Managers. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `mail:mailgroup`. Rate limit: 50 per second.',
+			'Batch Delete Mail Group Managers. The managers lose control of the group and its members. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `mail:mailgroup`. Rate limit: 50 per second.',
 	},
 	'mailGroupManagers.list': {
 		riskLevel: 'read',
@@ -4425,9 +4425,9 @@ export const larkEndpointMeta = {
 			'Get minutes meta. Through this api, you can get a basic overview of Lark Minutes, including `owner_id`, `create_time`, title, cover picture, duration and URL. Scopes (any one): `minutes:minutes`, `minutes:minutes.basic:read`, `minutes:minutes:readonly`. Rate limit: 5 per second.',
 	},
 	'minutes.getMedia': {
-		riskLevel: 'read',
+		riskLevel: 'destructive',
 		description:
-			'Download minutes audio or video file. Scopes (any one): `minutes:minute:download`, `minutes:minutes.media:export`. Rate limit: 5 per second.',
+			'Download minutes audio or video file. The result is a temporary link that downloads the recording without signing in. Scopes (any one): `minutes:minute:download`, `minutes:minutes.media:export`. Rate limit: 5 per second.',
 	},
 	'minutes.getStatistics': {
 		riskLevel: 'read',
