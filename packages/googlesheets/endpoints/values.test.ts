@@ -129,6 +129,32 @@ describe('values.update', () => {
 		expect(JSON.stringify(logged)).not.toContain('250000');
 	});
 
+	it('counts rows by majorDimension: COLUMNS holds a column per inner array', async () => {
+		mockRequest.mockResolvedValue({});
+		const { ctx: c, logged } = ctx();
+
+		await update(c, {
+			spreadsheetId: ID,
+			range: 'Scores!A1',
+			majorDimension: 'COLUMNS',
+			values: [
+				[1, 2, 3],
+				[4, 5, 6],
+			],
+		});
+		await batchUpdate(c, {
+			spreadsheetId: ID,
+			data: [
+				{ range: 'A1', majorDimension: 'COLUMNS', values: [[1, 2, 3]] },
+				{ range: 'D1', values: [[1], [2]] },
+			],
+		});
+
+		expect(JSON.stringify(logged[0])).toContain('"rows":3');
+		expect(JSON.stringify(logged[1])).toContain('"rows":5');
+		mockRequest.mockReset();
+	});
+
 	it('takes rows of cells, not a single row', () => {
 		const schema = GoogleSheetsEndpointInputSchemas.valuesUpdate;
 		expect(
@@ -211,6 +237,19 @@ describe('values.batchUpdate', () => {
 				],
 			},
 		});
+	});
+});
+
+describe('batch update results', () => {
+	it("keep each range's update counts through the output schema", () => {
+		const parsed = GoogleSheetsEndpointOutputSchemas.valuesBatchUpdate.parse({
+			spreadsheetId: ID,
+			totalUpdatedRows: 1,
+			responses: [{ updatedRange: 'Sheet1!A1', updatedRows: 1 }],
+		});
+		expect(parsed.responses).toEqual([
+			{ updatedRange: 'Sheet1!A1', updatedRows: 1 },
+		]);
 	});
 });
 

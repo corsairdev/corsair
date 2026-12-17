@@ -12,7 +12,11 @@ import type { GoogleSheetsEndpointOutputs } from './types';
 const at = (spreadsheetId: string, range: string, action = '') =>
 	`/spreadsheets/${encodeURIComponent(spreadsheetId)}/values/${encodeURIComponent(range)}${action}`;
 
-const rowCount = (values: unknown[][]) => values.length;
+// With majorDimension COLUMNS each inner array is a column, so the rows are the longest one.
+const rowCount = (values: unknown[][], majorDimension?: string) =>
+	majorDimension === 'COLUMNS'
+		? values.reduce((n, column) => Math.max(n, column.length), 0)
+		: values.length;
 
 export const get: GoogleSheetsEndpoints['valuesGet'] = async (ctx, input) => {
 	const result = await makeAuthenticatedSheetsRequest<
@@ -86,7 +90,7 @@ export const update: GoogleSheetsEndpoints['valuesUpdate'] = async (
 		{
 			spreadsheetId: input.spreadsheetId,
 			range: input.range,
-			rows: rowCount(input.values),
+			rows: rowCount(input.values, input.majorDimension),
 		},
 		'completed',
 	);
@@ -118,7 +122,7 @@ export const append: GoogleSheetsEndpoints['valuesAppend'] = async (
 		{
 			spreadsheetId: input.spreadsheetId,
 			range: input.range,
-			rows: rowCount(input.values),
+			rows: rowCount(input.values, input.majorDimension),
 		},
 		'completed',
 	);
@@ -153,7 +157,10 @@ export const batchUpdate: GoogleSheetsEndpoints['valuesBatchUpdate'] = async (
 		{
 			spreadsheetId: input.spreadsheetId,
 			ranges: input.data.map((range) => range.range),
-			rows: input.data.reduce((n, range) => n + rowCount(range.values), 0),
+			rows: input.data.reduce(
+				(n, range) => n + rowCount(range.values, range.majorDimension),
+				0,
+			),
 		},
 		'completed',
 	);

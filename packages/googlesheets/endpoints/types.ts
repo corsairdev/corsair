@@ -270,13 +270,23 @@ const GetRowsResponseSchema = ValueRangeSchema.extend({
 	sheetNames: z.array(z.string()).optional(),
 });
 
+const UpdateValuesResponseSchema = z.object({
+	spreadsheetId: z.string().optional(),
+	updatedRange: z.string().optional(),
+	updatedRows: z.number().optional(),
+	updatedColumns: z.number().optional(),
+	updatedCells: z.number().optional(),
+	updatedData: ValueRangeSchema.optional(),
+});
+
+// Each of `responses` is one range's update result (UpdateValuesResponse), not a value range.
 const BatchUpdateValuesResponseSchema = z.object({
 	spreadsheetId: z.string().optional(),
 	totalUpdatedRows: z.number().optional(),
 	totalUpdatedColumns: z.number().optional(),
 	totalUpdatedCells: z.number().optional(),
 	totalUpdatedSheets: z.number().optional(),
-	responses: z.array(ValueRangeSchema).optional(),
+	responses: z.array(UpdateValuesResponseSchema).optional(),
 });
 
 const BatchGetValuesResponseSchema = z.object({
@@ -287,15 +297,6 @@ const BatchGetValuesResponseSchema = z.object({
 const ClearValuesResponseSchema = z.object({
 	spreadsheetId: z.string().optional(),
 	clearedRange: z.string().optional(),
-});
-
-const UpdateValuesResponseSchema = z.object({
-	spreadsheetId: z.string().optional(),
-	updatedRange: z.string().optional(),
-	updatedRows: z.number().optional(),
-	updatedColumns: z.number().optional(),
-	updatedCells: z.number().optional(),
-	updatedData: ValueRangeSchema.optional(),
 });
 
 const AppendValuesResponseSchema = z.object({
