@@ -998,6 +998,8 @@ const PAGE_EXAMPLE_ERRORS: Record<string, string> = {
 		'`hidden_fields: null`; the table types it a list of field ids.',
 	'externalApprovals.syncInstance':
 		'`end_time: 0` as a number; the table types it a string of milliseconds, as `start_time` is in the same example.',
+	'mailMessages.getMany':
+		'`format: "Full"`; the table lists full, plain_text_full and metadata (lower case).',
 	'whiteboards.createNodes':
 		'The example is a read of a board: `children`, `start_object`, `end_object` and the other read-only fields are not in the create table.',
 	'wikiNodes.create':

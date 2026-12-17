@@ -1,0 +1,93 @@
+---
+title: "Lark API: Mail Events"
+sidebarTitle: "Mail Events"
+description: "Lark API reference for Mail Events: 3 `lark.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Lark API reference](/plugins/lark/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getSubscription
+
+`mailEvents.getSubscription`
+
+Get Subscription Status. Needs a user token: the `oauth_2` sign-in. Scopes (any one): `mail:event`. Rate limit: 1 per second.
+
+**Risk:** `read`
+
+```ts
+await corsair.lark.api.mailEvents.getSubscription({ user_mailbox_id: 'sam@acme.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_mailbox_id` | `string` | Yes | User email address, use me when using user_access_token |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_types` | `number[] \| null` | No | List of subscribed events |
+
+
+
+---
+
+## subscribe
+
+`mailEvents.subscribe`
+
+Subscribe Event. Lark sends the mailbox's new-mail events to the app's callback address. Needs a user token: the `oauth_2` sign-in. Scopes (any one): `mail:event`. Rate limit: 5 per second.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lark.api.mailEvents.subscribe({ user_mailbox_id: 'sam@acme.com', event_type: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_mailbox_id` | `string` | Yes | User mailbox email address, used as the user mailbox identity. You can obtain the primary mailbox address from the Get user mailbox profile API. When calling this API with a user_access_token, you can use the placeholder me to indicate the primary mailbox of the currently authorized user. |
+| `event_type` | `1` | Yes | Event type Values: `1`: Mail message related events |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## unsubscribe
+
+`mailEvents.unsubscribe`
+
+Cancel Subscribe. Needs a user token: the `oauth_2` sign-in. Scopes (any one): `mail:event`. Rate limit: 5 per second.
+
+**Risk:** `write`
+
+```ts
+await corsair.lark.api.mailEvents.unsubscribe({ user_mailbox_id: 'sam@acme.com', event_type: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_mailbox_id` | `string` | Yes | User mailbox email address, used as the user mailbox identity. You can obtain the primary mailbox address from the Get user mailbox profile API. When calling this API with a user_access_token, you can use the placeholder me to indicate the primary mailbox of the currently authorized user. |
+| `event_type` | `1` | Yes | Event type Values: `1`: Mail message related events |
+
+
+
+**Output:** _empty object_
+
+
+---
+

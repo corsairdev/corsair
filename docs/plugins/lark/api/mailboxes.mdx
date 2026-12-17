@@ -1,0 +1,277 @@
+---
+title: "Lark API: Mailboxes"
+sidebarTitle: "Mailboxes"
+description: "Lark API reference for Mailboxes: 6 `lark.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Lark API reference](/plugins/lark/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## deleteFromRecycleBin
+
+`mailboxes.deleteFromRecycleBin`
+
+Release Address From Recycle Bin. Deletes a member's email address from the email recycle bin. This deletes a member's email address forever, which means the email address cannot be recovered once deleted. This API also allows you to transfer emails from the mailbox to be released to another mailbox. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `mail:user_mailbox`. Rate limit: 20 per minute.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.lark.api.mailboxes.deleteFromRecycleBin({ user_mailbox_id: '111111@abc.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `transfer_mailbox` | `string` | No | The email address that receives the transferred emails |
+| `user_mailbox_id` | `string` | Yes | The email address to be released |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## getProfile
+
+`mailboxes.getProfile`
+
+Get Mail Profile. Needs a user token: the `oauth_2` sign-in. Scopes (any one): `mail:user_mailbox:readonly`. Rate limit: 20 per minute.
+
+**Risk:** `read`
+
+```ts
+await corsair.lark.api.mailboxes.getProfile({ user_mailbox_id: 'me' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_mailbox_id` | `string` | Yes | Only support filling in me. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `primary_email_address` | `string \| null` | No | user primary email address |
+
+
+
+---
+
+## listAccessible
+
+`mailboxes.listAccessible`
+
+List Accessible Mailboxes. Scopes (any one): `mail:user_mailbox`, `mail:user_mailbox:readonly`. Rate limit: 10 per second.
+
+**Risk:** `read`
+
+```ts
+await corsair.lark.api.mailboxes.listAccessible({ user_mailbox_id: 'abc@abc.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_mailbox_id` | `string` | Yes | User email address, you can fill in me under user identity. Note that this interface cannot be accessed using a public email address. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accessible_mailboxes` | `object[] \| null` | No | All mailbox information accessible to users, including primary and public mailboxes |
+
+<AccordionGroup>
+<Accordion title="accessible_mailboxes full type">
+
+```text
+{
+  email_address?: string | null,
+  email_type?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listSignatures
+
+`mailboxes.listSignatures`
+
+List Mail Signatures. Needs a user token: the `oauth_2` sign-in. Scopes (any one): `mail:user_mailbox:readonly`. Rate limit: 5 per second.
+
+**Risk:** `read`
+
+```ts
+await corsair.lark.api.mailboxes.listSignatures({ user_mailbox_id: 'sam@acme.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_mailbox_id` | `string` | Yes | User email address |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `signatures` | `object[] \| null` | No | user email signature list |
+| `usages` | `object[] \| null` | No | user email signature usage list |
+
+<AccordionGroup>
+<Accordion title="signatures full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  content?: string | null,
+  signature_type?: string | null,
+  signature_device?: string | null,
+  template_json_keys?: string[] | null,
+  images?: {
+    image_name?: string | null,
+    file_key?: string | null,
+    cid?: string | null,
+    file_size?: string | null,
+    image_width?: number | null,
+    image_height?: number | null
+  }[] | null,
+  user_fields?: Record<string, string | {
+    default_val?: string | null,
+    i18n_vals?: Record<string, string> | null
+  }> | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="usages full type">
+
+```text
+{
+  email_address?: string | null,
+  send_mail_signature_id?: string | null,
+  reply_signature_id?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## queryAddresses
+
+`mailboxes.queryAddresses`
+
+Email Address Query. Using the query API, you can enter an email address to query the type and status corresponding to the email address. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `mail:user_mailbox`. Rate limit: 20 per second.
+
+**Risk:** `read`
+
+```ts
+await corsair.lark.api.mailboxes.queryAddresses({
+	email_list: ['aaa@lark.com'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email_list` | `string[]` | Yes | email list for query |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_list` | `object[] \| null` | No | Email address,status,type |
+
+<AccordionGroup>
+<Accordion title="user_list full type">
+
+```text
+{
+  email?: string | null,
+  status?: number | null,
+  type?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## searchRecipients
+
+`mailboxes.searchRecipients`
+
+Multi-entity search. Needs a user token: the `oauth_2` sign-in. Scopes (any one): `mail:user_mailbox:readonly`. Rate limit: 100 per minute.
+
+**Risk:** `read`
+
+```ts
+await corsair.lark.api.mailboxes.searchRecipients({ query: 'weekly sync', size: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id_type` | `open_id \| union_id \| user_id` | No | User ID categories Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that acts as a developer. A user has the same Union ID in apps developed by the same developer, and has different Union IDs in app...; `user_id`: Identifies a user to a tenant. The same user has different User IDs in different tenants. |
+| `query` | `string` | Yes | Search keywords Data verification rules: Length range: 1 character to 50 characters |
+| `size` | `number` | No | Number of data bars obtained, Default 20, support 1-20 |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | Entity details returned |
+| `notice` | `string \| null` | No | Search for supplementary prompt information, returning additional instructions for this search, such as: query was truncated; search results are incomplete, etc |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  type?: string | null,
+  id?: string | null,
+  name?: string | null,
+  email?: string | null,
+  display_name?: string | null,
+  member_count?: number | null,
+  user_id?: string | null,
+  department?: string | null,
+  chat_id?: string | null,
+  tag?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

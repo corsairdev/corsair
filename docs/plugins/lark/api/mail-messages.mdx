@@ -1,0 +1,755 @@
+---
+title: "Lark API: Mail Messages"
+sidebarTitle: "Mail Messages"
+description: "Lark API reference for Mail Messages: 11 `lark.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Lark API reference](/plugins/lark/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`mailMessages.get`
+
+Get Email Details. Scopes (any one): `mail:user_mailbox.message:readonly`. Rate limit: 100 per minute.
+
+**Risk:** `read`
+
+```ts
+await corsair.lark.api.mailMessages.get({ user_mailbox_id: 'sam@acme.com', message_id: 'TUlHc1NoWFhJMXgyUi9VZTNVL3h6UnlkRUdzPQ==' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `format` | `full \| plain_text_full \| metadata` | No | format type Values: `full`: Full text, including tags, folders, topics, senders, plain text, HTML, and more; `plain_text_full`: Full text, only return plain text body content, not HTML. The returned content includes tags, folders, themes, sender, plain text and other information; `metadata`: Mail metadata, including label, folder, subject, sender, summary and other information, does not return the body content |
+| `user_mailbox_id` | `string` | Yes | User mailbox email address, used as the user mailbox identity. You can obtain the primary mailbox address from the Get user mailbox profile API. When calling this API with a user_access_token, you can use the placeholder me to indicate the primary mailbox of the currently authorized user. |
+| `message_id` | `string` | Yes | Message ID, the method for obtaining ID is shown in List Emails |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `object \| null` | No | Message body |
+
+<AccordionGroup>
+<Accordion title="message full type">
+
+```text
+{
+  subject?: string | null,
+  to?: {
+    mail_address?: string | null,
+    name?: string | null
+  }[] | null,
+  cc?: {
+    mail_address?: string | null,
+    name?: string | null
+  }[] | null,
+  bcc?: {
+    mail_address?: string | null,
+    name?: string | null
+  }[] | null,
+  head_from?: {
+    mail_address?: string | null,
+    name?: string | null
+  } | null,
+  body_html?: string | null,
+  internal_date?: string | null,
+  message_state?: number | null,
+  smtp_message_id?: string | null,
+  message_id?: string | null,
+  attachments?: {
+    filename?: string | null,
+    id?: string | null,
+    attachment_type?: number | null,
+    is_inline?: boolean | null,
+    cid?: string | null
+  }[] | null,
+  body_plain_text?: string | null,
+  thread_id?: string | null,
+  body_preview?: string | null,
+  label_ids?: string[] | null,
+  folder_id?: string | null,
+  in_reply_to?: string | null,
+  reply_to?: string | null,
+  priority_type?: string | null,
+  security_level?: {
+    is_risk?: boolean | null,
+    risk_banner_level?: string | null,
+    risk_banner_reason?: string | null,
+    is_header_from_external?: boolean | null,
+    via_domain?: string | null,
+    spam_banner_type?: string | null,
+    spam_user_rule_id?: string | null,
+    spam_banner_info?: string | null
+  } | null,
+  references?: string | null,
+  body_calendar?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getAttachmentUrls
+
+`mailMessages.getAttachmentUrls`
+
+Get Attachment Download Links. The result is a temporary link that downloads the attachment without signing in. Scopes (any one): `mail:user_mailbox.message.body:read`. Rate limit: 1 per second.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lark.api.mailMessages.getAttachmentUrls({
+	attachment_ids: ['YQqYbQHoQoDqXjxWKhJbo8Gicjf'],
+	user_mailbox_id: 'sam@acme.com',
+	message_id: 'TUlHc1NoWFhJMXgyUi9VZTNVL3h6UnlkRUdzPQ==',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `attachment_ids` | `string[]` | Yes | Attachment ID list |
+| `user_mailbox_id` | `string` | Yes | User email address, or enter me to represent the current calling interface user |
+| `message_id` | `string` | Yes | Message ID, the method for obtaining ID is shown in List Emails |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `download_urls` | `object[] \| null` | No | Download link list |
+| `failed_ids` | `string[] \| null` | No | List of failed attachment IDs retrieval |
+
+<AccordionGroup>
+<Accordion title="download_urls full type">
+
+```text
+{
+  attachment_id?: string | null,
+  download_url?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getMany
+
+`mailMessages.getMany`
+
+Batch Get Email Detail. Scopes (any one): `mail:user_mailbox.message:readonly`. Rate limit: 10 per second.
+
+**Risk:** `read`
+
+```ts
+await corsair.lark.api.mailMessages.getMany({
+	user_mailbox_id: 'me',
+	format: 'full',
+	message_ids: ['TUlHc1NDVXJ5RnAzTnhKaVo2aVg2WEZqbkJNPQ=='],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_mailbox_id` | `string` | Yes | User mailbox email address, used as the user mailbox identity. You can obtain the primary mailbox address from the Get user mailbox profile API. When calling this API with a user_access_token, you can use the placeholder me to indicate the primary mailbox of the currently authorized user. |
+| `format` | `full \| plain_text_full \| metadata` | No | The content of the email to be obtained Values: `full`: Full text, including tags, folders, topics, senders, plain text, HTML, and more; `plain_text_full`: Full text, only return plain text body content, not HTML. The returned content includes tags, folders, themes, sender, plain text and other information; `metadata`: Mail metadata, including label, folder, subject, sender, summary and other information, does not return the body content |
+| `message_ids` | `string[]` | No | The required email ID can be obtained by listing mailing lists, receiving event notifications, etc |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `messages` | `object[] \| null` | No | Return to email content |
+
+<AccordionGroup>
+<Accordion title="messages full type">
+
+```text
+{
+  raw?: string | null,
+  subject?: string | null,
+  to?: {
+    mail_address?: string | null,
+    name?: string | null
+  }[] | null,
+  cc?: {
+    mail_address?: string | null,
+    name?: string | null
+  }[] | null,
+  bcc?: {
+    mail_address?: string | null,
+    name?: string | null
+  }[] | null,
+  head_from?: {
+    mail_address?: string | null,
+    name?: string | null
+  } | null,
+  body_html?: string | null,
+  internal_date?: string | null,
+  message_state?: number | null,
+  smtp_message_id?: string | null,
+  message_id?: string | null,
+  attachments?: {
+    body?: string | null,
+    filename?: string | null,
+    id?: string | null,
+    attachment_type?: number | null,
+    is_inline?: boolean | null,
+    cid?: string | null
+  }[] | null,
+  body_plain_text?: string | null,
+  thread_id?: string | null,
+  body_preview?: string | null,
+  label_ids?: string[] | null,
+  folder_id?: string | null,
+  in_reply_to?: string | null,
+  reply_to?: string | null,
+  priority_type?: string | null,
+  security_level?: {
+    is_risk?: boolean | null,
+    risk_banner_level?: string | null,
+    risk_banner_reason?: string | null,
+    is_header_from_external?: boolean | null,
+    via_domain?: string | null,
+    spam_banner_type?: string | null,
+    spam_user_rule_id?: string | null,
+    spam_banner_info?: string | null
+  } | null,
+  references?: string | null,
+  body_calendar?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getSendStatus
+
+`mailMessages.getSendStatus`
+
+Send status of user mailbox message. Needs a user token: the `oauth_2` sign-in. Scopes (any one): `mail:user_mailbox.message:readonly`. Rate limit: 10 per second.
+
+**Risk:** `read`
+
+```ts
+await corsair.lark.api.mailMessages.getSendStatus({ user_mailbox_id: 'aba@aac.com', message_id: '197c5d72e22e1d78' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_mailbox_id` | `string` | Yes | User mailbox email address, used as the user mailbox identity. You can directly enter the user email address. When calling this API with a user_access_token, you can also enter me to indicate the primary mailbox of the currently authorized user. |
+| `message_id` | `string` | Yes | Message business ID. You can obtain it from the response of the Send mail API. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message_id` | `string \| null` | No | Message business ID, corresponding to message_id in the request path. |
+| `details` | `object[] \| null` | No | Details |
+
+<AccordionGroup>
+<Accordion title="details full type">
+
+```text
+{
+  recipient?: {
+    mail_address?: string | null,
+    name?: string | null
+  } | null,
+  status?: number | null,
+  last_updated_time?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`mailMessages.list`
+
+List Emails. Scopes (any one): `mail:user_mailbox.message:readonly`. Rate limit: 10 per second.
+
+**Risk:** `read`
+
+```ts
+await corsair.lark.api.mailMessages.list({ page_size: 1, user_mailbox_id: 'sam@acme.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page_size` | `number` | Yes | page size |
+| `page_token` | `string` | No | Page identifier. It is not filled in the first request, indicating traversal from the beginning; when there will be more groups, the new page_token will be returned at the same time, and the next traversal can use the page_token to get more groups |
+| `folder_id` | `string` | No | Folder ID. The method for obtaining ID is shown in List Email Folders |
+| `only_unread` | `boolean` | No | Only query unread emails |
+| `label_id` | `string` | No | Label ID |
+| `user_mailbox_id` | `string` | Yes | User email address. When accessing as a user, you can enter "me" to represent the current calling interface user |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `string[] \| null` | No | message id list |
+| `page_token` | `string \| null` | No | Page identifier, when has_more is true, a new page_token will also be returned. Otherwise, page_token will not be returned |
+| `has_more` | `boolean \| null` | No | Whether the response body has more parameters |
+
+
+
+---
+
+## listByCard
+
+`mailMessages.listByCard`
+
+list mail of card. Scopes (any one): `mail:user_mailbox.message:readonly`. Rate limit: 10 per second.
+
+**Risk:** `read`
+
+```ts
+await corsair.lark.api.mailMessages.listByCard({ card_id: '512ca581-6059-4449-8150-5522e6641d32', owner_id: '1234567890', user_mailbox_id: 'sam@acme.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `card_id` | `string` | Yes | Mail card ID, available via Receive message events |
+| `owner_id` | `string` | Yes | Mail card OwnerID, available via Receive message events (independent of `user_id_type`) |
+| `user_id_type` | `open_id \| union_id \| user_id` | No | User ID categories Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that acts as a developer. A user has the same Union ID in apps developed by the same developer, and has different Union IDs in app...; `user_id`: Identifies a user to a tenant. The same user has different User IDs in different tenants. |
+| `user_mailbox_id` | `string` | Yes | User email address, or enter me to represent the current calling interface user |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner_info` | `object \| null` | No | Mail Owner Information |
+| `message_ids` | `string[] \| null` | No | list of message id |
+| `card_id` | `string \| null` | No | mail card id |
+
+<AccordionGroup>
+<Accordion title="owner_info full type">
+
+```text
+{
+  type?: string | null,
+  owner_user_id?: string | null,
+  public_mailbox_id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listThread
+
+`mailMessages.listThread`
+
+List Thread Message. Scopes (any one): `mail:user_mailbox.message:readonly`. Rate limit: 100 per minute.
+
+**Risk:** `read`
+
+```ts
+await corsair.lark.api.mailMessages.listThread({ user_mailbox_id: 'sam@acme.com', thread_id: '1792353457429553153' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `format` | `full \| plain_text_full \| metadata` | No | Email content to be retrieved Values: `full`: Full text, including tags, folders, topics, senders and receivers, plain text, HTML and other information; `plain_text_full`: Full text, only plain text content is returned, no HTML is returned. The returned content includes information such as labels, folders, topics, senders and rece...; `metadata`: Email metadata information, including labels, folders, subjects, senders and receivers, summaries, etc., does not return the text content |
+| `user_mailbox_id` | `string` | Yes | User email address. When accessing as a user, you can enter "me" to represent the current calling interface user |
+| `thread_id` | `string` | Yes | Email thread ID. Can be obtained from the return values of email sending/reply APIs or by querying email detail interfaces. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | Email Metadata List |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  message_id?: string | null,
+  thread_id?: string | null,
+  folder_id?: string | null,
+  smtp_message_id?: string | null,
+  internal_date?: string | null,
+  message_state?: number | null,
+  message?: {
+    raw?: string | null,
+    subject?: string | null,
+    to?: {
+      mail_address?: string | null,
+      name?: string | null
+    }[] | null,
+    cc?: {
+      mail_address?: string | null,
+      name?: string | null
+    }[] | null,
+    bcc?: {
+      mail_address?: string | null,
+      name?: string | null
+    }[] | null,
+    head_from?: {
+      mail_address?: string | null,
+      name?: string | null
+    } | null,
+    body_html?: string | null,
+    internal_date?: string | null,
+    message_state?: number | null,
+    smtp_message_id?: string | null,
+    message_id?: string | null,
+    attachments?: {
+      body?: string | null,
+      filename?: string | null,
+      id?: string | null,
+      attachment_type?: number | null,
+      is_inline?: boolean | null,
+      cid?: string | null
+    }[] | null,
+    body_plain_text?: string | null,
+    thread_id?: string | null,
+    body_preview?: string | null,
+    label_ids?: string[] | null,
+    folder_id?: string | null,
+    in_reply_to?: string | null,
+    reply_to?: string | null,
+    priority_type?: string | null,
+    security_level?: {
+      is_risk?: boolean | null,
+      risk_banner_level?: string | null,
+      risk_banner_reason?: string | null,
+      is_header_from_external?: boolean | null,
+      via_domain?: string | null,
+      spam_banner_type?: string | null,
+      spam_user_rule_id?: string | null,
+      spam_banner_info?: string | null
+    } | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## search
+
+`mailMessages.search`
+
+Search Mail. Needs a user token: the `oauth_2` sign-in. Scopes (any one): `mail:user_mailbox.message:readonly`. Rate limit: 1000 per minute & 50 per second.
+
+**Risk:** `read`
+
+```ts
+await corsair.lark.api.mailMessages.search({
+	user_mailbox_id: 'sam@acme.com',
+	query: 'contract approval',
+	filter: {
+		from: ['lee@acme.com'],
+		subject: 'Contract',
+		folder: ['inbox'],
+		has_attachment: true,
+		is_unread: true,
+		create_time: { start_time: '2026-03-10T00:00:00+08:00', end_time: '2026-03-17T00:00:00+08:00' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page_size` | `number` | No | Flip parameter: The number of results returned on a single page. Default value: 15. Range: 1 to 15. |
+| `page_token` | `string` | No | Page identifier. It is not filled in the first request, indicating traversal from the beginning; when there will be more groups, the new page_token will be returned at the same time, and the next traversal can use the page_token to get more groups |
+| `user_mailbox_id` | `string` | Yes | User email address. When accessing as a user, you can enter "me" to represent the current calling interface user |
+| `query` | `string` | No | Search for keywords. Data validation rules: - Length range: 0 to 50 characters |
+| `filter` | `object` | No | It is used for fine filtering of search results, and supports multi-dimensional combination filtering by sender, recipient, folder, time range, etc., narrowing the query range and improving search accuracy. Example values: &#123;"from": ["user@example.com"], "is_unread": true&#125; |
+
+<AccordionGroup>
+<Accordion title="filter full type">
+
+```text
+{
+  from?: string[],
+  to?: string[],
+  cc?: string[],
+  bcc?: string[],
+  subject?: string,
+  folder?: string[],
+  label?: string[],
+  has_attachment?: boolean,
+  is_unread?: boolean,
+  create_time?: {
+    start_time?: string,
+    end_time?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | Search result list |
+| `total` | `number \| null` | No | number of search hits |
+| `has_more` | `boolean \| null` | No | Whether the response body has more parameters |
+| `page_token` | `string \| null` | No | Page identifier, when has_more is true, a new page_token will also be returned. Otherwise, page_token will not be returned |
+| `notice` | `string \| null` | No | Search for supplementary prompt information, returning additional instructions for this search, such as: query was truncated; search results are incomplete, etc |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | null,
+  display_info?: string | null,
+  meta_data?: {
+    title?: string | null,
+    thread_id?: string | null,
+    create_time?: string | null,
+    message_biz_id?: string | null,
+    from?: {
+      mail_address?: string | null,
+      name?: string | null
+    } | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## send
+
+`mailMessages.send`
+
+Send Message. The email is sent to its recipients right away. Needs a user token: the `oauth_2` sign-in. Scopes (any one): `mail:user_mailbox.message:send`. Rate limit: 100 per minute.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lark.api.mailMessages.send({
+	user_mailbox_id: 'sam@acme.com',
+	subject: 'Mail subject',
+	to: [{ mail_address: 'lee@acme.com', name: 'Mike' }],
+	raw: 'U3ViamVjdDogSGVsbG8hCkZyb206ICJtaWtlIiA8bWlrZUBtaWtlLmNvbT4KTWltZS1WZXJzaW9uOiAxLjAKQ29udGVudC1UeXBlOiBtdWx0aXBhcnQvYWx0ZXJuYXRpdmU7CiBib3VuZGFyeT1iMjhmYTIyNGExZWU2ZDY3ZjE3OTViNGUxZDEwM2Q3MTBlNzM5ZWVmYjFmZjlmOWQ4NWI4M2NlOTRmMTEKRGF0ZTogV2VkLCAyMyBKdWwgMjAyNSAxNTo0NDoxOCArMDgwMApNZXNzYWdlLUlkOiA8bW9ja3V1aWRtZXNzYWdlX2lkQGxhcmsuY29tPgpUbzogImphY2siIDxqYWNrQGphY2suY29tPgoKLS1iMjhmYTIyNGExZWU2ZDY3ZjE3OTViNGUxZDEwM2Q3MTBlNzM5ZWVmYjFmZjlmOWQ4NWI4M2NlOTRmMTEKQ29udGVudC1UcmFuc2Zlci1FbmNvZGluZzogN2JpdApDb250ZW50LVR5cGU6IHRleHQvcGxhaW47IGNoYXJzZXQ9VVRGLTgKCldlbGNvbWUgdG8gTGFyayBtYWlsIQotLWIyOGZhMjI0YTFlZTZkNjdmMTc5NWI0ZTFkMTAzZDcxMGU3MzllZWZiMWZmOWY5ZDg1YjgzY2U5NGYxMQo=',
+	cc: [{ mail_address: 'lee@acme.com', name: 'Mike' }],
+	bcc: [{ mail_address: 'lee@acme.com', name: 'Mike' }],
+	body_html: '<p>Hi Mike, the signed contract is attached.</p>',
+	body_plain_text: 'Hi Mike, the signed contract is attached.',
+	attachments: [{
+		body: 'aGVsbG8gd29ybGQK',
+		filename: 'helloworld.txt',
+		is_inline: false,
+		cid: 'image1@acme.com',
+	}],
+	dedupe_key: 'abc-ddd-eee-fff-ggg',
+	head_from: { name: 'Mike' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_mailbox_id` | `string` | Yes | User email address, or enter me to represent the current calling interface user |
+| `subject` | `string` | No | Subject |
+| `to` | `object[]` | No | Recipient |
+| `raw` | `string` | No | eml data |
+| `cc` | `object[]` | No | CC |
+| `bcc` | `object[]` | No | CC |
+| `body_html` | `string` | No | Body |
+| `body_plain_text` | `string` | No | Body plain text |
+| `attachments` | `object[]` | No | Mail Attachment List |
+| `dedupe_key` | `string` | No | deduplication key |
+| `head_from` | `object` | No | Sender |
+
+<AccordionGroup>
+<Accordion title="to full type">
+
+```text
+{
+  mail_address: string,
+  name?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="cc full type">
+
+```text
+{
+  mail_address: string,
+  name?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="bcc full type">
+
+```text
+{
+  mail_address: string,
+  name?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="attachments full type">
+
+```text
+{
+  body: string,
+  filename: string,
+  is_inline?: boolean,
+  cid?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="head_from full type">
+
+```text
+{
+  name?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message_id` | `string \| null` | No | message id |
+| `thread_id` | `string \| null` | No | thread id |
+
+
+
+---
+
+## update
+
+`mailMessages.update`
+
+Modify Mail Message. Scopes (any one): `mail:user_mailbox.message:modify`. Rate limit: 5 per second.
+
+**Risk:** `write`
+
+```ts
+await corsair.lark.api.mailMessages.update({
+	user_mailbox_id: 'abc@abc.com',
+	message_id: 'bskfsxxcvve=',
+	add_label_ids: ['UNREAD'],
+	remove_label_ids: ['UNREAD'],
+	add_folder: 'INBOX',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_mailbox_id` | `string` | Yes | User mailbox email address, used as the user mailbox identity. You can obtain the primary mailbox address from the Get user mailbox profile API. When calling this API with a user_access_token, you can use the placeholder me to indicate the primary mailbox of the currently authorized user. |
+| `message_id` | `string` | Yes | Mail ID, which can be obtained by listing email interfaces, receiving event notifications, etc |
+| `add_label_ids` | `string[]` | No | Label IDs to add. Supported values include UNREAD, IMPORTANT, OTHER, FLAGGED, and custom label IDs. This parameter is optional and can be combined with remove_label_ids and add_folder. When used with remove_label_ids, the API adds and removes the specified labels in the same request. Do not pass the same label ID in both lists. |
+| `remove_label_ids` | `string[]` | No | Label IDs to remove. Supported values include UNREAD, IMPORTANT, OTHER, FLAGGED, and custom label IDs. This parameter is optional and can be combined with add_label_ids and add_folder. When used with add_label_ids, the API removes and adds the specified labels in the same request. Do not pass the same label ID in both lists. |
+| `add_folder` | `string` | No | Folder ID to move the message into. Supported values include INBOX, SENT, SPAM, ARCHIVED, and custom folder IDs. This parameter is optional and can be combined with add_label_ids and remove_label_ids. If set, the message is moved to the specified folder in the same request. Omit this field if you only need to update labels. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## updateMany
+
+`mailMessages.updateMany`
+
+Batch Modify Mail Messages. Scopes (any one): `mail:user_mailbox.message:modify`. Rate limit: 5 per second.
+
+**Risk:** `write`
+
+```ts
+await corsair.lark.api.mailMessages.updateMany({
+	user_mailbox_id: 'adc@abc.com',
+	message_ids: ['dXNCbmZydHpBOWNBOXNmTFU0NDdkYjlSRzlZPQ=='],
+	add_label_ids: ['UNREAD'],
+	remove_label_ids: ['UNREAD'],
+	add_folder: 'INBOX',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_mailbox_id` | `string` | Yes | User email address. When accessing as a user, you can enter "me" to represent the current calling interface user |
+| `message_ids` | `string[]` | No | The email ID that needs to be modified can be obtained by listing the email interface, receiving event notification, etc |
+| `add_label_ids` | `string[]` | No | Label to be added. Optional values include: UNREAD, IMPORTANT, OTHER, FLAGGED, and custom lable ID. |
+| `remove_label_ids` | `string[]` | No | Label to be removed. Optional values include: UNREAD, IMPORTANT, OTHER, FLAGGED, and custom label ID. |
+| `add_folder` | `string` | No | Folder to be moved into. Supports INBOX, SENT, SPAM, ARCHIVED and custom folder IDs |
+
+
+
+**Output:** _empty object_
+
+
+---
+

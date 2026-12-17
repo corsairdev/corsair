@@ -12,7 +12,7 @@ import {
 import { LARK_OPERATION_IDS } from './endpoints/operation-types';
 
 const ids = larkOperations.map((operation) => operation.id);
-const OPERATION_COUNT = 438;
+const OPERATION_COUNT = 523;
 
 describe('lark-manifest.json', () => {
 	it('matches the manifest schema', () => {
@@ -95,7 +95,7 @@ describe('schemas', () => {
 
 	it('requires path parameters and refuses unknown keys on body-less routes', () => {
 		const bodyless = larkOperations.filter((o) => o.request === 'none');
-		expect(bodyless).toHaveLength(192);
+		expect(bodyless).toHaveLength(235);
 		for (const operation of bodyless) {
 			const schema = getLarkInputSchema(operation.id);
 			if (/\{[\w.-]+\}/.test(operation.path)) {
@@ -124,7 +124,7 @@ describe('schemas', () => {
 				Boolean(resolved.properties)
 			);
 		});
-		expect(objects).toHaveLength(431);
+		expect(objects).toHaveLength(516);
 		const failed = objects
 			.filter(
 				(operation) =>
@@ -142,7 +142,7 @@ describe('schemas', () => {
 			examples: Record<string, unknown>;
 		};
 		const examples = Object.entries(documented.examples);
-		expect(examples).toHaveLength(386);
+		expect(examples).toHaveLength(471);
 		const failed = examples
 			.filter(([id, data]) => !getLarkOutputSchema(id).safeParse(data).success)
 			.map(([id]) => id);
@@ -183,6 +183,13 @@ describe('risk levels (R8)', () => {
 		'media.getDownloadUrls': 'destructive',
 		'taskAttachments.get': 'destructive',
 		'chats.getShareLink': 'destructive',
+		'mailMessages.list': 'read',
+		'mailMessages.get': 'read',
+		'mailMessages.search': 'read',
+		// Email that leaves the mailbox, and attachment links that work without signing in.
+		'mailMessages.send': 'destructive',
+		'mailDrafts.send': 'destructive',
+		'mailMessages.getAttachmentUrls': 'destructive',
 		// A CalDAV password that works until it is revoked in the Lark client.
 		'calendars.createCaldavConfig': 'destructive',
 		// Who may see or edit (review 6, 2-3): sheet protection and deletes,
@@ -260,6 +267,10 @@ describe('risk levels (R8)', () => {
 			'externalApprovals.checkInstances',
 			'files.getMetas',
 			'freebusy.list',
+			'mailMessages.getMany',
+			'mailMessages.search',
+			'mailboxes.queryAddresses',
+			'mailboxes.searchRecipients',
 			'sheets.find',
 			'tasklists.search',
 			'tasks.search',
@@ -329,6 +340,7 @@ describe('links and secrets in outputs (Y54, Y62)', () => {
 		['events.get', 'event.vchat.meeting_settings', 'password'],
 		['events.update', 'event.vchat.meeting_settings', 'password'],
 		['externalApprovals.syncInstance', 'data', 'trusteeship_url_token'],
+		['mailboxes.listSignatures', 'signatures.[].images.[]', 'download_url'],
 		['taskAttachments.list', 'items.[]', 'url'],
 		['taskAttachments.upload', 'items.[]', 'url'],
 		['tasks.addMembers', 'task.attachments.[]', 'url'],
@@ -409,7 +421,12 @@ describe('links and secrets in outputs (Y54, Y62)', () => {
 		parent_node_token: 'Wiki node id',
 		parent_token: 'Drive folder id',
 		pin: 'a pinned message',
+		reply_signature_id: 'email signature id used on replies',
 		require_signature: 'whether an approval asks for a handwritten signature',
+		send_mail_signature_id: 'email signature id used on new mail',
+		signature_device: 'whether an email signature is for PC or mobile',
+		signature_type:
+			"whether an email signature is the user's own or the company's",
 		spreadsheetToken: 'spreadsheet id',
 		spreadsheet_token: 'spreadsheet id',
 		sync_token: 'calendar sync cursor',

@@ -295,6 +295,74 @@ export const LARK_OPERATION_IDS = [
 	'images.upload',
 	'importTasks.create',
 	'importTasks.get',
+	'mailContacts.create',
+	'mailContacts.delete',
+	'mailContacts.list',
+	'mailContacts.update',
+	'mailDrafts.cancelScheduledSend',
+	'mailDrafts.create',
+	'mailDrafts.get',
+	'mailDrafts.send',
+	'mailDrafts.update',
+	'mailEvents.getSubscription',
+	'mailEvents.subscribe',
+	'mailEvents.unsubscribe',
+	'mailFolders.create',
+	'mailFolders.delete',
+	'mailFolders.list',
+	'mailFolders.update',
+	'mailGroupAliases.create',
+	'mailGroupAliases.delete',
+	'mailGroupAliases.list',
+	'mailGroupManagers.createMany',
+	'mailGroupManagers.deleteMany',
+	'mailGroupManagers.list',
+	'mailGroupMembers.create',
+	'mailGroupMembers.createMany',
+	'mailGroupMembers.delete',
+	'mailGroupMembers.deleteMany',
+	'mailGroupMembers.get',
+	'mailGroupMembers.list',
+	'mailGroupPermissionMembers.create',
+	'mailGroupPermissionMembers.createMany',
+	'mailGroupPermissionMembers.delete',
+	'mailGroupPermissionMembers.deleteMany',
+	'mailGroupPermissionMembers.get',
+	'mailGroupPermissionMembers.list',
+	'mailGroups.create',
+	'mailGroups.delete',
+	'mailGroups.get',
+	'mailGroups.list',
+	'mailGroups.replace',
+	'mailGroups.update',
+	'mailMessages.get',
+	'mailMessages.getAttachmentUrls',
+	'mailMessages.getMany',
+	'mailMessages.getSendStatus',
+	'mailMessages.list',
+	'mailMessages.listByCard',
+	'mailMessages.listThread',
+	'mailMessages.search',
+	'mailMessages.send',
+	'mailMessages.update',
+	'mailMessages.updateMany',
+	'mailRules.create',
+	'mailRules.delete',
+	'mailRules.list',
+	'mailRules.reorder',
+	'mailRules.update',
+	'mailTemplates.create',
+	'mailTemplates.get',
+	'mailTemplates.update',
+	'mailboxAliases.create',
+	'mailboxAliases.delete',
+	'mailboxAliases.list',
+	'mailboxes.deleteFromRecycleBin',
+	'mailboxes.getProfile',
+	'mailboxes.listAccessible',
+	'mailboxes.listSignatures',
+	'mailboxes.queryAddresses',
+	'mailboxes.searchRecipients',
 	'media.download',
 	'media.getDownloadUrls',
 	'media.upload',
@@ -329,6 +397,23 @@ export const LARK_OPERATION_IDS = [
 	'protectedRanges.deleteMany',
 	'protectedRanges.getMany',
 	'protectedRanges.updateMany',
+	'publicMailboxAliases.create',
+	'publicMailboxAliases.delete',
+	'publicMailboxAliases.list',
+	'publicMailboxMembers.clear',
+	'publicMailboxMembers.create',
+	'publicMailboxMembers.createMany',
+	'publicMailboxMembers.delete',
+	'publicMailboxMembers.deleteMany',
+	'publicMailboxMembers.get',
+	'publicMailboxMembers.list',
+	'publicMailboxes.create',
+	'publicMailboxes.delete',
+	'publicMailboxes.get',
+	'publicMailboxes.list',
+	'publicMailboxes.moveToRecycleBin',
+	'publicMailboxes.replace',
+	'publicMailboxes.update',
 	'sheetFilters.create',
 	'sheetFilters.delete',
 	'sheetFilters.get',
@@ -16713,6 +16798,788 @@ export type LarkOperationInputs = {
 		/** ID of the import task */
 		ticket: string;
 	};
+	'mailContacts.create': {
+		user_mailbox_id: string;
+		/** Email Contact's Name */
+		name: string;
+		/** Email Contact's Company */
+		company?: string;
+		/** Email Contact's Phone Number */
+		phone?: string;
+		/** Email Contact's Mail Address */
+		mail_address?: string;
+		/** Email Contact's Tag */
+		tag?: string;
+		/** Email Contact's Remark */
+		remark?: string;
+		/** Email Contact's Position */
+		position?: string;
+	};
+	'mailContacts.delete': {
+		/** User email address or enter "me" to represent the current user making the API call. */
+		user_mailbox_id: string;
+		/** Email Contact's ID. For the acquisition method, see List Email Contacts. */
+		mail_contact_id: string;
+	};
+	'mailContacts.list': {
+		/** paging size */
+		page_size: number;
+		/** Page identifier. It is not filled in the first request, indicating traversal from the beginning; when there will be more groups, the new page_token will be returned at the same time, and the next traversal can use the page_token to get more groups */
+		page_token?: string;
+		/** User email address, or enter me to represent the current calling interface user */
+		user_mailbox_id: string;
+	};
+	'mailContacts.update': {
+		/** User email address or enter "me" to represent the current user making the API call. */
+		user_mailbox_id: string;
+		/** Email Contact's ID. For the acquisition method, see List Email Contacts. */
+		mail_contact_id: string;
+		/** Email Contact's Name */
+		name: string;
+		/** Email Contact's Company */
+		company?: string;
+		/** Email Contact's Phone Number */
+		phone?: string;
+		/** Email Contact's Mail Address */
+		mail_address?: string;
+		/** Email Contact's Tag */
+		tag?: string;
+		/** Email Contact's Remark */
+		remark?: string;
+		/** Email Contact's Position */
+		position?: string;
+	};
+	'mailDrafts.cancelScheduledSend': {
+		/** User email address. When accessing as a user, you can enter "me" to represent the current calling interface user */
+		user_mailbox_id: string;
+		/** A scheduled email ID has been set */
+		message_id: string;
+	};
+	'mailDrafts.create': {
+		/** User mailbox email address, used as the user mailbox identity. You can obtain the primary mailbox address from the Get user mailbox profile API. When calling this API with a user_access_token, you can use the placeholder me to indicate the primary mailbox of the currently authorized user. */
+		user_mailbox_id: string;
+		/** Base64url-encoded full RFC 5822 (EML) message content, including all headers (Subject, From, To, Cc, Bcc, etc.) and message body (MIME structure with internal connection pictures and attachments). The original EML size cannot exceed 37.5MB. */
+		raw?: string;
+	};
+	'mailDrafts.get': {
+		/** The draft content style to be obtained, the value is: metadata/full (default)/raw Values: `metadata`: Draft metadata, including email summary, subject, sender, etc; `raw`: Get draft EML; `full`: Full text of emails, including plain text, HTML, etc */
+		format?: "metadata" | "raw" | "full";
+		/** User mailbox email address, used as the user mailbox identity. You can obtain the primary mailbox address from the Get user mailbox profile API. When calling this API with a user_access_token, you can use the placeholder me to indicate the primary mailbox of the currently authorized user. */
+		user_mailbox_id: string;
+		/** Draft ID. You can obtain it from the List drafts API. */
+		draft_id: string;
+	};
+	'mailDrafts.send': {
+		/** User email address. When accessing as a user, you can enter "me" to represent the current calling interface user */
+		user_mailbox_id: string;
+		/** Draft ID, which can be obtained through the Create Draft, Update Draft, or List Draft List interfaces */
+		draft_id: string;
+		/** Send time */
+		send_time?: string;
+	};
+	'mailDrafts.update': {
+		/** User email address. When accessing as a user, you can enter "me" to represent the current calling interface user */
+		user_mailbox_id: string;
+		/** Draft ID, which can be obtained by creating a draft or listing a draft interface */
+		draft_id: string;
+		/** Base64url-encoded full RFC 5822 (EML) email content, which replaces the original draft content as a whole. The original EML size cannot exceed 37.5MB. */
+		raw: string;
+	};
+	'mailEvents.getSubscription': {
+		/** User email address, use me when using user_access_token */
+		user_mailbox_id: string;
+	};
+	'mailEvents.subscribe': {
+		/** User mailbox email address, used as the user mailbox identity. You can obtain the primary mailbox address from the Get user mailbox profile API. When calling this API with a user_access_token, you can use the placeholder me to indicate the primary mailbox of the currently authorized user. */
+		user_mailbox_id: string;
+		/** Event type Values: `1`: Mail message related events */
+		event_type: 1;
+	};
+	'mailEvents.unsubscribe': {
+		/** User mailbox email address, used as the user mailbox identity. You can obtain the primary mailbox address from the Get user mailbox profile API. When calling this API with a user_access_token, you can use the placeholder me to indicate the primary mailbox of the currently authorized user. */
+		user_mailbox_id: string;
+		/** Event type Values: `1`: Mail message related events */
+		event_type: 1;
+	};
+	'mailFolders.create': {
+		/** User email address, or enter me to represent the current calling interface user */
+		user_mailbox_id: string;
+		/** Name */
+		name: string;
+		/** Parent folder ID, where a value of 0 indicates the root folder. The method for obtaining ID is shown in List Email Folders */
+		parent_folder_id: string;
+	};
+	'mailFolders.delete': {
+		/** User email address, or enter me to represent the current calling interface user */
+		user_mailbox_id: string;
+		/** Folder ID. The method for obtaining ID is shown in List Email Folders */
+		folder_id: string;
+	};
+	'mailFolders.list': {
+		/** Folder type Values: `1`: System Folder; `2`: User folder */
+		folder_type?: 1 | 2;
+		/** User email address, or enter me to represent the current calling interface user */
+		user_mailbox_id: string;
+	};
+	'mailFolders.update': {
+		/** User email address, or enter me to represent the current calling interface user */
+		user_mailbox_id: string;
+		/** Folder ID. The method for obtaining ID is shown in List Email Folders */
+		folder_id: string;
+		/** Name */
+		name?: string;
+		/** Parent folder ID, where a value of 0 indicates the root folder. The method for obtaining ID is shown in List Email Folders */
+		parent_folder_id?: string;
+	};
+	'mailGroupAliases.create': {
+		/** Mailing list ID or mailing list address */
+		mailgroup_id: string;
+		/** Alias address */
+		email_alias?: string;
+	};
+	'mailGroupAliases.delete': {
+		/** Mailing list ID or mailing list address */
+		mailgroup_id: string;
+		/** Mailing list alias email address */
+		alias_id: string;
+	};
+	'mailGroupAliases.list': {
+		/** Mailing list ID or mailing list address */
+		mailgroup_id: string;
+	};
+	'mailGroupManagers.createMany': {
+		/** User ID categories Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that acts as a developer. A user has the same Union ID in apps developed by the same developer, and has… */
+		user_id_type?: "open_id" | "union_id" | "user_id";
+		/** Mailing list ID or mailing list address */
+		mailgroup_id: string;
+		/** Mail Group Manager List */
+		mailgroup_manager_list?: Array<{
+			/** Manager User ID */
+			user_id?: string;
+		}>;
+	};
+	'mailGroupManagers.deleteMany': {
+		/** User ID categories Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that acts as a developer. A user has the same Union ID in apps developed by the same developer, and has… */
+		user_id_type?: "open_id" | "union_id" | "user_id";
+		/** Mailing list ID or mailing list address */
+		mailgroup_id: string;
+		/** Mail Group Manager List */
+		mailgroup_manager_list?: Array<{
+			/** Manager User ID */
+			user_id?: string;
+		}>;
+	};
+	'mailGroupManagers.list': {
+		page_size?: number;
+		/** Page identifier. It is not filled in the first request, indicating traversal from the beginning; when there will be more groups, the new page_token will be returned at the same time, and the next traversal can use the page_token to get more groups */
+		page_token?: string;
+		/** User ID categories Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that acts as a developer. A user has the same Union ID in apps developed by the same developer, and has… */
+		user_id_type?: "open_id" | "union_id" | "user_id";
+		/** Mailing list ID or mailing list address */
+		mailgroup_id: string;
+	};
+	'mailGroupMembers.create': {
+		/** User ID categories Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that acts as a developer. A user has the same Union ID in apps developed by the same developer, and has… */
+		user_id_type?: "open_id" | "union_id" | "user_id";
+		/** Type of department ID used in this call Values: `department_id`: Identify the department with the custom department_id; `open_department_id`: Identify the department with open_department_id */
+		department_id_type?: "department_id" | "open_department_id";
+		/** Mailing list ID or mailing list address */
+		mailgroup_id: string;
+		/** Member's email address (this field has a value when member type is EXTERNAL_USER/MAIL_GROUP/OTHER_MEMBER) */
+		email?: string;
+		/** Unique identifier of the user in the tenant (this field has a value when member type is USER) */
+		user_id?: string;
+		/** Unique identifier of the department in the tenant (this field has a value when member type is DEPARTMENT) */
+		department_id?: string;
+		/** Member type Values: `USER`: Internal user; `DEPARTMENT`: Department; `COMPANY`: All staff; `EXTERNAL_USER`: External user; `MAIL_GROUP`: Mailing list; `PUBLIC_MAILBOX`: Public Mailbox; `OTHER_MEMBER`: Internal member */
+		type?: "USER" | "DEPARTMENT" | "COMPANY" | "EXTERNAL_USER" | "MAIL_GROUP" | "PUBLIC_MAILBOX" | "OTHER_MEMBER";
+	};
+	'mailGroupMembers.createMany': {
+		/** User ID categories Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that acts as a developer. A user has the same Union ID in apps developed by the same developer, and has… */
+		user_id_type?: "open_id" | "union_id" | "user_id";
+		/** The type of department ID used in this call Values: `department_id`: Identify departments with custom department_id; `open_department_id`: Identify departments by open_department_id */
+		department_id_type?: "department_id" | "open_department_id";
+		/** The unique ID or email address of a mail group */
+		mailgroup_id: string;
+		/** List of mailing group members added this time */
+		items?: Array<{
+			/** Unique identifier of the member in the mailing list（This is not required in the request body） */
+			member_id?: string;
+			/** Member's email address (this field has a value when member type is EXTERNAL_USER/MAIL_GROUP/OTHER_MEMBER) */
+			email?: string;
+			/** Unique identifier of the user in the tenant (this field has a value when member type is USER) */
+			user_id?: string;
+			/** Unique identifier of the department in the tenant (this field has a value when member type is DEPARTMENT) */
+			department_id?: string;
+			/** Member type Values: `USER`: Internal user; `DEPARTMENT`: Department; `COMPANY`: All staff; `EXTERNAL_USER`: External user; `MAIL_GROUP`: Mailing list; `PUBLIC_MAILBOX`: Public Mailbox; `OTHER_MEMBER`: Internal member */
+			type?: "USER" | "DEPARTMENT" | "COMPANY" | "EXTERNAL_USER" | "MAIL_GROUP" | "PUBLIC_MAILBOX" | "OTHER_MEMBER";
+		}>;
+	};
+	'mailGroupMembers.delete': {
+		/** The unique ID or email address of a mail group */
+		mailgroup_id: string;
+		/** The unique ID of a member in this mail group */
+		member_id: string;
+	};
+	'mailGroupMembers.deleteMany': {
+		/** The unique ID or email address of a mail group */
+		mailgroup_id: string;
+		/** List of member IDs deleted by this call */
+		member_id_list?: Array<string>;
+	};
+	'mailGroupMembers.get': {
+		/** User ID categories Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that acts as a developer. A user has the same Union ID in apps developed by the same developer, and has… */
+		user_id_type?: "open_id" | "union_id" | "user_id";
+		/** Type of department ID used in this call Values: `department_id`: Identify the department with the custom department_id; `open_department_id`: Identify the department with open_department_id */
+		department_id_type?: "department_id" | "open_department_id";
+		/** Mailing list ID or mailing list address */
+		mailgroup_id: string;
+		/** Unique identifier of the member in the mailing list */
+		member_id: string;
+	};
+	'mailGroupMembers.list': {
+		/** User ID categories Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that acts as a developer. A user has the same Union ID in apps developed by the same developer, and has… */
+		user_id_type?: "open_id" | "union_id" | "user_id";
+		/** Type of department ID used in this call Values: `department_id`: Identify the department with the custom department_id; `open_department_id`: Identify the department with open_department_id */
+		department_id_type?: "department_id" | "open_department_id";
+		/** Page identifier. It is not filled in the first request, indicating traversal from the beginning; when there will be more groups, the new page_token will be returned at the same time, and the next traversal can use the page_token to get more groups */
+		page_token?: string;
+		page_size?: number;
+		/** The unique ID or email address of a mail group */
+		mailgroup_id: string;
+	};
+	'mailGroupPermissionMembers.create': {
+		/** User ID categories Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that acts as a developer. A user has the same Union ID in apps developed by the same developer, and has… */
+		user_id_type?: "open_id" | "union_id" | "user_id";
+		/** Type of department ID used in this call Values: `department_id`: Identify the department with the custom department_id; `open_department_id`: Identify the department with open_department_id */
+		department_id_type?: "department_id" | "open_department_id";
+		/** Mailing list ID or mailing list address */
+		mailgroup_id: string;
+		/** Unique identifier of the user in the tenant (this field has a value when member type is USER) */
+		user_id?: string;
+		/** Unique identifier of the department in the tenant (this field has a value when member type is DEPARTMENT) */
+		department_id?: string;
+		/** The member's email address ( this field has a value when member type is MAIL_GROUP/PUBLIC_MAILBOX) */
+		email?: string;
+		/** Member type Values: `USER`: Internal user; `DEPARTMENT`: Department; `MAIL_GROUP`: Mail Group; `PUBLIC_MAILBOX`: Public MailBox */
+		type?: "USER" | "DEPARTMENT" | "MAIL_GROUP" | "PUBLIC_MAILBOX";
+	};
+	'mailGroupPermissionMembers.createMany': {
+		/** User ID categories Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that acts as a developer. A user has the same Union ID in apps developed by the same developer, and has… */
+		user_id_type?: "open_id" | "union_id" | "user_id";
+		/** The type of department ID used in this call Values: `department_id`: Identify departments with custom department_id; `open_department_id`: Identify departments by open_department_id */
+		department_id_type?: "department_id" | "open_department_id";
+		/** The unique ID or email address of a mail group */
+		mailgroup_id: string;
+		/** List of mail group permission members added this time */
+		items?: Array<{
+			/** The unique identity of the member in the permission group (do not need to be filled in in the request body) */
+			permission_member_id?: string;
+			/** Unique identifier of the user in the tenant (this field has a value when member type is USER) */
+			user_id?: string;
+			/** Unique identifier of the department in the tenant (this field has a value when member type is DEPARTMENT) */
+			department_id?: string;
+			/** The member's email address ( this field has a value when member type is MAIL_GROUP/PUBLIC_MAILBOX) */
+			email?: string;
+			/** Member type Values: `USER`: Internal user; `DEPARTMENT`: Department; `MAIL_GROUP`: Mail Group; `PUBLIC_MAILBOX`: Public MailBox */
+			type?: "USER" | "DEPARTMENT" | "MAIL_GROUP" | "PUBLIC_MAILBOX";
+		}>;
+	};
+	'mailGroupPermissionMembers.delete': {
+		/** The unique ID or email address of a mail group */
+		mailgroup_id: string;
+		/** The unique ID of a member in this permission group */
+		permission_member_id: string;
+	};
+	'mailGroupPermissionMembers.deleteMany': {
+		/** The unique ID or email address of a mail group */
+		mailgroup_id: string;
+		/** List of permission member IDs deleted by this call */
+		permission_member_id_list: Array<string>;
+	};
+	'mailGroupPermissionMembers.get': {
+		/** User ID categories Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that acts as a developer. A user has the same Union ID in apps developed by the same developer, and has… */
+		user_id_type?: "open_id" | "union_id" | "user_id";
+		/** Type of department ID used in this call Values: `department_id`: Identify the department with the custom department_id; `open_department_id`: Identify the department with open_department_id */
+		department_id_type?: "department_id" | "open_department_id";
+		/** Mailing list ID or mailing list address */
+		mailgroup_id: string;
+		/** Unique identifier of the member in the permissions group */
+		permission_member_id: string;
+	};
+	'mailGroupPermissionMembers.list': {
+		/** User ID categories Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that acts as a developer. A user has the same Union ID in apps developed by the same developer, and has… */
+		user_id_type?: "open_id" | "union_id" | "user_id";
+		/** Type of department ID used in this call Values: `department_id`: Identify the department with the custom department_id; `open_department_id`: Identify the department with open_department_id */
+		department_id_type?: "department_id" | "open_department_id";
+		/** Page identifier. It is not filled in the first request, indicating traversal from the beginning; when there will be more groups, the new page_token will be returned at the same time, and the next traversal can use the page_token to get more groups */
+		page_token?: string;
+		page_size?: number;
+		/** Mailing list ID or mailing list address */
+		mailgroup_id: string;
+	};
+	'mailGroups.create': {
+		/** Mailing list address */
+		email?: string;
+		/** Mailing list name */
+		name?: string;
+		/** Mailing list description */
+		description?: string;
+		/** Who can send emails to this mailing list Values: `ANYONE`: Anyone; `ALL_INTERNAL_USERS`: Organization members only; `ALL_GROUP_MEMBERS`: Mailing list members only; `CUSTOM_MEMBERS`: Specified members */
+		who_can_send_mail?: "ANYONE" | "ALL_INTERNAL_USERS" | "ALL_GROUP_MEMBERS" | "CUSTOM_MEMBERS";
+	};
+	'mailGroups.delete': {
+		/** Mailing list ID or mailing list address */
+		mailgroup_id: string;
+	};
+	'mailGroups.get': {
+		/** Mailing list ID or mailing list address */
+		mailgroup_id: string;
+	};
+	'mailGroups.list': {
+		/** User ID of the mailing list administrator, which is used to obtain the mailing lists for which the user has the management permission. */
+		manager_user_id?: string;
+		/** User ID categories Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that acts as a developer. A user has the same Union ID in apps developed by the same developer, and has… */
+		user_id_type?: "open_id" | "union_id" | "user_id";
+		/** Page identifier. It is not filled in the first request, indicating traversal from the beginning; when there will be more groups, the new page_token will be returned at the same time, and the next traversal can use the page_token to get more groups */
+		page_token?: string;
+		page_size?: number;
+	};
+	'mailGroups.replace': {
+		/** Mailing list ID or mailing list address */
+		mailgroup_id: string;
+		/** Mailing list address */
+		email?: string;
+		/** Mailing list name */
+		name?: string;
+		/** Mailing list description */
+		description?: string;
+		/** Who can send emails to this mailing list Values: `ANYONE`: Anyone; `ALL_INTERNAL_USERS`: Organization members only; `ALL_GROUP_MEMBERS`: Mailing list members only; `CUSTOM_MEMBERS`: Specified members */
+		who_can_send_mail?: "ANYONE" | "ALL_INTERNAL_USERS" | "ALL_GROUP_MEMBERS" | "CUSTOM_MEMBERS";
+	};
+	'mailGroups.update': {
+		/** Mailing list ID or mailing list address */
+		mailgroup_id: string;
+		/** Mailing list address */
+		email?: string;
+		/** Mailing list name */
+		name?: string;
+		/** Mailing list description */
+		description?: string;
+		/** Who can send emails to this mailing list Values: `ANYONE`: Anyone; `ALL_INTERNAL_USERS`: Organization members only; `ALL_GROUP_MEMBERS`: Mailing list members only; `CUSTOM_MEMBERS`: Specified members */
+		who_can_send_mail?: "ANYONE" | "ALL_INTERNAL_USERS" | "ALL_GROUP_MEMBERS" | "CUSTOM_MEMBERS";
+	};
+	'mailMessages.get': {
+		/** format type Values: `full`: Full text, including tags, folders, topics, senders, plain text, HTML, and more; `plain_text_full`: Full text, only return plain text body content, not HTML. The returned content includes tags, folders, themes, sender, plain text and other information; `metadata`:… */
+		format?: "full" | "plain_text_full" | "metadata";
+		/** User mailbox email address, used as the user mailbox identity. You can obtain the primary mailbox address from the Get user mailbox profile API. When calling this API with a user_access_token, you can use the placeholder me to indicate the primary mailbox of the currently authorized user. */
+		user_mailbox_id: string;
+		/** Message ID, the method for obtaining ID is shown in List Emails */
+		message_id: string;
+	};
+	'mailMessages.getAttachmentUrls': {
+		/** Attachment ID list */
+		attachment_ids: Array<string>;
+		/** User email address, or enter me to represent the current calling interface user */
+		user_mailbox_id: string;
+		/** Message ID, the method for obtaining ID is shown in List Emails */
+		message_id: string;
+	};
+	'mailMessages.getMany': {
+		/** User mailbox email address, used as the user mailbox identity. You can obtain the primary mailbox address from the Get user mailbox profile API. When calling this API with a user_access_token, you can use the placeholder me to indicate the primary mailbox of the currently authorized user. */
+		user_mailbox_id: string;
+		/** The content of the email to be obtained Values: `full`: Full text, including tags, folders, topics, senders, plain text, HTML, and more; `plain_text_full`: Full text, only return plain text body content, not HTML. The returned content includes tags, folders, themes, sender, plain text and other… */
+		format?: "full" | "plain_text_full" | "metadata";
+		/** The required email ID can be obtained by listing mailing lists, receiving event notifications, etc */
+		message_ids?: Array<string>;
+	};
+	'mailMessages.getSendStatus': {
+		/** User mailbox email address, used as the user mailbox identity. You can directly enter the user email address. When calling this API with a user_access_token, you can also enter me to indicate the primary mailbox of the currently authorized user. */
+		user_mailbox_id: string;
+		/** Message business ID. You can obtain it from the response of the Send mail API. */
+		message_id: string;
+	};
+	'mailMessages.list': {
+		/** page size */
+		page_size: number;
+		/** Page identifier. It is not filled in the first request, indicating traversal from the beginning; when there will be more groups, the new page_token will be returned at the same time, and the next traversal can use the page_token to get more groups */
+		page_token?: string;
+		/** Folder ID. The method for obtaining ID is shown in List Email Folders */
+		folder_id?: string;
+		/** Only query unread emails */
+		only_unread?: boolean;
+		/** Label ID */
+		label_id?: string;
+		/** User email address. When accessing as a user, you can enter "me" to represent the current calling interface user */
+		user_mailbox_id: string;
+	};
+	'mailMessages.listByCard': {
+		/** Mail card ID, available via Receive message events */
+		card_id: string;
+		/** Mail card OwnerID, available via Receive message events (independent of `user_id_type`) */
+		owner_id: string;
+		/** User ID categories Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that acts as a developer. A user has the same Union ID in apps developed by the same developer, and has… */
+		user_id_type?: "open_id" | "union_id" | "user_id";
+		/** User email address, or enter me to represent the current calling interface user */
+		user_mailbox_id: string;
+	};
+	'mailMessages.listThread': {
+		/** Email content to be retrieved Values: `full`: Full text, including tags, folders, topics, senders and receivers, plain text, HTML and other information; `plain_text_full`: Full text, only plain text content is returned, no HTML is returned. The returned content includes information such as… */
+		format?: "full" | "plain_text_full" | "metadata";
+		/** User email address. When accessing as a user, you can enter "me" to represent the current calling interface user */
+		user_mailbox_id: string;
+		/** Email thread ID. Can be obtained from the return values of email sending/reply APIs or by querying email detail interfaces. */
+		thread_id: string;
+	};
+	'mailMessages.search': {
+		/** Flip parameter: The number of results returned on a single page. Default value: 15. Range: 1 to 15. */
+		page_size?: number;
+		/** Page identifier. It is not filled in the first request, indicating traversal from the beginning; when there will be more groups, the new page_token will be returned at the same time, and the next traversal can use the page_token to get more groups */
+		page_token?: string;
+		/** User email address. When accessing as a user, you can enter "me" to represent the current calling interface user */
+		user_mailbox_id: string;
+		/** Search for keywords. Data validation rules: - Length range: 0 to 50 characters */
+		query?: string;
+		/** It is used for fine filtering of search results, and supports multi-dimensional combination filtering by sender, recipient, folder, time range, etc., narrowing the query range and improving search accuracy. Example values: {"from": ["user@example.com"], "is_unread": true} */
+		filter?: {
+			/** Sender name or email address filter to return only messages from that sender */
+			from?: Array<string>;
+			/** Recipient name or email address filter to return only messages that contain the recipient in the recipient list. */
+			to?: Array<string>;
+			/** The CC name or email address filter returns only the CC list containing the CC's messages. */
+			cc?: Array<string>;
+			/** The secret sender name or email address filter returns only the secret sender list containing the secret sender's emails. */
+			bcc?: Array<string>;
+			/** Mail subject search returns only the results that can find the search term in the subject. */
+			subject?: string;
+			/** Folder name filter, only return the mail in the selected directory. Only support the incoming system folder name (fixed value inbox/sent/draft/trash/spam/archive/priority/flagged/other/scheduled, where priority refers to important mail), custom folder name. Subfolders need to use… */
+			folder?: Array<string>;
+			/** Custom label name filter to return only messages containing the specified custom label. The child label needs to be in parent_name/child_name format, and the label name can be viewed through the label list interface. */
+			label?: Array<string>;
+			/** Whether to filter only emails with attachments, default value: No */
+			has_attachment?: boolean;
+			/** Whether to filter only unread messages, the default is No */
+			is_unread?: boolean;
+			/** Mail Receive time range filter to return only messages within the selected time range. Limitation: The time frame for a search request should not exceed one year. */
+			create_time?: {
+				/** The start time of the time range. (iso8601) Accurate to the second */
+				start_time?: string;
+				/** The cutoff time for the time range. (iso8601) Accurate to the second */
+				end_time?: string;
+			};
+		};
+	};
+	'mailMessages.send': {
+		/** User email address, or enter me to represent the current calling interface user */
+		user_mailbox_id: string;
+		/** Subject */
+		subject?: string;
+		/** Recipient */
+		to?: Array<{
+			/** Mail address */
+			mail_address: string;
+			/** Name */
+			name?: string;
+		}>;
+		/** eml data */
+		raw?: string;
+		/** CC */
+		cc?: Array<{
+			/** Mail address */
+			mail_address: string;
+			/** Name */
+			name?: string;
+		}>;
+		/** CC */
+		bcc?: Array<{
+			/** Mail address */
+			mail_address: string;
+			/** Name */
+			name?: string;
+		}>;
+		/** Body */
+		body_html?: string;
+		/** Body plain text */
+		body_plain_text?: string;
+		/** Mail Attachment List */
+		attachments?: Array<{
+			/** The body of the attachment, encoded in base64url (maximum 37MB of supported files) */
+			body: string;
+			/** Attachment file name */
+			filename: string;
+			/** Is it an inline image? true means it is an inline image */
+			is_inline?: boolean;
+			/** Inline image content ID (required when is_inline=true). Referenced in HTML via cid:. */
+			cid?: string;
+		}>;
+		/** deduplication key */
+		dedupe_key?: string;
+		/** Sender */
+		head_from?: {
+			/** name */
+			name?: string;
+		};
+	};
+	'mailMessages.update': {
+		/** User mailbox email address, used as the user mailbox identity. You can obtain the primary mailbox address from the Get user mailbox profile API. When calling this API with a user_access_token, you can use the placeholder me to indicate the primary mailbox of the currently authorized user. */
+		user_mailbox_id: string;
+		/** Mail ID, which can be obtained by listing email interfaces, receiving event notifications, etc */
+		message_id: string;
+		/** Label IDs to add. Supported values include UNREAD, IMPORTANT, OTHER, FLAGGED, and custom label IDs. This parameter is optional and can be combined with remove_label_ids and add_folder. When used with remove_label_ids, the API adds and removes the specified labels in the same request. Do not pass… */
+		add_label_ids?: Array<string>;
+		/** Label IDs to remove. Supported values include UNREAD, IMPORTANT, OTHER, FLAGGED, and custom label IDs. This parameter is optional and can be combined with add_label_ids and add_folder. When used with add_label_ids, the API removes and adds the specified labels in the same request. Do not pass… */
+		remove_label_ids?: Array<string>;
+		/** Folder ID to move the message into. Supported values include INBOX, SENT, SPAM, ARCHIVED, and custom folder IDs. This parameter is optional and can be combined with add_label_ids and remove_label_ids. If set, the message is moved to the specified folder in the same request. Omit this field if… */
+		add_folder?: string;
+	};
+	'mailMessages.updateMany': {
+		/** User email address. When accessing as a user, you can enter "me" to represent the current calling interface user */
+		user_mailbox_id: string;
+		/** The email ID that needs to be modified can be obtained by listing the email interface, receiving event notification, etc */
+		message_ids?: Array<string>;
+		/** Label to be added. Optional values include: UNREAD, IMPORTANT, OTHER, FLAGGED, and custom lable ID. */
+		add_label_ids?: Array<string>;
+		/** Label to be removed. Optional values include: UNREAD, IMPORTANT, OTHER, FLAGGED, and custom label ID. */
+		remove_label_ids?: Array<string>;
+		/** Folder to be moved into. Supports INBOX, SENT, SPAM, ARCHIVED and custom folder IDs */
+		add_folder?: string;
+	};
+	'mailRules.create': {
+		/** User email address, use me when using user_access_token */
+		user_mailbox_id: string;
+		/** Match condition */
+		condition: {
+			/** Match type Values: `1`: Meet all conditions; `2`: Meet any condition */
+			match_type: 1 | 2;
+			/** Match rule list */
+			items: Array<{
+				/** Match condition left value Values: `1`: Sender; `2`: Recipient; `3`: CC recipient; `4`: To or Cc recipient; `6`: Subject; `7`: Body; `8`: Attachment name; `9`: Attachment type; `10`: Any recipient; `12`: All mails; `13`: Mail Is external; `14`: Mail is spam; `15`: Mail is not spam; `16`: Mail… */
+				type: 1 | 2 | 3 | 4 | 6 | 7 | 8 | 9 | 10 | 12 | 13 | 14 | 15 | 16;
+				/** Match condition operator Values: `1`: Contains; `2`: Does not contains; `3`: Starts with; `4`: Ends with; `5`: Is; `6`: Is not; `7`: Include me; `10`: Is empty */
+				operator: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 10;
+				/** Match condition right value */
+				input?: string;
+			}>;
+		};
+		/** Action after match hit */
+		action: {
+			/** List of actions after matching rules */
+			items: Array<{
+				/** Operation type Values: `1`: Archive; `2`: Delete it; `3`: Mark as read; `4`: Mark as spam; `5`: Never mark as spam; `8`: Label as (not support now); `9`: Flag; `10`: No notification; `11`: Move to user folder; `12`: Automatically forward (not support now); `13`: Share to chat (not support now) */
+				type: 1 | 2 | 3 | 4 | 5 | 8 | 9 | 10 | 11 | 12 | 13;
+				/** When the type is "Move to folder," fill this field with the ID of the folder. */
+				input?: string;
+			}>;
+		};
+		/** Is terminal filter */
+		ignore_the_rest_of_rules: boolean;
+		/** Name */
+		name: string;
+		/** Is enable */
+		is_enable: boolean;
+	};
+	'mailRules.delete': {
+		user_mailbox_id: string;
+		/** Rule ID. The method for obtaining ID is shown in List Auto Filters */
+		rule_id: string;
+	};
+	'mailRules.list': {
+		/** User email address, or enter me to represent the current calling interface user */
+		user_mailbox_id: string;
+	};
+	'mailRules.reorder': {
+		user_mailbox_id: string;
+		/** Auto filter ID list. The method for obtaining ID is shown in List Auto Filters */
+		rule_ids: Array<string>;
+	};
+	'mailRules.update': {
+		/** User email address, or enter me to represent the current calling interface user */
+		user_mailbox_id: string;
+		/** Rule ID. The method for obtaining ID is shown in List Auto Filters */
+		rule_id: string;
+		/** Match condition */
+		condition: {
+			/** Match type Values: `1`: Meet all conditions; `2`: Meet any condition */
+			match_type: 1 | 2;
+			/** Match rule list */
+			items: Array<{
+				/** Match condition left value Values: `1`: Sender; `2`: Recipient; `3`: CC recipient; `4`: To or CC recipient; `6`: Subject; `7`: Body; `8`: Attachment name; `9`: Attachment type; `10`: Any recipient; `12`: All mails; `13`: Mail is external; `14`: Mail is spam; `15`: Mail is not spam; `16`: Mail… */
+				type: 1 | 2 | 3 | 4 | 6 | 7 | 8 | 9 | 10 | 12 | 13 | 14 | 15 | 16;
+				/** Match condition operator Values: `1`: Contains; `2`: Does not contains; `3`: Starts with; `4`: Ends with; `5`: Is; `6`: Is not; `7`: Include me; `10`: Is empty */
+				operator: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 10;
+				/** Match condition right value */
+				input?: string;
+			}>;
+		};
+		/** Action after match hit */
+		action: {
+			/** List of actions after matching rules */
+			items: Array<{
+				/** Operation type Values: `1`: Archive; `2`: Delete it; `3`: Mark as read; `4`: Mark as spam; `5`: Never mark as spam; `8`: Label as (not support now); `9`: Flag; `10`: No notification; `11`: Move to user folder; `12`: Automatically forward (not support now); `13`: Share to chat (not support now) */
+				type: 1 | 2 | 3 | 4 | 5 | 8 | 9 | 10 | 11 | 12 | 13;
+				/** When the type is "Move to folder," fill this field with the ID of the folder. */
+				input?: string;
+			}>;
+		};
+		/** Is terminal filter */
+		ignore_the_rest_of_rules: boolean;
+		/** Name */
+		name: string;
+		/** Is enable */
+		is_enable: boolean;
+	};
+	'mailTemplates.create': {
+		/** User mailbox email address, used as the user mailbox identity. You can obtain the primary mailbox address from the Get user mailbox profile API. When calling this API with a user_access_token, you can use the placeholder me to indicate the primary mailbox of the currently authorized user. */
+		user_mailbox_id: string;
+		/** Template */
+		template: {
+			/** Name */
+			name: string;
+			/** Subject */
+			subject?: string;
+			/** Template content */
+			template_content?: string;
+			/** Is plain text mode */
+			is_plain_text_mode?: boolean;
+			/** Tos */
+			tos?: Array<{
+				/** Mail address */
+				mail_address: string;
+				/** Recipient name. Maximum length: 255 characters. */
+				name?: string;
+			}>;
+			/** Ccs */
+			ccs?: Array<{
+				/** Mail address */
+				mail_address: string;
+				/** Cc recipient name. Maximum length: 255 characters. */
+				name?: string;
+			}>;
+			/** Bccs */
+			bccs?: Array<{
+				/** Mail address */
+				mail_address: string;
+				/** Bcc recipient name. Maximum length: 255 characters. */
+				name?: string;
+			}>;
+			/** Template attachments and inline images. When adding an attachment, usually provide both filename and attachment ID id. For an inline image, set is_inline to true and also provide cid. */
+			attachments?: Array<{
+				/** Attachment file name. When adding an attachment, provide it together with attachment ID id. The file name must not exceed 255 characters. */
+				filename?: string;
+				/** Attachment ID (Drive file_key, used to reference the file_key returned by the Drive medias upload API). When adding an attachment, provide it together with filename. */
+				id?: string;
+				/** Attachment type. Default value: 1, which indicates a normal attachment. Set it to 2 for a large attachment. Values: `1`: Normal attachment; `2`: Large attachment */
+				attachment_type?: 1 | 2;
+				/** Whether the attachment is an inline image. true means an inline image that can be referenced by cid in the HTML body; false means a normal non-inline attachment. Default: false. */
+				is_inline?: boolean;
+				/** Content ID. Required only when is_inline is true. It is used to reference the inline image in the HTML body through the cid: protocol. */
+				cid?: string;
+			}>;
+		};
+	};
+	'mailTemplates.get': {
+		/** User mailbox email address, used as the user mailbox identity. You can obtain the primary mailbox address from the Get user mailbox profile API. When calling this API with a user_access_token, you can also use me to indicate the primary mailbox of the currently authorized user. */
+		user_mailbox_id: string;
+		template_id: string;
+	};
+	'mailTemplates.update': {
+		user_mailbox_id: string;
+		template_id: string;
+		/** Template */
+		template: {
+			/** Name */
+			name: string;
+			/** Subject */
+			subject?: string;
+			/** Template content */
+			template_content?: string;
+			/** Is plain text mode */
+			is_plain_text_mode?: boolean;
+			/** Tos */
+			tos?: Array<{
+				/** Mail address */
+				mail_address: string;
+				/** Name */
+				name?: string;
+			}>;
+			/** Ccs */
+			ccs?: Array<{
+				/** Mail address */
+				mail_address: string;
+				/** Name */
+				name?: string;
+			}>;
+			/** Bccs */
+			bccs?: Array<{
+				/** Mail address */
+				mail_address: string;
+				/** Name */
+				name?: string;
+			}>;
+			/** Template attachments and inline images. When adding an attachment, usually provide both filename and attachment ID id. For an inline image, set is_inline to true and also provide cid. */
+			attachments?: Array<{
+				/** Filename */
+				filename?: string;
+				/** Id */
+				id?: string;
+				/** Attachment type. Default value: 1, which indicates a normal attachment. Set it to 2 for a large attachment. Values: `1`: Normal attachment; `2`: Large attachment */
+				attachment_type?: 1 | 2;
+				/** Whether the attachment is an inline image. true means an inline image that can be referenced by cid in the HTML body; false means a normal non-inline attachment. Default: false. */
+				is_inline?: boolean;
+				/** Content ID. Required only when is_inline is true. It is used to reference the inline image in the HTML body through the cid: protocol. */
+				cid?: string;
+			}>;
+		};
+	};
+	'mailboxAliases.create': {
+		/** Member's email address */
+		user_mailbox_id: string;
+		/** Alias address */
+		email_alias?: string;
+	};
+	'mailboxAliases.delete': {
+		/** Member's email address */
+		user_mailbox_id: string;
+		/** Alias email address */
+		alias_id: string;
+	};
+	'mailboxAliases.list': {
+		/** Page identifier. It is not filled in the first request, indicating traversal from the beginning; when there will be more groups, the new page_token will be returned at the same time, and the next traversal can use the page_token to get more groups */
+		page_token?: string;
+		page_size?: number;
+		/** Member's email address */
+		user_mailbox_id: string;
+	};
+	'mailboxes.deleteFromRecycleBin': {
+		/** The email address that receives the transferred emails */
+		transfer_mailbox?: string;
+		/** The email address to be released */
+		user_mailbox_id: string;
+	};
+	'mailboxes.getProfile': {
+		/** Only support filling in me. */
+		user_mailbox_id: string;
+	};
+	'mailboxes.listAccessible': {
+		/** User email address, you can fill in me under user identity. Note that this interface cannot be accessed using a public email address. */
+		user_mailbox_id: string;
+	};
+	'mailboxes.listSignatures': {
+		/** User email address */
+		user_mailbox_id: string;
+	};
+	'mailboxes.queryAddresses': {
+		/** email list for query */
+		email_list: Array<string>;
+	};
+	'mailboxes.searchRecipients': {
+		/** User ID categories Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that acts as a developer. A user has the same Union ID in apps developed by the same developer, and has… */
+		user_id_type?: "open_id" | "union_id" | "user_id";
+		/** Search keywords Data verification rules: Length range: 1 character to 50 characters */
+		query: string;
+		/** Number of data bars obtained, Default 20, support 1-20 */
+		size?: number;
+	};
 	'media.download': {
 		/** Token of the file. For more information about how to obtain the token, see Overview. */
 		file_token: string;
@@ -17058,6 +17925,123 @@ export type LarkOperationInputs = {
 			/** Protection description */
 			lockInfo?: string;
 		}>;
+	};
+	'publicMailboxAliases.create': {
+		/** Public mailbox ID or public mailbox address */
+		public_mailbox_id: string;
+		/** Alias address */
+		email_alias?: string;
+	};
+	'publicMailboxAliases.delete': {
+		/** Public mailbox ID or public mailbox address */
+		public_mailbox_id: string;
+		/** Public mailbox alias */
+		alias_id: string;
+	};
+	'publicMailboxAliases.list': {
+		/** Public mailbox ID or public mailbox address */
+		public_mailbox_id: string;
+	};
+	'publicMailboxMembers.clear': {
+		/** Unique identifier of a public mailbox or the public mailbox address */
+		public_mailbox_id: string;
+	};
+	'publicMailboxMembers.create': {
+		/** User ID categories Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that acts as a developer. A user has the same Union ID in apps developed by the same developer, and has… */
+		user_id_type?: "open_id" | "union_id" | "user_id";
+		/** Unique identifier of a public mailbox or the public mailbox address */
+		public_mailbox_id: string;
+		/** Unique identifier of the user in the tenant (this field has a value when member type is USER) */
+		user_id?: string;
+		/** Member type Values: `USER`: Internal user */
+		type?: "USER";
+	};
+	'publicMailboxMembers.createMany': {
+		/** User ID categories Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that acts as a developer. A user has the same Union ID in apps developed by the same developer, and has… */
+		user_id_type?: "open_id" | "union_id" | "user_id";
+		/** The unique ID or email address of a public mailbox */
+		public_mailbox_id: string;
+		/** List of public mailbox members added by this call */
+		items: Array<{
+			/** The unique identity of the member in the public mailbox (no need to fill in the request body) */
+			member_id?: string;
+			/** Unique identifier of the user in the tenant (this field has a value when member type is USER) */
+			user_id?: string;
+			/** Member type Values: `USER`: Internal user */
+			type?: "USER";
+		}>;
+	};
+	'publicMailboxMembers.delete': {
+		/** Unique identifier of a public mailbox or the public mailbox address */
+		public_mailbox_id: string;
+		/** Unique identifier of the member in the public mailbox */
+		member_id: string;
+	};
+	'publicMailboxMembers.deleteMany': {
+		/** The unique ID or email address of a public mailbox */
+		public_mailbox_id: string;
+		/** List of public mailbox member IDs deleted by this call */
+		member_id_list: Array<string>;
+	};
+	'publicMailboxMembers.get': {
+		/** User ID categories Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that acts as a developer. A user has the same Union ID in apps developed by the same developer, and has… */
+		user_id_type?: "open_id" | "union_id" | "user_id";
+		/** Unique identifier of a public mailbox or the public mailbox address */
+		public_mailbox_id: string;
+		/** Unique identifier of the member in the public mailbox */
+		member_id: string;
+	};
+	'publicMailboxMembers.list': {
+		/** User ID categories Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that acts as a developer. A user has the same Union ID in apps developed by the same developer, and has… */
+		user_id_type?: "open_id" | "union_id" | "user_id";
+		/** Page identifier. It is not filled in the first request, indicating traversal from the beginning; when there will be more groups, the new page_token will be returned at the same time, and the next traversal can use the page_token to get more groups */
+		page_token?: string;
+		page_size?: number;
+		/** The unique ID or email address of a public mailbox */
+		public_mailbox_id: string;
+	};
+	'publicMailboxes.create': {
+		/** Public mailbox address */
+		email?: string;
+		/** Public mailbox name */
+		name?: string;
+		/** geo location of public mailbox */
+		geo?: string;
+	};
+	'publicMailboxes.delete': {
+		/** Public mailbox address to be released */
+		public_mailbox_id: string;
+	};
+	'publicMailboxes.get': {
+		/** Unique identifier of a public mailbox or the public mailbox address */
+		public_mailbox_id: string;
+	};
+	'publicMailboxes.list': {
+		/** Page identifier. It is not filled in the first request, indicating traversal from the beginning; when there will be more groups, the new page_token will be returned at the same time, and the next traversal can use the page_token to get more groups */
+		page_token?: string;
+		page_size?: number;
+	};
+	'publicMailboxes.moveToRecycleBin': {
+		/** Public email address */
+		public_mailbox_id: string;
+		/** Please provide the email address to receive the deleted emails. If left blank, the emails of the public mailbox will be deleted without being forwarded */
+		to_mail_address?: string;
+	};
+	'publicMailboxes.replace': {
+		/** Unique identifier of a public mailbox or the public mailbox address */
+		public_mailbox_id: string;
+		/** Public mailbox address */
+		email?: string;
+		/** Public mailbox name */
+		name?: string;
+	};
+	'publicMailboxes.update': {
+		/** Unique identifier of a public mailbox or the public mailbox address */
+		public_mailbox_id: string;
+		/** Public mailbox address */
+		email?: string;
+		/** Public mailbox name */
+		name?: string;
 	};
 	'sheetFilters.create': {
 		/** Spreadsheet token */
@@ -79680,6 +80664,1434 @@ export type LarkOperationOutputs = {
 			extra?: Array<string> | null;
 		} | null;
 	};
+	'mailContacts.create': {
+		/** Email Contact Entity */
+		mail_contact?: {
+			/** Email Contact's ID */
+			id?: string | null;
+			/** Email Contact's Name */
+			name?: string | null;
+			/** Email Contact's Company */
+			company?: string | null;
+			/** Email Contact's Phone Number */
+			phone?: string | null;
+			/** Email Contact's Mail Address */
+			mail_address?: string | null;
+			/** Email Contact's Tag */
+			tag?: string | null;
+			/** Email Contact's Remark */
+			remark?: string | null;
+			/** Email Contact's Avatar */
+			avatar?: string | null;
+			/** Email Contact's Position */
+			position?: string | null;
+		} | null;
+	};
+	'mailContacts.delete': Record<string, LarkJsonValue>;
+	'mailContacts.list': {
+		/** Mail contact list */
+		items?: Array<{
+			/** Email Contact's ID */
+			id?: string | null;
+			/** Email Contact's Name */
+			name?: string | null;
+			/** Email Contact's Company */
+			company?: string | null;
+			/** Email Contact's Phone Number */
+			phone?: string | null;
+			/** Email Contact's Mail Address */
+			mail_address?: string | null;
+			/** Email Contact's Tag */
+			tag?: string | null;
+			/** Email Contact's Remark */
+			remark?: string | null;
+			/** Email Contact's Avatar */
+			avatar?: string | null;
+			/** Email Contact's Position */
+			position?: string | null;
+		}> | null;
+		/** Page identifier, when has_more is true, a new page_token will also be returned. Otherwise, page_token will not be returned */
+		page_token?: string | null;
+		/** Whether the response body has more parameters */
+		has_more?: boolean | null;
+	};
+	'mailContacts.update': Record<string, LarkJsonValue>;
+	'mailDrafts.cancelScheduledSend': Record<string, LarkJsonValue>;
+	'mailDrafts.create': {
+		/** draft content */
+		draft?: {
+			/** Draft ID */
+			id?: string | null;
+			/** draft content */
+			message?: {
+				/** MIME mail data, based on base64url encoding */
+				raw?: string | null;
+				/** theme */
+				subject?: string | null;
+				/** Recipient */
+				to?: Array<{
+					/** email address */
+					mail_address?: string | null;
+					/** name */
+					name?: string | null;
+				}> | null;
+				/** CC */
+				cc?: Array<{
+					/** email address */
+					mail_address?: string | null;
+					/** name */
+					name?: string | null;
+				}> | null;
+				/** BCC */
+				bcc?: Array<{
+					/** email address */
+					mail_address?: string | null;
+					/** name */
+					name?: string | null;
+				}> | null;
+				/** Sender */
+				head_from?: {
+					/** email address */
+					mail_address?: string | null;
+					/** name */
+					name?: string | null;
+				} | null;
+				/** Body (base64url) */
+				body_html?: string | null;
+				/** Create/receive/send time (milliseconds) */
+				internal_date?: string | null;
+				/** Email Status, 1 (Received) 2 (Sent) 3 (Draft) */
+				message_state?: number | null;
+				/** RFC protocol id */
+				smtp_message_id?: string | null;
+				/** email id */
+				message_id?: string | null;
+				/** email attachment list */
+				attachments?: Array<{
+					/** The body of the attachment, encoded in base64url (maximum supported file size 37MB) */
+					body?: string | null;
+					/** attachment file name */
+					filename?: string | null;
+					/** Attachment ID */
+					id?: string | null;
+					/** Attachment type Values: `1`: ordinary attachment; `2`: large attachment */
+					attachment_type?: number | null;
+					/** Whether it is an internal connection picture, true means it is an internal connection picture. */
+					is_inline?: boolean | null;
+					/** Content ID, HTML refers to the image via cid: protocol */
+					cid?: string | null;
+				}> | null;
+				/** Body plain text (base64url) */
+				body_plain_text?: string | null;
+				/** session id */
+				thread_id?: string | null;
+				/** The first 100 characters of the plain text content of the email body, based on base64url encoding, are used to quickly preview the core content of the email without decoding the full body */
+				body_preview?: string | null;
+				/** Label ID */
+				label_ids?: Array<string> | null;
+				/** Folder ID */
+				folder_id?: string | null;
+				/** In-Reply-To email header */
+				in_reply_to?: string | null;
+				/** Reply-To email header */
+				reply_to?: string | null;
+				/** message priority Values: `0`: No priority; `1`: high priority; `3`: normal priority; `5`: low priority */
+				priority_type?: string | null;
+				/** Safety information */
+				security_level?: {
+					/** Is it risk email? */
+					is_risk?: boolean | null;
+					/** risk email level Values: `WARNING`: warning; `DANGER`: Danger; `INFO`: hint */
+					risk_banner_level?: string | null;
+					/** Risk email reasons Values: `NO_REASON`: unknown; `IMPERSONATE_DOMAIN`: similar domain name phishing; `IMPERSONATE_KP_NAME`: KP Name Counterfeiting; `UNAUTH_EXTERNAL`: Unauthenticated external domain name; `MALICIOUS_URL`: malicious link; `MALICIOUS_ATTACHMENT`: high-risk accessories; `PHISHING`:… */
+					risk_banner_reason?: string | null;
+					/** Is the sender an external email? */
+					is_header_from_external?: boolean | null;
+					/** Send or fake emails to display SPF or DKIM domains */
+					via_domain?: string | null;
+					/** Reason for email spam Values: `USER_REPORT`: User flagged email spam; `USER_BLOCK`: The user has marked the sender's email as email spam.; `ANTI_SPAM`: The system judges it as email spam.; `USER_RULE`: Hit auto filters to enter email spam; `BLOCK_DOMIN`: The user has blocked emails from this… */
+					spam_banner_type?: string | null;
+					/** Hit auto filters ID */
+					spam_user_rule_id?: string | null;
+					/** Address or domain name information that hits the user's blacklist */
+					spam_banner_info?: string | null;
+				} | null;
+				/** References to headers */
+				references?: string | null;
+				/** Body calendar */
+				body_calendar?: string | null;
+			} | null;
+		} | null;
+		/** Reference */
+		reference?: string | null;
+	};
+	'mailDrafts.get': {
+		/** draft content */
+		draft?: {
+			/** Draft ID */
+			id?: string | null;
+			/** draft content */
+			message?: {
+				/** Subject */
+				subject?: string | null;
+				/** Recipient */
+				to?: Array<{
+					/** email address */
+					mail_address?: string | null;
+					/** name */
+					name?: string | null;
+				}> | null;
+				/** CC */
+				cc?: Array<{
+					/** email address */
+					mail_address?: string | null;
+					/** name */
+					name?: string | null;
+				}> | null;
+				/** BCC */
+				bcc?: Array<{
+					/** email address */
+					mail_address?: string | null;
+					/** name */
+					name?: string | null;
+				}> | null;
+				/** Sender */
+				head_from?: {
+					/** email address */
+					mail_address?: string | null;
+					/** name */
+					name?: string | null;
+				} | null;
+				/** Body (base64url) */
+				body_html?: string | null;
+				/** Create/receive/send time (milliseconds) */
+				internal_date?: string | null;
+				/** Email Status, 1 (Received) 2 (Sent) 3 (Draft) */
+				message_state?: number | null;
+				/** RFC protocol id */
+				smtp_message_id?: string | null;
+				/** email id */
+				message_id?: string | null;
+				/** email attachment list */
+				attachments?: Array<{
+					/** attachment file name */
+					filename?: string | null;
+					/** Attachment ID */
+					id?: string | null;
+					/** Attachment type Values: `1`: ordinary attchment; `2`: large attachment */
+					attachment_type?: number | null;
+					/** Whether it is an internal connection picture, true means it is an internal connection picture. */
+					is_inline?: boolean | null;
+					/** Content ID, HTML refers to the image via cid: protocol */
+					cid?: string | null;
+				}> | null;
+				/** Body plain text (base64url) */
+				body_plain_text?: string | null;
+				/** Thread id */
+				thread_id?: string | null;
+				/** The first 100 characters of the plain text content of the email body, based on base64url encoding, are used to quickly preview the core content of the email without decoding the full body */
+				body_preview?: string | null;
+				/** Label ID */
+				label_ids?: Array<string> | null;
+				/** Folder ID */
+				folder_id?: string | null;
+				/** In-Reply-To email header */
+				in_reply_to?: string | null;
+				/** Reply-To email header */
+				reply_to?: string | null;
+				/** message priority Values: `0`: No priority; `1`: high priority; `3`: normal priority; `5`: low priority */
+				priority_type?: string | null;
+				/** Safety information */
+				security_level?: {
+					/** Is it risk email? */
+					is_risk?: boolean | null;
+					/** risk email level Values: `WARNING`: warning; `DANGER`: Danger; `INFO`: hint */
+					risk_banner_level?: string | null;
+					/** Risk email reasons Values: `NO_REASON`: unknown; `IMPERSONATE_DOMAIN`: similar domain name phishing; `IMPERSONATE_KP_NAME`: KP Name Counterfeiting; `UNAUTH_EXTERNAL`: Unauthenticated external domain name; `MALICIOUS_URL`: malicious link; `MALICIOUS_ATTACHMENT`: high-risk accessories; `PHISHING`:… */
+					risk_banner_reason?: string | null;
+					/** Is the sender an external email? */
+					is_header_from_external?: boolean | null;
+					/** Send or fake emails to display SPF or DKIM domains */
+					via_domain?: string | null;
+					/** Reason for email spam Values: `USER_REPORT`: User flagged email spam; `USER_BLOCK`: The user has marked the sender's email as email spam.; `ANTI_SPAM`: The system judges it as email spam.; `USER_RULE`: Hit auto filters to enter email spam; `BLOCK_DOMIN`: The user has blocked emails from this… */
+					spam_banner_type?: string | null;
+					/** Hit auto filters ID */
+					spam_user_rule_id?: string | null;
+					/** Address or domain name information that hits the user's blacklist */
+					spam_banner_info?: string | null;
+				} | null;
+				/** References to headers */
+				references?: string | null;
+				/** Body calendar */
+				body_calendar?: string | null;
+			} | null;
+		} | null;
+	};
+	'mailDrafts.send': {
+		/** Sent message ID generated after sending */
+		message_id?: string | null;
+		/** Message Thread ID */
+		thread_id?: string | null;
+		/** Recall status Values: `unavailable`: Unavailable; `available`: Available */
+		recall_status?: string | null;
+		/** Automation send disable */
+		automation_send_disable?: {
+			/** Reason */
+			reason?: string | null;
+			/** Reference */
+			reference?: string | null;
+		} | null;
+	};
+	'mailDrafts.update': {
+		/** Updated draft content */
+		draft?: {
+			/** Draft ID */
+			id?: string | null;
+			/** draft content */
+			message?: {
+				/** MIME mail data, based on base64url encoding */
+				raw?: string | null;
+				/** Subject */
+				subject?: string | null;
+				/** Recipient */
+				to?: Array<{
+					/** email address */
+					mail_address?: string | null;
+					/** name */
+					name?: string | null;
+				}> | null;
+				/** CC */
+				cc?: Array<{
+					/** email address */
+					mail_address?: string | null;
+					/** name */
+					name?: string | null;
+				}> | null;
+				/** BCC */
+				bcc?: Array<{
+					/** email address */
+					mail_address?: string | null;
+					/** name */
+					name?: string | null;
+				}> | null;
+				/** Sender */
+				head_from?: {
+					/** email address */
+					mail_address?: string | null;
+					/** name */
+					name?: string | null;
+				} | null;
+				/** Body (base64url) */
+				body_html?: string | null;
+				/** Create/receive/send time (milliseconds) */
+				internal_date?: string | null;
+				/** Email Status, 1 (Received) 2 (Sent) 3 (Draft) */
+				message_state?: number | null;
+				/** RFC protocol id */
+				smtp_message_id?: string | null;
+				/** email id */
+				message_id?: string | null;
+				/** email attachment list */
+				attachments?: Array<{
+					/** The body of the attachment, encoded in base64url (maximum supported file size 37MB) */
+					body?: string | null;
+					/** attachment file name */
+					filename?: string | null;
+					/** Attachment ID */
+					id?: string | null;
+					/** Attachment type Values: `1`: ordinary attachment; `2`: large attachment */
+					attachment_type?: number | null;
+					/** Whether it is an internal connection picture, true means it is an internal connection picture. */
+					is_inline?: boolean | null;
+					/** Content ID, HTML refers to the image via cid: protocol */
+					cid?: string | null;
+				}> | null;
+				/** Body plain text (base64url) */
+				body_plain_text?: string | null;
+				/** session id */
+				thread_id?: string | null;
+				/** The first 100 characters of the plain text content of the email body, based on base64url encoding, are used to quickly preview the core content of the email without decoding the full body */
+				body_preview?: string | null;
+				/** Label ID */
+				label_ids?: Array<string> | null;
+				/** Folder ID */
+				folder_id?: string | null;
+				/** In-Reply-To email header */
+				in_reply_to?: string | null;
+				/** Reply-To email header */
+				reply_to?: string | null;
+				/** message priority Values: `0`: No priority; `1`: high priority; `3`: normal priority; `5`: low priority */
+				priority_type?: string | null;
+				/** Safety information */
+				security_level?: {
+					/** Is it risk email? */
+					is_risk?: boolean | null;
+					/** risk email level Values: `WARNING`: warning; `DANGER`: Danger; `INFO`: hint */
+					risk_banner_level?: string | null;
+					/** Risk email reasons Values: `NO_REASON`: unknown; `IMPERSONATE_DOMAIN`: similar domain name phishing; `IMPERSONATE_KP_NAME`: KP Name Counterfeiting; `UNAUTH_EXTERNAL`: Unauthenticated external domain name; `MALICIOUS_URL`: malicious link; `MALICIOUS_ATTACHMENT`: high-risk accessories; `PHISHING`:… */
+					risk_banner_reason?: string | null;
+					/** Is the sender an external email? */
+					is_header_from_external?: boolean | null;
+					/** Send or fake emails to display SPF or DKIM domains */
+					via_domain?: string | null;
+					/** Reason for email spam Values: `USER_REPORT`: User flagged email spam; `USER_BLOCK`: The user has marked the sender's email as email spam.; `ANTI_SPAM`: The system judges it as email spam.; `USER_RULE`: Hit auto filters to enter email spam; `BLOCK_DOMIN`: The user has blocked emails from this… */
+					spam_banner_type?: string | null;
+					/** Hit auto filters ID */
+					spam_user_rule_id?: string | null;
+					/** Address or domain name information that hits the user's blacklist */
+					spam_banner_info?: string | null;
+				} | null;
+				/** References to headers */
+				references?: string | null;
+				/** Body calendar */
+				body_calendar?: string | null;
+			} | null;
+		} | null;
+		/** Reference */
+		reference?: string | null;
+	};
+	'mailEvents.getSubscription': {
+		/** List of subscribed events */
+		event_types?: Array<number> | null;
+	};
+	'mailEvents.subscribe': Record<string, LarkJsonValue>;
+	'mailEvents.unsubscribe': Record<string, LarkJsonValue>;
+	'mailFolders.create': {
+		/** Folder entity */
+		folder?: {
+			/** ID */
+			id?: string | null;
+			/** Name */
+			name?: string | null;
+			/** Parent folder ID, where a value of 0 indicates the root folder. */
+			parent_folder_id?: string | null;
+			/** Folder type Values: `1`: System Folder; `2`: User folder */
+			folder_type?: number | null;
+		} | null;
+	};
+	'mailFolders.delete': Record<string, LarkJsonValue>;
+	'mailFolders.list': {
+		/** Folder list */
+		items?: Array<{
+			/** ID */
+			id?: string | null;
+			/** Name */
+			name?: string | null;
+			/** Parent folder ID, where a value of 0 indicates the root folder. */
+			parent_folder_id?: string | null;
+			/** Folder type Values: `1`: System Folder; `2`: User folder */
+			folder_type?: number | null;
+			/** Unread message count */
+			unread_message_count?: number | null;
+			/** Unread thread count */
+			unread_thread_count?: number | null;
+		}> | null;
+	};
+	'mailFolders.update': Record<string, LarkJsonValue>;
+	'mailGroupAliases.create': {
+		/** Mailing list alias */
+		mailgroup_alias?: {
+			/** Primary email address */
+			primary_email?: string | null;
+			/** Alias address */
+			email_alias?: string | null;
+		} | null;
+	};
+	'mailGroupAliases.delete': Record<string, LarkJsonValue>;
+	'mailGroupAliases.list': {
+		/** Mailing list alias */
+		items?: Array<{
+			/** Primary email address */
+			primary_email?: string | null;
+			/** Alias address */
+			email_alias?: string | null;
+		}> | null;
+	};
+	'mailGroupManagers.createMany': Record<string, LarkJsonValue>;
+	'mailGroupManagers.deleteMany': Record<string, LarkJsonValue>;
+	'mailGroupManagers.list': {
+		/** Mail Group Manager List */
+		items?: Array<{
+			/** Manager User ID */
+			user_id?: string | null;
+		}> | null;
+		/** Page identifier, when has_more is true, a new page_token will also be returned. Otherwise, page_token will not be returned */
+		page_token?: string | null;
+		/** Whether the response body has more parameters */
+		has_more?: boolean | null;
+	};
+	'mailGroupMembers.create': {
+		/** Unique identifier of the member in the mailing list（This is not required in the request body） */
+		member_id?: string | null;
+		/** Member's email address (this field has a value when member type is EXTERNAL_USER/MAIL_GROUP/OTHER_MEMBER) */
+		email?: string | null;
+		/** Unique identifier of the user in the tenant (this field has a value when member type is USER) */
+		user_id?: string | null;
+		/** Unique identifier of the department in the tenant (this field has a value when member type is DEPARTMENT) */
+		department_id?: string | null;
+		/** Member type Values: `USER`: Internal user; `DEPARTMENT`: Department; `COMPANY`: All staff; `EXTERNAL_USER`: External user; `MAIL_GROUP`: Mailing list; `PUBLIC_MAILBOX`: Public Mailbox; `OTHER_MEMBER`: Internal member */
+		type?: string | null;
+	};
+	'mailGroupMembers.createMany': {
+		/** Add the mailing group member information list after success */
+		items?: Array<{
+			/** Unique identifier of the member in the mailing list（This is not required in the request body） */
+			member_id?: string | null;
+			/** Member's email address (this field has a value when member type is EXTERNAL_USER/MAIL_GROUP/OTHER_MEMBER) */
+			email?: string | null;
+			/** Unique identifier of the user in the tenant (this field has a value when member type is USER) */
+			user_id?: string | null;
+			/** Unique identifier of the department in the tenant (this field has a value when member type is DEPARTMENT) */
+			department_id?: string | null;
+			/** Member type Values: `USER`: Internal user; `DEPARTMENT`: Department; `COMPANY`: All staff; `EXTERNAL_USER`: External user; `MAIL_GROUP`: Mailing list; `PUBLIC_MAILBOX`: Public Mailbox; `OTHER_MEMBER`: Internal member */
+			type?: string | null;
+		}> | null;
+	};
+	'mailGroupMembers.delete': Record<string, LarkJsonValue>;
+	'mailGroupMembers.deleteMany': Record<string, LarkJsonValue>;
+	'mailGroupMembers.get': {
+		/** Unique identifier of the member in the mailing list（This is not required in the request body） */
+		member_id?: string | null;
+		/** Member's email address (this field has a value when member type is EXTERNAL_USER/MAIL_GROUP/OTHER_MEMBER) */
+		email?: string | null;
+		/** Unique identifier of the user in the tenant (this field has a value when member type is USER) */
+		user_id?: string | null;
+		/** Unique identifier of the department in the tenant (this field has a value when member type is DEPARTMENT) */
+		department_id?: string | null;
+		/** Member type Values: `USER`: Internal user; `DEPARTMENT`: Department; `COMPANY`: All staff; `EXTERNAL_USER`: External user; `MAIL_GROUP`: Mailing list; `PUBLIC_MAILBOX`: Public Mailbox; `OTHER_MEMBER`: Internal member */
+		type?: string | null;
+	};
+	'mailGroupMembers.list': {
+		/** Whether the response body has more parameters */
+		has_more?: boolean | null;
+		/** Page identifier, when has_more is true, a new page_token will also be returned. Otherwise, page_token will not be returned */
+		page_token?: string | null;
+		/** List of mailing list members */
+		items?: Array<{
+			/** Unique identifier of the member in the mailing list（This is not required in the request body） */
+			member_id?: string | null;
+			/** Member's email address (this field has a value when member type is EXTERNAL_USER/MAIL_GROUP/OTHER_MEMBER) */
+			email?: string | null;
+			/** Unique identifier of the user in the tenant (this field has a value when member type is USER) */
+			user_id?: string | null;
+			/** Unique identifier of the department in the tenant (this field has a value when member type is DEPARTMENT) */
+			department_id?: string | null;
+			/** Member type Values: `USER`: Internal user; `DEPARTMENT`: Department; `COMPANY`: All staff; `EXTERNAL_USER`: External user; `MAIL_GROUP`: Mailing list; `PUBLIC_MAILBOX`: Public Mailbox; `OTHER_MEMBER`: Internal member */
+			type?: string | null;
+		}> | null;
+	};
+	'mailGroupPermissionMembers.create': {
+		/** The unique identity of the member in the permission group (do not need to be filled in in the request body) */
+		permission_member_id?: string | null;
+		/** Unique identifier of the user in the tenant (this field has a value when member type is USER) */
+		user_id?: string | null;
+		/** Unique identifier of the department in the tenant (this field has a value when member type is DEPARTMENT) */
+		department_id?: string | null;
+		/** The member's email address ( this field has a value when member type is MAIL_GROUP/PUBLIC_MAILBOX) */
+		email?: string | null;
+		/** Member type Values: `USER`: Internal user; `DEPARTMENT`: Department; `MAIL_GROUP`: Mail Group; `PUBLIC_MAILBOX`: Public MailBox */
+		type?: string | null;
+	};
+	'mailGroupPermissionMembers.createMany': {
+		/** List of mail group permission member information after successful addition */
+		items?: Array<{
+			/** The unique identity of the member in the permission group (do not need to be filled in in the request body) */
+			permission_member_id?: string | null;
+			/** Unique identifier of the user in the tenant (this field has a value when member type is USER) */
+			user_id?: string | null;
+			/** Unique identifier of the department in the tenant (this field has a value when member type is DEPARTMENT) */
+			department_id?: string | null;
+			/** The member's email address ( this field has a value when member type is MAIL_GROUP/PUBLIC_MAILBOX) */
+			email?: string | null;
+			/** Member type Values: `USER`: Internal user; `DEPARTMENT`: Department; `MAIL_GROUP`: Mail Group; `PUBLIC_MAILBOX`: Public MailBox */
+			type?: string | null;
+		}> | null;
+	};
+	'mailGroupPermissionMembers.delete': Record<string, LarkJsonValue>;
+	'mailGroupPermissionMembers.deleteMany': Record<string, LarkJsonValue>;
+	'mailGroupPermissionMembers.get': {
+		/** The unique identity of the member in the permission group (do not need to be filled in in the request body) */
+		permission_member_id?: string | null;
+		/** Unique identifier of the user in the tenant (this field has a value when member type is USER) */
+		user_id?: string | null;
+		/** Unique identifier of the department in the tenant (this field has a value when member type is DEPARTMENT) */
+		department_id?: string | null;
+		/** The member's email address ( this field has a value when member type is MAIL_GROUP/PUBLIC_MAILBOX) */
+		email?: string | null;
+		/** Member type Values: `USER`: Internal user; `DEPARTMENT`: Department; `MAIL_GROUP`: Mail Group; `PUBLIC_MAILBOX`: Public MailBox */
+		type?: string | null;
+	};
+	'mailGroupPermissionMembers.list': {
+		/** Whether the response body has more parameters */
+		has_more?: boolean | null;
+		/** Page identifier, when has_more is true, a new page_token will also be returned. Otherwise, page_token will not be returned */
+		page_token?: string | null;
+		/** List of members who can send emails to mailing list addresses */
+		items?: Array<{
+			/** The unique identity of the member in the permission group (do not need to be filled in in the request body) */
+			permission_member_id?: string | null;
+			/** Unique identifier of the user in the tenant (this field has a value when member type is USER) */
+			user_id?: string | null;
+			/** Unique identifier of the department in the tenant (this field has a value when member type is DEPARTMENT) */
+			department_id?: string | null;
+			/** The member's email address ( this field has a value when member type is MAIL_GROUP/PUBLIC_MAILBOX) */
+			email?: string | null;
+			/** Member type Values: `USER`: Internal user; `DEPARTMENT`: Department; `MAIL_GROUP`: Mail Group; `PUBLIC_MAILBOX`: Public MailBox */
+			type?: string | null;
+		}> | null;
+	};
+	'mailGroups.create': {
+		/** Mailing list ID */
+		mailgroup_id?: string | null;
+		/** Mailing list address */
+		email?: string | null;
+		/** Mailing list name */
+		name?: string | null;
+		/** Mailing list description */
+		description?: string | null;
+		/** Number of mailing list members */
+		direct_members_count?: string | null;
+		/** Whether it includes external members */
+		include_external_member?: boolean | null;
+		/** Whether it is an all-staff mailing list */
+		include_all_company_member?: boolean | null;
+		/** Who can send emails to this mailing list Values: `ANYONE`: Anyone; `ALL_INTERNAL_USERS`: Organization members only; `ALL_GROUP_MEMBERS`: Mailing list members only; `CUSTOM_MEMBERS`: Specified members */
+		who_can_send_mail?: string | null;
+	};
+	'mailGroups.delete': Record<string, LarkJsonValue>;
+	'mailGroups.get': {
+		/** Mailing list ID */
+		mailgroup_id?: string | null;
+		/** Mailing list address */
+		email?: string | null;
+		/** Mailing list name */
+		name?: string | null;
+		/** Mailing list description */
+		description?: string | null;
+		/** Number of mailing list members */
+		direct_members_count?: string | null;
+		/** Whether it includes external members */
+		include_external_member?: boolean | null;
+		/** Whether it is an all-staff mailing list */
+		include_all_company_member?: boolean | null;
+		/** Who can send emails to this mailing list Values: `ANYONE`: Anyone; `ALL_INTERNAL_USERS`: Organization members only; `ALL_GROUP_MEMBERS`: Mailing list members only; `CUSTOM_MEMBERS`: Specified members */
+		who_can_send_mail?: string | null;
+	};
+	'mailGroups.list': {
+		/** Whether the response body has more parameters */
+		has_more?: boolean | null;
+		/** Page identifier, when has_more is true, a new page_token will also be returned. Otherwise, page_token will not be returned */
+		page_token?: string | null;
+		/** Mailing lists */
+		items?: Array<{
+			/** Mailing list ID */
+			mailgroup_id?: string | null;
+			/** Mailing list address */
+			email?: string | null;
+			/** Mailing list name */
+			name?: string | null;
+			/** Mailing list description */
+			description?: string | null;
+			/** Number of mailing list members */
+			direct_members_count?: string | null;
+			/** Whether it includes external members */
+			include_external_member?: boolean | null;
+			/** Whether it is an all-staff mailing list */
+			include_all_company_member?: boolean | null;
+			/** Who can send emails to this mailing list Values: `ANYONE`: Anyone; `ALL_INTERNAL_USERS`: Organization members only; `ALL_GROUP_MEMBERS`: Mailing list members only; `CUSTOM_MEMBERS`: Specified members */
+			who_can_send_mail?: string | null;
+		}> | null;
+	};
+	'mailGroups.replace': {
+		/** Mailing list ID */
+		mailgroup_id?: string | null;
+		/** Mailing list address */
+		email?: string | null;
+		/** Mailing list name */
+		name?: string | null;
+		/** Mailing list description */
+		description?: string | null;
+		/** Number of mailing list members */
+		direct_members_count?: string | null;
+		/** Whether it includes external members */
+		include_external_member?: boolean | null;
+		/** Whether it is an all-staff mailing list */
+		include_all_company_member?: boolean | null;
+		/** Who can send emails to this mailing list Values: `ANYONE`: Anyone; `ALL_INTERNAL_USERS`: Organization members only; `ALL_GROUP_MEMBERS`: Mailing list members only; `CUSTOM_MEMBERS`: Specified members */
+		who_can_send_mail?: string | null;
+	};
+	'mailGroups.update': {
+		/** Mailing list ID */
+		mailgroup_id?: string | null;
+		/** Mailing list address */
+		email?: string | null;
+		/** Mailing list name */
+		name?: string | null;
+		/** Mailing list description */
+		description?: string | null;
+		/** Number of mailing list members */
+		direct_members_count?: string | null;
+		/** Whether it includes external members */
+		include_external_member?: boolean | null;
+		/** Whether it is an all-staff mailing list */
+		include_all_company_member?: boolean | null;
+		/** Who can send emails to this mailing list Values: `ANYONE`: Anyone; `ALL_INTERNAL_USERS`: Organization members only; `ALL_GROUP_MEMBERS`: Mailing list members only; `CUSTOM_MEMBERS`: Specified members */
+		who_can_send_mail?: string | null;
+	};
+	'mailMessages.get': {
+		/** Message body */
+		message?: {
+			/** Subject */
+			subject?: string | null;
+			/** Recipient */
+			to?: Array<{
+				/** Mail address */
+				mail_address?: string | null;
+				/** Name */
+				name?: string | null;
+			}> | null;
+			/** CC */
+			cc?: Array<{
+				/** Mail address */
+				mail_address?: string | null;
+				/** Name */
+				name?: string | null;
+			}> | null;
+			/** BCC */
+			bcc?: Array<{
+				/** Mail address */
+				mail_address?: string | null;
+				/** Name */
+				name?: string | null;
+			}> | null;
+			/** Sender */
+			head_from?: {
+				/** Mail address */
+				mail_address?: string | null;
+				/** Name */
+				name?: string | null;
+			} | null;
+			/** Body (base64url) */
+			body_html?: string | null;
+			/** Create/receive/send time (milliseconds) */
+			internal_date?: string | null;
+			/** Mail status: 1 for incoming mail, 2 for outgoing mail, 3 for draft */
+			message_state?: number | null;
+			/** RFC protocol id */
+			smtp_message_id?: string | null;
+			/** ID */
+			message_id?: string | null;
+			/** email attachment list */
+			attachments?: Array<{
+				/** attachment file name */
+				filename?: string | null;
+				/** Attachment ID */
+				id?: string | null;
+				/** Attachment type Values: `1`: standard attachment; `2`: oversized attachment */
+				attachment_type?: number | null;
+				/** `true` indicates the image is inline (embedded in email body), `false` treats it as a regular attachment. */
+				is_inline?: boolean | null;
+				/** Content ID, HTML refers to the image via cid: protocol */
+				cid?: string | null;
+			}> | null;
+			/** attachment list */
+			body_plain_text?: string | null;
+			/** thread id */
+			thread_id?: string | null;
+			/** The first 100 characters of the plain text content of the email body, based on base64url encoding, are used to quickly preview the core content of the email without decoding the full body */
+			body_preview?: string | null;
+			/** Label ID */
+			label_ids?: Array<string> | null;
+			/** Folder ID */
+			folder_id?: string | null;
+			/** In-Reply-To email header */
+			in_reply_to?: string | null;
+			/** Reply-To email header */
+			reply_to?: string | null;
+			/** message priority Values: `0`: No priority; `1`: high priority; `3`: normal priority; `5`: low priority */
+			priority_type?: string | null;
+			/** Security information */
+			security_level?: {
+				/** Is it risk email? */
+				is_risk?: boolean | null;
+				/** risk email level Values: `WARNING`: warning; `DANGER`: danger; `INFO`: info */
+				risk_banner_level?: string | null;
+				/** Risk email reasons Values: `NO_REASON`: unknown; `IMPERSONATE_DOMAIN`: impersonate of similar domain names; `IMPERSONATE_KP_NAME`: KP name impersonate; `UNAUTH_EXTERNAL`: Uncertified external domain name; `MALICIOUS_URL`: malicious url; `MALICIOUS_ATTACHMENT`: malicious attachment; `PHISHING`:… */
+				risk_banner_reason?: string | null;
+				/** Is the sender an external email? */
+				is_header_from_external?: boolean | null;
+				/** Sending or forging emails displaying SPF or DKIM domain names */
+				via_domain?: string | null;
+				/** Spam reason Values: `USER_REPORT`: The user has flagged the message as spam; `USER_BLOCK`: User marked sender's message as spam; `ANTI_SPAM`: The system determines the email as spam; `USER_RULE`: Hit the email incoming rule into spam; `BLOCK_DOMIN`: The user has blocked emails from this domain;… */
+				spam_banner_type?: string | null;
+				/** The ID of the receiving rule for the hit */
+				spam_user_rule_id?: string | null;
+				/** Hit the address or domain name information of the user blacklist */
+				spam_banner_info?: string | null;
+			} | null;
+			/** References */
+			references?: string | null;
+			/** Body calendar */
+			body_calendar?: string | null;
+		} | null;
+	};
+	'mailMessages.getAttachmentUrls': {
+		/** Download link list */
+		download_urls?: Array<{
+			/** Attachment ID */
+			attachment_id?: string | null;
+			/** Download link */
+			download_url?: string | null;
+		}> | null;
+		/** List of failed attachment IDs retrieval */
+		failed_ids?: Array<string> | null;
+	};
+	'mailMessages.getMany': {
+		/** Return to email content */
+		messages?: Array<{
+			/** MIME mail data, based on base64url encoding */
+			raw?: string | null;
+			/** Subject */
+			subject?: string | null;
+			/** Recipient */
+			to?: Array<{
+				/** email address */
+				mail_address?: string | null;
+				/** name */
+				name?: string | null;
+			}> | null;
+			/** CC */
+			cc?: Array<{
+				/** email address */
+				mail_address?: string | null;
+				/** name */
+				name?: string | null;
+			}> | null;
+			/** secret delivery */
+			bcc?: Array<{
+				/** email address */
+				mail_address?: string | null;
+				/** name */
+				name?: string | null;
+			}> | null;
+			/** Sender */
+			head_from?: {
+				/** email address */
+				mail_address?: string | null;
+				/** name */
+				name?: string | null;
+			} | null;
+			/** Body (base64url) */
+			body_html?: string | null;
+			/** Create/receive/send time (milliseconds) */
+			internal_date?: string | null;
+			/** Email Status, 1 (Received) 2 (Sent) 3 (Draft) */
+			message_state?: number | null;
+			/** RFC protocol id */
+			smtp_message_id?: string | null;
+			/** email id */
+			message_id?: string | null;
+			/** email attachment list */
+			attachments?: Array<{
+				/** The body of the attachment, encoded in base64url (maximum supported file size 37MB) */
+				body?: string | null;
+				/** attachment file name */
+				filename?: string | null;
+				/** Attachment ID */
+				id?: string | null;
+				/** Attachment type Values: `1`: ordinary attachment; `2`: large attachment */
+				attachment_type?: number | null;
+				/** Whether it is an internal connection picture, true means it is an internal connection picture. */
+				is_inline?: boolean | null;
+				/** Content ID, HTML refers to the image via cid: protocol */
+				cid?: string | null;
+			}> | null;
+			/** Body plain text (base64url) */
+			body_plain_text?: string | null;
+			/** thread id */
+			thread_id?: string | null;
+			/** The first 100 characters of the plain text content of the email body, based on base64url encoding, are used to quickly preview the core content of the email without decoding the full body */
+			body_preview?: string | null;
+			/** Label ID */
+			label_ids?: Array<string> | null;
+			/** Folder ID */
+			folder_id?: string | null;
+			/** In-Reply-To email header */
+			in_reply_to?: string | null;
+			/** Reply-To email header */
+			reply_to?: string | null;
+			/** message priority Values: `0`: No priority; `1`: high priority; `3`: normal priority; `5`: low priority */
+			priority_type?: string | null;
+			/** Safety information */
+			security_level?: {
+				/** Is it risk email? */
+				is_risk?: boolean | null;
+				/** risk email level Values: `WARNING`: warning; `DANGER`: Danger; `INFO`: hint */
+				risk_banner_level?: string | null;
+				/** Risk email reasons Values: `NO_REASON`: unknown; `IMPERSONATE_DOMAIN`: similar domain name phishing; `IMPERSONATE_KP_NAME`: KP Name Counterfeiting; `UNAUTH_EXTERNAL`: Unauthenticated external domain name; `MALICIOUS_URL`: malicious link; `MALICIOUS_ATTACHMENT`: high-risk accessories; `PHISHING`:… */
+				risk_banner_reason?: string | null;
+				/** Is the sender an external email? */
+				is_header_from_external?: boolean | null;
+				/** Send or fake emails to display SPF or DKIM domains */
+				via_domain?: string | null;
+				/** Reason for email spam Values: `USER_REPORT`: User flagged email spam; `USER_BLOCK`: The user has marked the sender's email as email spam.; `ANTI_SPAM`: The system judges it as email spam.; `USER_RULE`: Hit auto filters to enter email spam; `BLOCK_DOMIN`: The user has blocked emails from this… */
+				spam_banner_type?: string | null;
+				/** Hit auto filters ID */
+				spam_user_rule_id?: string | null;
+				/** Address or domain name information that hits the user's blacklist */
+				spam_banner_info?: string | null;
+			} | null;
+			/** References */
+			references?: string | null;
+			/** Body calendar */
+			body_calendar?: string | null;
+		}> | null;
+	};
+	'mailMessages.getSendStatus': {
+		/** Message business ID, corresponding to message_id in the request path. */
+		message_id?: string | null;
+		/** Details */
+		details?: Array<{
+			/** Recipient */
+			recipient?: {
+				/** Mail address */
+				mail_address?: string | null;
+				/** Name */
+				name?: string | null;
+			} | null;
+			/** Status Values: `1`: Delivering; `2`: Retry; `3`: Deferred; `4`: Delivered; `5`: Await approval; `6`: Approval rejected; `0`: Unknown */
+			status?: number | null;
+			/** Last updated time */
+			last_updated_time?: number | null;
+		}> | null;
+	};
+	'mailMessages.list': {
+		/** message id list */
+		items?: Array<string> | null;
+		/** Page identifier, when has_more is true, a new page_token will also be returned. Otherwise, page_token will not be returned */
+		page_token?: string | null;
+		/** Whether the response body has more parameters */
+		has_more?: boolean | null;
+	};
+	'mailMessages.listByCard': {
+		/** Mail Owner Information */
+		owner_info?: {
+			/** owner type Optional values are: - `user`: personal mailbox - `public_mailbox `: public mailbox */
+			type?: string | null;
+			/** mail card owner id, non-null if owner type is `user` */
+			owner_user_id?: string | null;
+			/** public mailbox id, not-null if owner type is `public_mailbox` */
+			public_mailbox_id?: string | null;
+		} | null;
+		/** list of message id */
+		message_ids?: Array<string> | null;
+		/** mail card id */
+		card_id?: string | null;
+	};
+	'mailMessages.listThread': {
+		/** Email Metadata List */
+		items?: Array<{
+			/** Unique identifier of the email message */
+			message_id?: string | null;
+			/** Unique identifier of the email thread/conversation. */
+			thread_id?: string | null;
+			/** The ID of the folder to which the message belongs */
+			folder_id?: string | null;
+			/** Mail IDs used in the SMTP protocol (compliant with RFC 2822) */
+			smtp_message_id?: string | null;
+			/** Create/receive/send time (milliseconds) */
+			internal_date?: string | null;
+			/** email status */
+			message_state?: number | null;
+			/** 1 (receiving) 2 (sending) 3 (draft) */
+			message?: {
+				/** MIME mail data, based on base64url encoding */
+				raw?: string | null;
+				/** subject */
+				subject?: string | null;
+				/** Recipient */
+				to?: Array<{
+					/** email address */
+					mail_address?: string | null;
+					/** name */
+					name?: string | null;
+				}> | null;
+				/** CC */
+				cc?: Array<{
+					/** email address */
+					mail_address?: string | null;
+					/** name */
+					name?: string | null;
+				}> | null;
+				/** BCC */
+				bcc?: Array<{
+					/** email address */
+					mail_address?: string | null;
+					/** name */
+					name?: string | null;
+				}> | null;
+				/** Sender */
+				head_from?: {
+					/** email address */
+					mail_address?: string | null;
+					/** name */
+					name?: string | null;
+				} | null;
+				/** Body (base64url) */
+				body_html?: string | null;
+				/** Create/receive/send time (milliseconds) */
+				internal_date?: string | null;
+				/** Email Status, 1 (Received) 2 (Sent) 3 (Draft) */
+				message_state?: number | null;
+				/** RFC protocol id */
+				smtp_message_id?: string | null;
+				/** email id */
+				message_id?: string | null;
+				/** email attachment list */
+				attachments?: Array<{
+					/** The body of the attachment, encoded in base64url (maximum supported file size 37MB) */
+					body?: string | null;
+					/** attachment file name */
+					filename?: string | null;
+					/** Attachment ID */
+					id?: string | null;
+					/** Attachment type Values: `1`: ordinary attachment; `2`: large attachment */
+					attachment_type?: number | null;
+					/** Whether it is an internal connection picture, true means it is an internal connection picture. */
+					is_inline?: boolean | null;
+					/** Content ID, HTML refers to the image via cid: protocol */
+					cid?: string | null;
+				}> | null;
+				/** Body plain text (base64url) */
+				body_plain_text?: string | null;
+				/** session id */
+				thread_id?: string | null;
+				/** The first 100 characters of the plain text content of the email body, based on base64url encoding, are used to quickly preview the core content of the email without decoding the full body */
+				body_preview?: string | null;
+				/** Tag ID */
+				label_ids?: Array<string> | null;
+				/** Folder ID */
+				folder_id?: string | null;
+				/** In-Reply-To email header */
+				in_reply_to?: string | null;
+				/** Reply-To email header */
+				reply_to?: string | null;
+				/** message priority Values: `0`: No priority; `1`: high priority; `3`: normal priority; `5`: low priority */
+				priority_type?: string | null;
+				/** Safety information */
+				security_level?: {
+					/** Is it risk email? */
+					is_risk?: boolean | null;
+					/** risk email level Values: `WARNING`: warning; `DANGER`: Danger; `INFO`: hint */
+					risk_banner_level?: string | null;
+					/** Risk email reasons Values: `NO_REASON`: unknown; `IMPERSONATE_DOMAIN`: similar domain name phishing; `IMPERSONATE_KP_NAME`: KP Name Counterfeiting; `UNAUTH_EXTERNAL`: Unauthenticated external domain name; `MALICIOUS_URL`: malicious link; `MALICIOUS_ATTACHMENT`: high-risk accessories; `PHISHING`:… */
+					risk_banner_reason?: string | null;
+					/** Is the sender an external email? */
+					is_header_from_external?: boolean | null;
+					/** Send or fake emails to display SPF or DKIM domains */
+					via_domain?: string | null;
+					/** Reason for email spam Values: `USER_REPORT`: User flagged email spam; `USER_BLOCK`: The user has marked the sender's email as email spam.; `ANTI_SPAM`: The system judges it as email spam.; `USER_RULE`: Hit auto filters to enter email spam; `BLOCK_DOMIN`: The user has blocked emails from this… */
+					spam_banner_type?: string | null;
+					/** Hit auto filters ID */
+					spam_user_rule_id?: string | null;
+					/** Address or domain name information that hits the user's blacklist */
+					spam_banner_info?: string | null;
+				} | null;
+			} | null;
+		}> | null;
+	};
+	'mailMessages.search': {
+		/** Search result list */
+		items?: Array<{
+			/** message unique identifier */
+			id?: string | null;
+			/** Cards containing basic information about the email, snippets of text that users search for keywords, and packages labeled with < h > tags */
+			display_info?: string | null;
+			/** mail meta */
+			meta_data?: {
+				/** email subject */
+				title?: string | null;
+				/** mail thread ID */
+				thread_id?: string | null;
+				/** email reception time */
+				create_time?: string | null;
+				/** message unique identifier */
+				message_biz_id?: string | null;
+				/** email sender */
+				from?: {
+					/** email address */
+					mail_address?: string | null;
+					/** name */
+					name?: string | null;
+				} | null;
+			} | null;
+		}> | null;
+		/** number of search hits */
+		total?: number | null;
+		/** Whether the response body has more parameters */
+		has_more?: boolean | null;
+		/** Page identifier, when has_more is true, a new page_token will also be returned. Otherwise, page_token will not be returned */
+		page_token?: string | null;
+		/** Search for supplementary prompt information, returning additional instructions for this search, such as: query was truncated; search results are incomplete, etc */
+		notice?: string | null;
+	};
+	'mailMessages.send': {
+		/** message id */
+		message_id?: string | null;
+		/** thread id */
+		thread_id?: string | null;
+	};
+	'mailMessages.update': Record<string, LarkJsonValue>;
+	'mailMessages.updateMany': Record<string, LarkJsonValue>;
+	'mailRules.create': {
+		/** Auto filter */
+		rule?: {
+			/** ID */
+			id?: string | null;
+			/** Match condition */
+			condition?: {
+				/** Match type Values: `1`: Meet all conditions; `2`: Meet any condition */
+				match_type?: number | null;
+				/** Match rule list */
+				items?: Array<{
+					/** Match condition left value Values: `1`: Sender; `2`: Recipient; `3`: CC recipient; `4`: To or CC recipient; `6`: Subject; `7`: Body; `8`: Attachment name; `9`: Attachment type; `10`: Any recipient; `12`: All mails; `13`: Mail is external; `14`: Mail is spam; `15`: Mail is not spam; `16`: Mail… */
+					type?: number | null;
+					/** Match condition operator Values: `1`: Contains; `2`: Does not contains; `3`: Starts with; `4`: Ends with; `5`: Is; `6`: Is not; `7`: Include me; `10`: Is empty */
+					operator?: number | null;
+					/** Match condition right value */
+					input?: string | null;
+				}> | null;
+			} | null;
+			/** Action after match hit */
+			action?: {
+				/** List of actions after matching rules */
+				items?: Array<{
+					/** Operation type Values: `1`: Archive; `2`: Delete it; `3`: Mark as read; `4`: Mark as spam; `5`: Never mark as spam; `8`: Label as (not support now); `9`: Flag; `10`: No notification; `11`: Move to user folder; `12`: Automatically forward (not support now); `13`: Share to chat (not support now) */
+					type?: number | null;
+					/** When the type is "Move to folder," fill this field with the ID of the folder. */
+					input?: string | null;
+				}> | null;
+			} | null;
+			/** Is terminal filter */
+			ignore_the_rest_of_rules?: boolean | null;
+			/** Name */
+			name?: string | null;
+			/** Is enable */
+			is_enable?: boolean | null;
+		} | null;
+	};
+	'mailRules.delete': Record<string, LarkJsonValue>;
+	'mailRules.list': {
+		/** list of auto filters */
+		items?: Array<{
+			/** ID */
+			id?: string | null;
+			/** Match condition */
+			condition?: {
+				/** Match type Values: `1`: Meet all conditions; `2`: Meet any condition */
+				match_type?: number | null;
+				/** Match rule list */
+				items?: Array<{
+					/** Match condition left value Values: `1`: Sender; `2`: Recipient; `3`: CC recipient; `4`: To or Cc recipient; `6`: Subject; `7`: Body; `8`: Attachment name; `9`: Attachment type; `10`: Any recipient; `12`: All mails; `13`: Mail Is external; `14`: Mail is spam; `15`: Mail is not spam; `16`: Mail… */
+					type?: number | null;
+					/** Match condition operator Values: `1`: Contains; `2`: Does not contains; `3`: Starts with; `4`: Ends with; `5`: Is; `6`: Is not; `7`: Include me; `10`: Is empty */
+					operator?: number | null;
+					/** Match condition right value */
+					input?: string | null;
+				}> | null;
+			} | null;
+			/** Action after match hit */
+			action?: {
+				/** List of actions after matching rules */
+				items?: Array<{
+					/** Operation type Values: `1`: Archive; `2`: Delete it; `3`: Mark as read; `4`: Mark as spam; `5`: Never mark as spam; `8`: Label as (not support now); `9`: Flag; `10`: No notification; `11`: Move to user folder; `12`: Automatically forward (not support now); `13`: Share to chat (not support now) */
+					type?: number | null;
+					/** When the type is "Move to folder," fill this field with the ID of the folder. */
+					input?: string | null;
+				}> | null;
+			} | null;
+			/** Is terminal filter */
+			ignore_the_rest_of_rules?: boolean | null;
+			/** Name */
+			name?: string | null;
+			/** Is enable */
+			is_enable?: boolean | null;
+		}> | null;
+	};
+	'mailRules.reorder': Record<string, LarkJsonValue>;
+	'mailRules.update': Record<string, LarkJsonValue>;
+	'mailTemplates.create': {
+		/** Template */
+		template?: {
+			/** System-generated template ID (template_id). */
+			template_id?: string | null;
+			/** Name */
+			name?: string | null;
+			/** Subject */
+			subject?: string | null;
+			/** Template content */
+			template_content?: string | null;
+			/** Is plain text mode */
+			is_plain_text_mode?: boolean | null;
+			/** Tos */
+			tos?: Array<{
+				/** Mail address */
+				mail_address?: string | null;
+				/** Name */
+				name?: string | null;
+			}> | null;
+			/** Ccs */
+			ccs?: Array<{
+				/** Mail address */
+				mail_address?: string | null;
+				/** Name */
+				name?: string | null;
+			}> | null;
+			/** Bccs */
+			bccs?: Array<{
+				/** Mail address */
+				mail_address?: string | null;
+				/** Name */
+				name?: string | null;
+			}> | null;
+			/** Attachments */
+			attachments?: Array<{
+				/** Filename */
+				filename?: string | null;
+				/** Id */
+				id?: string | null;
+				/** Attachment type Values: `1`: Normal attachment; `2`: Large attachment */
+				attachment_type?: number | null;
+				/** Is inline */
+				is_inline?: boolean | null;
+				/** Cid */
+				cid?: string | null;
+			}> | null;
+			/** Create time */
+			create_time?: string | null;
+		} | null;
+	};
+	'mailTemplates.get': {
+		/** Template */
+		template?: {
+			/** Template id */
+			template_id?: string | null;
+			/** Name */
+			name?: string | null;
+			/** Subject */
+			subject?: string | null;
+			/** Template content */
+			template_content?: string | null;
+			/** Is plain text mode */
+			is_plain_text_mode?: boolean | null;
+			/** Tos */
+			tos?: Array<{
+				/** Mail address */
+				mail_address?: string | null;
+				/** Name */
+				name?: string | null;
+			}> | null;
+			/** Ccs */
+			ccs?: Array<{
+				/** Mail address */
+				mail_address?: string | null;
+				/** Name */
+				name?: string | null;
+			}> | null;
+			/** Bccs */
+			bccs?: Array<{
+				/** Mail address */
+				mail_address?: string | null;
+				/** Name */
+				name?: string | null;
+			}> | null;
+			/** Attachments */
+			attachments?: Array<{
+				/** Filename */
+				filename?: string | null;
+				/** Id */
+				id?: string | null;
+				/** Attachment type Values: `1`: Normal attachment; `2`: Large attachment */
+				attachment_type?: number | null;
+				/** Is inline */
+				is_inline?: boolean | null;
+				/** Cid */
+				cid?: string | null;
+			}> | null;
+			/** Create time */
+			create_time?: string | null;
+		} | null;
+	};
+	'mailTemplates.update': {
+		/** Template */
+		template?: {
+			/** Template id */
+			template_id?: string | null;
+			/** Name */
+			name?: string | null;
+			/** Subject */
+			subject?: string | null;
+			/** Template content */
+			template_content?: string | null;
+			/** Is plain text mode */
+			is_plain_text_mode?: boolean | null;
+			/** Tos */
+			tos?: Array<{
+				/** Mail address */
+				mail_address?: string | null;
+				/** Name */
+				name?: string | null;
+			}> | null;
+			/** Ccs */
+			ccs?: Array<{
+				/** Mail address */
+				mail_address?: string | null;
+				/** Name */
+				name?: string | null;
+			}> | null;
+			/** Bccs */
+			bccs?: Array<{
+				/** Mail address */
+				mail_address?: string | null;
+				/** Name */
+				name?: string | null;
+			}> | null;
+			/** Attachments */
+			attachments?: Array<{
+				/** Filename */
+				filename?: string | null;
+				/** Id */
+				id?: string | null;
+				/** Attachment type Values: `1`: Normal attachment; `2`: Large attachment */
+				attachment_type?: number | null;
+				/** Is inline */
+				is_inline?: boolean | null;
+				/** Cid */
+				cid?: string | null;
+			}> | null;
+			/** Create time */
+			create_time?: string | null;
+		} | null;
+	};
+	'mailboxAliases.create': {
+		/** Member's email alias */
+		user_mailbox_alias?: {
+			/** Primary email address */
+			primary_email?: string | null;
+			/** Alias address */
+			email_alias?: string | null;
+		} | null;
+	};
+	'mailboxAliases.delete': Record<string, LarkJsonValue>;
+	'mailboxAliases.list': {
+		/** Member's email alias */
+		items?: Array<{
+			/** Primary email address */
+			primary_email?: string | null;
+			/** Alias address */
+			email_alias?: string | null;
+		}> | null;
+	};
+	'mailboxes.deleteFromRecycleBin': Record<string, LarkJsonValue>;
+	'mailboxes.getProfile': {
+		/** user primary email address */
+		primary_email_address?: string | null;
+	};
+	'mailboxes.listAccessible': {
+		/** All mailbox information accessible to users, including primary and public mailboxes */
+		accessible_mailboxes?: Array<{
+			/** email address */
+			email_address?: string | null;
+			/** Email address type Values: `MAIL_GROUP`: mailing group; `PUBLIC_MAILBOX`: Public mailbox; `USER_PRIMARY`: user primary address; `USER_ALIAS`: user alias; `PUBLIC_MAILBOX_ALIAS`: Public mailbox alias */
+			email_type?: string | null;
+		}> | null;
+	};
+	'mailboxes.listSignatures': {
+		/** user email signature list */
+		signatures?: Array<{
+			/** Signature ID */
+			id?: string | null;
+			/** signature name */
+			name?: string | null;
+			/** Signed content (HTML format) */
+			content?: string | null;
+			/** Signature type, optional values: USER (user signature), TENANT (tenant signature) */
+			signature_type?: string | null;
+			/** Signature for device type, optional values: PC, MOBILE */
+			signature_device?: string | null;
+			/** Enterprise signature template variable rendering */
+			template_json_keys?: Array<string> | null;
+			/** Signature last updated timestamp */
+			images?: Array<{
+				/** Signatimage name */
+				image_name?: string | null;
+				/** A file key for signing images for uploading and downloading images */
+				file_key?: string | null;
+				/** The Content-ID of the signed image, used to embed a reference in the message */
+				cid?: string | null;
+				/** Signature image file size in bytes */
+				file_size?: string | null;
+				/** Signature image width in pixels */
+				image_width?: number | null;
+				/** Signed image height in pixels */
+				image_height?: number | null;
+			}> | null;
+			/** Enterprise signature template variable value */
+			user_fields?: Record<string, (string | {
+				/** Default value to use when there is no matching internationalized language */
+				default_val?: string | null;
+				/** Internationalized value mapping, where key is the language identifier (e.g. zh_cn, en_us) and value is the value of the corresponding language */
+				i18n_vals?: Record<string, string> | null;
+			})> | null;
+		}> | null;
+		/** user email signature usage list */
+		usages?: Array<{
+			/** email address */
+			email_address?: string | null;
+			/** The signature ID used to send the message */
+			send_mail_signature_id?: string | null;
+			/** The signature ID to use when replying to emails */
+			reply_signature_id?: string | null;
+		}> | null;
+	};
+	'mailboxes.queryAddresses': {
+		/** Email address,status,type */
+		user_list?: Array<{
+			/** Email Address */
+			email?: string | null;
+			/** Email Address Status Values: `1`: Email address invalid; `2`: Email address domain name does not exist; `3`: Email address does not exist; `4`: Enable; `5`: Deleted (Mailbox Recycle Bin); `6`: Disable */
+			status?: number | null;
+			/** Email Address Type Values: `1`: Member mailbox; `2`: Member mailbox alias; `3`: Public mailbox; `4`: Public mailbox alias; `5`: Mail group; `6`: Mail group alias */
+			type?: number | null;
+		}> | null;
+	};
+	'mailboxes.searchRecipients': {
+		/** Entity details returned */
+		items?: Array<{
+			/** Identifies what the current entity is (e.g. user, chat, etc.) */
+			type?: string | null;
+			/** unique identifier ID */
+			id?: string | null;
+			/** name */
+			name?: string | null;
+			/** email address */
+			email?: string | null;
+			/** Remark name */
+			display_name?: string | null;
+			/** number of group members */
+			member_count?: number | null;
+			/** user ID */
+			user_id?: string | null;
+			/** Department information */
+			department?: string | null;
+			/** Group Chat or Session ID */
+			chat_id?: string | null;
+			/** label */
+			tag?: string | null;
+		}> | null;
+		/** Search for supplementary prompt information, returning additional instructions for this search, such as: query was truncated; search results are incomplete, etc */
+		notice?: string | null;
+	};
 	'media.download': FileOutput;
 	'media.getDownloadUrls': {
 		/** Temporary download list */
@@ -80348,6 +82760,125 @@ export type LarkOperationOutputs = {
 			/** Successfully modified protection description */
 			lockInfo?: string | null;
 		}> | null;
+	};
+	'publicMailboxAliases.create': {
+		/** Public mailbox alias */
+		public_mailbox_alias?: {
+			/** Primary email address */
+			primary_email?: string | null;
+			/** Alias address */
+			email_alias?: string | null;
+		} | null;
+	};
+	'publicMailboxAliases.delete': Record<string, LarkJsonValue>;
+	'publicMailboxAliases.list': {
+		/** Public mailbox alias */
+		items?: Array<{
+			/** Primary email address */
+			primary_email?: string | null;
+			/** Alias address */
+			email_alias?: string | null;
+		}> | null;
+	};
+	'publicMailboxMembers.clear': Record<string, LarkJsonValue>;
+	'publicMailboxMembers.create': {
+		/** The unique identity of the member in the public mailbox (no need to fill in the request body) */
+		member_id?: string | null;
+		/** Unique identifier of the user in the tenant (this field has a value when member type is USER) */
+		user_id?: string | null;
+		/** Member type Values: `USER`: Internal user */
+		type?: string | null;
+	};
+	'publicMailboxMembers.createMany': {
+		/** Add the public mailbox member information list after success */
+		items?: Array<{
+			/** The unique identity of the member in the public mailbox (no need to fill in the request body) */
+			member_id?: string | null;
+			/** Unique identifier of the user in the tenant (this field has a value when member type is USER) */
+			user_id?: string | null;
+			/** Member type Values: `USER`: Internal user */
+			type?: string | null;
+		}> | null;
+	};
+	'publicMailboxMembers.delete': Record<string, LarkJsonValue>;
+	'publicMailboxMembers.deleteMany': Record<string, LarkJsonValue>;
+	'publicMailboxMembers.get': {
+		/** The unique identity of the member in the public mailbox (no need to fill in the request body) */
+		member_id?: string | null;
+		/** Unique identifier of the user in the tenant (this field has a value when member type is USER) */
+		user_id?: string | null;
+		/** Member type Values: `USER`: Internal user */
+		type?: string | null;
+	};
+	'publicMailboxMembers.list': {
+		/** Whether the response body has more parameters */
+		has_more?: boolean | null;
+		/** Page identifier, when has_more is true, a new page_token will also be returned. Otherwise, page_token will not be returned */
+		page_token?: string | null;
+		/** Public mailbox member list */
+		items?: Array<{
+			/** The unique identity of the member in the public mailbox (no need to fill in the request body) */
+			member_id?: string | null;
+			/** Unique identifier of the user in the tenant (this field has a value when member type is USER) */
+			user_id?: string | null;
+			/** Member type Values: `USER`: Internal user */
+			type?: string | null;
+		}> | null;
+	};
+	'publicMailboxes.create': {
+		/** Unique identifier of a public mailbox */
+		public_mailbox_id?: string | null;
+		/** Public mailbox address */
+		email?: string | null;
+		/** Public mailbox name */
+		name?: string | null;
+		/** geo location of public mailbox */
+		geo?: string | null;
+	};
+	'publicMailboxes.delete': Record<string, LarkJsonValue>;
+	'publicMailboxes.get': {
+		/** Unique identifier of a public mailbox */
+		public_mailbox_id?: string | null;
+		/** Public mailbox address */
+		email?: string | null;
+		/** Public mailbox name */
+		name?: string | null;
+		/** geo location of public mailbox */
+		geo?: string | null;
+	};
+	'publicMailboxes.list': {
+		/** Whether the response body has more parameters */
+		has_more?: boolean | null;
+		/** Page identifier, when has_more is true, a new page_token will also be returned. Otherwise, page_token will not be returned */
+		page_token?: string | null;
+		/** Public mailbox list */
+		items?: Array<{
+			/** Unique identifier of a public mailbox */
+			public_mailbox_id?: string | null;
+			/** Public mailbox address */
+			email?: string | null;
+			/** Public mailbox name */
+			name?: string | null;
+			/** geo location of public mailbox */
+			geo?: string | null;
+		}> | null;
+	};
+	'publicMailboxes.moveToRecycleBin': Record<string, LarkJsonValue>;
+	'publicMailboxes.replace': {
+		/** Unique identifier of a public mailbox */
+		public_mailbox_id?: string | null;
+		/** Public mailbox address */
+		email?: string | null;
+		/** Public mailbox name */
+		name?: string | null;
+	};
+	'publicMailboxes.update': {
+		/** Unique identifier of a public mailbox */
+		public_mailbox_id?: string | null;
+		/** Public mailbox address */
+		email?: string | null;
+		/** Public mailbox name */
+		name?: string | null;
 	};
 	'sheetFilters.create': Record<string, LarkJsonValue>;
 	'sheetFilters.delete': Record<string, LarkJsonValue>;

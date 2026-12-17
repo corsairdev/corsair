@@ -405,6 +405,102 @@ export const larkEndpointsNested = {
 		create: op('importTasks.create'),
 		get: op('importTasks.get'),
 	},
+	mailContacts: {
+		create: op('mailContacts.create'),
+		delete: op('mailContacts.delete'),
+		list: op('mailContacts.list'),
+		update: op('mailContacts.update'),
+	},
+	mailDrafts: {
+		cancelScheduledSend: op('mailDrafts.cancelScheduledSend'),
+		create: op('mailDrafts.create'),
+		get: op('mailDrafts.get'),
+		send: op('mailDrafts.send'),
+		update: op('mailDrafts.update'),
+	},
+	mailEvents: {
+		getSubscription: op('mailEvents.getSubscription'),
+		subscribe: op('mailEvents.subscribe'),
+		unsubscribe: op('mailEvents.unsubscribe'),
+	},
+	mailFolders: {
+		create: op('mailFolders.create'),
+		delete: op('mailFolders.delete'),
+		list: op('mailFolders.list'),
+		update: op('mailFolders.update'),
+	},
+	mailGroupAliases: {
+		create: op('mailGroupAliases.create'),
+		delete: op('mailGroupAliases.delete'),
+		list: op('mailGroupAliases.list'),
+	},
+	mailGroupManagers: {
+		createMany: op('mailGroupManagers.createMany'),
+		deleteMany: op('mailGroupManagers.deleteMany'),
+		list: op('mailGroupManagers.list'),
+	},
+	mailGroupMembers: {
+		create: op('mailGroupMembers.create'),
+		createMany: op('mailGroupMembers.createMany'),
+		delete: op('mailGroupMembers.delete'),
+		deleteMany: op('mailGroupMembers.deleteMany'),
+		get: op('mailGroupMembers.get'),
+		list: op('mailGroupMembers.list'),
+	},
+	mailGroupPermissionMembers: {
+		create: op('mailGroupPermissionMembers.create'),
+		createMany: op('mailGroupPermissionMembers.createMany'),
+		delete: op('mailGroupPermissionMembers.delete'),
+		deleteMany: op('mailGroupPermissionMembers.deleteMany'),
+		get: op('mailGroupPermissionMembers.get'),
+		list: op('mailGroupPermissionMembers.list'),
+	},
+	mailGroups: {
+		create: op('mailGroups.create'),
+		delete: op('mailGroups.delete'),
+		get: op('mailGroups.get'),
+		list: op('mailGroups.list'),
+		replace: op('mailGroups.replace'),
+		update: op('mailGroups.update'),
+	},
+	mailMessages: {
+		get: op('mailMessages.get'),
+		getAttachmentUrls: op('mailMessages.getAttachmentUrls'),
+		getMany: op('mailMessages.getMany'),
+		getSendStatus: op('mailMessages.getSendStatus'),
+		list: op('mailMessages.list'),
+		listByCard: op('mailMessages.listByCard'),
+		listThread: op('mailMessages.listThread'),
+		search: op('mailMessages.search'),
+		send: op('mailMessages.send'),
+		update: op('mailMessages.update'),
+		updateMany: op('mailMessages.updateMany'),
+	},
+	mailRules: {
+		create: op('mailRules.create'),
+		delete: op('mailRules.delete'),
+		list: op('mailRules.list'),
+		reorder: op('mailRules.reorder'),
+		update: op('mailRules.update'),
+	},
+	mailTemplates: {
+		create: op('mailTemplates.create'),
+		get: op('mailTemplates.get'),
+		update: op('mailTemplates.update'),
+	},
+	mailboxAliases: {
+		create: op('mailboxAliases.create'),
+		delete: op('mailboxAliases.delete'),
+		list: op('mailboxAliases.list'),
+	},
+	mailboxes: {
+		deleteFromRecycleBin: op('mailboxes.deleteFromRecycleBin'),
+		getProfile: op('mailboxes.getProfile'),
+		listAccessible: op('mailboxes.listAccessible'),
+		listSignatures: op('mailboxes.listSignatures'),
+		queryAddresses: op('mailboxes.queryAddresses'),
+		searchRecipients: op('mailboxes.searchRecipients'),
+	},
 	media: {
 		download: op('media.download'),
 		getDownloadUrls: op('media.getDownloadUrls'),
@@ -454,6 +550,29 @@ export const larkEndpointsNested = {
 		deleteMany: op('protectedRanges.deleteMany'),
 		getMany: op('protectedRanges.getMany'),
 		updateMany: op('protectedRanges.updateMany'),
+	},
+	publicMailboxAliases: {
+		create: op('publicMailboxAliases.create'),
+		delete: op('publicMailboxAliases.delete'),
+		list: op('publicMailboxAliases.list'),
+	},
+	publicMailboxMembers: {
+		clear: op('publicMailboxMembers.clear'),
+		create: op('publicMailboxMembers.create'),
+		createMany: op('publicMailboxMembers.createMany'),
+		delete: op('publicMailboxMembers.delete'),
+		deleteMany: op('publicMailboxMembers.deleteMany'),
+		get: op('publicMailboxMembers.get'),
+		list: op('publicMailboxMembers.list'),
+	},
+	publicMailboxes: {
+		create: op('publicMailboxes.create'),
+		delete: op('publicMailboxes.delete'),
+		get: op('publicMailboxes.get'),
+		list: op('publicMailboxes.list'),
+		moveToRecycleBin: op('publicMailboxes.moveToRecycleBin'),
+		replace: op('publicMailboxes.replace'),
+		update: op('publicMailboxes.update'),
 	},
 	sheetFilters: {
 		create: op('sheetFilters.create'),
@@ -946,6 +1065,96 @@ export const larkEndpointSchemas = {
 	'images.upload': larkSchemaEntry('images.upload'),
 	'importTasks.create': larkSchemaEntry('importTasks.create'),
 	'importTasks.get': larkSchemaEntry('importTasks.get'),
+	'mailContacts.create': larkSchemaEntry('mailContacts.create'),
+	'mailContacts.delete': larkSchemaEntry('mailContacts.delete'),
+	'mailContacts.list': larkSchemaEntry('mailContacts.list'),
+	'mailContacts.update': larkSchemaEntry('mailContacts.update'),
+	'mailDrafts.cancelScheduledSend': larkSchemaEntry(
+		'mailDrafts.cancelScheduledSend',
+	),
+	'mailDrafts.create': larkSchemaEntry('mailDrafts.create'),
+	'mailDrafts.get': larkSchemaEntry('mailDrafts.get'),
+	'mailDrafts.send': larkSchemaEntry('mailDrafts.send'),
+	'mailDrafts.update': larkSchemaEntry('mailDrafts.update'),
+	'mailEvents.getSubscription': larkSchemaEntry('mailEvents.getSubscription'),
+	'mailEvents.subscribe': larkSchemaEntry('mailEvents.subscribe'),
+	'mailEvents.unsubscribe': larkSchemaEntry('mailEvents.unsubscribe'),
+	'mailFolders.create': larkSchemaEntry('mailFolders.create'),
+	'mailFolders.delete': larkSchemaEntry('mailFolders.delete'),
+	'mailFolders.list': larkSchemaEntry('mailFolders.list'),
+	'mailFolders.update': larkSchemaEntry('mailFolders.update'),
+	'mailGroupAliases.create': larkSchemaEntry('mailGroupAliases.create'),
+	'mailGroupAliases.delete': larkSchemaEntry('mailGroupAliases.delete'),
+	'mailGroupAliases.list': larkSchemaEntry('mailGroupAliases.list'),
+	'mailGroupManagers.createMany': larkSchemaEntry(
+		'mailGroupManagers.createMany',
+	),
+	'mailGroupManagers.deleteMany': larkSchemaEntry(
+		'mailGroupManagers.deleteMany',
+	),
+	'mailGroupManagers.list': larkSchemaEntry('mailGroupManagers.list'),
+	'mailGroupMembers.create': larkSchemaEntry('mailGroupMembers.create'),
+	'mailGroupMembers.createMany': larkSchemaEntry('mailGroupMembers.createMany'),
+	'mailGroupMembers.delete': larkSchemaEntry('mailGroupMembers.delete'),
+	'mailGroupMembers.deleteMany': larkSchemaEntry('mailGroupMembers.deleteMany'),
+	'mailGroupMembers.get': larkSchemaEntry('mailGroupMembers.get'),
+	'mailGroupMembers.list': larkSchemaEntry('mailGroupMembers.list'),
+	'mailGroupPermissionMembers.create': larkSchemaEntry(
+		'mailGroupPermissionMembers.create',
+	),
+	'mailGroupPermissionMembers.createMany': larkSchemaEntry(
+		'mailGroupPermissionMembers.createMany',
+	),
+	'mailGroupPermissionMembers.delete': larkSchemaEntry(
+		'mailGroupPermissionMembers.delete',
+	),
+	'mailGroupPermissionMembers.deleteMany': larkSchemaEntry(
+		'mailGroupPermissionMembers.deleteMany',
+	),
+	'mailGroupPermissionMembers.get': larkSchemaEntry(
+		'mailGroupPermissionMembers.get',
+	),
+	'mailGroupPermissionMembers.list': larkSchemaEntry(
+		'mailGroupPermissionMembers.list',
+	),
+	'mailGroups.create': larkSchemaEntry('mailGroups.create'),
+	'mailGroups.delete': larkSchemaEntry('mailGroups.delete'),
+	'mailGroups.get': larkSchemaEntry('mailGroups.get'),
+	'mailGroups.list': larkSchemaEntry('mailGroups.list'),
+	'mailGroups.replace': larkSchemaEntry('mailGroups.replace'),
+	'mailGroups.update': larkSchemaEntry('mailGroups.update'),
+	'mailMessages.get': larkSchemaEntry('mailMessages.get'),
+	'mailMessages.getAttachmentUrls': larkSchemaEntry(
+		'mailMessages.getAttachmentUrls',
+	),
+	'mailMessages.getMany': larkSchemaEntry('mailMessages.getMany'),
+	'mailMessages.getSendStatus': larkSchemaEntry('mailMessages.getSendStatus'),
+	'mailMessages.list': larkSchemaEntry('mailMessages.list'),
+	'mailMessages.listByCard': larkSchemaEntry('mailMessages.listByCard'),
+	'mailMessages.listThread': larkSchemaEntry('mailMessages.listThread'),
+	'mailMessages.search': larkSchemaEntry('mailMessages.search'),
+	'mailMessages.send': larkSchemaEntry('mailMessages.send'),
+	'mailMessages.update': larkSchemaEntry('mailMessages.update'),
+	'mailMessages.updateMany': larkSchemaEntry('mailMessages.updateMany'),
+	'mailRules.create': larkSchemaEntry('mailRules.create'),
+	'mailRules.delete': larkSchemaEntry('mailRules.delete'),
+	'mailRules.list': larkSchemaEntry('mailRules.list'),
+	'mailRules.reorder': larkSchemaEntry('mailRules.reorder'),
+	'mailRules.update': larkSchemaEntry('mailRules.update'),
+	'mailTemplates.create': larkSchemaEntry('mailTemplates.create'),
+	'mailTemplates.get': larkSchemaEntry('mailTemplates.get'),
+	'mailTemplates.update': larkSchemaEntry('mailTemplates.update'),
+	'mailboxAliases.create': larkSchemaEntry('mailboxAliases.create'),
+	'mailboxAliases.delete': larkSchemaEntry('mailboxAliases.delete'),
+	'mailboxAliases.list': larkSchemaEntry('mailboxAliases.list'),
+	'mailboxes.deleteFromRecycleBin': larkSchemaEntry(
+		'mailboxes.deleteFromRecycleBin',
+	),
+	'mailboxes.getProfile': larkSchemaEntry('mailboxes.getProfile'),
+	'mailboxes.listAccessible': larkSchemaEntry('mailboxes.listAccessible'),
+	'mailboxes.listSignatures': larkSchemaEntry('mailboxes.listSignatures'),
+	'mailboxes.queryAddresses': larkSchemaEntry('mailboxes.queryAddresses'),
+	'mailboxes.searchRecipients': larkSchemaEntry('mailboxes.searchRecipients'),
 	'media.download': larkSchemaEntry('media.download'),
 	'media.getDownloadUrls': larkSchemaEntry('media.getDownloadUrls'),
 	'media.upload': larkSchemaEntry('media.upload'),
@@ -980,6 +1189,29 @@ export const larkEndpointSchemas = {
 	'protectedRanges.deleteMany': larkSchemaEntry('protectedRanges.deleteMany'),
 	'protectedRanges.getMany': larkSchemaEntry('protectedRanges.getMany'),
 	'protectedRanges.updateMany': larkSchemaEntry('protectedRanges.updateMany'),
+	'publicMailboxAliases.create': larkSchemaEntry('publicMailboxAliases.create'),
+	'publicMailboxAliases.delete': larkSchemaEntry('publicMailboxAliases.delete'),
+	'publicMailboxAliases.list': larkSchemaEntry('publicMailboxAliases.list'),
+	'publicMailboxMembers.clear': larkSchemaEntry('publicMailboxMembers.clear'),
+	'publicMailboxMembers.create': larkSchemaEntry('publicMailboxMembers.create'),
+	'publicMailboxMembers.createMany': larkSchemaEntry(
+		'publicMailboxMembers.createMany',
+	),
+	'publicMailboxMembers.delete': larkSchemaEntry('publicMailboxMembers.delete'),
+	'publicMailboxMembers.deleteMany': larkSchemaEntry(
+		'publicMailboxMembers.deleteMany',
+	),
+	'publicMailboxMembers.get': larkSchemaEntry('publicMailboxMembers.get'),
+	'publicMailboxMembers.list': larkSchemaEntry('publicMailboxMembers.list'),
+	'publicMailboxes.create': larkSchemaEntry('publicMailboxes.create'),
+	'publicMailboxes.delete': larkSchemaEntry('publicMailboxes.delete'),
+	'publicMailboxes.get': larkSchemaEntry('publicMailboxes.get'),
+	'publicMailboxes.list': larkSchemaEntry('publicMailboxes.list'),
+	'publicMailboxes.moveToRecycleBin': larkSchemaEntry(
+		'publicMailboxes.moveToRecycleBin',
+	),
+	'publicMailboxes.replace': larkSchemaEntry('publicMailboxes.replace'),
+	'publicMailboxes.update': larkSchemaEntry('publicMailboxes.update'),
 	'sheetFilters.create': larkSchemaEntry('sheetFilters.create'),
 	'sheetFilters.delete': larkSchemaEntry('sheetFilters.delete'),
 	'sheetFilters.get': larkSchemaEntry('sheetFilters.get'),
@@ -2547,6 +2779,357 @@ export const larkEndpointMeta = {
 		description:
 			'Query import task result. Polling the import results based on the `ticket` returned from the creation of the import task. Detailed operation steps can be found in the Import Usage Guide. Scopes (any one): `drive:drive`, `drive:drive:readonly`. Rate limit: 1000 per minute & 50 per second.',
 	},
+	'mailContacts.create': {
+		riskLevel: 'write',
+		description:
+			'Create Email Contact. Scopes (any one): `mail:user_mailbox.mail_contact:write`. Rate limit: 20 per minute.',
+	},
+	'mailContacts.delete': {
+		riskLevel: 'destructive',
+		irreversible: true,
+		description:
+			'Delete Email Contact. Scopes (any one): `mail:user_mailbox.mail_contact:write`. Rate limit: 20 per minute.',
+	},
+	'mailContacts.list': {
+		riskLevel: 'read',
+		description:
+			'List Email Contacts. Scopes (any one): `mail:user_mailbox.mail_contact:read`, `mail:user_mailbox.mail_contact:write`. Rate limit: 20 per minute.',
+	},
+	'mailContacts.update': {
+		riskLevel: 'write',
+		description:
+			"Modify Email Contact's Info. Scopes (any one): `mail:user_mailbox.mail_contact:write`. Rate limit: 20 per minute.",
+	},
+	'mailDrafts.cancelScheduledSend': {
+		riskLevel: 'write',
+		description:
+			'Cancel Scheduled Send. Needs a user token: the `oauth_2` sign-in. Scopes (any one): `mail:user_mailbox.message:send`. Rate limit: 5 per second.',
+	},
+	'mailDrafts.create': {
+		riskLevel: 'write',
+		description:
+			'Create Draft. Needs a user token: the `oauth_2` sign-in. Scopes (any one): `mail:user_mailbox.message:modify`. Rate limit: 5 per second.',
+	},
+	'mailDrafts.get': {
+		riskLevel: 'read',
+		description:
+			'Get Draft Content. Needs a user token: the `oauth_2` sign-in. Scopes (any one): `mail:user_mailbox.message:readonly`. Rate limit: 10 per second.',
+	},
+	'mailDrafts.send': {
+		riskLevel: 'destructive',
+		description:
+			'Send draft. The draft is sent to its recipients right away. Needs a user token: the `oauth_2` sign-in. Scopes (any one): `mail:user_mailbox.message:send`. Rate limit: 5 per second.',
+	},
+	'mailDrafts.update': {
+		riskLevel: 'write',
+		description:
+			'Update draft. Needs a user token: the `oauth_2` sign-in. Scopes (any one): `mail:user_mailbox.message:modify`. Rate limit: 5 per second.',
+	},
+	'mailEvents.getSubscription': {
+		riskLevel: 'read',
+		description:
+			'Get Subscription Status. Needs a user token: the `oauth_2` sign-in. Scopes (any one): `mail:event`. Rate limit: 1 per second.',
+	},
+	'mailEvents.subscribe': {
+		riskLevel: 'destructive',
+		description:
+			"Subscribe Event. Lark sends the mailbox's new-mail events to the app's callback address. Needs a user token: the `oauth_2` sign-in. Scopes (any one): `mail:event`. Rate limit: 5 per second.",
+	},
+	'mailEvents.unsubscribe': {
+		riskLevel: 'write',
+		description:
+			'Cancel Subscribe. Needs a user token: the `oauth_2` sign-in. Scopes (any one): `mail:event`. Rate limit: 5 per second.',
+	},
+	'mailFolders.create': {
+		riskLevel: 'write',
+		description:
+			'Create Email Folder. Scopes (any one): `mail:user_mailbox.folder:write`. Rate limit: 1 per second.',
+	},
+	'mailFolders.delete': {
+		riskLevel: 'destructive',
+		irreversible: true,
+		description:
+			'Delete Email Folder. Scopes (any one): `mail:user_mailbox.folder:write`. Rate limit: 1 per second.',
+	},
+	'mailFolders.list': {
+		riskLevel: 'read',
+		description:
+			'List Email Folders. Scopes (any one): `mail:user_mailbox.folder:read`, `mail:user_mailbox.folder:write`. Rate limit: 5 per second.',
+	},
+	'mailFolders.update': {
+		riskLevel: 'write',
+		description:
+			'Update Email Folder. Scopes (any one): `mail:user_mailbox.folder:write`. Rate limit: 1 per second.',
+	},
+	'mailGroupAliases.create': {
+		riskLevel: 'write',
+		description:
+			'Create A Mailing List Alias. Creates a mailing list alias. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `mail:mailgroup`. Rate limit: 1000 per minute & 50 per second.',
+	},
+	'mailGroupAliases.delete': {
+		riskLevel: 'destructive',
+		irreversible: true,
+		description:
+			'Delete A Mailing List Alias. Deletes a mailing list alias. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `mail:mailgroup`. Rate limit: 1000 per minute & 50 per second.',
+	},
+	'mailGroupAliases.list': {
+		riskLevel: 'read',
+		description:
+			'Obtain All Mailing List Aliases. Obtains all mailing list aliases. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `mail:mailgroup`, `mail:mailgroup:readonly`. Rate limit: 1000 per minute & 50 per second.',
+	},
+	'mailGroupManagers.createMany': {
+		riskLevel: 'destructive',
+		description:
+			'Create Mailing List Managers In Batch. Adds managers to a mailing list. The managers can change the group and its members. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `mail:mailgroup`. Rate limit: 50 per second.',
+	},
+	'mailGroupManagers.deleteMany': {
+		riskLevel: 'write',
+		description:
+			'Batch Delete Mail Group Managers. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `mail:mailgroup`. Rate limit: 50 per second.',
+	},
+	'mailGroupManagers.list': {
+		riskLevel: 'read',
+		description:
+			'Obtain Mailing List Managers In Batch. Obtains the list of mailing list managers by pages. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `mail:mailgroup`, `mail:mailgroup:readonly`. Rate limit: 50 per second.',
+	},
+	'mailGroupMembers.create': {
+		riskLevel: 'destructive',
+		description:
+			"Create A Mailing List Member. Adds a member to a mailing list. The member starts receiving the group's email. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `mail:mailgroup`. Rate limit: 50 per second.",
+	},
+	'mailGroupMembers.createMany': {
+		riskLevel: 'destructive',
+		description:
+			"Batch Create Mail Group Members. You can add multiple members to a mail group at a time. The members start receiving the group's email. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `mail:mailgroup`. Rate limit: 20 per second.",
+	},
+	'mailGroupMembers.delete': {
+		riskLevel: 'destructive',
+		irreversible: true,
+		description:
+			'Delete A Mailing List Member. Deletes a mailing list member. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `mail:mailgroup`. Rate limit: 50 per second.',
+	},
+	'mailGroupMembers.deleteMany': {
+		riskLevel: 'destructive',
+		irreversible: true,
+		description:
+			'Batch Delete Mail Group Members. Multiple members of a mail group can be deleted in one request. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `mail:mailgroup`. Rate limit: 20 per second.',
+	},
+	'mailGroupMembers.get': {
+		riskLevel: 'read',
+		description:
+			'Obtain Mailing List Member Information. Obtains the information of a mailing list member. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `mail:mailgroup`, `mail:mailgroup:readonly`.',
+	},
+	'mailGroupMembers.list': {
+		riskLevel: 'read',
+		description:
+			'Obtain Mailing List Members In Batch. Obtains the list of mailing list members by pages. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `mail:mailgroup`, `mail:mailgroup:readonly`.',
+	},
+	'mailGroupPermissionMembers.create': {
+		riskLevel: 'destructive',
+		description:
+			'Create A Mail Group Permission Member. Adds a member with custom permission to the mailing list, who will then be able to send emails to this mailing list. The member may send email to the whole group. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `mail:mailgroup`. Rate limit: 50 per second.',
+	},
+	'mailGroupPermissionMembers.createMany': {
+		riskLevel: 'destructive',
+		description:
+			'Batch Create Mail Group Permission Members. A single request can add multiple permission members to a mail group. The members may send email to the whole group. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `mail:mailgroup`. Rate limit: 20 per second.',
+	},
+	'mailGroupPermissionMembers.delete': {
+		riskLevel: 'destructive',
+		irreversible: true,
+		description:
+			'Delete A Mail Group Permission Member. Deletes a member with custom permission, who will then be unable to send emails to this mailing list. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `mail:mailgroup`. Rate limit: 50 per second.',
+	},
+	'mailGroupPermissionMembers.deleteMany': {
+		riskLevel: 'destructive',
+		irreversible: true,
+		description:
+			'Batch Delete Mail Group Permission Members. A single request can delete multiple permission members in a mail group. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `mail:mailgroup`. Rate limit: 20 per second.',
+	},
+	'mailGroupPermissionMembers.get': {
+		riskLevel: 'read',
+		description:
+			'Get A Mail Group Permission Member. Obtains the information of a member who can send emails to mailing list addresses. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `mail:mailgroup`, `mail:mailgroup:readonly`.',
+	},
+	'mailGroupPermissionMembers.list': {
+		riskLevel: 'read',
+		description:
+			'List Permission Members Of A Mail Group. Obtains the list of members who can send emails to mailing list addresses by pages. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `mail:mailgroup`, `mail:mailgroup:readonly`.',
+	},
+	'mailGroups.create': {
+		riskLevel: 'write',
+		description:
+			'Create Mail Group. Creates a mailing list. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `mail:mailgroup`. Rate limit: 100 per second.',
+	},
+	'mailGroups.delete': {
+		riskLevel: 'destructive',
+		irreversible: true,
+		description:
+			'Delete Mail Group. Deletes a mailing list. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `mail:mailgroup`.',
+	},
+	'mailGroups.get': {
+		riskLevel: 'read',
+		description:
+			'Query The Specified Mail Group. Obtains the information of a mailing list. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `mail:mailgroup`, `mail:mailgroup:readonly`.',
+	},
+	'mailGroups.list': {
+		riskLevel: 'read',
+		description:
+			'Obtain Mailing Lists In Batch. Obtains mailing lists by pages. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `mail:mailgroup`, `mail:mailgroup:readonly`.',
+	},
+	'mailGroups.replace': {
+		riskLevel: 'destructive',
+		description:
+			"Modify All Information Of Mail Group. Updates all information of a mailing list. It can change who may send to the group and the group's address. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `mail:mailgroup`. Rate limit: 100 per second.",
+	},
+	'mailGroups.update': {
+		riskLevel: 'destructive',
+		description:
+			"Modify Some Information Of Mail Group. Updates some fields of a mailing list. The fields not specified are not updated. It can change who may send to the group and the group's address. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `mail:mailgroup`. Rate limit: 100 per second.",
+	},
+	'mailMessages.get': {
+		riskLevel: 'read',
+		description:
+			'Get Email Details. Scopes (any one): `mail:user_mailbox.message:readonly`. Rate limit: 100 per minute.',
+	},
+	'mailMessages.getAttachmentUrls': {
+		riskLevel: 'destructive',
+		description:
+			'Get Attachment Download Links. The result is a temporary link that downloads the attachment without signing in. Scopes (any one): `mail:user_mailbox.message.body:read`. Rate limit: 1 per second.',
+	},
+	'mailMessages.getMany': {
+		riskLevel: 'read',
+		description:
+			'Batch Get Email Detail. Scopes (any one): `mail:user_mailbox.message:readonly`. Rate limit: 10 per second.',
+	},
+	'mailMessages.getSendStatus': {
+		riskLevel: 'read',
+		description:
+			'Send status of user mailbox message. Needs a user token: the `oauth_2` sign-in. Scopes (any one): `mail:user_mailbox.message:readonly`. Rate limit: 10 per second.',
+	},
+	'mailMessages.list': {
+		riskLevel: 'read',
+		description:
+			'List Emails. Scopes (any one): `mail:user_mailbox.message:readonly`. Rate limit: 10 per second.',
+	},
+	'mailMessages.listByCard': {
+		riskLevel: 'read',
+		description:
+			'list mail of card. Scopes (any one): `mail:user_mailbox.message:readonly`. Rate limit: 10 per second.',
+	},
+	'mailMessages.listThread': {
+		riskLevel: 'read',
+		description:
+			'List Thread Message. Scopes (any one): `mail:user_mailbox.message:readonly`. Rate limit: 100 per minute.',
+	},
+	'mailMessages.search': {
+		riskLevel: 'read',
+		description:
+			'Search Mail. Needs a user token: the `oauth_2` sign-in. Scopes (any one): `mail:user_mailbox.message:readonly`. Rate limit: 1000 per minute & 50 per second.',
+	},
+	'mailMessages.send': {
+		riskLevel: 'destructive',
+		description:
+			'Send Message. The email is sent to its recipients right away. Needs a user token: the `oauth_2` sign-in. Scopes (any one): `mail:user_mailbox.message:send`. Rate limit: 100 per minute.',
+	},
+	'mailMessages.update': {
+		riskLevel: 'write',
+		description:
+			'Modify Mail Message. Scopes (any one): `mail:user_mailbox.message:modify`. Rate limit: 5 per second.',
+	},
+	'mailMessages.updateMany': {
+		riskLevel: 'write',
+		description:
+			'Batch Modify Mail Messages. Scopes (any one): `mail:user_mailbox.message:modify`. Rate limit: 5 per second.',
+	},
+	'mailRules.create': {
+		riskLevel: 'write',
+		description:
+			'Create Auto FIlter. Scopes (any one): `mail:user_mailbox.rule:write`. Rate limit: 1 per second.',
+	},
+	'mailRules.delete': {
+		riskLevel: 'destructive',
+		irreversible: true,
+		description:
+			'Delete Auto Filter. Scopes (any one): `mail:user_mailbox.rule:write`. Rate limit: 1 per second.',
+	},
+	'mailRules.list': {
+		riskLevel: 'read',
+		description:
+			'List Auto FIlters. Scopes (any one): `mail:user_mailbox.rule:read`, `mail:user_mailbox.rule:write`. Rate limit: 5 per second.',
+	},
+	'mailRules.reorder': {
+		riskLevel: 'write',
+		description:
+			'Reorder Auto Filters. Scopes (any one): `mail:user_mailbox.rule:write`. Rate limit: 1 per second.',
+	},
+	'mailRules.update': {
+		riskLevel: 'write',
+		description:
+			'Update Auto FIlter. Scopes (any one): `mail:user_mailbox.rule:write`. Rate limit: 5 per second.',
+	},
+	'mailTemplates.create': {
+		riskLevel: 'write',
+		description:
+			'Create user mailbox template. Scopes (any one): `mail:user_mailbox.message:modify`. Rate limit: 5 per second.',
+	},
+	'mailTemplates.get': {
+		riskLevel: 'read',
+		description:
+			'Get user mailbox template. Scopes (any one): `mail:user_mailbox.message:modify`, `mail:user_mailbox.message:readonly`. Rate limit: 5 per second.',
+	},
+	'mailTemplates.update': {
+		riskLevel: 'write',
+		description:
+			'Update user mailbox template. Scopes (any one): `mail:user_mailbox.message:modify`. Rate limit: 5 per second.',
+	},
+	'mailboxAliases.create': {
+		riskLevel: 'write',
+		description:
+			"Create A Member's Email Alias. Creates a member's email alias. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `mail:user_mailbox`. Rate limit: 1000 per minute & 50 per second.",
+	},
+	'mailboxAliases.delete': {
+		riskLevel: 'destructive',
+		irreversible: true,
+		description:
+			"Delete A Member's Email Alias. Deletes a member's email alias. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `mail:user_mailbox`. Rate limit: 1000 per minute & 50 per second.",
+	},
+	'mailboxAliases.list': {
+		riskLevel: 'read',
+		description:
+			"Obtain All Member's Email Aliases. Obtains all member's email aliases. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `mail:user_mailbox`, `mail:user_mailbox:readonly`. Rate limit: 1000 per minute & 50 per second.",
+	},
+	'mailboxes.deleteFromRecycleBin': {
+		riskLevel: 'destructive',
+		irreversible: true,
+		description:
+			"Release Address From Recycle Bin. Deletes a member's email address from the email recycle bin. This deletes a member's email address forever, which means the email address cannot be recovered once deleted. This API also allows you to transfer emails from the mailbox to be released to another mailbox. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `mail:user_mailbox`. Rate limit: 20 per minute.",
+	},
+	'mailboxes.getProfile': {
+		riskLevel: 'read',
+		description:
+			'Get Mail Profile. Needs a user token: the `oauth_2` sign-in. Scopes (any one): `mail:user_mailbox:readonly`. Rate limit: 20 per minute.',
+	},
+	'mailboxes.listAccessible': {
+		riskLevel: 'read',
+		description:
+			'List Accessible Mailboxes. Scopes (any one): `mail:user_mailbox`, `mail:user_mailbox:readonly`. Rate limit: 10 per second.',
+	},
+	'mailboxes.listSignatures': {
+		riskLevel: 'read',
+		description:
+			'List Mail Signatures. Needs a user token: the `oauth_2` sign-in. Scopes (any one): `mail:user_mailbox:readonly`. Rate limit: 5 per second.',
+	},
+	'mailboxes.queryAddresses': {
+		riskLevel: 'read',
+		description:
+			'Email Address Query. Using the query API, you can enter an email address to query the type and status corresponding to the email address. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `mail:user_mailbox`. Rate limit: 20 per second.',
+	},
+	'mailboxes.searchRecipients': {
+		riskLevel: 'read',
+		description:
+			'Multi-entity search. Needs a user token: the `oauth_2` sign-in. Scopes (any one): `mail:user_mailbox:readonly`. Rate limit: 100 per minute.',
+	},
 	'media.download': {
 		riskLevel: 'read',
 		description:
@@ -2718,6 +3301,96 @@ export const larkEndpointMeta = {
 		riskLevel: 'destructive',
 		description:
 			'Modify Protection Scopes. This API modifies protection scopes based on protection scope IDs. Up to 10 IDs can be modified at a time. It adds or removes the editors of protected ranges and can change what they protect. Scopes (any one): `drive:drive`, `sheets:spreadsheet`.',
+	},
+	'publicMailboxAliases.create': {
+		riskLevel: 'write',
+		description:
+			'Create A Public Mailbox Alias. Creates a public mailbox alias. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `mail:public_mailbox`. Rate limit: 1000 per minute & 50 per second.',
+	},
+	'publicMailboxAliases.delete': {
+		riskLevel: 'destructive',
+		irreversible: true,
+		description:
+			'Delete A Public Mailbox Alias. Deletes a public mailbox alias. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `mail:public_mailbox`. Rate limit: 1000 per minute & 50 per second.',
+	},
+	'publicMailboxAliases.list': {
+		riskLevel: 'read',
+		description:
+			'Obtain All Public Mailbox Aliases. Obtains all public mailbox aliases. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `mail:public_mailbox`, `mail:public_mailbox:readonly`. Rate limit: 1000 per minute & 50 per second.',
+	},
+	'publicMailboxMembers.clear': {
+		riskLevel: 'destructive',
+		irreversible: true,
+		description:
+			'Clear Public Mailbox Members. Deletes all members of a public mailbox. Every member loses access to the public mailbox. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `mail:public_mailbox`.',
+	},
+	'publicMailboxMembers.create': {
+		riskLevel: 'destructive',
+		description:
+			"Create A Public Mailbox Member. Adds a member to a public mailbox. The member can read and send the public mailbox's email. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `mail:public_mailbox`. Rate limit: 50 per second.",
+	},
+	'publicMailboxMembers.createMany': {
+		riskLevel: 'destructive',
+		description:
+			"Batch Create Public Mailbox Members. A single request can add multiple members to a public mailbox. The members can read and send the public mailbox's email. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `mail:public_mailbox`. Rate limit: 20 per second.",
+	},
+	'publicMailboxMembers.delete': {
+		riskLevel: 'destructive',
+		irreversible: true,
+		description:
+			'Delete A Public Mailbox Member. Deletes a member of a public mailbox. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `mail:public_mailbox`. Rate limit: 50 per second.',
+	},
+	'publicMailboxMembers.deleteMany': {
+		riskLevel: 'destructive',
+		irreversible: true,
+		description:
+			'Batch Delete Public Mailbox Members. A single request can delete multiple members of a public mailbox. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `mail:public_mailbox`. Rate limit: 20 per second.',
+	},
+	'publicMailboxMembers.get': {
+		riskLevel: 'read',
+		description:
+			'Get A Public Mailbox Member. Obtains the information of a public mailbox member. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `mail:public_mailbox`, `mail:public_mailbox:readonly`.',
+	},
+	'publicMailboxMembers.list': {
+		riskLevel: 'read',
+		description:
+			'List Public Mailbox Members. Obtains the list of public mailbox members by pages. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `mail:public_mailbox`, `mail:public_mailbox:readonly`.',
+	},
+	'publicMailboxes.create': {
+		riskLevel: 'write',
+		description:
+			'Create A Public Mailbox. Creates a public mailbox. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `mail:public_mailbox`. Rate limit: 50 per second.',
+	},
+	'publicMailboxes.delete': {
+		riskLevel: 'destructive',
+		irreversible: true,
+		description:
+			'Permanently Delete Public Mailbox Address. Releases a public mailbox address from the email recycle bin. This deletes a public mailbox address forever, which means the mailbox address cannot be recovered once deleted. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `mail:public_mailbox`. Rate limit: 20 per minute.',
+	},
+	'publicMailboxes.get': {
+		riskLevel: 'read',
+		description:
+			'Query The Specified Public Mailbox. Obtains public mailbox information. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `mail:public_mailbox`, `mail:public_mailbox:readonly`.',
+	},
+	'publicMailboxes.list': {
+		riskLevel: 'read',
+		description:
+			'Check All Public Mailboxes. Obtains the list of public mailboxes by pages. Scopes (any one): `mail:public_mailbox`, `mail:public_mailbox:readonly`.',
+	},
+	'publicMailboxes.moveToRecycleBin': {
+		riskLevel: 'destructive',
+		description:
+			'Move Public Mailbox To The Recycle Bin. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `mail:public_mailbox`. Rate limit: 20 per minute.',
+	},
+	'publicMailboxes.replace': {
+		riskLevel: 'write',
+		description:
+			'Modify All Information Of Public Mailbox. Updates all information of a public mailbox. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `mail:public_mailbox`.',
+	},
+	'publicMailboxes.update': {
+		riskLevel: 'write',
+		description:
+			'Modify Some Information Of Public Mailbox. Updates some fields of a public mailbox. The fields not specified are not updated. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `mail:public_mailbox`.',
 	},
 	'sheetFilters.create': {
 		riskLevel: 'write',
