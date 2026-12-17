@@ -51,6 +51,42 @@ function multipart(body: unknown, files: string[]) {
 	}
 	return form;
 }
+async function readBytes(response: Response, limit: number) {
+	const reader = response.body?.getReader();
+
+	if (!reader) throw new Error();
+	const chunks: Uint8Array[] = [];
+	let size = 0;
+	for (;;) {
+		const { value, done } = await reader.read();
+		if (done) break;
+		size += value.length;
+		if (size > limit) {
+			void reader.cancel().catch(() => {});
+			throw new Error();
+		}
+		chunks.push(value);
+	}
+	const bytes = Buffer.concat(chunks);
+	if (!size) throw new Error();
+	return bytes;
+}
+async function timedOutJob(response: Response, key: string) {
+	try {
+		const { generation_id: id } = JSON.parse(
+			(await readBytes(response, 64 * 1024)).toString('utf8'),
+		);
+		if (
+			typeof id === 'string' &&
+			/^[\w-]{1,256}$/.test(id) &&
+			!id.includes(key)
+		)
+			return id;
+	} catch {
+		/* Preserve the HTTP status for missing or malformed timeout bodies. */
+	}
+	return undefined;
+}
 export async function send(key: string, request: Request): Promise<unknown> {
 	if (!key || !/^[!-~]+$/.test(key))
 		throw new AuthMissingError('ideogram', 'api_key');
@@ -67,7 +103,7 @@ export async function send(key: string, request: Request): Promise<unknown> {
 			method,
 			redirect: 'manual',
 			credentials: 'omit',
-			signal: AbortSignal.timeout(method === 'GET' ? 30000 : 300000),
+			signal: AbortSignal.timeout(method === 'GET' ? 30000 : 510000),
 			headers: {
 				'Api-Key': key,
 				...(request.body !== undefined && !request.files
@@ -85,7 +121,11 @@ export async function send(key: string, request: Request): Promise<unknown> {
 						: JSON.stringify(request.body),
 		});
 		if (!response.ok) {
-			void response.body?.cancel().catch(() => {});
+			const job =
+				response.status === 504 && method === 'POST'
+					? await timedOutJob(response, key)
+					: undefined;
+			if (!response.bodyUsed) void response.body?.cancel().catch(() => {});
 			const wait = response.headers.get('retry-after');
 			const ms =
 				wait === null
@@ -113,37 +153,44 @@ export async function send(key: string, request: Request): Promise<unknown> {
 					url: 'https://api.ideogram.ai',
 					status,
 					statusText: reason,
-					body: { error: reason },
+					body: job ? { error: reason, generation_id: job } : { error: reason },
 					ok: false,
 				},
 				'Ideogram ' + status + ' ' + reason + caution,
 				{ retryAfter: Number.isFinite(ms) ? Math.max(0, ms) : undefined },
 			);
 		}
-		const reader = response.body?.getReader();
 		if (request.receipt === response.status)
 			return { httpStatus: response.status };
-		if (!reader) throw new Error();
-		const chunks: Uint8Array[] = [];
-		let size = 0;
-		for (;;) {
-			const { value, done } = await reader.read();
-			if (done) break;
-			size += value.length;
-			if (size > 25 * 1024 * 1024) {
-				void reader.cancel().catch(() => {});
-				throw new Error();
-			}
-			chunks.push(value);
-		}
-		const bytes = Buffer.concat(chunks);
-		if (!size) throw new Error();
+		const bytes = await readBytes(response, 25 * 1024 * 1024);
 		if (request.text) {
 			const text = bytes.toString('utf8');
 			if (!text.trim() || /^[\s]*[<{[]/.test(text)) throw new Error();
 			return { text };
 		}
-		return JSON.parse(bytes.toString('utf8'));
+		const result = JSON.parse(bytes.toString('utf8'));
+		// This endpoint may start streaming a 200 response before processing fails.
+		if (
+			request.path === '/v2/image/remove-background/ideogram-1' &&
+			(result?.error || result?.status_code >= 400)
+		) {
+			const code = result.status_code;
+			const status =
+				Number.isInteger(code) && code >= 400 && code <= 599 ? code : 502;
+			const reason = 'Background removal failed';
+			throw new ApiError(
+				{ url: url.origin, method },
+				{
+					url: url.origin,
+					status,
+					statusText: reason,
+					body: { error: reason },
+					ok: false,
+				},
+				'Ideogram ' + status + ' ' + reason + caution,
+			);
+		}
+		return result;
 	} catch (error) {
 		if (error instanceof ApiError) throw error;
 		throw new Error(

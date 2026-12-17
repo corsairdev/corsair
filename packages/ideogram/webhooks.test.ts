@@ -138,3 +138,52 @@ it('refreshes the public key set on rotation and refuses stale timestamps', asyn
 		),
 	).toBe(false);
 });
+
+it('returns a retryable error for a key outage without running hooks or refetching', async () => {
+	const { db, cleanup } = createTestDatabase();
+	const before = jest.fn((ctx, args) => ({ ctx, args })),
+		after = jest.fn();
+	try {
+		await createIntegrationAndAccount(db, 'ideogram');
+		const app = createCorsair({
+			plugins: [
+				ideogram({ webhookHooks: { events: { receive: { before, after } } } }),
+			],
+			database: db,
+			kek: randomBytes(32).toString('base64'),
+		});
+		await app.ideogram.keys.issue_new_dek();
+		await app.ideogram.keys.set_webhook_signature(secret);
+		const next = generateKeyPairSync('ed25519');
+		const message = [
+			expected.generation_id,
+			secret,
+			headers['x-ideogram-webhook-timestamp'],
+			createHash('sha256').update(rawBody).digest('hex'),
+		].join('\n');
+		const sig = {
+			...headers,
+			[signature]: sign(null, Buffer.from(message), next.privateKey).toString(
+				'hex',
+			),
+		};
+		const fetcher = jest
+			.spyOn(globalThis, 'fetch')
+			.mockResolvedValueOnce(new Response('private', { status: 503 }));
+		const result = await app.ideogram.webhooks.events.receive.handler({
+			headers: sig,
+			rawBody,
+			payload: expected,
+		});
+		expect(result).toEqual({
+			success: false,
+			statusCode: 503,
+			error: 'Ideogram verification keys unavailable',
+		});
+		expect(fetcher).toHaveBeenCalledTimes(1);
+		expect(before).not.toHaveBeenCalled();
+		expect(after).not.toHaveBeenCalled();
+	} finally {
+		cleanup();
+	}
+});

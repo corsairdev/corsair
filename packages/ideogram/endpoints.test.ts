@@ -426,3 +426,85 @@ it('passes a dry run flag without submitting a second job', async () => {
 	);
 	expect(fetcher).toHaveBeenCalledTimes(1);
 });
+
+it('waits through the workflow deadline and preserves only the timeout job ID', async () => {
+	const timeout = jest.spyOn(AbortSignal, 'timeout');
+	const fetcher = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(
+			Response.json(
+				{ generation_id: 'gen-1', error: 'private' },
+				{ status: 504 },
+			),
+		);
+	await expect(
+		invoke(cases.find((t) => t.id === 'image.preciseEditAuto')!),
+	).rejects.toMatchObject({
+		status: 504,
+		body: { generation_id: 'gen-1', error: 'Request failed' },
+	});
+	expect(timeout).toHaveBeenCalledWith(510000);
+	expect(fetcher).toHaveBeenCalledTimes(1);
+});
+it('refuses a streamed error while accepting image results and price quotes', async () => {
+	const test = cases.find((t) => t.id === 'image.removeBackgroundIdeogram1')!;
+	const image = {
+		data: [{ url: 'https://example.org/img.png', is_image_safe: true }],
+	};
+	const quote = {
+		object: 'price_quote',
+		billing_identifier: 'price',
+		quantity: 1,
+		usd_micros: 1,
+		credit_millis: 1,
+		qualifier: 'exact',
+	};
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(
+			Response.json({ status_code: 503, error: 'private' }),
+		)
+		.mockResolvedValueOnce(Response.json(image))
+		.mockResolvedValueOnce(Response.json(quote));
+	await expect(invoke(test)).rejects.toMatchObject({
+		status: 503,
+		body: { error: 'Background removal failed' },
+	});
+	await expect(invoke(test)).resolves.toEqual(image);
+	await expect(
+		invoke({ ...test, args: { ...test.args, dry_run: true } }),
+	).resolves.toEqual(quote);
+});
+const asset = { asset_type: 'ASSET', asset_id: 'asset-id' };
+it.each([
+	['video.generateGeminiOmniFlash12', { video_asset_identifier: asset }],
+	['video.generateSeedance25Flash', { video_asset_identifier: asset }],
+	['video.generateKling4', { frame_asset_identifiers: [asset] }],
+] as const)('%s sends stored identifiers as JSON', async (id, fields) => {
+	const test = cases.find((t) => t.id === id)!;
+	const fetcher = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(reply(test.response));
+	const body = { prompt: 'ocean', ...fields };
+	await invoke({ ...test, args: { body } });
+	const init = fetcher.mock.calls[0]?.[1];
+	expect(init?.headers).toMatchObject({ 'Content-Type': 'application/json' });
+	expect(JSON.parse(String(init?.body))).toEqual(body);
+});
+it('applies separate decoded byte limits for video frames and background removal', () => {
+	const image = {
+		filename: 'frame.png',
+		mediaType: 'image/png',
+		base64: 'A'.repeat(33333336),
+	};
+	expect(
+		ideogramEndpointSchemas['video.generateSeedance25Flash'].input.safeParse({
+			body: { prompt: 'ocean', frames: [image] },
+		}).success,
+	).toBe(true);
+	expect(
+		ideogramEndpointSchemas['image.removeBackgroundIdeogram1'].input.safeParse({
+			body: { image },
+		}).success,
+	).toBe(false);
+});

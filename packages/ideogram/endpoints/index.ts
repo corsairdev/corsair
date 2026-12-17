@@ -53,14 +53,23 @@ const quote = z.object({
 	qualifier: z.enum(['exact', 'estimate']),
 	upper_bound_usd_micros: z.number().optional(),
 });
-const upload = z.strictObject({
-	filename: z
-		.string()
-		.min(1)
-		.regex(/^[A-Za-z0-9._ -]+$/),
-	mediaType: z.string().regex(/^[a-zA-Z0-9.+-]+\/[a-zA-Z0-9.+-]+$/),
-	base64: z.base64().min(4).max(32000000),
-});
+function uploadUpTo(bytes: number) {
+	return z.strictObject({
+		filename: z
+			.string()
+			.min(1)
+			.regex(/^[A-Za-z0-9._ -]+$/),
+		mediaType: z.string().regex(/^[a-zA-Z0-9.+-]+\/[a-zA-Z0-9.+-]+$/),
+		base64: z
+			.string()
+			.min(4)
+			.max(Math.ceil(bytes / 3) * 4)
+			.pipe(z.base64())
+			.refine((value) => Buffer.byteLength(value, 'base64') <= bytes),
+	});
+}
+const upload = uploadUpTo(24_000_000);
+const largeImage = uploadUpTo(50_000_000);
 
 const responseGeneratedImageObject = z.looseObject({
 	url: z.string().nullable().nullish(),
@@ -811,17 +820,12 @@ const responseBackgroundRemovedImageObject = z.looseObject({
 	is_image_safe: z.boolean(),
 });
 const responseRemoveBackgroundV2Response = z
-	.looseObject({
-		generation_id: z.string().nullish(),
+	.object({
+		generation_id: z.string().min(1).nullish(),
 		data: z.array(responseBackgroundRemovedImageObject).nullish(),
-		error: z.string().nullish(),
 		status_code: z.int().nullish(),
 	})
-	.refine((v) =>
-		Object.keys(v).some((k) =>
-			['generation_id', 'data', 'status_code'].includes(k),
-		),
-	);
+	.refine((v) => !!(v.generation_id || v.data?.length));
 const responseV4StyleDescription = z.looseObject({
 	aesthetics: z.string().nullish(),
 	art_style: z.string().nullish(),
@@ -3588,7 +3592,7 @@ const operations = {
 		z.strictObject({
 			dry_run: z.boolean().optional(),
 			body: z.strictObject({
-				image: upload,
+				image: uploadUpTo(25_000_000),
 				private: z.boolean().optional(),
 				async: z.boolean().optional(),
 			}),
@@ -3716,15 +3720,20 @@ const operations = {
 		'destructive',
 		z.strictObject({
 			dry_run: z.boolean().optional(),
-			body: z.strictObject({
-				prompt: z.string(),
-				frames: z.array(upload).optional(),
-				reference_images: z.array(upload).optional(),
-				aspect_ratio: z.enum(['16x9', '9x16']).optional(),
-				resolution: z.enum(['360p', '720p', '1080p', '4k']).optional(),
-				duration: z.int().optional(),
-				webhook_url: z.string().optional(),
-			}),
+			body: z
+				.strictObject({
+					prompt: z.string(),
+					video_asset_identifier: requestAssetIdentifier.optional(),
+					frames: z.array(largeImage).optional(),
+					reference_images: z.array(largeImage).optional(),
+					aspect_ratio: z.enum(['16x9', '9x16']).optional(),
+					resolution: z.enum(['360p', '720p', '1080p', '4k']).optional(),
+					duration: z.int().optional(),
+					webhook_url: z.string().optional(),
+				})
+				.refine(
+					(v) => !v.video_asset_identifier || !(v.frames || v.reference_images),
+				),
 		}),
 		z.union([responseGenerateVideoGeminiOmniFlash12Response, quote]),
 		(a) => ({
@@ -3732,7 +3741,9 @@ const operations = {
 			method: 'POST',
 			query: { dry_run: a['dry_run'] },
 			body: a.body,
-			files: ['frames', 'reference_images'],
+			files: a.body.video_asset_identifier
+				? undefined
+				: ['frames', 'reference_images'],
 		}),
 	),
 	'video.generateHappyWan': operation(
@@ -3806,15 +3817,25 @@ const operations = {
 		'destructive',
 		z.strictObject({
 			dry_run: z.boolean().optional(),
-			body: z.strictObject({
-				prompt: z.string(),
-				frames: z.array(upload).optional(),
-				reference_images: z.array(upload).optional(),
-				aspect_ratio: z.enum(['16x9', '9x16', '1x1', '21x9']).optional(),
-				resolution: z.enum(['720p', '1080p']).optional(),
-				duration: z.int().optional(),
-				webhook_url: z.string().optional(),
-			}),
+			body: z
+				.strictObject({
+					prompt: z.string(),
+					frame_asset_identifiers: z
+						.array(requestAssetIdentifier)
+						.min(1)
+						.max(10)
+						.optional(),
+					frames: z.array(largeImage).optional(),
+					reference_images: z.array(largeImage).optional(),
+					aspect_ratio: z.enum(['16x9', '9x16', '1x1', '21x9']).optional(),
+					resolution: z.enum(['720p', '1080p']).optional(),
+					duration: z.int().optional(),
+					webhook_url: z.string().optional(),
+				})
+				.refine(
+					(v) =>
+						!v.frame_asset_identifiers || !(v.frames || v.reference_images),
+				),
 		}),
 		z.union([responseGenerateVideoKling4Response, quote]),
 		(a) => ({
@@ -3822,7 +3843,9 @@ const operations = {
 			method: 'POST',
 			query: { dry_run: a['dry_run'] },
 			body: a.body,
-			files: ['frames', 'reference_images'],
+			files: a.body.frame_asset_identifiers
+				? undefined
+				: ['frames', 'reference_images'],
 		}),
 	),
 	'video.generateMinimaxH3': operation(
@@ -3930,17 +3953,24 @@ const operations = {
 		'destructive',
 		z.strictObject({
 			dry_run: z.boolean().optional(),
-			body: z.strictObject({
-				prompt: z.string(),
-				frames: z.array(upload).optional(),
-				reference_images: z.array(upload).optional(),
-				reference_audios: z.array(upload).optional(),
-				aspect_ratio: requestSeedDance2AspectRatio.optional(),
-				resolution: z.enum(['480p', '720p']).optional(),
-				duration: z.int().optional(),
-				generate_audio: z.boolean().optional(),
-				webhook_url: z.string().optional(),
-			}),
+			body: z
+				.strictObject({
+					prompt: z.string(),
+					video_asset_identifier: requestAssetIdentifier.optional(),
+					frames: z.array(largeImage).optional(),
+					reference_images: z.array(largeImage).optional(),
+					reference_audios: z.array(upload).optional(),
+					aspect_ratio: requestSeedDance2AspectRatio.optional(),
+					resolution: z.enum(['480p', '720p']).optional(),
+					duration: z.int().optional(),
+					generate_audio: z.boolean().optional(),
+					webhook_url: z.string().optional(),
+				})
+				.refine(
+					(v) =>
+						!v.video_asset_identifier ||
+						!(v.frames || v.reference_images || v.reference_audios),
+				),
 		}),
 		z.union([responseGenerateVideoSeedDance25FlashResponse, quote]),
 		(a) => ({
@@ -3948,7 +3978,9 @@ const operations = {
 			method: 'POST',
 			query: { dry_run: a['dry_run'] },
 			body: a.body,
-			files: ['frames', 'reference_images', 'reference_audios'],
+			files: a.body.video_asset_identifier
+				? undefined
+				: ['frames', 'reference_images', 'reference_audios'],
 		}),
 	),
 	'video.generateSeedance2': operation(
@@ -4114,7 +4146,7 @@ const operations = {
 		z.strictObject({
 			dry_run: z.boolean().optional(),
 			body: z.strictObject({
-				front_image: upload.optional(),
+				front_image: upload,
 				back_image: upload.optional(),
 				left_image: upload.optional(),
 				right_image: upload.optional(),
@@ -4217,17 +4249,19 @@ const operations = {
 		'destructive',
 		z.strictObject({
 			dry_run: z.boolean().optional(),
-			body: z.strictObject({
-				image: upload.optional(),
-				image_asset_identifier: requestAssetIdentifier.optional(),
-				mode: z.enum(['simple', 'detailed', 'auto']).optional(),
-				shape_density: z.string().optional(),
-				color_variety: z.string().optional(),
-				use_gradient: z.boolean().optional(),
-				private: z.boolean().optional(),
-				target_collection_id: z.string().optional(),
-				webhook_url: z.string().optional(),
-			}),
+			body: z
+				.strictObject({
+					image: upload.optional(),
+					image_asset_identifier: requestAssetIdentifier.optional(),
+					mode: z.enum(['simple', 'detailed', 'auto']).optional(),
+					shape_density: z.string().optional(),
+					color_variety: z.string().optional(),
+					use_gradient: z.boolean().optional(),
+					private: z.boolean().optional(),
+					target_collection_id: z.string().optional(),
+					webhook_url: z.string().optional(),
+				})
+				.refine((v) => !!v.image || !!v.image_asset_identifier),
 		}),
 		z.union([z.looseObject({ generation_id: z.string() }), quote]),
 		(a) => ({

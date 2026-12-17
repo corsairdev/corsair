@@ -102,24 +102,45 @@ async function verify(req: Delivery, account: string) {
 			return true;
 		return (await refresh()).some(valid);
 	} catch {
-		return false;
+		throw new Error('Ideogram verification keys unavailable');
 	}
 }
 export const webhookContract = {
 	verify,
 	eventName: (req: Delivery) => (parse(req.rawBody) ? 'events.receive' : null),
 };
+// Core calls the handler after before. A refused preflight must stay refused
+// even if the timestamp or the key service changes before that second call.
+const refused = new WeakMap<
+	WebhookRequest,
+	Pick<WebhookResponse, 'success' | 'statusCode' | 'error'>
+>();
 const verified = new WeakSet<WebhookRequest>();
 const receive: CorsairWebhook<IdeogramContext, Event, Event> = {
 	match: (req) => !!parse(req.body),
 	handler: async (ctx, req) => {
+		const failure = refused.get(req);
+		if (failure) {
+			refused.delete(req);
+			return failure;
+		}
 		const fromHook = verified.delete(req);
-		if (!fromHook && req.hubVerified !== true && !(await verify(req, ctx.key)))
-			return {
-				success: false,
-				statusCode: 401,
-				error: 'Invalid webhook signature',
-			};
+		if (!fromHook && req.hubVerified !== true) {
+			try {
+				if (!(await verify(req, ctx.key)))
+					return {
+						success: false,
+						statusCode: 401,
+						error: 'Invalid webhook signature',
+					};
+			} catch {
+				return {
+					success: false,
+					statusCode: 503,
+					error: 'Ideogram verification keys unavailable',
+				};
+			}
+		}
 		const data = parse(fromHook ? req.payload : (req.rawBody ?? req.payload));
 		if (!data)
 			return {
@@ -169,7 +190,15 @@ function guard<T>(
 			// Core invokes before first. These receivers only authenticate and parse.
 			// On failure, let the normal handler return its original 401 or 400.
 			const result = await receiver.handler(ctx, args);
-			if (!result.success || result.data === undefined) return { ctx, args };
+			if (!result.success || result.data === undefined) {
+				const request = { ...args };
+				refused.set(request, {
+					success: false,
+					statusCode: result.statusCode,
+					error: result.error,
+				});
+				return { ctx, args: request };
+			}
 			const signingKey = ctx.key;
 			const next = await before(
 				{ ...ctx },
