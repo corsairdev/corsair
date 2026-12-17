@@ -268,3 +268,30 @@ it('drops login failures and renews expired tokens without replaying a request',
 	});
 	expect(mock).toHaveBeenCalledTimes(2);
 });
+
+it.each(['createWebhook', 'retrieveWebhook', 'listWebhooks', 'updateWebhook'])(
+	'keeps the signing secret only on creation (%s)',
+	async (name) => {
+		const route = cases.find((c) => c.id === 'webhooks.' + name)!;
+		const item = cases.find((c) => c.id === 'webhooks.retrieveWebhook')!
+			.response as object;
+		const response = (value: object) =>
+			name === 'listWebhooks' ? { items: [value] } : value;
+		mock.mockResolvedValueOnce(
+			reply({
+				...route,
+				response: response({
+					...item,
+					secret: credential,
+					headers: { Authorization: 'hidden' },
+					url: 'hidden',
+				}),
+			}),
+		);
+		expect(await request(route, await resolve())).toEqual(
+			response(
+				name === 'createWebhook' ? { ...item, secret: credential } : item,
+			),
+		);
+	},
+);

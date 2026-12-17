@@ -12572,6 +12572,9 @@ const responseCreateWebhookResult1138 = z.object({
 	updated_at: z.string(),
 	request_id: z.string(),
 });
+const createdWebhook = responseCreateWebhookResult1138.extend({
+	secret: z.string().min(1).optional(),
+});
 const args446 = z.strictObject({ body: inputCreateWebhookBody1137 });
 const responseListWebhooksResult1139 = z.object({
 	items: z.array(responseCreateWebhookResult1138),
@@ -14455,7 +14458,7 @@ const operations: {
 		typeof operation<typeof args445, typeof responseRetrieveCurrentResult1136>
 	>;
 	'webhooks.createWebhook': ReturnType<
-		typeof operation<typeof args446, typeof responseCreateWebhookResult1138>
+		typeof operation<typeof args446, typeof createdWebhook>
 	>;
 	'webhooks.retrieveWebhook': ReturnType<
 		typeof operation<typeof args0, typeof responseCreateWebhookResult1138>
@@ -20400,7 +20403,7 @@ const operations: {
 		'destructive',
 		'Create a Webhook',
 		args446,
-		responseCreateWebhookResult1138,
+		createdWebhook,
 		{ path: '/api/v1/webhooks/create', method: 'POST', fields: {} },
 	),
 	'webhooks.retrieveWebhook': operation(
