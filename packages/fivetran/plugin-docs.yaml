@@ -182,7 +182,7 @@ apiExamples:
   connections.modifyConnectionSchemaConfig:
     args: {"connectionId": "item", "body": {"schemas": {}}}
   connections.deleteMultipleColumnsConnectionConfig:
-    args: {"connectionId": "item", "body": {"schemas": {"schema": {"tables": {"table": {"columns": ["sample"]}}}}}}
+    args: {"connectionId": "item", "body": {"schemas": {"Sales": {"tables": {"Orders": {"columns": ["legacy_id"]}}}}}}
   connections.reloadConnectionSchemaConfig:
     args: {"connectionId": "item", "body": {"exclude_mode": "sample"}}
   connections.resyncTables:
@@ -190,7 +190,7 @@ apiExamples:
   connections.modifyConnectionDatabaseSchemaConfig:
     args: {"connectionId": "item", "schemaName": "item", "body": {"enabled": true}}
   connections.modifyConnectionTableConfig:
-    args: {"connectionId": "item", "schemaName": "item", "tableName": "item", "body": {"enabled": true}}
+    args: {"connectionId": "item", "schemaName": "item", "tableName": "item", "body": {"enabled": true, "row_filter": null}}
   connections.deleteColumnConnectionConfig:
     args: {"connectionId": "item", "schemaName": "item", "tableName": "item", "columnName": "item"}
   connections.modifyConnectionColumnConfig:
@@ -218,7 +218,7 @@ apiExamples:
   destinations.runDestinationSetupTests:
     args: {"destinationId": "item", "body": {"trust_certificates": true}}
   externalLogging.addLogService:
-    args: {"body": {"group_id": "sample"}}
+    args: {"body": {"group_id": "sample", "service": "datadog", "config": {"region": "EU"}}}
   externalLogging.addAccountLogService:
     args: {"body": {"service": "sample"}}
   externalLogging.deleteAccountLogService:
@@ -250,7 +250,7 @@ apiExamples:
   hybridDeploymentAgents.deleteHybridDeploymentAgent:
     args: {"agentId": "item"}
   privateLinks.createPrivateLink:
-    args: {"body": {"name": "sample", "region": "GCP_US_EAST4", "service": "DATABRICKS_AWS"}}
+    args: {"body": {"name": "sample", "region": "AWS_US_EAST_1", "service": "DATABRICKS_AWS", "config": {"connection_service_name": "com.amazonaws.vpce.us-east-1.vpce-svc-01234567890abcdef"}}}
   privateLinks.deletePrivateLink:
     args: {"privateLinkId": "item"}
   privateLinks.modifyPrivateLink:
@@ -284,19 +284,19 @@ apiExamples:
   teams.updateUserMembership:
     args: {"teamId": "item", "userId": "item", "body": {"role": "sample"}}
   transformationProjects.createTransformationProject:
-    args: {"body": {"group_id": "sample"}}
+    args: {"body": {"group_id": "sample", "type": "DBT_CORE", "project_config": {"default_schema": "analytics", "dbt_version": "1.9.0", "git_remote_url": "https://github.com/example/analytics.git"}}}
   transformationProjects.deleteTransformationProject:
     args: {"projectId": "item"}
   transformationProjects.modifyTransformationProject:
-    args: {"projectId": "item", "body": {"run_tests": true}}
+    args: {"projectId": "item", "body": {"run_tests": true, "project_config": {"git_branch": "main"}}}
   transformationProjects.testTransformationProject:
     args: {"projectId": "item"}
   transformations.createTransformation:
-    args: {"body": {"schedule": {"schedule_type": "INTEGRATED"}}}
+    args: {"body": {"schedule": {"schedule_type": "INTEGRATED"}, "type": "DBT_CORE", "transformation_config": {"name": "orders", "project_id": "project", "steps": [{"name": "orders", "command": "dbt run"}]}}}
   transformations.deleteTransformation:
     args: {"transformationId": "item"}
   transformations.updateTransformation:
-    args: {"transformationId": "item", "body": {"schedule": {"schedule_type": "INTEGRATED"}}}
+    args: {"transformationId": "item", "body": {"schedule": {"schedule_type": "INTEGRATED"}, "transformation_config": {"name": "orders"}}}
   transformations.cancelTransformation:
     args: {"transformationId": "item"}
   transformations.runTransformation:

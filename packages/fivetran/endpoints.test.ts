@@ -222,3 +222,35 @@ it('keeps a stored key and resolves only missing default account fields from opt
 		cleanup();
 	}
 });
+
+it('requires private link configuration and reserves the account log route', () => {
+	expect(
+		fivetranEndpointSchemas['privateLinks.createPrivateLink'].input.safeParse({
+			body: {
+				name: 'warehouse',
+				region: 'AWS_US_EAST_1',
+				service: 'DATABRICKS_AWS',
+			},
+		}).success,
+	).toBe(false);
+	expect(
+		fivetranEndpointSchemas['externalLogging.deleteLogService'].input.safeParse(
+			{ logId: 'account' },
+		).success,
+	).toBe(false);
+});
+it('strips receiver credentials from webhook details', async () => {
+	const fixture = cases.find((v) => v.id === 'webhooks.webhookDetails')!;
+	const response = fixture.response as { data: object };
+	jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+		Response.json({
+			...response,
+			data: {
+				...response.data,
+				secret: 'hidden',
+				headers: { Authorization: 'hidden' },
+			},
+		}),
+	);
+	await expect(invoke(fixture)).resolves.toEqual(response);
+});

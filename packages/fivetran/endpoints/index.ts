@@ -44,6 +44,7 @@ const segment = z
 	.min(1)
 	.refine((v) => !['.', '..'].includes(v) && !/[\/\\\x00-\x1f]/.test(v));
 
+const logId = segment.refine((id) => id !== 'account');
 const responseAccountInfoResponse = z.object({
 	account_id: z.string(),
 	account_name: z.string().nullish(),
@@ -127,7 +128,7 @@ const responseConnectorResponse = z.object({
 	succeeded_at: z.string().nullish(),
 	failed_at: z.string().nullish(),
 	pause_after_trial: z.boolean(),
-	sync_frequency: z.int(),
+	sync_frequency: z.int().nullish(),
 	data_delay_threshold: z.int().nullish(),
 	data_delay_sensitivity: z
 		.enum(['LOW', 'NORMAL', 'HIGH', 'CUSTOM', 'SYNC_FREQUENCY'])
@@ -271,7 +272,7 @@ const responseConnectorResponseV1 = z.object({
 	succeeded_at: z.string().nullish(),
 	failed_at: z.string().nullish(),
 	pause_after_trial: z.boolean(),
-	sync_frequency: z.int(),
+	sync_frequency: z.int().nullish(),
 	data_delay_threshold: z.int().nullish(),
 	data_delay_sensitivity: z.enum([
 		'LOW',
@@ -445,6 +446,19 @@ const responseMoveConnectionJobResponse = z.object({
 const requestResyncConnectorRequest = z.strictObject({
 	scope: z.record(z.string(), z.array(z.string())).optional(),
 });
+const responseColumnEnabledPatchSettings = z.object({
+	allowed: z.boolean(),
+	reason: z.string().nullish(),
+	reason_code: z.enum(['SYSTEM_COLUMN', 'DELETED', 'OTHER']).nullish(),
+});
+const responseColumnConfigResponse = z.object({
+	name_in_destination: z.string(),
+	enabled: z.boolean(),
+	hashed: z.boolean(),
+	enabled_patch_settings: responseColumnEnabledPatchSettings,
+	is_primary_key: z.boolean().nullish(),
+	target_data_type: z.string().nullish(),
+});
 const responseTableEnabledPatchSettings = z.object({
 	allowed: z.json(),
 	reason: z.json().nullish(),
@@ -454,7 +468,7 @@ const responseTableConfigResponse = z.object({
 	sync_mode: z.enum(['SOFT_DELETE', 'HISTORY', 'LIVE']).nullish(),
 	name_in_destination: z.string(),
 	enabled: z.boolean(),
-	columns: z.object({ column: z.json().nullish() }),
+	columns: z.record(z.string(), responseColumnConfigResponse.nullish()),
 	enabled_patch_settings: responseTableEnabledPatchSettings,
 	supports_columns_config: z.boolean(),
 	supports_history_mode: z.boolean(),
@@ -471,11 +485,11 @@ const responseTableConfigResponse = z.object({
 const responseSchemaConfigResponse = z.object({
 	name_in_destination: z.string(),
 	enabled: z.boolean(),
-	tables: z.object({ table: responseTableConfigResponse.nullish() }),
+	tables: z.record(z.string(), responseTableConfigResponse.nullish()),
 });
 const responseStandardConfigResponse = z.object({
 	enable_new_by_default: z.boolean().nullish(),
-	schemas: z.object({ schema: responseSchemaConfigResponse.nullish() }),
+	schemas: z.record(z.string(), responseSchemaConfigResponse.nullish()),
 	row_filtering_supported: z.boolean().nullish(),
 	schema_change_handling: z.enum(['ALLOW_ALL', 'ALLOW_COLUMNS', 'BLOCK_ALL']),
 });
@@ -496,7 +510,7 @@ const requestTableUpdateRequest = z.strictObject({
 			operator: z.enum(['AND', 'OR']).optional(),
 			column_clauses: z.array(z.json()).optional(),
 		})
-		.optional(),
+		.nullish(),
 });
 const requestSchemaUpdateRequest = z.strictObject({
 	enabled: z.boolean(),
@@ -516,30 +530,16 @@ const requestStandardConfigUpdateRequest = z.strictObject({
 	is_type_locked: z.boolean().optional(),
 });
 const requestDropColumnSchemaRequest = z.strictObject({
-	tables: z.strictObject({
-		table: z.strictObject({ columns: z.array(z.string()) }).optional(),
-	}),
+	tables: z.record(
+		z.string(),
+		z.strictObject({ columns: z.array(z.string()) }),
+	),
 });
 const requestDropColumnsRequest = z.strictObject({
-	schemas: z.strictObject({
-		schema: requestDropColumnSchemaRequest.optional(),
-	}),
-});
-const responseColumnEnabledPatchSettings = z.object({
-	allowed: z.boolean(),
-	reason: z.string().nullish(),
-	reason_code: z.enum(['SYSTEM_COLUMN', 'DELETED', 'OTHER']).nullish(),
-});
-const responseColumnConfigResponse = z.object({
-	name_in_destination: z.string(),
-	enabled: z.boolean(),
-	hashed: z.boolean(),
-	enabled_patch_settings: responseColumnEnabledPatchSettings,
-	is_primary_key: z.boolean().nullish(),
-	target_data_type: z.string().nullish(),
+	schemas: z.record(z.string(), requestDropColumnSchemaRequest),
 });
 const responseTableColumnsConfigResponse = z.object({
-	columns: z.object({ column: responseColumnConfigResponse.nullish() }),
+	columns: z.record(z.string(), responseColumnConfigResponse.nullish()),
 });
 const requestUpdateFunctionOrConnectorSdkState = z.strictObject({
 	state: z.record(z.string(), z.json()).optional(),
@@ -989,6 +989,7 @@ const responseLogResponse = z.object({
 		.nullish(),
 });
 const requestAddLogRequest = z.strictObject({
+	config: z.record(z.string(), z.json()).optional(),
 	group_id: z.string().optional(),
 	service: z.string().optional(),
 	enabled: z.boolean().optional(),
@@ -1322,6 +1323,7 @@ const responsePrivateLinkResponse = z.object({
 	resource_upstream_status: z.string().nullish(),
 });
 const requestPrivateLinkCreateRequest = z.strictObject({
+	config: z.record(z.string(), z.json()),
 	name: z.string(),
 	region: z.enum([
 		'GCP_US_EAST4',
@@ -1575,6 +1577,7 @@ const responseTransformationProjectResponse = z.object({
 	group_id: z.string().nullish(),
 });
 const requestNewTransformationProjectRequest = z.strictObject({
+	project_config: z.record(z.string(), z.json()).optional(),
 	group_id: z.string().optional(),
 	type: z.enum(['DBT_CORE']).optional(),
 	run_tests: z.boolean().optional(),
@@ -1656,6 +1659,7 @@ const requestTransformationSchedule = z.strictObject({
 	smart_syncing: z.boolean().optional(),
 });
 const requestNewTransformationRequest = z.strictObject({
+	transformation_config: z.record(z.string(), z.json()).optional(),
 	schedule: requestTransformationSchedule.optional(),
 	type: z.enum(['DBT_CORE', 'QUICKSTART']).optional(),
 	paused: z.boolean().optional(),
@@ -1669,6 +1673,7 @@ const responseTransformationPackageMetadataResponse = z.object({
 	configurable_variables: z.record(z.string(), z.json()).nullish(),
 });
 const requestUpdateTransformationRequest = z.strictObject({
+	transformation_config: z.record(z.string(), z.json()).optional(),
 	schedule: requestTransformationSchedule.optional(),
 	paused: z.boolean().optional(),
 });
@@ -2311,7 +2316,7 @@ const operations = {
 	'externalLogging.getLogServiceDetails': operation(
 		'Retrieve Group Log Service Details',
 		'read',
-		z.strictObject({ logId: segment }),
+		z.strictObject({ logId }),
 		z.object({
 			code: z.enum([
 				'Success',
@@ -4005,7 +4010,7 @@ const operations = {
 	),
 	'externalLogging.addLogService': operation(
 		'Create a Group Log Service',
-		'write',
+		'destructive',
 		z.strictObject({ body: requestAddLogRequest }),
 		z.object({
 			code: z.enum([
@@ -4022,7 +4027,7 @@ const operations = {
 	),
 	'externalLogging.addAccountLogService': operation(
 		'Create Account Log Service',
-		'write',
+		'destructive',
 		z.strictObject({ body: requestAddAccountLogRequest }),
 		z.object({
 			code: z.enum([
@@ -4059,7 +4064,7 @@ const operations = {
 	),
 	'externalLogging.updateAccountLogService': operation(
 		'Update Account Log Service',
-		'write',
+		'destructive',
 		z.strictObject({ body: requestUpdateLogRequest }),
 		z.object({
 			code: z.enum([
@@ -4098,7 +4103,7 @@ const operations = {
 	'externalLogging.deleteLogService': operation(
 		'Delete a Group Log Service',
 		'destructive',
-		z.strictObject({ logId: segment }),
+		z.strictObject({ logId }),
 		z.object({
 			code: z.enum([
 				'Success',
@@ -4116,9 +4121,9 @@ const operations = {
 	),
 	'externalLogging.updateLogService': operation(
 		'Update a Group Log Service',
-		'write',
+		'destructive',
 		z.strictObject({
-			logId: segment,
+			logId,
 			body: requestUpdateLogRequestupdatelogservice,
 		}),
 		z.object({
@@ -4141,7 +4146,7 @@ const operations = {
 	'externalLogging.runSetupTestsLogService': operation(
 		'Run Group Log Service Setup Tests',
 		'destructive',
-		z.strictObject({ logId: segment }),
+		z.strictObject({ logId }),
 		z.object({
 			code: z.enum([
 				'Success',
@@ -4724,7 +4729,10 @@ const operations = {
 		'destructive',
 		z.strictObject({
 			projectId: segment,
-			body: z.strictObject({ run_tests: z.boolean().optional() }),
+			body: z.strictObject({
+				project_config: z.record(z.string(), z.json()).optional(),
+				run_tests: z.boolean().optional(),
+			}),
 		}),
 		z.object({
 			code: z.enum([

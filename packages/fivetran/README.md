@@ -65,8 +65,8 @@ pnpm add @corsair-dev/fivetran
 | `destinations.revokeDestinationCertificate` | `fivetran.api.destinations.revokeDestinationCertificate` | `destructive` | Revoke Destination Certificate |
 | `destinations.revokeDestinationFingerprint` | `fivetran.api.destinations.revokeDestinationFingerprint` | `destructive` | Revoke Destination Fingerprint |
 | `destinations.runDestinationSetupTests` | `fivetran.api.destinations.runDestinationSetupTests` | `destructive` | Run Destination Setup Tests |
-| `externalLogging.addAccountLogService` | `fivetran.api.externalLogging.addAccountLogService` | `write` | Create Account Log Service |
-| `externalLogging.addLogService` | `fivetran.api.externalLogging.addLogService` | `write` | Create a Group Log Service |
+| `externalLogging.addAccountLogService` | `fivetran.api.externalLogging.addAccountLogService` | `destructive` | Create Account Log Service |
+| `externalLogging.addLogService` | `fivetran.api.externalLogging.addLogService` | `destructive` | Create a Group Log Service |
 | `externalLogging.deleteAccountLogService` | `fivetran.api.externalLogging.deleteAccountLogService` | `destructive` | Delete Account Log Service |
 | `externalLogging.deleteLogService` | `fivetran.api.externalLogging.deleteLogService` | `destructive` | Delete a Group Log Service |
 | `externalLogging.getAccountLogServiceDetails` | `fivetran.api.externalLogging.getAccountLogServiceDetails` | `read` | Retrieve Account Log Service |
@@ -74,8 +74,8 @@ pnpm add @corsair-dev/fivetran
 | `externalLogging.listLogServices` | `fivetran.api.externalLogging.listLogServices` | `read` | List All Log Services within Account |
 | `externalLogging.runSetupTestsAccountLogService` | `fivetran.api.externalLogging.runSetupTestsAccountLogService` | `destructive` | Run Account Log Service Setup Tests |
 | `externalLogging.runSetupTestsLogService` | `fivetran.api.externalLogging.runSetupTestsLogService` | `destructive` | Run Group Log Service Setup Tests |
-| `externalLogging.updateAccountLogService` | `fivetran.api.externalLogging.updateAccountLogService` | `write` | Update Account Log Service |
-| `externalLogging.updateLogService` | `fivetran.api.externalLogging.updateLogService` | `write` | Update a Group Log Service |
+| `externalLogging.updateAccountLogService` | `fivetran.api.externalLogging.updateAccountLogService` | `destructive` | Update Account Log Service |
+| `externalLogging.updateLogService` | `fivetran.api.externalLogging.updateLogService` | `destructive` | Update a Group Log Service |
 | `externalSecretsManagers.createEsm` | `fivetran.api.externalSecretsManagers.createEsm` | `write` | Create an External Secrets Manager |
 | `externalSecretsManagers.deleteEsm` | `fivetran.api.externalSecretsManagers.deleteEsm` | `destructive` | Delete an External Secrets Manager |
 | `externalSecretsManagers.getEsmDetails` | `fivetran.api.externalSecretsManagers.getEsmDetails` | `read` | Retrieve External Secrets Manager Details |

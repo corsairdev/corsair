@@ -184,20 +184,18 @@ await corsair.fivetran.api.connections.connectionColumnConfig({ connectionId: 'i
 
 ```text
 {
-  columns: {
-    column?: {
-      name_in_destination: string,
-      enabled: boolean,
-      hashed: boolean,
-      enabled_patch_settings: {
-        allowed: boolean,
-        reason?: string | null,
-        reason_code?: SYSTEM_COLUMN | DELETED | OTHER | null
-      },
-      is_primary_key?: boolean | null,
-      target_data_type?: string | null
-    } | null
-  }
+  columns: Record<string, {
+    name_in_destination: string,
+    enabled: boolean,
+    hashed: boolean,
+    enabled_patch_settings: {
+      allowed: boolean,
+      reason?: string | null,
+      reason_code?: SYSTEM_COLUMN | DELETED | OTHER | null
+    },
+    is_primary_key?: boolean | null,
+    target_data_type?: string | null
+  } | null>
 }
 ```
 </Accordion>
@@ -278,7 +276,7 @@ await corsair.fivetran.api.connections.connectionDetails({ connectionId: 'item' 
   succeeded_at?: string | null,
   failed_at?: string | null,
   pause_after_trial: boolean,
-  sync_frequency: number,
+  sync_frequency?: number | null,
   data_delay_threshold?: number | null,
   data_delay_sensitivity: LOW | NORMAL | HIGH | CUSTOM | SYNC_FREQUENCY,
   private_link_id?: string | null,
@@ -521,36 +519,41 @@ await corsair.fivetran.api.connections.connectionSchemaConfig({ connectionId: 'i
 ```text
 {
   enable_new_by_default?: boolean | null,
-  schemas: {
-    schema?: {
+  schemas: Record<string, {
+    name_in_destination: string,
+    enabled: boolean,
+    tables: Record<string, {
+      sync_mode?: SOFT_DELETE | HISTORY | LIVE | null,
       name_in_destination: string,
       enabled: boolean,
-      tables: {
-        table?: {
-          sync_mode?: SOFT_DELETE | HISTORY | LIVE | null,
-          name_in_destination: string,
-          enabled: boolean,
-          columns: {
-            column?: JsonValue | null
-          },
-          enabled_patch_settings: {
-            allowed: JsonValue,
-            reason?: JsonValue | null,
-            reason_code?: JsonValue | null
-          },
-          supports_columns_config: boolean,
-          supports_history_mode: boolean,
-          row_filter?: {
-            name?: JsonValue | null,
-            description?: JsonValue | null,
-            operator?: JsonValue | null,
-            column_clauses?: JsonValue | null
-          } | null,
-          parent_table?: string | null
-        } | null
-      }
-    } | null
-  },
+      columns: Record<string, {
+        name_in_destination: string,
+        enabled: boolean,
+        hashed: boolean,
+        enabled_patch_settings: {
+          allowed: boolean,
+          reason?: string | null,
+          reason_code?: SYSTEM_COLUMN | DELETED | OTHER | null
+        },
+        is_primary_key?: boolean | null,
+        target_data_type?: string | null
+      } | null>,
+      enabled_patch_settings: {
+        allowed: JsonValue,
+        reason?: JsonValue | null,
+        reason_code?: JsonValue | null
+      },
+      supports_columns_config: boolean,
+      supports_history_mode: boolean,
+      row_filter?: {
+        name?: JsonValue | null,
+        description?: JsonValue | null,
+        operator?: JsonValue | null,
+        column_clauses?: JsonValue | null
+      } | null,
+      parent_table?: string | null
+    } | null>
+  } | null>,
   row_filtering_supported?: boolean | null,
   schema_change_handling: ALLOW_ALL | ALLOW_COLUMNS | BLOCK_ALL
 }
@@ -848,7 +851,7 @@ await corsair.fivetran.api.connections.createConnection({
   succeeded_at?: string | null,
   failed_at?: string | null,
   pause_after_trial: boolean,
-  sync_frequency: number,
+  sync_frequency?: number | null,
   data_delay_threshold?: number | null,
   data_delay_sensitivity: LOW | NORMAL | HIGH | CUSTOM | SYNC_FREQUENCY,
   private_link_id?: string | null,
@@ -971,10 +974,10 @@ await corsair.fivetran.api.connections.deleteMultipleColumnsConnectionConfig({
 	connectionId: 'item',
 	body: {
 		schemas: {
-			schema: {
+			Sales: {
 				tables: {
-					table: {
-						columns: ['sample'],
+					Orders: {
+						columns: ['legacy_id'],
 					},
 				},
 			},
@@ -995,15 +998,11 @@ await corsair.fivetran.api.connections.deleteMultipleColumnsConnectionConfig({
 
 ```text
 {
-  schemas: {
-    schema?: {
-      tables: {
-        table?: {
-          columns: string[]
-        }
-      }
-    }
-  }
+  schemas: Record<string, {
+    tables: Record<string, {
+      columns: string[]
+    }>
+  }>
 }
 ```
 </Accordion>
@@ -1355,7 +1354,7 @@ await corsair.fivetran.api.connections.listConnections({ limit: 1 });
     succeeded_at?: string | null,
     failed_at?: string | null,
     pause_after_trial: boolean,
-    sync_frequency: number,
+    sync_frequency?: number | null,
     data_delay_threshold?: number | null,
     data_delay_sensitivity?: LOW | NORMAL | HIGH | CUSTOM | SYNC_FREQUENCY | null,
     daily_sync_time?: string | null,
@@ -1518,7 +1517,7 @@ await corsair.fivetran.api.connections.modifyConnection({
   succeeded_at?: string | null,
   failed_at?: string | null,
   pause_after_trial: boolean,
-  sync_frequency: number,
+  sync_frequency?: number | null,
   data_delay_threshold?: number | null,
   data_delay_sensitivity: LOW | NORMAL | HIGH | CUSTOM | SYNC_FREQUENCY,
   private_link_id?: string | null,
@@ -1616,36 +1615,41 @@ await corsair.fivetran.api.connections.modifyConnectionColumnConfig({
 ```text
 {
   enable_new_by_default?: boolean | null,
-  schemas: {
-    schema?: {
+  schemas: Record<string, {
+    name_in_destination: string,
+    enabled: boolean,
+    tables: Record<string, {
+      sync_mode?: SOFT_DELETE | HISTORY | LIVE | null,
       name_in_destination: string,
       enabled: boolean,
-      tables: {
-        table?: {
-          sync_mode?: SOFT_DELETE | HISTORY | LIVE | null,
-          name_in_destination: string,
-          enabled: boolean,
-          columns: {
-            column?: JsonValue | null
-          },
-          enabled_patch_settings: {
-            allowed: JsonValue,
-            reason?: JsonValue | null,
-            reason_code?: JsonValue | null
-          },
-          supports_columns_config: boolean,
-          supports_history_mode: boolean,
-          row_filter?: {
-            name?: JsonValue | null,
-            description?: JsonValue | null,
-            operator?: JsonValue | null,
-            column_clauses?: JsonValue | null
-          } | null,
-          parent_table?: string | null
-        } | null
-      }
-    } | null
-  },
+      columns: Record<string, {
+        name_in_destination: string,
+        enabled: boolean,
+        hashed: boolean,
+        enabled_patch_settings: {
+          allowed: boolean,
+          reason?: string | null,
+          reason_code?: SYSTEM_COLUMN | DELETED | OTHER | null
+        },
+        is_primary_key?: boolean | null,
+        target_data_type?: string | null
+      } | null>,
+      enabled_patch_settings: {
+        allowed: JsonValue,
+        reason?: JsonValue | null,
+        reason_code?: JsonValue | null
+      },
+      supports_columns_config: boolean,
+      supports_history_mode: boolean,
+      row_filter?: {
+        name?: JsonValue | null,
+        description?: JsonValue | null,
+        operator?: JsonValue | null,
+        column_clauses?: JsonValue | null
+      } | null,
+      parent_table?: string | null
+    } | null>
+  } | null>,
   row_filtering_supported?: boolean | null,
   schema_change_handling: ALLOW_ALL | ALLOW_COLUMNS | BLOCK_ALL
 }
@@ -1701,7 +1705,7 @@ await corsair.fivetran.api.connections.modifyConnectionDatabaseSchemaConfig({
       description?: string,
       operator?: AND | OR,
       column_clauses?: JsonValue[]
-    }
+    } | null
   }>
 }
 ```
@@ -1724,36 +1728,41 @@ await corsair.fivetran.api.connections.modifyConnectionDatabaseSchemaConfig({
 ```text
 {
   enable_new_by_default?: boolean | null,
-  schemas: {
-    schema?: {
+  schemas: Record<string, {
+    name_in_destination: string,
+    enabled: boolean,
+    tables: Record<string, {
+      sync_mode?: SOFT_DELETE | HISTORY | LIVE | null,
       name_in_destination: string,
       enabled: boolean,
-      tables: {
-        table?: {
-          sync_mode?: SOFT_DELETE | HISTORY | LIVE | null,
-          name_in_destination: string,
-          enabled: boolean,
-          columns: {
-            column?: JsonValue | null
-          },
-          enabled_patch_settings: {
-            allowed: JsonValue,
-            reason?: JsonValue | null,
-            reason_code?: JsonValue | null
-          },
-          supports_columns_config: boolean,
-          supports_history_mode: boolean,
-          row_filter?: {
-            name?: JsonValue | null,
-            description?: JsonValue | null,
-            operator?: JsonValue | null,
-            column_clauses?: JsonValue | null
-          } | null,
-          parent_table?: string | null
-        } | null
-      }
-    } | null
-  },
+      columns: Record<string, {
+        name_in_destination: string,
+        enabled: boolean,
+        hashed: boolean,
+        enabled_patch_settings: {
+          allowed: boolean,
+          reason?: string | null,
+          reason_code?: SYSTEM_COLUMN | DELETED | OTHER | null
+        },
+        is_primary_key?: boolean | null,
+        target_data_type?: string | null
+      } | null>,
+      enabled_patch_settings: {
+        allowed: JsonValue,
+        reason?: JsonValue | null,
+        reason_code?: JsonValue | null
+      },
+      supports_columns_config: boolean,
+      supports_history_mode: boolean,
+      row_filter?: {
+        name?: JsonValue | null,
+        description?: JsonValue | null,
+        operator?: JsonValue | null,
+        column_clauses?: JsonValue | null
+      } | null,
+      parent_table?: string | null
+    } | null>
+  } | null>,
   row_filtering_supported?: boolean | null,
   schema_change_handling: ALLOW_ALL | ALLOW_COLUMNS | BLOCK_ALL
 }
@@ -1810,7 +1819,7 @@ await corsair.fivetran.api.connections.modifyConnectionSchemaConfig({
         description?: string,
         operator?: AND | OR,
         column_clauses?: JsonValue[]
-      }
+      } | null
     }>
   }>,
   schema_change_handling?: ALLOW_ALL | ALLOW_COLUMNS | BLOCK_ALL,
@@ -1836,36 +1845,41 @@ await corsair.fivetran.api.connections.modifyConnectionSchemaConfig({
 ```text
 {
   enable_new_by_default?: boolean | null,
-  schemas: {
-    schema?: {
+  schemas: Record<string, {
+    name_in_destination: string,
+    enabled: boolean,
+    tables: Record<string, {
+      sync_mode?: SOFT_DELETE | HISTORY | LIVE | null,
       name_in_destination: string,
       enabled: boolean,
-      tables: {
-        table?: {
-          sync_mode?: SOFT_DELETE | HISTORY | LIVE | null,
-          name_in_destination: string,
-          enabled: boolean,
-          columns: {
-            column?: JsonValue | null
-          },
-          enabled_patch_settings: {
-            allowed: JsonValue,
-            reason?: JsonValue | null,
-            reason_code?: JsonValue | null
-          },
-          supports_columns_config: boolean,
-          supports_history_mode: boolean,
-          row_filter?: {
-            name?: JsonValue | null,
-            description?: JsonValue | null,
-            operator?: JsonValue | null,
-            column_clauses?: JsonValue | null
-          } | null,
-          parent_table?: string | null
-        } | null
-      }
-    } | null
-  },
+      columns: Record<string, {
+        name_in_destination: string,
+        enabled: boolean,
+        hashed: boolean,
+        enabled_patch_settings: {
+          allowed: boolean,
+          reason?: string | null,
+          reason_code?: SYSTEM_COLUMN | DELETED | OTHER | null
+        },
+        is_primary_key?: boolean | null,
+        target_data_type?: string | null
+      } | null>,
+      enabled_patch_settings: {
+        allowed: JsonValue,
+        reason?: JsonValue | null,
+        reason_code?: JsonValue | null
+      },
+      supports_columns_config: boolean,
+      supports_history_mode: boolean,
+      row_filter?: {
+        name?: JsonValue | null,
+        description?: JsonValue | null,
+        operator?: JsonValue | null,
+        column_clauses?: JsonValue | null
+      } | null,
+      parent_table?: string | null
+    } | null>
+  } | null>,
   row_filtering_supported?: boolean | null,
   schema_change_handling: ALLOW_ALL | ALLOW_COLUMNS | BLOCK_ALL
 }
@@ -1950,7 +1964,7 @@ await corsair.fivetran.api.connections.modifyConnectionTableConfig({
 	connectionId: 'item',
 	schemaName: 'item',
 	tableName: 'item',
-	body: { enabled: true },
+	body: { enabled: true, row_filter: null },
 });
 ```
 
@@ -1981,7 +1995,7 @@ await corsair.fivetran.api.connections.modifyConnectionTableConfig({
     description?: string,
     operator?: AND | OR,
     column_clauses?: JsonValue[]
-  }
+  } | null
 }
 ```
 </Accordion>
@@ -2003,36 +2017,41 @@ await corsair.fivetran.api.connections.modifyConnectionTableConfig({
 ```text
 {
   enable_new_by_default?: boolean | null,
-  schemas: {
-    schema?: {
+  schemas: Record<string, {
+    name_in_destination: string,
+    enabled: boolean,
+    tables: Record<string, {
+      sync_mode?: SOFT_DELETE | HISTORY | LIVE | null,
       name_in_destination: string,
       enabled: boolean,
-      tables: {
-        table?: {
-          sync_mode?: SOFT_DELETE | HISTORY | LIVE | null,
-          name_in_destination: string,
-          enabled: boolean,
-          columns: {
-            column?: JsonValue | null
-          },
-          enabled_patch_settings: {
-            allowed: JsonValue,
-            reason?: JsonValue | null,
-            reason_code?: JsonValue | null
-          },
-          supports_columns_config: boolean,
-          supports_history_mode: boolean,
-          row_filter?: {
-            name?: JsonValue | null,
-            description?: JsonValue | null,
-            operator?: JsonValue | null,
-            column_clauses?: JsonValue | null
-          } | null,
-          parent_table?: string | null
-        } | null
-      }
-    } | null
-  },
+      columns: Record<string, {
+        name_in_destination: string,
+        enabled: boolean,
+        hashed: boolean,
+        enabled_patch_settings: {
+          allowed: boolean,
+          reason?: string | null,
+          reason_code?: SYSTEM_COLUMN | DELETED | OTHER | null
+        },
+        is_primary_key?: boolean | null,
+        target_data_type?: string | null
+      } | null>,
+      enabled_patch_settings: {
+        allowed: JsonValue,
+        reason?: JsonValue | null,
+        reason_code?: JsonValue | null
+      },
+      supports_columns_config: boolean,
+      supports_history_mode: boolean,
+      row_filter?: {
+        name?: JsonValue | null,
+        description?: JsonValue | null,
+        operator?: JsonValue | null,
+        column_clauses?: JsonValue | null
+      } | null,
+      parent_table?: string | null
+    } | null>
+  } | null>,
   row_filtering_supported?: boolean | null,
   schema_change_handling: ALLOW_ALL | ALLOW_COLUMNS | BLOCK_ALL
 }
@@ -2089,7 +2108,7 @@ await corsair.fivetran.api.connections.preCreateConnectionSchemaConfig({
         description?: string,
         operator?: AND | OR,
         column_clauses?: JsonValue[]
-      }
+      } | null
     }>
   }>,
   schema_change_handling?: ALLOW_ALL | ALLOW_COLUMNS | BLOCK_ALL
@@ -2114,36 +2133,41 @@ await corsair.fivetran.api.connections.preCreateConnectionSchemaConfig({
 ```text
 {
   enable_new_by_default?: boolean | null,
-  schemas: {
-    schema?: {
+  schemas: Record<string, {
+    name_in_destination: string,
+    enabled: boolean,
+    tables: Record<string, {
+      sync_mode?: SOFT_DELETE | HISTORY | LIVE | null,
       name_in_destination: string,
       enabled: boolean,
-      tables: {
-        table?: {
-          sync_mode?: SOFT_DELETE | HISTORY | LIVE | null,
-          name_in_destination: string,
-          enabled: boolean,
-          columns: {
-            column?: JsonValue | null
-          },
-          enabled_patch_settings: {
-            allowed: JsonValue,
-            reason?: JsonValue | null,
-            reason_code?: JsonValue | null
-          },
-          supports_columns_config: boolean,
-          supports_history_mode: boolean,
-          row_filter?: {
-            name?: JsonValue | null,
-            description?: JsonValue | null,
-            operator?: JsonValue | null,
-            column_clauses?: JsonValue | null
-          } | null,
-          parent_table?: string | null
-        } | null
-      }
-    } | null
-  },
+      columns: Record<string, {
+        name_in_destination: string,
+        enabled: boolean,
+        hashed: boolean,
+        enabled_patch_settings: {
+          allowed: boolean,
+          reason?: string | null,
+          reason_code?: SYSTEM_COLUMN | DELETED | OTHER | null
+        },
+        is_primary_key?: boolean | null,
+        target_data_type?: string | null
+      } | null>,
+      enabled_patch_settings: {
+        allowed: JsonValue,
+        reason?: JsonValue | null,
+        reason_code?: JsonValue | null
+      },
+      supports_columns_config: boolean,
+      supports_history_mode: boolean,
+      row_filter?: {
+        name?: JsonValue | null,
+        description?: JsonValue | null,
+        operator?: JsonValue | null,
+        column_clauses?: JsonValue | null
+      } | null,
+      parent_table?: string | null
+    } | null>
+  } | null>,
   row_filtering_supported?: boolean | null,
   schema_change_handling: ALLOW_ALL | ALLOW_COLUMNS | BLOCK_ALL
 }
@@ -2204,36 +2228,41 @@ await corsair.fivetran.api.connections.reloadConnectionSchemaConfig({
 ```text
 {
   enable_new_by_default?: boolean | null,
-  schemas: {
-    schema?: {
+  schemas: Record<string, {
+    name_in_destination: string,
+    enabled: boolean,
+    tables: Record<string, {
+      sync_mode?: SOFT_DELETE | HISTORY | LIVE | null,
       name_in_destination: string,
       enabled: boolean,
-      tables: {
-        table?: {
-          sync_mode?: SOFT_DELETE | HISTORY | LIVE | null,
-          name_in_destination: string,
-          enabled: boolean,
-          columns: {
-            column?: JsonValue | null
-          },
-          enabled_patch_settings: {
-            allowed: JsonValue,
-            reason?: JsonValue | null,
-            reason_code?: JsonValue | null
-          },
-          supports_columns_config: boolean,
-          supports_history_mode: boolean,
-          row_filter?: {
-            name?: JsonValue | null,
-            description?: JsonValue | null,
-            operator?: JsonValue | null,
-            column_clauses?: JsonValue | null
-          } | null,
-          parent_table?: string | null
-        } | null
-      }
-    } | null
-  },
+      columns: Record<string, {
+        name_in_destination: string,
+        enabled: boolean,
+        hashed: boolean,
+        enabled_patch_settings: {
+          allowed: boolean,
+          reason?: string | null,
+          reason_code?: SYSTEM_COLUMN | DELETED | OTHER | null
+        },
+        is_primary_key?: boolean | null,
+        target_data_type?: string | null
+      } | null>,
+      enabled_patch_settings: {
+        allowed: JsonValue,
+        reason?: JsonValue | null,
+        reason_code?: JsonValue | null
+      },
+      supports_columns_config: boolean,
+      supports_history_mode: boolean,
+      row_filter?: {
+        name?: JsonValue | null,
+        description?: JsonValue | null,
+        operator?: JsonValue | null,
+        column_clauses?: JsonValue | null
+      } | null,
+      parent_table?: string | null
+    } | null>
+  } | null>,
   row_filtering_supported?: boolean | null,
   schema_change_handling: ALLOW_ALL | ALLOW_COLUMNS | BLOCK_ALL
 }
@@ -2479,7 +2508,7 @@ await corsair.fivetran.api.connections.runSetupTests({
   succeeded_at?: string | null,
   failed_at?: string | null,
   pause_after_trial: boolean,
-  sync_frequency: number,
+  sync_frequency?: number | null,
   data_delay_threshold?: number | null,
   data_delay_sensitivity: LOW | NORMAL | HIGH | CUSTOM | SYNC_FREQUENCY,
   private_link_id?: string | null,
