@@ -1,0 +1,189 @@
+---
+title: "Workato API: Role Migration"
+sidebarTitle: "Role Migration"
+description: "Workato API reference for Role Migration: 2 `workato.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Workato API reference](/plugins/workato/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## migrateACustomRole
+
+`roleMigration.migrateACustomRole`
+
+Migrate a custom role
+
+**Risk:** `destructive`
+
+```ts
+await corsair.workato.api.roleMigration.migrateACustomRole({
+	body: {
+		privilege_group_id: 1,
+		environment_role: { name: 'sample' },
+		project_role: { name: 'sample' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  privilege_group_id: number,
+  environment_role: {
+    name: string,
+    additional_permissions?: Record<string, JsonValue>
+  },
+  project_role: {
+    name: string,
+    additional_permissions?: Record<string, JsonValue>
+  },
+  dry_run?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  environment_roles?: {
+    name: string,
+    config?: {
+      lookup_table?: JsonValue | null,
+      manage_projects?: JsonValue | null
+    } | null
+  }[] | null,
+  project_roles?: {
+    name: string,
+    config?: {
+      recipe?: JsonValue | null,
+      project_administration?: JsonValue | null
+    } | null
+  }[] | null,
+  collaborators?: {
+    user_id?: number | null,
+    email?: string | null,
+    name: string,
+    roles?: JsonValue[] | null
+  }[] | null,
+  projects?: {
+    id: number,
+    name?: string | null,
+    environment?: string | null,
+    collaborators?: JsonValue[] | null
+  }[] | null,
+  moderators?: {
+    user_id?: number | null,
+    email?: string | null,
+    name: string,
+    environment_role?: string | null,
+    project_role?: string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## migrateSystemRoles
+
+`roleMigration.migrateSystemRoles`
+
+Migrate system roles
+
+**Risk:** `destructive`
+
+```ts
+await corsair.workato.api.roleMigration.migrateSystemRoles({
+	body: { dry_run: true },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  dry_run?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  environment_roles?: {
+    name: string,
+    config?: Record<string, JsonValue> | null
+  }[] | null,
+  project_roles?: {
+    name: string,
+    config?: Record<string, JsonValue> | null
+  }[] | null,
+  collaborators?: {
+    user_id?: number | null,
+    email?: string | null,
+    name: string,
+    roles?: JsonValue[] | null
+  }[] | null,
+  projects?: {
+    id: number,
+    name?: string | null,
+    environment?: string | null,
+    collaborators?: JsonValue[] | null
+  }[] | null,
+  moderators?: {
+    user_id?: number | null,
+    email?: string | null,
+    name: string,
+    environment_role?: string | null,
+    project_role?: string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
