@@ -97,11 +97,11 @@ export function document360<const T extends Document360PluginOptions>(
 			const useDefaults =
 				ctx.tenantId === 'default' &&
 				'hasExplicitAccount' in ctx &&
-				ctx.hasExplicitAccount === false &&
-				!(key || region);
-			const parsed = connection.safeParse(
-				useDefaults ? options : { key, region },
-			);
+				ctx.hasExplicitAccount === false;
+			const parsed = connection.safeParse({
+				key: key ?? (useDefaults ? options.key : undefined),
+				region: region ?? (useDefaults ? options.region : undefined),
+			});
 			if (!parsed.success) throw new AuthMissingError('document360', 'api_key');
 			return JSON.stringify(parsed.data);
 		},
