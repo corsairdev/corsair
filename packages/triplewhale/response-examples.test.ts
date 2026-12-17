@@ -10,3 +10,15 @@ const examples = require('./response-examples.json') as {
 it.each(examples)('parses vendor example $# for $id', ({ id, response }) => {
 	expect(outputs[id].parse(response)).toBeDefined();
 });
+
+it('allows a journey report without an earliest order date', () => {
+	const report = {
+		totalForRange: 0,
+		count: 0,
+		startDate: '2026-01-01',
+		endDate: '2026-01-02',
+		ordersWithJourneys: [],
+		earliestDate: null,
+	};
+	expect(outputs['reports.customerJourneys'].parse(report)).toEqual(report);
+});

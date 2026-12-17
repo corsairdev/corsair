@@ -469,7 +469,7 @@ const operations = {
 					currency: z.string().nullish(),
 				}),
 			),
-			earliestDate: z.string(),
+			earliestDate: z.string().nullable(),
 			error: z.string().nullish(),
 		}),
 		(a) => ({
