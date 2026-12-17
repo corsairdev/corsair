@@ -1,7 +1,7 @@
 import type { CorsairEndpoint } from 'corsair/core';
 import { z } from 'zod';
 import type { Request } from '../client';
-import { send } from '../client';
+import { send, storedValue } from '../client';
 import type { KustomerContext } from '../index';
 
 const webhookFields = z.looseObject({
@@ -40,7 +40,13 @@ function operation<I extends z.ZodType, O extends z.ZodType>(
 					? ctx.key
 					: JSON.stringify({
 							key: ctx.key,
-							organization: await ctx.keys.get_organization(),
+							organization:
+								(await storedValue(() => ctx.keys.get_organization())) ??
+								(ctx.tenantId === 'default' &&
+								'hasExplicitAccount' in ctx &&
+								ctx.hasExplicitAccount === false
+									? ctx.options.organization
+									: undefined),
 						}),
 				wire(parsed.data),
 			),
@@ -7044,12 +7050,14 @@ const operations = {
 		z
 			.looseObject({
 				data: z
-					.looseObject({
-						id: z.string().nullish(),
-						type: z.string().nullish(),
-						attributes: z.json().nullish(),
-						relationships: z.json().nullish(),
-					})
+					.array(
+						z.looseObject({
+							id: z.string().nullish(),
+							type: z.string().nullish(),
+							attributes: z.json().nullish(),
+							relationships: z.json().nullish(),
+						}),
+					)
 					.nullish(),
 			})
 			.refine((a) => a['data'] != null),

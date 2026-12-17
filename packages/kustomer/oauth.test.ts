@@ -93,8 +93,13 @@ it('uses the configured organization only when the default OAuth account has non
 		const account = app.kustomer;
 		await account.keys.issue_new_dek();
 		await account.keys.set_access_token('stored');
+		await account.keys.set_refresh_token('previous');
 		const wire = jest
 			.spyOn(globalThis, 'fetch')
+			.mockResolvedValueOnce(Response.json({}, { status: 401 }))
+			.mockResolvedValueOnce(
+				Response.json({ access_token: 'renewed', expires_in: 3600 }),
+			)
 			.mockResolvedValueOnce(Response.json({ data: [] }));
 		await account.api.customers.getCustomers({});
 		expect(wire).toHaveBeenCalledWith(
@@ -107,7 +112,8 @@ it('uses the configured organization only when the default OAuth account has non
 		await expect(account.api.customers.getCustomers({})).rejects.toBeInstanceOf(
 			AuthMissingError,
 		);
-		expect(wire).toHaveBeenCalledTimes(1);
+		expect(wire).toHaveBeenCalledTimes(3);
+		expect(wire.mock.calls[2]?.[0]).toBe(wire.mock.calls[0]?.[0]);
 	} finally {
 		cleanup();
 	}
