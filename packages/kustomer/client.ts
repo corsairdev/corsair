@@ -148,7 +148,7 @@ export async function send(resolved: string, request: Request) {
 				else body.set(k, typeof v === 'object' ? JSON.stringify(v) : String(v));
 			}
 		} else {
-			headers['Content-Type'] = 'application/json';
+			headers['Content-Type'] ??= 'application/json';
 			body = JSON.stringify(request.body);
 		}
 	}

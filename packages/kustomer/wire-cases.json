@@ -4,11 +4,12 @@
     "args": {
       "query": {
         "page": 1,
-        "pageSize": 1
+        "pageSize": 1,
+        "filter[createdAt][lte]": "2026-01-01"
       }
     },
     "method": "GET",
-    "path": "/v1/customers?page=1&pageSize=1",
+    "path": "/v1/customers?page=1&pageSize=1&filter%5BcreatedAt%5D%5Blte%5D=2026-01-01",
     "response": {
       "data": []
     },
@@ -798,7 +799,10 @@
     "id": "hooksFormHooks.createFormHookOrgTransaction",
     "args": {
       "org": "sample",
-      "hash": "sample"
+      "hash": "sample",
+      "body": {
+        "subject": "Order received"
+      }
     },
     "method": "POST",
     "path": "/v1/hooks/form/sample/sample",
@@ -809,12 +813,17 @@
       }
     },
     "risk": "destructive",
-    "body": null
+    "body": {
+      "subject": "Order received"
+    }
   },
   {
     "id": "hooksFormHooks.createFormHookTransaction",
     "args": {
-      "hash": "sample"
+      "hash": "sample",
+      "body": {
+        "subject": "Order received"
+      }
     },
     "method": "POST",
     "path": "/v1/hooks/form/sample",
@@ -825,7 +834,9 @@
       }
     },
     "risk": "destructive",
-    "body": null
+    "body": {
+      "subject": "Order received"
+    }
   },
   {
     "id": "hooksFormHooks.createFormHook",
@@ -851,7 +862,9 @@
     "id": "outboundWebHooks.createOutboundWebhook",
     "args": {
       "body": {
-        "id": 1
+        "name": "Conversation Sync",
+        "url": "https://example.org/hooks",
+        "events": ["kustomer.conversation.create"]
       }
     },
     "method": "POST",
@@ -864,13 +877,18 @@
     },
     "risk": "write",
     "body": {
-      "id": 1
+      "name": "Conversation Sync",
+      "url": "https://example.org/hooks",
+      "events": ["kustomer.conversation.create"]
     }
   },
   {
     "id": "hooksWebHooks.createWebHookTransaction",
     "args": {
-      "hash": "sample"
+      "hash": "sample",
+      "body": {
+        "subject": "Order received"
+      }
     },
     "method": "POST",
     "path": "/v1/hooks/web/sample",
@@ -881,7 +899,9 @@
       }
     },
     "risk": "destructive",
-    "body": null
+    "body": {
+      "subject": "Order received"
+    }
   },
   {
     "id": "hooksWebHooks.createWebHook",
@@ -1413,7 +1433,10 @@
   {
     "id": "outboundWebHooks.updateOutboundWebhook",
     "args": {
-      "id": "sample"
+      "id": "sample",
+      "body": {
+        "enabled": false
+      }
     },
     "method": "PATCH",
     "path": "/v1/outbound-webhooks/sample",
@@ -1424,7 +1447,9 @@
       }
     },
     "risk": "write",
-    "body": null
+    "body": {
+      "enabled": false
+    }
   },
   {
     "id": "hooksWebHooks.updateWebHook",
@@ -2387,7 +2412,7 @@
         "type": "sample"
       }
     },
-    "risk": "write",
+    "risk": "destructive",
     "body": {
       "id": 1
     }
@@ -3354,11 +3379,11 @@
       "id": "sample",
       "attachmentId": "sample",
       "query": {
-        "redirect": true
+        "redirect": false
       }
     },
     "method": "GET",
-    "path": "/v1/comments/sample/attachments/sample?redirect=true",
+    "path": "/v1/comments/sample/attachments/sample?redirect=false",
     "response": {
       "data": {
         "id": "sample",
@@ -3564,10 +3589,14 @@
   {
     "id": "customersConversations.getConversationsByCustomer",
     "args": {
-      "id": "sample"
+      "id": "sample",
+      "query": {
+        "page": 2,
+        "pageSize": 20
+      }
     },
     "method": "GET",
-    "path": "/v1/customers/sample/conversations",
+    "path": "/v1/customers/sample/conversations?page=2&pageSize=20",
     "response": {
       "data": []
     },
@@ -3951,11 +3980,11 @@
     "args": {
       "id": "sample",
       "query": {
-        "redirect": true
+        "redirect": false
       }
     },
     "method": "GET",
-    "path": "/v1/media/sample?redirect=true",
+    "path": "/v1/media/sample?redirect=false",
     "response": {
       "data": {
         "id": "sample",
@@ -4510,9 +4539,13 @@
       "query": {
         "rev": 1
       },
-      "body": {
-        "id": 1
-      }
+      "body": [
+        {
+          "op": "replace",
+          "path": "/name",
+          "value": "Order"
+        }
+      ]
     },
     "method": "PATCH",
     "path": "/v1/conversations/sample?rev=1",
@@ -4523,9 +4556,13 @@
       }
     },
     "risk": "destructive",
-    "body": {
-      "id": 1
-    }
+    "body": [
+      {
+        "op": "replace",
+        "path": "/name",
+        "value": "Order"
+      }
+    ]
   },
   {
     "id": "conversations.updateConversation",
@@ -4670,7 +4707,7 @@
         "type": "sample"
       }
     },
-    "risk": "write",
+    "risk": "destructive",
     "body": {
       "id": 1
     }

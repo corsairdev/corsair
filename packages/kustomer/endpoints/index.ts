@@ -4,6 +4,15 @@ import type { Request } from '../client';
 import { send, storedValue } from '../client';
 import type { KustomerContext } from '../index';
 
+const outboundHook = z.looseObject({
+	name: z.string().min(1),
+	url: z.url({ protocol: /^https$/ }),
+	events: z.array(z.string().min(1)).min(1),
+	enabled: z.boolean().optional(),
+	headers: z
+		.array(z.strictObject({ name: z.string(), value: z.string() }))
+		.optional(),
+});
 const webhookFields = z.looseObject({
 	name: z.string().nullish(),
 	url: z.string().nullish(),
@@ -76,7 +85,14 @@ const operations = {
 					sort: z.string().min(1).optional(),
 					page: z.int().optional(),
 					pageSize: z.int().optional(),
+					'filter[createdAt][gt]': z.string().min(1).optional(),
 					'filter[createdAt][gte]': z.string().min(1).optional(),
+					'filter[createdAt][lt]': z.string().min(1).optional(),
+					'filter[createdAt][lte]': z.string().min(1).optional(),
+					'filter[updatedAt][gt]': z.string().min(1).optional(),
+					'filter[updatedAt][gte]': z.string().min(1).optional(),
+					'filter[updatedAt][lt]': z.string().min(1).optional(),
+					'filter[updatedAt][lte]': z.string().min(1).optional(),
 				})
 				.optional(),
 		}),
@@ -1265,6 +1281,7 @@ const operations = {
 		'Create Form Hook Org Transaction',
 		'destructive',
 		z.strictObject({
+			body: z.record(z.string(), z.json()),
 			org: z
 				.string()
 				.min(1)
@@ -1287,6 +1304,7 @@ const operations = {
 			})
 			.refine((a) => a['data'] != null),
 		(a) => ({
+			body: a.body,
 			method: 'POST',
 			path: `/v1/hooks/form/${encodeURIComponent(String(a['org']))}/${encodeURIComponent(String(a['hash']))}`,
 		}),
@@ -1295,6 +1313,7 @@ const operations = {
 		'Create Form Hook Transaction',
 		'destructive',
 		z.strictObject({
+			body: z.record(z.string(), z.json()),
 			hash: z
 				.string()
 				.min(1)
@@ -1313,6 +1332,7 @@ const operations = {
 			})
 			.refine((a) => a['data'] != null),
 		(a) => ({
+			body: a.body,
 			method: 'POST',
 			path: `/v1/hooks/form/${encodeURIComponent(String(a['hash']))}`,
 		}),
@@ -1348,7 +1368,7 @@ const operations = {
 	'outboundWebHooks.createOutboundWebhook': operation(
 		'Create Outbound Webhook',
 		'write',
-		z.strictObject({ body: z.json().optional() }),
+		z.strictObject({ body: outboundHook }),
 		z
 			.looseObject({
 				data: z
@@ -1367,6 +1387,7 @@ const operations = {
 		'Create Web Hook Transaction',
 		'destructive',
 		z.strictObject({
+			body: z.record(z.string(), z.json()),
 			hash: z
 				.string()
 				.min(1)
@@ -1385,6 +1406,7 @@ const operations = {
 			})
 			.refine((a) => a['data'] != null),
 		(a) => ({
+			body: a.body,
 			method: 'POST',
 			path: `/v1/hooks/web/${encodeURIComponent(String(a['hash']))}`,
 		}),
@@ -2277,6 +2299,7 @@ const operations = {
 		'Update Outbound Webhook',
 		'write',
 		z.strictObject({
+			body: outboundHook.partial(),
 			id: z
 				.string()
 				.min(1)
@@ -2295,6 +2318,7 @@ const operations = {
 			})
 			.refine((a) => a['data'] != null),
 		(a) => ({
+			body: a.body,
 			method: 'PATCH',
 			path: `/v1/outbound-webhooks/${encodeURIComponent(String(a['id']))}`,
 		}),
@@ -3868,7 +3892,7 @@ const operations = {
 	),
 	'customersDrafts.createDraftForCustomer': operation(
 		'Create draft for customer',
-		'write',
+		'destructive',
 		z.strictObject({
 			id: z
 				.string()
@@ -5443,7 +5467,9 @@ const operations = {
 				.string()
 				.min(1)
 				.regex(/^(?!\.{1,2}$)[^/\\?#%]+$/),
-			query: z.strictObject({ redirect: z.boolean().optional() }).optional(),
+			query: z
+				.strictObject({ redirect: z.literal(false).optional() })
+				.optional(),
 		}),
 		z
 			.looseObject({
@@ -5794,6 +5820,12 @@ const operations = {
 		'Get conversations by customer',
 		'read',
 		z.strictObject({
+			query: z
+				.strictObject({
+					page: z.int().positive().optional(),
+					pageSize: z.int().positive().optional(),
+				})
+				.optional(),
 			id: z
 				.string()
 				.min(1)
@@ -5816,6 +5848,7 @@ const operations = {
 			})
 			.refine((a) => a['data'] != null),
 		(a) => ({
+			query: a.query,
 			method: 'GET',
 			path: `/v1/customers/${encodeURIComponent(String(a['id']))}/conversations`,
 		}),
@@ -6456,7 +6489,9 @@ const operations = {
 				.string()
 				.min(1)
 				.regex(/^(?!\.{1,2}$)[^/\\?#%]+$/),
-			query: z.strictObject({ redirect: z.boolean().optional() }).optional(),
+			query: z
+				.strictObject({ redirect: z.literal(false).optional() })
+				.optional(),
 		}),
 		z
 			.looseObject({
@@ -7379,6 +7414,9 @@ const operations = {
 			path: `/v1/conversations/${encodeURIComponent(String(a['id']))}`,
 			query: a.query,
 			body: a.body,
+			headers: Array.isArray(a.body)
+				? { 'Content-Type': 'application/json-patch+json' }
+				: undefined,
 		}),
 	),
 	'conversations.updateConversation': operation(
@@ -7620,7 +7658,7 @@ const operations = {
 	),
 	'drafts.updateDraft': operation(
 		'Update draft',
-		'write',
+		'destructive',
 		z.strictObject({
 			id: z
 				.string()

@@ -33,6 +33,7 @@ export type KustomerPluginOptions = {
 	authType?: PickAuth<'api_key' | 'oauth_2'>;
 	key?: string;
 	organization?: string;
+	scopes?: string[];
 	webhookHooks?: KustomerPlugin<KustomerPluginOptions>['webhookHooks'];
 	hooks?: KustomerPlugin<KustomerPluginOptions>['hooks'];
 	errorHandlers?: CorsairErrorHandler;
@@ -83,7 +84,7 @@ export function kustomer<const T extends KustomerPluginOptions>(
 						'https://' + oauthOrganization + '.kustomerapp.com/oauth/authorize',
 					tokenUrl:
 						'https://' + oauthOrganization + '.api.kustomerapp.com/oauth/token',
-					scopes: [
+					scopes: options.scopes ?? [
 						'org.permission.customer',
 						'org.permission.conversation',
 						'org.permission.message',

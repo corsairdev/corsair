@@ -60,7 +60,13 @@ it.each(cases)('$id checks wire format, risk and output', async (test) => {
 		...(test.encoding === 'form'
 			? { 'Content-Type': 'application/x-www-form-urlencoded' }
 			: test.body && test.encoding !== 'multipart'
-				? { 'Content-Type': 'application/json' }
+				? {
+						'Content-Type':
+							test.id === 'conversations.updateConversationAttributes' &&
+							Array.isArray(test.body)
+								? 'application/json-patch+json'
+								: 'application/json',
+					}
 				: {}),
 	});
 	if (test.encoding === 'multipart') {
@@ -99,7 +105,7 @@ it('exercises the live smoke through storage', async () => {
 		.mockResolvedValueOnce(reply(cases[0]!.response, cases[0]));
 	await smoke(values);
 	expect(fetcher.mock.calls.at(-1)?.[0]).toBe(
-		'https://acme.api.kustomerapp.com' + cases[0]!.path,
+		'https://acme.api.kustomerapp.com/v1/customers?page=1&pageSize=1',
 	);
 });
 for (const storage of [true, false]) {
@@ -249,7 +255,15 @@ it('returns the signing token only on creation and never returns receiver header
 		.mockResolvedValueOnce(Response.json({ data: [hook, hook] }))
 		.mockResolvedValueOnce(Response.json({ data: hook }));
 	const hooks = api.outboundWebHooks;
-	await expect(hooks.createOutboundWebhook({})).resolves.toEqual({
+	await expect(
+		hooks.createOutboundWebhook({
+			body: {
+				name: 'Conversation Sync',
+				url: 'https://example.org/hooks',
+				events: ['kustomer.conversation.create'],
+			},
+		}),
+	).resolves.toEqual({
 		data: { id, attributes: { enabled: true, token: 'signing-token' } },
 	});
 	await expect(hooks.getOutboundWebhook({ id })).resolves.toEqual({
@@ -258,7 +272,31 @@ it('returns the signing token only on creation and never returns receiver header
 	await expect(hooks.listOutboundWebhooks({})).resolves.toEqual({
 		data: [safe, safe],
 	});
-	await expect(hooks.updateOutboundWebhook({ id })).resolves.toEqual({
+	await expect(
+		hooks.updateOutboundWebhook({ id, body: { enabled: true } }),
+	).resolves.toEqual({
 		data: safe,
 	});
+});
+
+it('passes requested roles to OAuth', () => {
+	expect(
+		kustomer({
+			authType: 'oauth_2',
+			organization: 'acme',
+			scopes: ['org.permission.team.read'],
+		}).oauthConfig?.scopes,
+	).toEqual(['org.permission.team.read']);
+});
+it('rejects redirect requests before dispatch', async () => {
+	const wire = jest.spyOn(globalThis, 'fetch');
+	for (const c of cases.filter(
+		(c) =>
+			c.id === 'commentsAttachments.getCommentAttachment' ||
+			c.id === 'media.getMediaByID',
+	))
+		await expect(
+			invoke({ ...c, args: { ...c.args, query: { redirect: true } } }),
+		).rejects.toThrow();
+	expect(wire).not.toHaveBeenCalled();
 });
