@@ -1365,6 +1365,7 @@ export const BaseProviders = [
 	'templatefox',
 	'tempo',
 	'terraform',
+	'testrail',
 	'thanksio',
 	'tavily',
 	'taxjar',
@@ -2920,6 +2921,7 @@ export const ProviderDisplayNames = {
 	templatefox: 'TemplateFox',
 	tempo: 'Tempo Timesheets',
 	terraform: 'HCP Terraform',
+	testrail: 'TestRail',
 	thanksio: 'Thanks.io',
 	tavily: 'Tavily',
 	taxjar: 'TaxJar',
@@ -4482,6 +4484,7 @@ export type AllProviders =
 	| 'templatefox'
 	| 'tempo'
 	| 'terraform'
+	| 'testrail'
 	| 'thanksio'
 	| 'tavily'
 	| 'taxjar'
