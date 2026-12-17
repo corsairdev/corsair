@@ -94,7 +94,7 @@ pnpm add @corsair-dev/marketo
 | `customObjects.syncCustomObjectType` | `marketo.api.customObjects.syncCustomObjectType` | `write` | Sync Custom Object Type |
 | `customObjects.updateCustomObjectTypeField` | `marketo.api.customObjects.updateCustomObjectTypeField` | `write` | Update Custom Object Type Field |
 | `emails.addEmailModule` | `marketo.api.emails.addEmailModule` | `write` | Add Email Module |
-| `emails.approveEmailDraft` | `marketo.api.emails.approveEmailDraft` | `write` | Approve Email Draft |
+| `emails.approveEmailDraft` | `marketo.api.emails.approveEmailDraft` | `destructive` | Approve Email Draft |
 | `emails.cloneEmail` | `marketo.api.emails.cloneEmail` | `write` | Clone Email |
 | `emails.createEmail` | `marketo.api.emails.createEmail` | `write` | Create Email |
 | `emails.deleteEmail` | `marketo.api.emails.deleteEmail` | `destructive` | Delete Email |
@@ -112,7 +112,7 @@ pnpm add @corsair-dev/marketo
 | `emails.rearrangeEmailModules` | `marketo.api.emails.rearrangeEmailModules` | `write` | Rearrange Email Modules |
 | `emails.renameEmailModule` | `marketo.api.emails.renameEmailModule` | `write` | Rename Email Module |
 | `emails.sendSampleEmail` | `marketo.api.emails.sendSampleEmail` | `destructive` | Send Sample Email |
-| `emails.unapproveEmail` | `marketo.api.emails.unapproveEmail` | `write` | Unapprove Email |
+| `emails.unapproveEmail` | `marketo.api.emails.unapproveEmail` | `destructive` | Unapprove Email |
 | `emails.updateEmailContent` | `marketo.api.emails.updateEmailContent` | `write` | Update Email Content |
 | `emails.updateEmailContentSection` | `marketo.api.emails.updateEmailContentSection` | `write` | Update Email Content Section |
 | `emails.updateEmailDynamicContentSection` | `marketo.api.emails.updateEmailDynamicContentSection` | `write` | Update Email Dynamic Content Section |
@@ -130,7 +130,7 @@ pnpm add @corsair-dev/marketo
 | `emailsNew.listEmails` | `marketo.api.emailsNew.listEmails` | `read` | List Emails |
 | `emailsNew.updateEmail` | `marketo.api.emailsNew.updateEmail` | `write` | Update Email |
 | `emailsNew.updateEmailStatus` | `marketo.api.emailsNew.updateEmailStatus` | `destructive` | Update Email Status |
-| `emailTemplates.approveEmailTemplateDraft` | `marketo.api.emailTemplates.approveEmailTemplateDraft` | `write` | Approve Email Template Draft |
+| `emailTemplates.approveEmailTemplateDraft` | `marketo.api.emailTemplates.approveEmailTemplateDraft` | `destructive` | Approve Email Template Draft |
 | `emailTemplates.cloneEmailTemplate` | `marketo.api.emailTemplates.cloneEmailTemplate` | `write` | Clone Email Template |
 | `emailTemplates.createEmailTemplate` | `marketo.api.emailTemplates.createEmailTemplate` | `write` | Create Email Template |
 | `emailTemplates.deleteEmailTemplate` | `marketo.api.emailTemplates.deleteEmailTemplate` | `destructive` | Delete Email Template |
@@ -140,7 +140,7 @@ pnpm add @corsair-dev/marketo
 | `emailTemplates.getEmailTemplateContentById` | `marketo.api.emailTemplates.getEmailTemplateContentById` | `read` | Get Email Template Content by Id |
 | `emailTemplates.getEmailTemplates` | `marketo.api.emailTemplates.getEmailTemplates` | `read` | Get Email Templates |
 | `emailTemplates.getEmailTemplateUsedBy` | `marketo.api.emailTemplates.getEmailTemplateUsedBy` | `read` | Get Email Template Used By |
-| `emailTemplates.unapproveEmailTemplateDraft` | `marketo.api.emailTemplates.unapproveEmailTemplateDraft` | `write` | Unapprove Email Template Draft |
+| `emailTemplates.unapproveEmailTemplateDraft` | `marketo.api.emailTemplates.unapproveEmailTemplateDraft` | `destructive` | Unapprove Email Template Draft |
 | `emailTemplates.updateEmailTemplateContent` | `marketo.api.emailTemplates.updateEmailTemplateContent` | `write` | Update Email Template Content |
 | `emailTemplates.updateEmailTemplateMetadata` | `marketo.api.emailTemplates.updateEmailTemplateMetadata` | `write` | Update Email Template Metadata |
 | `emailTemplatesNew.bulkDeleteEmailTemplates` | `marketo.api.emailTemplatesNew.bulkDeleteEmailTemplates` | `destructive` | Bulk Delete Email Templates |
@@ -177,7 +177,7 @@ pnpm add @corsair-dev/marketo
 | `formFields.getFieldsForForm` | `marketo.api.formFields.getFieldsForForm` | `read` | Get Fields for Form |
 | `formFields.updateFieldPositions` | `marketo.api.formFields.updateFieldPositions` | `write` | Update Field Positions |
 | `formFields.updateFormField` | `marketo.api.formFields.updateFormField` | `write` | Update Form Field |
-| `forms.approveFormDraft` | `marketo.api.forms.approveFormDraft` | `write` | Approve Form Draft |
+| `forms.approveFormDraft` | `marketo.api.forms.approveFormDraft` | `destructive` | Approve Form Draft |
 | `forms.cloneForm` | `marketo.api.forms.cloneForm` | `write` | Clone Form |
 | `forms.createForm` | `marketo.api.forms.createForm` | `write` | Create Form |
 | `forms.deleteForm` | `marketo.api.forms.deleteForm` | `destructive` | Delete Form |
@@ -213,7 +213,7 @@ pnpm add @corsair-dev/marketo
 | `landingPageRedirectRules.getLandingPageRedirectRuleById` | `marketo.api.landingPageRedirectRules.getLandingPageRedirectRuleById` | `read` | Get Landing Page Redirect Rule by Id |
 | `landingPageRedirectRules.getLandingPageRedirectRules` | `marketo.api.landingPageRedirectRules.getLandingPageRedirectRules` | `read` | Get Landing Page Redirect Rules |
 | `landingPageRedirectRules.updateLandingPageRedirectRule` | `marketo.api.landingPageRedirectRules.updateLandingPageRedirectRule` | `write` | Update Landing Page Redirect Rule |
-| `landingPages.approveLandingPageDraft` | `marketo.api.landingPages.approveLandingPageDraft` | `write` | Approve Landing Page Draft |
+| `landingPages.approveLandingPageDraft` | `marketo.api.landingPages.approveLandingPageDraft` | `destructive` | Approve Landing Page Draft |
 | `landingPages.cloneLandingPage` | `marketo.api.landingPages.cloneLandingPage` | `write` | Clone Landing Page |
 | `landingPages.createLandingPage` | `marketo.api.landingPages.createLandingPage` | `write` | Create Landing Page |
 | `landingPages.deleteLandingPage` | `marketo.api.landingPages.deleteLandingPage` | `destructive` | Delete Landing Page |
@@ -223,10 +223,10 @@ pnpm add @corsair-dev/marketo
 | `landingPages.getLandingPageFullContent` | `marketo.api.landingPages.getLandingPageFullContent` | `read` | Get Landing Page Full Content |
 | `landingPages.getLandingPages` | `marketo.api.landingPages.getLandingPages` | `read` | Get Landing Pages |
 | `landingPages.getLandingPageVariables` | `marketo.api.landingPages.getLandingPageVariables` | `read` | Get Landing Page Variables |
-| `landingPages.unapproveLandingPage` | `marketo.api.landingPages.unapproveLandingPage` | `write` | Unapprove Landing Page |
+| `landingPages.unapproveLandingPage` | `marketo.api.landingPages.unapproveLandingPage` | `destructive` | Unapprove Landing Page |
 | `landingPages.updateLandingPageMetadata` | `marketo.api.landingPages.updateLandingPageMetadata` | `write` | Update Landing Page Metadata |
 | `landingPages.updateLandingPageVariable` | `marketo.api.landingPages.updateLandingPageVariable` | `write` | Update Landing Page Variable |
-| `landingPageTemplates.approveLandingPageTemplateDraft` | `marketo.api.landingPageTemplates.approveLandingPageTemplateDraft` | `write` | Approve Landing Page Template Draft |
+| `landingPageTemplates.approveLandingPageTemplateDraft` | `marketo.api.landingPageTemplates.approveLandingPageTemplateDraft` | `destructive` | Approve Landing Page Template Draft |
 | `landingPageTemplates.cloneLandingPageTemplate` | `marketo.api.landingPageTemplates.cloneLandingPageTemplate` | `write` | Clone Landing Page Template |
 | `landingPageTemplates.createLandingPageTemplate` | `marketo.api.landingPageTemplates.createLandingPageTemplate` | `write` | Create Landing Page Template |
 | `landingPageTemplates.deleteLandingPageTemplate` | `marketo.api.landingPageTemplates.deleteLandingPageTemplate` | `destructive` | Delete Landing Page Template |
@@ -235,11 +235,11 @@ pnpm add @corsair-dev/marketo
 | `landingPageTemplates.getLandingPageTemplateByName` | `marketo.api.landingPageTemplates.getLandingPageTemplateByName` | `read` | Get Landing Page Template by Name |
 | `landingPageTemplates.getLandingPageTemplateContent` | `marketo.api.landingPageTemplates.getLandingPageTemplateContent` | `read` | Get Landing Page Template Content |
 | `landingPageTemplates.getLandingPageTemplates` | `marketo.api.landingPageTemplates.getLandingPageTemplates` | `read` | Get Landing Page Templates |
-| `landingPageTemplates.unapproveLandingPageTemplate` | `marketo.api.landingPageTemplates.unapproveLandingPageTemplate` | `write` | Unapprove Landing Page Template |
+| `landingPageTemplates.unapproveLandingPageTemplate` | `marketo.api.landingPageTemplates.unapproveLandingPageTemplate` | `destructive` | Unapprove Landing Page Template |
 | `landingPageTemplates.updateLandingPageTemplateContent` | `marketo.api.landingPageTemplates.updateLandingPageTemplateContent` | `write` | Update Landing Page Template Content |
 | `landingPageTemplates.updateLandingPageTemplateMetadata` | `marketo.api.landingPageTemplates.updateLandingPageTemplateMetadata` | `write` | Update Landing Page Template Metadata |
 | `leads.associateLead` | `marketo.api.leads.associateLead` | `destructive` | Associate Lead |
-| `leads.changeLeadProgramStatus` | `marketo.api.leads.changeLeadProgramStatus` | `write` | Change Lead Program Status |
+| `leads.changeLeadProgramStatus` | `marketo.api.leads.changeLeadProgramStatus` | `destructive` | Change Lead Program Status |
 | `leads.createLeadFields` | `marketo.api.leads.createLeadFields` | `write` | Create Lead Fields |
 | `leads.deleteLeads` | `marketo.api.leads.deleteLeads` | `destructive` | Delete Leads |
 | `leads.describeLead` | `marketo.api.leads.describeLead` | `read` | Describe Lead |
@@ -344,7 +344,7 @@ pnpm add @corsair-dev/marketo
 | `smartLists.reorderRules` | `marketo.api.smartLists.reorderRules` | `write` | Reorder Rules |
 | `smartLists.updateFilterLogic` | `marketo.api.smartLists.updateFilterLogic` | `write` | Update Filter Logic |
 | `smartLists.updateRule` | `marketo.api.smartLists.updateRule` | `write` | Update Rule |
-| `snippets.approveSnippetDraft` | `marketo.api.snippets.approveSnippetDraft` | `write` | Approve Snippet Draft |
+| `snippets.approveSnippetDraft` | `marketo.api.snippets.approveSnippetDraft` | `destructive` | Approve Snippet Draft |
 | `snippets.cloneSnippet` | `marketo.api.snippets.cloneSnippet` | `write` | Clone Snippet |
 | `snippets.createSnippet` | `marketo.api.snippets.createSnippet` | `write` | Create Snippet |
 | `snippets.deleteSnippet` | `marketo.api.snippets.deleteSnippet` | `destructive` | Delete Snippet |
@@ -353,11 +353,11 @@ pnpm add @corsair-dev/marketo
 | `snippets.getSnippetById` | `marketo.api.snippets.getSnippetById` | `read` | Get Snippet by Id |
 | `snippets.getSnippetContent` | `marketo.api.snippets.getSnippetContent` | `read` | Get Snippet Content |
 | `snippets.getSnippets` | `marketo.api.snippets.getSnippets` | `read` | Get Snippets |
-| `snippets.unapproveSnippet` | `marketo.api.snippets.unapproveSnippet` | `write` | Unapprove Snippet |
+| `snippets.unapproveSnippet` | `marketo.api.snippets.unapproveSnippet` | `destructive` | Unapprove Snippet |
 | `snippets.updateSnippetContent` | `marketo.api.snippets.updateSnippetContent` | `write` | Update Snippet Content |
 | `snippets.updateSnippetDynamicContent` | `marketo.api.snippets.updateSnippetDynamicContent` | `write` | Update Snippet Dynamic Content |
 | `snippets.updateSnippetMetadata` | `marketo.api.snippets.updateSnippetMetadata` | `write` | Update Snippet Metadata |
-| `staticLists.addToList` | `marketo.api.staticLists.addToList` | `write` | Add to List |
+| `staticLists.addToList` | `marketo.api.staticLists.addToList` | `destructive` | Add to List |
 | `staticLists.createStaticList` | `marketo.api.staticLists.createStaticList` | `write` | Create Static List |
 | `staticLists.deleteStaticList` | `marketo.api.staticLists.deleteStaticList` | `destructive` | Delete Static List |
 | `staticLists.getLeadsByListId` | `marketo.api.staticLists.getLeadsByListId` | `read` | Get Leads By List Id |

@@ -4288,7 +4288,7 @@ export const operations = {
 	),
 	'leads.changeLeadProgramStatus': operation(
 		'Change Lead Program Status',
-		'write',
+		'destructive',
 		z.strictObject({
 			programId: z.int(),
 			body: z.looseObject({
@@ -4738,7 +4738,7 @@ export const operations = {
 	),
 	'staticLists.addToList': operation(
 		'Add to List',
-		'write',
+		'destructive',
 		z.strictObject({
 			listId: z.int(),
 			query: z
@@ -6427,7 +6427,7 @@ export const operations = {
 	),
 	'emails.approveEmailDraft': operation(
 		'Approve Email Draft',
-		'write',
+		'destructive',
 		z.strictObject({ id: z.int() }),
 		z.looseObject({
 			success: z.literal(true),
@@ -6889,7 +6889,7 @@ export const operations = {
 	),
 	'emails.unapproveEmail': operation(
 		'Unapprove Email',
-		'write',
+		'destructive',
 		z.strictObject({ id: z.int() }),
 		z.looseObject({
 			success: z.literal(true),
@@ -7096,7 +7096,7 @@ export const operations = {
 	),
 	'emailTemplates.approveEmailTemplateDraft': operation(
 		'Approve Email Template Draft',
-		'write',
+		'destructive',
 		z.strictObject({ id: z.int() }),
 		z.looseObject({
 			success: z.literal(true),
@@ -7251,7 +7251,7 @@ export const operations = {
 	),
 	'emailTemplates.unapproveEmailTemplateDraft': operation(
 		'Unapprove Email Template Draft',
-		'write',
+		'destructive',
 		z.strictObject({ id: z.int() }),
 		z.looseObject({
 			success: z.literal(true),
@@ -8608,7 +8608,7 @@ export const operations = {
 	),
 	'forms.approveFormDraft': operation(
 		'Approve Form Draft',
-		'write',
+		'destructive',
 		z.strictObject({ id: z.int() }),
 		z.looseObject({
 			success: z.literal(true),
@@ -9693,7 +9693,7 @@ export const operations = {
 	),
 	'landingPages.approveLandingPageDraft': operation(
 		'Approve Landing Page Draft',
-		'write',
+		'destructive',
 		z.strictObject({ id: z.int() }),
 		z.looseObject({
 			success: z.literal(true),
@@ -10053,7 +10053,7 @@ export const operations = {
 	),
 	'landingPages.unapproveLandingPage': operation(
 		'Unapprove Landing Page',
-		'write',
+		'destructive',
 		z.strictObject({ id: z.int() }),
 		z.looseObject({
 			success: z.literal(true),
@@ -10263,7 +10263,7 @@ export const operations = {
 	),
 	'landingPageTemplates.approveLandingPageTemplateDraft': operation(
 		'Approve Landing Page Template Draft',
-		'write',
+		'destructive',
 		z.strictObject({ id: z.int() }),
 		z.looseObject({
 			success: z.literal(true),
@@ -10422,7 +10422,7 @@ export const operations = {
 	),
 	'landingPageTemplates.unapproveLandingPageTemplate': operation(
 		'Unapprove Landing Page Template',
-		'write',
+		'destructive',
 		z.strictObject({ id: z.int() }),
 		z.looseObject({
 			success: z.literal(true),
@@ -12863,7 +12863,7 @@ export const operations = {
 	),
 	'snippets.approveSnippetDraft': operation(
 		'Approve Snippet Draft',
-		'write',
+		'destructive',
 		z.strictObject({ id: z.int() }),
 		z.looseObject({
 			success: z.literal(true),
@@ -13072,7 +13072,7 @@ export const operations = {
 	),
 	'snippets.unapproveSnippet': operation(
 		'Unapprove Snippet',
-		'write',
+		'destructive',
 		z.strictObject({ id: z.int() }),
 		z.looseObject({
 			success: z.literal(true),
