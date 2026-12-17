@@ -122,11 +122,12 @@ export async function sendContent<T>(
 	const session = new URL(location);
 	if (session.origin !== UPLOAD_SESSION_ORIGIN)
 		throw new Error('Drive returned an upload session on an unexpected host.');
+	// The type rides on the Blob, not as mediaType: the shared serializer JSON-encodes any body whose mediaType
+	// says json, which turned a JSON file into "{}". A Blob with no mediaType goes out as its own bytes.
 	return makeAuthenticatedGoogleDriveRequest<T>(session.pathname, ctx, {
 		method: 'PUT',
 		base: session.origin,
-		body: new Blob([media.bytes.slice()]),
-		mediaType: media.contentType,
+		body: new Blob([media.bytes.slice()], { type: media.contentType }),
 		query: Object.fromEntries(session.searchParams),
 	});
 }

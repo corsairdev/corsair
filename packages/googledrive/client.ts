@@ -25,7 +25,7 @@ type GoogleDriveRequestOptions = {
 	/** Return the body as bytes (`BinaryResponse`) instead of decoding it as text. */
 	responseType?: 'binary';
 	base?: string;
-	/** The body's Content-Type. Defaults to application/json. */
+	/** The body's Content-Type. Defaults to application/json, or to a Blob body's own type. */
 	mediaType?: string;
 	/** Headers this call adds, such as a resumable upload's size and type. */
 	headers?: Record<string, string>;
@@ -44,10 +44,14 @@ export async function makeGoogleDriveRequest<T>(
 		query,
 		responseType,
 		base,
-		mediaType = 'application/json',
+		mediaType: givenMediaType,
 		headers,
 		responseHeader,
 	} = options;
+	// A Blob carries its own type and goes out as its bytes. Defaulting it to application/json would make the
+	// shared serializer JSON-encode it, which sent a JSON file as "{}".
+	const mediaType =
+		givenMediaType ?? (body instanceof Blob ? undefined : 'application/json');
 
 	const config: OpenAPIConfig = {
 		BASE: base ?? GOOGLE_DRIVE_API_BASE,

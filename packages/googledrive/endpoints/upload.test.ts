@@ -296,11 +296,59 @@ describe('large files', () => {
 			method: 'PUT',
 			url: '/upload/drive/v3/files',
 			query: { uploadType: 'resumable', upload_id: 'abc123' },
-			mediaType: 'application/octet-stream',
 		});
+		expect((put!.body as Blob).type).toBe('application/octet-stream');
 		const sent = new Uint8Array(await (put!.body as Blob).arrayBuffer());
 		expect(sent.byteLength).toBe(bytes.byteLength);
 		expect(sent[sent.byteLength - 1]).toBe(7);
+	});
+
+	it('puts a large JSON file through the real serializer as its own bytes, not "{}"', async () => {
+		const actual = jest.requireActual('corsair/http') as {
+			request: typeof request;
+		};
+		const json = new TextEncoder().encode(
+			JSON.stringify({ rows: 'x'.repeat(MULTIPART_MAX_BYTES + 100) }),
+		);
+		const sent: { body: unknown; type: string | null }[] = [];
+		const realFetch = globalThis.fetch;
+		globalThis.fetch = (async (_url: unknown, init: RequestInit) => {
+			sent.push({
+				body: init.body,
+				type: new Headers(init.headers).get('content-type'),
+			});
+			return new Response(JSON.stringify({ id: 'json-1' }), {
+				status: 200,
+				headers: { 'content-type': 'application/json' },
+			});
+		}) as typeof fetch;
+		try {
+			mockRequest
+				.mockResolvedValueOnce(
+					'https://www.googleapis.com/upload/drive/v3/files?uploadType=resumable&upload_id=j1',
+				)
+				.mockImplementationOnce((config, options) =>
+					actual.request(config, options),
+				);
+			const result = await sendContent<{ id: string }>(
+				{ key: 'test-token' },
+				{
+					method: 'POST',
+					path: '/files',
+					metadata: { name: 'big.json' },
+					media: { bytes: json, contentType: 'application/json' },
+				},
+			);
+			expect(result.id).toBe('json-1');
+			expect(sent).toHaveLength(1);
+			expect(sent[0]!.type).toBe('application/json');
+			const body = new Uint8Array(
+				await new Response(sent[0]!.body as Blob).arrayBuffer(),
+			);
+			expect(body.byteLength).toBe(json.byteLength);
+		} finally {
+			globalThis.fetch = realFetch;
+		}
 	});
 
 	it('never sends the bytes to a session on another host', async () => {
