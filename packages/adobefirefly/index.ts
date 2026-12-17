@@ -38,9 +38,12 @@ export type AdobeFireflyPluginOptions = {
 	permissions?: PluginPermissionsConfig<typeof adobefireflyEndpointsNested>;
 };
 
-/** Store the Firefly project credentials together in one encrypted account key. */
+/**
+ * An OAuth Server-to-Server project: the client secret is the account's API key and the client id is its own
+ * field, so the connect form asks for both. A key saved as one JSON object ({ clientId, clientSecret }) still works.
+ */
 export const adobefireflyAuthConfig = {
-	api_key: {},
+	api_key: { account: ['client_id'] },
 } as const satisfies PluginAuthConfig;
 
 export type AdobeFireflyContext = CorsairPluginContext<
