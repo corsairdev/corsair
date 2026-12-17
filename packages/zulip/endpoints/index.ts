@@ -55,231 +55,194 @@ const outputTopicsPolicy = z.enum([
 ]);
 const outputChannelCanAddSubscribersGroup = z.union([
 	z.number().refine(Number.isInteger),
-	z
-		.object({
-			direct_members: z.array(z.number().refine(Number.isInteger)).optional(),
-			direct_subgroups: z.array(z.number().refine(Number.isInteger)).optional(),
-		})
-		.refine((value) => Object.keys(value).length > 0, 'Missing result fields'),
+	z.looseObject({
+		direct_members: z.array(z.number().refine(Number.isInteger)).optional(),
+		direct_subgroups: z.array(z.number().refine(Number.isInteger)).optional(),
+	}),
 ]);
 const outputCanRemoveSubscribersGroup = z.union([
 	z.number().refine(Number.isInteger),
-	z
-		.object({
-			direct_members: z.array(z.number().refine(Number.isInteger)).optional(),
-			direct_subgroups: z.array(z.number().refine(Number.isInteger)).optional(),
-		})
-		.refine((value) => Object.keys(value).length > 0, 'Missing result fields'),
+	z.looseObject({
+		direct_members: z.array(z.number().refine(Number.isInteger)).optional(),
+		direct_subgroups: z.array(z.number().refine(Number.isInteger)).optional(),
+	}),
 ]);
 const outputCanAdministerChannelGroup = z.union([
 	z.number().refine(Number.isInteger),
-	z
-		.object({
-			direct_members: z.array(z.number().refine(Number.isInteger)).optional(),
-			direct_subgroups: z.array(z.number().refine(Number.isInteger)).optional(),
-		})
-		.refine((value) => Object.keys(value).length > 0, 'Missing result fields'),
+	z.looseObject({
+		direct_members: z.array(z.number().refine(Number.isInteger)).optional(),
+		direct_subgroups: z.array(z.number().refine(Number.isInteger)).optional(),
+	}),
 ]);
 const outputCanDeleteAnyMessageGroup = z.union([
 	z.number().refine(Number.isInteger),
-	z
-		.object({
-			direct_members: z.array(z.number().refine(Number.isInteger)).optional(),
-			direct_subgroups: z.array(z.number().refine(Number.isInteger)).optional(),
-		})
-		.refine((value) => Object.keys(value).length > 0, 'Missing result fields'),
+	z.looseObject({
+		direct_members: z.array(z.number().refine(Number.isInteger)).optional(),
+		direct_subgroups: z.array(z.number().refine(Number.isInteger)).optional(),
+	}),
 ]);
 const outputCanDeleteOwnMessageGroup = z.union([
 	z.number().refine(Number.isInteger),
-	z
-		.object({
-			direct_members: z.array(z.number().refine(Number.isInteger)).optional(),
-			direct_subgroups: z.array(z.number().refine(Number.isInteger)).optional(),
-		})
-		.refine((value) => Object.keys(value).length > 0, 'Missing result fields'),
+	z.looseObject({
+		direct_members: z.array(z.number().refine(Number.isInteger)).optional(),
+		direct_subgroups: z.array(z.number().refine(Number.isInteger)).optional(),
+	}),
 ]);
 const outputCanMoveMessagesOutOfChannelGroup = z.union([
 	z.number().refine(Number.isInteger),
-	z
-		.object({
-			direct_members: z.array(z.number().refine(Number.isInteger)).optional(),
-			direct_subgroups: z.array(z.number().refine(Number.isInteger)).optional(),
-		})
-		.refine((value) => Object.keys(value).length > 0, 'Missing result fields'),
+	z.looseObject({
+		direct_members: z.array(z.number().refine(Number.isInteger)).optional(),
+		direct_subgroups: z.array(z.number().refine(Number.isInteger)).optional(),
+	}),
 ]);
 const outputCanMoveMessagesWithinChannelGroup = z.union([
 	z.number().refine(Number.isInteger),
-	z
-		.object({
-			direct_members: z.array(z.number().refine(Number.isInteger)).optional(),
-			direct_subgroups: z.array(z.number().refine(Number.isInteger)).optional(),
-		})
-		.refine((value) => Object.keys(value).length > 0, 'Missing result fields'),
+	z.looseObject({
+		direct_members: z.array(z.number().refine(Number.isInteger)).optional(),
+		direct_subgroups: z.array(z.number().refine(Number.isInteger)).optional(),
+	}),
 ]);
 const outputCanSendMessageGroup = z.union([
 	z.number().refine(Number.isInteger),
-	z
-		.object({
-			direct_members: z.array(z.number().refine(Number.isInteger)).optional(),
-			direct_subgroups: z.array(z.number().refine(Number.isInteger)).optional(),
-		})
-		.refine((value) => Object.keys(value).length > 0, 'Missing result fields'),
+	z.looseObject({
+		direct_members: z.array(z.number().refine(Number.isInteger)).optional(),
+		direct_subgroups: z.array(z.number().refine(Number.isInteger)).optional(),
+	}),
 ]);
 const outputCanSubscribeGroup = z.union([
 	z.number().refine(Number.isInteger),
-	z
-		.object({
-			direct_members: z.array(z.number().refine(Number.isInteger)).optional(),
-			direct_subgroups: z.array(z.number().refine(Number.isInteger)).optional(),
-		})
-		.refine((value) => Object.keys(value).length > 0, 'Missing result fields'),
+	z.looseObject({
+		direct_members: z.array(z.number().refine(Number.isInteger)).optional(),
+		direct_subgroups: z.array(z.number().refine(Number.isInteger)).optional(),
+	}),
 ]);
 const outputCanResolveTopicsGroup = z.union([
 	z.number().refine(Number.isInteger),
-	z
-		.object({
-			direct_members: z.array(z.number().refine(Number.isInteger)).optional(),
-			direct_subgroups: z.array(z.number().refine(Number.isInteger)).optional(),
-		})
-		.refine((value) => Object.keys(value).length > 0, 'Missing result fields'),
+	z.looseObject({
+		direct_members: z.array(z.number().refine(Number.isInteger)).optional(),
+		direct_subgroups: z.array(z.number().refine(Number.isInteger)).optional(),
+	}),
 ]);
 const outputCanCreateTopicGroup = z.union([
 	z.number().refine(Number.isInteger),
-	z
-		.object({
-			direct_members: z.array(z.number().refine(Number.isInteger)).optional(),
-			direct_subgroups: z.array(z.number().refine(Number.isInteger)).optional(),
-		})
-		.refine((value) => Object.keys(value).length > 0, 'Missing result fields'),
+	z.looseObject({
+		direct_members: z.array(z.number().refine(Number.isInteger)).optional(),
+		direct_subgroups: z.array(z.number().refine(Number.isInteger)).optional(),
+	}),
 ]);
-const outputSubscription = z
-	.object({
-		stream_id: z.number().refine(Number.isInteger).optional(),
-		name: z.string().optional(),
-		description: z.string().optional(),
-		rendered_description: z.string().optional(),
-		date_created: z.number().refine(Number.isInteger).optional(),
-		creator_id: z.number().refine(Number.isInteger).nullable().optional(),
-		invite_only: z.boolean().optional(),
-		subscribers: z.array(z.number().refine(Number.isInteger)).optional(),
-		partial_subscribers: z
-			.array(z.number().refine(Number.isInteger))
-			.optional(),
-		desktop_notifications: z.boolean().nullable().optional(),
-		email_notifications: z.boolean().nullable().optional(),
-		wildcard_mentions_notify: z.boolean().nullable().optional(),
-		push_notifications: z.boolean().nullable().optional(),
-		audible_notifications: z.boolean().nullable().optional(),
-		pin_to_top: z.boolean().optional(),
-		is_muted: z.boolean().optional(),
-		web_left_sidebar_topics_order: z
-			.number()
-			.refine(Number.isInteger)
-			.optional(),
-		in_home_view: z.boolean().optional(),
-		is_announcement_only: z.boolean().optional(),
-		is_web_public: z.boolean().optional(),
-		color: z.string().optional(),
-		stream_post_policy: z.number().refine(Number.isInteger).optional(),
-		message_retention_days: z
-			.number()
-			.refine(Number.isInteger)
-			.nullable()
-			.optional(),
-		default_push_notifications: outputDefaultPushNotifications.optional(),
-		history_public_to_subscribers: z.boolean().optional(),
-		first_message_id: z.number().refine(Number.isInteger).nullable().optional(),
-		folder_id: outputFolderId.optional(),
-		default_code_block_language: outputDefaultCodeBlockLanguage.optional(),
-		topics_policy: outputTopicsPolicy.optional(),
-		is_recently_active: z.boolean().optional(),
-		stream_weekly_traffic: z
-			.number()
-			.refine(Number.isInteger)
-			.nullable()
-			.optional(),
-		can_add_subscribers_group: outputChannelCanAddSubscribersGroup.optional(),
-		can_remove_subscribers_group: outputCanRemoveSubscribersGroup.optional(),
-		can_administer_channel_group: outputCanAdministerChannelGroup.optional(),
-		can_delete_any_message_group: outputCanDeleteAnyMessageGroup.optional(),
-		can_delete_own_message_group: outputCanDeleteOwnMessageGroup.optional(),
-		can_move_messages_out_of_channel_group:
-			outputCanMoveMessagesOutOfChannelGroup.optional(),
-		can_move_messages_within_channel_group:
-			outputCanMoveMessagesWithinChannelGroup.optional(),
-		can_send_message_group: outputCanSendMessageGroup.optional(),
-		can_subscribe_group: outputCanSubscribeGroup.optional(),
-		can_resolve_topics_group: outputCanResolveTopicsGroup.optional(),
-		can_create_topic_group: outputCanCreateTopicGroup.optional(),
-		is_archived: z.boolean().optional(),
-		subscriber_count: z.number().optional(),
-	})
-	.refine((value) => Object.keys(value).length > 0, 'Missing result fields');
-const outputMessagesEvent = z
-	.object({
-		avatar_url: z.json().nullable().optional(),
-		client: z.json().optional(),
-		content: z.json().optional(),
-		content_type: z.json().optional(),
-		display_recipient: z.json().optional(),
-		edit_history: z.json().optional(),
-		id: z.json().optional(),
-		is_me_message: z.json().optional(),
-		last_edit_timestamp: z.json().optional(),
-		last_moved_timestamp: z.json().optional(),
-		reactions: z.json().optional(),
-		recipient_id: z.json().optional(),
-		sender_email: z.json().optional(),
-		sender_full_name: z.json().optional(),
-		sender_id: z.json().optional(),
-		sender_realm_str: z.json().optional(),
-		stream_id: z.json().optional(),
-		subject: z.json().optional(),
-		submessages: z.json().optional(),
-		timestamp: z.json().optional(),
-		topic_links: z.json().optional(),
-		type: z.json().optional(),
-	})
-	.refine((value) => Object.keys(value).length > 0, 'Missing result fields');
+const outputSubscription = z.looseObject({
+	stream_id: z.number().refine(Number.isInteger).optional(),
+	name: z.string().optional(),
+	description: z.string().optional(),
+	rendered_description: z.string().optional(),
+	date_created: z.number().refine(Number.isInteger).optional(),
+	creator_id: z.number().refine(Number.isInteger).nullable().optional(),
+	invite_only: z.boolean().optional(),
+	subscribers: z.array(z.number().refine(Number.isInteger)).optional(),
+	partial_subscribers: z.array(z.number().refine(Number.isInteger)).optional(),
+	desktop_notifications: z.boolean().nullable().optional(),
+	email_notifications: z.boolean().nullable().optional(),
+	wildcard_mentions_notify: z.boolean().nullable().optional(),
+	push_notifications: z.boolean().nullable().optional(),
+	audible_notifications: z.boolean().nullable().optional(),
+	pin_to_top: z.boolean().optional(),
+	is_muted: z.boolean().optional(),
+	web_left_sidebar_topics_order: z.number().refine(Number.isInteger).optional(),
+	in_home_view: z.boolean().optional(),
+	is_announcement_only: z.boolean().optional(),
+	is_web_public: z.boolean().optional(),
+	color: z.string().optional(),
+	stream_post_policy: z.number().refine(Number.isInteger).optional(),
+	message_retention_days: z
+		.number()
+		.refine(Number.isInteger)
+		.nullable()
+		.optional(),
+	default_push_notifications: outputDefaultPushNotifications.optional(),
+	history_public_to_subscribers: z.boolean().optional(),
+	first_message_id: z.number().refine(Number.isInteger).nullable().optional(),
+	folder_id: outputFolderId.optional(),
+	default_code_block_language: outputDefaultCodeBlockLanguage.optional(),
+	topics_policy: outputTopicsPolicy.optional(),
+	is_recently_active: z.boolean().optional(),
+	stream_weekly_traffic: z
+		.number()
+		.refine(Number.isInteger)
+		.nullable()
+		.optional(),
+	can_add_subscribers_group: outputChannelCanAddSubscribersGroup.optional(),
+	can_remove_subscribers_group: outputCanRemoveSubscribersGroup.optional(),
+	can_administer_channel_group: outputCanAdministerChannelGroup.optional(),
+	can_delete_any_message_group: outputCanDeleteAnyMessageGroup.optional(),
+	can_delete_own_message_group: outputCanDeleteOwnMessageGroup.optional(),
+	can_move_messages_out_of_channel_group:
+		outputCanMoveMessagesOutOfChannelGroup.optional(),
+	can_move_messages_within_channel_group:
+		outputCanMoveMessagesWithinChannelGroup.optional(),
+	can_send_message_group: outputCanSendMessageGroup.optional(),
+	can_subscribe_group: outputCanSubscribeGroup.optional(),
+	can_resolve_topics_group: outputCanResolveTopicsGroup.optional(),
+	can_create_topic_group: outputCanCreateTopicGroup.optional(),
+	is_archived: z.boolean().optional(),
+	subscriber_count: z.number().optional(),
+});
+const outputMessagesEvent = z.looseObject({
+	avatar_url: z.json().nullable().optional(),
+	client: z.json().optional(),
+	content: z.json().optional(),
+	content_type: z.json().optional(),
+	display_recipient: z.json().optional(),
+	edit_history: z.json().optional(),
+	id: z.json().optional(),
+	is_me_message: z.json().optional(),
+	last_edit_timestamp: z.json().optional(),
+	last_moved_timestamp: z.json().optional(),
+	reactions: z.json().optional(),
+	recipient_id: z.json().optional(),
+	sender_email: z.json().optional(),
+	sender_full_name: z.json().optional(),
+	sender_id: z.json().optional(),
+	sender_realm_str: z.json().optional(),
+	stream_id: z.json().optional(),
+	subject: z.json().optional(),
+	submessages: z.json().optional(),
+	timestamp: z.json().optional(),
+	topic_links: z.json().optional(),
+	type: z.json().optional(),
+});
 const outputProfileData = z.record(
 	z.string(),
-	z
-		.object({
-			value: z.string().optional(),
-			rendered_value: z.string().optional(),
-		})
-		.refine((value) => Object.keys(value).length > 0, 'Missing result fields'),
+	z.looseObject({
+		value: z.string().optional(),
+		rendered_value: z.string().optional(),
+	}),
 );
-const outputUser = z
-	.object({
-		user_id: z.json().optional(),
-		delivery_email: z.json().nullable().optional(),
-		email: z.json().optional(),
-		full_name: z.json().optional(),
-		date_joined: z.json().optional(),
-		is_active: z.json().optional(),
-		is_owner: z.json().optional(),
-		is_admin: z.json().optional(),
-		is_guest: z.json().optional(),
-		is_bot: z.json().optional(),
-		bot_type: z.json().nullable().optional(),
-		bot_owner_id: z.json().nullable().optional(),
-		role: z.json().optional(),
-		timezone: z.json().optional(),
-		avatar_url: z.json().nullable().optional(),
-		avatar_version: z.json().optional(),
-		is_imported_stub: z.json().optional(),
-		is_deleted: z.json().optional(),
-		profile_data: outputProfileData.optional(),
-	})
-	.refine((value) => Object.keys(value).length > 0, 'Missing result fields');
-const outputModernPresenceFormat = z
-	.object({
-		active_timestamp: z.number().refine(Number.isInteger).optional(),
-		idle_timestamp: z.number().refine(Number.isInteger).optional(),
-	})
-	.refine((value) => Object.keys(value).length > 0, 'Missing result fields');
-const outputBasicChannel = z.object({
+const outputUser = z.looseObject({
+	user_id: z.json().optional(),
+	delivery_email: z.json().nullable().optional(),
+	email: z.json().optional(),
+	full_name: z.json().optional(),
+	date_joined: z.json().optional(),
+	is_active: z.json().optional(),
+	is_owner: z.json().optional(),
+	is_admin: z.json().optional(),
+	is_guest: z.json().optional(),
+	is_bot: z.json().optional(),
+	bot_type: z.json().nullable().optional(),
+	bot_owner_id: z.json().nullable().optional(),
+	role: z.json().optional(),
+	timezone: z.json().optional(),
+	avatar_url: z.json().nullable().optional(),
+	avatar_version: z.json().optional(),
+	is_imported_stub: z.json().optional(),
+	is_deleted: z.json().optional(),
+	profile_data: outputProfileData.optional(),
+});
+const outputModernPresenceFormat = z.looseObject({
+	active_timestamp: z.number().refine(Number.isInteger).optional(),
+	idle_timestamp: z.number().refine(Number.isInteger).optional(),
+});
+const outputBasicChannel = z.looseObject({
 	stream_id: z.json(),
 	name: z.json(),
 	is_archived: z.json(),
@@ -313,17 +276,15 @@ const outputBasicChannel = z.object({
 	subscriber_count: z.json(),
 	stream_weekly_traffic: z.number().refine(Number.isInteger).nullable(),
 });
-const outputAttachment = z
-	.object({
-		id: z.number().refine(Number.isInteger).optional(),
-		name: z.string().optional(),
-		path_id: z.string().optional(),
-		size: z.number().refine(Number.isInteger).optional(),
-		create_time: z.number().refine(Number.isInteger).optional(),
-		message_ids: z.array(z.number().refine(Number.isInteger)).optional(),
-	})
-	.refine((value) => Object.keys(value).length > 0, 'Missing result fields');
-const outputCustomProfileField = z.object({
+const outputAttachment = z.looseObject({
+	id: z.number().refine(Number.isInteger).optional(),
+	name: z.string().optional(),
+	path_id: z.string().optional(),
+	size: z.number().refine(Number.isInteger).optional(),
+	create_time: z.number().refine(Number.isInteger).optional(),
+	message_ids: z.array(z.number().refine(Number.isInteger)).optional(),
+});
+const outputCustomProfileField = z.looseObject({
 	id: z.number().refine(Number.isInteger),
 	type: z.number().refine(Number.isInteger),
 	order: z.number().refine(Number.isInteger),
@@ -335,199 +296,142 @@ const outputCustomProfileField = z.object({
 	editable_by_user: z.boolean(),
 	use_for_user_matching: z.boolean().optional(),
 });
-const outputDefaultChannelGroup = z
-	.object({
-		name: z.string().optional(),
-		description: z.string().optional(),
-		id: z.number().refine(Number.isInteger).optional(),
-		streams: z.array(z.number().refine(Number.isInteger)).optional(),
-	})
-	.refine((value) => Object.keys(value).length > 0, 'Missing result fields');
-const outputOnboardingStep = z
-	.object({ type: z.string().optional(), name: z.string().optional() })
-	.refine((value) => Object.keys(value).length > 0, 'Missing result fields');
-const outputUserGroup = z
-	.object({
-		name: z.string().optional(),
-		date_created: z.number().refine(Number.isInteger).nullable().optional(),
-		creator_id: z.number().refine(Number.isInteger).nullable().optional(),
-		description: z.string().optional(),
-		members: z.array(z.number().refine(Number.isInteger)).optional(),
-		direct_subgroup_ids: z
-			.array(z.number().refine(Number.isInteger))
-			.optional(),
-		id: z.number().refine(Number.isInteger).optional(),
-		is_system_group: z.boolean().optional(),
-		can_add_members_group: z
-			.union([
-				z.number().refine(Number.isInteger),
-				z
-					.object({
-						direct_members: z
-							.array(z.number().refine(Number.isInteger))
-							.optional(),
-						direct_subgroups: z
-							.array(z.number().refine(Number.isInteger))
-							.optional(),
-					})
-					.refine(
-						(value) => Object.keys(value).length > 0,
-						'Missing result fields',
-					),
-			])
-			.optional(),
-		can_join_group: z
-			.union([
-				z.number().refine(Number.isInteger),
-				z
-					.object({
-						direct_members: z
-							.array(z.number().refine(Number.isInteger))
-							.optional(),
-						direct_subgroups: z
-							.array(z.number().refine(Number.isInteger))
-							.optional(),
-					})
-					.refine(
-						(value) => Object.keys(value).length > 0,
-						'Missing result fields',
-					),
-			])
-			.optional(),
-		can_leave_group: z
-			.union([
-				z.number().refine(Number.isInteger),
-				z
-					.object({
-						direct_members: z
-							.array(z.number().refine(Number.isInteger))
-							.optional(),
-						direct_subgroups: z
-							.array(z.number().refine(Number.isInteger))
-							.optional(),
-					})
-					.refine(
-						(value) => Object.keys(value).length > 0,
-						'Missing result fields',
-					),
-			])
-			.optional(),
-		can_manage_group: z
-			.union([
-				z.number().refine(Number.isInteger),
-				z
-					.object({
-						direct_members: z
-							.array(z.number().refine(Number.isInteger))
-							.optional(),
-						direct_subgroups: z
-							.array(z.number().refine(Number.isInteger))
-							.optional(),
-					})
-					.refine(
-						(value) => Object.keys(value).length > 0,
-						'Missing result fields',
-					),
-			])
-			.optional(),
-		can_mention_group: z
-			.union([
-				z.number().refine(Number.isInteger),
-				z
-					.object({
-						direct_members: z
-							.array(z.number().refine(Number.isInteger))
-							.optional(),
-						direct_subgroups: z
-							.array(z.number().refine(Number.isInteger))
-							.optional(),
-					})
-					.refine(
-						(value) => Object.keys(value).length > 0,
-						'Missing result fields',
-					),
-			])
-			.optional(),
-		can_remove_members_group: z
-			.union([
-				z.number().refine(Number.isInteger),
-				z
-					.object({
-						direct_members: z
-							.array(z.number().refine(Number.isInteger))
-							.optional(),
-						direct_subgroups: z
-							.array(z.number().refine(Number.isInteger))
-							.optional(),
-					})
-					.refine(
-						(value) => Object.keys(value).length > 0,
-						'Missing result fields',
-					),
-			])
-			.optional(),
-		deactivated: z.boolean().optional(),
-	})
-	.refine((value) => Object.keys(value).length > 0, 'Missing result fields');
-const outputRealmPlayground = z
-	.object({
-		id: z.number().refine(Number.isInteger).optional(),
-		name: z.string().optional(),
-		pygments_language: z.string().optional(),
-		url_template: z.string().optional(),
-	})
-	.refine((value) => Object.keys(value).length > 0, 'Missing result fields');
-const outputRealmEmoji = z
-	.object({
-		id: z.string().optional(),
-		name: z.string().optional(),
-		source_url: z.string().optional(),
-		still_url: z.string().nullable().optional(),
-		deactivated: z.boolean().optional(),
-		author_id: z.number().refine(Number.isInteger).nullable().optional(),
-	})
-	.refine((value) => Object.keys(value).length > 0, 'Missing result fields');
-const outputRealmExport = z
-	.object({
-		id: z.number().refine(Number.isInteger).optional(),
-		acting_user_id: z.number().refine(Number.isInteger).optional(),
-		export_time: z.number().optional(),
-		deleted_timestamp: z.number().nullable().optional(),
-		failed_timestamp: z.number().nullable().optional(),
-		export_url: z.string().nullable().optional(),
-		pending: z.boolean().optional(),
-		export_from_prior_server: z.boolean().optional(),
-		export_type: z
-			.enum(['public', 'full_with_consent', 'full_without_consent'])
-			.optional(),
-	})
-	.refine((value) => Object.keys(value).length > 0, 'Missing result fields');
-const outputBot = z
-	.object({
-		user_id: z.json().optional(),
-		default_sending_stream: z.json().nullable().optional(),
-		default_events_register_stream: z.json().nullable().optional(),
-		default_all_public_streams: z.json().optional(),
-		// Exclude outgoing webhook tokens and embedded bot configuration.
-		services: z
-			.array(
-				z.object({
-					base_url: z.string().optional(),
-					interface: z.number().optional(),
-					service_name: z.string().optional(),
-				}),
-			)
-			.optional(),
-	})
-	.refine((value) => Object.keys(value).length > 0, 'Missing result fields');
-const outputRealmAuthenticationMethod = z
-	.object({
-		enabled: z.boolean().optional(),
-		available: z.boolean().optional(),
-		unavailable_reason: z.string().optional(),
-	})
-	.refine((value) => Object.keys(value).length > 0, 'Missing result fields');
-const outputDraft = z.object({
+const outputDefaultChannelGroup = z.looseObject({
+	name: z.string().optional(),
+	description: z.string().optional(),
+	id: z.number().refine(Number.isInteger).optional(),
+	streams: z.array(z.number().refine(Number.isInteger)).optional(),
+});
+const outputOnboardingStep = z.looseObject({
+	type: z.string().optional(),
+	name: z.string().optional(),
+});
+const outputUserGroup = z.looseObject({
+	name: z.string().optional(),
+	date_created: z.number().refine(Number.isInteger).nullable().optional(),
+	creator_id: z.number().refine(Number.isInteger).nullable().optional(),
+	description: z.string().optional(),
+	members: z.array(z.number().refine(Number.isInteger)).optional(),
+	direct_subgroup_ids: z.array(z.number().refine(Number.isInteger)).optional(),
+	id: z.number().refine(Number.isInteger).optional(),
+	is_system_group: z.boolean().optional(),
+	can_add_members_group: z
+		.union([
+			z.number().refine(Number.isInteger),
+			z.looseObject({
+				direct_members: z.array(z.number().refine(Number.isInteger)).optional(),
+				direct_subgroups: z
+					.array(z.number().refine(Number.isInteger))
+					.optional(),
+			}),
+		])
+		.optional(),
+	can_join_group: z
+		.union([
+			z.number().refine(Number.isInteger),
+			z.looseObject({
+				direct_members: z.array(z.number().refine(Number.isInteger)).optional(),
+				direct_subgroups: z
+					.array(z.number().refine(Number.isInteger))
+					.optional(),
+			}),
+		])
+		.optional(),
+	can_leave_group: z
+		.union([
+			z.number().refine(Number.isInteger),
+			z.looseObject({
+				direct_members: z.array(z.number().refine(Number.isInteger)).optional(),
+				direct_subgroups: z
+					.array(z.number().refine(Number.isInteger))
+					.optional(),
+			}),
+		])
+		.optional(),
+	can_manage_group: z
+		.union([
+			z.number().refine(Number.isInteger),
+			z.looseObject({
+				direct_members: z.array(z.number().refine(Number.isInteger)).optional(),
+				direct_subgroups: z
+					.array(z.number().refine(Number.isInteger))
+					.optional(),
+			}),
+		])
+		.optional(),
+	can_mention_group: z
+		.union([
+			z.number().refine(Number.isInteger),
+			z.looseObject({
+				direct_members: z.array(z.number().refine(Number.isInteger)).optional(),
+				direct_subgroups: z
+					.array(z.number().refine(Number.isInteger))
+					.optional(),
+			}),
+		])
+		.optional(),
+	can_remove_members_group: z
+		.union([
+			z.number().refine(Number.isInteger),
+			z.looseObject({
+				direct_members: z.array(z.number().refine(Number.isInteger)).optional(),
+				direct_subgroups: z
+					.array(z.number().refine(Number.isInteger))
+					.optional(),
+			}),
+		])
+		.optional(),
+	deactivated: z.boolean().optional(),
+});
+const outputRealmPlayground = z.looseObject({
+	id: z.number().refine(Number.isInteger).optional(),
+	name: z.string().optional(),
+	pygments_language: z.string().optional(),
+	url_template: z.string().optional(),
+});
+const outputRealmEmoji = z.looseObject({
+	id: z.string().optional(),
+	name: z.string().optional(),
+	source_url: z.string().optional(),
+	still_url: z.string().nullable().optional(),
+	deactivated: z.boolean().optional(),
+	author_id: z.number().refine(Number.isInteger).nullable().optional(),
+});
+const outputRealmExport = z.looseObject({
+	id: z.number().refine(Number.isInteger).optional(),
+	acting_user_id: z.number().refine(Number.isInteger).optional(),
+	export_time: z.number().optional(),
+	deleted_timestamp: z.number().nullable().optional(),
+	failed_timestamp: z.number().nullable().optional(),
+	export_url: z.string().nullable().optional(),
+	pending: z.boolean().optional(),
+	export_from_prior_server: z.boolean().optional(),
+	export_type: z
+		.enum(['public', 'full_with_consent', 'full_without_consent'])
+		.optional(),
+});
+const outputBot = z.object({
+	user_id: z.json().optional(),
+	default_sending_stream: z.json().nullable().optional(),
+	default_events_register_stream: z.json().nullable().optional(),
+	default_all_public_streams: z.json().optional(),
+	// Exclude outgoing webhook tokens and embedded bot configuration.
+	services: z
+		.array(
+			z.object({
+				base_url: z.string().optional(),
+				interface: z.number().optional(),
+				service_name: z.string().optional(),
+			}),
+		)
+		.optional(),
+});
+const outputRealmAuthenticationMethod = z.looseObject({
+	enabled: z.boolean().optional(),
+	available: z.boolean().optional(),
+	unavailable_reason: z.string().optional(),
+});
+const outputDraft = z.looseObject({
 	id: z.number().refine(Number.isInteger).optional(),
 	type: z.enum(['', 'stream', 'private']),
 	to: z.array(z.number().refine(Number.isInteger)),
@@ -535,20 +439,18 @@ const outputDraft = z.object({
 	content: z.string(),
 	timestamp: z.number().refine(Number.isInteger).optional(),
 });
-const outputNavigationView = z.object({
+const outputNavigationView = z.looseObject({
 	fragment: z.string(),
 	is_pinned: z.boolean(),
 	name: z.string().nullable().optional(),
 });
-const outputSavedSnippet = z
-	.object({
-		id: z.number().refine(Number.isInteger).optional(),
-		title: z.string().optional(),
-		content: z.string().optional(),
-		date_created: z.number().refine(Number.isInteger).optional(),
-	})
-	.refine((value) => Object.keys(value).length > 0, 'Missing result fields');
-const outputReminder = z.object({
+const outputSavedSnippet = z.looseObject({
+	id: z.number().refine(Number.isInteger).optional(),
+	title: z.string().optional(),
+	content: z.string().optional(),
+	date_created: z.number().refine(Number.isInteger).optional(),
+});
+const outputReminder = z.looseObject({
 	reminder_id: z.number().refine(Number.isInteger),
 	type: z.enum(['private']),
 	to: z.array(z.number().refine(Number.isInteger)),
@@ -558,7 +460,7 @@ const outputReminder = z.object({
 	failed: z.boolean(),
 	reminder_target_message_id: z.number().refine(Number.isInteger),
 });
-const outputScheduledMessage = z.object({
+const outputScheduledMessage = z.looseObject({
 	scheduled_message_id: z.json(),
 	type: z.json(),
 	to: z.json(),
@@ -568,19 +470,17 @@ const outputScheduledMessage = z.object({
 	scheduled_delivery_timestamp: z.json(),
 	failed: z.json(),
 });
-const outputChannelFolder = z
-	.object({
-		id: z.number().refine(Number.isInteger).optional(),
-		name: z.string().optional(),
-		order: z.number().refine(Number.isInteger).optional(),
-		date_created: z.number().refine(Number.isInteger).nullable().optional(),
-		creator_id: z.number().refine(Number.isInteger).nullable().optional(),
-		description: z.string().optional(),
-		rendered_description: z.string().optional(),
-		is_archived: z.boolean().optional(),
-	})
-	.refine((value) => Object.keys(value).length > 0, 'Missing result fields');
-const outputJsonSuccess = z.object({
+const outputChannelFolder = z.looseObject({
+	id: z.number().refine(Number.isInteger).optional(),
+	name: z.string().optional(),
+	order: z.number().refine(Number.isInteger).optional(),
+	date_created: z.number().refine(Number.isInteger).nullable().optional(),
+	creator_id: z.number().refine(Number.isInteger).nullable().optional(),
+	description: z.string().optional(),
+	rendered_description: z.string().optional(),
+	is_archived: z.boolean().optional(),
+});
+const outputJsonSuccess = z.looseObject({
 	result: z.json(),
 	msg: z.json(),
 	ignored_parameters_unsupported: z.json().optional(),
@@ -603,14 +503,12 @@ const inputAnchor = z.string();
 const inputEmojiCode = z.string();
 const inputReactionType = z.string();
 const inputOptionalContent = z.string();
-const outputLegacyPresenceFormat = z
-	.object({
-		client: z.string().optional(),
-		status: z.enum(['idle', 'active']).optional(),
-		timestamp: z.number().refine(Number.isInteger).optional(),
-		pushable: z.boolean().optional(),
-	})
-	.refine((value) => Object.keys(value).length > 0, 'Missing result fields');
+const outputLegacyPresenceFormat = z.looseObject({
+	client: z.string().optional(),
+	status: z.enum(['idle', 'active']).optional(),
+	timestamp: z.number().refine(Number.isInteger).optional(),
+	pushable: z.boolean().optional(),
+});
 const inputProfileDataUpdate = z.strictObject({
 	id: z.int(),
 	value: z.union([z.string().nullable(), z.array(z.int())]),
@@ -704,7 +602,7 @@ const inputCanCreateTopicGroup = z.union([
 ]);
 const inputSendNewSubscriptionMessages = z.boolean();
 const inputDefaultCodeBlockLanguage = z.string();
-const outputRealmDomain = z.object({
+const outputRealmDomain = z.looseObject({
 	domain: z.string(),
 	allow_subdomains: z.boolean(),
 });
@@ -734,19 +632,17 @@ const inputSubscriptionPropertyValue = z.union([
 const inputLinkifierPattern = z.string();
 const inputLinkifierURLTemplate = z.string();
 const outputEmailAddressVisibility = z.number().refine(Number.isInteger);
-const outputInvite = z
-	.object({
-		id: z.number().refine(Number.isInteger).optional(),
-		invited_by_user_id: z.number().refine(Number.isInteger).optional(),
-		invited: z.number().refine(Number.isInteger).optional(),
-		expiry_date: z.number().refine(Number.isInteger).nullable().optional(),
-		invited_as: z.number().refine(Number.isInteger).optional(),
-		email: z.string().optional(),
-		notify_referrer_on_join: z.boolean().optional(),
-		link_url: z.string().optional(),
-		is_multiuse: z.boolean().optional(),
-	})
-	.refine((value) => Object.keys(value).length > 0, 'Missing result fields');
+const outputInvite = z.looseObject({
+	id: z.number().refine(Number.isInteger).optional(),
+	invited_by_user_id: z.number().refine(Number.isInteger).optional(),
+	invited: z.number().refine(Number.isInteger).optional(),
+	expiry_date: z.number().refine(Number.isInteger).nullable().optional(),
+	invited_as: z.number().refine(Number.isInteger).optional(),
+	email: z.string().optional(),
+	notify_referrer_on_join: z.boolean().optional(),
+	link_url: z.string().optional(),
+	is_multiuse: z.boolean().optional(),
+});
 const inputInviteExpirationParameter = z.int().nullable();
 const inputInviteRoleParameter = z.int();
 const inputEventtypes = z.array(z.string());
@@ -754,41 +650,35 @@ const inputAllPublicChannels = z.boolean();
 const inputNarrow = z.array(z.array(z.string()));
 const outputBotConfiguration = z.record(z.string(), z.string());
 const outputWebhookConfigOption = z.array(
-	z
-		.object({
-			key: z.string().optional(),
-			label: z.string().optional(),
-			validator: z.string().optional(),
-		})
-		.refine((value) => Object.keys(value).length > 0, 'Missing result fields'),
+	z.looseObject({
+		key: z.string().optional(),
+		label: z.string().optional(),
+		validator: z.string().optional(),
+	}),
 );
 const outputWebhookUrlOption = z.array(
-	z
-		.object({
-			key: z.string().optional(),
-			label: z.string().optional(),
-			input_type: z.string().optional(),
-		})
-		.refine((value) => Object.keys(value).length > 0, 'Missing result fields'),
+	z.looseObject({
+		key: z.string().optional(),
+		label: z.string().optional(),
+		input_type: z.string().optional(),
+	}),
 );
-const outputGroupPermissionSetting = z
-	.object({
-		require_system_group: z.boolean().optional(),
-		allow_internet_group: z.boolean().optional(),
-		allow_nobody_group: z.boolean().optional(),
-		allow_everyone_group: z.boolean().optional(),
-		default_group_name: z.string().optional(),
-		default_for_system_groups: z.string().nullable().optional(),
-		allowed_system_groups: z.array(z.string()).optional(),
-	})
-	.refine((value) => Object.keys(value).length > 0, 'Missing result fields');
+const outputGroupPermissionSetting = z.looseObject({
+	require_system_group: z.boolean().optional(),
+	allow_internet_group: z.boolean().optional(),
+	allow_nobody_group: z.boolean().optional(),
+	allow_everyone_group: z.boolean().optional(),
+	default_group_name: z.string().optional(),
+	default_for_system_groups: z.string().nullable().optional(),
+	allowed_system_groups: z.array(z.string()).optional(),
+});
 const operations = {
 	'bots.getBotStorage': operation(
 		'bots.getBotStorage',
 		'GET',
 		'/api/v1/bot_storage',
 		z.strictObject({ keys: z.json().optional() }),
-		z.object({
+		z.looseObject({
 			result: z.json(),
 			msg: z.json(),
 			ignored_parameters_unsupported: z.json().optional(),
@@ -854,7 +744,7 @@ const operations = {
 			meeting_name: z.string(),
 			voice_only: z.boolean().optional(),
 		}),
-		z.object({
+		z.looseObject({
 			result: z.json(),
 			msg: z.json(),
 			ignored_parameters_unsupported: z.json().optional(),
@@ -899,7 +789,7 @@ const operations = {
 				default_code_block_language: inputDefaultCodeBlockLanguage.optional(),
 			}),
 		}),
-		z.object({
+		z.looseObject({
 			result: z.json(),
 			msg: z.json(),
 			ignored_parameters_unsupported: z.json().optional(),
@@ -918,7 +808,7 @@ const operations = {
 				description: z.string().optional(),
 			}),
 		}),
-		z.object({
+		z.looseObject({
 			result: z.json(),
 			msg: z.json(),
 			ignored_parameters_unsupported: z.json().optional(),
@@ -932,7 +822,7 @@ const operations = {
 		'POST',
 		'/api/v1/calls/constructorgroups/create',
 		z.strictObject({}),
-		z.object({
+		z.looseObject({
 			result: z.json(),
 			msg: z.json(),
 			ignored_parameters_unsupported: z.json().optional(),
@@ -946,7 +836,7 @@ const operations = {
 		'POST',
 		'/api/v1/calls/google_meet/create',
 		z.strictObject({}),
-		z.object({
+		z.looseObject({
 			result: z.json(),
 			msg: z.json(),
 			ignored_parameters_unsupported: z.json().optional(),
@@ -960,7 +850,7 @@ const operations = {
 		'POST',
 		'/api/v1/calls/nextcloud_talk/create',
 		z.strictObject({ body: z.strictObject({ room_name: z.string() }) }),
-		z.object({
+		z.looseObject({
 			result: z.json(),
 			msg: z.json(),
 			ignored_parameters_unsupported: z.json().optional(),
@@ -974,7 +864,7 @@ const operations = {
 		'POST',
 		'/api/v1/calls/webex/create',
 		z.strictObject({}),
-		z.object({
+		z.looseObject({
 			result: z.json(),
 			msg: z.json(),
 			ignored_parameters_unsupported: z.json().optional(),
@@ -998,7 +888,7 @@ const operations = {
 				),
 			body: z.strictObject({ topic_name: z.string() }),
 		}),
-		z.object({
+		z.looseObject({
 			result: z.json(),
 			msg: z.json(),
 			ignored_parameters_unsupported: z.json().optional(),
@@ -1014,7 +904,7 @@ const operations = {
 		z.strictObject({
 			body: z.strictObject({ include_archived: z.boolean().optional() }),
 		}),
-		z.object({
+		z.looseObject({
 			result: z.json(),
 			msg: z.json(),
 			ignored_parameters_unsupported: z.json().optional(),
@@ -1037,7 +927,7 @@ const operations = {
 					'Use a resource ID',
 				),
 		}),
-		z.object({
+		z.looseObject({
 			result: z.json(),
 			msg: z.json(),
 			ignored_parameters_unsupported: z.json().optional(),
@@ -1051,7 +941,7 @@ const operations = {
 		'GET',
 		'/api/v1/get_stream_id',
 		z.strictObject({ stream: z.string() }),
-		z.object({
+		z.looseObject({
 			result: z.json(),
 			msg: z.json(),
 			ignored_parameters_unsupported: z.json().optional(),
@@ -1075,21 +965,16 @@ const operations = {
 				),
 			allow_empty_topic_name: z.boolean().optional(),
 		}),
-		z.object({
+		z.looseObject({
 			result: z.json(),
 			msg: z.json(),
 			ignored_parameters_unsupported: z.json().optional(),
 			topics: z
 				.array(
-					z
-						.object({
-							max_id: z.number().refine(Number.isInteger).optional(),
-							name: z.string().optional(),
-						})
-						.refine(
-							(value) => Object.keys(value).length > 0,
-							'Missing result fields',
-						),
+					z.looseObject({
+						max_id: z.number().refine(Number.isInteger).optional(),
+						name: z.string().optional(),
+					}),
 				)
 				.optional(),
 		}),
@@ -1111,13 +996,13 @@ const operations = {
 			include_owner_subscribed: z.boolean().optional(),
 			include_can_access_content: z.boolean().optional(),
 		}),
-		z.object({
+		z.looseObject({
 			result: z.json(),
 			msg: z.json(),
 			ignored_parameters_unsupported: z.json().optional(),
 			streams: z
 				.array(
-					z.object({
+					z.looseObject({
 						stream_id: z.json(),
 						name: z.json(),
 						is_archived: z.json(),
@@ -1175,7 +1060,7 @@ const operations = {
 					'Use a resource ID',
 				),
 		}),
-		z.object({
+		z.looseObject({
 			result: z.json(),
 			msg: z.json(),
 			ignored_parameters_unsupported: z.json().optional(),
@@ -1206,7 +1091,7 @@ const operations = {
 					'Use a resource ID',
 				),
 		}),
-		z.object({
+		z.looseObject({
 			result: z.json(),
 			msg: z.json(),
 			ignored_parameters_unsupported: z.json().optional(),
@@ -1222,7 +1107,7 @@ const operations = {
 		z.strictObject({
 			include_subscribers: z.enum(['true', 'false', 'partial']).optional(),
 		}),
-		z.object({
+		z.looseObject({
 			result: z.json(),
 			msg: z.json(),
 			ignored_parameters_unsupported: z.json().optional(),
@@ -1245,7 +1130,7 @@ const operations = {
 					'Use a resource ID',
 				),
 		}),
-		z.object({
+		z.looseObject({
 			result: z.json(),
 			msg: z.json(),
 			ignored_parameters_unsupported: z.json().optional(),
@@ -1334,7 +1219,7 @@ const operations = {
 				default_code_block_language: inputDefaultCodeBlockLanguage.optional(),
 			}),
 		}),
-		z.object({
+		z.looseObject({
 			result: z.json(),
 			msg: z.json(),
 			ignored_parameters_unsupported: z.json().optional(),
@@ -1357,7 +1242,7 @@ const operations = {
 				send_messages_to_removed_subscribers: z.boolean().optional(),
 			}),
 		}),
-		z.object({
+		z.looseObject({
 			result: z.json(),
 			msg: z.json(),
 			ignored_parameters_unsupported: z.json().optional(),
@@ -1680,7 +1565,7 @@ const operations = {
 				),
 			}),
 		}),
-		z.object({
+		z.looseObject({
 			result: z.json(),
 			msg: z.json(),
 			ignored_parameters_unsupported: z.json().optional(),
@@ -1710,7 +1595,7 @@ const operations = {
 		z.strictObject({
 			body: z.strictObject({ drafts: z.array(inputDraft).optional() }),
 		}),
-		z.object({
+		z.looseObject({
 			result: z.json(),
 			msg: z.json(),
 			ignored_parameters_unsupported: z.json().optional(),
@@ -1726,7 +1611,7 @@ const operations = {
 		z.strictObject({
 			body: z.strictObject({ title: z.string(), content: z.string() }),
 		}),
-		z.object({
+		z.looseObject({
 			result: z.json(),
 			msg: z.json(),
 			ignored_parameters_unsupported: z.json().optional(),
@@ -1825,7 +1710,7 @@ const operations = {
 		'GET',
 		'/api/v1/drafts',
 		z.strictObject({}),
-		z.object({
+		z.looseObject({
 			result: z.json(),
 			msg: z.json(),
 			ignored_parameters_unsupported: z.json().optional(),
@@ -1840,7 +1725,7 @@ const operations = {
 		'GET',
 		'/api/v1/saved_snippets',
 		z.strictObject({}),
-		z.object({
+		z.looseObject({
 			result: z.json(),
 			msg: z.json(),
 			ignored_parameters_unsupported: z.json().optional(),
@@ -1863,7 +1748,7 @@ const operations = {
 				welcome_message_custom_text: z.string().nullable().optional(),
 			}),
 		}),
-		z.object({
+		z.looseObject({
 			result: z.json(),
 			msg: z.json(),
 			ignored_parameters_unsupported: z.json().optional(),
@@ -1877,7 +1762,7 @@ const operations = {
 		'GET',
 		'/api/v1/invites',
 		z.strictObject({}),
-		z.object({
+		z.looseObject({
 			result: z.json(),
 			msg: z.json(),
 			ignored_parameters_unsupported: z.json().optional(),
@@ -1956,7 +1841,7 @@ const operations = {
 				welcome_message_custom_text: z.string().nullable().optional(),
 			}),
 		}),
-		z.object({
+		z.looseObject({
 			result: z.json(),
 			msg: z.json(),
 			ignored_parameters_unsupported: z.json().optional(),
@@ -1992,22 +1877,17 @@ const operations = {
 		'GET',
 		'/api/v1/messages/matches_narrow',
 		z.strictObject({ msg_ids: z.json(), narrow: z.json() }),
-		z.object({
+		z.looseObject({
 			result: z.json(),
 			msg: z.json(),
 			ignored_parameters_unsupported: z.json().optional(),
 			messages: z
 				.record(
 					z.string(),
-					z
-						.object({
-							match_content: z.string().optional(),
-							match_subject: z.string().optional(),
-						})
-						.refine(
-							(value) => Object.keys(value).length > 0,
-							'Missing result fields',
-						),
+					z.looseObject({
+						match_content: z.string().optional(),
+						match_subject: z.string().optional(),
+					}),
 				)
 				.optional(),
 		}),
@@ -2036,7 +1916,7 @@ const operations = {
 					'Use a resource ID',
 				),
 		}),
-		z.object({
+		z.looseObject({
 			result: z.json(),
 			msg: z.json(),
 			ignored_parameters_unsupported: z.json().optional(),
@@ -2079,13 +1959,13 @@ const operations = {
 			apply_markdown: z.boolean().optional(),
 			allow_empty_topic_name: z.boolean().optional(),
 		}),
-		z.object({
+		z.looseObject({
 			result: z.json(),
 			msg: z.json(),
 			ignored_parameters_unsupported: z.json().optional(),
 			raw_content: z.string().optional(),
 			message: z
-				.object({
+				.looseObject({
 					avatar_url: z.json().nullable().optional(),
 					client: z.json().optional(),
 					content: z.json().optional(),
@@ -2110,10 +1990,6 @@ const operations = {
 					type: z.json().optional(),
 					flags: z.array(z.string()).optional(),
 				})
-				.refine(
-					(value) => Object.keys(value).length > 0,
-					'Missing result fields',
-				)
 				.optional(),
 		}),
 		'Fetch a single message',
@@ -2134,34 +2010,25 @@ const operations = {
 				),
 			allow_empty_topic_name: z.boolean().optional(),
 		}),
-		z.object({
+		z.looseObject({
 			result: z.json(),
 			msg: z.json(),
 			ignored_parameters_unsupported: z.json().optional(),
 			message_history: z
 				.array(
-					z
-						.object({
-							topic: z.string().optional(),
-							prev_topic: z.string().optional(),
-							stream: z.number().refine(Number.isInteger).optional(),
-							prev_stream: z.number().refine(Number.isInteger).optional(),
-							content: z.string().optional(),
-							rendered_content: z.string().optional(),
-							prev_content: z.string().optional(),
-							prev_rendered_content: z.string().optional(),
-							user_id: z
-								.number()
-								.refine(Number.isInteger)
-								.nullable()
-								.optional(),
-							content_html_diff: z.string().optional(),
-							timestamp: z.number().refine(Number.isInteger).optional(),
-						})
-						.refine(
-							(value) => Object.keys(value).length > 0,
-							'Missing result fields',
-						),
+					z.looseObject({
+						topic: z.string().optional(),
+						prev_topic: z.string().optional(),
+						stream: z.number().refine(Number.isInteger).optional(),
+						prev_stream: z.number().refine(Number.isInteger).optional(),
+						content: z.string().optional(),
+						rendered_content: z.string().optional(),
+						prev_content: z.string().optional(),
+						prev_rendered_content: z.string().optional(),
+						user_id: z.number().refine(Number.isInteger).nullable().optional(),
+						content_html_diff: z.string().optional(),
+						timestamp: z.number().refine(Number.isInteger).optional(),
+					}),
 				)
 				.optional(),
 		}),
@@ -2185,7 +2052,7 @@ const operations = {
 			message_ids: z.json().optional(),
 			allow_empty_topic_name: z.boolean().optional(),
 		}),
-		z.object({
+		z.looseObject({
 			result: z.json(),
 			msg: z.json(),
 			ignored_parameters_unsupported: z.json().optional(),
@@ -2195,38 +2062,33 @@ const operations = {
 			found_anchor: z.boolean().optional(),
 			history_limited: z.boolean().optional(),
 			messages: z.array(
-				z
-					.object({
-						avatar_url: z.json().nullable().optional(),
-						client: z.json().optional(),
-						content: z.json().optional(),
-						content_type: z.json().optional(),
-						display_recipient: z.json().optional(),
-						edit_history: z.json().optional(),
-						id: z.json().optional(),
-						is_me_message: z.json().optional(),
-						last_edit_timestamp: z.json().optional(),
-						last_moved_timestamp: z.json().optional(),
-						reactions: z.json().optional(),
-						recipient_id: z.json().optional(),
-						sender_email: z.json().optional(),
-						sender_full_name: z.json().optional(),
-						sender_id: z.json().optional(),
-						sender_realm_str: z.json().optional(),
-						stream_id: z.json().optional(),
-						subject: z.json().optional(),
-						submessages: z.json().optional(),
-						timestamp: z.json().optional(),
-						topic_links: z.json().optional(),
-						type: z.json().optional(),
-						flags: z.array(z.string()).optional(),
-						match_content: z.string().optional(),
-						match_subject: z.string().optional(),
-					})
-					.refine(
-						(value) => Object.keys(value).length > 0,
-						'Missing result fields',
-					),
+				z.looseObject({
+					avatar_url: z.json().nullable().optional(),
+					client: z.json().optional(),
+					content: z.json().optional(),
+					content_type: z.json().optional(),
+					display_recipient: z.json().optional(),
+					edit_history: z.json().optional(),
+					id: z.json().optional(),
+					is_me_message: z.json().optional(),
+					last_edit_timestamp: z.json().optional(),
+					last_moved_timestamp: z.json().optional(),
+					reactions: z.json().optional(),
+					recipient_id: z.json().optional(),
+					sender_email: z.json().optional(),
+					sender_full_name: z.json().optional(),
+					sender_id: z.json().optional(),
+					sender_realm_str: z.json().optional(),
+					stream_id: z.json().optional(),
+					subject: z.json().optional(),
+					submessages: z.json().optional(),
+					timestamp: z.json().optional(),
+					topic_links: z.json().optional(),
+					type: z.json().optional(),
+					flags: z.array(z.string()).optional(),
+					match_content: z.string().optional(),
+					match_subject: z.string().optional(),
+				}),
 			),
 		}),
 		'Get messages',
@@ -2246,7 +2108,7 @@ const operations = {
 					'Use a resource ID',
 				),
 		}),
-		z.object({
+		z.looseObject({
 			result: z.json(),
 			msg: z.json(),
 			ignored_parameters_unsupported: z.json().optional(),
@@ -2260,7 +2122,7 @@ const operations = {
 		'POST',
 		'/api/v1/mark_all_as_read',
 		z.strictObject({}),
-		z.object({
+		z.looseObject({
 			result: z.json(),
 			msg: z.json(),
 			ignored_parameters_unsupported: z.json().optional(),
@@ -2323,7 +2185,7 @@ const operations = {
 				default_code_block_language: z.string().optional(),
 			}),
 		}),
-		z.object({
+		z.looseObject({
 			result: z.json(),
 			msg: z.json(),
 			ignored_parameters_unsupported: z.json().optional(),
@@ -2374,7 +2236,7 @@ const operations = {
 				read_by_sender: z.boolean().optional(),
 			}),
 		}),
-		z.object({
+		z.looseObject({
 			result: z.json(),
 			msg: z.json(),
 			ignored_parameters_unsupported: z.json().optional(),
@@ -2414,7 +2276,7 @@ const operations = {
 				stream_id: z.int().optional(),
 			}),
 		}),
-		z.object({
+		z.looseObject({
 			result: z.json(),
 			msg: z.json(),
 			ignored_parameters_unsupported: z.json().optional(),
@@ -2434,7 +2296,7 @@ const operations = {
 				flag: z.string(),
 			}),
 		}),
-		z.object({
+		z.looseObject({
 			result: z.json(),
 			msg: z.json(),
 			ignored_parameters_unsupported: z.json().optional(),
@@ -2470,7 +2332,7 @@ const operations = {
 				flag: z.string(),
 			}),
 		}),
-		z.object({
+		z.looseObject({
 			result: z.json(),
 			msg: z.json(),
 			ignored_parameters_unsupported:
@@ -2493,7 +2355,7 @@ const operations = {
 		'POST',
 		'/api/v1/navigation_views',
 		z.strictObject({ body: inputNavigationView }),
-		z.object({
+		z.looseObject({
 			result: z.json(),
 			msg: z.json(),
 			ignored_parameters_unsupported:
@@ -2520,7 +2382,7 @@ const operations = {
 				name: z.string().optional(),
 			}),
 		}),
-		z.object({
+		z.looseObject({
 			result: z.json(),
 			msg: z.json(),
 			ignored_parameters_unsupported:
@@ -2534,7 +2396,7 @@ const operations = {
 		'GET',
 		'/api/v1/navigation_views',
 		z.strictObject({}),
-		z.object({
+		z.looseObject({
 			result: z.json(),
 			msg: z.json(),
 			ignored_parameters_unsupported:
@@ -2580,739 +2442,426 @@ const operations = {
 			last_event_id: z.int().optional(),
 			dont_block: z.literal(true),
 		}),
-		z.object({
+		z.looseObject({
 			result: z.json(),
 			msg: z.json(),
 			ignored_parameters_unsupported: z.json().optional(),
 			events: z
 				.array(
 					z.union([
-						z
-							.object({
-								id: outputEventIdSchema.optional(),
-								type: z.enum(['alert_words']).optional(),
-								alert_words: z.array(z.string()).optional(),
-							})
-							.refine(
-								(value) => Object.keys(value).length > 0,
-								'Missing result fields',
-							),
-						z
-							.object({
-								id: outputEventIdSchema.optional(),
-								type: z.enum(['user_settings']).optional(),
-								op: z.enum(['update']).optional(),
-								property: z.string().optional(),
-								value: z
-									.union([
-										z.boolean(),
-										z.number().refine(Number.isInteger),
-										z.string(),
-									])
-									.optional(),
-								language_name: z.string().optional(),
-							})
-							.refine(
-								(value) => Object.keys(value).length > 0,
-								'Missing result fields',
-							),
-						z
-							.object({
-								id: outputEventIdSchema.optional(),
-								type: z.enum(['realm_user']).optional(),
-								op: z.enum(['update']).optional(),
-								person: z
-									.union([
-										z
-											.object({
-												user_id: z.number().refine(Number.isInteger).optional(),
-												full_name: z.string().optional(),
-											})
-											.refine(
-												(value) => Object.keys(value).length > 0,
-												'Missing result fields',
-											),
-										z
-											.object({
-												user_id: z.number().refine(Number.isInteger).optional(),
-												avatar_url: z.string().optional(),
-												avatar_source: z.string().optional(),
-												avatar_url_medium: z.string().optional(),
-												avatar_version: z
-													.number()
-													.refine(Number.isInteger)
-													.optional(),
-											})
-											.refine(
-												(value) => Object.keys(value).length > 0,
-												'Missing result fields',
-											),
-										z
-											.object({
-												user_id: z.number().refine(Number.isInteger).optional(),
-												email: z.string().optional(),
-												timezone: z.string().optional(),
-											})
-											.refine(
-												(value) => Object.keys(value).length > 0,
-												'Missing result fields',
-											),
-										z
-											.object({
-												user_id: z.number().refine(Number.isInteger).optional(),
-												bot_owner_id: z
-													.number()
-													.refine(Number.isInteger)
-													.optional(),
-											})
-											.refine(
-												(value) => Object.keys(value).length > 0,
-												'Missing result fields',
-											),
-										z
-											.object({
-												user_id: z.number().refine(Number.isInteger).optional(),
-												role: z.number().refine(Number.isInteger).optional(),
-											})
-											.refine(
-												(value) => Object.keys(value).length > 0,
-												'Missing result fields',
-											),
-										z
-											.object({
-												user_id: z.number().refine(Number.isInteger).optional(),
-												delivery_email: z.string().nullable().optional(),
-											})
-											.refine(
-												(value) => Object.keys(value).length > 0,
-												'Missing result fields',
-											),
-										z
-											.object({
-												user_id: z.number().refine(Number.isInteger).optional(),
-												custom_profile_field: z
-													.object({
-														id: z.number().refine(Number.isInteger).optional(),
-														value: z.string().nullable().optional(),
-														rendered_value: z.string().optional(),
-													})
-													.refine(
-														(value) => Object.keys(value).length > 0,
-														'Missing result fields',
-													)
-													.optional(),
-											})
-											.refine(
-												(value) => Object.keys(value).length > 0,
-												'Missing result fields',
-											),
-										z
-											.object({
-												user_id: z.number().refine(Number.isInteger).optional(),
-												new_email: z.string().optional(),
-											})
-											.refine(
-												(value) => Object.keys(value).length > 0,
-												'Missing result fields',
-											),
-										z
-											.object({
-												user_id: z.number().refine(Number.isInteger).optional(),
-												is_active: z.boolean().optional(),
-											})
-											.refine(
-												(value) => Object.keys(value).length > 0,
-												'Missing result fields',
-											),
-										z
-											.object({
-												user_id: z.number().refine(Number.isInteger).optional(),
-												is_imported_stub: z.boolean().optional(),
-											})
-											.refine(
-												(value) => Object.keys(value).length > 0,
-												'Missing result fields',
-											),
-										z
-											.object({
-												user_id: z.number().refine(Number.isInteger).optional(),
-												date_joined: z.string().optional(),
-											})
-											.refine(
-												(value) => Object.keys(value).length > 0,
-												'Missing result fields',
-											),
-									])
-									.optional(),
-							})
-							.refine(
-								(value) => Object.keys(value).length > 0,
-								'Missing result fields',
-							),
-						z
-							.object({
-								id: outputEventIdSchema.optional(),
-								type: z.enum(['subscription']).optional(),
-								op: z.enum(['add']).optional(),
-								subscriptions: z.array(outputSubscription).optional(),
-							})
-							.refine(
-								(value) => Object.keys(value).length > 0,
-								'Missing result fields',
-							),
-						z
-							.object({
-								id: outputEventIdSchema.optional(),
-								type: z.enum(['subscription']).optional(),
-								op: z.enum(['remove']).optional(),
-								subscriptions: z
-									.array(
-										z
-											.object({
-												stream_id: z
-													.number()
-													.refine(Number.isInteger)
-													.optional(),
-												name: z.string().optional(),
-											})
-											.refine(
-												(value) => Object.keys(value).length > 0,
-												'Missing result fields',
-											),
-									)
-									.optional(),
-							})
-							.refine(
-								(value) => Object.keys(value).length > 0,
-								'Missing result fields',
-							),
-						z
-							.object({
-								id: outputEventIdSchema.optional(),
-								type: z.enum(['subscription']).optional(),
-								op: z.enum(['update']).optional(),
-								stream_id: z.number().refine(Number.isInteger).optional(),
-								property: z.string().optional(),
-								value: z
-									.union([
-										z.number().refine(Number.isInteger),
-										z.boolean(),
-										z.string(),
-									])
-									.optional(),
-							})
-							.refine(
-								(value) => Object.keys(value).length > 0,
-								'Missing result fields',
-							),
-						z
-							.object({
-								id: outputEventIdSchema.optional(),
-								type: z.enum(['subscription']).optional(),
-								op: z.enum(['peer_add']).optional(),
-								stream_ids: z
-									.array(z.number().refine(Number.isInteger))
-									.optional(),
-								user_ids: z
-									.array(z.number().refine(Number.isInteger))
-									.optional(),
-							})
-							.refine(
-								(value) => Object.keys(value).length > 0,
-								'Missing result fields',
-							),
-						z
-							.object({
-								id: outputEventIdSchema.optional(),
-								type: z.enum(['subscription']).optional(),
-								op: z.enum(['peer_remove']).optional(),
-								stream_ids: z
-									.array(z.number().refine(Number.isInteger))
-									.optional(),
-								user_ids: z
-									.array(z.number().refine(Number.isInteger))
-									.optional(),
-							})
-							.refine(
-								(value) => Object.keys(value).length > 0,
-								'Missing result fields',
-							),
-						z
-							.object({
-								id: outputEventIdSchema.optional(),
-								type: z.enum(['message']).optional(),
-								message: outputMessagesEvent.optional(),
-								flags: z.array(z.string()).optional(),
-								local_message_id: z.string().optional(),
-							})
-							.refine(
-								(value) => Object.keys(value).length > 0,
-								'Missing result fields',
-							),
-						z
-							.object({
-								id: outputEventIdSchema.optional(),
-								type: z.enum(['has_zoom_token']).optional(),
-								value: z.boolean().optional(),
-							})
-							.refine(
-								(value) => Object.keys(value).length > 0,
-								'Missing result fields',
-							),
-						z
-							.object({
-								id: outputEventIdSchema.optional(),
-								type: z.enum(['has_webex_token']).optional(),
-								value: z.boolean().optional(),
-							})
-							.refine(
-								(value) => Object.keys(value).length > 0,
-								'Missing result fields',
-							),
-						z
-							.object({
-								id: outputEventIdSchema.optional(),
-								type: z.enum(['has_google_meet_token']).optional(),
-								value: z.boolean().optional(),
-							})
-							.refine(
-								(value) => Object.keys(value).length > 0,
-								'Missing result fields',
-							),
-						z
-							.object({
-								id: outputEventIdSchema.optional(),
-								type: z.enum(['invites_changed']).optional(),
-							})
-							.refine(
-								(value) => Object.keys(value).length > 0,
-								'Missing result fields',
-							),
-						z
-							.object({
-								id: outputEventIdSchema.optional(),
-								type: z.enum(['realm_user']).optional(),
-								op: z.enum(['add']).optional(),
-								person: outputUser.optional(),
-							})
-							.refine(
-								(value) => Object.keys(value).length > 0,
-								'Missing result fields',
-							),
-						z
-							.object({
-								id: outputEventIdSchema.optional(),
-								type: z.enum(['realm_user']).optional(),
-								op: z.enum(['remove']).optional(),
-								person: z
-									.object({
+						z.looseObject({
+							id: outputEventIdSchema.optional(),
+							type: z.enum(['alert_words']).optional(),
+							alert_words: z.array(z.string()).optional(),
+						}),
+						z.looseObject({
+							id: outputEventIdSchema.optional(),
+							type: z.enum(['user_settings']).optional(),
+							op: z.enum(['update']).optional(),
+							property: z.string().optional(),
+							value: z
+								.union([
+									z.boolean(),
+									z.number().refine(Number.isInteger),
+									z.string(),
+								])
+								.optional(),
+							language_name: z.string().optional(),
+						}),
+						z.looseObject({
+							id: outputEventIdSchema.optional(),
+							type: z.enum(['realm_user']).optional(),
+							op: z.enum(['update']).optional(),
+							person: z
+								.union([
+									z.looseObject({
 										user_id: z.number().refine(Number.isInteger).optional(),
 										full_name: z.string().optional(),
-									})
-									.refine(
-										(value) => Object.keys(value).length > 0,
-										'Missing result fields',
-									)
-									.optional(),
-							})
-							.refine(
-								(value) => Object.keys(value).length > 0,
-								'Missing result fields',
-							),
-						z
-							.object({
-								id: outputEventIdSchema.optional(),
-								type: z.enum(['presence']).optional(),
-								presences: z
-									.record(z.string(), outputModernPresenceFormat)
-									.optional(),
-								user_id: z.number().refine(Number.isInteger).optional(),
-								email: z.string().optional(),
-								server_timestamp: z.number().optional(),
-								presence: z
-									.record(
-										z.string(),
-										z
-											.object({
-												client: z.string().optional(),
-												status: z.enum(['idle', 'active']).optional(),
-												timestamp: z
-													.number()
-													.refine(Number.isInteger)
-													.optional(),
-												pushable: z.boolean().optional(),
-											})
-											.refine(
-												(value) => Object.keys(value).length > 0,
-												'Missing result fields',
-											),
-									)
-									.optional(),
-							})
-							.refine(
-								(value) => Object.keys(value).length > 0,
-								'Missing result fields',
-							),
-						z
-							.object({
-								id: outputEventIdSchema.optional(),
-								type: z.enum(['stream']).optional(),
-								op: z.enum(['create']).optional(),
-								streams: z.array(outputBasicChannel).optional(),
-							})
-							.refine(
-								(value) => Object.keys(value).length > 0,
-								'Missing result fields',
-							),
-						z
-							.object({
-								id: outputEventIdSchema.optional(),
-								type: z.enum(['stream']).optional(),
-								op: z.enum(['delete']).optional(),
-								streams: z
-									.array(
-										z
-											.object({
-												stream_id: z
-													.number()
-													.refine(Number.isInteger)
-													.optional(),
-											})
-											.refine(
-												(value) => Object.keys(value).length > 0,
-												'Missing result fields',
-											),
-									)
-									.optional(),
-								stream_ids: z
-									.array(z.number().refine(Number.isInteger))
-									.optional(),
-							})
-							.refine(
-								(value) => Object.keys(value).length > 0,
-								'Missing result fields',
-							),
-						z
-							.object({
-								id: outputEventIdSchema.optional(),
-								type: z.enum(['stream']).optional(),
-								op: z.enum(['update']).optional(),
-								stream_id: z.number().refine(Number.isInteger).optional(),
-								name: z.string().optional(),
-								property: z.string().optional(),
-								value: z
-									.union([
-										z
-											.object({
-												direct_members: z
-													.array(z.number().refine(Number.isInteger))
-													.optional(),
-												direct_subgroups: z
-													.array(z.number().refine(Number.isInteger))
-													.optional(),
-											})
-											.refine(
-												(value) => Object.keys(value).length > 0,
-												'Missing result fields',
-											),
-										z.number().refine(Number.isInteger),
-										z.boolean(),
-										z.string().nullable(),
-									])
-									.optional(),
-								rendered_description: z.string().optional(),
-								history_public_to_subscribers: z.boolean().optional(),
-								is_web_public: z.boolean().optional(),
-							})
-							.refine(
-								(value) => Object.keys(value).length > 0,
-								'Missing result fields',
-							),
-						z
-							.object({
-								emoji_name: z.json().optional(),
-								emoji_code: z.json().optional(),
-								reaction_type: z.json().optional(),
-								user_id: z.json().optional(),
-								id: outputEventIdSchema.optional(),
-								type: z.enum(['reaction']).optional(),
-								op: z.enum(['add']).optional(),
-								message_id: z.number().refine(Number.isInteger).optional(),
-							})
-							.refine(
-								(value) => Object.keys(value).length > 0,
-								'Missing result fields',
-							),
-						z
-							.object({
-								emoji_name: z.json().optional(),
-								emoji_code: z.json().optional(),
-								reaction_type: z.json().optional(),
-								user_id: z.json().optional(),
-								id: outputEventIdSchema.optional(),
-								type: z.enum(['reaction']).optional(),
-								op: z.enum(['remove']).optional(),
-								message_id: z.number().refine(Number.isInteger).optional(),
-							})
-							.refine(
-								(value) => Object.keys(value).length > 0,
-								'Missing result fields',
-							),
-						z
-							.object({
-								id: outputEventIdSchema.optional(),
-								type: z.enum(['attachment']).optional(),
-								op: z.enum(['add']).optional(),
-								attachment: outputAttachment.optional(),
-								upload_space_used: z
-									.number()
-									.refine(Number.isInteger)
-									.optional(),
-							})
-							.refine(
-								(value) => Object.keys(value).length > 0,
-								'Missing result fields',
-							),
-						z
-							.object({
-								id: outputEventIdSchema.optional(),
-								type: z.enum(['attachment']).optional(),
-								op: z.enum(['update']).optional(),
-								attachment: outputAttachment.optional(),
-								upload_space_used: z
-									.number()
-									.refine(Number.isInteger)
-									.optional(),
-							})
-							.refine(
-								(value) => Object.keys(value).length > 0,
-								'Missing result fields',
-							),
-						z
-							.object({
-								id: outputEventIdSchema.optional(),
-								type: z.enum(['attachment']).optional(),
-								op: z.enum(['remove']).optional(),
-								attachment: z
-									.object({
-										id: z.number().refine(Number.isInteger).optional(),
-									})
-									.refine(
-										(value) => Object.keys(value).length > 0,
-										'Missing result fields',
-									)
-									.optional(),
-								upload_space_used: z
-									.number()
-									.refine(Number.isInteger)
-									.optional(),
-							})
-							.refine(
-								(value) => Object.keys(value).length > 0,
-								'Missing result fields',
-							),
-						z
-							.object({
-								id: outputEventIdSchema.optional(),
-								type: z.enum(['device']).optional(),
-								op: z.enum(['add']).optional(),
-								device_id: z.number().refine(Number.isInteger).optional(),
-							})
-							.refine(
-								(value) => Object.keys(value).length > 0,
-								'Missing result fields',
-							),
-						z
-							.object({
-								id: outputEventIdSchema.optional(),
-								type: z.enum(['device']).optional(),
-								op: z.enum(['remove']).optional(),
-								device_id: z.number().refine(Number.isInteger).optional(),
-							})
-							.refine(
-								(value) => Object.keys(value).length > 0,
-								'Missing result fields',
-							),
-						z
-							.object({
-								id: outputEventIdSchema.optional(),
-								type: z.enum(['device']).optional(),
-								op: z.enum(['update']).optional(),
-								device_id: z.number().refine(Number.isInteger).optional(),
-								push_key_id: z.number().refine(Number.isInteger).optional(),
-								push_token_id: z.string().nullable().optional(),
-								pending_push_token_id: z.string().nullable().optional(),
-								push_token_last_updated_timestamp: z
-									.number()
-									.refine(Number.isInteger)
-									.optional(),
-								push_registration_error_code: z.string().nullable().optional(),
-							})
-							.refine(
-								(value) => Object.keys(value).length > 0,
-								'Missing result fields',
-							),
-						z
-							.object({
-								id: outputEventIdSchema.optional(),
-								type: z.enum(['submessage']).optional(),
-								msg_type: z.string().optional(),
-								content: z.string().optional(),
-								message_id: z.number().refine(Number.isInteger).optional(),
-								sender_id: z.number().refine(Number.isInteger).optional(),
-								submessage_id: z.number().refine(Number.isInteger).optional(),
-							})
-							.refine(
-								(value) => Object.keys(value).length > 0,
-								'Missing result fields',
-							),
-						z
-							.object({
-								id: outputEventIdSchema.optional(),
-								type: z.enum(['user_status']).optional(),
-								away: z.boolean().optional(),
-								status_text: z.string().optional(),
-								emoji_name: z.string().optional(),
-								emoji_code: z.string().optional(),
-								reaction_type: z
-									.enum(['unicode_emoji', 'realm_emoji', 'zulip_extra_emoji'])
-									.optional(),
-								user_id: z.number().refine(Number.isInteger).optional(),
-							})
-							.refine(
-								(value) => Object.keys(value).length > 0,
-								'Missing result fields',
-							),
-						z
-							.object({
-								id: outputEventIdSchema.optional(),
-								type: z.enum(['custom_profile_fields']).optional(),
-								fields: z.array(outputCustomProfileField).optional(),
-							})
-							.refine(
-								(value) => Object.keys(value).length > 0,
-								'Missing result fields',
-							),
-						z
-							.object({
-								id: outputEventIdSchema.optional(),
-								type: z.enum(['default_stream_groups']).optional(),
-								default_stream_groups: z
-									.array(outputDefaultChannelGroup)
-									.optional(),
-							})
-							.refine(
-								(value) => Object.keys(value).length > 0,
-								'Missing result fields',
-							),
-						z
-							.object({
-								id: outputEventIdSchema.optional(),
-								type: z.enum(['default_streams']).optional(),
-								default_streams: z
-									.array(z.number().refine(Number.isInteger))
-									.optional(),
-							})
-							.refine(
-								(value) => Object.keys(value).length > 0,
-								'Missing result fields',
-							),
-						z
-							.object({
-								id: outputEventIdSchema.optional(),
-								type: z.enum(['delete_message']).optional(),
-								message_ids: z
-									.array(z.number().refine(Number.isInteger))
-									.optional(),
-								message_id: z.number().refine(Number.isInteger).optional(),
-								message_type: z.enum(['private', 'stream']).optional(),
-								stream_id: z.number().refine(Number.isInteger).optional(),
-								topic: z.string().optional(),
-							})
-							.refine(
-								(value) => Object.keys(value).length > 0,
-								'Missing result fields',
-							),
-						z
-							.object({
-								id: outputEventIdSchema.optional(),
-								type: z.enum(['muted_topics']).optional(),
-								muted_topics: z
-									.array(
-										z.array(
-											z.union([
-												z.string(),
-												z.number().refine(Number.isInteger),
-											]),
-										),
-									)
-									.optional(),
-							})
-							.refine(
-								(value) => Object.keys(value).length > 0,
-								'Missing result fields',
-							),
-						z
-							.object({
-								id: outputEventIdSchema.optional(),
-								type: z.enum(['user_topic']).optional(),
-								stream_id: z.number().refine(Number.isInteger).optional(),
-								topic_name: z.string().optional(),
-								last_updated: z.number().refine(Number.isInteger).optional(),
-								visibility_policy: z
-									.number()
-									.refine(Number.isInteger)
-									.optional(),
-							})
-							.refine(
-								(value) => Object.keys(value).length > 0,
-								'Missing result fields',
-							),
-						z
-							.object({
-								id: outputEventIdSchema.optional(),
-								type: z.enum(['muted_users']).optional(),
-								muted_users: z
-									.array(
-										z
-											.object({
+									}),
+									z.looseObject({
+										user_id: z.number().refine(Number.isInteger).optional(),
+										avatar_url: z.string().optional(),
+										avatar_source: z.string().optional(),
+										avatar_url_medium: z.string().optional(),
+										avatar_version: z
+											.number()
+											.refine(Number.isInteger)
+											.optional(),
+									}),
+									z.looseObject({
+										user_id: z.number().refine(Number.isInteger).optional(),
+										email: z.string().optional(),
+										timezone: z.string().optional(),
+									}),
+									z.looseObject({
+										user_id: z.number().refine(Number.isInteger).optional(),
+										bot_owner_id: z
+											.number()
+											.refine(Number.isInteger)
+											.optional(),
+									}),
+									z.looseObject({
+										user_id: z.number().refine(Number.isInteger).optional(),
+										role: z.number().refine(Number.isInteger).optional(),
+									}),
+									z.looseObject({
+										user_id: z.number().refine(Number.isInteger).optional(),
+										delivery_email: z.string().nullable().optional(),
+									}),
+									z.looseObject({
+										user_id: z.number().refine(Number.isInteger).optional(),
+										custom_profile_field: z
+											.looseObject({
 												id: z.number().refine(Number.isInteger).optional(),
-												timestamp: z
-													.number()
-													.refine(Number.isInteger)
-													.optional(),
+												value: z.string().nullable().optional(),
+												rendered_value: z.string().optional(),
 											})
-											.refine(
-												(value) => Object.keys(value).length > 0,
-												'Missing result fields',
-											),
-									)
-									.optional(),
-							})
-							.refine(
-								(value) => Object.keys(value).length > 0,
-								'Missing result fields',
-							),
-						z
-							.object({
-								id: outputEventIdSchema.optional(),
-								type: z.enum(['heartbeat']).optional(),
-							})
-							.refine(
-								(value) => Object.keys(value).length > 0,
-								'Missing result fields',
-							),
-						z
-							.object({
-								id: outputEventIdSchema.optional(),
-								type: z.enum(['onboarding_steps']).optional(),
-								onboarding_steps: z.array(outputOnboardingStep).optional(),
-							})
-							.refine(
-								(value) => Object.keys(value).length > 0,
-								'Missing result fields',
-							),
-						z.object({
+											.optional(),
+									}),
+									z.looseObject({
+										user_id: z.number().refine(Number.isInteger).optional(),
+										new_email: z.string().optional(),
+									}),
+									z.looseObject({
+										user_id: z.number().refine(Number.isInteger).optional(),
+										is_active: z.boolean().optional(),
+									}),
+									z.looseObject({
+										user_id: z.number().refine(Number.isInteger).optional(),
+										is_imported_stub: z.boolean().optional(),
+									}),
+									z.looseObject({
+										user_id: z.number().refine(Number.isInteger).optional(),
+										date_joined: z.string().optional(),
+									}),
+								])
+								.optional(),
+						}),
+						z.looseObject({
+							id: outputEventIdSchema.optional(),
+							type: z.enum(['subscription']).optional(),
+							op: z.enum(['add']).optional(),
+							subscriptions: z.array(outputSubscription).optional(),
+						}),
+						z.looseObject({
+							id: outputEventIdSchema.optional(),
+							type: z.enum(['subscription']).optional(),
+							op: z.enum(['remove']).optional(),
+							subscriptions: z
+								.array(
+									z.looseObject({
+										stream_id: z.number().refine(Number.isInteger).optional(),
+										name: z.string().optional(),
+									}),
+								)
+								.optional(),
+						}),
+						z.looseObject({
+							id: outputEventIdSchema.optional(),
+							type: z.enum(['subscription']).optional(),
+							op: z.enum(['update']).optional(),
+							stream_id: z.number().refine(Number.isInteger).optional(),
+							property: z.string().optional(),
+							value: z
+								.union([
+									z.number().refine(Number.isInteger),
+									z.boolean(),
+									z.string(),
+								])
+								.optional(),
+						}),
+						z.looseObject({
+							id: outputEventIdSchema.optional(),
+							type: z.enum(['subscription']).optional(),
+							op: z.enum(['peer_add']).optional(),
+							stream_ids: z
+								.array(z.number().refine(Number.isInteger))
+								.optional(),
+							user_ids: z.array(z.number().refine(Number.isInteger)).optional(),
+						}),
+						z.looseObject({
+							id: outputEventIdSchema.optional(),
+							type: z.enum(['subscription']).optional(),
+							op: z.enum(['peer_remove']).optional(),
+							stream_ids: z
+								.array(z.number().refine(Number.isInteger))
+								.optional(),
+							user_ids: z.array(z.number().refine(Number.isInteger)).optional(),
+						}),
+						z.looseObject({
+							id: outputEventIdSchema.optional(),
+							type: z.enum(['message']).optional(),
+							message: outputMessagesEvent.optional(),
+							flags: z.array(z.string()).optional(),
+							local_message_id: z.string().optional(),
+						}),
+						z.looseObject({
+							id: outputEventIdSchema.optional(),
+							type: z.enum(['has_zoom_token']).optional(),
+							value: z.boolean().optional(),
+						}),
+						z.looseObject({
+							id: outputEventIdSchema.optional(),
+							type: z.enum(['has_webex_token']).optional(),
+							value: z.boolean().optional(),
+						}),
+						z.looseObject({
+							id: outputEventIdSchema.optional(),
+							type: z.enum(['has_google_meet_token']).optional(),
+							value: z.boolean().optional(),
+						}),
+						z.looseObject({
+							id: outputEventIdSchema.optional(),
+							type: z.enum(['invites_changed']).optional(),
+						}),
+						z.looseObject({
+							id: outputEventIdSchema.optional(),
+							type: z.enum(['realm_user']).optional(),
+							op: z.enum(['add']).optional(),
+							person: outputUser.optional(),
+						}),
+						z.looseObject({
+							id: outputEventIdSchema.optional(),
+							type: z.enum(['realm_user']).optional(),
+							op: z.enum(['remove']).optional(),
+							person: z
+								.looseObject({
+									user_id: z.number().refine(Number.isInteger).optional(),
+									full_name: z.string().optional(),
+								})
+								.optional(),
+						}),
+						z.looseObject({
+							id: outputEventIdSchema.optional(),
+							type: z.enum(['presence']).optional(),
+							presences: z
+								.record(z.string(), outputModernPresenceFormat)
+								.optional(),
+							user_id: z.number().refine(Number.isInteger).optional(),
+							email: z.string().optional(),
+							server_timestamp: z.number().optional(),
+							presence: z
+								.record(
+									z.string(),
+									z.looseObject({
+										client: z.string().optional(),
+										status: z.enum(['idle', 'active']).optional(),
+										timestamp: z.number().refine(Number.isInteger).optional(),
+										pushable: z.boolean().optional(),
+									}),
+								)
+								.optional(),
+						}),
+						z.looseObject({
+							id: outputEventIdSchema.optional(),
+							type: z.enum(['stream']).optional(),
+							op: z.enum(['create']).optional(),
+							streams: z.array(outputBasicChannel).optional(),
+						}),
+						z.looseObject({
+							id: outputEventIdSchema.optional(),
+							type: z.enum(['stream']).optional(),
+							op: z.enum(['delete']).optional(),
+							streams: z
+								.array(
+									z.looseObject({
+										stream_id: z.number().refine(Number.isInteger).optional(),
+									}),
+								)
+								.optional(),
+							stream_ids: z
+								.array(z.number().refine(Number.isInteger))
+								.optional(),
+						}),
+						z.looseObject({
+							id: outputEventIdSchema.optional(),
+							type: z.enum(['stream']).optional(),
+							op: z.enum(['update']).optional(),
+							stream_id: z.number().refine(Number.isInteger).optional(),
+							name: z.string().optional(),
+							property: z.string().optional(),
+							value: z
+								.union([
+									z.looseObject({
+										direct_members: z
+											.array(z.number().refine(Number.isInteger))
+											.optional(),
+										direct_subgroups: z
+											.array(z.number().refine(Number.isInteger))
+											.optional(),
+									}),
+									z.number().refine(Number.isInteger),
+									z.boolean(),
+									z.string().nullable(),
+								])
+								.optional(),
+							rendered_description: z.string().optional(),
+							history_public_to_subscribers: z.boolean().optional(),
+							is_web_public: z.boolean().optional(),
+						}),
+						z.looseObject({
+							emoji_name: z.json().optional(),
+							emoji_code: z.json().optional(),
+							reaction_type: z.json().optional(),
+							user_id: z.json().optional(),
+							id: outputEventIdSchema.optional(),
+							type: z.enum(['reaction']).optional(),
+							op: z.enum(['add']).optional(),
+							message_id: z.number().refine(Number.isInteger).optional(),
+						}),
+						z.looseObject({
+							emoji_name: z.json().optional(),
+							emoji_code: z.json().optional(),
+							reaction_type: z.json().optional(),
+							user_id: z.json().optional(),
+							id: outputEventIdSchema.optional(),
+							type: z.enum(['reaction']).optional(),
+							op: z.enum(['remove']).optional(),
+							message_id: z.number().refine(Number.isInteger).optional(),
+						}),
+						z.looseObject({
+							id: outputEventIdSchema.optional(),
+							type: z.enum(['attachment']).optional(),
+							op: z.enum(['add']).optional(),
+							attachment: outputAttachment.optional(),
+							upload_space_used: z.number().refine(Number.isInteger).optional(),
+						}),
+						z.looseObject({
+							id: outputEventIdSchema.optional(),
+							type: z.enum(['attachment']).optional(),
+							op: z.enum(['update']).optional(),
+							attachment: outputAttachment.optional(),
+							upload_space_used: z.number().refine(Number.isInteger).optional(),
+						}),
+						z.looseObject({
+							id: outputEventIdSchema.optional(),
+							type: z.enum(['attachment']).optional(),
+							op: z.enum(['remove']).optional(),
+							attachment: z
+								.looseObject({
+									id: z.number().refine(Number.isInteger).optional(),
+								})
+								.optional(),
+							upload_space_used: z.number().refine(Number.isInteger).optional(),
+						}),
+						z.looseObject({
+							id: outputEventIdSchema.optional(),
+							type: z.enum(['device']).optional(),
+							op: z.enum(['add']).optional(),
+							device_id: z.number().refine(Number.isInteger).optional(),
+						}),
+						z.looseObject({
+							id: outputEventIdSchema.optional(),
+							type: z.enum(['device']).optional(),
+							op: z.enum(['remove']).optional(),
+							device_id: z.number().refine(Number.isInteger).optional(),
+						}),
+						z.looseObject({
+							id: outputEventIdSchema.optional(),
+							type: z.enum(['device']).optional(),
+							op: z.enum(['update']).optional(),
+							device_id: z.number().refine(Number.isInteger).optional(),
+							push_key_id: z.number().refine(Number.isInteger).optional(),
+							push_token_id: z.string().nullable().optional(),
+							pending_push_token_id: z.string().nullable().optional(),
+							push_token_last_updated_timestamp: z
+								.number()
+								.refine(Number.isInteger)
+								.optional(),
+							push_registration_error_code: z.string().nullable().optional(),
+						}),
+						z.looseObject({
+							id: outputEventIdSchema.optional(),
+							type: z.enum(['submessage']).optional(),
+							msg_type: z.string().optional(),
+							content: z.string().optional(),
+							message_id: z.number().refine(Number.isInteger).optional(),
+							sender_id: z.number().refine(Number.isInteger).optional(),
+							submessage_id: z.number().refine(Number.isInteger).optional(),
+						}),
+						z.looseObject({
+							id: outputEventIdSchema.optional(),
+							type: z.enum(['user_status']).optional(),
+							away: z.boolean().optional(),
+							status_text: z.string().optional(),
+							emoji_name: z.string().optional(),
+							emoji_code: z.string().optional(),
+							reaction_type: z
+								.enum(['unicode_emoji', 'realm_emoji', 'zulip_extra_emoji'])
+								.optional(),
+							user_id: z.number().refine(Number.isInteger).optional(),
+						}),
+						z.looseObject({
+							id: outputEventIdSchema.optional(),
+							type: z.enum(['custom_profile_fields']).optional(),
+							fields: z.array(outputCustomProfileField).optional(),
+						}),
+						z.looseObject({
+							id: outputEventIdSchema.optional(),
+							type: z.enum(['default_stream_groups']).optional(),
+							default_stream_groups: z
+								.array(outputDefaultChannelGroup)
+								.optional(),
+						}),
+						z.looseObject({
+							id: outputEventIdSchema.optional(),
+							type: z.enum(['default_streams']).optional(),
+							default_streams: z
+								.array(z.number().refine(Number.isInteger))
+								.optional(),
+						}),
+						z.looseObject({
+							id: outputEventIdSchema.optional(),
+							type: z.enum(['delete_message']).optional(),
+							message_ids: z
+								.array(z.number().refine(Number.isInteger))
+								.optional(),
+							message_id: z.number().refine(Number.isInteger).optional(),
+							message_type: z.enum(['private', 'stream']).optional(),
+							stream_id: z.number().refine(Number.isInteger).optional(),
+							topic: z.string().optional(),
+						}),
+						z.looseObject({
+							id: outputEventIdSchema.optional(),
+							type: z.enum(['muted_topics']).optional(),
+							muted_topics: z
+								.array(
+									z.array(
+										z.union([z.string(), z.number().refine(Number.isInteger)]),
+									),
+								)
+								.optional(),
+						}),
+						z.looseObject({
+							id: outputEventIdSchema.optional(),
+							type: z.enum(['user_topic']).optional(),
+							stream_id: z.number().refine(Number.isInteger).optional(),
+							topic_name: z.string().optional(),
+							last_updated: z.number().refine(Number.isInteger).optional(),
+							visibility_policy: z.number().refine(Number.isInteger).optional(),
+						}),
+						z.looseObject({
+							id: outputEventIdSchema.optional(),
+							type: z.enum(['muted_users']).optional(),
+							muted_users: z
+								.array(
+									z.looseObject({
+										id: z.number().refine(Number.isInteger).optional(),
+										timestamp: z.number().refine(Number.isInteger).optional(),
+									}),
+								)
+								.optional(),
+						}),
+						z.looseObject({
+							id: outputEventIdSchema.optional(),
+							type: z.enum(['heartbeat']).optional(),
+						}),
+						z.looseObject({
+							id: outputEventIdSchema.optional(),
+							type: z.enum(['onboarding_steps']).optional(),
+							onboarding_steps: z.array(outputOnboardingStep).optional(),
+						}),
+						z.looseObject({
 							id: outputEventIdSchema,
 							type: z.enum(['update_message']),
 							user_id: z.number().refine(Number.isInteger).nullable(),
@@ -3331,15 +2880,10 @@ const operations = {
 							subject: z.string().optional(),
 							topic_links: z
 								.array(
-									z
-										.object({
-											text: z.string().optional(),
-											url: z.string().optional(),
-										})
-										.refine(
-											(value) => Object.keys(value).length > 0,
-											'Missing result fields',
-										),
+									z.looseObject({
+										text: z.string().optional(),
+										url: z.string().optional(),
+									}),
 								)
 								.optional(),
 							orig_content: z.string().optional(),
@@ -3348,1487 +2892,1002 @@ const operations = {
 							rendered_content: z.string().optional(),
 							is_me_message: z.boolean().optional(),
 						}),
-						z
-							.object({
-								id: outputEventIdSchema.optional(),
-								type: z.enum(['typing']).optional(),
-								op: z.enum(['start']).optional(),
-								message_type: z.enum(['direct', 'stream']).optional(),
-								sender: z
-									.object({
+						z.looseObject({
+							id: outputEventIdSchema.optional(),
+							type: z.enum(['typing']).optional(),
+							op: z.enum(['start']).optional(),
+							message_type: z.enum(['direct', 'stream']).optional(),
+							sender: z
+								.looseObject({
+									user_id: z.number().refine(Number.isInteger).optional(),
+									email: z.string().optional(),
+								})
+								.optional(),
+							recipients: z
+								.array(
+									z.looseObject({
 										user_id: z.number().refine(Number.isInteger).optional(),
 										email: z.string().optional(),
-									})
-									.refine(
-										(value) => Object.keys(value).length > 0,
-										'Missing result fields',
-									)
-									.optional(),
-								recipients: z
-									.array(
-										z
-											.object({
-												user_id: z.number().refine(Number.isInteger).optional(),
-												email: z.string().optional(),
-											})
-											.refine(
-												(value) => Object.keys(value).length > 0,
-												'Missing result fields',
-											),
-									)
-									.optional(),
-								stream_id: z.number().refine(Number.isInteger).optional(),
-								topic: z.string().optional(),
-							})
-							.refine(
-								(value) => Object.keys(value).length > 0,
-								'Missing result fields',
-							),
-						z
-							.object({
-								id: outputEventIdSchema.optional(),
-								type: z.enum(['typing']).optional(),
-								op: z.enum(['stop']).optional(),
-								message_type: z.enum(['direct', 'stream']).optional(),
-								sender: z
-									.object({
+									}),
+								)
+								.optional(),
+							stream_id: z.number().refine(Number.isInteger).optional(),
+							topic: z.string().optional(),
+						}),
+						z.looseObject({
+							id: outputEventIdSchema.optional(),
+							type: z.enum(['typing']).optional(),
+							op: z.enum(['stop']).optional(),
+							message_type: z.enum(['direct', 'stream']).optional(),
+							sender: z
+								.looseObject({
+									user_id: z.number().refine(Number.isInteger).optional(),
+									email: z.string().optional(),
+								})
+								.optional(),
+							recipients: z
+								.array(
+									z.looseObject({
 										user_id: z.number().refine(Number.isInteger).optional(),
 										email: z.string().optional(),
-									})
-									.refine(
-										(value) => Object.keys(value).length > 0,
-										'Missing result fields',
-									)
-									.optional(),
-								recipients: z
-									.array(
-										z
-											.object({
-												user_id: z.number().refine(Number.isInteger).optional(),
-												email: z.string().optional(),
-											})
-											.refine(
-												(value) => Object.keys(value).length > 0,
-												'Missing result fields',
-											),
-									)
-									.optional(),
-								stream_id: z.number().refine(Number.isInteger).optional(),
-								topic: z.string().optional(),
-							})
-							.refine(
-								(value) => Object.keys(value).length > 0,
-								'Missing result fields',
-							),
-						z
-							.object({
-								id: outputEventIdSchema.optional(),
-								type: z.enum(['typing_edit_message']).optional(),
-								op: z.enum(['start']).optional(),
-								sender_id: z.number().refine(Number.isInteger).optional(),
-								message_id: z.number().refine(Number.isInteger).optional(),
-								recipient: z
-									.object({
-										type: z.enum(['direct', 'channel']).optional(),
-										channel_id: z.number().refine(Number.isInteger).optional(),
-										topic: z.string().optional(),
+									}),
+								)
+								.optional(),
+							stream_id: z.number().refine(Number.isInteger).optional(),
+							topic: z.string().optional(),
+						}),
+						z.looseObject({
+							id: outputEventIdSchema.optional(),
+							type: z.enum(['typing_edit_message']).optional(),
+							op: z.enum(['start']).optional(),
+							sender_id: z.number().refine(Number.isInteger).optional(),
+							message_id: z.number().refine(Number.isInteger).optional(),
+							recipient: z
+								.looseObject({
+									type: z.enum(['direct', 'channel']).optional(),
+									channel_id: z.number().refine(Number.isInteger).optional(),
+									topic: z.string().optional(),
+									user_ids: z
+										.array(z.number().refine(Number.isInteger))
+										.optional(),
+								})
+								.optional(),
+						}),
+						z.looseObject({
+							id: outputEventIdSchema.optional(),
+							type: z.enum(['typing_edit_message']).optional(),
+							op: z.enum(['stop']).optional(),
+							sender_id: z.number().refine(Number.isInteger).optional(),
+							message_id: z.number().refine(Number.isInteger).optional(),
+							recipient: z
+								.looseObject({
+									type: z.enum(['direct', 'channel']).optional(),
+									channel_id: z.number().refine(Number.isInteger).optional(),
+									topic: z.string().optional(),
+									user_ids: z
+										.array(z.number().refine(Number.isInteger))
+										.optional(),
+								})
+								.optional(),
+						}),
+						z.looseObject({
+							id: outputEventIdSchema.optional(),
+							type: z.enum(['url_embed_data']).optional(),
+							content: z.string().optional(),
+							rendered_content: z.string().optional(),
+						}),
+						z.looseObject({
+							id: outputEventIdSchema.optional(),
+							type: z.enum(['update_message_flags']).optional(),
+							op: z.enum(['add']).optional(),
+							operation: z.enum(['add']).optional(),
+							flag: z.string().optional(),
+							messages: z.array(z.number().refine(Number.isInteger)).optional(),
+							all: z.boolean().optional(),
+						}),
+						z.looseObject({
+							id: outputEventIdSchema.optional(),
+							type: z.enum(['update_message_flags']).optional(),
+							op: z.enum(['remove']).optional(),
+							operation: z.enum(['remove']).optional(),
+							flag: z.string().optional(),
+							messages: z.array(z.number().refine(Number.isInteger)).optional(),
+							all: z.boolean().optional(),
+							message_details: z
+								.record(
+									z.string(),
+									z.looseObject({
+										type: z.enum(['private', 'stream']),
+										mentioned: z.boolean().optional(),
 										user_ids: z
 											.array(z.number().refine(Number.isInteger))
 											.optional(),
-									})
-									.refine(
-										(value) => Object.keys(value).length > 0,
-										'Missing result fields',
-									)
-									.optional(),
-							})
-							.refine(
-								(value) => Object.keys(value).length > 0,
-								'Missing result fields',
-							),
-						z
-							.object({
-								id: outputEventIdSchema.optional(),
-								type: z.enum(['typing_edit_message']).optional(),
-								op: z.enum(['stop']).optional(),
-								sender_id: z.number().refine(Number.isInteger).optional(),
-								message_id: z.number().refine(Number.isInteger).optional(),
-								recipient: z
-									.object({
-										type: z.enum(['direct', 'channel']).optional(),
-										channel_id: z.number().refine(Number.isInteger).optional(),
+										stream_id: z.number().refine(Number.isInteger).optional(),
 										topic: z.string().optional(),
-										user_ids: z
-											.array(z.number().refine(Number.isInteger))
-											.optional(),
-									})
-									.refine(
-										(value) => Object.keys(value).length > 0,
-										'Missing result fields',
-									)
-									.optional(),
-							})
-							.refine(
-								(value) => Object.keys(value).length > 0,
-								'Missing result fields',
-							),
-						z
-							.object({
-								id: outputEventIdSchema.optional(),
-								type: z.enum(['url_embed_data']).optional(),
-								content: z.string().optional(),
-								rendered_content: z.string().optional(),
-							})
-							.refine(
-								(value) => Object.keys(value).length > 0,
-								'Missing result fields',
-							),
-						z
-							.object({
-								id: outputEventIdSchema.optional(),
-								type: z.enum(['update_message_flags']).optional(),
-								op: z.enum(['add']).optional(),
-								operation: z.enum(['add']).optional(),
-								flag: z.string().optional(),
-								messages: z
-									.array(z.number().refine(Number.isInteger))
-									.optional(),
-								all: z.boolean().optional(),
-							})
-							.refine(
-								(value) => Object.keys(value).length > 0,
-								'Missing result fields',
-							),
-						z
-							.object({
-								id: outputEventIdSchema.optional(),
-								type: z.enum(['update_message_flags']).optional(),
-								op: z.enum(['remove']).optional(),
-								operation: z.enum(['remove']).optional(),
-								flag: z.string().optional(),
-								messages: z
-									.array(z.number().refine(Number.isInteger))
-									.optional(),
-								all: z.boolean().optional(),
-								message_details: z
-									.record(
-										z.string(),
-										z.object({
-											type: z.enum(['private', 'stream']),
-											mentioned: z.boolean().optional(),
-											user_ids: z
-												.array(z.number().refine(Number.isInteger))
-												.optional(),
-											stream_id: z.number().refine(Number.isInteger).optional(),
-											topic: z.string().optional(),
-											unmuted_stream_msg: z.boolean().optional(),
-										}),
-									)
-									.optional(),
-							})
-							.refine(
-								(value) => Object.keys(value).length > 0,
-								'Missing result fields',
-							),
-						z
-							.object({
-								id: outputEventIdSchema.optional(),
-								type: z.enum(['user_group']).optional(),
-								op: z.enum(['add']).optional(),
-								group: outputUserGroup.optional(),
-							})
-							.refine(
-								(value) => Object.keys(value).length > 0,
-								'Missing result fields',
-							),
-						z
-							.object({
-								id: outputEventIdSchema.optional(),
-								type: z.enum(['user_group']).optional(),
-								op: z.enum(['update']).optional(),
-								group_id: z.number().refine(Number.isInteger).optional(),
-								data: z
-									.object({
-										name: z.string().optional(),
-										description: z.string().optional(),
-										can_add_members_group: z
-											.union([
-												z.number().refine(Number.isInteger),
-												z
-													.object({
-														direct_members: z
-															.array(z.number().refine(Number.isInteger))
-															.optional(),
-														direct_subgroups: z
-															.array(z.number().refine(Number.isInteger))
-															.optional(),
-													})
-													.refine(
-														(value) => Object.keys(value).length > 0,
-														'Missing result fields',
-													),
-											])
-											.optional(),
-										can_join_group: z
-											.union([
-												z.number().refine(Number.isInteger),
-												z
-													.object({
-														direct_members: z
-															.array(z.number().refine(Number.isInteger))
-															.optional(),
-														direct_subgroups: z
-															.array(z.number().refine(Number.isInteger))
-															.optional(),
-													})
-													.refine(
-														(value) => Object.keys(value).length > 0,
-														'Missing result fields',
-													),
-											])
-											.optional(),
-										can_leave_group: z
-											.union([
-												z.number().refine(Number.isInteger),
-												z
-													.object({
-														direct_members: z
-															.array(z.number().refine(Number.isInteger))
-															.optional(),
-														direct_subgroups: z
-															.array(z.number().refine(Number.isInteger))
-															.optional(),
-													})
-													.refine(
-														(value) => Object.keys(value).length > 0,
-														'Missing result fields',
-													),
-											])
-											.optional(),
-										can_manage_group: z
-											.union([
-												z.number().refine(Number.isInteger),
-												z
-													.object({
-														direct_members: z
-															.array(z.number().refine(Number.isInteger))
-															.optional(),
-														direct_subgroups: z
-															.array(z.number().refine(Number.isInteger))
-															.optional(),
-													})
-													.refine(
-														(value) => Object.keys(value).length > 0,
-														'Missing result fields',
-													),
-											])
-											.optional(),
-										can_mention_group: z
-											.union([
-												z.number().refine(Number.isInteger),
-												z
-													.object({
-														direct_members: z
-															.array(z.number().refine(Number.isInteger))
-															.optional(),
-														direct_subgroups: z
-															.array(z.number().refine(Number.isInteger))
-															.optional(),
-													})
-													.refine(
-														(value) => Object.keys(value).length > 0,
-														'Missing result fields',
-													),
-											])
-											.optional(),
-										can_remove_members_group: z
-											.union([
-												z.number().refine(Number.isInteger),
-												z
-													.object({
-														direct_members: z
-															.array(z.number().refine(Number.isInteger))
-															.optional(),
-														direct_subgroups: z
-															.array(z.number().refine(Number.isInteger))
-															.optional(),
-													})
-													.refine(
-														(value) => Object.keys(value).length > 0,
-														'Missing result fields',
-													),
-											])
-											.optional(),
-										deactivated: z.boolean().optional(),
-									})
-									.refine(
-										(value) => Object.keys(value).length > 0,
-										'Missing result fields',
-									)
-									.optional(),
-							})
-							.refine(
-								(value) => Object.keys(value).length > 0,
-								'Missing result fields',
-							),
-						z
-							.object({
-								id: outputEventIdSchema.optional(),
-								type: z.enum(['user_group']).optional(),
-								op: z.enum(['add_members']).optional(),
-								group_id: z.number().refine(Number.isInteger).optional(),
-								user_ids: z
-									.array(z.number().refine(Number.isInteger))
-									.optional(),
-							})
-							.refine(
-								(value) => Object.keys(value).length > 0,
-								'Missing result fields',
-							),
-						z
-							.object({
-								id: outputEventIdSchema.optional(),
-								type: z.enum(['user_group']).optional(),
-								op: z.enum(['remove_members']).optional(),
-								group_id: z.number().refine(Number.isInteger).optional(),
-								user_ids: z
-									.array(z.number().refine(Number.isInteger))
-									.optional(),
-							})
-							.refine(
-								(value) => Object.keys(value).length > 0,
-								'Missing result fields',
-							),
-						z
-							.object({
-								id: outputEventIdSchema.optional(),
-								type: z.enum(['user_group']).optional(),
-								op: z.enum(['add_subgroups']).optional(),
-								group_id: z.number().refine(Number.isInteger).optional(),
-								direct_subgroup_ids: z
-									.array(z.number().refine(Number.isInteger))
-									.optional(),
-							})
-							.refine(
-								(value) => Object.keys(value).length > 0,
-								'Missing result fields',
-							),
-						z
-							.object({
-								id: outputEventIdSchema.optional(),
-								type: z.enum(['user_group']).optional(),
-								op: z.enum(['remove_subgroups']).optional(),
-								group_id: z.number().refine(Number.isInteger).optional(),
-								direct_subgroup_ids: z
-									.array(z.number().refine(Number.isInteger))
-									.optional(),
-							})
-							.refine(
-								(value) => Object.keys(value).length > 0,
-								'Missing result fields',
-							),
-						z
-							.object({
-								id: outputEventIdSchema.optional(),
-								type: z.enum(['user_group']).optional(),
-								op: z.enum(['remove']).optional(),
-								group_id: z.number().refine(Number.isInteger).optional(),
-							})
-							.refine(
-								(value) => Object.keys(value).length > 0,
-								'Missing result fields',
-							),
-						z
-							.object({
-								id: outputEventIdSchema.optional(),
-								type: z.enum(['realm_linkifiers']).optional(),
-								realm_linkifiers: z
-									.array(
-										z
-											.object({
-												pattern: z.string().optional(),
-												url_template: z.string().optional(),
-												id: z.number().refine(Number.isInteger).optional(),
-												example_input: z.string().nullable().optional(),
-												reverse_template: z.string().nullable().optional(),
-												alternative_url_templates: z
-													.array(z.string())
+										unmuted_stream_msg: z.boolean().optional(),
+									}),
+								)
+								.optional(),
+						}),
+						z.looseObject({
+							id: outputEventIdSchema.optional(),
+							type: z.enum(['user_group']).optional(),
+							op: z.enum(['add']).optional(),
+							group: outputUserGroup.optional(),
+						}),
+						z.looseObject({
+							id: outputEventIdSchema.optional(),
+							type: z.enum(['user_group']).optional(),
+							op: z.enum(['update']).optional(),
+							group_id: z.number().refine(Number.isInteger).optional(),
+							data: z
+								.looseObject({
+									name: z.string().optional(),
+									description: z.string().optional(),
+									can_add_members_group: z
+										.union([
+											z.number().refine(Number.isInteger),
+											z.looseObject({
+												direct_members: z
+													.array(z.number().refine(Number.isInteger))
 													.optional(),
-											})
-											.refine(
-												(value) => Object.keys(value).length > 0,
-												'Missing result fields',
-											),
-									)
-									.optional(),
-							})
-							.refine(
-								(value) => Object.keys(value).length > 0,
-								'Missing result fields',
-							),
-						z
-							.object({
-								id: outputEventIdSchema.optional(),
-								type: z.enum(['realm_filters']).optional(),
-								realm_filters: z
-									.array(
-										z.array(
-											z.union([
-												z.number().refine(Number.isInteger),
-												z.string(),
-											]),
-										),
-									)
-									.optional(),
-							})
-							.refine(
-								(value) => Object.keys(value).length > 0,
-								'Missing result fields',
-							),
-						z
-							.object({
-								id: outputEventIdSchema.optional(),
-								type: z.enum(['realm_playgrounds']).optional(),
-								realm_playgrounds: z.array(outputRealmPlayground).optional(),
-							})
-							.refine(
-								(value) => Object.keys(value).length > 0,
-								'Missing result fields',
-							),
-						z
-							.object({
-								id: outputEventIdSchema.optional(),
-								type: z.enum(['realm_emoji']).optional(),
-								op: z.enum(['add']).optional(),
-								emoji: outputRealmEmoji.optional(),
-							})
-							.refine(
-								(value) => Object.keys(value).length > 0,
-								'Missing result fields',
-							),
-						z.object({
+												direct_subgroups: z
+													.array(z.number().refine(Number.isInteger))
+													.optional(),
+											}),
+										])
+										.optional(),
+									can_join_group: z
+										.union([
+											z.number().refine(Number.isInteger),
+											z.looseObject({
+												direct_members: z
+													.array(z.number().refine(Number.isInteger))
+													.optional(),
+												direct_subgroups: z
+													.array(z.number().refine(Number.isInteger))
+													.optional(),
+											}),
+										])
+										.optional(),
+									can_leave_group: z
+										.union([
+											z.number().refine(Number.isInteger),
+											z.looseObject({
+												direct_members: z
+													.array(z.number().refine(Number.isInteger))
+													.optional(),
+												direct_subgroups: z
+													.array(z.number().refine(Number.isInteger))
+													.optional(),
+											}),
+										])
+										.optional(),
+									can_manage_group: z
+										.union([
+											z.number().refine(Number.isInteger),
+											z.looseObject({
+												direct_members: z
+													.array(z.number().refine(Number.isInteger))
+													.optional(),
+												direct_subgroups: z
+													.array(z.number().refine(Number.isInteger))
+													.optional(),
+											}),
+										])
+										.optional(),
+									can_mention_group: z
+										.union([
+											z.number().refine(Number.isInteger),
+											z.looseObject({
+												direct_members: z
+													.array(z.number().refine(Number.isInteger))
+													.optional(),
+												direct_subgroups: z
+													.array(z.number().refine(Number.isInteger))
+													.optional(),
+											}),
+										])
+										.optional(),
+									can_remove_members_group: z
+										.union([
+											z.number().refine(Number.isInteger),
+											z.looseObject({
+												direct_members: z
+													.array(z.number().refine(Number.isInteger))
+													.optional(),
+												direct_subgroups: z
+													.array(z.number().refine(Number.isInteger))
+													.optional(),
+											}),
+										])
+										.optional(),
+									deactivated: z.boolean().optional(),
+								})
+								.optional(),
+						}),
+						z.looseObject({
+							id: outputEventIdSchema.optional(),
+							type: z.enum(['user_group']).optional(),
+							op: z.enum(['add_members']).optional(),
+							group_id: z.number().refine(Number.isInteger).optional(),
+							user_ids: z.array(z.number().refine(Number.isInteger)).optional(),
+						}),
+						z.looseObject({
+							id: outputEventIdSchema.optional(),
+							type: z.enum(['user_group']).optional(),
+							op: z.enum(['remove_members']).optional(),
+							group_id: z.number().refine(Number.isInteger).optional(),
+							user_ids: z.array(z.number().refine(Number.isInteger)).optional(),
+						}),
+						z.looseObject({
+							id: outputEventIdSchema.optional(),
+							type: z.enum(['user_group']).optional(),
+							op: z.enum(['add_subgroups']).optional(),
+							group_id: z.number().refine(Number.isInteger).optional(),
+							direct_subgroup_ids: z
+								.array(z.number().refine(Number.isInteger))
+								.optional(),
+						}),
+						z.looseObject({
+							id: outputEventIdSchema.optional(),
+							type: z.enum(['user_group']).optional(),
+							op: z.enum(['remove_subgroups']).optional(),
+							group_id: z.number().refine(Number.isInteger).optional(),
+							direct_subgroup_ids: z
+								.array(z.number().refine(Number.isInteger))
+								.optional(),
+						}),
+						z.looseObject({
+							id: outputEventIdSchema.optional(),
+							type: z.enum(['user_group']).optional(),
+							op: z.enum(['remove']).optional(),
+							group_id: z.number().refine(Number.isInteger).optional(),
+						}),
+						z.looseObject({
+							id: outputEventIdSchema.optional(),
+							type: z.enum(['realm_linkifiers']).optional(),
+							realm_linkifiers: z
+								.array(
+									z.looseObject({
+										pattern: z.string().optional(),
+										url_template: z.string().optional(),
+										id: z.number().refine(Number.isInteger).optional(),
+										example_input: z.string().nullable().optional(),
+										reverse_template: z.string().nullable().optional(),
+										alternative_url_templates: z.array(z.string()).optional(),
+									}),
+								)
+								.optional(),
+						}),
+						z.looseObject({
+							id: outputEventIdSchema.optional(),
+							type: z.enum(['realm_filters']).optional(),
+							realm_filters: z
+								.array(
+									z.array(
+										z.union([z.number().refine(Number.isInteger), z.string()]),
+									),
+								)
+								.optional(),
+						}),
+						z.looseObject({
+							id: outputEventIdSchema.optional(),
+							type: z.enum(['realm_playgrounds']).optional(),
+							realm_playgrounds: z.array(outputRealmPlayground).optional(),
+						}),
+						z.looseObject({
+							id: outputEventIdSchema.optional(),
+							type: z.enum(['realm_emoji']).optional(),
+							op: z.enum(['add']).optional(),
+							emoji: outputRealmEmoji.optional(),
+						}),
+						z.looseObject({
 							id: outputEventIdSchema,
 							type: z.enum(['realm_emoji']),
 							op: z.enum(['update_one']),
 							emoji_id: z.string(),
-							data: z
-								.object({ deactivated: z.boolean().optional() })
-								.refine(
-									(value) => Object.keys(value).length > 0,
-									'Missing result fields',
-								),
+							data: z.looseObject({ deactivated: z.boolean().optional() }),
 						}),
-						z
-							.object({
-								id: outputEventIdSchema.optional(),
-								type: z.enum(['realm_emoji']).optional(),
-								op: z.enum(['update']).optional(),
-								realm_emoji: z.record(z.string(), outputRealmEmoji).optional(),
-							})
-							.refine(
-								(value) => Object.keys(value).length > 0,
-								'Missing result fields',
-							),
-						z
-							.object({
-								id: outputEventIdSchema.optional(),
-								type: z.enum(['realm_domains']).optional(),
-								op: z.enum(['add']).optional(),
-								realm_domain: z
-									.object({ domain: z.string(), allow_subdomains: z.boolean() })
-									.optional(),
-							})
-							.refine(
-								(value) => Object.keys(value).length > 0,
-								'Missing result fields',
-							),
-						z
-							.object({
-								id: outputEventIdSchema.optional(),
-								type: z.enum(['realm_domains']).optional(),
-								op: z.enum(['change']).optional(),
-								realm_domain: z
-									.object({ domain: z.string(), allow_subdomains: z.boolean() })
-									.optional(),
-							})
-							.refine(
-								(value) => Object.keys(value).length > 0,
-								'Missing result fields',
-							),
-						z
-							.object({
-								id: outputEventIdSchema.optional(),
-								type: z.enum(['realm_domains']).optional(),
-								op: z.enum(['remove']).optional(),
-								domain: z.string().optional(),
-							})
-							.refine(
-								(value) => Object.keys(value).length > 0,
-								'Missing result fields',
-							),
-						z
-							.object({
-								id: outputEventIdSchema.optional(),
-								type: z.enum(['realm_export']).optional(),
-								exports: z.array(outputRealmExport).optional(),
-							})
-							.refine(
-								(value) => Object.keys(value).length > 0,
-								'Missing result fields',
-							),
-						z
-							.object({
-								id: outputEventIdSchema.optional(),
-								type: z.enum(['realm_export_consent']).optional(),
-								user_id: z.number().refine(Number.isInteger).optional(),
-								consented: z.boolean().optional(),
-							})
-							.refine(
-								(value) => Object.keys(value).length > 0,
-								'Missing result fields',
-							),
-						z
-							.object({
-								id: outputEventIdSchema.optional(),
-								type: z.enum(['realm_bot']).optional(),
-								op: z.enum(['add']).optional(),
-								bot: outputBot.optional(),
-							})
-							.refine(
-								(value) => Object.keys(value).length > 0,
-								'Missing result fields',
-							),
-						z
-							.object({
-								id: outputEventIdSchema.optional(),
-								type: z.enum(['realm_bot']).optional(),
-								op: z.enum(['update']).optional(),
-								bot: outputBot.optional(),
-							})
-							.refine(
-								(value) => Object.keys(value).length > 0,
-								'Missing result fields',
-							),
-						z
-							.object({
-								id: outputEventIdSchema.optional(),
-								type: z.enum(['realm_bot']).optional(),
-								op: z.enum(['remove']).optional(),
-								bot: z
-									.object({
-										user_id: z.number().refine(Number.isInteger).optional(),
-										full_name: z.string().optional(),
-									})
-									.refine(
-										(value) => Object.keys(value).length > 0,
-										'Missing result fields',
-									)
-									.optional(),
-							})
-							.refine(
-								(value) => Object.keys(value).length > 0,
-								'Missing result fields',
-							),
-						z
-							.object({
-								id: outputEventIdSchema.optional(),
-								type: z.enum(['realm_bot']).optional(),
-								op: z.enum(['delete']).optional(),
-								bot: z
-									.object({
-										user_id: z.number().refine(Number.isInteger).optional(),
-									})
-									.refine(
-										(value) => Object.keys(value).length > 0,
-										'Missing result fields',
-									)
-									.optional(),
-							})
-							.refine(
-								(value) => Object.keys(value).length > 0,
-								'Missing result fields',
-							),
-						z
-							.object({
-								id: outputEventIdSchema.optional(),
-								type: z.enum(['realm']).optional(),
-								op: z.enum(['update']).optional(),
-								property: z.string().optional(),
-								value: z
-									.union([
-										z.string(),
-										z.boolean(),
-										z.number().refine(Number.isInteger).nullable(),
-									])
-									.optional(),
-							})
-							.refine(
-								(value) => Object.keys(value).length > 0,
-								'Missing result fields',
-							),
-						z
-							.object({
-								id: outputEventIdSchema.optional(),
-								type: z.enum(['realm']).optional(),
-								op: z.enum(['deactivated']).optional(),
-								realm_id: z.number().refine(Number.isInteger).optional(),
-							})
-							.refine(
-								(value) => Object.keys(value).length > 0,
-								'Missing result fields',
-							),
-						z
-							.object({
-								id: outputEventIdSchema.optional(),
-								type: z.enum(['restart']).optional(),
-								zulip_version: z.string().optional(),
-								zulip_merge_base: z.string().optional(),
-								zulip_feature_level: z
-									.number()
-									.refine(Number.isInteger)
-									.optional(),
-								server_generation: z
-									.number()
-									.refine(Number.isInteger)
-									.optional(),
-							})
-							.refine(
-								(value) => Object.keys(value).length > 0,
-								'Missing result fields',
-							),
-						z
-							.object({
-								id: outputEventIdSchema.optional(),
-								type: z.enum(['web_reload_client']).optional(),
-								immediate: z.boolean().optional(),
-							})
-							.refine(
-								(value) => Object.keys(value).length > 0,
-								'Missing result fields',
-							),
-						z
-							.object({
-								id: outputEventIdSchema.optional(),
-								type: z.enum(['realm']).optional(),
-								op: z.enum(['update_dict']).optional(),
-								property: z.string().optional(),
-								data: z
-									.object({
-										allow_message_editing: z.boolean().optional(),
-										authentication_methods: z
-											.record(z.string(), outputRealmAuthenticationMethod)
-											.optional(),
-										can_access_all_users_group: z
-											.union([
-												z.number().refine(Number.isInteger),
-												z
-													.object({
-														direct_members: z
-															.array(z.number().refine(Number.isInteger))
-															.optional(),
-														direct_subgroups: z
-															.array(z.number().refine(Number.isInteger))
-															.optional(),
-													})
-													.refine(
-														(value) => Object.keys(value).length > 0,
-														'Missing result fields',
-													),
-											])
-											.optional(),
-										can_create_groups: z
-											.union([
-												z.number().refine(Number.isInteger),
-												z
-													.object({
-														direct_members: z
-															.array(z.number().refine(Number.isInteger))
-															.optional(),
-														direct_subgroups: z
-															.array(z.number().refine(Number.isInteger))
-															.optional(),
-													})
-													.refine(
-														(value) => Object.keys(value).length > 0,
-														'Missing result fields',
-													),
-											])
-											.optional(),
-										can_create_bots_group: z
-											.union([
-												z.number().refine(Number.isInteger),
-												z
-													.object({
-														direct_members: z
-															.array(z.number().refine(Number.isInteger))
-															.optional(),
-														direct_subgroups: z
-															.array(z.number().refine(Number.isInteger))
-															.optional(),
-													})
-													.refine(
-														(value) => Object.keys(value).length > 0,
-														'Missing result fields',
-													),
-											])
-											.optional(),
-										can_create_write_only_bots_group: z
-											.union([
-												z.number().refine(Number.isInteger),
-												z
-													.object({
-														direct_members: z
-															.array(z.number().refine(Number.isInteger))
-															.optional(),
-														direct_subgroups: z
-															.array(z.number().refine(Number.isInteger))
-															.optional(),
-													})
-													.refine(
-														(value) => Object.keys(value).length > 0,
-														'Missing result fields',
-													),
-											])
-											.optional(),
-										can_create_public_channel_group: z
-											.union([
-												z.number().refine(Number.isInteger),
-												z
-													.object({
-														direct_members: z
-															.array(z.number().refine(Number.isInteger))
-															.optional(),
-														direct_subgroups: z
-															.array(z.number().refine(Number.isInteger))
-															.optional(),
-													})
-													.refine(
-														(value) => Object.keys(value).length > 0,
-														'Missing result fields',
-													),
-											])
-											.optional(),
-										can_create_private_channel_group: z
-											.union([
-												z.number().refine(Number.isInteger),
-												z
-													.object({
-														direct_members: z
-															.array(z.number().refine(Number.isInteger))
-															.optional(),
-														direct_subgroups: z
-															.array(z.number().refine(Number.isInteger))
-															.optional(),
-													})
-													.refine(
-														(value) => Object.keys(value).length > 0,
-														'Missing result fields',
-													),
-											])
-											.optional(),
-										can_create_web_public_channel_group: z
-											.union([
-												z.number().refine(Number.isInteger),
-												z
-													.object({
-														direct_members: z
-															.array(z.number().refine(Number.isInteger))
-															.optional(),
-														direct_subgroups: z
-															.array(z.number().refine(Number.isInteger))
-															.optional(),
-													})
-													.refine(
-														(value) => Object.keys(value).length > 0,
-														'Missing result fields',
-													),
-											])
-											.optional(),
-										can_add_custom_emoji_group: z
-											.union([
-												z.number().refine(Number.isInteger),
-												z
-													.object({
-														direct_members: z
-															.array(z.number().refine(Number.isInteger))
-															.optional(),
-														direct_subgroups: z
-															.array(z.number().refine(Number.isInteger))
-															.optional(),
-													})
-													.refine(
-														(value) => Object.keys(value).length > 0,
-														'Missing result fields',
-													),
-											])
-											.optional(),
-										can_add_subscribers_group: z
-											.union([
-												z.number().refine(Number.isInteger),
-												z
-													.object({
-														direct_members: z
-															.array(z.number().refine(Number.isInteger))
-															.optional(),
-														direct_subgroups: z
-															.array(z.number().refine(Number.isInteger))
-															.optional(),
-													})
-													.refine(
-														(value) => Object.keys(value).length > 0,
-														'Missing result fields',
-													),
-											])
-											.optional(),
-										can_delete_any_message_group: z
-											.union([
-												z.number().refine(Number.isInteger),
-												z
-													.object({
-														direct_members: z
-															.array(z.number().refine(Number.isInteger))
-															.optional(),
-														direct_subgroups: z
-															.array(z.number().refine(Number.isInteger))
-															.optional(),
-													})
-													.refine(
-														(value) => Object.keys(value).length > 0,
-														'Missing result fields',
-													),
-											])
-											.optional(),
-										can_delete_own_message_group: z
-											.union([
-												z.number().refine(Number.isInteger),
-												z
-													.object({
-														direct_members: z
-															.array(z.number().refine(Number.isInteger))
-															.optional(),
-														direct_subgroups: z
-															.array(z.number().refine(Number.isInteger))
-															.optional(),
-													})
-													.refine(
-														(value) => Object.keys(value).length > 0,
-														'Missing result fields',
-													),
-											])
-											.optional(),
-										can_set_delete_message_policy_group: z
-											.union([
-												z.number().refine(Number.isInteger),
-												z
-													.object({
-														direct_members: z
-															.array(z.number().refine(Number.isInteger))
-															.optional(),
-														direct_subgroups: z
-															.array(z.number().refine(Number.isInteger))
-															.optional(),
-													})
-													.refine(
-														(value) => Object.keys(value).length > 0,
-														'Missing result fields',
-													),
-											])
-											.optional(),
-										can_set_topics_policy_group: z
-											.union([
-												z.number().refine(Number.isInteger),
-												z
-													.object({
-														direct_members: z
-															.array(z.number().refine(Number.isInteger))
-															.optional(),
-														direct_subgroups: z
-															.array(z.number().refine(Number.isInteger))
-															.optional(),
-													})
-													.refine(
-														(value) => Object.keys(value).length > 0,
-														'Missing result fields',
-													),
-											])
-											.optional(),
-										can_invite_users_group: z
-											.union([
-												z.number().refine(Number.isInteger),
-												z
-													.object({
-														direct_members: z
-															.array(z.number().refine(Number.isInteger))
-															.optional(),
-														direct_subgroups: z
-															.array(z.number().refine(Number.isInteger))
-															.optional(),
-													})
-													.refine(
-														(value) => Object.keys(value).length > 0,
-														'Missing result fields',
-													),
-											])
-											.optional(),
-										can_mention_many_users_group: z
-											.union([
-												z.number().refine(Number.isInteger),
-												z
-													.object({
-														direct_members: z
-															.array(z.number().refine(Number.isInteger))
-															.optional(),
-														direct_subgroups: z
-															.array(z.number().refine(Number.isInteger))
-															.optional(),
-													})
-													.refine(
-														(value) => Object.keys(value).length > 0,
-														'Missing result fields',
-													),
-											])
-											.optional(),
-										can_move_messages_between_channels_group: z
-											.union([
-												z.number().refine(Number.isInteger),
-												z
-													.object({
-														direct_members: z
-															.array(z.number().refine(Number.isInteger))
-															.optional(),
-														direct_subgroups: z
-															.array(z.number().refine(Number.isInteger))
-															.optional(),
-													})
-													.refine(
-														(value) => Object.keys(value).length > 0,
-														'Missing result fields',
-													),
-											])
-											.optional(),
-										can_move_messages_between_topics_group: z
-											.union([
-												z.number().refine(Number.isInteger),
-												z
-													.object({
-														direct_members: z
-															.array(z.number().refine(Number.isInteger))
-															.optional(),
-														direct_subgroups: z
-															.array(z.number().refine(Number.isInteger))
-															.optional(),
-													})
-													.refine(
-														(value) => Object.keys(value).length > 0,
-														'Missing result fields',
-													),
-											])
-											.optional(),
-										can_resolve_topics_group: z
-											.union([
-												z.number().refine(Number.isInteger),
-												z
-													.object({
-														direct_members: z
-															.array(z.number().refine(Number.isInteger))
-															.optional(),
-														direct_subgroups: z
-															.array(z.number().refine(Number.isInteger))
-															.optional(),
-													})
-													.refine(
-														(value) => Object.keys(value).length > 0,
-														'Missing result fields',
-													),
-											])
-											.optional(),
-										can_manage_all_groups: z
-											.union([
-												z.number().refine(Number.isInteger),
-												z
-													.object({
-														direct_members: z
-															.array(z.number().refine(Number.isInteger))
-															.optional(),
-														direct_subgroups: z
-															.array(z.number().refine(Number.isInteger))
-															.optional(),
-													})
-													.refine(
-														(value) => Object.keys(value).length > 0,
-														'Missing result fields',
-													),
-											])
-											.optional(),
-										can_manage_billing_group: z
-											.union([
-												z.number().refine(Number.isInteger),
-												z
-													.object({
-														direct_members: z
-															.array(z.number().refine(Number.isInteger))
-															.optional(),
-														direct_subgroups: z
-															.array(z.number().refine(Number.isInteger))
-															.optional(),
-													})
-													.refine(
-														(value) => Object.keys(value).length > 0,
-														'Missing result fields',
-													),
-											])
-											.optional(),
-										can_summarize_topics_group: z
-											.union([
-												z.number().refine(Number.isInteger),
-												z
-													.object({
-														direct_members: z
-															.array(z.number().refine(Number.isInteger))
-															.optional(),
-														direct_subgroups: z
-															.array(z.number().refine(Number.isInteger))
-															.optional(),
-													})
-													.refine(
-														(value) => Object.keys(value).length > 0,
-														'Missing result fields',
-													),
-											])
-											.optional(),
-										create_multiuse_invite_group: z
-											.union([
-												z.number().refine(Number.isInteger),
-												z
-													.object({
-														direct_members: z
-															.array(z.number().refine(Number.isInteger))
-															.optional(),
-														direct_subgroups: z
-															.array(z.number().refine(Number.isInteger))
-															.optional(),
-													})
-													.refine(
-														(value) => Object.keys(value).length > 0,
-														'Missing result fields',
-													),
-											])
-											.optional(),
-										default_avatar_source: z.string().optional(),
-										default_code_block_language: z.string().optional(),
-										default_language: z.string().optional(),
-										description: z.string().optional(),
-										digest_emails_enabled: z.boolean().optional(),
-										digest_weekday: z
-											.number()
-											.refine(Number.isInteger)
-											.optional(),
-										direct_message_initiator_group: z
-											.union([
-												z.number().refine(Number.isInteger),
-												z
-													.object({
-														direct_members: z
-															.array(z.number().refine(Number.isInteger))
-															.optional(),
-														direct_subgroups: z
-															.array(z.number().refine(Number.isInteger))
-															.optional(),
-													})
-													.refine(
-														(value) => Object.keys(value).length > 0,
-														'Missing result fields',
-													),
-											])
-											.optional(),
-										direct_message_permission_group: z
-											.union([
-												z.number().refine(Number.isInteger),
-												z
-													.object({
-														direct_members: z
-															.array(z.number().refine(Number.isInteger))
-															.optional(),
-														direct_subgroups: z
-															.array(z.number().refine(Number.isInteger))
-															.optional(),
-													})
-													.refine(
-														(value) => Object.keys(value).length > 0,
-														'Missing result fields',
-													),
-											])
-											.optional(),
-										disallow_disposable_email_addresses: z.boolean().optional(),
-										email_changes_disabled: z.boolean().optional(),
-										enable_read_receipts: z.boolean().optional(),
-										emails_restricted_to_domains: z.boolean().optional(),
-										enable_guest_user_dm_warning: z.boolean().optional(),
-										enable_guest_user_indicator: z.boolean().optional(),
-										enable_spectator_access: z.boolean().optional(),
-										gif_rating_policy: z
-											.number()
-											.refine(Number.isInteger)
-											.optional(),
-										icon_source: z.string().optional(),
-										icon_url: z.string().optional(),
-										media_preview_size: z
-											.number()
-											.refine(Number.isInteger)
-											.optional(),
-										inline_image_preview: z.boolean().optional(),
-										inline_url_embed_preview: z.boolean().optional(),
-										invite_required: z.boolean().optional(),
-										jitsi_server_url: z.string().nullable().optional(),
-										logo_source: z.string().optional(),
-										logo_url: z.string().optional(),
-										topics_policy: z
-											.enum(['allow_empty_topic', 'disable_empty_topic'])
-											.optional(),
-										mandatory_topics: z.boolean().optional(),
-										max_file_upload_size_mib: z
-											.number()
-											.refine(Number.isInteger)
-											.optional(),
-										message_content_allowed_in_email_notifications: z
-											.boolean()
-											.optional(),
-										message_content_delete_limit_seconds: z
-											.number()
-											.refine(Number.isInteger)
-											.nullable()
-											.optional(),
-										message_content_edit_limit_seconds: z
-											.number()
-											.refine(Number.isInteger)
-											.nullable()
-											.optional(),
-										message_edit_history_visibility_policy: z
-											.string()
-											.optional(),
-										moderation_request_channel_id: z
-											.number()
-											.refine(Number.isInteger)
-											.optional(),
-										move_messages_within_stream_limit_seconds: z
-											.number()
-											.refine(Number.isInteger)
-											.nullable()
-											.optional(),
-										move_messages_between_streams_limit_seconds: z
-											.number()
-											.refine(Number.isInteger)
-											.nullable()
-											.optional(),
-										name: z.string().optional(),
-										name_changes_disabled: z.boolean().optional(),
-										night_logo_source: z.string().optional(),
-										night_logo_url: z.string().optional(),
-										new_stream_announcements_stream_id: z
-											.number()
-											.refine(Number.isInteger)
-											.optional(),
-										org_type: z.number().refine(Number.isInteger).optional(),
-										plan_type: z.number().refine(Number.isInteger).optional(),
-										presence_disabled: z.boolean().optional(),
-										push_notifications_enabled: z.boolean().optional(),
-										push_notifications_enabled_end_timestamp: z
-											.number()
-											.refine(Number.isInteger)
-											.nullable()
-											.optional(),
-										rendered_description: z.string().optional(),
-										require_e2ee_push_notifications: z.boolean().optional(),
-										require_unique_names: z.boolean().optional(),
-										send_channel_events_messages: z.boolean().optional(),
-										send_welcome_emails: z.boolean().optional(),
-										signup_announcements_stream_id: z
-											.number()
-											.refine(Number.isInteger)
-											.optional(),
-										upload_quota_mib: z
-											.number()
-											.refine(Number.isInteger)
-											.nullable()
-											.optional(),
-										video_chat_provider: z
-											.number()
-											.refine(Number.isInteger)
-											.optional(),
-										waiting_period_threshold: z
-											.number()
-											.refine(Number.isInteger)
-											.optional(),
-										want_advertise_in_communities_directory: z
-											.boolean()
-											.optional(),
-										welcome_message_custom_text: z.string().optional(),
-										workplace_users_group: z
-											.union([
-												z.number().refine(Number.isInteger),
-												z
-													.object({
-														direct_members: z
-															.array(z.number().refine(Number.isInteger))
-															.optional(),
-														direct_subgroups: z
-															.array(z.number().refine(Number.isInteger))
-															.optional(),
-													})
-													.refine(
-														(value) => Object.keys(value).length > 0,
-														'Missing result fields',
-													),
-											])
-											.optional(),
-										zulip_update_announcements_stream_id: z
-											.number()
-											.refine(Number.isInteger)
-											.optional(),
-									})
-									.refine(
-										(value) => Object.keys(value).length > 0,
-										'Missing result fields',
-									)
-									.optional(),
-							})
-							.refine(
-								(value) => Object.keys(value).length > 0,
-								'Missing result fields',
-							),
-						z
-							.object({
-								id: outputEventIdSchema.optional(),
-								type: z.enum(['realm_user_settings_defaults']).optional(),
-								op: z.enum(['update']).optional(),
-								property: z.string().optional(),
-								value: z
-									.union([
-										z.boolean(),
-										z.number().refine(Number.isInteger),
-										z.string(),
-									])
-									.optional(),
-							})
-							.refine(
-								(value) => Object.keys(value).length > 0,
-								'Missing result fields',
-							),
-						z
-							.object({
-								id: outputEventIdSchema.optional(),
-								type: z.enum(['drafts']).optional(),
-								op: z.enum(['add']).optional(),
-								drafts: z.array(outputDraft).optional(),
-							})
-							.refine(
-								(value) => Object.keys(value).length > 0,
-								'Missing result fields',
-							),
-						z
-							.object({
-								id: outputEventIdSchema.optional(),
-								type: z.enum(['drafts']).optional(),
-								op: z.enum(['update']).optional(),
-								draft: outputDraft.optional(),
-							})
-							.refine(
-								(value) => Object.keys(value).length > 0,
-								'Missing result fields',
-							),
-						z
-							.object({
-								id: outputEventIdSchema.optional(),
-								type: z.enum(['drafts']).optional(),
-								op: z.enum(['remove']).optional(),
-								draft_id: z.number().refine(Number.isInteger).optional(),
-							})
-							.refine(
-								(value) => Object.keys(value).length > 0,
-								'Missing result fields',
-							),
-						z
-							.object({
-								id: outputEventIdSchema.optional(),
-								type: z.enum(['navigation_view']).optional(),
-								op: z.enum(['add']).optional(),
-								navigation_view: outputNavigationView.optional(),
-							})
-							.refine(
-								(value) => Object.keys(value).length > 0,
-								'Missing result fields',
-							),
-						z
-							.object({
-								id: outputEventIdSchema.optional(),
-								type: z.enum(['navigation_view']).optional(),
-								op: z.enum(['update']).optional(),
-								fragment: z.string().optional(),
-								data: z
-									.object({
-										name: z.string().nullable().optional(),
-										is_pinned: z.boolean().nullable().optional(),
-									})
-									.refine(
-										(value) => Object.keys(value).length > 0,
-										'Missing result fields',
-									)
-									.optional(),
-							})
-							.refine(
-								(value) => Object.keys(value).length > 0,
-								'Missing result fields',
-							),
-						z
-							.object({
-								id: outputEventIdSchema.optional(),
-								type: z.enum(['navigation_view']).optional(),
-								op: z.enum(['remove']).optional(),
-								fragment: z.string().optional(),
-							})
-							.refine(
-								(value) => Object.keys(value).length > 0,
-								'Missing result fields',
-							),
-						z
-							.object({
-								id: outputEventIdSchema.optional(),
-								type: z.enum(['saved_snippets']).optional(),
-								op: z.enum(['add']).optional(),
-								saved_snippet: outputSavedSnippet.optional(),
-							})
-							.refine(
-								(value) => Object.keys(value).length > 0,
-								'Missing result fields',
-							),
-						z
-							.object({
-								id: outputEventIdSchema.optional(),
-								type: z.enum(['saved_snippets']).optional(),
-								op: z.enum(['update']).optional(),
-								saved_snippet: outputSavedSnippet.optional(),
-							})
-							.refine(
-								(value) => Object.keys(value).length > 0,
-								'Missing result fields',
-							),
-						z
-							.object({
-								id: outputEventIdSchema.optional(),
-								type: z.enum(['saved_snippets']).optional(),
-								op: z.enum(['remove']).optional(),
-								saved_snippet_id: z
-									.number()
-									.refine(Number.isInteger)
-									.optional(),
-							})
-							.refine(
-								(value) => Object.keys(value).length > 0,
-								'Missing result fields',
-							),
-						z
-							.object({
-								id: outputEventIdSchema.optional(),
-								type: z.enum(['reminders']).optional(),
-								op: z.enum(['add']).optional(),
-								reminders: z.array(outputReminder).optional(),
-							})
-							.refine(
-								(value) => Object.keys(value).length > 0,
-								'Missing result fields',
-							),
-						z
-							.object({
-								id: outputEventIdSchema.optional(),
-								type: z.enum(['reminders']).optional(),
-								op: z.enum(['remove']).optional(),
-								reminder_id: z.number().refine(Number.isInteger).optional(),
-							})
-							.refine(
-								(value) => Object.keys(value).length > 0,
-								'Missing result fields',
-							),
-						z
-							.object({
-								id: outputEventIdSchema.optional(),
-								type: z.enum(['scheduled_messages']).optional(),
-								op: z.enum(['add']).optional(),
-								scheduled_messages: z.array(outputScheduledMessage).optional(),
-							})
-							.refine(
-								(value) => Object.keys(value).length > 0,
-								'Missing result fields',
-							),
-						z
-							.object({
-								id: outputEventIdSchema.optional(),
-								type: z.enum(['scheduled_messages']).optional(),
-								op: z.enum(['update']).optional(),
-								scheduled_message: outputScheduledMessage.optional(),
-							})
-							.refine(
-								(value) => Object.keys(value).length > 0,
-								'Missing result fields',
-							),
-						z
-							.object({
-								id: outputEventIdSchema.optional(),
-								type: z.enum(['scheduled_messages']).optional(),
-								op: z.enum(['remove']).optional(),
-								scheduled_message_id: z
-									.number()
-									.refine(Number.isInteger)
-									.optional(),
-							})
-							.refine(
-								(value) => Object.keys(value).length > 0,
-								'Missing result fields',
-							),
-						z
-							.object({
-								id: outputEventIdSchema.optional(),
-								type: z.enum(['channel_folder']).optional(),
-								op: z.enum(['add']).optional(),
-								channel_folder: outputChannelFolder.optional(),
-							})
-							.refine(
-								(value) => Object.keys(value).length > 0,
-								'Missing result fields',
-							),
-						z
-							.object({
-								id: outputEventIdSchema.optional(),
-								type: z.enum(['channel_folder']).optional(),
-								op: z.enum(['update']).optional(),
-								channel_folder_id: z.number().optional(),
-								data: z
-									.object({
-										name: z.string().optional(),
-										description: z.string().optional(),
-										rendered_description: z.string().optional(),
-										is_archived: z.boolean().optional(),
-									})
-									.refine(
-										(value) => Object.keys(value).length > 0,
-										'Missing result fields',
-									)
-									.optional(),
-							})
-							.refine(
-								(value) => Object.keys(value).length > 0,
-								'Missing result fields',
-							),
-						z
-							.object({
-								id: outputEventIdSchema.optional(),
-								type: z.enum(['channel_folder']).optional(),
-								op: z.enum(['reorder']).optional(),
-								order: z.array(z.number().refine(Number.isInteger)).optional(),
-							})
-							.refine(
-								(value) => Object.keys(value).length > 0,
-								'Missing result fields',
-							),
+						z.looseObject({
+							id: outputEventIdSchema.optional(),
+							type: z.enum(['realm_emoji']).optional(),
+							op: z.enum(['update']).optional(),
+							realm_emoji: z.record(z.string(), outputRealmEmoji).optional(),
+						}),
+						z.looseObject({
+							id: outputEventIdSchema.optional(),
+							type: z.enum(['realm_domains']).optional(),
+							op: z.enum(['add']).optional(),
+							realm_domain: z
+								.looseObject({
+									domain: z.string(),
+									allow_subdomains: z.boolean(),
+								})
+								.optional(),
+						}),
+						z.looseObject({
+							id: outputEventIdSchema.optional(),
+							type: z.enum(['realm_domains']).optional(),
+							op: z.enum(['change']).optional(),
+							realm_domain: z
+								.looseObject({
+									domain: z.string(),
+									allow_subdomains: z.boolean(),
+								})
+								.optional(),
+						}),
+						z.looseObject({
+							id: outputEventIdSchema.optional(),
+							type: z.enum(['realm_domains']).optional(),
+							op: z.enum(['remove']).optional(),
+							domain: z.string().optional(),
+						}),
+						z.looseObject({
+							id: outputEventIdSchema.optional(),
+							type: z.enum(['realm_export']).optional(),
+							exports: z.array(outputRealmExport).optional(),
+						}),
+						z.looseObject({
+							id: outputEventIdSchema.optional(),
+							type: z.enum(['realm_export_consent']).optional(),
+							user_id: z.number().refine(Number.isInteger).optional(),
+							consented: z.boolean().optional(),
+						}),
+						z.looseObject({
+							id: outputEventIdSchema.optional(),
+							type: z.enum(['realm_bot']).optional(),
+							op: z.enum(['add']).optional(),
+							bot: outputBot.optional(),
+						}),
+						z.looseObject({
+							id: outputEventIdSchema.optional(),
+							type: z.enum(['realm_bot']).optional(),
+							op: z.enum(['update']).optional(),
+							bot: outputBot.optional(),
+						}),
+						z.looseObject({
+							id: outputEventIdSchema.optional(),
+							type: z.enum(['realm_bot']).optional(),
+							op: z.enum(['remove']).optional(),
+							bot: z
+								.looseObject({
+									user_id: z.number().refine(Number.isInteger).optional(),
+									full_name: z.string().optional(),
+								})
+								.optional(),
+						}),
+						z.looseObject({
+							id: outputEventIdSchema.optional(),
+							type: z.enum(['realm_bot']).optional(),
+							op: z.enum(['delete']).optional(),
+							bot: z
+								.looseObject({
+									user_id: z.number().refine(Number.isInteger).optional(),
+								})
+								.optional(),
+						}),
+						z.looseObject({
+							id: outputEventIdSchema.optional(),
+							type: z.enum(['realm']).optional(),
+							op: z.enum(['update']).optional(),
+							property: z.string().optional(),
+							value: z
+								.union([
+									z.string(),
+									z.boolean(),
+									z.number().refine(Number.isInteger).nullable(),
+								])
+								.optional(),
+						}),
+						z.looseObject({
+							id: outputEventIdSchema.optional(),
+							type: z.enum(['realm']).optional(),
+							op: z.enum(['deactivated']).optional(),
+							realm_id: z.number().refine(Number.isInteger).optional(),
+						}),
+						z.looseObject({
+							id: outputEventIdSchema.optional(),
+							type: z.enum(['restart']).optional(),
+							zulip_version: z.string().optional(),
+							zulip_merge_base: z.string().optional(),
+							zulip_feature_level: z
+								.number()
+								.refine(Number.isInteger)
+								.optional(),
+							server_generation: z.number().refine(Number.isInteger).optional(),
+						}),
+						z.looseObject({
+							id: outputEventIdSchema.optional(),
+							type: z.enum(['web_reload_client']).optional(),
+							immediate: z.boolean().optional(),
+						}),
+						z.looseObject({
+							id: outputEventIdSchema.optional(),
+							type: z.enum(['realm']).optional(),
+							op: z.enum(['update_dict']).optional(),
+							property: z.string().optional(),
+							data: z
+								.looseObject({
+									allow_message_editing: z.boolean().optional(),
+									authentication_methods: z
+										.record(z.string(), outputRealmAuthenticationMethod)
+										.optional(),
+									can_access_all_users_group: z
+										.union([
+											z.number().refine(Number.isInteger),
+											z.looseObject({
+												direct_members: z
+													.array(z.number().refine(Number.isInteger))
+													.optional(),
+												direct_subgroups: z
+													.array(z.number().refine(Number.isInteger))
+													.optional(),
+											}),
+										])
+										.optional(),
+									can_create_groups: z
+										.union([
+											z.number().refine(Number.isInteger),
+											z.looseObject({
+												direct_members: z
+													.array(z.number().refine(Number.isInteger))
+													.optional(),
+												direct_subgroups: z
+													.array(z.number().refine(Number.isInteger))
+													.optional(),
+											}),
+										])
+										.optional(),
+									can_create_bots_group: z
+										.union([
+											z.number().refine(Number.isInteger),
+											z.looseObject({
+												direct_members: z
+													.array(z.number().refine(Number.isInteger))
+													.optional(),
+												direct_subgroups: z
+													.array(z.number().refine(Number.isInteger))
+													.optional(),
+											}),
+										])
+										.optional(),
+									can_create_write_only_bots_group: z
+										.union([
+											z.number().refine(Number.isInteger),
+											z.looseObject({
+												direct_members: z
+													.array(z.number().refine(Number.isInteger))
+													.optional(),
+												direct_subgroups: z
+													.array(z.number().refine(Number.isInteger))
+													.optional(),
+											}),
+										])
+										.optional(),
+									can_create_public_channel_group: z
+										.union([
+											z.number().refine(Number.isInteger),
+											z.looseObject({
+												direct_members: z
+													.array(z.number().refine(Number.isInteger))
+													.optional(),
+												direct_subgroups: z
+													.array(z.number().refine(Number.isInteger))
+													.optional(),
+											}),
+										])
+										.optional(),
+									can_create_private_channel_group: z
+										.union([
+											z.number().refine(Number.isInteger),
+											z.looseObject({
+												direct_members: z
+													.array(z.number().refine(Number.isInteger))
+													.optional(),
+												direct_subgroups: z
+													.array(z.number().refine(Number.isInteger))
+													.optional(),
+											}),
+										])
+										.optional(),
+									can_create_web_public_channel_group: z
+										.union([
+											z.number().refine(Number.isInteger),
+											z.looseObject({
+												direct_members: z
+													.array(z.number().refine(Number.isInteger))
+													.optional(),
+												direct_subgroups: z
+													.array(z.number().refine(Number.isInteger))
+													.optional(),
+											}),
+										])
+										.optional(),
+									can_add_custom_emoji_group: z
+										.union([
+											z.number().refine(Number.isInteger),
+											z.looseObject({
+												direct_members: z
+													.array(z.number().refine(Number.isInteger))
+													.optional(),
+												direct_subgroups: z
+													.array(z.number().refine(Number.isInteger))
+													.optional(),
+											}),
+										])
+										.optional(),
+									can_add_subscribers_group: z
+										.union([
+											z.number().refine(Number.isInteger),
+											z.looseObject({
+												direct_members: z
+													.array(z.number().refine(Number.isInteger))
+													.optional(),
+												direct_subgroups: z
+													.array(z.number().refine(Number.isInteger))
+													.optional(),
+											}),
+										])
+										.optional(),
+									can_delete_any_message_group: z
+										.union([
+											z.number().refine(Number.isInteger),
+											z.looseObject({
+												direct_members: z
+													.array(z.number().refine(Number.isInteger))
+													.optional(),
+												direct_subgroups: z
+													.array(z.number().refine(Number.isInteger))
+													.optional(),
+											}),
+										])
+										.optional(),
+									can_delete_own_message_group: z
+										.union([
+											z.number().refine(Number.isInteger),
+											z.looseObject({
+												direct_members: z
+													.array(z.number().refine(Number.isInteger))
+													.optional(),
+												direct_subgroups: z
+													.array(z.number().refine(Number.isInteger))
+													.optional(),
+											}),
+										])
+										.optional(),
+									can_set_delete_message_policy_group: z
+										.union([
+											z.number().refine(Number.isInteger),
+											z.looseObject({
+												direct_members: z
+													.array(z.number().refine(Number.isInteger))
+													.optional(),
+												direct_subgroups: z
+													.array(z.number().refine(Number.isInteger))
+													.optional(),
+											}),
+										])
+										.optional(),
+									can_set_topics_policy_group: z
+										.union([
+											z.number().refine(Number.isInteger),
+											z.looseObject({
+												direct_members: z
+													.array(z.number().refine(Number.isInteger))
+													.optional(),
+												direct_subgroups: z
+													.array(z.number().refine(Number.isInteger))
+													.optional(),
+											}),
+										])
+										.optional(),
+									can_invite_users_group: z
+										.union([
+											z.number().refine(Number.isInteger),
+											z.looseObject({
+												direct_members: z
+													.array(z.number().refine(Number.isInteger))
+													.optional(),
+												direct_subgroups: z
+													.array(z.number().refine(Number.isInteger))
+													.optional(),
+											}),
+										])
+										.optional(),
+									can_mention_many_users_group: z
+										.union([
+											z.number().refine(Number.isInteger),
+											z.looseObject({
+												direct_members: z
+													.array(z.number().refine(Number.isInteger))
+													.optional(),
+												direct_subgroups: z
+													.array(z.number().refine(Number.isInteger))
+													.optional(),
+											}),
+										])
+										.optional(),
+									can_move_messages_between_channels_group: z
+										.union([
+											z.number().refine(Number.isInteger),
+											z.looseObject({
+												direct_members: z
+													.array(z.number().refine(Number.isInteger))
+													.optional(),
+												direct_subgroups: z
+													.array(z.number().refine(Number.isInteger))
+													.optional(),
+											}),
+										])
+										.optional(),
+									can_move_messages_between_topics_group: z
+										.union([
+											z.number().refine(Number.isInteger),
+											z.looseObject({
+												direct_members: z
+													.array(z.number().refine(Number.isInteger))
+													.optional(),
+												direct_subgroups: z
+													.array(z.number().refine(Number.isInteger))
+													.optional(),
+											}),
+										])
+										.optional(),
+									can_resolve_topics_group: z
+										.union([
+											z.number().refine(Number.isInteger),
+											z.looseObject({
+												direct_members: z
+													.array(z.number().refine(Number.isInteger))
+													.optional(),
+												direct_subgroups: z
+													.array(z.number().refine(Number.isInteger))
+													.optional(),
+											}),
+										])
+										.optional(),
+									can_manage_all_groups: z
+										.union([
+											z.number().refine(Number.isInteger),
+											z.looseObject({
+												direct_members: z
+													.array(z.number().refine(Number.isInteger))
+													.optional(),
+												direct_subgroups: z
+													.array(z.number().refine(Number.isInteger))
+													.optional(),
+											}),
+										])
+										.optional(),
+									can_manage_billing_group: z
+										.union([
+											z.number().refine(Number.isInteger),
+											z.looseObject({
+												direct_members: z
+													.array(z.number().refine(Number.isInteger))
+													.optional(),
+												direct_subgroups: z
+													.array(z.number().refine(Number.isInteger))
+													.optional(),
+											}),
+										])
+										.optional(),
+									can_summarize_topics_group: z
+										.union([
+											z.number().refine(Number.isInteger),
+											z.looseObject({
+												direct_members: z
+													.array(z.number().refine(Number.isInteger))
+													.optional(),
+												direct_subgroups: z
+													.array(z.number().refine(Number.isInteger))
+													.optional(),
+											}),
+										])
+										.optional(),
+									create_multiuse_invite_group: z
+										.union([
+											z.number().refine(Number.isInteger),
+											z.looseObject({
+												direct_members: z
+													.array(z.number().refine(Number.isInteger))
+													.optional(),
+												direct_subgroups: z
+													.array(z.number().refine(Number.isInteger))
+													.optional(),
+											}),
+										])
+										.optional(),
+									default_avatar_source: z.string().optional(),
+									default_code_block_language: z.string().optional(),
+									default_language: z.string().optional(),
+									description: z.string().optional(),
+									digest_emails_enabled: z.boolean().optional(),
+									digest_weekday: z
+										.number()
+										.refine(Number.isInteger)
+										.optional(),
+									direct_message_initiator_group: z
+										.union([
+											z.number().refine(Number.isInteger),
+											z.looseObject({
+												direct_members: z
+													.array(z.number().refine(Number.isInteger))
+													.optional(),
+												direct_subgroups: z
+													.array(z.number().refine(Number.isInteger))
+													.optional(),
+											}),
+										])
+										.optional(),
+									direct_message_permission_group: z
+										.union([
+											z.number().refine(Number.isInteger),
+											z.looseObject({
+												direct_members: z
+													.array(z.number().refine(Number.isInteger))
+													.optional(),
+												direct_subgroups: z
+													.array(z.number().refine(Number.isInteger))
+													.optional(),
+											}),
+										])
+										.optional(),
+									disallow_disposable_email_addresses: z.boolean().optional(),
+									email_changes_disabled: z.boolean().optional(),
+									enable_read_receipts: z.boolean().optional(),
+									emails_restricted_to_domains: z.boolean().optional(),
+									enable_guest_user_dm_warning: z.boolean().optional(),
+									enable_guest_user_indicator: z.boolean().optional(),
+									enable_spectator_access: z.boolean().optional(),
+									gif_rating_policy: z
+										.number()
+										.refine(Number.isInteger)
+										.optional(),
+									icon_source: z.string().optional(),
+									icon_url: z.string().optional(),
+									media_preview_size: z
+										.number()
+										.refine(Number.isInteger)
+										.optional(),
+									inline_image_preview: z.boolean().optional(),
+									inline_url_embed_preview: z.boolean().optional(),
+									invite_required: z.boolean().optional(),
+									jitsi_server_url: z.string().nullable().optional(),
+									logo_source: z.string().optional(),
+									logo_url: z.string().optional(),
+									topics_policy: z
+										.enum(['allow_empty_topic', 'disable_empty_topic'])
+										.optional(),
+									mandatory_topics: z.boolean().optional(),
+									max_file_upload_size_mib: z
+										.number()
+										.refine(Number.isInteger)
+										.optional(),
+									message_content_allowed_in_email_notifications: z
+										.boolean()
+										.optional(),
+									message_content_delete_limit_seconds: z
+										.number()
+										.refine(Number.isInteger)
+										.nullable()
+										.optional(),
+									message_content_edit_limit_seconds: z
+										.number()
+										.refine(Number.isInteger)
+										.nullable()
+										.optional(),
+									message_edit_history_visibility_policy: z.string().optional(),
+									moderation_request_channel_id: z
+										.number()
+										.refine(Number.isInteger)
+										.optional(),
+									move_messages_within_stream_limit_seconds: z
+										.number()
+										.refine(Number.isInteger)
+										.nullable()
+										.optional(),
+									move_messages_between_streams_limit_seconds: z
+										.number()
+										.refine(Number.isInteger)
+										.nullable()
+										.optional(),
+									name: z.string().optional(),
+									name_changes_disabled: z.boolean().optional(),
+									night_logo_source: z.string().optional(),
+									night_logo_url: z.string().optional(),
+									new_stream_announcements_stream_id: z
+										.number()
+										.refine(Number.isInteger)
+										.optional(),
+									org_type: z.number().refine(Number.isInteger).optional(),
+									plan_type: z.number().refine(Number.isInteger).optional(),
+									presence_disabled: z.boolean().optional(),
+									push_notifications_enabled: z.boolean().optional(),
+									push_notifications_enabled_end_timestamp: z
+										.number()
+										.refine(Number.isInteger)
+										.nullable()
+										.optional(),
+									rendered_description: z.string().optional(),
+									require_e2ee_push_notifications: z.boolean().optional(),
+									require_unique_names: z.boolean().optional(),
+									send_channel_events_messages: z.boolean().optional(),
+									send_welcome_emails: z.boolean().optional(),
+									signup_announcements_stream_id: z
+										.number()
+										.refine(Number.isInteger)
+										.optional(),
+									upload_quota_mib: z
+										.number()
+										.refine(Number.isInteger)
+										.nullable()
+										.optional(),
+									video_chat_provider: z
+										.number()
+										.refine(Number.isInteger)
+										.optional(),
+									waiting_period_threshold: z
+										.number()
+										.refine(Number.isInteger)
+										.optional(),
+									want_advertise_in_communities_directory: z
+										.boolean()
+										.optional(),
+									welcome_message_custom_text: z.string().optional(),
+									workplace_users_group: z
+										.union([
+											z.number().refine(Number.isInteger),
+											z.looseObject({
+												direct_members: z
+													.array(z.number().refine(Number.isInteger))
+													.optional(),
+												direct_subgroups: z
+													.array(z.number().refine(Number.isInteger))
+													.optional(),
+											}),
+										])
+										.optional(),
+									zulip_update_announcements_stream_id: z
+										.number()
+										.refine(Number.isInteger)
+										.optional(),
+								})
+								.optional(),
+						}),
+						z.looseObject({
+							id: outputEventIdSchema.optional(),
+							type: z.enum(['realm_user_settings_defaults']).optional(),
+							op: z.enum(['update']).optional(),
+							property: z.string().optional(),
+							value: z
+								.union([
+									z.boolean(),
+									z.number().refine(Number.isInteger),
+									z.string(),
+								])
+								.optional(),
+						}),
+						z.looseObject({
+							id: outputEventIdSchema.optional(),
+							type: z.enum(['drafts']).optional(),
+							op: z.enum(['add']).optional(),
+							drafts: z.array(outputDraft).optional(),
+						}),
+						z.looseObject({
+							id: outputEventIdSchema.optional(),
+							type: z.enum(['drafts']).optional(),
+							op: z.enum(['update']).optional(),
+							draft: outputDraft.optional(),
+						}),
+						z.looseObject({
+							id: outputEventIdSchema.optional(),
+							type: z.enum(['drafts']).optional(),
+							op: z.enum(['remove']).optional(),
+							draft_id: z.number().refine(Number.isInteger).optional(),
+						}),
+						z.looseObject({
+							id: outputEventIdSchema.optional(),
+							type: z.enum(['navigation_view']).optional(),
+							op: z.enum(['add']).optional(),
+							navigation_view: outputNavigationView.optional(),
+						}),
+						z.looseObject({
+							id: outputEventIdSchema.optional(),
+							type: z.enum(['navigation_view']).optional(),
+							op: z.enum(['update']).optional(),
+							fragment: z.string().optional(),
+							data: z
+								.looseObject({
+									name: z.string().nullable().optional(),
+									is_pinned: z.boolean().nullable().optional(),
+								})
+								.optional(),
+						}),
+						z.looseObject({
+							id: outputEventIdSchema.optional(),
+							type: z.enum(['navigation_view']).optional(),
+							op: z.enum(['remove']).optional(),
+							fragment: z.string().optional(),
+						}),
+						z.looseObject({
+							id: outputEventIdSchema.optional(),
+							type: z.enum(['saved_snippets']).optional(),
+							op: z.enum(['add']).optional(),
+							saved_snippet: outputSavedSnippet.optional(),
+						}),
+						z.looseObject({
+							id: outputEventIdSchema.optional(),
+							type: z.enum(['saved_snippets']).optional(),
+							op: z.enum(['update']).optional(),
+							saved_snippet: outputSavedSnippet.optional(),
+						}),
+						z.looseObject({
+							id: outputEventIdSchema.optional(),
+							type: z.enum(['saved_snippets']).optional(),
+							op: z.enum(['remove']).optional(),
+							saved_snippet_id: z.number().refine(Number.isInteger).optional(),
+						}),
+						z.looseObject({
+							id: outputEventIdSchema.optional(),
+							type: z.enum(['reminders']).optional(),
+							op: z.enum(['add']).optional(),
+							reminders: z.array(outputReminder).optional(),
+						}),
+						z.looseObject({
+							id: outputEventIdSchema.optional(),
+							type: z.enum(['reminders']).optional(),
+							op: z.enum(['remove']).optional(),
+							reminder_id: z.number().refine(Number.isInteger).optional(),
+						}),
+						z.looseObject({
+							id: outputEventIdSchema.optional(),
+							type: z.enum(['scheduled_messages']).optional(),
+							op: z.enum(['add']).optional(),
+							scheduled_messages: z.array(outputScheduledMessage).optional(),
+						}),
+						z.looseObject({
+							id: outputEventIdSchema.optional(),
+							type: z.enum(['scheduled_messages']).optional(),
+							op: z.enum(['update']).optional(),
+							scheduled_message: outputScheduledMessage.optional(),
+						}),
+						z.looseObject({
+							id: outputEventIdSchema.optional(),
+							type: z.enum(['scheduled_messages']).optional(),
+							op: z.enum(['remove']).optional(),
+							scheduled_message_id: z
+								.number()
+								.refine(Number.isInteger)
+								.optional(),
+						}),
+						z.looseObject({
+							id: outputEventIdSchema.optional(),
+							type: z.enum(['channel_folder']).optional(),
+							op: z.enum(['add']).optional(),
+							channel_folder: outputChannelFolder.optional(),
+						}),
+						z.looseObject({
+							id: outputEventIdSchema.optional(),
+							type: z.enum(['channel_folder']).optional(),
+							op: z.enum(['update']).optional(),
+							channel_folder_id: z.number().optional(),
+							data: z
+								.looseObject({
+									name: z.string().optional(),
+									description: z.string().optional(),
+									rendered_description: z.string().optional(),
+									is_archived: z.boolean().optional(),
+								})
+								.optional(),
+						}),
+						z.looseObject({
+							id: outputEventIdSchema.optional(),
+							type: z.enum(['channel_folder']).optional(),
+							op: z.enum(['reorder']).optional(),
+							order: z.array(z.number().refine(Number.isInteger)).optional(),
+						}),
 					]),
 				)
 				.optional(),
@@ -4858,7 +3917,7 @@ const operations = {
 					.optional(),
 			}),
 		}),
-		z.object({
+		z.looseObject({
 			result: z.json(),
 			msg: z.json(),
 			ignored_parameters_unsupported: z.json().optional(),
@@ -4873,15 +3932,10 @@ const operations = {
 			custom_profile_field_types: z
 				.record(
 					z.string(),
-					z
-						.object({
-							id: z.number().refine(Number.isInteger).optional(),
-							name: z.string().optional(),
-						})
-						.refine(
-							(value) => Object.keys(value).length > 0,
-							'Missing result fields',
-						),
+					z.looseObject({
+						id: z.number().refine(Number.isInteger).optional(),
+						name: z.string().optional(),
+					}),
 				)
 				.optional(),
 			realm_date_created: z.number().refine(Number.isInteger).optional(),
@@ -4948,15 +4002,10 @@ const operations = {
 				.optional(),
 			muted_users: z
 				.array(
-					z
-						.object({
-							id: z.number().refine(Number.isInteger).optional(),
-							timestamp: z.number().refine(Number.isInteger).optional(),
-						})
-						.refine(
-							(value) => Object.keys(value).length > 0,
-							'Missing result fields',
-						),
+					z.looseObject({
+						id: z.number().refine(Number.isInteger).optional(),
+						timestamp: z.number().refine(Number.isInteger).optional(),
+					}),
 				)
 				.optional(),
 			presences: z
@@ -4974,16 +4023,11 @@ const operations = {
 			realm_emoji: z.record(z.string(), outputRealmEmoji).optional(),
 			realm_linkifiers: z
 				.array(
-					z
-						.object({
-							pattern: z.string().optional(),
-							url_template: z.string().optional(),
-							id: z.number().refine(Number.isInteger).optional(),
-						})
-						.refine(
-							(value) => Object.keys(value).length > 0,
-							'Missing result fields',
-						),
+					z.looseObject({
+						pattern: z.string().optional(),
+						url_template: z.string().optional(),
+						id: z.number().refine(Number.isInteger).optional(),
+					}),
 				)
 				.optional(),
 			realm_filters: z
@@ -4996,44 +4040,29 @@ const operations = {
 			realm_bots: z.array(outputBot).optional(),
 			realm_embedded_bots: z
 				.array(
-					z
-						.object({
-							name: z.string().optional(),
-							config: outputBotConfiguration.optional(),
-						})
-						.refine(
-							(value) => Object.keys(value).length > 0,
-							'Missing result fields',
-						),
+					z.looseObject({
+						name: z.string().optional(),
+						config: outputBotConfiguration.optional(),
+					}),
 				)
 				.optional(),
 			realm_incoming_webhook_bots: z
 				.array(
-					z
-						.object({
-							name: z.string().optional(),
-							display_name: z.string().optional(),
-							all_event_types: z.array(z.string()).nullable().optional(),
-							config_options: outputWebhookConfigOption.optional(),
-							url_options: outputWebhookUrlOption.optional(),
-						})
-						.refine(
-							(value) => Object.keys(value).length > 0,
-							'Missing result fields',
-						),
+					z.looseObject({
+						name: z.string().optional(),
+						display_name: z.string().optional(),
+						all_event_types: z.array(z.string()).nullable().optional(),
+						config_options: outputWebhookConfigOption.optional(),
+						url_options: outputWebhookUrlOption.optional(),
+					}),
 				)
 				.optional(),
 			recent_private_conversations: z
 				.array(
-					z
-						.object({
-							max_message_id: z.number().refine(Number.isInteger).optional(),
-							user_ids: z.array(z.number().refine(Number.isInteger)).optional(),
-						})
-						.refine(
-							(value) => Object.keys(value).length > 0,
-							'Missing result fields',
-						),
+					z.looseObject({
+						max_message_id: z.number().refine(Number.isInteger).optional(),
+						user_ids: z.array(z.number().refine(Number.isInteger)).optional(),
+					}),
 				)
 				.optional(),
 			navigation_views: z.array(outputNavigationView).optional(),
@@ -5042,115 +4071,91 @@ const operations = {
 			unsubscribed: z.array(outputSubscription).optional(),
 			never_subscribed: z
 				.array(
-					z
-						.object({
-							stream_id: z.json().optional(),
-							name: z.json().optional(),
-							is_archived: z.json().optional(),
-							description: z.json().optional(),
-							date_created: z.json().optional(),
-							creator_id: z.json().nullable().optional(),
-							invite_only: z.json().optional(),
-							rendered_description: z.json().optional(),
-							is_web_public: z.json().optional(),
-							stream_post_policy: z.json().optional(),
-							message_retention_days: z.json().nullable().optional(),
-							default_push_notifications: z.json().optional(),
-							history_public_to_subscribers: z.json().optional(),
-							topics_policy: z.json().optional(),
-							first_message_id: z.json().nullable().optional(),
-							folder_id: z.json().nullable().optional(),
-							default_code_block_language: z.json().optional(),
-							is_recently_active: z.json().optional(),
-							is_announcement_only: z.json().optional(),
-							can_add_subscribers_group: z.json().optional(),
-							can_remove_subscribers_group: z.json().optional(),
-							can_administer_channel_group: z.json().optional(),
-							can_delete_any_message_group: z.json().optional(),
-							can_delete_own_message_group: z.json().optional(),
-							can_move_messages_out_of_channel_group: z.json().optional(),
-							can_move_messages_within_channel_group: z.json().optional(),
-							can_send_message_group: z.json().optional(),
-							can_subscribe_group: z.json().optional(),
-							can_resolve_topics_group: z.json().optional(),
-							can_create_topic_group: z.json().optional(),
-							subscriber_count: z.json().optional(),
-							stream_weekly_traffic: z
-								.number()
-								.refine(Number.isInteger)
-								.nullable()
-								.optional(),
-							subscribers: z
-								.array(z.number().refine(Number.isInteger))
-								.optional(),
-							partial_subscribers: z
-								.array(z.number().refine(Number.isInteger))
-								.optional(),
-						})
-						.refine(
-							(value) => Object.keys(value).length > 0,
-							'Missing result fields',
-						),
+					z.looseObject({
+						stream_id: z.json().optional(),
+						name: z.json().optional(),
+						is_archived: z.json().optional(),
+						description: z.json().optional(),
+						date_created: z.json().optional(),
+						creator_id: z.json().nullable().optional(),
+						invite_only: z.json().optional(),
+						rendered_description: z.json().optional(),
+						is_web_public: z.json().optional(),
+						stream_post_policy: z.json().optional(),
+						message_retention_days: z.json().nullable().optional(),
+						default_push_notifications: z.json().optional(),
+						history_public_to_subscribers: z.json().optional(),
+						topics_policy: z.json().optional(),
+						first_message_id: z.json().nullable().optional(),
+						folder_id: z.json().nullable().optional(),
+						default_code_block_language: z.json().optional(),
+						is_recently_active: z.json().optional(),
+						is_announcement_only: z.json().optional(),
+						can_add_subscribers_group: z.json().optional(),
+						can_remove_subscribers_group: z.json().optional(),
+						can_administer_channel_group: z.json().optional(),
+						can_delete_any_message_group: z.json().optional(),
+						can_delete_own_message_group: z.json().optional(),
+						can_move_messages_out_of_channel_group: z.json().optional(),
+						can_move_messages_within_channel_group: z.json().optional(),
+						can_send_message_group: z.json().optional(),
+						can_subscribe_group: z.json().optional(),
+						can_resolve_topics_group: z.json().optional(),
+						can_create_topic_group: z.json().optional(),
+						subscriber_count: z.json().optional(),
+						stream_weekly_traffic: z
+							.number()
+							.refine(Number.isInteger)
+							.nullable()
+							.optional(),
+						subscribers: z
+							.array(z.number().refine(Number.isInteger))
+							.optional(),
+						partial_subscribers: z
+							.array(z.number().refine(Number.isInteger))
+							.optional(),
+					}),
 				)
 				.optional(),
 			channel_folders: z.array(outputChannelFolder).optional(),
 			unread_msgs: z
-				.object({
+				.looseObject({
 					count: z.number().refine(Number.isInteger).optional(),
 					pms: z
 						.array(
-							z
-								.object({
-									other_user_id: z.number().refine(Number.isInteger).optional(),
-									sender_id: z.number().refine(Number.isInteger).optional(),
-									unread_message_ids: z
-										.array(z.number().refine(Number.isInteger))
-										.optional(),
-								})
-								.refine(
-									(value) => Object.keys(value).length > 0,
-									'Missing result fields',
-								),
+							z.looseObject({
+								other_user_id: z.number().refine(Number.isInteger).optional(),
+								sender_id: z.number().refine(Number.isInteger).optional(),
+								unread_message_ids: z
+									.array(z.number().refine(Number.isInteger))
+									.optional(),
+							}),
 						)
 						.optional(),
 					streams: z
 						.array(
-							z
-								.object({
-									topic: z.string().optional(),
-									stream_id: z.number().refine(Number.isInteger).optional(),
-									unread_message_ids: z
-										.array(z.number().refine(Number.isInteger))
-										.optional(),
-								})
-								.refine(
-									(value) => Object.keys(value).length > 0,
-									'Missing result fields',
-								),
+							z.looseObject({
+								topic: z.string().optional(),
+								stream_id: z.number().refine(Number.isInteger).optional(),
+								unread_message_ids: z
+									.array(z.number().refine(Number.isInteger))
+									.optional(),
+							}),
 						)
 						.optional(),
 					huddles: z
 						.array(
-							z
-								.object({
-									user_ids_string: z.string().optional(),
-									unread_message_ids: z
-										.array(z.number().refine(Number.isInteger))
-										.optional(),
-								})
-								.refine(
-									(value) => Object.keys(value).length > 0,
-									'Missing result fields',
-								),
+							z.looseObject({
+								user_ids_string: z.string().optional(),
+								unread_message_ids: z
+									.array(z.number().refine(Number.isInteger))
+									.optional(),
+							}),
 						)
 						.optional(),
 					mentions: z.array(z.number().refine(Number.isInteger)).optional(),
 					old_unreads_missing: z.boolean().optional(),
 				})
-				.refine(
-					(value) => Object.keys(value).length > 0,
-					'Missing result fields',
-				)
 				.optional(),
 			starred_messages: z.array(z.number().refine(Number.isInteger)).optional(),
 			streams: z.array(outputBasicChannel).optional(),
@@ -5164,24 +4169,19 @@ const operations = {
 			user_status: z
 				.record(
 					z.string(),
-					z
-						.object({
-							away: z.boolean().optional(),
-							status_text: z.string().optional(),
-							emoji_name: z.string().optional(),
-							emoji_code: z.string().optional(),
-							reaction_type: z
-								.enum(['unicode_emoji', 'realm_emoji', 'zulip_extra_emoji'])
-								.optional(),
-						})
-						.refine(
-							(value) => Object.keys(value).length > 0,
-							'Missing result fields',
-						),
+					z.looseObject({
+						away: z.boolean().optional(),
+						status_text: z.string().optional(),
+						emoji_name: z.string().optional(),
+						emoji_code: z.string().optional(),
+						reaction_type: z
+							.enum(['unicode_emoji', 'realm_emoji', 'zulip_extra_emoji'])
+							.optional(),
+					}),
 				)
 				.optional(),
 			user_settings: z
-				.object({
+				.looseObject({
 					twenty_four_hour_time: z.boolean().nullable().optional(),
 					web_mark_read_on_scroll_policy: z
 						.number()
@@ -5279,15 +4279,10 @@ const operations = {
 					available_notification_sounds: z.array(z.string()).optional(),
 					emojiset_choices: z
 						.array(
-							z
-								.object({
-									key: z.string().optional(),
-									text: z.string().optional(),
-								})
-								.refine(
-									(value) => Object.keys(value).length > 0,
-									'Missing result fields',
-								),
+							z.looseObject({
+								key: z.string().optional(),
+								text: z.string().optional(),
+							}),
 						)
 						.optional(),
 					send_private_typing_notifications: z.boolean().optional(),
@@ -5298,24 +4293,15 @@ const operations = {
 					web_navigate_to_sent_message: z.boolean().optional(),
 					web_right_click_opens_message_actions_menu: z.boolean().optional(),
 				})
-				.refine(
-					(value) => Object.keys(value).length > 0,
-					'Missing result fields',
-				)
 				.optional(),
 			user_topics: z
 				.array(
-					z
-						.object({
-							stream_id: z.number().refine(Number.isInteger).optional(),
-							topic_name: z.string().optional(),
-							last_updated: z.number().refine(Number.isInteger).optional(),
-							visibility_policy: z.number().refine(Number.isInteger).optional(),
-						})
-						.refine(
-							(value) => Object.keys(value).length > 0,
-							'Missing result fields',
-						),
+					z.looseObject({
+						stream_id: z.number().refine(Number.isInteger).optional(),
+						topic_name: z.string().optional(),
+						last_updated: z.number().refine(Number.isInteger).optional(),
+						visibility_policy: z.number().refine(Number.isInteger).optional(),
+					}),
 				)
 				.optional(),
 			has_zoom_token: z.boolean().optional(),
@@ -5324,26 +4310,21 @@ const operations = {
 			devices: z
 				.record(
 					z.string(),
-					z
-						.object({
-							push_key_id: z
-								.number()
-								.refine(Number.isInteger)
-								.nullable()
-								.optional(),
-							push_token_id: z.string().nullable().optional(),
-							pending_push_token_id: z.string().nullable().optional(),
-							push_token_last_updated_timestamp: z
-								.number()
-								.refine(Number.isInteger)
-								.nullable()
-								.optional(),
-							push_registration_error_code: z.string().nullable().optional(),
-						})
-						.refine(
-							(value) => Object.keys(value).length > 0,
-							'Missing result fields',
-						),
+					z.looseObject({
+						push_key_id: z
+							.number()
+							.refine(Number.isInteger)
+							.nullable()
+							.optional(),
+						push_token_id: z.string().nullable().optional(),
+						pending_push_token_id: z.string().nullable().optional(),
+						push_token_last_updated_timestamp: z
+							.number()
+							.refine(Number.isInteger)
+							.nullable()
+							.optional(),
+						push_registration_error_code: z.string().nullable().optional(),
+					}),
 				)
 				.optional(),
 			receives_typing_notifications: z.boolean().optional(),
@@ -5352,343 +4333,248 @@ const operations = {
 			realm_can_add_custom_emoji_group: z
 				.union([
 					z.number().refine(Number.isInteger),
-					z
-						.object({
-							direct_members: z
-								.array(z.number().refine(Number.isInteger))
-								.optional(),
-							direct_subgroups: z
-								.array(z.number().refine(Number.isInteger))
-								.optional(),
-						})
-						.refine(
-							(value) => Object.keys(value).length > 0,
-							'Missing result fields',
-						),
+					z.looseObject({
+						direct_members: z
+							.array(z.number().refine(Number.isInteger))
+							.optional(),
+						direct_subgroups: z
+							.array(z.number().refine(Number.isInteger))
+							.optional(),
+					}),
 				])
 				.optional(),
 			realm_can_add_subscribers_group: z
 				.union([
 					z.number().refine(Number.isInteger),
-					z
-						.object({
-							direct_members: z
-								.array(z.number().refine(Number.isInteger))
-								.optional(),
-							direct_subgroups: z
-								.array(z.number().refine(Number.isInteger))
-								.optional(),
-						})
-						.refine(
-							(value) => Object.keys(value).length > 0,
-							'Missing result fields',
-						),
+					z.looseObject({
+						direct_members: z
+							.array(z.number().refine(Number.isInteger))
+							.optional(),
+						direct_subgroups: z
+							.array(z.number().refine(Number.isInteger))
+							.optional(),
+					}),
 				])
 				.optional(),
 			realm_can_delete_any_message_group: z
 				.union([
 					z.number().refine(Number.isInteger),
-					z
-						.object({
-							direct_members: z
-								.array(z.number().refine(Number.isInteger))
-								.optional(),
-							direct_subgroups: z
-								.array(z.number().refine(Number.isInteger))
-								.optional(),
-						})
-						.refine(
-							(value) => Object.keys(value).length > 0,
-							'Missing result fields',
-						),
+					z.looseObject({
+						direct_members: z
+							.array(z.number().refine(Number.isInteger))
+							.optional(),
+						direct_subgroups: z
+							.array(z.number().refine(Number.isInteger))
+							.optional(),
+					}),
 				])
 				.optional(),
 			realm_can_delete_own_message_group: z
 				.union([
 					z.number().refine(Number.isInteger),
-					z
-						.object({
-							direct_members: z
-								.array(z.number().refine(Number.isInteger))
-								.optional(),
-							direct_subgroups: z
-								.array(z.number().refine(Number.isInteger))
-								.optional(),
-						})
-						.refine(
-							(value) => Object.keys(value).length > 0,
-							'Missing result fields',
-						),
+					z.looseObject({
+						direct_members: z
+							.array(z.number().refine(Number.isInteger))
+							.optional(),
+						direct_subgroups: z
+							.array(z.number().refine(Number.isInteger))
+							.optional(),
+					}),
 				])
 				.optional(),
 			realm_can_set_delete_message_policy_group: z
 				.union([
 					z.number().refine(Number.isInteger),
-					z
-						.object({
-							direct_members: z
-								.array(z.number().refine(Number.isInteger))
-								.optional(),
-							direct_subgroups: z
-								.array(z.number().refine(Number.isInteger))
-								.optional(),
-						})
-						.refine(
-							(value) => Object.keys(value).length > 0,
-							'Missing result fields',
-						),
+					z.looseObject({
+						direct_members: z
+							.array(z.number().refine(Number.isInteger))
+							.optional(),
+						direct_subgroups: z
+							.array(z.number().refine(Number.isInteger))
+							.optional(),
+					}),
 				])
 				.optional(),
 			realm_can_set_topics_policy_group: z
 				.union([
 					z.number().refine(Number.isInteger),
-					z
-						.object({
-							direct_members: z
-								.array(z.number().refine(Number.isInteger))
-								.optional(),
-							direct_subgroups: z
-								.array(z.number().refine(Number.isInteger))
-								.optional(),
-						})
-						.refine(
-							(value) => Object.keys(value).length > 0,
-							'Missing result fields',
-						),
+					z.looseObject({
+						direct_members: z
+							.array(z.number().refine(Number.isInteger))
+							.optional(),
+						direct_subgroups: z
+							.array(z.number().refine(Number.isInteger))
+							.optional(),
+					}),
 				])
 				.optional(),
 			realm_can_invite_users_group: z
 				.union([
 					z.number().refine(Number.isInteger),
-					z
-						.object({
-							direct_members: z
-								.array(z.number().refine(Number.isInteger))
-								.optional(),
-							direct_subgroups: z
-								.array(z.number().refine(Number.isInteger))
-								.optional(),
-						})
-						.refine(
-							(value) => Object.keys(value).length > 0,
-							'Missing result fields',
-						),
+					z.looseObject({
+						direct_members: z
+							.array(z.number().refine(Number.isInteger))
+							.optional(),
+						direct_subgroups: z
+							.array(z.number().refine(Number.isInteger))
+							.optional(),
+					}),
 				])
 				.optional(),
 			realm_can_mention_many_users_group: z
 				.union([
 					z.number().refine(Number.isInteger),
-					z
-						.object({
-							direct_members: z
-								.array(z.number().refine(Number.isInteger))
-								.optional(),
-							direct_subgroups: z
-								.array(z.number().refine(Number.isInteger))
-								.optional(),
-						})
-						.refine(
-							(value) => Object.keys(value).length > 0,
-							'Missing result fields',
-						),
+					z.looseObject({
+						direct_members: z
+							.array(z.number().refine(Number.isInteger))
+							.optional(),
+						direct_subgroups: z
+							.array(z.number().refine(Number.isInteger))
+							.optional(),
+					}),
 				])
 				.optional(),
 			realm_can_move_messages_between_channels_group: z
 				.union([
 					z.number().refine(Number.isInteger),
-					z
-						.object({
-							direct_members: z
-								.array(z.number().refine(Number.isInteger))
-								.optional(),
-							direct_subgroups: z
-								.array(z.number().refine(Number.isInteger))
-								.optional(),
-						})
-						.refine(
-							(value) => Object.keys(value).length > 0,
-							'Missing result fields',
-						),
+					z.looseObject({
+						direct_members: z
+							.array(z.number().refine(Number.isInteger))
+							.optional(),
+						direct_subgroups: z
+							.array(z.number().refine(Number.isInteger))
+							.optional(),
+					}),
 				])
 				.optional(),
 			realm_can_move_messages_between_topics_group: z
 				.union([
 					z.number().refine(Number.isInteger),
-					z
-						.object({
-							direct_members: z
-								.array(z.number().refine(Number.isInteger))
-								.optional(),
-							direct_subgroups: z
-								.array(z.number().refine(Number.isInteger))
-								.optional(),
-						})
-						.refine(
-							(value) => Object.keys(value).length > 0,
-							'Missing result fields',
-						),
+					z.looseObject({
+						direct_members: z
+							.array(z.number().refine(Number.isInteger))
+							.optional(),
+						direct_subgroups: z
+							.array(z.number().refine(Number.isInteger))
+							.optional(),
+					}),
 				])
 				.optional(),
 			realm_can_create_groups: z
 				.union([
 					z.number().refine(Number.isInteger),
-					z
-						.object({
-							direct_members: z
-								.array(z.number().refine(Number.isInteger))
-								.optional(),
-							direct_subgroups: z
-								.array(z.number().refine(Number.isInteger))
-								.optional(),
-						})
-						.refine(
-							(value) => Object.keys(value).length > 0,
-							'Missing result fields',
-						),
+					z.looseObject({
+						direct_members: z
+							.array(z.number().refine(Number.isInteger))
+							.optional(),
+						direct_subgroups: z
+							.array(z.number().refine(Number.isInteger))
+							.optional(),
+					}),
 				])
 				.optional(),
 			realm_can_create_bots_group: z
 				.union([
 					z.number().refine(Number.isInteger),
-					z
-						.object({
-							direct_members: z
-								.array(z.number().refine(Number.isInteger))
-								.optional(),
-							direct_subgroups: z
-								.array(z.number().refine(Number.isInteger))
-								.optional(),
-						})
-						.refine(
-							(value) => Object.keys(value).length > 0,
-							'Missing result fields',
-						),
+					z.looseObject({
+						direct_members: z
+							.array(z.number().refine(Number.isInteger))
+							.optional(),
+						direct_subgroups: z
+							.array(z.number().refine(Number.isInteger))
+							.optional(),
+					}),
 				])
 				.optional(),
 			realm_can_create_write_only_bots_group: z
 				.union([
 					z.number().refine(Number.isInteger),
-					z
-						.object({
-							direct_members: z
-								.array(z.number().refine(Number.isInteger))
-								.optional(),
-							direct_subgroups: z
-								.array(z.number().refine(Number.isInteger))
-								.optional(),
-						})
-						.refine(
-							(value) => Object.keys(value).length > 0,
-							'Missing result fields',
-						),
+					z.looseObject({
+						direct_members: z
+							.array(z.number().refine(Number.isInteger))
+							.optional(),
+						direct_subgroups: z
+							.array(z.number().refine(Number.isInteger))
+							.optional(),
+					}),
 				])
 				.optional(),
 			realm_can_manage_all_groups: z
 				.union([
 					z.number().refine(Number.isInteger),
-					z
-						.object({
-							direct_members: z
-								.array(z.number().refine(Number.isInteger))
-								.optional(),
-							direct_subgroups: z
-								.array(z.number().refine(Number.isInteger))
-								.optional(),
-						})
-						.refine(
-							(value) => Object.keys(value).length > 0,
-							'Missing result fields',
-						),
+					z.looseObject({
+						direct_members: z
+							.array(z.number().refine(Number.isInteger))
+							.optional(),
+						direct_subgroups: z
+							.array(z.number().refine(Number.isInteger))
+							.optional(),
+					}),
 				])
 				.optional(),
 			realm_can_manage_billing_group: z
 				.union([
 					z.number().refine(Number.isInteger),
-					z
-						.object({
-							direct_members: z
-								.array(z.number().refine(Number.isInteger))
-								.optional(),
-							direct_subgroups: z
-								.array(z.number().refine(Number.isInteger))
-								.optional(),
-						})
-						.refine(
-							(value) => Object.keys(value).length > 0,
-							'Missing result fields',
-						),
+					z.looseObject({
+						direct_members: z
+							.array(z.number().refine(Number.isInteger))
+							.optional(),
+						direct_subgroups: z
+							.array(z.number().refine(Number.isInteger))
+							.optional(),
+					}),
 				])
 				.optional(),
 			realm_can_create_public_channel_group: z
 				.union([
 					z.number().refine(Number.isInteger),
-					z
-						.object({
-							direct_members: z
-								.array(z.number().refine(Number.isInteger))
-								.optional(),
-							direct_subgroups: z
-								.array(z.number().refine(Number.isInteger))
-								.optional(),
-						})
-						.refine(
-							(value) => Object.keys(value).length > 0,
-							'Missing result fields',
-						),
+					z.looseObject({
+						direct_members: z
+							.array(z.number().refine(Number.isInteger))
+							.optional(),
+						direct_subgroups: z
+							.array(z.number().refine(Number.isInteger))
+							.optional(),
+					}),
 				])
 				.optional(),
 			realm_can_create_private_channel_group: z
 				.union([
 					z.number().refine(Number.isInteger),
-					z
-						.object({
-							direct_members: z
-								.array(z.number().refine(Number.isInteger))
-								.optional(),
-							direct_subgroups: z
-								.array(z.number().refine(Number.isInteger))
-								.optional(),
-						})
-						.refine(
-							(value) => Object.keys(value).length > 0,
-							'Missing result fields',
-						),
+					z.looseObject({
+						direct_members: z
+							.array(z.number().refine(Number.isInteger))
+							.optional(),
+						direct_subgroups: z
+							.array(z.number().refine(Number.isInteger))
+							.optional(),
+					}),
 				])
 				.optional(),
 			realm_can_create_web_public_channel_group: z
 				.union([
 					z.number().refine(Number.isInteger),
-					z
-						.object({
-							direct_members: z
-								.array(z.number().refine(Number.isInteger))
-								.optional(),
-							direct_subgroups: z
-								.array(z.number().refine(Number.isInteger))
-								.optional(),
-						})
-						.refine(
-							(value) => Object.keys(value).length > 0,
-							'Missing result fields',
-						),
+					z.looseObject({
+						direct_members: z
+							.array(z.number().refine(Number.isInteger))
+							.optional(),
+						direct_subgroups: z
+							.array(z.number().refine(Number.isInteger))
+							.optional(),
+					}),
 				])
 				.optional(),
 			realm_can_resolve_topics_group: z
 				.union([
 					z.number().refine(Number.isInteger),
-					z
-						.object({
-							direct_members: z
-								.array(z.number().refine(Number.isInteger))
-								.optional(),
-							direct_subgroups: z
-								.array(z.number().refine(Number.isInteger))
-								.optional(),
-						})
-						.refine(
-							(value) => Object.keys(value).length > 0,
-							'Missing result fields',
-						),
+					z.looseObject({
+						direct_members: z
+							.array(z.number().refine(Number.isInteger))
+							.optional(),
+						direct_subgroups: z
+							.array(z.number().refine(Number.isInteger))
+							.optional(),
+					}),
 				])
 				.optional(),
 			realm_create_public_stream_policy: z
@@ -5717,19 +4603,14 @@ const operations = {
 			realm_create_multiuse_invite_group: z
 				.union([
 					z.number().refine(Number.isInteger),
-					z
-						.object({
-							direct_members: z
-								.array(z.number().refine(Number.isInteger))
-								.optional(),
-							direct_subgroups: z
-								.array(z.number().refine(Number.isInteger))
-								.optional(),
-						})
-						.refine(
-							(value) => Object.keys(value).length > 0,
-							'Missing result fields',
-						),
+					z.looseObject({
+						direct_members: z
+							.array(z.number().refine(Number.isInteger))
+							.optional(),
+						direct_subgroups: z
+							.array(z.number().refine(Number.isInteger))
+							.optional(),
+					}),
 				])
 				.optional(),
 			realm_media_preview_size: z.number().refine(Number.isInteger).optional(),
@@ -5767,37 +4648,27 @@ const operations = {
 			realm_direct_message_initiator_group: z
 				.union([
 					z.number().refine(Number.isInteger),
-					z
-						.object({
-							direct_members: z
-								.array(z.number().refine(Number.isInteger))
-								.optional(),
-							direct_subgroups: z
-								.array(z.number().refine(Number.isInteger))
-								.optional(),
-						})
-						.refine(
-							(value) => Object.keys(value).length > 0,
-							'Missing result fields',
-						),
+					z.looseObject({
+						direct_members: z
+							.array(z.number().refine(Number.isInteger))
+							.optional(),
+						direct_subgroups: z
+							.array(z.number().refine(Number.isInteger))
+							.optional(),
+					}),
 				])
 				.optional(),
 			realm_direct_message_permission_group: z
 				.union([
 					z.number().refine(Number.isInteger),
-					z
-						.object({
-							direct_members: z
-								.array(z.number().refine(Number.isInteger))
-								.optional(),
-							direct_subgroups: z
-								.array(z.number().refine(Number.isInteger))
-								.optional(),
-						})
-						.refine(
-							(value) => Object.keys(value).length > 0,
-							'Missing result fields',
-						),
+					z.looseObject({
+						direct_members: z
+							.array(z.number().refine(Number.isInteger))
+							.optional(),
+						direct_subgroups: z
+							.array(z.number().refine(Number.isInteger))
+							.optional(),
+					}),
 				])
 				.optional(),
 			realm_default_code_block_language: z.string().optional(),
@@ -5831,19 +4702,14 @@ const operations = {
 			realm_workplace_users_group: z
 				.union([
 					z.number().refine(Number.isInteger),
-					z
-						.object({
-							direct_members: z
-								.array(z.number().refine(Number.isInteger))
-								.optional(),
-							direct_subgroups: z
-								.array(z.number().refine(Number.isInteger))
-								.optional(),
-						})
-						.refine(
-							(value) => Object.keys(value).length > 0,
-							'Missing result fields',
-						),
+					z.looseObject({
+						direct_members: z
+							.array(z.number().refine(Number.isInteger))
+							.optional(),
+						direct_subgroups: z
+							.array(z.number().refine(Number.isInteger))
+							.optional(),
+					}),
 				])
 				.optional(),
 			max_icon_file_size_mib: z.number().refine(Number.isInteger).optional(),
@@ -5859,15 +4725,10 @@ const operations = {
 			realm_available_video_chat_providers: z
 				.record(
 					z.string(),
-					z
-						.object({
-							name: z.string().optional(),
-							id: z.number().refine(Number.isInteger).optional(),
-						})
-						.refine(
-							(value) => Object.keys(value).length > 0,
-							'Missing result fields',
-						),
+					z.looseObject({
+						name: z.string().optional(),
+						id: z.number().refine(Number.isInteger).optional(),
+					}),
 				)
 				.optional(),
 			realm_presence_disabled: z.boolean().optional(),
@@ -5893,37 +4754,27 @@ const operations = {
 			realm_can_access_all_users_group: z
 				.union([
 					z.number().refine(Number.isInteger),
-					z
-						.object({
-							direct_members: z
-								.array(z.number().refine(Number.isInteger))
-								.optional(),
-							direct_subgroups: z
-								.array(z.number().refine(Number.isInteger))
-								.optional(),
-						})
-						.refine(
-							(value) => Object.keys(value).length > 0,
-							'Missing result fields',
-						),
+					z.looseObject({
+						direct_members: z
+							.array(z.number().refine(Number.isInteger))
+							.optional(),
+						direct_subgroups: z
+							.array(z.number().refine(Number.isInteger))
+							.optional(),
+					}),
 				])
 				.optional(),
 			realm_can_summarize_topics_group: z
 				.union([
 					z.number().refine(Number.isInteger),
-					z
-						.object({
-							direct_members: z
-								.array(z.number().refine(Number.isInteger))
-								.optional(),
-							direct_subgroups: z
-								.array(z.number().refine(Number.isInteger))
-								.optional(),
-						})
-						.refine(
-							(value) => Object.keys(value).length > 0,
-							'Missing result fields',
-						),
+					z.looseObject({
+						direct_members: z
+							.array(z.number().refine(Number.isInteger))
+							.optional(),
+						direct_subgroups: z
+							.array(z.number().refine(Number.isInteger))
+							.optional(),
+					}),
 				])
 				.optional(),
 			zulip_plan_is_not_limited: z.boolean().optional(),
@@ -5931,17 +4782,12 @@ const operations = {
 			realm_default_external_accounts: z
 				.record(
 					z.string(),
-					z
-						.object({
-							name: z.string().optional(),
-							text: z.string().optional(),
-							hint: z.string().optional(),
-							url_pattern: z.string().optional(),
-						})
-						.refine(
-							(value) => Object.keys(value).length > 0,
-							'Missing result fields',
-						),
+					z.looseObject({
+						name: z.string().optional(),
+						text: z.string().optional(),
+						hint: z.string().optional(),
+						url_pattern: z.string().optional(),
+					}),
 				)
 				.optional(),
 			realm_default_avatar_source: z.string().optional(),
@@ -5954,15 +4800,10 @@ const operations = {
 			gif_rating_policy_options: z
 				.record(
 					z.string(),
-					z
-						.object({
-							name: z.string().optional(),
-							id: z.number().refine(Number.isInteger).optional(),
-						})
-						.refine(
-							(value) => Object.keys(value).length > 0,
-							'Missing result fields',
-						),
+					z.looseObject({
+						name: z.string().optional(),
+						id: z.number().refine(Number.isInteger).optional(),
+					}),
 				)
 				.optional(),
 			max_file_upload_size_mib: z.number().refine(Number.isInteger).optional(),
@@ -5971,18 +4812,13 @@ const operations = {
 			server_inline_url_embed_preview: z.boolean().optional(),
 			server_thumbnail_formats: z
 				.array(
-					z
-						.object({
-							name: z.string().optional(),
-							max_width: z.number().refine(Number.isInteger).optional(),
-							max_height: z.number().refine(Number.isInteger).optional(),
-							format: z.string().optional(),
-							animated: z.boolean().optional(),
-						})
-						.refine(
-							(value) => Object.keys(value).length > 0,
-							'Missing result fields',
-						),
+					z.looseObject({
+						name: z.string().optional(),
+						max_width: z.number().refine(Number.isInteger).optional(),
+						max_height: z.number().refine(Number.isInteger).optional(),
+						format: z.string().optional(),
+						animated: z.boolean().optional(),
+					}),
 				)
 				.optional(),
 			server_avatar_changes_disabled: z.boolean().optional(),
@@ -5998,11 +4834,9 @@ const operations = {
 				.refine(Number.isInteger)
 				.optional(),
 			realm_billing: z
-				.object({ has_pending_sponsorship_request: z.boolean().optional() })
-				.refine(
-					(value) => Object.keys(value).length > 0,
-					'Missing result fields',
-				)
+				.looseObject({
+					has_pending_sponsorship_request: z.boolean().optional(),
+				})
 				.optional(),
 			realm_moderation_request_channel_id: z
 				.number()
@@ -6022,7 +4856,7 @@ const operations = {
 				.optional(),
 			realm_empty_topic_display_name: z.string().optional(),
 			realm_user_settings_defaults: z
-				.object({
+				.looseObject({
 					twenty_four_hour_time: z.boolean().nullable().optional(),
 					web_mark_read_on_scroll_policy: z
 						.number()
@@ -6119,15 +4953,10 @@ const operations = {
 					available_notification_sounds: z.array(z.string()).optional(),
 					emojiset_choices: z
 						.array(
-							z
-								.object({
-									key: z.string().optional(),
-									text: z.string().optional(),
-								})
-								.refine(
-									(value) => Object.keys(value).length > 0,
-									'Missing result fields',
-								),
+							z.looseObject({
+								key: z.string().optional(),
+								text: z.string().optional(),
+							}),
 						)
 						.optional(),
 					send_private_typing_notifications: z.boolean().optional(),
@@ -6138,10 +4967,6 @@ const operations = {
 					web_navigate_to_sent_message: z.boolean().optional(),
 					web_right_click_opens_message_actions_menu: z.boolean().optional(),
 				})
-				.refine(
-					(value) => Object.keys(value).length > 0,
-					'Missing result fields',
-				)
 				.optional(),
 			realm_users: z.array(outputUser).optional(),
 			realm_non_active_users: z.array(outputUser).optional(),
@@ -6164,54 +4989,43 @@ const operations = {
 			full_name: z.string().optional(),
 			cross_realm_bots: z
 				.array(
-					z
-						.object({
-							user_id: z.json().optional(),
-							delivery_email: z.json().optional(),
-							email: z.json().optional(),
-							full_name: z.json().optional(),
-							date_joined: z.json().optional(),
-							is_active: z.json().optional(),
-							is_owner: z.json().optional(),
-							is_admin: z.json().optional(),
-							is_guest: z.json().optional(),
-							is_bot: z.json().optional(),
-							bot_type: z.json().nullable().optional(),
-							bot_owner_id: z.json().nullable().optional(),
-							role: z.json().optional(),
-							timezone: z.json().optional(),
-							avatar_url: z.json().nullable().optional(),
-							avatar_version: z.json().optional(),
-							is_imported_stub: z.json().optional(),
-							is_deleted: z.boolean().optional(),
-							is_system_bot: z.boolean().optional(),
-						})
-						.refine(
-							(value) => Object.keys(value).length > 0,
-							'Missing result fields',
-						),
+					z.looseObject({
+						user_id: z.json().optional(),
+						delivery_email: z.json().optional(),
+						email: z.json().optional(),
+						full_name: z.json().optional(),
+						date_joined: z.json().optional(),
+						is_active: z.json().optional(),
+						is_owner: z.json().optional(),
+						is_admin: z.json().optional(),
+						is_guest: z.json().optional(),
+						is_bot: z.json().optional(),
+						bot_type: z.json().nullable().optional(),
+						bot_owner_id: z.json().nullable().optional(),
+						role: z.json().optional(),
+						timezone: z.json().optional(),
+						avatar_url: z.json().nullable().optional(),
+						avatar_version: z.json().optional(),
+						is_imported_stub: z.json().optional(),
+						is_deleted: z.boolean().optional(),
+						is_system_bot: z.boolean().optional(),
+					}),
 				)
 				.optional(),
 			server_report_message_types: z
 				.array(
-					z
-						.object({ key: z.string().optional(), name: z.string().optional() })
-						.refine(
-							(value) => Object.keys(value).length > 0,
-							'Missing result fields',
-						),
+					z.looseObject({
+						key: z.string().optional(),
+						name: z.string().optional(),
+					}),
 				)
 				.optional(),
 			server_supported_permission_settings: z
-				.object({
+				.looseObject({
 					realm: z.record(z.string(), outputGroupPermissionSetting).optional(),
 					stream: z.record(z.string(), outputGroupPermissionSetting).optional(),
 					group: z.record(z.string(), outputGroupPermissionSetting).optional(),
 				})
-				.refine(
-					(value) => Object.keys(value).length > 0,
-					'Missing result fields',
-				)
 				.optional(),
 			max_bulk_subscription_messages: z.number().optional(),
 		}),
@@ -6229,7 +5043,7 @@ const operations = {
 				note: z.string().optional(),
 			}),
 		}),
-		z.object({
+		z.looseObject({
 			result: z.json(),
 			msg: z.json(),
 			ignored_parameters_unsupported: z.json().optional(),
@@ -6261,7 +5075,7 @@ const operations = {
 		'GET',
 		'/api/v1/reminders',
 		z.strictObject({}),
-		z.object({
+		z.looseObject({
 			result: z.json(),
 			msg: z.json(),
 			ignored_parameters_unsupported: z.json().optional(),
@@ -6284,7 +5098,7 @@ const operations = {
 				read_by_sender: z.boolean().optional(),
 			}),
 		}),
-		z.object({
+		z.looseObject({
 			result: z.json(),
 			msg: z.json(),
 			ignored_parameters_unsupported: z.json().optional(),
@@ -6316,7 +5130,7 @@ const operations = {
 		'GET',
 		'/api/v1/scheduled_messages',
 		z.strictObject({}),
-		z.object({
+		z.looseObject({
 			result: z.json(),
 			msg: z.json(),
 			ignored_parameters_unsupported: z.json().optional(),
@@ -6346,7 +5160,7 @@ const operations = {
 				scheduled_delivery_timestamp: z.int().optional(),
 			}),
 		}),
-		z.object({
+		z.looseObject({
 			result: z.json(),
 			msg: z.json(),
 			ignored_parameters_unsupported: z.json().optional(),
@@ -6365,7 +5179,7 @@ const operations = {
 				url_template: z.string(),
 			}),
 		}),
-		z.object({
+		z.looseObject({
 			result: z.json(),
 			msg: z.json(),
 			ignored_parameters_unsupported: z.json().optional(),
@@ -6387,7 +5201,7 @@ const operations = {
 				alternative_url_templates: z.array(z.string()).optional(),
 			}),
 		}),
-		z.object({
+		z.looseObject({
 			result: z.json(),
 			msg: z.json(),
 			ignored_parameters_unsupported: z.json().optional(),
@@ -6406,7 +5220,7 @@ const operations = {
 				allow_subdomains: z.boolean(),
 			}),
 		}),
-		z.object({
+		z.looseObject({
 			result: z.json(),
 			msg: z.json(),
 			ignored_parameters_unsupported: z.json().optional(),
@@ -6436,7 +5250,7 @@ const operations = {
 					inputCustomProfileFieldUseForUserMatchingSchema.optional(),
 			}),
 		}),
-		z.object({
+		z.looseObject({
 			result: z.json(),
 			msg: z.json(),
 			ignored_parameters_unsupported: z.json().optional(),
@@ -6522,7 +5336,7 @@ const operations = {
 		'GET',
 		'/api/v1/realm/emoji',
 		z.strictObject({}),
-		z.object({
+		z.looseObject({
 			result: z.json(),
 			msg: z.json(),
 			ignored_parameters_unsupported: z.json().optional(),
@@ -6536,7 +5350,7 @@ const operations = {
 		'GET',
 		'/api/v1/realm/profile_fields',
 		z.strictObject({}),
-		z.object({
+		z.looseObject({
 			result: z.json(),
 			msg: z.json(),
 			ignored_parameters_unsupported: z.json().optional(),
@@ -6550,25 +5364,20 @@ const operations = {
 		'GET',
 		'/api/v1/realm/linkifiers',
 		z.strictObject({}),
-		z.object({
+		z.looseObject({
 			result: z.json(),
 			msg: z.json(),
 			ignored_parameters_unsupported: z.json().optional(),
 			linkifiers: z
 				.array(
-					z
-						.object({
-							pattern: z.string().optional(),
-							url_template: z.string().optional(),
-							id: z.number().refine(Number.isInteger).optional(),
-							example_input: z.string().nullable().optional(),
-							reverse_template: z.string().nullable().optional(),
-							alternative_url_templates: z.array(z.string()).optional(),
-						})
-						.refine(
-							(value) => Object.keys(value).length > 0,
-							'Missing result fields',
-						),
+					z.looseObject({
+						pattern: z.string().optional(),
+						url_template: z.string().optional(),
+						id: z.number().refine(Number.isInteger).optional(),
+						example_input: z.string().nullable().optional(),
+						reverse_template: z.string().nullable().optional(),
+						alternative_url_templates: z.array(z.string()).optional(),
+					}),
 				)
 				.optional(),
 		}),
@@ -6580,7 +5389,7 @@ const operations = {
 		'GET',
 		'/api/v1/realm/presence',
 		z.strictObject({}),
-		z.object({
+		z.looseObject({
 			result: z.json(),
 			msg: z.json(),
 			ignored_parameters_unsupported: z.json().optional(),
@@ -6597,7 +5406,7 @@ const operations = {
 		'GET',
 		'/api/v1/realm/domains',
 		z.strictObject({}),
-		z.object({
+		z.looseObject({
 			result: z.json(),
 			msg: z.json(),
 			ignored_parameters_unsupported: z.json().optional(),
@@ -6611,22 +5420,17 @@ const operations = {
 		'GET',
 		'/api/v1/export/realm/consents',
 		z.strictObject({}),
-		z.object({
+		z.looseObject({
 			result: z.json(),
 			msg: z.json(),
 			ignored_parameters_unsupported: z.json().optional(),
 			export_consents: z
 				.array(
-					z
-						.object({
-							user_id: z.number().refine(Number.isInteger).optional(),
-							consented: z.boolean().optional(),
-							email_address_visibility: outputEmailAddressVisibility.optional(),
-						})
-						.refine(
-							(value) => Object.keys(value).length > 0,
-							'Missing result fields',
-						),
+					z.looseObject({
+						user_id: z.number().refine(Number.isInteger).optional(),
+						consented: z.boolean().optional(),
+						email_address_visibility: outputEmailAddressVisibility.optional(),
+					}),
 				)
 				.optional(),
 		}),
@@ -6638,7 +5442,7 @@ const operations = {
 		'GET',
 		'/api/v1/export/realm',
 		z.strictObject({}),
-		z.object({
+		z.looseObject({
 			result: z.json(),
 			msg: z.json(),
 			ignored_parameters_unsupported: z.json().optional(),
@@ -6652,12 +5456,12 @@ const operations = {
 		'GET',
 		'/api/v1/server_settings',
 		z.strictObject({}),
-		z.object({
+		z.looseObject({
 			result: z.json(),
 			msg: z.json(),
 			ignored_parameters_unsupported: z.json().optional(),
 			authentication_methods: z
-				.object({
+				.looseObject({
 					dev: z.boolean().optional(),
 					email: z.boolean().optional(),
 					ldap: z.boolean().optional(),
@@ -6671,25 +5475,16 @@ const operations = {
 					'openid connect': z.boolean().optional(),
 					discord: z.boolean().optional(),
 				})
-				.refine(
-					(value) => Object.keys(value).length > 0,
-					'Missing result fields',
-				)
 				.optional(),
 			external_authentication_methods: z
 				.array(
-					z
-						.object({
-							name: z.string().optional(),
-							display_name: z.string().optional(),
-							display_icon: z.string().nullable().optional(),
-							login_url: z.string().optional(),
-							signup_url: z.string().optional(),
-						})
-						.refine(
-							(value) => Object.keys(value).length > 0,
-							'Missing result fields',
-						),
+					z.looseObject({
+						name: z.string().optional(),
+						display_name: z.string().optional(),
+						display_icon: z.string().nullable().optional(),
+						login_url: z.string().optional(),
+						signup_url: z.string().optional(),
+					}),
 				)
 				.optional(),
 			zulip_feature_level: z.number().refine(Number.isInteger).optional(),
@@ -6793,7 +5588,7 @@ const operations = {
 				welcome_message_custom_text: z.string().max(8000),
 			}),
 		}),
-		z.object({
+		z.looseObject({
 			result: z.json(),
 			msg: z.json(),
 			ignored_parameters_unsupported: z.json().optional(),
@@ -6930,7 +5725,7 @@ const operations = {
 				web_right_click_opens_message_actions_menu: z.boolean().optional(),
 			}),
 		}),
-		z.object({
+		z.looseObject({
 			result: z.json(),
 			msg: z.json(),
 			ignored_parameters_unsupported: z.json().optional(),
@@ -6945,7 +5740,7 @@ const operations = {
 		z.strictObject({
 			body: z.strictObject({ alert_words: z.array(z.string()) }),
 		}),
-		z.object({
+		z.looseObject({
 			result: z.json(),
 			msg: z.json(),
 			ignored_parameters_unsupported: z.json().optional(),
@@ -7020,7 +5815,7 @@ const operations = {
 					.optional(),
 			}),
 		}),
-		z.object({
+		z.looseObject({
 			result: z.json(),
 			msg: z.json(),
 			ignored_parameters_unsupported: z.json().optional(),
@@ -7074,7 +5869,7 @@ const operations = {
 		'DELETE',
 		'/api/v1/users/me/avatar',
 		z.strictObject({}),
-		z.object({
+		z.looseObject({
 			result: z.json(),
 			msg: z.json(),
 			ignored_parameters_unsupported:
@@ -7089,7 +5884,7 @@ const operations = {
 		'GET',
 		'/api/v1/users/me/alert_words',
 		z.strictObject({}),
-		z.object({
+		z.looseObject({
 			result: z.json(),
 			msg: z.json(),
 			ignored_parameters_unsupported: z.json().optional(),
@@ -7103,7 +5898,7 @@ const operations = {
 		'GET',
 		'/api/v1/attachments',
 		z.strictObject({}),
-		z.object({
+		z.looseObject({
 			result: z.json(),
 			msg: z.json(),
 			ignored_parameters_unsupported: z.json().optional(),
@@ -7136,7 +5931,7 @@ const operations = {
 				),
 			direct_member_only: z.boolean().optional(),
 		}),
-		z.object({
+		z.looseObject({
 			result: z.json(),
 			msg: z.json(),
 			ignored_parameters_unsupported: z.json().optional(),
@@ -7150,7 +5945,7 @@ const operations = {
 		'GET',
 		'/api/v1/users/me',
 		z.strictObject({}),
-		z.object({
+		z.looseObject({
 			result: z.json(),
 			msg: z.json(),
 			ignored_parameters_unsupported: z.json().optional(),
@@ -7191,7 +5986,7 @@ const operations = {
 			client_gravatar: z.boolean().optional(),
 			include_custom_profile_fields: z.boolean().optional(),
 		}),
-		z.object({
+		z.looseObject({
 			result: z.json(),
 			msg: z.json(),
 			ignored_parameters_unsupported: z.json().optional(),
@@ -7216,7 +6011,7 @@ const operations = {
 			client_gravatar: z.boolean().optional(),
 			include_custom_profile_fields: z.boolean().optional(),
 		}),
-		z.object({
+		z.looseObject({
 			result: z.json(),
 			msg: z.json(),
 			ignored_parameters_unsupported: z.json().optional(),
@@ -7240,7 +6035,7 @@ const operations = {
 				),
 			direct_member_only: z.boolean().optional(),
 		}),
-		z.object({
+		z.looseObject({
 			result: z.json(),
 			msg: z.json(),
 			ignored_parameters_unsupported: z.json().optional(),
@@ -7264,7 +6059,7 @@ const operations = {
 				),
 			direct_subgroup_only: z.boolean().optional(),
 		}),
-		z.object({
+		z.looseObject({
 			result: z.json(),
 			msg: z.json(),
 			ignored_parameters_unsupported: z.json().optional(),
@@ -7282,146 +6077,111 @@ const operations = {
 				include_deactivated_groups: z.boolean().optional(),
 			}),
 		}),
-		z.object({
+		z.looseObject({
 			result: z.json(),
 			msg: z.json(),
 			ignored_parameters_unsupported: z.json().optional(),
 			user_groups: z
 				.array(
-					z
-						.object({
-							description: z.string().optional(),
-							id: z.number().refine(Number.isInteger).optional(),
-							date_created: z
-								.number()
-								.refine(Number.isInteger)
-								.nullable()
-								.optional(),
-							creator_id: z
-								.number()
-								.refine(Number.isInteger)
-								.nullable()
-								.optional(),
-							members: z.array(z.number().refine(Number.isInteger)).optional(),
-							direct_subgroup_ids: z
-								.array(z.number().refine(Number.isInteger))
-								.optional(),
-							name: z.string().optional(),
-							is_system_group: z.boolean().optional(),
-							can_add_members_group: z
-								.union([
-									z.number().refine(Number.isInteger),
-									z
-										.object({
-											direct_members: z
-												.array(z.number().refine(Number.isInteger))
-												.optional(),
-											direct_subgroups: z
-												.array(z.number().refine(Number.isInteger))
-												.optional(),
-										})
-										.refine(
-											(value) => Object.keys(value).length > 0,
-											'Missing result fields',
-										),
-								])
-								.optional(),
-							can_join_group: z
-								.union([
-									z.number().refine(Number.isInteger),
-									z
-										.object({
-											direct_members: z
-												.array(z.number().refine(Number.isInteger))
-												.optional(),
-											direct_subgroups: z
-												.array(z.number().refine(Number.isInteger))
-												.optional(),
-										})
-										.refine(
-											(value) => Object.keys(value).length > 0,
-											'Missing result fields',
-										),
-								])
-								.optional(),
-							can_leave_group: z
-								.union([
-									z.number().refine(Number.isInteger),
-									z
-										.object({
-											direct_members: z
-												.array(z.number().refine(Number.isInteger))
-												.optional(),
-											direct_subgroups: z
-												.array(z.number().refine(Number.isInteger))
-												.optional(),
-										})
-										.refine(
-											(value) => Object.keys(value).length > 0,
-											'Missing result fields',
-										),
-								])
-								.optional(),
-							can_manage_group: z
-								.union([
-									z.number().refine(Number.isInteger),
-									z
-										.object({
-											direct_members: z
-												.array(z.number().refine(Number.isInteger))
-												.optional(),
-											direct_subgroups: z
-												.array(z.number().refine(Number.isInteger))
-												.optional(),
-										})
-										.refine(
-											(value) => Object.keys(value).length > 0,
-											'Missing result fields',
-										),
-								])
-								.optional(),
-							can_mention_group: z
-								.union([
-									z.number().refine(Number.isInteger),
-									z
-										.object({
-											direct_members: z
-												.array(z.number().refine(Number.isInteger))
-												.optional(),
-											direct_subgroups: z
-												.array(z.number().refine(Number.isInteger))
-												.optional(),
-										})
-										.refine(
-											(value) => Object.keys(value).length > 0,
-											'Missing result fields',
-										),
-								])
-								.optional(),
-							can_remove_members_group: z
-								.union([
-									z.number().refine(Number.isInteger),
-									z
-										.object({
-											direct_members: z
-												.array(z.number().refine(Number.isInteger))
-												.optional(),
-											direct_subgroups: z
-												.array(z.number().refine(Number.isInteger))
-												.optional(),
-										})
-										.refine(
-											(value) => Object.keys(value).length > 0,
-											'Missing result fields',
-										),
-								])
-								.optional(),
-							deactivated: z.boolean().optional(),
-						})
-						.refine(
-							(value) => Object.keys(value).length > 0,
-							'Missing result fields',
-						),
+					z.looseObject({
+						description: z.string().optional(),
+						id: z.number().refine(Number.isInteger).optional(),
+						date_created: z
+							.number()
+							.refine(Number.isInteger)
+							.nullable()
+							.optional(),
+						creator_id: z
+							.number()
+							.refine(Number.isInteger)
+							.nullable()
+							.optional(),
+						members: z.array(z.number().refine(Number.isInteger)).optional(),
+						direct_subgroup_ids: z
+							.array(z.number().refine(Number.isInteger))
+							.optional(),
+						name: z.string().optional(),
+						is_system_group: z.boolean().optional(),
+						can_add_members_group: z
+							.union([
+								z.number().refine(Number.isInteger),
+								z.looseObject({
+									direct_members: z
+										.array(z.number().refine(Number.isInteger))
+										.optional(),
+									direct_subgroups: z
+										.array(z.number().refine(Number.isInteger))
+										.optional(),
+								}),
+							])
+							.optional(),
+						can_join_group: z
+							.union([
+								z.number().refine(Number.isInteger),
+								z.looseObject({
+									direct_members: z
+										.array(z.number().refine(Number.isInteger))
+										.optional(),
+									direct_subgroups: z
+										.array(z.number().refine(Number.isInteger))
+										.optional(),
+								}),
+							])
+							.optional(),
+						can_leave_group: z
+							.union([
+								z.number().refine(Number.isInteger),
+								z.looseObject({
+									direct_members: z
+										.array(z.number().refine(Number.isInteger))
+										.optional(),
+									direct_subgroups: z
+										.array(z.number().refine(Number.isInteger))
+										.optional(),
+								}),
+							])
+							.optional(),
+						can_manage_group: z
+							.union([
+								z.number().refine(Number.isInteger),
+								z.looseObject({
+									direct_members: z
+										.array(z.number().refine(Number.isInteger))
+										.optional(),
+									direct_subgroups: z
+										.array(z.number().refine(Number.isInteger))
+										.optional(),
+								}),
+							])
+							.optional(),
+						can_mention_group: z
+							.union([
+								z.number().refine(Number.isInteger),
+								z.looseObject({
+									direct_members: z
+										.array(z.number().refine(Number.isInteger))
+										.optional(),
+									direct_subgroups: z
+										.array(z.number().refine(Number.isInteger))
+										.optional(),
+								}),
+							])
+							.optional(),
+						can_remove_members_group: z
+							.union([
+								z.number().refine(Number.isInteger),
+								z.looseObject({
+									direct_members: z
+										.array(z.number().refine(Number.isInteger))
+										.optional(),
+									direct_subgroups: z
+										.array(z.number().refine(Number.isInteger))
+										.optional(),
+								}),
+							])
+							.optional(),
+						deactivated: z.boolean().optional(),
+					}),
 				)
 				.optional(),
 		}),
@@ -7442,33 +6202,23 @@ const operations = {
 					'Use a resource ID',
 				),
 		}),
-		z.object({
+		z.looseObject({
 			result: z.json(),
 			msg: z.json(),
 			ignored_parameters_unsupported: z.json().optional(),
 			server_timestamp: z.number().optional(),
 			presence: z
-				.object({
+				.looseObject({
 					active_timestamp: z.number().refine(Number.isInteger).optional(),
 					idle_timestamp: z.number().refine(Number.isInteger).optional(),
-					website: z
-						.object({
-							status: z.enum(['idle', 'active']).optional(),
-							timestamp: z.number().refine(Number.isInteger).optional(),
-						})
-						.refine(
-							(value) => Object.keys(value).length > 0,
-							'Missing result fields',
-						),
-					aggregated: z
-						.object({
-							status: z.enum(['idle', 'active', 'offline']).optional(),
-							timestamp: z.number().refine(Number.isInteger).optional(),
-						})
-						.refine(
-							(value) => Object.keys(value).length > 0,
-							'Missing result fields',
-						),
+					website: z.looseObject({
+						status: z.enum(['idle', 'active']).optional(),
+						timestamp: z.number().refine(Number.isInteger).optional(),
+					}),
+					aggregated: z.looseObject({
+						status: z.enum(['idle', 'active', 'offline']).optional(),
+						timestamp: z.number().refine(Number.isInteger).optional(),
+					}),
 				})
 				.optional(),
 		}),
@@ -7489,12 +6239,12 @@ const operations = {
 					'Use a resource ID',
 				),
 		}),
-		z.object({
+		z.looseObject({
 			result: z.json(),
 			msg: z.json(),
 			ignored_parameters_unsupported: z.json().optional(),
 			status: z
-				.object({
+				.looseObject({
 					away: z.boolean().optional(),
 					status_text: z.string().optional(),
 					emoji_name: z.string().optional(),
@@ -7503,10 +6253,6 @@ const operations = {
 						.enum(['unicode_emoji', 'realm_emoji', 'zulip_extra_emoji'])
 						.optional(),
 				})
-				.refine(
-					(value) => Object.keys(value).length > 0,
-					'Missing result fields',
-				)
 				.optional(),
 		}),
 		"Get a user's status",
@@ -7521,7 +6267,7 @@ const operations = {
 			include_custom_profile_fields: z.boolean().optional(),
 			user_ids: z.json().optional(),
 		}),
-		z.object({
+		z.looseObject({
 			result: z.json(),
 			msg: z.json(),
 			ignored_parameters_unsupported: z.json().optional(),
@@ -7573,7 +6319,7 @@ const operations = {
 		z.strictObject({
 			body: z.strictObject({ alert_words: z.array(z.string()) }),
 		}),
-		z.object({
+		z.looseObject({
 			result: z.json(),
 			msg: z.json(),
 			ignored_parameters_unsupported: z.json().optional(),
@@ -7677,7 +6423,7 @@ const operations = {
 				status: z.enum(['idle', 'active']),
 			}),
 		}),
-		z.object({
+		z.looseObject({
 			result: z.json(),
 			msg: z.json(),
 			ignored_parameters_unsupported: z.json().optional(),
@@ -7794,7 +6540,7 @@ const operations = {
 				web_right_click_opens_message_actions_menu: z.boolean().optional(),
 			}),
 		}),
-		z.object({
+		z.looseObject({
 			result: z.json(),
 			msg: z.json(),
 			ignored_parameters_unsupported: z.json().optional(),
