@@ -994,6 +994,7 @@ export const BaseProviders = [
 	'nusiiproposals',
 	'nutrient',
 	'nutshell',
+	'nylas',
 	'ocrspace',
 	'ocrwebservice',
 	'octen',
@@ -2580,6 +2581,7 @@ export const ProviderDisplayNames = {
 	nusiiproposals: 'Nusii Proposals',
 	nutrient: 'Nutrient',
 	nutshell: 'Nutshell',
+	nylas: 'Nylas',
 	ocrspace: 'OCR.space',
 	ocrwebservice: 'OcrWebService',
 	octen: 'Octen',
@@ -4173,6 +4175,7 @@ export type AllProviders =
 	| 'nusiiproposals'
 	| 'nutrient'
 	| 'nutshell'
+	| 'nylas'
 	| 'ocrspace'
 	| 'ocrwebservice'
 	| 'octen'
