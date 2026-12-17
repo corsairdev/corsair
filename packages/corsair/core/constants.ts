@@ -344,6 +344,7 @@ export const BaseProviders = [
 	'creem',
 	'crisp',
 	'crowdin',
+	'crowdstrike',
 	'crowterminal',
 	'crustdata',
 	'curated',
@@ -645,6 +646,7 @@ export const BaseProviders = [
 	'granolamcp',
 	'graphhopper',
 	'greenhouse',
+	'greynoise',
 	'griptape',
 	'grist',
 	'groqcloud',
@@ -768,6 +770,7 @@ export const BaseProviders = [
 	'kalshi',
 	'kanbanize',
 	'kanbantool',
+	'kandji',
 	'kapso',
 	'keap',
 	'keen',
@@ -1139,6 +1142,7 @@ export const BaseProviders = [
 	'raisely',
 	'railway',
 	'ramp',
+	'rapid7',
 	'rawg',
 	'razorpay',
 	'readai',
@@ -1257,6 +1261,7 @@ export const BaseProviders = [
 	'shipday',
 	'shipengine',
 	'shippo',
+	'shodan',
 	'shopify',
 	'shopline',
 	'shortcut',
@@ -1365,6 +1370,7 @@ export const BaseProviders = [
 	'teltel',
 	'templatefox',
 	'tempo',
+	'tenable',
 	'terraform',
 	'thanksio',
 	'tavily',
@@ -1453,6 +1459,7 @@ export const BaseProviders = [
 	'uploadcare',
 	'upstash',
 	'uptimerobot',
+	'urlscan',
 	'userflow',
 	'userlist',
 	'userstack',
@@ -1900,6 +1907,7 @@ export const ProviderDisplayNames = {
 	creem: 'Creem',
 	crisp: 'Crisp',
 	crowdin: 'Crowdin',
+	crowdstrike: 'CrowdStrike',
 	crowterminal: 'CrowTerminal',
 	crustdata: 'Crustdata',
 	curated: 'Curated',
@@ -2201,6 +2209,7 @@ export const ProviderDisplayNames = {
 	granolamcp: 'Granola MCP',
 	graphhopper: 'GraphHopper',
 	greenhouse: 'Greenhouse',
+	greynoise: 'GreyNoise',
 	griptape: 'Griptape',
 	grist: 'Grist',
 	groqcloud: 'GroqCloud',
@@ -2324,6 +2333,7 @@ export const ProviderDisplayNames = {
 	kalshi: 'Kalshi',
 	kanbanize: 'Kanbanize',
 	kanbantool: 'Kanban Tool',
+	kandji: 'Kandji',
 	kapso: 'Kapso',
 	keap: 'Keap',
 	keen: 'Keen',
@@ -2695,6 +2705,7 @@ export const ProviderDisplayNames = {
 	raisely: 'Raisely',
 	railway: 'Railway',
 	ramp: 'Ramp',
+	rapid7: 'Rapid7',
 	rawg: 'RAWG',
 	razorpay: 'Razorpay',
 	readai: 'Read AI',
@@ -2813,6 +2824,7 @@ export const ProviderDisplayNames = {
 	shipday: 'Shipday',
 	shipengine: 'ShipStation API (formerly ShipEngine)',
 	shippo: 'Shippo',
+	shodan: 'Shodan',
 	shopify: 'Shopify',
 	shopline: 'SHOPLINE',
 	shortcut: 'Shortcut',
@@ -2921,6 +2933,7 @@ export const ProviderDisplayNames = {
 	teltel: 'TelTEL',
 	templatefox: 'TemplateFox',
 	tempo: 'Tempo Timesheets',
+	tenable: 'Tenable',
 	terraform: 'HCP Terraform',
 	thanksio: 'Thanks.io',
 	tavily: 'Tavily',
@@ -3009,6 +3022,7 @@ export const ProviderDisplayNames = {
 	uploadcare: 'Uploadcare',
 	upstash: 'Upstash',
 	uptimerobot: 'UptimeRobot',
+	urlscan: 'Urlscan.io',
 	userflow: 'Userflow',
 	userlist: 'Userlist',
 	userstack: 'Userstack',
@@ -3463,6 +3477,7 @@ export type AllProviders =
 	| 'creem'
 	| 'crisp'
 	| 'crowdin'
+	| 'crowdstrike'
 	| 'crowterminal'
 	| 'crustdata'
 	| 'curated'
@@ -3764,6 +3779,7 @@ export type AllProviders =
 	| 'granolamcp'
 	| 'graphhopper'
 	| 'greenhouse'
+	| 'greynoise'
 	| 'griptape'
 	| 'grist'
 	| 'groqcloud'
@@ -3887,6 +3903,7 @@ export type AllProviders =
 	| 'kalshi'
 	| 'kanbanize'
 	| 'kanbantool'
+	| 'kandji'
 	| 'kapso'
 	| 'keap'
 	| 'keen'
@@ -4258,6 +4275,7 @@ export type AllProviders =
 	| 'raisely'
 	| 'railway'
 	| 'ramp'
+	| 'rapid7'
 	| 'rawg'
 	| 'razorpay'
 	| 'readai'
@@ -4376,6 +4394,7 @@ export type AllProviders =
 	| 'shipday'
 	| 'shipengine'
 	| 'shippo'
+	| 'shodan'
 	| 'shopify'
 	| 'shopline'
 	| 'shortcut'
@@ -4484,6 +4503,7 @@ export type AllProviders =
 	| 'teltel'
 	| 'templatefox'
 	| 'tempo'
+	| 'tenable'
 	| 'terraform'
 	| 'thanksio'
 	| 'tavily'
@@ -4572,6 +4592,7 @@ export type AllProviders =
 	| 'uploadcare'
 	| 'upstash'
 	| 'uptimerobot'
+	| 'urlscan'
 	| 'userflow'
 	| 'userlist'
 	| 'userstack'
