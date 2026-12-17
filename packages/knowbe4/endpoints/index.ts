@@ -114,7 +114,17 @@ const policy = z.object({
 	minimum_time: z.number().nullish(),
 	status: z.union([z.number(), z.string()]).nullish(),
 });
+const campaignItem = z
+	.looseObject({
+		store_purchase_id: id.nullish(),
+		policy_id: id.nullish(),
+		name: z.string().nullish(),
+		content_type: z.string().nullish(),
+	})
+	.transform(({ policy_url: _policyUrl, ...item }) => item);
 const campaign = z.looseObject({
+	// The reporting examples also group content items in nested arrays.
+	content: z.array(z.union([campaignItem, z.array(campaignItem)])).nullish(),
 	campaign_id: id,
 	name: text,
 	status: z.string().nullish(),
