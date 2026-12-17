@@ -34,6 +34,20 @@ function operation<I extends z.ZodType, O extends z.ZodType>(
 	return { endpoint, description, riskLevel, input, output };
 }
 
+const attachment = z.union([
+	z.looseObject({ base64: z.base64().min(1) }),
+	z.looseObject({
+		FILE_ID: z.int().nullish(),
+		FILE_NAME: z.string(),
+		CONTENT_TYPE: z.string(),
+		FILE_SIZE: z.int().nullish(),
+		FILE_CATEGORY_ID: z.int().nullish(),
+		OWNER_USER_ID: z.int().nullish(),
+		DATE_CREATED_UTC: z.string().nullish(),
+		DATE_UPDATED_UTC: z.string().nullish(),
+		URL: z.string().nullish(),
+	}),
+]);
 const operations = {
 	'users.getUserMe': operation(
 		'Gets the User object for the calling user.',
@@ -340,28 +354,12 @@ const operations = {
 				.strictObject({ format: z.string().min(1).optional() })
 				.optional(),
 		}),
-		z.array(
-			z.looseObject({
-				RECORD_ID: z.int().nullish(),
-				RECORD_NAME: z.string().nullish(),
-				OWNER_USER_ID: z.int().nullish(),
-				DATE_CREATED_UTC: z.string().nullish(),
-				VISIBLE_TO: z.string().nullish(),
-				VISIBLE_TEAM_ID: z.int().nullish(),
-				CUSTOMFIELDS: z
-					.array(
-						z.looseObject({
-							FIELD_NAME: z.string().nullish(),
-							FIELD_VALUE: z.json().nullish(),
-						}),
-					)
-					.nullish(),
-			}),
-		),
+		attachment,
 		(a) => ({
 			method: 'POST',
 			path: `/v3.1/${encodeURIComponent(String(a['objectName']))}/${encodeURIComponent(String(a['id']))}/MergeDocument/${encodeURIComponent(String(a['documentTemplateId']))}`,
 			query: a.query,
+			download: a.query?.format?.toUpperCase() !== 'JSON',
 		}),
 	),
 	'customObjectsRecords.getTranslation': operation(
@@ -2450,7 +2448,7 @@ const operations = {
 				.string()
 				.min(1)
 				.regex(/^(?!\.{1,2}$)[^/\\?#%]+$/),
-			body: z.string().min(1),
+			body: z.base64().min(1),
 		}),
 		z.array(
 			z.looseObject({
@@ -2584,7 +2582,7 @@ const operations = {
 				.string()
 				.min(1)
 				.regex(/^(?!\.{1,2}$)[^/\\?#%]+$/),
-			body: z.string().min(1),
+			body: z.base64().min(1),
 		}),
 		z.array(
 			z.looseObject({
@@ -2810,88 +2808,12 @@ const operations = {
 				.strictObject({ format: z.string().min(1).optional() })
 				.optional(),
 		}),
-		z.array(
-			z.looseObject({
-				CONTACT_ID: z.int().nullish(),
-				SALUTATION: z.string().nullish(),
-				FIRST_NAME: z.string().nullish(),
-				LAST_NAME: z.string().nullish(),
-				IMAGE_URL: z.string().nullish(),
-				BACKGROUND: z.string().nullish(),
-				OWNER_USER_ID: z.int().nullish(),
-				DATE_CREATED_UTC: z.string().nullish(),
-				DATE_UPDATED_UTC: z.string().nullish(),
-				SOCIAL_LINKEDIN: z.string().nullish(),
-				SOCIAL_FACEBOOK: z.string().nullish(),
-				SOCIAL_TWITTER: z.string().nullish(),
-				DATE_OF_BIRTH: z.string().nullish(),
-				PHONE: z.string().nullish(),
-				PHONE_HOME: z.string().nullish(),
-				PHONE_MOBILE: z.string().nullish(),
-				PHONE_OTHER: z.string().nullish(),
-				PHONE_ASSISTANT: z.string().nullish(),
-				PHONE_FAX: z.string().nullish(),
-				EMAIL_ADDRESS: z.string().nullish(),
-				ASSISTANT_NAME: z.string().nullish(),
-				ADDRESS_MAIL_STREET: z.string().nullish(),
-				ADDRESS_MAIL_CITY: z.string().nullish(),
-				ADDRESS_MAIL_STATE: z.string().nullish(),
-				ADDRESS_MAIL_POSTCODE: z.string().nullish(),
-				ADDRESS_MAIL_COUNTRY: z.string().nullish(),
-				ADDRESS_OTHER_STREET: z.string().nullish(),
-				ADDRESS_OTHER_CITY: z.string().nullish(),
-				ADDRESS_OTHER_STATE: z.string().nullish(),
-				ADDRESS_OTHER_POSTCODE: z.string().nullish(),
-				ADDRESS_OTHER_COUNTRY: z.string().nullish(),
-				LAST_ACTIVITY_DATE_UTC: z.string().nullish(),
-				NEXT_ACTIVITY_DATE_UTC: z.string().nullish(),
-				CREATED_USER_ID: z.int().nullish(),
-				ORGANISATION_ID: z.int().nullish(),
-				TITLE: z.string().nullish(),
-				EMAIL_OPTED_OUT: z.boolean().nullish(),
-				CUSTOMFIELDS: z
-					.array(
-						z.looseObject({
-							FIELD_NAME: z.string().nullish(),
-							FIELD_VALUE: z.json().nullish(),
-						}),
-					)
-					.nullish(),
-				TAGS: z
-					.array(z.looseObject({ TAG_NAME: z.string().nullish() }))
-					.nullish(),
-				DATES: z
-					.array(
-						z.looseObject({
-							DATE_ID: z.int().nullish(),
-							OCCASION_NAME: z.string().nullish(),
-							OCCASION_DATE: z.string().nullish(),
-							REPEAT_YEARLY: z.boolean().nullish(),
-							CREATE_TASK_YEARLY: z.boolean().nullish(),
-						}),
-					)
-					.nullish(),
-				LINKS: z
-					.array(
-						z.looseObject({
-							LINK_ID: z.int().nullish(),
-							OBJECT_NAME: z.string().nullish(),
-							OBJECT_ID: z.int().nullish(),
-							LINK_OBJECT_NAME: z.string().nullish(),
-							LINK_OBJECT_ID: z.int().nullish(),
-							ROLE: z.string().nullish(),
-							DETAILS: z.string().nullish(),
-							RELATIONSHIP_ID: z.int().nullish(),
-							IS_FORWARD: z.boolean().nullish(),
-						}),
-					)
-					.nullish(),
-			}),
-		),
+		attachment,
 		(a) => ({
 			method: 'POST',
 			path: `/v3.1/Contacts/${encodeURIComponent(String(a['id']))}/MergeDocument/${encodeURIComponent(String(a['documentTemplateId']))}`,
 			query: a.query,
+			download: a.query?.format?.toUpperCase() !== 'JSON',
 		}),
 	),
 	'contacts.getNotes': operation(
@@ -4296,7 +4218,7 @@ const operations = {
 				.string()
 				.min(1)
 				.regex(/^(?!\.{1,2}$)[^/\\?#%]+$/),
-			body: z.string().min(1),
+			body: z.base64().min(1),
 		}),
 		z.array(
 			z.looseObject({
@@ -4491,12 +4413,12 @@ const operations = {
 				.strictObject({ format: z.string().min(1).optional() })
 				.optional(),
 		}),
-		z.object({ base64: z.base64().min(1) }),
+		attachment,
 		(a) => ({
 			method: 'GET',
 			path: `/v3.1/FileAttachments/${encodeURIComponent(String(a['id']))}`,
 			query: a.query,
-			download: true,
+			download: a.query?.format?.toUpperCase() !== 'JSON',
 		}),
 	),
 	'fileAttachments.deleteFileAttachment': operation(
@@ -5069,7 +4991,7 @@ const operations = {
 				.string()
 				.min(1)
 				.regex(/^(?!\.{1,2}$)[^/\\?#%]+$/),
-			body: z.string().min(1),
+			body: z.base64().min(1),
 		}),
 		z.array(
 			z.looseObject({
@@ -6360,7 +6282,7 @@ const operations = {
 				.string()
 				.min(1)
 				.regex(/^(?!\.{1,2}$)[^/\\?#%]+$/),
-			body: z.string().min(1),
+			body: z.base64().min(1),
 		}),
 		z.array(
 			z.looseObject({
@@ -6468,7 +6390,7 @@ const operations = {
 				.string()
 				.min(1)
 				.regex(/^(?!\.{1,2}$)[^/\\?#%]+$/),
-			body: z.string().min(1),
+			body: z.base64().min(1),
 		}),
 		z.array(
 			z.looseObject({
@@ -6551,62 +6473,12 @@ const operations = {
 				.strictObject({ format: z.string().min(1).optional() })
 				.optional(),
 		}),
-		z.array(
-			z.looseObject({
-				LEAD_ID: z.int().nullish(),
-				SALUTATION: z.string().nullish(),
-				FIRST_NAME: z.string().nullish(),
-				LAST_NAME: z.string().nullish(),
-				LEAD_SOURCE_ID: z.int().nullish(),
-				LEAD_STATUS_ID: z.int().nullish(),
-				TITLE: z.string().nullish(),
-				CONVERTED: z.boolean().nullish(),
-				CONVERTED_CONTACT_ID: z.int().nullish(),
-				CONVERTED_DATE_UTC: z.string().nullish(),
-				CONVERTED_OPPORTUNITY_ID: z.int().nullish(),
-				CONVERTED_ORGANISATION_ID: z.int().nullish(),
-				DATE_CREATED_UTC: z.string().nullish(),
-				DATE_UPDATED_UTC: z.string().nullish(),
-				EMAIL: z.string().nullish(),
-				EMPLOYEE_COUNT: z.int().nullish(),
-				FAX: z.string().nullish(),
-				INDUSTRY: z.string().nullish(),
-				LEAD_DESCRIPTION: z.string().nullish(),
-				LEAD_RATING: z.int().nullish(),
-				MOBILE: z.string().nullish(),
-				OWNER_USER_ID: z.int().nullish(),
-				PHONE: z.string().nullish(),
-				RESPONSIBLE_USER_ID: z.int().nullish(),
-				WEBSITE: z.string().nullish(),
-				ADDRESS_STREET: z.string().nullish(),
-				ADDRESS_CITY: z.string().nullish(),
-				ADDRESS_STATE: z.string().nullish(),
-				ADDRESS_POSTCODE: z.string().nullish(),
-				ADDRESS_COUNTRY: z.string().nullish(),
-				LAST_ACTIVITY_DATE_UTC: z.string().nullish(),
-				NEXT_ACTIVITY_DATE_UTC: z.string().nullish(),
-				ORGANISATION_NAME: z.string().nullish(),
-				CREATED_USER_ID: z.int().nullish(),
-				IMAGE_URL: z.string().nullish(),
-				EMAIL_OPTED_OUT: z.boolean().nullish(),
-				CUSTOMFIELDS: z
-					.array(
-						z.looseObject({
-							FIELD_NAME: z.string().nullish(),
-							FIELD_VALUE: z.json().nullish(),
-						}),
-					)
-					.nullish(),
-				TAGS: z
-					.array(z.looseObject({ TAG_NAME: z.string().nullish() }))
-					.nullish(),
-				LINKED_EMAIL_ADDRESS: z.string().nullish(),
-			}),
-		),
+		attachment,
 		(a) => ({
 			method: 'POST',
 			path: `/v3.1/Leads/${encodeURIComponent(String(a['id']))}/MergeDocument/${encodeURIComponent(String(a['documentTemplateId']))}`,
 			query: a.query,
+			download: a.query?.format?.toUpperCase() !== 'JSON',
 		}),
 	),
 	'leads.getNotes': operation(
@@ -8414,7 +8286,7 @@ const operations = {
 				.string()
 				.min(1)
 				.regex(/^(?!\.{1,2}$)[^/\\?#%]+$/),
-			body: z.string().min(1),
+			body: z.base64().min(1),
 		}),
 		z.array(
 			z.looseObject({
@@ -8526,7 +8398,7 @@ const operations = {
 				.string()
 				.min(1)
 				.regex(/^(?!\.{1,2}$)[^/\\?#%]+$/),
-			body: z.string().min(1),
+			body: z.base64().min(1),
 		}),
 		z.array(
 			z.looseObject({
@@ -8742,66 +8614,12 @@ const operations = {
 				.strictObject({ format: z.string().min(1).optional() })
 				.optional(),
 		}),
-		z.array(
-			z.looseObject({
-				OPPORTUNITY_ID: z.int().nullish(),
-				OPPORTUNITY_NAME: z.string().nullish(),
-				OPPORTUNITY_DETAILS: z.string().nullish(),
-				OPPORTUNITY_STATE: z.string().nullish(),
-				RESPONSIBLE_USER_ID: z.int().nullish(),
-				CATEGORY_ID: z.int().nullish(),
-				IMAGE_URL: z.string().nullish(),
-				BID_CURRENCY: z.string().nullish(),
-				BID_AMOUNT: z.number().nullish(),
-				BID_TYPE: z.string().nullish(),
-				BID_DURATION: z.int().nullish(),
-				ACTUAL_CLOSE_DATE: z.string().nullish(),
-				DATE_CREATED_UTC: z.string().nullish(),
-				DATE_UPDATED_UTC: z.string().nullish(),
-				OPPORTUNITY_VALUE: z.number().nullish(),
-				PROBABILITY: z.int().nullish(),
-				FORECAST_CLOSE_DATE: z.string().nullish(),
-				OWNER_USER_ID: z.int().nullish(),
-				LAST_ACTIVITY_DATE_UTC: z.string().nullish(),
-				NEXT_ACTIVITY_DATE_UTC: z.string().nullish(),
-				PIPELINE_ID: z.int().nullish(),
-				STAGE_ID: z.int().nullish(),
-				CREATED_USER_ID: z.int().nullish(),
-				ORGANISATION_ID: z.int().nullish(),
-				PRICEBOOK_ID: z.int().nullish(),
-				CUSTOMFIELDS: z
-					.array(
-						z.looseObject({
-							FIELD_NAME: z.string().nullish(),
-							FIELD_VALUE: z.json().nullish(),
-						}),
-					)
-					.nullish(),
-				TAGS: z
-					.array(z.looseObject({ TAG_NAME: z.string().nullish() }))
-					.nullish(),
-				LINKS: z
-					.array(
-						z.looseObject({
-							LINK_ID: z.int().nullish(),
-							OBJECT_NAME: z.string().nullish(),
-							OBJECT_ID: z.int().nullish(),
-							LINK_OBJECT_NAME: z.string().nullish(),
-							LINK_OBJECT_ID: z.int().nullish(),
-							ROLE: z.string().nullish(),
-							DETAILS: z.string().nullish(),
-							RELATIONSHIP_ID: z.int().nullish(),
-							IS_FORWARD: z.boolean().nullish(),
-						}),
-					)
-					.nullish(),
-				LINKED_EMAIL_ADDRESS: z.string().nullish(),
-			}),
-		),
+		attachment,
 		(a) => ({
 			method: 'POST',
 			path: `/v3.1/Opportunities/${encodeURIComponent(String(a['id']))}/MergeDocument/${encodeURIComponent(String(a['documentTemplateId']))}`,
 			query: a.query,
+			download: a.query?.format?.toUpperCase() !== 'JSON',
 		}),
 	),
 	'opportunities.getNotes': operation(
@@ -9790,7 +9608,7 @@ const operations = {
 				.string()
 				.min(1)
 				.regex(/^(?!\.{1,2}$)[^/\\?#%]+$/),
-			body: z.string().min(1),
+			body: z.base64().min(1),
 		}),
 		z.array(
 			z.looseObject({
@@ -10671,7 +10489,7 @@ const operations = {
 				.string()
 				.min(1)
 				.regex(/^(?!\.{1,2}$)[^/\\?#%]+$/),
-			body: z.string().min(1),
+			body: z.base64().min(1),
 		}),
 		z.array(
 			z.looseObject({
@@ -10802,7 +10620,7 @@ const operations = {
 				.string()
 				.min(1)
 				.regex(/^(?!\.{1,2}$)[^/\\?#%]+$/),
-			body: z.string().min(1),
+			body: z.base64().min(1),
 		}),
 		z.array(
 			z.looseObject({
@@ -11025,85 +10843,12 @@ const operations = {
 				.strictObject({ format: z.string().min(1).optional() })
 				.optional(),
 		}),
-		z.array(
-			z.looseObject({
-				ORGANISATION_ID: z.int().nullish(),
-				ORGANISATION_NAME: z.string().nullish(),
-				BACKGROUND: z.string().nullish(),
-				IMAGE_URL: z.string().nullish(),
-				OWNER_USER_ID: z.int().nullish(),
-				DATE_CREATED_UTC: z.string().nullish(),
-				DATE_UPDATED_UTC: z.string().nullish(),
-				LAST_ACTIVITY_DATE_UTC: z.string().nullish(),
-				NEXT_ACTIVITY_DATE_UTC: z.string().nullish(),
-				CREATED_USER_ID: z.int().nullish(),
-				PHONE: z.string().nullish(),
-				PHONE_FAX: z.string().nullish(),
-				WEBSITE: z.string().nullish(),
-				ADDRESS_BILLING_STREET: z.string().nullish(),
-				ADDRESS_BILLING_CITY: z.string().nullish(),
-				ADDRESS_BILLING_STATE: z.string().nullish(),
-				ADDRESS_BILLING_COUNTRY: z.string().nullish(),
-				ADDRESS_BILLING_POSTCODE: z.string().nullish(),
-				ADDRESS_SHIP_STREET: z.string().nullish(),
-				ADDRESS_SHIP_CITY: z.string().nullish(),
-				ADDRESS_SHIP_STATE: z.string().nullish(),
-				ADDRESS_SHIP_POSTCODE: z.string().nullish(),
-				ADDRESS_SHIP_COUNTRY: z.string().nullish(),
-				SOCIAL_LINKEDIN: z.string().nullish(),
-				SOCIAL_FACEBOOK: z.string().nullish(),
-				SOCIAL_TWITTER: z.string().nullish(),
-				CUSTOMFIELDS: z
-					.array(
-						z.looseObject({
-							FIELD_NAME: z.string().nullish(),
-							FIELD_VALUE: z.json().nullish(),
-						}),
-					)
-					.nullish(),
-				TAGS: z
-					.array(z.looseObject({ TAG_NAME: z.string().nullish() }))
-					.nullish(),
-				DATES: z
-					.array(
-						z.looseObject({
-							DATE_ID: z.int().nullish(),
-							OCCASION_NAME: z.string().nullish(),
-							OCCASION_DATE: z.string().nullish(),
-							REPEAT_YEARLY: z.boolean().nullish(),
-							CREATE_TASK_YEARLY: z.boolean().nullish(),
-						}),
-					)
-					.nullish(),
-				EMAILDOMAINS: z
-					.array(
-						z.looseObject({
-							EMAIL_DOMAIN_ID: z.int().nullish(),
-							EMAIL_DOMAIN: z.string().nullish(),
-						}),
-					)
-					.nullish(),
-				LINKS: z
-					.array(
-						z.looseObject({
-							LINK_ID: z.int().nullish(),
-							OBJECT_NAME: z.string().nullish(),
-							OBJECT_ID: z.int().nullish(),
-							LINK_OBJECT_NAME: z.string().nullish(),
-							LINK_OBJECT_ID: z.int().nullish(),
-							ROLE: z.string().nullish(),
-							DETAILS: z.string().nullish(),
-							RELATIONSHIP_ID: z.int().nullish(),
-							IS_FORWARD: z.boolean().nullish(),
-						}),
-					)
-					.nullish(),
-			}),
-		),
+		attachment,
 		(a) => ({
 			method: 'POST',
 			path: `/v3.1/Organisations/${encodeURIComponent(String(a['id']))}/MergeDocument/${encodeURIComponent(String(a['documentTemplateId']))}`,
 			query: a.query,
+			download: a.query?.format?.toUpperCase() !== 'JSON',
 		}),
 	),
 	'organisations.getNotes': operation(
@@ -12019,7 +11764,7 @@ const operations = {
 				.string()
 				.min(1)
 				.regex(/^(?!\.{1,2}$)[^/\\?#%]+$/),
-			body: z.string().min(1),
+			body: z.base64().min(1),
 		}),
 		z.array(
 			z.looseObject({
@@ -12351,7 +12096,7 @@ const operations = {
 				.string()
 				.min(1)
 				.regex(/^(?!\.{1,2}$)[^/\\?#%]+$/),
-			body: z.string().min(1),
+			body: z.base64().min(1),
 		}),
 		z.array(
 			z.looseObject({
@@ -12433,7 +12178,7 @@ const operations = {
 				.string()
 				.min(1)
 				.regex(/^(?!\.{1,2}$)[^/\\?#%]+$/),
-			body: z.string().min(1),
+			body: z.base64().min(1),
 		}),
 		z.array(
 			z.looseObject({
@@ -12478,36 +12223,12 @@ const operations = {
 				.strictObject({ format: z.string().min(1).optional() })
 				.optional(),
 		}),
-		z.array(
-			z.looseObject({
-				PRODUCT_ID: z.int().nullish(),
-				PRODUCT_NAME: z.string().nullish(),
-				PRODUCT_CODE: z.string().nullish(),
-				PRODUCT_SKU: z.string().nullish(),
-				DESCRIPTION: z.string().nullish(),
-				PRODUCT_FAMILY: z.string().nullish(),
-				PRODUCT_IMAGE_URL: z.string().nullish(),
-				CURRENCY_CODE: z.string().nullish(),
-				DEFAULT_PRICE: z.number().nullish(),
-				DATE_CREATED_UTC: z.string().nullish(),
-				DATE_UPDATED_UTC: z.string().nullish(),
-				CREATED_USER_ID: z.int().nullish(),
-				OWNER_USER_ID: z.int().nullish(),
-				ACTIVE: z.boolean().nullish(),
-				CUSTOMFIELDS: z
-					.array(
-						z.looseObject({
-							FIELD_NAME: z.string().nullish(),
-							FIELD_VALUE: z.json().nullish(),
-						}),
-					)
-					.nullish(),
-			}),
-		),
+		attachment,
 		(a) => ({
 			method: 'POST',
 			path: `/v3.1/Product/${encodeURIComponent(String(a['id']))}/MergeDocument/${encodeURIComponent(String(a['documentTemplateId']))}`,
 			query: a.query,
+			download: a.query?.format?.toUpperCase() !== 'JSON',
 		}),
 	),
 	'products.getChildEntities': operation(
@@ -13348,7 +13069,7 @@ const operations = {
 				.string()
 				.min(1)
 				.regex(/^(?!\.{1,2}$)[^/\\?#%]+$/),
-			body: z.string().min(1),
+			body: z.base64().min(1),
 		}),
 		z.array(
 			z.looseObject({
@@ -13453,7 +13174,7 @@ const operations = {
 				.string()
 				.min(1)
 				.regex(/^(?!\.{1,2}$)[^/\\?#%]+$/),
-			body: z.string().min(1),
+			body: z.base64().min(1),
 		}),
 		z.array(
 			z.looseObject({
@@ -13662,59 +13383,12 @@ const operations = {
 				.strictObject({ format: z.string().min(1).optional() })
 				.optional(),
 		}),
-		z.array(
-			z.looseObject({
-				PROJECT_ID: z.int().nullish(),
-				PROJECT_NAME: z.string().nullish(),
-				STATUS: z.string().nullish(),
-				PROJECT_DETAILS: z.string().nullish(),
-				STARTED_DATE: z.string().nullish(),
-				COMPLETED_DATE: z.string().nullish(),
-				OPPORTUNITY_ID: z.int().nullish(),
-				CATEGORY_ID: z.int().nullish(),
-				PIPELINE_ID: z.int().nullish(),
-				STAGE_ID: z.int().nullish(),
-				IMAGE_URL: z.string().nullish(),
-				OWNER_USER_ID: z.int().nullish(),
-				DATE_CREATED_UTC: z.string().nullish(),
-				DATE_UPDATED_UTC: z.string().nullish(),
-				LAST_ACTIVITY_DATE_UTC: z.string().nullish(),
-				NEXT_ACTIVITY_DATE_UTC: z.string().nullish(),
-				CREATED_USER_ID: z.int().nullish(),
-				RESPONSIBLE_USER_ID: z.int().nullish(),
-				CUSTOMFIELDS: z
-					.array(
-						z.looseObject({
-							FIELD_NAME: z.string().nullish(),
-							FIELD_VALUE: z.json().nullish(),
-						}),
-					)
-					.nullish(),
-				TAGS: z
-					.array(z.looseObject({ TAG_NAME: z.string().nullish() }))
-					.nullish(),
-				LINKS: z
-					.array(
-						z.looseObject({
-							LINK_ID: z.int().nullish(),
-							OBJECT_NAME: z.string().nullish(),
-							OBJECT_ID: z.int().nullish(),
-							LINK_OBJECT_NAME: z.string().nullish(),
-							LINK_OBJECT_ID: z.int().nullish(),
-							ROLE: z.string().nullish(),
-							DETAILS: z.string().nullish(),
-							RELATIONSHIP_ID: z.int().nullish(),
-							IS_FORWARD: z.boolean().nullish(),
-						}),
-					)
-					.nullish(),
-				LINKED_EMAIL_ADDRESS: z.string().nullish(),
-			}),
-		),
+		attachment,
 		(a) => ({
 			method: 'POST',
 			path: `/v3.1/Projects/${encodeURIComponent(String(a['id']))}/MergeDocument/${encodeURIComponent(String(a['documentTemplateId']))}`,
 			query: a.query,
+			download: a.query?.format?.toUpperCase() !== 'JSON',
 		}),
 	),
 	'projects.getMilestones': operation(
@@ -14649,7 +14323,7 @@ const operations = {
 				.string()
 				.min(1)
 				.regex(/^(?!\.{1,2}$)[^/\\?#%]+$/),
-			body: z.string().min(1),
+			body: z.base64().min(1),
 		}),
 		z.array(
 			z.looseObject({
@@ -15351,7 +15025,7 @@ const operations = {
 				.string()
 				.min(1)
 				.regex(/^(?!\.{1,2}$)[^/\\?#%]+$/),
-			body: z.string().min(1),
+			body: z.base64().min(1),
 		}),
 		z.array(
 			z.looseObject({
@@ -15420,60 +15094,12 @@ const operations = {
 				.strictObject({ format: z.string().min(1).optional() })
 				.optional(),
 		}),
-		z.array(
-			z.looseObject({
-				QUOTE_ID: z.int().nullish(),
-				QUOTATION_NAME: z.string().nullish(),
-				OPPORTUNITY_ID: z.int().nullish(),
-				CONTACT_ID: z.int().nullish(),
-				ORGANISATION_ID: z.int().nullish(),
-				PRICEBOOK_ID: z.int().nullish(),
-				QUOTATION_NUMBER: z.string().nullish(),
-				QUOTATION_DESCRIPTION: z.string().nullish(),
-				QUOTATION_PHONE: z.string().nullish(),
-				QUOTATION_EMAIL: z.string().nullish(),
-				QUOTATION_FAX: z.string().nullish(),
-				QUOTE_STATUS: z.string().nullish(),
-				QUOTATION_EXPIRATION_DATE: z.string().nullish(),
-				LINE_ITEM_COUNT: z.int().nullish(),
-				IS_SYNCING: z.boolean().nullish(),
-				QUOTATION_CURRENCY_CODE: z.string().nullish(),
-				SUBTOTAL: z.number().nullish(),
-				DISCOUNT: z.number().nullish(),
-				TOTAL_PRICE: z.number().nullish(),
-				SHIPPING_HANDLING: z.number().nullish(),
-				TAX: z.number().nullish(),
-				GRAND_TOTAL: z.number().nullish(),
-				ADDRESS_BILLING_NAME: z.string().nullish(),
-				ADDRESS_BILLING_STREET: z.string().nullish(),
-				ADDRESS_BILLING_CITY: z.string().nullish(),
-				ADDRESS_BILLING_STATE: z.string().nullish(),
-				ADDRESS_BILLING_POSTCODE: z.string().nullish(),
-				ADDRESS_BILLING_COUNTRY: z.string().nullish(),
-				ADDRESS_SHIPPING_NAME: z.string().nullish(),
-				ADDRESS_SHIPPING_STREET: z.string().nullish(),
-				ADDRESS_SHIPPING_CITY: z.string().nullish(),
-				ADDRESS_SHIPPING_STATE: z.string().nullish(),
-				ADDRESS_SHIPPING_POSTCODE: z.string().nullish(),
-				ADDRESS_SHIPPING_COUNTRY: z.string().nullish(),
-				OWNER_USER_ID: z.int().nullish(),
-				DATE_CREATED_UTC: z.string().nullish(),
-				DATE_UPDATED_UTC: z.string().nullish(),
-				CREATED_USER_ID: z.int().nullish(),
-				CUSTOMFIELDS: z
-					.array(
-						z.looseObject({
-							FIELD_NAME: z.string().nullish(),
-							FIELD_VALUE: z.json().nullish(),
-						}),
-					)
-					.nullish(),
-			}),
-		),
+		attachment,
 		(a) => ({
 			method: 'POST',
 			path: `/v3.1/Quotation/${encodeURIComponent(String(a['id']))}/MergeDocument/${encodeURIComponent(String(a['documentTemplateId']))}`,
 			query: a.query,
+			download: a.query?.format?.toUpperCase() !== 'JSON',
 		}),
 	),
 	'quotes.getChildEntities': operation(
@@ -15919,7 +15545,7 @@ const operations = {
 				.string()
 				.min(1)
 				.regex(/^(?!\.{1,2}$)[^/\\?#%]+$/),
-			body: z.string().min(1),
+			body: z.base64().min(1),
 		}),
 		z.array(
 			z.looseObject({
@@ -16602,7 +16228,7 @@ const operations = {
 				.string()
 				.min(1)
 				.regex(/^(?!\.{1,2}$)[^/\\?#%]+$/),
-			body: z.string().min(1),
+			body: z.base64().min(1),
 		}),
 		z.array(
 			z.looseObject({
@@ -17471,7 +17097,7 @@ const operations = {
 				.string()
 				.min(1)
 				.regex(/^(?!\.{1,2}$)[^/\\?#%]+$/),
-			body: z.string().min(1),
+			body: z.base64().min(1),
 		}),
 		z.array(
 			z.looseObject({

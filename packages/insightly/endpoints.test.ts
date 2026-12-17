@@ -181,7 +181,9 @@ it.each([302, 503, 0])(
 				}),
 			);
 		else fetcher.mockRejectedValueOnce(new Error('private'));
-		await expect(invoke(cases.at(-1)!)).rejects.toThrow(/before resubmitting/);
+		await expect(
+			invoke(cases.find((c) => c.id === 'contacts.updateImage')!),
+		).rejects.toThrow(/before resubmitting/);
 		expect(fetcher).toHaveBeenCalledTimes(1);
 	},
 );
@@ -237,5 +239,36 @@ it('uses saved credentials and fills missing default fields from options on the 
 	await send({ key: resolved } as Parameters<typeof send>[0], {});
 	expect(spy.mock.calls.at(-1)?.[0]).toBe(
 		'https://api.na1.insightly.com/v3.1/Users/Me',
+	);
+});
+
+it('rejects malformed base64 before dispatch', async () => {
+	const wire = jest.spyOn(globalThis, 'fetch');
+	await expect(
+		api.contacts.updateImage({ id: 1, filename: 'photo.png', body: '!!!' }),
+	).rejects.toThrow();
+	expect(wire).not.toHaveBeenCalled();
+});
+it.each(
+	cases.filter(
+		(c) =>
+			c.id.endsWith('.generateMergeDocument') ||
+			c.id === 'fileAttachments.getFileAttachment',
+	),
+)('$id accepts JSON attachment metadata', async (c) => {
+	const metadata = {
+		FILE_ID: 1,
+		FILE_NAME: 'document.pdf',
+		CONTENT_TYPE: 'application/pdf',
+		FILE_SIZE: 12,
+	};
+	const wire = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(Response.json(metadata));
+	await expect(
+		invoke({ ...c, args: { ...c.args, query: { format: 'JSON' } } }),
+	).resolves.toEqual(metadata);
+	expect(wire.mock.calls[0]?.[0]).toBe(
+		'https://api.na1.insightly.com' + c.path + '?format=JSON',
 	);
 });
