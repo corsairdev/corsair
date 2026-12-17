@@ -1266,6 +1266,7 @@ export const BaseProviders = [
 	'shodan',
 	'shopify',
 	'shopline',
+	'shopware',
 	'shortcut',
 	'shortenrest',
 	'shortio',
@@ -2831,6 +2832,7 @@ export const ProviderDisplayNames = {
 	shodan: 'Shodan',
 	shopify: 'Shopify',
 	shopline: 'SHOPLINE',
+	shopware: 'Shopware',
 	shortcut: 'Shortcut',
 	shortenrest: 'Shorten.REST',
 	shortio: 'Short.io',
@@ -4403,6 +4405,7 @@ export type AllProviders =
 	| 'shodan'
 	| 'shopify'
 	| 'shopline'
+	| 'shopware'
 	| 'shortcut'
 	| 'shortenrest'
 	| 'shortio'
