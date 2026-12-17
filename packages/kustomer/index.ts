@@ -129,12 +129,15 @@ export function kustomer<const T extends KustomerPluginOptions>(
 			}
 			if (options.authType === 'oauth_2' && ctx.authType !== 'oauth_2')
 				throw new AuthMissingError('kustomer', 'oauth_2');
+			const useDefaults =
+				ctx.tenantId === 'default' &&
+				'hasExplicitAccount' in ctx &&
+				ctx.hasExplicitAccount === false;
 			if (ctx.authType === 'oauth_2') {
 				if (!ctx.keys) throw new AuthMissingError('kustomer', 'oauth_2');
-				if (
-					!oauthOrganization ||
-					(await ctx.keys.get_organization()) !== oauthOrganization
-				)
+				const stored = await storedValue(() => ctx.keys?.get_organization());
+				const org = stored ?? (useDefaults ? oauthOrganization : undefined);
+				if (!oauthOrganization || org !== oauthOrganization)
 					throw new AuthMissingError('kustomer', 'oauth_2');
 				const key = await getOAuthAccessToken(ctx, {
 					plugin: 'kustomer',
@@ -148,10 +151,6 @@ export function kustomer<const T extends KustomerPluginOptions>(
 				storedValue(() => ctx.keys?.get_api_key?.()),
 				storedValue(() => ctx.keys?.get_organization?.()),
 			]);
-			const useDefaults =
-				ctx.tenantId === 'default' &&
-				'hasExplicitAccount' in ctx &&
-				ctx.hasExplicitAccount === false;
 			const parsed = connection.safeParse({
 				key: key ?? (useDefaults ? options.key : undefined),
 				organization:

@@ -167,7 +167,7 @@ pnpm add @corsair-dev/kustomer
 | `evaluations.deleteAnEvaluation` | `kustomer.api.evaluations.deleteAnEvaluation` | `destructive` | Delete an evaluation |
 | `evaluations.getEvaluationByID` | `kustomer.api.evaluations.getEvaluationByID` | `read` | Get evaluation by ID |
 | `evaluations.listEvaluationsForAnAutomation` | `kustomer.api.evaluations.listEvaluationsForAnAutomation` | `read` | List evaluations for an automation |
-| `evaluations.runAnEvaluation` | `kustomer.api.evaluations.runAnEvaluation` | `write` | Run an evaluation |
+| `evaluations.runAnEvaluation` | `kustomer.api.evaluations.runAnEvaluation` | `destructive` | Run an evaluation |
 | `evaluations.updateAnEvaluation` | `kustomer.api.evaluations.updateAnEvaluation` | `write` | Update an evaluation |
 | `evaluationTestCaseResults.getTestCaseResultByID` | `kustomer.api.evaluationTestCaseResults.getTestCaseResultByID` | `read` | Get test case result by ID |
 | `evaluationTestCaseResults.listEvaluationTestCaseResults` | `kustomer.api.evaluationTestCaseResults.listEvaluationTestCaseResults` | `read` | List evaluation test case results |
@@ -191,14 +191,14 @@ pnpm add @corsair-dev/kustomer
 | `hooksEmailHooks.getEmailHookTransactions` | `kustomer.api.hooksEmailHooks.getEmailHookTransactions` | `read` | Get Email Hook Transactions |
 | `hooksEmailHooks.updateEmailHook` | `kustomer.api.hooksEmailHooks.updateEmailHook` | `destructive` | Update Email Hook |
 | `hooksFormHooks.createFormHook` | `kustomer.api.hooksFormHooks.createFormHook` | `write` | Create Form Hook |
-| `hooksFormHooks.createFormHookOrgTransaction` | `kustomer.api.hooksFormHooks.createFormHookOrgTransaction` | `write` | Create Form Hook Org Transaction |
-| `hooksFormHooks.createFormHookTransaction` | `kustomer.api.hooksFormHooks.createFormHookTransaction` | `write` | Create Form Hook Transaction |
+| `hooksFormHooks.createFormHookOrgTransaction` | `kustomer.api.hooksFormHooks.createFormHookOrgTransaction` | `destructive` | Create Form Hook Org Transaction |
+| `hooksFormHooks.createFormHookTransaction` | `kustomer.api.hooksFormHooks.createFormHookTransaction` | `destructive` | Create Form Hook Transaction |
 | `hooksFormHooks.getAFormHookByID` | `kustomer.api.hooksFormHooks.getAFormHookByID` | `read` | Get a Form Hook by ID |
 | `hooksFormHooks.getFormHooks` | `kustomer.api.hooksFormHooks.getFormHooks` | `read` | Get Form Hooks |
 | `hooksFormHooks.gETFormHookTransactions` | `kustomer.api.hooksFormHooks.gETFormHookTransactions` | `read` | GET Form Hook Transactions |
 | `hooksFormHooks.updateFormHook` | `kustomer.api.hooksFormHooks.updateFormHook` | `write` | Update Form Hook |
 | `hooksWebHooks.createWebHook` | `kustomer.api.hooksWebHooks.createWebHook` | `write` | Create Web Hook |
-| `hooksWebHooks.createWebHookTransaction` | `kustomer.api.hooksWebHooks.createWebHookTransaction` | `write` | Create Web Hook Transaction |
+| `hooksWebHooks.createWebHookTransaction` | `kustomer.api.hooksWebHooks.createWebHookTransaction` | `destructive` | Create Web Hook Transaction |
 | `hooksWebHooks.getAWebHookByID` | `kustomer.api.hooksWebHooks.getAWebHookByID` | `read` | Get a Web Hook by ID |
 | `hooksWebHooks.getWebHooks` | `kustomer.api.hooksWebHooks.getWebHooks` | `read` | Get Web Hooks |
 | `hooksWebHooks.getWebHookTransactions` | `kustomer.api.hooksWebHooks.getWebHookTransactions` | `read` | Get Web Hook Transactions |

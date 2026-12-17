@@ -230,3 +230,35 @@ it('uses saved credentials and fills missing default fields from options on the 
 		'https://acme.api.kustomerapp.com/v1/customers?page=1&pageSize=1',
 	);
 });
+
+it('returns the signing token only on creation and never returns receiver headers', async () => {
+	const id = 'hook';
+	const hook = {
+		id,
+		attributes: {
+			enabled: true,
+			token: 'signing-token',
+			headers: { Authorization: 'receiver' },
+		},
+	};
+	const safe = { id, attributes: { enabled: true } };
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(Response.json({ data: hook }))
+		.mockResolvedValueOnce(Response.json({ data: hook }))
+		.mockResolvedValueOnce(Response.json({ data: [hook, hook] }))
+		.mockResolvedValueOnce(Response.json({ data: hook }));
+	const hooks = api.outboundWebHooks;
+	await expect(hooks.createOutboundWebhook({})).resolves.toEqual({
+		data: { id, attributes: { enabled: true, token: 'signing-token' } },
+	});
+	await expect(hooks.getOutboundWebhook({ id })).resolves.toEqual({
+		data: safe,
+	});
+	await expect(hooks.listOutboundWebhooks({})).resolves.toEqual({
+		data: [safe, safe],
+	});
+	await expect(hooks.updateOutboundWebhook({ id })).resolves.toEqual({
+		data: safe,
+	});
+});

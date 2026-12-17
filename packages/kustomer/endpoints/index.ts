@@ -4,6 +4,19 @@ import type { Request } from '../client';
 import { send } from '../client';
 import type { KustomerContext } from '../index';
 
+const webhookFields = z.looseObject({
+	name: z.string().nullish(),
+	url: z.string().nullish(),
+	enabled: z.boolean().nullish(),
+	events: z.array(z.string()).nullish(),
+});
+const createdWebhookAttributes = webhookFields
+	.extend({ token: z.string().nullish() })
+	.transform(({ headers: _headers, ...rest }) => rest);
+const webhookAttributes = webhookFields.transform(
+	({ token: _token, headers: _headers, ...rest }) => rest,
+);
+
 function operation<I extends z.ZodType, O extends z.ZodType>(
 	description: string,
 	riskLevel: 'read' | 'destructive' | 'write',
@@ -1096,7 +1109,7 @@ const operations = {
 	),
 	'evaluations.runAnEvaluation': operation(
 		'Run an evaluation',
-		'write',
+		'destructive',
 		z.strictObject({
 			evaluationId: z
 				.string()
@@ -1244,7 +1257,7 @@ const operations = {
 	),
 	'hooksFormHooks.createFormHookOrgTransaction': operation(
 		'Create Form Hook Org Transaction',
-		'write',
+		'destructive',
 		z.strictObject({
 			org: z
 				.string()
@@ -1274,7 +1287,7 @@ const operations = {
 	),
 	'hooksFormHooks.createFormHookTransaction': operation(
 		'Create Form Hook Transaction',
-		'write',
+		'destructive',
 		z.strictObject({
 			hash: z
 				.string()
@@ -1336,7 +1349,7 @@ const operations = {
 					.looseObject({
 						id: z.string().nullish(),
 						type: z.string().nullish(),
-						attributes: z.json().nullish(),
+						attributes: createdWebhookAttributes.nullish(),
 						relationships: z.json().nullish(),
 					})
 					.nullish(),
@@ -1346,7 +1359,7 @@ const operations = {
 	),
 	'hooksWebHooks.createWebHookTransaction': operation(
 		'Create Web Hook Transaction',
-		'write',
+		'destructive',
 		z.strictObject({
 			hash: z
 				.string()
@@ -1892,7 +1905,7 @@ const operations = {
 					.looseObject({
 						id: z.string().nullish(),
 						type: z.string().nullish(),
-						attributes: z.json().nullish(),
+						attributes: webhookAttributes.nullish(),
 						relationships: z.json().nullish(),
 					})
 					.nullish(),
@@ -2016,7 +2029,7 @@ const operations = {
 						z.looseObject({
 							id: z.string().nullish(),
 							type: z.string().nullish(),
-							attributes: z.json().nullish(),
+							attributes: webhookAttributes.nullish(),
 							relationships: z.json().nullish(),
 						}),
 					)
@@ -2269,7 +2282,7 @@ const operations = {
 					.looseObject({
 						id: z.string().nullish(),
 						type: z.string().nullish(),
-						attributes: z.json().nullish(),
+						attributes: webhookAttributes.nullish(),
 						relationships: z.json().nullish(),
 					})
 					.nullish(),

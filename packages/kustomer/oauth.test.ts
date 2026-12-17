@@ -77,3 +77,38 @@ it('refreshes the selected tenant after a 401 and retries the read with the new 
 		cleanup();
 	}
 });
+
+it('uses the configured organization only when the default OAuth account has none', async () => {
+	const { db, cleanup } = createTestDatabase();
+	try {
+		await createIntegrationAndAccount(db, 'kustomer');
+		const app = createCorsair({
+			plugins: [kustomer({ authType: 'oauth_2', organization: 'acme' })],
+			database: db,
+			kek: Buffer.alloc(32, 4).toString('base64'),
+		});
+		await app.keys.kustomer.issue_new_dek();
+		await app.keys.kustomer.set_client_id('test-client');
+		await app.keys.kustomer.set_client_secret('test-secret');
+		const account = app.kustomer;
+		await account.keys.issue_new_dek();
+		await account.keys.set_access_token('stored');
+		const wire = jest
+			.spyOn(globalThis, 'fetch')
+			.mockResolvedValueOnce(Response.json({ data: [] }));
+		await account.api.customers.getCustomers({});
+		expect(wire).toHaveBeenCalledWith(
+			'https://acme.api.kustomerapp.com/v1/customers',
+			expect.objectContaining({
+				headers: expect.objectContaining({ Authorization: 'Bearer stored' }),
+			}),
+		);
+		await account.keys.set_organization('other');
+		await expect(account.api.customers.getCustomers({})).rejects.toBeInstanceOf(
+			AuthMissingError,
+		);
+		expect(wire).toHaveBeenCalledTimes(1);
+	} finally {
+		cleanup();
+	}
+});
