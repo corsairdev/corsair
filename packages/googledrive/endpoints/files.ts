@@ -1,6 +1,6 @@
 import { logEventFromContext } from 'corsair/core';
 import type { BinaryResponse } from 'corsair/http';
-import { ApiError, toFileOutput } from 'corsair/http';
+import { ApiError, resolveFileInput, toFileOutput } from 'corsair/http';
 import {
 	GOOGLE_DOCS_API_BASE,
 	GoogleDriveAPIError,
@@ -13,6 +13,12 @@ import {
 	GoogleDriveEndpointInputSchemas,
 	GoogleDriveEndpointOutputSchemas,
 } from './types';
+import {
+	definedFields,
+	sendContent,
+	textMediaType,
+	UPLOAD_MAX_BYTES,
+} from './upload';
 
 // Drive returns only the fields a mask names, or a short default set without
 // one. Upsert replaces the stored row, so the response is laid over what is
@@ -111,16 +117,23 @@ export const get: GoogleDriveEndpoints['filesGet'] = async (ctx, input) => {
 
 export const createFromText: GoogleDriveEndpoints['filesCreateFromText'] =
 	async (ctx, input) => {
-		const result = await makeAuthenticatedGoogleDriveRequest<
+		const bytes = new TextEncoder().encode(input.content);
+		const result = await sendContent<
 			GoogleDriveEndpointOutputs['filesCreateFromText']
-		>('/files', ctx, {
+		>(ctx, {
 			method: 'POST',
-			body: {
-				...input,
+			path: '/files',
+			metadata: definedFields({
+				name: input.name,
+				mimeType: input.mimeType,
+				parents: input.parents,
+				description: input.description,
+			}),
+			media: {
+				bytes,
+				contentType: textMediaType(input.mimeType, input.contentType),
 			},
-			query: {
-				uploadType: 'multipart',
-			},
+			query: { supportsAllDrives: true },
 		});
 
 		if (result.id) {
@@ -131,7 +144,12 @@ export const createFromText: GoogleDriveEndpoints['filesCreateFromText'] =
 		await logEventFromContext(
 			ctx,
 			'googledrive.files.createFromText',
-			{ ...input },
+			{
+				name: input.name,
+				mimeType: input.mimeType,
+				parents: input.parents,
+				contentBytes: bytes.byteLength,
+			},
 			'completed',
 		);
 		return result;
@@ -141,17 +159,26 @@ export const upload: GoogleDriveEndpoints['filesUpload'] = async (
 	ctx,
 	input,
 ) => {
-	const result = await makeAuthenticatedGoogleDriveRequest<
-		GoogleDriveEndpointOutputs['filesUpload']
-	>('/files', ctx, {
-		method: 'POST',
-		body: {
-			...input,
-		},
-		query: {
-			uploadType: 'multipart',
-		},
+	const file = await resolveFileInput(input.file, {
+		maxBytes: UPLOAD_MAX_BYTES,
+		fallbackName: input.name ?? 'file',
 	});
+	const name = input.name ?? file.filename;
+	const result = await sendContent<GoogleDriveEndpointOutputs['filesUpload']>(
+		ctx,
+		{
+			method: 'POST',
+			path: '/files',
+			metadata: definedFields({
+				name,
+				mimeType: input.mimeType,
+				parents: input.parents,
+				description: input.description,
+			}),
+			media: { bytes: file.bytes, contentType: file.contentType },
+			query: { supportsAllDrives: true },
+		},
+	);
 
 	if (result.id) {
 		const endpoints = ctx.endpoints as GoogleDriveBoundEndpoints;
@@ -161,46 +188,88 @@ export const upload: GoogleDriveEndpoints['filesUpload'] = async (
 	await logEventFromContext(
 		ctx,
 		'googledrive.files.upload',
-		{ ...input },
+		{
+			name,
+			mimeType: input.mimeType,
+			parents: input.parents,
+			contentType: file.contentType,
+			contentBytes: file.bytes.byteLength,
+		},
 		'completed',
 	);
 	return result;
 };
 
+// The bytes an update sends: a file as it resolves, or text typed for the file
+// it replaces (CSV for a Sheet, plain text for a Doc).
+async function updateMedia(
+	ctx: Parameters<GoogleDriveEndpoints['filesUpdate']>[0],
+	input: Parameters<GoogleDriveEndpoints['filesUpdate']>[1],
+): Promise<{ bytes: Uint8Array; contentType: string } | null> {
+	if (input.file !== undefined && input.content !== undefined) {
+		throw new Error(
+			'Pass the new content as content (text) or as file, not both.',
+		);
+	}
+	if (input.file !== undefined) {
+		const file = await resolveFileInput(input.file, {
+			maxBytes: UPLOAD_MAX_BYTES,
+		});
+		return { bytes: file.bytes, contentType: file.contentType };
+	}
+	if (input.content === undefined) return null;
+	const contentType =
+		input.contentType ??
+		textMediaType((await fileMeta(ctx, input.fileId)).mimeType, undefined);
+	return { bytes: new TextEncoder().encode(input.content), contentType };
+}
+
 export const update: GoogleDriveEndpoints['filesUpdate'] = async (
 	ctx,
 	input,
 ) => {
-	const result = await makeAuthenticatedGoogleDriveRequest<
-		GoogleDriveEndpointOutputs['filesUpdate']
-	>(`/files/${input.fileId}`, ctx, {
-		method: 'PATCH',
-		body: {
-			name: input.name,
-			description: input.description,
-			starred: input.starred,
-			trashed: input.trashed,
-			parents: input.parents,
-			properties: input.properties,
-			appProperties: input.appProperties,
-		},
-		query: {
-			addParents: input.addParents,
-			removeParents: input.removeParents,
-			supportsAllDrives: input.supportsAllDrives,
-			supportsTeamDrives: input.supportsTeamDrives,
-		},
-	});
+	const metadata = {
+		name: input.name,
+		description: input.description,
+		starred: input.starred,
+		trashed: input.trashed,
+		parents: input.parents,
+		properties: input.properties,
+		appProperties: input.appProperties,
+	};
+	const query = {
+		addParents: input.addParents,
+		removeParents: input.removeParents,
+		supportsAllDrives: input.supportsAllDrives,
+		supportsTeamDrives: input.supportsTeamDrives,
+	};
+	const media = await updateMedia(ctx, input);
+	const result = media
+		? await sendContent<GoogleDriveEndpointOutputs['filesUpdate']>(ctx, {
+				method: 'PATCH',
+				path: `/files/${input.fileId}`,
+				metadata: definedFields(metadata),
+				media,
+				query,
+			})
+		: await makeAuthenticatedGoogleDriveRequest<
+				GoogleDriveEndpointOutputs['filesUpdate']
+			>(`/files/${input.fileId}`, ctx, {
+				method: 'PATCH',
+				body: metadata,
+				query,
+			});
 
 	if (result.id) {
 		const endpoints = ctx.endpoints as GoogleDriveBoundEndpoints;
 		await endpoints.files.get({ fileId: result.id });
 	}
 
+	const { content: _content, file: _file, ...logged } = input;
 	await logEventFromContext(
 		ctx,
 		'googledrive.files.update',
-		{ ...input },
+		{ ...logged, ...(media ? { contentBytes: media.bytes.byteLength } : {}) },
 		'completed',
 	);
 	return result;

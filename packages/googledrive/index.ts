@@ -292,15 +292,18 @@ const googleDriveEndpointMeta = {
 	},
 	'files.createFromText': {
 		riskLevel: 'write',
-		description: 'Create a new Drive file from text content',
+		description:
+			'Create a Drive file from text. With mimeType application/vnd.google-apps.spreadsheet, CSV content becomes a filled Google Sheet; with application/vnd.google-apps.document, text, Markdown or HTML becomes a Google Doc; any other type makes a regular file. Up to 25 MB.',
 	},
 	'files.upload': {
 		riskLevel: 'write',
-		description: 'Upload a file to Google Drive',
+		description:
+			'Upload a file to Drive from a URL, base64 or (on Corsair) a Files id, up to 25 MB. Set mimeType to a Google type to convert it: an .xlsx or CSV into a Sheet, a .docx into a Doc, a .pptx into Slides.',
 	},
 	'files.update': {
 		riskLevel: 'write',
-		description: 'Update the content or metadata of a file',
+		description:
+			"Change a file's metadata (name, description, star, trash, folders), or replace its content with content (text) or file (a URL, base64 or Files id). CSV replaces a Google Sheet's content, text a Google Doc's.",
 	},
 	'files.delete': {
 		riskLevel: 'destructive',

@@ -104,7 +104,7 @@ await corsair.googledrive.api.files.copy({});
 
 `files.createFromText`
 
-Create a new Drive file from text content
+Create a Drive file from text. With mimeType application/vnd.google-apps.spreadsheet, CSV content becomes a filled Google Sheet; with application/vnd.google-apps.document, text, Markdown or HTML becomes a Google Doc; any other type makes a regular file. Up to 25 MB.
 
 **Risk:** `write`
 
@@ -117,9 +117,10 @@ await corsair.googledrive.api.files.createFromText({});
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `name` | `string` | Yes | — |
-| `content` | `string` | Yes | — |
-| `mimeType` | `string` | No | — |
-| `parents` | `string[]` | No | — |
+| `content` | `string` | Yes | The text the file holds: CSV for a Google Sheet, plain text, Markdown or HTML for a Google Doc, or any text for a regular file. |
+| `mimeType` | `string` | No | The type of the file in Drive. application/vnd.google-apps.spreadsheet makes a Google Sheet from CSV content; application/vnd.google-apps.document makes a Google Doc. Any other type (text/csv, application/json, text/markdown) makes a regular file of that type. Defaults to text/plain. |
+| `contentType` | `string` | No | The type of the text itself, when it differs from the default: text/markdown or text/html for a Google Doc, text/tab-separated-values for a Sheet. Defaults to text/csv for a Sheet, text/plain for a Doc, else mimeType. |
+| `parents` | `string[]` | No | The folder to create it in, as a one-item list of its id. |
 | `description` | `string` | No | — |
 
 
@@ -668,7 +669,7 @@ await corsair.googledrive.api.files.share({});
 
 `files.update`
 
-Update the content or metadata of a file
+Change a file's metadata (name, description, star, trash, folders), or replace its content with content (text) or file (a URL, base64 or Files id). CSV replaces a Google Sheet's content, text a Google Doc's.
 
 **Risk:** `write`
 
@@ -681,6 +682,9 @@ await corsair.googledrive.api.files.update({});
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `fileId` | `string` | Yes | — |
+| `content` | `string` | No | Replaces the file's content with this text: CSV for a Google Sheet, plain text for a Google Doc. Leave out to change metadata only. |
+| `contentType` | `string` | No | The type of content, e.g. text/markdown or text/html for a Google Doc. Defaults to text/csv for a Sheet, text/plain for a Doc, else the file's current type. |
+| `file` | `string \| object` | No | Replaces the file's content with this file, up to 25 MB: a public URL, &#123;url, filename?, contentType?&#125;, or &#123;base64, filename?, contentType?&#125;. Not together with content. |
 | `name` | `string` | No | — |
 | `description` | `string` | No | — |
 | `starred` | `boolean` | No | — |
@@ -692,6 +696,23 @@ await corsair.googledrive.api.files.update({});
 | `appProperties` | `Record<string, string>` | No | — |
 | `supportsAllDrives` | `boolean` | No | — |
 | `supportsTeamDrives` | `boolean` | No | — |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+}
+```
+</Accordion>
+</AccordionGroup>
 
 
 
@@ -765,7 +786,7 @@ await corsair.googledrive.api.files.update({});
 
 `files.upload`
 
-Upload a file to Google Drive
+Upload a file to Drive from a URL, base64 or (on Corsair) a Files id, up to 25 MB. Set mimeType to a Google type to convert it: an .xlsx or CSV into a Sheet, a .docx into a Doc, a .pptx into Slides.
 
 **Risk:** `write`
 
@@ -777,10 +798,28 @@ await corsair.googledrive.api.files.upload({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `name` | `string` | Yes | — |
-| `mimeType` | `string` | No | — |
-| `parents` | `string[]` | No | — |
+| `file` | `string \| object` | Yes | The file to upload, up to 25 MB: a public URL, &#123;url, filename?, contentType?&#125;, or &#123;base64, filename?, contentType?&#125;. On Corsair, a Files id or repo path passes too. |
+| `name` | `string` | No | The name in Drive. Defaults to the file's own name. |
+| `mimeType` | `string` | No | The type in Drive. A Google type converts on upload: application/vnd.google-apps.spreadsheet for an .xlsx or CSV, application/vnd.google-apps.document for a .docx, application/vnd.google-apps.presentation for a .pptx. Defaults to the file's own type. |
+| `parents` | `string[]` | No | The folder to upload into, as a one-item list of its id. |
 | `description` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+}
+```
+</Accordion>
+</AccordionGroup>
 
 
 

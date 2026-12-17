@@ -13,16 +13,17 @@ pnpm add @corsair-dev/googledrive
 | Operation | Operation ID | Risk | Description |
 |-----------|--------------|------|-------------|
 | `files.copy` | `googledrive.api.files.copy` | `write` | Copy a file in Google Drive |
-| `files.createFromText` | `googledrive.api.files.createFromText` | `write` | Create a new Drive file from text content |
+| `files.createFromText` | `googledrive.api.files.createFromText` | `write` | Create a Drive file from text. With mimeType application/vnd.google-apps.spreadsheet, CSV content becomes a filled Google Sheet; with application/vnd.google-apps.document, text, Markdown or HTML becomes a Google Doc; any other type makes a regular file. Up to 25 MB. |
 | `files.delete` | `googledrive.api.files.delete` | `destructive` | Permanently delete a file [DESTRUCTIVE · IRREVERSIBLE] |
 | `files.download` | `googledrive.api.files.download` | `read` | Download a file with its name, type and size. Up to about 700 KB the content comes back inline: a text file as text, any other file as base64. A larger file comes back with fileId, where the host saved it (on Corsair, a Files id to pass to another app or read with files.read_text), or with contentOmitted when the host keeps no files. Google Docs, Sheets and Slides can't be downloaded; use files.export. |
 | `files.export` | `googledrive.api.files.export` | `read` | Export a Google Docs, Sheets, Slides or Drawings file to a regular format: Markdown for Docs, CSV (first sheet only) for Sheets, PDF for Slides and PNG for Drawings unless mimeType names another, such as docx, xlsx or pptx. Drive exports up to 10 MB. The result comes back like files.download: inline up to about 700 KB, otherwise as fileId where the host saved it, or with contentOmitted. |
+| `files.exportText` | `googledrive.api.files.exportText` | `read` | Google Docs only; returns the plain text of all tabs, cut at 500,000 characters. For other files use files.export or files.download. |
 | `files.get` | `googledrive.api.files.get` | `read` | Metadata of one file; set fields to choose which, e.g. "id,name,modifiedTime,owners,webViewLink,size". For content use files.download, files.export or files.exportText. |
 | `files.list` | `googledrive.api.files.list` | `read` | Lists files, returning only id, name and mimeType unless fields is set. Includes trashed files unless q has "trashed = false". Page with nextPageToken. |
 | `files.move` | `googledrive.api.files.move` | `write` | Move a file to a different folder |
 | `files.share` | `googledrive.api.files.share` | `write` | Share a file by granting permissions to users |
-| `files.update` | `googledrive.api.files.update` | `write` | Update the content or metadata of a file |
-| `files.upload` | `googledrive.api.files.upload` | `write` | Upload a file to Google Drive |
+| `files.update` | `googledrive.api.files.update` | `write` | Change a file's metadata (name, description, star, trash, folders), or replace its content with content (text) or file (a URL, base64 or Files id). CSV replaces a Google Sheet's content, text a Google Doc's. |
+| `files.upload` | `googledrive.api.files.upload` | `write` | Upload a file to Drive from a URL, base64 or (on Corsair) a Files id, up to 25 MB. Set mimeType to a Google type to convert it: an .xlsx or CSV into a Sheet, a .docx into a Doc, a .pptx into Slides. |
 | `folders.create` | `googledrive.api.folders.create` | `write` | Create a new folder |
 | `folders.delete` | `googledrive.api.folders.delete` | `destructive` | Permanently delete a folder and its contents [DESTRUCTIVE · IRREVERSIBLE] |
 | `folders.get` | `googledrive.api.folders.get` | `read` | Get metadata for a specific folder |
@@ -38,7 +39,7 @@ pnpm add @corsair-dev/googledrive
 
 ## Auth
 
-Auth: OAuth 2.0. Corsair prompts your tenant for credentials on first use.
+Auth: OAuth 2.0, Managed OAuth (default OAuth 2.0). Set `authType` on the plugin factory to pick one.
 
 ## Webhooks
 
