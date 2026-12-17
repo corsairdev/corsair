@@ -468,6 +468,7 @@ export type {
 	CorsairKeyBuilderBase,
 	CorsairPlugin,
 	CorsairPluginContext,
+	CorsairPluginRevokeAccount,
 	CorsairPluginSubscribe,
 	CorsairPluginSubscribeResult,
 	EndpointHooks,

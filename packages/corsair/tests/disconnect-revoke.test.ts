@@ -4,8 +4,10 @@ import {
 	encryptDEK,
 	generateDEK,
 } from '../core/auth/encryption';
-import { revokeDeleted } from '../core/auth/revoke';
+import { AuthMissingError } from '../core/auth/errors/auth-missing';
+import { revokeDeleted, runAccountRevoke } from '../core/auth/revoke';
 import { disconnectConnection } from '../core/management/operations';
+import type { CorsairPluginRevokeAccount } from '../core/plugins';
 
 const KEK = 'test-kek-with-at-least-32-characters!!';
 const REVOKE = 'https://oauth2.googleapis.com/revoke';
@@ -480,5 +482,202 @@ describe('disconnect with revoke', () => {
 		});
 		expect(result.revoke?.shared).toBe(1);
 		expect(fetchSpy).not.toHaveBeenCalled();
+	});
+});
+
+describe("disconnect with a plugin's revokeAccount hook", () => {
+	let env: ReturnType<typeof createTestDatabase>;
+	let fetchSpy: jest.SpyInstance;
+	beforeEach(() => {
+		env = createTestDatabase();
+		fetchSpy = jest
+			.spyOn(globalThis, 'fetch')
+			.mockResolvedValue(new Response('', { status: 200 }));
+	});
+	afterEach(async () => {
+		fetchSpy.mockRestore();
+		await env.destroy();
+	});
+
+	// An API-key plugin whose keyBuilder marks the key, so a test can tell the
+	// hook got the keyBuilder's answer and not the raw stored value.
+	const acme = (
+		revokeAccount: CorsairPluginRevokeAccount,
+		extra: Record<string, unknown> = {},
+	) => ({
+		id: 'acme',
+		options: { authType: 'api_key' },
+		keyBuilder: async (ctx: {
+			keys: { get_api_key: () => Promise<string | null> };
+		}) => {
+			const key = await ctx.keys.get_api_key();
+			if (!key) throw new AuthMissingError('acme', 'api_key');
+			return `built:${key}`;
+		},
+		revokeAccount,
+		...extra,
+	});
+
+	const internalWith = (plugin: object) =>
+		({
+			plugins: [plugin],
+			database: { db: env.db },
+			kek: KEK,
+		}) as unknown as CorsairInternalConfig;
+
+	test('runs before the delete with the key the keyBuilder builds for that account', async () => {
+		await seedAccount(env.db, 'acme', 'a1', { api_key: 'k-1' });
+		const seen: { key: string; rowsDuringHook: string[] }[] = [];
+		const hook: CorsairPluginRevokeAccount = async (ctx) => {
+			seen.push({ key: ctx.key, rowsDuringHook: await remaining(env.db) });
+			return 'revoked';
+		};
+		const result = await disconnectConnection(internalWith(acme(hook)), {
+			plugin: 'acme',
+			tenantId: 't1',
+			revoke: true,
+		});
+		expect(result).toEqual({
+			ok: true,
+			disconnected: true,
+			revoke: { revoked: 1, shared: 0, failed: 0, noToken: 0 },
+		});
+		expect(seen).toEqual([{ key: 'built:k-1', rowsDuringHook: ['a1'] }]);
+		expect(await remaining(env.db)).toEqual([]);
+		expect(fetchSpy).not.toHaveBeenCalled();
+	});
+
+	test('a hook that throws counts as failed and the account is still removed', async () => {
+		await seedAccount(env.db, 'acme', 'a1', { api_key: 'k-1' });
+		const result = await disconnectConnection(
+			internalWith(
+				acme(async () => {
+					throw new Error('provider down');
+				}),
+			),
+			{ plugin: 'acme', tenantId: 't1', revoke: true },
+		);
+		expect(result).toEqual({
+			ok: true,
+			disconnected: true,
+			revoke: { revoked: 0, shared: 0, failed: 1, noToken: 0 },
+		});
+		expect(await remaining(env.db)).toEqual([]);
+	});
+
+	test('an answer that is not an outcome counts as failed', async () => {
+		await seedAccount(env.db, 'acme', 'a1', { api_key: 'k-1' });
+		const result = await disconnectConnection(
+			internalWith(
+				acme((async () => 'toString') as unknown as CorsairPluginRevokeAccount),
+			),
+			{ plugin: 'acme', tenantId: 't1', revoke: true },
+		);
+		expect(result.revoke?.failed).toBe(1);
+	});
+
+	test('a hook that never answers is cut off and counted as failed', async () => {
+		let aborted = false;
+		const result = await runAccountRevoke(
+			(signal) =>
+				new Promise(() => {
+					signal.addEventListener('abort', () => {
+						aborted = true;
+					});
+				}),
+			20,
+		);
+		expect(result).toBe('failed');
+		expect(aborted).toBe(true);
+	});
+
+	test('each removed account is signed out with its own key; one with no key counts as noToken', async () => {
+		await seedAccount(env.db, 'acme', 'a1', { api_key: 'k-1' });
+		await seedAccount(env.db, 'acme', 'a2', {});
+		await seedAccount(env.db, 'acme', 'other', { api_key: 'k-9' }, 't2');
+		const keys: string[] = [];
+		const hook: CorsairPluginRevokeAccount = async (ctx) => {
+			keys.push(ctx.key);
+			return 'revoked';
+		};
+		const result = await disconnectConnection(internalWith(acme(hook)), {
+			plugin: 'acme',
+			tenantId: 't1',
+			revoke: true,
+		});
+		expect(result.revoke).toEqual({
+			revoked: 1,
+			shared: 0,
+			failed: 0,
+			noToken: 1,
+		});
+		expect(keys).toEqual(['built:k-1']);
+		// The other tenant's account is neither signed out nor removed.
+		expect(await remaining(env.db)).toEqual(['other']);
+	});
+
+	test('only the named account is signed out', async () => {
+		await seedAccount(env.db, 'acme', 'a1', { api_key: 'k-1' });
+		await seedAccount(env.db, 'acme', 'a2', { api_key: 'k-2' });
+		const keys: string[] = [];
+		const hook: CorsairPluginRevokeAccount = async (ctx) => {
+			keys.push(ctx.key);
+			return 'revoked';
+		};
+		const result = await disconnectConnection(internalWith(acme(hook)), {
+			plugin: 'acme',
+			tenantId: 't1',
+			account: 'a2',
+			revoke: true,
+		});
+		expect(result.revoke?.revoked).toBe(1);
+		expect(keys).toEqual(['built:k-2']);
+		expect(await remaining(env.db)).toEqual(['a1']);
+	});
+
+	test('not called without revoke: true', async () => {
+		await seedAccount(env.db, 'acme', 'a1', { api_key: 'k-1' });
+		const hook = jest.fn(async () => 'revoked' as const);
+		const result = await disconnectConnection(internalWith(acme(hook)), {
+			plugin: 'acme',
+			tenantId: 't1',
+		});
+		expect(result).toEqual({ ok: true, disconnected: true });
+		expect(hook).not.toHaveBeenCalled();
+	});
+
+	test('the hook replaces the RFC 7009 revoke for a plugin that has both', async () => {
+		await seedAccount(env.db, 'acme', 'a1', {
+			api_key: 'k-1',
+			account_ref: 'u@acme.test',
+			refresh_token: 'rt-a',
+		});
+		const hook = jest.fn(async () => 'revoked' as const);
+		const result = await disconnectConnection(
+			internalWith(
+				acme(hook, {
+					oauthConfig: {
+						tokenUrl: 'https://acme.test/token',
+						revokeUrl: 'https://acme.test/revoke',
+					},
+				}),
+			),
+			{ plugin: 'acme', tenantId: 't1', revoke: true },
+		);
+		expect(result.revoke?.revoked).toBe(1);
+		expect(hook).toHaveBeenCalledTimes(1);
+		expect(fetchSpy).not.toHaveBeenCalled();
+	});
+
+	test('nothing to disconnect: the hook is not called', async () => {
+		await seedIntegration(env.db, 'acme');
+		const hook = jest.fn(async () => 'revoked' as const);
+		const result = await disconnectConnection(internalWith(acme(hook)), {
+			plugin: 'acme',
+			tenantId: 't1',
+			revoke: true,
+		});
+		expect(result).toEqual({ ok: true, disconnected: false });
+		expect(hook).not.toHaveBeenCalled();
 	});
 });

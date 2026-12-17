@@ -16,11 +16,14 @@ import {
 	listAccountSummaries,
 	resolveIntegrationAccountIds,
 } from '../account-lookup';
+import { AuthMissingError } from '../auth/errors/auth-missing';
+import { ReconnectRequiredError } from '../auth/errors/reconnect-required';
 import type { AccountBinding } from '../auth/key-manager';
 import {
 	createAccountKeyManager,
 	createIntegrationKeyManager,
 } from '../auth/key-manager';
+import { setAccountRevoke } from '../auth/revoke';
 import type {
 	AccountKeyManagerFor,
 	IntegrationKeyManagerFor,
@@ -848,6 +851,33 @@ export function buildCorsairClient<
 					? async (subscription: { vendorId: string; resource: string }) =>
 							contract.unsubscribe!(await withKey(), subscription)
 					: undefined,
+			});
+		}
+
+		// Disconnect's provider sign-out: the key is built as for an endpoint
+		// call on this client, so it is held to the client's account and a
+		// managed or OAuth token is refreshed first.
+		const revokeAccount = plugin.revokeAccount;
+		if (revokeAccount) {
+			const keyBuilder = plugin.keyBuilder as CorsairKeyBuilderBase | undefined;
+			setAccountRevoke(apiUnsafe[plugin.id]!, async (signal) => {
+				let key: string | undefined;
+				try {
+					key = keyBuilder
+						? await keyBuilder(ctxForPlugin, 'endpoint')
+						: undefined;
+				} catch (error) {
+					// No credentials, or the provider already refused the refresh
+					// token: there is no grant left to end.
+					if (
+						error instanceof AuthMissingError ||
+						error instanceof ReconnectRequiredError
+					) {
+						return 'noToken';
+					}
+					throw error;
+				}
+				return revokeAccount({ ...ctxForPlugin, key }, { signal });
 			});
 		}
 	}

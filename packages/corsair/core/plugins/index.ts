@@ -506,6 +506,27 @@ export type CorsairPluginSubscribe = (
 ) => Promise<CorsairPluginSubscribeResult | null>;
 
 /**
+ * Signs one account out at the provider when it is disconnected with
+ * `revoke: true`, for a provider whose sign-out isn't an RFC 7009 revocation
+ * endpoint (HighLevel's app uninstall, for one). Core calls it before the
+ * account's row is deleted. `ctx` is the context keyBuilder receives for that
+ * account, plus `key`: what the keyBuilder returned for an endpoint call, so a
+ * managed or OAuth token has already been refreshed. Answer:
+ * - `'revoked'`: the provider ended the grant (or it was already gone).
+ * - `'failed'`: the provider refused or the call failed.
+ * - `'noToken'`: there was nothing to sign out, such as an API key.
+ * - `'shared'`: left alone because another connection still needs the grant.
+ *
+ * Best effort: core counts a throw, or no answer within 15 s (`signal`
+ * aborts), as `'failed'`, and disconnects either way. Never log the key.
+ * Typed `any` like CorsairPluginSubscribe, for array variance.
+ */
+export type CorsairPluginRevokeAccount = (
+	ctx: any,
+	input: { signal: AbortSignal },
+) => Promise<'revoked' | 'failed' | 'noToken' | 'shared'>;
+
+/**
  * Defines a Corsair plugin with endpoints, webhooks, schema, and configuration.
  * @template Id - The plugin identifier (must be one of AllProviders)
  * @template Schema - The plugin schema for database services
@@ -573,6 +594,12 @@ export type CorsairPlugin<
 	 * Absent for plugins that need no token-based subscribe (class-2 webhooks).
 	 */
 	subscribe?: CorsairPluginSubscribe;
+	/**
+	 * Provider-side sign-out run for each account disconnected with
+	 * `revoke: true`. Replaces the RFC 7009 path (`oauthConfig.revokeUrl`) for
+	 * this plugin. See `CorsairPluginRevokeAccount`.
+	 */
+	revokeAccount?: CorsairPluginRevokeAccount;
 	/** Plugin-specific error handlers */
 	errorHandlers?: CorsairErrorHandler;
 	/**

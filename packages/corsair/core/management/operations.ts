@@ -15,14 +15,20 @@ import {
 	getPluginAuthStatusForTenant,
 	mapPluginAuthStatusToConnectionState,
 } from '../auth/plugin-auth-status';
-import type { RevokableAccount } from '../auth/revoke';
-import { revokeDeleted, revokeUrlOf } from '../auth/revoke';
+import type { RevokableAccount, RevokeOutcome } from '../auth/revoke';
+import {
+	getAccountRevoke,
+	revokeDeleted,
+	revokeUrlOf,
+	runAccountRevoke,
+} from '../auth/revoke';
 import {
 	DEFAULT_CONNECT_LINK_TTL_MS,
 	encodeOAuthState,
 	signState,
 } from '../auth/state';
 import { BASE_AUTH_FIELDS } from '../auth/types';
+import { buildCorsairClient } from '../client';
 import { hasManualConnectConfig } from '../config/manual-connect';
 import { ConnectError, resolveConnectLink } from '../connect';
 import type { AuthTypes } from '../constants';
@@ -494,7 +500,7 @@ export async function disconnectConnection(
 		throw badRequest('plugin is required', { missingFields: ['plugin'] });
 	}
 	const plugin = rawPlugin.trim();
-	findPlugin(internal, plugin); // 404 for an unknown plugin
+	const pluginDef = findPlugin(internal, plugin); // 404 for an unknown plugin
 	const rawTenantId = input?.tenantId;
 	if (rawTenantId != null && typeof rawTenantId !== 'string') {
 		throw badRequest('tenantId must be a string');
@@ -524,9 +530,22 @@ export async function disconnectConnection(
 	// connect and a disconnect cannot interleave and leave live credentials behind.
 	// On SQLite the single-writer model provides the same guarantee without a lock.
 	let disconnected = false;
+	// A plugin's own sign-out hook replaces the RFC 7009 path. It runs before
+	// the delete, outside its transaction: the key comes from the row, and a
+	// refresh saved while getting it must not wait on the lock held below.
 	const revokeUrl =
-		input.revoke === true
-			? revokeUrlOf(findPlugin(internal, plugin))
+		input.revoke === true && !pluginDef.revokeAccount
+			? revokeUrlOf(pluginDef)
+			: undefined;
+	const signedOut =
+		input.revoke === true && pluginDef.revokeAccount && internal.kek
+			? await signOutAccounts(
+					internal,
+					pluginDef,
+					integration.id,
+					tenantId,
+					account,
+				)
 			: undefined;
 	let deleted: RevokableAccount[] = [];
 	await db.transaction().execute(async (trx) => {
@@ -592,6 +611,7 @@ export async function disconnectConnection(
 		disconnected = (removed.numDeletedRows ?? 0n) > 0n;
 	});
 
+	if (signedOut) return { ok: true, disconnected, revoke: signedOut };
 	// After the commit, so "still signed in" sees only the accounts that remain.
 	if (revokeUrl && disconnected && internal.kek) {
 		const revoke = await revokeDeleted({
@@ -605,6 +625,82 @@ export async function disconnectConnection(
 		return { ok: true, disconnected, revoke };
 	}
 	return { ok: true, disconnected };
+}
+
+/**
+ * Runs the plugin's `revokeAccount` for each account the disconnect is about
+ * to remove, each through a client held to that account, so the key is the
+ * one an endpoint call would get (refreshed through Hub or the token endpoint
+ * when needed). Best effort: undefined when the accounts can't be looked up
+ * (the delete decides what is there), and a hook that throws or hangs counts
+ * as failed. Runs before the delete, so an account connected between the two
+ * is removed unsigned-out, as one connected after a disconnect would stay.
+ */
+async function signOutAccounts(
+	internal: CorsairInternalConfig,
+	pluginDef: CorsairPlugin,
+	integrationId: string,
+	tenantId: string,
+	account: string | undefined,
+): Promise<RevokeOutcome | undefined> {
+	const database = internal.database;
+	if (!database) return undefined;
+	let ids: string[];
+	try {
+		if (account !== undefined) {
+			const found = await resolveAccount({
+				db: database.db,
+				kek: internal.kek,
+				integrationId,
+				tenantId,
+				ref: account,
+			});
+			ids = found ? [found.id] : [];
+		} else {
+			const rows = await database.db
+				.selectFrom('corsair_accounts')
+				.select('id')
+				.where('tenant_id', '=', tenantId)
+				.where('integration_id', '=', integrationId)
+				.execute();
+			ids = rows.map((r) => r.id);
+		}
+	} catch {
+		// An ambiguous name is refused by the delete's own lookup; anything else
+		// is the database's trouble, which the delete meets too.
+		return undefined;
+	}
+	if (ids.length === 0) return undefined;
+
+	const outcome: RevokeOutcome = {
+		revoked: 0,
+		shared: 0,
+		failed: 0,
+		noToken: 0,
+	};
+	const results = await Promise.all(
+		ids.map(async (id) => {
+			try {
+				// Only this plugin, held to this account; no connect links, since
+				// nobody is there to open one.
+				const client = buildCorsairClient([pluginDef], {
+					database,
+					tenantId,
+					kek: internal.kek,
+					manualConfig: internal.manual,
+					hubConfig: internal.hub,
+					accounts: { [pluginDef.id]: id },
+					connectLinks: false,
+				}) as unknown as Record<string, object | undefined>;
+				const handle = getAccountRevoke(client[pluginDef.id]);
+				return handle ? await runAccountRevoke(handle) : 'failed';
+			} catch {
+				return 'failed' as const;
+			}
+		}),
+	);
+	for (const result of results) outcome[result]++;
+	return outcome;
 }
 
 // ── permissions ────────────────────────────────────────────────────────────
