@@ -195,7 +195,10 @@ function loggedIds(
 		workspaceId,
 		...Object.fromEntries(
 			operation.fields
-				.filter(([, location]) => location === 'path')
+				// A template's file name is the customer's own, so it stays out.
+				.filter(
+					([field, location]) => location === 'path' && field !== 'fileName',
+				)
 				.map(([field]) => [field, fields[field]]),
 		),
 	};

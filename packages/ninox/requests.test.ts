@@ -498,6 +498,43 @@ describe('records.update', () => {
 		expect(asRecord(result)?.updatedIds).toEqual(['12']);
 	});
 
+	it('writes the file value files.completeUpload answers into a file field', async () => {
+		const file = {
+			documentId: 'doc1',
+			documentVersionId: 'ver1',
+			fileName: 'big.pdf',
+			fileSize: 104857600,
+			fileType: 'application/pdf',
+		};
+		const { init } = await capture(
+			endpoints.records.update,
+			{
+				workspaceId: WORKSPACE,
+				moduleName: 'crm',
+				tableName: 'contacts',
+				records: [{ id: 12, attachment: file }],
+			},
+			updatedRows,
+		);
+		const records = sentBody(init).records;
+		const first = asRecord(Array.isArray(records) ? records[0] : null);
+		expect(first?.attachment).toEqual(file);
+	});
+
+	it('still refuses any other nested object as a field value', async () => {
+		await expect(
+			endpoints.records.update(
+				makeContext() as never,
+				{
+					workspaceId: WORKSPACE,
+					moduleName: 'crm',
+					tableName: 'contacts',
+					records: [{ id: 12, address: { street: 'Main St' } }],
+				} as never,
+			),
+		).rejects.toThrow();
+	});
+
 	it('passes _expected through and the override flag', async () => {
 		const { init, url } = await capture(
 			endpoints.records.update,

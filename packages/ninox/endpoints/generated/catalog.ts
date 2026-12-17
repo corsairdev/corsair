@@ -236,7 +236,7 @@ export const ninoxGeneratedEndpointMeta = {
 	},
 	'files.completeUpload': {
 		description:
-			'Confirms a completed direct upload and returns the file-type field value. Pass `documentId`, `documentVersionId`, and `uploadId` from the generate-upload-url step, and the `etags` S3 returned for each uploaded part. The returned object is the complete field value — pass it as-is when creating/updating a record.',
+			'Finish a direct upload: pass `documentId`, `documentVersionId` and `uploadId` from files.createUploadUrl and the ETag of each uploaded part. Answers the file field value in `data`; write that object into the file field with records.create or records.update.',
 		riskLevel: 'write',
 	},
 	'files.createUploadUrl': {
@@ -506,7 +506,7 @@ export const ninoxGeneratedEndpointMeta = {
 	'widgets.create': {
 		description:
 			'Creates a custom widget folder with its files, which a CustomWidget component can then show by its widgetName. The files must include a widget.json with at least a name, which the builder palette reads. The widget code can change rows as the viewing user, so this needs schema:write plus records:write.',
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 	},
 	'widgets.delete': {
 		description:
@@ -527,7 +527,7 @@ export const ninoxGeneratedEndpointMeta = {
 	'widgets.update': {
 		description:
 			'Replaces or adds the given files of a custom widget, a null value removes that file, files left out stay as they are. Pages load the new files on their next load. Needs schema:write plus records:write.',
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 	},
 } as const satisfies RequiredPluginEndpointMeta<
 	typeof ninoxGeneratedEndpointsNested

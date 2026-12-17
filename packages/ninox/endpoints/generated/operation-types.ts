@@ -4300,7 +4300,7 @@ export type NinoxOperationInputs = {
 	'components.update': {
 		componentId: string;
 		workspaceId?: string;
-		afterHide?: Array<string>;
+		afterHide?: Array<string> | null;
 		aggregation?: 'avg' | 'count' | 'max' | 'median' | 'min' | 'sum';
 		annualRecurring?: boolean;
 		arrangement?: 'grid' | 'ltr' | 'row' | 'ttb';
@@ -4309,7 +4309,7 @@ export type NinoxOperationInputs = {
 			| {
 					$nx: string;
 			  };
-		beforeShow?: Array<string>;
+		beforeShow?: Array<string> | null;
 		border?:
 			| {
 					color?: string;
@@ -4413,7 +4413,7 @@ export type NinoxOperationInputs = {
 					$nx: string;
 			  };
 		colorFieldName?: string;
-		constraints?: Array<string>;
+		constraints?: Array<string> | null;
 		content?:
 			| { [key: string]: string }
 			| {
@@ -4453,7 +4453,7 @@ export type NinoxOperationInputs = {
 			};
 		};
 		displayAs?: 'checkbox' | 'dropdown' | 'switch' | 'tabs';
-		expression?: Array<string>;
+		expression?: Array<string> | null;
 		fieldIdDataPoint?: 'conditional' | 'normal';
 		fieldIdValue?: string;
 		fieldName?: string;
@@ -4540,8 +4540,8 @@ export type NinoxOperationInputs = {
 					$nx: string;
 			  };
 		name?: string;
-		onChange?: Array<string>;
-		onClick?: Array<string>;
+		onChange?: Array<string> | null;
+		onClick?: Array<string> | null;
 		overflow?:
 			| string
 			| {
@@ -4588,7 +4588,7 @@ export type NinoxOperationInputs = {
 		showCalendarType?: boolean;
 		showCreateButton?: boolean;
 		showCreateRow?: boolean;
-		showDataAs?: Array<string>;
+		showDataAs?: Array<string> | null;
 		showEmptyLane?: boolean;
 		showLinkExistingRecord?: boolean;
 		showMetadata?: boolean;
@@ -5150,7 +5150,7 @@ export type NinoxOperationInputs = {
 	'modules.update': {
 		moduleName: string;
 		workspaceId?: string;
-		afterOpen?: Array<string>;
+		afterOpen?: Array<string> | null;
 		name?: string;
 		hideNavigation?: boolean;
 		icon?: {

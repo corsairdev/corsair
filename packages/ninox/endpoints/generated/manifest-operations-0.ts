@@ -1584,6 +1584,7 @@ export const operationData0: Record<string, () => unknown> = {
 					description:
 						'Container directly under Tabs: script run when this tab stops being shown, null removes it, 400 anywhere else. Needs schema:write plus records:write',
 					type: 'array',
+					nullable: true,
 					items: { type: 'string' },
 				},
 				aggregation: {
@@ -1616,6 +1617,7 @@ export const operationData0: Record<string, () => unknown> = {
 					description:
 						'Container directly under Tabs: script run when this tab is shown, null removes it, 400 anywhere else. Needs schema:write plus records:write',
 					type: 'array',
+					nullable: true,
 					items: { type: 'string' },
 				},
 				border: {
@@ -1844,6 +1846,7 @@ export const operationData0: Record<string, () => unknown> = {
 				constraints: {
 					description: 'FieldComponent: reference guard, null removes it',
 					type: 'array',
+					nullable: true,
 					items: { type: 'string' },
 				},
 				content: {
@@ -1949,6 +1952,7 @@ export const operationData0: Record<string, () => unknown> = {
 					description:
 						'DynamicHTMLComponent: HTML script, null removes it. Needs schema:write plus records:write',
 					type: 'array',
+					nullable: true,
 					items: { type: 'string' },
 				},
 				fieldIdDataPoint: { enum: ['conditional', 'normal'], type: 'string' },
@@ -2192,12 +2196,14 @@ export const operationData0: Record<string, () => unknown> = {
 					description:
 						'Tabs/FieldComponent: change script, null removes it. Needs schema:write plus records:write',
 					type: 'array',
+					nullable: true,
 					items: { type: 'string' },
 				},
 				onClick: {
 					description:
 						'Button: click script, null removes it. Needs schema:write plus records:write',
 					type: 'array',
+					nullable: true,
 					items: { type: 'string' },
 				},
 				overflow: {
@@ -2338,6 +2344,7 @@ export const operationData0: Record<string, () => unknown> = {
 					description:
 						'FieldComponent: display script, null removes it. Needs schema:write plus records:write',
 					type: 'array',
+					nullable: true,
 					items: { type: 'string' },
 				},
 				showEmptyLane: { type: 'boolean' },
@@ -4618,6 +4625,7 @@ export const operationData0: Record<string, () => unknown> = {
 					description:
 						'Script expression run in the browser each time the app is opened. Needs schema:write plus records:write; null removes the script and is accepted',
 					type: 'array',
+					nullable: true,
 					items: { type: 'string' },
 				},
 				name: {
@@ -5785,7 +5793,7 @@ export const operationData0: Record<string, () => unknown> = {
 				},
 				objects: {
 					description:
-						'Report layout objects. Omit to auto-generate a layout from the table’s current fields.',
+						'The layout objects. Leave it out to keep the current layout; send a list to replace it.',
 					type: 'array',
 					items: {
 						required: ['base', 'h', 'position', 'w', 'x', 'y'],

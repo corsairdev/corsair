@@ -161,6 +161,9 @@ describe('generated catalog', () => {
 			expect([id, meta[id]?.riskLevel]).toEqual([id, 'read']);
 		// A schema batch can delete apps, tables and fields; a script can change anything.
 		expect(meta['schema.applyBatch']?.riskLevel).toBe('destructive');
+		// Widget code runs later in every viewer's browser, like a script.
+		expect(meta['widgets.create']?.riskLevel).toBe('destructive');
+		expect(meta['widgets.update']?.riskLevel).toBe('destructive');
 		expect(meta['scripts.executeAsync']).toMatchObject({
 			riskLevel: 'destructive',
 			irreversible: true,
@@ -523,6 +526,33 @@ describe('generated validation, errors and logs', () => {
 			status: 401,
 			message: expect.stringMatching(/No workspace has this id/),
 		});
+	});
+
+	it('clears a script with null where Ninox says null removes it', async () => {
+		await call('modules.update', { moduleName: 'crm', afterOpen: null });
+		expect(lastRequest().options.body).toEqual({ afterOpen: null });
+		await call('components.update', {
+			componentId: 'abcdefghijkl',
+			onClick: null,
+			onChange: null,
+		});
+		expect(lastRequest().options.body).toEqual({
+			onClick: null,
+			onChange: null,
+		});
+	});
+
+	it('keeps a template file name out of the log', async () => {
+		await call('reports.deleteTemplate', {
+			reportId: 'report000001',
+			fileName: 'AliceSmith_medical.docx',
+		});
+		expect(logEvent).toHaveBeenCalledWith(
+			expect.anything(),
+			'ninox.reports.deleteTemplate',
+			{ workspaceId: SAVED, reportId: 'report000001' },
+			'completed',
+		);
 	});
 
 	it('logs the route ids, never the body', async () => {
