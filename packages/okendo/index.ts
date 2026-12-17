@@ -98,14 +98,12 @@ export function okendo<const T extends OkendoPluginOptions>(
 			if (source !== 'endpoint') return '';
 			const second = await storedValue(() => ctx.keys?.get_user_id?.());
 			const saved = await storedValue(() => ctx.keys?.get_api_key?.());
-			const useOptions =
-				!second &&
-				!saved &&
+			const fallback =
 				ctx.tenantId === 'default' &&
 				'hasExplicitAccount' in ctx &&
 				ctx.hasExplicitAccount === false;
-			const key = useOptions ? options.key : saved;
-			const other = useOptions ? options.userId : second;
+			const key = saved ?? (fallback ? options.key : undefined);
+			const other = second ?? (fallback ? options.userId : undefined);
 			if (
 				!other ||
 				!/^[!-~]+$/.test(other) ||
