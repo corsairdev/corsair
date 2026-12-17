@@ -1451,39 +1451,47 @@ const args39 = z.strictObject({
 	type: z.literal(['charge', 'credit']).optional(),
 	cursor: z.string().optional(),
 });
-const inputCreateLineItemBody83 = z.strictObject({
-	currency: z.string().max(3),
-	unit_amount: z.number(),
-	tax_inclusive: z.boolean().optional(),
-	quantity: z.int().optional(),
-	description: z.string().max(255).optional(),
-	item_code: z.string().max(50).optional(),
-	item_id: z.string().max(13).optional(),
-	revenue_schedule_type: responseRevenueScheduleType71.optional(),
-	type: z.literal(['charge', 'credit']),
-	credit_reason_code: z
-		.literal(['general', 'promotional', 'service'])
-		.optional(),
-	accounting_code: z.string().max(20).optional(),
-	liability_gl_account_id: z.string().max(13).optional(),
-	revenue_gl_account_id: z.string().max(13).optional(),
-	performance_obligation_id: z.string().max(13).optional(),
-	tax_exempt: z.boolean().optional(),
-	avalara_transaction_type: z.int().min(0).optional(),
-	avalara_service_type: z.int().min(0).optional(),
-	vertex_transaction_type: z.literal(['sale', 'rental', 'lease']).optional(),
-	tax_code: z.string().max(50).optional(),
-	harmonized_system_code: z.string().max(25).optional(),
-	product_code: z.string().max(50).optional(),
-	origin: z.literal(['external_gift_card', 'prepayment']).optional(),
-	custom_fields: z.array(inputCustomFieldsItem24).optional(),
-	start_date: z.iso.datetime({ offset: true }).optional(),
-	end_date: z.iso.datetime({ offset: true }).optional(),
-	origin_tax_address_source: z.literal(['origin', 'destination']).optional(),
-	destination_tax_address_source: z
-		.literal(['destination', 'origin'])
-		.optional(),
-});
+const inputCreateLineItemBody83 = z
+	.strictObject({
+		currency: z.string().max(3).optional(),
+		unit_amount: z.number().optional(),
+		tax_inclusive: z.boolean().optional(),
+		quantity: z.int().optional(),
+		description: z.string().max(255).optional(),
+		item_code: z.string().min(1).max(50).optional(),
+		item_id: z.string().min(1).max(13).optional(),
+		revenue_schedule_type: responseRevenueScheduleType71.optional(),
+		type: z.literal(['charge', 'credit']).optional(),
+		credit_reason_code: z
+			.literal(['general', 'promotional', 'service'])
+			.optional(),
+		accounting_code: z.string().max(20).optional(),
+		liability_gl_account_id: z.string().max(13).optional(),
+		revenue_gl_account_id: z.string().max(13).optional(),
+		performance_obligation_id: z.string().max(13).optional(),
+		tax_exempt: z.boolean().optional(),
+		avalara_transaction_type: z.int().min(0).optional(),
+		avalara_service_type: z.int().min(0).optional(),
+		vertex_transaction_type: z.literal(['sale', 'rental', 'lease']).optional(),
+		tax_code: z.string().max(50).optional(),
+		harmonized_system_code: z.string().max(25).optional(),
+		product_code: z.string().max(50).optional(),
+		origin: z.literal(['external_gift_card', 'prepayment']).optional(),
+		custom_fields: z.array(inputCustomFieldsItem24).optional(),
+		start_date: z.iso.datetime({ offset: true }).optional(),
+		end_date: z.iso.datetime({ offset: true }).optional(),
+		origin_tax_address_source: z.literal(['origin', 'destination']).optional(),
+		destination_tax_address_source: z
+			.literal(['destination', 'origin'])
+			.optional(),
+	})
+	.refine((line) =>
+		line.item_code || line.item_id
+			? line.type === undefined
+			: line.currency !== undefined &&
+				line.unit_amount !== undefined &&
+				line.type !== undefined,
+	);
 const args40 = z.strictObject({
 	account_id: z
 		.string()
@@ -3590,48 +3598,50 @@ const inputRampIntervalsItem198 = z.strictObject({
 const inputProrationSettings199 = z.strictObject({
 	charge: z.literal(['full_amount', 'prorated_amount']).optional(),
 });
-const inputCreateSubscriptionBody200 = z.strictObject({
-	plan_code: z.string().max(50),
-	plan_id: z.string().max(13).optional(),
-	business_entity_id: z.string().optional(),
-	business_entity_code: z.string().optional(),
-	account: inputCreateAccountBody25,
-	price_segment_id: z.string().max(50).optional(),
-	billing_info_id: z.string().optional(),
-	shipping: inputShipping194.optional(),
-	collection_method: z.literal(['automatic', 'manual']).optional(),
-	currency: z.string().max(3),
-	unit_amount: z.number().min(0).max(1000000).optional(),
-	tax_inclusive: z.boolean().optional(),
-	quantity: z.int().min(0).optional(),
-	add_ons: z.array(inputAddOnsItem197).optional(),
-	coupon_codes: z.array(z.string()).optional(),
-	custom_fields: z.array(inputCustomFieldsItem24).optional(),
-	trial_ends_at: z.iso.datetime({ offset: true }).optional(),
-	starts_at: z.iso.datetime({ offset: true }).optional(),
-	next_bill_date: z.iso.datetime({ offset: true }).optional(),
-	total_billing_cycles: z.int().min(1).optional(),
-	renewal_billing_cycles: z.int().optional(),
-	auto_renew: z.boolean().optional(),
-	ramp_intervals: z.array(inputRampIntervalsItem198).optional(),
-	revenue_schedule_type: z
-		.literal(['at_range_end', 'at_range_start', 'evenly', 'never'])
-		.optional(),
-	terms_and_conditions: z.string().optional(),
-	customer_notes: z.string().optional(),
-	credit_customer_notes: z.string().optional(),
-	vat_reverse_charge_notes: z.string().optional(),
-	po_number: z.string().max(50).optional(),
-	net_terms: z.int().min(0).optional(),
-	net_terms_type: z.literal(['net', 'eom']).optional(),
-	credit_application_policy: inputCreditApplicationPolicy79.optional(),
-	gateway_code: z.string().max(13).optional(),
-	transaction_type: z.literal(['moto']).optional(),
-	gift_card_redemption_code: z.string().optional(),
-	bulk: z.boolean().optional(),
-	proration_settings: inputProrationSettings199.optional(),
-	transaction_descriptor_suffix: z.string().max(255).optional(),
-});
+const inputCreateSubscriptionBody200 = z
+	.strictObject({
+		plan_code: z.string().min(1).max(50).optional(),
+		plan_id: z.string().min(1).max(13).optional(),
+		business_entity_id: z.string().optional(),
+		business_entity_code: z.string().optional(),
+		account: inputCreateAccountBody25,
+		price_segment_id: z.string().max(50).optional(),
+		billing_info_id: z.string().optional(),
+		shipping: inputShipping194.optional(),
+		collection_method: z.literal(['automatic', 'manual']).optional(),
+		currency: z.string().max(3),
+		unit_amount: z.number().min(0).max(1000000).optional(),
+		tax_inclusive: z.boolean().optional(),
+		quantity: z.int().min(0).optional(),
+		add_ons: z.array(inputAddOnsItem197).optional(),
+		coupon_codes: z.array(z.string()).optional(),
+		custom_fields: z.array(inputCustomFieldsItem24).optional(),
+		trial_ends_at: z.iso.datetime({ offset: true }).optional(),
+		starts_at: z.iso.datetime({ offset: true }).optional(),
+		next_bill_date: z.iso.datetime({ offset: true }).optional(),
+		total_billing_cycles: z.int().min(1).optional(),
+		renewal_billing_cycles: z.int().optional(),
+		auto_renew: z.boolean().optional(),
+		ramp_intervals: z.array(inputRampIntervalsItem198).optional(),
+		revenue_schedule_type: z
+			.literal(['at_range_end', 'at_range_start', 'evenly', 'never'])
+			.optional(),
+		terms_and_conditions: z.string().optional(),
+		customer_notes: z.string().optional(),
+		credit_customer_notes: z.string().optional(),
+		vat_reverse_charge_notes: z.string().optional(),
+		po_number: z.string().max(50).optional(),
+		net_terms: z.int().min(0).optional(),
+		net_terms_type: z.literal(['net', 'eom']).optional(),
+		credit_application_policy: inputCreditApplicationPolicy79.optional(),
+		gateway_code: z.string().max(13).optional(),
+		transaction_type: z.literal(['moto']).optional(),
+		gift_card_redemption_code: z.string().optional(),
+		bulk: z.boolean().optional(),
+		proration_settings: inputProrationSettings199.optional(),
+		transaction_descriptor_suffix: z.string().max(255).optional(),
+	})
+	.refine(({ plan_code, plan_id }) => Boolean(plan_code || plan_id));
 const args138 = z.strictObject({
 	'Idempotency-Key': z
 		.string()
@@ -4789,7 +4799,7 @@ const operations: {
 	>;
 	'performanceObligations.getPerformanceObligations': ReturnType<
 		typeof operation<
-			typeof args72,
+			typeof args179,
 			typeof responseGetPerformanceObligationsResult121
 		>
 	>;
@@ -6397,9 +6407,13 @@ const operations: {
 		'performanceObligations.getPerformanceObligations',
 		'read',
 		"Get a site's Performance Obligations",
-		args72,
+		args179,
 		responseGetPerformanceObligationsResult121,
-		{ path: '/performance_obligations', method: 'GET', fields: {} },
+		{
+			path: '/performance_obligations',
+			method: 'GET',
+			fields: { cursor: ['query', 'cursor'] },
+		},
 	),
 	'account.listInvoiceTemplateAccounts': operation(
 		'account.listInvoiceTemplateAccounts',

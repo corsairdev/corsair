@@ -202,3 +202,42 @@ it('strips billing authentication tokens from subscription changes', async () =>
 	);
 	expect(await request(fixture, await resolve())).toEqual({ id: 'sample' });
 });
+
+it('accepts catalog line items and still requires complete standalone charges', async () => {
+	const c = cases.find((c) => c.id === 'lineItem.createLineItem')!;
+	const key = await resolve();
+	const send = (body: object) =>
+		request({ ...c, args: { ...c.args, body } }, key);
+	for (const body of [
+		{ currency: 'USD', type: 'charge' },
+		{ type: 'credit', unit_amount: 1 },
+		{ currency: 'USD', unit_amount: 1 },
+		{ item_code: 'catalog', type: 'charge' },
+	])
+		await expect(send(body)).rejects.toThrow();
+	expect(mock).not.toHaveBeenCalled();
+	for (const body of [
+		{ item_code: 'catalog' },
+		{ item_id: 'abc', unit_amount: 0, currency: 'USD' },
+	]) {
+		mock.mockResolvedValueOnce(reply(c));
+		await expect(send(body)).resolves.toEqual(c.response);
+		expect(JSON.parse(String(mock.mock.lastCall?.[1]?.body))).toEqual(body);
+	}
+});
+
+it('accepts plan_id alone and rejects subscriptions without a plan', async () => {
+	const c = cases.find((c) => c.id === 'subscription.createSubscription')!;
+	const key = await resolve();
+	const body = { account: { code: 'customer' }, currency: 'USD' };
+	await expect(request({ ...c, args: { body } }, key)).rejects.toThrow();
+	expect(mock).not.toHaveBeenCalled();
+	mock.mockResolvedValueOnce(reply(c));
+	await expect(
+		request({ ...c, args: { body: { ...body, plan_id: 'plan-id' } } }, key),
+	).resolves.toEqual(c.response);
+	expect(JSON.parse(String(mock.mock.lastCall?.[1]?.body))).toEqual({
+		...body,
+		plan_id: 'plan-id',
+	});
+});
