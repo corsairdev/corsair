@@ -1082,6 +1082,7 @@ export const BaseProviders = [
 	'plausible',
 	'planyo',
 	'pleo',
+	'plivo',
 	'ploid',
 	'podio',
 	'podium',
@@ -2637,6 +2638,7 @@ export const ProviderDisplayNames = {
 	plausible: 'Plausible',
 	planyo: 'Planyo',
 	pleo: 'Pleo',
+	plivo: 'Plivo',
 	ploid: 'Ploid',
 	podio: 'Podio',
 	podium: 'Podium',
@@ -4199,6 +4201,7 @@ export type AllProviders =
 	| 'plausible'
 	| 'planyo'
 	| 'pleo'
+	| 'plivo'
 	| 'ploid'
 	| 'podio'
 	| 'podium'
