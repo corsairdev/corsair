@@ -6,7 +6,7 @@ recommendedAuth: api_key
 overviewNote: |
   Store the Basic authentication pair as api_key and api_secret. Huntress documents a single API origin, https://api.huntress.io. Use a read-only account key for reports. Isolation requires a user credential with the relevant permission. Recheck firewall_status after a response action. Stored values take precedence. Only the implicit default account can use options for missing fields.
 
-  Configure an HTTPS endpoint under Integrations → Webhooks in Huntress. Save its Svix signing secret as webhook_signature. Pass the unchanged raw body and svix-id, svix-timestamp and svix-signature headers. The handler verifies HMAC-SHA256 within five minutes and returns only the delivery ID and timestamp. Use a dedicated route when other Svix providers are installed. Deduplicate by delivery ID.
+  Configure an HTTPS endpoint under Integrations → Webhooks in Huntress. Save its Svix signing secret as webhook_signature. Pass the unchanged raw body and all three signing headers (id, timestamp and signature) with either the svix- or webhook- prefix. The handler verifies HMAC-SHA256 within five minutes and returns only the delivery ID and timestamp. Svix headers alone cannot identify the sender. Give each provider its own route. On the Huntress route, pass `{ plugin: 'huntress' }` as the fifth argument to `processWebhook`. Select the corresponding plugin on every other route and leave `hubVerified` unset so signatures are checked. Deduplicate by delivery ID.
 examples:
   read:
     path: account.get

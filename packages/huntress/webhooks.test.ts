@@ -1,4 +1,5 @@
 import { createHmac, randomBytes } from 'node:crypto';
+import { processWebhook } from 'corsair';
 import { createCorsair } from 'corsair/core';
 import { huntress } from './index';
 import { webhookContract } from './webhooks';
@@ -100,4 +101,62 @@ it('prefers the stored signing secret and isolates explicitly selected accounts'
 		'stored',
 	);
 	await expect(build(context(true, null), 'webhook')).resolves.toBe('');
+});
+
+it('routes a signed webhook-* delivery and exposes only receipt metadata', async () => {
+	const request = delivery();
+	const signed = {
+		...request,
+		headers: {
+			'Webhook-Id': request.headers['Svix-Id'],
+			'webhook-timestamp': request.headers['svix-timestamp'],
+			'webhook-signature': request.headers['svix-signature'],
+		},
+	};
+	expect(
+		plugin.pluginWebhookMatcher?.({ ...signed, body: signed.rawBody }),
+	).toBe(true);
+	expect(webhookContract.eventName(signed)).toBe('notifications.received');
+	expect(webhookContract.verify(signed, webhookSecret)).toBe(true);
+	await expect(handler(signed)).resolves.toEqual({
+		success: true,
+		statusCode: 200,
+		data: { deliveryId: 'msg_fixture', timestamp: now },
+	});
+	await expect(handler({ ...signed, rawBody: '{}' })).resolves.toMatchObject({
+		statusCode: 401,
+	});
+});
+it('rejects mixed and ambiguous signing headers', async () => {
+	const request = delivery();
+	const { 'svix-signature': signature, ...rest } = request.headers;
+	for (const headers of [
+		{ ...rest, 'webhook-signature': signature },
+		{ ...request.headers, 'webhook-id': 'msg_fixture' },
+	]) {
+		const mixed = { ...request, headers };
+		expect(
+			plugin.pluginWebhookMatcher?.({ ...mixed, body: mixed.rawBody }),
+		).toBe(false);
+		expect(webhookContract.eventName(mixed)).toBeNull();
+		expect(webhookContract.verify(mixed, webhookSecret)).toBe(false);
+		await expect(handler(mixed)).resolves.toMatchObject({ statusCode: 401 });
+	}
+});
+it('selects Huntress on its dedicated route without bypassing verification', async () => {
+	const app = createCorsair({ plugins: [plugin] });
+	const { headers, rawBody } = delivery();
+	const route = { plugin: 'huntress' };
+	await expect(
+		processWebhook(app, headers, rawBody, undefined, route),
+	).resolves.toMatchObject({ plugin: 'huntress', response: { success: true } });
+	await expect(
+		processWebhook(app, headers, '{}', undefined, route),
+	).resolves.toMatchObject({
+		plugin: 'huntress',
+		response: { success: false, statusCode: 401 },
+	});
+	await expect(
+		processWebhook(app, headers, rawBody, undefined, { plugin: 'resend' }),
+	).resolves.toMatchObject({ plugin: null });
 });

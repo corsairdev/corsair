@@ -47,8 +47,9 @@ const page = z.strictObject({
 	page_token: text.optional(),
 });
 const pagination = z
-	.object({ next_page_token: z.string().nullish() })
+	.looseObject({ next_page_token: z.string().nullish() })
 	.nullish();
+// Project individual records to exclude contacts, identity details and report links.
 const agentsItem = z.object({
 	id: id,
 	hostname: z.string().nullish(),
@@ -159,7 +160,7 @@ const operations = {
 		'Read the current account status',
 		'read',
 		z.strictObject({}),
-		z.object({
+		z.looseObject({
 			account: z.object({ id, name: text, status: z.string().nullish() }),
 		}),
 		(a) => ({ path: '/v1/account' }),
@@ -176,14 +177,14 @@ const operations = {
 			os: text.optional(),
 			version: text.optional(),
 		}),
-		z.object({ agents: z.array(agentsItem), pagination }),
+		z.looseObject({ agents: z.array(agentsItem), pagination }),
 		(a) => ({ path: `/v1/agents`, query: a }),
 	),
 	'agents.get': operation(
 		'Get Agent',
 		'read',
 		byId,
-		z.object({ agent: agentsItem }),
+		z.looseObject({ agent: agentsItem }),
 		(a) => ({ path: `/v1/agents/${a.id}` }),
 	),
 	'organizations.list': operation(
@@ -196,14 +197,14 @@ const operations = {
 			sort_direction: z.enum(['asc', 'desc']).optional(),
 			name: text.optional(),
 		}),
-		z.object({ organizations: z.array(organizationsItem), pagination }),
+		z.looseObject({ organizations: z.array(organizationsItem), pagination }),
 		(a) => ({ path: `/v1/organizations`, query: a }),
 	),
 	'organizations.get': operation(
 		'Get Organization',
 		'read',
 		byId,
-		z.object({ organization: organizationsItem }),
+		z.looseObject({ organization: organizationsItem }),
 		(a) => ({ path: `/v1/organizations/${a.id}` }),
 	),
 	'incidents.list': operation(
@@ -255,14 +256,14 @@ const operations = {
 			agent_id: id.optional(),
 			psa_ticket_eid: text.optional(),
 		}),
-		z.object({ incident_reports: z.array(incidentsItem), pagination }),
+		z.looseObject({ incident_reports: z.array(incidentsItem), pagination }),
 		(a) => ({ path: `/v1/incident_reports`, query: a }),
 	),
 	'incidents.get': operation(
 		'Get Incident Report',
 		'read',
 		byId,
-		z.object({ incident_report: incidentsItem }),
+		z.looseObject({ incident_report: incidentsItem }),
 		(a) => ({ path: `/v1/incident_reports/${a.id}` }),
 	),
 	'escalations.list': operation(
@@ -279,14 +280,14 @@ const operations = {
 			organization_id: id.optional(),
 			psa_ticket_eid: text.optional(),
 		}),
-		z.object({ escalations: z.array(escalationsItem), pagination }),
+		z.looseObject({ escalations: z.array(escalationsItem), pagination }),
 		(a) => ({ path: `/v1/escalations`, query: a }),
 	),
 	'escalations.get': operation(
 		'Get Escalation',
 		'read',
 		byId,
-		z.object({ escalation: escalationsItem }),
+		z.looseObject({ escalation: escalationsItem }),
 		(a) => ({ path: `/v1/escalations/${a.id}` }),
 	),
 	'actions.list': operation(
@@ -302,14 +303,14 @@ const operations = {
 			subtype: text.optional(),
 			organization_id: id.optional(),
 		}),
-		z.object({ platform_actions: z.array(actionsItem), pagination }),
+		z.looseObject({ platform_actions: z.array(actionsItem), pagination }),
 		(a) => ({ path: `/v1/platform_actions`, query: a }),
 	),
 	'actions.get': operation(
 		'Get Platform Action',
 		'read',
 		byId,
-		z.object({ platform_action: actionsItem }),
+		z.looseObject({ platform_action: actionsItem }),
 		(a) => ({ path: `/v1/platform_actions/${a.id}` }),
 	),
 	'controls.list': operation(
@@ -345,14 +346,14 @@ const operations = {
 				])
 				.optional(),
 		}),
-		z.object({ security_controls: z.array(controlsItem), pagination }),
+		z.looseObject({ security_controls: z.array(controlsItem), pagination }),
 		(a) => ({ path: `/v1/security_controls`, query: a }),
 	),
 	'controls.get': operation(
 		'Get Security Control',
 		'read',
 		byId,
-		z.object({ security_control: controlsItem }),
+		z.looseObject({ security_control: controlsItem }),
 		(a) => ({ path: `/v1/security_controls/${a.id}` }),
 	),
 	'signals.list': operation(
@@ -380,14 +381,14 @@ const operations = {
 			types: text.optional(),
 			statuses: text.optional(),
 		}),
-		z.object({ signals: z.array(signalsItem), pagination }),
+		z.looseObject({ signals: z.array(signalsItem), pagination }),
 		(a) => ({ path: `/v1/signals`, query: a }),
 	),
 	'signals.get': operation(
 		'Get Signal',
 		'read',
 		byId,
-		z.object({ signal: signalsItem }),
+		z.looseObject({ signal: signalsItem }),
 		(a) => ({ path: `/v1/signals/${a.id}` }),
 	),
 	'identities.list': operation(
@@ -405,14 +406,14 @@ const operations = {
 			mfa_enabled: z.boolean().optional(),
 			escalation_id: id.optional(),
 		}),
-		z.object({ identities: z.array(identitiesItem), pagination }),
+		z.looseObject({ identities: z.array(identitiesItem), pagination }),
 		(a) => ({ path: `/v1/identities`, query: a }),
 	),
 	'identities.get': operation(
 		'Get Identity',
 		'read',
 		byId,
-		z.object({ identity: identitiesItem }),
+		z.looseObject({ identity: identitiesItem }),
 		(a) => ({ path: `/v1/identities/${a.id}` }),
 	),
 	'reports.list': operation(
@@ -426,14 +427,14 @@ const operations = {
 			organization_id: id.optional(),
 			type: z.enum(['monthly_summary', 'quarterly_summary']).optional(),
 		}),
-		z.object({ reports: z.array(reportsItem), pagination }),
+		z.looseObject({ reports: z.array(reportsItem), pagination }),
 		(a) => ({ path: `/v1/reports`, query: a }),
 	),
 	'reports.get': operation(
 		'Get Summary Report',
 		'read',
 		byId,
-		z.object({ report: reportsItem }),
+		z.looseObject({ report: reportsItem }),
 		(a) => ({ path: `/v1/reports/${a.id}` }),
 	),
 	'pdfReports.list': operation(
@@ -447,14 +448,14 @@ const operations = {
 			organization_id: id.optional(),
 			type: z.enum(['monthly_summary', 'quarterly_summary']).optional(),
 		}),
-		z.object({ pdf_reports: z.array(pdfReportsItem), pagination }),
+		z.looseObject({ pdf_reports: z.array(pdfReportsItem), pagination }),
 		(a) => ({ path: `/v1/pdf_reports`, query: a }),
 	),
 	'pdfReports.get': operation(
 		'Get PDF Report',
 		'read',
 		byId,
-		z.object({ pdf_report: pdfReportsItem }),
+		z.looseObject({ pdf_report: pdfReportsItem }),
 		(a) => ({ path: `/v1/pdf_reports/${a.id}` }),
 	),
 	'logSources.list': operation(
@@ -466,14 +467,14 @@ const operations = {
 			type_code: text.optional(),
 			platform_action_id: id.optional(),
 		}),
-		z.object({ log_sources: z.array(logSourcesItem), pagination }),
+		z.looseObject({ log_sources: z.array(logSourcesItem), pagination }),
 		(a) => ({ path: `/v1/siem/log_sources`, query: a }),
 	),
 	'logSources.get': operation(
 		'Get Log Source',
 		'read',
 		byId,
-		z.object({ log_source: logSourcesItem }),
+		z.looseObject({ log_source: logSourcesItem }),
 		(a) => ({ path: `/v1/siem/log_sources/${a.id}` }),
 	),
 	'remediations.list': operation(
@@ -484,7 +485,7 @@ const operations = {
 			sort_field: z.enum(['id', 'created_at', 'updated_at']).optional(),
 			sort_direction: z.enum(['asc', 'desc']).optional(),
 		}),
-		z.object({ remediations: z.array(remediationsItem), pagination }),
+		z.looseObject({ remediations: z.array(remediationsItem), pagination }),
 		(a) => ({
 			path: `/v1/incident_reports/${a.incident_report_id}/remediations`,
 			query: {
@@ -499,7 +500,7 @@ const operations = {
 		'Get Remediation',
 		'read',
 		z.strictObject({ incident_report_id: id, remediation_id: id }),
-		z.object({ remediation: remediationsItem }),
+		z.looseObject({ remediation: remediationsItem }),
 		(a) => ({
 			path: `/v1/incident_reports/${a.incident_report_id}/remediations/${a.remediation_id}`,
 		}),
@@ -508,7 +509,7 @@ const operations = {
 		'Read organization compliance and secure scores',
 		'read',
 		byId,
-		z.object({
+		z.looseObject({
 			posture_assessment: z.object({
 				generated_at: text,
 				secure_score: z.number().nullish(),
@@ -522,7 +523,7 @@ const operations = {
 		'Schedule isolation of a single agent',
 		'destructive',
 		byId.extend({ reason: text, strict_isolation: z.boolean().optional() }),
-		z.object({ agent: agentsItem }),
+		z.looseObject({ agent: agentsItem }),
 		(a) => ({
 			path: '/v1/agents/' + a.id + '/isolation',
 			method: 'POST',

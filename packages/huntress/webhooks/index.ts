@@ -32,21 +32,32 @@ const receipt = z.object({
 	deliveryId: z.string().regex(/^[A-Za-z0-9_-]{1,256}$/),
 	timestamp: z.number().int(),
 });
-function metadata(headers: Headers) {
-	const timestamp = header(headers, 'svix-timestamp');
-	if (!/^\d{1,12}$/.test(timestamp)) return;
-	return receipt.safeParse({
-		deliveryId: header(headers, 'svix-id'),
+function delivery(headers: Headers) {
+	// Svix offers an unbranded header family. Never combine values across families.
+	const names = Object.keys(headers).map((name) => name.toLowerCase());
+	const families = ['svix', 'webhook'].filter((prefix) =>
+		['id', 'timestamp', 'signature'].some((field) =>
+			names.includes(prefix + '-' + field),
+		),
+	);
+	if (families.length !== 1) return;
+	const prefix = families[0];
+	const timestamp = header(headers, prefix + '-timestamp');
+	const signature = header(headers, prefix + '-signature');
+	if (!/^\d{1,12}$/.test(timestamp) || !signature) return;
+	const data = receipt.safeParse({
+		deliveryId: header(headers, prefix + '-id'),
 		timestamp: Number(timestamp),
 	}).data;
+	if (data) return { data, timestamp, signature };
 }
 // https://docs.svix.com/receiving/verifying-payloads/how-manual
 function verify(headers: Headers, rawBody: string | undefined, secret: string) {
-	const data = metadata(headers);
+	const message = delivery(headers);
 	if (
-		!data ||
+		!message ||
 		!rawBody ||
-		Math.abs(Math.floor(Date.now() / 1000) - data.timestamp) > 300
+		Math.abs(Math.floor(Date.now() / 1000) - message.data.timestamp) > 300
 	)
 		return false;
 	if (!/^whsec_[A-Za-z0-9+/]+={0,2}$/.test(secret)) return false;
@@ -58,9 +69,9 @@ function verify(headers: Headers, rawBody: string | undefined, secret: string) {
 	)
 		return false;
 	const signed =
-		data.deliveryId + '.' + header(headers, 'svix-timestamp') + '.' + rawBody;
+		message.data.deliveryId + '.' + message.timestamp + '.' + rawBody;
 	const expected = createHmac('sha256', key).update(signed).digest('base64');
-	return header(headers, 'svix-signature')
+	return message.signature
 		.split(/\s+/)
 		.some(
 			(value) =>
@@ -69,12 +80,12 @@ function verify(headers: Headers, rawBody: string | undefined, secret: string) {
 		);
 }
 export function matches({ headers }: RawWebhookRequest) {
-	return Boolean(metadata(headers) && header(headers, 'svix-signature'));
+	return Boolean(delivery(headers));
 }
 export const webhookContract: PluginWebhookContract = {
 	verify: ({ headers, rawBody }, secret) => verify(headers, rawBody, secret),
 	eventName: ({ headers, rawBody }) =>
-		metadata(headers) && payload.safeParse(parse(rawBody)).success
+		delivery(headers) && payload.safeParse(parse(rawBody)).success
 			? 'notifications.received'
 			: null,
 };
@@ -94,7 +105,7 @@ const received: CorsairWebhook<
 				statusCode: 401,
 				error: 'Invalid Huntress signature',
 			};
-		const data = metadata(request.headers);
+		const data = delivery(request.headers)?.data;
 		if (
 			!data ||
 			!payload.safeParse(parse(request.rawBody ?? request.payload)).success
