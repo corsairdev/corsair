@@ -40,12 +40,13 @@ function operation<I extends z.ZodType, O extends z.ZodType>(
 	return { endpoint, description, riskLevel, input, output };
 }
 const text = z.string().trim().min(1);
-const page = z.object({
+const page = z.looseObject({
 	nextCursor: z.string().nullish(),
 	totalItems: z.number().nullish(),
 });
 function collection<T extends z.ZodType>(item: T) {
-	return z.object({
+	// Keep enrollment tokens and license keys out of the individual records.
+	return z.looseObject({
 		data: z.array(item),
 		pagination: page.nullish(),
 		errors: z.array(z.unknown()).max(0).nullish(),
@@ -95,7 +96,7 @@ const operations = {
 		}),
 		collection(
 			z.object({
-				id: z.string(),
+				id: z.union([z.string(), z.number()]),
 				name: z.string().nullish(),
 				state: z.string().nullish(),
 				activeAgents: z.number().nullish(),
@@ -114,11 +115,11 @@ const operations = {
 			query: text.optional(),
 			sortBy: text.optional(),
 		}),
-		z.object({
+		z.looseObject({
 			data: z.object({
 				sites: z.array(
 					z.object({
-						id: z.string(),
+						id: z.union([z.string(), z.number()]),
 						name: z.string().nullish(),
 						state: z.string().nullish(),
 						healthStatus: z.boolean().nullish(),
@@ -309,7 +310,9 @@ const operations = {
 			z.object({
 				id: z.string(),
 				cveId: z.string().nullish(),
-				score: z.number().nullish(),
+				score: z
+					.union([z.number(), z.string().regex(/^\d+(?:\.\d+)?$/)])
+					.nullish(),
 				riskLevel: z.string().nullish(),
 				publishedAt: z.string().nullish(),
 			}),
@@ -329,7 +332,8 @@ const operations = {
 		}),
 		collection(
 			z.object({
-				cveId: z.string(),
+				id: z.string().nullish(),
+				cveId: z.string().nullish(),
 				applicationName: z.string().nullish(),
 				applicationVersion: z.string().nullish(),
 				severity: z.string().nullish(),
@@ -395,7 +399,7 @@ const operations = {
 		}),
 		collection(
 			z.object({
-				deviceId: z.string(),
+				deviceId: z.string().nullish(),
 				model: z.string().nullish(),
 				encrypted: z.boolean().nullish(),
 				healthState: z.string().nullish(),
@@ -438,7 +442,7 @@ const operations = {
 		}),
 		collection(
 			z.object({
-				uuid: z.string(),
+				uuid: z.string().nullish(),
 				pattern: z.string().nullish(),
 				patternType: z.string().nullish(),
 				type: z.string().nullish(),
@@ -480,14 +484,18 @@ const operations = {
 			siteIds: text.optional(),
 			ids: text.optional(),
 		}),
-		z.object({ data: z.object({ total: z.number().int().nonnegative() }) }),
+		z.looseObject({
+			data: z.object({ total: z.number().int().nonnegative() }),
+		}),
 		(a) => ({ path: '/web/api/v2.1/agents/count', query: a }),
 	),
 	'agents.disconnect': operation(
 		'Disconnect selected agents from the network',
 		'destructive',
 		z.strictObject({ ids: z.array(z.string().regex(/^\d+$/)).min(1).max(100) }),
-		z.object({ data: z.object({ affected: z.number().int().nonnegative() }) }),
+		z.looseObject({
+			data: z.object({ affected: z.number().int().nonnegative() }),
+		}),
 		(a) => ({
 			path: '/web/api/v2.1/agents/actions/disconnect',
 			method: 'POST',
@@ -498,7 +506,9 @@ const operations = {
 		'Reconnect selected agents to the network',
 		'destructive',
 		z.strictObject({ ids: z.array(z.string().regex(/^\d+$/)).min(1).max(100) }),
-		z.object({ data: z.object({ affected: z.number().int().nonnegative() }) }),
+		z.looseObject({
+			data: z.object({ affected: z.number().int().nonnegative() }),
+		}),
 		(a) => ({
 			path: '/web/api/v2.1/agents/actions/connect',
 			method: 'POST',
