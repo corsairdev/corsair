@@ -206,3 +206,17 @@ it('combines the stored secret with default client ID and sandbox options only i
 		),
 	).rejects.toThrow();
 });
+
+it('sends a separate query parameter for each incident status', async () => {
+	const incident = cases.find(
+		(c) => c.id === 'downtime.fetchActiveEcosystemDowntimes',
+	)!;
+	const args = { ...incident.args, incident_status: ['ACTIVE', 'UPCOMING'] };
+	mock.mockResolvedValueOnce(reply(incident));
+	await request({ ...incident, args }, await resolve());
+	expect(
+		new URL(String(mock.mock.calls[0]![0])).searchParams.getAll(
+			'incident_status',
+		),
+	).toEqual(args.incident_status);
+});
