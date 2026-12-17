@@ -41,7 +41,7 @@ export const operations = {
 		z.strictObject({}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -75,7 +75,7 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -123,7 +123,7 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -159,7 +159,7 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -194,7 +194,7 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -231,7 +231,7 @@ export const operations = {
 				.regex(/^bytes=\d+-\d*$/)
 				.optional(),
 		}),
-		z.object({ content: z.string().min(1) }),
+		z.looseObject({ content: z.string(), base64: z.base64().min(1) }),
 		(a) => ({
 			method: 'GET',
 			path: `/bulk/v1/activities/export/${encodeURIComponent(String(a['exportId']))}/file.json`,
@@ -250,7 +250,7 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -287,7 +287,7 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -322,7 +322,7 @@ export const operations = {
 				.regex(/^(?!\.{1,2}$)[^/\\?#%]+$/),
 			batchId: z.int(),
 		}),
-		z.object({ content: z.string().min(1) }),
+		z.looseObject({ content: z.string(), base64: z.base64().min(1) }),
 		(a) => ({
 			method: 'GET',
 			path: `/bulk/v1/customobjects/${encodeURIComponent(String(a['apiName']))}/import/${encodeURIComponent(String(a['batchId']))}/failures.json`,
@@ -341,7 +341,7 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -373,7 +373,7 @@ export const operations = {
 				.regex(/^(?!\.{1,2}$)[^/\\?#%]+$/),
 			batchId: z.int(),
 		}),
-		z.object({ content: z.string().min(1) }),
+		z.looseObject({ content: z.string(), base64: z.base64().min(1) }),
 		(a) => ({
 			method: 'GET',
 			path: `/bulk/v1/customobjects/${encodeURIComponent(String(a['apiName']))}/import/${encodeURIComponent(String(a['batchId']))}/warnings.json`,
@@ -396,7 +396,7 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -419,7 +419,7 @@ export const operations = {
 		'Get Import Program Member Failures',
 		'read',
 		z.strictObject({ batchId: z.int() }),
-		z.object({ content: z.string().min(1) }),
+		z.looseObject({ content: z.string(), base64: z.base64().min(1) }),
 		(a) => ({
 			method: 'GET',
 			path: `/bulk/v1/program/members/import/${encodeURIComponent(String(a['batchId']))}/failures.json`,
@@ -432,7 +432,7 @@ export const operations = {
 		z.strictObject({ batchId: z.int() }),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -452,7 +452,7 @@ export const operations = {
 		'Get Import Program Member Warnings',
 		'read',
 		z.strictObject({ batchId: z.int() }),
-		z.object({ content: z.string().min(1) }),
+		z.looseObject({ content: z.string(), base64: z.base64().min(1) }),
 		(a) => ({
 			method: 'GET',
 			path: `/bulk/v1/program/members/import/${encodeURIComponent(String(a['batchId']))}/warnings.json`,
@@ -473,7 +473,7 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -502,7 +502,7 @@ export const operations = {
 		z.strictObject({ batchId: z.int() }),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -526,7 +526,7 @@ export const operations = {
 		'Get Import Lead Failures',
 		'read',
 		z.strictObject({ batchId: z.int() }),
-		z.object({ content: z.string().min(1) }),
+		z.looseObject({ content: z.string(), base64: z.base64().min(1) }),
 		(a) => ({
 			method: 'GET',
 			path: `/bulk/v1/leads/batch/${encodeURIComponent(String(a['batchId']))}/failures.json`,
@@ -537,7 +537,7 @@ export const operations = {
 		'Get Import Lead Warnings',
 		'read',
 		z.strictObject({ batchId: z.int() }),
-		z.object({ content: z.string().min(1) }),
+		z.looseObject({ content: z.string(), base64: z.base64().min(1) }),
 		(a) => ({
 			method: 'GET',
 			path: `/bulk/v1/leads/batch/${encodeURIComponent(String(a['batchId']))}/warnings.json`,
@@ -558,7 +558,7 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -615,7 +615,7 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -651,7 +651,7 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -686,7 +686,7 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -723,7 +723,7 @@ export const operations = {
 				.regex(/^bytes=\d+-\d*$/)
 				.optional(),
 		}),
-		z.object({ content: z.string().min(1) }),
+		z.looseObject({ content: z.string(), base64: z.base64().min(1) }),
 		(a) => ({
 			method: 'GET',
 			path: `/bulk/v1/leads/export/${encodeURIComponent(String(a['exportId']))}/file.json`,
@@ -742,7 +742,7 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -784,7 +784,7 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -839,7 +839,7 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -879,7 +879,7 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -918,7 +918,7 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -959,7 +959,7 @@ export const operations = {
 				.regex(/^bytes=\d+-\d*$/)
 				.optional(),
 		}),
-		z.object({ content: z.string().min(1) }),
+		z.looseObject({ content: z.string(), base64: z.base64().min(1) }),
 		(a) => ({
 			method: 'GET',
 			path: `/bulk/v1/customobjects/${encodeURIComponent(String(a['apiName']))}/export/${encodeURIComponent(String(a['exportId']))}/file.json`,
@@ -982,7 +982,7 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -1020,7 +1020,7 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -1072,7 +1072,7 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -1108,7 +1108,7 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -1143,7 +1143,7 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -1180,7 +1180,7 @@ export const operations = {
 				.regex(/^bytes=\d+-\d*$/)
 				.optional(),
 		}),
-		z.object({ content: z.string().min(1) }),
+		z.looseObject({ content: z.string(), base64: z.base64().min(1) }),
 		(a) => ({
 			method: 'GET',
 			path: `/bulk/v1/program/members/export/${encodeURIComponent(String(a['exportId']))}/file.json`,
@@ -1199,7 +1199,7 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -1238,7 +1238,7 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -1250,7 +1250,7 @@ export const operations = {
 							z.looseObject({
 								apiName: z.string().nullish(),
 								name: z.string().nullish(),
-								value: z.record(z.string(), z.json()).nullish(),
+								value: z.json().nullish(),
 							}),
 						)
 						.nullish(),
@@ -1280,7 +1280,7 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -1292,7 +1292,7 @@ export const operations = {
 							z.looseObject({
 								apiName: z.string().nullish(),
 								name: z.string().nullish(),
-								value: z.record(z.string(), z.json()).nullish(),
+								value: z.json().nullish(),
 							}),
 						)
 						.nullish(),
@@ -1333,7 +1333,7 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -1346,7 +1346,7 @@ export const operations = {
 							z.looseObject({
 								apiName: z.string().nullish(),
 								name: z.string().nullish(),
-								value: z.record(z.string(), z.json()).nullish(),
+								value: z.json().nullish(),
 							}),
 						)
 						.nullish(),
@@ -1407,7 +1407,7 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -1489,7 +1489,7 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -1543,7 +1543,7 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -1624,7 +1624,7 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -1706,7 +1706,7 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -1788,7 +1788,7 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -1842,7 +1842,7 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -1896,7 +1896,7 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -1950,7 +1950,7 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -1998,7 +1998,7 @@ export const operations = {
 		z.strictObject({}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -2051,7 +2051,7 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -2063,7 +2063,7 @@ export const operations = {
 							z.looseObject({
 								apiName: z.string().nullish(),
 								name: z.string().nullish(),
-								value: z.record(z.string(), z.json()).nullish(),
+								value: z.json().nullish(),
 							}),
 						)
 						.nullish(),
@@ -2098,7 +2098,7 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().min(1),
 		}),
@@ -2114,7 +2114,7 @@ export const operations = {
 		z.strictObject({}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -2162,7 +2162,7 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -2188,7 +2188,7 @@ export const operations = {
 		z.strictObject({ campaignId: z.int() }),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -2231,7 +2231,7 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -2272,7 +2272,7 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -2310,7 +2310,7 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -2353,7 +2353,7 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -2394,7 +2394,7 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -2425,7 +2425,7 @@ export const operations = {
 		z.strictObject({}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -2482,7 +2482,7 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -2548,28 +2548,10 @@ export const operations = {
 				batchSize: z.int().optional(),
 				nextPageToken: z.string().min(1).optional(),
 			}),
-			body: z.looseObject({
-				batchSize: z.int().optional(),
-				fields: z.array(z.string()).min(1).optional(),
-				filterType: z.string().min(1).optional(),
-				input: z
-					.array(
-						z.looseObject({
-							marketoGUID: z.string(),
-							reasons: z
-								.array(z.looseObject({ code: z.string(), message: z.string() }))
-								.min(1)
-								.optional(),
-							seq: z.int(),
-						}),
-					)
-					.min(1),
-				nextPageToken: z.string().min(1).optional(),
-			}),
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -2591,7 +2573,6 @@ export const operations = {
 			method: 'GET',
 			path: `/rest/v1/customobjects/${encodeURIComponent(String(a['customObjectName']))}.json`,
 			query: a.query,
-			body: a.body,
 		}),
 	),
 	'customObjects.syncCustomObjects': operation(
@@ -2610,12 +2591,11 @@ export const operations = {
 				input: z
 					.array(
 						z.looseObject({
-							marketoGUID: z.string(),
+							marketoGUID: z.string().optional(),
 							reasons: z
 								.array(z.looseObject({ code: z.string(), message: z.string() }))
 								.min(1)
 								.optional(),
-							seq: z.int(),
 						}),
 					)
 					.min(1),
@@ -2623,7 +2603,7 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -2665,7 +2645,6 @@ export const operations = {
 								.array(z.looseObject({ code: z.string(), message: z.string() }))
 								.min(1)
 								.optional(),
-							seq: z.int(),
 						}),
 					)
 					.min(1),
@@ -2673,7 +2652,7 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -2708,7 +2687,7 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -2771,7 +2750,7 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -2839,7 +2818,7 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(z.json()),
@@ -2861,7 +2840,7 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(z.json()),
@@ -2882,7 +2861,7 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(z.json()),
@@ -2903,7 +2882,7 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(z.json()),
@@ -2929,7 +2908,7 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -3007,7 +2986,7 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(z.json()),
@@ -3032,7 +3011,7 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(z.json()),
@@ -3068,7 +3047,7 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(z.json()),
@@ -3085,7 +3064,7 @@ export const operations = {
 		z.strictObject({}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(z.string()),
@@ -3101,7 +3080,7 @@ export const operations = {
 		z.strictObject({}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -3136,7 +3115,7 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -3164,7 +3143,7 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -3211,7 +3190,7 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -3282,7 +3261,7 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -3324,7 +3303,7 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -3364,7 +3343,7 @@ export const operations = {
 		z.strictObject({}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -3396,7 +3375,7 @@ export const operations = {
 		z.strictObject({}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -3431,7 +3410,7 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -3478,7 +3457,7 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -3507,7 +3486,7 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -3566,7 +3545,7 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -3593,7 +3572,7 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -3640,7 +3619,7 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -3669,7 +3648,7 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -3728,7 +3707,7 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -3755,7 +3734,7 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -3791,7 +3770,7 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -3826,7 +3805,7 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -3862,7 +3841,7 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -3897,7 +3876,7 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -3933,7 +3912,7 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -3963,7 +3942,7 @@ export const operations = {
 		z.strictObject({}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -3988,7 +3967,7 @@ export const operations = {
 	),
 	'programMembers.syncProgramMemberStatus': operation(
 		'Sync Program Member Status',
-		'write',
+		'destructive',
 		z.strictObject({
 			programId: z.int(),
 			body: z.looseObject({
@@ -3998,7 +3977,7 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -4040,7 +4019,7 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -4070,8 +4049,6 @@ export const operations = {
 					.array(
 						z.looseObject({
 							leadId: z.int(),
-							'{fieldApiName}': z.string(),
-							'{fieldApiName2}': z.string().optional(),
 						}),
 					)
 					.min(1),
@@ -4079,7 +4056,7 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -4115,7 +4092,7 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -4146,7 +4123,7 @@ export const operations = {
 		z.strictObject({}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -4180,7 +4157,7 @@ export const operations = {
 		z.strictObject({}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -4205,7 +4182,7 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -4253,7 +4230,7 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -4298,7 +4275,7 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -4349,7 +4326,7 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -4405,7 +4382,7 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -4438,7 +4415,7 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 		}),
@@ -4465,7 +4442,7 @@ export const operations = {
 			.refine((a) => Boolean(a.query?.leadIds?.length || a.query?.leadId)),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 		}),
@@ -4489,7 +4466,7 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -4524,7 +4501,7 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -4563,7 +4540,7 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -4595,7 +4572,7 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -4645,7 +4622,7 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -4668,7 +4645,7 @@ export const operations = {
 		z.strictObject({ listId: z.int() }),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -4703,7 +4680,7 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -4744,13 +4721,15 @@ export const operations = {
 			query: z
 				.strictObject({ id: z.array(z.int()).min(1).optional() })
 				.optional(),
-			body: z.looseObject({
-				input: z.array(z.looseObject({ id: z.int() })).min(1),
-			}),
+			body: z
+				.looseObject({
+					input: z.array(z.looseObject({ id: z.int() })).min(1),
+				})
+				.optional(),
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -4772,6 +4751,7 @@ export const operations = {
 			method: 'POST',
 			path: `/rest/v1/lists/${encodeURIComponent(String(a['listId']))}/leads.json`,
 			query: a.query,
+			repeat: true,
 			body: a.body,
 		}),
 	),
@@ -4781,13 +4761,15 @@ export const operations = {
 		z.strictObject({
 			listId: z.int(),
 			query: z.strictObject({ id: z.array(z.int()).min(1) }),
-			body: z.looseObject({
-				input: z.array(z.looseObject({ id: z.int() })).min(1),
-			}),
+			body: z
+				.looseObject({
+					input: z.array(z.looseObject({ id: z.int() })).min(1),
+				})
+				.optional(),
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -4809,6 +4791,7 @@ export const operations = {
 			method: 'DELETE',
 			path: `/rest/v1/lists/${encodeURIComponent(String(a['listId']))}/leads.json`,
 			query: a.query,
+			repeat: true,
 			body: a.body,
 		}),
 	),
@@ -4820,13 +4803,10 @@ export const operations = {
 			query: z
 				.strictObject({ id: z.array(z.int()).min(1).optional() })
 				.optional(),
-			body: z.looseObject({
-				input: z.array(z.looseObject({ id: z.int() })).min(1),
-			}),
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -4848,7 +4828,7 @@ export const operations = {
 			method: 'GET',
 			path: `/rest/v1/lists/${encodeURIComponent(String(a['listId']))}/leads/ismember.json`,
 			query: a.query,
-			body: a.body,
+			repeat: true,
 		}),
 	),
 	'namedAccountLists.getNamedAccountListMembers': operation(
@@ -4869,7 +4849,7 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -4911,7 +4891,7 @@ export const operations = {
 								.array(z.looseObject({ code: z.string(), message: z.string() }))
 								.min(1)
 								.optional(),
-							seq: z.int(),
+
 							status: z
 								.enum([
 									'created',
@@ -4929,7 +4909,7 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -4971,7 +4951,7 @@ export const operations = {
 								.array(z.looseObject({ code: z.string(), message: z.string() }))
 								.min(1)
 								.optional(),
-							seq: z.int(),
+
 							status: z
 								.enum([
 									'created',
@@ -4989,7 +4969,7 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -5027,7 +5007,7 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -5068,13 +5048,13 @@ export const operations = {
 					.array(
 						z.looseObject({
 							createdAt: z.string().optional(),
-							marketoGUID: z.string(),
+							marketoGUID: z.string().optional(),
 							name: z.string().optional(),
 							reasons: z
 								.array(z.looseObject({ code: z.string(), message: z.string() }))
 								.min(1)
 								.optional(),
-							seq: z.int(),
+
 							status: z
 								.enum([
 									'created',
@@ -5095,7 +5075,7 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -5141,7 +5121,7 @@ export const operations = {
 								.array(z.looseObject({ code: z.string(), message: z.string() }))
 								.min(1)
 								.optional(),
-							seq: z.int(),
+
 							status: z
 								.enum([
 									'created',
@@ -5162,7 +5142,7 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -5206,7 +5186,7 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -5243,12 +5223,12 @@ export const operations = {
 				input: z
 					.array(
 						z.looseObject({
-							marketoGUID: z.string(),
+							marketoGUID: z.string().optional(),
 							reasons: z
 								.array(z.looseObject({ code: z.string(), message: z.string() }))
 								.min(1)
 								.optional(),
-							seq: z.int(),
+
 							status: z
 								.enum([
 									'created',
@@ -5266,7 +5246,7 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -5305,7 +5285,7 @@ export const operations = {
 								.array(z.looseObject({ code: z.string(), message: z.string() }))
 								.min(1)
 								.optional(),
-							seq: z.int(),
+
 							status: z
 								.enum([
 									'created',
@@ -5323,7 +5303,7 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -5354,7 +5334,7 @@ export const operations = {
 		z.strictObject({}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -5412,28 +5392,10 @@ export const operations = {
 				batchSize: z.int().optional(),
 				nextPageToken: z.string().min(1).optional(),
 			}),
-			body: z.looseObject({
-				batchSize: z.int().optional(),
-				fields: z.array(z.string()).min(1).optional(),
-				filterType: z.string().min(1).optional(),
-				input: z
-					.array(
-						z.looseObject({
-							marketoGUID: z.string(),
-							reasons: z
-								.array(z.looseObject({ code: z.string(), message: z.string() }))
-								.min(1)
-								.optional(),
-							seq: z.int(),
-						}),
-					)
-					.min(1),
-				nextPageToken: z.string().min(1).optional(),
-			}),
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -5455,7 +5417,6 @@ export const operations = {
 			method: 'GET',
 			path: `/rest/v1/opportunities.json`,
 			query: a.query,
-			body: a.body,
 		}),
 	),
 	'opportunities.syncOpportunities': operation(
@@ -5470,12 +5431,11 @@ export const operations = {
 				input: z
 					.array(
 						z.looseObject({
-							marketoGUID: z.string(),
+							marketoGUID: z.string().optional(),
 							reasons: z
 								.array(z.looseObject({ code: z.string(), message: z.string() }))
 								.min(1)
 								.optional(),
-							seq: z.int(),
 						}),
 					)
 					.min(1),
@@ -5483,7 +5443,7 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -5521,7 +5481,6 @@ export const operations = {
 								.array(z.looseObject({ code: z.string(), message: z.string() }))
 								.min(1)
 								.optional(),
-							seq: z.int(),
 						}),
 					)
 					.min(1),
@@ -5529,7 +5488,7 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -5559,7 +5518,7 @@ export const operations = {
 		z.strictObject({}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -5617,28 +5576,10 @@ export const operations = {
 				batchSize: z.int().optional(),
 				nextPageToken: z.string().min(1).optional(),
 			}),
-			body: z.looseObject({
-				batchSize: z.int().optional(),
-				fields: z.array(z.string()).min(1).optional(),
-				filterType: z.string().min(1).optional(),
-				input: z
-					.array(
-						z.looseObject({
-							marketoGUID: z.string(),
-							reasons: z
-								.array(z.looseObject({ code: z.string(), message: z.string() }))
-								.min(1)
-								.optional(),
-							seq: z.int(),
-						}),
-					)
-					.min(1),
-				nextPageToken: z.string().min(1).optional(),
-			}),
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -5660,7 +5601,6 @@ export const operations = {
 			method: 'GET',
 			path: `/rest/v1/opportunities/roles.json`,
 			query: a.query,
-			body: a.body,
 		}),
 	),
 	'opportunities.syncOpportunityRoles': operation(
@@ -5675,12 +5615,11 @@ export const operations = {
 				input: z
 					.array(
 						z.looseObject({
-							marketoGUID: z.string(),
+							marketoGUID: z.string().optional(),
 							reasons: z
 								.array(z.looseObject({ code: z.string(), message: z.string() }))
 								.min(1)
 								.optional(),
-							seq: z.int(),
 						}),
 					)
 					.min(1),
@@ -5688,7 +5627,7 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -5726,7 +5665,6 @@ export const operations = {
 								.array(z.looseObject({ code: z.string(), message: z.string() }))
 								.min(1)
 								.optional(),
-							seq: z.int(),
 						}),
 					)
 					.min(1),
@@ -5734,7 +5672,7 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -5764,7 +5702,7 @@ export const operations = {
 		z.strictObject({}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -5828,7 +5766,7 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -5888,7 +5826,7 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -5945,7 +5883,7 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -5976,7 +5914,7 @@ export const operations = {
 		z.strictObject({}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -6029,7 +5967,7 @@ export const operations = {
 		z.strictObject({}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -6055,7 +5993,7 @@ export const operations = {
 		z.strictObject({}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -6081,7 +6019,7 @@ export const operations = {
 		z.strictObject({}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -6107,7 +6045,7 @@ export const operations = {
 		z.strictObject({ query: z.strictObject({ Name: z.string().min(1) }) }),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -6151,7 +6089,7 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -6194,7 +6132,7 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -6272,7 +6210,7 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -6304,7 +6242,7 @@ export const operations = {
 							value: z.string().nullish(),
 						})
 						.nullish(),
-					status: z.string().nullish(),
+					status: z.union([z.string(), z.boolean()]).nullish(),
 					subject: z
 						.looseObject({
 							type: z.string().nullish(),
@@ -6357,7 +6295,7 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -6431,7 +6369,7 @@ export const operations = {
 		z.strictObject({ id: z.int() }),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(z.looseObject({ id: z.int().nullish() })),
@@ -6458,7 +6396,7 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -6537,7 +6475,7 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -6547,7 +6485,7 @@ export const operations = {
 					index: z.int().nullish(),
 					isLocked: z.boolean().nullish(),
 					parentHtmlId: z.string().nullish(),
-					value: z.record(z.string(), z.json()).nullish(),
+					value: z.json().nullish(),
 				}),
 			),
 		}),
@@ -6579,7 +6517,7 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(z.looseObject({ id: z.int().nullish() })),
@@ -6600,7 +6538,7 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(z.looseObject({ id: z.int().nullish() })),
@@ -6638,7 +6576,7 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(z.looseObject({ id: z.int().nullish() })),
@@ -6663,7 +6601,7 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(z.looseObject({ id: z.int().nullish() })),
@@ -6686,7 +6624,7 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(z.looseObject({ id: z.int().nullish() })),
@@ -6709,7 +6647,7 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(z.looseObject({ id: z.int().nullish() })),
@@ -6733,7 +6671,7 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(z.looseObject({ id: z.int().nullish() })),
@@ -6750,7 +6688,7 @@ export const operations = {
 		z.strictObject({ id: z.int() }),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(z.looseObject({ id: z.int().nullish() })),
@@ -6766,7 +6704,7 @@ export const operations = {
 		z.strictObject({ id: z.int() }),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(z.looseObject({ id: z.int().nullish() })),
@@ -6791,7 +6729,7 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -6845,7 +6783,7 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(z.looseObject({ id: z.int().nullish() })),
@@ -6870,7 +6808,7 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -6893,7 +6831,7 @@ export const operations = {
 		z.strictObject({ id: z.int() }),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(z.looseObject({ id: z.int().nullish() })),
@@ -6919,7 +6857,7 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -6944,7 +6882,7 @@ export const operations = {
 		z.strictObject({ id: z.int() }),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -6967,7 +6905,7 @@ export const operations = {
 		z.strictObject({}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -6992,7 +6930,7 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -7029,7 +6967,7 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -7067,7 +7005,7 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -7100,7 +7038,7 @@ export const operations = {
 		z.strictObject({ id: z.int() }),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -7141,7 +7079,7 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -7179,7 +7117,7 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -7205,7 +7143,7 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(z.looseObject({ id: z.int().nullish() })),
@@ -7223,7 +7161,7 @@ export const operations = {
 		z.strictObject({ id: z.int() }),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(z.looseObject({ id: z.int().nullish() })),
@@ -7239,7 +7177,7 @@ export const operations = {
 		z.strictObject({ id: z.int() }),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(z.looseObject({ id: z.int().nullish() })),
@@ -7255,7 +7193,7 @@ export const operations = {
 		z.strictObject({ id: z.int() }),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -7294,7 +7232,7 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -7336,7 +7274,7 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -7377,7 +7315,7 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -7413,7 +7351,7 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -7503,7 +7441,7 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -7586,7 +7524,7 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -7612,7 +7550,7 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(z.looseObject({ id: z.int().nullish() })),
@@ -7630,7 +7568,7 @@ export const operations = {
 		z.strictObject({ query: z.strictObject({ name: z.string().min(1) }) }),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -7665,7 +7603,7 @@ export const operations = {
 		z.strictObject({ id: z.int() }),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -7702,7 +7640,7 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -7746,7 +7684,7 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -7792,7 +7730,7 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -7835,7 +7773,7 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -7876,7 +7814,7 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -7922,7 +7860,7 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -7968,7 +7906,7 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -7990,7 +7928,7 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(z.looseObject({ id: z.int().nullish() })),
@@ -8013,12 +7951,20 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
 				z.looseObject({
-					folder: z.string().nullish(),
+					folder: z
+						.union([
+							z.string(),
+							z.looseObject({
+								type: z.string(),
+								value: z.union([z.number(), z.string()]),
+							}),
+						])
+						.nullish(),
 					tokens: z
 						.array(
 							z.looseObject({
@@ -8059,12 +8005,20 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
 				z.looseObject({
-					folder: z.string().nullish(),
+					folder: z
+						.union([
+							z.string(),
+							z.looseObject({
+								type: z.string(),
+								value: z.union([z.number(), z.string()]),
+							}),
+						])
+						.nullish(),
 					tokens: z
 						.array(
 							z.looseObject({
@@ -8098,7 +8052,7 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(z.looseObject({ id: z.int().nullish() })),
@@ -8126,7 +8080,7 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -8173,7 +8127,7 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -8218,7 +8172,7 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -8283,7 +8237,7 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -8329,7 +8283,7 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -8427,7 +8381,7 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -8475,7 +8429,7 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -8553,7 +8507,7 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -8612,7 +8566,7 @@ export const operations = {
 		z.strictObject({ id: z.int() }),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -8679,7 +8633,7 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -8738,7 +8692,7 @@ export const operations = {
 		z.strictObject({ id: z.int() }),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(z.looseObject({ id: z.int().nullish() })),
@@ -8754,7 +8708,7 @@ export const operations = {
 		z.strictObject({ id: z.int() }),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(z.looseObject({ id: z.int().nullish() })),
@@ -8799,7 +8753,7 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -8822,7 +8776,9 @@ export const operations = {
 					required: z.boolean().nullish(),
 					rowNumber: z.int().nullish(),
 					text: z.string().nullish(),
-					validationMessage: z.record(z.string(), z.json()).nullish(),
+					validationMessage: z
+						.union([z.string(), z.record(z.string(), z.json())])
+						.nullish(),
 					visibilityRules: z
 						.looseObject({
 							ruleType: z.string().nullish(),
@@ -8863,7 +8819,7 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(z.looseObject({ id: z.int().nullish() })),
@@ -8882,7 +8838,7 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -8905,7 +8861,9 @@ export const operations = {
 					required: z.boolean().nullish(),
 					rowNumber: z.int().nullish(),
 					text: z.string().nullish(),
-					validationMessage: z.record(z.string(), z.json()).nullish(),
+					validationMessage: z
+						.union([z.string(), z.record(z.string(), z.json())])
+						.nullish(),
 					visibilityRules: z
 						.looseObject({
 							ruleType: z.string().nullish(),
@@ -8950,7 +8908,7 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(z.looseObject({ id: z.int().nullish() })),
@@ -8971,7 +8929,7 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -8994,7 +8952,9 @@ export const operations = {
 					required: z.boolean().nullish(),
 					rowNumber: z.int().nullish(),
 					text: z.string().nullish(),
-					validationMessage: z.record(z.string(), z.json()).nullish(),
+					validationMessage: z
+						.union([z.string(), z.record(z.string(), z.json())])
+						.nullish(),
 					visibilityRules: z
 						.looseObject({
 							ruleType: z.string().nullish(),
@@ -9054,7 +9014,7 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -9077,7 +9037,9 @@ export const operations = {
 					required: z.boolean().nullish(),
 					rowNumber: z.int().nullish(),
 					text: z.string().nullish(),
-					validationMessage: z.record(z.string(), z.json()).nullish(),
+					validationMessage: z
+						.union([z.string(), z.record(z.string(), z.json())])
+						.nullish(),
 					visibilityRules: z
 						.looseObject({
 							ruleType: z.string().nullish(),
@@ -9130,7 +9092,7 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(z.looseObject({ id: z.int().nullish() })),
@@ -9151,7 +9113,7 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -9174,7 +9136,9 @@ export const operations = {
 					required: z.boolean().nullish(),
 					rowNumber: z.int().nullish(),
 					text: z.string().nullish(),
-					validationMessage: z.record(z.string(), z.json()).nullish(),
+					validationMessage: z
+						.union([z.string(), z.record(z.string(), z.json())])
+						.nullish(),
 					visibilityRules: z
 						.looseObject({
 							ruleType: z.string().nullish(),
@@ -9217,7 +9181,7 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -9281,7 +9245,7 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -9331,7 +9295,7 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -9374,7 +9338,7 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -9454,7 +9418,7 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -9521,7 +9485,7 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -9553,7 +9517,7 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -9599,7 +9563,7 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -9655,7 +9619,7 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -9697,7 +9661,7 @@ export const operations = {
 		z.strictObject({ id: z.int() }),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(z.looseObject({ id: z.int().nullish() })),
@@ -9724,7 +9688,7 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -9771,12 +9735,12 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
 				z.looseObject({
-					content: z.record(z.string(), z.json()).nullish(),
+					content: z.json().nullish(),
 					followupType: z.string().nullish(),
 					followupValue: z.string().nullish(),
 					formattingOptions: z
@@ -9804,7 +9768,9 @@ export const operations = {
 							valueNode: z.boolean().nullish(),
 						})
 						.nullish(),
-					id: z.record(z.string(), z.json()).nullish(),
+					id: z
+						.union([z.string(), z.number(), z.record(z.string(), z.json())])
+						.nullish(),
 					index: z.int().nullish(),
 					type: z.string().nullish(),
 				}),
@@ -9850,7 +9816,7 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(z.looseObject({ id: z.int().nullish() })),
@@ -9901,7 +9867,7 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(z.looseObject({ id: z.int().nullish() })),
@@ -9925,7 +9891,7 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(z.looseObject({ id: z.int().nullish() })),
@@ -9941,7 +9907,7 @@ export const operations = {
 		z.strictObject({ id: z.int() }),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(z.looseObject({ id: z.int().nullish() })),
@@ -9957,7 +9923,7 @@ export const operations = {
 		z.strictObject({ id: z.int() }),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(z.looseObject({ id: z.int().nullish() })),
@@ -9979,7 +9945,7 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -10039,7 +10005,7 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(z.looseObject({ id: z.int().nullish() })),
@@ -10057,7 +10023,7 @@ export const operations = {
 		z.strictObject({ id: z.int() }),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -10100,18 +10066,20 @@ export const operations = {
 				.string()
 				.min(1)
 				.regex(/^(?!\.{1,2}$)[^/\\?#%]+$/),
-			query: z.strictObject({ value: z.int() }),
+			query: z.strictObject({
+				value: z.union([z.number(), z.string(), z.boolean()]),
+			}),
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
 				z.looseObject({
 					id: z.string().nullish(),
 					type: z.string().nullish(),
-					value: z.record(z.string(), z.json()).nullish(),
+					value: z.json().nullish(),
 				}),
 			),
 		}),
@@ -10132,14 +10100,14 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
 				z.looseObject({
 					id: z.string().nullish(),
 					type: z.string().nullish(),
-					value: z.record(z.string(), z.json()).nullish(),
+					value: z.json().nullish(),
 				}),
 			),
 		}),
@@ -10155,7 +10123,7 @@ export const operations = {
 		z.strictObject({ query: z.strictObject({ name: z.string().min(1) }) }),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -10193,7 +10161,7 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -10233,7 +10201,7 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -10267,7 +10235,7 @@ export const operations = {
 		z.strictObject({ id: z.int() }),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -10309,7 +10277,7 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -10348,7 +10316,7 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -10376,7 +10344,7 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(z.looseObject({ id: z.int().nullish() })),
@@ -10394,7 +10362,7 @@ export const operations = {
 		z.strictObject({ id: z.int() }),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(z.looseObject({ id: z.int().nullish() })),
@@ -10410,7 +10378,7 @@ export const operations = {
 		z.strictObject({ id: z.int() }),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(z.looseObject({ id: z.int().nullish() })),
@@ -10426,7 +10394,7 @@ export const operations = {
 		z.strictObject({ id: z.int() }),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -10467,7 +10435,7 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -10511,7 +10479,7 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -10554,7 +10522,7 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -10614,7 +10582,7 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -10664,7 +10632,7 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -10694,7 +10662,7 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -10706,13 +10674,13 @@ export const operations = {
 					redirectFrom: z
 						.looseObject({
 							type: z.string().nullish(),
-							value: z.string().nullish(),
+							value: z.union([z.string(), z.number()]).nullish(),
 						})
 						.nullish(),
 					redirectTo: z
 						.looseObject({
 							type: z.string().nullish(),
-							value: z.string().nullish(),
+							value: z.union([z.string(), z.number()]).nullish(),
 						})
 						.nullish(),
 					createdAt: z.string().nullish(),
@@ -10744,7 +10712,7 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -10756,13 +10724,13 @@ export const operations = {
 					redirectFrom: z
 						.looseObject({
 							type: z.string().nullish(),
-							value: z.string().nullish(),
+							value: z.union([z.string(), z.number()]).nullish(),
 						})
 						.nullish(),
 					redirectTo: z
 						.looseObject({
 							type: z.string().nullish(),
-							value: z.string().nullish(),
+							value: z.union([z.string(), z.number()]).nullish(),
 						})
 						.nullish(),
 					createdAt: z.string().nullish(),
@@ -10783,7 +10751,7 @@ export const operations = {
 		z.strictObject({ id: z.int() }),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -10795,13 +10763,13 @@ export const operations = {
 					redirectFrom: z
 						.looseObject({
 							type: z.string().nullish(),
-							value: z.string().nullish(),
+							value: z.union([z.string(), z.number()]).nullish(),
 						})
 						.nullish(),
 					redirectTo: z
 						.looseObject({
 							type: z.string().nullish(),
-							value: z.string().nullish(),
+							value: z.union([z.string(), z.number()]).nullish(),
 						})
 						.nullish(),
 					createdAt: z.string().nullish(),
@@ -10837,7 +10805,7 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -10849,13 +10817,13 @@ export const operations = {
 					redirectFrom: z
 						.looseObject({
 							type: z.string().nullish(),
-							value: z.string().nullish(),
+							value: z.union([z.string(), z.number()]).nullish(),
 						})
 						.nullish(),
 					redirectTo: z
 						.looseObject({
 							type: z.string().nullish(),
-							value: z.string().nullish(),
+							value: z.union([z.string(), z.number()]).nullish(),
 						})
 						.nullish(),
 					createdAt: z.string().nullish(),
@@ -10876,7 +10844,7 @@ export const operations = {
 		z.strictObject({ id: z.int() }),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(z.looseObject({ id: z.int().nullish() })),
@@ -10899,7 +10867,7 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -10927,7 +10895,7 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -10988,7 +10956,7 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -11042,7 +11010,7 @@ export const operations = {
 		z.strictObject({ id: z.int() }),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -11124,7 +11092,7 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -11184,7 +11152,7 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -11248,7 +11216,7 @@ export const operations = {
 		z.strictObject({ id: z.int() }),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(z.looseObject({ id: z.int().nullish() })),
@@ -11274,7 +11242,7 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -11329,7 +11297,7 @@ export const operations = {
 		z.strictObject({ id: z.int() }),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(z.looseObject({ id: z.int().nullish() })),
@@ -11341,11 +11309,11 @@ export const operations = {
 	),
 	'programs.unapproveProgram': operation(
 		'Unapprove Program',
-		'write',
+		'destructive',
 		z.strictObject({ id: z.int() }),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(z.looseObject({ id: z.int().nullish() })),
@@ -11366,6 +11334,10 @@ export const operations = {
 					filterType: z
 						.enum(['id', 'programId', 'folderId', 'workspace'])
 						.optional(),
+					filterValues: z
+						.array(z.union([z.string(), z.int()]))
+						.min(1)
+						.optional(),
 					earliestUpdatedAt: z.string().min(1).optional(),
 					latestUpdatedAt: z.string().min(1).optional(),
 				})
@@ -11373,7 +11345,7 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -11438,7 +11410,7 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -11497,7 +11469,7 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -11537,7 +11509,7 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -11569,7 +11541,7 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -11656,7 +11628,7 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -11717,7 +11689,7 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -11800,7 +11772,7 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -11835,7 +11807,7 @@ export const operations = {
 		z.strictObject({}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -11900,7 +11872,7 @@ export const operations = {
 		z.strictObject({}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -11942,7 +11914,7 @@ export const operations = {
 		z.strictObject({}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -11991,7 +11963,7 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -12021,7 +11993,7 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -12094,7 +12066,7 @@ export const operations = {
 		z.strictObject({ id: z.int(), stepId: z.int() }),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -12175,7 +12147,7 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -12248,7 +12220,7 @@ export const operations = {
 		z.strictObject({ id: z.int(), stepId: z.int() }),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -12319,7 +12291,7 @@ export const operations = {
 		z.strictObject({ id: z.int(), stepId: z.int(), choiceId: z.int() }),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -12395,7 +12367,7 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -12472,7 +12444,7 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -12547,7 +12519,7 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -12612,7 +12584,7 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -12669,7 +12641,7 @@ export const operations = {
 		z.strictObject({ id: z.int() }),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(z.looseObject({ id: z.int().nullish() })),
@@ -12685,7 +12657,7 @@ export const operations = {
 		z.strictObject({ id: z.int() }),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(z.looseObject({ id: z.int().nullish() })),
@@ -12711,7 +12683,7 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -12768,7 +12740,7 @@ export const operations = {
 		z.strictObject({ id: z.int() }),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(z.looseObject({ id: z.int().nullish() })),
@@ -12789,7 +12761,7 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -12831,7 +12803,7 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -12867,7 +12839,7 @@ export const operations = {
 		z.strictObject({ id: z.int() }),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -12911,7 +12883,7 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -12952,7 +12924,7 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -12980,7 +12952,7 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(z.looseObject({ id: z.int().nullish() })),
@@ -12997,7 +12969,7 @@ export const operations = {
 		z.strictObject({ id: z.int() }),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(z.looseObject({ id: z.int().nullish() })),
@@ -13013,7 +12985,7 @@ export const operations = {
 		z.strictObject({ id: z.int() }),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(z.looseObject({ id: z.int().nullish() })),
@@ -13034,7 +13006,7 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(z.record(z.string(), z.json())),
@@ -13052,13 +13024,13 @@ export const operations = {
 			id: z.int(),
 			segmentId: z.int(),
 			body: z.looseObject({
-				type: z.enum(["Typeofcontent.Either'HTML'or'Text'"]).optional(),
+				type: z.enum(['HTML', 'Text']).optional(),
 				value: z.string().min(1).optional(),
 			}),
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(z.looseObject({ id: z.int().nullish() })),
@@ -13076,7 +13048,7 @@ export const operations = {
 		z.strictObject({ id: z.int() }),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -13118,7 +13090,7 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -13162,7 +13134,7 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -13198,7 +13170,7 @@ export const operations = {
 		z.strictObject({ query: z.strictObject({ name: z.string().min(1) }) }),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -13227,7 +13199,7 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -13291,7 +13263,7 @@ export const operations = {
 		z.strictObject({ query: z.strictObject({ name: z.string().min(1) }) }),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -13321,7 +13293,7 @@ export const operations = {
 		z.strictObject({ id: z.int() }),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(z.looseObject({ id: z.int().nullish() })),
@@ -13347,7 +13319,7 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -13386,7 +13358,7 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -13417,7 +13389,7 @@ export const operations = {
 		z.strictObject({}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -13465,7 +13437,7 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -13500,7 +13472,7 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -13573,7 +13545,7 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -13644,7 +13616,7 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -13709,7 +13681,7 @@ export const operations = {
 		z.strictObject({ id: z.int(), ruleId: z.int() }),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(z.looseObject({ id: z.int().nullish() })),
@@ -13729,7 +13701,7 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -13797,7 +13769,7 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -13862,7 +13834,7 @@ export const operations = {
 		z.strictObject({ id: z.int() }),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -13935,7 +13907,7 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -13966,7 +13938,7 @@ export const operations = {
 		z.strictObject({ id: z.int() }),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -14002,7 +13974,7 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -14044,7 +14016,7 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -14084,7 +14056,7 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -14116,7 +14088,7 @@ export const operations = {
 		z.strictObject({ query: z.strictObject({ name: z.string().min(1) }) }),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -14147,7 +14119,7 @@ export const operations = {
 		z.strictObject({ id: z.int() }),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(z.looseObject({ id: z.int().nullish() })),
@@ -14170,7 +14142,7 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -14239,7 +14211,7 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -14362,7 +14334,7 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -14463,7 +14435,7 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -14559,7 +14531,7 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -14669,7 +14641,7 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -14752,7 +14724,7 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -14857,85 +14829,94 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
-			result: z.looseObject({
-				totalItems: z.int().nullish(),
-				pageSize: z.int().nullish(),
-				currentPage: z.int().nullish(),
-				items: z
-					.array(
-						z.looseObject({
-							id: z.string().nullish(),
-							name: z.string().nullish(),
-							description: z.string().nullish(),
-							appType: z.string().nullish(),
-							headers: z
-								.looseObject({
-									ccEmails: z.array(z.string()).nullish(),
-									fromEmail: z.string().nullish(),
-									fromName: z.string().nullish(),
-									preheader: z.string().nullish(),
-									replyEmail: z.string().nullish(),
-									subject: z.string().nullish(),
-								})
-								.nullish(),
-							metadata: z
-								.looseObject({
-									createdBy: z.string().nullish(),
-									createdAt: z.string().nullish(),
-									createdById: z.string().nullish(),
-									createdByAepId: z.string().nullish(),
-									modifiedBy: z.string().nullish(),
-									modifiedAt: z.string().nullish(),
-									modifiedById: z.string().nullish(),
-									modifiedByAepId: z.string().nullish(),
-								})
-								.nullish(),
-							settings: z
-								.looseObject({
-									isOperational: z.boolean().nullish(),
-									isWebPageView: z.boolean().nullish(),
-									isTextOnly: z.boolean().nullish(),
-									disableOpenTracking: z.boolean().nullish(),
-									enableUrlTracking: z.boolean().nullish(),
-								})
-								.nullish(),
-							status: z.string().nullish(),
-							state: z.string().nullish(),
-							virtualId: z.string().nullish(),
-							associatedStates: z
-								.array(
-									z.looseObject({
-										contentId: z.string().nullish(),
-										externalId: z.string().nullish(),
-										state: z.string().nullish(),
-									}),
-								)
-								.nullish(),
-							appData: z
-								.looseObject({
-									editorType: z.string().nullish(),
-									workspaceId: z.string().nullish(),
-									folderId: z.string().nullish(),
-									programId: z.string().nullish(),
-									programName: z.string().nullish(),
-									programType: z.string().nullish(),
-								})
-								.nullish(),
-							templateId: z.string().nullish(),
-							externalId: z.string().nullish(),
-							editorContext: z
-								.looseObject({
-									dynamicContent: z.record(z.string(), z.json()).nullish(),
-								})
-								.nullish(),
-							scriptEngine: z.string().nullish(),
-						}),
-					)
-					.nullish(),
-			}),
+			result: z.union([
+				z.array(
+					z.looseObject({
+						id: z.string().nullish(),
+						name: z.string().nullish(),
+						status: z.string().nullish(),
+					}),
+				),
+				z.looseObject({
+					totalItems: z.int().nullish(),
+					pageSize: z.int().nullish(),
+					currentPage: z.int().nullish(),
+					items: z
+						.array(
+							z.looseObject({
+								id: z.string().nullish(),
+								name: z.string().nullish(),
+								description: z.string().nullish(),
+								appType: z.string().nullish(),
+								headers: z
+									.looseObject({
+										ccEmails: z.array(z.string()).nullish(),
+										fromEmail: z.string().nullish(),
+										fromName: z.string().nullish(),
+										preheader: z.string().nullish(),
+										replyEmail: z.string().nullish(),
+										subject: z.string().nullish(),
+									})
+									.nullish(),
+								metadata: z
+									.looseObject({
+										createdBy: z.string().nullish(),
+										createdAt: z.string().nullish(),
+										createdById: z.string().nullish(),
+										createdByAepId: z.string().nullish(),
+										modifiedBy: z.string().nullish(),
+										modifiedAt: z.string().nullish(),
+										modifiedById: z.string().nullish(),
+										modifiedByAepId: z.string().nullish(),
+									})
+									.nullish(),
+								settings: z
+									.looseObject({
+										isOperational: z.boolean().nullish(),
+										isWebPageView: z.boolean().nullish(),
+										isTextOnly: z.boolean().nullish(),
+										disableOpenTracking: z.boolean().nullish(),
+										enableUrlTracking: z.boolean().nullish(),
+									})
+									.nullish(),
+								status: z.string().nullish(),
+								state: z.string().nullish(),
+								virtualId: z.string().nullish(),
+								associatedStates: z
+									.array(
+										z.looseObject({
+											contentId: z.string().nullish(),
+											externalId: z.string().nullish(),
+											state: z.string().nullish(),
+										}),
+									)
+									.nullish(),
+								appData: z
+									.looseObject({
+										editorType: z.string().nullish(),
+										workspaceId: z.string().nullish(),
+										folderId: z.string().nullish(),
+										programId: z.string().nullish(),
+										programName: z.string().nullish(),
+										programType: z.string().nullish(),
+									})
+									.nullish(),
+								templateId: z.string().nullish(),
+								externalId: z.string().nullish(),
+								editorContext: z
+									.looseObject({
+										dynamicContent: z.record(z.string(), z.json()).nullish(),
+									})
+									.nullish(),
+								scriptEngine: z.string().nullish(),
+							}),
+						)
+						.nullish(),
+				}),
+			]),
 		}),
 		(a) => ({
 			method: 'GET',
@@ -14971,58 +14952,67 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
-			result: z.looseObject({
-				totalItems: z.int().nullish(),
-				pageSize: z.int().nullish(),
-				currentPage: z.int().nullish(),
-				items: z
-					.array(
-						z.looseObject({
-							id: z.string().nullish(),
-							name: z.string().nullish(),
-							description: z.string().nullish(),
-							appType: z.string().nullish(),
-							metadata: z
-								.looseObject({
-									createdBy: z.string().nullish(),
-									createdAt: z.string().nullish(),
-									createdById: z.string().nullish(),
-									createdByAepId: z.string().nullish(),
-									modifiedBy: z.string().nullish(),
-									modifiedAt: z.string().nullish(),
-									modifiedById: z.string().nullish(),
-									modifiedByAepId: z.string().nullish(),
-								})
-								.nullish(),
-							status: z.string().nullish(),
-							state: z.string().nullish(),
-							virtualId: z.string().nullish(),
-							associatedStates: z
-								.array(
-									z.looseObject({
-										contentId: z.string().nullish(),
-										externalId: z.string().nullish(),
-										state: z.string().nullish(),
-									}),
-								)
-								.nullish(),
-							version: z.int().nullish(),
-							appData: z
-								.looseObject({
-									editorType: z.string().nullish(),
-									folderId: z.string().nullish(),
-									workspaceId: z.string().nullish(),
-								})
-								.nullish(),
-							externalId: z.string().nullish(),
-							scriptEngine: z.string().nullish(),
-						}),
-					)
-					.nullish(),
-			}),
+			result: z.union([
+				z.array(
+					z.looseObject({
+						id: z.string().nullish(),
+						name: z.string().nullish(),
+						status: z.string().nullish(),
+					}),
+				),
+				z.looseObject({
+					totalItems: z.int().nullish(),
+					pageSize: z.int().nullish(),
+					currentPage: z.int().nullish(),
+					items: z
+						.array(
+							z.looseObject({
+								id: z.string().nullish(),
+								name: z.string().nullish(),
+								description: z.string().nullish(),
+								appType: z.string().nullish(),
+								metadata: z
+									.looseObject({
+										createdBy: z.string().nullish(),
+										createdAt: z.string().nullish(),
+										createdById: z.string().nullish(),
+										createdByAepId: z.string().nullish(),
+										modifiedBy: z.string().nullish(),
+										modifiedAt: z.string().nullish(),
+										modifiedById: z.string().nullish(),
+										modifiedByAepId: z.string().nullish(),
+									})
+									.nullish(),
+								status: z.string().nullish(),
+								state: z.string().nullish(),
+								virtualId: z.string().nullish(),
+								associatedStates: z
+									.array(
+										z.looseObject({
+											contentId: z.string().nullish(),
+											externalId: z.string().nullish(),
+											state: z.string().nullish(),
+										}),
+									)
+									.nullish(),
+								version: z.int().nullish(),
+								appData: z
+									.looseObject({
+										editorType: z.string().nullish(),
+										folderId: z.string().nullish(),
+										workspaceId: z.string().nullish(),
+									})
+									.nullish(),
+								externalId: z.string().nullish(),
+								scriptEngine: z.string().nullish(),
+							}),
+						)
+						.nullish(),
+				}),
+			]),
 		}),
 		(a) => ({
 			method: 'GET',
@@ -15059,71 +15049,82 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
-			result: z.looseObject({
-				totalItems: z.int().nullish(),
-				pageSize: z.int().nullish(),
-				currentPage: z.int().nullish(),
-				items: z
-					.array(
-						z.looseObject({
-							id: z.string().nullish(),
-							name: z.string().nullish(),
-							description: z.string().nullish(),
-							appType: z.string().nullish(),
-							metadata: z
-								.looseObject({
-									createdBy: z.string().nullish(),
-									createdAt: z.string().nullish(),
-									createdById: z.string().nullish(),
-									createdByAepId: z.string().nullish(),
-									modifiedBy: z.string().nullish(),
-									modifiedAt: z.string().nullish(),
-									modifiedById: z.string().nullish(),
-									modifiedByAepId: z.string().nullish(),
-								})
-								.nullish(),
-							settings: z
-								.looseObject({
-									fragmentType: z.string().nullish(),
-									fragmentSubType: z.string().nullish(),
-									supportedChannels: z.array(z.string()).nullish(),
-								})
-								.nullish(),
-							thumbnail: z.looseObject({ url: z.string().nullish() }).nullish(),
-							status: z.string().nullish(),
-							state: z.string().nullish(),
-							virtualId: z.string().nullish(),
-							associatedStates: z
-								.array(
-									z.looseObject({
-										contentId: z.string().nullish(),
-										externalId: z.string().nullish(),
-										state: z.string().nullish(),
-									}),
-								)
-								.nullish(),
-							appData: z
-								.looseObject({
-									editorType: z.string().nullish(),
-									folderId: z.string().nullish(),
-									workspaceId: z.string().nullish(),
-								})
-								.nullish(),
-							externalId: z.string().nullish(),
-							editorContext: z
-								.looseObject({
-									dynamicContent: z.record(z.string(), z.json()).nullish(),
-								})
-								.nullish(),
-							scriptEngine: z.string().nullish(),
-							themeId: z.string().nullish(),
-						}),
-					)
-					.nullish(),
-			}),
+			result: z.union([
+				z.array(
+					z.looseObject({
+						id: z.string().nullish(),
+						name: z.string().nullish(),
+						status: z.string().nullish(),
+					}),
+				),
+				z.looseObject({
+					totalItems: z.int().nullish(),
+					pageSize: z.int().nullish(),
+					currentPage: z.int().nullish(),
+					items: z
+						.array(
+							z.looseObject({
+								id: z.string().nullish(),
+								name: z.string().nullish(),
+								description: z.string().nullish(),
+								appType: z.string().nullish(),
+								metadata: z
+									.looseObject({
+										createdBy: z.string().nullish(),
+										createdAt: z.string().nullish(),
+										createdById: z.string().nullish(),
+										createdByAepId: z.string().nullish(),
+										modifiedBy: z.string().nullish(),
+										modifiedAt: z.string().nullish(),
+										modifiedById: z.string().nullish(),
+										modifiedByAepId: z.string().nullish(),
+									})
+									.nullish(),
+								settings: z
+									.looseObject({
+										fragmentType: z.string().nullish(),
+										fragmentSubType: z.string().nullish(),
+										supportedChannels: z.array(z.string()).nullish(),
+									})
+									.nullish(),
+								thumbnail: z
+									.looseObject({ url: z.string().nullish() })
+									.nullish(),
+								status: z.string().nullish(),
+								state: z.string().nullish(),
+								virtualId: z.string().nullish(),
+								associatedStates: z
+									.array(
+										z.looseObject({
+											contentId: z.string().nullish(),
+											externalId: z.string().nullish(),
+											state: z.string().nullish(),
+										}),
+									)
+									.nullish(),
+								appData: z
+									.looseObject({
+										editorType: z.string().nullish(),
+										folderId: z.string().nullish(),
+										workspaceId: z.string().nullish(),
+									})
+									.nullish(),
+								externalId: z.string().nullish(),
+								editorContext: z
+									.looseObject({
+										dynamicContent: z.record(z.string(), z.json()).nullish(),
+									})
+									.nullish(),
+								scriptEngine: z.string().nullish(),
+								themeId: z.string().nullish(),
+							}),
+						)
+						.nullish(),
+				}),
+			]),
 		}),
 		(a) => ({
 			method: 'GET',
@@ -15143,7 +15144,7 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -15236,7 +15237,7 @@ export const operations = {
 	),
 	'emailTemplatesNew.updateEmailTemplateStatus': operation(
 		'Update Email Template Status',
-		'write',
+		'destructive',
 		z.strictObject({
 			body: z.looseObject({
 				contentId: z.string().min(1),
@@ -15245,7 +15246,7 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -15311,7 +15312,7 @@ export const operations = {
 	),
 	'fragmentsNew.updateFragmentStatus': operation(
 		'Update Fragment Status',
-		'write',
+		'destructive',
 		z.strictObject({
 			body: z.looseObject({
 				contentId: z.string().min(1),
@@ -15320,7 +15321,7 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -15410,7 +15411,7 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -15450,7 +15451,7 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -15490,7 +15491,7 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -15528,7 +15529,7 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -15629,7 +15630,7 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -15703,7 +15704,7 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -15790,7 +15791,7 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 		}),
@@ -15811,7 +15812,7 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 		}),
@@ -15832,7 +15833,7 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 		}),
@@ -15894,7 +15895,7 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -16016,7 +16017,7 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -16118,7 +16119,7 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -16203,7 +16204,7 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -16302,7 +16303,7 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -16374,7 +16375,7 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -16462,7 +16463,7 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 		}),
@@ -16484,7 +16485,7 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 		}),
@@ -16506,7 +16507,7 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 		}),
@@ -16525,7 +16526,7 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -16552,7 +16553,7 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(
@@ -16579,7 +16580,7 @@ export const operations = {
 		}),
 		z.looseObject({
 			success: z.literal(true),
-			requestId: z.string().min(1),
+			requestId: z.string().nullish(),
 			moreResult: z.boolean().nullish(),
 			nextPageToken: z.string().nullish(),
 			result: z.array(

@@ -39,16 +39,27 @@ function reply(value: unknown, test?: Case) {
 	if (test?.download) return new Response('col1,col2');
 	return Response.json(value);
 }
+beforeAll(async () => {
+	const wire = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(grant())
+		.mockResolvedValueOnce(reply(cases[0]!.response));
+	try {
+		await invoke(cases[0]!);
+	} finally {
+		wire.mockRestore();
+	}
+});
 it('covers every operation', () =>
 	expect(cases.map((x) => x.id).sort()).toEqual(
 		Object.keys(marketoEndpointSchemas).sort(),
 	));
 it.each(cases)('$id checks wire format, risk and output', async (test) => {
 	const fetcher = jest.spyOn(globalThis, 'fetch');
-	if (test === cases[0]) fetcher.mockResolvedValueOnce(grant());
+
 	fetcher.mockResolvedValueOnce(reply(test.response, test));
 	await expect(invoke(test)).resolves.toEqual(test.response);
-	expect(fetcher).toHaveBeenCalledTimes(test === cases[0] ? 2 : 1);
+	expect(fetcher).toHaveBeenCalledTimes(1);
 	const [url, init] = fetcher.mock.calls.at(-1) ?? [];
 	expect(url).toBe('https://123-abc-456.mktorest.com' + test.path);
 	expect(init).toMatchObject({
@@ -183,7 +194,9 @@ it.each([302, 503, 0])(
 				}),
 			);
 		else fetcher.mockRejectedValueOnce(new Error('private'));
-		await expect(invoke(cases.at(-1)!)).rejects.toThrow(/before resubmitting/);
+		await expect(
+			invoke(cases.find((c) => c.id === 'staticLists.addToList')!),
+		).rejects.toThrow(/before resubmitting/);
 		expect(fetcher).toHaveBeenCalledTimes(1);
 	},
 );
@@ -260,3 +273,23 @@ it('uses saved credentials and fills missing default fields from options on the 
 		'https://123-abc-456.mktorest.com/rest/v1/stats/usage.json',
 	);
 });
+
+it.each([91, 123, 60, 128])(
+	'preserves ranged bytes starting with %i',
+	async (byte) => {
+		const wire = jest
+			.spyOn(globalThis, 'fetch')
+			.mockResolvedValueOnce(
+				new Response(new Uint8Array([byte, 0xc3]), { status: 206 }),
+			);
+		await expect(
+			api.bulkExportLeads.getExportLeadFile({
+				exportId: 'job',
+				range: 'bytes=1-2',
+			}),
+		).resolves.toMatchObject({
+			base64: Buffer.from([byte, 0xc3]).toString('base64'),
+		});
+		expect(wire).toHaveBeenCalledTimes(1);
+	},
+);

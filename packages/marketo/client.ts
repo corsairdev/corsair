@@ -83,11 +83,17 @@ async function exchange(
 			}
 			chunks.push(value);
 		}
-		const content = Buffer.concat(chunks).toString('utf8');
+		const bytes = Buffer.concat(chunks);
+		const content = bytes.toString('utf8');
+		// Ranges may begin inside a UTF-8 character or look like JSON.
+		if (
+			download &&
+			size &&
+			!/json|html/i.test(response.headers.get('content-type') ?? '')
+		)
+			return { content, base64: bytes.toString('base64') };
 		if (!content.trim() && empty === response.status)
 			return { status: response.status };
-		if (download && content.trim() && !/^\s*[\[{<]/.test(content))
-			return { content };
 		return JSON.parse(content) as unknown;
 	} catch (error) {
 		if (error instanceof ApiError) throw error;
