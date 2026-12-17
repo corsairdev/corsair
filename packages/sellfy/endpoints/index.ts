@@ -20,6 +20,7 @@ function operation<I extends z.ZodType, O extends z.ZodType>(
 	> = async (ctx, raw) => {
 		const parsed = input.safeParse(raw);
 		if (!parsed.success) throw new Error('Invalid Sellfy ' + id + ' input');
+		// Field types vary by route. The input schema above validates them before dispatch.
 		const result = output.safeParse(
 			await send(ctx.key, id, route, parsed.data as Record<string, unknown>),
 		);
@@ -738,6 +739,7 @@ function project<K extends keyof Operations[OperationId]>(field: K) {
 					output: z.ZodType;
 					description: string;
 					riskLevel: string;
+					// Endpoint signatures differ by route and are never invoked by this projection.
 					endpoint: unknown;
 				}
 			>,
@@ -755,6 +757,7 @@ export const sellfyEndpointSchemas = Object.fromEntries(
 				output: z.ZodType;
 				description: string;
 				riskLevel: string;
+				// Endpoint signatures differ by route and are never invoked by this projection.
 				endpoint: unknown;
 			}
 		>,
@@ -769,6 +772,7 @@ export const sellfyEndpointMeta = Object.fromEntries(
 				output: z.ZodType;
 				description: string;
 				riskLevel: string;
+				// Endpoint signatures differ by route and are never invoked by this projection.
 				endpoint: unknown;
 			}
 		>,

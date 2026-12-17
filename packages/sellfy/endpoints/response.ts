@@ -24,6 +24,7 @@ function sensitive(key: string) {
 		)
 	);
 }
+// Undocumented JSON fields can have any shape, so narrow them recursively.
 function cleanExtra(value: unknown, depth = 0): unknown {
 	if (value === null || typeof value !== 'object') return value;
 	if (depth >= 32) return undefined;
@@ -37,6 +38,7 @@ function cleanExtra(value: unknown, depth = 0): unknown {
 }
 export function responseObject<T extends z.ZodRawShape>(shape: T) {
 	return z.looseObject(shape).overwrite((value) => {
+		// Only declared keys have a known type. Inspect extra fields before returning them.
 		const fields: Record<string, unknown> = value;
 		for (const key of Object.keys(fields)) {
 			if (Object.hasOwn(shape, key)) continue;

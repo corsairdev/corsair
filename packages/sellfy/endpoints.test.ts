@@ -5,6 +5,7 @@ import { createCorsair } from 'corsair/core';
 import { createIntegrationAndAccount, createTestDatabase } from 'corsair/tests';
 import { sellfy } from './index';
 
+// Fixtures span all routes. Each route validates its own payloads.
 type Fixture = {
 	id: string;
 	method: string;
@@ -33,6 +34,7 @@ afterAll(() => mock.mockRestore());
 const smoke = cases.find((c) => c.id === 'ping.ping')!;
 function request(c: Fixture, key: string) {
 	const [g, a] = c.id.split('.');
+	// Dynamic fixture IDs cannot express the endpoint-specific argument and result types.
 	const endpoint = (
 		plugin.endpoints as unknown as Record<
 			string,
@@ -192,4 +194,14 @@ it('never sends the secret to storefront routes and permits a separate default s
 	);
 	await expect(request(store, scoped)).rejects.toThrow();
 	expect(mock).toHaveBeenCalledTimes(1);
+});
+
+it('omits null storefront filters and preserves pagination', async () => {
+	const c = cases.find((c) => c.id === 'storefront.listProducts')!;
+	const args = { ...c.args, q: null, category: null, category_ids: null };
+	mock.mockResolvedValueOnce(reply(c));
+	await request({ ...c, args }, await resolve());
+	expect(
+		Object.fromEntries(new URL(String(mock.mock.calls[0]![0])).searchParams),
+	).toEqual(c.query);
 });
