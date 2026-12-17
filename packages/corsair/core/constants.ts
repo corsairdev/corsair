@@ -665,6 +665,7 @@ export const BaseProviders = [
 	'harvestapi',
 	'hashnode',
 	'headout',
+	'heap',
 	'helixdb',
 	'helpdesk',
 	'helpscout',
@@ -2220,6 +2221,7 @@ export const ProviderDisplayNames = {
 	harvestapi: 'HarvestAPI',
 	hashnode: 'Hashnode',
 	headout: 'Headout',
+	heap: 'Heap',
 	helixdb: 'HelixDB',
 	helpdesk: 'HelpDesk',
 	helpscout: 'Help Scout',
@@ -3782,6 +3784,7 @@ export type AllProviders =
 	| 'harvestapi'
 	| 'hashnode'
 	| 'headout'
+	| 'heap'
 	| 'helixdb'
 	| 'helpdesk'
 	| 'helpscout'
