@@ -23,6 +23,11 @@ const VARIANTS = [
 		note: 'The TWA page, with the elevation drawn live as you watch.',
 	},
 	{
+		slug: 'sheets',
+		name: 'Sheet set',
+		note: 'The building is only Corsair, one door; every app is a sheet in the drawing set, with a keying schedule and a revision block.',
+	},
+	{
 		slug: 'cyanotype',
 		name: 'Cyanotype',
 		note: 'A literal blueprint: one building of our own, drawn in every view, white on Bauhaus blue.',

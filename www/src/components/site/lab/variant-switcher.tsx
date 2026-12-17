@@ -9,6 +9,7 @@ import './variant-switcher.css';
 const VARIANTS = [
 	{ slug: 'blueprint', name: 'TWA', note: 'The drawing, as it is' },
 	{ slug: 'twa-live', name: 'TWA live', note: 'The drawing, drawn live' },
+	{ slug: 'sheets', name: 'Sheet set', note: 'Every app a sheet' },
 	{ slug: 'cyanotype', name: 'Cyanotype', note: 'A literal blueprint' },
 	{ slug: 'astra', name: 'Astra', note: 'GPT-6.3 Astra’s take' },
 	{
@@ -22,7 +23,7 @@ const VARIANTS = [
 
 /**
  * A card pinned to the bottom of the homepage variants so Dev and Yuvraj can
- * flip between them. Keys 1-7 or the arrow keys switch too.
+ * flip between them. Keys 1-8 or the arrow keys switch too.
  */
 export function VariantSwitcher() {
 	const pathname = usePathname();
@@ -35,7 +36,7 @@ export function VariantSwitcher() {
 			if (target?.closest('input, textarea, [contenteditable]')) return;
 			if (event.metaKey || event.ctrlKey || event.altKey) return;
 			let next = -1;
-			if (/^[1-7]$/.test(event.key)) next = Number(event.key) - 1;
+			if (/^[1-8]$/.test(event.key)) next = Number(event.key) - 1;
 			if (event.key === 'ArrowRight') next = (at + 1) % VARIANTS.length;
 			if (event.key === 'ArrowLeft')
 				next = (at - 1 + VARIANTS.length) % VARIANTS.length;
