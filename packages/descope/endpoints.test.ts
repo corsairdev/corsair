@@ -256,3 +256,27 @@ it('keeps a stored key and resolves only missing default account fields from opt
 		cleanup();
 	}
 });
+
+it.each([
+	'company.getCompanyAuditConnector',
+	'company.loadAllCompanyAuditConnectors',
+	'company.updateCompanyAuditConnector',
+	'company.createCompanyAuditConnector',
+])('%s omits receiver credentials', async (id) => {
+	const fixture = cases.find((v) => v.id === id)!;
+	const connector = { name: 'audit', type: 'webhook', status: 'enabled' };
+	const raw = {
+		...connector,
+		configuration: {
+			headers: { Authorization: 'private', 'X-Custom': 'private' },
+			signingSecret: 'private',
+		},
+	};
+	const list = id === 'company.loadAllCompanyAuditConnectors';
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(Response.json(list ? { connectors: [raw] } : raw));
+	await expect(invoke(fixture)).resolves.toEqual(
+		list ? { connectors: [connector] } : connector,
+	);
+});

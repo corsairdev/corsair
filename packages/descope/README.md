@@ -25,11 +25,11 @@ pnpm add @corsair-dev/descope
 | `analytics.searchAnalytics` | `descope.api.analytics.searchAnalytics` | `read` | Search Analytics |
 | `audit.createAuditEvent` | `descope.api.audit.createAuditEvent` | `write` | Create Audit Event |
 | `audit.searchAudit` | `descope.api.audit.searchAudit` | `read` | Search Audit |
-| `company.createCompanyAuditConnector` | `descope.api.company.createCompanyAuditConnector` | `write` | Create company audit connector |
+| `company.createCompanyAuditConnector` | `descope.api.company.createCompanyAuditConnector` | `destructive` | Create company audit connector |
 | `company.deleteCompanyAuditConnector` | `descope.api.company.deleteCompanyAuditConnector` | `destructive` | Delete company audit connector |
 | `company.getCompanyAuditConnector` | `descope.api.company.getCompanyAuditConnector` | `read` | Get company audit connector |
 | `company.loadAllCompanyAuditConnectors` | `descope.api.company.loadAllCompanyAuditConnectors` | `read` | Load all company audit connectors |
-| `company.updateCompanyAuditConnector` | `descope.api.company.updateCompanyAuditConnector` | `write` | Update company audit connector |
+| `company.updateCompanyAuditConnector` | `descope.api.company.updateCompanyAuditConnector` | `destructive` | Update company audit connector |
 | `descoper.createDescoperRole` | `descope.api.descoper.createDescoperRole` | `destructive` | Create Descoper Role |
 | `descoper.createDescopers` | `descope.api.descoper.createDescopers` | `destructive` | Create Descoper |
 | `descoper.getDescoper` | `descope.api.descoper.getDescoper` | `read` | Get Descoper |
@@ -53,8 +53,8 @@ pnpm add @corsair-dev/descope
 | `family.setFamilySettings` | `descope.api.family.setFamilySettings` | `write` | Set Family Settings |
 | `family.updateFamily` | `descope.api.family.updateFamily` | `write` | Update Family |
 | `fga.authZenActionSearch` | `descope.api.fga.authZenActionSearch` | `write` | AuthZEN Action Search |
-| `fga.authZenEvaluation` | `descope.api.fga.authZenEvaluation` | `write` | AuthZEN Access Evaluation |
-| `fga.authZenEvaluations` | `descope.api.fga.authZenEvaluations` | `write` | AuthZEN Access Evaluations |
+| `fga.authZenEvaluation` | `descope.api.fga.authZenEvaluation` | `destructive` | AuthZEN Access Evaluation |
+| `fga.authZenEvaluations` | `descope.api.fga.authZenEvaluations` | `destructive` | AuthZEN Access Evaluations |
 | `fga.authZenResourceSearch` | `descope.api.fga.authZenResourceSearch` | `write` | AuthZEN Resource Search |
 | `fga.authZenSubjectSearch` | `descope.api.fga.authZenSubjectSearch` | `write` | AuthZEN Subject Search |
 | `fga.check` | `descope.api.fga.check` | `read` | Check FGA Permission |

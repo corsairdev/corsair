@@ -922,13 +922,13 @@ const requestConnector = z.strictObject({
 	description: z.string().optional(),
 	configuration: z.record(z.string(), z.json()).optional(),
 });
+// Receiver configuration can contain arbitrary authorization headers.
 const responseConnector = z.object({
 	id: z.string().nullish(),
 	name: z.string(),
 	type: z.string(),
 	status: z.enum(['enabled', 'disabled', '']).nullish(),
 	description: z.string().nullish(),
-	configuration: z.record(z.string(), z.json()).nullish(),
 });
 const responseDescoperAttributes = z.object({
 	displayName: z.string().nullish(),
@@ -3675,14 +3675,7 @@ const operations = {
 		'Get company audit connector',
 		'read',
 		z.strictObject({ id: z.string() }),
-		z.object({
-			id: z.string().nullish(),
-			name: z.string(),
-			type: z.string(),
-			status: z.enum(['enabled', 'disabled', '']).nullish(),
-			description: z.string().nullish(),
-			configuration: z.record(z.string(), z.json()).nullish(),
-		}),
+		responseConnector,
 		(a) => ({
 			path: `/v1/mgmt/company/audit/connector`,
 			query: { id: a['id'] },
@@ -5466,16 +5459,9 @@ const operations = {
 	),
 	'company.updateCompanyAuditConnector': operation(
 		'Update company audit connector',
-		'write',
+		'destructive',
 		z.strictObject({ body: requestConnector }),
-		z.object({
-			id: z.string().nullish(),
-			name: z.string(),
-			type: z.string(),
-			status: z.enum(['enabled', 'disabled', '']).nullish(),
-			description: z.string().nullish(),
-			configuration: z.record(z.string(), z.json()).nullish(),
-		}),
+		responseConnector,
 		(a) => ({
 			path: `/v1/mgmt/company/audit/connector`,
 			method: 'PUT',
@@ -5484,16 +5470,9 @@ const operations = {
 	),
 	'company.createCompanyAuditConnector': operation(
 		'Create company audit connector',
-		'write',
+		'destructive',
 		z.strictObject({ body: requestConnector }),
-		z.object({
-			id: z.string().nullish(),
-			name: z.string(),
-			type: z.string(),
-			status: z.enum(['enabled', 'disabled', '']).nullish(),
-			description: z.string().nullish(),
-			configuration: z.record(z.string(), z.json()).nullish(),
-		}),
+		responseConnector,
 		(a) => ({
 			path: `/v1/mgmt/company/audit/connector`,
 			method: 'POST',
@@ -5577,7 +5556,7 @@ const operations = {
 	),
 	'fga.authZenEvaluation': operation(
 		'AuthZEN Access Evaluation',
-		'write',
+		'destructive',
 		z.strictObject({ body: requestAuthZenEvaluationRequest }),
 		z
 			.object({
@@ -5595,7 +5574,7 @@ const operations = {
 	),
 	'fga.authZenEvaluations': operation(
 		'AuthZEN Access Evaluations',
-		'write',
+		'destructive',
 		z.strictObject({ body: requestAuthZenEvaluationsRequest }),
 		z.object({ evaluations: z.array(responseAuthZenEvaluationResponse) }),
 		(a) => ({
