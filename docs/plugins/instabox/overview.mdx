@@ -31,8 +31,9 @@ snapshots; a personal org's API key gets `403 missing_scope` on the admin
 routes too.
 
 InstaBox refresh tokens work once: when one is sent twice, InstaBox
-revokes the whole grant and the person has to approve the app again. With
-`oauth_2`, keep refreshes for one account in one process. Removing the
+revokes the whole grant and the person has to approve the app again. Core
+sends one refresh per account from each process; with `oauth_2`, keep
+refreshes for one account in one process. Removing the
 account in Corsair does not revoke the grant at InstaBox; the person, or
 the workspace's owner or an admin, revokes it in the InstaBox dashboard.
 
@@ -105,7 +106,9 @@ import { instabox } from '@corsair-dev/instabox';
 
 export const corsair = createCorsair({
 	plugins: [
-		instabox(),
+		instabox({
+			authType: 'managed',
+		}),
 	],
 	database: new Database('corsair.db'),
 	kek: process.env.CORSAIR_KEK!,
@@ -123,18 +126,7 @@ With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick
 
 <Step title="Choose authentication">
 <Tabs>
-<Tab title="API Key (Recommended)">
-
-Store the InstaBox API key before the first call: `pnpm corsair setup --plugin=instabox --tenant=acme api_key=<your-key>` (leave out `--tenant` without `multiTenancy`), or pass it as `key` in the plugin options. With Hub, each tenant enters their own key on the connect page. See [API key auth](/concepts/api-key).
-
-```ts
-instabox()
-```
-
-More: [API Key](/concepts/api-key)
-
-</Tab>
-<Tab title="Managed OAuth">
+<Tab title="Managed OAuth (Recommended)">
 
 No setup required. Corsair hosts the OAuth app for **InstaBox** — your tenants connect through Hub when they sign in.
 
@@ -145,6 +137,17 @@ instabox({
 ```
 
 More: [Managed OAuth](/concepts/auth#managed)
+
+</Tab>
+<Tab title="API Key">
+
+Store the InstaBox API key before the first call: `pnpm corsair setup --plugin=instabox --tenant=acme api_key=<your-key>` (leave out `--tenant` without `multiTenancy`), or pass it as `key` in the plugin options. With Hub, each tenant enters their own key on the connect page. See [API key auth](/concepts/api-key).
+
+```ts
+instabox()
+```
+
+More: [API Key](/concepts/api-key)
 
 </Tab>
 <Tab title="OAuth 2.0">
