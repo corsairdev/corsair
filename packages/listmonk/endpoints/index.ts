@@ -44,118 +44,85 @@ function operation<
 	return { endpoint, input, output, description, riskLevel };
 }
 
-const outputDashboardChart = z
-	.object({
-		link_clicks: z
-			.array(
-				z
-					.object({
-						count: z.number().refine(Number.isInteger).optional(),
-						date: z.string().optional(),
-					})
-					.refine(
-						(value) => Object.keys(value).length > 0,
-						'Missing result fields',
-					),
-			)
-			.optional(),
-		campaign_views: z
-			.array(
-				z
-					.object({
-						count: z.number().refine(Number.isInteger).optional(),
-						date: z.string().optional(),
-					})
-					.refine(
-						(value) => Object.keys(value).length > 0,
-						'Missing result fields',
-					),
-			)
-			.optional(),
-	})
-	.refine((value) => Object.keys(value).length > 0, 'Missing result fields');
-const outputDashboardCount = z
-	.object({
-		data: z
-			.object({
-				subscribers: z
-					.object({
-						total: z.number().refine(Number.isInteger).optional(),
-						blocklisted: z.record(z.string(), z.json()).optional(),
-						orphans: z.number().refine(Number.isInteger).optional(),
-					})
-					.refine(
-						(value) => Object.keys(value).length > 0,
-						'Missing result fields',
-					)
-					.optional(),
-				lists: z
-					.object({
-						total: z.number().refine(Number.isInteger).optional(),
-						private: z.number().refine(Number.isInteger).optional(),
-						public: z.number().refine(Number.isInteger).optional(),
-						optin_single: z.number().refine(Number.isInteger).optional(),
-						optin_double: z.number().refine(Number.isInteger).optional(),
-					})
-					.refine(
-						(value) => Object.keys(value).length > 0,
-						'Missing result fields',
-					)
-					.optional(),
-				campaigns: z
-					.object({
-						total: z.number().refine(Number.isInteger).optional(),
-						by_status: z
-							.object({ draft: z.number().refine(Number.isInteger).optional() })
-							.refine(
-								(value) => Object.keys(value).length > 0,
-								'Missing result fields',
-							)
-							.optional(),
-					})
-					.refine(
-						(value) => Object.keys(value).length > 0,
-						'Missing result fields',
-					)
-					.optional(),
-				messages: z.number().refine(Number.isInteger).optional(),
-			})
-			.refine((value) => Object.keys(value).length > 0, 'Missing result fields')
-			.optional(),
-	})
-	.refine((value) => Object.keys(value).length > 0, 'Missing result fields');
-const outputSubscriber = z
-	.object({
-		id: z.number().refine(Number.isInteger).optional(),
-		created_at: z.string().nullable().optional(),
-		updated_at: z.string().nullable().optional(),
-		uuid: z.string().optional(),
-		email: z.string().optional(),
-		name: z.string().optional(),
-		attribs: z.record(z.string(), z.json()).nullable().optional(),
-		status: z.string().optional(),
-		lists: z
-			.array(
-				z
-					.object({
-						subscription_status: z.string().optional(),
-						id: z.number().refine(Number.isInteger).optional(),
-						uuid: z.string().optional(),
-						name: z.string().optional(),
-						type: z.string().optional(),
-						tags: z.array(z.string()).optional(),
-						created_at: z.string().optional(),
-						updated_at: z.string().optional(),
-					})
-					.refine(
-						(value) => Object.keys(value).length > 0,
-						'Missing result fields',
-					),
-			)
-			.nullable()
-			.optional(),
-	})
-	.refine((value) => Object.keys(value).length > 0, 'Missing result fields');
+const outputDashboardChart = z.looseObject({
+	link_clicks: z
+		.array(
+			z.looseObject({
+				count: z.number().refine(Number.isInteger).optional(),
+				date: z.string().optional(),
+			}),
+		)
+		.optional(),
+	campaign_views: z
+		.array(
+			z.looseObject({
+				count: z.number().refine(Number.isInteger).optional(),
+				date: z.string().optional(),
+			}),
+		)
+		.optional(),
+});
+const outputDashboardCount = z.looseObject({
+	data: z
+		.looseObject({
+			subscribers: z
+				.looseObject({
+					total: z.number().refine(Number.isInteger).optional(),
+					blocklisted: z.record(z.string(), z.json()).optional(),
+					orphans: z.number().refine(Number.isInteger).optional(),
+				})
+				.optional(),
+			lists: z
+				.looseObject({
+					total: z.number().refine(Number.isInteger).optional(),
+					private: z.number().refine(Number.isInteger).optional(),
+					public: z.number().refine(Number.isInteger).optional(),
+					optin_single: z.number().refine(Number.isInteger).optional(),
+					optin_double: z.number().refine(Number.isInteger).optional(),
+				})
+				.optional(),
+			campaigns: z
+				.looseObject({
+					total: z.number().refine(Number.isInteger).optional(),
+					by_status: z
+						.looseObject({
+							draft: z.number().refine(Number.isInteger).optional(),
+						})
+						.optional(),
+				})
+				.optional(),
+			messages: z.number().refine(Number.isInteger).optional(),
+		})
+		.optional(),
+});
+const outputSubscriber = z.looseObject({
+	id: z.number().refine(Number.isInteger).optional(),
+	created_at: z.string().nullable().optional(),
+	updated_at: z.string().nullable().optional(),
+	uuid: z.string().optional(),
+	email: z.string().optional(),
+	name: z.string().optional(),
+	attribs: z.record(z.string(), z.json()).nullable().optional(),
+	status: z.string().optional(),
+	lists: z
+		.array(
+			z.union([
+				z.int(),
+				z.looseObject({
+					subscription_status: z.string().optional(),
+					id: z.number().refine(Number.isInteger).optional(),
+					uuid: z.string().optional(),
+					name: z.string().optional(),
+					type: z.string().optional(),
+					tags: z.array(z.string()).optional(),
+					created_at: z.string().optional(),
+					updated_at: z.string().optional(),
+				}),
+			]),
+		)
+		.nullable()
+		.optional(),
+});
 const inputNewSubscriber = z.strictObject({
 	email: z.string(),
 	name: z.string().optional(),
@@ -186,70 +153,59 @@ const listChange = inputSubscriberQueryRequest.required({
 	target_list_ids: true,
 });
 const queryBody = z.strictObject({ query: z.string().trim().min(1) });
-const outputSubscriberProfile = z
-	.object({
-		id: z.number().refine(Number.isInteger).optional(),
-		uuid: z.string().optional(),
-		email: z.string().optional(),
-		name: z.string().optional(),
-		attribs: z.record(z.string(), z.json()).nullable().optional(),
-		status: z.string().optional(),
-		created_at: z.string().nullable().optional(),
-		updated_at: z.string().nullable().optional(),
-	})
-	.refine((value) => Object.keys(value).length > 0, 'Missing result fields');
-const outputSubscriptions = z
-	.object({
-		subscription_status: z.string().optional(),
-		name: z.string().optional(),
-		type: z.string().optional(),
-		created_at: z.string().nullable().optional(),
-	})
-	.refine((value) => Object.keys(value).length > 0, 'Missing result fields');
-const outputSubscriberData = z
-	.object({
-		email: z.string().optional(),
-		profile: z.array(outputSubscriberProfile).optional(),
-		subscriptions: z.array(outputSubscriptions).optional(),
-		campaign_views: z.array(z.record(z.string(), z.json())).optional(),
-		link_clicks: z.array(z.record(z.string(), z.json())).optional(),
-	})
-	.refine((value) => Object.keys(value).length > 0, 'Missing result fields');
-const outputBounce = z
-	.object({
-		id: z.number().refine(Number.isInteger).optional(),
-		type: z.string().optional(),
-		source: z.string().optional(),
-		meta: z.record(z.string(), z.json()).optional(),
-		created_at: z.string().optional(),
-		email: z.string().optional(),
-		subscriber_uuid: z.string().optional(),
-		subscriber_id: z.number().refine(Number.isInteger).optional(),
-		campaign: z
-			.object({
-				id: z.number().refine(Number.isInteger).optional(),
-				name: z.string().optional(),
-			})
-			.refine((value) => Object.keys(value).length > 0, 'Missing result fields')
-			.optional(),
-		campaign_uuid: z.string().optional(),
-		total: z.int().optional(),
-	})
-	.refine((v) => Object.keys(v).length > 0, 'Missing bounce fields');
-const outputList = z
-	.object({
-		id: z.number().refine(Number.isInteger).optional(),
-		created_at: z.string().nullable().optional(),
-		updated_at: z.string().nullable().optional(),
-		uuid: z.string().optional(),
-		name: z.string().optional(),
-		type: z.string().optional(),
-		optin: z.string().optional(),
-		tags: z.array(z.string()).nullable().optional(),
-		subscriber_count: z.number().refine(Number.isInteger).optional(),
-		description: z.string().nullable().optional(),
-	})
-	.refine((value) => Object.keys(value).length > 0, 'Missing result fields');
+const outputSubscriberProfile = z.looseObject({
+	id: z.number().refine(Number.isInteger).optional(),
+	uuid: z.string().optional(),
+	email: z.string().optional(),
+	name: z.string().optional(),
+	attribs: z.record(z.string(), z.json()).nullable().optional(),
+	status: z.string().optional(),
+	created_at: z.string().nullable().optional(),
+	updated_at: z.string().nullable().optional(),
+});
+const outputSubscriptions = z.looseObject({
+	subscription_status: z.string().optional(),
+	name: z.string().optional(),
+	type: z.string().optional(),
+	created_at: z.string().nullable().optional(),
+});
+const outputSubscriberData = z.looseObject({
+	email: z.string().optional(),
+	profile: z.array(outputSubscriberProfile).optional(),
+	subscriptions: z.array(outputSubscriptions).optional(),
+	campaign_views: z.array(z.record(z.string(), z.json())).optional(),
+	link_clicks: z.array(z.record(z.string(), z.json())).optional(),
+});
+const outputBounce = z.looseObject({
+	id: z.number().refine(Number.isInteger).optional(),
+	type: z.string().optional(),
+	source: z.string().optional(),
+	meta: z.record(z.string(), z.json()).optional(),
+	created_at: z.string().optional(),
+	email: z.string().optional(),
+	subscriber_uuid: z.string().optional(),
+	subscriber_id: z.number().refine(Number.isInteger).optional(),
+	campaign: z
+		.looseObject({
+			id: z.number().refine(Number.isInteger).optional(),
+			name: z.string().optional(),
+		})
+		.optional(),
+	campaign_uuid: z.string().optional(),
+	total: z.int().optional(),
+});
+const outputList = z.looseObject({
+	id: z.number().refine(Number.isInteger).optional(),
+	created_at: z.string().nullable().optional(),
+	updated_at: z.string().nullable().optional(),
+	uuid: z.string().optional(),
+	name: z.string().optional(),
+	type: z.string().optional(),
+	optin: z.string().optional(),
+	tags: z.array(z.string()).nullable().optional(),
+	subscriber_count: z.number().refine(Number.isInteger).optional(),
+	description: z.string().nullable().optional(),
+});
 const inputNewList = z.strictObject({
 	name: z.string(),
 	type: z.enum(['public', 'private']),
@@ -269,55 +225,46 @@ const inputList = z.strictObject({
 	subscriber_count: z.int().optional(),
 	description: z.string().nullable().optional(),
 });
-const outputImportStatus = z
-	.object({
-		name: z.string().optional(),
-		total: z.number().refine(Number.isInteger).optional(),
-		imported: z.number().refine(Number.isInteger).optional(),
-		status: z.string().optional(),
-	})
-	.refine((v) => Object.keys(v).length > 0, 'Missing import status');
-const outputCampaign = z
-	.object({
-		id: z.number().refine(Number.isInteger).optional(),
-		created_at: z.string().nullable().optional(),
-		updated_at: z.string().nullable().optional(),
-		CampaignID: z.number().refine(Number.isInteger).optional(),
-		views: z.number().refine(Number.isInteger).optional(),
-		clicks: z.number().refine(Number.isInteger).optional(),
-		lists: z
-			.array(
-				z
-					.object({
-						id: z.number().refine(Number.isInteger).optional(),
-						name: z.string().optional(),
-					})
-					.refine(
-						(value) => Object.keys(value).length > 0,
-						'Missing result fields',
-					),
-			)
-			.nullable()
-			.optional(),
-		started_at: z.string().nullable().optional(),
-		to_send: z.number().refine(Number.isInteger).optional(),
-		sent: z.number().refine(Number.isInteger).optional(),
-		uuid: z.string().optional(),
-		type: z.enum(['regular', 'optin']).optional(),
-		name: z.string().optional(),
-		subject: z.string().optional(),
-		from_email: z.string().optional(),
-		body: z.string().optional(),
-		send_at: z.string().nullable().optional(),
-		status: z.string().optional(),
-		content_type: z
-			.enum(['richtext', 'html', 'markdown', 'plain', 'visual'])
-			.optional(),
-		tags: z.array(z.string()).nullable().optional(),
-		template_id: z.number().refine(Number.isInteger).nullable().optional(),
-		messenger: z.string().optional(),
-	})
-	.refine((value) => Object.keys(value).length > 0, 'Missing result fields');
+const outputImportStatus = z.looseObject({
+	name: z.string().optional(),
+	total: z.number().refine(Number.isInteger).optional(),
+	imported: z.number().refine(Number.isInteger).optional(),
+	status: z.string().optional(),
+});
+const outputCampaign = z.looseObject({
+	id: z.number().refine(Number.isInteger).optional(),
+	created_at: z.string().nullable().optional(),
+	updated_at: z.string().nullable().optional(),
+	CampaignID: z.number().refine(Number.isInteger).optional(),
+	views: z.number().refine(Number.isInteger).optional(),
+	clicks: z.number().refine(Number.isInteger).optional(),
+	lists: z
+		.array(
+			z.looseObject({
+				id: z.number().refine(Number.isInteger).optional(),
+				name: z.string().optional(),
+			}),
+		)
+		.nullable()
+		.optional(),
+	started_at: z.string().nullable().optional(),
+	to_send: z.number().refine(Number.isInteger).optional(),
+	sent: z.number().refine(Number.isInteger).optional(),
+	uuid: z.string().optional(),
+	type: z.enum(['regular', 'optin']).optional(),
+	name: z.string().optional(),
+	subject: z.string().optional(),
+	from_email: z.string().optional(),
+	body: z.string().optional(),
+	send_at: z.string().nullable().optional(),
+	status: z.string().optional(),
+	content_type: z
+		.enum(['richtext', 'html', 'markdown', 'plain', 'visual'])
+		.optional(),
+	tags: z.array(z.string()).nullable().optional(),
+	template_id: z.number().refine(Number.isInteger).nullable().optional(),
+	messenger: z.string().optional(),
+});
 const inputCampaignRequest = z.strictObject({
 	name: z.string(),
 	subject: z.string(),
@@ -334,47 +281,50 @@ const inputCampaignRequest = z.strictObject({
 	template_id: z.int().optional(),
 	altbody: z.string().optional(),
 });
-const outputCampaignUpdate = z
-	.object({
-		name: z.string().optional(),
-		subject: z.string().optional(),
-		lists: z.array(z.number().refine(Number.isInteger)).nullable().optional(),
-		from_email: z.string().optional(),
-		messenger: z.string().optional(),
-		type: z.string().optional(),
-		tags: z.array(z.string()).nullable().optional(),
-		send_later: z.boolean().optional(),
-		send_at: z.string().nullish(),
-		headers: z.array(z.record(z.string(), z.json())).nullable().optional(),
-		template_id: z.number().refine(Number.isInteger).nullable().optional(),
-		content_type: z.string().optional(),
-		body: z.string().optional(),
-		altbody: z.string().optional(),
-		archive: z.boolean().optional(),
-		archive_template_id: z.number().refine(Number.isInteger).optional(),
-		archive_meta: z.record(z.string(), z.json()).nullable().optional(),
-	})
-	.refine((value) => Object.keys(value).length > 0, 'Missing result fields');
-const outputCampaignStats = z
-	.object({
-		id: z.number().refine(Number.isInteger).optional(),
-		status: z.string().optional(),
-		to_send: z.number().refine(Number.isInteger).optional(),
-		sent: z.number().refine(Number.isInteger).optional(),
-		started_at: z.string().nullable().optional(),
-		updated_at: z.string().nullable().optional(),
-		rate: z.number().refine(Number.isInteger).optional(),
-		net_rate: z.number().refine(Number.isInteger).optional(),
-	})
-	.refine((value) => Object.keys(value).length > 0, 'Missing result fields');
-const outputCampaignAnalyticsCount = z
-	.object({
-		url: z.string().optional(),
-		campaign_id: z.number().refine(Number.isInteger).nullable().optional(),
-		count: z.number().refine(Number.isInteger).optional(),
-		timestamp: z.string().optional(),
-	})
-	.refine((value) => Object.keys(value).length > 0, 'Missing result fields');
+const outputCampaignUpdate = z.looseObject({
+	name: z.string().optional(),
+	subject: z.string().optional(),
+	lists: z
+		.array(z.union([z.int(), outputList]))
+		.nullable()
+		.optional(),
+	from_email: z.string().optional(),
+	messenger: z.string().optional(),
+	type: z.string().optional(),
+	tags: z.array(z.string()).nullable().optional(),
+	send_later: z.boolean().optional(),
+	send_at: z.string().nullish(),
+	headers: z
+		.union([
+			z.array(z.record(z.string(), z.json())),
+			z.record(z.string(), z.json()),
+		])
+		.nullable()
+		.optional(),
+	template_id: z.number().refine(Number.isInteger).nullable().optional(),
+	content_type: z.string().optional(),
+	body: z.string().optional(),
+	altbody: z.string().nullish(),
+	archive: z.boolean().optional(),
+	archive_template_id: z.number().refine(Number.isInteger).optional(),
+	archive_meta: z.record(z.string(), z.json()).nullable().optional(),
+});
+const outputCampaignStats = z.looseObject({
+	id: z.number().refine(Number.isInteger).optional(),
+	status: z.string().optional(),
+	to_send: z.number().refine(Number.isInteger).optional(),
+	sent: z.number().refine(Number.isInteger).optional(),
+	started_at: z.string().nullable().optional(),
+	updated_at: z.string().nullable().optional(),
+	rate: z.number().refine(Number.isInteger).optional(),
+	net_rate: z.number().refine(Number.isInteger).optional(),
+});
+const outputCampaignAnalyticsCount = z.looseObject({
+	url: z.string().optional(),
+	campaign_id: z.number().refine(Number.isInteger).nullable().optional(),
+	count: z.number().refine(Number.isInteger).optional(),
+	timestamp: z.string().optional(),
+});
 const inputCampaignContentRequest = z.strictObject({
 	id: z.int().optional(),
 	created_at: z.string().nullable().optional(),
@@ -408,46 +358,42 @@ const inputCampaignContentRequest = z.strictObject({
 	from: z.string().optional(),
 	to: z.string().optional(),
 });
-const outputMediaFileObject = z
-	.object({
-		id: z.number().refine(Number.isInteger).optional(),
-		uuid: z.string().optional(),
-		filename: z.string().optional(),
-		content_type: z.string().optional(),
-		created_at: z.string().nullable().optional(),
-		thumb_url: z.string().optional(),
-		thumb_uri: z.string().optional(),
-		provider: z.string().optional(),
-		meta: z.record(z.string(), z.json()).optional(),
-		url: z.string().optional(),
-		uri: z.string().optional(),
-	})
-	.refine((value) => Object.keys(value).length > 0, 'Missing result fields');
-const outputTemplate = z
-	.object({
-		id: z.number().refine(Number.isInteger).optional(),
-		created_at: z.string().nullable().optional(),
-		updated_at: z.string().nullable().optional(),
-		name: z.string().optional(),
-		body: z.string().optional(),
-		body_source: z.string().optional(),
-		subject: z.string().optional(),
-		type: z.string().optional(),
-		is_default: z.boolean().optional(),
-	})
-	.refine((value) => Object.keys(value).length > 0, 'Missing result fields');
+const outputMediaFileObject = z.looseObject({
+	id: z.number().refine(Number.isInteger).optional(),
+	uuid: z.string().optional(),
+	filename: z.string().optional(),
+	content_type: z.string().optional(),
+	created_at: z.string().nullable().optional(),
+	thumb_url: z.string().nullish(),
+	thumb_uri: z.string().optional(),
+	provider: z.string().optional(),
+	meta: z.record(z.string(), z.json()).optional(),
+	url: z.string().optional(),
+	uri: z.string().optional(),
+});
+const outputTemplate = z.looseObject({
+	id: z.number().refine(Number.isInteger).optional(),
+	created_at: z.string().nullable().optional(),
+	updated_at: z.string().nullable().optional(),
+	name: z.string().optional(),
+	body: z.string().optional(),
+	body_source: z.string().nullish(),
+	subject: z.string().optional(),
+	type: z.string().optional(),
+	is_default: z.boolean().optional(),
+});
 const inputNewTemplate = z.strictObject({
 	name: z.string(),
 	type: z.enum(['campaign', 'campaign_visual', 'tx']),
 	subject: z.string().optional(),
-	body_source: z.string().optional(),
+	body_source: z.string().nullish(),
 	body: z.string(),
 });
 const inputUpdateTemplate = z.strictObject({
 	name: z.string().optional(),
 	type: z.enum(['campaign', 'campaign_visual', 'tx']).optional(),
 	subject: z.string().optional(),
-	body_source: z.string().optional(),
+	body_source: z.string().nullish(),
 	body: z.string().optional(),
 });
 const inputTransactionalMessage = z.strictObject({
@@ -479,7 +425,7 @@ const operations = {
 					'Use a resource ID',
 				),
 		}),
-		z.object({ data: z.boolean() }),
+		z.looseObject({ data: z.boolean() }),
 		'handles bounce deletion, either a single one (ID in the URI), or a list.',
 		'destructive',
 	),
@@ -493,7 +439,7 @@ const operations = {
 				(v) => v.id || v.all === true,
 				'Choose bounce IDs or explicitly select all',
 			),
-		z.object({ data: z.boolean() }),
+		z.looseObject({ data: z.boolean() }),
 		'handles deletion of bounce records.',
 		'destructive',
 	),
@@ -511,7 +457,7 @@ const operations = {
 					'Use a resource ID',
 				),
 		}),
-		z.object({ data: outputBounce }),
+		z.looseObject({ data: outputBounce }),
 		'handles retrieval of bounce record by id',
 		'read',
 	),
@@ -529,19 +475,14 @@ const operations = {
 				.optional(),
 			order: z.enum(['asc', 'desc']).optional(),
 		}),
-		z.object({
-			data: z
-				.object({
-					results: z.array(outputBounce).optional(),
-					query: z.string().optional(),
-					total: z.number().refine(Number.isInteger).optional(),
-					per_page: z.number().refine(Number.isInteger).optional(),
-					page: z.number().refine(Number.isInteger).optional(),
-				})
-				.refine(
-					(value) => Object.keys(value).length > 0,
-					'Missing result fields',
-				),
+		z.looseObject({
+			data: z.looseObject({
+				results: z.array(outputBounce).optional(),
+				query: z.string().optional(),
+				total: z.number().refine(Number.isInteger).optional(),
+				per_page: z.number().refine(Number.isInteger).optional(),
+				page: z.number().refine(Number.isInteger).optional(),
+			}),
 		}),
 		'handles retrieval of bounce records.',
 		'read',
@@ -551,7 +492,7 @@ const operations = {
 		'POST',
 		'/api/campaigns',
 		z.strictObject({ body: inputCampaignRequest }),
-		z.object({ data: outputCampaignUpdate }),
+		z.looseObject({ data: outputCampaignUpdate }),
 		'handles campaign creation',
 		'destructive',
 	),
@@ -570,7 +511,7 @@ const operations = {
 				),
 			body: inputCampaignContentRequest,
 		}),
-		z.object({ data: z.string() }),
+		z.looseObject({ data: z.string() }),
 		'handles campaign content (body) format conversions.',
 		'destructive',
 	),
@@ -588,7 +529,7 @@ const operations = {
 					'Use a resource ID',
 				),
 		}),
-		z.object({ data: z.boolean() }),
+		z.looseObject({ data: z.boolean() }),
 		'deletes specified campaign',
 		'destructive',
 	),
@@ -607,7 +548,7 @@ const operations = {
 				),
 			no_body: z.boolean().optional(),
 		}),
-		z.object({ data: outputCampaign }),
+		z.looseObject({ data: outputCampaign }),
 		'handles retrieval of campaigns.',
 		'read',
 	),
@@ -628,7 +569,7 @@ const operations = {
 			to: z.string(),
 			id: queryIds,
 		}),
-		z.object({ data: z.array(outputCampaignAnalyticsCount) }),
+		z.looseObject({ data: z.array(outputCampaignAnalyticsCount) }),
 		'retrieves view counts for a campaign.',
 		'read',
 	),
@@ -637,7 +578,7 @@ const operations = {
 		'GET',
 		'/api/campaigns/running/stats',
 		z.strictObject({ campaign_id: z.number() }),
-		z.object({ data: z.array(outputCampaignStats) }),
+		z.looseObject({ data: z.array(outputCampaignStats) }),
 		'returns stats of a given set of campaign IDs.',
 		'read',
 	),
@@ -659,19 +600,14 @@ const operations = {
 				.optional(),
 			query: z.string().optional(),
 		}),
-		z.object({
-			data: z
-				.object({
-					results: z.array(outputCampaign).optional(),
-					query: z.string().optional(),
-					total: z.number().refine(Number.isInteger).optional(),
-					per_page: z.number().refine(Number.isInteger).optional(),
-					page: z.number().refine(Number.isInteger).optional(),
-				})
-				.refine(
-					(value) => Object.keys(value).length > 0,
-					'Missing result fields',
-				),
+		z.looseObject({
+			data: z.looseObject({
+				results: z.array(outputCampaign).optional(),
+				query: z.string().optional(),
+				total: z.number().refine(Number.isInteger).optional(),
+				per_page: z.number().refine(Number.isInteger).optional(),
+				page: z.number().refine(Number.isInteger).optional(),
+			}),
 		}),
 		'handles retrieval of campaigns',
 		'read',
@@ -693,7 +629,7 @@ const operations = {
 				subscribers: z.array(z.email()).min(1),
 			}),
 		}),
-		z.object({ data: z.boolean() }),
+		z.looseObject({ data: z.boolean() }),
 		'handles sending of campaign message to arbitrary subscribers for testing',
 		'destructive',
 	),
@@ -712,7 +648,7 @@ const operations = {
 				),
 			body: inputCampaignRequest,
 		}),
-		z.object({ data: outputCampaignUpdate }),
+		z.looseObject({ data: outputCampaignUpdate }),
 		'handle updation of campaign',
 		'destructive',
 	),
@@ -735,8 +671,8 @@ const operations = {
 				archive_meta: z.record(z.string(), z.json()).optional(),
 			}),
 		}),
-		z.object({
-			data: z.object({
+		z.looseObject({
+			data: z.looseObject({
 				archive: z.boolean(),
 				archive_template_id: z.int().nullish(),
 				archive_meta: z.record(z.string(), z.json()).nullish(),
@@ -762,7 +698,7 @@ const operations = {
 				status: z.enum(['scheduled', 'running', 'paused', 'cancelled']),
 			}),
 		}),
-		z.object({ data: outputCampaign }),
+		z.looseObject({ data: outputCampaign }),
 		'handles campaign status modification',
 		'destructive',
 	),
@@ -771,7 +707,7 @@ const operations = {
 		'GET',
 		'/api/dashboard/charts',
 		z.strictObject({}),
-		z.object({ data: outputDashboardChart }),
+		z.looseObject({ data: outputDashboardChart }),
 		'returns chart data points to render on the dashboard.',
 		'read',
 	),
@@ -780,7 +716,7 @@ const operations = {
 		'GET',
 		'/api/dashboard/counts',
 		z.strictObject({}),
-		z.object({ data: outputDashboardCount }),
+		z.looseObject({ data: outputDashboardCount }),
 		'returns stats counts to show on the dashboard',
 		'read',
 	),
@@ -789,7 +725,7 @@ const operations = {
 		'GET',
 		'/api/health',
 		z.strictObject({}),
-		z.object({ data: z.boolean() }),
+		z.looseObject({ data: z.boolean() }),
 		'healthcheck endpoint',
 		'read',
 	),
@@ -798,7 +734,7 @@ const operations = {
 		'GET',
 		'/api/import/subscribers',
 		z.strictObject({}),
-		z.object({ data: outputImportStatus }),
+		z.looseObject({ data: outputImportStatus }),
 		'returns import status.',
 		'read',
 	),
@@ -807,7 +743,7 @@ const operations = {
 		'DELETE',
 		'/api/import/subscribers',
 		z.strictObject({}),
-		z.object({ data: outputImportStatus }),
+		z.looseObject({ data: outputImportStatus }),
 		'sends a stop signal to the importer.',
 		'destructive',
 	),
@@ -816,7 +752,7 @@ const operations = {
 		'POST',
 		'/api/lists',
 		z.strictObject({ body: inputNewList }),
-		z.object({ data: outputList }),
+		z.looseObject({ data: outputList }),
 		'handles list creation',
 		'write',
 	),
@@ -834,7 +770,7 @@ const operations = {
 					'Use a resource ID',
 				),
 		}),
-		z.object({ data: z.boolean() }),
+		z.looseObject({ data: z.boolean() }),
 		'handles list deletion, either a single one (ID in the URI), or a list.',
 		'destructive',
 	),
@@ -852,7 +788,7 @@ const operations = {
 					'Use a resource ID',
 				),
 		}),
-		z.object({ data: outputList }),
+		z.looseObject({ data: outputList }),
 		'retrieves lists with additional metadata like subscriber counts. This may be slow.',
 		'read',
 	),
@@ -873,20 +809,15 @@ const operations = {
 			minimal: z.boolean().optional(),
 			tag: z.array(z.string()).optional(),
 		}),
-		z.object({
+		z.looseObject({
 			data: z.union([
 				z.tuple([]),
-				z
-					.object({
-						results: z.array(outputList).optional(),
-						total: z.number().refine(Number.isInteger).optional(),
-						per_page: z.number().refine(Number.isInteger).optional(),
-						page: z.number().refine(Number.isInteger).optional(),
-					})
-					.refine(
-						(value) => Object.keys(value).length > 0,
-						'Missing result fields',
-					),
+				z.looseObject({
+					results: z.array(outputList).optional(),
+					total: z.number().refine(Number.isInteger).optional(),
+					per_page: z.number().refine(Number.isInteger).optional(),
+					page: z.number().refine(Number.isInteger).optional(),
+				}),
 			]),
 		}),
 		'retrieves lists with additional metadata like subscriber counts. This may be slow.',
@@ -907,7 +838,7 @@ const operations = {
 				),
 			body: inputList,
 		}),
-		z.object({ data: outputList }),
+		z.looseObject({ data: outputList }),
 		'handles list modification',
 		'write',
 	),
@@ -925,7 +856,7 @@ const operations = {
 					'Use a resource ID',
 				),
 		}),
-		z.object({ data: z.boolean() }),
+		z.looseObject({ data: z.boolean() }),
 		'handles deletion of uploaded media.',
 		'destructive',
 	),
@@ -943,7 +874,7 @@ const operations = {
 					'Use a resource ID',
 				),
 		}),
-		z.object({ data: outputMediaFileObject }),
+		z.looseObject({ data: outputMediaFileObject }),
 		'handles retrieval of uploaded media.',
 		'read',
 	),
@@ -952,7 +883,7 @@ const operations = {
 		'GET',
 		'/api/media',
 		z.strictObject({}),
-		z.object({ data: z.array(outputMediaFileObject) }),
+		z.looseObject({ data: z.array(outputMediaFileObject) }),
 		'handles retrieval of uploaded media.',
 		'read',
 	),
@@ -962,12 +893,10 @@ const operations = {
 		'/api/public/lists',
 		z.strictObject({}),
 		z.array(
-			z
-				.object({ uuid: z.string().optional(), name: z.string().optional() })
-				.refine(
-					(value) => Object.keys(value).length > 0,
-					'Missing result fields',
-				),
+			z.looseObject({
+				uuid: z.string().optional(),
+				name: z.string().optional(),
+			}),
 		),
 		'returns the list of public lists with minimal fields',
 		'read',
@@ -983,12 +912,10 @@ const operations = {
 				list_uuids: z.array(z.string()).optional(),
 			}),
 		}),
-		z
-			.object({ has_optin: z.boolean().optional() })
-			.refine(
-				(value) => Object.keys(value).length > 0,
-				'Missing result fields',
-			),
+		z.looseObject({
+			data: z.boolean().optional(),
+			has_optin: z.boolean().optional(),
+		}),
 		'Requires app.enable_public_subscription_api (disabled by default). Independent of the public subscription page and does not enforce CAPTCHA. Configure rate limits or access restrictions at your reverse proxy as needed.',
 		'destructive',
 	),
@@ -997,7 +924,7 @@ const operations = {
 		'PUT',
 		'/api/subscribers/query/blocklist',
 		z.strictObject({ body: queryBody }),
-		z.object({ data: z.boolean() }),
+		z.looseObject({ data: z.boolean() }),
 		'bulk blocklists subscribers based on an arbitrary SQL expression.',
 		'destructive',
 	),
@@ -1006,7 +933,7 @@ const operations = {
 		'POST',
 		'/api/subscribers',
 		z.strictObject({ body: inputNewSubscriber }),
-		z.object({ data: outputSubscriber }),
+		z.looseObject({ data: outputSubscriber }),
 		'handles creation of new subscriber',
 		'destructive',
 	),
@@ -1024,7 +951,7 @@ const operations = {
 					'Use a resource ID',
 				),
 		}),
-		z.object({ data: z.boolean() }),
+		z.looseObject({ data: z.boolean() }),
 		'handles subscriber deletion based on id',
 		'destructive',
 	),
@@ -1033,7 +960,7 @@ const operations = {
 		'DELETE',
 		'/api/subscribers',
 		z.strictObject({ id: queryIds }),
-		z.object({ data: z.boolean() }),
+		z.looseObject({ data: z.boolean() }),
 		'handles subscribers deletion',
 		'destructive',
 	),
@@ -1051,7 +978,7 @@ const operations = {
 					'Use a resource ID',
 				),
 		}),
-		z.object({ data: z.boolean() }),
+		z.looseObject({ data: z.boolean() }),
 		"deletes a subscriber's bounce records",
 		'destructive',
 	),
@@ -1060,7 +987,7 @@ const operations = {
 		'POST',
 		'/api/subscribers/query/delete',
 		z.strictObject({ body: queryBody }),
-		z.object({ data: z.boolean() }),
+		z.looseObject({ data: z.boolean() }),
 		'bulk deletes based on an arbitrary SQL expression.',
 		'destructive',
 	),
@@ -1096,7 +1023,7 @@ const operations = {
 					'Use a resource ID',
 				),
 		}),
-		z.object({ data: outputSubscriber }),
+		z.looseObject({ data: outputSubscriber }),
 		'handles the retrieval of a single subscriber by ID.',
 		'read',
 	),
@@ -1114,7 +1041,7 @@ const operations = {
 					'Use a resource ID',
 				),
 		}),
-		z.object({ data: z.array(outputBounce) }),
+		z.looseObject({ data: z.array(outputBounce) }),
 		"retrieves a subscriber's bounce records",
 		'read',
 	),
@@ -1133,19 +1060,14 @@ const operations = {
 			subscription_status: z.string().optional(),
 			list_id: z.array(z.int()).optional(),
 		}),
-		z.object({
-			data: z
-				.object({
-					results: z.array(outputSubscriber).optional(),
-					query: z.string().optional(),
-					total: z.number().refine(Number.isInteger).optional(),
-					per_page: z.number().refine(Number.isInteger).optional(),
-					page: z.number().refine(Number.isInteger).optional(),
-				})
-				.refine(
-					(value) => Object.keys(value).length > 0,
-					'Missing result fields',
-				),
+		z.looseObject({
+			data: z.looseObject({
+				results: z.array(outputSubscriber).optional(),
+				query: z.string().optional(),
+				total: z.number().refine(Number.isInteger).optional(),
+				per_page: z.number().refine(Number.isInteger).optional(),
+				page: z.number().refine(Number.isInteger).optional(),
+			}),
 		}),
 		'returns all subscribers.',
 		'read',
@@ -1155,7 +1077,7 @@ const operations = {
 		'PUT',
 		'/api/subscribers/blocklist',
 		z.strictObject({ body: inputSubscriberQueryRequest }),
-		z.object({ data: z.boolean() }),
+		z.looseObject({ data: z.boolean() }),
 		'handles blocklisting of subscriber list',
 		'destructive',
 	),
@@ -1174,7 +1096,7 @@ const operations = {
 				),
 			body: inputSubscriberQueryRequest,
 		}),
-		z.object({ data: z.boolean() }),
+		z.looseObject({ data: z.boolean() }),
 		'handles the blocklisting of one or more subscribers.',
 		'destructive',
 	),
@@ -1193,7 +1115,7 @@ const operations = {
 				),
 			body: listChange,
 		}),
-		z.object({ data: z.boolean() }),
+		z.looseObject({ data: z.boolean() }),
 		'handles bulk addition or removal of subscribers for a specified list id',
 		'destructive',
 	),
@@ -1202,7 +1124,7 @@ const operations = {
 		'PUT',
 		'/api/subscribers/lists',
 		z.strictObject({ body: listChange.required({ ids: true }) }),
-		z.object({ data: z.boolean() }),
+		z.looseObject({ data: z.boolean() }),
 		'handles bulk addition or removal of subscribers',
 		'destructive',
 	),
@@ -1211,7 +1133,7 @@ const operations = {
 		'PUT',
 		'/api/subscribers/query/lists',
 		z.strictObject({ body: listChange.extend(queryBody.shape) }),
-		z.object({ data: z.boolean() }),
+		z.looseObject({ data: z.boolean() }),
 		'bulk adds/removes/unsubscribes subscribers from one or more lists based on an arbitrary SQL expression.',
 		'destructive',
 	),
@@ -1229,7 +1151,7 @@ const operations = {
 					'Use a resource ID',
 				),
 		}),
-		z.object({ data: z.boolean() }),
+		z.looseObject({ data: z.boolean() }),
 		'sends an optin confirmation e-mail to a subscriber.',
 		'destructive',
 	),
@@ -1248,7 +1170,7 @@ const operations = {
 				),
 			body: inputUpdateSubscriber,
 		}),
-		z.object({ data: outputSubscriber }),
+		z.looseObject({ data: outputSubscriber }),
 		'modify subscriber data',
 		'destructive',
 	),
@@ -1257,7 +1179,7 @@ const operations = {
 		'POST',
 		'/api/templates',
 		z.strictObject({ body: inputNewTemplate }),
-		z.object({ data: outputTemplate }),
+		z.looseObject({ data: z.union([outputTemplate, z.array(outputTemplate)]) }),
 		'handles template creation',
 		'write',
 	),
@@ -1275,7 +1197,7 @@ const operations = {
 					'Use a resource ID',
 				),
 		}),
-		z.object({ data: z.boolean() }),
+		z.looseObject({ data: z.boolean() }),
 		'handles deletion of templates',
 		'destructive',
 	),
@@ -1294,7 +1216,7 @@ const operations = {
 				),
 			no_body: z.boolean().optional(),
 		}),
-		z.object({ data: outputTemplate }),
+		z.looseObject({ data: outputTemplate }),
 		'handles retrieval of templates',
 		'read',
 	),
@@ -1303,7 +1225,7 @@ const operations = {
 		'GET',
 		'/api/templates',
 		z.strictObject({ no_body: z.boolean() }),
-		z.object({ data: z.array(outputTemplate) }),
+		z.looseObject({ data: z.array(outputTemplate) }),
 		'handles retrieval of templates',
 		'read',
 	),
@@ -1321,7 +1243,7 @@ const operations = {
 					'Use a resource ID',
 				),
 		}),
-		z.object({ data: z.array(outputTemplate) }),
+		z.looseObject({ data: z.union([outputTemplate, z.array(outputTemplate)]) }),
 		'handles template modification.',
 		'write',
 	),
@@ -1340,7 +1262,7 @@ const operations = {
 				),
 			body: inputUpdateTemplate,
 		}),
-		z.object({ data: outputTemplate }),
+		z.looseObject({ data: outputTemplate }),
 		'handles template modification',
 		'write',
 	),
@@ -1354,7 +1276,7 @@ const operations = {
 				(v) => v.body.subscriber_id || v.body.subscriber_email,
 				'Choose a subscriber',
 			),
-		z.object({ data: z.boolean() }),
+		z.looseObject({ data: z.boolean() }),
 		'send message to a subscriber',
 		'destructive',
 	),
