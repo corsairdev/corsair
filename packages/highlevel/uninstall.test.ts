@@ -77,7 +77,10 @@ describe('uninstallHighLevelApp', () => {
 					version: 'v3',
 					'content-type': 'application/json',
 				}),
-				body: JSON.stringify({ locationId: 'Loc4t10n1' }),
+				body: JSON.stringify({
+					locationId: 'Loc4t10n1',
+					reason: 'Disconnected in Corsair by the user',
+				}),
 			},
 		]);
 	});
@@ -86,7 +89,14 @@ describe('uninstallHighLevelApp', () => {
 		answer(() => json(200, { success: true }));
 		await expect(uninstallHighLevelApp(AGENCY)).resolves.toBe('revoked');
 		expect(calls.map((c) => [c.url, c.method, c.body])).toEqual([
-			[UNINSTALL, 'DELETE', JSON.stringify({ companyId: 'Comp4ny1d' })],
+			[
+				UNINSTALL,
+				'DELETE',
+				JSON.stringify({
+					companyId: 'Comp4ny1d',
+					reason: 'Disconnected in Corsair by the user',
+				}),
+			],
 		]);
 	});
 
@@ -183,7 +193,14 @@ describe('manage.disconnect with revoke on HighLevel', () => {
 			revoke: { revoked: 1, shared: 0, failed: 0, noToken: 0 },
 		});
 		expect(calls.map((c) => [c.method, c.url, c.body])).toEqual([
-			['DELETE', UNINSTALL, JSON.stringify({ locationId: 'Loc4t10n1' })],
+			[
+				'DELETE',
+				UNINSTALL,
+				JSON.stringify({
+					locationId: 'Loc4t10n1',
+					reason: 'Disconnected in Corsair by the user',
+				}),
+			],
 		]);
 		expect(await accounts()).toEqual([]);
 		testDb.cleanup();
