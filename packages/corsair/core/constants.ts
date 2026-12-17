@@ -602,6 +602,7 @@ export const BaseProviders = [
 	'globalping',
 	'gmail',
 	'gmicloud',
+	'gocardless',
 	'godial',
 	'gong',
 	'goodbits',
@@ -2157,6 +2158,7 @@ export const ProviderDisplayNames = {
 	globalping: 'Globalping',
 	gmail: 'Gmail',
 	gmicloud: 'GMI Cloud',
+	gocardless: 'GoCardless',
 	godial: 'GoDial',
 	gong: 'Gong',
 	goodbits: 'Goodbits',
@@ -3719,6 +3721,7 @@ export type AllProviders =
 	| 'globalping'
 	| 'gmail'
 	| 'gmicloud'
+	| 'gocardless'
 	| 'godial'
 	| 'gong'
 	| 'goodbits'

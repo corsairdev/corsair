@@ -1,0 +1,2812 @@
+---
+title: "GoCardless API: Billing Request"
+sidebarTitle: "Billing Request"
+description: "GoCardless API reference for Billing Request: 12 `gocardless.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [GoCardless API reference](/plugins/gocardless/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## cancel
+
+`billingRequest.cancel`
+
+Cancel billing request
+
+**Risk:** `destructive`
+
+```ts
+await corsair.gocardless.api.billingRequest.cancel({
+	identity: 'sample',
+	'Idempotency-Key': 'sample',
+	body: {
+		data: {},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `identity` | `string` | Yes | — |
+| `Idempotency-Key` | `string` | Yes | — |
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  data: {
+    metadata?: Record<string, string>
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `billing_requests` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="billing_requests full type">
+
+```text
+{
+  account_information_request?: {
+    country_code: string,
+    scopes: account_verification[]
+  } | null | null,
+  actions?: {
+    available_country_codes?: string[] | null,
+    available_currencies?: string[] | null,
+    bank_authorisation?: {
+      adapter?: open_banking_gateway_pis | open_banking_gateway_ais | bankid_ais | bank_pay_recurring | ais | null,
+      authorisation_type?: payment | mandate | ais | null
+    } | null,
+    collect_customer_details?: {
+      default_country_code?: string | null | null,
+      incomplete_fields?: {
+        customer?: string[] | null,
+        customer_billing_detail?: string[] | null
+      } | null
+    } | null,
+    completes_actions?: string[] | null,
+    institution_guess_status?: not_needed | pending | failed | success | null,
+    required?: boolean | null,
+    requires_actions?: string[] | null,
+    status?: pending | completed | null,
+    type?: choose_currency | collect_amount | collect_customer_details | collect_bank_account | bank_authorisation | confirm_payer_details | select_institution | null
+  }[] | null,
+  created_at?: string | null,
+  fallback_enabled?: boolean | null,
+  fallback_occurred?: boolean | null,
+  id: string,
+  instalment_schedule_request?: {
+    app_fee?: number | null | null,
+    currency?: string | null,
+    instalments_with_dates?: {
+      amount: number,
+      charge_date: string | null,
+      description?: string | null | null
+    }[] | null | null,
+    instalments_with_schedule?: {
+      amounts: number[],
+      interval: number,
+      interval_unit: weekly | monthly | yearly,
+      start_date?: string | null | null
+    } | null | null,
+    links?: {
+      instalment_schedule?: string | null
+    } | null,
+    name?: string | null,
+    payment_reference?: string | null | null,
+    retry_if_possible?: boolean | null,
+    total_amount?: number | null
+  } | null | null,
+  links?: {
+    account_information_request?: string | null,
+    bank_authorisation?: string | null,
+    creditor?: string | null,
+    customer?: string | null,
+    customer_bank_account?: string | null,
+    customer_billing_detail?: string | null,
+    instalment_schedule_request?: string | null,
+    instalment_schedule_request_instalment_schedule?: string | null,
+    mandate_request?: string | null,
+    mandate_request_mandate?: string | null,
+    organisation?: string | null,
+    payment_provider?: string | null,
+    payment_request?: string | null,
+    payment_request_payment?: string | null,
+    subscription_request?: string | null,
+    subscription_request_subscription?: string | null
+  } | null,
+  mandate_request?: {
+    authorisation_source?: web | telephone | paper | null,
+    consent_type?: string | null | null,
+    constraints?: {
+      end_date?: string | null | null,
+      max_amount_per_payment?: number | null,
+      payment_method?: string | null,
+      periodic_limits?: {
+        alignment?: calendar | creation_date | null,
+        max_payments?: number | null | null,
+        max_total_amount?: number | null | null,
+        period?: day | week | month | year | flexible | null
+      }[] | null,
+      start_date?: string | null | null
+    } | null | null,
+    currency?: string | null,
+    description?: string | null | null,
+    funds_settlement?: managed | direct | null,
+    links?: {
+      mandate?: string | null
+    } | null,
+    payer_requested_dual_signature?: boolean | null,
+    scheme?: string | null | null,
+    sweeping?: boolean | null,
+    verify?: minimum | recommended | when_available | always | null
+  } | null | null,
+  payment_context_code?: billing_goods_and_services_in_advance | billing_goods_and_services_in_arrears | face_to_face_point_of_sale | ecommerce_merchant_initiated_payment | transfer_to_self | transfer_to_third_party | null,
+  payment_purpose_code?: string | null,
+  payment_request?: {
+    amount?: number | null,
+    app_fee?: number | null | null,
+    currency?: string | null,
+    description?: string | null | null,
+    funds_settlement?: managed | direct | null,
+    links?: {
+      payment?: string | null
+    } | null,
+    reference?: string | null | null,
+    retry_if_possible?: boolean | null,
+    scheme?: string | null | null
+  } | null | null,
+  purpose_code?: mortgage | utility | loan | dependant_support | gambling | retail | salary | personal | government | pension | tax | other | bonus_payment | cash_management_transfer | card_bulk_clearing | credit_card_payment | trade_settlement_payment | debit_card_payment | dividend | deliver_against_payment | epayment | fee_collection_and_interest | fee_collection | person_to_person_payment | government_payment | hedging_transaction | irrevocable_credit_card_payment | irrevocable_debit_card_payment | intra_company_payment | interest | lockbox_transactions | commercial | consumer | other_payment | pension_payment | represented | reimbursement_received_credit_transfer | receive_against_payment | salary_payment | securities | social_security_benefit | supplier_payment | tax_payment | trade | treasury_payment | value_added_tax_payment | with_holding | cash_management_sweep_account | cash_management_top_account | cash_management_zero_balance_account | crossborder_mi_payments | foreign_currency_domestic_transfer | cash_in_pre_credit | cash_out_notes_coins | carrier_guarded_wholesale_valuables | null,
+  resources?: {
+    customer?: {
+      company_name?: string | null | null,
+      created_at?: string | null,
+      id: string,
+      language?: string | null | null
+    } | null,
+    customer_bank_account?: {
+      account_type?: savings | checking | null,
+      bank_account_token?: string | null | null,
+      bank_name?: string | null | null,
+      country_code?: string | null | null,
+      created_at?: string | null,
+      currency?: string | null | null,
+      enabled?: boolean | null,
+      id: string,
+      links?: {
+        customer?: string | null
+      } | null,
+      payer_name_verification_result?: full | close | cannot_perform_verification | null
+    } | null | null,
+    customer_billing_detail?: {
+      country_code?: string | null | null,
+      created_at?: string | null,
+      danish_identity_number?: string | null | null,
+      id: string,
+      ip_address?: string | null | null,
+      region?: string | null | null,
+      schemes?: string[] | null,
+      swedish_identity_number?: string | null | null
+    } | null,
+    mandate?: {
+      id: string,
+      reference?: string | null | null
+    } | null
+  } | null,
+  status?: pending | ready_to_fulfil | fulfilling | fulfilled | cancelled | null,
+  subscription_request?: {
+    amount?: number | null,
+    app_fee?: number | null | null,
+    count?: number | null | null,
+    currency?: string | null,
+    day_of_month?: number | null | null,
+    interval?: number | null,
+    interval_unit?: weekly | monthly | yearly | null,
+    links?: {
+      subscription?: string | null
+    } | null,
+    month?: january | february | march | april | may | june | july | august | september | october | november | december | null,
+    name?: string | null | null,
+    payment_reference?: string | null | null,
+    retry_if_possible?: boolean | null,
+    start_date?: string | null | null
+  } | null | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## chooseCurrency
+
+`billingRequest.chooseCurrency`
+
+Choose currency billing request
+
+**Risk:** `destructive`
+
+```ts
+await corsair.gocardless.api.billingRequest.chooseCurrency({
+	identity: 'sample',
+	'Idempotency-Key': 'sample',
+	body: {
+		data: { currency: 'sample' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `identity` | `string` | Yes | — |
+| `Idempotency-Key` | `string` | Yes | — |
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  data: {
+    currency: string,
+    metadata?: Record<string, string>
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `billing_requests` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="billing_requests full type">
+
+```text
+{
+  account_information_request?: {
+    country_code: string,
+    scopes: account_verification[]
+  } | null | null,
+  actions?: {
+    available_country_codes?: string[] | null,
+    available_currencies?: string[] | null,
+    bank_authorisation?: {
+      adapter?: open_banking_gateway_pis | open_banking_gateway_ais | bankid_ais | bank_pay_recurring | ais | null,
+      authorisation_type?: payment | mandate | ais | null
+    } | null,
+    collect_customer_details?: {
+      default_country_code?: string | null | null,
+      incomplete_fields?: {
+        customer?: string[] | null,
+        customer_billing_detail?: string[] | null
+      } | null
+    } | null,
+    completes_actions?: string[] | null,
+    institution_guess_status?: not_needed | pending | failed | success | null,
+    required?: boolean | null,
+    requires_actions?: string[] | null,
+    status?: pending | completed | null,
+    type?: choose_currency | collect_amount | collect_customer_details | collect_bank_account | bank_authorisation | confirm_payer_details | select_institution | null
+  }[] | null,
+  created_at?: string | null,
+  fallback_enabled?: boolean | null,
+  fallback_occurred?: boolean | null,
+  id: string,
+  instalment_schedule_request?: {
+    app_fee?: number | null | null,
+    currency?: string | null,
+    instalments_with_dates?: {
+      amount: number,
+      charge_date: string | null,
+      description?: string | null | null
+    }[] | null | null,
+    instalments_with_schedule?: {
+      amounts: number[],
+      interval: number,
+      interval_unit: weekly | monthly | yearly,
+      start_date?: string | null | null
+    } | null | null,
+    links?: {
+      instalment_schedule?: string | null
+    } | null,
+    name?: string | null,
+    payment_reference?: string | null | null,
+    retry_if_possible?: boolean | null,
+    total_amount?: number | null
+  } | null | null,
+  links?: {
+    account_information_request?: string | null,
+    bank_authorisation?: string | null,
+    creditor?: string | null,
+    customer?: string | null,
+    customer_bank_account?: string | null,
+    customer_billing_detail?: string | null,
+    instalment_schedule_request?: string | null,
+    instalment_schedule_request_instalment_schedule?: string | null,
+    mandate_request?: string | null,
+    mandate_request_mandate?: string | null,
+    organisation?: string | null,
+    payment_provider?: string | null,
+    payment_request?: string | null,
+    payment_request_payment?: string | null,
+    subscription_request?: string | null,
+    subscription_request_subscription?: string | null
+  } | null,
+  mandate_request?: {
+    authorisation_source?: web | telephone | paper | null,
+    consent_type?: string | null | null,
+    constraints?: {
+      end_date?: string | null | null,
+      max_amount_per_payment?: number | null,
+      payment_method?: string | null,
+      periodic_limits?: {
+        alignment?: calendar | creation_date | null,
+        max_payments?: number | null | null,
+        max_total_amount?: number | null | null,
+        period?: day | week | month | year | flexible | null
+      }[] | null,
+      start_date?: string | null | null
+    } | null | null,
+    currency?: string | null,
+    description?: string | null | null,
+    funds_settlement?: managed | direct | null,
+    links?: {
+      mandate?: string | null
+    } | null,
+    payer_requested_dual_signature?: boolean | null,
+    scheme?: string | null | null,
+    sweeping?: boolean | null,
+    verify?: minimum | recommended | when_available | always | null
+  } | null | null,
+  payment_context_code?: billing_goods_and_services_in_advance | billing_goods_and_services_in_arrears | face_to_face_point_of_sale | ecommerce_merchant_initiated_payment | transfer_to_self | transfer_to_third_party | null,
+  payment_purpose_code?: string | null,
+  payment_request?: {
+    amount?: number | null,
+    app_fee?: number | null | null,
+    currency?: string | null,
+    description?: string | null | null,
+    funds_settlement?: managed | direct | null,
+    links?: {
+      payment?: string | null
+    } | null,
+    reference?: string | null | null,
+    retry_if_possible?: boolean | null,
+    scheme?: string | null | null
+  } | null | null,
+  purpose_code?: mortgage | utility | loan | dependant_support | gambling | retail | salary | personal | government | pension | tax | other | bonus_payment | cash_management_transfer | card_bulk_clearing | credit_card_payment | trade_settlement_payment | debit_card_payment | dividend | deliver_against_payment | epayment | fee_collection_and_interest | fee_collection | person_to_person_payment | government_payment | hedging_transaction | irrevocable_credit_card_payment | irrevocable_debit_card_payment | intra_company_payment | interest | lockbox_transactions | commercial | consumer | other_payment | pension_payment | represented | reimbursement_received_credit_transfer | receive_against_payment | salary_payment | securities | social_security_benefit | supplier_payment | tax_payment | trade | treasury_payment | value_added_tax_payment | with_holding | cash_management_sweep_account | cash_management_top_account | cash_management_zero_balance_account | crossborder_mi_payments | foreign_currency_domestic_transfer | cash_in_pre_credit | cash_out_notes_coins | carrier_guarded_wholesale_valuables | null,
+  resources?: {
+    customer?: {
+      company_name?: string | null | null,
+      created_at?: string | null,
+      id: string,
+      language?: string | null | null
+    } | null,
+    customer_bank_account?: {
+      account_type?: savings | checking | null,
+      bank_account_token?: string | null | null,
+      bank_name?: string | null | null,
+      country_code?: string | null | null,
+      created_at?: string | null,
+      currency?: string | null | null,
+      enabled?: boolean | null,
+      id: string,
+      links?: {
+        customer?: string | null
+      } | null,
+      payer_name_verification_result?: full | close | cannot_perform_verification | null
+    } | null | null,
+    customer_billing_detail?: {
+      country_code?: string | null | null,
+      created_at?: string | null,
+      danish_identity_number?: string | null | null,
+      id: string,
+      ip_address?: string | null | null,
+      region?: string | null | null,
+      schemes?: string[] | null,
+      swedish_identity_number?: string | null | null
+    } | null,
+    mandate?: {
+      id: string,
+      reference?: string | null | null
+    } | null
+  } | null,
+  status?: pending | ready_to_fulfil | fulfilling | fulfilled | cancelled | null,
+  subscription_request?: {
+    amount?: number | null,
+    app_fee?: number | null | null,
+    count?: number | null | null,
+    currency?: string | null,
+    day_of_month?: number | null | null,
+    interval?: number | null,
+    interval_unit?: weekly | monthly | yearly | null,
+    links?: {
+      subscription?: string | null
+    } | null,
+    month?: january | february | march | april | may | june | july | august | september | october | november | december | null,
+    name?: string | null | null,
+    payment_reference?: string | null | null,
+    retry_if_possible?: boolean | null,
+    start_date?: string | null | null
+  } | null | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## collectBankAccount
+
+`billingRequest.collectBankAccount`
+
+Collect bank account billing request
+
+**Risk:** `destructive`
+
+```ts
+await corsair.gocardless.api.billingRequest.collectBankAccount({
+	identity: 'sample',
+	'Idempotency-Key': 'sample',
+	body: {
+		data: { account_holder_name: 'sample' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `identity` | `string` | Yes | — |
+| `Idempotency-Key` | `string` | Yes | — |
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  data: {
+    account_holder_name?: string,
+    account_number?: string,
+    account_number_suffix?: string,
+    account_type?: savings | checking,
+    bank_code?: string,
+    branch_code?: string,
+    country_code?: string,
+    currency?: string,
+    iban?: string,
+    metadata?: Record<string, string>,
+    pay_id?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `billing_requests` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="billing_requests full type">
+
+```text
+{
+  account_information_request?: {
+    country_code: string,
+    scopes: account_verification[]
+  } | null | null,
+  actions?: {
+    available_country_codes?: string[] | null,
+    available_currencies?: string[] | null,
+    bank_authorisation?: {
+      adapter?: open_banking_gateway_pis | open_banking_gateway_ais | bankid_ais | bank_pay_recurring | ais | null,
+      authorisation_type?: payment | mandate | ais | null
+    } | null,
+    collect_customer_details?: {
+      default_country_code?: string | null | null,
+      incomplete_fields?: {
+        customer?: string[] | null,
+        customer_billing_detail?: string[] | null
+      } | null
+    } | null,
+    completes_actions?: string[] | null,
+    institution_guess_status?: not_needed | pending | failed | success | null,
+    required?: boolean | null,
+    requires_actions?: string[] | null,
+    status?: pending | completed | null,
+    type?: choose_currency | collect_amount | collect_customer_details | collect_bank_account | bank_authorisation | confirm_payer_details | select_institution | null
+  }[] | null,
+  created_at?: string | null,
+  fallback_enabled?: boolean | null,
+  fallback_occurred?: boolean | null,
+  id: string,
+  instalment_schedule_request?: {
+    app_fee?: number | null | null,
+    currency?: string | null,
+    instalments_with_dates?: {
+      amount: number,
+      charge_date: string | null,
+      description?: string | null | null
+    }[] | null | null,
+    instalments_with_schedule?: {
+      amounts: number[],
+      interval: number,
+      interval_unit: weekly | monthly | yearly,
+      start_date?: string | null | null
+    } | null | null,
+    links?: {
+      instalment_schedule?: string | null
+    } | null,
+    name?: string | null,
+    payment_reference?: string | null | null,
+    retry_if_possible?: boolean | null,
+    total_amount?: number | null
+  } | null | null,
+  links?: {
+    account_information_request?: string | null,
+    bank_authorisation?: string | null,
+    creditor?: string | null,
+    customer?: string | null,
+    customer_bank_account?: string | null,
+    customer_billing_detail?: string | null,
+    instalment_schedule_request?: string | null,
+    instalment_schedule_request_instalment_schedule?: string | null,
+    mandate_request?: string | null,
+    mandate_request_mandate?: string | null,
+    organisation?: string | null,
+    payment_provider?: string | null,
+    payment_request?: string | null,
+    payment_request_payment?: string | null,
+    subscription_request?: string | null,
+    subscription_request_subscription?: string | null
+  } | null,
+  mandate_request?: {
+    authorisation_source?: web | telephone | paper | null,
+    consent_type?: string | null | null,
+    constraints?: {
+      end_date?: string | null | null,
+      max_amount_per_payment?: number | null,
+      payment_method?: string | null,
+      periodic_limits?: {
+        alignment?: calendar | creation_date | null,
+        max_payments?: number | null | null,
+        max_total_amount?: number | null | null,
+        period?: day | week | month | year | flexible | null
+      }[] | null,
+      start_date?: string | null | null
+    } | null | null,
+    currency?: string | null,
+    description?: string | null | null,
+    funds_settlement?: managed | direct | null,
+    links?: {
+      mandate?: string | null
+    } | null,
+    payer_requested_dual_signature?: boolean | null,
+    scheme?: string | null | null,
+    sweeping?: boolean | null,
+    verify?: minimum | recommended | when_available | always | null
+  } | null | null,
+  payment_context_code?: billing_goods_and_services_in_advance | billing_goods_and_services_in_arrears | face_to_face_point_of_sale | ecommerce_merchant_initiated_payment | transfer_to_self | transfer_to_third_party | null,
+  payment_purpose_code?: string | null,
+  payment_request?: {
+    amount?: number | null,
+    app_fee?: number | null | null,
+    currency?: string | null,
+    description?: string | null | null,
+    funds_settlement?: managed | direct | null,
+    links?: {
+      payment?: string | null
+    } | null,
+    reference?: string | null | null,
+    retry_if_possible?: boolean | null,
+    scheme?: string | null | null
+  } | null | null,
+  purpose_code?: mortgage | utility | loan | dependant_support | gambling | retail | salary | personal | government | pension | tax | other | bonus_payment | cash_management_transfer | card_bulk_clearing | credit_card_payment | trade_settlement_payment | debit_card_payment | dividend | deliver_against_payment | epayment | fee_collection_and_interest | fee_collection | person_to_person_payment | government_payment | hedging_transaction | irrevocable_credit_card_payment | irrevocable_debit_card_payment | intra_company_payment | interest | lockbox_transactions | commercial | consumer | other_payment | pension_payment | represented | reimbursement_received_credit_transfer | receive_against_payment | salary_payment | securities | social_security_benefit | supplier_payment | tax_payment | trade | treasury_payment | value_added_tax_payment | with_holding | cash_management_sweep_account | cash_management_top_account | cash_management_zero_balance_account | crossborder_mi_payments | foreign_currency_domestic_transfer | cash_in_pre_credit | cash_out_notes_coins | carrier_guarded_wholesale_valuables | null,
+  resources?: {
+    customer?: {
+      company_name?: string | null | null,
+      created_at?: string | null,
+      id: string,
+      language?: string | null | null
+    } | null,
+    customer_bank_account?: {
+      account_type?: savings | checking | null,
+      bank_account_token?: string | null | null,
+      bank_name?: string | null | null,
+      country_code?: string | null | null,
+      created_at?: string | null,
+      currency?: string | null | null,
+      enabled?: boolean | null,
+      id: string,
+      links?: {
+        customer?: string | null
+      } | null,
+      payer_name_verification_result?: full | close | cannot_perform_verification | null
+    } | null | null,
+    customer_billing_detail?: {
+      country_code?: string | null | null,
+      created_at?: string | null,
+      danish_identity_number?: string | null | null,
+      id: string,
+      ip_address?: string | null | null,
+      region?: string | null | null,
+      schemes?: string[] | null,
+      swedish_identity_number?: string | null | null
+    } | null,
+    mandate?: {
+      id: string,
+      reference?: string | null | null
+    } | null
+  } | null,
+  status?: pending | ready_to_fulfil | fulfilling | fulfilled | cancelled | null,
+  subscription_request?: {
+    amount?: number | null,
+    app_fee?: number | null | null,
+    count?: number | null | null,
+    currency?: string | null,
+    day_of_month?: number | null | null,
+    interval?: number | null,
+    interval_unit?: weekly | monthly | yearly | null,
+    links?: {
+      subscription?: string | null
+    } | null,
+    month?: january | february | march | april | may | june | july | august | september | october | november | december | null,
+    name?: string | null | null,
+    payment_reference?: string | null | null,
+    retry_if_possible?: boolean | null,
+    start_date?: string | null | null
+  } | null | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## collectCustomerDetails
+
+`billingRequest.collectCustomerDetails`
+
+Collect customer details billing request
+
+**Risk:** `write`
+
+```ts
+await corsair.gocardless.api.billingRequest.collectCustomerDetails({
+	identity: 'sample',
+	'Idempotency-Key': 'sample',
+	body: {
+		data: {
+			customer: { company_name: 'sample' },
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `identity` | `string` | Yes | — |
+| `Idempotency-Key` | `string` | Yes | — |
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  data: {
+    customer?: {
+      company_name?: string | null,
+      email?: string | null,
+      family_name?: string | null,
+      given_name?: string | null,
+      language?: string | null,
+      metadata?: Record<string, string>,
+      phone_number?: string | null
+    },
+    customer_billing_detail?: {
+      address_line1?: string | null,
+      address_line2?: string | null,
+      address_line3?: string | null,
+      city?: string | null,
+      country_code?: string | null,
+      danish_identity_number?: string | null,
+      ip_address?: string | null,
+      postal_code?: string | null,
+      region?: string | null,
+      swedish_identity_number?: string | null
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `billing_requests` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="billing_requests full type">
+
+```text
+{
+  account_information_request?: {
+    country_code: string,
+    scopes: account_verification[]
+  } | null | null,
+  actions?: {
+    available_country_codes?: string[] | null,
+    available_currencies?: string[] | null,
+    bank_authorisation?: {
+      adapter?: open_banking_gateway_pis | open_banking_gateway_ais | bankid_ais | bank_pay_recurring | ais | null,
+      authorisation_type?: payment | mandate | ais | null
+    } | null,
+    collect_customer_details?: {
+      default_country_code?: string | null | null,
+      incomplete_fields?: {
+        customer?: string[] | null,
+        customer_billing_detail?: string[] | null
+      } | null
+    } | null,
+    completes_actions?: string[] | null,
+    institution_guess_status?: not_needed | pending | failed | success | null,
+    required?: boolean | null,
+    requires_actions?: string[] | null,
+    status?: pending | completed | null,
+    type?: choose_currency | collect_amount | collect_customer_details | collect_bank_account | bank_authorisation | confirm_payer_details | select_institution | null
+  }[] | null,
+  created_at?: string | null,
+  fallback_enabled?: boolean | null,
+  fallback_occurred?: boolean | null,
+  id: string,
+  instalment_schedule_request?: {
+    app_fee?: number | null | null,
+    currency?: string | null,
+    instalments_with_dates?: {
+      amount: number,
+      charge_date: string | null,
+      description?: string | null | null
+    }[] | null | null,
+    instalments_with_schedule?: {
+      amounts: number[],
+      interval: number,
+      interval_unit: weekly | monthly | yearly,
+      start_date?: string | null | null
+    } | null | null,
+    links?: {
+      instalment_schedule?: string | null
+    } | null,
+    name?: string | null,
+    payment_reference?: string | null | null,
+    retry_if_possible?: boolean | null,
+    total_amount?: number | null
+  } | null | null,
+  links?: {
+    account_information_request?: string | null,
+    bank_authorisation?: string | null,
+    creditor?: string | null,
+    customer?: string | null,
+    customer_bank_account?: string | null,
+    customer_billing_detail?: string | null,
+    instalment_schedule_request?: string | null,
+    instalment_schedule_request_instalment_schedule?: string | null,
+    mandate_request?: string | null,
+    mandate_request_mandate?: string | null,
+    organisation?: string | null,
+    payment_provider?: string | null,
+    payment_request?: string | null,
+    payment_request_payment?: string | null,
+    subscription_request?: string | null,
+    subscription_request_subscription?: string | null
+  } | null,
+  mandate_request?: {
+    authorisation_source?: web | telephone | paper | null,
+    consent_type?: string | null | null,
+    constraints?: {
+      end_date?: string | null | null,
+      max_amount_per_payment?: number | null,
+      payment_method?: string | null,
+      periodic_limits?: {
+        alignment?: calendar | creation_date | null,
+        max_payments?: number | null | null,
+        max_total_amount?: number | null | null,
+        period?: day | week | month | year | flexible | null
+      }[] | null,
+      start_date?: string | null | null
+    } | null | null,
+    currency?: string | null,
+    description?: string | null | null,
+    funds_settlement?: managed | direct | null,
+    links?: {
+      mandate?: string | null
+    } | null,
+    payer_requested_dual_signature?: boolean | null,
+    scheme?: string | null | null,
+    sweeping?: boolean | null,
+    verify?: minimum | recommended | when_available | always | null
+  } | null | null,
+  payment_context_code?: billing_goods_and_services_in_advance | billing_goods_and_services_in_arrears | face_to_face_point_of_sale | ecommerce_merchant_initiated_payment | transfer_to_self | transfer_to_third_party | null,
+  payment_purpose_code?: string | null,
+  payment_request?: {
+    amount?: number | null,
+    app_fee?: number | null | null,
+    currency?: string | null,
+    description?: string | null | null,
+    funds_settlement?: managed | direct | null,
+    links?: {
+      payment?: string | null
+    } | null,
+    reference?: string | null | null,
+    retry_if_possible?: boolean | null,
+    scheme?: string | null | null
+  } | null | null,
+  purpose_code?: mortgage | utility | loan | dependant_support | gambling | retail | salary | personal | government | pension | tax | other | bonus_payment | cash_management_transfer | card_bulk_clearing | credit_card_payment | trade_settlement_payment | debit_card_payment | dividend | deliver_against_payment | epayment | fee_collection_and_interest | fee_collection | person_to_person_payment | government_payment | hedging_transaction | irrevocable_credit_card_payment | irrevocable_debit_card_payment | intra_company_payment | interest | lockbox_transactions | commercial | consumer | other_payment | pension_payment | represented | reimbursement_received_credit_transfer | receive_against_payment | salary_payment | securities | social_security_benefit | supplier_payment | tax_payment | trade | treasury_payment | value_added_tax_payment | with_holding | cash_management_sweep_account | cash_management_top_account | cash_management_zero_balance_account | crossborder_mi_payments | foreign_currency_domestic_transfer | cash_in_pre_credit | cash_out_notes_coins | carrier_guarded_wholesale_valuables | null,
+  resources?: {
+    customer?: {
+      company_name?: string | null | null,
+      created_at?: string | null,
+      id: string,
+      language?: string | null | null
+    } | null,
+    customer_bank_account?: {
+      account_type?: savings | checking | null,
+      bank_account_token?: string | null | null,
+      bank_name?: string | null | null,
+      country_code?: string | null | null,
+      created_at?: string | null,
+      currency?: string | null | null,
+      enabled?: boolean | null,
+      id: string,
+      links?: {
+        customer?: string | null
+      } | null,
+      payer_name_verification_result?: full | close | cannot_perform_verification | null
+    } | null | null,
+    customer_billing_detail?: {
+      country_code?: string | null | null,
+      created_at?: string | null,
+      danish_identity_number?: string | null | null,
+      id: string,
+      ip_address?: string | null | null,
+      region?: string | null | null,
+      schemes?: string[] | null,
+      swedish_identity_number?: string | null | null
+    } | null,
+    mandate?: {
+      id: string,
+      reference?: string | null | null
+    } | null
+  } | null,
+  status?: pending | ready_to_fulfil | fulfilling | fulfilled | cancelled | null,
+  subscription_request?: {
+    amount?: number | null,
+    app_fee?: number | null | null,
+    count?: number | null | null,
+    currency?: string | null,
+    day_of_month?: number | null | null,
+    interval?: number | null,
+    interval_unit?: weekly | monthly | yearly | null,
+    links?: {
+      subscription?: string | null
+    } | null,
+    month?: january | february | march | april | may | june | july | august | september | october | november | december | null,
+    name?: string | null | null,
+    payment_reference?: string | null | null,
+    retry_if_possible?: boolean | null,
+    start_date?: string | null | null
+  } | null | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## confirmPayerDetails
+
+`billingRequest.confirmPayerDetails`
+
+Confirm payer details billing request
+
+**Risk:** `destructive`
+
+```ts
+await corsair.gocardless.api.billingRequest.confirmPayerDetails({
+	identity: 'sample',
+	'Idempotency-Key': 'sample',
+	body: {
+		data: { payer_requested_dual_signature: true },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `identity` | `string` | Yes | — |
+| `Idempotency-Key` | `string` | Yes | — |
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  data: {
+    metadata?: Record<string, string>,
+    payer_requested_dual_signature?: boolean
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `billing_requests` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="billing_requests full type">
+
+```text
+{
+  account_information_request?: {
+    country_code: string,
+    scopes: account_verification[]
+  } | null | null,
+  actions?: {
+    available_country_codes?: string[] | null,
+    available_currencies?: string[] | null,
+    bank_authorisation?: {
+      adapter?: open_banking_gateway_pis | open_banking_gateway_ais | bankid_ais | bank_pay_recurring | ais | null,
+      authorisation_type?: payment | mandate | ais | null
+    } | null,
+    collect_customer_details?: {
+      default_country_code?: string | null | null,
+      incomplete_fields?: {
+        customer?: string[] | null,
+        customer_billing_detail?: string[] | null
+      } | null
+    } | null,
+    completes_actions?: string[] | null,
+    institution_guess_status?: not_needed | pending | failed | success | null,
+    required?: boolean | null,
+    requires_actions?: string[] | null,
+    status?: pending | completed | null,
+    type?: choose_currency | collect_amount | collect_customer_details | collect_bank_account | bank_authorisation | confirm_payer_details | select_institution | null
+  }[] | null,
+  created_at?: string | null,
+  fallback_enabled?: boolean | null,
+  fallback_occurred?: boolean | null,
+  id: string,
+  instalment_schedule_request?: {
+    app_fee?: number | null | null,
+    currency?: string | null,
+    instalments_with_dates?: {
+      amount: number,
+      charge_date: string | null,
+      description?: string | null | null
+    }[] | null | null,
+    instalments_with_schedule?: {
+      amounts: number[],
+      interval: number,
+      interval_unit: weekly | monthly | yearly,
+      start_date?: string | null | null
+    } | null | null,
+    links?: {
+      instalment_schedule?: string | null
+    } | null,
+    name?: string | null,
+    payment_reference?: string | null | null,
+    retry_if_possible?: boolean | null,
+    total_amount?: number | null
+  } | null | null,
+  links?: {
+    account_information_request?: string | null,
+    bank_authorisation?: string | null,
+    creditor?: string | null,
+    customer?: string | null,
+    customer_bank_account?: string | null,
+    customer_billing_detail?: string | null,
+    instalment_schedule_request?: string | null,
+    instalment_schedule_request_instalment_schedule?: string | null,
+    mandate_request?: string | null,
+    mandate_request_mandate?: string | null,
+    organisation?: string | null,
+    payment_provider?: string | null,
+    payment_request?: string | null,
+    payment_request_payment?: string | null,
+    subscription_request?: string | null,
+    subscription_request_subscription?: string | null
+  } | null,
+  mandate_request?: {
+    authorisation_source?: web | telephone | paper | null,
+    consent_type?: string | null | null,
+    constraints?: {
+      end_date?: string | null | null,
+      max_amount_per_payment?: number | null,
+      payment_method?: string | null,
+      periodic_limits?: {
+        alignment?: calendar | creation_date | null,
+        max_payments?: number | null | null,
+        max_total_amount?: number | null | null,
+        period?: day | week | month | year | flexible | null
+      }[] | null,
+      start_date?: string | null | null
+    } | null | null,
+    currency?: string | null,
+    description?: string | null | null,
+    funds_settlement?: managed | direct | null,
+    links?: {
+      mandate?: string | null
+    } | null,
+    payer_requested_dual_signature?: boolean | null,
+    scheme?: string | null | null,
+    sweeping?: boolean | null,
+    verify?: minimum | recommended | when_available | always | null
+  } | null | null,
+  payment_context_code?: billing_goods_and_services_in_advance | billing_goods_and_services_in_arrears | face_to_face_point_of_sale | ecommerce_merchant_initiated_payment | transfer_to_self | transfer_to_third_party | null,
+  payment_purpose_code?: string | null,
+  payment_request?: {
+    amount?: number | null,
+    app_fee?: number | null | null,
+    currency?: string | null,
+    description?: string | null | null,
+    funds_settlement?: managed | direct | null,
+    links?: {
+      payment?: string | null
+    } | null,
+    reference?: string | null | null,
+    retry_if_possible?: boolean | null,
+    scheme?: string | null | null
+  } | null | null,
+  purpose_code?: mortgage | utility | loan | dependant_support | gambling | retail | salary | personal | government | pension | tax | other | bonus_payment | cash_management_transfer | card_bulk_clearing | credit_card_payment | trade_settlement_payment | debit_card_payment | dividend | deliver_against_payment | epayment | fee_collection_and_interest | fee_collection | person_to_person_payment | government_payment | hedging_transaction | irrevocable_credit_card_payment | irrevocable_debit_card_payment | intra_company_payment | interest | lockbox_transactions | commercial | consumer | other_payment | pension_payment | represented | reimbursement_received_credit_transfer | receive_against_payment | salary_payment | securities | social_security_benefit | supplier_payment | tax_payment | trade | treasury_payment | value_added_tax_payment | with_holding | cash_management_sweep_account | cash_management_top_account | cash_management_zero_balance_account | crossborder_mi_payments | foreign_currency_domestic_transfer | cash_in_pre_credit | cash_out_notes_coins | carrier_guarded_wholesale_valuables | null,
+  resources?: {
+    customer?: {
+      company_name?: string | null | null,
+      created_at?: string | null,
+      id: string,
+      language?: string | null | null
+    } | null,
+    customer_bank_account?: {
+      account_type?: savings | checking | null,
+      bank_account_token?: string | null | null,
+      bank_name?: string | null | null,
+      country_code?: string | null | null,
+      created_at?: string | null,
+      currency?: string | null | null,
+      enabled?: boolean | null,
+      id: string,
+      links?: {
+        customer?: string | null
+      } | null,
+      payer_name_verification_result?: full | close | cannot_perform_verification | null
+    } | null | null,
+    customer_billing_detail?: {
+      country_code?: string | null | null,
+      created_at?: string | null,
+      danish_identity_number?: string | null | null,
+      id: string,
+      ip_address?: string | null | null,
+      region?: string | null | null,
+      schemes?: string[] | null,
+      swedish_identity_number?: string | null | null
+    } | null,
+    mandate?: {
+      id: string,
+      reference?: string | null | null
+    } | null
+  } | null,
+  status?: pending | ready_to_fulfil | fulfilling | fulfilled | cancelled | null,
+  subscription_request?: {
+    amount?: number | null,
+    app_fee?: number | null | null,
+    count?: number | null | null,
+    currency?: string | null,
+    day_of_month?: number | null | null,
+    interval?: number | null,
+    interval_unit?: weekly | monthly | yearly | null,
+    links?: {
+      subscription?: string | null
+    } | null,
+    month?: january | february | march | april | may | june | july | august | september | october | november | december | null,
+    name?: string | null | null,
+    payment_reference?: string | null | null,
+    retry_if_possible?: boolean | null,
+    start_date?: string | null | null
+  } | null | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`billingRequest.create`
+
+Create billing request
+
+**Risk:** `destructive`
+
+```ts
+await corsair.gocardless.api.billingRequest.create({
+	'Idempotency-Key': 'sample',
+	body: {
+		billing_requests: {
+			account_information_request: {
+				country_code: 'sample',
+				scopes: ['account_verification'],
+			},
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Idempotency-Key` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  billing_requests: {
+    account_information_request?: {
+      country_code: string,
+      scopes: account_verification[]
+    },
+    fallback_enabled?: boolean,
+    instalment_schedule_request?: {
+      app_fee?: number | null,
+      currency?: string,
+      instalments_with_dates?: {
+        amount: number,
+        charge_date: string | null,
+        description?: string | null
+      }[] | null,
+      instalments_with_schedule?: {
+        amounts: number[],
+        interval: number,
+        interval_unit: weekly | monthly | yearly,
+        start_date?: string | null
+      } | null,
+      links?: {
+        instalment_schedule?: string
+      },
+      metadata?: Record<string, string>,
+      name?: string,
+      payment_reference?: string | null,
+      retry_if_possible?: boolean,
+      total_amount?: number
+    },
+    links?: {
+      creditor?: string,
+      customer?: string,
+      customer_bank_account?: string
+    },
+    mandate_request?: {
+      authorisation_source?: web | telephone | paper,
+      consent_type?: string | null,
+      constraints?: {
+        end_date?: string | null,
+        max_amount_per_payment?: number,
+        payment_method?: string,
+        periodic_limits?: {
+          alignment?: calendar | creation_date,
+          max_payments?: number | null,
+          max_total_amount?: number | null,
+          period?: day | week | month | year | flexible
+        }[],
+        start_date?: string | null
+      } | null,
+      currency?: string,
+      description?: string | null,
+      funds_settlement?: managed | direct,
+      links?: {
+        mandate?: string
+      },
+      metadata?: Record<string, string>,
+      payer_requested_dual_signature?: boolean,
+      scheme?: string | null,
+      sweeping?: boolean,
+      verify?: minimum | recommended | when_available | always
+    },
+    metadata?: Record<string, string>,
+    payment_context_code?: billing_goods_and_services_in_advance | billing_goods_and_services_in_arrears | face_to_face_point_of_sale | ecommerce_merchant_initiated_payment | transfer_to_self | transfer_to_third_party,
+    payment_purpose_code?: string,
+    payment_request?: {
+      amount?: number,
+      app_fee?: number | null,
+      currency?: string,
+      description?: string | null,
+      funds_settlement?: managed | direct,
+      links?: {
+        payment?: string
+      },
+      metadata?: Record<string, string>,
+      reference?: string | null,
+      retry_if_possible?: boolean,
+      scheme?: string | null
+    },
+    purpose_code?: mortgage | utility | loan | dependant_support | gambling | retail | salary | personal | government | pension | tax | other | bonus_payment | cash_management_transfer | card_bulk_clearing | credit_card_payment | trade_settlement_payment | debit_card_payment | dividend | deliver_against_payment | epayment | fee_collection_and_interest | fee_collection | person_to_person_payment | government_payment | hedging_transaction | irrevocable_credit_card_payment | irrevocable_debit_card_payment | intra_company_payment | interest | lockbox_transactions | commercial | consumer | other_payment | pension_payment | represented | reimbursement_received_credit_transfer | receive_against_payment | salary_payment | securities | social_security_benefit | supplier_payment | tax_payment | trade | treasury_payment | value_added_tax_payment | with_holding | cash_management_sweep_account | cash_management_top_account | cash_management_zero_balance_account | crossborder_mi_payments | foreign_currency_domestic_transfer | cash_in_pre_credit | cash_out_notes_coins | carrier_guarded_wholesale_valuables,
+    subscription_request?: {
+      amount?: number,
+      app_fee?: number | null,
+      count?: number | null,
+      currency?: string,
+      day_of_month?: number | null,
+      interval?: number,
+      interval_unit?: weekly | monthly | yearly,
+      links?: {
+        subscription?: string
+      },
+      metadata?: Record<string, string>,
+      month?: january | february | march | april | may | june | july | august | september | october | november | december,
+      name?: string | null,
+      payment_reference?: string | null,
+      retry_if_possible?: boolean,
+      start_date?: string | null
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `billing_requests` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="billing_requests full type">
+
+```text
+{
+  account_information_request?: {
+    country_code: string,
+    scopes: account_verification[]
+  } | null | null,
+  actions?: {
+    available_country_codes?: string[] | null,
+    available_currencies?: string[] | null,
+    bank_authorisation?: {
+      adapter?: open_banking_gateway_pis | open_banking_gateway_ais | bankid_ais | bank_pay_recurring | ais | null,
+      authorisation_type?: payment | mandate | ais | null
+    } | null,
+    collect_customer_details?: {
+      default_country_code?: string | null | null,
+      incomplete_fields?: {
+        customer?: string[] | null,
+        customer_billing_detail?: string[] | null
+      } | null
+    } | null,
+    completes_actions?: string[] | null,
+    institution_guess_status?: not_needed | pending | failed | success | null,
+    required?: boolean | null,
+    requires_actions?: string[] | null,
+    status?: pending | completed | null,
+    type?: choose_currency | collect_amount | collect_customer_details | collect_bank_account | bank_authorisation | confirm_payer_details | select_institution | null
+  }[] | null,
+  created_at?: string | null,
+  fallback_enabled?: boolean | null,
+  fallback_occurred?: boolean | null,
+  id: string,
+  instalment_schedule_request?: {
+    app_fee?: number | null | null,
+    currency?: string | null,
+    instalments_with_dates?: {
+      amount: number,
+      charge_date: string | null,
+      description?: string | null | null
+    }[] | null | null,
+    instalments_with_schedule?: {
+      amounts: number[],
+      interval: number,
+      interval_unit: weekly | monthly | yearly,
+      start_date?: string | null | null
+    } | null | null,
+    links?: {
+      instalment_schedule?: string | null
+    } | null,
+    name?: string | null,
+    payment_reference?: string | null | null,
+    retry_if_possible?: boolean | null,
+    total_amount?: number | null
+  } | null | null,
+  links?: {
+    account_information_request?: string | null,
+    bank_authorisation?: string | null,
+    creditor?: string | null,
+    customer?: string | null,
+    customer_bank_account?: string | null,
+    customer_billing_detail?: string | null,
+    instalment_schedule_request?: string | null,
+    instalment_schedule_request_instalment_schedule?: string | null,
+    mandate_request?: string | null,
+    mandate_request_mandate?: string | null,
+    organisation?: string | null,
+    payment_provider?: string | null,
+    payment_request?: string | null,
+    payment_request_payment?: string | null,
+    subscription_request?: string | null,
+    subscription_request_subscription?: string | null
+  } | null,
+  mandate_request?: {
+    authorisation_source?: web | telephone | paper | null,
+    consent_type?: string | null | null,
+    constraints?: {
+      end_date?: string | null | null,
+      max_amount_per_payment?: number | null,
+      payment_method?: string | null,
+      periodic_limits?: {
+        alignment?: calendar | creation_date | null,
+        max_payments?: number | null | null,
+        max_total_amount?: number | null | null,
+        period?: day | week | month | year | flexible | null
+      }[] | null,
+      start_date?: string | null | null
+    } | null | null,
+    currency?: string | null,
+    description?: string | null | null,
+    funds_settlement?: managed | direct | null,
+    links?: {
+      mandate?: string | null
+    } | null,
+    payer_requested_dual_signature?: boolean | null,
+    scheme?: string | null | null,
+    sweeping?: boolean | null,
+    verify?: minimum | recommended | when_available | always | null
+  } | null | null,
+  payment_context_code?: billing_goods_and_services_in_advance | billing_goods_and_services_in_arrears | face_to_face_point_of_sale | ecommerce_merchant_initiated_payment | transfer_to_self | transfer_to_third_party | null,
+  payment_purpose_code?: string | null,
+  payment_request?: {
+    amount?: number | null,
+    app_fee?: number | null | null,
+    currency?: string | null,
+    description?: string | null | null,
+    funds_settlement?: managed | direct | null,
+    links?: {
+      payment?: string | null
+    } | null,
+    reference?: string | null | null,
+    retry_if_possible?: boolean | null,
+    scheme?: string | null | null
+  } | null | null,
+  purpose_code?: mortgage | utility | loan | dependant_support | gambling | retail | salary | personal | government | pension | tax | other | bonus_payment | cash_management_transfer | card_bulk_clearing | credit_card_payment | trade_settlement_payment | debit_card_payment | dividend | deliver_against_payment | epayment | fee_collection_and_interest | fee_collection | person_to_person_payment | government_payment | hedging_transaction | irrevocable_credit_card_payment | irrevocable_debit_card_payment | intra_company_payment | interest | lockbox_transactions | commercial | consumer | other_payment | pension_payment | represented | reimbursement_received_credit_transfer | receive_against_payment | salary_payment | securities | social_security_benefit | supplier_payment | tax_payment | trade | treasury_payment | value_added_tax_payment | with_holding | cash_management_sweep_account | cash_management_top_account | cash_management_zero_balance_account | crossborder_mi_payments | foreign_currency_domestic_transfer | cash_in_pre_credit | cash_out_notes_coins | carrier_guarded_wholesale_valuables | null,
+  resources?: {
+    customer?: {
+      company_name?: string | null | null,
+      created_at?: string | null,
+      id: string,
+      language?: string | null | null
+    } | null,
+    customer_bank_account?: {
+      account_type?: savings | checking | null,
+      bank_account_token?: string | null | null,
+      bank_name?: string | null | null,
+      country_code?: string | null | null,
+      created_at?: string | null,
+      currency?: string | null | null,
+      enabled?: boolean | null,
+      id: string,
+      links?: {
+        customer?: string | null
+      } | null,
+      payer_name_verification_result?: full | close | cannot_perform_verification | null
+    } | null | null,
+    customer_billing_detail?: {
+      country_code?: string | null | null,
+      created_at?: string | null,
+      danish_identity_number?: string | null | null,
+      id: string,
+      ip_address?: string | null | null,
+      region?: string | null | null,
+      schemes?: string[] | null,
+      swedish_identity_number?: string | null | null
+    } | null,
+    mandate?: {
+      id: string,
+      reference?: string | null | null
+    } | null
+  } | null,
+  status?: pending | ready_to_fulfil | fulfilling | fulfilled | cancelled | null,
+  subscription_request?: {
+    amount?: number | null,
+    app_fee?: number | null | null,
+    count?: number | null | null,
+    currency?: string | null,
+    day_of_month?: number | null | null,
+    interval?: number | null,
+    interval_unit?: weekly | monthly | yearly | null,
+    links?: {
+      subscription?: string | null
+    } | null,
+    month?: january | february | march | april | may | june | july | august | september | october | november | december | null,
+    name?: string | null | null,
+    payment_reference?: string | null | null,
+    retry_if_possible?: boolean | null,
+    start_date?: string | null | null
+  } | null | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## fallback
+
+`billingRequest.fallback`
+
+Fallback billing request
+
+**Risk:** `destructive`
+
+```ts
+await corsair.gocardless.api.billingRequest.fallback({ identity: 'sample', 'Idempotency-Key': 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `identity` | `string` | Yes | — |
+| `Idempotency-Key` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `billing_requests` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="billing_requests full type">
+
+```text
+{
+  account_information_request?: {
+    country_code: string,
+    scopes: account_verification[]
+  } | null | null,
+  actions?: {
+    available_country_codes?: string[] | null,
+    available_currencies?: string[] | null,
+    bank_authorisation?: {
+      adapter?: open_banking_gateway_pis | open_banking_gateway_ais | bankid_ais | bank_pay_recurring | ais | null,
+      authorisation_type?: payment | mandate | ais | null
+    } | null,
+    collect_customer_details?: {
+      default_country_code?: string | null | null,
+      incomplete_fields?: {
+        customer?: string[] | null,
+        customer_billing_detail?: string[] | null
+      } | null
+    } | null,
+    completes_actions?: string[] | null,
+    institution_guess_status?: not_needed | pending | failed | success | null,
+    required?: boolean | null,
+    requires_actions?: string[] | null,
+    status?: pending | completed | null,
+    type?: choose_currency | collect_amount | collect_customer_details | collect_bank_account | bank_authorisation | confirm_payer_details | select_institution | null
+  }[] | null,
+  created_at?: string | null,
+  fallback_enabled?: boolean | null,
+  fallback_occurred?: boolean | null,
+  id: string,
+  instalment_schedule_request?: {
+    app_fee?: number | null | null,
+    currency?: string | null,
+    instalments_with_dates?: {
+      amount: number,
+      charge_date: string | null,
+      description?: string | null | null
+    }[] | null | null,
+    instalments_with_schedule?: {
+      amounts: number[],
+      interval: number,
+      interval_unit: weekly | monthly | yearly,
+      start_date?: string | null | null
+    } | null | null,
+    links?: {
+      instalment_schedule?: string | null
+    } | null,
+    name?: string | null,
+    payment_reference?: string | null | null,
+    retry_if_possible?: boolean | null,
+    total_amount?: number | null
+  } | null | null,
+  links?: {
+    account_information_request?: string | null,
+    bank_authorisation?: string | null,
+    creditor?: string | null,
+    customer?: string | null,
+    customer_bank_account?: string | null,
+    customer_billing_detail?: string | null,
+    instalment_schedule_request?: string | null,
+    instalment_schedule_request_instalment_schedule?: string | null,
+    mandate_request?: string | null,
+    mandate_request_mandate?: string | null,
+    organisation?: string | null,
+    payment_provider?: string | null,
+    payment_request?: string | null,
+    payment_request_payment?: string | null,
+    subscription_request?: string | null,
+    subscription_request_subscription?: string | null
+  } | null,
+  mandate_request?: {
+    authorisation_source?: web | telephone | paper | null,
+    consent_type?: string | null | null,
+    constraints?: {
+      end_date?: string | null | null,
+      max_amount_per_payment?: number | null,
+      payment_method?: string | null,
+      periodic_limits?: {
+        alignment?: calendar | creation_date | null,
+        max_payments?: number | null | null,
+        max_total_amount?: number | null | null,
+        period?: day | week | month | year | flexible | null
+      }[] | null,
+      start_date?: string | null | null
+    } | null | null,
+    currency?: string | null,
+    description?: string | null | null,
+    funds_settlement?: managed | direct | null,
+    links?: {
+      mandate?: string | null
+    } | null,
+    payer_requested_dual_signature?: boolean | null,
+    scheme?: string | null | null,
+    sweeping?: boolean | null,
+    verify?: minimum | recommended | when_available | always | null
+  } | null | null,
+  payment_context_code?: billing_goods_and_services_in_advance | billing_goods_and_services_in_arrears | face_to_face_point_of_sale | ecommerce_merchant_initiated_payment | transfer_to_self | transfer_to_third_party | null,
+  payment_purpose_code?: string | null,
+  payment_request?: {
+    amount?: number | null,
+    app_fee?: number | null | null,
+    currency?: string | null,
+    description?: string | null | null,
+    funds_settlement?: managed | direct | null,
+    links?: {
+      payment?: string | null
+    } | null,
+    reference?: string | null | null,
+    retry_if_possible?: boolean | null,
+    scheme?: string | null | null
+  } | null | null,
+  purpose_code?: mortgage | utility | loan | dependant_support | gambling | retail | salary | personal | government | pension | tax | other | bonus_payment | cash_management_transfer | card_bulk_clearing | credit_card_payment | trade_settlement_payment | debit_card_payment | dividend | deliver_against_payment | epayment | fee_collection_and_interest | fee_collection | person_to_person_payment | government_payment | hedging_transaction | irrevocable_credit_card_payment | irrevocable_debit_card_payment | intra_company_payment | interest | lockbox_transactions | commercial | consumer | other_payment | pension_payment | represented | reimbursement_received_credit_transfer | receive_against_payment | salary_payment | securities | social_security_benefit | supplier_payment | tax_payment | trade | treasury_payment | value_added_tax_payment | with_holding | cash_management_sweep_account | cash_management_top_account | cash_management_zero_balance_account | crossborder_mi_payments | foreign_currency_domestic_transfer | cash_in_pre_credit | cash_out_notes_coins | carrier_guarded_wholesale_valuables | null,
+  resources?: {
+    customer?: {
+      company_name?: string | null | null,
+      created_at?: string | null,
+      id: string,
+      language?: string | null | null
+    } | null,
+    customer_bank_account?: {
+      account_type?: savings | checking | null,
+      bank_account_token?: string | null | null,
+      bank_name?: string | null | null,
+      country_code?: string | null | null,
+      created_at?: string | null,
+      currency?: string | null | null,
+      enabled?: boolean | null,
+      id: string,
+      links?: {
+        customer?: string | null
+      } | null,
+      payer_name_verification_result?: full | close | cannot_perform_verification | null
+    } | null | null,
+    customer_billing_detail?: {
+      country_code?: string | null | null,
+      created_at?: string | null,
+      danish_identity_number?: string | null | null,
+      id: string,
+      ip_address?: string | null | null,
+      region?: string | null | null,
+      schemes?: string[] | null,
+      swedish_identity_number?: string | null | null
+    } | null,
+    mandate?: {
+      id: string,
+      reference?: string | null | null
+    } | null
+  } | null,
+  status?: pending | ready_to_fulfil | fulfilling | fulfilled | cancelled | null,
+  subscription_request?: {
+    amount?: number | null,
+    app_fee?: number | null | null,
+    count?: number | null | null,
+    currency?: string | null,
+    day_of_month?: number | null | null,
+    interval?: number | null,
+    interval_unit?: weekly | monthly | yearly | null,
+    links?: {
+      subscription?: string | null
+    } | null,
+    month?: january | february | march | april | may | june | july | august | september | october | november | december | null,
+    name?: string | null | null,
+    payment_reference?: string | null | null,
+    retry_if_possible?: boolean | null,
+    start_date?: string | null | null
+  } | null | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## find
+
+`billingRequest.find`
+
+Find billing request
+
+**Risk:** `read`
+
+```ts
+await corsair.gocardless.api.billingRequest.find({ identity: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `identity` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `billing_requests` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="billing_requests full type">
+
+```text
+{
+  account_information_request?: {
+    country_code: string,
+    scopes: account_verification[]
+  } | null | null,
+  actions?: {
+    available_country_codes?: string[] | null,
+    available_currencies?: string[] | null,
+    bank_authorisation?: {
+      adapter?: open_banking_gateway_pis | open_banking_gateway_ais | bankid_ais | bank_pay_recurring | ais | null,
+      authorisation_type?: payment | mandate | ais | null
+    } | null,
+    collect_customer_details?: {
+      default_country_code?: string | null | null,
+      incomplete_fields?: {
+        customer?: string[] | null,
+        customer_billing_detail?: string[] | null
+      } | null
+    } | null,
+    completes_actions?: string[] | null,
+    institution_guess_status?: not_needed | pending | failed | success | null,
+    required?: boolean | null,
+    requires_actions?: string[] | null,
+    status?: pending | completed | null,
+    type?: choose_currency | collect_amount | collect_customer_details | collect_bank_account | bank_authorisation | confirm_payer_details | select_institution | null
+  }[] | null,
+  created_at?: string | null,
+  fallback_enabled?: boolean | null,
+  fallback_occurred?: boolean | null,
+  id: string,
+  instalment_schedule_request?: {
+    app_fee?: number | null | null,
+    currency?: string | null,
+    instalments_with_dates?: {
+      amount: number,
+      charge_date: string | null,
+      description?: string | null | null
+    }[] | null | null,
+    instalments_with_schedule?: {
+      amounts: number[],
+      interval: number,
+      interval_unit: weekly | monthly | yearly,
+      start_date?: string | null | null
+    } | null | null,
+    links?: {
+      instalment_schedule?: string | null
+    } | null,
+    name?: string | null,
+    payment_reference?: string | null | null,
+    retry_if_possible?: boolean | null,
+    total_amount?: number | null
+  } | null | null,
+  links?: {
+    account_information_request?: string | null,
+    bank_authorisation?: string | null,
+    creditor?: string | null,
+    customer?: string | null,
+    customer_bank_account?: string | null,
+    customer_billing_detail?: string | null,
+    instalment_schedule_request?: string | null,
+    instalment_schedule_request_instalment_schedule?: string | null,
+    mandate_request?: string | null,
+    mandate_request_mandate?: string | null,
+    organisation?: string | null,
+    payment_provider?: string | null,
+    payment_request?: string | null,
+    payment_request_payment?: string | null,
+    subscription_request?: string | null,
+    subscription_request_subscription?: string | null
+  } | null,
+  mandate_request?: {
+    authorisation_source?: web | telephone | paper | null,
+    consent_type?: string | null | null,
+    constraints?: {
+      end_date?: string | null | null,
+      max_amount_per_payment?: number | null,
+      payment_method?: string | null,
+      periodic_limits?: {
+        alignment?: calendar | creation_date | null,
+        max_payments?: number | null | null,
+        max_total_amount?: number | null | null,
+        period?: day | week | month | year | flexible | null
+      }[] | null,
+      start_date?: string | null | null
+    } | null | null,
+    currency?: string | null,
+    description?: string | null | null,
+    funds_settlement?: managed | direct | null,
+    links?: {
+      mandate?: string | null
+    } | null,
+    payer_requested_dual_signature?: boolean | null,
+    scheme?: string | null | null,
+    sweeping?: boolean | null,
+    verify?: minimum | recommended | when_available | always | null
+  } | null | null,
+  payment_context_code?: billing_goods_and_services_in_advance | billing_goods_and_services_in_arrears | face_to_face_point_of_sale | ecommerce_merchant_initiated_payment | transfer_to_self | transfer_to_third_party | null,
+  payment_purpose_code?: string | null,
+  payment_request?: {
+    amount?: number | null,
+    app_fee?: number | null | null,
+    currency?: string | null,
+    description?: string | null | null,
+    funds_settlement?: managed | direct | null,
+    links?: {
+      payment?: string | null
+    } | null,
+    reference?: string | null | null,
+    retry_if_possible?: boolean | null,
+    scheme?: string | null | null
+  } | null | null,
+  purpose_code?: mortgage | utility | loan | dependant_support | gambling | retail | salary | personal | government | pension | tax | other | bonus_payment | cash_management_transfer | card_bulk_clearing | credit_card_payment | trade_settlement_payment | debit_card_payment | dividend | deliver_against_payment | epayment | fee_collection_and_interest | fee_collection | person_to_person_payment | government_payment | hedging_transaction | irrevocable_credit_card_payment | irrevocable_debit_card_payment | intra_company_payment | interest | lockbox_transactions | commercial | consumer | other_payment | pension_payment | represented | reimbursement_received_credit_transfer | receive_against_payment | salary_payment | securities | social_security_benefit | supplier_payment | tax_payment | trade | treasury_payment | value_added_tax_payment | with_holding | cash_management_sweep_account | cash_management_top_account | cash_management_zero_balance_account | crossborder_mi_payments | foreign_currency_domestic_transfer | cash_in_pre_credit | cash_out_notes_coins | carrier_guarded_wholesale_valuables | null,
+  resources?: {
+    customer?: {
+      company_name?: string | null | null,
+      created_at?: string | null,
+      id: string,
+      language?: string | null | null
+    } | null,
+    customer_bank_account?: {
+      account_type?: savings | checking | null,
+      bank_account_token?: string | null | null,
+      bank_name?: string | null | null,
+      country_code?: string | null | null,
+      created_at?: string | null,
+      currency?: string | null | null,
+      enabled?: boolean | null,
+      id: string,
+      links?: {
+        customer?: string | null
+      } | null,
+      payer_name_verification_result?: full | close | cannot_perform_verification | null
+    } | null | null,
+    customer_billing_detail?: {
+      country_code?: string | null | null,
+      created_at?: string | null,
+      danish_identity_number?: string | null | null,
+      id: string,
+      ip_address?: string | null | null,
+      region?: string | null | null,
+      schemes?: string[] | null,
+      swedish_identity_number?: string | null | null
+    } | null,
+    mandate?: {
+      id: string,
+      reference?: string | null | null
+    } | null
+  } | null,
+  status?: pending | ready_to_fulfil | fulfilling | fulfilled | cancelled | null,
+  subscription_request?: {
+    amount?: number | null,
+    app_fee?: number | null | null,
+    count?: number | null | null,
+    currency?: string | null,
+    day_of_month?: number | null | null,
+    interval?: number | null,
+    interval_unit?: weekly | monthly | yearly | null,
+    links?: {
+      subscription?: string | null
+    } | null,
+    month?: january | february | march | april | may | june | july | august | september | october | november | december | null,
+    name?: string | null | null,
+    payment_reference?: string | null | null,
+    retry_if_possible?: boolean | null,
+    start_date?: string | null | null
+  } | null | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## fulfil
+
+`billingRequest.fulfil`
+
+Fulfil billing request
+
+**Risk:** `destructive`
+
+```ts
+await corsair.gocardless.api.billingRequest.fulfil({
+	identity: 'sample',
+	'Idempotency-Key': 'sample',
+	body: {
+		data: {},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `identity` | `string` | Yes | — |
+| `Idempotency-Key` | `string` | Yes | — |
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  data: {
+    metadata?: Record<string, string>
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `billing_requests` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="billing_requests full type">
+
+```text
+{
+  account_information_request?: {
+    country_code: string,
+    scopes: account_verification[]
+  } | null | null,
+  actions?: {
+    available_country_codes?: string[] | null,
+    available_currencies?: string[] | null,
+    bank_authorisation?: {
+      adapter?: open_banking_gateway_pis | open_banking_gateway_ais | bankid_ais | bank_pay_recurring | ais | null,
+      authorisation_type?: payment | mandate | ais | null
+    } | null,
+    collect_customer_details?: {
+      default_country_code?: string | null | null,
+      incomplete_fields?: {
+        customer?: string[] | null,
+        customer_billing_detail?: string[] | null
+      } | null
+    } | null,
+    completes_actions?: string[] | null,
+    institution_guess_status?: not_needed | pending | failed | success | null,
+    required?: boolean | null,
+    requires_actions?: string[] | null,
+    status?: pending | completed | null,
+    type?: choose_currency | collect_amount | collect_customer_details | collect_bank_account | bank_authorisation | confirm_payer_details | select_institution | null
+  }[] | null,
+  created_at?: string | null,
+  fallback_enabled?: boolean | null,
+  fallback_occurred?: boolean | null,
+  id: string,
+  instalment_schedule_request?: {
+    app_fee?: number | null | null,
+    currency?: string | null,
+    instalments_with_dates?: {
+      amount: number,
+      charge_date: string | null,
+      description?: string | null | null
+    }[] | null | null,
+    instalments_with_schedule?: {
+      amounts: number[],
+      interval: number,
+      interval_unit: weekly | monthly | yearly,
+      start_date?: string | null | null
+    } | null | null,
+    links?: {
+      instalment_schedule?: string | null
+    } | null,
+    name?: string | null,
+    payment_reference?: string | null | null,
+    retry_if_possible?: boolean | null,
+    total_amount?: number | null
+  } | null | null,
+  links?: {
+    account_information_request?: string | null,
+    bank_authorisation?: string | null,
+    creditor?: string | null,
+    customer?: string | null,
+    customer_bank_account?: string | null,
+    customer_billing_detail?: string | null,
+    instalment_schedule_request?: string | null,
+    instalment_schedule_request_instalment_schedule?: string | null,
+    mandate_request?: string | null,
+    mandate_request_mandate?: string | null,
+    organisation?: string | null,
+    payment_provider?: string | null,
+    payment_request?: string | null,
+    payment_request_payment?: string | null,
+    subscription_request?: string | null,
+    subscription_request_subscription?: string | null
+  } | null,
+  mandate_request?: {
+    authorisation_source?: web | telephone | paper | null,
+    consent_type?: string | null | null,
+    constraints?: {
+      end_date?: string | null | null,
+      max_amount_per_payment?: number | null,
+      payment_method?: string | null,
+      periodic_limits?: {
+        alignment?: calendar | creation_date | null,
+        max_payments?: number | null | null,
+        max_total_amount?: number | null | null,
+        period?: day | week | month | year | flexible | null
+      }[] | null,
+      start_date?: string | null | null
+    } | null | null,
+    currency?: string | null,
+    description?: string | null | null,
+    funds_settlement?: managed | direct | null,
+    links?: {
+      mandate?: string | null
+    } | null,
+    payer_requested_dual_signature?: boolean | null,
+    scheme?: string | null | null,
+    sweeping?: boolean | null,
+    verify?: minimum | recommended | when_available | always | null
+  } | null | null,
+  payment_context_code?: billing_goods_and_services_in_advance | billing_goods_and_services_in_arrears | face_to_face_point_of_sale | ecommerce_merchant_initiated_payment | transfer_to_self | transfer_to_third_party | null,
+  payment_purpose_code?: string | null,
+  payment_request?: {
+    amount?: number | null,
+    app_fee?: number | null | null,
+    currency?: string | null,
+    description?: string | null | null,
+    funds_settlement?: managed | direct | null,
+    links?: {
+      payment?: string | null
+    } | null,
+    reference?: string | null | null,
+    retry_if_possible?: boolean | null,
+    scheme?: string | null | null
+  } | null | null,
+  purpose_code?: mortgage | utility | loan | dependant_support | gambling | retail | salary | personal | government | pension | tax | other | bonus_payment | cash_management_transfer | card_bulk_clearing | credit_card_payment | trade_settlement_payment | debit_card_payment | dividend | deliver_against_payment | epayment | fee_collection_and_interest | fee_collection | person_to_person_payment | government_payment | hedging_transaction | irrevocable_credit_card_payment | irrevocable_debit_card_payment | intra_company_payment | interest | lockbox_transactions | commercial | consumer | other_payment | pension_payment | represented | reimbursement_received_credit_transfer | receive_against_payment | salary_payment | securities | social_security_benefit | supplier_payment | tax_payment | trade | treasury_payment | value_added_tax_payment | with_holding | cash_management_sweep_account | cash_management_top_account | cash_management_zero_balance_account | crossborder_mi_payments | foreign_currency_domestic_transfer | cash_in_pre_credit | cash_out_notes_coins | carrier_guarded_wholesale_valuables | null,
+  resources?: {
+    customer?: {
+      company_name?: string | null | null,
+      created_at?: string | null,
+      id: string,
+      language?: string | null | null
+    } | null,
+    customer_bank_account?: {
+      account_type?: savings | checking | null,
+      bank_account_token?: string | null | null,
+      bank_name?: string | null | null,
+      country_code?: string | null | null,
+      created_at?: string | null,
+      currency?: string | null | null,
+      enabled?: boolean | null,
+      id: string,
+      links?: {
+        customer?: string | null
+      } | null,
+      payer_name_verification_result?: full | close | cannot_perform_verification | null
+    } | null | null,
+    customer_billing_detail?: {
+      country_code?: string | null | null,
+      created_at?: string | null,
+      danish_identity_number?: string | null | null,
+      id: string,
+      ip_address?: string | null | null,
+      region?: string | null | null,
+      schemes?: string[] | null,
+      swedish_identity_number?: string | null | null
+    } | null,
+    mandate?: {
+      id: string,
+      reference?: string | null | null
+    } | null
+  } | null,
+  status?: pending | ready_to_fulfil | fulfilling | fulfilled | cancelled | null,
+  subscription_request?: {
+    amount?: number | null,
+    app_fee?: number | null | null,
+    count?: number | null | null,
+    currency?: string | null,
+    day_of_month?: number | null | null,
+    interval?: number | null,
+    interval_unit?: weekly | monthly | yearly | null,
+    links?: {
+      subscription?: string | null
+    } | null,
+    month?: january | february | march | april | may | june | july | august | september | october | november | december | null,
+    name?: string | null | null,
+    payment_reference?: string | null | null,
+    retry_if_possible?: boolean | null,
+    start_date?: string | null | null
+  } | null | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`billingRequest.list`
+
+List billing request
+
+**Risk:** `read`
+
+```ts
+await corsair.gocardless.api.billingRequest.list({ limit: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `after` | `string` | No | — |
+| `before` | `string` | No | — |
+| `customer` | `string` | No | — |
+| `limit` | `number` | No | — |
+| `status` | `pending \| ready_to_fulfil \| fulfilling \| fulfilled \| cancelled` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `billing_requests` | `object[]` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="billing_requests full type">
+
+```text
+{
+  account_information_request?: {
+    country_code: string,
+    scopes: account_verification[]
+  } | null | null,
+  actions?: {
+    available_country_codes?: string[] | null,
+    available_currencies?: string[] | null,
+    bank_authorisation?: {
+      adapter?: open_banking_gateway_pis | open_banking_gateway_ais | bankid_ais | bank_pay_recurring | ais | null,
+      authorisation_type?: payment | mandate | ais | null
+    } | null,
+    collect_customer_details?: {
+      default_country_code?: string | null | null,
+      incomplete_fields?: {
+        customer?: string[] | null,
+        customer_billing_detail?: string[] | null
+      } | null
+    } | null,
+    completes_actions?: string[] | null,
+    institution_guess_status?: not_needed | pending | failed | success | null,
+    required?: boolean | null,
+    requires_actions?: string[] | null,
+    status?: pending | completed | null,
+    type?: choose_currency | collect_amount | collect_customer_details | collect_bank_account | bank_authorisation | confirm_payer_details | select_institution | null
+  }[] | null,
+  created_at?: string | null,
+  fallback_enabled?: boolean | null,
+  fallback_occurred?: boolean | null,
+  id: string,
+  instalment_schedule_request?: {
+    app_fee?: number | null | null,
+    currency?: string | null,
+    instalments_with_dates?: {
+      amount: number,
+      charge_date: string | null,
+      description?: string | null | null
+    }[] | null | null,
+    instalments_with_schedule?: {
+      amounts: number[],
+      interval: number,
+      interval_unit: weekly | monthly | yearly,
+      start_date?: string | null | null
+    } | null | null,
+    links?: {
+      instalment_schedule?: string | null
+    } | null,
+    name?: string | null,
+    payment_reference?: string | null | null,
+    retry_if_possible?: boolean | null,
+    total_amount?: number | null
+  } | null | null,
+  links?: {
+    account_information_request?: string | null,
+    bank_authorisation?: string | null,
+    creditor?: string | null,
+    customer?: string | null,
+    customer_bank_account?: string | null,
+    customer_billing_detail?: string | null,
+    instalment_schedule_request?: string | null,
+    instalment_schedule_request_instalment_schedule?: string | null,
+    mandate_request?: string | null,
+    mandate_request_mandate?: string | null,
+    organisation?: string | null,
+    payment_provider?: string | null,
+    payment_request?: string | null,
+    payment_request_payment?: string | null,
+    subscription_request?: string | null,
+    subscription_request_subscription?: string | null
+  } | null,
+  mandate_request?: {
+    authorisation_source?: web | telephone | paper | null,
+    consent_type?: string | null | null,
+    constraints?: {
+      end_date?: string | null | null,
+      max_amount_per_payment?: number | null,
+      payment_method?: string | null,
+      periodic_limits?: {
+        alignment?: calendar | creation_date | null,
+        max_payments?: number | null | null,
+        max_total_amount?: number | null | null,
+        period?: day | week | month | year | flexible | null
+      }[] | null,
+      start_date?: string | null | null
+    } | null | null,
+    currency?: string | null,
+    description?: string | null | null,
+    funds_settlement?: managed | direct | null,
+    links?: {
+      mandate?: string | null
+    } | null,
+    payer_requested_dual_signature?: boolean | null,
+    scheme?: string | null | null,
+    sweeping?: boolean | null,
+    verify?: minimum | recommended | when_available | always | null
+  } | null | null,
+  payment_context_code?: billing_goods_and_services_in_advance | billing_goods_and_services_in_arrears | face_to_face_point_of_sale | ecommerce_merchant_initiated_payment | transfer_to_self | transfer_to_third_party | null,
+  payment_purpose_code?: string | null,
+  payment_request?: {
+    amount?: number | null,
+    app_fee?: number | null | null,
+    currency?: string | null,
+    description?: string | null | null,
+    funds_settlement?: managed | direct | null,
+    links?: {
+      payment?: string | null
+    } | null,
+    reference?: string | null | null,
+    retry_if_possible?: boolean | null,
+    scheme?: string | null | null
+  } | null | null,
+  purpose_code?: mortgage | utility | loan | dependant_support | gambling | retail | salary | personal | government | pension | tax | other | bonus_payment | cash_management_transfer | card_bulk_clearing | credit_card_payment | trade_settlement_payment | debit_card_payment | dividend | deliver_against_payment | epayment | fee_collection_and_interest | fee_collection | person_to_person_payment | government_payment | hedging_transaction | irrevocable_credit_card_payment | irrevocable_debit_card_payment | intra_company_payment | interest | lockbox_transactions | commercial | consumer | other_payment | pension_payment | represented | reimbursement_received_credit_transfer | receive_against_payment | salary_payment | securities | social_security_benefit | supplier_payment | tax_payment | trade | treasury_payment | value_added_tax_payment | with_holding | cash_management_sweep_account | cash_management_top_account | cash_management_zero_balance_account | crossborder_mi_payments | foreign_currency_domestic_transfer | cash_in_pre_credit | cash_out_notes_coins | carrier_guarded_wholesale_valuables | null,
+  resources?: {
+    customer?: {
+      company_name?: string | null | null,
+      created_at?: string | null,
+      id: string,
+      language?: string | null | null
+    } | null,
+    customer_bank_account?: {
+      account_type?: savings | checking | null,
+      bank_account_token?: string | null | null,
+      bank_name?: string | null | null,
+      country_code?: string | null | null,
+      created_at?: string | null,
+      currency?: string | null | null,
+      enabled?: boolean | null,
+      id: string,
+      links?: {
+        customer?: string | null
+      } | null,
+      payer_name_verification_result?: full | close | cannot_perform_verification | null
+    } | null | null,
+    customer_billing_detail?: {
+      country_code?: string | null | null,
+      created_at?: string | null,
+      danish_identity_number?: string | null | null,
+      id: string,
+      ip_address?: string | null | null,
+      region?: string | null | null,
+      schemes?: string[] | null,
+      swedish_identity_number?: string | null | null
+    } | null,
+    mandate?: {
+      id: string,
+      reference?: string | null | null
+    } | null
+  } | null,
+  status?: pending | ready_to_fulfil | fulfilling | fulfilled | cancelled | null,
+  subscription_request?: {
+    amount?: number | null,
+    app_fee?: number | null | null,
+    count?: number | null | null,
+    currency?: string | null,
+    day_of_month?: number | null | null,
+    interval?: number | null,
+    interval_unit?: weekly | monthly | yearly | null,
+    links?: {
+      subscription?: string | null
+    } | null,
+    month?: january | february | march | april | may | june | july | august | september | october | november | december | null,
+    name?: string | null | null,
+    payment_reference?: string | null | null,
+    retry_if_possible?: boolean | null,
+    start_date?: string | null | null
+  } | null | null
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  limit: number,
+  cursors: {
+    before: string | null,
+    after: string | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## notify
+
+`billingRequest.notify`
+
+Notify billing request
+
+**Risk:** `destructive`
+
+```ts
+await corsair.gocardless.api.billingRequest.notify({
+	identity: 'sample',
+	'Idempotency-Key': 'sample',
+	body: {
+		data: { notification_type: 'email' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `identity` | `string` | Yes | — |
+| `Idempotency-Key` | `string` | Yes | — |
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  data: {
+    notification_type: email,
+    redirect_uri?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `billing_requests` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="billing_requests full type">
+
+```text
+{
+  account_information_request?: {
+    country_code: string,
+    scopes: account_verification[]
+  } | null | null,
+  actions?: {
+    available_country_codes?: string[] | null,
+    available_currencies?: string[] | null,
+    bank_authorisation?: {
+      adapter?: open_banking_gateway_pis | open_banking_gateway_ais | bankid_ais | bank_pay_recurring | ais | null,
+      authorisation_type?: payment | mandate | ais | null
+    } | null,
+    collect_customer_details?: {
+      default_country_code?: string | null | null,
+      incomplete_fields?: {
+        customer?: string[] | null,
+        customer_billing_detail?: string[] | null
+      } | null
+    } | null,
+    completes_actions?: string[] | null,
+    institution_guess_status?: not_needed | pending | failed | success | null,
+    required?: boolean | null,
+    requires_actions?: string[] | null,
+    status?: pending | completed | null,
+    type?: choose_currency | collect_amount | collect_customer_details | collect_bank_account | bank_authorisation | confirm_payer_details | select_institution | null
+  }[] | null,
+  created_at?: string | null,
+  fallback_enabled?: boolean | null,
+  fallback_occurred?: boolean | null,
+  id: string,
+  instalment_schedule_request?: {
+    app_fee?: number | null | null,
+    currency?: string | null,
+    instalments_with_dates?: {
+      amount: number,
+      charge_date: string | null,
+      description?: string | null | null
+    }[] | null | null,
+    instalments_with_schedule?: {
+      amounts: number[],
+      interval: number,
+      interval_unit: weekly | monthly | yearly,
+      start_date?: string | null | null
+    } | null | null,
+    links?: {
+      instalment_schedule?: string | null
+    } | null,
+    name?: string | null,
+    payment_reference?: string | null | null,
+    retry_if_possible?: boolean | null,
+    total_amount?: number | null
+  } | null | null,
+  links?: {
+    account_information_request?: string | null,
+    bank_authorisation?: string | null,
+    creditor?: string | null,
+    customer?: string | null,
+    customer_bank_account?: string | null,
+    customer_billing_detail?: string | null,
+    instalment_schedule_request?: string | null,
+    instalment_schedule_request_instalment_schedule?: string | null,
+    mandate_request?: string | null,
+    mandate_request_mandate?: string | null,
+    organisation?: string | null,
+    payment_provider?: string | null,
+    payment_request?: string | null,
+    payment_request_payment?: string | null,
+    subscription_request?: string | null,
+    subscription_request_subscription?: string | null
+  } | null,
+  mandate_request?: {
+    authorisation_source?: web | telephone | paper | null,
+    consent_type?: string | null | null,
+    constraints?: {
+      end_date?: string | null | null,
+      max_amount_per_payment?: number | null,
+      payment_method?: string | null,
+      periodic_limits?: {
+        alignment?: calendar | creation_date | null,
+        max_payments?: number | null | null,
+        max_total_amount?: number | null | null,
+        period?: day | week | month | year | flexible | null
+      }[] | null,
+      start_date?: string | null | null
+    } | null | null,
+    currency?: string | null,
+    description?: string | null | null,
+    funds_settlement?: managed | direct | null,
+    links?: {
+      mandate?: string | null
+    } | null,
+    payer_requested_dual_signature?: boolean | null,
+    scheme?: string | null | null,
+    sweeping?: boolean | null,
+    verify?: minimum | recommended | when_available | always | null
+  } | null | null,
+  payment_context_code?: billing_goods_and_services_in_advance | billing_goods_and_services_in_arrears | face_to_face_point_of_sale | ecommerce_merchant_initiated_payment | transfer_to_self | transfer_to_third_party | null,
+  payment_purpose_code?: string | null,
+  payment_request?: {
+    amount?: number | null,
+    app_fee?: number | null | null,
+    currency?: string | null,
+    description?: string | null | null,
+    funds_settlement?: managed | direct | null,
+    links?: {
+      payment?: string | null
+    } | null,
+    reference?: string | null | null,
+    retry_if_possible?: boolean | null,
+    scheme?: string | null | null
+  } | null | null,
+  purpose_code?: mortgage | utility | loan | dependant_support | gambling | retail | salary | personal | government | pension | tax | other | bonus_payment | cash_management_transfer | card_bulk_clearing | credit_card_payment | trade_settlement_payment | debit_card_payment | dividend | deliver_against_payment | epayment | fee_collection_and_interest | fee_collection | person_to_person_payment | government_payment | hedging_transaction | irrevocable_credit_card_payment | irrevocable_debit_card_payment | intra_company_payment | interest | lockbox_transactions | commercial | consumer | other_payment | pension_payment | represented | reimbursement_received_credit_transfer | receive_against_payment | salary_payment | securities | social_security_benefit | supplier_payment | tax_payment | trade | treasury_payment | value_added_tax_payment | with_holding | cash_management_sweep_account | cash_management_top_account | cash_management_zero_balance_account | crossborder_mi_payments | foreign_currency_domestic_transfer | cash_in_pre_credit | cash_out_notes_coins | carrier_guarded_wholesale_valuables | null,
+  resources?: {
+    customer?: {
+      company_name?: string | null | null,
+      created_at?: string | null,
+      id: string,
+      language?: string | null | null
+    } | null,
+    customer_bank_account?: {
+      account_type?: savings | checking | null,
+      bank_account_token?: string | null | null,
+      bank_name?: string | null | null,
+      country_code?: string | null | null,
+      created_at?: string | null,
+      currency?: string | null | null,
+      enabled?: boolean | null,
+      id: string,
+      links?: {
+        customer?: string | null
+      } | null,
+      payer_name_verification_result?: full | close | cannot_perform_verification | null
+    } | null | null,
+    customer_billing_detail?: {
+      country_code?: string | null | null,
+      created_at?: string | null,
+      danish_identity_number?: string | null | null,
+      id: string,
+      ip_address?: string | null | null,
+      region?: string | null | null,
+      schemes?: string[] | null,
+      swedish_identity_number?: string | null | null
+    } | null,
+    mandate?: {
+      id: string,
+      reference?: string | null | null
+    } | null
+  } | null,
+  status?: pending | ready_to_fulfil | fulfilling | fulfilled | cancelled | null,
+  subscription_request?: {
+    amount?: number | null,
+    app_fee?: number | null | null,
+    count?: number | null | null,
+    currency?: string | null,
+    day_of_month?: number | null | null,
+    interval?: number | null,
+    interval_unit?: weekly | monthly | yearly | null,
+    links?: {
+      subscription?: string | null
+    } | null,
+    month?: january | february | march | april | may | june | july | august | september | october | november | december | null,
+    name?: string | null | null,
+    payment_reference?: string | null | null,
+    retry_if_possible?: boolean | null,
+    start_date?: string | null | null
+  } | null | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## selectInstitution
+
+`billingRequest.selectInstitution`
+
+Select institution billing request
+
+**Risk:** `destructive`
+
+```ts
+await corsair.gocardless.api.billingRequest.selectInstitution({
+	identity: 'sample',
+	'Idempotency-Key': 'sample',
+	body: {
+		data: { country_code: 'sample', institution: 'sample' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `identity` | `string` | Yes | — |
+| `Idempotency-Key` | `string` | Yes | — |
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  data: {
+    country_code: string,
+    institution: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `billing_requests` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="billing_requests full type">
+
+```text
+{
+  account_information_request?: {
+    country_code: string,
+    scopes: account_verification[]
+  } | null | null,
+  actions?: {
+    available_country_codes?: string[] | null,
+    available_currencies?: string[] | null,
+    bank_authorisation?: {
+      adapter?: open_banking_gateway_pis | open_banking_gateway_ais | bankid_ais | bank_pay_recurring | ais | null,
+      authorisation_type?: payment | mandate | ais | null
+    } | null,
+    collect_customer_details?: {
+      default_country_code?: string | null | null,
+      incomplete_fields?: {
+        customer?: string[] | null,
+        customer_billing_detail?: string[] | null
+      } | null
+    } | null,
+    completes_actions?: string[] | null,
+    institution_guess_status?: not_needed | pending | failed | success | null,
+    required?: boolean | null,
+    requires_actions?: string[] | null,
+    status?: pending | completed | null,
+    type?: choose_currency | collect_amount | collect_customer_details | collect_bank_account | bank_authorisation | confirm_payer_details | select_institution | null
+  }[] | null,
+  created_at?: string | null,
+  fallback_enabled?: boolean | null,
+  fallback_occurred?: boolean | null,
+  id: string,
+  instalment_schedule_request?: {
+    app_fee?: number | null | null,
+    currency?: string | null,
+    instalments_with_dates?: {
+      amount: number,
+      charge_date: string | null,
+      description?: string | null | null
+    }[] | null | null,
+    instalments_with_schedule?: {
+      amounts: number[],
+      interval: number,
+      interval_unit: weekly | monthly | yearly,
+      start_date?: string | null | null
+    } | null | null,
+    links?: {
+      instalment_schedule?: string | null
+    } | null,
+    name?: string | null,
+    payment_reference?: string | null | null,
+    retry_if_possible?: boolean | null,
+    total_amount?: number | null
+  } | null | null,
+  links?: {
+    account_information_request?: string | null,
+    bank_authorisation?: string | null,
+    creditor?: string | null,
+    customer?: string | null,
+    customer_bank_account?: string | null,
+    customer_billing_detail?: string | null,
+    instalment_schedule_request?: string | null,
+    instalment_schedule_request_instalment_schedule?: string | null,
+    mandate_request?: string | null,
+    mandate_request_mandate?: string | null,
+    organisation?: string | null,
+    payment_provider?: string | null,
+    payment_request?: string | null,
+    payment_request_payment?: string | null,
+    subscription_request?: string | null,
+    subscription_request_subscription?: string | null
+  } | null,
+  mandate_request?: {
+    authorisation_source?: web | telephone | paper | null,
+    consent_type?: string | null | null,
+    constraints?: {
+      end_date?: string | null | null,
+      max_amount_per_payment?: number | null,
+      payment_method?: string | null,
+      periodic_limits?: {
+        alignment?: calendar | creation_date | null,
+        max_payments?: number | null | null,
+        max_total_amount?: number | null | null,
+        period?: day | week | month | year | flexible | null
+      }[] | null,
+      start_date?: string | null | null
+    } | null | null,
+    currency?: string | null,
+    description?: string | null | null,
+    funds_settlement?: managed | direct | null,
+    links?: {
+      mandate?: string | null
+    } | null,
+    payer_requested_dual_signature?: boolean | null,
+    scheme?: string | null | null,
+    sweeping?: boolean | null,
+    verify?: minimum | recommended | when_available | always | null
+  } | null | null,
+  payment_context_code?: billing_goods_and_services_in_advance | billing_goods_and_services_in_arrears | face_to_face_point_of_sale | ecommerce_merchant_initiated_payment | transfer_to_self | transfer_to_third_party | null,
+  payment_purpose_code?: string | null,
+  payment_request?: {
+    amount?: number | null,
+    app_fee?: number | null | null,
+    currency?: string | null,
+    description?: string | null | null,
+    funds_settlement?: managed | direct | null,
+    links?: {
+      payment?: string | null
+    } | null,
+    reference?: string | null | null,
+    retry_if_possible?: boolean | null,
+    scheme?: string | null | null
+  } | null | null,
+  purpose_code?: mortgage | utility | loan | dependant_support | gambling | retail | salary | personal | government | pension | tax | other | bonus_payment | cash_management_transfer | card_bulk_clearing | credit_card_payment | trade_settlement_payment | debit_card_payment | dividend | deliver_against_payment | epayment | fee_collection_and_interest | fee_collection | person_to_person_payment | government_payment | hedging_transaction | irrevocable_credit_card_payment | irrevocable_debit_card_payment | intra_company_payment | interest | lockbox_transactions | commercial | consumer | other_payment | pension_payment | represented | reimbursement_received_credit_transfer | receive_against_payment | salary_payment | securities | social_security_benefit | supplier_payment | tax_payment | trade | treasury_payment | value_added_tax_payment | with_holding | cash_management_sweep_account | cash_management_top_account | cash_management_zero_balance_account | crossborder_mi_payments | foreign_currency_domestic_transfer | cash_in_pre_credit | cash_out_notes_coins | carrier_guarded_wholesale_valuables | null,
+  resources?: {
+    customer?: {
+      company_name?: string | null | null,
+      created_at?: string | null,
+      id: string,
+      language?: string | null | null
+    } | null,
+    customer_bank_account?: {
+      account_type?: savings | checking | null,
+      bank_account_token?: string | null | null,
+      bank_name?: string | null | null,
+      country_code?: string | null | null,
+      created_at?: string | null,
+      currency?: string | null | null,
+      enabled?: boolean | null,
+      id: string,
+      links?: {
+        customer?: string | null
+      } | null,
+      payer_name_verification_result?: full | close | cannot_perform_verification | null
+    } | null | null,
+    customer_billing_detail?: {
+      country_code?: string | null | null,
+      created_at?: string | null,
+      danish_identity_number?: string | null | null,
+      id: string,
+      ip_address?: string | null | null,
+      region?: string | null | null,
+      schemes?: string[] | null,
+      swedish_identity_number?: string | null | null
+    } | null,
+    mandate?: {
+      id: string,
+      reference?: string | null | null
+    } | null
+  } | null,
+  status?: pending | ready_to_fulfil | fulfilling | fulfilled | cancelled | null,
+  subscription_request?: {
+    amount?: number | null,
+    app_fee?: number | null | null,
+    count?: number | null | null,
+    currency?: string | null,
+    day_of_month?: number | null | null,
+    interval?: number | null,
+    interval_unit?: weekly | monthly | yearly | null,
+    links?: {
+      subscription?: string | null
+    } | null,
+    month?: january | february | march | april | may | june | july | august | september | october | november | december | null,
+    name?: string | null | null,
+    payment_reference?: string | null | null,
+    retry_if_possible?: boolean | null,
+    start_date?: string | null | null
+  } | null | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

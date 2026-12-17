@@ -1,0 +1,459 @@
+---
+title: "GoCardless API: Instalment Schedule"
+sidebarTitle: "Instalment Schedule"
+description: "GoCardless API reference for Instalment Schedule: 6 `gocardless.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [GoCardless API reference](/plugins/gocardless/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## cancel
+
+`instalmentSchedule.cancel`
+
+Cancel instalment schedule
+
+**Risk:** `destructive`
+
+```ts
+await corsair.gocardless.api.instalmentSchedule.cancel({ identity: 'sample', 'Idempotency-Key': 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `identity` | `string` | Yes | — |
+| `Idempotency-Key` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `instalment_schedules` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="instalment_schedules full type">
+
+```text
+{
+  created_at?: string | null,
+  currency?: AUD | CAD | DKK | EUR | GBP | NZD | SEK | USD | null,
+  id: string,
+  links?: {
+    customer: string,
+    mandate: string,
+    payments?: string[] | null
+  } | null,
+  name?: string | null,
+  payment_errors?: Record<string, string> | null,
+  status?: pending | active | creation_failed | completed | cancelled | errored | null,
+  total_amount?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createWithDates
+
+`instalmentSchedule.createWithDates`
+
+Create with dates instalment schedule
+
+**Risk:** `destructive`
+
+```ts
+await corsair.gocardless.api.instalmentSchedule.createWithDates({
+	'Idempotency-Key': 'sample',
+	body: {
+		instalment_schedules: {
+			currency: 'AUD',
+			instalments: [{ amount: 1, charge_date: 'sample' }],
+			links: { mandate: 'sample' },
+			name: 'sample',
+			total_amount: 1,
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Idempotency-Key` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  instalment_schedules: {
+    app_fee?: number,
+    currency: AUD | CAD | DKK | EUR | GBP | NZD | SEK | USD,
+    instalments: {
+      amount: number,
+      charge_date: string | null,
+      description?: string | null
+    }[],
+    links: {
+      mandate: string
+    },
+    metadata?: Record<string, string>,
+    name: string,
+    payment_reference?: string,
+    retry_if_possible?: boolean,
+    total_amount: number
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `instalment_schedules` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="instalment_schedules full type">
+
+```text
+{
+  created_at?: string | null,
+  currency?: AUD | CAD | DKK | EUR | GBP | NZD | SEK | USD | null,
+  id: string,
+  links?: {
+    customer: string,
+    mandate: string,
+    payments?: string[] | null
+  } | null,
+  name?: string | null,
+  payment_errors?: Record<string, string> | null,
+  status?: pending | active | creation_failed | completed | cancelled | errored | null,
+  total_amount?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createWithSchedule
+
+`instalmentSchedule.createWithSchedule`
+
+Create with schedule instalment schedule
+
+**Risk:** `destructive`
+
+```ts
+await corsair.gocardless.api.instalmentSchedule.createWithSchedule({
+	'Idempotency-Key': 'sample',
+	body: {
+		instalment_schedules: {
+			currency: 'AUD',
+			instalments: {
+				amounts: [1],
+				interval: 1,
+				interval_unit: 'weekly',
+			},
+			links: { mandate: 'sample' },
+			name: 'sample',
+			total_amount: 1,
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Idempotency-Key` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  instalment_schedules: {
+    app_fee?: number,
+    currency: AUD | CAD | DKK | EUR | GBP | NZD | SEK | USD,
+    instalments: {
+      amounts: number[],
+      interval: number,
+      interval_unit: weekly | monthly | yearly,
+      start_date?: string | null
+    },
+    links: {
+      mandate: string
+    },
+    metadata?: Record<string, string>,
+    name: string,
+    payment_reference?: string,
+    retry_if_possible?: boolean,
+    total_amount: number
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `instalment_schedules` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="instalment_schedules full type">
+
+```text
+{
+  created_at?: string | null,
+  currency?: AUD | CAD | DKK | EUR | GBP | NZD | SEK | USD | null,
+  id: string,
+  links?: {
+    customer: string,
+    mandate: string,
+    payments?: string[] | null
+  } | null,
+  name?: string | null,
+  payment_errors?: Record<string, string> | null,
+  status?: pending | active | creation_failed | completed | cancelled | errored | null,
+  total_amount?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## find
+
+`instalmentSchedule.find`
+
+Find instalment schedule
+
+**Risk:** `read`
+
+```ts
+await corsair.gocardless.api.instalmentSchedule.find({ identity: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `identity` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `instalment_schedules` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="instalment_schedules full type">
+
+```text
+{
+  created_at?: string | null,
+  currency?: AUD | CAD | DKK | EUR | GBP | NZD | SEK | USD | null,
+  id: string,
+  links?: {
+    customer: string,
+    mandate: string,
+    payments?: string[] | null
+  } | null,
+  name?: string | null,
+  payment_errors?: Record<string, string> | null,
+  status?: pending | active | creation_failed | completed | cancelled | errored | null,
+  total_amount?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`instalmentSchedule.list`
+
+List instalment schedule
+
+**Risk:** `read`
+
+```ts
+await corsair.gocardless.api.instalmentSchedule.list({ limit: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `after` | `string` | No | — |
+| `before` | `string` | No | — |
+| `created_at` | `object` | No | — |
+| `customer` | `string` | No | — |
+| `limit` | `number` | No | — |
+| `mandate` | `string` | No | — |
+| `status` | `(pending \| active \| creation_failed \| completed \| cancelled \| errored)[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="created_at full type">
+
+```text
+{
+  gt?: string,
+  gte?: string,
+  lt?: string,
+  lte?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `instalment_schedules` | `object[]` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="instalment_schedules full type">
+
+```text
+{
+  created_at?: string | null,
+  currency?: AUD | CAD | DKK | EUR | GBP | NZD | SEK | USD | null,
+  id: string,
+  links?: {
+    customer: string,
+    mandate: string,
+    payments?: string[] | null
+  } | null,
+  name?: string | null,
+  payment_errors?: Record<string, string> | null,
+  status?: pending | active | creation_failed | completed | cancelled | errored | null,
+  total_amount?: number | null
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  limit: number,
+  cursors: {
+    before: string | null,
+    after: string | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`instalmentSchedule.update`
+
+Update instalment schedule
+
+**Risk:** `destructive`
+
+```ts
+await corsair.gocardless.api.instalmentSchedule.update({
+	identity: 'sample',
+	body: {
+		instalment_schedules: {},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `identity` | `string` | Yes | — |
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  instalment_schedules: {
+    metadata?: Record<string, string>
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `instalment_schedules` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="instalment_schedules full type">
+
+```text
+{
+  created_at?: string | null,
+  currency?: AUD | CAD | DKK | EUR | GBP | NZD | SEK | USD | null,
+  id: string,
+  links?: {
+    customer: string,
+    mandate: string,
+    payments?: string[] | null
+  } | null,
+  name?: string | null,
+  payment_errors?: Record<string, string> | null,
+  status?: pending | active | creation_failed | completed | cancelled | errored | null,
+  total_amount?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
