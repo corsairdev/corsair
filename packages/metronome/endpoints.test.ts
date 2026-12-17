@@ -170,3 +170,18 @@ it('sends the stored key when default options also provide one', async () => {
 		new Headers(mock.mock.calls[0]?.[1]?.headers).get('Authorization'),
 	).toBe('Bearer stored');
 });
+
+it('sends each customer filter value as a separate query parameter', async () => {
+	const args = {
+		...smoke.args,
+		customer_ids: ['a', 'b'],
+		salesforce_account_ids: ['c', 'd'],
+	};
+	mock.mockResolvedValueOnce(reply(smoke));
+	await request({ ...smoke, args }, await resolve());
+	const query = new URL(String(mock.mock.calls[0]![0])).searchParams;
+	expect(query.getAll('customer_ids')).toEqual(args.customer_ids);
+	expect(query.getAll('salesforce_account_ids')).toEqual(
+		args.salesforce_account_ids,
+	);
+});

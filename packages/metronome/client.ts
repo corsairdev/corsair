@@ -83,7 +83,9 @@ export async function send(
 		if (value === undefined) continue;
 		if (location === 'path')
 			path = path.replace('{' + wire + '}', encodeURIComponent(String(value)));
-		if (location === 'query') query.append(wire, String(value));
+		if (location === 'query')
+			for (const item of Array.isArray(value) ? value : [value])
+				query.append(wire, String(item));
 		if (location === 'header') headers.set(wire, String(value));
 	}
 	const url = new URL(origin + path);
