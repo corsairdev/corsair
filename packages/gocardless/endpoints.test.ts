@@ -98,7 +98,10 @@ it('uses saved keys only and fails closed for selected, unnamed, legacy or non-d
 			await expect(resolve(keys, scope)).rejects.toThrow();
 	}
 	await expect(
-		resolve({ get_environment: async () => credential }),
+		resolve(
+			{ get_environment: async () => credential },
+			{ tenantId: 'default', hasExplicitAccount: true },
+		),
 	).rejects.toThrow();
 	const saved = await resolve({ get_api_key: async () => 'stored' });
 	expect(saved).toContain('stored');
@@ -180,4 +183,23 @@ it('encodes nested list filters without introducing extra parameters', async () 
 	const url = new URL(String(mock.mock.calls[0]![0]));
 	expect(url.searchParams.get('created_at[gte]')).toBe('2026-01-01T00:00:00Z');
 	expect(url.searchParams.get('customer')).toBe('a&b');
+});
+
+it('uses the stored key and option-only connection fields for implicit default calls', async () => {
+	const local = gocardless({ key: 'fallback', environment: 'sandbox' });
+	const keys = {
+		get_api_key: async () => 'stored',
+		get_environment: async () => null,
+		get_client_id: async () => null,
+	};
+	const key = await local.keyBuilder!(
+		{ keys, tenantId: 'default', hasExplicitAccount: false } as never,
+		'endpoint',
+	);
+
+	mock.mockResolvedValueOnce(reply(smoke));
+	await request(smoke, key);
+	const [url, init] = mock.mock.calls[0]!;
+	expect(new URL(String(url)).hostname).toBe('api-sandbox.gocardless.com');
+	expect(new Headers(init?.headers).get('Authorization')).toBe('Bearer stored');
 });

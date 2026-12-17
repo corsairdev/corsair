@@ -105,9 +105,11 @@ export function gocardless<const T extends GoCardlessPluginOptions>(
 			const fallback =
 				ctx.tenantId === 'default' &&
 				'hasExplicitAccount' in ctx &&
-				ctx.hasExplicitAccount === false &&
-				saved.every((value) => value === undefined);
-			const values = fallback ? [options.key, options.environment] : saved;
+				ctx.hasExplicitAccount === false;
+			const optionValues = [options.key, options.environment];
+			const values = saved.map(
+				(value, index) => value ?? (fallback ? optionValues[index] : undefined),
+			);
 			const [key, environment] = values;
 			if (!key) throw new AuthMissingError('gocardless', 'api_key');
 			return JSON.stringify({ key, environment });
