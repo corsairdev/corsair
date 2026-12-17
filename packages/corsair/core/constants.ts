@@ -1485,6 +1485,7 @@ export const BaseProviders = [
 	'wealthbox',
 	'weatherapi',
 	'weatherstack',
+	'weaviate',
 	'web3career',
 	'webcrawlerapi',
 	'webex',
@@ -3040,6 +3041,7 @@ export const ProviderDisplayNames = {
 	wealthbox: 'Wealthbox',
 	weatherapi: 'WeatherAPI',
 	weatherstack: 'Weatherstack',
+	weaviate: 'Weaviate',
 	web3career: 'Web3Career',
 	webcrawlerapi: 'WebCrawlerAPI',
 	webex: 'Webex',
@@ -4602,6 +4604,7 @@ export type AllProviders =
 	| 'wealthbox'
 	| 'weatherapi'
 	| 'weatherstack'
+	| 'weaviate'
 	| 'web3career'
 	| 'webcrawlerapi'
 	| 'webex'

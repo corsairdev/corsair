@@ -1,0 +1,290 @@
+---
+title: "Weaviate API: Batch"
+sidebarTitle: "Batch"
+description: "Weaviate API reference for Batch: 3 `weaviate.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Weaviate API reference](/plugins/weaviate/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## objectsCreate
+
+`batch.objectsCreate`
+
+Create objects in batch
+
+**Risk:** `destructive`
+
+```ts
+await corsair.weaviate.api.batch.objectsCreate({
+	body: {
+		objects: [{ class: 'sample' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `consistency_level` | `string` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  fields?: (ALL | class | schema | id | creationTimeUnix)[],
+  objects: {
+    class?: string,
+    vectorWeights?: Record<string, JsonValue>,
+    properties?: Record<string, JsonValue>,
+    id?: string,
+    creationTimeUnix?: number,
+    lastUpdateTimeUnix?: number,
+    vector?: number[],
+    vectors?: Record<string, Record<string, JsonValue>>,
+    tenant?: string,
+    additional?: Record<string, Record<string, JsonValue>>
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  class?: string | null,
+  vectorWeights?: Record<string, JsonValue> | null,
+  properties?: Record<string, JsonValue> | null,
+  id?: string | null,
+  creationTimeUnix?: number | null,
+  lastUpdateTimeUnix?: number | null,
+  vector?: number[] | null,
+  vectors?: Record<string, Record<string, JsonValue>> | null,
+  tenant?: string | null,
+  additional?: Record<string, Record<string, JsonValue>> | null,
+  deprecations?: {
+    id?: string | null,
+    status?: string | null,
+    apiType?: string | null,
+    msg?: string | null,
+    mitigation?: string | null,
+    sinceVersion?: string | null,
+    plannedRemovalVersion?: string | null,
+    removedIn?: string | null,
+    removedTime?: string | null,
+    sinceTime?: string | null,
+    locations?: string[] | null
+  }[] | null,
+  result?: {
+    status?: SUCCESS | FAILED | null,
+    errors?: {
+      error?: {
+        message?: string | null
+      }[] | null
+    } | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## objectsDelete
+
+`batch.objectsDelete`
+
+Delete objects in batch
+
+**Risk:** `destructive`
+
+```ts
+await corsair.weaviate.api.batch.objectsDelete({
+	body: {
+		match: { class: 'sample' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `consistency_level` | `string` | No | — |
+| `tenant` | `string` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  match: {
+    class?: string,
+    where?: {
+      operands?: JsonValue,
+      operator?: JsonValue,
+      path?: JsonValue,
+      valueInt?: JsonValue,
+      valueNumber?: JsonValue,
+      valueBoolean?: JsonValue,
+      valueString?: JsonValue,
+      valueText?: JsonValue,
+      valueDate?: JsonValue,
+      valueIntArray?: JsonValue,
+      valueNumberArray?: JsonValue,
+      valueBooleanArray?: JsonValue,
+      valueStringArray?: JsonValue,
+      valueTextArray?: JsonValue,
+      valueDateArray?: JsonValue,
+      valueGeoRange?: JsonValue
+    }
+  },
+  output?: string,
+  deletionTimeUnixMilli?: number,
+  dryRun?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `match` | `object \| null` | No | — |
+| `output` | `string \| null` | No | — |
+| `deletionTimeUnixMilli` | `number \| null` | No | — |
+| `dryRun` | `boolean \| null` | No | — |
+| `results` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="match full type">
+
+```text
+{
+  class?: string | null,
+  where?: {
+    operands?: JsonValue | null,
+    operator?: JsonValue | null,
+    path?: JsonValue | null,
+    valueInt?: JsonValue | null,
+    valueNumber?: JsonValue | null,
+    valueBoolean?: JsonValue | null,
+    valueString?: JsonValue | null,
+    valueText?: JsonValue | null,
+    valueDate?: JsonValue | null,
+    valueIntArray?: JsonValue | null,
+    valueNumberArray?: JsonValue | null,
+    valueBooleanArray?: JsonValue | null,
+    valueStringArray?: JsonValue | null,
+    valueTextArray?: JsonValue | null,
+    valueDateArray?: JsonValue | null,
+    valueGeoRange?: JsonValue | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="results full type">
+
+```text
+{
+  matches?: number | null,
+  limit?: number | null,
+  successful?: number | null,
+  failed?: number | null,
+  objects?: {
+    id?: string | null,
+    status?: SUCCESS | DRYRUN | FAILED | null,
+    errors?: {
+      error?: {
+        message?: string | null
+      }[] | null
+    } | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## referencesCreate
+
+`batch.referencesCreate`
+
+Create cross-references in bulk
+
+**Risk:** `destructive`
+
+```ts
+await corsair.weaviate.api.batch.referencesCreate({
+	body: [{ from: 'sample' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `consistency_level` | `string` | No | — |
+| `body` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  from?: string,
+  to?: string,
+  tenant?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  from?: string | null,
+  to?: string | null,
+  tenant?: string | null,
+  result?: {
+    status?: SUCCESS | FAILED | null,
+    errors?: {
+      error?: {
+        message?: string | null
+      }[] | null
+    } | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

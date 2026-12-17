@@ -1,0 +1,677 @@
+---
+title: "Weaviate API: Replication"
+sidebarTitle: "Replication"
+description: "Weaviate API reference for Replication: 14 `weaviate.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Weaviate API reference](/plugins/weaviate/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## applyReplicationScalePlan
+
+`replication.applyReplicationScalePlan`
+
+Apply replication scaling plan
+
+**Risk:** `destructive`
+
+```ts
+await corsair.weaviate.api.replication.applyReplicationScalePlan({
+	body: {
+		planId: 'sample',
+		collection: 'sample',
+		shardScaleActions: {},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  planId: string,
+  collection: string,
+  shardScaleActions: Record<string, {
+    removeNodes?: string[],
+    addNodes?: Record<string, string | null>
+  }>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `operationIds` | `string[]` | Yes | — |
+| `planId` | `string` | Yes | — |
+| `collection` | `string` | Yes | — |
+
+
+
+---
+
+## cancelReplication
+
+`replication.cancelReplication`
+
+Cancel a replication operation
+
+**Risk:** `destructive`
+
+```ts
+await corsair.weaviate.api.replication.cancelReplication({ id: 'item' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `httpStatus` | `204` | Yes | — |
+
+
+
+---
+
+## createRebalancePlan
+
+`replication.createRebalancePlan`
+
+Create a rebalance plan
+
+**Risk:** `destructive`
+
+```ts
+await corsair.weaviate.api.replication.createRebalancePlan({
+	body: {
+		sourceNodes: ['sample'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  sourceNodes?: string[],
+  targetNodes?: string[],
+  collections?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+
+
+
+---
+
+## deleteAllReplications
+
+`replication.deleteAllReplications`
+
+Delete all replication operations
+
+**Risk:** `destructive`
+
+```ts
+await corsair.weaviate.api.replication.deleteAllReplications({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `httpStatus` | `204` | Yes | — |
+
+
+
+---
+
+## deleteRebalancePlan
+
+`replication.deleteRebalancePlan`
+
+Delete the rebalance plan
+
+**Risk:** `destructive`
+
+```ts
+await corsair.weaviate.api.replication.deleteRebalancePlan({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `httpStatus` | `204` | Yes | — |
+
+
+
+---
+
+## deleteReplication
+
+`replication.deleteReplication`
+
+Delete a replication operation
+
+**Risk:** `destructive`
+
+```ts
+await corsair.weaviate.api.replication.deleteReplication({ id: 'item' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `httpStatus` | `204` | Yes | — |
+
+
+
+---
+
+## forceDeleteReplications
+
+`replication.forceDeleteReplications`
+
+Force delete replication operations
+
+**Risk:** `destructive`
+
+```ts
+await corsair.weaviate.api.replication.forceDeleteReplications({
+	body: { id: 'sample' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  id?: string,
+  collection?: string,
+  shard?: string,
+  node?: string,
+  dryRun?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deleted` | `string[] \| null` | No | — |
+| `dryRun` | `boolean \| null` | No | — |
+
+
+
+---
+
+## getCollectionShardingState
+
+`replication.getCollectionShardingState`
+
+Get sharding state
+
+**Risk:** `read`
+
+```ts
+await corsair.weaviate.api.replication.getCollectionShardingState({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `collection` | `string` | No | — |
+| `shard` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shardingState` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="shardingState full type">
+
+```text
+{
+  collection?: string | null,
+  shards?: {
+    shard?: string | null,
+    replicas?: string[] | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getRebalancePlan
+
+`replication.getRebalancePlan`
+
+Get the rebalance plan
+
+**Risk:** `read`
+
+```ts
+await corsair.weaviate.api.replication.getRebalancePlan({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `state` | `PLANNING \| PROPOSED \| EXPIRED \| NOT_NEEDED \| NO_ACCEPTABLE_PLAN \| PLANNING_FAILED \| RUNNING \| STOPPING \| STOPPED \| COMPLETED \| FAILED \| null` | No | — |
+| `createdAtUnixMs` | `number \| null` | No | — |
+| `measuredAtUnixMs` | `number \| null` | No | — |
+| `reason` | `string \| null` | No | — |
+| `sourceNodes` | `string[] \| null` | No | — |
+| `targetNodes` | `string[] \| null` | No | — |
+| `collections` | `string[] \| null` | No | — |
+| `nodes` | `object[] \| null` | No | — |
+| `baseline` | `object[] \| null` | No | — |
+| `goal` | `object[] \| null` | No | — |
+| `moves` | `object[] \| null` | No | — |
+| `moveCount` | `number \| null` | No | — |
+| `estimatedBytes` | `number \| null` | No | — |
+| `planHash` | `string \| null` | No | — |
+| `approveBeforeUnixMs` | `number \| null` | No | — |
+| `drafting` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="nodes full type">
+
+```text
+{
+  node?: string | null,
+  diskTotalBytes?: number | null,
+  diskAvailableBytes?: number | null,
+  diskWarningPercentage?: number | null,
+  memoryLimitBytes?: number | null,
+  replicationWorkers?: number | null,
+  error?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="baseline full type">
+
+```text
+{
+  node?: string | null,
+  diskUtilisation?: number | null,
+  replicaCount?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="goal full type">
+
+```text
+{
+  node?: string | null,
+  diskUtilisation?: number | null,
+  replicaCount?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="moves full type">
+
+```text
+{
+  id?: string | null,
+  collection?: string | null,
+  shard?: string | null,
+  sourceNode?: string | null,
+  targetNode?: string | null,
+  estimatedBytes?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="drafting full type">
+
+```text
+{
+  node?: string | null,
+  status?: REPORTED | DRAFTING | FAILED | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getReplicationScalePlan
+
+`replication.getReplicationScalePlan`
+
+Get replication scale plan
+
+**Risk:** `read`
+
+```ts
+await corsair.weaviate.api.replication.getReplicationScalePlan({ collection: 'sample', replicationFactor: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `collection` | `string` | Yes | — |
+| `replicationFactor` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `planId` | `string` | Yes | — |
+| `collection` | `string` | Yes | — |
+| `shardScaleActions` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="shardScaleActions full type">
+
+```text
+Record<string, {
+  removeNodes?: string[] | null,
+  addNodes?: Record<string, string | null> | null
+}>
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listReplication
+
+`replication.listReplication`
+
+List replication operations
+
+**Risk:** `read`
+
+```ts
+await corsair.weaviate.api.replication.listReplication({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `targetNode` | `string` | No | — |
+| `collection` | `string` | No | — |
+| `shard` | `string` | No | — |
+| `includeHistory` | `boolean` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: string,
+  shard: string,
+  collection: string,
+  sourceNode: string,
+  targetNode: string,
+  type: COPY | MOVE,
+  uncancelable?: boolean | null,
+  scheduledForCancel?: boolean | null,
+  scheduledForDelete?: boolean | null,
+  status: {
+    state?: REGISTERED | HYDRATING | FINALIZING | INTEGRATING | DEHYDRATING | READY | CANCELLED | null,
+    whenStartedUnixMs?: number | null,
+    errors?: {
+      whenErroredUnixMs?: number | null,
+      message?: string | null
+    }[] | null
+  },
+  statusHistory?: {
+    state?: REGISTERED | HYDRATING | FINALIZING | INTEGRATING | DEHYDRATING | READY | CANCELLED | null,
+    whenStartedUnixMs?: number | null,
+    errors?: {
+      whenErroredUnixMs?: number | null,
+      message?: string | null
+    }[] | null
+  }[] | null,
+  whenStartedUnixMs?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## replicate
+
+`replication.replicate`
+
+Initiate a replica movement
+
+**Risk:** `destructive`
+
+```ts
+await corsair.weaviate.api.replication.replicate({
+	body: {
+		sourceNode: 'sample',
+		targetNode: 'sample',
+		collection: 'sample',
+		shard: 'sample',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  sourceNode: string,
+  targetNode: string,
+  collection: string,
+  shard: string,
+  type?: COPY | MOVE
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+---
+
+## replicationDetails
+
+`replication.replicationDetails`
+
+Retrieve a replication operation
+
+**Risk:** `read`
+
+```ts
+await corsair.weaviate.api.replication.replicationDetails({ id: 'item' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `includeHistory` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `shard` | `string` | Yes | — |
+| `collection` | `string` | Yes | — |
+| `sourceNode` | `string` | Yes | — |
+| `targetNode` | `string` | Yes | — |
+| `type` | `COPY \| MOVE` | Yes | — |
+| `uncancelable` | `boolean \| null` | No | — |
+| `scheduledForCancel` | `boolean \| null` | No | — |
+| `scheduledForDelete` | `boolean \| null` | No | — |
+| `status` | `object` | Yes | — |
+| `statusHistory` | `object[] \| null` | No | — |
+| `whenStartedUnixMs` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="status full type">
+
+```text
+{
+  state?: REGISTERED | HYDRATING | FINALIZING | INTEGRATING | DEHYDRATING | READY | CANCELLED | null,
+  whenStartedUnixMs?: number | null,
+  errors?: {
+    whenErroredUnixMs?: number | null,
+    message?: string | null
+  }[] | null
+}
+```
+</Accordion>
+
+<Accordion title="statusHistory full type">
+
+```text
+{
+  state?: REGISTERED | HYDRATING | FINALIZING | INTEGRATING | DEHYDRATING | READY | CANCELLED | null,
+  whenStartedUnixMs?: number | null,
+  errors?: {
+    whenErroredUnixMs?: number | null,
+    message?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## stopRebalancePlan
+
+`replication.stopRebalancePlan`
+
+Stop the rebalance plan
+
+**Risk:** `destructive`
+
+```ts
+await corsair.weaviate.api.replication.stopRebalancePlan({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `httpStatus` | `202` | Yes | — |
+
+
+
+---
