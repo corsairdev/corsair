@@ -88,7 +88,17 @@ async function exchange(
 			return { status: response.status };
 		if (download && content.trim() && !/^\s*[\[{<]/.test(content))
 			return { content };
-		return JSON.parse(content) as unknown;
+		const data: unknown = JSON.parse(content);
+		if (
+			empty &&
+			data &&
+			typeof data === 'object' &&
+			'status' in data &&
+			typeof data.status === 'number' &&
+			empty.includes(data.status)
+		)
+			throw new Error();
+		return data;
 	} catch (error) {
 		if (error instanceof ApiError) throw error;
 		throw new Error(

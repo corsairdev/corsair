@@ -50,6 +50,20 @@ function handler<T extends typeof content | typeof view | typeof feedback>(
 	return {
 		match: (req) => schema.safeParse(parse(req.body)).success,
 		handler: async (ctx, req) => {
+			if (req.hubVerified === true) {
+				const parsed = schema.safeParse(parse(req.payload));
+				if (!parsed.success)
+					return {
+						success: false,
+						statusCode: 400,
+						error: 'Invalid GitBook event',
+					};
+				return {
+					success: true,
+					statusCode: 200,
+					data: parsed.data as z.output<T>,
+				};
+			}
 			const [installation, secret] = ctx.key.split('\n');
 			const [, timestamp, hash] = signature(req.headers) ?? [];
 			const raw = req.rawBody;

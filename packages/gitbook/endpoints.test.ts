@@ -204,3 +204,12 @@ it.each(cases.filter(({ id }) => id.startsWith('sitePublishingAuth.')))(
 		await expect(invoke(test)).resolves.toEqual(config);
 	},
 );
+
+it('rejects an unexpected HTTP 200 even when the body claims a 204', async () => {
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(Response.json({ status: 204 }));
+	await expect(
+		api.spaces.deleteSpaceById({ spaceId: 'space' }),
+	).rejects.toThrow();
+});

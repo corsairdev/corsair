@@ -18156,7 +18156,7 @@ const operations = {
 				.string()
 				.min(1)
 				.regex(/^(?!\.{1,2}$)[^/\\?#%]+$/),
-			body: z.looseObject({ name: z.string().min(1) }),
+			body: z.looseObject({ name: z.string().max(50) }),
 		}),
 		z
 			.looseObject({
@@ -18192,7 +18192,7 @@ const operations = {
 				.regex(/^(?!\.{1,2}$)[^/\\?#%]+$/),
 			body: z.looseObject({
 				active: z.boolean().optional(),
-				name: z.string().min(1).optional(),
+				name: z.string().max(50).optional(),
 			}),
 		}),
 		z

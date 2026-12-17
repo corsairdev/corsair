@@ -35,6 +35,20 @@ for (const [hook, event] of cases)
 			feedback: { comment: 'private' },
 			url: 'private',
 		};
+		await expect(
+			hook.handler({} as GitBookContext, {
+				headers: {},
+				payload,
+				hubVerified: true,
+			}),
+		).resolves.toEqual({ success: true, statusCode: 200, data: event });
+		await expect(
+			hook.handler({} as GitBookContext, {
+				headers: {},
+				payload: {},
+				hubVerified: true,
+			}),
+		).resolves.toMatchObject({ success: false, statusCode: 400 });
 		const rawBody = JSON.stringify(payload);
 		const signed = (age: number) => {
 			const timestamp = Math.floor(Date.now() / 1000) - age;
