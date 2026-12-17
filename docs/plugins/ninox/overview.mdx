@@ -1,7 +1,7 @@
 ---
 title: "Ninox plugin"
 sidebarTitle: "Overview"
-description: "Read a Ninox workspace and its modules, create and delete tables and fields, read, create, update, upsert and delete records with a row-level change feed, list views, and run Ninox script."
+description: "Read and write Ninox records, and change the apps around them: tables, fields and their triggers, forms and pages, views, print layouts and printing, module definitions, scripts and runs, roles and webhooks."
 ---
 
 Use **Ninox** through Corsair: one client, typed API calls.
@@ -12,8 +12,8 @@ The workspace id is twelve lowercase letters or digits. Open the workspace in Ni
 
 What to know:
 
-- **Names, not ids, address modules and tables.** A module or table is addressed by its name, so a rename breaks a stored name. The plugin percent-encodes the segment, because a name can hold a space or an ampersand.
-- **A record is `{ id, values }`.** `values` is keyed by the table's own field names, and each cell is a string, number, boolean or null, or for a `multi` field an array of option ids. Never a nested object. `fields.list` gives the names and types a write must use.
+- **Names, not ids, address modules, tables and fields.** These are Ninox's internal names (`crm`, `contacts`, `email`: lowercase letters, digits and underscores); the names people see are `labels`. `tables.list` and `fields.list` give them. A rename breaks a stored name.
+- **A record is `{ id, values }`.** `values` is keyed by the table's own field names, and each cell is a string, number, boolean or null, for a `multi` field an array of option ids, or for a `file` field the file value below. Never any other nested object. `fields.list` gives the names and types a write must use.
 - **Dates, numbers and choices have their own cell rules.** A `date`, `timestamp` or `appointment` takes an ISO 8601 string or a Unix millisecond value. A `number` takes a finite number or a numeric string. A `boolean` takes only `true` or `false`, not `1` or `0`. A `choice` or `multi` takes an option id or label, and reads back as the option id.
 - **Writes are transactional across the batch.** A create, update or delete applies to every record or none: one bad record rolls the whole set back. So a batch that succeeds reported every id.
 - **`_expected` protects a concurrent edit.** Put the values you read into `_expected` on an update, and if one changed since, Ninox answers 409 instead of overwriting. `override: true` skips that check.
@@ -23,11 +23,19 @@ What to know:
 - **Structure changes are API calls too.** `tables.create` and `fields.create` build a table; `fields.create` takes `options: [{ label }]` for a choice or multi field and Ninox assigns the ids. `tables.delete` and `fields.delete` remove the data with them and are `destructive`.
 - **`scripts.execute` runs Ninox script** in a module (e.g. `count(select orders)`) and returns its result. A script can change or delete records, so it is `destructive`. With `mode: 'background'`, or a script that runs long, Ninox answers the run instead of a result.
 
+- **Existing structure can be changed, not only created.** `fields.update` and `fields.updateBatch` change a field's labels, choice options and their order, a dynamic choice's `options` expression (which records, in which order) and `optionName` (the label each shows), defaults, required/unique flags, read/write guards and its `onUpdate` trigger. `options` replaces the whole option list, so keep each existing option's `id`: records keep their values. `tables.update` sets a table's `onCreate`, `onUpdate` and `onDelete` triggers.
+- **Files.** `files.uploadToRecord` attaches a file of up to 50 MB in one call. For a larger one, `files.createUploadUrl` gives upload URLs; upload the parts, pass their ETags to `files.completeUpload`, and write the `data` object it answers into the file field with `records.create` or `records.update`. In TypeScript the generated answer types are loose (every field optional, since Ninox's answers drift from its spec), so check `documentId` first: `const { data } = await ninox.files.completeUpload(...); if (!data?.documentId) throw new Error('Upload not completed'); await ninox.records.update({ ..., records: [{ id, attachment: { ...data, documentId: data.documentId } }] })`. The plugin checks the value again before the write.
+- **Triggers run in scripts, not on REST record writes.** A `records.update` sets values without running `onUpdate` triggers. To backfill through a trigger (a reference filled from a new dropdown, say), make the change in a script: `scripts.execute` or `scripts.executeAsync` (follow it with `runs.get`).
+- **Forms, pages and display settings.** A table's form is a page of field components: `objects.browse` finds them, `components.get` and `components.update` change one (`visible: false` hides a field on the form, `labels`, `placeholder`). `settings.applyBatch` changes labels, icons, visibility, guards, triggers and roles of apps, tables, fields and pages in one atomic batch; each item names `kind`, `type`, `moduleName`, `tableName` and `name`. `layout.applyBatch` and `schema.applyBatch` do the same for layout and for apps, tables and fields. Pass `expectedRevision` from `schema.get` to refuse a batch if someone changed the schema since, and `schema.undo` takes a batch back by the `historyEntryId` it answered.
+- **Print layouts are reports.** `reports.create` makes one for a table (Ninox lays it out from the table's fields when `objects` is left out), `reports.update` changes it, and `reports.print` renders it for one record or a merged run as a PDF and answers a download URL. Dynamic layouts take a template file through `reports.uploadTemplate` and `reports.downloadTemplate`.
+- **A whole app as one definition.** `modules.getDefinition` reads an app with its tables, fields, views, reports, pages, components and scripts; `modules.applyDefinition` applies one (matched objects update, the rest are created, nothing is deleted).
+- **Some routes need every key scope or a paid plan.** Reports, the history feed and deleting an app answer 403 "Insufficient workspace role" to a key without `schema:write`. Custom widgets and webhooks answer 403 "Feature not enabled" on Ninox's Free plan.
+
 The route quirk worth knowing: a single record is `record/{id}` while the collection is `records`, and the delete takes its ids in a `{ records: [...] }` body rather than a bare array. The plugin handles both.
 
 **What you get:**
 
-- 19 typed API operations
+- 89 typed API operations
 
 ## Setup
 
@@ -119,8 +127,8 @@ const { connectUrl } = await corsair.manage.connect.createLink({
 const tenant = corsair.withTenant('acme');
 await tenant.ninox.api.records.list({
 	workspaceId: 'abcdefghijkl',
-	moduleName: 'CRM',
-	tableName: 'Contacts',
+	moduleName: 'crm',
+	tableName: 'contacts',
 	limit: 2,
 });
 ```
@@ -132,9 +140,9 @@ await tenant.ninox.api.records.list({
 const tenant = corsair.withTenant('acme');
 await tenant.ninox.api.records.create({
 	workspaceId: 'abcdefghijkl',
-	moduleName: 'CRM',
-	tableName: 'Contacts',
-	records: [{ Name: 'Dana Okafor', Email: 'dana@northwind.example' }],
+	moduleName: 'crm',
+	tableName: 'contacts',
+	records: [{ name: 'Dana Okafor', email: 'dana@northwind.example' }],
 });
 ```
 

@@ -1,0 +1,72 @@
+---
+title: "Ninox API: Settings"
+sidebarTitle: "Settings"
+description: "Ninox API reference for Settings: 1 `ninox.api.*` operation with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Ninox API reference](/plugins/ninox/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## applyBatch
+
+`settings.applyBatch`
+
+Change display settings of apps, tables, fields and pages in one atomic batch, the way Ninox's own agent does: labels, icons, visibility, flags, guard and trigger scripts, and role lists. Each item has `kind` (App, Table, Field or Page), the exact names, and the settings to change. Pass `expectedRevision` (from schema.get) to refuse the write if the schema changed since.
+
+**Risk:** `write`
+
+```ts
+await corsair.ninox.api.settings.applyBatch({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `moduleId` | `string` | Yes | Module id |
+| `workspaceId` | `string` | No | The Ninox workspace id (twelve lowercase letters or digits, the second id in go.ninox.com/&lt;organization id&gt;/&lt;workspace id&gt;/home). Optional: defaults to the workspace saved with the connection. |
+| `expectedRevision` | `number` | No | The schema revision the request was planned on. A different current revision answers 409. Omitted: the current one |
+| `reason` | `string` | No | — |
+| `update` | `object[]` | Yes | Settings items of the update_settings tool: kind App, Table, Field or Page, the exact names, and the settings to change. Role lists take workspace role names |
+
+<AccordionGroup>
+<Accordion title="update full type">
+
+```text
+{
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `changes` | `object \| null` | No | — |
+| `historyEntryId` | `string \| null` | No | Pass to the undo route |
+| `revision` | `number \| null` | No | The schema revision after the change |
+
+<AccordionGroup>
+<Accordion title="changes full type">
+
+```text
+{
+  created?: {
+  } | null,
+  removedObjects?: number | null,
+  updated?: {
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
