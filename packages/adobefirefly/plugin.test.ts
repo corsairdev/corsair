@@ -131,6 +131,7 @@ describe('adobefirefly plugin', () => {
 					},
 				},
 				'endpoint',
+				// unknown: a rejection can carry any value; the assertions below check it is an AuthMissingError.
 			).catch((e: unknown) => e);
 			expect(error).toBeInstanceOf(AuthMissingError);
 			expect((error as Error).message).toMatch(/client ID and client secret/);

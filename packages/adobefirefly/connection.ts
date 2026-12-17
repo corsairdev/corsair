@@ -83,6 +83,7 @@ async function exchange(
  * What a connected account saved: the client secret as its API key with the client id beside it, or (as the
  * first version asked for) one JSON object holding clientId and clientSecret.
  */
+// unknown: the parsed JSON is whatever the person saved; projectSchema.safeParse below is what types it.
 function storedProject(saved: string, clientId: string | undefined): unknown {
 	const trimmed = saved.trim();
 	if (trimmed.startsWith('{')) {
