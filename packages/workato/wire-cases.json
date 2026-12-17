@@ -41,7 +41,15 @@
     "method": "GET",
     "path": "/api/agentic/genies/clients",
     "response": {
-      "data": []
+      "data": [
+        {
+          "client_id": "alpha"
+        },
+        {
+          "client_id": "beta",
+          "status": null
+        }
+      ]
     },
     "risk": "read",
     "body": null
@@ -696,10 +704,10 @@
   {
     "id": "dataTables.getDataTableByID",
     "args": {
-      "data_table_id": 1
+      "data_table_id": "f4d2e85d-4064-43fe-a218-6520a3b3bb58"
     },
     "method": "GET",
-    "path": "/api/data_tables/1",
+    "path": "/api/data_tables/f4d2e85d-4064-43fe-a218-6520a3b3bb58",
     "response": {
       "data": {
         "id": "sample"
@@ -830,7 +838,7 @@
     "id": "insights.getInsightsTableColumns",
     "args": {
       "body": {
-        "tables": [{}]
+        "tables": ["workato_data.public.recipes"]
       }
     },
     "method": "POST",
@@ -842,7 +850,7 @@
     },
     "risk": "read",
     "body": {
-      "tables": [{}]
+      "tables": ["workato_data.public.recipes"]
     }
   },
   {
@@ -889,23 +897,47 @@
     "args": {
       "lookup_table_id": 1,
       "page": 1,
-      "per_page": 1
+      "per_page": 1,
+      "by": {
+        "Order ID": "A+B",
+        "City": "New York"
+      }
     },
     "method": "GET",
-    "path": "/api/lookup_tables/1/rows?page=1&per_page=1",
-    "response": [],
+    "path": "/api/lookup_tables/1/rows?by%5BOrder+ID%5D=A%2BB&by%5BCity%5D=New+York&page=1&per_page=1",
+    "response": [
+      {
+        "id": 1,
+        "data": {
+          "Order ID": "A+B",
+          "City": "New York",
+          "Amount": 3,
+          "Note": null
+        }
+      }
+    ],
     "risk": "read",
     "body": null
   },
   {
     "id": "lookupTables.lookupARow",
     "args": {
-      "lookup_table_id": 1
+      "lookup_table_id": 1,
+      "by": {
+        "Order ID": "A+B",
+        "City": "New York"
+      }
     },
     "method": "GET",
-    "path": "/api/lookup_tables/1/lookup",
+    "path": "/api/lookup_tables/1/lookup?by%5BOrder+ID%5D=A%2BB&by%5BCity%5D=New+York",
     "response": {
-      "id": 1
+      "id": 1,
+      "data": {
+        "Order ID": "A+B",
+        "City": "New York",
+        "Amount": 3,
+        "Note": null
+      }
     },
     "risk": "read",
     "body": null
@@ -919,7 +951,13 @@
     "method": "GET",
     "path": "/api/lookup_tables/1/rows/1",
     "response": {
-      "id": 1
+      "id": 1,
+      "data": {
+        "Order ID": "A+B",
+        "City": "New York",
+        "Amount": 3,
+        "Note": null
+      }
     },
     "risk": "read",
     "body": null
@@ -2266,7 +2304,13 @@
       "body": {
         "name": "sample",
         "folder_id": 1,
-        "schema": [{}]
+        "schema": [
+          {
+            "name": "Description",
+            "type": "string",
+            "optional": true
+          }
+        ]
       }
     },
     "method": "POST",
@@ -2280,20 +2324,32 @@
     "body": {
       "name": "sample",
       "folder_id": 1,
-      "schema": [{}]
+      "schema": [
+        {
+          "name": "Description",
+          "type": "string",
+          "optional": true
+        }
+      ]
     }
   },
   {
     "id": "dataTables.updateDataTable",
     "args": {
-      "data_table_id": "item",
+      "data_table_id": "f4d2e85d-4064-43fe-a218-6520a3b3bb58",
       "body": {
         "name": "sample",
-        "schema": [{}]
+        "schema": [
+          {
+            "name": "Description",
+            "type": "string",
+            "optional": true
+          }
+        ]
       }
     },
     "method": "PUT",
-    "path": "/api/data_tables/item",
+    "path": "/api/data_tables/f4d2e85d-4064-43fe-a218-6520a3b3bb58",
     "response": {
       "data": {
         "id": "sample"
@@ -2302,16 +2358,22 @@
     "risk": "write",
     "body": {
       "name": "sample",
-      "schema": [{}]
+      "schema": [
+        {
+          "name": "Description",
+          "type": "string",
+          "optional": true
+        }
+      ]
     }
   },
   {
     "id": "dataTables.deleteDataTable",
     "args": {
-      "data_table_id": 1
+      "data_table_id": "f4d2e85d-4064-43fe-a218-6520a3b3bb58"
     },
     "method": "DELETE",
-    "path": "/api/data_tables/1",
+    "path": "/api/data_tables/f4d2e85d-4064-43fe-a218-6520a3b3bb58",
     "response": {
       "data": {
         "status": "sample"
@@ -2323,10 +2385,10 @@
   {
     "id": "dataTables.truncateDataTable",
     "args": {
-      "data_table_id": 1
+      "data_table_id": "f4d2e85d-4064-43fe-a218-6520a3b3bb58"
     },
     "method": "POST",
-    "path": "/api/data_tables/1/truncate",
+    "path": "/api/data_tables/f4d2e85d-4064-43fe-a218-6520a3b3bb58/truncate",
     "response": {
       "data": {
         "status": "sample"
@@ -2523,19 +2585,20 @@
     "id": "insights.executeInsightsSQLQuery",
     "args": {
       "body": {
-        "sql": "sample"
+        "sql": "SELECT id, name FROM workato_data.public.recipes"
       }
     },
     "method": "POST",
     "path": "/api/insights/v1/query",
     "response": {
       "data": {
-        "data": []
+        "data": [[1, "Orders"], [2, null]]
       }
     },
     "risk": "destructive",
     "body": {
-      "sql": "sample"
+      "sql": "SELECT id, name FROM workato_data.public.recipes",
+      "output_format": "json"
     }
   },
   {
@@ -2579,17 +2642,33 @@
     "args": {
       "lookup_table_id": 1,
       "body": {
-        "data": {}
+        "data": {
+          "Order ID": "A+B",
+          "City": "New York",
+          "Amount": 3,
+          "Note": null
+        }
       }
     },
     "method": "POST",
     "path": "/api/lookup_tables/1/rows",
     "response": {
-      "id": 1
+      "id": 1,
+      "data": {
+        "Order ID": "A+B",
+        "City": "New York",
+        "Amount": 3,
+        "Note": null
+      }
     },
     "risk": "write",
     "body": {
-      "data": {}
+      "data": {
+        "Order ID": "A+B",
+        "City": "New York",
+        "Amount": 3,
+        "Note": null
+      }
     }
   },
   {
@@ -2617,17 +2696,33 @@
       "lookup_table_id": 1,
       "row_id": 1,
       "body": {
-        "data": {}
+        "data": {
+          "Order ID": "A+B",
+          "City": "New York",
+          "Amount": 3,
+          "Note": null
+        }
       }
     },
     "method": "PUT",
     "path": "/api/lookup_tables/1/rows/1",
     "response": {
-      "id": 1
+      "id": 1,
+      "data": {
+        "Order ID": "A+B",
+        "City": "New York",
+        "Amount": 3,
+        "Note": null
+      }
     },
     "risk": "write",
     "body": {
-      "data": {}
+      "data": {
+        "Order ID": "A+B",
+        "City": "New York",
+        "Amount": 3,
+        "Note": null
+      }
     }
   },
   {
@@ -2935,7 +3030,7 @@
     "response": {
       "id": 1
     },
-    "risk": "write",
+    "risk": "destructive",
     "body": {
       "description": "sample"
     }
@@ -3472,19 +3567,19 @@
     "id": "tagAssignments.manageTagAssignments",
     "args": {
       "body": {
-        "add_tags": ["sample"]
+        "add_tags": ["priority"],
+        "recipe_ids": [1]
       }
     },
     "method": "POST",
     "path": "/api/tags_assignments",
     "response": {
-      "data": {
-        "handle": "sample"
-      }
+      "accepted": true
     },
     "risk": "destructive",
     "body": {
-      "add_tags": ["sample"]
+      "add_tags": ["priority"],
+      "recipe_ids": [1]
     }
   },
   {
@@ -3780,25 +3875,6 @@
     "risk": "write",
     "body": {
       "version": "sample"
-    }
-  },
-  {
-    "id": "xchange.importANewPackageFromAZip",
-    "args": {
-      "body": {
-        "file": {}
-      }
-    },
-    "method": "POST",
-    "path": "/api/xchange/packages/import",
-    "response": {
-      "data": {
-        "version_draft_id": 1
-      }
-    },
-    "risk": "destructive",
-    "body": {
-      "file": {}
     }
   },
   {

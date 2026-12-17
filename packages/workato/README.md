@@ -171,7 +171,7 @@ pnpm add @corsair-dev/workato
 | `projectRoles.updateAProjectRole` | `workato.api.projectRoles.updateAProjectRole` | `write` | Update a project role |
 | `projects.approveADeployment` | `workato.api.projects.approveADeployment` | `destructive` | Approve a deployment |
 | `projects.assignReviewersToADeployment` | `workato.api.projects.assignReviewersToADeployment` | `destructive` | Assign reviewers to a deployment |
-| `projects.buildAProject` | `workato.api.projects.buildAProject` | `write` | Build a project |
+| `projects.buildAProject` | `workato.api.projects.buildAProject` | `destructive` | Build a project |
 | `projects.deployAnApprovedDeployment` | `workato.api.projects.deployAnApprovedDeployment` | `destructive` | Deploy an approved deployment |
 | `projects.deployAProject` | `workato.api.projects.deployAProject` | `destructive` | Deploy a project |
 | `projects.deployAProjectBuild` | `workato.api.projects.deployAProjectBuild` | `destructive` | Deploy a project build |
@@ -250,7 +250,6 @@ pnpm add @corsair-dev/workato
 | `xchange.getAPackageVersion` | `workato.api.xchange.getAPackageVersion` | `read` | Get a package version |
 | `xchange.getAVersionZipDownloadURL` | `workato.api.xchange.getAVersionZipDownloadURL` | `read` | Get a version .zip download URL |
 | `xchange.getVersionCreationStatus` | `workato.api.xchange.getVersionCreationStatus` | `read` | Get version creation status |
-| `xchange.importANewPackageFromAZip` | `workato.api.xchange.importANewPackageFromAZip` | `destructive` | Import a new package from a .zip |
 | `xchange.listAPackageSVersions` | `workato.api.xchange.listAPackageSVersions` | `read` | List a package's versions |
 | `xchange.listDistributionBatches` | `workato.api.xchange.listDistributionBatches` | `read` | List distribution batches |
 | `xchange.listPackageConsumers` | `workato.api.xchange.listPackageConsumers` | `read` | List package consumers |

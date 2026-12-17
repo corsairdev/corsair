@@ -4,7 +4,7 @@ category: developer
 description: "Manage Workato recipes and connections, inspect jobs and administer workspace resources."
 recommendedAuth: api_key
 overviewNote: |
-  Store credentials on each account. Each stored credential takes precedence. Options fill missing fields only in the default tenant when the SDK confirms that no account was selected. Use an API client bearer token with access to the project. Store base_url as the data center origin without /api, for example https://app.workato.com. The workspace details smoke test requires DEV and Get details access. Starting a recipe or rerunning a job can incur charges.
+  Store credentials on each account. Each stored credential takes precedence. Options fill missing fields only in the default tenant when the SDK confirms that no account was selected. Use an API client bearer token with access to the project. Store base_url as the data center origin without /api, for example https://app.workato.com. The workspace details smoke test requires Get details access and, for workspaces with environments, DEV. Starting a recipe or rerunning a job can incur charges.
 examples:
   read:
     path: users.getDetails
@@ -122,7 +122,7 @@ apiExamples:
   dataTables.listDataTables:
     args: {"page": 1}
   dataTables.getDataTableByID:
-    args: {"data_table_id": 1}
+    args: {"data_table_id": "f4d2e85d-4064-43fe-a218-6520a3b3bb58"}
   environmentManagement.listTags:
     args: {"page": 1, "per_page": 1}
   environmentRoles.listEnvironmentRoles:
@@ -142,7 +142,7 @@ apiExamples:
   insights.listInsightsSchemaTables:
     args: {}
   insights.getInsightsTableColumns:
-    args: {"body": {"tables": [{}]}}
+    args: {"body": {"tables": ["workato_data.public.recipes"]}}
   jobs.listJobsFromARecipe:
     args: {"recipe_id": 1}
   jobs.getAJob:
@@ -150,9 +150,9 @@ apiExamples:
   lookupTables.listLookupTables:
     args: {"page": 1, "per_page": 1}
   lookupTables.listRows:
-    args: {"lookup_table_id": 1, "page": 1, "per_page": 1}
+    args: {"lookup_table_id": 1, "page": 1, "per_page": 1, "by": {"Order ID": "A+B", "City": "New York"}}
   lookupTables.lookupARow:
-    args: {"lookup_table_id": 1}
+    args: {"lookup_table_id": 1, "by": {"Order ID": "A+B", "City": "New York"}}
   lookupTables.getARow:
     args: {"lookup_table_id": 1, "row_id": 1}
   mcpServers.listMCPServers:
@@ -332,13 +332,13 @@ apiExamples:
   dataPipelines.reSyncObjects:
     args: {"data_pipeline_id": 1, "body": {"objects": [{}]}}
   dataTables.createDataTable:
-    args: {"body": {"name": "sample", "folder_id": 1, "schema": [{}]}}
+    args: {"body": {"name": "sample", "folder_id": 1, "schema": [{"name": "Description", "type": "string", "optional": true}]}}
   dataTables.updateDataTable:
-    args: {"data_table_id": "item", "body": {"name": "sample", "schema": [{}]}}
+    args: {"data_table_id": "f4d2e85d-4064-43fe-a218-6520a3b3bb58", "body": {"name": "sample", "schema": [{"name": "Description", "type": "string", "optional": true}]}}
   dataTables.deleteDataTable:
-    args: {"data_table_id": 1}
+    args: {"data_table_id": "f4d2e85d-4064-43fe-a218-6520a3b3bb58"}
   dataTables.truncateDataTable:
-    args: {"data_table_id": 1}
+    args: {"data_table_id": "f4d2e85d-4064-43fe-a218-6520a3b3bb58"}
   environmentManagement.createATag:
     args: {"body": {"title": "sample"}}
   environmentManagement.updateATag:
@@ -360,17 +360,17 @@ apiExamples:
   folders.deleteAProject:
     args: {"project_id": "item"}
   insights.executeInsightsSQLQuery:
-    args: {"body": {"sql": "sample"}}
+    args: {"body": {"sql": "SELECT id, name FROM workato_data.public.recipes"}}
   jobs.repeatJobs:
     args: {"recipe_id": "item", "body": {"job_ids": ["sample"]}}
   jobs.cancelJobs:
     args: {"recipe_id": "item", "body": {"job_ids": ["sample"]}}
   lookupTables.addARow:
-    args: {"lookup_table_id": 1, "body": {"data": {}}}
+    args: {"lookup_table_id": 1, "body": {"data": {"Order ID": "A+B", "City": "New York", "Amount": 3, "Note": null}}}
   lookupTables.createANewLookupTable:
     args: {"body": {"name": "sample", "schema": {}}}
   lookupTables.updateARow:
-    args: {"lookup_table_id": 1, "row_id": 1, "body": {"data": {}}}
+    args: {"lookup_table_id": 1, "row_id": 1, "body": {"data": {"Order ID": "A+B", "City": "New York", "Amount": 3, "Note": null}}}
   lookupTables.deleteARow:
     args: {"lookup_table_id": 1, "row_id": 1}
   mcpServers.createAnMCPServer:
@@ -462,7 +462,7 @@ apiExamples:
   staticAssets.deleteAResource:
     args: {"project_name": "sample", "path": "sample"}
   tagAssignments.manageTagAssignments:
-    args: {"body": {"add_tags": ["sample"]}}
+    args: {"body": {"add_tags": ["priority"], "recipe_ids": [1]}}
   testAutomation.runTestCases:
     args: {"body": {"manifest_id": 1}}
   workatoIdentityIam.createUser:
@@ -495,8 +495,6 @@ apiExamples:
     args: {"body": {"enabled": true}}
   xchange.updateAVersionSMetadata:
     args: {"version_id": "item", "body": {"version": "sample"}}
-  xchange.importANewPackageFromAZip:
-    args: {"body": {"file": {}}}
   xchange.approveAPackageVersion:
     args: {"version_id": "item", "body": {"comments": "sample"}}
   xchange.publishAVersion:

@@ -45,7 +45,11 @@ it('covers every operation', () =>
 it.each(cases)('$id checks wire format, risk and output', async (test) => {
 	const fetcher = jest
 		.spyOn(globalThis, 'fetch')
-		.mockResolvedValueOnce(reply(test.response));
+		.mockResolvedValueOnce(
+			test.id === 'tagAssignments.manageTagAssignments'
+				? new Response(null)
+				: reply(test.response),
+		);
 	await expect(invoke(test)).resolves.toEqual(test.response);
 	expect(fetcher).toHaveBeenCalledTimes(1);
 	const [url, init] = fetcher.mock.calls[0] ?? [];
@@ -66,11 +70,15 @@ it.each(cases)('$id checks wire format, risk and output', async (test) => {
 	).toBe(test.risk);
 });
 it.each(cases)(
-	'$id rejects malformed and empty successes without replay',
+	'$id rejects malformed and undocumented empty successes without replay',
 	async (test) => {
 		const fetcher = jest
 			.spyOn(globalThis, 'fetch')
-			.mockResolvedValueOnce(new Response(null))
+			.mockResolvedValueOnce(
+				new Response(null, {
+					status: test.id === 'tagAssignments.manageTagAssignments' ? 202 : 200,
+				}),
+			)
 			.mockResolvedValueOnce(
 				Response.json(
 					test.id === 'accountProperties.listPropertiesByPrefix'
@@ -233,4 +241,26 @@ it('keeps a stored key and resolves only missing default account fields from opt
 	} finally {
 		cleanup();
 	}
+});
+
+it('accepts a zero-byte tag assignment response stream', async () => {
+	jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(new Response(''));
+	await expect(
+		api.tagAssignments.manageTagAssignments({
+			body: { recipe_ids: [1], add_tags: ['priority'] },
+		}),
+	).resolves.toEqual({ accepted: true });
+});
+it('requires nonempty lookup criteria and excludes unsupported transports', () => {
+	const input = workatoEndpointSchemas['lookupTables.lookupARow'].input;
+	for (const by of [undefined, {}, { '': 'value' }])
+		expect(input.safeParse({ lookup_table_id: 1, by }).success).toBe(false);
+	expect(
+		workatoEndpointSchemas['insights.executeInsightsSQLQuery'].input.safeParse({
+			body: { sql: 'SELECT 1', output_format: 'csv' },
+		}).success,
+	).toBe(false);
+	expect(Object.keys(workatoEndpointSchemas)).not.toContain(
+		'xchange.importANewPackageFromAZip',
+	);
 });

@@ -16,7 +16,7 @@ export type Request = {
 	method?: 'POST' | 'DELETE' | 'PATCH' | 'PUT';
 	query?: Record<string, unknown>;
 	body?: unknown;
-	binary?: boolean;
+	emptyOk?: boolean;
 };
 
 export async function send(pair: string, request: Request): Promise<unknown> {
@@ -97,7 +97,9 @@ export async function send(pair: string, request: Request): Promise<unknown> {
 				{ retryAfter: Number.isFinite(ms) ? Math.max(0, ms) : undefined },
 			);
 		}
+		const emptySuccess = request.emptyOk && response.status === 200;
 		const reader = response.body?.getReader();
+		if (!reader && emptySuccess) return { accepted: true };
 		if (!reader) throw new Error();
 		const chunks: Uint8Array[] = [];
 		let size = 0;
@@ -112,6 +114,7 @@ export async function send(pair: string, request: Request): Promise<unknown> {
 			chunks.push(value);
 		}
 		const bytes = Buffer.concat(chunks);
+		if (!size && emptySuccess) return { accepted: true };
 		if (!size) throw new Error();
 		return JSON.parse(bytes.toString('utf8'));
 	} catch (error) {

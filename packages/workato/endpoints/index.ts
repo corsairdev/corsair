@@ -44,6 +44,15 @@ const segment = z
 	.min(1)
 	.refine((v) => !['.', '..'].includes(v) && !/[\/\\\x00-\x1f]/.test(v));
 
+const lookupCriteria = z
+	.record(z.string().min(1), z.string())
+	.refine((by) => Object.keys(by).length > 0);
+function lookupQuery(by: Record<string, string> = {}) {
+	return Object.fromEntries(
+		Object.entries(by).map(([column, value]) => ['by[' + column + ']', value]),
+	);
+}
+const rowData = z.record(z.string(), z.json());
 const operations = {
 	'users.getDetails': operation(
 		'Get details',
@@ -148,7 +157,7 @@ const operations = {
 				z.object({
 					client_id: z.string().nullish(),
 					client_name: z.string().nullish(),
-					status: z.string(),
+					status: z.string().nullish(),
 					type: z.string().nullish(),
 					base_host: z.string().nullish(),
 					activated_at: z.json().nullish(),
@@ -1699,7 +1708,7 @@ const operations = {
 	'dataTables.getDataTableByID': operation(
 		'Get data table by ID',
 		'read',
-		z.strictObject({ data_table_id: z.int().positive() }),
+		z.strictObject({ data_table_id: segment }),
 		z.object({
 			data: z.object({
 				id: z.string(),
@@ -2116,50 +2125,36 @@ const operations = {
 		'read',
 		z.strictObject({
 			lookup_table_id: z.int().positive(),
+			by: lookupCriteria.optional(),
 			page: z.int().optional(),
 			per_page: z.int().optional(),
 		}),
 		z.array(
 			z.object({
 				id: z.number(),
-				data: z
-					.object({
-						code: z.string().nullish(),
-						name: z.string(),
-						col3: z.json().nullish(),
-						col4: z.json().nullish(),
-						col5: z.json().nullish(),
-					})
-					.nullish(),
+				data: rowData.nullish(),
 				created_at: z.string().nullish(),
 				updated_at: z.string().nullish(),
 			}),
 		),
 		(a) => ({
 			path: `/api/lookup_tables/${encodeURIComponent(a['lookup_table_id'])}/rows`,
-			query: { page: a['page'], per_page: a['per_page'] },
+			query: { ...lookupQuery(a.by), page: a['page'], per_page: a['per_page'] },
 		}),
 	),
 	'lookupTables.lookupARow': operation(
 		'Lookup a row',
 		'read',
-		z.strictObject({ lookup_table_id: z.int().positive() }),
+		z.strictObject({ lookup_table_id: z.int().positive(), by: lookupCriteria }),
 		z.object({
 			id: z.number(),
-			data: z
-				.object({
-					code: z.string().nullish(),
-					name: z.string(),
-					col3: z.json().nullish(),
-					col4: z.json().nullish(),
-					col5: z.json().nullish(),
-				})
-				.nullish(),
+			data: rowData.nullish(),
 			created_at: z.string().nullish(),
 			updated_at: z.string().nullish(),
 		}),
 		(a) => ({
 			path: `/api/lookup_tables/${encodeURIComponent(a['lookup_table_id'])}/lookup`,
+			query: lookupQuery(a.by),
 		}),
 	),
 	'lookupTables.getARow': operation(
@@ -2171,15 +2166,7 @@ const operations = {
 		}),
 		z.object({
 			id: z.number(),
-			data: z
-				.object({
-					code: z.string().nullish(),
-					name: z.string(),
-					col3: z.json().nullish(),
-					col4: z.json().nullish(),
-					col5: z.json().nullish(),
-				})
-				.nullish(),
+			data: rowData.nullish(),
 			created_at: z.string().nullish(),
 			updated_at: z.string().nullish(),
 		}),
@@ -4785,7 +4772,7 @@ const operations = {
 	'dataTables.deleteDataTable': operation(
 		'Delete data table',
 		'destructive',
-		z.strictObject({ data_table_id: z.int().positive() }),
+		z.strictObject({ data_table_id: segment }),
 		z.object({ data: z.object({ status: z.string() }) }),
 		(a) => ({
 			path: `/api/data_tables/${encodeURIComponent(a['data_table_id'])}`,
@@ -4795,7 +4782,7 @@ const operations = {
 	'dataTables.truncateDataTable': operation(
 		'Truncate data table',
 		'destructive',
-		z.strictObject({ data_table_id: z.int().positive() }),
+		z.strictObject({ data_table_id: segment }),
 		z.object({ data: z.object({ status: z.string() }) }),
 		(a) => ({
 			path: `/api/data_tables/${encodeURIComponent(a['data_table_id'])}/truncate`,
@@ -5025,7 +5012,7 @@ const operations = {
 		z.strictObject({
 			body: z.strictObject({
 				sql: z.string(),
-				output_format: z.string().optional(),
+				output_format: z.literal('json').optional(),
 			}),
 		}),
 		z.object({
@@ -5040,11 +5027,15 @@ const operations = {
 						}),
 					)
 					.nullish(),
-				data: z.array(z.array(z.number())),
+				data: z.array(z.array(z.json())),
 				has_more_rows: z.boolean().nullish(),
 			}),
 		}),
-		(a) => ({ path: `/api/insights/v1/query`, method: 'POST', body: a.body }),
+		(a) => ({
+			path: `/api/insights/v1/query`,
+			method: 'POST',
+			body: { ...a.body, output_format: 'json' },
+		}),
 	),
 	'jobs.repeatJobs': operation(
 		'Repeat jobs',
@@ -5120,19 +5111,11 @@ const operations = {
 		'write',
 		z.strictObject({
 			lookup_table_id: z.int().positive(),
-			body: z.strictObject({ data: z.json() }),
+			body: z.strictObject({ data: rowData }),
 		}),
 		z.object({
 			id: z.number(),
-			data: z
-				.object({
-					code: z.string().nullish(),
-					name: z.string(),
-					col3: z.json().nullish(),
-					col4: z.json().nullish(),
-					col5: z.json().nullish(),
-				})
-				.nullish(),
+			data: rowData.nullish(),
 			created_at: z.string().nullish(),
 			updated_at: z.string().nullish(),
 		}),
@@ -5168,19 +5151,11 @@ const operations = {
 		z.strictObject({
 			lookup_table_id: z.int().positive(),
 			row_id: z.int().positive(),
-			body: z.strictObject({ data: z.json() }),
+			body: z.strictObject({ data: rowData }),
 		}),
 		z.object({
 			id: z.number(),
-			data: z
-				.object({
-					code: z.string().nullish(),
-					name: z.string(),
-					col3: z.json().nullish(),
-					col4: z.json().nullish(),
-					col5: z.json().nullish(),
-				})
-				.nullish(),
+			data: rowData.nullish(),
 			created_at: z.string().nullish(),
 			updated_at: z.string().nullish(),
 		}),
@@ -5605,7 +5580,7 @@ const operations = {
 	),
 	'projects.buildAProject': operation(
 		'Build a project',
-		'write',
+		'destructive',
 		z.strictObject({
 			id: z.int().positive(),
 			body: z
@@ -6384,15 +6359,13 @@ const operations = {
 				})
 				.optional(),
 		}),
-		z.object({
-			data: z.object({
-				handle: z.string().nullish(),
-				title: z.string().nullish(),
-				description: z.json().nullish(),
-				color: z.string().nullish(),
-			}),
+		z.object({ accepted: z.literal(true) }),
+		(a) => ({
+			path: '/api/tags_assignments',
+			method: 'POST',
+			body: a.body,
+			emptyOk: true,
 		}),
-		(a) => ({ path: `/api/tags_assignments`, method: 'POST', body: a.body }),
 	),
 	'testAutomation.runTestCases': operation(
 		'Run test cases',
@@ -6809,29 +6782,6 @@ const operations = {
 		(a) => ({
 			path: `/api/xchange/versions/${encodeURIComponent(a['version_id'])}`,
 			method: 'PUT',
-			body: a.body,
-		}),
-	),
-	'xchange.importANewPackageFromAZip': operation(
-		'Import a new package from a .zip',
-		'destructive',
-		z.strictObject({
-			body: z.strictObject({
-				file: z.json(),
-				version: z.string().optional(),
-				description: z.string().optional(),
-				release_notes: z.string().optional(),
-			}),
-		}),
-		z.object({
-			data: z.object({
-				version_draft_id: z.number().nullish(),
-				link: z.string().nullish(),
-			}),
-		}),
-		(a) => ({
-			path: `/api/xchange/packages/import`,
-			method: 'POST',
 			body: a.body,
 		}),
 	),
@@ -7518,8 +7468,6 @@ export const workatoEndpoints = {
 			operations['xchange.getADistributionBatchByID'].endpoint,
 		updateAVersionSMetadata:
 			operations['xchange.updateAVersionSMetadata'].endpoint,
-		importANewPackageFromAZip:
-			operations['xchange.importANewPackageFromAZip'].endpoint,
 		approveAPackageVersion:
 			operations['xchange.approveAPackageVersion'].endpoint,
 		publishAVersion: operations['xchange.publishAVersion'].endpoint,
