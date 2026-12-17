@@ -1139,6 +1139,7 @@ export const BaseProviders = [
 	'raisely',
 	'railway',
 	'ramp',
+	'rapid7',
 	'rawg',
 	'razorpay',
 	'readai',
@@ -2694,6 +2695,7 @@ export const ProviderDisplayNames = {
 	raisely: 'Raisely',
 	railway: 'Railway',
 	ramp: 'Ramp',
+	rapid7: 'Rapid7',
 	rawg: 'RAWG',
 	razorpay: 'Razorpay',
 	readai: 'Read AI',
@@ -4256,6 +4258,7 @@ export type AllProviders =
 	| 'raisely'
 	| 'railway'
 	| 'ramp'
+	| 'rapid7'
 	| 'rawg'
 	| 'razorpay'
 	| 'readai'
