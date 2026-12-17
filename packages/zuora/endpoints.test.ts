@@ -308,3 +308,28 @@ it.each([
 	mock.mockResolvedValueOnce(reply({ ...fixture, response: wrap(data) }));
 	expect(await request(fixture, await resolve())).toEqual(wrap(summary));
 });
+
+it.each(['getEinvoicingServiceProvider', 'getEinvoicingServiceProviders'])(
+	'strips private certificates and API keys from %s',
+	async (name) => {
+		const fixture = cases.find((c) => c.id === 'eInvoicing.' + name)!;
+		const wrap = (item: object) =>
+			name.endsWith('s') ? { serviceProviders: [item], success: true } : item;
+		const provider = {
+			id: 'provider',
+			clientCertificateType: 'PKCS12',
+			use_certificate: true,
+		};
+		mock.mockResolvedValueOnce(
+			reply({
+				...fixture,
+				response: wrap({
+					...provider,
+					clientCertificate: credential,
+					apiKey: credential,
+				}),
+			}),
+		);
+		expect(await request(fixture, await resolve())).toEqual(wrap(provider));
+	},
+);

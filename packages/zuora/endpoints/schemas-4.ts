@@ -1,5 +1,6 @@
 // Generated from https://developer.zuora.com/yaml/apis/zuora-openapi-full-compact.yaml
 import { z } from 'zod';
+import { responseObject } from './response';
 import {
 	inputGatewayOptions299,
 	responseRevRecTriggerCondition22,
@@ -11,7 +12,7 @@ import {
 	responsePrepaymentDefinition539,
 } from './schemas-2';
 import { responseStatus1005, responseStatus1016 } from './schemas-3';
-export const responsePeriodsItem1017 = z.object({
+export const responsePeriodsItem1017 = responseObject({
 	id: z.string().min(1),
 	commitmentId: z.string().nullish(),
 	commitmentNumber: z.string().nullish(),
@@ -31,14 +32,12 @@ export const responsePeriodsItem1017 = z.object({
 	startDate: z.string().nullish(),
 	endDate: z.string().nullish(),
 });
-export const responseGetCommitmentPeriodsResult1018 = z
-	.object({
-		total: z.int().nullish(),
-		page: z.int().nullish(),
-		pageSize: z.int().nullish(),
-		periods: z.array(responsePeriodsItem1017).nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
+export const responseGetCommitmentPeriodsResult1018 = responseObject({
+	total: z.int().nullish(),
+	page: z.int().nullish(),
+	pageSize: z.int().nullish(),
+	periods: z.array(responsePeriodsItem1017).nullish(),
+});
 export const args177 = z.strictObject({
 	commitmentKey: z.string().optional(),
 	startDate: z.iso.date().optional(),
@@ -70,7 +69,7 @@ export const responseStatus1019 = z.literal([
 	'ACTIVE_WITH_DRAWDOWN',
 	'CANCELLED_PENDING_EVALUATION',
 ]);
-export const responsePeriodsItem1020 = z.object({
+export const responsePeriodsItem1020 = responseObject({
 	id: z.string().min(1),
 	committedAmount: z.number().nullish(),
 	balance: z.number().nullish(),
@@ -84,14 +83,12 @@ export const responsePeriodsItem1020 = z.object({
 	startDate: z.string().nullish(),
 	endDate: z.string().nullish(),
 });
-export const responseGetCommitmentBalancePreviewResult1021 = z
-	.object({
-		total: z.int().nullish(),
-		page: z.int().nullish(),
-		pageSize: z.int().nullish(),
-		periods: z.array(responsePeriodsItem1020).nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
+export const responseGetCommitmentBalancePreviewResult1021 = responseObject({
+	total: z.int().nullish(),
+	page: z.int().nullish(),
+	pageSize: z.int().nullish(),
+	periods: z.array(responsePeriodsItem1020).nullish(),
+});
 export const args178 = z.strictObject({
 	commitmentId: z
 		.string()
@@ -119,7 +116,7 @@ export const args178 = z.strictObject({
 		.refine((value) => /^[ -~]+$/.test(String(value)))
 		.optional(),
 });
-export const responseSchedulesItem1022 = z.object({
+export const responseSchedulesItem1022 = responseObject({
 	id: z.string().min(1),
 	commitmentId: z.string().nullish(),
 	commitmentNumber: z.string().nullish(),
@@ -134,14 +131,12 @@ export const responseSchedulesItem1022 = z.object({
 	specificPeriodLength: z.int().nullish(),
 	status: responseStatus1005.nullish(),
 });
-export const responseListCommitmentSchedulesResult1023 = z
-	.object({
-		schedules: z.array(responseSchedulesItem1022).nullish(),
-		total: z.int().nullish(),
-		page: z.int().nullish(),
-		pageSize: z.int().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
+export const responseListCommitmentSchedulesResult1023 = responseObject({
+	schedules: z.array(responseSchedulesItem1022).nullish(),
+	total: z.int().nullish(),
+	page: z.int().nullish(),
+	pageSize: z.int().nullish(),
+});
 export const args179 = z.strictObject({
 	commitmentKey: z
 		.string()
@@ -168,7 +163,7 @@ export const args179 = z.strictObject({
 		.refine((value) => /^[ -~]+$/.test(String(value)))
 		.optional(),
 });
-export const responseExpirePrepaymentResult1024 = z.object({
+export const responseExpirePrepaymentResult1024 = responseObject({
 	processId: z.string().nullish(),
 	requestId: z.string().nullish(),
 	success: z.boolean(),
@@ -209,91 +204,78 @@ export const args180 = z.strictObject({
 		.refine((value) => /^[ -~]+$/.test(String(value)))
 		.optional(),
 });
-export const responseChangesValue1025 = z
-	.object({ oldValue: z.json().nullish(), newValue: z.json().nullish() })
-	.refine((value: object) => Object.keys(value).length > 0);
-export const responsePeriodChangesItem1026 = z
-	.object({
-		periodId: z.string().nullish(),
-		version: z.int().nullish(),
-		changes: z.record(z.string(), responseChangesValue1025).nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-export const responseScheduleChangesItem1027 = z
-	.object({
-		scheduleId: z.string().nullish(),
-		version: z.int().nullish(),
-		changes: z.record(z.string(), responseChangesValue1025).nullish(),
-		periodChanges: z.array(responsePeriodChangesItem1026).nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-export const responseAssociatedItemChangesItem1028 = z
-	.object({
-		itemId: z.string().nullish(),
-		version: z.int().nullish(),
-		changes: z.record(z.string(), responseChangesValue1025).nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-export const responseAssociatedAccountChangesItem1029 = z
-	.object({
-		accountId: z.string().nullish(),
-		version: z.int().nullish(),
-		changes: z.record(z.string(), responseChangesValue1025).nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-export const responseAssociatedCommitmentChangesItem1030 = z
-	.object({
-		action: z.literal(['ADD', 'REMOVE']).nullish(),
-		commitmentNumbers: z.array(z.string()).nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-export const responseCommitmentChangesItem1031 = z
-	.object({
-		commitmentNumber: z.string().nullish(),
-		orderNumber: z.string().nullish(),
-		version: z.int().nullish(),
-		changeDate: z.string().nullish(),
-		changes: z.record(z.string(), responseChangesValue1025).nullish(),
-		scheduleChanges: z.array(responseScheduleChangesItem1027).nullish(),
-		associatedItemChanges: z
-			.array(responseAssociatedItemChangesItem1028)
-			.nullish(),
-		associatedAccountChanges: z
-			.array(responseAssociatedAccountChangesItem1029)
-			.nullish(),
-		associatedCommitmentChanges: z
-			.array(responseAssociatedCommitmentChangesItem1030)
-			.nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-export const responseListCommitmentHistoricalChangesResult1032 = z
-	.object({
+export const responseChangesValue1025 = responseObject({
+	oldValue: z.json().nullish(),
+	newValue: z.json().nullish(),
+});
+export const responsePeriodChangesItem1026 = responseObject({
+	periodId: z.string().nullish(),
+	version: z.int().nullish(),
+	changes: z.record(z.string(), responseChangesValue1025).nullish(),
+});
+export const responseScheduleChangesItem1027 = responseObject({
+	scheduleId: z.string().nullish(),
+	version: z.int().nullish(),
+	changes: z.record(z.string(), responseChangesValue1025).nullish(),
+	periodChanges: z.array(responsePeriodChangesItem1026).nullish(),
+});
+export const responseAssociatedItemChangesItem1028 = responseObject({
+	itemId: z.string().nullish(),
+	version: z.int().nullish(),
+	changes: z.record(z.string(), responseChangesValue1025).nullish(),
+});
+export const responseAssociatedAccountChangesItem1029 = responseObject({
+	accountId: z.string().nullish(),
+	version: z.int().nullish(),
+	changes: z.record(z.string(), responseChangesValue1025).nullish(),
+});
+export const responseAssociatedCommitmentChangesItem1030 = responseObject({
+	action: z.literal(['ADD', 'REMOVE']).nullish(),
+	commitmentNumbers: z.array(z.string()).nullish(),
+});
+export const responseCommitmentChangesItem1031 = responseObject({
+	commitmentNumber: z.string().nullish(),
+	orderNumber: z.string().nullish(),
+	version: z.int().nullish(),
+	changeDate: z.string().nullish(),
+	changes: z.record(z.string(), responseChangesValue1025).nullish(),
+	scheduleChanges: z.array(responseScheduleChangesItem1027).nullish(),
+	associatedItemChanges: z
+		.array(responseAssociatedItemChangesItem1028)
+		.nullish(),
+	associatedAccountChanges: z
+		.array(responseAssociatedAccountChangesItem1029)
+		.nullish(),
+	associatedCommitmentChanges: z
+		.array(responseAssociatedCommitmentChangesItem1030)
+		.nullish(),
+});
+export const responseListCommitmentHistoricalChangesResult1032 = responseObject(
+	{
 		commitmentChanges: z.array(responseCommitmentChangesItem1031).nullish(),
 		total: z.int().nullish(),
 		page: z.int().nullish(),
 		pageSize: z.int().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-export const responseAdjustmentsItem1033 = z
-	.object({
-		adjustmentId: z.string().nullish(),
-		adjustmentNumber: z.string().nullish(),
-		amount: z.number().nullish(),
-		billingDate: z.string().nullish(),
-		chargeNumber: z.string().nullish(),
-		creditMemoNumber: z.string().nullish(),
-		debitMemoNumber: z.string().nullish(),
-		deferredRevenueAccountingCode: z.string().nullish(),
-		deliveryDate: z.string().nullish(),
-		deliveryDay: z.string().nullish(),
-		reason: z.string().nullish(),
-		recognizedRevenueAccountingCode: z.string().nullish(),
-		revenueRecognitionRuleName: z.string().nullish(),
-		status: z.string().nullish(),
-		subscriptionNumber: z.string().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-export const responseGetSubscriptionAdjustmentsResult1034 = z.object({
+	},
+);
+export const responseAdjustmentsItem1033 = responseObject({
+	adjustmentId: z.string().nullish(),
+	adjustmentNumber: z.string().nullish(),
+	amount: z.number().nullish(),
+	billingDate: z.string().nullish(),
+	chargeNumber: z.string().nullish(),
+	creditMemoNumber: z.string().nullish(),
+	debitMemoNumber: z.string().nullish(),
+	deferredRevenueAccountingCode: z.string().nullish(),
+	deliveryDate: z.string().nullish(),
+	deliveryDay: z.string().nullish(),
+	reason: z.string().nullish(),
+	recognizedRevenueAccountingCode: z.string().nullish(),
+	revenueRecognitionRuleName: z.string().nullish(),
+	status: z.string().nullish(),
+	subscriptionNumber: z.string().nullish(),
+});
+export const responseGetSubscriptionAdjustmentsResult1034 = responseObject({
 	processId: z.string().nullish(),
 	requestId: z.string().nullish(),
 	success: z.boolean(),
@@ -339,44 +321,40 @@ export const inputCreateAdjustmentBody1036 = z.strictObject({
 		.record(z.string(), z.record(z.string(), z.json()))
 		.optional(),
 });
-export const responseAdjustmentsItem1037 = z
-	.object({
-		adjustmentId: z.string().nullish(),
-		adjustmentNumber: z.string().nullish(),
-		amount: z.number().nullish(),
-		billingDate: z.string().nullish(),
-		chargeNumber: z.string().nullish(),
-		creditMemoNumber: z.string().nullable().nullish(),
-		deferredRevenueAccountingCode: z.string().nullish(),
-		deliveryDate: z.string().nullish(),
-		deliveryDay: z.string().nullish(),
-		eligible: z.boolean().nullish(),
-		reason: z.string().nullish(),
-		recognizedRevenueAccountingCode: z.string().nullish(),
-		revenueRecognitionRuleName: z.string().nullish(),
-		status: z.string().nullable().nullish(),
-		subscriptionNumber: z.string().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-export const responseIneligibleAdjustmentsItem1038 = z
-	.object({
-		adjustmentId: z.string().nullable().nullish(),
-		adjustmentNumber: z.string().nullable().nullish(),
-		amount: z.number().nullable().nullish(),
-		billingDate: z.string().nullable().nullish(),
-		chargeNumber: z.string().nullish(),
-		deferredRevenueAccountingCode: z.string().nullish(),
-		deliveryDate: z.string().nullish(),
-		deliveryDay: z.string().nullish(),
-		eligible: z.boolean().nullish(),
-		reason: z.string().nullish(),
-		recognizedRevenueAccountingCode: z.string().nullish(),
-		revenueRecognitionRuleName: z.string().nullish(),
-		status: z.string().nullable().nullish(),
-		subscriptionNumber: z.string().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-export const responseCreateAdjustmentResult1039 = z.object({
+export const responseAdjustmentsItem1037 = responseObject({
+	adjustmentId: z.string().nullish(),
+	adjustmentNumber: z.string().nullish(),
+	amount: z.number().nullish(),
+	billingDate: z.string().nullish(),
+	chargeNumber: z.string().nullish(),
+	creditMemoNumber: z.string().nullable().nullish(),
+	deferredRevenueAccountingCode: z.string().nullish(),
+	deliveryDate: z.string().nullish(),
+	deliveryDay: z.string().nullish(),
+	eligible: z.boolean().nullish(),
+	reason: z.string().nullish(),
+	recognizedRevenueAccountingCode: z.string().nullish(),
+	revenueRecognitionRuleName: z.string().nullish(),
+	status: z.string().nullable().nullish(),
+	subscriptionNumber: z.string().nullish(),
+});
+export const responseIneligibleAdjustmentsItem1038 = responseObject({
+	adjustmentId: z.string().nullable().nullish(),
+	adjustmentNumber: z.string().nullable().nullish(),
+	amount: z.number().nullable().nullish(),
+	billingDate: z.string().nullable().nullish(),
+	chargeNumber: z.string().nullish(),
+	deferredRevenueAccountingCode: z.string().nullish(),
+	deliveryDate: z.string().nullish(),
+	deliveryDay: z.string().nullish(),
+	eligible: z.boolean().nullish(),
+	reason: z.string().nullish(),
+	recognizedRevenueAccountingCode: z.string().nullish(),
+	revenueRecognitionRuleName: z.string().nullish(),
+	status: z.string().nullable().nullish(),
+	subscriptionNumber: z.string().nullish(),
+});
+export const responseCreateAdjustmentResult1039 = responseObject({
 	processId: z.string().nullish(),
 	requestId: z.string().nullish(),
 	success: z.boolean(),
@@ -478,7 +456,7 @@ export const inputPutCancelAdjustmentBody1041 = z.strictObject({
 		.record(z.string(), z.record(z.string(), z.json()))
 		.optional(),
 });
-export const responsePutCancelAdjustmentResult1042 = z.object({
+export const responsePutCancelAdjustmentResult1042 = responseObject({
 	processId: z.string().nullish(),
 	requestId: z.string().nullish(),
 	success: z.boolean(),
@@ -509,7 +487,7 @@ export const args186 = z.strictObject({
 		.optional(),
 	body: inputPutCancelAdjustmentBody1041,
 });
-export const responseDocumentsItem1043 = z.object({
+export const responseDocumentsItem1043 = responseObject({
 	accountId: z.string().nullish(),
 	accountNumber: z.string().nullish(),
 	amount: z.number().nullish(),
@@ -521,7 +499,7 @@ export const responseDocumentsItem1043 = z.object({
 	status: z.literal(['Draft', 'Posted', 'Canceled', 'Error']).nullish(),
 	currency: z.string().nullable().nullish(),
 });
-export const responseGetBillingDocumentsResult1044 = z.object({
+export const responseGetBillingDocumentsResult1044 = responseObject({
 	documents: z.array(responseDocumentsItem1043).nullish(),
 	nextPage: z.string().nullish(),
 	success: z.boolean(),
@@ -556,11 +534,12 @@ export const inputPostBillingDocumentFilesDeletionJobBody1045 = z.strictObject({
 	accountIds: z.array(z.string()).optional(),
 	accountKeys: z.array(z.string()).optional(),
 });
-export const responsePostBillingDocumentFilesDeletionJobResult1046 = z.object({
-	id: z.string().min(1),
-	status: z.literal(['Pending']).nullish(),
-	success: z.boolean(),
-});
+export const responsePostBillingDocumentFilesDeletionJobResult1046 =
+	responseObject({
+		id: z.string().min(1),
+		status: z.literal(['Pending']).nullish(),
+		success: z.boolean(),
+	});
 export const args188 = z.strictObject({
 	'Idempotency-Key': z
 		.string()
@@ -586,11 +565,14 @@ export const args188 = z.strictObject({
 		.optional(),
 	body: inputPostBillingDocumentFilesDeletionJobBody1045,
 });
-export const responseGetBillingDocumentFilesDeletionJobResult1047 = z.object({
-	id: z.string().min(1),
-	status: z.literal(['Pending', 'Processing', 'Completed', 'Error']).nullish(),
-	success: z.boolean(),
-});
+export const responseGetBillingDocumentFilesDeletionJobResult1047 =
+	responseObject({
+		id: z.string().min(1),
+		status: z
+			.literal(['Pending', 'Processing', 'Completed', 'Error'])
+			.nullish(),
+		success: z.boolean(),
+	});
 export const args189 = z.strictObject({
 	'Zuora-Track-Id': z
 		.string()
@@ -627,9 +609,9 @@ export const inputPostGenerateBillingDocumentsBody1048 = z.strictObject({
 	subscriptionIds: z.array(z.string()).optional(),
 	targetDate: z.iso.date(),
 });
-export const responsePostGenerateBillingDocumentsResult1049 = z.object({
-	creditMemos: z.array(z.object({ id: z.string().min(1) })).nullish(),
-	invoices: z.array(z.object({ id: z.string().min(1) })).nullish(),
+export const responsePostGenerateBillingDocumentsResult1049 = responseObject({
+	creditMemos: z.array(responseObject({ id: z.string().min(1) })).nullish(),
+	invoices: z.array(responseObject({ id: z.string().min(1) })).nullish(),
 	success: z.boolean(),
 });
 export const args190 = z.strictObject({
@@ -827,7 +809,7 @@ export const responseTaxStatus1058 = z.literal([
 	'TaxCodeTemplateError',
 	'Voided',
 ]);
-export const responsePostStandaloneInvoiceResult1059 = z.object({
+export const responsePostStandaloneInvoiceResult1059 = responseObject({
 	accountId: z.string().nullish(),
 	adjustmentAmount: z.number().nullish(),
 	amount: z.number().nullish(),
@@ -1024,7 +1006,7 @@ export const inputPostStandaloneInvoicesBody1064 = z.strictObject({
 	invoices: z.array(inputPostStandaloneInvoiceBody1056).optional(),
 	useSingleTransaction: z.boolean().optional(),
 });
-export const responseInvoicesItem1065 = z.object({
+export const responseInvoicesItem1065 = responseObject({
 	success: z.boolean(),
 	accountId: z.string().nullish(),
 	adjustmentAmount: z.number().nullish(),
@@ -1047,7 +1029,7 @@ export const responseInvoicesItem1065 = z.object({
 	einvoiceErrorMessage: z.string().nullish(),
 	einvoiceFileId: z.string().nullish(),
 	einvoiceStatus: responseEinvoiceStatus1057.nullish(),
-	id: z.string().min(1),
+	id: z.string().min(1).nullish(),
 	includesOneTime: z.boolean().nullish(),
 	includesRecurring: z.boolean().nullish(),
 	includesUsage: z.boolean().nullish(),
@@ -1079,17 +1061,14 @@ export const responseInvoicesItem1065 = z.object({
 	taxMessage: z.string().nullable().nullish(),
 	taxStatus: responseTaxStatus1058.nullish(),
 	templateId: z.string().nullable().nullish(),
-	transferredToAccounting: z
-		.literal(['Processing', 'Error', 'Ignore', 'Yes', 'No'])
-		.nullable()
-		.nullish(),
+	transferredToAccounting: z.union([z.string(), z.boolean()]).nullish(),
 	updatedById: z.string().nullish(),
 	updatedDate: z.string().nullish(),
 	IntegrationId__NS: z.string().nullish(),
 	IntegrationStatus__NS: z.string().nullish(),
 	SyncDate__NS: z.string().nullish(),
 });
-export const responsePostStandaloneInvoicesResult1066 = z.object({
+export const responsePostStandaloneInvoicesResult1066 = responseObject({
 	invoices: z.array(responseInvoicesItem1065).nullish(),
 	success: z.boolean(),
 });
@@ -1126,9 +1105,9 @@ export const inputPostPostInvoicesBody1068 = z.strictObject({
 	invoices: z.array(inputInvoicesItem1067).optional(),
 });
 export const responseInvoices1069 = z.array(
-	z.object({ id: z.string().min(1), success: z.boolean() }),
+	responseObject({ id: z.string().min(1), success: z.boolean() }),
 );
-export const responsePostPostInvoicesResult1070 = z.object({
+export const responsePostPostInvoicesResult1070 = responseObject({
 	invoices: responseInvoices1069.nullish(),
 	success: z.boolean(),
 });
@@ -1166,18 +1145,16 @@ export const responsePdfGenerationStatus1071 = z.literal([
 	'Obsolete',
 	'Archived',
 ]);
-export const responseInvoiceFilesItem1072 = z
-	.object({
-		invoiceId: z.string().nullish(),
-		invoiceNumber: z.string().nullish(),
-		pdfGenerationStatus: responsePdfGenerationStatus1071.nullish(),
-		createdOn: z.string().nullish(),
-		updatedOn: z.string().nullish(),
-		pdfFileURL: z.string().nullish(),
-		errorCategory: z.string().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-export const responseGetInvoicePdfStatusResult1073 = z.object({
+export const responseInvoiceFilesItem1072 = responseObject({
+	invoiceId: z.string().nullish(),
+	invoiceNumber: z.string().nullish(),
+	pdfGenerationStatus: responsePdfGenerationStatus1071.nullish(),
+	createdOn: z.string().nullish(),
+	updatedOn: z.string().nullish(),
+	pdfFileURL: z.string().nullish(),
+	errorCategory: z.string().nullish(),
+});
+export const responseGetInvoicePdfStatusResult1073 = responseObject({
 	invoiceFiles: z.array(responseInvoiceFilesItem1072).nullish(),
 	success: z.boolean(),
 });
@@ -1197,7 +1174,7 @@ export const args195 = z.strictObject({
 		.refine((value) => /^[ -~]+$/.test(String(value)))
 		.optional(),
 });
-export const responseDeleteDeleteInvoiceResult1074 = z.object({
+export const responseDeleteDeleteInvoiceResult1074 = responseObject({
 	id: z.string().min(1),
 	jobId: z.string().nullish(),
 	jobStatus: z.literal(['Pending', 'Completed']).nullish(),
@@ -1227,7 +1204,7 @@ export const args196 = z.strictObject({
 		.refine((value) => /^[ -~]+$/.test(String(value)))
 		.optional(),
 });
-export const responseGetGetInvoiceResult1075 = z.object({
+export const responseGetGetInvoiceResult1075 = responseObject({
 	accountId: z.string().nullish(),
 	adjustmentAmount: z.number().nullish(),
 	amount: z.number().nullish(),
@@ -1284,10 +1261,7 @@ export const responseGetGetInvoiceResult1075 = z.object({
 	taxMessage: z.string().nullable().nullish(),
 	taxStatus: responseTaxStatus1058.nullish(),
 	templateId: z.string().nullable().nullish(),
-	transferredToAccounting: z
-		.literal(['Processing', 'Error', 'Ignore', 'Yes', 'No'])
-		.nullable()
-		.nullish(),
+	transferredToAccounting: z.union([z.string(), z.boolean()]).nullish(),
 	updatedById: z.string().nullish(),
 	updatedDate: z.string().nullish(),
 	IntegrationId__NS: z.string().nullish(),
@@ -1308,7 +1282,7 @@ export const inputPutUpdateInvoiceBody1076 = z.strictObject({
 	IntegrationStatus__NS: z.string().max(255).optional(),
 	SyncDate__NS: z.string().max(255).optional(),
 });
-export const responsePutUpdateInvoiceResult1077 = z.object({
+export const responsePutUpdateInvoiceResult1077 = responseObject({
 	accountId: z.string().nullish(),
 	amount: z.number().nullish(),
 	autoPay: z.boolean().nullish(),
@@ -1335,9 +1309,7 @@ export const responsePutUpdateInvoiceResult1077 = z.object({
 	taxAmount: z.number().nullish(),
 	templateId: z.string().nullable().nullish(),
 	totalTaxExemptAmount: z.number().nullish(),
-	transferredToAccounting: z
-		.literal(['Processing', 'Yes', 'No', 'Error', 'Ignore'])
-		.nullish(),
+	transferredToAccounting: z.union([z.string(), z.boolean()]).nullish(),
 	updatedById: z.string().nullish(),
 	updatedDate: z.string().nullish(),
 	IntegrationId__NS: z.string().nullish(),
@@ -1369,7 +1341,7 @@ export const args198 = z.strictObject({
 		.optional(),
 	body: inputPutUpdateInvoiceBody1076,
 });
-export const responseCancelInvoiceResult1078 = z.object({
+export const responseCancelInvoiceResult1078 = responseObject({
 	id: z.string().min(1),
 	jobId: z.string().nullish(),
 	jobStatus: z
@@ -1401,18 +1373,16 @@ export const args199 = z.strictObject({
 			/^[a-zA-Z0-9_~:@+-][a-zA-Z0-9._~:@+-]*$/.test(String(value)),
 		),
 });
-export const responseApplicationPartsItem1079 = z
-	.object({
-		appliedAmount: z.number().nullish(),
-		createdById: z.string().nullish(),
-		createdDate: z.string().nullish(),
-		creditMemoId: z.string().nullable().nullish(),
-		paymentId: z.string().nullable().nullish(),
-		updatedById: z.string().nullish(),
-		updatedDate: z.string().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-export const responseGetInvoiceApplicationPartsResult1080 = z.object({
+export const responseApplicationPartsItem1079 = responseObject({
+	appliedAmount: z.number().nullish(),
+	createdById: z.string().nullish(),
+	createdDate: z.string().nullish(),
+	creditMemoId: z.string().nullable().nullish(),
+	paymentId: z.string().nullable().nullish(),
+	updatedById: z.string().nullish(),
+	updatedDate: z.string().nullish(),
+});
+export const responseGetInvoiceApplicationPartsResult1080 = responseObject({
 	applicationParts: z.array(responseApplicationPartsItem1079).nullish(),
 	nextPage: z.string().nullish(),
 	success: z.boolean(),
@@ -1453,12 +1423,12 @@ export const args201 = z.strictObject({
 		.optional(),
 	body: inputPostEmailInvoiceBody1081,
 });
-export const responseInvoiceFilesItem1082 = z.object({
+export const responseInvoiceFilesItem1082 = responseObject({
 	id: z.string().min(1),
 	pdfFileUrl: z.string().nullish(),
 	versionNumber: z.int().nullish(),
 });
-export const responseGetInvoiceFilesResult1083 = z.object({
+export const responseGetInvoiceFilesResult1083 = responseObject({
 	invoiceFiles: z.array(responseInvoiceFilesItem1082).nullish(),
 	nextPage: z.string().nullish(),
 	success: z.boolean(),
@@ -1496,7 +1466,7 @@ export const responseSourceItemType1084 = z.literal([
 	'None',
 	'OrderLineItem',
 ]);
-export const responseDataItem1085 = z.object({
+export const responseDataItem1085 = responseObject({
 	availableToCreditAmount: z.number().nullish(),
 	applicableTaxUnRounded: z.number().nullish(),
 	country: z.string().nullish(),
@@ -1516,13 +1486,11 @@ export const responseDataItem1085 = z.object({
 	taxRateDescription: z.string().nullish(),
 	taxRateType: z.literal(['Percentage', 'FlatFee']).nullish(),
 });
-export const responseTaxationItems1086 = z
-	.object({
-		data: z.array(responseDataItem1085).nullish(),
-		nextPage: z.string().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-export const responseInvoiceItemsItem1087 = z.object({
+export const responseTaxationItems1086 = responseObject({
+	data: z.array(responseDataItem1085).nullish(),
+	nextPage: z.string().nullish(),
+});
+export const responseInvoiceItemsItem1087 = responseObject({
 	accountingCode: z.string().nullable().nullish(),
 	adjustmentLiabilityAccountingCode: z.string().nullish(),
 	adjustmentRevenueAccountingCode: z.string().nullish(),
@@ -1583,12 +1551,12 @@ export const responseInvoiceItemsItem1087 = z.object({
 	IntegrationStatus__NS: z.string().nullish(),
 	SyncDate__NS: z.string().nullish(),
 });
-export const responseGetInvoiceItemsResult1088 = z.object({
+export const responseGetInvoiceItemsResult1088 = responseObject({
 	invoiceItems: z.array(responseInvoiceItemsItem1087).nullish(),
 	nextPage: z.string().nullish(),
 	success: z.boolean(),
 });
-export const responseGetTaxationItemsOfInvoiceItemResult1089 = z.object({
+export const responseGetTaxationItemsOfInvoiceItemResult1089 = responseObject({
 	data: z.array(responseDataItem1085).nullish(),
 	nextPage: z.string().nullish(),
 	success: z.boolean(),
@@ -1633,11 +1601,11 @@ export const inputPutReverseInvoiceBody1090 = z.strictObject({
 export const responseJobStatus1091 = z
 	.literal(['Pending', 'Processing', 'Failed', 'Completed'])
 	.nullable();
-export const responsePutReverseInvoiceResult1092 = z.object({
-	creditMemo: z.object({ id: z.string().min(1) }).nullish(),
-	creditMemos: z.array(z.object({ id: z.string().min(1) })).nullish(),
-	debitMemo: z.object({ id: z.string().min(1) }).nullish(),
-	id: z.string().min(1).nullable(),
+export const responsePutReverseInvoiceResult1092 = responseObject({
+	creditMemo: responseObject({ id: z.string().min(1) }).nullish(),
+	creditMemos: z.array(responseObject({ id: z.string().min(1) })).nullish(),
+	debitMemo: responseObject({ id: z.string().min(1) }).nullish(),
+	id: z.string().min(1).nullish().nullable(),
 	jobId: z.string().nullable().nullish(),
 	jobStatus: responseJobStatus1091.nullish(),
 	success: z.boolean(),
@@ -1677,15 +1645,15 @@ export const inputSplitInvoiceBody1094 = z.strictObject({
 	splitType: z.literal(['Percentage', 'Amount']).optional(),
 	splits: z.array(inputSplitsItem1093).min(2).max(50).optional(),
 });
-export const responseInvoicesItem1095 = z.object({
+export const responseInvoicesItem1095 = responseObject({
 	id: z.string().min(1),
 	invoiceNumber: z.string().nullish(),
 	invoiceDate: z.string().nullish(),
 	amount: z.number().nullish(),
 });
-export const responseSplitInvoiceResult1096 = z.object({
-	success: z.boolean(),
-	id: z.string().min(1),
+export const responseSplitInvoiceResult1096 = responseObject({
+	success: z.boolean().nullish(),
+	id: z.string().min(1).nullish(),
 	jobId: z.string().nullish(),
 	jobStatus: z
 		.literal(['Pending', 'Processing', 'Failed', 'Completed'])
@@ -1740,15 +1708,13 @@ export const inputTaxationItemsItem1098 = z.strictObject({
 export const inputPostInvTaxationItemsBody1099 = z.strictObject({
 	taxationItems: z.array(inputTaxationItemsItem1098).optional(),
 });
-export const responseFinanceInformation1100 = z
-	.object({
-		accountsReceivableAccountingCode: z.string().nullish(),
-		accountsReceivableAccountingCodeType: z.string().nullish(),
-		salesTaxPayableAccountingCode: z.string().nullish(),
-		salesTaxPayableAccountingCodeType: z.string().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-export const responseTaxationItemsItem1101 = z.object({
+export const responseFinanceInformation1100 = responseObject({
+	accountsReceivableAccountingCode: z.string().nullish(),
+	accountsReceivableAccountingCodeType: z.string().nullish(),
+	salesTaxPayableAccountingCode: z.string().nullish(),
+	salesTaxPayableAccountingCodeType: z.string().nullish(),
+});
+export const responseTaxationItemsItem1101 = responseObject({
 	createdById: z.string().nullish(),
 	createdDate: z.string().nullish(),
 	exemptAmount: z.number().nullish(),
@@ -1769,7 +1735,7 @@ export const responseTaxationItemsItem1101 = z.object({
 	updatedById: z.string().nullish(),
 	updatedDate: z.string().nullish(),
 });
-export const responsePostInvTaxationItemsResult1102 = z.object({
+export const responsePostInvTaxationItemsResult1102 = responseObject({
 	success: z.boolean(),
 	taxationItems: z.array(responseTaxationItemsItem1101).nullish(),
 });
@@ -1833,7 +1799,7 @@ export const inputWriteOffInvoiceAsyncBody1105 = z.strictObject({
 	SyncDate__NS: z.string().max(255).optional(),
 	Transaction__NS: z.string().max(255).optional(),
 });
-export const responseWriteOffInvoiceAsyncResult1106 = z.object({
+export const responseWriteOffInvoiceAsyncResult1106 = responseObject({
 	processId: z.string().nullish(),
 	requestId: z.string().nullish(),
 	success: z.boolean(),
@@ -1845,7 +1811,7 @@ export const responseWriteOffInvoiceAsyncResult1106 = z.object({
 	referenceId: z.string().nullish(),
 	referenceType: z.literal(['CreditMemo']).nullish(),
 	error: z.string().nullable().nullish(),
-	creditMemo: z.object({ id: z.string().min(1) }).nullish(),
+	creditMemo: responseObject({ id: z.string().min(1) }).nullish(),
 });
 export const args208 = z.strictObject({
 	'Zuora-Track-Id': z
@@ -1910,8 +1876,8 @@ export const inputPutWriteOffInvoiceBody1107 = z.strictObject({
 	SyncDate__NS: z.string().max(255).optional(),
 	Transaction__NS: z.string().max(255).optional(),
 });
-export const responsePutWriteOffInvoiceResult1108 = z.object({
-	creditMemo: z.object({ id: z.string().min(1) }).nullish(),
+export const responsePutWriteOffInvoiceResult1108 = responseObject({
+	creditMemo: responseObject({ id: z.string().min(1) }).nullish(),
 	success: z.boolean(),
 });
 export const args210 = z.strictObject({
@@ -1939,19 +1905,17 @@ export const args210 = z.strictObject({
 		.optional(),
 	body: inputPutWriteOffInvoiceBody1107,
 });
-export const responseInvoice1109 = z
-	.object({
-		id: z.string().min(1),
-		accountId: z.string().nullish(),
-		invoiceNumber: z.string().nullish(),
-		status: z.string().nullish(),
-		invoiceDate: z.string().nullish(),
-		dueDate: z.string().nullish(),
-		amount: z.string().nullish(),
-		balance: z.string().nullish(),
-	})
-	.nullable();
-export const responseUnpostInvoiceResult1110 = z.object({
+export const responseInvoice1109 = responseObject({
+	id: z.string().min(1),
+	accountId: z.string().nullish(),
+	invoiceNumber: z.string().nullish(),
+	status: z.string().nullish(),
+	invoiceDate: z.string().nullish(),
+	dueDate: z.string().nullish(),
+	amount: z.union([z.number(), z.string()]).nullish(),
+	balance: z.union([z.number(), z.string()]).nullish(),
+}).nullable();
+export const responseUnpostInvoiceResult1110 = responseObject({
 	invoice: responseInvoice1109.nullish(),
 	jobId: z.string().nullish(),
 	jobStatus: z.literal(['Pending', 'Completed']).nullish(),
@@ -2001,7 +1965,7 @@ export const responseTaxStatus1114 = z
 		'Voided',
 	])
 	.nullable();
-export const responseCreditmemosItem1115 = z.object({
+export const responseCreditmemosItem1115 = responseObject({
 	accountId: z.string().nullish(),
 	accountNumber: z.string().nullish(),
 	amount: z.number().nullish(),
@@ -2055,7 +2019,7 @@ export const responseCreditmemosItem1115 = z.object({
 	SyncDate__NS: z.string().nullish(),
 	Transaction__NS: z.string().nullish(),
 });
-export const responseGetCreditMemosResult1116 = z.object({
+export const responseGetCreditMemosResult1116 = responseObject({
 	creditmemos: z.array(responseCreditmemosItem1115).nullish(),
 	nextPage: z.string().nullish(),
 	success: z.boolean(),
@@ -2133,7 +2097,7 @@ export const inputPostCreditMemoFromPrpcBody1118 = z.strictObject({
 	SyncDate__NS: z.string().max(255).optional(),
 	Transaction__NS: z.string().max(255).optional(),
 });
-export const responsePostCreditMemoFromPrpcResult1119 = z.object({
+export const responsePostCreditMemoFromPrpcResult1119 = responseObject({
 	accountId: z.string().nullish(),
 	accountNumber: z.string().nullish(),
 	amount: z.number().nullish(),
@@ -2154,7 +2118,7 @@ export const responsePostCreditMemoFromPrpcResult1119 = z.object({
 	einvoiceStatus: responseEinvoiceStatus1112.nullish(),
 	excludeFromAutoApplyRules: z.boolean().nullish(),
 	excludeItemBillingFromRevenueAccounting: z.boolean().nullish(),
-	id: z.string().min(1),
+	id: z.string().min(1).nullish(),
 	invoiceGroupNumber: z.string().nullable().nullish(),
 	latestPDFFileId: z.string().nullable().nullish(),
 	number: z.string().nullish(),
@@ -2274,7 +2238,7 @@ export const inputPostCreateCreditMemosBody1126 = z.union([
 	inputPostCreateCreditMemosBody1124,
 	inputPostCreateCreditMemosBody1125,
 ]);
-export const responsePostCreateCreditMemosResult1127 = z.object({
+export const responsePostCreateCreditMemosResult1127 = responseObject({
 	memos: z.array(responsePostCreditMemoFromPrpcResult1119).nullish(),
 	success: z.boolean(),
 });
@@ -2381,18 +2345,16 @@ export const responsePdfGenerationStatus1132 = z.literal([
 	'Error',
 	'Obsolete',
 ]);
-export const responseCreditMemoFilesItem1133 = z
-	.object({
-		creditMemoId: z.string().nullish(),
-		creditMemoNumber: z.string().nullish(),
-		pdfGenerationStatus: responsePdfGenerationStatus1132.nullish(),
-		createdOn: z.string().nullish(),
-		updatedOn: z.string().nullish(),
-		pdfFileURL: z.string().nullish(),
-		errorCategory: z.string().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-export const responseGetCreditMemoPdfStatusResult1134 = z.object({
+export const responseCreditMemoFilesItem1133 = responseObject({
+	creditMemoId: z.string().nullish(),
+	creditMemoNumber: z.string().nullish(),
+	pdfGenerationStatus: responsePdfGenerationStatus1132.nullish(),
+	createdOn: z.string().nullish(),
+	updatedOn: z.string().nullish(),
+	pdfFileURL: z.string().nullish(),
+	errorCategory: z.string().nullish(),
+});
+export const responseGetCreditMemoPdfStatusResult1134 = responseObject({
 	creditMemoFiles: z.array(responseCreditMemoFilesItem1133).nullish(),
 	success: z.boolean(),
 });
@@ -2412,15 +2374,13 @@ export const args216 = z.strictObject({
 		.refine((value) => /^[ -~]+$/.test(String(value)))
 		.optional(),
 });
-export const responseFinanceInformation1135 = z
-	.object({
-		onAccountAccountingCode: z.string().nullable().nullish(),
-		onAccountAccountingCodeType: z.string().nullable().nullish(),
-		salesTaxPayableAccountingCode: z.string().nullable().nullish(),
-		salesTaxPayableAccountingCodeType: z.string().nullable().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-export const responseDataItem1136 = z.object({
+export const responseFinanceInformation1135 = responseObject({
+	onAccountAccountingCode: z.string().nullable().nullish(),
+	onAccountAccountingCodeType: z.string().nullable().nullish(),
+	salesTaxPayableAccountingCode: z.string().nullable().nullish(),
+	salesTaxPayableAccountingCodeType: z.string().nullable().nullish(),
+});
+export const responseDataItem1136 = responseObject({
 	appliedAmount: z.number().nullish(),
 	exemptAmount: z.number().nullish(),
 	financeInformation: responseFinanceInformation1135.nullish(),
@@ -2439,11 +2399,12 @@ export const responseDataItem1136 = z.object({
 	taxRateType: z.literal(['Percentage', 'FlatFee']).nullish(),
 	unappliedAmount: z.number().nullish(),
 });
-export const responseGetTaxationItemsOfCreditMemoItemResult1137 = z.object({
-	data: z.array(responseDataItem1136).nullish(),
-	nextPage: z.string().nullish(),
-	success: z.boolean(),
-});
+export const responseGetTaxationItemsOfCreditMemoItemResult1137 =
+	responseObject({
+		data: z.array(responseDataItem1136).nullish(),
+		nextPage: z.string().nullish(),
+		success: z.boolean(),
+	});
 export const args217 = z.strictObject({
 	'Zuora-Track-Id': z
 		.string()
@@ -2480,8 +2441,8 @@ export const inputPutWriteOffCreditMemoBody1138 = z.strictObject({
 	memoDate: z.iso.date().optional(),
 	reasonCode: z.string().optional(),
 });
-export const responsePutWriteOffCreditMemoResult1139 = z.object({
-	debitMemo: z.object({ id: z.string().min(1) }).nullish(),
+export const responsePutWriteOffCreditMemoResult1139 = responseObject({
+	debitMemo: responseObject({ id: z.string().min(1) }).nullish(),
 	success: z.boolean(),
 });
 export const args218 = z.strictObject({
@@ -2659,7 +2620,7 @@ export const args224 = z.strictObject({
 		.optional(),
 	body: inputPostEmailInvoiceBody1081,
 });
-export const responseGetCreditMemoFilesResult1146 = z.object({
+export const responseGetCreditMemoFilesResult1146 = responseObject({
 	creditMemoFiles: z.array(responseInvoiceFilesItem1082).nullish(),
 	nextPage: z.string().nullish(),
 	success: z.boolean(),
@@ -2690,33 +2651,29 @@ export const args225 = z.strictObject({
 		.refine((value) => /^[ -~]+$/.test(String(value)))
 		.optional(),
 });
-export const responseFinanceInformation1147 = z
-	.object({
-		deferredRevenueAccountingCode: z.string().nullable().nullish(),
-		deferredRevenueAccountingCodeType: z.string().nullable().nullish(),
-		nonRevenueWriteOffAccountingCode: z.string().nullable().nullish(),
-		nonRevenueWriteOffAccountingCodeType: z.string().nullable().nullish(),
-		onAccountAccountingCode: z.string().nullable().nullish(),
-		onAccountAccountingCodeType: z.string().nullable().nullish(),
-		recognizedRevenueAccountingCode: z.string().nullable().nullish(),
-		recognizedRevenueAccountingCodeType: z.string().nullable().nullish(),
-		revenueRecognitionRuleName: z.string().nullish(),
-		revenueScheduleNumber: z.string().nullable().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
+export const responseFinanceInformation1147 = responseObject({
+	deferredRevenueAccountingCode: z.string().nullable().nullish(),
+	deferredRevenueAccountingCodeType: z.string().nullable().nullish(),
+	nonRevenueWriteOffAccountingCode: z.string().nullable().nullish(),
+	nonRevenueWriteOffAccountingCodeType: z.string().nullable().nullish(),
+	onAccountAccountingCode: z.string().nullable().nullish(),
+	onAccountAccountingCodeType: z.string().nullable().nullish(),
+	recognizedRevenueAccountingCode: z.string().nullable().nullish(),
+	recognizedRevenueAccountingCodeType: z.string().nullable().nullish(),
+	revenueRecognitionRuleName: z.string().nullish(),
+	revenueScheduleNumber: z.string().nullable().nullish(),
+});
 export const responseSourceItemType1148 = z.literal([
 	'SubscriptionComponent',
 	'InvoiceDetail',
 	'ProductRatePlanCharge',
 	'OrderLineItem',
 ]);
-export const responseTaxationItems1149 = z
-	.object({
-		data: z.array(responseDataItem1136).nullish(),
-		nextPage: z.string().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-export const responseItemsItem1150 = z.object({
+export const responseTaxationItems1149 = responseObject({
+	data: z.array(responseDataItem1136).nullish(),
+	nextPage: z.string().nullish(),
+});
+export const responseItemsItem1150 = responseObject({
 	amount: z.number().nullish(),
 	amountWithoutTax: z.number().nullish(),
 	appliedAmount: z.number().nullish(),
@@ -2756,7 +2713,7 @@ export const responseItemsItem1150 = z.object({
 	updatedById: z.string().nullish(),
 	updatedDate: z.string().nullish(),
 });
-export const responseGetCreditMemoItemsResult1151 = z.object({
+export const responseGetCreditMemoItemsResult1151 = responseObject({
 	items: z.array(responseItemsItem1150).nullish(),
 	nextPage: z.string().nullish(),
 	success: z.boolean(),
@@ -2802,21 +2759,19 @@ export const args226 = z.strictObject({
 	updatedDate: z.iso.datetime({ offset: true }).optional(),
 	sort: z.string().optional(),
 });
-export const responseFinanceInformation1152 = z
-	.object({
-		deferredRevenueAccountingCode: z.string().nullable().nullish(),
-		deferredRevenueAccountingCodeType: z.string().nullable().nullish(),
-		nonRevenueWriteOffAccountingCode: z.string().nullable().nullish(),
-		nonRevenueWriteOffAccountingCodeType: z.string().nullable().nullish(),
-		onAccountAccountingCode: z.string().nullable().nullish(),
-		onAccountAccountingCodeType: z.string().nullable().nullish(),
-		recognizedRevenueAccountingCode: z.string().nullable().nullish(),
-		recognizedRevenueAccountingCodeType: z.string().nullable().nullish(),
-		revenueRecognitionRuleName: z.string().nullish(),
-		revenueScheduleNumber: z.string().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-export const responseGetCreditMemoItemResult1153 = z.object({
+export const responseFinanceInformation1152 = responseObject({
+	deferredRevenueAccountingCode: z.string().nullable().nullish(),
+	deferredRevenueAccountingCodeType: z.string().nullable().nullish(),
+	nonRevenueWriteOffAccountingCode: z.string().nullable().nullish(),
+	nonRevenueWriteOffAccountingCodeType: z.string().nullable().nullish(),
+	onAccountAccountingCode: z.string().nullable().nullish(),
+	onAccountAccountingCodeType: z.string().nullable().nullish(),
+	recognizedRevenueAccountingCode: z.string().nullable().nullish(),
+	recognizedRevenueAccountingCodeType: z.string().nullable().nullish(),
+	revenueRecognitionRuleName: z.string().nullish(),
+	revenueScheduleNumber: z.string().nullish(),
+});
+export const responseGetCreditMemoItemResult1153 = responseObject({
 	amount: z.number().nullish(),
 	amountWithoutTax: z.number().nullish(),
 	appliedAmount: z.number().nullish(),
@@ -2887,7 +2842,7 @@ export const args227 = z.strictObject({
 		.refine((value) => /^[ -~]+$/.test(String(value)))
 		.optional(),
 });
-export const responsePartsItem1154 = z.object({
+export const responsePartsItem1154 = responseObject({
 	amount: z.number().nullish(),
 	createdById: z.string().nullish(),
 	createdDate: z.string().nullish(),
@@ -2897,7 +2852,7 @@ export const responsePartsItem1154 = z.object({
 	updatedById: z.string().nullish(),
 	updatedDate: z.string().nullish(),
 });
-export const responseGetCreditMemoPartsResult1155 = z.object({
+export const responseGetCreditMemoPartsResult1155 = responseObject({
 	nextPage: z.string().nullish(),
 	parts: z.array(responsePartsItem1154).nullish(),
 	success: z.boolean(),
@@ -2928,7 +2883,7 @@ export const args228 = z.strictObject({
 		.refine((value) => /^[ -~]+$/.test(String(value)))
 		.optional(),
 });
-export const responseGetCreditMemoPartResult1156 = z.object({
+export const responseGetCreditMemoPartResult1156 = responseObject({
 	amount: z.number().nullish(),
 	createdById: z.string().nullish(),
 	createdDate: z.string().nullish(),
@@ -3046,18 +3001,13 @@ export const inputPostRefundCreditMemoBody1160 = z.strictObject({
 	SyncDate__NS: z.string().max(255).optional(),
 	SynctoNetSuite__NS: z.string().max(255).optional(),
 });
-export const responseFinanceInformation1161 = z
-	.object({
-		bankAccountAccountingCode: z.string().nullable().nullish(),
-		bankAccountAccountingCodeType: z.string().nullable().nullish(),
-		transferredToAccounting: z
-			.literal(['Processing', 'Yes', 'No', 'Error', 'Ignore'])
-			.nullable()
-			.nullish(),
-		unappliedPaymentAccountingCode: z.string().nullable().nullish(),
-		unappliedPaymentAccountingCodeType: z.string().nullable().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
+export const responseFinanceInformation1161 = responseObject({
+	bankAccountAccountingCode: z.string().nullable().nullish(),
+	bankAccountAccountingCodeType: z.string().nullable().nullish(),
+	transferredToAccounting: z.union([z.string(), z.boolean()]).nullish(),
+	unappliedPaymentAccountingCode: z.string().nullable().nullish(),
+	unappliedPaymentAccountingCodeType: z.string().nullable().nullish(),
+});
 export const responseGatewayState1162 = z.literal([
 	'MarkedForSubmission',
 	'Submitted',
@@ -3065,7 +3015,7 @@ export const responseGatewayState1162 = z.literal([
 	'NotSubmitted',
 	'FailedToSettle',
 ]);
-export const responsePostRefundCreditMemoResult1163 = z.object({
+export const responsePostRefundCreditMemoResult1163 = responseObject({
 	accountId: z.string().nullish(),
 	amount: z.number().nullish(),
 	cancelledOn: z.string().nullable().nullish(),
@@ -3136,9 +3086,9 @@ export const args232 = z.strictObject({
 		.optional(),
 	body: inputPostRefundCreditMemoBody1160,
 });
-export const responsePutReverseCreditMemoResult1164 = z.object({
-	creditMemo: z.object({ id: z.string().min(1) }).nullish(),
-	debitMemo: z.object({ id: z.string().min(1) }).nullish(),
+export const responsePutReverseCreditMemoResult1164 = responseObject({
+	creditMemo: responseObject({ id: z.string().min(1) }).nullish(),
+	debitMemo: responseObject({ id: z.string().min(1) }).nullish(),
 	success: z.boolean(),
 });
 export const args233 = z.strictObject({
@@ -3275,7 +3225,7 @@ export const args237 = z.strictObject({
 		),
 	body: inputMemosItem1123,
 });
-export const responseGetUnapplyCreditMemoAsyncJobResult1168 = z.object({
+export const responseGetUnapplyCreditMemoAsyncJobResult1168 = responseObject({
 	processId: z.string().nullish(),
 	requestId: z.string().nullish(),
 	success: z.boolean(),
@@ -3376,7 +3326,7 @@ export const responseSourceType1171 = z.literal([
 	'Invoice',
 	'CreditMemo',
 ]);
-export const responseDebitmemosItem1172 = z.object({
+export const responseDebitmemosItem1172 = responseObject({
 	accountId: z.string().nullish(),
 	accountNumber: z.string().nullish(),
 	amount: z.number().nullish(),
@@ -3424,7 +3374,7 @@ export const responseDebitmemosItem1172 = z.object({
 	IntegrationStatus__NS: z.string().nullish(),
 	SyncDate__NS: z.string().nullish(),
 });
-export const responseGetDebitMemosResult1173 = z.object({
+export const responseGetDebitMemosResult1173 = responseObject({
 	debitmemos: z.array(responseDebitmemosItem1172).nullish(),
 	nextPage: z.string().nullish(),
 	success: z.boolean(),
@@ -3500,7 +3450,7 @@ export const inputPostDebitMemoFromPrpcBody1176 = z.strictObject({
 	IntegrationStatus__NS: z.string().max(255).optional(),
 	SyncDate__NS: z.string().max(255).optional(),
 });
-export const responsePostDebitMemoFromPrpcResult1177 = z.object({
+export const responsePostDebitMemoFromPrpcResult1177 = responseObject({
 	accountId: z.string().nullish(),
 	accountNumber: z.string().nullish(),
 	amount: z.number().nullish(),
@@ -3522,7 +3472,7 @@ export const responsePostDebitMemoFromPrpcResult1177 = z.object({
 	einvoiceFileId: z.string().nullable().nullish(),
 	einvoiceStatus: responseEinvoiceStatus1112.nullish(),
 	excludeItemBillingFromRevenueAccounting: z.boolean().nullish(),
-	id: z.string().min(1),
+	id: z.string().min(1).nullish(),
 	invoiceGroupNumber: z.string().nullable().nullish(),
 	latestPDFFileId: z.string().nullable().nullish(),
 	number: z.string().nullish(),
@@ -3545,9 +3495,7 @@ export const responsePostDebitMemoFromPrpcResult1177 = z.object({
 	taxMessage: z.string().nullable().nullish(),
 	taxStatus: responseTaxStatus1114.nullish(),
 	totalTaxExemptAmount: z.number().nullish(),
-	transferredToAccounting: z
-		.literal(['Processing', 'Yes', 'No', 'Error', 'Ignore'])
-		.nullish(),
+	transferredToAccounting: z.union([z.string(), z.boolean()]).nullish(),
 	updatedById: z.string().nullish(),
 	updatedDate: z.string().nullish(),
 	IntegrationId__NS: z.string().nullish(),
@@ -3669,7 +3617,7 @@ export const inputPostCreateDebitMemosBody1187 = z.union([
 	inputPostCreateDebitMemosBody1185,
 	inputPostCreateDebitMemosBody1186,
 ]);
-export const responsePostCreateDebitMemosResult1188 = z.object({
+export const responsePostCreateDebitMemosResult1188 = responseObject({
 	memos: z.array(responsePostDebitMemoFromPrpcResult1177).nullish(),
 	success: z.boolean(),
 });
@@ -3766,18 +3714,16 @@ export const args246 = z.strictObject({
 		.optional(),
 	body: inputPutUpdateDebitMemosBody1192,
 });
-export const responseDebitMemoFilesItem1193 = z
-	.object({
-		debitMemoId: z.string().nullish(),
-		debitMemoNumber: z.string().nullish(),
-		pdfGenerationStatus: responsePdfGenerationStatus1132.nullish(),
-		createdOn: z.string().nullish(),
-		updatedOn: z.string().nullish(),
-		pdfFileURL: z.string().nullish(),
-		errorCategory: z.string().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-export const responseGetDebitMemoPdfStatusResult1194 = z.object({
+export const responseDebitMemoFilesItem1193 = responseObject({
+	debitMemoId: z.string().nullish(),
+	debitMemoNumber: z.string().nullish(),
+	pdfGenerationStatus: responsePdfGenerationStatus1132.nullish(),
+	createdOn: z.string().nullish(),
+	updatedOn: z.string().nullish(),
+	pdfFileURL: z.string().nullish(),
+	errorCategory: z.string().nullish(),
+});
+export const responseGetDebitMemoPdfStatusResult1194 = responseObject({
 	debitMemoFiles: z.array(responseDebitMemoFilesItem1193).nullish(),
 	success: z.boolean(),
 });
@@ -3821,13 +3767,11 @@ export const args248 = z.strictObject({
 		.refine((value) => /^[ -~]+$/.test(String(value)))
 		.optional(),
 });
-export const responseFinanceInformation1195 = z
-	.object({
-		salesTaxPayableAccountingCode: z.string().nullish(),
-		salesTaxPayableAccountingCodeType: z.string().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-export const responseDataItem1196 = z.object({
+export const responseFinanceInformation1195 = responseObject({
+	salesTaxPayableAccountingCode: z.string().nullish(),
+	salesTaxPayableAccountingCodeType: z.string().nullish(),
+});
+export const responseDataItem1196 = responseObject({
 	balance: z.number().nullish(),
 	creditAmount: z.number().nullish(),
 	exemptAmount: z.number().nullish(),
@@ -3846,11 +3790,13 @@ export const responseDataItem1196 = z.object({
 	taxRateDescription: z.string().nullish(),
 	taxRateType: z.literal(['Percentage', 'FlatFee']).nullish(),
 });
-export const responseGetTaxationItemsOfDebitMemoItemResult1197 = z.object({
-	data: z.array(responseDataItem1196).nullish(),
-	nextPage: z.string().nullish(),
-	success: z.boolean(),
-});
+export const responseGetTaxationItemsOfDebitMemoItemResult1197 = responseObject(
+	{
+		data: z.array(responseDataItem1196).nullish(),
+		nextPage: z.string().nullish(),
+		success: z.boolean(),
+	},
+);
 export const args249 = z.strictObject({
 	'Zuora-Track-Id': z
 		.string()
@@ -3955,13 +3901,13 @@ export const inputPostDebitMemoCollectBody1200 = z.strictObject({
 	collect: z.boolean().optional(),
 	payment: inputPayment1199.optional(),
 });
-export const responseAppliedCreditMemosItem1201 = z.object({
+export const responseAppliedCreditMemosItem1201 = responseObject({
 	appliedAmount: z.number().nullish(),
 	id: z.string().min(1),
 	number: z.string().nullish(),
 	unappliedAmount: z.number().nullish(),
 });
-export const responseProcessedPayment1202 = z.object({
+export const responseProcessedPayment1202 = responseObject({
 	amount: z.number().nullish(),
 	gatewayId: z.string().nullish(),
 	gatewayResponse: z.string().nullish(),
@@ -3971,12 +3917,13 @@ export const responseProcessedPayment1202 = z.object({
 	paymentMethodId: z.string().nullish(),
 	status: z.literal(['Processing', 'Processed', 'Error', 'Canceled']).nullish(),
 });
-export const responsePostDebitMemoCollectResult1203 = z.object({
+export const responsePostDebitMemoCollectResult1203 = responseObject({
 	appliedCreditMemos: z.array(responseAppliedCreditMemosItem1201).nullish(),
 	appliedPayments: z.array(responseAppliedCreditMemosItem1201).nullish(),
-	debitMemo: z
-		.object({ id: z.string().min(1), number: z.string().nullish() })
-		.nullish(),
+	debitMemo: responseObject({
+		id: z.string().min(1),
+		number: z.string().nullish(),
+	}).nullish(),
 	organizationLabel: z.string().nullish(),
 	processedPayment: responseProcessedPayment1202.nullish(),
 	success: z.boolean(),
@@ -4041,7 +3988,7 @@ export const args255 = z.strictObject({
 		.optional(),
 	body: inputPostEmailInvoiceBody1081,
 });
-export const responseGetDebitMemoFilesResult1204 = z.object({
+export const responseGetDebitMemoFilesResult1204 = responseObject({
 	debitMemoFiles: z.array(responseInvoiceFilesItem1082).nullish(),
 	nextPage: z.string().nullish(),
 	success: z.boolean(),
@@ -4072,29 +4019,25 @@ export const args256 = z.strictObject({
 		.refine((value) => /^[ -~]+$/.test(String(value)))
 		.optional(),
 });
-export const responseFinanceInformation1205 = z
-	.object({
-		deferredRevenueAccountingCode: z.string().nullish(),
-		deferredRevenueAccountingCodeType: z.string().nullish(),
-		recognizedRevenueAccountingCode: z.string().nullish(),
-		recognizedRevenueAccountingCodeType: z.string().nullish(),
-		revenueRecognitionRuleName: z.string().nullish(),
-		revenueScheduleNumber: z.string().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
+export const responseFinanceInformation1205 = responseObject({
+	deferredRevenueAccountingCode: z.string().nullish(),
+	deferredRevenueAccountingCodeType: z.string().nullish(),
+	recognizedRevenueAccountingCode: z.string().nullish(),
+	recognizedRevenueAccountingCodeType: z.string().nullish(),
+	revenueRecognitionRuleName: z.string().nullish(),
+	revenueScheduleNumber: z.string().nullish(),
+});
 export const responseSourceItemType1206 = z.literal([
 	'CreditMemoItem',
 	'SubscriptionComponent',
 	'InvoiceDetail',
 	'ProductRatePlanCharge',
 ]);
-export const responseTaxationItems1207 = z
-	.object({
-		data: z.array(responseDataItem1196).nullish(),
-		nextPage: z.string().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-export const responseItemsItem1208 = z.object({
+export const responseTaxationItems1207 = responseObject({
+	data: z.array(responseDataItem1196).nullish(),
+	nextPage: z.string().nullish(),
+});
+export const responseItemsItem1208 = responseObject({
 	amount: z.number().nullish(),
 	amountWithoutTax: z.number().nullish(),
 	appliedToItemId: z.string().nullish(),
@@ -4125,7 +4068,7 @@ export const responseItemsItem1208 = z.object({
 	updatedById: z.string().nullish(),
 	updatedDate: z.string().nullish(),
 });
-export const responseGetDebitMemoItemsResult1209 = z.object({
+export const responseGetDebitMemoItemsResult1209 = responseObject({
 	items: z.array(responseItemsItem1208).nullish(),
 	nextPage: z.string().nullish(),
 	success: z.boolean(),
@@ -4170,7 +4113,7 @@ export const args257 = z.strictObject({
 	updatedDate: z.string().optional(),
 	sort: z.string().optional(),
 });
-export const responseGetDebitMemoItemResult1210 = z.object({
+export const responseGetDebitMemoItemResult1210 = responseObject({
 	amount: z.number().nullish(),
 	amountWithoutTax: z.number().nullish(),
 	appliedToItemId: z.string().nullish(),
@@ -4389,20 +4332,19 @@ export const args264 = z.strictObject({
 		.optional(),
 	body: inputPutWriteOffDebitMemoBody1214,
 });
-export const responseServiceProvidersItem1215 = z.object({
+export const responseServiceProvidersItem1215 = responseObject({
 	companyIdentifier: z.string().nullish(),
 	id: z.string().min(1),
 	name: z.string().nullish(),
 	provider: z.literal(['Sovos', 'PEPPOL', 'Avalara']).nullish(),
 	serviceProviderNumber: z.string().nullish(),
-	test: z.boolean().nullish(),
+	test: z.union([z.boolean(), z.literal(['true', 'false'])]).nullish(),
 	use_certificate: z.boolean().nullish(),
-	clientCertificate: z.string().nullish(),
 	clientCertificateType: z.string().nullish(),
-});
-export const responseGetEinvoicingServiceProvidersResult1216 = z.object({
+}).transform(({ clientCertificate, apiKey, ...provider }) => provider);
+export const responseGetEinvoicingServiceProvidersResult1216 = responseObject({
 	serviceProviders: z.array(responseServiceProvidersItem1215).nullish(),
-	success: z.boolean(),
+	success: z.boolean().nullish(),
 });
 export const inputPostEinvoicingServiceProviderBody1217 = z.strictObject({
 	companyIdentifier: z.string().optional(),
@@ -4483,106 +4425,88 @@ export const responseProcessType1219 = z.literal([
 	'PEPPOLNetwork',
 	'Unknown',
 ]);
-export const responseConditionsItem1220 = z
-	.object({
-		conditions: z.array(z.json()).nullish(),
-		field: z.string().nullish(),
-		operator: responseOperator541.nullish(),
-		relation: z.literal(['and', 'or']).nullish(),
-		value: z.string().nullish(),
-		objectType: z.literal(['Invoice', 'InvoiceItem']).nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-export const responseConditionsItem1221 = z
-	.object({
-		conditions: z.array(responseConditionsItem1220).nullish(),
-		field: z.string().nullish(),
-		operator: responseOperator541.nullish(),
-		relation: z.literal(['and', 'or']).nullish(),
-		value: z.string().nullish(),
-		objectType: z.literal(['Invoice', 'InvoiceItem']).nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-export const responseCondition1222 = z
-	.object({
-		conditions: z.array(responseConditionsItem1221).nullish(),
-		field: z.string().nullish(),
-		operator: responseOperator541.nullish(),
-		relation: z.literal(['and', 'or']).nullish(),
-		value: z.string().nullish(),
-		objectType: z.literal(['Invoice', 'InvoiceItem']).nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-export const responseInvoiceFiltersItem1223 = z
-	.object({ condition: responseCondition1222.nullish() })
-	.refine((value: object) => Object.keys(value).length > 0);
-export const responseConditionsItem1224 = z
-	.object({
-		conditions: z.array(z.json()).nullish(),
-		field: z.string().nullish(),
-		operator: responseOperator541.nullish(),
-		relation: z.literal(['and', 'or']).nullish(),
-		value: z.string().nullish(),
-		objectType: z.literal(['CreditMemo', 'CreditMemoItem']).nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-export const responseConditionsItem1225 = z
-	.object({
-		conditions: z.array(responseConditionsItem1224).nullish(),
-		field: z.string().nullish(),
-		operator: responseOperator541.nullish(),
-		relation: z.literal(['and', 'or']).nullish(),
-		value: z.string().nullish(),
-		objectType: z.literal(['CreditMemo', 'CreditMemoItem']).nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-export const responseCondition1226 = z
-	.object({
-		conditions: z.array(responseConditionsItem1225).nullish(),
-		field: z.string().nullish(),
-		operator: responseOperator541.nullish(),
-		relation: z.literal(['and', 'or']).nullish(),
-		value: z.string().nullish(),
-		objectType: z.literal(['CreditMemo', 'CreditMemoItem']).nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-export const responseCreditMemoFiltersItem1227 = z
-	.object({ condition: responseCondition1226.nullish() })
-	.refine((value: object) => Object.keys(value).length > 0);
-export const responseConditionsItem1228 = z
-	.object({
-		conditions: z.array(z.json()).nullish(),
-		field: z.string().nullish(),
-		operator: responseOperator541.nullish(),
-		relation: z.literal(['and', 'or']).nullish(),
-		value: z.string().nullish(),
-		objectType: z.literal(['DebitMemo', 'DebitMemoItem']).nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-export const responseConditionsItem1229 = z
-	.object({
-		conditions: z.array(responseConditionsItem1228).nullish(),
-		field: z.string().nullish(),
-		operator: responseOperator541.nullish(),
-		relation: z.literal(['and', 'or']).nullish(),
-		value: z.string().nullish(),
-		objectType: z.literal(['DebitMemo', 'DebitMemoItem']).nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-export const responseCondition1230 = z
-	.object({
-		conditions: z.array(responseConditionsItem1229).nullish(),
-		field: z.string().nullish(),
-		operator: responseOperator541.nullish(),
-		relation: z.literal(['and', 'or']).nullish(),
-		value: z.string().nullish(),
-		objectType: z.literal(['DebitMemo', 'DebitMemoItem']).nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-export const responseDebitMemoFiltersItem1231 = z
-	.object({ condition: responseCondition1230.nullish() })
-	.refine((value: object) => Object.keys(value).length > 0);
-export const responseRegionsItem1232 = z.object({
+export const responseConditionsItem1220 = responseObject({
+	conditions: z.array(z.json()).nullish(),
+	field: z.string().nullish(),
+	operator: responseOperator541.nullish(),
+	relation: z.literal(['and', 'or']).nullish(),
+	value: z.string().nullish(),
+	objectType: z.literal(['Invoice', 'InvoiceItem']).nullish(),
+});
+export const responseConditionsItem1221 = responseObject({
+	conditions: z.array(responseConditionsItem1220).nullish(),
+	field: z.string().nullish(),
+	operator: responseOperator541.nullish(),
+	relation: z.literal(['and', 'or']).nullish(),
+	value: z.string().nullish(),
+	objectType: z.literal(['Invoice', 'InvoiceItem']).nullish(),
+});
+export const responseCondition1222 = responseObject({
+	conditions: z.array(responseConditionsItem1221).nullish(),
+	field: z.string().nullish(),
+	operator: responseOperator541.nullish(),
+	relation: z.literal(['and', 'or']).nullish(),
+	value: z.string().nullish(),
+	objectType: z.literal(['Invoice', 'InvoiceItem']).nullish(),
+});
+export const responseInvoiceFiltersItem1223 = responseObject({
+	condition: responseCondition1222.nullish(),
+});
+export const responseConditionsItem1224 = responseObject({
+	conditions: z.array(z.json()).nullish(),
+	field: z.string().nullish(),
+	operator: responseOperator541.nullish(),
+	relation: z.literal(['and', 'or']).nullish(),
+	value: z.string().nullish(),
+	objectType: z.literal(['CreditMemo', 'CreditMemoItem']).nullish(),
+});
+export const responseConditionsItem1225 = responseObject({
+	conditions: z.array(responseConditionsItem1224).nullish(),
+	field: z.string().nullish(),
+	operator: responseOperator541.nullish(),
+	relation: z.literal(['and', 'or']).nullish(),
+	value: z.string().nullish(),
+	objectType: z.literal(['CreditMemo', 'CreditMemoItem']).nullish(),
+});
+export const responseCondition1226 = responseObject({
+	conditions: z.array(responseConditionsItem1225).nullish(),
+	field: z.string().nullish(),
+	operator: responseOperator541.nullish(),
+	relation: z.literal(['and', 'or']).nullish(),
+	value: z.string().nullish(),
+	objectType: z.literal(['CreditMemo', 'CreditMemoItem']).nullish(),
+});
+export const responseCreditMemoFiltersItem1227 = responseObject({
+	condition: responseCondition1226.nullish(),
+});
+export const responseConditionsItem1228 = responseObject({
+	conditions: z.array(z.json()).nullish(),
+	field: z.string().nullish(),
+	operator: responseOperator541.nullish(),
+	relation: z.literal(['and', 'or']).nullish(),
+	value: z.string().nullish(),
+	objectType: z.literal(['DebitMemo', 'DebitMemoItem']).nullish(),
+});
+export const responseConditionsItem1229 = responseObject({
+	conditions: z.array(responseConditionsItem1228).nullish(),
+	field: z.string().nullish(),
+	operator: responseOperator541.nullish(),
+	relation: z.literal(['and', 'or']).nullish(),
+	value: z.string().nullish(),
+	objectType: z.literal(['DebitMemo', 'DebitMemoItem']).nullish(),
+});
+export const responseCondition1230 = responseObject({
+	conditions: z.array(responseConditionsItem1229).nullish(),
+	field: z.string().nullish(),
+	operator: responseOperator541.nullish(),
+	relation: z.literal(['and', 'or']).nullish(),
+	value: z.string().nullish(),
+	objectType: z.literal(['DebitMemo', 'DebitMemoItem']).nullish(),
+});
+export const responseDebitMemoFiltersItem1231 = responseObject({
+	condition: responseCondition1230.nullish(),
+});
+export const responseRegionsItem1232 = responseObject({
 	id: z.string().min(1),
 	country: z.string().nullish(),
 	businessName: z.string().nullish(),
@@ -4605,7 +4529,9 @@ export const responseRegionsItem1232 = z.object({
 	digitalSignatureBoxEnable: z.boolean().nullish(),
 	digitalSignatureBoxPosX: z.number().nullish(),
 	digitalSignatureBoxPosY: z.number().nullish(),
-	responseMapping: z.record(z.string(), z.string()).nullish(),
+	responseMapping: z
+		.union([z.record(z.string(), z.string()), z.string()])
+		.nullish(),
 	processType: responseProcessType1219.nullish(),
 	invoiceEnabled: z.boolean().nullish(),
 	creditMemoEnabled: z.boolean().nullish(),
@@ -4619,10 +4545,13 @@ export const responseRegionsItem1232 = z.object({
 		.array(responseDebitMemoFiltersItem1231)
 		.nullable()
 		.nullish(),
-	fileFormat: z.array(z.string()).nullable().nullish(),
-	success: z.boolean(),
+	fileFormat: z
+		.union([z.array(z.string()), z.record(z.string(), z.array(z.string()))])
+		.nullable()
+		.nullish(),
+	success: z.boolean().nullish(),
 });
-export const responseGetEinvoicingBusinessRegionsResult1233 = z.object({
+export const responseGetEinvoicingBusinessRegionsResult1233 = responseObject({
 	regions: z.array(responseRegionsItem1232).nullish(),
 	success: z.boolean(),
 });
@@ -4771,47 +4700,41 @@ export const inputPostCreateEinvoicingBusinessRegionBody1250 = z.strictObject({
 	tradeName: z.string().max(100).optional(),
 	fileFormat: z.array(z.string()).optional(),
 });
-export const responseCondition1251 = z
-	.object({
-		conditions: z.array(responseCondition1222).nullish(),
-		field: z.string().nullish(),
-		operator: responseOperator541.nullish(),
-		relation: z.literal(['and', 'or']).nullish(),
-		value: z.string().nullish(),
-		objectType: z.literal(['Invoice', 'InvoiceItem']).nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-export const responseInvoiceFiltersItem1252 = z
-	.object({ condition: responseCondition1251.nullish() })
-	.refine((value: object) => Object.keys(value).length > 0);
-export const responseCondition1253 = z
-	.object({
-		conditions: z.array(responseCondition1226).nullish(),
-		field: z.string().nullish(),
-		operator: responseOperator541.nullish(),
-		relation: z.literal(['and', 'or']).nullish(),
-		value: z.string().nullish(),
-		objectType: z.literal(['CreditMemo', 'CreditMemoItem']).nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-export const responseCreditMemoFiltersItem1254 = z
-	.object({ condition: responseCondition1253.nullish() })
-	.refine((value: object) => Object.keys(value).length > 0);
-export const responseCondition1255 = z
-	.object({
-		conditions: z.array(responseCondition1230).nullish(),
-		field: z.string().nullish(),
-		operator: responseOperator541.nullish(),
-		relation: z.literal(['and', 'or']).nullish(),
-		value: z.string().nullish(),
-		objectType: z.literal(['DebitMemo', 'DebitMemoItem']).nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-export const responseDebitMemoFiltersItem1256 = z
-	.object({ condition: responseCondition1255.nullish() })
-	.refine((value: object) => Object.keys(value).length > 0);
-export const responsePostCreateEinvoicingBusinessRegionResult1257 = z.object({
-	id: z.string().min(1),
+export const responseCondition1251 = responseObject({
+	conditions: z.array(responseCondition1222).nullish(),
+	field: z.string().nullish(),
+	operator: responseOperator541.nullish(),
+	relation: z.literal(['and', 'or']).nullish(),
+	value: z.string().nullish(),
+	objectType: z.literal(['Invoice', 'InvoiceItem']).nullish(),
+});
+export const responseInvoiceFiltersItem1252 = responseObject({
+	condition: responseCondition1251.nullish(),
+});
+export const responseCondition1253 = responseObject({
+	conditions: z.array(responseCondition1226).nullish(),
+	field: z.string().nullish(),
+	operator: responseOperator541.nullish(),
+	relation: z.literal(['and', 'or']).nullish(),
+	value: z.string().nullish(),
+	objectType: z.literal(['CreditMemo', 'CreditMemoItem']).nullish(),
+});
+export const responseCreditMemoFiltersItem1254 = responseObject({
+	condition: responseCondition1253.nullish(),
+});
+export const responseCondition1255 = responseObject({
+	conditions: z.array(responseCondition1230).nullish(),
+	field: z.string().nullish(),
+	operator: responseOperator541.nullish(),
+	relation: z.literal(['and', 'or']).nullish(),
+	value: z.string().nullish(),
+	objectType: z.literal(['DebitMemo', 'DebitMemoItem']).nullish(),
+});
+export const responseDebitMemoFiltersItem1256 = responseObject({
+	condition: responseCondition1255.nullish(),
+});
+const businessRegion = responseObject({
+	id: z.string().min(1).nullish(),
 	country: z.string().nullish(),
 	businessName: z.string().nullish(),
 	businessNumber: z.string().nullish(),
@@ -4829,27 +4752,39 @@ export const responsePostCreateEinvoicingBusinessRegionResult1257 = z.object({
 	phoneNumber: z.string().nullable().nullish(),
 	serviceProviderId: z.string().nullish(),
 	businessRegionNumber: z.string().nullish(),
-	digitalSignatureEnable: z.boolean().nullish(),
-	digitalSignatureBoxEnable: z.boolean().nullish(),
-	digitalSignatureBoxPosX: z.number().nullish(),
-	digitalSignatureBoxPosY: z.number().nullish(),
-	responseMapping: z.record(z.string(), z.string()).nullish(),
+	digitalSignatureEnable: z.union([z.boolean(), z.string()]).nullish(),
+	digitalSignatureBoxEnable: z.union([z.boolean(), z.string()]).nullish(),
+	digitalSignatureBoxPosX: z.union([z.number(), z.string()]).nullish(),
+	digitalSignatureBoxPosY: z.union([z.number(), z.string()]).nullish(),
+	responseMapping: z
+		.union([z.record(z.string(), z.string()), z.string()])
+		.nullish(),
 	processType: responseProcessType1219.nullish(),
-	invoiceEnabled: z.boolean().nullish(),
-	creditMemoEnabled: z.boolean().nullish(),
-	debitMemoEnabled: z.boolean().nullish(),
-	invoiceFilters: z.array(responseInvoiceFiltersItem1252).nullable().nullish(),
+	invoiceEnabled: z.union([z.boolean(), z.string()]).nullish(),
+	creditMemoEnabled: z.union([z.boolean(), z.string()]).nullish(),
+	debitMemoEnabled: z.union([z.boolean(), z.string()]).nullish(),
+	invoiceFilters: z
+		.union([z.array(responseInvoiceFiltersItem1252), z.string()])
+		.nullable()
+		.nullish(),
 	creditMemoFilters: z
-		.array(responseCreditMemoFiltersItem1254)
+		.union([z.array(responseCreditMemoFiltersItem1254), z.string()])
 		.nullable()
 		.nullish(),
 	debitMemoFilters: z
-		.array(responseDebitMemoFiltersItem1256)
+		.union([z.array(responseDebitMemoFiltersItem1256), z.string()])
 		.nullable()
 		.nullish(),
-	fileFormat: z.array(z.string()).nullable().nullish(),
-	success: z.boolean(),
+	fileFormat: z
+		.union([z.array(z.string()), z.record(z.string(), z.array(z.string()))])
+		.nullable()
+		.nullish(),
+	success: z.boolean().nullish(),
 });
+export const responsePostCreateEinvoicingBusinessRegionResult1257 = z.union([
+	businessRegion,
+	z.array(businessRegion),
+]);
 export const args271 = z.strictObject({
 	'Idempotency-Key': z
 		.string()
@@ -4934,21 +4869,19 @@ export const args274 = z.strictObject({
 		.optional(),
 	body: inputPutUpdateEinvoicingBusinessRegionBody1258,
 });
-export const responseDataItem1259 = z
-	.object({
-		countryCode: z.string().nullish(),
-		fileFormats: z.array(z.string()).nullish(),
-		category: z.literal(['B2B', 'B2C', 'B2G']).nullish(),
-		processType: responseProcessType1219.nullish(),
-		defaultFileFormats: z.string().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-export const responseErrorItem1260 = z.object({
+export const responseDataItem1259 = responseObject({
+	countryCode: z.string().nullish(),
+	fileFormats: z.array(z.string()).nullish(),
+	category: z.literal(['B2B', 'B2C', 'B2G']).nullish(),
+	processType: responseProcessType1219.nullish(),
+	defaultFileFormats: z.string().nullish(),
+});
+export const responseErrorItem1260 = responseObject({
 	success: z.boolean(),
 	processId: z.string().nullish(),
 	requestId: z.string().nullish(),
 });
-export const responseGetEinvoiceMandatesResult1261 = z.object({
+export const responseGetEinvoiceMandatesResult1261 = responseObject({
 	data: z.array(responseDataItem1259).nullish(),
 	error: z.array(responseErrorItem1260).nullish(),
 	processId: z.string().nullish(),
@@ -4977,11 +4910,13 @@ export const args275 = z.strictObject({
 		.refine((value) => /^[ -~]+$/.test(String(value)))
 		.optional(),
 });
-export const responseGetEinvoiceMandateOnInvoiceResult1262 = z.object({
-	success: z.array(responseDataItem1259),
+export const responseGetEinvoiceMandateOnInvoiceResult1262 = responseObject({
+	success: z.union([z.boolean(), z.array(responseDataItem1259)]),
 	error: z.array(responseErrorItem1260).nullish(),
 });
-export const result278 = z.object({ success: z.array(responseDataItem1259) });
+export const result278 = responseObject({
+	success: z.union([z.boolean(), z.array(responseDataItem1259)]),
+});
 export const inputCancelEinvoiceByInvoiceKeyBody1263 = z.strictObject({
 	reason: z.literal(['01', '02', '03', '04']).optional(),
 	documentReferenceID: z.string().optional(),
@@ -5011,16 +4946,16 @@ export const args279 = z.strictObject({
 		.optional(),
 	body: inputCancelEinvoiceByInvoiceKeyBody1263,
 });
-export const responseTemplatesItem1264 = z.object({
+export const responseTemplatesItem1264 = responseObject({
 	content: z.string().nullish(),
-	country: z.boolean().nullish(),
+	country: z.union([z.boolean(), z.string()]).nullish(),
 	documentType: z.literal(['Invoice', 'CreditMemo', 'DebitMemo']).nullish(),
 	id: z.string().min(1),
 	name: z.string().nullish(),
 	provider: z.literal(['Sovos']).nullish(),
 	templateNumber: z.string().nullish(),
 });
-export const responseGetEinvoiceFileTemplatesResult1265 = z.object({
+export const responseGetEinvoiceFileTemplatesResult1265 = responseObject({
 	success: z.boolean(),
 	templates: z.array(responseTemplatesItem1264).nullish(),
 });
@@ -5211,16 +5146,17 @@ export const responseStatus1270 = z.literal([
 	'Failed',
 	'ChangeDetected',
 ]);
-export const responseCreateEinvoiceLifecycleStatusUpdateResult1271 = z.object({
-	id: z.string().min(1),
-	sourceObjectId: z.string().nullish(),
-	sourceObjectType: z
-		.literal(['INVOICE', 'CREDIT_MEMO', 'DEBIT_MEMO'])
-		.nullish(),
-	requestedStatus: inputRequestedStatus1268.nullish(),
-	status: responseStatus1270.nullish(),
-	createdOn: z.string().nullish(),
-});
+export const responseCreateEinvoiceLifecycleStatusUpdateResult1271 =
+	responseObject({
+		id: z.string().min(1),
+		sourceObjectId: z.string().nullish(),
+		sourceObjectType: z
+			.literal(['INVOICE', 'CREDIT_MEMO', 'DEBIT_MEMO'])
+			.nullish(),
+		requestedStatus: inputRequestedStatus1268.nullish(),
+		status: responseStatus1270.nullish(),
+		createdOn: z.string().nullish(),
+	});
 export const args291 = z.strictObject({
 	'Idempotency-Key': z
 		.string()
@@ -5264,7 +5200,7 @@ export const responseStatus1273 = z.literal([
 	'RetrieveTimeout',
 	'ChangeDetected',
 ]);
-export const responseStatusUpdatesItem1274 = z.object({
+export const responseStatusUpdatesItem1274 = responseObject({
 	id: z.string().min(1),
 	sourceObjectId: z.string().nullish(),
 	sourceObjectNumber: z.string().nullish(),
@@ -5296,15 +5232,16 @@ export const responseStatusUpdatesItem1274 = z.object({
 	createdDate: z.string().nullish(),
 	updatedDate: z.string().nullish(),
 });
-export const responseGetEinvoiceLifecycleStatusUpdatesResult1275 = z.object({
-	processId: z.string().nullish(),
-	requestId: z.string().nullish(),
-	success: z.boolean(),
-	statusUpdates: z.array(responseStatusUpdatesItem1274).nullish(),
-	page: z.int().nullish(),
-	pageSize: z.int().nullish(),
-	total: z.int().nullish(),
-});
+export const responseGetEinvoiceLifecycleStatusUpdatesResult1275 =
+	responseObject({
+		processId: z.string().nullish(),
+		requestId: z.string().nullish(),
+		success: z.boolean(),
+		statusUpdates: z.array(responseStatusUpdatesItem1274).nullish(),
+		page: z.int().nullish(),
+		pageSize: z.int().nullish(),
+		total: z.int().nullish(),
+	});
 export const args292 = z.strictObject({
 	'Zuora-Track-Id': z
 		.string()
@@ -5329,12 +5266,13 @@ export const args292 = z.strictObject({
 	page: z.int().min(1).optional(),
 	pageSize: z.int().min(1).max(100).optional(),
 });
-export const responseGetEinvoiceLifecycleStatusUpdateResult1276 = z.object({
-	processId: z.string().nullish(),
-	requestId: z.string().nullish(),
-	success: z.boolean(),
-	statusUpdates: z.array(responseStatusUpdatesItem1274).nullish(),
-});
+export const responseGetEinvoiceLifecycleStatusUpdateResult1276 =
+	responseObject({
+		processId: z.string().nullish(),
+		requestId: z.string().nullish(),
+		success: z.boolean(),
+		statusUpdates: z.array(responseStatusUpdatesItem1274).nullish(),
+	});
 export const args293 = z.strictObject({
 	'Zuora-Track-Id': z
 		.string()
@@ -5365,7 +5303,7 @@ export const inputReconcileEcomplianceBody1277 = z.strictObject({
 	sourceObjectType: responseSourceObjectType1272,
 	transactionId: z.string().optional(),
 });
-export const responseEReportingRequest1278 = z.object({
+export const responseEReportingRequest1278 = responseObject({
 	id: z.string().min(1),
 	status: z.string().nullish(),
 	sourceObjectId: z.string().nullish(),
@@ -5396,7 +5334,7 @@ export const responseEReportingRequest1278 = z.object({
 	updatedDate: z.string().nullish(),
 	templateId: z.string().nullish(),
 });
-export const responseLifecycleStatusUpdate1279 = z.object({
+export const responseLifecycleStatusUpdate1279 = responseObject({
 	id: z.string().min(1),
 	status: responseStatus1270.nullish(),
 	requestedStatus: z.string().nullish(),
@@ -5406,7 +5344,7 @@ export const responseLifecycleStatusUpdate1279 = z.object({
 		.literal(['INVOICE', 'CREDIT_MEMO', 'DEBIT_MEMO'])
 		.nullish(),
 });
-export const responseReconcileEcomplianceResult1280 = z.object({
+export const responseReconcileEcomplianceResult1280 = responseObject({
 	processId: z.string().nullish(),
 	requestId: z.string().nullish(),
 	success: z.boolean(),
@@ -5438,7 +5376,7 @@ export const args294 = z.strictObject({
 		.optional(),
 	body: inputReconcileEcomplianceBody1277,
 });
-export const responseTemplatesItem1281 = z.object({
+export const responseTemplatesItem1281 = responseObject({
 	id: z.string().min(1),
 	name: z.string().nullish(),
 	ereportingSupplierId: z.string().nullish(),
@@ -5448,7 +5386,7 @@ export const responseTemplatesItem1281 = z.object({
 		.nullish(),
 	status: z.literal(['DRAFT', 'ACTIVE', 'INACTIVE']).nullish(),
 });
-export const responseGetEreportingTemplatesResult1282 = z.object({
+export const responseGetEreportingTemplatesResult1282 = responseObject({
 	processId: z.string().nullish(),
 	requestId: z.string().nullish(),
 	success: z.boolean(),
@@ -5481,7 +5419,7 @@ export const inputCreateEreportingTemplateBody1283 = z.strictObject({
 	status: z.literal(['DRAFT', 'ACTIVE', 'INACTIVE']),
 	content: z.string().min(1),
 });
-export const responseCreateEreportingTemplateResult1284 = z.object({
+export const responseCreateEreportingTemplateResult1284 = responseObject({
 	processId: z.string().nullish(),
 	requestId: z.string().nullish(),
 	success: z.boolean(),
@@ -5587,11 +5525,11 @@ export const args299 = z.strictObject({
 		.optional(),
 	body: inputUpdateEreportingTemplateBody1285,
 });
-export const responseListEreportingBusinessRegionsResult1286 = z.object({
+export const responseListEreportingBusinessRegionsResult1286 = responseObject({
 	processId: z.string().nullish(),
 	requestId: z.string().nullish(),
 	success: z.boolean(),
-	id: z.string().min(1),
+	id: z.string().min(1).nullish(),
 	country: z.string().nullish(),
 	state: z.string().nullish(),
 	city: z.string().nullish(),
@@ -5686,7 +5624,7 @@ export const inputCreateEreportingBusinessRegionBody1287 = z.strictObject({
 	b2gFileFormat: z.string().optional(),
 	responseMapping: z.record(z.string(), z.json()).optional(),
 });
-export const responseRegionsItem1288 = z.object({
+export const responseRegionsItem1288 = responseObject({
 	id: z.string().min(1),
 	country: z.string().nullish(),
 	state: z.string().nullish(),
@@ -5735,7 +5673,7 @@ export const responseRegionsItem1288 = z.object({
 	b2gFileFormat: z.string().nullish(),
 	responseMapping: z.record(z.string(), z.json()).nullish(),
 });
-export const responseCreateEreportingBusinessRegionResult1289 = z.object({
+export const responseCreateEreportingBusinessRegionResult1289 = responseObject({
 	processId: z.string().nullish(),
 	requestId: z.string().nullish(),
 	success: z.boolean(),
@@ -5832,7 +5770,7 @@ export const args304 = z.strictObject({
 		.optional(),
 	body: inputUpdateEreportingBusinessRegionBody1290,
 });
-export const responseGetEreportingRequestsResult1291 = z.object({
+export const responseGetEreportingRequestsResult1291 = responseObject({
 	processId: z.string().nullish(),
 	requestId: z.string().nullish(),
 	success: z.boolean(),
@@ -5939,9 +5877,9 @@ export const inputPostCreateInvoiceScheduleBody1296 = z.strictObject({
 	scheduleItems: z.array(inputScheduleItemsItem1294).optional(),
 	specificSubscriptions: z.array(inputSpecificSubscriptionsItem1295).optional(),
 });
-export const responseScheduleItemsItem1297 = z.object({
-	actualAmount: z.string().nullish(),
-	amount: z.string().nullish(),
+export const responseScheduleItemsItem1297 = responseObject({
+	actualAmount: z.union([z.number(), z.string()]).nullish(),
+	amount: z.union([z.number(), z.string()]).nullish(),
 	creditMemoId: z.string().nullish(),
 	id: z.string().min(1),
 	invoiceId: z.string().nullish(),
@@ -5952,20 +5890,18 @@ export const responseScheduleItemsItem1297 = z.object({
 	targetDateForAdditionalSubscriptions: z.string().nullish(),
 	organizationLabel: z.string().nullish(),
 });
-export const responseSpecificSubscriptionsItem1298 = z
-	.object({
-		chargeNumbers: z.string().nullish(),
-		orderKey: z.string().nullish(),
-		subscriptionKey: z.string().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
+export const responseSpecificSubscriptionsItem1298 = responseObject({
+	chargeNumbers: z.string().nullish(),
+	orderKey: z.string().nullish(),
+	subscriptionKey: z.string().nullish(),
+});
 export const responseStatus1299 = z.literal([
 	'Pending',
 	'PartiallyProcessed',
 	'Paused',
 	'FullyProcessed',
 ]);
-export const responsePostCreateInvoiceScheduleResult1300 = z.object({
+export const responsePostCreateInvoiceScheduleResult1300 = responseObject({
 	accountId: z.string().nullish(),
 	actualAmount: z.number().nullish(),
 	additionalSubscriptionsToBill: z.array(z.string()).nullish(),

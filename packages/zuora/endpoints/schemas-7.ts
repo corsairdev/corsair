@@ -1,5 +1,6 @@
 // Generated from https://developer.zuora.com/yaml/apis/zuora-openapi-full-compact.yaml
 import { z } from 'zod';
+import { responseObject } from './response';
 import {
 	responseAccount1715,
 	responseBillTo1693,
@@ -24,7 +25,7 @@ export const inputExpandItem1851 = z.literal([
 	'account.paymentmethods',
 	'order',
 ]);
-export const responseDataItem1852 = z.object({
+export const responseDataItem1852 = responseObject({
 	id: z.string().min(1),
 	createdById: z.string().nullish(),
 	createdDate: z.string().nullish(),
@@ -97,12 +98,10 @@ export const responseDataItem1852 = z.object({
 	invoiceItems: z.array(responseInvoiceItemsItem1746).nullish(),
 	ratePlans: z.array(responseRatePlan1825).nullish(),
 });
-export const responseQuerySubscriptionsResult1853 = z
-	.object({
-		nextPage: z.string().nullable().nullish(),
-		data: z.array(responseDataItem1852).nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
+export const responseQuerySubscriptionsResult1853 = responseObject({
+	nextPage: z.string().nullable().nullish(),
+	data: z.array(responseDataItem1852).nullish(),
+});
 export const args625 = z.strictObject({
 	'Idempotency-Key': z
 		.string()
@@ -170,13 +169,11 @@ export const args626 = z.strictObject({
 	'fields[]': z.array(z.string()).optional(),
 	includeNullFields: z.boolean().optional(),
 });
-export const responseQueryTaxationItemsResult1854 = z
-	.object({
-		nextPage: z.string().nullable().nullish(),
-		data: z.array(responseTaxationItemsItem1750).nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-export const responseDataItem1855 = z.object({
+export const responseQueryTaxationItemsResult1854 = responseObject({
+	nextPage: z.string().nullable().nullish(),
+	data: z.array(responseTaxationItemsItem1750).nullish(),
+});
+export const responseDataItem1855 = responseObject({
 	id: z.string().min(1),
 	createdById: z.string().nullish(),
 	createdDate: z.string().nullish(),
@@ -200,13 +197,11 @@ export const responseDataItem1855 = z.object({
 	fileName: z.string().nullish(),
 	account: responseAccount1715.nullish(),
 });
-export const responseQueryUsagesResult1856 = z
-	.object({
-		nextPage: z.string().nullable().nullish(),
-		data: z.array(responseDataItem1855).nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-export const responseDataItem1857 = z.object({
+export const responseQueryUsagesResult1856 = responseObject({
+	nextPage: z.string().nullable().nullish(),
+	data: z.array(responseDataItem1855).nullish(),
+});
+export const responseDataItem1857 = responseObject({
 	id: z.string().min(1),
 	createdById: z.string().nullish(),
 	createdDate: z.string().nullish(),
@@ -229,12 +224,10 @@ export const responseDataItem1857 = z.object({
 	account: responseAccount1715.nullish(),
 	prepaidBalance: responsePrepaidBalance1790.nullish(),
 });
-export const responseQueryValidityPeriodSummarysResult1858 = z
-	.object({
-		nextPage: z.string().nullable().nullish(),
-		data: z.array(responseDataItem1857).nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
+export const responseQueryValidityPeriodSummarysResult1858 = responseObject({
+	nextPage: z.string().nullable().nullish(),
+	data: z.array(responseDataItem1857).nullish(),
+});
 export const args631 = z.strictObject({
 	'Idempotency-Key': z
 		.string()
@@ -302,12 +295,10 @@ export const args632 = z.strictObject({
 	'fields[]': z.array(z.string()).optional(),
 	includeNullFields: z.boolean().optional(),
 });
-export const responseQueryCustomObjectsResult1859 = z
-	.object({
-		nextPage: z.string().nullable().nullish(),
-		data: z.array(z.record(z.string(), z.json())).nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
+export const responseQueryCustomObjectsResult1859 = responseObject({
+	nextPage: z.string().nullable().nullish(),
+	data: z.array(z.record(z.string(), z.json())).nullish(),
+});
 export const args633 = z.strictObject({
 	'Idempotency-Key': z
 		.string()
@@ -384,13 +375,11 @@ export const args634 = z.strictObject({
 	includeNullFields: z.boolean().optional(),
 });
 export const result634 = z.record(z.string(), z.json());
-export const responseQueryContactSnapshotsResult1860 = z
-	.object({
-		nextPage: z.string().nullable().nullish(),
-		data: z.array(responseBillToContactSnapshot1718).nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-export const responseDataItem1861 = z.object({
+export const responseQueryContactSnapshotsResult1860 = responseObject({
+	nextPage: z.string().nullable().nullish(),
+	data: z.array(responseBillToContactSnapshot1718).nullish(),
+});
+export const responseDataItem1861 = responseObject({
 	id: z.string().min(1),
 	invoiceItemId: z.string().nullish(),
 	creditMemoItemId: z.string().nullable().nullish(),
@@ -452,12 +441,10 @@ export const responseDataItem1861 = z.object({
 	originalRegularChargeAmount: z.number().nullish(),
 	discountBalanceFormula: z.string().nullish(),
 });
-export const responseQueryRatingDetailsResult1862 = z
-	.object({
-		nextPage: z.string().nullable().nullish(),
-		data: z.array(responseDataItem1861).nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
+export const responseQueryRatingDetailsResult1862 = responseObject({
+	nextPage: z.string().nullable().nullish(),
+	data: z.array(responseDataItem1861).nullish(),
+});
 export const inputQueryStatus1863 = z.literal([
 	'accepted',
 	'in_progress',
@@ -473,7 +460,7 @@ export const responseQueryStatus1864 = z.literal([
 	'failed',
 	'cancelled',
 ]);
-export const responseDataItem1865 = z.object({
+export const responseDataItem1865 = responseObject({
 	createdBy: z.string().nullish(),
 	id: z.string().min(1),
 	query: z.string().nullish(),
@@ -486,9 +473,9 @@ export const responseDataItem1865 = z.object({
 	processingTime: z.int().nullish(),
 	queryStatus: responseQueryStatus1864.nullish(),
 });
-export const responseGetDataQueryJobsResult1866 = z
-	.object({ data: z.array(responseDataItem1865).nullish() })
-	.refine((value: object) => Object.keys(value).length > 0);
+export const responseGetDataQueryJobsResult1866 = responseObject({
+	data: z.array(responseDataItem1865).nullish(),
+});
 export const args639 = z.strictObject({
 	'Zuora-Entity-Ids': z
 		.string()
@@ -518,9 +505,9 @@ export const inputPostDataQueryJobBody1867 = z.strictObject({
 	useIndexJoin: z.boolean().optional(),
 	warehouseSize: z.literal(['xsmall', 'NULL']).optional(),
 });
-export const responsePostDataQueryJobResult1868 = z
-	.object({ data: responseDataItem1865.nullish() })
-	.refine((value: object) => Object.keys(value).length > 0);
+export const responsePostDataQueryJobResult1868 = responseObject({
+	data: responseDataItem1865.nullish(),
+});
 export const args640 = z.strictObject({
 	'Idempotency-Key': z
 		.string()
@@ -542,7 +529,7 @@ export const args640 = z.strictObject({
 		.optional(),
 	body: inputPostDataQueryJobBody1867,
 });
-export const responseData1869 = z.object({
+export const responseData1869 = responseObject({
 	createdBy: z.string().nullish(),
 	id: z.string().min(1),
 	query: z.string().nullish(),
@@ -552,9 +539,9 @@ export const responseData1869 = z.object({
 	useIndexJoin: z.boolean().nullish(),
 	queryStatus: z.literal(['cancelled']).nullish(),
 });
-export const responseDeleteDataQueryJobResult1870 = z
-	.object({ data: responseData1869.nullish() })
-	.refine((value: object) => Object.keys(value).length > 0);
+export const responseDeleteDataQueryJobResult1870 = responseObject({
+	data: responseData1869.nullish(),
+});
 export const args641 = z.strictObject({
 	'Zuora-Entity-Ids': z
 		.string()
@@ -624,9 +611,10 @@ export const inputPostBatchQueryJobBody1873 = z.strictObject({
 	useQueryLabels: z.boolean().optional(),
 	version: z.number().optional(),
 });
-export const responseDeleted1874 = z
-	.object({ column: z.string().nullish(), format: z.string().nullish() })
-	.refine((value: object) => Object.keys(value).length > 0);
+export const responseDeleted1874 = responseObject({
+	column: z.string().nullish(),
+	format: z.string().nullish(),
+});
 export const responseStatus1875 = z.literal([
 	'submitted',
 	'pending',
@@ -635,15 +623,15 @@ export const responseStatus1875 = z.literal([
 	'aborted',
 	'deleted_notallowed',
 ]);
-export const responseBatchesItem1876 = z.object({
+export const responseBatchesItem1876 = responseObject({
 	apiVersion: z.string().nullish(),
 	batchId: z.string(),
 	batchType: z.literal(['zoql', 'zoqlexport']),
 	deleted: responseDeleted1874.nullish(),
 	full: z.boolean().nullish(),
-	name: z.string(),
+	name: z.string().nullish(),
 	query: z.string(),
-	recordCount: z.string().nullish(),
+	recordCount: z.union([z.number(), z.string()]).nullish(),
 	status: responseStatus1875,
 });
 export const responseStatus1877 = z.literal([
@@ -654,7 +642,7 @@ export const responseStatus1877 = z.literal([
 	'aborted',
 	'cancelled',
 ]);
-export const responsePostBatchQueryJobResult1878 = z.object({
+export const responsePostBatchQueryJobResult1878 = responseObject({
 	batches: z.array(responseBatchesItem1876).nullish(),
 	encrypted: z.literal(['pgp', 'none']).nullish(),
 	format: z.literal(['CSV', 'ZIP', 'GZIP']).nullish(),
@@ -695,22 +683,20 @@ export const args643 = z.strictObject({
 		.optional(),
 	body: inputPostBatchQueryJobBody1873,
 });
-export const responseBatchesItem1879 = z
-	.object({
-		apiVersion: z.string().nullish(),
-		batchId: z.string().nullish(),
-		batchType: z.literal(['zoql', 'zoqlexport']).nullish(),
-		fileId: z.string().nullish(),
-		full: z.boolean().nullish(),
-		message: z.string().nullish(),
-		name: z.string().nullish(),
-		query: z.string().nullish(),
-		recordCount: z.string().nullish(),
-		segments: z.array(z.json()).nullish(),
-		status: responseStatus1875.nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-export const responseGetLastBatchQueryJobResult1880 = z.object({
+export const responseBatchesItem1879 = responseObject({
+	apiVersion: z.string().nullish(),
+	batchId: z.string().nullish(),
+	batchType: z.literal(['zoql', 'zoqlexport']).nullish(),
+	fileId: z.string().nullish(),
+	full: z.boolean().nullish(),
+	message: z.string().nullish(),
+	name: z.string().nullish(),
+	query: z.string().nullish(),
+	recordCount: z.union([z.number(), z.string()]).nullish(),
+	segments: z.array(z.json()).nullish(),
+	status: responseStatus1875.nullish(),
+});
+export const responseGetLastBatchQueryJobResult1880 = responseObject({
 	batches: z.array(responseBatchesItem1879).nullish(),
 	encrypted: z.literal(['pgp', 'none']).nullish(),
 	format: z.literal(['CSV', 'ZIP', 'GZIP']).nullish(),
@@ -721,7 +707,7 @@ export const responseGetLastBatchQueryJobResult1880 = z.object({
 	sourceData: z.string().nullish(),
 	startTime: z.string().nullish(),
 	status: responseStatus1877.nullish(),
-	version: z.number().nullish(),
+	version: z.union([z.number(), z.string()]).nullish(),
 });
 export const args644 = z.strictObject({
 	'Zuora-Entity-Ids': z
@@ -752,27 +738,25 @@ export const args644 = z.strictObject({
 		.refine((value) => /^[ -~]+$/.test(String(value)))
 		.optional(),
 });
-export const responseBatchesItem1881 = z
-	.object({
-		batchId: z.string().nullish(),
-		batchType: z.literal(['zoql', 'zoqlexport']).nullish(),
-		fileId: z.string().nullish(),
-		message: z.string().nullish(),
-		name: z.string().nullish(),
-		query: z.string().nullish(),
-		recordCount: z.string().nullish(),
-		segments: z.array(z.json()).nullish(),
-		status: responseStatus1875.nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-export const responseDeleteBatchQueryJobResult1882 = z.object({
+export const responseBatchesItem1881 = responseObject({
+	batchId: z.string().nullish(),
+	batchType: z.literal(['zoql', 'zoqlexport']).nullish(),
+	fileId: z.string().nullish(),
+	message: z.string().nullish(),
+	name: z.string().nullish(),
+	query: z.string().nullish(),
+	recordCount: z.union([z.number(), z.string()]).nullish(),
+	segments: z.array(z.json()).nullish(),
+	status: responseStatus1875.nullish(),
+});
+export const responseDeleteBatchQueryJobResult1882 = responseObject({
 	batches: z.array(responseBatchesItem1881).nullish(),
 	format: z.literal(['CSV', 'ZIP', 'GZIP']).nullish(),
 	id: z.string().min(1),
 	name: z.string().nullish(),
 	sourceData: z.string().nullish(),
 	status: responseStatus1877.nullish(),
-	version: z.number().nullish(),
+	version: z.union([z.number(), z.string()]).nullish(),
 });
 export const args645 = z.strictObject({
 	'Zuora-Entity-Ids': z
@@ -871,12 +855,10 @@ export const inputCreateBulkJobBody1885 = z.strictObject({
 	isCustomObject: z.boolean().optional(),
 	customObjectNamespace: z.string().optional(),
 });
-export const responseUploadRequest1886 = z
-	.object({
-		uri: z.string().nullish(),
-		fields: z.record(z.string(), z.string()).nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
+export const responseUploadRequest1886 = responseObject({
+	uri: z.string().nullish(),
+	fields: z.record(z.string(), z.string()).nullish(),
+});
 export const responseStatus1887 = z.literal([
 	'Created',
 	'Submitted',
@@ -888,7 +870,7 @@ export const responseStatus1887 = z.literal([
 	'Cancelled',
 	'Downloading',
 ]);
-export const responseCreateBulkJobResult1888 = z.object({
+export const responseCreateBulkJobResult1888 = responseObject({
 	id: z.string().min(1),
 	uploadUrl: z.string().nullish(),
 	uploadRequest: responseUploadRequest1886.nullish(),
@@ -911,7 +893,7 @@ export const args647 = z.strictObject({
 		.optional(),
 	body: inputCreateBulkJobBody1885.optional(),
 });
-export const responseGetBulkJobSummaryResult1889 = z.object({
+export const responseGetBulkJobSummaryResult1889 = responseObject({
 	id: z.string().min(1),
 	name: z.string().nullish(),
 	createdAt: z.string().nullish(),
@@ -954,11 +936,11 @@ export const args649 = z.strictObject({
 			/^[a-zA-Z0-9_~:@+-][a-zA-Z0-9._~:@+-]*$/.test(String(value)),
 		),
 });
-export const responseCancelBulkJobResult1890 = z.object({
+export const responseCancelBulkJobResult1890 = responseObject({
 	id: z.string().min(1),
 	status: responseStatus1887.nullish(),
 });
-export const responseDataItem1891 = z.object({
+export const responseDataItem1891 = responseObject({
 	id: z.string().min(1),
 	name: z.string().nullish(),
 	status: responseStatus1887.nullish(),
@@ -981,12 +963,10 @@ export const responseDataItem1891 = z.object({
 	systemType: z.literal(['BILLING']).nullish(),
 	fileType: z.literal(['csv', 'jsonl']).nullish(),
 });
-export const responseGetBulkJobSummariesResult1892 = z
-	.object({
-		data: z.array(responseDataItem1891).nullish(),
-		nextPageCursor: z.string().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
+export const responseGetBulkJobSummariesResult1892 = responseObject({
+	data: z.array(responseDataItem1891).nullish(),
+	nextPageCursor: z.string().nullish(),
+});
 export const args652 = z.strictObject({
 	'Zuora-Entity-Ids': z
 		.string()
@@ -1005,12 +985,13 @@ export const args652 = z.strictObject({
 	cursor: z.string().optional(),
 	status: responseStatus1887.optional(),
 });
-export const responseMappingsItem1893 = z
-	.object({ field: z.string().nullish(), column: z.string().nullish() })
-	.refine((value: object) => Object.keys(value).length > 0);
-export const responseGetMappingsForJobResult1894 = z
-	.object({ mappings: z.array(responseMappingsItem1893).nullish() })
-	.refine((value: object) => Object.keys(value).length > 0);
+export const responseMappingsItem1893 = responseObject({
+	field: z.string().nullish(),
+	column: z.string().nullish(),
+});
+export const responseGetMappingsForJobResult1894 = responseObject({
+	mappings: z.array(responseMappingsItem1893).nullish(),
+});
 export const inputPostDataLabelingJobBody1895 = z.strictObject({
 	ids: z.array(z.string()).optional(),
 	objectType: z.string(),
@@ -1019,7 +1000,7 @@ export const inputPostDataLabelingJobBody1895 = z.strictObject({
 	query: z.string().optional(),
 	queryType: z.literal(['ByZoql', 'ById']),
 });
-export const responsePostDataLabelingJobResult1896 = z.object({
+export const responsePostDataLabelingJobResult1896 = responseObject({
 	jobId: z.string().nullish(),
 	jobStatus: z.literal(['Accepted', 'Dispatched', 'Completed']).nullish(),
 	success: z.boolean(),
@@ -1045,14 +1026,12 @@ export const args654 = z.strictObject({
 		.optional(),
 	body: inputPostDataLabelingJobBody1895,
 });
-export const responseProgress1897 = z
-	.object({
-		failed: z.int().nullish(),
-		labeled: z.int().nullish(),
-		timeout: z.int().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-export const responseGetDataLabelingJobResult1898 = z.object({
+export const responseProgress1897 = responseObject({
+	failed: z.int().nullish(),
+	labeled: z.int().nullish(),
+	timeout: z.int().nullish(),
+});
+export const responseGetDataLabelingJobResult1898 = responseObject({
 	jobId: z.string().nullish(),
 	jobStatus: z.literal(['Accepted', 'Dispatched', 'Completed']).nullish(),
 	objectType: z.string().nullish(),
@@ -1095,10 +1074,11 @@ export const inputPostRegenerateBookingTransactionBody1899 = z.strictObject({
 		.literal(['Subscription', 'OrderLineItem', 'DynamicUsageCharge'])
 		.optional(),
 });
-export const responsePostRegenerateBookingTransactionResult1900 = z.object({
-	idList: z.array(z.string()).nullish(),
-	success: z.boolean(),
-});
+export const responsePostRegenerateBookingTransactionResult1900 =
+	responseObject({
+		idList: z.array(z.string()).nullish(),
+		success: z.boolean(),
+	});
 export const args656 = z.strictObject({
 	'Idempotency-Key': z
 		.string()
@@ -1223,12 +1203,13 @@ export const args659 = z.strictObject({
 		.optional(),
 	body: inputPostGenerateRevRecEventsForDailyConsumptionBody1903,
 });
-export const responsePostCreateBookingDateBackfillJobResult1904 = z.object({
-	processId: z.string().nullish(),
-	requestId: z.string().nullish(),
-	success: z.boolean(),
-	jobId: z.string().nullish(),
-});
+export const responsePostCreateBookingDateBackfillJobResult1904 =
+	responseObject({
+		processId: z.string().nullish(),
+		requestId: z.string().nullish(),
+		success: z.boolean(),
+		jobId: z.string().nullish(),
+	});
 export const args660 = z.strictObject({
 	'Idempotency-Key': z
 		.string()
@@ -1260,7 +1241,7 @@ export const responseStatus1905 = z.literal([
 	'FAILED',
 	'STOPPED',
 ]);
-export const responseJobsItem1906 = z.object({
+export const responseJobsItem1906 = responseObject({
 	id: z.string().min(1),
 	createdOn: z.int().nullish(),
 	createdOnReadable: z.string().nullish(),
@@ -1274,7 +1255,7 @@ export const responseJobsItem1906 = z.object({
 	errorCount: z.int().nullish(),
 	progress: z.string().nullish(),
 });
-export const responseGetListBookingDateBackfillJobsResult1907 = z.object({
+export const responseGetListBookingDateBackfillJobsResult1907 = responseObject({
 	processId: z.string().nullish(),
 	requestId: z.string().nullish(),
 	success: z.boolean(),
@@ -1299,7 +1280,7 @@ export const args661 = z.strictObject({
 		.refine((value) => /^[ -~]+$/.test(String(value)))
 		.optional(),
 });
-export const responseGetBookingDateBackfillJobByIdResult1908 = z.object({
+export const responseGetBookingDateBackfillJobByIdResult1908 = responseObject({
 	processId: z.string().nullish(),
 	requestId: z.string().nullish(),
 	success: z.boolean(),
@@ -1374,7 +1355,7 @@ export const responseStatus1910 = z.literal([
 	'Stopping',
 	'Stopped',
 ]);
-export const responseJob1911 = z.object({
+export const responseJob1911 = responseObject({
 	id: z.string().min(1),
 	importType: responseImportType1909.nullish(),
 	uploadedFileId: z.string().nullish(),
@@ -1402,13 +1383,13 @@ export const responseJob1911 = z.object({
 	remainingTimeText: z.string().nullish(),
 	completedPercentage: z.int().nullish(),
 });
-export const responseGetDataBackfillJobByIdResult1912 = z.object({
+export const responseGetDataBackfillJobByIdResult1912 = responseObject({
 	processId: z.string().nullish(),
 	requestId: z.string().nullish(),
 	success: z.boolean(),
 	job: responseJob1911.nullish(),
 });
-export const responseGetListDataBackfillJobsResult1913 = z.object({
+export const responseGetListDataBackfillJobsResult1913 = responseObject({
 	processId: z.string().nullish(),
 	requestId: z.string().nullish(),
 	success: z.boolean(),
@@ -1455,7 +1436,7 @@ export const inputActionPostcreateBody1915 = z.strictObject({
 	type: z.string(),
 });
 export const responseActionPostcreateResult1916 = z.array(
-	z.object({ Id: z.string().nullish(), Success: z.boolean() }),
+	responseObject({ Id: z.string().nullish(), Success: z.boolean() }),
 );
 export const args671 = z.strictObject({
 	'Idempotency-Key': z
@@ -1521,14 +1502,12 @@ export const inputActionPostqueryBody1917 = z.strictObject({
 	conf: z.strictObject({ batchSize: z.int().optional() }).optional(),
 	queryString: z.string(),
 });
-export const responseActionPostqueryResult1918 = z
-	.object({
-		done: z.boolean().nullish(),
-		queryLocator: z.string().nullish(),
-		records: z.array(z.record(z.string(), z.json())).nullish(),
-		size: z.int().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
+export const responseActionPostqueryResult1918 = responseObject({
+	done: z.boolean().nullish(),
+	queryLocator: z.string().nullish(),
+	records: z.array(z.record(z.string(), z.json())).nullish(),
+	size: z.int().nullish(),
+});
 export const args673 = z.strictObject({
 	'Idempotency-Key': z
 		.string()
@@ -1639,7 +1618,7 @@ export const responseStatus1922 = z.literal([
 	'RESTORE_IN_PROGRESS',
 	'RESTORED',
 ]);
-export const responsePutFilesResult1923 = z.object({
+export const responsePutFilesResult1923 = responseObject({
 	success: z.boolean(),
 	fileId: z.string().nullish(),
 	status: responseStatus1922.nullish(),
@@ -1668,33 +1647,31 @@ export const args676 = z.strictObject({
 		.refine((value) => /^[ -~]+$/.test(String(value)))
 		.optional(),
 });
-export const responseGetFileStatusResult1924 = z.object({
+export const responseGetFileStatusResult1924 = responseObject({
 	success: z.boolean(),
 	accessible: z.boolean().nullish(),
 	status: responseStatus1922.nullish(),
 });
-export const responseObjectGetimportResult1925 = z
-	.object({
-		CreatedById: z.string().nullish(),
-		CreatedDate: z.string().nullish(),
-		Id: z.string().nullish(),
-		ImportType: z.string().nullish(),
-		ImportedCount: z.int().nullish(),
-		Md5: z.string().nullish(),
-		Name: z.string().nullish(),
-		OriginalResourceUrl: z.string().nullish(),
-		ResultResourceUrl: z.string().nullish(),
-		Status: z.string().nullish(),
-		StatusReason: z.string().nullish(),
-		TotalCount: z.int().nullish(),
-		UpdatedById: z.string().nullish(),
-		UpdatedDate: z.string().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-export const responseRatesValue1926 = z
-	.object({ providerExchangeRateDate: z.string().nullish() })
-	.refine((value: object) => Object.keys(value).length > 0);
-export const responseGetCustomExchangeRatesResult1927 = z.object({
+export const responseObjectGetimportResult1925 = responseObject({
+	CreatedById: z.string().nullish(),
+	CreatedDate: z.string().nullish(),
+	Id: z.string().nullish(),
+	ImportType: z.string().nullish(),
+	ImportedCount: z.int().nullish(),
+	Md5: z.string().nullish(),
+	Name: z.string().nullish(),
+	OriginalResourceUrl: z.string().nullish(),
+	ResultResourceUrl: z.string().nullish(),
+	Status: z.string().nullish(),
+	StatusReason: z.string().nullish(),
+	TotalCount: z.int().nullish(),
+	UpdatedById: z.string().nullish(),
+	UpdatedDate: z.string().nullish(),
+});
+export const responseRatesValue1926 = responseObject({
+	providerExchangeRateDate: z.string().nullish(),
+});
+export const responseGetCustomExchangeRatesResult1927 = responseObject({
 	inverse: z.boolean().nullish(),
 	rateSetName: z.string().nullish(),
 	rates: z.record(z.string(), responseRatesValue1926).nullish(),
@@ -1750,7 +1727,7 @@ export const args680 = z.strictObject({
 		.refine((value) => /^[ -~]+$/.test(String(value)))
 		.optional(),
 });
-export const responseGetAttachmentsResult1928 = z.object({
+export const responseGetAttachmentsResult1928 = responseObject({
 	createdBy: z.string().nullish(),
 	createdOn: z.string().nullish(),
 	fileContentType: z.string().nullish(),
@@ -1794,7 +1771,7 @@ export const inputObjectType1929 = z.literal([
 	'creditmemo',
 	'debitmemo',
 ]);
-export const responseAttachmentsItem1930 = z.object({
+export const responseAttachmentsItem1930 = responseObject({
 	createdBy: z.string().nullish(),
 	createdOn: z.string().nullish(),
 	fileContentType: z.string().nullish(),
@@ -1805,7 +1782,7 @@ export const responseAttachmentsItem1930 = z.object({
 	updatedBy: z.string().nullish(),
 	updatedOn: z.string().nullish(),
 });
-export const responseGetAttachmentsListResult1931 = z.object({
+export const responseGetAttachmentsListResult1931 = responseObject({
 	attachments: z.array(responseAttachmentsItem1930).nullish(),
 	nextPage: z.string().nullish(),
 	success: z.boolean(),
@@ -1839,7 +1816,7 @@ export const args683 = z.strictObject({
 		.refine((value) => /^[ -~]+$/.test(String(value)))
 		.optional(),
 });
-export const responseListMetadataObjectsResultItem1932 = z.object({
+export const responseListMetadataObjectsResultItem1932 = responseObject({
 	objectName: z.string(),
 	label: z.string(),
 	category: z.string().nullish(),

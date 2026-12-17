@@ -1,5 +1,6 @@
 // Generated from https://developer.zuora.com/yaml/apis/zuora-openapi-full-compact.yaml
 import { z } from 'zod';
+import { responseObject } from './response';
 import {
 	inputPriceChangeOption65,
 	inputType295,
@@ -108,7 +109,7 @@ import {
 	responseTriggerDatesItem618,
 	responseWriteOffItem559,
 } from './schemas-2';
-export const responseCommitmentsItem692 = z.object({
+export const responseCommitmentsItem692 = responseObject({
 	commitmentNumber: z.string().nullish(),
 	id: z.string().min(1),
 	name: z.string().nullish(),
@@ -149,72 +150,60 @@ export const responseCommitmentsItem692 = z.object({
 	status: responseStatus546.nullish(),
 	action: z.literal(['create', 'update', 'cancel']).nullish(),
 });
-export const responseBilling693 = z
-	.object({
-		billCycleDay: z.int().nullish(),
-		billCycleType: inputBillCycleType480.nullish(),
-		billingPeriod: inputBillingPeriod481.nullish(),
-		billingPeriodAlignment: inputBillingPeriodAlignment471.nullish(),
-		billingTiming: z.literal(['IN_ADVANCE', 'IN_ARREARS']).nullable().nullish(),
-		specificBillingPeriod: z.int().nullable().nullish(),
-		weeklyBillCycleDay: inputWeeklyBillCycleDay482.nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-export const responseEndDate694 = z
-	.object({
-		endDateCondition: inputEndDateCondition396.nullish(),
-		endDatePolicy: inputEndDatePolicy397.nullish(),
-		specificEndDate: z.string().nullable().nullish(),
-		upToPeriods: z.int().nullable().nullish(),
-		upToPeriodsType: inputUpToPeriodsType398.nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-export const responseNegotiatedPriceTableItem695 = z
-	.object({ items: z.json().nullish() })
-	.refine((value: object) => Object.keys(value).length > 0);
-export const responseChargeModelData696 = z
-	.object({
-		chargeModelConfiguration: z.json().nullish(),
-		quantity: z.json().nullish(),
-		tiers: z.json().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-export const responseDiscount697 = z
-	.object({
-		applyDiscountTo: z.json().nullish(),
-		applyToBillingPeriodPartially: z.json().nullish(),
-		discountAmount: z.json().nullish(),
-		discountApplyDetails: z.json().nullish(),
-		discountClass: z.json().nullish(),
-		discountLevel: z.json().nullish(),
-		discountPercentage: z.json().nullish(),
-		originalDiscountAmount: z.json().nullish(),
-		originalDiscountPercentage: z.json().nullish(),
-		originalListDiscountAmount: z.json().nullish(),
-		originalListDiscountPercentage: z.json().nullish(),
-		priceChangeOption: z.json().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-export const responseOneTimeFlatFee698 = z.object({
+export const responseBilling693 = responseObject({
+	billCycleDay: z.int().nullish(),
+	billCycleType: inputBillCycleType480.nullish(),
+	billingPeriod: inputBillingPeriod481.nullish(),
+	billingPeriodAlignment: inputBillingPeriodAlignment471.nullish(),
+	billingTiming: z.literal(['IN_ADVANCE', 'IN_ARREARS']).nullable().nullish(),
+	specificBillingPeriod: z.int().nullable().nullish(),
+	weeklyBillCycleDay: inputWeeklyBillCycleDay482.nullish(),
+});
+export const responseEndDate694 = responseObject({
+	endDateCondition: inputEndDateCondition396.nullish(),
+	endDatePolicy: inputEndDatePolicy397.nullish(),
+	specificEndDate: z.string().nullable().nullish(),
+	upToPeriods: z.int().nullable().nullish(),
+	upToPeriodsType: inputUpToPeriodsType398.nullish(),
+});
+export const responseNegotiatedPriceTableItem695 = responseObject({
+	items: z.json().nullish(),
+});
+export const responseChargeModelData696 = responseObject({
+	chargeModelConfiguration: z.json().nullish(),
+	quantity: z.json().nullish(),
+	tiers: z.json().nullish(),
+});
+export const responseDiscount697 = responseObject({
+	applyDiscountTo: z.json().nullish(),
+	applyToBillingPeriodPartially: z.json().nullish(),
+	discountAmount: z.json().nullish(),
+	discountApplyDetails: z.json().nullish(),
+	discountClass: z.json().nullish(),
+	discountLevel: z.json().nullish(),
+	discountPercentage: z.json().nullish(),
+	originalDiscountAmount: z.json().nullish(),
+	originalDiscountPercentage: z.json().nullish(),
+	originalListDiscountAmount: z.json().nullish(),
+	originalListDiscountPercentage: z.json().nullish(),
+	priceChangeOption: z.json().nullish(),
+});
+export const responseOneTimeFlatFee698 = responseObject({
 	listPrice: z.json(),
 	originalListPrice: z.json().nullish(),
 });
-export const responseOneTimePerUnit699 = z
-	.object({
-		listPrice: z.json().nullish(),
-		originalListPrice: z.json().nullish(),
-		quantity: z.json().nullish(),
-		uom: z.json().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-export const responseOneTimeTiered700 = z
-	.object({
-		quantity: z.json().nullish(),
-		tiers: z.json().nullish(),
-		uom: z.json().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-export const responseRecurringCalculated701 = z.object({
+export const responseOneTimePerUnit699 = responseObject({
+	listPrice: z.json().nullish(),
+	originalListPrice: z.json().nullish(),
+	quantity: z.json().nullish(),
+	uom: z.json().nullish(),
+});
+export const responseOneTimeTiered700 = responseObject({
+	quantity: z.json().nullish(),
+	tiers: z.json().nullish(),
+	uom: z.json().nullish(),
+});
+export const responseRecurringCalculated701 = responseObject({
 	clearingExistingMinimumAmount: z.json().nullish(),
 	clearingExistingMaximumAmount: z.json().nullish(),
 	eligibleAccountConditions: z.json().nullish(),
@@ -223,142 +212,118 @@ export const responseRecurringCalculated701 = z.object({
 	maximumAmount: z.json().nullish(),
 	percentage: z.json(),
 });
-export const responseRecurringDelivery702 = z
-	.object({
-		priceChangeOption: z.json().nullish(),
-		priceIncreasePercentage: z.json().nullish(),
-		deliverySchedule: z.json().nullish(),
-		listPrice: z.json().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-export const responseRecurringFlatFee703 = z
-	.object({
-		priceChangeOption: z.json().nullish(),
-		priceIncreasePercentage: z.json().nullish(),
-		listPrice: z.json().nullish(),
-		listPriceBase: z.json().nullish(),
-		originalListPrice: z.json().nullish(),
-		specificListPriceBase: z.json().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-export const responseRecurringPerUnit704 = z
-	.object({
-		priceChangeOption: z.json().nullish(),
-		priceIncreasePercentage: z.json().nullish(),
-		listPrice: z.json().nullish(),
-		listPriceBase: z.json().nullish(),
-		originalListPrice: z.json().nullish(),
-		quantity: z.json().nullish(),
-		specificListPriceBase: z.json().nullish(),
-		uom: z.json().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-export const responseRecurringTiered705 = z
-	.object({
-		priceChangeOption: z.json().nullish(),
-		priceIncreasePercentage: z.json().nullish(),
-		listPriceBase: z.json().nullish(),
-		quantity: z.json().nullish(),
-		specificListPriceBase: z.json().nullish(),
-		tiers: z.json().nullish(),
-		uom: z.json().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-export const responseUsageFlatFee706 = z
-	.object({
-		priceChangeOption: z.json().nullish(),
-		priceIncreasePercentage: z.json().nullish(),
-		listPrice: z.json().nullish(),
-		originalListPrice: z.json().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-export const responseUsageOverage707 = z
-	.object({
-		priceChangeOption: z.json().nullish(),
-		priceIncreasePercentage: z.json().nullish(),
-		includedUnits: z.json().nullish(),
-		numberOfPeriods: z.json().nullish(),
-		originalListPrice: z.json().nullish(),
-		overagePrice: z.json().nullish(),
-		overageUnusedUnitsCreditOption: z.json().nullish(),
-		unusedUnitsCreditRates: z.json().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-export const responseUsagePerUnit708 = z
-	.object({
-		priceChangeOption: z.json().nullish(),
-		priceIncreasePercentage: z.json().nullish(),
-		listPrice: z.json().nullish(),
-		originalListPrice: z.json().nullish(),
-		ratingGroup: z.json().nullish(),
-		uom: z.json().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-export const responseUsageTiered709 = z
-	.object({
-		priceChangeOption: z.json().nullish(),
-		priceIncreasePercentage: z.json().nullish(),
-		ratingGroup: z.json().nullish(),
-		tiers: z.json().nullish(),
-		uom: z.json().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-export const responseUsageTieredWithOverage710 = z
-	.object({
-		priceChangeOption: z.json().nullish(),
-		priceIncreasePercentage: z.json().nullish(),
-		numberOfPeriods: z.json().nullish(),
-		originalListPrice: z.json().nullish(),
-		overagePrice: z.json().nullish(),
-		overageUnusedUnitsCreditOption: z.json().nullish(),
-		tiers: z.json().nullish(),
-		unusedUnitsCreditRates: z.json().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-export const responsePricing711 = z
-	.object({
-		chargeModelData: responseChargeModelData696.nullish(),
-		discount: responseDiscount697.nullish(),
-		oneTimeFlatFee: responseOneTimeFlatFee698.nullish(),
-		oneTimePerUnit: responseOneTimePerUnit699.nullish(),
-		oneTimeTiered: responseOneTimeTiered700.nullish(),
-		oneTimeVolume: responseOneTimeTiered700.nullish(),
-		recurringCalculated: responseRecurringCalculated701.nullish(),
-		recurringDelivery: responseRecurringDelivery702.nullish(),
-		recurringFlatFee: responseRecurringFlatFee703.nullish(),
-		recurringPerUnit: responseRecurringPerUnit704.nullish(),
-		recurringTiered: responseRecurringTiered705.nullish(),
-		recurringVolume: responseRecurringTiered705.nullish(),
-		usageFlatFee: responseUsageFlatFee706.nullish(),
-		usageOverage: responseUsageOverage707.nullish(),
-		usagePerUnit: responseUsagePerUnit708.nullish(),
-		usageTiered: responseUsageTiered709.nullish(),
-		usageTieredWithOverage: responseUsageTieredWithOverage710.nullish(),
-		usageVolume: responseUsageTiered709.nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-export const responseRatingPropertiesOverride712 = z
-	.object({
-		isProratePartialMonth: z.boolean().nullish(),
-		prepaymentChargeProrationRule: z
-			.literal(['ProrateAmount', 'ChargeFullAmount'])
-			.nullish(),
-		prorationUnit: z.literal(['ProrateByDay', 'ProrateByMonthFirst']).nullish(),
-		daysInMonth: z
-			.literal(['UseActualDays', 'Assume30Days', 'Assume30DaysStrict'])
-			.nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-export const responseStartDate713 = z
-	.object({
-		periodsAfterChargeStart: z.int().nullish(),
-		specificTriggerDate: z.string().nullable().nullish(),
-		startDatePolicy: inputStartDatePolicy437.nullish(),
-		startPeriodsType: z.literal(['Days', 'Weeks', 'Months', 'Years']).nullish(),
-		triggerEvent: inputTriggerEvent417.nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-export const responseChargeOverridesItem714 = z.object({
+export const responseRecurringDelivery702 = responseObject({
+	priceChangeOption: z.json().nullish(),
+	priceIncreasePercentage: z.json().nullish(),
+	deliverySchedule: z.json().nullish(),
+	listPrice: z.json().nullish(),
+});
+export const responseRecurringFlatFee703 = responseObject({
+	priceChangeOption: z.json().nullish(),
+	priceIncreasePercentage: z.json().nullish(),
+	listPrice: z.json().nullish(),
+	listPriceBase: z.json().nullish(),
+	originalListPrice: z.json().nullish(),
+	specificListPriceBase: z.json().nullish(),
+});
+export const responseRecurringPerUnit704 = responseObject({
+	priceChangeOption: z.json().nullish(),
+	priceIncreasePercentage: z.json().nullish(),
+	listPrice: z.json().nullish(),
+	listPriceBase: z.json().nullish(),
+	originalListPrice: z.json().nullish(),
+	quantity: z.json().nullish(),
+	specificListPriceBase: z.json().nullish(),
+	uom: z.json().nullish(),
+});
+export const responseRecurringTiered705 = responseObject({
+	priceChangeOption: z.json().nullish(),
+	priceIncreasePercentage: z.json().nullish(),
+	listPriceBase: z.json().nullish(),
+	quantity: z.json().nullish(),
+	specificListPriceBase: z.json().nullish(),
+	tiers: z.json().nullish(),
+	uom: z.json().nullish(),
+});
+export const responseUsageFlatFee706 = responseObject({
+	priceChangeOption: z.json().nullish(),
+	priceIncreasePercentage: z.json().nullish(),
+	listPrice: z.json().nullish(),
+	originalListPrice: z.json().nullish(),
+});
+export const responseUsageOverage707 = responseObject({
+	priceChangeOption: z.json().nullish(),
+	priceIncreasePercentage: z.json().nullish(),
+	includedUnits: z.json().nullish(),
+	numberOfPeriods: z.json().nullish(),
+	originalListPrice: z.json().nullish(),
+	overagePrice: z.json().nullish(),
+	overageUnusedUnitsCreditOption: z.json().nullish(),
+	unusedUnitsCreditRates: z.json().nullish(),
+});
+export const responseUsagePerUnit708 = responseObject({
+	priceChangeOption: z.json().nullish(),
+	priceIncreasePercentage: z.json().nullish(),
+	listPrice: z.json().nullish(),
+	originalListPrice: z.json().nullish(),
+	ratingGroup: z.json().nullish(),
+	uom: z.json().nullish(),
+});
+export const responseUsageTiered709 = responseObject({
+	priceChangeOption: z.json().nullish(),
+	priceIncreasePercentage: z.json().nullish(),
+	ratingGroup: z.json().nullish(),
+	tiers: z.json().nullish(),
+	uom: z.json().nullish(),
+});
+export const responseUsageTieredWithOverage710 = responseObject({
+	priceChangeOption: z.json().nullish(),
+	priceIncreasePercentage: z.json().nullish(),
+	numberOfPeriods: z.json().nullish(),
+	originalListPrice: z.json().nullish(),
+	overagePrice: z.json().nullish(),
+	overageUnusedUnitsCreditOption: z.json().nullish(),
+	tiers: z.json().nullish(),
+	unusedUnitsCreditRates: z.json().nullish(),
+});
+export const responsePricing711 = responseObject({
+	chargeModelData: responseChargeModelData696.nullish(),
+	discount: responseDiscount697.nullish(),
+	oneTimeFlatFee: responseOneTimeFlatFee698.nullish(),
+	oneTimePerUnit: responseOneTimePerUnit699.nullish(),
+	oneTimeTiered: responseOneTimeTiered700.nullish(),
+	oneTimeVolume: responseOneTimeTiered700.nullish(),
+	recurringCalculated: responseRecurringCalculated701.nullish(),
+	recurringDelivery: responseRecurringDelivery702.nullish(),
+	recurringFlatFee: responseRecurringFlatFee703.nullish(),
+	recurringPerUnit: responseRecurringPerUnit704.nullish(),
+	recurringTiered: responseRecurringTiered705.nullish(),
+	recurringVolume: responseRecurringTiered705.nullish(),
+	usageFlatFee: responseUsageFlatFee706.nullish(),
+	usageOverage: responseUsageOverage707.nullish(),
+	usagePerUnit: responseUsagePerUnit708.nullish(),
+	usageTiered: responseUsageTiered709.nullish(),
+	usageTieredWithOverage: responseUsageTieredWithOverage710.nullish(),
+	usageVolume: responseUsageTiered709.nullish(),
+});
+export const responseRatingPropertiesOverride712 = responseObject({
+	isProratePartialMonth: z.boolean().nullish(),
+	prepaymentChargeProrationRule: z
+		.literal(['ProrateAmount', 'ChargeFullAmount'])
+		.nullish(),
+	prorationUnit: z.literal(['ProrateByDay', 'ProrateByMonthFirst']).nullish(),
+	daysInMonth: z
+		.literal(['UseActualDays', 'Assume30Days', 'Assume30DaysStrict'])
+		.nullish(),
+});
+export const responseStartDate713 = responseObject({
+	periodsAfterChargeStart: z.int().nullish(),
+	specificTriggerDate: z.string().nullable().nullish(),
+	startDatePolicy: inputStartDatePolicy437.nullish(),
+	startPeriodsType: z.literal(['Days', 'Weeks', 'Months', 'Years']).nullish(),
+	triggerEvent: inputTriggerEvent417.nullish(),
+});
+export const responseChargeOverridesItem714 = responseObject({
 	accountReceivableAccountingCode: z.string().nullish(),
 	adjustmentLiabilityAccountingCode: z.string().nullish(),
 	adjustmentRevenueAccountingCode: z.string().nullish(),
@@ -435,7 +400,7 @@ export const responseChargeOverridesItem714 = z.object({
 		.literal(['ProrateUnits', 'NoProrate'])
 		.nullish(),
 });
-export const responseAddProduct715 = z.object({
+export const responseAddProduct715 = responseObject({
 	chargeOverrides: z.array(responseChargeOverridesItem714).nullish(),
 	clearingExistingFeatures: z.boolean().nullish(),
 	customFields: z.record(z.string(), z.json()).nullish(),
@@ -450,37 +415,33 @@ export const responseAddProduct715 = z.object({
 		.nullish(),
 	subscriptionRatePlanNumber: z.string().nullish(),
 });
-export const responsePricing716 = z
-	.object({
-		chargeModelData: z.json().nullish(),
-		discount: z.json().nullish(),
-		oneTimeFlatFee: z.json().nullish(),
-		oneTimePerUnit: z.json().nullish(),
-		oneTimeTiered: z.json().nullish(),
-		oneTimeVolume: z.json().nullish(),
-		recurringCalculated: z.json().nullish(),
-		recurringDeliveryBased: z.json().nullish(),
-		recurringFlatFee: z.json().nullish(),
-		recurringPerUnit: z.json().nullish(),
-		recurringTiered: z.json().nullish(),
-		recurringVolume: z.json().nullish(),
-		usageFlatFee: z.json().nullish(),
-		usageOverage: z.json().nullish(),
-		usagePerUnit: z.json().nullish(),
-		usageTiered: z.json().nullish(),
-		usageTieredWithOverage: z.json().nullish(),
-		usageVolume: z.json().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-export const responseRatingPropertiesOverride717 = z
-	.object({
-		isProratePartialMonth: z.json().nullish(),
-		prorationUnit: z.json().nullish(),
-		prepaymentChargeProrationRule: z.json().nullish(),
-		daysInMonth: z.json().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-export const responseChargeOverridesItem718 = z.object({
+export const responsePricing716 = responseObject({
+	chargeModelData: z.json().nullish(),
+	discount: z.json().nullish(),
+	oneTimeFlatFee: z.json().nullish(),
+	oneTimePerUnit: z.json().nullish(),
+	oneTimeTiered: z.json().nullish(),
+	oneTimeVolume: z.json().nullish(),
+	recurringCalculated: z.json().nullish(),
+	recurringDeliveryBased: z.json().nullish(),
+	recurringFlatFee: z.json().nullish(),
+	recurringPerUnit: z.json().nullish(),
+	recurringTiered: z.json().nullish(),
+	recurringVolume: z.json().nullish(),
+	usageFlatFee: z.json().nullish(),
+	usageOverage: z.json().nullish(),
+	usagePerUnit: z.json().nullish(),
+	usageTiered: z.json().nullish(),
+	usageTieredWithOverage: z.json().nullish(),
+	usageVolume: z.json().nullish(),
+});
+export const responseRatingPropertiesOverride717 = responseObject({
+	isProratePartialMonth: z.json().nullish(),
+	prorationUnit: z.json().nullish(),
+	prepaymentChargeProrationRule: z.json().nullish(),
+	daysInMonth: z.json().nullish(),
+});
+export const responseChargeOverridesItem718 = responseObject({
 	accountReceivableAccountingCode: z.string().nullish(),
 	adjustmentLiabilityAccountingCode: z.string().nullish(),
 	adjustmentRevenueAccountingCode: z.string().nullish(),
@@ -557,53 +518,45 @@ export const responseChargeOverridesItem718 = z.object({
 		.literal(['ProrateUnits', 'NoProrate'])
 		.nullish(),
 });
-export const responseNewProductRatePlan719 = z
-	.object({
-		chargeOverrides: z.array(responseChargeOverridesItem718).nullish(),
-		clearingExistingFeatures: z.boolean().nullish(),
-		customFields: z.record(z.string(), z.json()).nullish(),
-		externallyManagedPlanId: z.string().nullish(),
-		productRatePlanId: z.string().nullish(),
-		productRatePlanNumber: z.string().nullish(),
-		subscriptionProductFeatures: z
-			.array(responseSubscriptionProductFeaturesItem568)
-			.nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-export const responseChangePlan720 = z
-	.object({
-		effectivePolicy: inputEffectivePolicy424.nullish(),
-		newProductRatePlan: responseNewProductRatePlan719.nullish(),
-		productRatePlanId: z.string().nullish(),
-		productRatePlanNumber: z.string().nullish(),
-		ratePlanId: z.string().nullish(),
-		subType: z
-			.literal(['Upgrade', 'Downgrade', 'Crossgrade', 'PlanChanged'])
-			.nullish(),
-		subscriptionRatePlanNumber: z.string().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-export const responseCardHolderInfo721 = z
-	.object({
-		addressLine1: z.string().nullish(),
-		addressLine2: z.string().nullish(),
-		cardHolderName: z.string().nullish(),
-		city: z.string().nullish(),
-		country: z.string().nullish(),
-		phone: z.string().nullish(),
-		state: z.string().nullish(),
-		zipCode: z.string().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-export const responseCreditCard722 = z
-	.object({
-		cardHolderInfo: responseCardHolderInfo721.nullish(),
-		cardType: inputCardType445.nullish(),
-		expirationMonth: z.int().nullish(),
-		expirationYear: z.int().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-export const responseCardHolderInfo723 = z.object({
+export const responseNewProductRatePlan719 = responseObject({
+	chargeOverrides: z.array(responseChargeOverridesItem718).nullish(),
+	clearingExistingFeatures: z.boolean().nullish(),
+	customFields: z.record(z.string(), z.json()).nullish(),
+	externallyManagedPlanId: z.string().nullish(),
+	productRatePlanId: z.string().nullish(),
+	productRatePlanNumber: z.string().nullish(),
+	subscriptionProductFeatures: z
+		.array(responseSubscriptionProductFeaturesItem568)
+		.nullish(),
+});
+export const responseChangePlan720 = responseObject({
+	effectivePolicy: inputEffectivePolicy424.nullish(),
+	newProductRatePlan: responseNewProductRatePlan719.nullish(),
+	productRatePlanId: z.string().nullish(),
+	productRatePlanNumber: z.string().nullish(),
+	ratePlanId: z.string().nullish(),
+	subType: z
+		.literal(['Upgrade', 'Downgrade', 'Crossgrade', 'PlanChanged'])
+		.nullish(),
+	subscriptionRatePlanNumber: z.string().nullish(),
+});
+export const responseCardHolderInfo721 = responseObject({
+	addressLine1: z.string().nullish(),
+	addressLine2: z.string().nullish(),
+	cardHolderName: z.string().nullish(),
+	city: z.string().nullish(),
+	country: z.string().nullish(),
+	phone: z.string().nullish(),
+	state: z.string().nullish(),
+	zipCode: z.string().nullish(),
+});
+export const responseCreditCard722 = responseObject({
+	cardHolderInfo: responseCardHolderInfo721.nullish(),
+	cardType: inputCardType445.nullish(),
+	expirationMonth: z.int().nullish(),
+	expirationYear: z.int().nullish(),
+});
+export const responseCardHolderInfo723 = responseObject({
 	addressLine1: z.json().nullish(),
 	addressLine2: z.json().nullish(),
 	cardHolderName: z.json(),
@@ -613,20 +566,19 @@ export const responseCardHolderInfo723 = z.object({
 	state: z.json().nullish(),
 	zipCode: z.json().nullish(),
 });
-export const responseMandateInfo724 = z
-	.object({
-		mandateId: z.json().nullish(),
-		mandateReason: z.json().nullish(),
-		mandateStatus: z.json().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-export const responseProcessingOptions725 = z
-	.object({ checkDuplicated: z.json().nullish() })
-	.refine((value: object) => Object.keys(value).length > 0);
-export const responseGatewayOptions726 = z
-	.object({ key: z.json().nullish(), value: z.json().nullish() })
-	.refine((value: object) => Object.keys(value).length > 0);
-export const responsePaymentMethod727 = z.object({
+export const responseMandateInfo724 = responseObject({
+	mandateId: z.json().nullish(),
+	mandateReason: z.json().nullish(),
+	mandateStatus: z.json().nullish(),
+});
+export const responseProcessingOptions725 = responseObject({
+	checkDuplicated: z.json().nullish(),
+});
+export const responseGatewayOptions726 = responseObject({
+	key: z.json().nullish(),
+	value: z.json().nullish(),
+});
+export const responsePaymentMethod727 = responseObject({
 	type: inputType295,
 	cardHolderInfo: responseCardHolderInfo723,
 	cardMaskNumber: z.string().nullish(),
@@ -653,7 +605,7 @@ export const responsePaymentMethod727 = z.object({
 	makeDefault: z.boolean().nullish(),
 	skipValidation: z.boolean().nullish(),
 });
-export const responsePaymentMethod728 = z.object({
+export const responsePaymentMethod728 = responseObject({
 	type: inputType295,
 
 	mandateInfo: responseMandateInfo724.nullish(),
@@ -665,7 +617,7 @@ export const responsePaymentMethod728 = z.object({
 	makeDefault: z.boolean().nullish(),
 	skipValidation: z.boolean().nullish(),
 });
-export const responsePaymentMethod729 = z.object({
+export const responsePaymentMethod729 = responseObject({
 	type: inputType295,
 	addressLine1: z.string().nullish(),
 	addressLine2: z.string().nullish(),
@@ -690,7 +642,7 @@ export const responsePaymentMethod729 = z.object({
 	makeDefault: z.boolean().nullish(),
 	skipValidation: z.boolean().nullish(),
 });
-export const responseAccountHolderInfo730 = z.object({
+export const responseAccountHolderInfo730 = responseObject({
 	accountHolderName: z.json(),
 	addressLine1: z.json().nullish(),
 	addressLine2: z.json().nullish(),
@@ -702,7 +654,7 @@ export const responseAccountHolderInfo730 = z.object({
 	state: z.json().nullish(),
 	zipCode: z.json().nullish(),
 });
-export const responsePaymentMethod731 = z.object({
+export const responsePaymentMethod731 = responseObject({
 	type: inputType295,
 	IBAN: z.string(),
 	accountHolderInfo: responseAccountHolderInfo730,
@@ -719,21 +671,19 @@ export const responsePaymentMethod731 = z.object({
 	makeDefault: z.boolean().nullish(),
 	skipValidation: z.boolean().nullish(),
 });
-export const responseAccountHolderInfo732 = z
-	.object({
-		accountHolderName: z.json().nullish(),
-		addressLine1: z.json().nullish(),
-		addressLine2: z.json().nullish(),
-		city: z.json().nullish(),
-		country: z.json().nullish(),
-		firstName: z.json().nullish(),
-		lastName: z.json().nullish(),
-		phone: z.json().nullish(),
-		state: z.json().nullish(),
-		zipCode: z.json().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-export const responsePaymentMethod733 = z.object({
+export const responseAccountHolderInfo732 = responseObject({
+	accountHolderName: z.json().nullish(),
+	addressLine1: z.json().nullish(),
+	addressLine2: z.json().nullish(),
+	city: z.json().nullish(),
+	country: z.json().nullish(),
+	firstName: z.json().nullish(),
+	lastName: z.json().nullish(),
+	phone: z.json().nullish(),
+	state: z.json().nullish(),
+	zipCode: z.json().nullish(),
+});
+export const responsePaymentMethod733 = responseObject({
 	type: inputType295,
 	accountHolderInfo: responseAccountHolderInfo732,
 	accountNumber: z.string(),
@@ -750,7 +700,7 @@ export const responsePaymentMethod733 = z.object({
 	makeDefault: z.boolean().nullish(),
 	skipValidation: z.boolean().nullish(),
 });
-export const responsePaymentMethod734 = z.object({
+export const responsePaymentMethod734 = responseObject({
 	type: inputType295,
 	accountHolderInfo: responseAccountHolderInfo732,
 	accountNumber: z.string(),
@@ -767,7 +717,7 @@ export const responsePaymentMethod734 = z.object({
 	makeDefault: z.boolean().nullish(),
 	skipValidation: z.boolean().nullish(),
 });
-export const responsePaymentMethod735 = z.object({
+export const responsePaymentMethod735 = responseObject({
 	type: inputType295,
 	accountHolderInfo: responseAccountHolderInfo732,
 	accountNumber: z.string(),
@@ -784,7 +734,7 @@ export const responsePaymentMethod735 = z.object({
 	makeDefault: z.boolean().nullish(),
 	skipValidation: z.boolean().nullish(),
 });
-export const responsePaymentMethod736 = z.object({
+export const responsePaymentMethod736 = responseObject({
 	type: inputType295,
 	accountHolderInfo: responseAccountHolderInfo732.nullish(),
 	accountNumber: z.string(),
@@ -800,7 +750,7 @@ export const responsePaymentMethod736 = z.object({
 	makeDefault: z.boolean().nullish(),
 	skipValidation: z.boolean().nullish(),
 });
-export const responsePaymentMethod737 = z.object({
+export const responsePaymentMethod737 = responseObject({
 	type: inputType295,
 	accountHolderInfo: responseAccountHolderInfo732,
 	accountNumber: z.string(),
@@ -817,7 +767,7 @@ export const responsePaymentMethod737 = z.object({
 	makeDefault: z.boolean().nullish(),
 	skipValidation: z.boolean().nullish(),
 });
-export const responsePaymentMethod738 = z.object({
+export const responsePaymentMethod738 = responseObject({
 	type: inputType295,
 	BAID: z.string(),
 	accountKey: z.string().nullish(),
@@ -828,7 +778,7 @@ export const responsePaymentMethod738 = z.object({
 	makeDefault: z.boolean().nullish(),
 	skipValidation: z.boolean().nullish(),
 });
-export const responsePaymentMethod739 = z.object({
+export const responsePaymentMethod739 = responseObject({
 	type: inputType295,
 	BAID: z.string(),
 	tokenize: z.boolean().nullish(),
@@ -840,7 +790,7 @@ export const responsePaymentMethod739 = z.object({
 	makeDefault: z.boolean().nullish(),
 	skipValidation: z.boolean().nullish(),
 });
-export const responsePaymentMethod740 = z.object({
+export const responsePaymentMethod740 = responseObject({
 	type: inputType295,
 	preapprovalKey: z.string(),
 	accountKey: z.string().nullish(),
@@ -851,7 +801,7 @@ export const responsePaymentMethod740 = z.object({
 	makeDefault: z.boolean().nullish(),
 	skipValidation: z.boolean().nullish(),
 });
-export const responsePaymentMethod741 = z.object({
+export const responsePaymentMethod741 = responseObject({
 	type: inputType295,
 	applePaymentData: z.string(),
 	accountKey: z.string().nullish(),
@@ -862,7 +812,7 @@ export const responsePaymentMethod741 = z.object({
 	makeDefault: z.boolean().nullish(),
 	skipValidation: z.boolean().nullish(),
 });
-export const responsePaymentMethod742 = z.object({
+export const responsePaymentMethod742 = responseObject({
 	type: inputType295,
 	accountKey: z.string().nullish(),
 	authGateway: z.string().nullish(),
@@ -888,7 +838,7 @@ export const responsePaymentMethod743 = z.union([
 	responsePaymentMethod741,
 	responsePaymentMethod742,
 ]);
-export const responseNewSubscriptionOwnerAccount744 = z.object({
+export const responseNewSubscriptionOwnerAccount744 = responseObject({
 	accountNumber: z.string().nullish(),
 	autoPay: z.boolean().nullish(),
 	batch: z.string().nullish(),
@@ -912,7 +862,7 @@ export const responseNewSubscriptionOwnerAccount744 = z.object({
 	soldToContact: responseSoldToContact593.nullish(),
 	taxInfo: responseTaxInfo594.nullish(),
 });
-export const responseChargeOverridesItem745 = z.object({
+export const responseChargeOverridesItem745 = responseObject({
 	accountReceivableAccountingCode: z.json().nullish(),
 	adjustmentLiabilityAccountingCode: z.json().nullish(),
 	adjustmentRevenueAccountingCode: z.json().nullish(),
@@ -977,7 +927,7 @@ export const responseChargeOverridesItem745 = z.object({
 	validityPeriodAnchorDate: z.json().nullish(),
 	validityPeriodProrationOption: z.json().nullish(),
 });
-export const responseSubscribeToRatePlansItem746 = z.object({
+export const responseSubscribeToRatePlansItem746 = responseObject({
 	chargeOverrides: z.array(responseChargeOverridesItem745).nullish(),
 	clearingExistingFeatures: z.boolean().nullish(),
 	customFields: z.record(z.string(), z.json()).nullish(),
@@ -992,7 +942,7 @@ export const responseSubscribeToRatePlansItem746 = z.object({
 		.nullish(),
 	subscriptionRatePlanNumber: z.string().nullish(),
 });
-export const responseTerms747 = z.object({
+export const responseTerms747 = responseObject({
 	autoRenew: z.boolean().nullish(),
 	initialTerm: responseInitialTerm597,
 	renewalSetting: z
@@ -1000,162 +950,131 @@ export const responseTerms747 = z.object({
 		.nullish(),
 	renewalTerms: z.array(responseRenewalTermsItem616),
 });
-export const responseCreateSubscription748 = z
-	.object({
-		billToContactId: z.string().nullish(),
-		currency: z.string().nullish(),
-		invoiceGroupNumber: z.string().nullable().nullish(),
-		invoiceSeparately: z.boolean().nullable().nullish(),
-		invoiceTemplateId: z.string().nullish(),
-		newSubscriptionOwnerAccount:
-			responseNewSubscriptionOwnerAccount744.nullish(),
-		notes: z.string().nullable().nullish(),
-		paymentTerm: z.string().nullish(),
-		sequenceSetId: z.string().nullable().nullish(),
-		shipToContactId: z.string().nullish(),
-		soldToContactId: z.string().nullish(),
-		subscribeToRatePlans: z
-			.array(responseSubscribeToRatePlansItem746)
-			.nullish(),
-		subscriptionNumber: z.string().nullish(),
-		subscriptionOwnerAccountNumber: z.string().nullish(),
-		invoiceOwnerAccountNumber: z.string().nullish(),
-		terms: responseTerms747.nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-export const responseChargeUpdatesItem749 = z
-	.object({
-		chargeNumber: z.string().nullish(),
-		productRatePlanChargeId: z.string().nullish(),
-		productRatePlanNumber: z.string().nullish(),
-		customFields: z
-			.record(z.string(), z.record(z.string(), z.json()))
-			.nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-export const responseRemoveProduct750 = z
-	.object({
-		externalCatalogPlanId: z.string().nullish(),
-		productRatePlanNumber: z.string().nullish(),
-		ratePlanId: z.string().nullish(),
-		subscriptionRatePlanNumber: z.string().nullish(),
-		customFields: z
-			.record(z.string(), z.record(z.string(), z.json()))
-			.nullish(),
-		chargeUpdates: z.array(responseChargeUpdatesItem749).nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-export const responseBilling751 = z
-	.object({ billingPeriodAlignment: inputBillingPeriodAlignment471.nullish() })
-	.refine((value: object) => Object.keys(value).length > 0);
-export const responseDiscountdiscount752 = z
-	.object({
-		applyDiscountTo: z.json().nullish(),
-		discountLevel: z.json().nullish(),
-		discountPercentage: z.json().nullish(),
-		originalListDiscountPercentage: z.json().nullish(),
-		priceChangeOption: z.json().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-export const responseRecurringCalculated753 = z.object({
+export const responseCreateSubscription748 = responseObject({
+	billToContactId: z.string().nullish(),
+	currency: z.string().nullish(),
+	invoiceGroupNumber: z.string().nullable().nullish(),
+	invoiceSeparately: z.boolean().nullable().nullish(),
+	invoiceTemplateId: z.string().nullish(),
+	newSubscriptionOwnerAccount: responseNewSubscriptionOwnerAccount744.nullish(),
+	notes: z.string().nullable().nullish(),
+	paymentTerm: z.string().nullish(),
+	sequenceSetId: z.string().nullable().nullish(),
+	shipToContactId: z.string().nullish(),
+	soldToContactId: z.string().nullish(),
+	subscribeToRatePlans: z.array(responseSubscribeToRatePlansItem746).nullish(),
+	subscriptionNumber: z.string().nullish(),
+	subscriptionOwnerAccountNumber: z.string().nullish(),
+	invoiceOwnerAccountNumber: z.string().nullish(),
+	terms: responseTerms747.nullish(),
+});
+export const responseChargeUpdatesItem749 = responseObject({
+	chargeNumber: z.string().nullish(),
+	productRatePlanChargeId: z.string().nullish(),
+	productRatePlanNumber: z.string().nullish(),
+	customFields: z.record(z.string(), z.record(z.string(), z.json())).nullish(),
+});
+export const responseRemoveProduct750 = responseObject({
+	externalCatalogPlanId: z.string().nullish(),
+	productRatePlanNumber: z.string().nullish(),
+	ratePlanId: z.string().nullish(),
+	subscriptionRatePlanNumber: z.string().nullish(),
+	customFields: z.record(z.string(), z.record(z.string(), z.json())).nullish(),
+	chargeUpdates: z.array(responseChargeUpdatesItem749).nullish(),
+});
+export const responseBilling751 = responseObject({
+	billingPeriodAlignment: inputBillingPeriodAlignment471.nullish(),
+});
+export const responseDiscountdiscount752 = responseObject({
+	applyDiscountTo: z.json().nullish(),
+	discountLevel: z.json().nullish(),
+	discountPercentage: z.json().nullish(),
+	originalListDiscountPercentage: z.json().nullish(),
+	priceChangeOption: z.json().nullish(),
+});
+export const responseRecurringCalculated753 = responseObject({
 	minimumAmount: z.json().nullish(),
 	maximumAmount: z.json().nullish(),
 	percentage: z.json(),
 });
-export const responseRecurringPerUnit754 = z
-	.object({
-		priceChangeOption: z.json().nullish(),
-		priceIncreasePercentage: z.json().nullish(),
-		listPrice: z.json().nullish(),
-		originalListPrice: z.json().nullish(),
-		quantity: z.json().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-export const responseRecurringTiered755 = z
-	.object({
-		priceChangeOption: z.json().nullish(),
-		priceIncreasePercentage: z.json().nullish(),
-		quantity: z.json().nullish(),
-		tiers: z.json().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-export const responseUsageOverage756 = z
-	.object({
-		priceChangeOption: z.json().nullish(),
-		priceIncreasePercentage: z.json().nullish(),
-		includedUnits: z.json().nullish(),
-		overagePrice: z.json().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-export const responseUsageTiered757 = z
-	.object({
-		priceChangeOption: z.json().nullish(),
-		priceIncreasePercentage: z.json().nullish(),
-		tiers: z.json().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-export const responseUsageTieredWithOverage758 = z
-	.object({
-		priceChangeOption: z.json().nullish(),
-		priceIncreasePercentage: z.json().nullish(),
-		overagePrice: z.json().nullish(),
-		tiers: z.json().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-export const responsePricing759 = z
-	.object({
-		chargeModelData: responseChargeModelData696.nullish(),
-		discountdiscount: responseDiscountdiscount752.nullish(),
-		recurringCalculated: responseRecurringCalculated753.nullish(),
-		recurringDelivery: responseRecurringDelivery702.nullish(),
-		recurringFlatFee: responseUsageFlatFee706.nullish(),
-		recurringPerUnit: responseRecurringPerUnit754.nullish(),
-		recurringTiered: responseRecurringTiered755.nullish(),
-		recurringVolume: responseRecurringTiered755.nullish(),
-		usageFlatFee: responseUsageFlatFee706.nullish(),
-		usageOverage: responseUsageOverage756.nullish(),
-		usagePerUnit: responseUsageFlatFee706.nullish(),
-		usageTiered: responseUsageTiered757.nullish(),
-		usageTieredWithOverage: responseUsageTieredWithOverage758.nullish(),
-		usageVolume: responseUsageTiered757.nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-export const responseChargeUpdatesItem760 = z
-	.object({
-		billing: responseBilling751.nullish(),
-		chargeNumber: z.string().nullish(),
-		customFields: z.record(z.string(), z.json()).nullish(),
-		effectiveDate: responseStartDate713.nullish(),
-		estimatedStartDate: z.string().nullish(),
-		pricing: responsePricing759.nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-export const responseUpdateProduct761 = z
-	.object({
-		chargeUpdates: z.array(responseChargeUpdatesItem760).nullish(),
-		chargeOverrides: z.array(responseChargeOverridesItem714).nullish(),
-		chargeRemovals: z.array(responseChargeRemovalsItem622).nullish(),
-		clearingExistingFeatures: z.boolean().nullish(),
-		customFields: z.record(z.string(), z.json()).nullish(),
-		externallyManagedPlanId: z.string().nullish(),
-		newRatePlanId: z.string().nullish(),
-		productRatePlanNumber: z.string().nullish(),
-		ratePlanId: z.string().nullish(),
-		specificUpdateDate: z.string().nullable().nullish(),
-		subscriptionProductFeatures: z
-			.array(responseSubscriptionProductFeaturesItem568)
-			.nullish(),
-		subscriptionRatePlanNumber: z.string().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-export const responseOrderActionsItem762 = z.object({
+export const responseRecurringPerUnit754 = responseObject({
+	priceChangeOption: z.json().nullish(),
+	priceIncreasePercentage: z.json().nullish(),
+	listPrice: z.json().nullish(),
+	originalListPrice: z.json().nullish(),
+	quantity: z.json().nullish(),
+});
+export const responseRecurringTiered755 = responseObject({
+	priceChangeOption: z.json().nullish(),
+	priceIncreasePercentage: z.json().nullish(),
+	quantity: z.json().nullish(),
+	tiers: z.json().nullish(),
+});
+export const responseUsageOverage756 = responseObject({
+	priceChangeOption: z.json().nullish(),
+	priceIncreasePercentage: z.json().nullish(),
+	includedUnits: z.json().nullish(),
+	overagePrice: z.json().nullish(),
+});
+export const responseUsageTiered757 = responseObject({
+	priceChangeOption: z.json().nullish(),
+	priceIncreasePercentage: z.json().nullish(),
+	tiers: z.json().nullish(),
+});
+export const responseUsageTieredWithOverage758 = responseObject({
+	priceChangeOption: z.json().nullish(),
+	priceIncreasePercentage: z.json().nullish(),
+	overagePrice: z.json().nullish(),
+	tiers: z.json().nullish(),
+});
+export const responsePricing759 = responseObject({
+	chargeModelData: responseChargeModelData696.nullish(),
+	discountdiscount: responseDiscountdiscount752.nullish(),
+	recurringCalculated: responseRecurringCalculated753.nullish(),
+	recurringDelivery: responseRecurringDelivery702.nullish(),
+	recurringFlatFee: responseUsageFlatFee706.nullish(),
+	recurringPerUnit: responseRecurringPerUnit754.nullish(),
+	recurringTiered: responseRecurringTiered755.nullish(),
+	recurringVolume: responseRecurringTiered755.nullish(),
+	usageFlatFee: responseUsageFlatFee706.nullish(),
+	usageOverage: responseUsageOverage756.nullish(),
+	usagePerUnit: responseUsageFlatFee706.nullish(),
+	usageTiered: responseUsageTiered757.nullish(),
+	usageTieredWithOverage: responseUsageTieredWithOverage758.nullish(),
+	usageVolume: responseUsageTiered757.nullish(),
+});
+export const responseChargeUpdatesItem760 = responseObject({
+	billing: responseBilling751.nullish(),
+	chargeNumber: z.string().nullish(),
+	customFields: z.record(z.string(), z.json()).nullish(),
+	effectiveDate: responseStartDate713.nullish(),
+	estimatedStartDate: z.string().nullish(),
+	pricing: responsePricing759.nullish(),
+});
+export const responseUpdateProduct761 = responseObject({
+	chargeUpdates: z.array(responseChargeUpdatesItem760).nullish(),
+	chargeOverrides: z.array(responseChargeOverridesItem714).nullish(),
+	chargeRemovals: z.array(responseChargeRemovalsItem622).nullish(),
+	clearingExistingFeatures: z.boolean().nullish(),
+	customFields: z.record(z.string(), z.json()).nullish(),
+	externallyManagedPlanId: z.string().nullish(),
+	newRatePlanId: z.string().nullish(),
+	productRatePlanNumber: z.string().nullish(),
+	ratePlanId: z.string().nullish(),
+	specificUpdateDate: z.string().nullable().nullish(),
+	subscriptionProductFeatures: z
+		.array(responseSubscriptionProductFeaturesItem568)
+		.nullish(),
+	subscriptionRatePlanNumber: z.string().nullish(),
+});
+export const responseOrderActionsItem762 = responseObject({
 	addProduct: responseAddProduct715.nullish(),
 	cancelSubscription: responseCancelSubscription570.nullish(),
 	changePlan: responseChangePlan720.nullish(),
 	changeReason: z.string().nullish(),
 	createSubscription: responseCreateSubscription748.nullish(),
 	customFields: z.record(z.string(), z.json()).nullish(),
-	id: z.string().min(1),
+	id: z.string().min(1).nullish(),
 	orderItems: z.array(responseOrderItemsItem518).nullish(),
 	orderMetrics: z.array(responseOrderMetricsItem524).nullish(),
 	ownerTransfer: responseOwnerTransfer608.nullish(),
@@ -1169,52 +1088,48 @@ export const responseOrderActionsItem762 = z.object({
 	type: inputType470.nullish(),
 	updateProduct: responseUpdateProduct761.nullish(),
 });
-export const responseSubscriptionsItem763 = z
-	.object({
-		baseVersion: z.int().nullable().nullish(),
-		customFields: z.record(z.string(), z.json()).nullish(),
-		externallyManagedBy: z
-			.literal(['Amazon', 'Apple', 'Google', 'Roku'])
-			.nullable()
-			.nullish(),
-		newVersion: z.int().nullish(),
-		notes: z.string().nullish(),
-		orderActions: z.array(responseOrderActionsItem762).nullish(),
-		quote: responseQuote625.nullish(),
-		ramp: responseRamp627.nullish(),
-		sequence: z.int().nullish(),
-		subscriptionNumber: z.string().nullish(),
-		subscriptionOwnerAccountNumber: z.string().nullish(),
-		subscriptionOwnerAccountDetails:
-			responseSubscriptionOwnerAccountDetails628.nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-export const responseOrder764 = z
-	.object({
-		category: z.literal(['NewSales', 'Return']).nullish(),
-		commitments: z.array(responseCommitmentsItem692).nullish(),
-		createdBy: z.string().nullish(),
-		createdDate: z.string().nullish(),
-		currency: z.string().nullish(),
-		customFields: z.record(z.string(), z.json()).nullish(),
-		existingAccountNumber: z.string().nullish(),
-		existingAccountDetails: responseExistingAccountDetails548.nullish(),
-		invoiceScheduleId: z.int().nullish(),
-		orderDate: z.string().nullish(),
-		orderLineItems: z.array(responseOrderLineItemsItem549).nullish(),
-		orderNumber: z.string().nullish(),
-		organizationLabel: z.string().nullish(),
-		reasonCode: z.string().nullish(),
-		schedulingOptions: responseSchedulingOptions550.nullish(),
-		scheduledOrderActivationResponse:
-			responseScheduledOrderActivationResponse560.nullish(),
-		status: responseStatus561.nullish(),
-		subscriptions: z.array(responseSubscriptionsItem763).nullish(),
-		updatedBy: z.string().nullish(),
-		updatedDate: z.string().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-export const responseGetOrderResult765 = z.object({
+export const responseSubscriptionsItem763 = responseObject({
+	baseVersion: z.int().nullable().nullish(),
+	customFields: z.record(z.string(), z.json()).nullish(),
+	externallyManagedBy: z
+		.literal(['Amazon', 'Apple', 'Google', 'Roku'])
+		.nullable()
+		.nullish(),
+	newVersion: z.int().nullish(),
+	notes: z.string().nullish(),
+	orderActions: z.array(responseOrderActionsItem762).nullish(),
+	quote: responseQuote625.nullish(),
+	ramp: responseRamp627.nullish(),
+	sequence: z.int().nullish(),
+	subscriptionNumber: z.string().nullish(),
+	subscriptionOwnerAccountNumber: z.string().nullish(),
+	subscriptionOwnerAccountDetails:
+		responseSubscriptionOwnerAccountDetails628.nullish(),
+});
+export const responseOrder764 = responseObject({
+	category: z.literal(['NewSales', 'Return']).nullish(),
+	commitments: z.array(responseCommitmentsItem692).nullish(),
+	createdBy: z.string().nullish(),
+	createdDate: z.string().nullish(),
+	currency: z.string().nullish(),
+	customFields: z.record(z.string(), z.json()).nullish(),
+	existingAccountNumber: z.string().nullish(),
+	existingAccountDetails: responseExistingAccountDetails548.nullish(),
+	invoiceScheduleId: z.union([z.number(), z.string()]).nullish(),
+	orderDate: z.string().nullish(),
+	orderLineItems: z.array(responseOrderLineItemsItem549).nullish(),
+	orderNumber: z.string().nullish(),
+	organizationLabel: z.string().nullish(),
+	reasonCode: z.string().nullish(),
+	schedulingOptions: responseSchedulingOptions550.nullish(),
+	scheduledOrderActivationResponse:
+		responseScheduledOrderActivationResponse560.nullish(),
+	status: responseStatus561.nullish(),
+	subscriptions: z.array(responseSubscriptionsItem763).nullish(),
+	updatedBy: z.string().nullish(),
+	updatedDate: z.string().nullish(),
+});
+export const responseGetOrderResult765 = responseObject({
 	processId: z.string().nullish(),
 	requestId: z.string().nullish(),
 	success: z.boolean(),
@@ -1286,14 +1201,12 @@ export const inputPutOrderBody769 = z.strictObject({
 	status: inputStatus657.optional(),
 	subscriptions: z.array(inputSubscriptionsItem768).optional(),
 });
-export const responseSubscriptionsItem770 = z
-	.object({
-		status: responseStatus557.nullish(),
-		subscriptionId: z.string().nullish(),
-		subscriptionNumber: z.string().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-export const responsePutOrderResult771 = z.object({
+export const responseSubscriptionsItem770 = responseObject({
+	status: responseStatus557.nullish(),
+	subscriptionId: z.string().nullish(),
+	subscriptionNumber: z.string().nullish(),
+});
+export const responsePutOrderResult771 = responseObject({
 	processId: z.string().nullish(),
 	requestId: z.string().nullish(),
 	success: z.boolean(),
@@ -1372,7 +1285,7 @@ export const args104 = z.strictObject({
 		.refine((value) => /^[ -~]+$/.test(String(value)))
 		.optional(),
 });
-export const responseResult772 = z.object({
+export const responseResult772 = responseObject({
 	processId: z.string().nullish(),
 	requestId: z.string().nullish(),
 	success: z.boolean(),
@@ -1399,100 +1312,82 @@ export const responseResult772 = z.object({
 	writeOff: z.array(responseWriteOffItem559).nullish(),
 	jobType: z.literal(['AsyncCreateOrder']).nullish(),
 });
-export const responseOrderActionsItem773 = z
-	.object({
-		orderItems: z.array(responseOrderItemsItem518).nullish(),
-		orderMetrics: z.array(responseOrderMetricsItem605).nullish(),
-		sequence: z.string().nullish(),
-		type: z.string().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-export const responseOrderMetricsItem774 = z
-	.object({
-		orderActions: z.array(responseOrderActionsItem773).nullish(),
-		subscriptionNumber: z.string().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-export const responseDeltaMrrItem775 = z
-	.object({
-		discount: z.json().nullish(),
-		endDate: z.json().nullish(),
-		gross: z.json().nullish(),
-		net: z.json().nullish(),
-		startDate: z.json().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-export const responseDeltaQuantityItem776 = z
-	.object({
-		amount: z.json().nullish(),
-		endDate: z.json().nullish(),
-		startDate: z.json().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-export const responseIntervalDeltaMetricsItem777 = z
-	.object({
-		chargeNumber: z.string().nullish(),
-		deltaDiscountTcb: z.number().nullish(),
-		deltaDiscountTcv: z.number().nullish(),
-		deltaGrossTcb: z.number().nullish(),
-		deltaGrossTcv: z.number().nullish(),
-		deltaMrr: z.array(responseDeltaMrrItem775).nullish(),
-		deltaNetTcb: z.number().nullish(),
-		deltaNetTcv: z.number().nullish(),
-		deltaQuantity: z.array(responseDeltaQuantityItem776).nullish(),
-		productRatePlanChargeId: z.string().nullish(),
-		subscriptionNumber: z.string().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-export const responseIntervalMetricsItem778 = z
-	.object({
-		chargeNumber: z.string().nullish(),
-		discountTcb: z.number().nullish(),
-		discountTcv: z.number().nullish(),
-		endDate: z.string().nullish(),
-		grossTcb: z.number().nullish(),
-		grossTcv: z.number().nullish(),
-		mrr: z.array(responseDeltaMrrItem775).nullish(),
-		netTcb: z.number().nullish(),
-		netTcv: z.number().nullish(),
-		productRatePlanChargeId: z.string().nullish(),
-		quantity: z.number().nullish(),
-		ratePlanChargeId: z.string().nullish(),
-		startDate: z.string().nullish(),
-		subscriptionNumber: z.string().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-export const responseIntervalsItem779 = z
-	.object({
-		discountTcb: z.number().nullish(),
-		discountTcv: z.number().nullish(),
-		endDate: z.string().nullish(),
-		grossTcb: z.number().nullish(),
-		grossTcv: z.number().nullish(),
-		intervalDeltaMetrics: z
-			.array(responseIntervalDeltaMetricsItem777)
-			.nullish(),
-		intervalMetrics: z.array(responseIntervalMetricsItem778).nullish(),
-		name: z.string().nullish(),
-		netTcb: z.number().nullish(),
-		netTcv: z.number().nullish(),
-		startDate: z.string().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-export const responseRampMetricsItem780 = z
-	.object({
-		discountTcb: z.number().nullish(),
-		discountTcv: z.number().nullish(),
-		grossTcb: z.number().nullish(),
-		grossTcv: z.number().nullish(),
-		intervals: z.array(responseIntervalsItem779).nullish(),
-		name: z.string().nullish(),
-		netTcb: z.number().nullish(),
-		netTcv: z.number().nullish(),
-		number: z.string().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-export const responseResult781 = z.object({
+export const responseOrderActionsItem773 = responseObject({
+	orderItems: z.array(responseOrderItemsItem518).nullish(),
+	orderMetrics: z.array(responseOrderMetricsItem605).nullish(),
+	sequence: z.string().nullish(),
+	type: z.string().nullish(),
+});
+export const responseOrderMetricsItem774 = responseObject({
+	orderActions: z.array(responseOrderActionsItem773).nullish(),
+	subscriptionNumber: z.string().nullish(),
+});
+export const responseDeltaMrrItem775 = responseObject({
+	discount: z.json().nullish(),
+	endDate: z.json().nullish(),
+	gross: z.json().nullish(),
+	net: z.json().nullish(),
+	startDate: z.json().nullish(),
+});
+export const responseDeltaQuantityItem776 = responseObject({
+	amount: z.json().nullish(),
+	endDate: z.json().nullish(),
+	startDate: z.json().nullish(),
+});
+export const responseIntervalDeltaMetricsItem777 = responseObject({
+	chargeNumber: z.string().nullish(),
+	deltaDiscountTcb: z.number().nullish(),
+	deltaDiscountTcv: z.number().nullish(),
+	deltaGrossTcb: z.number().nullish(),
+	deltaGrossTcv: z.number().nullish(),
+	deltaMrr: z.array(responseDeltaMrrItem775).nullish(),
+	deltaNetTcb: z.number().nullish(),
+	deltaNetTcv: z.number().nullish(),
+	deltaQuantity: z.array(responseDeltaQuantityItem776).nullish(),
+	productRatePlanChargeId: z.string().nullish(),
+	subscriptionNumber: z.string().nullish(),
+});
+export const responseIntervalMetricsItem778 = responseObject({
+	chargeNumber: z.string().nullish(),
+	discountTcb: z.number().nullish(),
+	discountTcv: z.number().nullish(),
+	endDate: z.string().nullish(),
+	grossTcb: z.number().nullish(),
+	grossTcv: z.number().nullish(),
+	mrr: z.array(responseDeltaMrrItem775).nullish(),
+	netTcb: z.number().nullish(),
+	netTcv: z.number().nullish(),
+	productRatePlanChargeId: z.string().nullish(),
+	quantity: z.number().nullish(),
+	ratePlanChargeId: z.string().nullish(),
+	startDate: z.string().nullish(),
+	subscriptionNumber: z.string().nullish(),
+});
+export const responseIntervalsItem779 = responseObject({
+	discountTcb: z.number().nullish(),
+	discountTcv: z.number().nullish(),
+	endDate: z.string().nullish(),
+	grossTcb: z.number().nullish(),
+	grossTcv: z.number().nullish(),
+	intervalDeltaMetrics: z.array(responseIntervalDeltaMetricsItem777).nullish(),
+	intervalMetrics: z.array(responseIntervalMetricsItem778).nullish(),
+	name: z.string().nullish(),
+	netTcb: z.number().nullish(),
+	netTcv: z.number().nullish(),
+	startDate: z.string().nullish(),
+});
+export const responseRampMetricsItem780 = responseObject({
+	discountTcb: z.number().nullish(),
+	discountTcv: z.number().nullish(),
+	grossTcb: z.number().nullish(),
+	grossTcv: z.number().nullish(),
+	intervals: z.array(responseIntervalsItem779).nullish(),
+	name: z.string().nullish(),
+	netTcb: z.number().nullish(),
+	netTcv: z.number().nullish(),
+	number: z.string().nullish(),
+});
+export const responseResult781 = responseObject({
 	processId: z.string().nullish(),
 	requestId: z.string().nullish(),
 	success: z.boolean(),
@@ -1505,7 +1400,7 @@ export const responseResult781 = z.object({
 	rampMetrics: z.array(responseRampMetricsItem780).nullish(),
 	jobType: z.literal(['AsyncPreviewOrder']).nullish(),
 });
-export const responseGetJobStatusAndResponseResult782 = z.object({
+export const responseGetJobStatusAndResponseResult782 = responseObject({
 	result: z.union([responseResult772, responseResult781]).nullish(),
 	status: z.literal(['Processing', 'Failed', 'Completed']).nullish(),
 	success: z.boolean(),
@@ -1526,7 +1421,7 @@ export const args105 = z.strictObject({
 		.refine((value) => /^[ -~]+$/.test(String(value)))
 		.optional(),
 });
-export const responseGetOrdersBySubscriptionOwnerResult783 = z.object({
+export const responseGetOrdersBySubscriptionOwnerResult783 = responseObject({
 	processId: z.string().nullish(),
 	requestId: z.string().nullish(),
 	success: z.boolean(),
@@ -1719,15 +1614,13 @@ export const inputSubscriptionsItem793 = z.strictObject({
 export const inputPutOrderTriggerDatesBody794 = z.strictObject({
 	subscriptions: z.array(inputSubscriptionsItem793).optional(),
 });
-export const responseSubscriptionsItem795 = z
-	.object({
-		status: z
-			.literal(['Active', 'Pending Activation', 'Pending Acceptance'])
-			.nullish(),
-		subscriptionNumber: z.string().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-export const responsePutOrderTriggerDatesResult796 = z.object({
+export const responseSubscriptionsItem795 = responseObject({
+	status: z
+		.literal(['Active', 'Pending Activation', 'Pending Acceptance'])
+		.nullish(),
+	subscriptionNumber: z.string().nullish(),
+});
+export const responsePutOrderTriggerDatesResult796 = responseObject({
 	processId: z.string().nullish(),
 	requestId: z.string().nullish(),
 	success: z.boolean(),
@@ -1761,7 +1654,7 @@ export const args111 = z.strictObject({
 		.optional(),
 	body: inputPutOrderTriggerDatesBody794,
 });
-export const responsePutOrderCancelResult797 = z.object({
+export const responsePutOrderCancelResult797 = responseObject({
 	processId: z.string().nullish(),
 	requestId: z.string().nullish(),
 	success: z.boolean(),
@@ -1795,15 +1688,16 @@ export const args113 = z.strictObject({
 		.optional(),
 	body: z.strictObject({ cancelReason: z.string().optional() }).optional(),
 });
-export const responseRescanCommitmentAccountAssociationsResult798 = z.object({
-	processId: z.string().nullish(),
-	requestId: z.string().nullish(),
-	success: z.boolean(),
-	commitmentNumber: z.string().nullish(),
-	accountsActivated: z.int().nullish(),
-	accountsUnchanged: z.int().nullish(),
-	activatedAccountNumbers: z.array(z.string()).nullish(),
-});
+export const responseRescanCommitmentAccountAssociationsResult798 =
+	responseObject({
+		processId: z.string().nullish(),
+		requestId: z.string().nullish(),
+		success: z.boolean(),
+		commitmentNumber: z.string().nullish(),
+		accountsActivated: z.int().nullish(),
+		accountsUnchanged: z.int().nullish(),
+		activatedAccountNumbers: z.array(z.string()).nullish(),
+	});
 export const args114 = z.strictObject({
 	'Zuora-Track-Id': z
 		.string()
@@ -1828,37 +1722,34 @@ export const args114 = z.strictObject({
 		.refine((value) => /^[ -~]+$/.test(String(value)))
 		.optional(),
 });
-export const responseOrderDeltaQtyItem799 = z
-	.object({
-		chargeNumber: z.string().nullish(),
-		endDate: z.string().nullish(),
-		quantity: z.number().nullish(),
-		orderActionId: z.string().nullish(),
-		orderActionSequence: z.string().nullish(),
-		orderActionType: z.string().nullish(),
-		orderLineItemNumber: z.string().nullish(),
-		productRatePlanChargeId: z.string().nullish(),
-		ratePlanChargeId: z.string().nullish(),
-		startDate: z.string().nullish(),
-		subscriptionNumber: z.string().nullish(),
-		orderLineItemId: z.string().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-export const responseOrderDeltaMetrics800 = z
-	.object({
-		orderDeltaMrr: z.array(responseOrderDeltaMrrItem514).nullish(),
-		orderDeltaTcb: z.array(responseOrderDeltaTcbItem515).nullish(),
-		orderDeltaTcv: z.array(responseOrderDeltaTcvItem516).nullish(),
-		orderDeltaQty: z.array(responseOrderDeltaQtyItem799).nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-export const responseGetOrderDeltaMetricsByOrderNumberResult801 = z.object({
-	generationStatus: z.literal(['PROCESSING', 'COMPLETED', 'ERROR']).nullish(),
-	orderDeltaMetrics: responseOrderDeltaMetrics800.nullish(),
-	processId: z.string().nullish(),
-	requestId: z.string().nullish(),
-	success: z.boolean(),
+export const responseOrderDeltaQtyItem799 = responseObject({
+	chargeNumber: z.string().nullish(),
+	endDate: z.string().nullish(),
+	quantity: z.number().nullish(),
+	orderActionId: z.string().nullish(),
+	orderActionSequence: z.union([z.number(), z.string()]).nullish(),
+	orderActionType: z.string().nullish(),
+	orderLineItemNumber: z.string().nullish(),
+	productRatePlanChargeId: z.string().nullish(),
+	ratePlanChargeId: z.string().nullish(),
+	startDate: z.string().nullish(),
+	subscriptionNumber: z.string().nullish(),
+	orderLineItemId: z.string().nullish(),
 });
+export const responseOrderDeltaMetrics800 = responseObject({
+	orderDeltaMrr: z.array(responseOrderDeltaMrrItem514).nullish(),
+	orderDeltaTcb: z.array(responseOrderDeltaTcbItem515).nullish(),
+	orderDeltaTcv: z.array(responseOrderDeltaTcvItem516).nullish(),
+	orderDeltaQty: z.array(responseOrderDeltaQtyItem799).nullish(),
+});
+export const responseGetOrderDeltaMetricsByOrderNumberResult801 =
+	responseObject({
+		generationStatus: z.literal(['PROCESSING', 'COMPLETED', 'ERROR']).nullish(),
+		orderDeltaMetrics: responseOrderDeltaMetrics800.nullish(),
+		processId: z.string().nullish(),
+		requestId: z.string().nullish(),
+		success: z.boolean(),
+	});
 export const args115 = z.strictObject({
 	'Zuora-Track-Id': z
 		.string()
@@ -1943,7 +1834,7 @@ export const responseState803 = z.literal([
 	'Complete',
 	'Cancelled',
 ]);
-export const responseFulfillmentsItem804 = z.object({
+export const responseFulfillmentsItem804 = responseObject({
 	fulfillmentNumber: z.string().nullish(),
 	id: z.string().min(1),
 	billTargetDate: z.string().nullish(),
@@ -1961,7 +1852,7 @@ export const responseFulfillmentsItem804 = z.object({
 	state: responseState803.nullish(),
 	trackingNumber: z.string().nullish(),
 });
-export const responseOrderLineItem805 = z.object({
+export const responseOrderLineItem805 = responseObject({
 	amount: z.number().nullish(),
 	amountWithoutTax: z.number().nullish(),
 	id: z.string().min(1),
@@ -2037,7 +1928,7 @@ export const responseOrderLineItem805 = z.object({
 	unbilledReceivablesAccountingCode: z.string().nullish(),
 	fulfillments: z.array(responseFulfillmentsItem804).nullish(),
 });
-export const responseGetOrderLineItemResult806 = z.object({
+export const responseGetOrderLineItemResult806 = responseObject({
 	processId: z.string().nullish(),
 	requestId: z.string().nullish(),
 	success: z.boolean(),
@@ -2262,12 +2153,14 @@ export const inputCreateFulfillmentBody815 = z.strictObject({
 	fulfillments: z.array(inputFulfillmentsItem814).optional(),
 	processingOptions: inputProcessingOptions811.optional(),
 });
-export const responseFulfillmentsItem816 = z.object({
-	fulfillmentItems: z.array(z.object({ id: z.string().min(1) })).nullish(),
+export const responseFulfillmentsItem816 = responseObject({
+	fulfillmentItems: z
+		.array(responseObject({ id: z.string().min(1) }))
+		.nullish(),
 	fulfillmentNumber: z.string().nullish(),
 	id: z.string().min(1),
 });
-export const responseCreateFulfillmentResult817 = z.object({
+export const responseCreateFulfillmentResult817 = responseObject({
 	processId: z.string().nullish(),
 	requestId: z.string().nullish(),
 	success: z.boolean(),
@@ -2326,7 +2219,7 @@ export const args122 = z.strictObject({
 		.refine((value) => /^[ -~]+$/.test(String(value)))
 		.optional(),
 });
-export const responseGetFulfillmentResult818 = z.object({
+export const responseGetFulfillmentResult818 = responseObject({
 	processId: z.string().nullish(),
 	requestId: z.string().nullish(),
 	success: z.boolean(),
@@ -2402,11 +2295,13 @@ export const inputFulfillmentItemsItem820 = z.strictObject({
 export const inputCreateFulfillmentItemBody821 = z.strictObject({
 	fulfillmentItems: z.array(inputFulfillmentItemsItem820).optional(),
 });
-export const responseCreateFulfillmentItemResult822 = z.object({
+export const responseCreateFulfillmentItemResult822 = responseObject({
 	processId: z.string().nullish(),
 	requestId: z.string().nullish(),
 	success: z.boolean(),
-	fulfillmentItems: z.array(z.object({ id: z.string().min(1) })).nullish(),
+	fulfillmentItems: z
+		.array(responseObject({ id: z.string().min(1) }))
+		.nullish(),
 });
 export const args125 = z.strictObject({
 	'Idempotency-Key': z
@@ -2433,13 +2328,13 @@ export const args125 = z.strictObject({
 		.optional(),
 	body: inputCreateFulfillmentItemBody821,
 });
-export const responseFulfillmentItem823 = z.object({
+export const responseFulfillmentItem823 = responseObject({
 	fulfillmentId: z.string().nullish(),
 	id: z.string().min(1),
 	customFields: z.record(z.string(), z.json()).nullish(),
 	itemIdentifier: z.string().nullish(),
 });
-export const responseGetFulfillmentItemResult824 = z.object({
+export const responseGetFulfillmentItemResult824 = responseObject({
 	processId: z.string().nullish(),
 	requestId: z.string().nullish(),
 	success: z.boolean(),
@@ -2470,7 +2365,7 @@ export const args128 = z.strictObject({
 		.optional(),
 	body: inputFulfillmentItemsItem813,
 });
-export const responseGetRampByRampNumberResult825 = z.object({
+export const responseGetRampByRampNumberResult825 = responseObject({
 	ramp: responseRamp627.nullish(),
 	processId: z.string().nullish(),
 	requestId: z.string().nullish(),
@@ -2500,40 +2395,36 @@ export const args129 = z.strictObject({
 		.refine((value) => /^[ -~]+$/.test(String(value)))
 		.optional(),
 });
-export const responseIntervalsItem826 = z
-	.object({
-		discountTcb: z.number().nullish(),
-		discountTcv: z.number().nullish(),
-		endDate: z.string().nullish(),
-		grossTcb: z.number().nullish(),
-		grossTcv: z.number().nullish(),
-		intervalMetrics: z.array(responseIntervalMetricsItem530).nullish(),
-		name: z.string().nullish(),
-		netTcb: z.number().nullish(),
-		netTcv: z.number().nullish(),
-		startDate: z.string().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-export const responseRampMetrics827 = z
-	.object({
-		discountTcb: z.number().nullish(),
-		discountTcv: z.number().nullish(),
-		grossTcb: z.number().nullish(),
-		grossTcv: z.number().nullish(),
-		intervals: z.array(responseIntervalsItem826).nullish(),
-		name: z.string().nullish(),
-		netTcb: z.number().nullish(),
-		netTcv: z.number().nullish(),
-		number: z.string().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-export const responseGetRampMetricsByRampNumberResult828 = z.object({
+export const responseIntervalsItem826 = responseObject({
+	discountTcb: z.number().nullish(),
+	discountTcv: z.number().nullish(),
+	endDate: z.string().nullish(),
+	grossTcb: z.number().nullish(),
+	grossTcv: z.number().nullish(),
+	intervalMetrics: z.array(responseIntervalMetricsItem530).nullish(),
+	name: z.string().nullish(),
+	netTcb: z.number().nullish(),
+	netTcv: z.number().nullish(),
+	startDate: z.string().nullish(),
+});
+export const responseRampMetrics827 = responseObject({
+	discountTcb: z.number().nullish(),
+	discountTcv: z.number().nullish(),
+	grossTcb: z.number().nullish(),
+	grossTcv: z.number().nullish(),
+	intervals: z.array(responseIntervalsItem826).nullish(),
+	name: z.string().nullish(),
+	netTcb: z.number().nullish(),
+	netTcv: z.number().nullish(),
+	number: z.string().nullish(),
+});
+export const responseGetRampMetricsByRampNumberResult828 = responseObject({
 	rampMetrics: responseRampMetrics827.nullish(),
 	processId: z.string().nullish(),
 	requestId: z.string().nullish(),
 	success: z.boolean(),
 });
-export const responseGetRampsBySubscriptionKeyResult829 = z.object({
+export const responseGetRampsBySubscriptionKeyResult829 = responseObject({
 	ramps: z.array(responseRamp627).nullish(),
 	processId: z.string().nullish(),
 	requestId: z.string().nullish(),
@@ -2563,7 +2454,7 @@ export const args131 = z.strictObject({
 		.refine((value) => /^[ -~]+$/.test(String(value)))
 		.optional(),
 });
-export const responseGetRampMetricsByOrderNumberResult830 = z.object({
+export const responseGetRampMetricsByOrderNumberResult830 = responseObject({
 	rampMetrics: z.array(responseRampMetricsItem532).nullish(),
 	processId: z.string().nullish(),
 	requestId: z.string().nullish(),
@@ -2612,83 +2503,71 @@ export const inputPostPreviewSubscriptionBody833 = z.strictObject({
 	termStartDate: z.iso.date().optional(),
 	termType: z.string(),
 });
-export const responseChargeMetrics834 = z
-	.object({
-		dmrr: z.string().nullish(),
-		dtcv: z.string().nullish(),
-		mrr: z.string().nullish(),
-		number: z.string().nullish(),
-		originRatePlanId: z.string().nullish(),
-		originalId: z.string().nullish(),
-		productRatePlanChargeId: z.string().nullish(),
-		productRatePlanId: z.string().nullish(),
-		tcv: z.string().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-export const responseTaxationItemsItem835 = z
-	.object({
-		exemptAmount: z.number().nullish(),
-		jurisdiction: z.string().nullish(),
-		locationCode: z.string().nullish(),
-		name: z.string().nullish(),
-		taxAmount: z.number().nullish(),
-		taxCode: z.string().nullish(),
-		taxCodeDescription: z.string().nullish(),
-		taxDate: z.string().nullish(),
-		taxRate: z.number().nullish(),
-		taxRateDescription: z.string().nullish(),
-		taxRateType: z.literal(['Percentage', 'FlatFee']).nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-export const responseCreditMemoItemsItem836 = z
-	.object({
-		amountWithoutTax: z.number().nullish(),
-		chargeAmount: z.number().nullish(),
-		chargeDescription: z.string().nullish(),
-		chargeName: z.string().nullish(),
-		productName: z.string().nullish(),
-		productRatePlanChargeId: z.string().nullish(),
-		quantity: z.int().nullish(),
-		serviceEndDate: z.string().nullish(),
-		serviceStartDate: z.string().nullish(),
-		taxAmount: z.number().nullish(),
-		taxationItems: z.array(responseTaxationItemsItem835).nullish(),
-		unitOfMeasure: z.string().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-export const responseCreditMemo837 = z
-	.object({
-		amount: z.number().nullish(),
-		amountWithoutTax: z.number().nullish(),
-		creditMemoItems: z.array(responseCreditMemoItemsItem836).nullish(),
-		taxAmount: z.number().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-export const responseInvoiceItemsItem838 = z
-	.object({
-		chargeAmount: z.number().nullish(),
-		chargeDescription: z.string().nullish(),
-		chargeName: z.string().nullish(),
-		productName: z.string().nullish(),
-		productRatePlanChargeId: z.string().nullish(),
-		quantity: z.number().nullish(),
-		serviceEndDate: z.string().nullish(),
-		serviceStartDate: z.string().nullish(),
-		taxAmount: z.number().nullish(),
-		taxationItems: z.array(responseTaxationItemsItem835).nullish(),
-		unitOfMeasure: z.string().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-export const responseInvoice839 = z
-	.object({
-		amount: z.number().nullish(),
-		amountWithoutTax: z.number().nullish(),
-		invoiceItems: z.array(responseInvoiceItemsItem838).nullish(),
-		targetDate: z.string().nullish(),
-		taxAmount: z.number().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-export const responsePostPreviewSubscriptionResult840 = z.object({
+export const responseChargeMetrics834 = responseObject({
+	dmrr: z.string().nullish(),
+	dtcv: z.string().nullish(),
+	mrr: z.string().nullish(),
+	number: z.string().nullish(),
+	originRatePlanId: z.string().nullish(),
+	originalId: z.string().nullish(),
+	productRatePlanChargeId: z.string().nullish(),
+	productRatePlanId: z.string().nullish(),
+	tcv: z.string().nullish(),
+});
+export const responseTaxationItemsItem835 = responseObject({
+	exemptAmount: z.number().nullish(),
+	jurisdiction: z.string().nullish(),
+	locationCode: z.string().nullish(),
+	name: z.string().nullish(),
+	taxAmount: z.number().nullish(),
+	taxCode: z.string().nullish(),
+	taxCodeDescription: z.string().nullish(),
+	taxDate: z.string().nullish(),
+	taxRate: z.number().nullish(),
+	taxRateDescription: z.string().nullish(),
+	taxRateType: z.literal(['Percentage', 'FlatFee']).nullish(),
+});
+export const responseCreditMemoItemsItem836 = responseObject({
+	amountWithoutTax: z.number().nullish(),
+	chargeAmount: z.number().nullish(),
+	chargeDescription: z.string().nullish(),
+	chargeName: z.string().nullish(),
+	productName: z.string().nullish(),
+	productRatePlanChargeId: z.string().nullish(),
+	quantity: z.int().nullish(),
+	serviceEndDate: z.string().nullish(),
+	serviceStartDate: z.string().nullish(),
+	taxAmount: z.number().nullish(),
+	taxationItems: z.array(responseTaxationItemsItem835).nullish(),
+	unitOfMeasure: z.string().nullish(),
+});
+export const responseCreditMemo837 = responseObject({
+	amount: z.number().nullish(),
+	amountWithoutTax: z.number().nullish(),
+	creditMemoItems: z.array(responseCreditMemoItemsItem836).nullish(),
+	taxAmount: z.number().nullish(),
+});
+export const responseInvoiceItemsItem838 = responseObject({
+	chargeAmount: z.number().nullish(),
+	chargeDescription: z.string().nullish(),
+	chargeName: z.string().nullish(),
+	productName: z.string().nullish(),
+	productRatePlanChargeId: z.string().nullish(),
+	quantity: z.number().nullish(),
+	serviceEndDate: z.string().nullish(),
+	serviceStartDate: z.string().nullish(),
+	taxAmount: z.number().nullish(),
+	taxationItems: z.array(responseTaxationItemsItem835).nullish(),
+	unitOfMeasure: z.string().nullish(),
+});
+export const responseInvoice839 = responseObject({
+	amount: z.number().nullish(),
+	amountWithoutTax: z.number().nullish(),
+	invoiceItems: z.array(responseInvoiceItemsItem838).nullish(),
+	targetDate: z.string().nullish(),
+	taxAmount: z.number().nullish(),
+});
+export const responsePostPreviewSubscriptionResult840 = responseObject({
 	chargeMetrics: responseChargeMetrics834.nullish(),
 	contractedMrr: z.number().nullish(),
 	creditMemo: responseCreditMemo837.nullish(),
@@ -2749,58 +2628,50 @@ export const inputPreviewExistingSubscriptionBody844 = z.strictObject({
 		.optional(),
 	skipTax: z.boolean().optional(),
 });
-export const responseDiscountDetailsItem845 = z
-	.object({
-		discountChargeName: z.string().nullish(),
-		discountChargeNumber: z.string().nullish(),
-		discountRate: z.number().nullish(),
-		serviceStartDate: z.string().nullish(),
-		serviceEndDate: z.string().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-export const responseInvoiceItemsItem846 = z
-	.object({
-		serviceStartDate: z.string().nullish(),
-		serviceEndDate: z.string().nullish(),
-		amountWithoutTax: z.number().nullish(),
-		taxAmount: z.number().nullish(),
-		chargeDescription: z.string().nullish(),
-		chargeName: z.string().nullish(),
-		chargeNumber: z.string().nullish(),
-		productName: z.string().nullish(),
-		productRatePlanChargeId: z.string().nullish(),
-		processingType: z.literal(['Charge', 'Discount', 'Tax']).nullish(),
-		unitPrice: z.number().nullish(),
-		quantity: z.number().nullish(),
-		unitOfMeasure: z.string().nullable().nullish(),
-		discountDetails: z.array(responseDiscountDetailsItem845).nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-export const responseInvoicesItem847 = z
-	.object({
-		invoiceNumber: z.string().nullish(),
-		amount: z.number().nullish(),
-		amountWithoutTax: z.number().nullish(),
-		taxAmount: z.number().nullish(),
-		targetDate: z.string().nullish(),
-		invoiceItems: z.array(responseInvoiceItemsItem846).nullish(),
-		status: z.literal(['Draft', 'Posted', null]).nullable().nullish(),
-		isFromExistingInvoice: z.boolean().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-export const responseCreditMemosItem848 = z
-	.object({
-		creditMemoNumber: z.string().nullish(),
-		amount: z.number().nullish(),
-		amountWithoutTax: z.number().nullish(),
-		taxAmount: z.number().nullish(),
-		targetDate: z.string().nullish(),
-		creditMemoItems: z.array(responseInvoiceItemsItem846).nullish(),
-		status: z.string().nullable().nullish(),
-		isFromExistingCreditMemo: z.boolean().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-export const responsePreviewExistingSubscriptionResult849 = z.object({
+export const responseDiscountDetailsItem845 = responseObject({
+	discountChargeName: z.string().nullish(),
+	discountChargeNumber: z.string().nullish(),
+	discountRate: z.number().nullish(),
+	serviceStartDate: z.string().nullish(),
+	serviceEndDate: z.string().nullish(),
+});
+export const responseInvoiceItemsItem846 = responseObject({
+	serviceStartDate: z.string().nullish(),
+	serviceEndDate: z.string().nullish(),
+	amountWithoutTax: z.number().nullish(),
+	taxAmount: z.number().nullish(),
+	chargeDescription: z.string().nullish(),
+	chargeName: z.string().nullish(),
+	chargeNumber: z.string().nullish(),
+	productName: z.string().nullish(),
+	productRatePlanChargeId: z.string().nullish(),
+	processingType: z.literal(['Charge', 'Discount', 'Tax']).nullish(),
+	unitPrice: z.number().nullish(),
+	quantity: z.number().nullish(),
+	unitOfMeasure: z.string().nullable().nullish(),
+	discountDetails: z.array(responseDiscountDetailsItem845).nullish(),
+});
+export const responseInvoicesItem847 = responseObject({
+	invoiceNumber: z.string().nullish(),
+	amount: z.number().nullish(),
+	amountWithoutTax: z.number().nullish(),
+	taxAmount: z.number().nullish(),
+	targetDate: z.string().nullish(),
+	invoiceItems: z.array(responseInvoiceItemsItem846).nullish(),
+	status: z.literal(['Draft', 'Posted', null]).nullable().nullish(),
+	isFromExistingInvoice: z.boolean().nullish(),
+});
+export const responseCreditMemosItem848 = responseObject({
+	creditMemoNumber: z.string().nullish(),
+	amount: z.number().nullish(),
+	amountWithoutTax: z.number().nullish(),
+	taxAmount: z.number().nullish(),
+	targetDate: z.string().nullish(),
+	creditMemoItems: z.array(responseInvoiceItemsItem846).nullish(),
+	status: z.string().nullable().nullish(),
+	isFromExistingCreditMemo: z.boolean().nullish(),
+});
+export const responsePreviewExistingSubscriptionResult849 = responseObject({
 	processId: z.string().nullish(),
 	requestId: z.string().nullish(),
 	success: z.boolean(),
@@ -2873,7 +2744,7 @@ export const inputPostSubscriptionBody850 = z.strictObject({
 	SalesOrder__NS: z.string().max(255).optional(),
 	SyncDate__NS: z.string().max(255).optional(),
 });
-export const responsePostSubscriptionResult851 = z.object({
+export const responsePostSubscriptionResult851 = responseObject({
 	contractedMrr: z.number().nullish(),
 	creditMemoId: z.string().nullish(),
 	invoiceId: z.string().nullish(),
@@ -2909,63 +2780,52 @@ export const args136 = z.strictObject({
 		.optional(),
 	body: inputPostSubscriptionBody850,
 });
-export const responseChargeModelConfiguration852 = z
-	.object({
-		customFieldPerUnitRate: z.string().nullish(),
-		customFieldTotalAmount: z.string().nullish(),
-		formula: z.string().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0)
-	.nullable();
+export const responseChargeModelConfiguration852 = responseObject({
+	customFieldPerUnitRate: z.string().nullish(),
+	customFieldTotalAmount: z.string().nullish(),
+	formula: z.string().nullish(),
+}).nullable();
 export const responseCreditOption853 = z
 	.literal(['TimeBased', 'ConsumptionBased', 'FullCreditBack', null])
 	.nullable();
-export const responseDeliverySchedule854 = z
-	.object({
-		frequency: z.literal(['Weekly']).nullish(),
-		friday: z.boolean().nullish(),
-		monday: z.boolean().nullish(),
-		saturday: z.boolean().nullish(),
-		sunday: z.boolean().nullish(),
-		thursday: z.boolean().nullish(),
-		tuesday: z.boolean().nullish(),
-		wednesday: z.boolean().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-export const responseDiscountApplyDetailsItem855 = z
-	.object({
-		appliedProductName: z.json().nullish(),
-		appliedProductRatePlanChargeId: z.json().nullish(),
-		appliedProductRatePlanChargeName: z.json().nullish(),
-		appliedProductRatePlanId: z.json().nullish(),
-		appliedProductRatePlanName: z.json().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
+export const responseDeliverySchedule854 = responseObject({
+	frequency: z.literal(['Weekly']).nullish(),
+	friday: z.boolean().nullish(),
+	monday: z.boolean().nullish(),
+	saturday: z.boolean().nullish(),
+	sunday: z.boolean().nullish(),
+	thursday: z.boolean().nullish(),
+	tuesday: z.boolean().nullish(),
+	wednesday: z.boolean().nullish(),
+});
+export const responseDiscountApplyDetailsItem855 = responseObject({
+	appliedProductName: z.json().nullish(),
+	appliedProductRatePlanChargeId: z.json().nullish(),
+	appliedProductRatePlanChargeName: z.json().nullish(),
+	appliedProductRatePlanId: z.json().nullish(),
+	appliedProductRatePlanName: z.json().nullish(),
+});
 export const responseEndDateCondition856 = z.literal([
 	'Subscription_End',
 	'Fixed_Period',
 	'Specific_End_Date',
 	'One_Time',
 ]);
-export const responseSubscriptionChargeIntervalPricingItem857 = z
-	.object({
-		duration: z.json().nullish(),
-		price: z.json().nullish(),
-		sequence: z.json().nullish(),
-		subscriptionChargeIntervalPriceTiers: z.json().nullish(),
-		type: z.json().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-export const responseTiersItem858 = z
-	.object({
-		tier: z.json().nullish(),
-		startingUnit: z.json().nullish(),
-		endingUnit: z.json().nullish(),
-		price: z.json().nullish(),
-		priceFormat: z.json().nullish(),
-		originalListPrice: z.json().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
+export const responseSubscriptionChargeIntervalPricingItem857 = responseObject({
+	duration: z.json().nullish(),
+	price: z.json().nullish(),
+	sequence: z.json().nullish(),
+	subscriptionChargeIntervalPriceTiers: z.json().nullish(),
+	type: z.json().nullish(),
+});
+export const responseTiersItem858 = responseObject({
+	tier: z.json().nullish(),
+	startingUnit: z.json().nullish(),
+	endingUnit: z.json().nullish(),
+	price: z.json().nullish(),
+	priceFormat: z.json().nullish(),
+	originalListPrice: z.json().nullish(),
+});
 export const responseUpToPeriodsType859 = z
 	.literal(['Days', 'Weeks', 'Months', 'Years', 'Billing_Periods', null])
 	.nullable();
@@ -2979,7 +2839,7 @@ export const responseValidityPeriodType860 = z
 		null,
 	])
 	.nullable();
-export const responseChargeSegmentsItem861 = z.object({
+export const responseChargeSegmentsItem861 = responseObject({
 	id: z.string().min(1),
 	amendedByOrderOn: z.string().nullish(),
 	applyDiscountTo: responseApplyDiscountTo40.nullish(),
@@ -3058,47 +2918,40 @@ export const responseChargeSegmentsItem861 = z.object({
 		.nullable()
 		.nullish(),
 });
-export const responseDiscountApplyDetailsItem862 = z
-	.object({
-		appliedProductName: z.string().nullish(),
-		appliedProductRatePlanChargeId: z.string().nullish(),
-		appliedProductRatePlanChargeName: z.string().nullish(),
-		appliedProductRatePlanId: z.string().nullish(),
-		appliedProductRatePlanName: z.string().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-export const responseSubscriptionChargeIntervalPriceTiersItem863 = z
-	.object({
+export const responseDiscountApplyDetailsItem862 = responseObject({
+	appliedProductName: z.string().nullish(),
+	appliedProductRatePlanChargeId: z.string().nullish(),
+	appliedProductRatePlanChargeName: z.string().nullish(),
+	appliedProductRatePlanId: z.string().nullish(),
+	appliedProductRatePlanName: z.string().nullish(),
+});
+export const responseSubscriptionChargeIntervalPriceTiersItem863 =
+	responseObject({
 		endingUnit: z.json().nullish(),
 		isOveragePrice: z.json().nullish(),
 		price: z.json().nullish(),
 		priceFormat: z.json().nullish(),
 		startingUnit: z.json().nullish(),
 		tier: z.json().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-export const responseSubscriptionChargeIntervalPricingItem864 = z
-	.object({
-		duration: z.int().nullable().nullish(),
-		price: z.number().nullish(),
-		sequence: z.int().nullish(),
-		subscriptionChargeIntervalPriceTiers: z
-			.array(responseSubscriptionChargeIntervalPriceTiersItem863)
-			.nullish(),
-		type: z.literal(['Day', 'Month', 'Infinity']).nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-export const responseTiersItem865 = z
-	.object({
-		endingUnit: z.number().nullable().nullish(),
-		originalListPrice: z.number().nullish(),
-		price: z.number().nullish(),
-		priceFormat: z.string().nullish(),
-		startingUnit: z.number().nullish(),
-		tier: z.int().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-export const responseRatePlanChargesItem866 = z.object({
+	});
+export const responseSubscriptionChargeIntervalPricingItem864 = responseObject({
+	duration: z.int().nullable().nullish(),
+	price: z.number().nullish(),
+	sequence: z.int().nullish(),
+	subscriptionChargeIntervalPriceTiers: z
+		.array(responseSubscriptionChargeIntervalPriceTiersItem863)
+		.nullish(),
+	type: z.literal(['Day', 'Month', 'Infinity']).nullish(),
+});
+export const responseTiersItem865 = responseObject({
+	endingUnit: z.number().nullable().nullish(),
+	originalListPrice: z.number().nullish(),
+	price: z.number().nullish(),
+	priceFormat: z.string().nullish(),
+	startingUnit: z.number().nullish(),
+	tier: z.int().nullish(),
+});
+export const responseRatePlanChargesItem866 = responseObject({
 	amendedByOrderOn: z.string().nullable().nullish(),
 	applyDiscountTo: z.string().nullable().nullish(),
 	applyToBillingPeriodPartially: z.boolean().nullish(),
@@ -3239,12 +3092,12 @@ export const responseRatePlanChargesItem866 = z.object({
 		.nullish(),
 	version: z.int().nullish(),
 });
-export const responseSubscriptionProductFeaturesItem867 = z.object({
+export const responseSubscriptionProductFeaturesItem867 = responseObject({
 	featureCode: z.string().nullish(),
 	id: z.string().min(1),
 	name: z.string().nullish(),
 });
-export const responseRatePlansItem868 = z.object({
+export const responseRatePlansItem868 = responseObject({
 	externallyManagedPlanId: z.string().nullish(),
 	id: z.string().min(1),
 	lastChangeType: z.string().nullish(),
@@ -3266,21 +3119,19 @@ export const responseRatePlansItem868 = z.object({
 		.array(responseSubscriptionProductFeaturesItem867)
 		.nullish(),
 });
-export const responseRamp869 = z.object({
+export const responseRamp869 = responseObject({
 	id: z.string().min(1),
 	name: z.string().nullish(),
 	number: z.string().nullish(),
 	intervals: z.array(responseIntervalsItem626).nullish(),
 	charges: z.array(responseChargeRemovalsItem622).nullish(),
 });
-export const responseStatusHistoryItem870 = z
-	.object({
-		endDate: z.string().nullish(),
-		startDate: z.string().nullish(),
-		status: z.string().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-export const responseSubscriptionsItem871 = z.object({
+export const responseStatusHistoryItem870 = responseObject({
+	endDate: z.string().nullish(),
+	startDate: z.string().nullish(),
+	status: z.string().nullish(),
+});
+export const responseSubscriptionsItem871 = responseObject({
 	accountId: z.string().nullish(),
 	accountName: z.string().nullish(),
 	accountNumber: z.string().nullish(),
@@ -3308,7 +3159,7 @@ export const responseSubscriptionsItem871 = z.object({
 	invoiceOwnerAccountId: z.string().nullish(),
 	invoiceOwnerAccountName: z.string().nullish(),
 	invoiceOwnerAccountNumber: z.string().nullish(),
-	invoiceScheduleId: z.int().nullish(),
+	invoiceScheduleId: z.union([z.number(), z.string()]).nullish(),
 	invoiceSeparately: z.boolean().nullable().nullish(),
 	invoiceTemplateId: z.string().nullable().nullish(),
 	invoiceTemplateName: z.string().nullable().nullish(),
@@ -3356,7 +3207,7 @@ export const responseSubscriptionsItem871 = z.object({
 	SalesOrder__NS: z.string().nullish(),
 	SyncDate__NS: z.string().nullish(),
 });
-export const responseGetSubscriptionsByAccountResult872 = z.object({
+export const responseGetSubscriptionsByAccountResult872 = responseObject({
 	nextPage: z.string().nullish(),
 	subscriptions: z.array(responseSubscriptionsItem871).nullish(),
 	success: z.boolean(),
@@ -3392,17 +3243,15 @@ export const args137 = z.strictObject({
 		.refine((value) => /^[ -~]+$/.test(String(value)))
 		.optional(),
 });
-export const responseTiersItem873 = z
-	.object({
-		tier: z.int().nullish(),
-		startingUnit: z.number().nullish(),
-		endingUnit: z.number().nullish(),
-		price: z.number().nullish(),
-		priceFormat: z.literal(['FlatFee', 'PerUnit']).nullish(),
-		originalListPrice: z.number().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-export const responseChargeSegmentsItem874 = z.object({
+export const responseTiersItem873 = responseObject({
+	tier: z.int().nullish(),
+	startingUnit: z.number().nullish(),
+	endingUnit: z.number().nullish(),
+	price: z.number().nullish(),
+	priceFormat: z.literal(['FlatFee', 'PerUnit']).nullish(),
+	originalListPrice: z.number().nullish(),
+});
+export const responseChargeSegmentsItem874 = responseObject({
 	id: z.string().min(1),
 	amendedByOrderOn: z.string().nullish(),
 	applyDiscountTo: responseApplyDiscountTo40.nullish(),
@@ -3481,28 +3330,25 @@ export const responseChargeSegmentsItem874 = z.object({
 		.nullable()
 		.nullish(),
 });
-export const responseSubscriptionChargeIntervalPriceTiersItem875 = z
-	.object({
+export const responseSubscriptionChargeIntervalPriceTiersItem875 =
+	responseObject({
 		endingUnit: z.number().nullish(),
 		isOveragePrice: z.boolean().nullish(),
 		price: z.number().nullish(),
 		priceFormat: z.string().nullish(),
 		startingUnit: z.number().nullish(),
 		tier: z.int().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-export const responseSubscriptionChargeIntervalPricingItem876 = z
-	.object({
-		duration: z.int().nullable().nullish(),
-		price: z.number().nullish(),
-		sequence: z.int().nullish(),
-		subscriptionChargeIntervalPriceTiers: z
-			.array(responseSubscriptionChargeIntervalPriceTiersItem875)
-			.nullish(),
-		type: z.literal(['Day', 'Month', 'Infinity']).nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-export const responseRatePlanChargesItem877 = z.object({
+	});
+export const responseSubscriptionChargeIntervalPricingItem876 = responseObject({
+	duration: z.int().nullable().nullish(),
+	price: z.number().nullish(),
+	sequence: z.int().nullish(),
+	subscriptionChargeIntervalPriceTiers: z
+		.array(responseSubscriptionChargeIntervalPriceTiersItem875)
+		.nullish(),
+	type: z.literal(['Day', 'Month', 'Infinity']).nullish(),
+});
+export const responseRatePlanChargesItem877 = responseObject({
 	amendedByOrderOn: z.string().nullable().nullish(),
 	applyDiscountTo: z.string().nullable().nullish(),
 	applyToBillingPeriodPartially: z.boolean().nullish(),
@@ -3643,7 +3489,7 @@ export const responseRatePlanChargesItem877 = z.object({
 		.nullish(),
 	version: z.int().nullish(),
 });
-export const responseRatePlansItem878 = z.object({
+export const responseRatePlansItem878 = responseObject({
 	externallyManagedPlanId: z.string().nullish(),
 	id: z.string().min(1),
 	lastChangeType: z.string().nullish(),
@@ -3665,7 +3511,7 @@ export const responseRatePlansItem878 = z.object({
 		.array(responseSubscriptionProductFeaturesItem867)
 		.nullish(),
 });
-export const responseAccountOwnerDetails879 = z.object({
+export const responseAccountOwnerDetails879 = responseObject({
 	accountNumber: z.string().nullish(),
 	batch: z.string().nullish(),
 	communicationProfileId: z.string().nullish(),
@@ -3712,7 +3558,7 @@ export const responseAccountOwnerDetails879 = z.object({
 	paymentTerm: z.string().nullish(),
 	rollUpUsage: z.boolean().nullish(),
 });
-export const responseGetSubscriptionsByKeyResult880 = z.object({
+export const responseGetSubscriptionsByKeyResult880 = responseObject({
 	accountId: z.string().nullish(),
 	accountName: z.string().nullish(),
 	accountNumber: z.string().nullish(),
@@ -3739,7 +3585,7 @@ export const responseGetSubscriptionsByKeyResult880 = z.object({
 	invoiceOwnerAccountId: z.string().nullish(),
 	invoiceOwnerAccountName: z.string().nullish(),
 	invoiceOwnerAccountNumber: z.string().nullish(),
-	invoiceScheduleId: z.int().nullish(),
+	invoiceScheduleId: z.union([z.number(), z.string()]).nullish(),
 	invoiceSeparately: z.boolean().nullish(),
 	invoiceTemplateId: z.string().nullable().nullish(),
 	invoiceTemplateName: z.string().nullish(),
@@ -3980,30 +3826,26 @@ export const inputPutSubscriptionBody887 = z.strictObject({
 	SalesOrder__NS: z.string().max(255).optional(),
 	SyncDate__NS: z.string().max(255).optional(),
 });
-export const responseInvoiceItemsItem888 = z
-	.object({
-		chargeAmount: z.number().nullish(),
-		chargeDescription: z.string().nullish(),
-		chargeName: z.string().nullish(),
-		productName: z.string().nullish(),
-		productRatePlanChargeId: z.string().nullish(),
-		quantity: z.number().nullish(),
-		serviceEndDate: z.string().nullish(),
-		serviceStartDate: z.string().nullish(),
-		taxationItems: z.array(responseTaxationItemsItem835).nullish(),
-		unitOfMeasure: z.string().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-export const responseInvoice889 = z
-	.object({
-		amount: z.number().nullish(),
-		amountWithoutTax: z.number().nullish(),
-		invoiceItems: z.array(responseInvoiceItemsItem888).nullish(),
-		targetDate: z.string().nullish(),
-		taxAmount: z.number().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-export const responsePutSubscriptionResult890 = z.object({
+export const responseInvoiceItemsItem888 = responseObject({
+	chargeAmount: z.number().nullish(),
+	chargeDescription: z.string().nullish(),
+	chargeName: z.string().nullish(),
+	productName: z.string().nullish(),
+	productRatePlanChargeId: z.string().nullish(),
+	quantity: z.number().nullish(),
+	serviceEndDate: z.string().nullish(),
+	serviceStartDate: z.string().nullish(),
+	taxationItems: z.array(responseTaxationItemsItem835).nullish(),
+	unitOfMeasure: z.string().nullish(),
+});
+export const responseInvoice889 = responseObject({
+	amount: z.number().nullish(),
+	amountWithoutTax: z.number().nullish(),
+	invoiceItems: z.array(responseInvoiceItemsItem888).nullish(),
+	targetDate: z.string().nullish(),
+	taxAmount: z.number().nullish(),
+});
+export const responsePutSubscriptionResult890 = responseObject({
 	chargeMetrics: responseChargeMetrics834.nullish(),
 	creditMemo: responseCreditMemo837.nullish(),
 	creditMemoId: z.string().nullish(),
@@ -4044,7 +3886,7 @@ export const args139 = z.strictObject({
 		),
 	body: inputPutSubscriptionBody887,
 });
-export const responseGetSubscriptionsByKeyAndVersionResult891 = z.object({
+export const responseGetSubscriptionsByKeyAndVersionResult891 = responseObject({
 	accountId: z.string().nullish(),
 	accountName: z.string().nullish(),
 	accountNumber: z.string().nullish(),
@@ -4071,7 +3913,7 @@ export const responseGetSubscriptionsByKeyAndVersionResult891 = z.object({
 	invoiceOwnerAccountId: z.string().nullish(),
 	invoiceOwnerAccountName: z.string().nullish(),
 	invoiceOwnerAccountNumber: z.string().nullish(),
-	invoiceScheduleId: z.int().nullish(),
+	invoiceScheduleId: z.union([z.number(), z.string()]).nullish(),
 	invoiceSeparately: z.boolean().nullish(),
 	invoiceTemplateId: z.string().nullish(),
 	invoiceTemplateName: z.string().nullish(),
@@ -4165,7 +4007,7 @@ export const inputPutRenewSubscriptionBody892 = z.strictObject({
 	runBilling: z.boolean().optional(),
 	targetDate: z.iso.date().optional(),
 });
-export const responsePutRenewSubscriptionResult893 = z.object({
+export const responsePutRenewSubscriptionResult893 = responseObject({
 	creditMemoId: z.string().nullish(),
 	invoiceId: z.string().nullish(),
 	paidAmount: z.number().nullish(),
@@ -4216,7 +4058,7 @@ export const inputPutCancelSubscriptionBody894 = z.strictObject({
 	runBilling: z.boolean().optional(),
 	targetDate: z.iso.date().optional(),
 });
-export const responsePutCancelSubscriptionResult895 = z.object({
+export const responsePutCancelSubscriptionResult895 = responseObject({
 	cancelledDate: z.string().nullish(),
 	creditMemoId: z.string().nullish(),
 	invoiceId: z.string().nullish(),
@@ -4270,7 +4112,7 @@ export const inputPutResumeSubscriptionBody896 = z.strictObject({
 	runBilling: z.boolean().optional(),
 	targetDate: z.iso.date().optional(),
 });
-export const responsePutResumeSubscriptionResult897 = z.object({
+export const responsePutResumeSubscriptionResult897 = responseObject({
 	creditMemoId: z.string().nullish(),
 	invoiceId: z.string().nullish(),
 	paidAmount: z.number().nullish(),
@@ -4329,7 +4171,7 @@ export const inputPutSuspendSubscriptionBody898 = z.strictObject({
 	suspendSpecificDate: z.iso.date().optional(),
 	targetDate: z.iso.date().optional(),
 });
-export const responsePutSuspendSubscriptionResult899 = z.object({
+export const responsePutSuspendSubscriptionResult899 = responseObject({
 	creditMemoId: z.string().nullish(),
 	invoiceId: z.string().nullish(),
 	paidAmount: z.number().nullish(),
@@ -4406,18 +4248,16 @@ export const args146 = z.strictObject({
 		.optional(),
 	body: inputPutUpdateSubscriptionCustomFieldsOfAspecifiedVersionBody901,
 });
-export const responseSubscriptionMetricsItem902 = z
-	.object({
-		subscriptionNumber: z.string().nullish(),
-		contractedMrr: z.number().nullish(),
-		contractedNetMrr: z.number().nullish(),
-		asOfDayGrossMrr: z.number().nullish(),
-		asOfDayNetMrr: z.number().nullish(),
-		netTotalContractedValue: z.number().nullish(),
-		totalContractedValue: z.number().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-export const responseGetMetricsBySubscriptionNumbersResult903 = z.object({
+export const responseSubscriptionMetricsItem902 = responseObject({
+	subscriptionNumber: z.string().nullish(),
+	contractedMrr: z.number().nullish(),
+	contractedNetMrr: z.number().nullish(),
+	asOfDayGrossMrr: z.number().nullish(),
+	asOfDayNetMrr: z.number().nullish(),
+	netTotalContractedValue: z.number().nullish(),
+	totalContractedValue: z.number().nullish(),
+});
+export const responseGetMetricsBySubscriptionNumbersResult903 = responseObject({
 	processId: z.string().nullish(),
 	requestId: z.string().nullish(),
 	success: z.boolean(),
@@ -4444,7 +4284,7 @@ export const args147 = z.strictObject({
 		.refine((value) => /^[ -~]+$/.test(String(value)))
 		.optional(),
 });
-export const responseAmendment904 = z.object({
+export const responseAmendment904 = responseObject({
 	code: z.string().nullish(),
 	contractEffectiveDate: z.string().nullish(),
 	createdBy: z.string().nullish(),
@@ -4473,186 +4313,153 @@ export const responseBillingPeriod905 = z.literal([
 	'Week',
 	'Specific_Weeks',
 ]);
-export const responseBilling906 = z
-	.object({
-		billCycleDay: z.int().nullish(),
-		billCycleType: inputBillCycleType393.nullish(),
-		billingPeriod: responseBillingPeriod905.nullish(),
-		billingPeriodAlignment: responseBillingPeriodAlignment41.nullish(),
-		billingTiming: z.literal(['IN_ADVANCE', 'IN_ARREARS']).nullish(),
-		specificBillingPeriod: z.int().nullish(),
-		weeklyBillCycleDay: inputWeeklyBillCycleDay70.nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
+export const responseBilling906 = responseObject({
+	billCycleDay: z.int().nullish(),
+	billCycleType: inputBillCycleType393.nullish(),
+	billingPeriod: responseBillingPeriod905.nullish(),
+	billingPeriodAlignment: responseBillingPeriodAlignment41.nullish(),
+	billingTiming: z.literal(['IN_ADVANCE', 'IN_ARREARS']).nullish(),
+	specificBillingPeriod: z.int().nullish(),
+	weeklyBillCycleDay: inputWeeklyBillCycleDay70.nullish(),
+});
 export const responseEndDateCondition907 = z.literal([
 	'Subscription_End',
 	'Fixed_Period',
 	'Specific_End_Date',
 ]);
-export const responseEndDate908 = z
-	.object({
-		endDateCondition: responseEndDateCondition907.nullish(),
-		specificEndDate: z.string().nullish(),
-		upToPeriods: z.int().nullish(),
-		upToPeriodsType: z
-			.literal(['Billing_Periods', 'Days', 'Weeks', 'Months', 'Years'])
-			.nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-export const responseChargeModelConfiguration909 = z
-	.object({
-		customFieldPerUnitRate: z.string().nullish(),
-		customFieldTotalAmount: z.string().nullish(),
-		formula: z.string().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-export const responseTiersItem910 = z.object({
+export const responseEndDate908 = responseObject({
+	endDateCondition: responseEndDateCondition907.nullish(),
+	specificEndDate: z.string().nullish(),
+	upToPeriods: z.int().nullish(),
+	upToPeriodsType: z
+		.literal(['Billing_Periods', 'Days', 'Weeks', 'Months', 'Years'])
+		.nullish(),
+});
+export const responseChargeModelConfiguration909 = responseObject({
+	customFieldPerUnitRate: z.string().nullish(),
+	customFieldTotalAmount: z.string().nullish(),
+	formula: z.string().nullish(),
+});
+export const responseTiersItem910 = responseObject({
 	endingUnit: z.json().nullish(),
 	price: z.json(),
 	priceFormat: z.json(),
 	startingUnit: z.json(),
 	tier: z.json(),
 });
-export const responseChargeModelData911 = z
-	.object({
-		chargeModelConfiguration: responseChargeModelConfiguration909.nullish(),
-		tiers: z.array(responseTiersItem910).nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-export const responseDiscount912 = z
-	.object({
-		applyDiscountTo: responseApplyDiscountTo72.nullish(),
-		discountAmount: z.number().nullish(),
-		discountLevel: z.literal(['rateplan', 'subscription', 'account']).nullish(),
-		discountPercentage: z.number().nullish(),
-		priceChangeOption: z
-			.literal(['NoChange', 'UseLatestProductCatalogPricing'])
-			.nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-export const responseOneTimePerUnit913 = z
-	.object({ listPrice: z.number().nullish(), quantity: z.number().nullish() })
-	.refine((value: object) => Object.keys(value).length > 0);
-export const responseOneTimeTiered914 = z
-	.object({
-		quantity: z.number().nullish(),
-		tiers: z.array(responseTiersItem910).nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-export const responseRecurringDelivery915 = z
-	.object({
-		priceChangeOption: inputPriceChangeOption65.nullish(),
-		priceIncreasePercentage: z.number().nullish(),
-		deliverySchedule: responseDeliverySchedule854.nullish(),
-		listPrice: z.number().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-export const responseRecurringFlatFee916 = z
-	.object({
-		priceChangeOption: inputPriceChangeOption65.nullish(),
-		priceIncreasePercentage: z.number().nullish(),
-		listPrice: z.number().nullish(),
-		listPriceBase: responseListPriceBase18.nullish(),
-		specificListPriceBase: z.int().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-export const responseRecurringPerUnit917 = z
-	.object({
-		priceChangeOption: inputPriceChangeOption65.nullish(),
-		priceIncreasePercentage: z.number().nullish(),
-		listPrice: z.number().nullish(),
-		listPriceBase: responseListPriceBase18.nullish(),
-		quantity: z.number().nullish(),
-		specificListPriceBase: z.int().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-export const responseRecurringTiered918 = z
-	.object({
-		priceChangeOption: inputPriceChangeOption65.nullish(),
-		priceIncreasePercentage: z.number().nullish(),
-		listPriceBase: responseListPriceBase18.nullish(),
-		quantity: z.number().nullish(),
-		specificListPriceBase: z.int().nullish(),
-		tiers: z.array(responseTiersItem910).nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-export const responseUsageFlatFee919 = z
-	.object({
-		priceChangeOption: inputPriceChangeOption65.nullish(),
-		priceIncreasePercentage: z.number().nullish(),
-		listPrice: z.number().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-export const responseUsageOverage920 = z
-	.object({
-		priceChangeOption: inputPriceChangeOption65.nullish(),
-		priceIncreasePercentage: z.number().nullish(),
-		includedUnits: z.number().nullish(),
-		numberOfPeriods: z.int().nullish(),
-		overagePrice: z.number().nullish(),
-		overageUnusedUnitsCreditOption: z
-			.literal(['NoCredit', 'CreditBySpecificRate'])
-			.nullish(),
-		unusedUnitsCreditRates: z.number().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-export const responseUsagePerUnit921 = z
-	.object({
-		priceChangeOption: inputPriceChangeOption65.nullish(),
-		priceIncreasePercentage: z.number().nullish(),
-		listPrice: z.number().nullish(),
-		ratingGroup: inputRatingGroup486.nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-export const responseUsageTiered922 = z
-	.object({
-		priceChangeOption: inputPriceChangeOption65.nullish(),
-		priceIncreasePercentage: z.number().nullish(),
-		ratingGroup: inputRatingGroup486.nullish(),
-		tiers: z.array(responseTiersItem910).nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-export const responseUsageTieredWithOverage923 = z
-	.object({
-		priceChangeOption: inputPriceChangeOption65.nullish(),
-		priceIncreasePercentage: z.number().nullish(),
-		numberOfPeriods: z.int().nullish(),
-		overagePrice: z.number().nullish(),
-		overageUnusedUnitsCreditOption: z
-			.literal(['NoCredit', 'CreditBySpecificRate'])
-			.nullish(),
-		tiers: z.array(responseTiersItem910).nullish(),
-		unusedUnitsCreditRates: z.number().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-export const responsePricing924 = z
-	.object({
-		chargeModelData: responseChargeModelData911.nullish(),
-		discount: responseDiscount912.nullish(),
-		oneTimeFlatFee: z.object({ listPrice: z.number() }).nullish(),
-		oneTimePerUnit: responseOneTimePerUnit913.nullish(),
-		oneTimeTiered: responseOneTimeTiered914.nullish(),
-		oneTimeVolume: responseOneTimeTiered914.nullish(),
-		recurringDelivery: responseRecurringDelivery915.nullish(),
-		recurringFlatFee: responseRecurringFlatFee916.nullish(),
-		recurringPerUnit: responseRecurringPerUnit917.nullish(),
-		recurringTiered: responseRecurringTiered918.nullish(),
-		recurringVolume: responseRecurringTiered918.nullish(),
-		usageFlatFee: responseUsageFlatFee919.nullish(),
-		usageOverage: responseUsageOverage920.nullish(),
-		usagePerUnit: responseUsagePerUnit921.nullish(),
-		usageTiered: responseUsageTiered922.nullish(),
-		usageTieredWithOverage: responseUsageTieredWithOverage923.nullish(),
-		usageVolume: responseUsageTiered922.nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-export const responseStartDate925 = z
-	.object({
-		specificTriggerDate: z.string().nullish(),
-		triggerEvent: responseTriggerEvent56.nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-export const responseChargeOverridesItem926 = z.object({
+export const responseChargeModelData911 = responseObject({
+	chargeModelConfiguration: responseChargeModelConfiguration909.nullish(),
+	tiers: z.array(responseTiersItem910).nullish(),
+});
+export const responseDiscount912 = responseObject({
+	applyDiscountTo: responseApplyDiscountTo72.nullish(),
+	discountAmount: z.number().nullish(),
+	discountLevel: z.literal(['rateplan', 'subscription', 'account']).nullish(),
+	discountPercentage: z.number().nullish(),
+	priceChangeOption: z
+		.literal(['NoChange', 'UseLatestProductCatalogPricing'])
+		.nullish(),
+});
+export const responseOneTimePerUnit913 = responseObject({
+	listPrice: z.number().nullish(),
+	quantity: z.number().nullish(),
+});
+export const responseOneTimeTiered914 = responseObject({
+	quantity: z.number().nullish(),
+	tiers: z.array(responseTiersItem910).nullish(),
+});
+export const responseRecurringDelivery915 = responseObject({
+	priceChangeOption: inputPriceChangeOption65.nullish(),
+	priceIncreasePercentage: z.number().nullish(),
+	deliverySchedule: responseDeliverySchedule854.nullish(),
+	listPrice: z.number().nullish(),
+});
+export const responseRecurringFlatFee916 = responseObject({
+	priceChangeOption: inputPriceChangeOption65.nullish(),
+	priceIncreasePercentage: z.number().nullish(),
+	listPrice: z.number().nullish(),
+	listPriceBase: responseListPriceBase18.nullish(),
+	specificListPriceBase: z.int().nullish(),
+});
+export const responseRecurringPerUnit917 = responseObject({
+	priceChangeOption: inputPriceChangeOption65.nullish(),
+	priceIncreasePercentage: z.number().nullish(),
+	listPrice: z.number().nullish(),
+	listPriceBase: responseListPriceBase18.nullish(),
+	quantity: z.number().nullish(),
+	specificListPriceBase: z.int().nullish(),
+});
+export const responseRecurringTiered918 = responseObject({
+	priceChangeOption: inputPriceChangeOption65.nullish(),
+	priceIncreasePercentage: z.number().nullish(),
+	listPriceBase: responseListPriceBase18.nullish(),
+	quantity: z.number().nullish(),
+	specificListPriceBase: z.int().nullish(),
+	tiers: z.array(responseTiersItem910).nullish(),
+});
+export const responseUsageFlatFee919 = responseObject({
+	priceChangeOption: inputPriceChangeOption65.nullish(),
+	priceIncreasePercentage: z.number().nullish(),
+	listPrice: z.number().nullish(),
+});
+export const responseUsageOverage920 = responseObject({
+	priceChangeOption: inputPriceChangeOption65.nullish(),
+	priceIncreasePercentage: z.number().nullish(),
+	includedUnits: z.number().nullish(),
+	numberOfPeriods: z.int().nullish(),
+	overagePrice: z.number().nullish(),
+	overageUnusedUnitsCreditOption: z
+		.literal(['NoCredit', 'CreditBySpecificRate'])
+		.nullish(),
+	unusedUnitsCreditRates: z.number().nullish(),
+});
+export const responseUsagePerUnit921 = responseObject({
+	priceChangeOption: inputPriceChangeOption65.nullish(),
+	priceIncreasePercentage: z.number().nullish(),
+	listPrice: z.number().nullish(),
+	ratingGroup: inputRatingGroup486.nullish(),
+});
+export const responseUsageTiered922 = responseObject({
+	priceChangeOption: inputPriceChangeOption65.nullish(),
+	priceIncreasePercentage: z.number().nullish(),
+	ratingGroup: inputRatingGroup486.nullish(),
+	tiers: z.array(responseTiersItem910).nullish(),
+});
+export const responseUsageTieredWithOverage923 = responseObject({
+	priceChangeOption: inputPriceChangeOption65.nullish(),
+	priceIncreasePercentage: z.number().nullish(),
+	numberOfPeriods: z.int().nullish(),
+	overagePrice: z.number().nullish(),
+	overageUnusedUnitsCreditOption: z
+		.literal(['NoCredit', 'CreditBySpecificRate'])
+		.nullish(),
+	tiers: z.array(responseTiersItem910).nullish(),
+	unusedUnitsCreditRates: z.number().nullish(),
+});
+export const responsePricing924 = responseObject({
+	chargeModelData: responseChargeModelData911.nullish(),
+	discount: responseDiscount912.nullish(),
+	oneTimeFlatFee: responseObject({ listPrice: z.number() }).nullish(),
+	oneTimePerUnit: responseOneTimePerUnit913.nullish(),
+	oneTimeTiered: responseOneTimeTiered914.nullish(),
+	oneTimeVolume: responseOneTimeTiered914.nullish(),
+	recurringDelivery: responseRecurringDelivery915.nullish(),
+	recurringFlatFee: responseRecurringFlatFee916.nullish(),
+	recurringPerUnit: responseRecurringPerUnit917.nullish(),
+	recurringTiered: responseRecurringTiered918.nullish(),
+	recurringVolume: responseRecurringTiered918.nullish(),
+	usageFlatFee: responseUsageFlatFee919.nullish(),
+	usageOverage: responseUsageOverage920.nullish(),
+	usagePerUnit: responseUsagePerUnit921.nullish(),
+	usageTiered: responseUsageTiered922.nullish(),
+	usageTieredWithOverage: responseUsageTieredWithOverage923.nullish(),
+	usageVolume: responseUsageTiered922.nullish(),
+});
+export const responseStartDate925 = responseObject({
+	specificTriggerDate: z.string().nullish(),
+	triggerEvent: responseTriggerEvent56.nullish(),
+});
+export const responseChargeOverridesItem926 = responseObject({
 	billing: responseBilling906.nullish(),
 	chargeNumber: z.string().nullish(),
 	customFields: z.record(z.string(), z.json()).nullish(),
@@ -4664,105 +4471,85 @@ export const responseChargeOverridesItem926 = z.object({
 	revenueRecognitionRuleName: responseRevenueRecognitionRuleName55.nullish(),
 	startDate: responseStartDate925.nullish(),
 });
-export const responseAddProduct927 = z.object({
+export const responseAddProduct927 = responseObject({
 	chargeOverrides: z.array(responseChargeOverridesItem926).nullish(),
 	customFields: z.record(z.string(), z.json()).nullish(),
 	newRatePlanId: z.string().nullish(),
 	productRatePlanId: z.string(),
 });
-export const responseRemoveProduct928 = z
-	.object({ ratePlanId: z.string().nullish() })
-	.refine((value: object) => Object.keys(value).length > 0);
-export const responseBilling929 = z
-	.object({
-		billingPeriodAlignment: responseBillingPeriodAlignment41.nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-export const responseDiscount930 = z
-	.object({
-		applyDiscountTo: responseApplyDiscountTo72.nullish(),
-		discountLevel: z.literal(['rateplan', 'subscription', 'account']).nullish(),
-		discountPercentage: z.number().nullish(),
-		priceChangeOption: z
-			.literal(['NoChange', 'UseLatestProductCatalogPricing'])
-			.nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-export const responseRecurringPerUnit931 = z
-	.object({
-		priceChangeOption: inputPriceChangeOption65.nullish(),
-		priceIncreasePercentage: z.number().nullish(),
-		listPrice: z.number().nullish(),
-		quantity: z.number().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-export const responseRecurringTiered932 = z
-	.object({
-		priceChangeOption: inputPriceChangeOption65.nullish(),
-		priceIncreasePercentage: z.number().nullish(),
-		quantity: z.number().nullish(),
-		tiers: z.array(responseTiersItem910).nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-export const responseUsageOverage933 = z
-	.object({
-		priceChangeOption: inputPriceChangeOption65.nullish(),
-		priceIncreasePercentage: z.number().nullish(),
-		includedUnits: z.number().nullish(),
-		overagePrice: z.number().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-export const responseUsageTiered934 = z
-	.object({
-		priceChangeOption: inputPriceChangeOption65.nullish(),
-		priceIncreasePercentage: z.number().nullish(),
-		tiers: z.array(responseTiersItem910).nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-export const responseUsageTieredWithOverage935 = z
-	.object({
-		priceChangeOption: inputPriceChangeOption65.nullish(),
-		priceIncreasePercentage: z.number().nullish(),
-		overagePrice: z.number().nullish(),
-		tiers: z.array(responseTiersItem910).nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-export const responsePricing936 = z
-	.object({
-		chargeModelData: responseChargeModelData911.nullish(),
-		discount: responseDiscount930.nullish(),
-		recurringDelivery: responseRecurringDelivery915.nullish(),
-		recurringFlatFee: responseUsageFlatFee919.nullish(),
-		recurringPerUnit: responseRecurringPerUnit931.nullish(),
-		recurringTiered: responseRecurringTiered932.nullish(),
-		recurringVolume: responseRecurringTiered932.nullish(),
-		usageFlatFee: responseUsageFlatFee919.nullish(),
-		usageOverage: responseUsageOverage933.nullish(),
-		usagePerUnit: responseUsageFlatFee919.nullish(),
-		usageTiered: responseUsageTiered934.nullish(),
-		usageTieredWithOverage: responseUsageTieredWithOverage935.nullish(),
-		usageVolume: responseUsageTiered934.nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-export const responseChargeUpdatesItem937 = z
-	.object({
-		billing: responseBilling929.nullish(),
-		chargeNumber: z.string().nullish(),
-		customFields: z.record(z.string(), z.json()).nullish(),
-		effectiveDate: responseStartDate925.nullish(),
-		pricing: responsePricing936.nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-export const responseUpdateProduct938 = z
-	.object({
-		chargeUpdates: z.array(responseChargeUpdatesItem937).nullish(),
-		customFields: z.record(z.string(), z.json()).nullish(),
-		newRatePlanId: z.string().nullish(),
-		ratePlanId: z.string().nullish(),
-		specificUpdateDate: z.string().nullable().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-export const responseOrderActionsItem939 = z.object({
+export const responseRemoveProduct928 = responseObject({
+	ratePlanId: z.string().nullish(),
+});
+export const responseBilling929 = responseObject({
+	billingPeriodAlignment: responseBillingPeriodAlignment41.nullish(),
+});
+export const responseDiscount930 = responseObject({
+	applyDiscountTo: responseApplyDiscountTo72.nullish(),
+	discountLevel: z.literal(['rateplan', 'subscription', 'account']).nullish(),
+	discountPercentage: z.number().nullish(),
+	priceChangeOption: z
+		.literal(['NoChange', 'UseLatestProductCatalogPricing'])
+		.nullish(),
+});
+export const responseRecurringPerUnit931 = responseObject({
+	priceChangeOption: inputPriceChangeOption65.nullish(),
+	priceIncreasePercentage: z.number().nullish(),
+	listPrice: z.number().nullish(),
+	quantity: z.number().nullish(),
+});
+export const responseRecurringTiered932 = responseObject({
+	priceChangeOption: inputPriceChangeOption65.nullish(),
+	priceIncreasePercentage: z.number().nullish(),
+	quantity: z.number().nullish(),
+	tiers: z.array(responseTiersItem910).nullish(),
+});
+export const responseUsageOverage933 = responseObject({
+	priceChangeOption: inputPriceChangeOption65.nullish(),
+	priceIncreasePercentage: z.number().nullish(),
+	includedUnits: z.number().nullish(),
+	overagePrice: z.number().nullish(),
+});
+export const responseUsageTiered934 = responseObject({
+	priceChangeOption: inputPriceChangeOption65.nullish(),
+	priceIncreasePercentage: z.number().nullish(),
+	tiers: z.array(responseTiersItem910).nullish(),
+});
+export const responseUsageTieredWithOverage935 = responseObject({
+	priceChangeOption: inputPriceChangeOption65.nullish(),
+	priceIncreasePercentage: z.number().nullish(),
+	overagePrice: z.number().nullish(),
+	tiers: z.array(responseTiersItem910).nullish(),
+});
+export const responsePricing936 = responseObject({
+	chargeModelData: responseChargeModelData911.nullish(),
+	discount: responseDiscount930.nullish(),
+	recurringDelivery: responseRecurringDelivery915.nullish(),
+	recurringFlatFee: responseUsageFlatFee919.nullish(),
+	recurringPerUnit: responseRecurringPerUnit931.nullish(),
+	recurringTiered: responseRecurringTiered932.nullish(),
+	recurringVolume: responseRecurringTiered932.nullish(),
+	usageFlatFee: responseUsageFlatFee919.nullish(),
+	usageOverage: responseUsageOverage933.nullish(),
+	usagePerUnit: responseUsageFlatFee919.nullish(),
+	usageTiered: responseUsageTiered934.nullish(),
+	usageTieredWithOverage: responseUsageTieredWithOverage935.nullish(),
+	usageVolume: responseUsageTiered934.nullish(),
+});
+export const responseChargeUpdatesItem937 = responseObject({
+	billing: responseBilling929.nullish(),
+	chargeNumber: z.string().nullish(),
+	customFields: z.record(z.string(), z.json()).nullish(),
+	effectiveDate: responseStartDate925.nullish(),
+	pricing: responsePricing936.nullish(),
+});
+export const responseUpdateProduct938 = responseObject({
+	chargeUpdates: z.array(responseChargeUpdatesItem937).nullish(),
+	customFields: z.record(z.string(), z.json()).nullish(),
+	newRatePlanId: z.string().nullish(),
+	ratePlanId: z.string().nullish(),
+	specificUpdateDate: z.string().nullable().nullish(),
+});
+export const responseOrderActionsItem939 = responseObject({
 	addProduct: responseAddProduct927.nullish(),
 	id: z.string().min(1),
 	removeProduct: responseRemoveProduct928.nullish(),
@@ -4770,12 +4557,12 @@ export const responseOrderActionsItem939 = z.object({
 	updateProduct: responseUpdateProduct938.nullish(),
 	customFields: z.record(z.string(), z.json()).nullish(),
 });
-export const responseOrder940 = z.object({
+export const responseOrder940 = responseObject({
 	id: z.string().min(1),
 	orderActions: z.array(responseOrderActionsItem939).nullish(),
 	orderNumber: z.string().nullish(),
 });
-export const responseGetRatePlanResult941 = z.object({
+export const responseGetRatePlanResult941 = responseObject({
 	processId: z.string().nullish(),
 	requestId: z.string().nullish(),
 	success: z.boolean(),
@@ -4851,7 +4638,7 @@ export const inputPostOmnichannelSubscriptionBody943 = z.strictObject({
 	accountIdentifierField: z.string().optional(),
 	accountData: inputAccountData942.optional(),
 });
-export const responsePostOmnichannelSubscriptionResult944 = z.object({
+export const responsePostOmnichannelSubscriptionResult944 = responseObject({
 	processId: z.string().nullish(),
 	requestId: z.string().nullish(),
 	success: z.boolean(),
@@ -4885,7 +4672,7 @@ export const args149 = z.strictObject({
 		.optional(),
 	body: inputPostOmnichannelSubscriptionBody943,
 });
-export const responseGetOmnichannelSubscriptionResult945 = z.object({
+export const responseGetOmnichannelSubscriptionResult945 = responseObject({
 	processId: z.string().nullish(),
 	requestId: z.string().nullish(),
 	success: z.boolean(),
@@ -4950,7 +4737,7 @@ export const inputPostReverseRolloverBody947 = z.strictObject({
 	sourceValidityPeriod: inputDestinationValidityPeriod946,
 	subscriptionNumber: z.string().max(100),
 });
-export const responsePostReverseRolloverResult948 = z.object({
+export const responsePostReverseRolloverResult948 = responseObject({
 	message: z.string().nullish(),
 	reverseRolloverFundCount: z.int().nullish(),
 	success: z.boolean(),
@@ -4987,7 +4774,7 @@ export const inputPostRolloverBody949 = z.strictObject({
 	sourceValidityPeriod: inputDestinationValidityPeriod946,
 	subscriptionNumber: z.string().max(100),
 });
-export const responsePostRolloverResult950 = z.object({
+export const responsePostRolloverResult950 = responseObject({
 	message: z.string().nullish(),
 	rolloverFundCount: z.int().nullish(),
 	success: z.boolean(),
@@ -5027,15 +4814,13 @@ export const inputExpirePrepaidFundsBody952 = z.strictObject({
 	fundIds: z.array(z.string()).optional(),
 	depleteOptions: z.array(inputDepleteOptionsItem951).optional(),
 });
-export const responseFundIdsItem953 = z
-	.object({
-		fundId: z.string().nullish(),
-		status: z.literal(['success', 'failed']).nullish(),
-		message: z.string().nullish(),
-		depleteDate: z.string().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-export const responseExpirePrepaidFundsResult954 = z.object({
+export const responseFundIdsItem953 = responseObject({
+	fundId: z.string().nullish(),
+	status: z.literal(['success', 'failed']).nullish(),
+	message: z.string().nullish(),
+	depleteDate: z.string().nullish(),
+});
+export const responseExpirePrepaidFundsResult954 = responseObject({
 	processId: z.string().nullish(),
 	requestId: z.string().nullish(),
 	success: z.boolean(),
@@ -5066,21 +4851,19 @@ export const args154 = z.strictObject({
 		.optional(),
 	body: inputExpirePrepaidFundsBody952,
 });
-export const responseData955 = z
-	.object({
-		amountWithoutTax: z.number().nullish(),
-		chargeNumber: z.string().nullish(),
-		invoiceId: z.string().nullish(),
-		invoiceItemId: z.string().nullish(),
-		invoiceNumber: z.string().nullish(),
-		listPrice: z.string().nullish(),
-		quantity: z.number().nullish(),
-		rateDetail: z.string().nullish(),
-		servicePeriod: z.string().nullish(),
-		uom: z.string().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-export const responseGetUsageRateDetailByInvoiceItemResult956 = z.object({
+export const responseData955 = responseObject({
+	amountWithoutTax: z.number().nullish(),
+	chargeNumber: z.string().nullish(),
+	invoiceId: z.string().nullish(),
+	invoiceItemId: z.string().nullish(),
+	invoiceNumber: z.string().nullish(),
+	listPrice: z.string().nullish(),
+	quantity: z.number().nullish(),
+	rateDetail: z.string().nullish(),
+	servicePeriod: z.string().nullish(),
+	uom: z.string().nullish(),
+});
+export const responseGetUsageRateDetailByInvoiceItemResult956 = responseObject({
 	data: responseData955.nullish(),
 	success: z.boolean(),
 });
@@ -5153,29 +4936,27 @@ export const args156 = z.strictObject({
 		.optional(),
 	body: inputObjectPostusageBody957,
 });
-export const responseObjectGetusageResult958 = z
-	.object({
-		AccountId: z.string().nullish(),
-		AccountNumber: z.string().nullish(),
-		ChargeId: z.string().nullish(),
-		CreatedById: z.string().nullish(),
-		CreatedDate: z.string().nullish(),
-		Description: z.string().nullish(),
-		EndDateTime: z.string().nullish(),
-		Id: z.string().nullish(),
-		ProductRatePlanChargeNumber: z.string().nullish(),
-		Quantity: z.number().nullish(),
-		RatedAmount: z.number().nullish(),
-		RbeStatus: z.string().nullish(),
-		SourceType: z.string().nullish(),
-		StartDateTime: z.string().nullish(),
-		SubscriptionId: z.string().nullish(),
-		SubscriptionNumber: z.string().nullish(),
-		UOM: z.string().nullish(),
-		UpdatedById: z.string().nullish(),
-		UpdatedDate: z.string().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
+export const responseObjectGetusageResult958 = responseObject({
+	AccountId: z.string().nullish(),
+	AccountNumber: z.string().nullish(),
+	ChargeId: z.string().nullish(),
+	CreatedById: z.string().nullish(),
+	CreatedDate: z.string().nullish(),
+	Description: z.string().nullish(),
+	EndDateTime: z.string().nullish(),
+	Id: z.string().nullish(),
+	ProductRatePlanChargeNumber: z.string().nullish(),
+	Quantity: z.number().nullish(),
+	RatedAmount: z.number().nullish(),
+	RbeStatus: z.string().nullish(),
+	SourceType: z.string().nullish(),
+	StartDateTime: z.string().nullish(),
+	SubscriptionId: z.string().nullish(),
+	SubscriptionNumber: z.string().nullish(),
+	UOM: z.string().nullish(),
+	UpdatedById: z.string().nullish(),
+	UpdatedDate: z.string().nullish(),
+});
 export const inputObjectPutusageBody959 = z.strictObject({
 	EndDateTime: z.iso.datetime({ offset: true }).optional(),
 	Quantity: z.number().optional(),
@@ -5264,7 +5045,7 @@ export const inputRunSpecificVersionOfMeterBody966 = z.strictObject({
 	runtimeSourceConfigs: z.array(inputRuntimeSourceConfigsItem965).optional(),
 	uniqueKey: z.string().optional(),
 });
-export const responseData967 = z.object({
+export const responseData967 = responseObject({
 	id: z.string().min(1),
 	sessionId: z.string().nullish(),
 	jobId: z.string().nullish(),
@@ -5280,14 +5061,12 @@ export const responseData967 = z.object({
 	canExportSummary: z.boolean().nullish(),
 	hasLineageEnabled: z.boolean().nullish(),
 });
-export const responseError968 = z
-	.object({
-		code: z.string().nullish(),
-		message: z.string().nullish(),
-		detail: z.record(z.string(), z.json()).nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-export const responseRunSpecificVersionOfMeterResult969 = z.object({
+export const responseError968 = responseObject({
+	code: z.string().nullish(),
+	message: z.string().nullish(),
+	detail: z.record(z.string(), z.json()).nullish(),
+});
+export const responseRunSpecificVersionOfMeterResult969 = responseObject({
 	success: z.boolean(),
 	data: responseData967.nullish(),
 	previousPage: z.string().nullish(),
@@ -5320,10 +5099,11 @@ export const args160 = z.strictObject({
 		.optional(),
 	body: inputRunSpecificVersionOfMeterBody966.optional(),
 });
-export const responseError970 = z
-	.object({ code: z.string().nullish(), message: z.string().nullish() })
-	.refine((value: object) => Object.keys(value).length > 0);
-export const responseStopMeterVersionResult971 = z.object({
+export const responseError970 = responseObject({
+	code: z.string().nullish(),
+	message: z.string().nullish(),
+});
+export const responseStopMeterVersionResult971 = responseObject({
 	success: z.boolean(),
 	error: responseError970.nullish(),
 });
@@ -5381,7 +5161,7 @@ export const inputTestSpecificVersionOfMeterBody975 = z.strictObject({
 		.array(inputEventStoreSourceOptionsItem974)
 		.optional(),
 });
-export const responseTestSpecificVersionOfMeterResult976 = z.object({
+export const responseTestSpecificVersionOfMeterResult976 = responseObject({
 	id: z.string().min(1),
 	sessionId: z.string().nullish(),
 	jobId: z.string().nullish(),
@@ -5431,32 +5211,26 @@ export const inputRetrieveMeterSummaryDataBody977 = z.strictObject({
 	queryFromTime: z.string().optional(),
 	queryToTime: z.string().optional(),
 });
-export const responseQuery978 = z
-	.object({
-		runType: z.string().nullish(),
-		sessionIds: z.array(z.string()).nullable().nullish(),
-		operatorIds: z.array(z.string()).nullable().nullish(),
-		groupBy: z.array(z.string()).nullish(),
-		queryFromTime: z.string().nullable().nullish(),
-		queryToTime: z.string().nullable().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-export const responseOutputItem979 = z
-	.object({
-		dimensions: z.record(z.string(), z.record(z.string(), z.json())).nullish(),
-		output: z.int().nullish(),
-		totalErrorCount: z.int().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-export const responseData980 = z
-	.object({
-		requestId: z.string().nullish(),
-		requestTime: z.string().nullish(),
-		query: responseQuery978.nullish(),
-		output: z.array(responseOutputItem979).nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-export const responseRetrieveMeterSummaryDataResult981 = z.object({
+export const responseQuery978 = responseObject({
+	runType: z.string().nullish(),
+	sessionIds: z.array(z.string()).nullable().nullish(),
+	operatorIds: z.array(z.string()).nullable().nullish(),
+	groupBy: z.array(z.string()).nullish(),
+	queryFromTime: z.string().nullable().nullish(),
+	queryToTime: z.string().nullable().nullish(),
+});
+export const responseOutputItem979 = responseObject({
+	dimensions: z.record(z.string(), z.json()).nullish(),
+	output: z.int().nullish(),
+	totalErrorCount: z.int().nullish(),
+});
+export const responseData980 = responseObject({
+	requestId: z.string().nullish(),
+	requestTime: z.string().nullish(),
+	query: responseQuery978.nullish(),
+	output: z.array(responseOutputItem979).nullish(),
+});
+export const responseRetrieveMeterSummaryDataResult981 = responseObject({
 	success: z.boolean(),
 	data: responseData980.nullish(),
 	previousPage: z.string().nullable().nullish(),
@@ -5484,16 +5258,15 @@ export const args163 = z.strictObject({
 		.optional(),
 	body: inputRetrieveMeterSummaryDataBody977,
 });
-export const responseData982 = z
-	.object({
-		runStatus: z.int().nullish(),
-		runStatusDescription: z.string().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-export const responseGetRunStatusOfSpecificMeterVersionResult983 = z.object({
-	success: z.boolean(),
-	data: responseData982.nullish(),
+export const responseData982 = responseObject({
+	runStatus: z.int().nullish(),
+	runStatusDescription: z.string().nullish(),
 });
+export const responseGetRunStatusOfSpecificMeterVersionResult983 =
+	responseObject({
+		success: z.boolean(),
+		data: responseData982.nullish(),
+	});
 export const args164 = z.strictObject({
 	meterId: z
 		.int()
@@ -5554,20 +5327,18 @@ export const responseOperatorType984 = z.literal([
 	'USAGE_RECORD_SINK',
 	'USER_INPUT_SOURCE',
 ]);
-export const responseDataItem985 = z
-	.object({
-		errorTime: z.string().nullish(),
-		timestamp: z.string().nullish(),
-		errorCode: z.string().nullish(),
-		payload: z.record(z.string(), z.record(z.string(), z.json())).nullish(),
-		eventId: z.string().nullish(),
-		traceId: z.string().nullish(),
-		operatorType: responseOperatorType984.nullish(),
-		operatorName: z.string().nullish(),
-		operatorId: z.string().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-export const responseGetAuditTrailEntriesForMeterResult986 = z.object({
+export const responseDataItem985 = responseObject({
+	errorTime: z.string().nullish(),
+	timestamp: z.string().nullish(),
+	errorCode: z.string().nullish(),
+	payload: z.record(z.string(), z.json()).nullish(),
+	eventId: z.string().nullish(),
+	traceId: z.string().nullish(),
+	operatorType: z.string().nullish(),
+	operatorName: z.string().nullish(),
+	operatorId: z.string().nullish(),
+});
+export const responseGetAuditTrailEntriesForMeterResult986 = responseObject({
 	success: z.boolean(),
 	data: z.array(responseDataItem985).nullish(),
 	previousPage: z.string().nullable().nullish(),
@@ -5602,14 +5373,12 @@ export const args165 = z.strictObject({
 		.refine((value) => /^[ -~]+$/.test(String(value)))
 		.optional(),
 });
-export const responseData987 = z
-	.object({
-		page: z.int().nullish(),
-		pageSize: z.int().nullish(),
-		jobs: z.array(z.record(z.string(), z.json())).nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-export const responseGetAuditTrailExportJobsResult988 = z.object({
+export const responseData987 = responseObject({
+	page: z.int().nullish(),
+	pageSize: z.int().nullish(),
+	jobs: z.array(z.record(z.string(), z.json())).nullish(),
+});
+export const responseGetAuditTrailExportJobsResult988 = responseObject({
 	success: z.boolean(),
 	data: responseData987.nullish(),
 	previousPage: z.string().nullable().nullish(),
@@ -5641,9 +5410,9 @@ export const args166 = z.strictObject({
 		.refine((value) => /^[ -~]+$/.test(String(value)))
 		.optional(),
 });
-export const responseCreateAuditTrailExportJobResult989 = z.object({
+export const responseCreateAuditTrailExportJobResult989 = responseObject({
 	success: z.boolean(),
-	data: z.record(z.string(), z.record(z.string(), z.json())).nullish(),
+	data: z.record(z.string(), z.json()).nullish(),
 	previousPage: z.string().nullable().nullish(),
 	nextPage: z.string().nullable().nullish(),
 	error: responseError968.nullish(),
@@ -5677,7 +5446,7 @@ export const args167 = z.strictObject({
 		.refine((value) => /^[ -~]+$/.test(String(value)))
 		.optional(),
 });
-export const responseGetPresignedUrlforMeterExportResult990 = z.object({
+export const responseGetPresignedUrlforMeterExportResult990 = responseObject({
 	success: z.boolean(),
 	data: z.string().nullish(),
 	previousPage: z.string().nullish(),
@@ -5731,11 +5500,11 @@ export const args169 = z.strictObject({
 		),
 	body: inputIngestUsageEventsBody992,
 });
-export const result169 = z.object({
+export const result169 = responseObject({
 	success: z.boolean(),
 	message: z.string().nullish(),
 });
-export const responseData993 = z.object({
+export const responseData993 = responseObject({
 	id: z.string().min(1),
 	eventStoreId: z.string().nullish(),
 	queryId: z.string().nullish(),
@@ -5747,10 +5516,11 @@ export const responseData993 = z.object({
 	createdAt: z.string().nullish(),
 	updatedAt: z.string().nullish(),
 });
-export const responseGetLatestQueryJobOfSpecificEventStoreResult994 = z.object({
-	success: z.boolean(),
-	data: responseData993.nullish(),
-});
+export const responseGetLatestQueryJobOfSpecificEventStoreResult994 =
+	responseObject({
+		success: z.boolean(),
+		data: responseData993.nullish(),
+	});
 export const args170 = z.strictObject({
 	eventStoreId: z
 		.int()
@@ -5771,16 +5541,16 @@ export const args170 = z.strictObject({
 		.refine((value) => /^[ -~]+$/.test(String(value)))
 		.optional(),
 });
-export const responseData995 = z
-	.object({ queryId: z.string().nullish() })
-	.refine((value: object) => Object.keys(value).length > 0);
-export const responseTruncateEventStoreResult996 = z.object({
+export const responseData995 = responseObject({
+	queryId: z.string().nullish(),
+});
+export const responseTruncateEventStoreResult996 = responseObject({
 	success: z.boolean(),
 	data: responseData995.nullish(),
 	previousPage: z.string().nullable().nullish(),
 	nextPage: z.string().nullable().nullish(),
 });
-export const responseSubmitEventStoreQueryResult997 = z.object({
+export const responseSubmitEventStoreQueryResult997 = responseObject({
 	success: z.boolean(),
 	data: responseData995.nullish(),
 	previousPage: z.string().nullish(),
@@ -5803,36 +5573,31 @@ export const args172 = z.strictObject({
 		.optional(),
 	body: z.strictObject({ query: z.string() }),
 });
-export const responseLogicalType998 = z
-	.object({
-		type: z.string().nullish(),
-		nullable: z.boolean().nullish(),
-		length: z.int().nullish(),
-		precision: z.int().nullish(),
-		scale: z.int().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-export const responseColumnsItem999 = z
-	.object({
-		name: z.string().nullish(),
-		logicalType: responseLogicalType998.nullish(),
-		comment: z.string().nullable().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-export const responseRowsItem1000 = z
-	.object({ kind: z.string().nullish(), fields: z.array(z.json()).nullish() })
-	.refine((value: object) => Object.keys(value).length > 0);
-export const responseData1001 = z
-	.object({
-		isFailed: z.boolean().nullish(),
-		totalCount: z.int().nullish(),
-		columns: z.array(responseColumnsItem999).nullish(),
-		rows: z.array(responseRowsItem1000).nullish(),
-		message: z.string().nullish(),
-		ready: z.boolean().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-export const responseGetQueryResultsForEventStoreResult1002 = z.object({
+export const responseLogicalType998 = responseObject({
+	type: z.string().nullish(),
+	nullable: z.boolean().nullish(),
+	length: z.int().nullish(),
+	precision: z.int().nullish(),
+	scale: z.int().nullish(),
+});
+export const responseColumnsItem999 = responseObject({
+	name: z.string().nullish(),
+	logicalType: responseLogicalType998.nullish(),
+	comment: z.string().nullable().nullish(),
+});
+export const responseRowsItem1000 = responseObject({
+	kind: z.string().nullish(),
+	fields: z.array(z.json()).nullish(),
+});
+export const responseData1001 = responseObject({
+	isFailed: z.boolean().nullish(),
+	totalCount: z.int().nullish(),
+	columns: z.array(responseColumnsItem999).nullish(),
+	rows: z.array(responseRowsItem1000).nullish(),
+	message: z.string().nullish(),
+	ready: z.boolean().nullish(),
+});
+export const responseGetQueryResultsForEventStoreResult1002 = responseObject({
 	success: z.boolean(),
 	data: responseData1001.nullish(),
 });
@@ -5858,21 +5623,19 @@ export const args173 = z.strictObject({
 		.refine((value) => /^[ -~]+$/.test(String(value)))
 		.optional(),
 });
-export const responseDataItem1003 = z
-	.object({
-		jobId: z.int().nullish(),
-		operatorId: z.string().nullish(),
-		definitionId: z.int().nullish(),
-		duration: z.int().nullish(),
-		completedTime: z.string().nullish(),
-		startTime: z.string().nullish(),
-		dataFreshness: z.string().nullable().nullish(),
-		status: z.literal(['RUNNING', 'CANCELED', 'FINISHED', 'FAILED']).nullish(),
-		triggerType: z.literal(['MANUAL', 'AUTOMATIC']).nullish(),
-		error: z.string().nullable().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-export const responseListPrefetchAuditRecordsResult1004 = z.object({
+export const responseDataItem1003 = responseObject({
+	jobId: z.int().nullish(),
+	operatorId: z.string().nullish(),
+	definitionId: z.int().nullish(),
+	duration: z.int().nullish(),
+	completedTime: z.string().nullish(),
+	startTime: z.string().nullish(),
+	dataFreshness: z.string().nullable().nullish(),
+	status: z.literal(['RUNNING', 'CANCELED', 'FINISHED', 'FAILED']).nullish(),
+	triggerType: z.literal(['MANUAL', 'AUTOMATIC']).nullish(),
+	error: z.string().nullable().nullish(),
+});
+export const responseListPrefetchAuditRecordsResult1004 = responseObject({
 	success: z.boolean(),
 	data: z.array(responseDataItem1003).nullish(),
 	previousPage: z.string().nullish(),
@@ -5914,14 +5677,12 @@ export const responseStatus1005 = z.literal([
 	'Evaluated',
 	'CancelledPendingEvaluation',
 ]);
-export const responseCancellationPolicy1006 = z
-	.object({
-		settlementType: z
-			.literal(['NoSettlement', 'FullMinimum', 'PeriodMinimum'])
-			.nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-export const responseChildCommitmentsItem1007 = z.object({
+export const responseCancellationPolicy1006 = responseObject({
+	settlementType: z
+		.literal(['NoSettlement', 'FullMinimum', 'PeriodMinimum'])
+		.nullish(),
+});
+export const responseChildCommitmentsItem1007 = responseObject({
 	id: z.json(),
 	status: z.json().nullish(),
 	version: z.json().nullish(),
@@ -5967,7 +5728,7 @@ export const responseChildCommitmentsItem1007 = z.object({
 	taxCode: z.json().nullish(),
 	taxMode: z.json().nullish(),
 });
-export const responseChildCommitmentsItem1008 = z.object({
+export const responseChildCommitmentsItem1008 = responseObject({
 	id: z.string().min(1),
 	status: responseStatus1005.nullish(),
 	version: z.int().nullish(),
@@ -6015,7 +5776,7 @@ export const responseChildCommitmentsItem1008 = z.object({
 	taxCode: z.string().nullish(),
 	taxMode: z.literal(['TaxInclusive', 'TaxExclusive']).nullish(),
 });
-export const responseChildCommitmentsItem1009 = z.object({
+export const responseChildCommitmentsItem1009 = responseObject({
 	id: z.string().min(1),
 	status: responseStatus1005.nullish(),
 	version: z.int().nullish(),
@@ -6063,7 +5824,7 @@ export const responseChildCommitmentsItem1009 = z.object({
 	taxCode: z.string().nullish(),
 	taxMode: z.literal(['TaxInclusive', 'TaxExclusive']).nullish(),
 });
-export const responseChildCommitmentsItem1010 = z.object({
+export const responseChildCommitmentsItem1010 = responseObject({
 	id: z.string().min(1),
 	status: responseStatus1005.nullish(),
 	version: z.int().nullish(),
@@ -6081,7 +5842,7 @@ export const responseChildCommitmentsItem1010 = z.object({
 	prepaymentType: z.literal(['FullyPrepaid', 'NotPrepaid']).nullish(),
 	priority: z.int().nullish(),
 	customFields: z.record(z.string(), z.string()).nullish(),
-	aceId: z.int().nullish(),
+	aceId: z.union([z.number(), z.string()]).nullish(),
 	accountReceivableAccountingCode: z.string().nullish(),
 	adjustmentLiabilityAccountingCode: z.string().nullish(),
 	adjustmentRevenueAccountingCode: z.string().nullish(),
@@ -6111,16 +5872,14 @@ export const responseChildCommitmentsItem1010 = z.object({
 	taxCode: z.string().nullish(),
 	taxMode: z.literal(['TaxInclusive', 'TaxExclusive']).nullish(),
 });
-export const responseEligibleAccountConditions1011 = z
-	.object({
-		field: z.string().nullish(),
-		operator: responseOperator541.nullish(),
-		value: z.string().nullish(),
-		conditions: z.array(responseEligibleAccountConditions544).nullish(),
-		relation: z.literal(['and', 'or']).nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-export const responseCommitmentsItem1012 = z.object({
+export const responseEligibleAccountConditions1011 = responseObject({
+	field: z.string().nullish(),
+	operator: responseOperator541.nullish(),
+	value: z.string().nullish(),
+	conditions: z.array(responseEligibleAccountConditions544).nullish(),
+	relation: z.literal(['and', 'or']).nullish(),
+});
+export const responseCommitmentsItem1012 = responseObject({
 	id: z.string().min(1),
 	status: responseStatus1005.nullish(),
 	version: z.int().nullish(),
@@ -6138,7 +5897,7 @@ export const responseCommitmentsItem1012 = z.object({
 	prepaymentType: z.literal(['FullyPrepaid', 'NotPrepaid']).nullish(),
 	priority: z.int().nullish(),
 	customFields: z.record(z.string(), z.string()).nullish(),
-	aceId: z.int().nullish(),
+	aceId: z.union([z.number(), z.string()]).nullish(),
 	accountReceivableAccountingCode: z.string().nullish(),
 	adjustmentLiabilityAccountingCode: z.string().nullish(),
 	adjustmentRevenueAccountingCode: z.string().nullish(),
@@ -6168,14 +5927,12 @@ export const responseCommitmentsItem1012 = z.object({
 	taxCode: z.string().nullish(),
 	taxMode: z.literal(['TaxInclusive', 'TaxExclusive']).nullish(),
 });
-export const responseGetCommitmentsResult1013 = z
-	.object({
-		total: z.int().nullish(),
-		page: z.int().nullish(),
-		page_size: z.int().nullish(),
-		commitments: z.array(responseCommitmentsItem1012).nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
+export const responseGetCommitmentsResult1013 = responseObject({
+	total: z.int().nullish(),
+	page: z.int().nullish(),
+	page_size: z.int().nullish(),
+	commitments: z.array(responseCommitmentsItem1012).nullish(),
+});
 export const args175 = z.strictObject({
 	accountNumber: z.string(),
 	type: z.literal(['MinCommitment', 'MaxCommitment']).optional(),
@@ -6200,16 +5957,14 @@ export const args175 = z.strictObject({
 		.refine((value) => /^[ -~]+$/.test(String(value)))
 		.optional(),
 });
-export const responseEligibleAccountConditions1014 = z
-	.object({
-		field: z.string().nullish(),
-		operator: responseOperator541.nullish(),
-		value: z.string().nullish(),
-		conditions: z.array(responseEligibleAccountConditions1011).nullish(),
-		relation: z.literal(['and', 'or']).nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-export const responseGetCommitmentByKeyResult1015 = z.object({
+export const responseEligibleAccountConditions1014 = responseObject({
+	field: z.string().nullish(),
+	operator: responseOperator541.nullish(),
+	value: z.string().nullish(),
+	conditions: z.array(responseEligibleAccountConditions1011).nullish(),
+	relation: z.literal(['and', 'or']).nullish(),
+});
+export const responseGetCommitmentByKeyResult1015 = responseObject({
 	id: z.string().min(1),
 	status: responseStatus1005.nullish(),
 	version: z.int().nullish(),
@@ -6227,7 +5982,7 @@ export const responseGetCommitmentByKeyResult1015 = z.object({
 	prepaymentType: z.literal(['FullyPrepaid', 'NotPrepaid']).nullish(),
 	priority: z.int().nullish(),
 	customFields: z.record(z.string(), z.string()).nullish(),
-	aceId: z.int().nullish(),
+	aceId: z.union([z.number(), z.string()]).nullish(),
 	accountReceivableAccountingCode: z.string().nullish(),
 	adjustmentLiabilityAccountingCode: z.string().nullish(),
 	adjustmentRevenueAccountingCode: z.string().nullish(),
