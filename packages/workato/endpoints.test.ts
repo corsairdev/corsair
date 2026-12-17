@@ -264,3 +264,23 @@ it('requires nonempty lookup criteria and excludes unsupported transports', () =
 		'xchange.importANewPackageFromAZip',
 	);
 });
+
+it('keeps extension fields while removing nested credentials', async () => {
+	const entry = cases.find((row) => row.id === 'users.getDetails')!;
+	const extra = {
+		region: 'west',
+		auth_link: 'https://example.org/auth/private',
+		mcp_url: 'https://example.org/?token=private',
+		download_url: 'https://example.org/?X-Amz-Signature=private',
+		invitation_url: 'https://example.org/invite/private',
+		client_secret: 'private',
+		headers: { Authorization: 'private' },
+	};
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(Response.json({ ...entry.response, extra }));
+	await expect(invoke(entry)).resolves.toEqual({
+		...entry.response,
+		extra: { region: 'west' },
+	});
+});

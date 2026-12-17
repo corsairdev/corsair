@@ -116,7 +116,22 @@ export async function send(pair: string, request: Request): Promise<unknown> {
 		const bytes = Buffer.concat(chunks);
 		if (!size && emptySuccess) return { accepted: true };
 		if (!size) throw new Error();
-		return JSON.parse(bytes.toString('utf8'));
+		// Preserve new response fields without exposing nested credentials.
+		return JSON.parse(bytes.toString('utf8'), (field, value: unknown) => {
+			if (
+				typeof value === 'string' &&
+				/^https?:\/\//i.test(value) &&
+				/[?&](?:token|access_token|api_key|signature|x-amz-signature)=/i.test(
+					value,
+				)
+			)
+				return undefined;
+			return /^(secret|clientsecret|signingsecret|webhooksecret|token|authtoken|accesstoken|refreshtoken|idtoken|sessiontoken|password|privatekey|signingkey|apikey|credentials|authorization|headers|authheaders|apikeys|apisecret|secretkey|accesskeysecret|signingprivatekey|samlencryptionprivatekey|webhookurl|invitationurl|authlink|mcpurl)$/i.test(
+				field.replace(/[^a-z]/gi, ''),
+			)
+				? undefined
+				: value;
+		});
 	} catch (error) {
 		if (error instanceof ApiError) throw error;
 		throw new Error(

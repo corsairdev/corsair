@@ -28,7 +28,15 @@ function operation<I extends z.ZodType, O extends z.ZodType>(
 			);
 		}
 		const result = output.safeParse(await send(ctx.key, wire(parsed.data)));
-		if (!result.success)
+		// An error-only envelope is not a successful result, even with HTTP 200.
+		if (
+			!result.success ||
+			(result.data &&
+				typeof result.data === 'object' &&
+				'error' in result.data &&
+				Object.keys(result.data).length === 1 &&
+				result.data.error != null)
+		)
 			throw new Error(
 				'Unexpected Workato response. ' +
 					(riskLevel === 'read'
@@ -58,7 +66,7 @@ const operations = {
 		'Get details',
 		'read',
 		z.strictObject({}),
-		z.object({
+		z.looseObject({
 			id: z.number(),
 			name: z.string().nullish(),
 			created_at: z.string().nullish(),
@@ -97,7 +105,7 @@ const operations = {
 			per_page: z.int().optional(),
 		}),
 		z.array(
-			z.object({
+			z.looseObject({
 				id: z.string(),
 				name: z.string().nullish(),
 				description: z.string().nullish(),
@@ -112,7 +120,7 @@ const operations = {
 				channel_whitelist: z.array(z.json()).nullish(),
 				triggers: z
 					.array(
-						z.object({
+						z.looseObject({
 							id: z.string(),
 							platform: z.string().nullish(),
 							name: z.string().nullish(),
@@ -152,9 +160,9 @@ const operations = {
 		'List genie clients',
 		'read',
 		z.strictObject({ genie_id: z.string().optional() }),
-		z.object({
+		z.looseObject({
 			data: z.array(
-				z.object({
+				z.looseObject({
 					client_id: z.string().nullish(),
 					client_name: z.string().nullish(),
 					status: z.string().nullish(),
@@ -178,8 +186,8 @@ const operations = {
 		'Get a genie client',
 		'read',
 		z.strictObject({ client_id: segment }),
-		z.object({
-			data: z.object({
+		z.looseObject({
+			data: z.looseObject({
 				client_id: z.string().nullish(),
 				client_name: z.string().nullish(),
 				status: z.string(),
@@ -203,9 +211,9 @@ const operations = {
 			page: z.int().optional(),
 			per_page: z.int().optional(),
 		}),
-		z.object({
+		z.looseObject({
 			data: z.array(
-				z.object({
+				z.looseObject({
 					id: z.string(),
 					name: z.string().nullish(),
 					type: z.string().nullish(),
@@ -237,14 +245,16 @@ const operations = {
 			identity_user_id: z.string().optional(),
 			'feedback[]': z.array(z.string()).optional(),
 		}),
-		z.object({
+		z.looseObject({
 			data: z.array(
-				z.object({
+				z.looseObject({
 					id: z.string(),
 					topic: z.string().nullish(),
 					created_at: z.number().nullish(),
 					last_message_at: z.number().nullish(),
-					started_by: z.object({ user_id: z.string().nullish() }).nullish(),
+					started_by: z
+						.looseObject({ user_id: z.string().nullish() })
+						.nullish(),
 					started_via: z.string().nullish(),
 					app_type: z.string().nullish(),
 					chat_type: z.string().nullish(),
@@ -281,32 +291,34 @@ const operations = {
 		'Get a conversation',
 		'read',
 		z.strictObject({ genie_id: segment, conversation_id: segment }),
-		z.object({
-			data: z.object({
+		z.looseObject({
+			data: z.looseObject({
 				id: z.string(),
 				topic: z.string().nullish(),
 				created_at: z.number().nullish(),
 				last_message_at: z.number().nullish(),
-				started_by: z.object({ user_id: z.string().nullish() }).nullish(),
+				started_by: z.looseObject({ user_id: z.string().nullish() }).nullish(),
 				started_via: z.string().nullish(),
 				app_type: z.string().nullish(),
 				chat_type: z.string().nullish(),
 				genie_version: z.number().nullish(),
 				totals: z
-					.object({
-						errors: z.object({ count: z.number().nullish() }).nullish(),
-						skill_calls: z.object({ count: z.number().nullish() }).nullish(),
-						kb_calls: z.object({ count: z.number().nullish() }).nullish(),
+					.looseObject({
+						errors: z.looseObject({ count: z.number().nullish() }).nullish(),
+						skill_calls: z
+							.looseObject({ count: z.number().nullish() })
+							.nullish(),
+						kb_calls: z.looseObject({ count: z.number().nullish() }).nullish(),
 						feedback: z
-							.object({
+							.looseObject({
 								positive: z
-									.object({
+									.looseObject({
 										count: z.json().nullish(),
 										comments: z.json().nullish(),
 									})
 									.nullish(),
 								negative: z
-									.object({
+									.looseObject({
 										count: z.json().nullish(),
 										comments: z.json().nullish(),
 									})
@@ -343,9 +355,9 @@ const operations = {
 			'include_event_types[]': z.array(z.string()).optional(),
 			genie_run_id: z.string().optional(),
 		}),
-		z.object({
+		z.looseObject({
 			data: z.array(
-				z.object({
+				z.looseObject({
 					event_id: z.string().nullish(),
 					event_type: z.string().nullish(),
 					date_time: z.string().nullish(),
@@ -378,16 +390,16 @@ const operations = {
 		'Get a genie guardrail',
 		'read',
 		z.strictObject({ genie_id: segment }),
-		z.object({
-			data: z.object({
-				id: z.string(),
+		z.looseObject({
+			data: z.looseObject({
+				id: z.string().nullable(),
 				policies: z
 					.array(
-						z.object({
+						z.looseObject({
 							id: z.string(),
 							policy_type: z.string().nullish(),
 							configuration: z
-								.object({ filters: z.json().nullish() })
+								.looseObject({ filters: z.json().nullish() })
 								.nullish(),
 						}),
 					)
@@ -402,7 +414,7 @@ const operations = {
 		'List available PII entity types',
 		'read',
 		z.strictObject({}),
-		z.object({ data: z.array(z.string()) }),
+		z.looseObject({ data: z.array(z.string()) }),
 		(a) => ({ path: `/api/agentic/genies/guardrails/policies/pii_entities` }),
 	),
 	'agentStudio.listKnowledgeBases': operation(
@@ -418,14 +430,14 @@ const operations = {
 			'genie_ids[]': z.array(z.string()).optional(),
 		}),
 		z.array(
-			z.object({
+			z.looseObject({
 				id: z.string(),
 				name: z.string().nullish(),
 				description: z.string().nullish(),
 				folder_id: z.string().nullish(),
 				project_id: z.string().nullish(),
 				genies: z
-					.array(z.object({ id: z.string(), name: z.string().nullish() }))
+					.array(z.looseObject({ id: z.string(), name: z.string().nullish() }))
 					.nullish(),
 			}),
 		),
@@ -447,7 +459,7 @@ const operations = {
 		'read',
 		z.strictObject({ id: segment }),
 		z.array(
-			z.object({
+			z.looseObject({
 				id: z.string(),
 				name: z.string().nullish(),
 				description: z.string().nullish(),
@@ -463,22 +475,16 @@ const operations = {
 		'Get knowledge base data sources',
 		'read',
 		z.strictObject({ id: segment }),
-		z
-			.object({
-				knowledge_base_id: z.string().nullish(),
-				data_sources: z
-					.object({
-						zendesk_articles: z.boolean().nullish(),
-						internal_docs: z.boolean().nullish(),
-						slack_channels: z.boolean().nullish(),
-					})
-					.nullish(),
-			})
-			.refine((v) =>
-				Object.keys(v).some((k) =>
-					['knowledge_base_id', 'data_sources'].includes(k),
-				),
-			),
+		z.looseObject({
+			knowledge_base_id: z.string().nullish(),
+			data_sources: z
+				.looseObject({
+					zendesk_articles: z.boolean().nullish(),
+					internal_docs: z.boolean().nullish(),
+					slack_channels: z.boolean().nullish(),
+				})
+				.nullish(),
+		}),
 		(a) => ({
 			path: `/api/agentic/knowledge_bases/${encodeURIComponent(a['id'])}/data_sources`,
 		}),
@@ -494,7 +500,7 @@ const operations = {
 			sort_term: z.string().optional(),
 		}),
 		z.array(
-			z.object({
+			z.looseObject({
 				id: z.number(),
 				name: z.string().nullish(),
 				description: z.string().nullish(),
@@ -524,15 +530,15 @@ const operations = {
 			'genie_ids[]': z.array(z.string()).optional(),
 		}),
 		z.array(
-			z.object({
-				id: z.number(),
+			z.looseObject({
+				id: z.union([z.number(), z.string()]),
 				name: z.string().nullish(),
 				description: z.string().nullish(),
 				type: z.string().nullish(),
 				folder_id: z.string().nullish(),
 				project_id: z.string().nullish(),
 				genies: z
-					.array(z.object({ id: z.string(), name: z.string().nullish() }))
+					.array(z.looseObject({ id: z.string(), name: z.string().nullish() }))
 					.nullish(),
 			}),
 		),
@@ -553,7 +559,7 @@ const operations = {
 		'Get a skill by ID',
 		'read',
 		z.strictObject({ id: segment }),
-		z.object({
+		z.looseObject({
 			name: z.string(),
 			description: z.string().nullish(),
 			recipe_id: z.number().nullish(),
@@ -566,11 +572,11 @@ const operations = {
 		'List Developer API clients',
 		'read',
 		z.strictObject({ per_page: z.int().optional(), page: z.int().optional() }),
-		z.object({
-			result: z.object({
+		z.looseObject({
+			result: z.looseObject({
 				count: z.number().nullish(),
 				items: z.array(
-					z.object({
+					z.looseObject({
 						id: z.number(),
 						name: z.string().nullish(),
 						api_privilege_group_id: z.number().nullish(),
@@ -594,8 +600,8 @@ const operations = {
 		'Get a Developer API client by ID',
 		'read',
 		z.strictObject({ id: z.int().positive() }),
-		z.object({
-			result: z.object({
+		z.looseObject({
+			result: z.looseObject({
 				id: z.number(),
 				name: z.string().nullish(),
 				api_privilege_group_id: z.number().nullish(),
@@ -605,7 +611,7 @@ const operations = {
 				environment_name: z.string().nullish(),
 				environment_id: z.number().nullish(),
 				user: z
-					.object({ id: z.number(), name: z.string().nullish() })
+					.looseObject({ id: z.number(), name: z.string().nullish() })
 					.nullish(),
 			}),
 		}),
@@ -617,9 +623,9 @@ const operations = {
 		'List connector metadata',
 		'read',
 		z.strictObject({ applications: z.string() }),
-		z.object({
+		z.looseObject({
 			items: z.array(
-				z.object({
+				z.looseObject({
 					name: z.string(),
 					title: z.string().nullish(),
 					categories: z.array(z.string()).nullish(),
@@ -628,7 +634,7 @@ const operations = {
 					secondary: z.boolean().nullish(),
 					triggers: z
 						.array(
-							z.object({
+							z.looseObject({
 								name: z.json(),
 								title: z.json().nullish(),
 								deprecated: z.json().nullish(),
@@ -639,7 +645,7 @@ const operations = {
 						.nullish(),
 					actions: z
 						.array(
-							z.object({
+							z.looseObject({
 								name: z.json(),
 								title: z.json().nullish(),
 								deprecated: z.json().nullish(),
@@ -661,7 +667,7 @@ const operations = {
 		'read',
 		z.strictObject({ per_page: z.int().optional(), page: z.int().optional() }),
 		z.array(
-			z.object({
+			z.looseObject({
 				id: z.number(),
 				name: z.string().nullish(),
 				version: z.string().nullish(),
@@ -685,54 +691,43 @@ const operations = {
 			oas_ver: z.string().optional(),
 			invocable: z.boolean().optional(),
 		}),
-		z
-			.object({
-				openapi: z.string().nullish(),
-				info: z
-					.object({
-						title: z.string().nullish(),
-						version: z.string().nullish(),
+		z.looseObject({
+			openapi: z.string().nullish(),
+			info: z
+				.looseObject({
+					title: z.string().nullish(),
+					version: z.string().nullish(),
+					description: z.string().nullish(),
+				})
+				.nullish(),
+			servers: z.array(z.looseObject({ url: z.string().nullish() })).nullish(),
+			tags: z
+				.array(
+					z.looseObject({
+						name: z.string(),
 						description: z.string().nullish(),
-					})
-					.nullish(),
-				servers: z.array(z.object({ url: z.string().nullish() })).nullish(),
-				tags: z
-					.array(
-						z.object({ name: z.string(), description: z.string().nullish() }),
-					)
-					.nullish(),
-				paths: z.record(z.string(), z.json()).nullish(),
-				components: z
-					.object({
-						securitySchemes: z
-							.object({
-								oauth2: z
-									.object({
-										type: z.string().nullish(),
-										description: z.string().nullish(),
-										name: z.string(),
-										in: z.string().nullish(),
-									})
-									.nullish(),
-							})
-							.nullish(),
-					})
-					.nullish(),
-				security: z.array(z.record(z.string(), z.json())).nullish(),
-			})
-			.refine((v) =>
-				Object.keys(v).some((k) =>
-					[
-						'openapi',
-						'info',
-						'servers',
-						'tags',
-						'paths',
-						'components',
-						'security',
-					].includes(k),
-				),
-			),
+					}),
+				)
+				.nullish(),
+			paths: z.record(z.string(), z.json()).nullish(),
+			components: z
+				.looseObject({
+					securitySchemes: z
+						.looseObject({
+							oauth2: z
+								.looseObject({
+									type: z.string().nullish(),
+									description: z.string().nullish(),
+									name: z.string(),
+									in: z.string().nullish(),
+								})
+								.nullish(),
+						})
+						.nullish(),
+				})
+				.nullish(),
+			security: z.array(z.record(z.string(), z.json())).nullish(),
+		}),
 		(a) => ({
 			path: `/api/api_collections/${encodeURIComponent(a['api_collection_id'])}/openapi`,
 			query: { oas_ver: a['oas_ver'], invocable: a['invocable'] },
@@ -747,7 +742,7 @@ const operations = {
 			page: z.int().optional(),
 		}),
 		z.array(
-			z.object({
+			z.looseObject({
 				id: z.number(),
 				api_collection_id: z.number().nullish(),
 				flow_id: z.number().nullish(),
@@ -780,54 +775,43 @@ const operations = {
 			oas_ver: z.string().optional(),
 			invocable: z.boolean().optional(),
 		}),
-		z
-			.object({
-				openapi: z.string().nullish(),
-				info: z
-					.object({
-						title: z.string().nullish(),
-						version: z.string().nullish(),
+		z.looseObject({
+			openapi: z.string().nullish(),
+			info: z
+				.looseObject({
+					title: z.string().nullish(),
+					version: z.string().nullish(),
+					description: z.string().nullish(),
+				})
+				.nullish(),
+			servers: z.array(z.looseObject({ url: z.string().nullish() })).nullish(),
+			tags: z
+				.array(
+					z.looseObject({
+						name: z.string(),
 						description: z.string().nullish(),
-					})
-					.nullish(),
-				servers: z.array(z.object({ url: z.string().nullish() })).nullish(),
-				tags: z
-					.array(
-						z.object({ name: z.string(), description: z.string().nullish() }),
-					)
-					.nullish(),
-				paths: z.record(z.string(), z.json()).nullish(),
-				components: z
-					.object({
-						securitySchemes: z
-							.object({
-								oauth2: z
-									.object({
-										type: z.string().nullish(),
-										description: z.string().nullish(),
-										name: z.string(),
-										in: z.string().nullish(),
-									})
-									.nullish(),
-							})
-							.nullish(),
-					})
-					.nullish(),
-				security: z.array(z.record(z.string(), z.json())).nullish(),
-			})
-			.refine((v) =>
-				Object.keys(v).some((k) =>
-					[
-						'openapi',
-						'info',
-						'servers',
-						'tags',
-						'paths',
-						'components',
-						'security',
-					].includes(k),
-				),
-			),
+					}),
+				)
+				.nullish(),
+			paths: z.record(z.string(), z.json()).nullish(),
+			components: z
+				.looseObject({
+					securitySchemes: z
+						.looseObject({
+							oauth2: z
+								.looseObject({
+									type: z.string().nullish(),
+									description: z.string().nullish(),
+									name: z.string(),
+									in: z.string().nullish(),
+								})
+								.nullish(),
+						})
+						.nullish(),
+				})
+				.nullish(),
+			security: z.array(z.record(z.string(), z.json())).nullish(),
+		}),
 		(a) => ({
 			path: `/api/api_endpoints/${encodeURIComponent(a['api_endpoint_id'])}/openapi`,
 			query: { oas_ver: a['oas_ver'], invocable: a['invocable'] },
@@ -838,7 +822,7 @@ const operations = {
 		'read',
 		z.strictObject({}),
 		z.array(
-			z.object({
+			z.looseObject({
 				id: z.number(),
 				name: z.string().nullish(),
 				created_at: z.string().nullish(),
@@ -857,9 +841,9 @@ const operations = {
 			per_page: z.int().optional(),
 			cert_bundle_ids: z.array(z.json()).optional(),
 		}),
-		z.object({
+		z.looseObject({
 			data: z.array(
-				z.object({
+				z.looseObject({
 					id: z.number(),
 					name: z.string().nullish(),
 					description: z.string().nullish(),
@@ -869,10 +853,10 @@ const operations = {
 					logo_2x: z.string().nullish(),
 					is_legacy: z.boolean().nullish(),
 					api_policies: z
-						.array(z.object({ id: z.json(), name: z.json().nullish() }))
+						.array(z.looseObject({ id: z.json(), name: z.json().nullish() }))
 						.nullish(),
 					api_collections: z
-						.array(z.object({ id: z.json(), name: z.json().nullish() }))
+						.array(z.looseObject({ id: z.json(), name: z.json().nullish() }))
 						.nullish(),
 				}),
 			),
@@ -894,8 +878,8 @@ const operations = {
 		'Get API client',
 		'read',
 		z.strictObject({ api_client_id: segment }),
-		z.object({
-			data: z.object({
+		z.looseObject({
+			data: z.looseObject({
 				id: z.number(),
 				name: z.string().nullish(),
 				description: z.string().nullish(),
@@ -905,7 +889,7 @@ const operations = {
 				email: z.string().nullish(),
 				auth_type: z.string().nullish(),
 				api_collections: z
-					.array(z.object({ id: z.number(), name: z.string().nullish() }))
+					.array(z.looseObject({ id: z.number(), name: z.string().nullish() }))
 					.nullish(),
 			}),
 		}),
@@ -922,7 +906,7 @@ const operations = {
 			page: z.int().optional(),
 		}),
 		z.array(
-			z.object({
+			z.looseObject({
 				id: z.number(),
 				name: z.string().nullish(),
 				api_client_id: z.number().nullish(),
@@ -946,9 +930,9 @@ const operations = {
 		'List API keys',
 		'read',
 		z.strictObject({ api_client_id: segment }),
-		z.object({
+		z.looseObject({
 			data: z.array(
-				z.object({
+				z.looseObject({
 					id: z.number(),
 					name: z.string().nullish(),
 					auth_type: z.string().nullish(),
@@ -970,9 +954,9 @@ const operations = {
 		'List API portals',
 		'read',
 		z.strictObject({}),
-		z.object({
+		z.looseObject({
 			data: z.array(
-				z.object({
+				z.looseObject({
 					id: z.number(),
 					user_id: z.number().nullish(),
 					name: z.string().nullish(),
@@ -995,9 +979,9 @@ const operations = {
 		'List certificate bundles',
 		'read',
 		z.strictObject({}),
-		z.object({
+		z.looseObject({
 			data: z.array(
-				z.object({
+				z.looseObject({
 					id: z.number(),
 					name: z.string().nullish(),
 					cert_count: z.number().nullish(),
@@ -1021,9 +1005,9 @@ const operations = {
 			'page[number]': z.int().optional(),
 			'page[size]': z.int().optional(),
 		}),
-		z.object({
+		z.looseObject({
 			data: z.array(
-				z.object({
+				z.looseObject({
 					id: z.string(),
 					name: z.string().nullish(),
 					description: z.json().nullish(),
@@ -1035,7 +1019,10 @@ const operations = {
 			),
 			total: z.number().nullish(),
 			page: z
-				.object({ number: z.number().nullish(), size: z.number().nullish() })
+				.looseObject({
+					number: z.number().nullish(),
+					size: z.number().nullish(),
+				})
 				.nullish(),
 		}),
 		(a) => ({
@@ -1051,8 +1038,8 @@ const operations = {
 		'Get collaborator group details',
 		'read',
 		z.strictObject({ id: segment }),
-		z.object({
-			data: z.object({
+		z.looseObject({
+			data: z.looseObject({
 				id: z.string(),
 				name: z.string().nullish(),
 				description: z.string().nullish(),
@@ -1073,9 +1060,9 @@ const operations = {
 			'page[number]': z.int().optional(),
 			'page[size]': z.int().optional(),
 		}),
-		z.object({
+		z.looseObject({
 			data: z.array(
-				z.object({
+				z.looseObject({
 					user_id: z.number().nullish(),
 					member_invitation_id: z.json().nullish(),
 					name: z.string(),
@@ -1086,7 +1073,10 @@ const operations = {
 			),
 			total: z.number().nullish(),
 			page: z
-				.object({ number: z.number().nullish(), size: z.number().nullish() })
+				.looseObject({
+					number: z.number().nullish(),
+					size: z.number().nullish(),
+				})
 				.nullish(),
 		}),
 		(a) => ({
@@ -1106,27 +1096,30 @@ const operations = {
 			'page[number]': z.int().optional(),
 			'page[size]': z.int().optional(),
 		}),
-		z.object({
+		z.looseObject({
 			data: z.array(
-				z.object({
+				z.looseObject({
 					id: z.string(),
 					project: z
-						.object({
+						.looseObject({
 							id: z.number(),
 							name: z.string().nullish(),
 							environment: z
-								.object({ id: z.json(), type: z.json().nullish() })
+								.looseObject({ id: z.json(), type: z.json().nullish() })
 								.nullish(),
 						})
 						.nullish(),
 					project_role: z
-						.object({ id: z.string(), name: z.string().nullish() })
+						.looseObject({ id: z.string(), name: z.string().nullish() })
 						.nullish(),
 				}),
 			),
 			total: z.number().nullish(),
 			page: z
-				.object({ number: z.number().nullish(), size: z.number().nullish() })
+				.looseObject({
+					number: z.number().nullish(),
+					size: z.number().nullish(),
+				})
 				.nullish(),
 		}),
 		(a) => ({
@@ -1150,7 +1143,7 @@ const operations = {
 			updated_after: z.string().optional(),
 		}),
 		z.array(
-			z.object({
+			z.looseObject({
 				application: z.string().nullish(),
 				id: z.number(),
 				name: z.string().nullish(),
@@ -1193,7 +1186,7 @@ const operations = {
 				pick_list_params: z.record(z.string(), z.json()).optional(),
 			}),
 		}),
-		z.object({ result: z.array(z.array(z.string())) }),
+		z.looseObject({ result: z.array(z.array(z.string())) }),
 		(a) => ({
 			path: `/api/connections/${encodeURIComponent(a['connection_id'])}/pick_list`,
 			method: 'POST',
@@ -1209,18 +1202,18 @@ const operations = {
 			'page[number]': z.int().optional(),
 			'page[size]': z.int().optional(),
 		}),
-		z.object({
+		z.looseObject({
 			data: z.array(
-				z.object({
+				z.looseObject({
 					handle: z.string().nullish(),
 					name: z.string(),
 					description: z.string().nullish(),
-					created_by: z.object({ name: z.string() }).nullish(),
+					created_by: z.looseObject({ name: z.string() }).nullish(),
 					created_at: z.string().nullish(),
 					updated_at: z.string().nullish(),
 					environments: z
 						.array(
-							z.object({
+							z.looseObject({
 								source_environment_id: z.json().nullish(),
 								source_environment_type: z.json().nullish(),
 								target_environments: z.json().nullish(),
@@ -1232,7 +1225,10 @@ const operations = {
 			),
 			total: z.number().nullish(),
 			page: z
-				.object({ number: z.number().nullish(), size: z.number().nullish() })
+				.looseObject({
+					number: z.number().nullish(),
+					size: z.number().nullish(),
+				})
 				.nullish(),
 		}),
 		(a) => ({
@@ -1249,17 +1245,17 @@ const operations = {
 		'Get an outgoing grant',
 		'read',
 		z.strictObject({ handle: segment }),
-		z.object({
-			data: z.object({
+		z.looseObject({
+			data: z.looseObject({
 				handle: z.string().nullish(),
 				name: z.string(),
 				description: z.string().nullish(),
-				created_by: z.object({ name: z.string() }).nullish(),
+				created_by: z.looseObject({ name: z.string() }).nullish(),
 				created_at: z.string().nullish(),
 				updated_at: z.string().nullish(),
 				environments: z
 					.array(
-						z.object({
+						z.looseObject({
 							source_environment_id: z.number().nullish(),
 							source_environment_type: z.string().nullish(),
 							target_environments: z.array(z.json()).nullish(),
@@ -1280,20 +1276,20 @@ const operations = {
 			'page[number]': z.int().optional(),
 			'page[size]': z.int().optional(),
 		}),
-		z.object({
+		z.looseObject({
 			data: z.array(
-				z.object({
+				z.looseObject({
 					handle: z.string().nullish(),
 					name: z.string(),
 					description: z.string().nullish(),
 					created_at: z.string().nullish(),
 					updated_at: z.string().nullish(),
 					source_workspace: z
-						.object({ id: z.number(), name: z.string().nullish() })
+						.looseObject({ id: z.number(), name: z.string().nullish() })
 						.nullish(),
 					source_environments: z
 						.array(
-							z.object({
+							z.looseObject({
 								id: z.json(),
 								type: z.json().nullish(),
 								has_assets: z.json().nullish(),
@@ -1304,7 +1300,10 @@ const operations = {
 			),
 			total: z.number().nullish(),
 			page: z
-				.object({ number: z.number().nullish(), size: z.number().nullish() })
+				.looseObject({
+					number: z.number().nullish(),
+					size: z.number().nullish(),
+				})
 				.nullish(),
 		}),
 		(a) => ({
@@ -1319,19 +1318,19 @@ const operations = {
 		'Get an incoming grant',
 		'read',
 		z.strictObject({ handle: segment }),
-		z.object({
-			data: z.object({
+		z.looseObject({
+			data: z.looseObject({
 				handle: z.string().nullish(),
 				name: z.string(),
 				description: z.string().nullish(),
 				created_at: z.string().nullish(),
 				updated_at: z.string().nullish(),
 				source_workspace: z
-					.object({ id: z.number(), name: z.string().nullish() })
+					.looseObject({ id: z.number(), name: z.string().nullish() })
 					.nullish(),
 				source_environments: z
 					.array(
-						z.object({
+						z.looseObject({
 							id: z.number(),
 							type: z.string().nullish(),
 							assets: z.array(z.json()).nullish(),
@@ -1348,9 +1347,9 @@ const operations = {
 		'List source environments',
 		'read',
 		z.strictObject({}),
-		z.object({
+		z.looseObject({
 			data: z.array(
-				z.object({
+				z.looseObject({
 					id: z.number(),
 					type: z.string().nullish(),
 					name: z.string().nullish(),
@@ -1363,9 +1362,9 @@ const operations = {
 		'List target environments',
 		'read',
 		z.strictObject({ source_environment_id: z.int() }),
-		z.object({
+		z.looseObject({
 			data: z.array(
-				z.object({
+				z.looseObject({
 					id: z.number(),
 					type: z.string().nullish(),
 					workspace_id: z.number().nullish(),
@@ -1386,9 +1385,9 @@ const operations = {
 			since_id: z.int().optional(),
 			per_page: z.int().optional(),
 		}),
-		z.object({
+		z.looseObject({
 			items: z.array(
-				z.object({
+				z.looseObject({
 					id: z.number(),
 					name: z.string().nullish(),
 					handle: z.string().nullish(),
@@ -1410,7 +1409,7 @@ const operations = {
 					successful_object_runs_count: z.number().nullish(),
 					failed_object_runs_count: z.number().nullish(),
 					current_sync: z
-						.object({
+						.looseObject({
 							started_at: z.string().nullish(),
 							successful_object_runs_count: z.number().nullish(),
 							failed_object_runs_count: z.number().nullish(),
@@ -1418,7 +1417,7 @@ const operations = {
 						})
 						.nullish(),
 					last_sync: z
-						.object({
+						.looseObject({
 							started_at: z.string().nullish(),
 							completed_at: z.string().nullish(),
 							successful_object_runs_count: z.number().nullish(),
@@ -1442,7 +1441,7 @@ const operations = {
 		'Get a data pipeline',
 		'read',
 		z.strictObject({ data_pipeline_id: z.int().positive() }),
-		z.object({
+		z.looseObject({
 			id: z.number(),
 			name: z.string().nullish(),
 			handle: z.string().nullish(),
@@ -1464,7 +1463,7 @@ const operations = {
 			successful_object_runs_count: z.number().nullish(),
 			failed_object_runs_count: z.number().nullish(),
 			current_sync: z
-				.object({
+				.looseObject({
 					started_at: z.string().nullish(),
 					successful_object_runs_count: z.number().nullish(),
 					failed_object_runs_count: z.number().nullish(),
@@ -1472,7 +1471,7 @@ const operations = {
 				})
 				.nullish(),
 			last_sync: z
-				.object({
+				.looseObject({
 					started_at: z.string().nullish(),
 					completed_at: z.string().nullish(),
 					successful_object_runs_count: z.number().nullish(),
@@ -1489,9 +1488,12 @@ const operations = {
 		'List source providers',
 		'read',
 		z.strictObject({}),
-		z.object({
+		z.looseObject({
 			items: z.array(
-				z.object({ name: z.string(), connectionless: z.boolean().nullish() }),
+				z.looseObject({
+					name: z.string(),
+					connectionless: z.boolean().nullish(),
+				}),
 			),
 		}),
 		(a) => ({ path: `/api/data_pipelines/sources` }),
@@ -1500,9 +1502,12 @@ const operations = {
 		'List destination providers',
 		'read',
 		z.strictObject({}),
-		z.object({
+		z.looseObject({
 			items: z.array(
-				z.object({ name: z.string(), connectionless: z.boolean().nullish() }),
+				z.looseObject({
+					name: z.string(),
+					connectionless: z.boolean().nullish(),
+				}),
 			),
 		}),
 		(a) => ({ path: `/api/data_pipelines/destinations` }),
@@ -1517,9 +1522,9 @@ const operations = {
 				filter: z.string().optional(),
 			}),
 		}),
-		z.object({
+		z.looseObject({
 			items: z.array(
-				z.object({
+				z.looseObject({
 					name: z.string(),
 					namespace: z.json().nullish(),
 					label: z.string().nullish(),
@@ -1544,31 +1549,25 @@ const operations = {
 				extension: z.record(z.string(), z.json()).optional(),
 			}),
 		}),
-		z
-			.object({
-				fields: z
-					.array(
-						z.object({
-							name: z.string(),
-							label: z.string().nullish(),
-							type: z.string().nullish(),
-							workato_type: z.string().nullish(),
-							primary_key: z.boolean().nullish(),
-							cursor_field: z.boolean().nullish(),
-							is_deleted_field: z.boolean().nullish(),
-							masking_available: z.boolean().nullish(),
-							must_sync: z.boolean().nullish(),
-							eligible_for: z.array(z.string()).nullish(),
-						}),
-					)
-					.nullish(),
-				supported_sync_modes: z.array(z.string()).nullish(),
-			})
-			.refine((v) =>
-				Object.keys(v).some((k) =>
-					['fields', 'supported_sync_modes'].includes(k),
-				),
-			),
+		z.looseObject({
+			fields: z
+				.array(
+					z.looseObject({
+						name: z.string(),
+						label: z.string().nullish(),
+						type: z.string().nullish(),
+						workato_type: z.string().nullish(),
+						primary_key: z.boolean().nullish(),
+						cursor_field: z.boolean().nullish(),
+						is_deleted_field: z.boolean().nullish(),
+						masking_available: z.boolean().nullish(),
+						must_sync: z.boolean().nullish(),
+						eligible_for: z.array(z.string()).nullish(),
+					}),
+				)
+				.nullish(),
+			supported_sync_modes: z.array(z.string()).nullish(),
+		}),
 		(a) => ({
 			path: `/api/data_pipelines/source_object_fields`,
 			method: 'POST',
@@ -1586,9 +1585,9 @@ const operations = {
 			object_label: z.string().optional(),
 			run_last_state: z.string().optional(),
 		}),
-		z.object({
+		z.looseObject({
 			items: z.array(
-				z.object({
+				z.looseObject({
 					object_namespace: z.json().nullish(),
 					object_name: z.string().nullish(),
 					object_label: z.string().nullish(),
@@ -1619,9 +1618,9 @@ const operations = {
 			limit: z.int().optional(),
 			offset_object_run_id: z.string().optional(),
 		}),
-		z.object({
+		z.looseObject({
 			items: z.array(
-				z.object({
+				z.looseObject({
 					id: z.string(),
 					object_namespace: z.json().nullish(),
 					object_name: z.string().nullish(),
@@ -1655,7 +1654,7 @@ const operations = {
 		'Get a pipeline run',
 		'read',
 		z.strictObject({ data_pipeline_id: z.int().positive(), run_id: segment }),
-		z.object({
+		z.looseObject({
 			id: z.string(),
 			object_namespace: z.json().nullish(),
 			object_name: z.string().nullish(),
@@ -1679,14 +1678,14 @@ const operations = {
 		'List data tables',
 		'read',
 		z.strictObject({ page: z.int().optional() }),
-		z.object({
+		z.looseObject({
 			data: z.array(
-				z.object({
+				z.looseObject({
 					id: z.string(),
 					name: z.string().nullish(),
 					schema: z
 						.array(
-							z.object({
+							z.looseObject({
 								type: z.json().nullish(),
 								name: z.json(),
 								optional: z.json().nullish(),
@@ -1709,13 +1708,13 @@ const operations = {
 		'Get data table by ID',
 		'read',
 		z.strictObject({ data_table_id: segment }),
-		z.object({
-			data: z.object({
-				id: z.string(),
+		z.looseObject({
+			data: z.looseObject({
+				id: z.string().nullish(),
 				name: z.string().nullish(),
 				schema: z
 					.array(
-						z.object({
+						z.looseObject({
 							type: z.string().nullish(),
 							name: z.string(),
 							optional: z.boolean().nullish(),
@@ -1750,11 +1749,11 @@ const operations = {
 			sort_direction: z.string().optional(),
 			'includes[]': z.array(z.string()).optional(),
 		}),
-		z.object({
-			data: z.object({
+		z.looseObject({
+			data: z.looseObject({
 				tags: z
 					.array(
-						z.object({
+						z.looseObject({
 							handle: z.string().nullish(),
 							title: z.string().nullish(),
 							description: z.string().nullish(),
@@ -1762,7 +1761,7 @@ const operations = {
 							created_at: z.string().nullish(),
 							updated_at: z.string().nullish(),
 							author: z
-								.object({
+								.looseObject({
 									id: z.json(),
 									name: z.json().nullish(),
 									avatar_url: z.json().nullish(),
@@ -1799,9 +1798,9 @@ const operations = {
 			'page[number]': z.int().optional(),
 			'page[size]': z.int().optional(),
 		}),
-		z.object({
+		z.looseObject({
 			data: z.array(
-				z.object({
+				z.looseObject({
 					id: z.number(),
 					name: z.string().nullish(),
 					members_count: z.number().nullish(),
@@ -1812,7 +1811,10 @@ const operations = {
 			),
 			total: z.number().nullish(),
 			page: z
-				.object({ number: z.number().nullish(), size: z.number().nullish() })
+				.looseObject({
+					number: z.number().nullish(),
+					size: z.number().nullish(),
+				})
 				.nullish(),
 		}),
 		(a) => ({
@@ -1828,13 +1830,13 @@ const operations = {
 		'Get environment role details',
 		'read',
 		z.strictObject({ id: segment }),
-		z.object({
-			data: z.object({
+		z.looseObject({
+			data: z.looseObject({
 				id: z.number(),
 				name: z.string().nullish(),
 				config: z
-					.object({
-						team: z.object({ privileges: z.string().nullish() }).nullish(),
+					.looseObject({
+						team: z.looseObject({ privileges: z.string().nullish() }).nullish(),
 					})
 					.nullish(),
 				members_count: z.number().nullish(),
@@ -1853,10 +1855,10 @@ const operations = {
 			sort: z.string().optional(),
 			include_schema: z.boolean().optional(),
 		}),
-		z.object({
+		z.looseObject({
 			count: z.number().nullish(),
 			data: z.array(
-				z.object({
+				z.looseObject({
 					id: z.number(),
 					name: z.string().nullish(),
 					folder_id: z.number().nullish(),
@@ -1865,7 +1867,7 @@ const operations = {
 					retention: z.number().nullish(),
 					schema: z
 						.array(
-							z.object({
+							z.looseObject({
 								control_type: z.json().nullish(),
 								label: z.json().nullish(),
 								name: z.json(),
@@ -1891,8 +1893,8 @@ const operations = {
 		'Get topic by ID',
 		'read',
 		z.strictObject({ topic_id: segment }),
-		z.object({
-			data: z.object({
+		z.looseObject({
+			data: z.looseObject({
 				id: z.number(),
 				name: z.string().nullish(),
 				folder_id: z.number().nullish(),
@@ -1901,7 +1903,7 @@ const operations = {
 				retention: z.number().nullish(),
 				schema: z
 					.array(
-						z.object({
+						z.looseObject({
 							control_type: z.string().nullish(),
 							label: z.string().nullish(),
 							name: z.string(),
@@ -1928,7 +1930,7 @@ const operations = {
 			updated_after: z.string().optional(),
 		}),
 		z.array(
-			z.object({
+			z.looseObject({
 				id: z.number(),
 				name: z.string().nullish(),
 				parent_id: z.number().nullish(),
@@ -1958,7 +1960,7 @@ const operations = {
 			updated_after: z.string().optional(),
 		}),
 		z.array(
-			z.object({
+			z.looseObject({
 				id: z.number(),
 				description: z.string().nullish(),
 				folder_id: z.number().nullish(),
@@ -1978,7 +1980,7 @@ const operations = {
 		'Get a folder',
 		'read',
 		z.strictObject({ folder_id: segment }),
-		z.object({
+		z.looseObject({
 			id: z.number(),
 			name: z.string().nullish(),
 			parent_id: z.number().nullish(),
@@ -1993,11 +1995,11 @@ const operations = {
 		'List Insights schema tables',
 		'read',
 		z.strictObject({ catalog: z.string().optional() }),
-		z.object({
-			data: z.object({
+		z.looseObject({
+			data: z.looseObject({
 				tables: z
 					.array(
-						z.object({
+						z.looseObject({
 							catalog: z.string().nullish(),
 							schema: z.string().nullish(),
 							table: z.string().nullish(),
@@ -2016,11 +2018,11 @@ const operations = {
 		'Get Insights table columns',
 		'read',
 		z.strictObject({ body: z.strictObject({ tables: z.array(z.json()) }) }),
-		z.object({
-			data: z.object({
+		z.looseObject({
+			data: z.looseObject({
 				tables: z
 					.array(
-						z.object({
+						z.looseObject({
 							catalog: z.string().nullish(),
 							schema: z.string().nullish(),
 							table: z.string().nullish(),
@@ -2046,13 +2048,13 @@ const operations = {
 			offset_run_id: z.int().optional(),
 			failed: z.boolean().optional(),
 		}),
-		z.object({
+		z.looseObject({
 			job_succeeded_count: z.number().nullish(),
 			job_failed_count: z.number().nullish(),
 			job_count: z.number().nullish(),
 			job_scope_count: z.number().nullish(),
 			items: z.array(
-				z.object({
+				z.looseObject({
 					id: z.string(),
 					completed_at: z.string().nullish(),
 					started_at: z.string().nullish(),
@@ -2087,7 +2089,7 @@ const operations = {
 		'Get a job',
 		'read',
 		z.strictObject({ recipe_id: z.int().positive(), job_id: segment }),
-		z.object({
+		z.looseObject({
 			id: z.string(),
 			handle: z.string().nullish(),
 			started_at: z.string().nullish(),
@@ -2106,7 +2108,7 @@ const operations = {
 		'read',
 		z.strictObject({ page: z.int().optional(), per_page: z.int().optional() }),
 		z.array(
-			z.object({
+			z.looseObject({
 				id: z.number(),
 				name: z.string().nullish(),
 				schema: z.string().nullish(),
@@ -2130,7 +2132,7 @@ const operations = {
 			per_page: z.int().optional(),
 		}),
 		z.array(
-			z.object({
+			z.looseObject({
 				id: z.number(),
 				data: rowData.nullish(),
 				created_at: z.string().nullish(),
@@ -2146,7 +2148,7 @@ const operations = {
 		'Lookup a row',
 		'read',
 		z.strictObject({ lookup_table_id: z.int().positive(), by: lookupCriteria }),
-		z.object({
+		z.looseObject({
 			id: z.number(),
 			data: rowData.nullish(),
 			created_at: z.string().nullish(),
@@ -2164,7 +2166,7 @@ const operations = {
 			lookup_table_id: z.int().positive(),
 			row_id: z.int().positive(),
 		}),
-		z.object({
+		z.looseObject({
 			id: z.number(),
 			data: rowData.nullish(),
 			created_at: z.string().nullish(),
@@ -2184,9 +2186,9 @@ const operations = {
 			page: z.number().optional(),
 			per_page: z.number().optional(),
 		}),
-		z.object({
+		z.looseObject({
 			data: z.array(
-				z.object({
+				z.looseObject({
 					id: z.number(),
 					name: z.string().nullish(),
 					description: z.string().nullish(),
@@ -2215,8 +2217,8 @@ const operations = {
 		'Get MCP server details',
 		'read',
 		z.strictObject({ handle: segment }),
-		z.object({
-			data: z.object({
+		z.looseObject({
+			data: z.looseObject({
 				id: z.number(),
 				name: z.string().nullish(),
 				description: z.string().nullish(),
@@ -2239,11 +2241,13 @@ const operations = {
 		'Get server policy configuration',
 		'read',
 		z.strictObject({ mcp_server_handle: segment }),
-		z.object({
+		z.looseObject({
 			id: z.number(),
 			mcp_server_id: z.number().nullish(),
-			rate_limits: z.object({ per_minute: z.number().nullish() }).nullish(),
-			quota_limits: z.object({ per_day: z.number().nullish() }).nullish(),
+			rate_limits: z
+				.looseObject({ per_minute: z.number().nullish() })
+				.nullish(),
+			quota_limits: z.looseObject({ per_day: z.number().nullish() }).nullish(),
 			ip_allow_list: z.array(z.string()).nullish(),
 			ip_deny_list: z.array(z.json()).nullish(),
 			created_at: z.string().nullish(),
@@ -2263,9 +2267,9 @@ const operations = {
 			page: z.number().optional(),
 			per_page: z.number().optional(),
 		}),
-		z.object({
+		z.looseObject({
 			data: z.array(
-				z.object({
+				z.looseObject({
 					id: z.number(),
 					name: z.string().nullish(),
 					description: z.string().nullish(),
@@ -2296,9 +2300,9 @@ const operations = {
 			page: z.number().optional(),
 			per_page: z.number().optional(),
 		}),
-		z.object({
+		z.looseObject({
 			data: z.array(
-				z.object({
+				z.looseObject({
 					id: z.string(),
 					name: z.string().nullish(),
 					users_count: z.number().nullish(),
@@ -2326,9 +2330,9 @@ const operations = {
 			page: z.int().optional(),
 			per_page: z.int().optional(),
 		}),
-		z.object({
+		z.looseObject({
 			data: z.array(
-				z.object({
+				z.looseObject({
 					id: z.string(),
 					idp_user_id: z.json().nullish(),
 					idp_user_group_id: z.string().nullish(),
@@ -2357,8 +2361,8 @@ const operations = {
 		'Get an MCP access assignment',
 		'read',
 		z.strictObject({ mcp_server_handle: segment, id: segment }),
-		z.object({
-			data: z.object({
+		z.looseObject({
+			data: z.looseObject({
 				id: z.string(),
 				idp_user_id: z.json().nullish(),
 				idp_user_group_id: z.string().nullish(),
@@ -2377,7 +2381,7 @@ const operations = {
 		'read',
 		z.strictObject({}),
 		z.array(
-			z.object({
+			z.looseObject({
 				id: z.number(),
 				name: z.string().nullish(),
 				created_at: z.string().nullish(),
@@ -2394,7 +2398,7 @@ const operations = {
 		'Get on-prem group details',
 		'read',
 		z.strictObject({ id: z.int().positive() }),
-		z.object({
+		z.looseObject({
 			id: z.number(),
 			name: z.string().nullish(),
 			created_at: z.string().nullish(),
@@ -2410,28 +2414,22 @@ const operations = {
 		'Get on-prem group status',
 		'read',
 		z.strictObject({ id: z.int().positive() }),
-		z
-			.object({
-				agent_count: z.number().nullish(),
-				active_agent_count: z.number().nullish(),
-				profiles: z
-					.array(
-						z.object({
-							name: z.string(),
-							provider: z.string().nullish(),
-							type: z.string().nullish(),
-							connections: z
-								.array(z.object({ id: z.json(), name: z.json().nullish() }))
-								.nullish(),
-						}),
-					)
-					.nullish(),
-			})
-			.refine((v) =>
-				Object.keys(v).some((k) =>
-					['agent_count', 'active_agent_count', 'profiles'].includes(k),
-				),
-			),
+		z.looseObject({
+			agent_count: z.number().nullish(),
+			active_agent_count: z.number().nullish(),
+			profiles: z
+				.array(
+					z.looseObject({
+						name: z.string(),
+						provider: z.string().nullish(),
+						type: z.string().nullish(),
+						connections: z
+							.array(z.looseObject({ id: z.json(), name: z.json().nullish() }))
+							.nullish(),
+					}),
+				)
+				.nullish(),
+		}),
 		(a) => ({
 			path: `/api/on_prem_groups/${encodeURIComponent(a['id'])}/status`,
 		}),
@@ -2441,7 +2439,7 @@ const operations = {
 		'read',
 		z.strictObject({}),
 		z.array(
-			z.object({
+			z.looseObject({
 				id: z.number(),
 				on_prem_group_id: z.number().nullish(),
 				name: z.string().nullish(),
@@ -2463,7 +2461,7 @@ const operations = {
 		'Get on-prem agent details',
 		'read',
 		z.strictObject({ id: z.int().positive() }),
-		z.object({
+		z.looseObject({
 			id: z.number(),
 			on_prem_group_id: z.number().nullish(),
 			name: z.string().nullish(),
@@ -2484,9 +2482,7 @@ const operations = {
 		'Get on-prem agent status',
 		'read',
 		z.strictObject({ id: z.int().positive() }),
-		z
-			.object({ active: z.boolean().nullish() })
-			.refine((v) => Object.keys(v).some((k) => ['active'].includes(k))),
+		z.looseObject({ active: z.boolean().nullish() }),
 		(a) => ({
 			path: `/api/on_prem_agents/${encodeURIComponent(a['id'])}/status`,
 		}),
@@ -2496,7 +2492,7 @@ const operations = {
 		'read',
 		z.strictObject({ cn: z.string().optional() }),
 		z.array(
-			z.object({
+			z.looseObject({
 				id: z.number(),
 				on_prem_group_id: z.number().nullish(),
 				name: z.string().nullish(),
@@ -2512,7 +2508,7 @@ const operations = {
 		'Get on-prem agent activation code',
 		'read',
 		z.strictObject({ id: z.int().positive() }),
-		z.array(z.object({ code: z.string().nullish() })),
+		z.array(z.looseObject({ code: z.string().nullish() })),
 		(a) => ({
 			path: `/api/on_prem_agents/${encodeURIComponent(a['id'])}/activation_code`,
 		}),
@@ -2521,24 +2517,24 @@ const operations = {
 		'Get a project grant',
 		'read',
 		z.strictObject({ id: segment }),
-		z.object({
-			data: z.object({
+		z.looseObject({
+			data: z.looseObject({
 				id: z.string(),
 				project: z
-					.object({
+					.looseObject({
 						id: z.number(),
 						name: z.string().nullish(),
 						environment: z
-							.object({ id: z.number(), type: z.string().nullish() })
+							.looseObject({ id: z.number(), type: z.string().nullish() })
 							.nullish(),
 					})
 					.nullish(),
 				project_role: z
-					.object({ id: z.string(), name: z.string().nullish() })
+					.looseObject({ id: z.string(), name: z.string().nullish() })
 					.nullish(),
 				user_group: z.json().nullish(),
 				user: z
-					.object({
+					.looseObject({
 						id: z.number(),
 						name: z.string().nullish(),
 						email: z.string().nullish(),
@@ -2556,15 +2552,15 @@ const operations = {
 			'page[number]': z.int().optional(),
 			'page[size]': z.int().optional(),
 		}),
-		z.object({
+		z.looseObject({
 			data: z.array(
-				z.object({
+				z.looseObject({
 					id: z.string(),
 					project_role: z
-						.object({ id: z.string(), name: z.string().nullish() })
+						.looseObject({ id: z.string(), name: z.string().nullish() })
 						.nullish(),
 					user: z
-						.object({
+						.looseObject({
 							id: z.number(),
 							name: z.string().nullish(),
 							email: z.string().nullish(),
@@ -2575,7 +2571,10 @@ const operations = {
 			),
 			total: z.number().nullish(),
 			page: z
-				.object({ number: z.number().nullish(), size: z.number().nullish() })
+				.looseObject({
+					number: z.number().nullish(),
+					size: z.number().nullish(),
+				})
 				.nullish(),
 		}),
 		(a) => ({
@@ -2594,9 +2593,9 @@ const operations = {
 			'page[number]': z.int().optional(),
 			'page[size]': z.int().optional(),
 		}),
-		z.object({
+		z.looseObject({
 			data: z.array(
-				z.object({
+				z.looseObject({
 					id: z.string(),
 					name: z.string().nullish(),
 					members_count: z.number().nullish(),
@@ -2607,7 +2606,10 @@ const operations = {
 			),
 			total: z.number().nullish(),
 			page: z
-				.object({ number: z.number().nullish(), size: z.number().nullish() })
+				.looseObject({
+					number: z.number().nullish(),
+					size: z.number().nullish(),
+				})
 				.nullish(),
 		}),
 		(a) => ({
@@ -2623,13 +2625,15 @@ const operations = {
 		'Get project role details',
 		'read',
 		z.strictObject({ id: segment }),
-		z.object({
-			data: z.object({
+		z.looseObject({
+			data: z.looseObject({
 				id: z.string(),
 				name: z.string().nullish(),
 				config: z
-					.object({
-						recipe: z.object({ privileges: z.string().nullish() }).nullish(),
+					.looseObject({
+						recipe: z
+							.looseObject({ privileges: z.string().nullish() })
+							.nullish(),
 					})
 					.nullish(),
 				members_count: z.number().nullish(),
@@ -2644,7 +2648,7 @@ const operations = {
 		'Get a project build',
 		'read',
 		z.strictObject({ id: z.int().positive() }),
-		z.object({
+		z.looseObject({
 			id: z.number(),
 			created_at: z.string().nullish(),
 			updated_at: z.string().nullish(),
@@ -2660,7 +2664,7 @@ const operations = {
 		'Get a deployment',
 		'read',
 		z.strictObject({ id: z.int().positive() }),
-		z.object({
+		z.looseObject({
 			id: z.number(),
 			created_at: z.string().nullish(),
 			updated_at: z.string().nullish(),
@@ -2674,7 +2678,7 @@ const operations = {
 			performed_by_name: z.string().nullish(),
 			assets: z
 				.array(
-					z.object({
+					z.looseObject({
 						id: z.json().nullish(),
 						name: z.string(),
 						type: z.string().nullish(),
@@ -2686,7 +2690,7 @@ const operations = {
 			review_state: z.string().nullish(),
 			reviews: z
 				.array(
-					z.object({
+					z.looseObject({
 						status: z.string(),
 						comment: z.string().nullish(),
 						reviewer_name: z.string().nullish(),
@@ -2709,9 +2713,9 @@ const operations = {
 			page: z.int().optional(),
 			per_page: z.int().optional(),
 		}),
-		z.object({
+		z.looseObject({
 			items: z.array(
-				z.object({
+				z.looseObject({
 					id: z.number(),
 					created_at: z.string().nullish(),
 					updated_at: z.string().nullish(),
@@ -2725,7 +2729,7 @@ const operations = {
 					performed_by_name: z.string().nullish(),
 					assets: z
 						.array(
-							z.object({
+							z.looseObject({
 								id: z.json().nullish(),
 								name: z.json(),
 								type: z.json().nullish(),
@@ -2737,7 +2741,7 @@ const operations = {
 					review_state: z.string().nullish(),
 					reviews: z
 						.array(
-							z.object({
+							z.looseObject({
 								status: z.json(),
 								comment: z.json().nullish(),
 								reviewer_name: z.json().nullish(),
@@ -2765,19 +2769,17 @@ const operations = {
 		'List eligible reviewers for a deployment',
 		'read',
 		z.strictObject({ id: z.int().positive() }),
-		z
-			.object({
-				reviewers: z
-					.array(
-						z.object({
-							id: z.number(),
-							name: z.string().nullish(),
-							avatar_url: z.string().nullish(),
-						}),
-					)
-					.nullish(),
-			})
-			.refine((v) => Object.keys(v).some((k) => ['reviewers'].includes(k))),
+		z.looseObject({
+			reviewers: z
+				.array(
+					z.looseObject({
+						id: z.number(),
+						name: z.string().nullish(),
+						avatar_url: z.string().nullish(),
+					}),
+				)
+				.nullish(),
+		}),
 		(a) => ({
 			path: `/api/deployments/${encodeURIComponent(a['id'])}/eligible_reviewers`,
 		}),
@@ -2790,11 +2792,11 @@ const operations = {
 			include_test_cases: z.boolean().optional(),
 			include_data: z.boolean().optional(),
 		}),
-		z.object({
-			result: z.object({
+		z.looseObject({
+			result: z.looseObject({
 				assets: z
 					.array(
-						z.object({
+						z.looseObject({
 							id: z.number(),
 							name: z.string().nullish(),
 							type: z.string().nullish(),
@@ -2824,8 +2826,8 @@ const operations = {
 		'View an export manifest',
 		'read',
 		z.strictObject({ id: z.int().positive() }),
-		z.object({
-			result: z.object({
+		z.looseObject({
+			result: z.looseObject({
 				id: z.number(),
 				name: z.string().nullish(),
 				last_exported_at: z.json().nullish(),
@@ -2842,7 +2844,7 @@ const operations = {
 		'Get package by ID',
 		'read',
 		z.strictObject({ id: segment }),
-		z.object({
+		z.looseObject({
 			id: z.number(),
 			operation_type: z.string().nullish(),
 			status: z.string().nullish(),
@@ -2858,7 +2860,7 @@ const operations = {
 			id: z.int().positive(),
 			'includes[]': z.array(z.string()).optional(),
 		}),
-		z.object({
+		z.looseObject({
 			id: z.number(),
 			user_id: z.number().nullish(),
 			name: z.string().nullish(),
@@ -2884,7 +2886,7 @@ const operations = {
 			stop_cause: z.json().nullish(),
 			config: z
 				.array(
-					z.object({
+					z.looseObject({
 						keyword: z.string().nullish(),
 						name: z.string(),
 						provider: z.string().nullish(),
@@ -2911,10 +2913,10 @@ const operations = {
 		'List recipe job counts',
 		'read',
 		z.strictObject({ 'recipe_ids[]': z.array(z.int()) }),
-		z.object({
-			result: z.object({
+		z.looseObject({
+			result: z.looseObject({
 				items: z.array(
-					z.object({
+					z.looseObject({
 						recipe_id: z.number().nullish(),
 						job_succeeded_count: z.number().nullish(),
 						job_failed_count: z.number().nullish(),
@@ -2946,14 +2948,16 @@ const operations = {
 			'includes[]': z.array(z.string()).optional(),
 			exclude_code: z.boolean().optional(),
 		}),
-		z.object({
+		z.looseObject({
 			items: z.array(
-				z.object({
+				z.looseObject({
 					id: z.number(),
 					name: z.string().nullish(),
 					running: z.boolean().nullish(),
 					code: z.string().nullish(),
-					config: z.string().nullish(),
+					config: z
+						.union([z.string(), z.array(z.record(z.string(), z.json()))])
+						.nullish(),
 				}),
 			),
 			page: z.number().nullish(),
@@ -2988,9 +2992,9 @@ const operations = {
 			page: z.int().optional(),
 			per_page: z.int().optional(),
 		}),
-		z.object({
+		z.looseObject({
 			data: z.array(
-				z.object({
+				z.looseObject({
 					id: z.number(),
 					comment: z.string().nullish(),
 					version_no: z.number().nullish(),
@@ -3010,9 +3014,9 @@ const operations = {
 		'Get a specific recipe version',
 		'read',
 		z.strictObject({ recipe_id: segment, id: segment }),
-		z.object({
+		z.looseObject({
 			data: z.array(
-				z.object({
+				z.looseObject({
 					id: z.number(),
 					comment: z.string().nullish(),
 					version_no: z.number().nullish(),
@@ -3031,13 +3035,13 @@ const operations = {
 		'Get recipe health',
 		'read',
 		z.strictObject({ recipe_id: z.int().positive() }),
-		z.object({
-			data: z.object({
+		z.looseObject({
+			data: z.looseObject({
 				checks: z
 					.array(
-						z.object({
+						z.looseObject({
 							rule: z
-								.object({
+								.looseObject({
 									uuid: z.json().nullish(),
 									title: z.json().nullish(),
 									category: z.json().nullish(),
@@ -3052,12 +3056,12 @@ const operations = {
 					)
 					.nullish(),
 				report: z
-					.object({
+					.looseObject({
 						total_score: z.number().nullish(),
 						impact: z
-							.object({
+							.looseObject({
 								low: z
-									.object({
+									.looseObject({
 										total: z.json().nullish(),
 										broken_rules: z.json().nullish(),
 										violations: z.json().nullish(),
@@ -3065,7 +3069,7 @@ const operations = {
 									})
 									.nullish(),
 								medium: z
-									.object({
+									.looseObject({
 										total: z.json().nullish(),
 										broken_rules: z.json().nullish(),
 										violations: z.json().nullish(),
@@ -3073,7 +3077,7 @@ const operations = {
 									})
 									.nullish(),
 								high: z
-									.object({
+									.looseObject({
 										total: z.json().nullish(),
 										broken_rules: z.json().nullish(),
 										violations: z.json().nullish(),
@@ -3081,7 +3085,7 @@ const operations = {
 									})
 									.nullish(),
 								critical: z
-									.object({
+									.looseObject({
 										total: z.json().nullish(),
 										broken_rules: z.json().nullish(),
 										violations: z.json().nullish(),
@@ -3104,9 +3108,9 @@ const operations = {
 		'List resources',
 		'read',
 		z.strictObject({ project_name: z.string(), path: z.string() }),
-		z.object({
+		z.looseObject({
 			items: z.array(
-				z.object({
+				z.looseObject({
 					filename: z.string().nullish(),
 					updated_by: z.string().nullish(),
 					updated_at: z.string().nullish(),
@@ -3122,14 +3126,14 @@ const operations = {
 		'Get list of collaborators',
 		'read',
 		z.strictObject({ email: z.string().optional() }),
-		z.object({
+		z.looseObject({
 			data: z.array(
-				z.object({
+				z.looseObject({
 					id: z.number(),
 					grant_type: z.string().nullish(),
 					user_groups: z
 						.array(
-							z.object({
+							z.looseObject({
 								id: z.json(),
 								name: z.json().nullish(),
 								system: z.json().nullish(),
@@ -3138,7 +3142,7 @@ const operations = {
 						.nullish(),
 					roles: z
 						.array(
-							z.object({
+							z.looseObject({
 								environment_type: z.json().nullish(),
 								role_name: z.json().nullish(),
 								role_type: z.json().nullish(),
@@ -3146,7 +3150,7 @@ const operations = {
 						)
 						.nullish(),
 					last_activity_log: z
-						.object({
+						.looseObject({
 							id: z.number(),
 							event_type: z.string().nullish(),
 							created_at: z.string().nullish(),
@@ -3167,13 +3171,13 @@ const operations = {
 		'Get collaborator details',
 		'read',
 		z.strictObject({ id: segment }),
-		z.object({
-			data: z.object({
+		z.looseObject({
+			data: z.looseObject({
 				id: z.number(),
 				grant_type: z.string().nullish(),
 				user_groups: z
 					.array(
-						z.object({
+						z.looseObject({
 							id: z.string(),
 							name: z.string().nullish(),
 							system: z.boolean().nullish(),
@@ -3182,7 +3186,7 @@ const operations = {
 					.nullish(),
 				roles: z
 					.array(
-						z.object({
+						z.looseObject({
 							environment_type: z.string().nullish(),
 							role_name: z.string().nullish(),
 							role_type: z.string().nullish(),
@@ -3190,7 +3194,7 @@ const operations = {
 					)
 					.nullish(),
 				last_activity_log: z
-					.object({
+					.looseObject({
 						id: z.number(),
 						event_type: z.string().nullish(),
 						created_at: z.string().nullish(),
@@ -3213,27 +3217,30 @@ const operations = {
 			'page[number]': z.int().optional(),
 			'page[size]': z.int().optional(),
 		}),
-		z.object({
+		z.looseObject({
 			data: z.array(
-				z.object({
+				z.looseObject({
 					id: z.string(),
 					project: z
-						.object({
+						.looseObject({
 							id: z.number(),
 							name: z.string().nullish(),
 							environment: z
-								.object({ id: z.json(), type: z.json().nullish() })
+								.looseObject({ id: z.json(), type: z.json().nullish() })
 								.nullish(),
 						})
 						.nullish(),
 					project_role: z
-						.object({ id: z.string(), name: z.string().nullish() })
+						.looseObject({ id: z.string(), name: z.string().nullish() })
 						.nullish(),
 				}),
 			),
 			total: z.number().nullish(),
 			page: z
-				.object({ number: z.number().nullish(), size: z.number().nullish() })
+				.looseObject({
+					number: z.number().nullish(),
+					size: z.number().nullish(),
+				})
 				.nullish(),
 		}),
 		(a) => ({
@@ -3248,14 +3255,14 @@ const operations = {
 		'Get collaborator privileges',
 		'read',
 		z.strictObject({ id: segment }),
-		z.object({
+		z.looseObject({
 			data: z.array(
-				z.object({
+				z.looseObject({
 					environment_type: z.string().nullish(),
 					name: z.string(),
 					role_type: z.string().nullish(),
 					privileges: z
-						.object({
+						.looseObject({
 							Recipes: z.array(z.json()).nullish(),
 							Folders: z.array(z.json()).nullish(),
 							Projects: z.array(z.json()).nullish(),
@@ -3270,11 +3277,11 @@ const operations = {
 		'Get collaborator project privileges',
 		'read',
 		z.strictObject({ id: segment }),
-		z.object({
+		z.looseObject({
 			data: z.array(
-				z.object({
+				z.looseObject({
 					environment: z
-						.object({ id: z.number(), type: z.string().nullish() })
+						.looseObject({ id: z.number(), type: z.string().nullish() })
 						.nullish(),
 					projects: z.record(z.string(), z.json()).nullish(),
 				}),
@@ -3288,21 +3295,21 @@ const operations = {
 		'Get the current state of a test case run request',
 		'read',
 		z.strictObject({ id: segment }),
-		z.object({
-			data: z.object({
+		z.looseObject({
+			data: z.looseObject({
 				id: z.string(),
 				status: z.string().nullish(),
-				user: z.object({ id: z.number() }).nullish(),
+				user: z.looseObject({ id: z.number() }).nullish(),
 				created_at: z.string().nullish(),
 				updated_at: z.string().nullish(),
 				coverage: z
-					.object({
+					.looseObject({
 						value: z.number().nullish(),
 						total_actions_count: z.number().nullish(),
 						total_visited_actions_count: z.number().nullish(),
 						recipes: z
 							.array(
-								z.object({
+								z.looseObject({
 									id: z.json(),
 									version_no: z.json().nullish(),
 									coverage: z.json().nullish(),
@@ -3313,14 +3320,14 @@ const operations = {
 					.nullish(),
 				results: z
 					.array(
-						z.object({
+						z.looseObject({
 							recipe: z
-								.object({ id: z.json(), name: z.json().nullish() })
+								.looseObject({ id: z.json(), name: z.json().nullish() })
 								.nullish(),
 							test_case: z
-								.object({ id: z.json(), name: z.json().nullish() })
+								.looseObject({ id: z.json(), name: z.json().nullish() })
 								.nullish(),
-							job: z.object({ id: z.json() }).nullish(),
+							job: z.looseObject({ id: z.json() }).nullish(),
 							status: z.string(),
 						}),
 					)
@@ -3346,9 +3353,9 @@ const operations = {
 			page: z.int().optional(),
 			per_page: z.int().optional(),
 		}),
-		z.object({
+		z.looseObject({
 			data: z.array(
-				z.object({
+				z.looseObject({
 					id: z.string(),
 					email: z.string().nullish(),
 					name: z.string().nullish(),
@@ -3358,7 +3365,7 @@ const operations = {
 					environment_ids: z.array(z.string()).nullish(),
 					user_groups: z
 						.array(
-							z.object({
+							z.looseObject({
 								id: z.json(),
 								environment_id: z.json().nullish(),
 								name: z.json().nullish(),
@@ -3369,7 +3376,10 @@ const operations = {
 			),
 			total: z.number().nullish(),
 			page: z
-				.object({ number: z.number().nullish(), size: z.number().nullish() })
+				.looseObject({
+					number: z.number().nullish(),
+					size: z.number().nullish(),
+				})
 				.nullish(),
 		}),
 		(a) => ({
@@ -3392,8 +3402,8 @@ const operations = {
 		'Get user by ID',
 		'read',
 		z.strictObject({ 'user-id': segment }),
-		z.object({
-			data: z.object({
+		z.looseObject({
+			data: z.looseObject({
 				id: z.string(),
 				email: z.string().nullish(),
 				name: z.string().nullish(),
@@ -3403,7 +3413,7 @@ const operations = {
 				environment_ids: z.array(z.string()).nullish(),
 				user_groups: z
 					.array(
-						z.object({
+						z.looseObject({
 							id: z.string(),
 							environment_id: z.string().nullish(),
 							name: z.string().nullish(),
@@ -3424,9 +3434,9 @@ const operations = {
 			page: z.int().optional(),
 			per_page: z.int().optional(),
 		}),
-		z.object({
+		z.looseObject({
 			data: z.array(
-				z.object({
+				z.looseObject({
 					id: z.string(),
 					environment_id: z.string().nullish(),
 					name: z.string().nullish(),
@@ -3437,7 +3447,10 @@ const operations = {
 			),
 			total: z.number().nullish(),
 			page: z
-				.object({ number: z.number().nullish(), size: z.number().nullish() })
+				.looseObject({
+					number: z.number().nullish(),
+					size: z.number().nullish(),
+				})
 				.nullish(),
 		}),
 		(a) => ({
@@ -3455,8 +3468,8 @@ const operations = {
 		'Get user group by ID',
 		'read',
 		z.strictObject({ 'user-group-id': segment }),
-		z.object({
-			data: z.object({
+		z.looseObject({
+			data: z.looseObject({
 				id: z.string(),
 				environment_id: z.string().nullish(),
 				name: z.string().nullish(),
@@ -3477,9 +3490,9 @@ const operations = {
 			page: z.int().optional(),
 			per_page: z.int().optional(),
 		}),
-		z.object({
+		z.looseObject({
 			data: z.array(
-				z.object({
+				z.looseObject({
 					id: z.string(),
 					email: z.string().nullish(),
 					name: z.string().nullish(),
@@ -3489,7 +3502,7 @@ const operations = {
 					environment_ids: z.array(z.string()).nullish(),
 					user_groups: z
 						.array(
-							z.object({
+							z.looseObject({
 								id: z.json(),
 								environment_id: z.json().nullish(),
 								name: z.json().nullish(),
@@ -3500,7 +3513,10 @@ const operations = {
 			),
 			total: z.number().nullish(),
 			page: z
-				.object({ number: z.number().nullish(), size: z.number().nullish() })
+				.looseObject({
+					number: z.number().nullish(),
+					size: z.number().nullish(),
+				})
 				.nullish(),
 		}),
 		(a) => ({
@@ -3523,9 +3539,9 @@ const operations = {
 			page: z.int().optional(),
 			per_page: z.int().optional(),
 		}),
-		z.object({
+		z.looseObject({
 			data: z.array(
-				z.object({
+				z.looseObject({
 					id: z.string(),
 					app_type: z.string().nullish(),
 					app_user_id: z.string().nullish(),
@@ -3539,7 +3555,10 @@ const operations = {
 			),
 			total: z.number().nullish(),
 			page: z
-				.object({ number: z.number().nullish(), size: z.number().nullish() })
+				.looseObject({
+					number: z.number().nullish(),
+					size: z.number().nullish(),
+				})
 				.nullish(),
 		}),
 		(a) => ({
@@ -3562,8 +3581,8 @@ const operations = {
 		'Get the workspace web search setting',
 		'read',
 		z.strictObject({}),
-		z.object({
-			data: z.object({
+		z.looseObject({
+			data: z.looseObject({
 				enabled: z.boolean().nullish(),
 				residency_acknowledged: z.boolean().nullish(),
 			}),
@@ -3582,16 +3601,16 @@ const operations = {
 			'page[number]': z.number().optional(),
 			'page[size]': z.number().optional(),
 		}),
-		z.object({
+		z.looseObject({
 			data: z.array(
-				z.object({
+				z.looseObject({
 					id: z.string(),
 					name: z.string().nullish(),
 					description: z.string().nullish(),
 					is_own: z.boolean().nullish(),
 					is_published: z.boolean().nullish(),
 					last_version: z
-						.object({
+						.looseObject({
 							version: z.string().nullish(),
 							status: z.string(),
 							release_notes: z.string().nullish(),
@@ -3599,7 +3618,7 @@ const operations = {
 						})
 						.nullish(),
 					latest_activity: z
-						.object({
+						.looseObject({
 							user_id: z.number().nullish(),
 							user_name: z.string().nullish(),
 							event_type: z.string().nullish(),
@@ -3609,7 +3628,10 @@ const operations = {
 				}),
 			),
 			page: z
-				.object({ number: z.number().nullish(), size: z.number().nullish() })
+				.looseObject({
+					number: z.number().nullish(),
+					size: z.number().nullish(),
+				})
 				.nullish(),
 			total: z.number().nullish(),
 		}),
@@ -3638,9 +3660,9 @@ const operations = {
 			'page[number]': z.number().optional(),
 			'page[size]': z.number().optional(),
 		}),
-		z.object({
+		z.looseObject({
 			data: z.array(
-				z.object({
+				z.looseObject({
 					id: z.string(),
 					version: z.string().nullish(),
 					status: z.string().nullish(),
@@ -3648,7 +3670,7 @@ const operations = {
 					created_at: z.string().nullish(),
 					last_installed_at: z.string().nullish(),
 					installations: z
-						.object({
+						.looseObject({
 							direct: z.number().nullish(),
 							private_library: z.number().nullish(),
 							sharing_link: z.number().nullish(),
@@ -3658,7 +3680,10 @@ const operations = {
 			),
 			max_installations_count: z.number().nullish(),
 			page: z
-				.object({ number: z.number().nullish(), size: z.number().nullish() })
+				.looseObject({
+					number: z.number().nullish(),
+					size: z.number().nullish(),
+				})
 				.nullish(),
 			total: z.number().nullish(),
 		}),
@@ -3678,14 +3703,14 @@ const operations = {
 		'Get a package version',
 		'read',
 		z.strictObject({ version_id: segment }),
-		z.object({
-			data: z.object({
+		z.looseObject({
+			data: z.looseObject({
 				id: z.string(),
 				version: z.string().nullish(),
 				status: z.string().nullish(),
 				builder_id: z.number().nullish(),
 				builder: z
-					.object({
+					.looseObject({
 						id: z.number(),
 						name: z.string().nullish(),
 						avatar_url: z.string().nullish(),
@@ -3696,13 +3721,13 @@ const operations = {
 				created_at: z.string().nullish(),
 				project_handles: z.array(z.string()).nullish(),
 				content: z
-					.object({
-						counters: z.object({ recipe: z.number().nullish() }).nullish(),
+					.looseObject({
+						counters: z.looseObject({ recipe: z.number().nullish() }).nullish(),
 						connectors: z.array(z.string()).nullish(),
 					})
 					.nullish(),
 				package: z
-					.object({
+					.looseObject({
 						id: z.string(),
 						name: z.string().nullish(),
 						description: z.string().nullish(),
@@ -3710,7 +3735,7 @@ const operations = {
 					.nullish(),
 				projects: z
 					.array(
-						z.object({
+						z.looseObject({
 							id: z.number(),
 							name: z.string().nullish(),
 							folder_id: z.number().nullish(),
@@ -3718,29 +3743,29 @@ const operations = {
 					)
 					.nullish(),
 				installations: z
-					.object({
+					.looseObject({
 						direct: z.number().nullish(),
 						private_library: z.number().nullish(),
 						sharing_link: z.number().nullish(),
 					})
 					.nullish(),
 				private_library_publication: z
-					.object({
+					.looseObject({
 						id: z.string(),
 						card_description: z.string().nullish(),
 						version: z
-							.object({ id: z.string(), version: z.string().nullish() })
+							.looseObject({ id: z.string(), version: z.string().nullish() })
 							.nullish(),
 					})
 					.nullish(),
 				review: z
-					.object({
+					.looseObject({
 						id: z.string(),
 						status: z.string().nullish(),
 						comments: z.string().nullish(),
 						updated_at: z.string().nullish(),
 						author: z
-							.object({
+							.looseObject({
 								id: z.number(),
 								name: z.string().nullish(),
 								avatar_url: z.string().nullish(),
@@ -3758,8 +3783,8 @@ const operations = {
 		'Get version creation status',
 		'read',
 		z.strictObject({ draft_id: z.int().positive() }),
-		z.object({
-			data: z.object({
+		z.looseObject({
+			data: z.looseObject({
 				version_draft_id: z.number().nullish(),
 				status: z.string(),
 				error_message: z.json().nullish(),
@@ -3775,8 +3800,8 @@ const operations = {
 		'Get a version .zip download URL',
 		'read',
 		z.strictObject({ version_id: segment }),
-		z.object({
-			data: z.object({
+		z.looseObject({
+			data: z.looseObject({
 				version_id: z.string().nullish(),
 				download_url: z.string().nullish(),
 			}),
@@ -3796,9 +3821,9 @@ const operations = {
 			'page[number]': z.number().optional(),
 			'page[size]': z.number().optional(),
 		}),
-		z.object({
+		z.looseObject({
 			data: z.array(
-				z.object({
+				z.looseObject({
 					id: z.number(),
 					name: z.string().nullish(),
 					avatar_url: z.string().nullish(),
@@ -3806,7 +3831,7 @@ const operations = {
 				}),
 			),
 			page: z
-				.object({
+				.looseObject({
 					number: z.number().nullish(),
 					size: z.number().nullish(),
 					total: z.number().nullish(),
@@ -3837,15 +3862,15 @@ const operations = {
 			'page[number]': z.number().optional(),
 			'page[size]': z.number().optional(),
 		}),
-		z.object({
+		z.looseObject({
 			data: z.array(
-				z.object({
+				z.looseObject({
 					id: z.string(),
 					version_id: z.string().nullish(),
 					version: z.string().nullish(),
 					status: z.string().nullish(),
 					target_workspaces: z
-						.object({
+						.looseObject({
 							total: z.number().nullish(),
 							pending: z.number().nullish(),
 							completed: z.number().nullish(),
@@ -3856,7 +3881,7 @@ const operations = {
 				}),
 			),
 			page: z
-				.object({
+				.looseObject({
 					number: z.number().nullish(),
 					size: z.number().nullish(),
 					total: z.number().nullish(),
@@ -3886,14 +3911,14 @@ const operations = {
 			'page[number]': z.number().optional(),
 			'page[size]': z.number().optional(),
 		}),
-		z.object({
-			data: z.object({
+		z.looseObject({
+			data: z.looseObject({
 				id: z.string(),
 				version_id: z.string().nullish(),
 				version: z.string().nullish(),
 				status: z.string().nullish(),
 				target_workspaces: z
-					.object({
+					.looseObject({
 						total: z.number().nullish(),
 						pending: z.number().nullish(),
 						completed: z.number().nullish(),
@@ -3903,7 +3928,7 @@ const operations = {
 				created_at: z.string().nullish(),
 				details: z
 					.array(
-						z.object({
+						z.looseObject({
 							id: z.string(),
 							environment_id: z.number().nullish(),
 							environment_name: z.string().nullish(),
@@ -3930,7 +3955,7 @@ const operations = {
 		'Upsert property',
 		'write',
 		z.strictObject({ body: z.strictObject({ properties: z.json() }) }),
-		z.object({ success: z.literal(true) }),
+		z.looseObject({ success: z.literal(true) }),
 		(a) => ({ path: `/api/properties`, method: 'POST', body: a.body }),
 	),
 	'agentStudio.createAGenie': operation(
@@ -3958,14 +3983,14 @@ const operations = {
 				web_search_enabled: z.boolean().optional(),
 			}),
 		}),
-		z.object({ id: z.string() }),
+		z.looseObject({ id: z.string() }),
 		(a) => ({ path: `/api/agentic/genies`, method: 'POST', body: a.body }),
 	),
 	'agentStudio.deleteAGenie': operation(
 		'Delete a genie',
 		'destructive',
 		z.strictObject({ id: segment }),
-		z.object({ success: z.string() }),
+		z.looseObject({ success: z.string() }),
 		(a) => ({
 			path: `/api/agentic/genies/${encodeURIComponent(a['id'])}`,
 			method: 'DELETE',
@@ -3975,7 +4000,7 @@ const operations = {
 		'Start a genie',
 		'destructive',
 		z.strictObject({ id: segment }),
-		z.object({ success: z.literal(true) }),
+		z.looseObject({ success: z.literal(true) }),
 		(a) => ({
 			path: `/api/agentic/genies/${encodeURIComponent(a['id'])}/start`,
 			method: 'POST',
@@ -3985,7 +4010,7 @@ const operations = {
 		'Stop a genie',
 		'destructive',
 		z.strictObject({ id: segment }),
-		z.object({ success: z.literal(true) }),
+		z.looseObject({ success: z.literal(true) }),
 		(a) => ({
 			path: `/api/agentic/genies/${encodeURIComponent(a['id'])}/stop`,
 			method: 'POST',
@@ -4003,13 +4028,11 @@ const operations = {
 				})
 				.optional(),
 		}),
-		z
-			.object({
-				skills: z
-					.array(z.object({ id: z.string(), name: z.string().nullish() }))
-					.nullish(),
-			})
-			.refine((v) => Object.keys(v).some((k) => ['skills'].includes(k))),
+		z.looseObject({
+			skills: z
+				.array(z.looseObject({ id: z.string(), name: z.string().nullish() }))
+				.nullish(),
+		}),
 		(a) => ({
 			path: `/api/agentic/genies/${encodeURIComponent(a['id'])}/assign_skills`,
 			method: 'POST',
@@ -4023,13 +4046,11 @@ const operations = {
 			id: segment,
 			body: z.strictObject({ skill_ids: z.array(z.string()) }),
 		}),
-		z
-			.object({
-				skills: z
-					.array(z.object({ id: z.string(), name: z.string().nullish() }))
-					.nullish(),
-			})
-			.refine((v) => Object.keys(v).some((k) => ['skills'].includes(k))),
+		z.looseObject({
+			skills: z
+				.array(z.looseObject({ id: z.string(), name: z.string().nullish() }))
+				.nullish(),
+		}),
 		(a) => ({
 			path: `/api/agentic/genies/${encodeURIComponent(a['id'])}/remove_skills`,
 			method: 'POST',
@@ -4043,15 +4064,11 @@ const operations = {
 			id: segment,
 			body: z.strictObject({ knowledge_base_ids: z.array(z.string()) }),
 		}),
-		z
-			.object({
-				knowledge_bases: z
-					.array(z.object({ id: z.string(), name: z.string().nullish() }))
-					.nullish(),
-			})
-			.refine((v) =>
-				Object.keys(v).some((k) => ['knowledge_bases'].includes(k)),
-			),
+		z.looseObject({
+			knowledge_bases: z
+				.array(z.looseObject({ id: z.string(), name: z.string().nullish() }))
+				.nullish(),
+		}),
 		(a) => ({
 			path: `/api/agentic/genies/${encodeURIComponent(a['id'])}/assign_knowledge_bases`,
 			method: 'POST',
@@ -4065,15 +4082,11 @@ const operations = {
 			id: segment,
 			body: z.strictObject({ knowledge_base_ids: z.array(z.string()) }),
 		}),
-		z
-			.object({
-				knowledge_bases: z
-					.array(z.object({ id: z.string(), name: z.string().nullish() }))
-					.nullish(),
-			})
-			.refine((v) =>
-				Object.keys(v).some((k) => ['knowledge_bases'].includes(k)),
-			),
+		z.looseObject({
+			knowledge_bases: z
+				.array(z.looseObject({ id: z.string(), name: z.string().nullish() }))
+				.nullish(),
+		}),
 		(a) => ({
 			path: `/api/agentic/genies/${encodeURIComponent(a['id'])}/remove_knowledge_bases`,
 			method: 'POST',
@@ -4087,13 +4100,11 @@ const operations = {
 			id: segment,
 			body: z.strictObject({ user_group_ids: z.array(z.string()) }),
 		}),
-		z
-			.object({
-				user_groups: z
-					.array(z.object({ id: z.string(), name: z.string().nullish() }))
-					.nullish(),
-			})
-			.refine((v) => Object.keys(v).some((k) => ['user_groups'].includes(k))),
+		z.looseObject({
+			user_groups: z
+				.array(z.looseObject({ id: z.string(), name: z.string().nullish() }))
+				.nullish(),
+		}),
 		(a) => ({
 			path: `/api/agentic/genies/${encodeURIComponent(a['id'])}/assign_user_groups`,
 			method: 'POST',
@@ -4107,13 +4118,11 @@ const operations = {
 			id: segment,
 			body: z.strictObject({ user_group_ids: z.array(z.string()) }),
 		}),
-		z
-			.object({
-				user_groups: z
-					.array(z.object({ id: z.string(), name: z.string().nullish() }))
-					.nullish(),
-			})
-			.refine((v) => Object.keys(v).some((k) => ['user_groups'].includes(k))),
+		z.looseObject({
+			user_groups: z
+				.array(z.looseObject({ id: z.string(), name: z.string().nullish() }))
+				.nullish(),
+		}),
 		(a) => ({
 			path: `/api/agentic/genies/${encodeURIComponent(a['id'])}/remove_user_groups`,
 			method: 'POST',
@@ -4129,15 +4138,15 @@ const operations = {
 			genie_id: z.string(),
 			body: z.strictObject({ configuration: z.record(z.string(), z.json()) }),
 		}),
-		z.object({
-			data: z.object({
+		z.looseObject({
+			data: z.looseObject({
 				id: z.string(),
 				policy_type: z.string().nullish(),
 				configuration: z
-					.object({
+					.looseObject({
 						filters: z
 							.array(
-								z.object({
+								z.looseObject({
 									type: z.json().nullish(),
 									strength: z.json().nullish(),
 								}),
@@ -4166,7 +4175,7 @@ const operations = {
 				data_sources: z.string(),
 			}),
 		}),
-		z.object({
+		z.looseObject({
 			id: z.string(),
 			name: z.string().nullish(),
 			description: z.string().nullish(),
@@ -4184,7 +4193,7 @@ const operations = {
 		'Delete a knowledge base',
 		'destructive',
 		z.strictObject({ id: segment }),
-		z.object({ success: z.string() }),
+		z.looseObject({ success: z.string() }),
 		(a) => ({
 			path: `/api/agentic/knowledge_bases/${encodeURIComponent(a['id'])}`,
 			method: 'DELETE',
@@ -4194,7 +4203,7 @@ const operations = {
 		'Create a skill from an existing recipe',
 		'destructive',
 		z.strictObject({ body: z.strictObject({ recipe_id: z.int() }) }),
-		z.object({
+		z.looseObject({
 			name: z.string(),
 			description: z.string().nullish(),
 			recipe_id: z.number().nullish(),
@@ -4210,7 +4219,7 @@ const operations = {
 			project_id: z.string(),
 			body: z.strictObject({ name: z.string() }),
 		}),
-		z.object({
+		z.looseObject({
 			id: z.number(),
 			name: z.string().nullish(),
 			version: z.string().nullish(),
@@ -4241,7 +4250,7 @@ const operations = {
 				})
 				.optional(),
 		}),
-		z.object({
+		z.looseObject({
 			id: z.number(),
 			name: z.string().nullish(),
 			version: z.string().nullish(),
@@ -4262,7 +4271,7 @@ const operations = {
 		'Delete an API collection',
 		'destructive',
 		z.strictObject({ api_collection_id: segment }),
-		z.object({ result: z.object({ success: z.literal(true) }) }),
+		z.looseObject({ result: z.looseObject({ success: z.literal(true) }) }),
 		(a) => ({
 			path: `/api/api_collections/${encodeURIComponent(a['api_collection_id'])}`,
 			method: 'DELETE',
@@ -4287,7 +4296,7 @@ const operations = {
 				validation_formula: z.string().optional(),
 			}),
 		}),
-		z.object({
+		z.looseObject({
 			id: z.number(),
 			api_collection_id: z.number().nullish(),
 			flow_id: z.number().nullish(),
@@ -4337,7 +4346,7 @@ const operations = {
 				})
 				.optional(),
 		}),
-		z.object({
+		z.looseObject({
 			id: z.number(),
 			api_collection_id: z.number().nullish(),
 			flow_id: z.number().nullish(),
@@ -4369,7 +4378,7 @@ const operations = {
 		'Delete a certificate bundle',
 		'destructive',
 		z.strictObject({ certificate_bundle_id: segment }),
-		z.object({ success: z.literal(true) }),
+		z.looseObject({ success: z.literal(true) }),
 		(a) => ({
 			path: `/api/cert_bundles/${encodeURIComponent(a['certificate_bundle_id'])}`,
 			method: 'DELETE',
@@ -4386,8 +4395,8 @@ const operations = {
 				}),
 			}),
 		}),
-		z.object({
-			data: z.object({
+		z.looseObject({
+			data: z.looseObject({
 				id: z.string(),
 				name: z.string().nullish(),
 				description: z.string().nullish(),
@@ -4411,8 +4420,8 @@ const operations = {
 				}),
 			}),
 		}),
-		z.object({
-			data: z.object({
+		z.looseObject({
+			data: z.looseObject({
 				id: z.string(),
 				name: z.string().nullish(),
 				description: z.string().nullish(),
@@ -4443,7 +4452,7 @@ const operations = {
 				input: z.record(z.string(), z.json()).optional(),
 			}),
 		}),
-		z.object({
+		z.looseObject({
 			application: z.string().nullish(),
 			id: z.number(),
 			name: z.string().nullish(),
@@ -4480,7 +4489,7 @@ const operations = {
 				})
 				.optional(),
 		}),
-		z.object({
+		z.looseObject({
 			application: z.string().nullish(),
 			id: z.number(),
 			name: z.string().nullish(),
@@ -4511,7 +4520,7 @@ const operations = {
 			connection_id: segment,
 			body: z.strictObject({ force: z.boolean().optional() }).optional(),
 		}),
-		z.object({ success: z.literal(true), status: z.string().nullish() }),
+		z.looseObject({ success: z.literal(true), status: z.string().nullish() }),
 		(a) => ({
 			path: `/api/connections/${encodeURIComponent(a['connection_id'])}/disconnect`,
 			method: 'POST',
@@ -4522,7 +4531,7 @@ const operations = {
 		'Delete a connection',
 		'destructive',
 		z.strictObject({ connection_id: segment }),
-		z.object({ success: z.literal(true), status: z.string().nullish() }),
+		z.looseObject({ success: z.literal(true), status: z.string().nullish() }),
 		(a) => ({
 			path: `/api/connections/${encodeURIComponent(a['connection_id'])}`,
 			method: 'DELETE',
@@ -4538,17 +4547,17 @@ const operations = {
 				environments: z.array(z.json()).optional(),
 			}),
 		}),
-		z.object({
-			data: z.object({
+		z.looseObject({
+			data: z.looseObject({
 				handle: z.string().nullish(),
 				name: z.string(),
 				description: z.string().nullish(),
-				created_by: z.object({ name: z.string() }).nullish(),
+				created_by: z.looseObject({ name: z.string() }).nullish(),
 				created_at: z.string().nullish(),
 				updated_at: z.string().nullish(),
 				environments: z
 					.array(
-						z.object({
+						z.looseObject({
 							source_environment_id: z.number().nullish(),
 							source_environment_type: z.string().nullish(),
 							target_environments: z.array(z.json()).nullish(),
@@ -4579,7 +4588,7 @@ const operations = {
 				destination_config: z.record(z.string(), z.json()).optional(),
 			}),
 		}),
-		z.object({
+		z.looseObject({
 			id: z.number(),
 			name: z.string().nullish(),
 			handle: z.string().nullish(),
@@ -4613,7 +4622,7 @@ const operations = {
 				})
 				.optional(),
 		}),
-		z.object({
+		z.looseObject({
 			id: z.number(),
 			name: z.string().nullish(),
 			handle: z.string().nullish(),
@@ -4635,7 +4644,7 @@ const operations = {
 			successful_object_runs_count: z.number().nullish(),
 			failed_object_runs_count: z.number().nullish(),
 			last_sync: z
-				.object({
+				.looseObject({
 					started_at: z.string().nullish(),
 					completed_at: z.string().nullish(),
 					successful_object_runs_count: z.number().nullish(),
@@ -4654,7 +4663,7 @@ const operations = {
 		'Delete a data pipeline',
 		'destructive',
 		z.strictObject({ data_pipeline_id: z.int().positive() }),
-		z.object({ success: z.literal(true) }),
+		z.looseObject({ success: z.literal(true) }),
 		(a) => ({
 			path: `/api/data_pipelines/${encodeURIComponent(a['data_pipeline_id'])}`,
 			method: 'DELETE',
@@ -4664,7 +4673,7 @@ const operations = {
 		'Start a data pipeline',
 		'destructive',
 		z.strictObject({ data_pipeline_id: z.int().positive() }),
-		z.object({ success: z.literal(true) }),
+		z.looseObject({ success: z.literal(true) }),
 		(a) => ({
 			path: `/api/data_pipelines/${encodeURIComponent(a['data_pipeline_id'])}/start`,
 			method: 'PUT',
@@ -4674,7 +4683,7 @@ const operations = {
 		'Stop a data pipeline',
 		'destructive',
 		z.strictObject({ data_pipeline_id: z.int().positive() }),
-		z.object({ success: z.literal(true) }),
+		z.looseObject({ success: z.literal(true) }),
 		(a) => ({
 			path: `/api/data_pipelines/${encodeURIComponent(a['data_pipeline_id'])}/stop`,
 			method: 'PUT',
@@ -4687,7 +4696,7 @@ const operations = {
 			data_pipeline_id: z.int().positive(),
 			body: z.strictObject({ objects: z.array(z.json()) }),
 		}),
-		z.object({ success: z.literal(true) }),
+		z.looseObject({ success: z.literal(true) }),
 		(a) => ({
 			path: `/api/data_pipelines/${encodeURIComponent(a['data_pipeline_id'])}/resync`,
 			method: 'POST',
@@ -4704,13 +4713,13 @@ const operations = {
 				schema: z.array(z.json()),
 			}),
 		}),
-		z.object({
-			data: z.object({
+		z.looseObject({
+			data: z.looseObject({
 				id: z.string(),
 				name: z.string().nullish(),
 				schema: z
 					.array(
-						z.object({
+						z.looseObject({
 							type: z.string().nullish(),
 							name: z.string(),
 							optional: z.boolean().nullish(),
@@ -4718,7 +4727,7 @@ const operations = {
 							metadata: z.record(z.string(), z.json()).nullish(),
 							multivalue: z.boolean().nullish(),
 							relation: z
-								.object({
+								.looseObject({
 									table_id: z.json().nullish(),
 									field_id: z.json().nullish(),
 								})
@@ -4741,13 +4750,13 @@ const operations = {
 				schema: z.array(z.json()),
 			}),
 		}),
-		z.object({
-			data: z.object({
+		z.looseObject({
+			data: z.looseObject({
 				id: z.string(),
 				name: z.string().nullish(),
 				schema: z
 					.array(
-						z.object({
+						z.looseObject({
 							type: z.string().nullish(),
 							name: z.string(),
 							optional: z.boolean().nullish(),
@@ -4773,7 +4782,7 @@ const operations = {
 		'Delete data table',
 		'destructive',
 		z.strictObject({ data_table_id: segment }),
-		z.object({ data: z.object({ status: z.string() }) }),
+		z.looseObject({ data: z.looseObject({ status: z.string() }) }),
 		(a) => ({
 			path: `/api/data_tables/${encodeURIComponent(a['data_table_id'])}`,
 			method: 'DELETE',
@@ -4783,7 +4792,7 @@ const operations = {
 		'Truncate data table',
 		'destructive',
 		z.strictObject({ data_table_id: segment }),
-		z.object({ data: z.object({ status: z.string() }) }),
+		z.looseObject({ data: z.looseObject({ status: z.string() }) }),
 		(a) => ({
 			path: `/api/data_tables/${encodeURIComponent(a['data_table_id'])}/truncate`,
 			method: 'POST',
@@ -4799,8 +4808,8 @@ const operations = {
 				color: z.string().optional(),
 			}),
 		}),
-		z.object({
-			data: z.object({
+		z.looseObject({
+			data: z.looseObject({
 				handle: z.string().nullish(),
 				title: z.string().nullish(),
 				description: z.string().nullish(),
@@ -4820,8 +4829,8 @@ const operations = {
 				color: z.string().optional(),
 			}),
 		}),
-		z.object({
-			data: z.object({
+		z.looseObject({
+			data: z.looseObject({
 				handle: z.string().nullish(),
 				title: z.string().nullish(),
 				description: z.string().nullish(),
@@ -4846,13 +4855,13 @@ const operations = {
 				}),
 			}),
 		}),
-		z.object({
-			data: z.object({
+		z.looseObject({
+			data: z.looseObject({
 				id: z.number(),
 				name: z.string().nullish(),
 				config: z
-					.object({
-						team: z.object({ privileges: z.string().nullish() }).nullish(),
+					.looseObject({
+						team: z.looseObject({ privileges: z.string().nullish() }).nullish(),
 					})
 					.nullish(),
 				members_count: z.number().nullish(),
@@ -4876,13 +4885,13 @@ const operations = {
 				}),
 			}),
 		}),
-		z.object({
-			data: z.object({
+		z.looseObject({
+			data: z.looseObject({
 				id: z.number(),
 				name: z.string().nullish(),
 				config: z
-					.object({
-						team: z.object({ privileges: z.string().nullish() }).nullish(),
+					.looseObject({
+						team: z.looseObject({ privileges: z.string().nullish() }).nullish(),
 					})
 					.nullish(),
 				members_count: z.number().nullish(),
@@ -4912,8 +4921,8 @@ const operations = {
 				})
 				.optional(),
 		}),
-		z.object({
-			data: z.object({
+		z.looseObject({
+			data: z.looseObject({
 				id: z.number(),
 				name: z.string().nullish(),
 				folder_id: z.number().nullish(),
@@ -4922,7 +4931,7 @@ const operations = {
 				retention: z.number().nullish(),
 				schema: z
 					.array(
-						z.object({
+						z.looseObject({
 							control_type: z.string().nullish(),
 							label: z.string().nullish(),
 							name: z.string(),
@@ -4944,7 +4953,7 @@ const operations = {
 		'Purge a topic',
 		'destructive',
 		z.strictObject({ topic_id: segment }),
-		z.object({ data: z.object({ status: z.string() }) }),
+		z.looseObject({ data: z.looseObject({ status: z.string() }) }),
 		(a) => ({
 			path: `/api/event_streams/topics/${encodeURIComponent(a['topic_id'])}/purge`,
 			method: 'PUT',
@@ -4954,7 +4963,7 @@ const operations = {
 		'Delete a topic',
 		'destructive',
 		z.strictObject({ topic_id: segment }),
-		z.object({ data: z.object({ status: z.string() }) }),
+		z.looseObject({ data: z.looseObject({ status: z.string() }) }),
 		(a) => ({
 			path: `/api/event_streams/topics/${encodeURIComponent(a['topic_id'])}`,
 			method: 'DELETE',
@@ -4972,7 +4981,7 @@ const operations = {
 				})
 				.optional(),
 		}),
-		z.object({
+		z.looseObject({
 			id: z.number(),
 			name: z.string().nullish(),
 			parent_id: z.number().nullish(),
@@ -4989,7 +4998,7 @@ const operations = {
 		'Delete a folder',
 		'destructive',
 		z.strictObject({ folder_id: segment, force: z.boolean().optional() }),
-		z.object({ success: z.string() }),
+		z.looseObject({ success: z.string() }),
 		(a) => ({
 			path: `/api/folders/${encodeURIComponent(a['folder_id'])}`,
 			method: 'DELETE',
@@ -5000,7 +5009,7 @@ const operations = {
 		'Delete a project',
 		'destructive',
 		z.strictObject({ project_id: segment }),
-		z.object({ success: z.string() }),
+		z.looseObject({ success: z.string() }),
 		(a) => ({
 			path: `/api/projects/${encodeURIComponent(a['project_id'])}`,
 			method: 'DELETE',
@@ -5015,11 +5024,11 @@ const operations = {
 				output_format: z.literal('json').optional(),
 			}),
 		}),
-		z.object({
-			data: z.object({
+		z.looseObject({
+			data: z.looseObject({
 				columns: z
 					.array(
-						z.object({
+						z.looseObject({
 							qualifier: z.string().nullish(),
 							label: z.string().nullish(),
 							type: z.string().nullish(),
@@ -5044,28 +5053,24 @@ const operations = {
 			recipe_id: segment,
 			body: z.strictObject({ job_ids: z.array(z.string()) }),
 		}),
-		z
-			.object({
-				results: z
-					.array(
-						z.object({
-							requested_job_id: z.string().nullish(),
-							status: z.string(),
-							job: z.object({ id: z.string() }).nullish(),
-						}),
-					)
-					.nullish(),
-				summary: z
-					.object({
-						total_requested: z.number().nullish(),
-						total_enqueued: z.number().nullish(),
-						total_failed: z.number().nullish(),
-					})
-					.nullish(),
-			})
-			.refine((v) =>
-				Object.keys(v).some((k) => ['results', 'summary'].includes(k)),
-			),
+		z.looseObject({
+			results: z
+				.array(
+					z.looseObject({
+						requested_job_id: z.string().nullish(),
+						status: z.string(),
+						job: z.looseObject({ id: z.string() }).nullish(),
+					}),
+				)
+				.nullish(),
+			summary: z
+				.looseObject({
+					total_requested: z.number().nullish(),
+					total_enqueued: z.number().nullish(),
+					total_failed: z.number().nullish(),
+				})
+				.nullish(),
+		}),
 		(a) => ({
 			path: `/api/recipes/${encodeURIComponent(a['recipe_id'])}/repeat_jobs`,
 			method: 'POST',
@@ -5079,27 +5084,23 @@ const operations = {
 			recipe_id: segment,
 			body: z.strictObject({ job_ids: z.array(z.string()) }),
 		}),
-		z
-			.object({
-				results: z
-					.array(
-						z.object({
-							requested_job_id: z.string().nullish(),
-							status: z.string(),
-						}),
-					)
-					.nullish(),
-				summary: z
-					.object({
-						total_requested: z.number().nullish(),
-						total_succeeded: z.number().nullish(),
-						total_failed: z.number().nullish(),
-					})
-					.nullish(),
-			})
-			.refine((v) =>
-				Object.keys(v).some((k) => ['results', 'summary'].includes(k)),
-			),
+		z.looseObject({
+			results: z
+				.array(
+					z.looseObject({
+						requested_job_id: z.string().nullish(),
+						status: z.string(),
+					}),
+				)
+				.nullish(),
+			summary: z
+				.looseObject({
+					total_requested: z.number().nullish(),
+					total_succeeded: z.number().nullish(),
+					total_failed: z.number().nullish(),
+				})
+				.nullish(),
+		}),
 		(a) => ({
 			path: `/api/recipes/${encodeURIComponent(a['recipe_id'])}/cancel_jobs`,
 			method: 'POST',
@@ -5113,7 +5114,7 @@ const operations = {
 			lookup_table_id: z.int().positive(),
 			body: z.strictObject({ data: rowData }),
 		}),
-		z.object({
+		z.looseObject({
 			id: z.number(),
 			data: rowData.nullish(),
 			created_at: z.string().nullish(),
@@ -5135,7 +5136,7 @@ const operations = {
 				schema: z.json(),
 			}),
 		}),
-		z.object({
+		z.looseObject({
 			id: z.number(),
 			name: z.string().nullish(),
 			schema: z.string().nullish(),
@@ -5153,7 +5154,7 @@ const operations = {
 			row_id: z.int().positive(),
 			body: z.strictObject({ data: rowData }),
 		}),
-		z.object({
+		z.looseObject({
 			id: z.number(),
 			data: rowData.nullish(),
 			created_at: z.string().nullish(),
@@ -5172,7 +5173,7 @@ const operations = {
 			lookup_table_id: z.int().positive(),
 			row_id: z.int().positive(),
 		}),
-		z.object({ success: z.literal(true) }),
+		z.looseObject({ success: z.literal(true) }),
 		(a) => ({
 			path: `/api/lookup_tables/${encodeURIComponent(a['lookup_table_id'])}/rows/${encodeURIComponent(a['row_id'])}`,
 			method: 'DELETE',
@@ -5190,8 +5191,8 @@ const operations = {
 				tools: z.array(z.json()).optional(),
 			}),
 		}),
-		z.object({
-			data: z.object({
+		z.looseObject({
+			data: z.looseObject({
 				id: z.number(),
 				name: z.string().nullish(),
 				description: z.string().nullish(),
@@ -5223,8 +5224,8 @@ const operations = {
 				})
 				.optional(),
 		}),
-		z.object({
-			data: z.object({
+		z.looseObject({
+			data: z.looseObject({
 				id: z.number(),
 				name: z.string().nullish(),
 				description: z.string().nullish(),
@@ -5252,8 +5253,8 @@ const operations = {
 			handle: segment,
 			body: z.strictObject({ tools: z.array(z.json()) }),
 		}),
-		z.object({
-			data: z.object({
+		z.looseObject({
+			data: z.looseObject({
 				id: z.number(),
 				name: z.string().nullish(),
 				description: z.string().nullish(),
@@ -5281,8 +5282,8 @@ const operations = {
 			handle: segment,
 			body: z.strictObject({ idp_user_group_ids: z.array(z.string()) }),
 		}),
-		z.object({
-			data: z.object({
+		z.looseObject({
+			data: z.looseObject({
 				id: z.number(),
 				name: z.string().nullish(),
 				description: z.string().nullish(),
@@ -5310,8 +5311,8 @@ const operations = {
 			handle: segment,
 			body: z.strictObject({ idp_user_group_ids: z.array(z.string()) }),
 		}),
-		z.object({
-			data: z.object({
+		z.looseObject({
+			data: z.looseObject({
 				id: z.number(),
 				name: z.string().nullish(),
 				description: z.string().nullish(),
@@ -5339,8 +5340,8 @@ const operations = {
 			handle: segment,
 			body: z.strictObject({ folder_id: z.number() }),
 		}),
-		z.object({
-			data: z.object({
+		z.looseObject({
+			data: z.looseObject({
 				id: z.number(),
 				name: z.string().nullish(),
 				description: z.string().nullish(),
@@ -5375,11 +5376,13 @@ const operations = {
 				}),
 			}),
 		}),
-		z.object({
+		z.looseObject({
 			id: z.number(),
 			mcp_server_id: z.number().nullish(),
-			rate_limits: z.object({ per_minute: z.number().nullish() }).nullish(),
-			quota_limits: z.object({ per_day: z.number().nullish() }).nullish(),
+			rate_limits: z
+				.looseObject({ per_minute: z.number().nullish() })
+				.nullish(),
+			quota_limits: z.looseObject({ per_day: z.number().nullish() }).nullish(),
 			ip_allow_list: z.array(z.string()).nullish(),
 			ip_deny_list: z.array(z.json()).nullish(),
 			created_at: z.string().nullish(),
@@ -5399,7 +5402,7 @@ const operations = {
 			id: segment,
 			body: z.strictObject({ description: z.string().optional() }).optional(),
 		}),
-		z.object({
+		z.looseObject({
 			id: z.number(),
 			name: z.string().nullish(),
 			description: z.string().nullish(),
@@ -5428,8 +5431,8 @@ const operations = {
 				})
 				.optional(),
 		}),
-		z.object({
-			data: z.object({
+		z.looseObject({
+			data: z.looseObject({
 				id: z.string(),
 				idp_user_id: z.json().nullish(),
 				idp_user_group_id: z.string().nullish(),
@@ -5458,8 +5461,8 @@ const operations = {
 				})
 				.optional(),
 		}),
-		z.object({
-			data: z.object({
+		z.looseObject({
+			data: z.looseObject({
 				id: z.string(),
 				idp_user_id: z.json().nullish(),
 				idp_user_group_id: z.string().nullish(),
@@ -5484,23 +5487,23 @@ const operations = {
 				project_grant: z.strictObject({ project_role_id: z.string() }),
 			}),
 		}),
-		z.object({
-			data: z.object({
+		z.looseObject({
+			data: z.looseObject({
 				id: z.string(),
 				project: z
-					.object({
+					.looseObject({
 						id: z.number(),
 						name: z.string().nullish(),
 						environment: z
-							.object({ id: z.number(), type: z.string().nullish() })
+							.looseObject({ id: z.number(), type: z.string().nullish() })
 							.nullish(),
 					})
 					.nullish(),
 				project_role: z
-					.object({ id: z.string(), name: z.string().nullish() })
+					.looseObject({ id: z.string(), name: z.string().nullish() })
 					.nullish(),
 				user_group: z
-					.object({
+					.looseObject({
 						id: z.string(),
 						name: z.string().nullish(),
 						system: z.boolean().nullish(),
@@ -5527,13 +5530,15 @@ const operations = {
 				}),
 			}),
 		}),
-		z.object({
-			data: z.object({
+		z.looseObject({
+			data: z.looseObject({
 				id: z.string(),
 				name: z.string().nullish(),
 				config: z
-					.object({
-						recipe: z.object({ privileges: z.string().nullish() }).nullish(),
+					.looseObject({
+						recipe: z
+							.looseObject({ privileges: z.string().nullish() })
+							.nullish(),
 					})
 					.nullish(),
 				members_count: z.number().nullish(),
@@ -5557,13 +5562,15 @@ const operations = {
 				}),
 			}),
 		}),
-		z.object({
-			data: z.object({
+		z.looseObject({
+			data: z.looseObject({
 				id: z.string(),
 				name: z.string().nullish(),
 				config: z
-					.object({
-						recipe: z.object({ privileges: z.string().nullish() }).nullish(),
+					.looseObject({
+						recipe: z
+							.looseObject({ privileges: z.string().nullish() })
+							.nullish(),
 					})
 					.nullish(),
 				members_count: z.number().nullish(),
@@ -5591,7 +5598,7 @@ const operations = {
 				})
 				.optional(),
 		}),
-		z.object({
+		z.looseObject({
 			id: z.number(),
 			created_at: z.string().nullish(),
 			updated_at: z.string().nullish(),
@@ -5619,7 +5626,7 @@ const operations = {
 				include_tags: z.boolean().optional(),
 			}),
 		}),
-		z.object({
+		z.looseObject({
 			id: z.number(),
 			created_at: z.string().nullish(),
 			updated_at: z.string().nullish(),
@@ -5651,7 +5658,7 @@ const operations = {
 				include_tags: z.boolean().optional(),
 			}),
 		}),
-		z.object({
+		z.looseObject({
 			id: z.number(),
 			created_at: z.string().nullish(),
 			updated_at: z.string().nullish(),
@@ -5677,32 +5684,28 @@ const operations = {
 			id: z.int().positive(),
 			body: z.strictObject({ reviewer_ids: z.array(z.string()) }),
 		}),
-		z
-			.object({
-				reviews: z
-					.array(
-						z.object({
-							deployment_id: z.number().nullish(),
-							reviewer_id: z.number().nullish(),
-							status: z.string(),
-							comment: z.string().nullish(),
-							updated_at: z.string().nullish(),
-						}),
-					)
-					.nullish(),
-				authors: z
-					.array(
-						z.object({
-							id: z.number(),
-							name: z.string().nullish(),
-							avatar_url: z.string().nullish(),
-						}),
-					)
-					.nullish(),
-			})
-			.refine((v) =>
-				Object.keys(v).some((k) => ['reviews', 'authors'].includes(k)),
-			),
+		z.looseObject({
+			reviews: z
+				.array(
+					z.looseObject({
+						deployment_id: z.number().nullish(),
+						reviewer_id: z.number().nullish(),
+						status: z.string(),
+						comment: z.string().nullish(),
+						updated_at: z.string().nullish(),
+					}),
+				)
+				.nullish(),
+			authors: z
+				.array(
+					z.looseObject({
+						id: z.number(),
+						name: z.string().nullish(),
+						avatar_url: z.string().nullish(),
+					}),
+				)
+				.nullish(),
+		}),
 		(a) => ({
 			path: `/api/deployments/${encodeURIComponent(a['id'])}/assign_reviewers`,
 			method: 'POST',
@@ -5713,7 +5716,7 @@ const operations = {
 		'Submit a deployment for review',
 		'destructive',
 		z.strictObject({ id: z.int().positive() }),
-		z.object({ success: z.literal(true) }),
+		z.looseObject({ success: z.literal(true) }),
 		(a) => ({
 			path: `/api/deployments/${encodeURIComponent(a['id'])}/submit_for_review`,
 			method: 'POST',
@@ -5726,19 +5729,17 @@ const operations = {
 			id: z.int().positive(),
 			body: z.strictObject({ comment: z.string() }),
 		}),
-		z
-			.object({
-				review: z
-					.object({
-						deployment_id: z.number().nullish(),
-						reviewer_id: z.number().nullish(),
-						status: z.string(),
-						comment: z.string().nullish(),
-						updated_at: z.string().nullish(),
-					})
-					.nullish(),
-			})
-			.refine((v) => Object.keys(v).some((k) => ['review'].includes(k))),
+		z.looseObject({
+			review: z
+				.looseObject({
+					deployment_id: z.number().nullish(),
+					reviewer_id: z.number().nullish(),
+					status: z.string(),
+					comment: z.string().nullish(),
+					updated_at: z.string().nullish(),
+				})
+				.nullish(),
+		}),
 		(a) => ({
 			path: `/api/deployments/${encodeURIComponent(a['id'])}/approve`,
 			method: 'POST',
@@ -5752,19 +5753,17 @@ const operations = {
 			id: z.int().positive(),
 			body: z.strictObject({ comment: z.string() }),
 		}),
-		z
-			.object({
-				review: z
-					.object({
-						deployment_id: z.number().nullish(),
-						reviewer_id: z.number().nullish(),
-						status: z.string(),
-						comment: z.string().nullish(),
-						updated_at: z.string().nullish(),
-					})
-					.nullish(),
-			})
-			.refine((v) => Object.keys(v).some((k) => ['review'].includes(k))),
+		z.looseObject({
+			review: z
+				.looseObject({
+					deployment_id: z.number().nullish(),
+					reviewer_id: z.number().nullish(),
+					status: z.string(),
+					comment: z.string().nullish(),
+					updated_at: z.string().nullish(),
+				})
+				.nullish(),
+		}),
 		(a) => ({
 			path: `/api/deployments/${encodeURIComponent(a['id'])}/reject`,
 			method: 'POST',
@@ -5775,7 +5774,7 @@ const operations = {
 		'Re-open a deployment for review',
 		'destructive',
 		z.strictObject({ id: z.int().positive() }),
-		z.object({ success: z.literal(true) }),
+		z.looseObject({ success: z.literal(true) }),
 		(a) => ({
 			path: `/api/deployments/${encodeURIComponent(a['id'])}/reopen`,
 			method: 'POST',
@@ -5788,19 +5787,17 @@ const operations = {
 			id: z.int().positive(),
 			body: z.strictObject({ comment: z.string() }),
 		}),
-		z
-			.object({
-				review: z
-					.object({
-						deployment_id: z.number().nullish(),
-						reviewer_id: z.number().nullish(),
-						status: z.string(),
-						comment: z.string().nullish(),
-						updated_at: z.string().nullish(),
-					})
-					.nullish(),
-			})
-			.refine((v) => Object.keys(v).some((k) => ['review'].includes(k))),
+		z.looseObject({
+			review: z
+				.looseObject({
+					deployment_id: z.number().nullish(),
+					reviewer_id: z.number().nullish(),
+					status: z.string(),
+					comment: z.string().nullish(),
+					updated_at: z.string().nullish(),
+				})
+				.nullish(),
+		}),
 		(a) => ({
 			path: `/api/deployments/${encodeURIComponent(a['id'])}/update_review_comment`,
 			method: 'POST',
@@ -5814,7 +5811,7 @@ const operations = {
 			id: z.int().positive(),
 			body: z.strictObject({ include_tags: z.boolean().optional() }).optional(),
 		}),
-		z.object({
+		z.looseObject({
 			id: z.number(),
 			created_at: z.string().nullish(),
 			updated_at: z.string().nullish(),
@@ -5828,7 +5825,7 @@ const operations = {
 			performed_by_name: z.string().nullish(),
 			assets: z
 				.array(
-					z.object({
+					z.looseObject({
 						id: z.json().nullish(),
 						name: z.string(),
 						type: z.string().nullish(),
@@ -5840,7 +5837,7 @@ const operations = {
 			review_state: z.string().nullish(),
 			reviews: z
 				.array(
-					z.object({
+					z.looseObject({
 						status: z.string(),
 						comment: z.string().nullish(),
 						reviewer_name: z.string().nullish(),
@@ -5877,8 +5874,8 @@ const operations = {
 				include_tags: z.boolean().optional(),
 			}),
 		}),
-		z.object({
-			result: z.object({
+		z.looseObject({
+			result: z.looseObject({
 				id: z.number(),
 				name: z.string().nullish(),
 				last_exported_at: z.json().nullish(),
@@ -5913,8 +5910,8 @@ const operations = {
 				include_data: z.boolean().optional(),
 			}),
 		}),
-		z.object({
-			result: z.object({
+		z.looseObject({
+			result: z.looseObject({
 				id: z.number(),
 				name: z.string().nullish(),
 				last_exported_at: z.json().nullish(),
@@ -5935,8 +5932,8 @@ const operations = {
 		'Delete an export manifest',
 		'destructive',
 		z.strictObject({ id: segment }),
-		z.object({
-			result: z.object({
+		z.looseObject({
+			result: z.looseObject({
 				success: z.literal(true),
 				status: z.string().nullish(),
 			}),
@@ -5950,7 +5947,7 @@ const operations = {
 		'Export a package based on a manifest',
 		'destructive',
 		z.strictObject({ id: segment }),
-		z.object({
+		z.looseObject({
 			id: z.number(),
 			operation_type: z.string().nullish(),
 			status: z.string().nullish(),
@@ -5977,7 +5974,7 @@ const operations = {
 				}),
 			}),
 		}),
-		z.object({ success: z.boolean().nullish(), id: z.number() }),
+		z.looseObject({ success: z.boolean().nullish(), id: z.number() }),
 		(a) => ({ path: `/api/recipes`, method: 'POST', body: a.body }),
 	),
 	'recipes.updateARecipe': operation(
@@ -5999,7 +5996,7 @@ const operations = {
 				})
 				.optional(),
 		}),
-		z.object({ success: z.literal(true) }),
+		z.looseObject({ success: z.literal(true) }),
 		(a) => ({
 			path: `/api/recipes/${encodeURIComponent(a['id'])}`,
 			method: 'PUT',
@@ -6013,7 +6010,10 @@ const operations = {
 			id: z.int().positive(),
 			body: z.strictObject({ folder_id: z.string() }),
 		}),
-		z.object({ success: z.literal(true), new_flow_id: z.number().nullish() }),
+		z.looseObject({
+			success: z.literal(true),
+			new_flow_id: z.number().nullish(),
+		}),
 		(a) => ({
 			path: `/api/recipes/${encodeURIComponent(a['id'])}/copy`,
 			method: 'POST',
@@ -6024,7 +6024,7 @@ const operations = {
 		'Start a recipe',
 		'destructive',
 		z.strictObject({ id: z.int().positive() }),
-		z.object({ success: z.literal(true) }),
+		z.looseObject({ success: z.literal(true) }),
 		(a) => ({
 			path: `/api/recipes/${encodeURIComponent(a['id'])}/start`,
 			method: 'PUT',
@@ -6034,7 +6034,7 @@ const operations = {
 		'Stop a recipe',
 		'destructive',
 		z.strictObject({ id: z.int().positive() }),
-		z.object({ success: z.literal(true) }),
+		z.looseObject({ success: z.literal(true) }),
 		(a) => ({
 			path: `/api/recipes/${encodeURIComponent(a['id'])}/stop`,
 			method: 'PUT',
@@ -6044,7 +6044,7 @@ const operations = {
 		'Delete a recipe',
 		'destructive',
 		z.strictObject({ id: z.int().positive() }),
-		z.object({ success: z.literal(true) }),
+		z.looseObject({ success: z.literal(true) }),
 		(a) => ({
 			path: `/api/recipes/${encodeURIComponent(a['id'])}`,
 			method: 'DELETE',
@@ -6054,7 +6054,7 @@ const operations = {
 		'Reset recipe trigger',
 		'destructive',
 		z.strictObject({ recipe_id: z.int().positive() }),
-		z.object({ success: z.literal(true) }),
+		z.looseObject({ success: z.literal(true) }),
 		(a) => ({
 			path: `/api/recipes/${encodeURIComponent(a['recipe_id'])}/reset_trigger`,
 			method: 'POST',
@@ -6070,7 +6070,7 @@ const operations = {
 				connection_id: z.int(),
 			}),
 		}),
-		z.object({ success: z.literal(true) }),
+		z.looseObject({ success: z.literal(true) }),
 		(a) => ({
 			path: `/api/recipes/${encodeURIComponent(a['recipe_id'])}/connect`,
 			method: 'PUT',
@@ -6081,7 +6081,7 @@ const operations = {
 		'Activate a polling trigger for a recipe',
 		'destructive',
 		z.strictObject({ recipe_id: z.int().positive() }),
-		z.object({ success: z.literal(true) }),
+		z.looseObject({ success: z.literal(true) }),
 		(a) => ({
 			path: `/api/recipes/${encodeURIComponent(a['recipe_id'])}/poll_now`,
 			method: 'POST',
@@ -6091,7 +6091,7 @@ const operations = {
 		'Force an on-demand run of a recipe',
 		'destructive',
 		z.strictObject({ recipe_id: segment }),
-		z.object({
+		z.looseObject({
 			success: z.literal(true),
 			job_handles: z.array(z.string()).nullish(),
 		}),
@@ -6108,9 +6108,9 @@ const operations = {
 			id: segment,
 			body: z.strictObject({ comment: z.string() }),
 		}),
-		z.object({
+		z.looseObject({
 			data: z.array(
-				z.object({
+				z.looseObject({
 					id: z.number(),
 					comment: z.string().nullish(),
 					version_no: z.number().nullish(),
@@ -6131,7 +6131,7 @@ const operations = {
 		'Start analyzing recipe health',
 		'destructive',
 		z.strictObject({ recipe_id: z.int().positive() }),
-		z.object({ status: z.string() }),
+		z.looseObject({ status: z.string() }),
 		(a) => ({
 			path: `/api/recipes/${encodeURIComponent(a['recipe_id'])}/health`,
 			method: 'POST',
@@ -6143,11 +6143,11 @@ const operations = {
 		z.strictObject({
 			body: z.strictObject({ dry_run: z.boolean().optional() }).optional(),
 		}),
-		z.object({
-			data: z.object({
+		z.looseObject({
+			data: z.looseObject({
 				environment_roles: z
 					.array(
-						z.object({
+						z.looseObject({
 							name: z.string(),
 							config: z.record(z.string(), z.json()).nullish(),
 						}),
@@ -6155,7 +6155,7 @@ const operations = {
 					.nullish(),
 				project_roles: z
 					.array(
-						z.object({
+						z.looseObject({
 							name: z.string(),
 							config: z.record(z.string(), z.json()).nullish(),
 						}),
@@ -6163,7 +6163,7 @@ const operations = {
 					.nullish(),
 				collaborators: z
 					.array(
-						z.object({
+						z.looseObject({
 							user_id: z.number().nullish(),
 							email: z.string().nullish(),
 							name: z.string(),
@@ -6173,7 +6173,7 @@ const operations = {
 					.nullish(),
 				projects: z
 					.array(
-						z.object({
+						z.looseObject({
 							id: z.number(),
 							name: z.string().nullish(),
 							environment: z.string().nullish(),
@@ -6183,7 +6183,7 @@ const operations = {
 					.nullish(),
 				moderators: z
 					.array(
-						z.object({
+						z.looseObject({
 							user_id: z.number().nullish(),
 							email: z.string().nullish(),
 							name: z.string(),
@@ -6217,14 +6217,14 @@ const operations = {
 				dry_run: z.boolean().optional(),
 			}),
 		}),
-		z.object({
-			data: z.object({
+		z.looseObject({
+			data: z.looseObject({
 				environment_roles: z
 					.array(
-						z.object({
+						z.looseObject({
 							name: z.string(),
 							config: z
-								.object({
+								.looseObject({
 									lookup_table: z.json().nullish(),
 									manage_projects: z.json().nullish(),
 								})
@@ -6234,10 +6234,10 @@ const operations = {
 					.nullish(),
 				project_roles: z
 					.array(
-						z.object({
+						z.looseObject({
 							name: z.string(),
 							config: z
-								.object({
+								.looseObject({
 									recipe: z.json().nullish(),
 									project_administration: z.json().nullish(),
 								})
@@ -6247,7 +6247,7 @@ const operations = {
 					.nullish(),
 				collaborators: z
 					.array(
-						z.object({
+						z.looseObject({
 							user_id: z.number().nullish(),
 							email: z.string().nullish(),
 							name: z.string(),
@@ -6257,7 +6257,7 @@ const operations = {
 					.nullish(),
 				projects: z
 					.array(
-						z.object({
+						z.looseObject({
 							id: z.number(),
 							name: z.string().nullish(),
 							environment: z.string().nullish(),
@@ -6267,7 +6267,7 @@ const operations = {
 					.nullish(),
 				moderators: z
 					.array(
-						z.object({
+						z.looseObject({
 							user_id: z.number().nullish(),
 							email: z.string().nullish(),
 							name: z.string(),
@@ -6294,7 +6294,7 @@ const operations = {
 				folder_ids: z.array(z.json()).optional(),
 			}),
 		}),
-		z.object({
+		z.looseObject({
 			id: z.number(),
 			name: z.string().nullish(),
 			inheritable: z.boolean().nullish(),
@@ -6302,7 +6302,7 @@ const operations = {
 			created_at: z.string().nullish(),
 			updated_at: z.string().nullish(),
 			privileges: z
-				.object({ Recipes: z.array(z.string()).nullish() })
+				.looseObject({ Recipes: z.array(z.string()).nullish() })
 				.nullish(),
 		}),
 		(a) => ({
@@ -6321,7 +6321,7 @@ const operations = {
 				folder_ids: z.array(z.json()).optional(),
 			}),
 		}),
-		z.object({
+		z.looseObject({
 			id: z.number(),
 			name: z.string().nullish(),
 			inheritable: z.boolean().nullish(),
@@ -6339,7 +6339,7 @@ const operations = {
 		'Delete a resource',
 		'destructive',
 		z.strictObject({ project_name: z.string(), path: z.string() }),
-		z.object({ success: z.literal(true) }),
+		z.looseObject({ success: z.literal(true) }),
 		(a) => ({
 			path: `/api/static_assets/files`,
 			method: 'DELETE',
@@ -6359,7 +6359,7 @@ const operations = {
 				})
 				.optional(),
 		}),
-		z.object({ accepted: z.literal(true) }),
+		z.looseObject({ accepted: z.literal(true) }),
 		(a) => ({
 			path: '/api/tags_assignments',
 			method: 'POST',
@@ -6381,23 +6381,23 @@ const operations = {
 				})
 				.optional(),
 		}),
-		z.object({
-			data: z.object({
+		z.looseObject({
+			data: z.looseObject({
 				id: z.string(),
 				status: z.string().nullish(),
-				user: z.object({ id: z.number() }).nullish(),
+				user: z.looseObject({ id: z.number() }).nullish(),
 				created_at: z.string().nullish(),
 				updated_at: z.string().nullish(),
 				results: z
 					.array(
-						z.object({
+						z.looseObject({
 							recipe: z
-								.object({ id: z.json(), name: z.json().nullish() })
+								.looseObject({ id: z.json(), name: z.json().nullish() })
 								.nullish(),
 							test_case: z
-								.object({ id: z.json(), name: z.json().nullish() })
+								.looseObject({ id: z.json(), name: z.json().nullish() })
 								.nullish(),
-							job: z.object({ id: z.json() }).nullish(),
+							job: z.looseObject({ id: z.json() }).nullish(),
 							status: z.string(),
 						}),
 					)
@@ -6414,9 +6414,9 @@ const operations = {
 		'Create user',
 		'destructive',
 		z.strictObject({ body: z.strictObject({ users: z.array(z.json()) }) }),
-		z.object({
+		z.looseObject({
 			data: z.array(
-				z.object({ id: z.string(), invitation_url: z.string().nullish() }),
+				z.looseObject({ id: z.string(), invitation_url: z.string().nullish() }),
 			),
 		}),
 		(a) => ({ path: `/api/iam/users`, method: 'POST', body: a.body }),
@@ -6435,8 +6435,8 @@ const operations = {
 				})
 				.optional(),
 		}),
-		z.object({
-			data: z.object({
+		z.looseObject({
+			data: z.looseObject({
 				id: z.string(),
 				email: z.string().nullish(),
 				name: z.string().nullish(),
@@ -6446,7 +6446,7 @@ const operations = {
 				environment_ids: z.array(z.string()).nullish(),
 				user_groups: z
 					.array(
-						z.object({
+						z.looseObject({
 							id: z.string(),
 							environment_id: z.string().nullish(),
 							name: z.string().nullish(),
@@ -6465,9 +6465,7 @@ const operations = {
 		'Delete user',
 		'destructive',
 		z.strictObject({ 'user-id': segment }),
-		z
-			.object({ data: z.json().nullish() })
-			.refine((v) => Object.keys(v).some((k) => ['data'].includes(k))),
+		z.looseObject({ data: z.json().nullish() }),
 		(a) => ({
 			path: `/api/iam/users/${encodeURIComponent(a['user-id'])}`,
 			method: 'DELETE',
@@ -6483,8 +6481,8 @@ const operations = {
 				environment_id: z.string().optional(),
 			}),
 		}),
-		z.object({
-			data: z.object({
+		z.looseObject({
+			data: z.looseObject({
 				id: z.string(),
 				email: z.string().nullish(),
 				name: z.string().nullish(),
@@ -6494,7 +6492,7 @@ const operations = {
 				environment_ids: z.array(z.string()).nullish(),
 				user_groups: z
 					.array(
-						z.object({
+						z.looseObject({
 							id: z.string(),
 							environment_id: z.string().nullish(),
 							name: z.string().nullish(),
@@ -6519,8 +6517,8 @@ const operations = {
 				environment_id: z.string().optional(),
 			}),
 		}),
-		z.object({
-			data: z.object({
+		z.looseObject({
+			data: z.looseObject({
 				id: z.string(),
 				email: z.string().nullish(),
 				name: z.string().nullish(),
@@ -6547,8 +6545,8 @@ const operations = {
 				})
 				.optional(),
 		}),
-		z.object({
-			data: z.object({
+		z.looseObject({
+			data: z.looseObject({
 				id: z.string(),
 				environment_id: z.string().nullish(),
 				name: z.string().nullish(),
@@ -6570,8 +6568,8 @@ const operations = {
 				})
 				.optional(),
 		}),
-		z.object({
-			data: z.object({
+		z.looseObject({
+			data: z.looseObject({
 				id: z.string(),
 				environment_id: z.string().nullish(),
 				name: z.string().nullish(),
@@ -6590,9 +6588,7 @@ const operations = {
 		'Delete user group',
 		'destructive',
 		z.strictObject({ 'user-group-id': segment }),
-		z
-			.object({ data: z.json().nullish() })
-			.refine((v) => Object.keys(v).some((k) => ['data'].includes(k))),
+		z.looseObject({ data: z.json().nullish() }),
 		(a) => ({
 			path: `/api/iam/user_groups/${encodeURIComponent(a['user-group-id'])}`,
 			method: 'DELETE',
@@ -6605,9 +6601,7 @@ const operations = {
 			'user-group-id': segment,
 			body: z.strictObject({ user_ids: z.array(z.string()) }),
 		}),
-		z
-			.object({ data: z.json().nullish() })
-			.refine((v) => Object.keys(v).some((k) => ['data'].includes(k))),
+		z.looseObject({ data: z.json().nullish() }),
 		(a) => ({
 			path: `/api/iam/user_groups/${encodeURIComponent(a['user-group-id'])}/add_users`,
 			method: 'POST',
@@ -6621,9 +6615,7 @@ const operations = {
 			'user-group-id': segment,
 			body: z.strictObject({ user_ids: z.array(z.string()) }),
 		}),
-		z
-			.object({ data: z.json().nullish() })
-			.refine((v) => Object.keys(v).some((k) => ['data'].includes(k))),
+		z.looseObject({ data: z.json().nullish() }),
 		(a) => ({
 			path: `/api/iam/user_groups/${encodeURIComponent(a['user-group-id'])}/remove_users`,
 			method: 'DELETE',
@@ -6640,8 +6632,8 @@ const operations = {
 				user_id: z.string().optional(),
 			}),
 		}),
-		z.object({
-			data: z.object({
+		z.looseObject({
+			data: z.looseObject({
 				id: z.string(),
 				app_type: z.string().nullish(),
 				app_user_id: z.string().nullish(),
@@ -6659,9 +6651,7 @@ const operations = {
 		'Delete app link',
 		'destructive',
 		z.strictObject({ id: segment }),
-		z
-			.object({ data: z.json().nullish() })
-			.refine((v) => Object.keys(v).some((k) => ['data'].includes(k))),
+		z.looseObject({ data: z.json().nullish() }),
 		(a) => ({
 			path: `/api/iam/app_links/${encodeURIComponent(a['id'])}`,
 			method: 'DELETE',
@@ -6673,17 +6663,15 @@ const operations = {
 		z.strictObject({
 			body: z.strictObject({ ids: z.array(z.string()).optional() }).optional(),
 		}),
-		z
-			.object({ data: z.json().nullish() })
-			.refine((v) => Object.keys(v).some((k) => ['data'].includes(k))),
+		z.looseObject({ data: z.json().nullish() }),
 		(a) => ({ path: `/api/iam/app_links`, method: 'DELETE', body: a.body }),
 	),
 	'workspaceWebSearch.updateTheWorkspaceWebSearchSetting': operation(
 		'Update the workspace web search setting',
 		'write',
 		z.strictObject({ body: z.strictObject({ enabled: z.boolean() }) }),
-		z.object({
-			data: z.object({
+		z.looseObject({
+			data: z.looseObject({
 				enabled: z.boolean().nullish(),
 				residency_acknowledged: z.boolean().nullish(),
 			}),
@@ -6707,14 +6695,14 @@ const operations = {
 				})
 				.optional(),
 		}),
-		z.object({
-			data: z.object({
+		z.looseObject({
+			data: z.looseObject({
 				id: z.string(),
 				version: z.string().nullish(),
 				status: z.string().nullish(),
 				builder_id: z.number().nullish(),
 				builder: z
-					.object({
+					.looseObject({
 						id: z.number(),
 						name: z.string().nullish(),
 						avatar_url: z.string().nullish(),
@@ -6725,13 +6713,13 @@ const operations = {
 				created_at: z.string().nullish(),
 				project_handles: z.array(z.string()).nullish(),
 				content: z
-					.object({
-						counters: z.object({ recipe: z.number().nullish() }).nullish(),
+					.looseObject({
+						counters: z.looseObject({ recipe: z.number().nullish() }).nullish(),
 						connectors: z.array(z.string()).nullish(),
 					})
 					.nullish(),
 				package: z
-					.object({
+					.looseObject({
 						id: z.string(),
 						name: z.string().nullish(),
 						description: z.string().nullish(),
@@ -6739,7 +6727,7 @@ const operations = {
 					.nullish(),
 				projects: z
 					.array(
-						z.object({
+						z.looseObject({
 							id: z.number(),
 							name: z.string().nullish(),
 							folder_id: z.number().nullish(),
@@ -6747,29 +6735,29 @@ const operations = {
 					)
 					.nullish(),
 				installations: z
-					.object({
+					.looseObject({
 						direct: z.number().nullish(),
 						private_library: z.number().nullish(),
 						sharing_link: z.number().nullish(),
 					})
 					.nullish(),
 				private_library_publication: z
-					.object({
+					.looseObject({
 						id: z.string(),
 						card_description: z.string().nullish(),
 						version: z
-							.object({ id: z.string(), version: z.string().nullish() })
+							.looseObject({ id: z.string(), version: z.string().nullish() })
 							.nullish(),
 					})
 					.nullish(),
 				review: z
-					.object({
+					.looseObject({
 						id: z.string(),
 						status: z.string().nullish(),
 						comments: z.string().nullish(),
 						updated_at: z.string().nullish(),
 						author: z
-							.object({
+							.looseObject({
 								id: z.number(),
 								name: z.string().nullish(),
 								avatar_url: z.string().nullish(),
@@ -6792,8 +6780,8 @@ const operations = {
 			version_id: segment,
 			body: z.strictObject({ comments: z.string() }),
 		}),
-		z.object({
-			data: z.object({
+		z.looseObject({
+			data: z.looseObject({
 				id: z.string(),
 				version: z.string().nullish(),
 				status: z.string().nullish(),
@@ -6803,21 +6791,21 @@ const operations = {
 				created_at: z.string().nullish(),
 				project_handles: z.array(z.string()).nullish(),
 				package: z
-					.object({
+					.looseObject({
 						id: z.string(),
 						name: z.string().nullish(),
 						description: z.string().nullish(),
 					})
 					.nullish(),
 				content: z
-					.object({
+					.looseObject({
 						counters: z.record(z.string(), z.json()).nullish(),
 						connectors: z.array(z.json()).nullish(),
 					})
 					.nullish(),
 				projects: z
 					.array(
-						z.object({
+						z.looseObject({
 							id: z.number(),
 							name: z.string().nullish(),
 							folder_id: z.number().nullish(),
@@ -6825,20 +6813,20 @@ const operations = {
 					)
 					.nullish(),
 				installations: z
-					.object({
+					.looseObject({
 						direct: z.number().nullish(),
 						private_library: z.number().nullish(),
 						sharing_link: z.number().nullish(),
 					})
 					.nullish(),
 				review: z
-					.object({
+					.looseObject({
 						id: z.string(),
 						status: z.string().nullish(),
 						comments: z.string().nullish(),
 						updated_at: z.string().nullish(),
 						author: z
-							.object({
+							.looseObject({
 								id: z.number(),
 								name: z.string().nullish(),
 								avatar_url: z.string().nullish(),
@@ -6847,7 +6835,7 @@ const operations = {
 					})
 					.nullish(),
 				builder: z
-					.object({
+					.looseObject({
 						id: z.number(),
 						name: z.string().nullish(),
 						avatar_url: z.string().nullish(),
@@ -6871,14 +6859,14 @@ const operations = {
 				.strictObject({ card_description: z.string().optional() })
 				.optional(),
 		}),
-		z.object({
-			data: z.object({
+		z.looseObject({
+			data: z.looseObject({
 				id: z.string(),
 				version: z.string().nullish(),
 				status: z.string().nullish(),
 				builder_id: z.number().nullish(),
 				builder: z
-					.object({
+					.looseObject({
 						id: z.number(),
 						name: z.string().nullish(),
 						avatar_url: z.string().nullish(),
@@ -6889,13 +6877,13 @@ const operations = {
 				created_at: z.string().nullish(),
 				project_handles: z.array(z.string()).nullish(),
 				content: z
-					.object({
-						counters: z.object({ recipe: z.number().nullish() }).nullish(),
+					.looseObject({
+						counters: z.looseObject({ recipe: z.number().nullish() }).nullish(),
 						connectors: z.array(z.string()).nullish(),
 					})
 					.nullish(),
 				package: z
-					.object({
+					.looseObject({
 						id: z.string(),
 						name: z.string().nullish(),
 						description: z.string().nullish(),
@@ -6903,7 +6891,7 @@ const operations = {
 					.nullish(),
 				projects: z
 					.array(
-						z.object({
+						z.looseObject({
 							id: z.number(),
 							name: z.string().nullish(),
 							folder_id: z.number().nullish(),
@@ -6911,29 +6899,29 @@ const operations = {
 					)
 					.nullish(),
 				installations: z
-					.object({
+					.looseObject({
 						direct: z.number().nullish(),
 						private_library: z.number().nullish(),
 						sharing_link: z.number().nullish(),
 					})
 					.nullish(),
 				private_library_publication: z
-					.object({
+					.looseObject({
 						id: z.string(),
 						card_description: z.string().nullish(),
 						version: z
-							.object({ id: z.string(), version: z.string().nullish() })
+							.looseObject({ id: z.string(), version: z.string().nullish() })
 							.nullish(),
 					})
 					.nullish(),
 				review: z
-					.object({
+					.looseObject({
 						id: z.string(),
 						status: z.string().nullish(),
 						comments: z.string().nullish(),
 						updated_at: z.string().nullish(),
 						author: z
-							.object({
+							.looseObject({
 								id: z.number(),
 								name: z.string().nullish(),
 								avatar_url: z.string().nullish(),
@@ -6953,14 +6941,14 @@ const operations = {
 		'Unpublish a version',
 		'destructive',
 		z.strictObject({ package_id: segment, version_id: segment }),
-		z.object({
-			data: z.object({
+		z.looseObject({
+			data: z.looseObject({
 				id: z.string(),
 				version: z.string().nullish(),
 				status: z.string().nullish(),
 				builder_id: z.number().nullish(),
 				builder: z
-					.object({
+					.looseObject({
 						id: z.number(),
 						name: z.string().nullish(),
 						avatar_url: z.string().nullish(),
@@ -6971,13 +6959,13 @@ const operations = {
 				created_at: z.string().nullish(),
 				project_handles: z.array(z.string()).nullish(),
 				content: z
-					.object({
-						counters: z.object({ recipe: z.number().nullish() }).nullish(),
+					.looseObject({
+						counters: z.looseObject({ recipe: z.number().nullish() }).nullish(),
 						connectors: z.array(z.string()).nullish(),
 					})
 					.nullish(),
 				package: z
-					.object({
+					.looseObject({
 						id: z.string(),
 						name: z.string().nullish(),
 						description: z.string().nullish(),
@@ -6985,7 +6973,7 @@ const operations = {
 					.nullish(),
 				projects: z
 					.array(
-						z.object({
+						z.looseObject({
 							id: z.number(),
 							name: z.string().nullish(),
 							folder_id: z.number().nullish(),
@@ -6993,20 +6981,20 @@ const operations = {
 					)
 					.nullish(),
 				installations: z
-					.object({
+					.looseObject({
 						direct: z.number().nullish(),
 						private_library: z.number().nullish(),
 						sharing_link: z.number().nullish(),
 					})
 					.nullish(),
 				review: z
-					.object({
+					.looseObject({
 						id: z.string(),
 						status: z.string().nullish(),
 						comments: z.string().nullish(),
 						updated_at: z.string().nullish(),
 						author: z
-							.object({
+							.looseObject({
 								id: z.number(),
 								name: z.string().nullish(),
 								avatar_url: z.string().nullish(),
@@ -7030,7 +7018,7 @@ const operations = {
 				environment_ids: z.array(z.int()),
 			}),
 		}),
-		z.object({ data: z.object({ id: z.string() }) }),
+		z.looseObject({ data: z.looseObject({ id: z.string() }) }),
 		(a) => ({
 			path: `/api/xchange/distributions`,
 			method: 'POST',
@@ -7041,7 +7029,7 @@ const operations = {
 		'Retry failed distributions',
 		'destructive',
 		z.strictObject({ id: segment }),
-		z.object({ data: z.object({ id: z.string() }) }),
+		z.looseObject({ data: z.looseObject({ id: z.string() }) }),
 		(a) => ({
 			path: `/api/xchange/distributions/${encodeURIComponent(a['id'])}/retry_failed`,
 			method: 'POST',
@@ -7056,7 +7044,7 @@ const operations = {
 				parent_id: z.string().optional(),
 			}),
 		}),
-		z.object({ id: z.number() }),
+		z.looseObject({ id: z.number() }),
 		(a) => ({ path: `/api/folders`, method: 'POST', body: a.body }),
 	),
 };
