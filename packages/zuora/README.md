@@ -63,7 +63,7 @@ pnpm add @corsair-dev/zuora
 | `billingDocuments.postBillingDocumentFilesDeletionJob` | `zuora.api.billingDocuments.postBillingDocumentFilesDeletionJob` | `destructive` | Create a job to hard delete billing document files |
 | `billingDocuments.postGenerateBillingDocuments` | `zuora.api.billingDocuments.postGenerateBillingDocuments` | `destructive` | Generate billing documents by account ID |
 | `billingPreviewRun.getBillingPreviewRun` | `zuora.api.billingPreviewRun.getBillingPreviewRun` | `read` | Retrieve a billing preview run |
-| `billingPreviewRun.postBillingPreviewRun` | `zuora.api.billingPreviewRun.postBillingPreviewRun` | `read` | Create a billing preview run |
+| `billingPreviewRun.postBillingPreviewRun` | `zuora.api.billingPreviewRun.postBillingPreviewRun` | `destructive` | Create a billing preview run |
 | `billRun.deleteDeleteBillRun` | `zuora.api.billRun.deleteDeleteBillRun` | `destructive` | Delete a bill run |
 | `billRun.getBillRun` | `zuora.api.billRun.getBillRun` | `read` | Retrieve a bill run |
 | `billRun.postCreateBillRun` | `zuora.api.billRun.postCreateBillRun` | `destructive` | Create a bill run |
@@ -518,7 +518,7 @@ pnpm add @corsair-dev/zuora
 | `orders.postCreateOrderAsynchronously` | `zuora.api.orders.postCreateOrderAsynchronously` | `destructive` | Create an order asynchronously |
 | `orders.postOrder` | `zuora.api.orders.postOrder` | `destructive` | Create an order |
 | `orders.postPreviewOrder` | `zuora.api.orders.postPreviewOrder` | `read` | Preview an order |
-| `orders.postPreviewOrderAsynchronously` | `zuora.api.orders.postPreviewOrderAsynchronously` | `read` | Preview an order asynchronously |
+| `orders.postPreviewOrderAsynchronously` | `zuora.api.orders.postPreviewOrderAsynchronously` | `destructive` | Preview an order asynchronously |
 | `orders.putOrder` | `zuora.api.orders.putOrder` | `destructive` | Update an order |
 | `orders.putOrderActivate` | `zuora.api.orders.putOrderActivate` | `destructive` | Activate an order |
 | `orders.putOrderCancel` | `zuora.api.orders.putOrderCancel` | `destructive` | Cancel an order |

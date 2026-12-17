@@ -276,3 +276,35 @@ it.each([
 		expect(mock).toHaveBeenCalledTimes(1);
 	},
 );
+
+it.each([
+	'getCalloutTemplte',
+	'getCalloutTemplates',
+	'updateCalloutTemplate',
+	'getGetNotificationDefinition',
+	'getQueryNotificationDefinitions',
+	'putUpdateNotificationDefinition',
+])('omits callout signing and receiver credentials in %s', async (name) => {
+	const fixture = cases.find((c) => c.id === 'notifications.' + name)!;
+	const wrap = (item: object) => {
+		const result = name.includes('NotificationDefinition')
+			? { id: 'definition', callout: item }
+			: item;
+		return name.endsWith('s') ? { data: [result] } : result;
+	};
+	const summary = { id: 'callout', active: true };
+	const data = {
+		...summary,
+		calloutHeaders: { Authorization: credential },
+		calloutAuth: { username: credential, password: credential },
+		hmacKey: credential,
+		hmacSecret: credential,
+		hmacValue: credential,
+		hmacData: credential,
+		customRequestBody: credential,
+		calloutBaseurl: credential,
+		calloutParams: { token: credential },
+	};
+	mock.mockResolvedValueOnce(reply({ ...fixture, response: wrap(data) }));
+	expect(await request(fixture, await resolve())).toEqual(wrap(summary));
+});

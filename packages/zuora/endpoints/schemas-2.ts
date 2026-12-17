@@ -774,7 +774,7 @@ export const responseGetAcountDefaultPaymentMethodResult354 = z.object({
 	maxConsecutivePaymentFailures: z.int().nullable().nullish(),
 	numConsecutiveFailures: z.int().nullish(),
 	paymentRetryWindow: z.int().nullable().nullish(),
-	secondTokenId: z.string().nullish(),
+
 	status: z.literal(['Active', 'Closed', 'Scrubbed']).nullish(),
 	totalNumberOfErrorPayments: z.int().nullish(),
 	totalNumberOfProcessedPayments: z.int().nullish(),
@@ -3929,7 +3929,7 @@ export const responsePaymentMethod578 = z.object({
 });
 export const responsePaymentMethod579 = z.object({
 	type: z.json(),
-	secondTokenId: z.json().nullish(),
+
 	mandateInfo: z.json().nullish(),
 	accountKey: z.json().nullish(),
 	authGateway: z.json().nullish(),

@@ -1274,7 +1274,7 @@ export const responseGetPaymentMethodResult1371 = z.object({
 	maxConsecutivePaymentFailures: z.int().nullable().nullish(),
 	numConsecutiveFailures: z.int().nullish(),
 	paymentRetryWindow: z.int().nullable().nullish(),
-	secondTokenId: z.string().nullish(),
+
 	status: z.literal(['Active', 'Closed', 'Scrubbed']).nullish(),
 	totalNumberOfErrorPayments: z.int().nullish(),
 	totalNumberOfProcessedPayments: z.int().nullish(),
@@ -1647,11 +1647,11 @@ export const responseObjectGetpaymentMethodSnapshotResult1384 = z
 		PaypalType: z.literal(['ExpressCheckout', 'AdaptivePayments']).nullish(),
 		Phone: z.string().nullish(),
 		PostalCode: z.string().nullish(),
-		SecondTokenId: z.string().nullish(),
+
 		State: z.string().nullish(),
 		StreetName: z.string().nullish(),
 		StreetNumber: z.string().nullish(),
-		TokenId: z.string().nullish(),
+
 		TotalNumberOfErrorPayments: z.int().nullish(),
 		TotalNumberOfProcessedPayments: z.int().nullish(),
 		Type: responseType1383.nullish(),
@@ -5848,39 +5848,23 @@ export const inputPostCreateNotificationDefinitionBody1573 = z.strictObject({
 	filterRuleParams: z.record(z.string(), z.string()).nullable().optional(),
 	name: z.string().max(255),
 });
-export const responseCalloutAuth1574 = z
-	.object({
-		domain: z.string().nullable().nullish(),
-		preemptive: z.boolean().nullish(),
-		username: z.string().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0)
-	.nullable();
 export const responseHmacAlgorithm1575 = z
 	.literal(['MD5', 'SHA-1', 'SHA-224', 'SHA-256', 'SHA-384', 'SHA-512', null])
 	.nullable();
 export const responseCallout1576 = z
 	.object({
 		active: z.boolean().nullish(),
-		calloutAuth: responseCalloutAuth1574.nullish(),
-		calloutBaseurl: z.string().nullish(),
-		calloutHeaders: z.record(z.string(), z.string()).nullable().nullish(),
-		calloutParams: z.record(z.string(), z.string()).nullish(),
 		calloutRetry: z.boolean().nullish(),
 		confirmSuccessFromResponseContent: z.boolean().nullish(),
 		contentType: z.string().nullish(),
 		createdBy: z.string().nullish(),
 		createdOn: z.string().nullish(),
-		customRequestBody: z.string().nullable().nullish(),
 		eventTypeName: z.string().nullish(),
 		eventTypeNamespace: z
 			.literal(['user.notification', 'com.zuora.notification'])
 			.nullish(),
 		hmacAlgorithm: responseHmacAlgorithm1575.nullish(),
-		hmacData: z.string().nullable().nullish(),
-		hmacKey: z.string().nullable().nullish(),
 		hmacOutputFormat: z.literal(['BASE64', 'HEX', null]).nullable().nullish(),
-		hmacValue: z.string().nullable().nullish(),
 		httpMethod: z.literal(['POST', 'GET', 'PUT', 'PATCH', 'DELETE']).nullish(),
 		id: z.string().min(1),
 		name: z.string().nullish(),

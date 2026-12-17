@@ -655,7 +655,7 @@ export const responsePaymentMethod727 = z.object({
 });
 export const responsePaymentMethod728 = z.object({
 	type: inputType295,
-	secondTokenId: z.string().nullish(),
+
 	mandateInfo: responseMandateInfo724.nullish(),
 	accountKey: z.string().nullish(),
 	authGateway: z.string().nullish(),

@@ -45,7 +45,6 @@ import {
 	inputStatus1450,
 	inputTargetAccountCategory1515,
 	responseBankTransferType1382,
-	responseCalloutAuth1574,
 	responseCardClass1369,
 	responseHmacAlgorithm1575,
 	responseStatus1304,
@@ -395,26 +394,18 @@ export const inputCreateCalloutTemplateBody1595 = z.union([
 ]);
 export const responseCreateCalloutTemplateResult1596 = z.object({
 	active: z.boolean().nullish(),
-	calloutAuth: responseCalloutAuth1574.nullish(),
-	calloutBaseurl: z.string().nullish(),
-	calloutHeaders: z.record(z.string(), z.string()).nullable().nullish(),
-	calloutParams: z.record(z.string(), z.string()).nullable().nullish(),
 	calloutRetry: z.boolean().nullish(),
 	confirmSuccessFromResponseContent: z.boolean().nullish(),
 	contentType: z.string().nullish(),
 	createdBy: z.string().nullish(),
 	createdOn: z.string().nullish(),
-	customRequestBody: z.string().nullable().nullish(),
 	eventCategory: z.number().nullish(),
 	eventTypeName: z.string().nullish(),
 	eventTypeNamespace: z
 		.literal(['user.notification', 'com.zuora.notification'])
 		.nullish(),
 	hmacAlgorithm: responseHmacAlgorithm1575.nullish(),
-	hmacData: z.string().nullable().nullish(),
-	hmacKey: z.string().nullable().nullish(),
 	hmacOutputFormat: z.literal(['BASE64', 'HEX', null]).nullable().nullish(),
-	hmacValue: z.string().nullable().nullish(),
 	httpMethod: z.literal(['POST', 'GET', 'PUT', 'PATCH', 'DELETE']).nullish(),
 	id: z.string().min(1),
 	name: z.string().nullish(),
@@ -708,12 +699,9 @@ export const responseCalloutHistoriesItem1607 = z.object({
 	attemptedNum: z.int().nullish(),
 	createTime: z.string().nullish(),
 	eventCategory: z.string().nullish(),
-	eventContext: z.record(z.string(), z.json()).nullish(),
 	notification: z.string().nullish(),
 	requestMethod: z.string().nullish(),
-	requestUrl: z.string().nullish(),
 	responseCode: z.int().nullish(),
-	responseContent: z.string().nullish(),
 	success: z.boolean(),
 });
 export const responseGetCalloutHistoryResult1608 = z.object({
@@ -2424,7 +2412,7 @@ export const responseDefaultPaymentMethod1694 = z.object({
 	paypalType: z.string().nullish(),
 	phone: z.string().nullish(),
 	postalCode: z.string().nullish(),
-	secondTokenId: z.string().nullish(),
+
 	state: z.string().nullish(),
 	streetName: z.string().nullish(),
 	streetNumber: z.string().nullish(),
@@ -5767,7 +5755,7 @@ export const responseDataItem1775 = z.object({
 	paypalType: z.string().nullish(),
 	phone: z.string().nullish(),
 	postalCode: z.string().nullish(),
-	secondTokenId: z.string().nullish(),
+
 	state: z.string().nullish(),
 	streetName: z.string().nullish(),
 	streetNumber: z.string().nullish(),
@@ -5939,7 +5927,7 @@ export const responseDataItem1777 = z.object({
 	paypalType: z.string().nullish(),
 	phone: z.string().nullish(),
 	postalCode: z.string().nullish(),
-	secondTokenId: z.string().nullish(),
+
 	state: z.string().nullish(),
 	streetName: z.string().nullish(),
 	streetNumber: z.string().nullish(),

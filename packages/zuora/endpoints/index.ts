@@ -5861,7 +5861,7 @@ const operations: {
 	),
 	'orders.postPreviewOrderAsynchronously': operation(
 		'orders.postPreviewOrderAsynchronously',
-		'read',
+		'destructive',
 		'Preview an order asynchronously',
 		args96,
 		responsePostPreviewOrderAsynchronouslyResult535,
@@ -10427,7 +10427,7 @@ const operations: {
 	),
 	'billingPreviewRun.postBillingPreviewRun': operation(
 		'billingPreviewRun.postBillingPreviewRun',
-		'read',
+		'destructive',
 		'Create a billing preview run',
 		args338,
 		responsePostBillingPreviewRunResult1361,
