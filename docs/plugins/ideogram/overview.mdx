@@ -4,13 +4,16 @@ sidebarTitle: "Overview"
 description: "Generate and edit images, video, SVG and 3D assets, manage Ideogram datasets, and poll asynchronous jobs."
 ---
 
-Use **Ideogram** through Corsair: one client, typed API calls.
+Use **Ideogram** through Corsair: one client, typed API calls, and incoming webhooks.
 
 Store credentials on each account. The key option applies only when the SDK confirms default scope without an explicit account. Use a workspace API key. Send each binary field as an object with filename, mediaType and base64. File arrays become repeated multipart parts. Use dry_run where supported for a price quote, or async and generations.get for long jobs. Submissions require destructive permission even for a quote. The smoke test lists custom models.
+
+Use set_webhook_signature to store the expected Ideogram user ID for this receiver. The receiver checks that account, the generation ID, a five-minute timestamp window and the Ed25519 signature over the original bytes using the public Ideogram JWKS. Deduplicate by generation_id. Poll failed generations because only completions trigger callbacks. Bind the receiver to its account server-side. Pass the original body and headers unchanged and deduplicate retries. events.receive exposes metadata only.
 
 **What you get:**
 
 - 118 typed API operations
+- 1 incoming webhook event types
 
 ## Setup
 
@@ -104,11 +107,20 @@ await tenant.ideogram.api.image.generateAuto({
 
 See the full list on the [API](/plugins/ideogram/api) page.
 
+## Webhooks
+
+This plugin registers **1** webhook event type. Configure the provider to POST to your Corsair HTTP handler, then use `webhookHooks` on the plugin factory.
+
+See [Webhooks](/plugins/ideogram/webhooks) for every event path and payload shape, and [Webhooks concept](/concepts/webhooks) for routing.
+
 ## What's next
 
 <CardGroup cols={2}>
   <Card title="API reference" href="/plugins/ideogram/api">
     Every `ideogram.api.*` operation with input and output types.
+  </Card>
+  <Card title="Webhooks" href="/plugins/ideogram/webhooks">
+    Event paths, payloads, and `webhookHooks` examples.
   </Card>
   <Card title="Connect / OAuth" href="/management/connect">
     createLink, Hub delivery, and tenant connect flows.

@@ -17,6 +17,13 @@ import {
 } from './endpoints';
 import { errorHandlers } from './error-handlers';
 import { IdeogramSchema } from './schema';
+import {
+	authenticatedHooks,
+	match,
+	webhookContract,
+	webhookSchemas,
+	webhooks,
+} from './webhooks';
 
 export const ideogramAuthConfig = {
 	api_key: { account: [] as const },
@@ -26,6 +33,7 @@ export type IdeogramPluginOptions = {
 	authType?: 'api_key';
 	/** API key for the default tenant. */
 	key?: string;
+	webhookHooks?: IdeogramPlugin<IdeogramPluginOptions>['webhookHooks'];
 	hooks?: IdeogramPlugin<IdeogramPluginOptions>['hooks'];
 	errorHandlers?: CorsairErrorHandler;
 	permissions?: PluginPermissionsConfig<typeof ideogramEndpoints>;
@@ -43,7 +51,7 @@ export type IdeogramPlugin<T extends IdeogramPluginOptions> = CorsairPlugin<
 	'ideogram',
 	typeof IdeogramSchema,
 	typeof ideogramEndpoints,
-	{},
+	typeof webhooks,
 	T,
 	'api_key',
 	typeof ideogramAuthConfig
@@ -64,12 +72,15 @@ export function ideogram<const T extends IdeogramPluginOptions>(
 		options,
 		hooks: options.hooks,
 		endpoints: ideogramEndpoints,
-		webhooks: {},
+		webhooks,
+		webhookSchemas,
+		webhookContract,
+		webhookHooks: authenticatedHooks(options.webhookHooks),
 		endpointMeta: ideogramEndpointMeta satisfies RequiredPluginEndpointMeta<
 			typeof ideogramEndpoints
 		>,
 		endpointSchemas: ideogramEndpointSchemas,
-		pluginWebhookMatcher: () => false,
+		pluginWebhookMatcher: match,
 		errorHandlers: {
 			...caller,
 			...Object.fromEntries(
@@ -83,6 +94,14 @@ export function ideogram<const T extends IdeogramPluginOptions>(
 			ctx: KeyBuilderContext<IdeogramPluginOptions, typeof ideogramAuthConfig>,
 			source,
 		) => {
+			if (source === 'webhook') {
+				const secret = await storedValue(() =>
+					ctx.keys?.get_webhook_signature?.(),
+				);
+				if (!secret?.trim())
+					throw new AuthMissingError('ideogram', 'webhook_signature');
+				return secret;
+			}
 			if (source !== 'endpoint') return '';
 			const saved = await storedValue(() => ctx.keys?.get_api_key?.());
 			const key =
