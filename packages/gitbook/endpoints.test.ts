@@ -187,3 +187,20 @@ it('rejects unknown inputs without sending them', async () => {
 	).rejects.toThrow();
 	expect(fetcher).not.toHaveBeenCalled();
 });
+
+it.each(cases.filter(({ id }) => id.startsWith('sitePublishingAuth.')))(
+	'$id omits the visitor signing key',
+	async (test) => {
+		const config = {
+			object: 'sitePublishingAuth',
+			fallbackURL: 'https://example.org',
+			extra: 'preserved',
+		};
+		jest
+			.spyOn(globalThis, 'fetch')
+			.mockResolvedValueOnce(
+				Response.json({ ...config, privateKey: 'visitor-key' }),
+			);
+		await expect(invoke(test)).resolves.toEqual(config);
+	},
+);

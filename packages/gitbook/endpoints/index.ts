@@ -15984,7 +15984,7 @@ const operations = {
 	),
 	'translations.runTranslation': operation(
 		'Run a translation again',
-		'write',
+		'destructive',
 		z.strictObject({
 			organizationId: z
 				.string()
@@ -18699,12 +18699,13 @@ const operations = {
 		z
 			.looseObject({
 				object: z.string().nullish(),
-				privateKey: z.string().nullish(),
+
 				fallbackURL: z.string().nullish(),
 				logoutURL: z.string().nullish(),
 				integration: z.string().nullish(),
 			})
-			.refine((a) => a['object'] != null),
+			.refine((a) => a['object'] != null)
+			.transform(({ privateKey: _privateKey, ...rest }) => rest),
 		(a) => ({
 			method: 'GET',
 			path: `/v1/orgs/${encodeURIComponent(String(a['organizationId']))}/sites/${encodeURIComponent(String(a['siteId']))}/publishing/auth`,
@@ -18730,12 +18731,13 @@ const operations = {
 		z
 			.looseObject({
 				object: z.string().nullish(),
-				privateKey: z.string().nullish(),
+
 				fallbackURL: z.string().nullish(),
 				logoutURL: z.string().nullish(),
 				integration: z.string().nullish(),
 			})
-			.refine((a) => a['object'] != null),
+			.refine((a) => a['object'] != null)
+			.transform(({ privateKey: _privateKey, ...rest }) => rest),
 		(a) => ({
 			method: 'PATCH',
 			path: `/v1/orgs/${encodeURIComponent(String(a['organizationId']))}/sites/${encodeURIComponent(String(a['siteId']))}/publishing/auth`,
@@ -18758,12 +18760,13 @@ const operations = {
 		z
 			.looseObject({
 				object: z.string().nullish(),
-				privateKey: z.string().nullish(),
+
 				fallbackURL: z.string().nullish(),
 				logoutURL: z.string().nullish(),
 				integration: z.string().nullish(),
 			})
-			.refine((a) => a['object'] != null),
+			.refine((a) => a['object'] != null)
+			.transform(({ privateKey: _privateKey, ...rest }) => rest),
 		(a) => ({
 			method: 'POST',
 			path: `/v1/orgs/${encodeURIComponent(String(a['organizationId']))}/sites/${encodeURIComponent(String(a['siteId']))}/publishing/auth/regenerate`,

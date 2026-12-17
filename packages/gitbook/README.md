@@ -390,7 +390,7 @@ pnpm add @corsair-dev/gitbook
 | `translations.deleteTranslation` | `gitbook.api.translations.deleteTranslation` | `destructive` | Delete a translation |
 | `translations.getTranslation` | `gitbook.api.translations.getTranslation` | `read` | Get a translation by its ID |
 | `translations.listTranslations` | `gitbook.api.translations.listTranslations` | `read` | List all the translations |
-| `translations.runTranslation` | `gitbook.api.translations.runTranslation` | `write` | Run a translation again |
+| `translations.runTranslation` | `gitbook.api.translations.runTranslation` | `destructive` | Run a translation again |
 | `translations.updateTranslation` | `gitbook.api.translations.updateTranslation` | `write` | Update a translation |
 | `urls.getContentByUrl` | `gitbook.api.urls.getContentByUrl` | `read` | Resolve a URL to a content (space, collection, page) |
 | `urls.getEmbedByUrl` | `gitbook.api.urls.getEmbedByUrl` | `read` | Resolve a URL to an embed |
