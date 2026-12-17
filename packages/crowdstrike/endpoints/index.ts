@@ -51,14 +51,14 @@ const spotlight = page
 	.omit({ offset: true })
 	.extend({ after: text.optional(), filter: text });
 const ids = z.strictObject({ ids: z.array(text).min(1).max(100) });
-function result<T extends z.ZodType>(item: T) {
-	return z.object({
+function envelope<T extends z.ZodType>(item: T) {
+	return z.looseObject({
 		resources: z.array(item),
 		errors: z.array(z.unknown()).max(0).nullish(),
 		meta: z
-			.object({
+			.looseObject({
 				pagination: z
-					.object({
+					.looseObject({
 						offset: z.union([z.number(), z.string()]).nullish(),
 						limit: z.number().nullish(),
 						total: z.number().nullish(),
@@ -70,6 +70,19 @@ function result<T extends z.ZodType>(item: T) {
 			.nullish(),
 	});
 }
+// The Developer Center shows resource arrays for reads. The REST API also wraps them with pagination.
+function result<T extends z.ZodType>(item: T) {
+	return z.union([
+		envelope(item),
+		z.array(item).transform((resources) => ({ resources })),
+	]);
+}
+// PerformActionV2 documents a zero code. Reject any failed action, even with a 2xx status.
+const action = envelope(z.looseObject({ id: text })).extend({
+	resources: z.array(z.looseObject({ id: text })).min(1),
+	errors: z.array(z.object({ code: z.literal(0) })).nullish(),
+});
+// Host and alert records can include login names, email addresses and process command lines.
 const host = z.object({
 	device_id: text,
 	hostname: z.string().nullish(),
@@ -78,18 +91,18 @@ const host = z.object({
 	last_seen: z.string().nullish(),
 	agent_version: z.string().nullish(),
 });
-const group = z.object({
+const group = z.looseObject({
 	id: text,
 	name: z.string().nullish(),
 	group_type: z.string().nullish(),
 	description: z.string().nullish(),
 });
-const vulnerability = z.object({
+const vulnerability = z.looseObject({
 	id: text,
 	aid: z.string().nullish(),
 	status: z.string().nullish(),
 	cve: z
-		.object({
+		.looseObject({
 			id: z.string().nullish(),
 			base_score: z.number().nullish(),
 			severity: z.string().nullish(),
@@ -204,9 +217,7 @@ const operations = {
 		'Contain hosts',
 		'destructive',
 		ids,
-		result(z.object({ id: text })).extend({
-			resources: z.array(z.object({ id: text })).min(1),
-		}),
+		action,
 		(a) => ({
 			path: '/devices/entities/devices-actions/v2',
 			method: 'POST',
@@ -218,9 +229,7 @@ const operations = {
 		'Restore network access to contained hosts',
 		'destructive',
 		ids,
-		result(z.object({ id: text })).extend({
-			resources: z.array(z.object({ id: text })).min(1),
-		}),
+		action,
 		(a) => ({
 			path: '/devices/entities/devices-actions/v2',
 			method: 'POST',
