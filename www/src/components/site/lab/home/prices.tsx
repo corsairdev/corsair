@@ -45,13 +45,20 @@ function Tiles({ value, start = 0 }: { value: string; start?: number }) {
 export function Arrivals() {
 	return <Panel title="App arrivals" date={now.date} rows={newest} size={6} />;
 }
-export function Prices({ data = snapshot }: { data?: typeof snapshot }) {
+export function Prices({
+	data = snapshot,
+	expanded = false,
+}: {
+	expanded?: boolean;
+	data?: typeof snapshot;
+}) {
 	return (
 		<Panel
 			title="API prices"
 			date={data.date}
 			rows={data.rates}
 			size={7}
+			expanded={expanded}
 			prices
 		/>
 	);
@@ -62,15 +69,17 @@ function Panel({
 	rows,
 	size,
 	prices = false,
+	expanded = false,
 }: {
 	title: string;
 	date: string;
 	rows: readonly (readonly [string, string, number | string])[];
 	size: number;
 	prices?: boolean;
+	expanded?: boolean;
 }) {
 	const [page, setPage] = useState(0);
-	const [all, setAll] = useState(false);
+	const [all, setAll] = useState(expanded);
 	const [paused, setPaused] = useState(false);
 	const [motion, setMotion] = useState(false);
 	const ref = useRef<HTMLDivElement>(null);
@@ -150,7 +159,7 @@ function Panel({
 						{all ? 'Show fewer prices' : 'All rates'}
 					</button>
 				) : (
-					<a href="/integrations">Browse integrations</a>
+					<a href="/lab/home/integrations">Browse integrations</a>
 				)}
 				{prices && motion && !all && (
 					<button type="button" onClick={() => setPaused(!paused)}>

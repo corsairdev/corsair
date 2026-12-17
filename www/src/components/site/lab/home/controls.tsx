@@ -144,7 +144,7 @@ export function Barrier({ state }: { state: string }) {
 }
 
 export function Approvals() {
-	const [mode, setMode] = useState(modes[1]);
+	const [mode, setMode] = useState(modes[3]);
 	return (
 		<section className="as-width as-half as-slice" id="modes">
 			<div>
