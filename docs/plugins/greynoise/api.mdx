@@ -1,0 +1,360 @@
+---
+title: "GreyNoise API reference"
+sidebarTitle: "API"
+description: "API reference for the GreyNoise plugin in Corsair: every `greynoise.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Account
+
+### ping
+
+`account.ping`
+
+Verify API access
+
+**Risk:** `read`
+
+```ts
+await corsair.greynoise.api.account.ping({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `pong` | Yes | — |
+| `plan` | `string \| null` | No | — |
+| `expiration` | `string \| null` | No | — |
+
+
+
+---
+
+## Ips
+
+### callback
+
+`ips.callback`
+
+Check whether an IP was observed in callback activity
+
+**Risk:** `read`
+
+```ts
+await corsair.greynoise.api.ips.callback({ ip: '192.0.2.1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ip` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ip` | `string` | Yes | — |
+| `attack_stage` | `number \| null` | No | — |
+| `first_seen` | `string \| null` | No | — |
+| `last_seen` | `string \| null` | No | — |
+| `file_count` | `number \| null` | No | — |
+| `scanner_count` | `number \| null` | No | — |
+
+
+
+---
+
+### community
+
+`ips.community`
+
+Check community reputation
+
+**Risk:** `read`
+
+```ts
+await corsair.greynoise.api.ips.community({ ip: '192.0.2.1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ip` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ip` | `string` | Yes | — |
+| `noise` | `boolean` | Yes | — |
+| `riot` | `boolean` | Yes | — |
+| `classification` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `last_seen` | `string \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+### lookup
+
+`ips.lookup`
+
+Check IP classification and business trust
+
+**Risk:** `read`
+
+```ts
+await corsair.greynoise.api.ips.lookup({ ip: '192.0.2.1', quick: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ip` | `string` | Yes | — |
+| `quick` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ip` | `string` | Yes | — |
+| `internet_scanner_intelligence` | `object \| null` | No | — |
+| `business_service_intelligence` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="internet_scanner_intelligence full type">
+
+```text
+{
+  found?: boolean | null,
+  classification?: string | null,
+  first_seen?: string | null,
+  last_seen?: string | null,
+  actor?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="business_service_intelligence full type">
+
+```text
+{
+  found?: boolean | null,
+  name?: string | null,
+  category?: string | null,
+  trust_level?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### services
+
+`ips.services`
+
+Match an IP to business service providers
+
+**Risk:** `read`
+
+```ts
+await corsair.greynoise.api.ips.services({ ip: '192.0.2.1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ip` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ip` | `string` | Yes | — |
+| `matches` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="matches full type">
+
+```text
+{
+  name: string,
+  category?: string | null,
+  trust_level?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### timeline
+
+`ips.timeline`
+
+Read daily classification history
+
+**Risk:** `read`
+
+```ts
+await corsair.greynoise.api.ips.timeline({ ip: '192.0.2.1', days: 7 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ip` | `string` | Yes | — |
+| `days` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[]` | Yes | — |
+| `metadata` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  timestamp: string,
+  label: string,
+  data: number
+}[]
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  field: string,
+  ip: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Profiles
+
+### list
+
+`profiles.list`
+
+List workspace sensor profiles
+
+**Risk:** `read`
+
+```ts
+await corsair.greynoise.api.profiles.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `profiles` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="profiles full type">
+
+```text
+{
+  id: string,
+  name: string,
+  series_id?: string | null,
+  version?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Tags
+
+### list
+
+`tags.list`
+
+Read tag descriptions and blocking recommendations
+
+**Risk:** `read`
+
+```ts
+await corsair.greynoise.api.tags.list({ name: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | No | — |
+| `slug` | `string` | No | — |
+| `cve` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tags` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="tags full type">
+
+```text
+{
+  id: string,
+  name: string,
+  category?: string | null,
+  description?: string | null,
+  recommend_block?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
