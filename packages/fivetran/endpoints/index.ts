@@ -101,7 +101,7 @@ const responseSetupTestResultResponse = z.looseObject({
 	title: z.string(),
 	status: z.enum(['PASSED', 'SKIPPED', 'WARNING', 'FAILED', 'JOB_FAILED']),
 	message: z.string().nullish(),
-	details: z.record(z.string(), z.json()).nullish(),
+	details: z.union([z.string(), z.record(z.string(), z.json())]).nullish(),
 });
 const responseConnectCardResponse = z.looseObject({
 	token: z.string().nullish(),
@@ -156,7 +156,9 @@ const responseConnectorResponse = z.looseObject({
 		])
 		.nullish(),
 	proxy_agent_id: z.string().nullish(),
-	source_sync_details: z.record(z.string(), z.json()).nullish(),
+	source_sync_details: z
+		.union([z.string(), z.record(z.string(), z.json())])
+		.nullish(),
 	hybrid_deployment_agent_id: z.string().nullish(),
 	connect_card: responseConnectCardResponse.nullish(),
 	connect_card_config: responseConnectCardConfig.nullish(),
@@ -304,7 +306,9 @@ const responseConnectorResponseV1 = z.looseObject({
 	daily_sync_time: z.string().nullish(),
 	schedule_type: z.string(),
 	setup_tests: z.array(responseSetupTestResultResponse).nullish(),
-	source_sync_details: z.record(z.string(), z.json()).nullish(),
+	source_sync_details: z
+		.union([z.string(), z.record(z.string(), z.json())])
+		.nullish(),
 	connect_card: responseConnectCardResponse.nullish(),
 	connect_card_config: responseConnectCardConfig.nullish(),
 	hybrid_deployment_agent_id: z.string().nullish(),
@@ -1321,6 +1325,7 @@ const responsePrivateLinkResponse = z.looseObject({
 		'AZURE_KOREACENTRAL',
 	]),
 	service: z.enum([
+		'DATABRICKS',
 		'DATABRICKS_AWS',
 		'SNOWFLAKE_AWS',
 		'REDSHIFT_AWS',

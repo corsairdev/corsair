@@ -249,6 +249,7 @@ it('strips receiver credentials from webhook details', async () => {
 				...response.data,
 				secret: 'hidden',
 				headers: { Authorization: 'hidden' },
+				auth: { bearer: 'hidden' },
 			},
 		}),
 	);
