@@ -1,3 +1,4 @@
+import { send } from './client';
 import { invalidate, resolveAccess } from './oauth';
 
 const key = JSON.stringify(['fixture', 'client', 'us-central1.gcp', 'demo']);
@@ -46,3 +47,40 @@ it('preserves rate limits and never follows redirects', async () => {
 	await expect(resolveAccess(key)).rejects.toMatchObject({ status: 307 });
 	expect(fetcher).toHaveBeenCalledTimes(2);
 });
+
+it.each([200, 401])(
+	'refreshes and retries once after a rejected token (second status %i)',
+	async (status) => {
+		const fetcher = jest
+			.spyOn(globalThis, 'fetch')
+			.mockResolvedValueOnce(
+				Response.json({ access_token: 'first', expires_in: 3600 }),
+			)
+			.mockResolvedValueOnce(new Response(null, { status: 401 }))
+			.mockResolvedValueOnce(
+				Response.json({ access_token: 'second', expires_in: 3600 }),
+			)
+			.mockResolvedValueOnce(Response.json({ id: 'ok' }, { status }));
+		const result = send(key, {
+			path: '/products',
+			method: 'POST',
+			body: { key: 'example' },
+		});
+		if (status === 200) await expect(result).resolves.toEqual({ id: 'ok' });
+		else await expect(result).rejects.toMatchObject({ status: 401 });
+		expect(fetcher).toHaveBeenCalledTimes(4);
+		for (const [index, token] of [
+			[1, 'first'],
+			[3, 'second'],
+		] as const) {
+			expect(fetcher.mock.calls[index]?.[0]).toBe(
+				'https://api.us-central1.gcp.commercetools.com/demo/products',
+			);
+			expect(fetcher.mock.calls[index]?.[1]).toMatchObject({
+				method: 'POST',
+				headers: { Authorization: 'Bearer ' + token },
+				body: JSON.stringify({ key: 'example' }),
+			});
+		}
+	},
+);

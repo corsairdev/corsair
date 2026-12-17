@@ -5136,7 +5136,7 @@ const operations = {
 	),
 	'standalonePrices.create': operation(
 		'Create /standalone-prices',
-		'write',
+		'destructive',
 		z.strictObject({
 			expand: z.array(z.string()).optional(),
 			body: z.strictObject({
@@ -8167,7 +8167,10 @@ const operations = {
 				authenticationMode: z.enum(['Password', 'ExternalAuth']).optional(),
 			}),
 		}),
-		z.looseObject({ cart: z.record(z.string(), z.json()) }),
+		z.looseObject({
+			customer: z.record(z.string(), z.json()),
+			cart: z.record(z.string(), z.json()).nullish(),
+		}),
 		(a) => ({
 			path: `/customers`,
 			query: { expand: a['expand'] },
@@ -9676,7 +9679,10 @@ const operations = {
 				authenticationMode: z.enum(['Password', 'ExternalAuth']).optional(),
 			}),
 		}),
-		z.looseObject({ cart: z.record(z.string(), z.json()) }),
+		z.looseObject({
+			customer: z.record(z.string(), z.json()),
+			cart: z.record(z.string(), z.json()).nullish(),
+		}),
 		(a) => ({
 			path: `/in-store/key=${encodeURIComponent(a['storeKey'])}/customers`,
 			query: { expand: a['expand'] },

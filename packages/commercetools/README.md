@@ -438,7 +438,7 @@ pnpm add @corsair-dev/commercetools
 | `stagedQuotes.list` | `commercetools.api.stagedQuotes.list` | `read` | List /staged-quotes |
 | `stagedQuotes.updateById` | `commercetools.api.stagedQuotes.updateById` | `destructive` | Update /staged-quotes/{ID} |
 | `stagedQuotes.updateKeyByKey` | `commercetools.api.stagedQuotes.updateKeyByKey` | `destructive` | Update /staged-quotes/key={key} |
-| `standalonePrices.create` | `commercetools.api.standalonePrices.create` | `write` | Create /standalone-prices |
+| `standalonePrices.create` | `commercetools.api.standalonePrices.create` | `destructive` | Create /standalone-prices |
 | `standalonePrices.deleteById` | `commercetools.api.standalonePrices.deleteById` | `destructive` | Delete /standalone-prices/{ID} |
 | `standalonePrices.deleteKeyByKey` | `commercetools.api.standalonePrices.deleteKeyByKey` | `destructive` | Delete /standalone-prices/key={key} |
 | `standalonePrices.getById` | `commercetools.api.standalonePrices.getById` | `read` | Get /standalone-prices/{ID} |

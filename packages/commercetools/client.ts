@@ -29,7 +29,7 @@ export async function send(key: string, request: Request): Promise<unknown> {
 	if (!parsed.success) throw new AuthMissingError('commercetools', 'api_key');
 	const [, , region, project] = parsed.data;
 	const base = 'https://api.' + region + '.commercetools.com/' + project;
-	const access = await resolveAccess(key);
+
 	const url = new URL(base + request.path);
 	for (const [name, value] of Object.entries(request.query ?? {}))
 		if (value !== undefined)
@@ -39,20 +39,27 @@ export async function send(key: string, request: Request): Promise<unknown> {
 	const caution =
 		method === 'GET' ? '' : ' Check the account before resubmitting.';
 	try {
-		const response = await fetch(url.href, {
-			method,
-			redirect: 'manual',
-			credentials: 'omit',
-			signal: AbortSignal.timeout(method === 'GET' ? 30000 : 300000),
-			headers: {
-				Authorization: 'Bearer ' + access,
-				...(request.body !== undefined
-					? { 'Content-Type': 'application/json' }
-					: {}),
-			},
-			body:
-				request.body === undefined ? undefined : JSON.stringify(request.body),
-		});
+		const perform = (access: string) =>
+			fetch(url.href, {
+				method,
+				redirect: 'manual',
+				credentials: 'omit',
+				signal: AbortSignal.timeout(method === 'GET' ? 30000 : 300000),
+				headers: {
+					Authorization: 'Bearer ' + access,
+					...(request.body !== undefined
+						? { 'Content-Type': 'application/json' }
+						: {}),
+				},
+				body:
+					request.body === undefined ? undefined : JSON.stringify(request.body),
+			});
+		let response = await perform(await resolveAccess(key));
+		if (response.status === 401) {
+			void response.body?.cancel().catch(() => {});
+			invalidate(key);
+			response = await perform(await resolveAccess(key));
+		}
 		if (!response.ok) {
 			if (response.status === 401) invalidate(key);
 			void response.body?.cancel().catch(() => {});
