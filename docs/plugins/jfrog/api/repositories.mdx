@@ -1,0 +1,918 @@
+---
+title: "JFrog API: Repositories"
+sidebarTitle: "Repositories"
+description: "JFrog API reference for Repositories: 10 `jfrog.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [JFrog API reference](/plugins/jfrog/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## checkIfRepositoryExists
+
+`repositories.checkIfRepositoryExists`
+
+Check If Repository Exists
+
+**Risk:** `read`
+
+```ts
+await corsair.jfrog.api.repositories.checkIfRepositoryExists({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `(local \| remote \| virtual \| federated \| releaseBundle)[]` | No | — |
+| `projectKey` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `exists` | `boolean \| null` | No | — |
+| `matchingRepoTypes` | `string[] \| null` | No | — |
+| `projectKey` | `string \| null` | No | — |
+
+
+
+---
+
+## createMultipleRepositories
+
+`repositories.createMultipleRepositories`
+
+Create Multiple Repositories
+
+**Risk:** `write`
+
+```ts
+await corsair.jfrog.api.repositories.createMultipleRepositories({
+	body: [{ key: 'sample', rclass: 'local' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+(
+  {
+    key: string,
+    rclass: local,
+    projectKey?: string,
+    environments?: string[],
+    packageType?: alpine | cargo | composer | bower | chef | cocoapods | conan | conda | cran | debian | docker | helm | helmoci | huggingfaceml | gems | gitlfs | go | gradle | ivy | maven | npm | nuget | oci | opkg | pub | puppet | pypi | rpm | sbt | swift | terraform | terraformbackend | vagrant | ansible | generic,
+    description?: string,
+    notes?: string,
+    includesPattern?: string,
+    excludesPattern?: string,
+    repoLayoutRef?: string,
+    debianTrivialLayout?: boolean,
+    checksumPolicyType?: client-checksums | server-generated-checksums,
+    handleReleases?: boolean,
+    handleSnapshots?: boolean,
+    maxUniqueSnapshots?: number,
+    maxUniqueTags?: number,
+    snapshotVersionBehavior?: unique | non-unique | deployer,
+    suppressPomConsistencyChecks?: boolean,
+    blackedOut?: boolean,
+    xrayIndex?: boolean,
+    propertySets?: string[],
+    archiveBrowsingEnabled?: boolean,
+    calculateYumMetadata?: boolean,
+    yumRootDepth?: number,
+    dockerApiVersion?: V2,
+    terraformType?: MODULE | PROVIDER,
+    enableFileListsIndexing?: string,
+    optionalIndexCompressionFormats?: string[],
+    downloadRedirect?: string,
+    cdnRedirect?: string,
+    blockPushingSchema1?: string,
+    primaryKeyPairRef?: string,
+    secondaryKeyPairRef?: string,
+    forceNugetAuthentication?: boolean,
+    forceP2Authentication?: boolean,
+    forceConanAuthentication?: boolean,
+    encryptStates?: boolean,
+    priorityResolution?: string,
+    contentSynchronisation?: Record<string, JsonValue>
+  } | {
+    key: string,
+    rclass: remote,
+    url?: string,
+    projectScopedReadUpstream?: boolean,
+    upstreamRepoKey?: string,
+    upstreamProjectKey?: string,
+    projectKey?: string,
+    environments?: string[],
+    packageType?: alpine | cargo | composer | bower | chef | cocoapods | conan | conda | cran | debian | docker | helm | helmoci | huggingfaceml | gems | gitlfs | go | gradle | ivy | maven | npm | nuget | oci | opkg | pub | puppet | pypi | rpm | sbt | swift | terraform | ansible | generic,
+    username?: string,
+    password?: string,
+    proxy?: string,
+    disableProxy?: boolean,
+    description?: string,
+    notes?: string,
+    includesPattern?: string,
+    excludesPattern?: string,
+    repoLayoutRef?: string,
+    remoteRepoLayoutRef?: string,
+    remoteRepoChecksumPolicyType?: generate-if-absent | fail | ignore-and-generate | pass-thru,
+    handleReleases?: boolean,
+    handleSnapshots?: boolean,
+    maxUniqueSnapshots?: number,
+    suppressPomConsistencyChecks?: boolean,
+    hardFail?: boolean,
+    offline?: boolean,
+    blackedOut?: boolean,
+    storeArtifactsLocally?: boolean,
+    socketTimeoutMillis?: number,
+    localAddress?: string,
+    retrievalCachePeriodSecs?: number,
+    missedRetrievalCachePeriodSecs?: number,
+    unusedArtifactsCleanupPeriodHours?: number,
+    assumedOfflinePeriodSecs?: number,
+    fetchJarsEagerly?: boolean,
+    fetchSourcesEagerly?: boolean,
+    shareConfiguration?: boolean,
+    synchronizeProperties?: boolean,
+    blockMismatchingMimeTypes?: boolean,
+    xrayIndex?: boolean,
+    propertySets?: string[],
+    allowAnyHostAuth?: boolean,
+    enableCookieManagement?: boolean,
+    enableTokenAuthentication?: boolean,
+    contentSynchronisation?: Record<string, JsonValue>
+  } | {
+    key: string,
+    rclass: virtual,
+    projectKey?: string,
+    environments?: string[],
+    packageType?: alpine | composer | bower | chef | conan | conda | cran | debian | docker | helm | helmoci | huggingfaceml | gems | gitlfs | go | gradle | ivy | maven | npm | nuget | oci | pub | puppet | pypi | rpm | sbt | swift | terraform | ansible | generic,
+    repositories: string[],
+    description?: string,
+    notes?: string,
+    includesPattern?: string,
+    excludesPattern?: string,
+    repoLayoutRef?: string,
+    debianTrivialLayout?: boolean,
+    debianDefaultArchitectures?: string,
+    artifactoryRequestsCanRetrieveRemoteArtifacts?: boolean,
+    keyPair?: string,
+    pomRepositoryReferencesCleanupPolicy?: discard_active_reference | discard_any_reference | nothing,
+    defaultDeploymentRepo?: string,
+    optionalIndexCompressionFormats?: string[],
+    forceMavenAuthentication?: boolean,
+    externalDependenciesEnabled?: boolean,
+    externalDependenciesPatterns?: string[],
+    externalDependenciesRemoteRepo?: string,
+    primaryKeyPairRef?: string,
+    secondaryKeyPairRef?: string
+  } | {
+    key: string,
+    rclass: federated,
+    projectKey?: string,
+    environments?: string[],
+    packageType?: alpine | maven | gradle | ivy | sbt | helm | helmoci | huggingfaceml | cargo | cocoapods | opkg | rpm | nuget | cran | gems | npm | bower | debian | composer | oci | pypi | docker | vagrant | gitlfs | go | ansible | conan | conda | chef | puppet | generic,
+    members?: {
+      url?: string,
+      enabled?: string
+    }[],
+    description?: string,
+    proxy?: string,
+    disableProxy?: boolean,
+    notes?: string,
+    includesPattern?: string,
+    excludesPattern?: string,
+    repoLayoutRef?: string,
+    debianTrivialLayout?: boolean,
+    checksumPolicyType?: client-checksums | server-generated-checksums,
+    handleReleases?: boolean,
+    handleSnapshots?: boolean,
+    maxUniqueSnapshots?: number,
+    maxUniqueTags?: number,
+    snapshotVersionBehavior?: unique | non-unique | deployer,
+    suppressPomConsistencyChecks?: boolean,
+    blackedOut?: boolean,
+    xrayIndex?: boolean,
+    propertySets?: string[],
+    archiveBrowsingEnabled?: boolean,
+    calculateYumMetadata?: boolean,
+    yumRootDepth?: number,
+    dockerApiVersion?: V2,
+    enableFileListsIndexing?: string,
+    optionalIndexCompressionFormats?: string[],
+    downloadRedirect?: string,
+    cdnRedirect?: string,
+    blockPushingSchema1?: string,
+    primaryKeyPairRef?: string,
+    secondaryKeyPairRef?: string,
+    priorityResolution?: boolean
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `text` | `string` | Yes | — |
+
+
+
+---
+
+## createRepository
+
+`repositories.createRepository`
+
+Create Repository
+
+**Risk:** `write`
+
+```ts
+await corsair.jfrog.api.repositories.createRepository({
+	repoKey: 'item',
+	body: { key: 'sample', rclass: 'local' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `repoKey` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  key: string,
+  rclass: local,
+  projectKey?: string,
+  environments?: string[],
+  packageType?: alpine | cargo | composer | bower | chef | cocoapods | conan | conda | cran | debian | docker | helm | helmoci | huggingfaceml | gems | gitlfs | go | gradle | ivy | maven | npm | nuget | oci | opkg | pub | puppet | pypi | rpm | sbt | swift | terraform | terraformbackend | vagrant | ansible | generic,
+  description?: string,
+  notes?: string,
+  includesPattern?: string,
+  excludesPattern?: string,
+  repoLayoutRef?: string,
+  debianTrivialLayout?: boolean,
+  checksumPolicyType?: client-checksums | server-generated-checksums,
+  handleReleases?: boolean,
+  handleSnapshots?: boolean,
+  maxUniqueSnapshots?: number,
+  maxUniqueTags?: number,
+  snapshotVersionBehavior?: unique | non-unique | deployer,
+  suppressPomConsistencyChecks?: boolean,
+  blackedOut?: boolean,
+  xrayIndex?: boolean,
+  propertySets?: string[],
+  archiveBrowsingEnabled?: boolean,
+  calculateYumMetadata?: boolean,
+  yumRootDepth?: number,
+  dockerApiVersion?: V2,
+  terraformType?: MODULE | PROVIDER,
+  enableFileListsIndexing?: string,
+  optionalIndexCompressionFormats?: string[],
+  downloadRedirect?: string,
+  cdnRedirect?: string,
+  blockPushingSchema1?: string,
+  primaryKeyPairRef?: string,
+  secondaryKeyPairRef?: string,
+  forceNugetAuthentication?: boolean,
+  forceP2Authentication?: boolean,
+  forceConanAuthentication?: boolean,
+  encryptStates?: boolean,
+  priorityResolution?: string,
+  contentSynchronisation?: Record<string, JsonValue>
+} | {
+  key: string,
+  rclass: remote,
+  url?: string,
+  projectScopedReadUpstream?: boolean,
+  upstreamRepoKey?: string,
+  upstreamProjectKey?: string,
+  projectKey?: string,
+  environments?: string[],
+  packageType?: alpine | cargo | composer | bower | chef | cocoapods | conan | conda | cran | debian | docker | helm | helmoci | huggingfaceml | gems | gitlfs | go | gradle | ivy | maven | npm | nuget | oci | opkg | pub | puppet | pypi | rpm | sbt | swift | terraform | ansible | generic,
+  username?: string,
+  password?: string,
+  proxy?: string,
+  disableProxy?: boolean,
+  description?: string,
+  notes?: string,
+  includesPattern?: string,
+  excludesPattern?: string,
+  repoLayoutRef?: string,
+  remoteRepoLayoutRef?: string,
+  remoteRepoChecksumPolicyType?: generate-if-absent | fail | ignore-and-generate | pass-thru,
+  handleReleases?: boolean,
+  handleSnapshots?: boolean,
+  maxUniqueSnapshots?: number,
+  suppressPomConsistencyChecks?: boolean,
+  hardFail?: boolean,
+  offline?: boolean,
+  blackedOut?: boolean,
+  storeArtifactsLocally?: boolean,
+  socketTimeoutMillis?: number,
+  localAddress?: string,
+  retrievalCachePeriodSecs?: number,
+  missedRetrievalCachePeriodSecs?: number,
+  unusedArtifactsCleanupPeriodHours?: number,
+  assumedOfflinePeriodSecs?: number,
+  fetchJarsEagerly?: boolean,
+  fetchSourcesEagerly?: boolean,
+  shareConfiguration?: boolean,
+  synchronizeProperties?: boolean,
+  blockMismatchingMimeTypes?: boolean,
+  xrayIndex?: boolean,
+  propertySets?: string[],
+  allowAnyHostAuth?: boolean,
+  enableCookieManagement?: boolean,
+  enableTokenAuthentication?: boolean,
+  contentSynchronisation?: Record<string, JsonValue>
+} | {
+  key: string,
+  rclass: virtual,
+  projectKey?: string,
+  environments?: string[],
+  packageType?: alpine | composer | bower | chef | conan | conda | cran | debian | docker | helm | helmoci | huggingfaceml | gems | gitlfs | go | gradle | ivy | maven | npm | nuget | oci | pub | puppet | pypi | rpm | sbt | swift | terraform | ansible | generic,
+  repositories: string[],
+  description?: string,
+  notes?: string,
+  includesPattern?: string,
+  excludesPattern?: string,
+  repoLayoutRef?: string,
+  debianTrivialLayout?: boolean,
+  debianDefaultArchitectures?: string,
+  artifactoryRequestsCanRetrieveRemoteArtifacts?: boolean,
+  keyPair?: string,
+  pomRepositoryReferencesCleanupPolicy?: discard_active_reference | discard_any_reference | nothing,
+  defaultDeploymentRepo?: string,
+  optionalIndexCompressionFormats?: string[],
+  forceMavenAuthentication?: boolean,
+  externalDependenciesEnabled?: boolean,
+  externalDependenciesPatterns?: string[],
+  externalDependenciesRemoteRepo?: string,
+  primaryKeyPairRef?: string,
+  secondaryKeyPairRef?: string
+} | {
+  key: string,
+  rclass: federated,
+  projectKey?: string,
+  environments?: string[],
+  packageType?: alpine | maven | gradle | ivy | sbt | helm | helmoci | huggingfaceml | cargo | cocoapods | opkg | rpm | nuget | cran | gems | npm | bower | debian | composer | oci | pypi | docker | vagrant | gitlfs | go | ansible | conan | conda | chef | puppet | generic,
+  members?: {
+    url?: string,
+    enabled?: string
+  }[],
+  description?: string,
+  proxy?: string,
+  disableProxy?: boolean,
+  notes?: string,
+  includesPattern?: string,
+  excludesPattern?: string,
+  repoLayoutRef?: string,
+  debianTrivialLayout?: boolean,
+  checksumPolicyType?: client-checksums | server-generated-checksums,
+  handleReleases?: boolean,
+  handleSnapshots?: boolean,
+  maxUniqueSnapshots?: number,
+  maxUniqueTags?: number,
+  snapshotVersionBehavior?: unique | non-unique | deployer,
+  suppressPomConsistencyChecks?: boolean,
+  blackedOut?: boolean,
+  xrayIndex?: boolean,
+  propertySets?: string[],
+  archiveBrowsingEnabled?: boolean,
+  calculateYumMetadata?: boolean,
+  yumRootDepth?: number,
+  dockerApiVersion?: V2,
+  enableFileListsIndexing?: string,
+  optionalIndexCompressionFormats?: string[],
+  downloadRedirect?: string,
+  cdnRedirect?: string,
+  blockPushingSchema1?: string,
+  primaryKeyPairRef?: string,
+  secondaryKeyPairRef?: string,
+  priorityResolution?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `text` | `string` | Yes | — |
+
+
+
+---
+
+## deleteRepositories
+
+`repositories.deleteRepositories`
+
+Delete Multiple Repositories
+
+**Risk:** `destructive`
+
+```ts
+await corsair.jfrog.api.repositories.deleteRepositories({
+	body: ['sample'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `string[]` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `statusMessage` | `string` | Yes | — |
+| `reports` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="reports full type">
+
+```text
+(
+  {
+    repoKey: string,
+    statusMsg: string,
+    deletedArtifactsCount: number,
+    success: boolean
+  } | {
+    repoKey: string,
+    statusMsg: string,
+    deletedArtifactsCount: number,
+    deleteArtifactsFailureCount: number,
+    errors: {
+      status: number,
+      message: string
+    }[],
+    success: boolean
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteRepository
+
+`repositories.deleteRepository`
+
+Delete Repository
+
+**Risk:** `destructive`
+
+```ts
+await corsair.jfrog.api.repositories.deleteRepository({ repoKey: 'item' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `repoKey` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `repoKey` | `string` | Yes | — |
+| `statusMsg` | `string` | Yes | — |
+| `deletedArtifactsCount` | `number` | Yes | — |
+| `success` | `boolean` | Yes | — |
+
+
+
+---
+
+## getBatchOfRepositoriesByName
+
+`repositories.getBatchOfRepositoriesByName`
+
+Get Batch of Repositories by Name
+
+**Risk:** `read`
+
+```ts
+await corsair.jfrog.api.repositories.getBatchOfRepositoriesByName({
+	names: ['sample'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `names` | `string[]` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `wproj-dev-docker-local-1` | `object \| null` | No | — |
+| `wproj-dev-docker-local-2` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="wproj-dev-docker-local-1 full type">
+
+```text
+{
+  key: string,
+  packageType?: string | null,
+  description?: string | null,
+  notes?: string | null,
+  includesPattern?: string | null,
+  excludesPattern?: string | null,
+  rclass?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="wproj-dev-docker-local-2 full type">
+
+```text
+{
+  key: string,
+  packageType?: string | null,
+  description?: string | null,
+  notes?: string | null,
+  includesPattern?: string | null,
+  excludesPattern?: string | null,
+  rclass?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getConnectableRepositories
+
+`repositories.getConnectableRepositories`
+
+Get Connectable Repositories
+
+**Risk:** `read`
+
+```ts
+await corsair.jfrog.api.repositories.getConnectableRepositories({ projectKey: 'item', limit: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectKey` | `string` | Yes | — |
+| `targetPackageType` | `string` | No | — |
+| `keySearch` | `string` | No | — |
+| `limit` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `repos` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="repos full type">
+
+```text
+{
+  repoKey?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getProjectScopedConsumers
+
+`repositories.getProjectScopedConsumers`
+
+Get Project-Scoped Consumers of a Repository
+
+**Risk:** `read`
+
+```ts
+await corsair.jfrog.api.repositories.getProjectScopedConsumers({ repoKey: 'item', limit: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `repoKey` | `string` | Yes | — |
+| `projectKey` | `string` | No | — |
+| `limit` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `consumers` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="consumers full type">
+
+```text
+{
+  repoKey?: string | null,
+  projectKey?: string | null,
+  projectName?: string | null,
+  created?: number | null,
+  stages?: string[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getRepositoriesByTypeAndProject
+
+`repositories.getRepositoriesByTypeAndProject`
+
+Get Repositories by Type and Project
+
+**Risk:** `read`
+
+```ts
+await corsair.jfrog.api.repositories.getRepositoriesByTypeAndProject({ offset: 1, limit: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `local \| remote \| virtual \| federated \| distribution` | No | — |
+| `packageType` | `bower \| cargo \| chef \| cocoapods \| composer \| conan \| cran \| debian \| docker \| gems \| gitlfs \| go \| gradle \| helm \| ivy \| maven \| nuget \| opkg \| p2 \| pub \| puppet \| pypi \| rpm \| sbt \| swift \| terraform \| vagrant \| yum \| generic` | No | — |
+| `project` | `string` | No | — |
+| `offset` | `number` | No | — |
+| `limit` | `number` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  key?: string | null,
+  type?: string | null,
+  description?: string | null,
+  url?: string | null,
+  packageType?: string | null,
+  upstreamRepoKey?: string | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateRepositoryConfiguration
+
+`repositories.updateRepositoryConfiguration`
+
+Update Repository Configuration
+
+**Risk:** `destructive`
+
+```ts
+await corsair.jfrog.api.repositories.updateRepositoryConfiguration({
+	repoKey: 'item',
+	body: { key: 'sample', rclass: 'local' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `repoKey` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  key: string,
+  rclass: local,
+  projectKey?: string,
+  environments?: string[],
+  packageType?: alpine | cargo | composer | bower | chef | cocoapods | conan | conda | cran | debian | docker | helm | helmoci | huggingfaceml | gems | gitlfs | go | gradle | ivy | maven | npm | nuget | oci | opkg | pub | puppet | pypi | rpm | sbt | swift | terraform | terraformbackend | vagrant | ansible | generic,
+  description?: string,
+  notes?: string,
+  includesPattern?: string,
+  excludesPattern?: string,
+  repoLayoutRef?: string,
+  debianTrivialLayout?: boolean,
+  checksumPolicyType?: client-checksums | server-generated-checksums,
+  handleReleases?: boolean,
+  handleSnapshots?: boolean,
+  maxUniqueSnapshots?: number,
+  maxUniqueTags?: number,
+  snapshotVersionBehavior?: unique | non-unique | deployer,
+  suppressPomConsistencyChecks?: boolean,
+  blackedOut?: boolean,
+  xrayIndex?: boolean,
+  propertySets?: string[],
+  archiveBrowsingEnabled?: boolean,
+  calculateYumMetadata?: boolean,
+  yumRootDepth?: number,
+  dockerApiVersion?: V2,
+  terraformType?: MODULE | PROVIDER,
+  enableFileListsIndexing?: string,
+  optionalIndexCompressionFormats?: string[],
+  downloadRedirect?: string,
+  cdnRedirect?: string,
+  blockPushingSchema1?: string,
+  primaryKeyPairRef?: string,
+  secondaryKeyPairRef?: string,
+  forceNugetAuthentication?: boolean,
+  forceP2Authentication?: boolean,
+  forceConanAuthentication?: boolean,
+  encryptStates?: boolean,
+  priorityResolution?: string,
+  contentSynchronisation?: Record<string, JsonValue>
+} | {
+  key: string,
+  rclass: remote,
+  url?: string,
+  projectScopedReadUpstream?: boolean,
+  upstreamRepoKey?: string,
+  upstreamProjectKey?: string,
+  projectKey?: string,
+  environments?: string[],
+  packageType?: alpine | cargo | composer | bower | chef | cocoapods | conan | conda | cran | debian | docker | helm | helmoci | huggingfaceml | gems | gitlfs | go | gradle | ivy | maven | npm | nuget | oci | opkg | pub | puppet | pypi | rpm | sbt | swift | terraform | ansible | generic,
+  username?: string,
+  password?: string,
+  proxy?: string,
+  disableProxy?: boolean,
+  description?: string,
+  notes?: string,
+  includesPattern?: string,
+  excludesPattern?: string,
+  repoLayoutRef?: string,
+  remoteRepoLayoutRef?: string,
+  remoteRepoChecksumPolicyType?: generate-if-absent | fail | ignore-and-generate | pass-thru,
+  handleReleases?: boolean,
+  handleSnapshots?: boolean,
+  maxUniqueSnapshots?: number,
+  suppressPomConsistencyChecks?: boolean,
+  hardFail?: boolean,
+  offline?: boolean,
+  blackedOut?: boolean,
+  storeArtifactsLocally?: boolean,
+  socketTimeoutMillis?: number,
+  localAddress?: string,
+  retrievalCachePeriodSecs?: number,
+  missedRetrievalCachePeriodSecs?: number,
+  unusedArtifactsCleanupPeriodHours?: number,
+  assumedOfflinePeriodSecs?: number,
+  fetchJarsEagerly?: boolean,
+  fetchSourcesEagerly?: boolean,
+  shareConfiguration?: boolean,
+  synchronizeProperties?: boolean,
+  blockMismatchingMimeTypes?: boolean,
+  xrayIndex?: boolean,
+  propertySets?: string[],
+  allowAnyHostAuth?: boolean,
+  enableCookieManagement?: boolean,
+  enableTokenAuthentication?: boolean,
+  contentSynchronisation?: Record<string, JsonValue>
+} | {
+  key: string,
+  rclass: virtual,
+  projectKey?: string,
+  environments?: string[],
+  packageType?: alpine | composer | bower | chef | conan | conda | cran | debian | docker | helm | helmoci | huggingfaceml | gems | gitlfs | go | gradle | ivy | maven | npm | nuget | oci | pub | puppet | pypi | rpm | sbt | swift | terraform | ansible | generic,
+  repositories: string[],
+  description?: string,
+  notes?: string,
+  includesPattern?: string,
+  excludesPattern?: string,
+  repoLayoutRef?: string,
+  debianTrivialLayout?: boolean,
+  debianDefaultArchitectures?: string,
+  artifactoryRequestsCanRetrieveRemoteArtifacts?: boolean,
+  keyPair?: string,
+  pomRepositoryReferencesCleanupPolicy?: discard_active_reference | discard_any_reference | nothing,
+  defaultDeploymentRepo?: string,
+  optionalIndexCompressionFormats?: string[],
+  forceMavenAuthentication?: boolean,
+  externalDependenciesEnabled?: boolean,
+  externalDependenciesPatterns?: string[],
+  externalDependenciesRemoteRepo?: string,
+  primaryKeyPairRef?: string,
+  secondaryKeyPairRef?: string
+} | {
+  key: string,
+  rclass: federated,
+  projectKey?: string,
+  environments?: string[],
+  packageType?: alpine | maven | gradle | ivy | sbt | helm | helmoci | huggingfaceml | cargo | cocoapods | opkg | rpm | nuget | cran | gems | npm | bower | debian | composer | oci | pypi | docker | vagrant | gitlfs | go | ansible | conan | conda | chef | puppet | generic,
+  members?: {
+    url?: string,
+    enabled?: string
+  }[],
+  description?: string,
+  proxy?: string,
+  disableProxy?: boolean,
+  notes?: string,
+  includesPattern?: string,
+  excludesPattern?: string,
+  repoLayoutRef?: string,
+  debianTrivialLayout?: boolean,
+  checksumPolicyType?: client-checksums | server-generated-checksums,
+  handleReleases?: boolean,
+  handleSnapshots?: boolean,
+  maxUniqueSnapshots?: number,
+  maxUniqueTags?: number,
+  snapshotVersionBehavior?: unique | non-unique | deployer,
+  suppressPomConsistencyChecks?: boolean,
+  blackedOut?: boolean,
+  xrayIndex?: boolean,
+  propertySets?: string[],
+  archiveBrowsingEnabled?: boolean,
+  calculateYumMetadata?: boolean,
+  yumRootDepth?: number,
+  dockerApiVersion?: V2,
+  enableFileListsIndexing?: string,
+  optionalIndexCompressionFormats?: string[],
+  downloadRedirect?: string,
+  cdnRedirect?: string,
+  blockPushingSchema1?: string,
+  primaryKeyPairRef?: string,
+  secondaryKeyPairRef?: string,
+  priorityResolution?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `text` | `string` | Yes | — |
+
+
+
+---
