@@ -1,0 +1,119 @@
+---
+title: "Black Forest Labs plugin"
+sidebarTitle: "Overview"
+description: "Submit FLUX image, editing and video jobs to Black Forest Labs, poll regional results, inspect credits and manage fine-tunes."
+---
+
+Use **Black Forest Labs** through Corsair: one client, typed API calls.
+
+Store credentials on each account. The key option applies only when the SDK confirms default scope without an explicit account. Use a Black Forest Labs API key. Each generation is a separate paid submission. Pass its polling_url unchanged to jobs.getResult until status is Ready or terminal. The client validates the HTTPS BFL host, path and task ID before attaching credentials. Download the short-lived result promptly. The live smoke reads credits only.
+
+**What you get:**
+
+- 32 typed API operations
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/blackforestlabs better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/blackforestlabs better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/blackforestlabs better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/blackforestlabs better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { blackforestlabs } from '@corsair-dev/blackforestlabs';
+
+export const corsair = createCorsair({
+	plugins: [
+		blackforestlabs(),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+Auth methods depend on how you configure `blackforestlabs({ ... })` — check the plugin source `*PluginOptions` type.
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'blackforestlabs',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**Get the user's credits**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.blackforestlabs.api.account.credits({});
+```
+
+
+**Generate or edit an image with FLUX.2 [pro]**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.blackforestlabs.api.generate.flux2Pro({
+	body: { prompt: 'A paper lighthouse at sunset' },
+});
+```
+
+
+See the full list on the [API](/plugins/blackforestlabs/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/blackforestlabs/api">
+    Every `blackforestlabs.api.*` operation with input and output types.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>
