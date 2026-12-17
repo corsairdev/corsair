@@ -38,6 +38,85 @@ const segment = z
 	.min(1)
 	.refine((v) => v !== '.' && v !== '..' && !/[\x00-\x1f\x7f]/.test(v));
 
+const shipmentParcels = z
+	.array(
+		z.strictObject({
+			dimensions: z
+				.strictObject({
+					length: z.string(),
+					width: z.string(),
+					height: z.string(),
+					unit: z.enum(['cm', 'mm', 'm', 'yd', 'ft', 'in']),
+				})
+				.optional(),
+			weight: z
+				.strictObject({
+					value: z.string(),
+					unit: z.enum(['kg', 'g', 'lbs', 'oz']),
+				})
+				.optional(),
+			additional_insured_price: z.string().optional(),
+			label_notes: z.array(z.string()).optional(),
+			sscc: z.string().optional(),
+			package_type: z.string().optional(),
+			carrier_fields: z
+				.union([
+					z.record(z.string(), z.json()),
+					z.strictObject({ collo_barcode: z.string().optional() }),
+					z.strictObject({ expiration_date: z.string().optional() }),
+				])
+				.optional(),
+			parcel_items: z
+				.array(
+					z.union([
+						z.strictObject({
+							item_id: z.json().optional(),
+							description: z.json().optional(),
+							quantity: z.json().optional(),
+							weight: z.json().optional(),
+							price: z.json().optional(),
+							hs_code: z.json().optional(),
+							origin_country: z.json().optional(),
+							sku: z.json().optional(),
+							product_id: z.json().optional(),
+							mid_code: z.json().optional(),
+							material_content: z.json().optional(),
+							intended_use: z.json().optional(),
+							dangerous_goods: z.json().optional(),
+							cpsc: z.json().optional(),
+							dds_reference: z.json().optional(),
+							taric_doc_code: z.json().optional(),
+							manufacturer_product_id: z.json().optional(),
+							manufacturer_product_id_std: z.json().optional(),
+							properties: z.json().optional(),
+						}),
+						z.strictObject({
+							item_id: z.json().optional(),
+							description: z.json().optional(),
+							quantity: z.json().optional(),
+							weight: z.json().optional(),
+							price: z.json().optional(),
+							hs_code: z.json().optional(),
+							origin_country: z.json().optional(),
+							sku: z.json().optional(),
+							product_id: z.json().optional(),
+							mid_code: z.json().optional(),
+							material_content: z.json().optional(),
+							intended_use: z.json().optional(),
+							dangerous_goods: z.json().optional(),
+							cpsc: z.json().optional(),
+							dds_reference: z.json().optional(),
+							taric_doc_code: z.json().optional(),
+							manufacturer_product_id: z.json().optional(),
+							manufacturer_product_id_std: z.json().optional(),
+							properties: z.json().optional(),
+						}),
+					]),
+				)
+				.optional(),
+		}),
+	)
+	.optional();
 const operations = {
 	'organization.get': operation(
 		'Retrieve organization information',
@@ -5641,6 +5720,8 @@ const operations = {
 				orders: z
 					.array(
 						z.strictObject({
+							order_id: z.string().optional(),
+							order_number: z.string().optional(),
 							parcels: z
 								.array(
 									z.strictObject({
@@ -5778,7 +5859,12 @@ const operations = {
 					})
 					.optional(),
 				order_number: z.string().optional(),
-				total_order_price: z.string().optional(),
+				total_order_price: z
+					.union([
+						z.string(),
+						z.strictObject({ value: z.string(), currency: z.string() }),
+					])
+					.nullish(),
 				reference: z.string().optional(),
 				external_reference_id: z.string().optional(),
 				validation_methods: z.array(z.enum(['here'])).optional(),
@@ -5798,7 +5884,11 @@ const operations = {
 					])
 					.optional(),
 				customs_information: z
-					.strictObject({ additional_documents: z.array(z.uuid()).optional() })
+					.strictObject({
+						invoice_number: z.string().optional(),
+						export_reason: z.string().optional(),
+						additional_documents: z.array(z.uuid()).optional(),
+					})
 					.optional(),
 				from_address: z
 					.union([
@@ -5839,85 +5929,7 @@ const operations = {
 						z.string(),
 					])
 					.optional(),
-				parcels: z
-					.array(
-						z.strictObject({
-							dimensions: z
-								.strictObject({
-									length: z.string(),
-									width: z.string(),
-									height: z.string(),
-									unit: z.enum(['cm', 'mm', 'm', 'yd', 'ft', 'in']),
-								})
-								.optional(),
-							weight: z
-								.strictObject({
-									value: z.string(),
-									unit: z.enum(['kg', 'g', 'lbs', 'oz']),
-								})
-								.optional(),
-							additional_insured_price: z.string().optional(),
-							label_notes: z.array(z.string()).optional(),
-							sscc: z.string().optional(),
-							package_type: z.string().optional(),
-							carrier_fields: z
-								.union([
-									z.record(z.string(), z.json()),
-									z.strictObject({ collo_barcode: z.string().optional() }),
-									z.strictObject({ expiration_date: z.string().optional() }),
-								])
-								.optional(),
-							parcel_items: z
-								.array(
-									z.union([
-										z.strictObject({
-											item_id: z.json().optional(),
-											description: z.json().optional(),
-											quantity: z.json().optional(),
-											weight: z.json().optional(),
-											price: z.json().optional(),
-											hs_code: z.json().optional(),
-											origin_country: z.json().optional(),
-											sku: z.json().optional(),
-											product_id: z.json().optional(),
-											mid_code: z.json().optional(),
-											material_content: z.json().optional(),
-											intended_use: z.json().optional(),
-											dangerous_goods: z.json().optional(),
-											cpsc: z.json().optional(),
-											dds_reference: z.json().optional(),
-											taric_doc_code: z.json().optional(),
-											manufacturer_product_id: z.json().optional(),
-											manufacturer_product_id_std: z.json().optional(),
-											properties: z.json().optional(),
-										}),
-										z.strictObject({
-											item_id: z.json().optional(),
-											description: z.json().optional(),
-											quantity: z.json().optional(),
-											weight: z.json().optional(),
-											price: z.json().optional(),
-											hs_code: z.json().optional(),
-											origin_country: z.json().optional(),
-											sku: z.json().optional(),
-											product_id: z.json().optional(),
-											mid_code: z.json().optional(),
-											material_content: z.json().optional(),
-											intended_use: z.json().optional(),
-											dangerous_goods: z.json().optional(),
-											cpsc: z.json().optional(),
-											dds_reference: z.json().optional(),
-											taric_doc_code: z.json().optional(),
-											manufacturer_product_id: z.json().optional(),
-											manufacturer_product_id_std: z.json().optional(),
-											properties: z.json().optional(),
-										}),
-									]),
-								)
-								.optional(),
-						}),
-					)
-					.optional(),
+				parcels: shipmentParcels,
 			}),
 		}),
 		z.looseObject({
@@ -5965,7 +5977,12 @@ const operations = {
 					})
 					.optional(),
 				order_number: z.string().optional(),
-				total_order_price: z.string().optional(),
+				total_order_price: z
+					.union([
+						z.string(),
+						z.strictObject({ value: z.string(), currency: z.string() }),
+					])
+					.nullish(),
 				reference: z.string().optional(),
 				external_reference_id: z.string().optional(),
 				validation_methods: z.array(z.enum(['here'])).optional(),
@@ -6004,7 +6021,11 @@ const operations = {
 					])
 					.optional(),
 				customs_information: z
-					.strictObject({ additional_documents: z.array(z.uuid()).optional() })
+					.strictObject({
+						invoice_number: z.string().optional(),
+						export_reason: z.string().optional(),
+						additional_documents: z.array(z.uuid()).optional(),
+					})
 					.optional(),
 				to_service_point: z.record(z.string(), z.json()).optional(),
 				label_details: z
@@ -6026,7 +6047,7 @@ const operations = {
 						z.string(),
 					])
 					.optional(),
-				parcels: z.array(z.string()).optional(),
+				parcels: shipmentParcels,
 				apply_shipping_defaults: z.boolean().optional(),
 				apply_shipping_rules: z.boolean().optional(),
 				delivery_indicator: z.string().optional(),
@@ -6096,7 +6117,12 @@ const operations = {
 					})
 					.optional(),
 				order_number: z.string().optional(),
-				total_order_price: z.string().optional(),
+				total_order_price: z
+					.union([
+						z.string(),
+						z.strictObject({ value: z.string(), currency: z.string() }),
+					])
+					.nullish(),
 				reference: z.string().optional(),
 				external_reference_id: z.string().optional(),
 				validation_methods: z.array(z.enum(['here'])).optional(),
@@ -6116,7 +6142,11 @@ const operations = {
 					])
 					.optional(),
 				customs_information: z
-					.strictObject({ additional_documents: z.array(z.uuid()).optional() })
+					.strictObject({
+						invoice_number: z.string().optional(),
+						export_reason: z.string().optional(),
+						additional_documents: z.array(z.uuid()).optional(),
+					})
 					.optional(),
 				from_address: z
 					.union([
@@ -6283,7 +6313,12 @@ const operations = {
 					})
 					.optional(),
 				order_number: z.string().optional(),
-				total_order_price: z.string().optional(),
+				total_order_price: z
+					.union([
+						z.string(),
+						z.strictObject({ value: z.string(), currency: z.string() }),
+					])
+					.nullish(),
 				reference: z.string().optional(),
 				external_reference_id: z.string().optional(),
 				validation_methods: z.array(z.enum(['here'])).optional(),
@@ -6322,7 +6357,11 @@ const operations = {
 					])
 					.optional(),
 				customs_information: z
-					.strictObject({ additional_documents: z.array(z.uuid()).optional() })
+					.strictObject({
+						invoice_number: z.string().optional(),
+						export_reason: z.string().optional(),
+						additional_documents: z.array(z.uuid()).optional(),
+					})
 					.optional(),
 				to_service_point: z.record(z.string(), z.json()).optional(),
 				label_details: z

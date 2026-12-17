@@ -41,3 +41,12 @@ it.each([
 		success: false,
 	});
 });
+
+it('authenticates setup tests without requiring an event timestamp', async () => {
+	const test = JSON.stringify({ action: 'test_webhook' });
+	await expect(run(test, sign(test))).resolves.toEqual({
+		success: true,
+		data: { action: 'test_webhook' },
+	});
+	await expect(run(test, sign(raw))).resolves.toMatchObject({ success: false });
+});

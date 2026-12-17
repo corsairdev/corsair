@@ -3,16 +3,19 @@ import type { CorsairWebhook, RawWebhookRequest } from 'corsair/core';
 import { z } from 'zod';
 import type { SendcloudContext } from './index';
 
-const event = z.object({
-	action: z.enum([
-		'integration_connected',
-		'integration_updated',
-		'integration_deleted',
-		'parcel_status_changed',
-		'return_created',
-	]),
-	timestamp: z.number(),
-});
+const event = z.union([
+	z.object({ action: z.literal('test_webhook') }),
+	z.object({
+		action: z.enum([
+			'integration_connected',
+			'integration_updated',
+			'integration_deleted',
+			'parcel_status_changed',
+			'return_created',
+		]),
+		timestamp: z.number(),
+	}),
+]);
 const header = 'sendcloud-signature';
 export function match(req: RawWebhookRequest) {
 	return Object.keys(req.headers).some((k) => k.toLowerCase() === header);
