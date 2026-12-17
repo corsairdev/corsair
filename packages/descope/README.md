@@ -155,7 +155,6 @@ pnpm add @corsair-dev/descope
 | `sso.loadSSOApplication` | `descope.api.sso.loadSSOApplication` | `read` | Load Application by ID |
 | `sso.loadSSOSettings` | `descope.api.sso.loadSSOSettings` | `read` | Get Tenant's SAML/OIDC Settings |
 | `sso.newSSOSettingsRequest` | `descope.api.sso.newSSOSettingsRequest` | `destructive` | Create New SSO Settings |
-| `sso.rotateSSOApplicationSecret` | `descope.api.sso.rotateSSOApplicationSecret` | `destructive` | Rotate SSO application secret by application ID |
 | `sso.sSOApplicationCustomAttributes` | `descope.api.sso.sSOApplicationCustomAttributes` | `read` | Get SSO application custom attribute definitions |
 | `sso.updateSSOApplicationPermission` | `descope.api.sso.updateSSOApplicationPermission` | `destructive` | Update SSO application permission |
 | `sso.updateSSOApplicationRole` | `descope.api.sso.updateSSOApplicationRole` | `destructive` | Update SSO application role |

@@ -190,11 +190,21 @@ it('rejects unknown inputs without sending them', async () => {
 	).rejects.toThrow();
 	expect(fetcher).not.toHaveBeenCalled();
 });
+it('omits operations that return newly issued credentials', () => {
+	expect(Object.keys(descopeEndpointSchemas)).not.toContain(
+		'sso.rotateSSOApplicationSecret',
+	);
+});
 it('strips secret fields from roles and the envelope', async () => {
 	jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
 		Response.json({
 			roles: [
-				{ name: 'reader', clientSecret: 'private', signingKey: 'private' },
+				{
+					name: 'reader',
+					clientSecret: 'private',
+					cleartext: 'private',
+					signingKey: 'private',
+				},
 			],
 			apiKey: 'private',
 		}),

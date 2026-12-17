@@ -6246,17 +6246,6 @@ const operations = {
 			body: a.body,
 		}),
 	),
-	'sso.rotateSSOApplicationSecret': operation(
-		'Rotate SSO application secret by application ID',
-		'destructive',
-		z.strictObject({ body: z.strictObject({ id: z.string() }) }),
-		z.object({ cleartext: z.string() }),
-		(a) => ({
-			path: `/v1/mgmt/sso/idp/app/rotate`,
-			method: 'POST',
-			body: a.body,
-		}),
-	),
 	'sso.updateSSOSAMLApplication': operation(
 		'Update SAML Application',
 		'destructive',
@@ -7083,8 +7072,6 @@ export const descopeEndpoints = {
 			operations['sso.updateSSOOIDCApplication'].endpoint,
 		createSSOSAMLApplication:
 			operations['sso.createSSOSAMLApplication'].endpoint,
-		rotateSSOApplicationSecret:
-			operations['sso.rotateSSOApplicationSecret'].endpoint,
 		updateSSOSAMLApplication:
 			operations['sso.updateSSOSAMLApplication'].endpoint,
 		createSSOApplicationCustomAttribute:

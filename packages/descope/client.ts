@@ -116,7 +116,7 @@ export async function send(pair: string, request: Request): Promise<unknown> {
 			return { text };
 		}
 		return JSON.parse(bytes.toString('utf8'), (field, value: unknown) =>
-			/secret|token|password|privatekey|signingkey|apikey|credentials|recoverycodes|accesskeyvalue|pemfile/i.test(
+			/cleartext|secret|token|password|privatekey|signingkey|apikey|credentials|recoverycodes|accesskeyvalue|pemfile/i.test(
 				field.replace(/[^a-z]/gi, ''),
 			)
 				? undefined
