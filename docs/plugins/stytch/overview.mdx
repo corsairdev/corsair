@@ -1,0 +1,119 @@
+---
+title: "Stytch plugin"
+sidebarTitle: "Overview"
+description: "Manage Stytch users, organizations, members, roles and sessions across consumer and B2B projects."
+---
+
+Use **Stytch** through Corsair: one client, typed API calls.
+
+Store credentials on each account. The key option applies only when the SDK confirms default scope without an explicit account. Store project_id and the project secret as api_key. Project IDs beginning with project-live- select the production host. Other IDs use the test host. The smoke test calls whoami. Revoke sessions by ID. Deleting accounts, changing access and revoking sessions require destructive permission.
+
+**What you get:**
+
+- 76 typed API operations
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/stytch better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/stytch better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/stytch better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/stytch better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { stytch } from '@corsair-dev/stytch';
+
+export const corsair = createCorsair({
+	plugins: [
+		stytch(),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+Auth methods depend on how you configure `stytch({ ... })` — check the plugin source `*PluginOptions` type.
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'stytch',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**Whoami debug**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.stytch.api.debug.whoami({});
+```
+
+
+**Create user**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.stytch.api.user.create({
+	body: { email: 'sample' },
+});
+```
+
+
+See the full list on the [API](/plugins/stytch/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/stytch/api">
+    Every `stytch.api.*` operation with input and output types.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

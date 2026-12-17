@@ -1,0 +1,2796 @@
+---
+title: "Stytch API: Members"
+sidebarTitle: "Members"
+description: "Stytch API reference for Members: 14 `stytch.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Stytch API reference](/plugins/stytch/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`members.create`
+
+Create members
+
+**Risk:** `write`
+
+```ts
+await corsair.stytch.api.members.create({
+	organization_id: 'item',
+	body: { email_address: 'sample' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  email_address: string,
+  name?: string,
+  trusted_metadata?: Record<string, JsonValue>,
+  untrusted_metadata?: Record<string, JsonValue>,
+  create_member_as_pending?: boolean,
+  is_breakglass?: boolean,
+  mfa_phone_number?: string,
+  mfa_enrolled?: boolean,
+  roles?: string[],
+  external_id?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string` | Yes | — |
+| `member_id` | `string` | Yes | — |
+| `member` | `object` | Yes | — |
+| `organization` | `object` | Yes | — |
+| `status_code` | `number` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="member full type">
+
+```text
+{
+  organization_id: string,
+  member_id: string,
+  email_address: string,
+  status: string,
+  name: string,
+  sso_registrations: {
+    connection_id: string,
+    external_id: string,
+    registration_id: string,
+    sso_attributes?: Record<string, JsonValue> | null
+  }[],
+  is_breakglass: boolean,
+  member_password_id: string,
+  oauth_registrations: {
+    provider_type: string,
+    provider_subject: string,
+    member_oauth_registration_id: string,
+    profile_picture_url?: string | null,
+    locale?: string | null
+  }[],
+  email_address_verified: boolean,
+  mfa_phone_number_verified: boolean,
+  is_admin: boolean,
+  totp_registration_id: string,
+  retired_email_addresses: {
+    email_id: string,
+    email_address: string
+  }[],
+  is_locked: boolean,
+  mfa_enrolled: boolean,
+  mfa_phone_number: string,
+  default_mfa_method: string,
+  roles: {
+    role_id: string,
+    sources: {
+      type: string,
+      details?: Record<string, JsonValue> | null
+    }[]
+  }[],
+  created_at?: string | null,
+  updated_at?: string | null,
+  scim_registration?: {
+    connection_id: string,
+    registration_id: string,
+    external_id?: string | null,
+    scim_attributes?: {
+      user_name: string,
+      id: string,
+      external_id: string,
+      active: boolean,
+      groups: {
+        value: string,
+        display: string
+      }[],
+      display_name: string,
+      nick_name: string,
+      profile_url: string,
+      user_type: string,
+      title: string,
+      preferred_language: string,
+      locale: string,
+      timezone: string,
+      emails: {
+        value: string,
+        type: string,
+        primary: boolean
+      }[],
+      phone_numbers: {
+        value: string,
+        type: string,
+        primary: boolean
+      }[],
+      addresses: {
+        formatted: string,
+        street_address: string,
+        locality: string,
+        region: string,
+        postal_code: string,
+        country: string,
+        type: string,
+        primary: boolean
+      }[],
+      ims: {
+        value: string,
+        type: string,
+        primary: boolean
+      }[],
+      photos: {
+        value: string,
+        type: string,
+        primary: boolean
+      }[],
+      entitlements: {
+        value: string,
+        type: string,
+        primary: boolean
+      }[],
+      roles: {
+        value: string,
+        type: string,
+        primary: boolean
+      }[],
+      x509certificates: {
+        value: string,
+        type: string,
+        primary: boolean
+      }[],
+      name?: {
+        formatted: string,
+        family_name: string,
+        given_name: string,
+        middle_name: string,
+        honorific_prefix: string,
+        honorific_suffix: string
+      } | null,
+      enterprise_extension?: {
+        employee_number: string,
+        cost_center: string,
+        division: string,
+        department: string,
+        organization: string,
+        manager?: {
+          value: string,
+          ref: string,
+          display_name: string
+        } | null
+      } | null
+    } | null
+  } | null,
+  external_id?: string | null,
+  lock_created_at?: string | null,
+  lock_expires_at?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="organization full type">
+
+```text
+{
+  organization_id: string,
+  organization_name: string,
+  organization_logo_url: string,
+  organization_slug: string,
+  sso_jit_provisioning: string,
+  sso_jit_provisioning_allowed_connections: string[],
+  sso_active_connections: {
+    connection_id: string,
+    display_name: string,
+    identity_provider: string
+  }[],
+  email_allowed_domains: string[],
+  email_jit_provisioning: string,
+  email_invites: string,
+  auth_methods: string,
+  allowed_auth_methods: string[],
+  mfa_policy: string,
+  rbac_email_implicit_role_assignments: {
+    domain: string,
+    role_id: string
+  }[],
+  mfa_methods: string,
+  allowed_mfa_methods: string[],
+  oauth_tenant_jit_provisioning: string,
+  claimed_email_domains: string[],
+  first_party_connected_apps_allowed_type: string,
+  allowed_first_party_connected_apps: string[],
+  third_party_connected_apps_allowed_type: string,
+  allowed_third_party_connected_apps: string[],
+  custom_roles: {
+    role_id: string,
+    description: string,
+    permissions: {
+      resource_id: string,
+      actions: JsonValue[]
+    }[]
+  }[],
+  created_at?: string | null,
+  updated_at?: string | null,
+  organization_external_id?: string | null,
+  sso_default_connection_id?: string | null,
+  scim_active_connection?: {
+    connection_id: string,
+    display_name: string
+  } | null,
+  allowed_oauth_tenants?: Record<string, JsonValue> | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`members.delete`
+
+Delete members
+
+**Risk:** `destructive`
+
+```ts
+await corsair.stytch.api.members.delete({ organization_id: 'item', member_id: 'item' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | — |
+| `member_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string` | Yes | — |
+| `member_id` | `string` | Yes | — |
+| `status_code` | `number` | Yes | — |
+
+
+
+---
+
+## deleteExternalId
+
+`members.deleteExternalId`
+
+Delete External Id members
+
+**Risk:** `destructive`
+
+```ts
+await corsair.stytch.api.members.deleteExternalId({ organization_id: 'item', member_id: 'item' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | — |
+| `member_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string` | Yes | — |
+| `member_id` | `string` | Yes | — |
+| `member` | `object` | Yes | — |
+| `organization` | `object` | Yes | — |
+| `status_code` | `number` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="member full type">
+
+```text
+{
+  organization_id: string,
+  member_id: string,
+  email_address: string,
+  status: string,
+  name: string,
+  sso_registrations: {
+    connection_id: string,
+    external_id: string,
+    registration_id: string,
+    sso_attributes?: Record<string, JsonValue> | null
+  }[],
+  is_breakglass: boolean,
+  member_password_id: string,
+  oauth_registrations: {
+    provider_type: string,
+    provider_subject: string,
+    member_oauth_registration_id: string,
+    profile_picture_url?: string | null,
+    locale?: string | null
+  }[],
+  email_address_verified: boolean,
+  mfa_phone_number_verified: boolean,
+  is_admin: boolean,
+  totp_registration_id: string,
+  retired_email_addresses: {
+    email_id: string,
+    email_address: string
+  }[],
+  is_locked: boolean,
+  mfa_enrolled: boolean,
+  mfa_phone_number: string,
+  default_mfa_method: string,
+  roles: {
+    role_id: string,
+    sources: {
+      type: string,
+      details?: Record<string, JsonValue> | null
+    }[]
+  }[],
+  created_at?: string | null,
+  updated_at?: string | null,
+  scim_registration?: {
+    connection_id: string,
+    registration_id: string,
+    external_id?: string | null,
+    scim_attributes?: {
+      user_name: string,
+      id: string,
+      external_id: string,
+      active: boolean,
+      groups: {
+        value: string,
+        display: string
+      }[],
+      display_name: string,
+      nick_name: string,
+      profile_url: string,
+      user_type: string,
+      title: string,
+      preferred_language: string,
+      locale: string,
+      timezone: string,
+      emails: {
+        value: string,
+        type: string,
+        primary: boolean
+      }[],
+      phone_numbers: {
+        value: string,
+        type: string,
+        primary: boolean
+      }[],
+      addresses: {
+        formatted: string,
+        street_address: string,
+        locality: string,
+        region: string,
+        postal_code: string,
+        country: string,
+        type: string,
+        primary: boolean
+      }[],
+      ims: {
+        value: string,
+        type: string,
+        primary: boolean
+      }[],
+      photos: {
+        value: string,
+        type: string,
+        primary: boolean
+      }[],
+      entitlements: {
+        value: string,
+        type: string,
+        primary: boolean
+      }[],
+      roles: {
+        value: string,
+        type: string,
+        primary: boolean
+      }[],
+      x509certificates: {
+        value: string,
+        type: string,
+        primary: boolean
+      }[],
+      name?: {
+        formatted: string,
+        family_name: string,
+        given_name: string,
+        middle_name: string,
+        honorific_prefix: string,
+        honorific_suffix: string
+      } | null,
+      enterprise_extension?: {
+        employee_number: string,
+        cost_center: string,
+        division: string,
+        department: string,
+        organization: string,
+        manager?: {
+          value: string,
+          ref: string,
+          display_name: string
+        } | null
+      } | null
+    } | null
+  } | null,
+  external_id?: string | null,
+  lock_created_at?: string | null,
+  lock_expires_at?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="organization full type">
+
+```text
+{
+  organization_id: string,
+  organization_name: string,
+  organization_logo_url: string,
+  organization_slug: string,
+  sso_jit_provisioning: string,
+  sso_jit_provisioning_allowed_connections: string[],
+  sso_active_connections: {
+    connection_id: string,
+    display_name: string,
+    identity_provider: string
+  }[],
+  email_allowed_domains: string[],
+  email_jit_provisioning: string,
+  email_invites: string,
+  auth_methods: string,
+  allowed_auth_methods: string[],
+  mfa_policy: string,
+  rbac_email_implicit_role_assignments: {
+    domain: string,
+    role_id: string
+  }[],
+  mfa_methods: string,
+  allowed_mfa_methods: string[],
+  oauth_tenant_jit_provisioning: string,
+  claimed_email_domains: string[],
+  first_party_connected_apps_allowed_type: string,
+  allowed_first_party_connected_apps: string[],
+  third_party_connected_apps_allowed_type: string,
+  allowed_third_party_connected_apps: string[],
+  custom_roles: {
+    role_id: string,
+    description: string,
+    permissions: {
+      resource_id: string,
+      actions: JsonValue[]
+    }[]
+  }[],
+  created_at?: string | null,
+  updated_at?: string | null,
+  organization_external_id?: string | null,
+  sso_default_connection_id?: string | null,
+  scim_active_connection?: {
+    connection_id: string,
+    display_name: string
+  } | null,
+  allowed_oauth_tenants?: Record<string, JsonValue> | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteMFAPhoneNumber
+
+`members.deleteMFAPhoneNumber`
+
+Delete MFAPhone Number members
+
+**Risk:** `destructive`
+
+```ts
+await corsair.stytch.api.members.deleteMFAPhoneNumber({ organization_id: 'item', member_id: 'item' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | — |
+| `member_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string` | Yes | — |
+| `member_id` | `string` | Yes | — |
+| `member` | `object` | Yes | — |
+| `organization` | `object` | Yes | — |
+| `status_code` | `number` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="member full type">
+
+```text
+{
+  organization_id: string,
+  member_id: string,
+  email_address: string,
+  status: string,
+  name: string,
+  sso_registrations: {
+    connection_id: string,
+    external_id: string,
+    registration_id: string,
+    sso_attributes?: Record<string, JsonValue> | null
+  }[],
+  is_breakglass: boolean,
+  member_password_id: string,
+  oauth_registrations: {
+    provider_type: string,
+    provider_subject: string,
+    member_oauth_registration_id: string,
+    profile_picture_url?: string | null,
+    locale?: string | null
+  }[],
+  email_address_verified: boolean,
+  mfa_phone_number_verified: boolean,
+  is_admin: boolean,
+  totp_registration_id: string,
+  retired_email_addresses: {
+    email_id: string,
+    email_address: string
+  }[],
+  is_locked: boolean,
+  mfa_enrolled: boolean,
+  mfa_phone_number: string,
+  default_mfa_method: string,
+  roles: {
+    role_id: string,
+    sources: {
+      type: string,
+      details?: Record<string, JsonValue> | null
+    }[]
+  }[],
+  created_at?: string | null,
+  updated_at?: string | null,
+  scim_registration?: {
+    connection_id: string,
+    registration_id: string,
+    external_id?: string | null,
+    scim_attributes?: {
+      user_name: string,
+      id: string,
+      external_id: string,
+      active: boolean,
+      groups: {
+        value: string,
+        display: string
+      }[],
+      display_name: string,
+      nick_name: string,
+      profile_url: string,
+      user_type: string,
+      title: string,
+      preferred_language: string,
+      locale: string,
+      timezone: string,
+      emails: {
+        value: string,
+        type: string,
+        primary: boolean
+      }[],
+      phone_numbers: {
+        value: string,
+        type: string,
+        primary: boolean
+      }[],
+      addresses: {
+        formatted: string,
+        street_address: string,
+        locality: string,
+        region: string,
+        postal_code: string,
+        country: string,
+        type: string,
+        primary: boolean
+      }[],
+      ims: {
+        value: string,
+        type: string,
+        primary: boolean
+      }[],
+      photos: {
+        value: string,
+        type: string,
+        primary: boolean
+      }[],
+      entitlements: {
+        value: string,
+        type: string,
+        primary: boolean
+      }[],
+      roles: {
+        value: string,
+        type: string,
+        primary: boolean
+      }[],
+      x509certificates: {
+        value: string,
+        type: string,
+        primary: boolean
+      }[],
+      name?: {
+        formatted: string,
+        family_name: string,
+        given_name: string,
+        middle_name: string,
+        honorific_prefix: string,
+        honorific_suffix: string
+      } | null,
+      enterprise_extension?: {
+        employee_number: string,
+        cost_center: string,
+        division: string,
+        department: string,
+        organization: string,
+        manager?: {
+          value: string,
+          ref: string,
+          display_name: string
+        } | null
+      } | null
+    } | null
+  } | null,
+  external_id?: string | null,
+  lock_created_at?: string | null,
+  lock_expires_at?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="organization full type">
+
+```text
+{
+  organization_id: string,
+  organization_name: string,
+  organization_logo_url: string,
+  organization_slug: string,
+  sso_jit_provisioning: string,
+  sso_jit_provisioning_allowed_connections: string[],
+  sso_active_connections: {
+    connection_id: string,
+    display_name: string,
+    identity_provider: string
+  }[],
+  email_allowed_domains: string[],
+  email_jit_provisioning: string,
+  email_invites: string,
+  auth_methods: string,
+  allowed_auth_methods: string[],
+  mfa_policy: string,
+  rbac_email_implicit_role_assignments: {
+    domain: string,
+    role_id: string
+  }[],
+  mfa_methods: string,
+  allowed_mfa_methods: string[],
+  oauth_tenant_jit_provisioning: string,
+  claimed_email_domains: string[],
+  first_party_connected_apps_allowed_type: string,
+  allowed_first_party_connected_apps: string[],
+  third_party_connected_apps_allowed_type: string,
+  allowed_third_party_connected_apps: string[],
+  custom_roles: {
+    role_id: string,
+    description: string,
+    permissions: {
+      resource_id: string,
+      actions: JsonValue[]
+    }[]
+  }[],
+  created_at?: string | null,
+  updated_at?: string | null,
+  organization_external_id?: string | null,
+  sso_default_connection_id?: string | null,
+  scim_active_connection?: {
+    connection_id: string,
+    display_name: string
+  } | null,
+  allowed_oauth_tenants?: Record<string, JsonValue> | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deletePassword
+
+`members.deletePassword`
+
+Delete Password members
+
+**Risk:** `destructive`
+
+```ts
+await corsair.stytch.api.members.deletePassword({ organization_id: 'item', member_password_id: 'item' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | — |
+| `member_password_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string` | Yes | — |
+| `member_id` | `string` | Yes | — |
+| `member` | `object` | Yes | — |
+| `organization` | `object` | Yes | — |
+| `status_code` | `number` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="member full type">
+
+```text
+{
+  organization_id: string,
+  member_id: string,
+  email_address: string,
+  status: string,
+  name: string,
+  sso_registrations: {
+    connection_id: string,
+    external_id: string,
+    registration_id: string,
+    sso_attributes?: Record<string, JsonValue> | null
+  }[],
+  is_breakglass: boolean,
+  member_password_id: string,
+  oauth_registrations: {
+    provider_type: string,
+    provider_subject: string,
+    member_oauth_registration_id: string,
+    profile_picture_url?: string | null,
+    locale?: string | null
+  }[],
+  email_address_verified: boolean,
+  mfa_phone_number_verified: boolean,
+  is_admin: boolean,
+  totp_registration_id: string,
+  retired_email_addresses: {
+    email_id: string,
+    email_address: string
+  }[],
+  is_locked: boolean,
+  mfa_enrolled: boolean,
+  mfa_phone_number: string,
+  default_mfa_method: string,
+  roles: {
+    role_id: string,
+    sources: {
+      type: string,
+      details?: Record<string, JsonValue> | null
+    }[]
+  }[],
+  created_at?: string | null,
+  updated_at?: string | null,
+  scim_registration?: {
+    connection_id: string,
+    registration_id: string,
+    external_id?: string | null,
+    scim_attributes?: {
+      user_name: string,
+      id: string,
+      external_id: string,
+      active: boolean,
+      groups: {
+        value: string,
+        display: string
+      }[],
+      display_name: string,
+      nick_name: string,
+      profile_url: string,
+      user_type: string,
+      title: string,
+      preferred_language: string,
+      locale: string,
+      timezone: string,
+      emails: {
+        value: string,
+        type: string,
+        primary: boolean
+      }[],
+      phone_numbers: {
+        value: string,
+        type: string,
+        primary: boolean
+      }[],
+      addresses: {
+        formatted: string,
+        street_address: string,
+        locality: string,
+        region: string,
+        postal_code: string,
+        country: string,
+        type: string,
+        primary: boolean
+      }[],
+      ims: {
+        value: string,
+        type: string,
+        primary: boolean
+      }[],
+      photos: {
+        value: string,
+        type: string,
+        primary: boolean
+      }[],
+      entitlements: {
+        value: string,
+        type: string,
+        primary: boolean
+      }[],
+      roles: {
+        value: string,
+        type: string,
+        primary: boolean
+      }[],
+      x509certificates: {
+        value: string,
+        type: string,
+        primary: boolean
+      }[],
+      name?: {
+        formatted: string,
+        family_name: string,
+        given_name: string,
+        middle_name: string,
+        honorific_prefix: string,
+        honorific_suffix: string
+      } | null,
+      enterprise_extension?: {
+        employee_number: string,
+        cost_center: string,
+        division: string,
+        department: string,
+        organization: string,
+        manager?: {
+          value: string,
+          ref: string,
+          display_name: string
+        } | null
+      } | null
+    } | null
+  } | null,
+  external_id?: string | null,
+  lock_created_at?: string | null,
+  lock_expires_at?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="organization full type">
+
+```text
+{
+  organization_id: string,
+  organization_name: string,
+  organization_logo_url: string,
+  organization_slug: string,
+  sso_jit_provisioning: string,
+  sso_jit_provisioning_allowed_connections: string[],
+  sso_active_connections: {
+    connection_id: string,
+    display_name: string,
+    identity_provider: string
+  }[],
+  email_allowed_domains: string[],
+  email_jit_provisioning: string,
+  email_invites: string,
+  auth_methods: string,
+  allowed_auth_methods: string[],
+  mfa_policy: string,
+  rbac_email_implicit_role_assignments: {
+    domain: string,
+    role_id: string
+  }[],
+  mfa_methods: string,
+  allowed_mfa_methods: string[],
+  oauth_tenant_jit_provisioning: string,
+  claimed_email_domains: string[],
+  first_party_connected_apps_allowed_type: string,
+  allowed_first_party_connected_apps: string[],
+  third_party_connected_apps_allowed_type: string,
+  allowed_third_party_connected_apps: string[],
+  custom_roles: {
+    role_id: string,
+    description: string,
+    permissions: {
+      resource_id: string,
+      actions: JsonValue[]
+    }[]
+  }[],
+  created_at?: string | null,
+  updated_at?: string | null,
+  organization_external_id?: string | null,
+  sso_default_connection_id?: string | null,
+  scim_active_connection?: {
+    connection_id: string,
+    display_name: string
+  } | null,
+  allowed_oauth_tenants?: Record<string, JsonValue> | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteTOTP
+
+`members.deleteTOTP`
+
+Delete TOTP members
+
+**Risk:** `destructive`
+
+```ts
+await corsair.stytch.api.members.deleteTOTP({ organization_id: 'item', member_id: 'item' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | — |
+| `member_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string` | Yes | — |
+| `member_id` | `string` | Yes | — |
+| `member` | `object` | Yes | — |
+| `organization` | `object` | Yes | — |
+| `status_code` | `number` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="member full type">
+
+```text
+{
+  organization_id: string,
+  member_id: string,
+  email_address: string,
+  status: string,
+  name: string,
+  sso_registrations: {
+    connection_id: string,
+    external_id: string,
+    registration_id: string,
+    sso_attributes?: Record<string, JsonValue> | null
+  }[],
+  is_breakglass: boolean,
+  member_password_id: string,
+  oauth_registrations: {
+    provider_type: string,
+    provider_subject: string,
+    member_oauth_registration_id: string,
+    profile_picture_url?: string | null,
+    locale?: string | null
+  }[],
+  email_address_verified: boolean,
+  mfa_phone_number_verified: boolean,
+  is_admin: boolean,
+  totp_registration_id: string,
+  retired_email_addresses: {
+    email_id: string,
+    email_address: string
+  }[],
+  is_locked: boolean,
+  mfa_enrolled: boolean,
+  mfa_phone_number: string,
+  default_mfa_method: string,
+  roles: {
+    role_id: string,
+    sources: {
+      type: string,
+      details?: Record<string, JsonValue> | null
+    }[]
+  }[],
+  created_at?: string | null,
+  updated_at?: string | null,
+  scim_registration?: {
+    connection_id: string,
+    registration_id: string,
+    external_id?: string | null,
+    scim_attributes?: {
+      user_name: string,
+      id: string,
+      external_id: string,
+      active: boolean,
+      groups: {
+        value: string,
+        display: string
+      }[],
+      display_name: string,
+      nick_name: string,
+      profile_url: string,
+      user_type: string,
+      title: string,
+      preferred_language: string,
+      locale: string,
+      timezone: string,
+      emails: {
+        value: string,
+        type: string,
+        primary: boolean
+      }[],
+      phone_numbers: {
+        value: string,
+        type: string,
+        primary: boolean
+      }[],
+      addresses: {
+        formatted: string,
+        street_address: string,
+        locality: string,
+        region: string,
+        postal_code: string,
+        country: string,
+        type: string,
+        primary: boolean
+      }[],
+      ims: {
+        value: string,
+        type: string,
+        primary: boolean
+      }[],
+      photos: {
+        value: string,
+        type: string,
+        primary: boolean
+      }[],
+      entitlements: {
+        value: string,
+        type: string,
+        primary: boolean
+      }[],
+      roles: {
+        value: string,
+        type: string,
+        primary: boolean
+      }[],
+      x509certificates: {
+        value: string,
+        type: string,
+        primary: boolean
+      }[],
+      name?: {
+        formatted: string,
+        family_name: string,
+        given_name: string,
+        middle_name: string,
+        honorific_prefix: string,
+        honorific_suffix: string
+      } | null,
+      enterprise_extension?: {
+        employee_number: string,
+        cost_center: string,
+        division: string,
+        department: string,
+        organization: string,
+        manager?: {
+          value: string,
+          ref: string,
+          display_name: string
+        } | null
+      } | null
+    } | null
+  } | null,
+  external_id?: string | null,
+  lock_created_at?: string | null,
+  lock_expires_at?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="organization full type">
+
+```text
+{
+  organization_id: string,
+  organization_name: string,
+  organization_logo_url: string,
+  organization_slug: string,
+  sso_jit_provisioning: string,
+  sso_jit_provisioning_allowed_connections: string[],
+  sso_active_connections: {
+    connection_id: string,
+    display_name: string,
+    identity_provider: string
+  }[],
+  email_allowed_domains: string[],
+  email_jit_provisioning: string,
+  email_invites: string,
+  auth_methods: string,
+  allowed_auth_methods: string[],
+  mfa_policy: string,
+  rbac_email_implicit_role_assignments: {
+    domain: string,
+    role_id: string
+  }[],
+  mfa_methods: string,
+  allowed_mfa_methods: string[],
+  oauth_tenant_jit_provisioning: string,
+  claimed_email_domains: string[],
+  first_party_connected_apps_allowed_type: string,
+  allowed_first_party_connected_apps: string[],
+  third_party_connected_apps_allowed_type: string,
+  allowed_third_party_connected_apps: string[],
+  custom_roles: {
+    role_id: string,
+    description: string,
+    permissions: {
+      resource_id: string,
+      actions: JsonValue[]
+    }[]
+  }[],
+  created_at?: string | null,
+  updated_at?: string | null,
+  organization_external_id?: string | null,
+  sso_default_connection_id?: string | null,
+  scim_active_connection?: {
+    connection_id: string,
+    display_name: string
+  } | null,
+  allowed_oauth_tenants?: Record<string, JsonValue> | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`members.get`
+
+Get members
+
+**Risk:** `read`
+
+```ts
+await corsair.stytch.api.members.get({ organization_id: 'item' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | — |
+| `member_id` | `string` | No | — |
+| `email_address` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string` | Yes | — |
+| `member_id` | `string` | Yes | — |
+| `member` | `object` | Yes | — |
+| `organization` | `object` | Yes | — |
+| `status_code` | `number` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="member full type">
+
+```text
+{
+  organization_id: string,
+  member_id: string,
+  email_address: string,
+  status: string,
+  name: string,
+  sso_registrations: {
+    connection_id: string,
+    external_id: string,
+    registration_id: string,
+    sso_attributes?: Record<string, JsonValue> | null
+  }[],
+  is_breakglass: boolean,
+  member_password_id: string,
+  oauth_registrations: {
+    provider_type: string,
+    provider_subject: string,
+    member_oauth_registration_id: string,
+    profile_picture_url?: string | null,
+    locale?: string | null
+  }[],
+  email_address_verified: boolean,
+  mfa_phone_number_verified: boolean,
+  is_admin: boolean,
+  totp_registration_id: string,
+  retired_email_addresses: {
+    email_id: string,
+    email_address: string
+  }[],
+  is_locked: boolean,
+  mfa_enrolled: boolean,
+  mfa_phone_number: string,
+  default_mfa_method: string,
+  roles: {
+    role_id: string,
+    sources: {
+      type: string,
+      details?: Record<string, JsonValue> | null
+    }[]
+  }[],
+  created_at?: string | null,
+  updated_at?: string | null,
+  scim_registration?: {
+    connection_id: string,
+    registration_id: string,
+    external_id?: string | null,
+    scim_attributes?: {
+      user_name: string,
+      id: string,
+      external_id: string,
+      active: boolean,
+      groups: {
+        value: string,
+        display: string
+      }[],
+      display_name: string,
+      nick_name: string,
+      profile_url: string,
+      user_type: string,
+      title: string,
+      preferred_language: string,
+      locale: string,
+      timezone: string,
+      emails: {
+        value: string,
+        type: string,
+        primary: boolean
+      }[],
+      phone_numbers: {
+        value: string,
+        type: string,
+        primary: boolean
+      }[],
+      addresses: {
+        formatted: string,
+        street_address: string,
+        locality: string,
+        region: string,
+        postal_code: string,
+        country: string,
+        type: string,
+        primary: boolean
+      }[],
+      ims: {
+        value: string,
+        type: string,
+        primary: boolean
+      }[],
+      photos: {
+        value: string,
+        type: string,
+        primary: boolean
+      }[],
+      entitlements: {
+        value: string,
+        type: string,
+        primary: boolean
+      }[],
+      roles: {
+        value: string,
+        type: string,
+        primary: boolean
+      }[],
+      x509certificates: {
+        value: string,
+        type: string,
+        primary: boolean
+      }[],
+      name?: {
+        formatted: string,
+        family_name: string,
+        given_name: string,
+        middle_name: string,
+        honorific_prefix: string,
+        honorific_suffix: string
+      } | null,
+      enterprise_extension?: {
+        employee_number: string,
+        cost_center: string,
+        division: string,
+        department: string,
+        organization: string,
+        manager?: {
+          value: string,
+          ref: string,
+          display_name: string
+        } | null
+      } | null
+    } | null
+  } | null,
+  external_id?: string | null,
+  lock_created_at?: string | null,
+  lock_expires_at?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="organization full type">
+
+```text
+{
+  organization_id: string,
+  organization_name: string,
+  organization_logo_url: string,
+  organization_slug: string,
+  sso_jit_provisioning: string,
+  sso_jit_provisioning_allowed_connections: string[],
+  sso_active_connections: {
+    connection_id: string,
+    display_name: string,
+    identity_provider: string
+  }[],
+  email_allowed_domains: string[],
+  email_jit_provisioning: string,
+  email_invites: string,
+  auth_methods: string,
+  allowed_auth_methods: string[],
+  mfa_policy: string,
+  rbac_email_implicit_role_assignments: {
+    domain: string,
+    role_id: string
+  }[],
+  mfa_methods: string,
+  allowed_mfa_methods: string[],
+  oauth_tenant_jit_provisioning: string,
+  claimed_email_domains: string[],
+  first_party_connected_apps_allowed_type: string,
+  allowed_first_party_connected_apps: string[],
+  third_party_connected_apps_allowed_type: string,
+  allowed_third_party_connected_apps: string[],
+  custom_roles: {
+    role_id: string,
+    description: string,
+    permissions: {
+      resource_id: string,
+      actions: JsonValue[]
+    }[]
+  }[],
+  created_at?: string | null,
+  updated_at?: string | null,
+  organization_external_id?: string | null,
+  sso_default_connection_id?: string | null,
+  scim_active_connection?: {
+    connection_id: string,
+    display_name: string
+  } | null,
+  allowed_oauth_tenants?: Record<string, JsonValue> | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getConnectedApps
+
+`members.getConnectedApps`
+
+Get Connected Apps members
+
+**Risk:** `read`
+
+```ts
+await corsair.stytch.api.members.getConnectedApps({ organization_id: 'item', member_id: 'item' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | — |
+| `member_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string` | Yes | — |
+| `connected_apps` | `object[]` | Yes | — |
+| `status_code` | `number` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="connected_apps full type">
+
+```text
+{
+  connected_app_id: string,
+  name: string,
+  description: string,
+  client_type: string,
+  scopes_granted: string,
+  logo_url?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## reactivate
+
+`members.reactivate`
+
+Reactivate members
+
+**Risk:** `destructive`
+
+```ts
+await corsair.stytch.api.members.reactivate({
+	organization_id: 'item',
+	member_id: 'item',
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | — |
+| `member_id` | `string` | Yes | — |
+| `body` | `Record<string, JsonValue>` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string` | Yes | — |
+| `member_id` | `string` | Yes | — |
+| `member` | `object` | Yes | — |
+| `organization` | `object` | Yes | — |
+| `status_code` | `number` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="member full type">
+
+```text
+{
+  organization_id: string,
+  member_id: string,
+  email_address: string,
+  status: string,
+  name: string,
+  sso_registrations: {
+    connection_id: string,
+    external_id: string,
+    registration_id: string,
+    sso_attributes?: Record<string, JsonValue> | null
+  }[],
+  is_breakglass: boolean,
+  member_password_id: string,
+  oauth_registrations: {
+    provider_type: string,
+    provider_subject: string,
+    member_oauth_registration_id: string,
+    profile_picture_url?: string | null,
+    locale?: string | null
+  }[],
+  email_address_verified: boolean,
+  mfa_phone_number_verified: boolean,
+  is_admin: boolean,
+  totp_registration_id: string,
+  retired_email_addresses: {
+    email_id: string,
+    email_address: string
+  }[],
+  is_locked: boolean,
+  mfa_enrolled: boolean,
+  mfa_phone_number: string,
+  default_mfa_method: string,
+  roles: {
+    role_id: string,
+    sources: {
+      type: string,
+      details?: Record<string, JsonValue> | null
+    }[]
+  }[],
+  created_at?: string | null,
+  updated_at?: string | null,
+  scim_registration?: {
+    connection_id: string,
+    registration_id: string,
+    external_id?: string | null,
+    scim_attributes?: {
+      user_name: string,
+      id: string,
+      external_id: string,
+      active: boolean,
+      groups: {
+        value: string,
+        display: string
+      }[],
+      display_name: string,
+      nick_name: string,
+      profile_url: string,
+      user_type: string,
+      title: string,
+      preferred_language: string,
+      locale: string,
+      timezone: string,
+      emails: {
+        value: string,
+        type: string,
+        primary: boolean
+      }[],
+      phone_numbers: {
+        value: string,
+        type: string,
+        primary: boolean
+      }[],
+      addresses: {
+        formatted: string,
+        street_address: string,
+        locality: string,
+        region: string,
+        postal_code: string,
+        country: string,
+        type: string,
+        primary: boolean
+      }[],
+      ims: {
+        value: string,
+        type: string,
+        primary: boolean
+      }[],
+      photos: {
+        value: string,
+        type: string,
+        primary: boolean
+      }[],
+      entitlements: {
+        value: string,
+        type: string,
+        primary: boolean
+      }[],
+      roles: {
+        value: string,
+        type: string,
+        primary: boolean
+      }[],
+      x509certificates: {
+        value: string,
+        type: string,
+        primary: boolean
+      }[],
+      name?: {
+        formatted: string,
+        family_name: string,
+        given_name: string,
+        middle_name: string,
+        honorific_prefix: string,
+        honorific_suffix: string
+      } | null,
+      enterprise_extension?: {
+        employee_number: string,
+        cost_center: string,
+        division: string,
+        department: string,
+        organization: string,
+        manager?: {
+          value: string,
+          ref: string,
+          display_name: string
+        } | null
+      } | null
+    } | null
+  } | null,
+  external_id?: string | null,
+  lock_created_at?: string | null,
+  lock_expires_at?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="organization full type">
+
+```text
+{
+  organization_id: string,
+  organization_name: string,
+  organization_logo_url: string,
+  organization_slug: string,
+  sso_jit_provisioning: string,
+  sso_jit_provisioning_allowed_connections: string[],
+  sso_active_connections: {
+    connection_id: string,
+    display_name: string,
+    identity_provider: string
+  }[],
+  email_allowed_domains: string[],
+  email_jit_provisioning: string,
+  email_invites: string,
+  auth_methods: string,
+  allowed_auth_methods: string[],
+  mfa_policy: string,
+  rbac_email_implicit_role_assignments: {
+    domain: string,
+    role_id: string
+  }[],
+  mfa_methods: string,
+  allowed_mfa_methods: string[],
+  oauth_tenant_jit_provisioning: string,
+  claimed_email_domains: string[],
+  first_party_connected_apps_allowed_type: string,
+  allowed_first_party_connected_apps: string[],
+  third_party_connected_apps_allowed_type: string,
+  allowed_third_party_connected_apps: string[],
+  custom_roles: {
+    role_id: string,
+    description: string,
+    permissions: {
+      resource_id: string,
+      actions: JsonValue[]
+    }[]
+  }[],
+  created_at?: string | null,
+  updated_at?: string | null,
+  organization_external_id?: string | null,
+  sso_default_connection_id?: string | null,
+  scim_active_connection?: {
+    connection_id: string,
+    display_name: string
+  } | null,
+  allowed_oauth_tenants?: Record<string, JsonValue> | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## revoke
+
+`members.revoke`
+
+Revoke members
+
+**Risk:** `destructive`
+
+```ts
+await corsair.stytch.api.members.revoke({
+	organization_id: 'item',
+	member_id: 'item',
+	connected_app_id: 'item',
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | — |
+| `member_id` | `string` | Yes | — |
+| `connected_app_id` | `string` | Yes | — |
+| `body` | `Record<string, JsonValue>` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string` | Yes | — |
+| `status_code` | `number` | Yes | — |
+
+
+
+---
+
+## search
+
+`members.search`
+
+Search members
+
+**Risk:** `read`
+
+```ts
+await corsair.stytch.api.members.search({
+	body: {
+		organization_ids: ['sample'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  organization_ids: string[],
+  cursor?: string,
+  limit?: number,
+  query?: {
+    operator: OR | AND,
+    operands: Record<string, JsonValue>[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string` | Yes | — |
+| `members` | `object[]` | Yes | — |
+| `results_metadata` | `object` | Yes | — |
+| `organizations` | `object` | Yes | — |
+| `status_code` | `number` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="members full type">
+
+```text
+{
+  organization_id: string,
+  member_id: string,
+  email_address: string,
+  status: string,
+  name: string,
+  sso_registrations: {
+    connection_id: string,
+    external_id: string,
+    registration_id: string,
+    sso_attributes?: Record<string, JsonValue> | null
+  }[],
+  is_breakglass: boolean,
+  member_password_id: string,
+  oauth_registrations: {
+    provider_type: string,
+    provider_subject: string,
+    member_oauth_registration_id: string,
+    profile_picture_url?: string | null,
+    locale?: string | null
+  }[],
+  email_address_verified: boolean,
+  mfa_phone_number_verified: boolean,
+  is_admin: boolean,
+  totp_registration_id: string,
+  retired_email_addresses: {
+    email_id: string,
+    email_address: string
+  }[],
+  is_locked: boolean,
+  mfa_enrolled: boolean,
+  mfa_phone_number: string,
+  default_mfa_method: string,
+  roles: {
+    role_id: string,
+    sources: {
+      type: string,
+      details?: Record<string, JsonValue> | null
+    }[]
+  }[],
+  created_at?: string | null,
+  updated_at?: string | null,
+  scim_registration?: {
+    connection_id: string,
+    registration_id: string,
+    external_id?: string | null,
+    scim_attributes?: {
+      user_name: string,
+      id: string,
+      external_id: string,
+      active: boolean,
+      groups: {
+        value: string,
+        display: string
+      }[],
+      display_name: string,
+      nick_name: string,
+      profile_url: string,
+      user_type: string,
+      title: string,
+      preferred_language: string,
+      locale: string,
+      timezone: string,
+      emails: {
+        value: string,
+        type: string,
+        primary: boolean
+      }[],
+      phone_numbers: {
+        value: string,
+        type: string,
+        primary: boolean
+      }[],
+      addresses: {
+        formatted: string,
+        street_address: string,
+        locality: string,
+        region: string,
+        postal_code: string,
+        country: string,
+        type: string,
+        primary: boolean
+      }[],
+      ims: {
+        value: string,
+        type: string,
+        primary: boolean
+      }[],
+      photos: {
+        value: string,
+        type: string,
+        primary: boolean
+      }[],
+      entitlements: {
+        value: string,
+        type: string,
+        primary: boolean
+      }[],
+      roles: {
+        value: string,
+        type: string,
+        primary: boolean
+      }[],
+      x509certificates: {
+        value: string,
+        type: string,
+        primary: boolean
+      }[],
+      name?: {
+        formatted: string,
+        family_name: string,
+        given_name: string,
+        middle_name: string,
+        honorific_prefix: string,
+        honorific_suffix: string
+      } | null,
+      enterprise_extension?: {
+        employee_number: string,
+        cost_center: string,
+        division: string,
+        department: string,
+        organization: string,
+        manager?: {
+          value: string,
+          ref: string,
+          display_name: string
+        } | null
+      } | null
+    } | null
+  } | null,
+  external_id?: string | null,
+  lock_created_at?: string | null,
+  lock_expires_at?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="results_metadata full type">
+
+```text
+{
+  total: number,
+  next_cursor?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="organizations full type">
+
+```text
+Record<string, {
+  organization_id: string,
+  organization_name: string,
+  organization_logo_url: string,
+  organization_slug: string,
+  sso_jit_provisioning: string,
+  sso_jit_provisioning_allowed_connections: string[],
+  sso_active_connections: {
+    connection_id: string,
+    display_name: string,
+    identity_provider: string
+  }[],
+  email_allowed_domains: string[],
+  email_jit_provisioning: string,
+  email_invites: string,
+  auth_methods: string,
+  allowed_auth_methods: string[],
+  mfa_policy: string,
+  rbac_email_implicit_role_assignments: {
+    domain: string,
+    role_id: string
+  }[],
+  mfa_methods: string,
+  allowed_mfa_methods: string[],
+  oauth_tenant_jit_provisioning: string,
+  claimed_email_domains: string[],
+  first_party_connected_apps_allowed_type: string,
+  allowed_first_party_connected_apps: string[],
+  third_party_connected_apps_allowed_type: string,
+  allowed_third_party_connected_apps: string[],
+  custom_roles: {
+    role_id: string,
+    description: string,
+    permissions: {
+      resource_id: string,
+      actions: JsonValue[]
+    }[]
+  }[],
+  created_at?: string | null,
+  updated_at?: string | null,
+  organization_external_id?: string | null,
+  sso_default_connection_id?: string | null,
+  scim_active_connection?: {
+    connection_id: string,
+    display_name: string
+  } | null,
+  allowed_oauth_tenants?: Record<string, JsonValue> | null
+}>
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## startEmailUpdate
+
+`members.startEmailUpdate`
+
+Start Email Update members
+
+**Risk:** `destructive`
+
+```ts
+await corsair.stytch.api.members.startEmailUpdate({
+	organization_id: 'item',
+	member_id: 'item',
+	body: { email_address: 'sample' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | — |
+| `member_id` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  email_address: string,
+  login_redirect_url?: string,
+  locale?: en | es | pt-br | fr,
+  login_template_id?: string,
+  delivery_method?: EMAIL_MAGIC_LINK | EMAIL_OTP
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string` | Yes | — |
+| `member_id` | `string` | Yes | — |
+| `member` | `object` | Yes | — |
+| `organization` | `object` | Yes | — |
+| `status_code` | `number` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="member full type">
+
+```text
+{
+  organization_id: string,
+  member_id: string,
+  email_address: string,
+  status: string,
+  name: string,
+  sso_registrations: {
+    connection_id: string,
+    external_id: string,
+    registration_id: string,
+    sso_attributes?: Record<string, JsonValue> | null
+  }[],
+  is_breakglass: boolean,
+  member_password_id: string,
+  oauth_registrations: {
+    provider_type: string,
+    provider_subject: string,
+    member_oauth_registration_id: string,
+    profile_picture_url?: string | null,
+    locale?: string | null
+  }[],
+  email_address_verified: boolean,
+  mfa_phone_number_verified: boolean,
+  is_admin: boolean,
+  totp_registration_id: string,
+  retired_email_addresses: {
+    email_id: string,
+    email_address: string
+  }[],
+  is_locked: boolean,
+  mfa_enrolled: boolean,
+  mfa_phone_number: string,
+  default_mfa_method: string,
+  roles: {
+    role_id: string,
+    sources: {
+      type: string,
+      details?: Record<string, JsonValue> | null
+    }[]
+  }[],
+  created_at?: string | null,
+  updated_at?: string | null,
+  scim_registration?: {
+    connection_id: string,
+    registration_id: string,
+    external_id?: string | null,
+    scim_attributes?: {
+      user_name: string,
+      id: string,
+      external_id: string,
+      active: boolean,
+      groups: {
+        value: string,
+        display: string
+      }[],
+      display_name: string,
+      nick_name: string,
+      profile_url: string,
+      user_type: string,
+      title: string,
+      preferred_language: string,
+      locale: string,
+      timezone: string,
+      emails: {
+        value: string,
+        type: string,
+        primary: boolean
+      }[],
+      phone_numbers: {
+        value: string,
+        type: string,
+        primary: boolean
+      }[],
+      addresses: {
+        formatted: string,
+        street_address: string,
+        locality: string,
+        region: string,
+        postal_code: string,
+        country: string,
+        type: string,
+        primary: boolean
+      }[],
+      ims: {
+        value: string,
+        type: string,
+        primary: boolean
+      }[],
+      photos: {
+        value: string,
+        type: string,
+        primary: boolean
+      }[],
+      entitlements: {
+        value: string,
+        type: string,
+        primary: boolean
+      }[],
+      roles: {
+        value: string,
+        type: string,
+        primary: boolean
+      }[],
+      x509certificates: {
+        value: string,
+        type: string,
+        primary: boolean
+      }[],
+      name?: {
+        formatted: string,
+        family_name: string,
+        given_name: string,
+        middle_name: string,
+        honorific_prefix: string,
+        honorific_suffix: string
+      } | null,
+      enterprise_extension?: {
+        employee_number: string,
+        cost_center: string,
+        division: string,
+        department: string,
+        organization: string,
+        manager?: {
+          value: string,
+          ref: string,
+          display_name: string
+        } | null
+      } | null
+    } | null
+  } | null,
+  external_id?: string | null,
+  lock_created_at?: string | null,
+  lock_expires_at?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="organization full type">
+
+```text
+{
+  organization_id: string,
+  organization_name: string,
+  organization_logo_url: string,
+  organization_slug: string,
+  sso_jit_provisioning: string,
+  sso_jit_provisioning_allowed_connections: string[],
+  sso_active_connections: {
+    connection_id: string,
+    display_name: string,
+    identity_provider: string
+  }[],
+  email_allowed_domains: string[],
+  email_jit_provisioning: string,
+  email_invites: string,
+  auth_methods: string,
+  allowed_auth_methods: string[],
+  mfa_policy: string,
+  rbac_email_implicit_role_assignments: {
+    domain: string,
+    role_id: string
+  }[],
+  mfa_methods: string,
+  allowed_mfa_methods: string[],
+  oauth_tenant_jit_provisioning: string,
+  claimed_email_domains: string[],
+  first_party_connected_apps_allowed_type: string,
+  allowed_first_party_connected_apps: string[],
+  third_party_connected_apps_allowed_type: string,
+  allowed_third_party_connected_apps: string[],
+  custom_roles: {
+    role_id: string,
+    description: string,
+    permissions: {
+      resource_id: string,
+      actions: JsonValue[]
+    }[]
+  }[],
+  created_at?: string | null,
+  updated_at?: string | null,
+  organization_external_id?: string | null,
+  sso_default_connection_id?: string | null,
+  scim_active_connection?: {
+    connection_id: string,
+    display_name: string
+  } | null,
+  allowed_oauth_tenants?: Record<string, JsonValue> | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## unlinkRetiredEmail
+
+`members.unlinkRetiredEmail`
+
+Unlink Retired Email members
+
+**Risk:** `destructive`
+
+```ts
+await corsair.stytch.api.members.unlinkRetiredEmail({
+	organization_id: 'item',
+	member_id: 'item',
+	body: { email_id: 'sample' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | — |
+| `member_id` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  email_id?: string,
+  email_address?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string` | Yes | — |
+| `member_id` | `string` | Yes | — |
+| `organization_id` | `string` | Yes | — |
+| `member` | `object` | Yes | — |
+| `organization` | `object` | Yes | — |
+| `status_code` | `number` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="member full type">
+
+```text
+{
+  organization_id: string,
+  member_id: string,
+  email_address: string,
+  status: string,
+  name: string,
+  sso_registrations: {
+    connection_id: string,
+    external_id: string,
+    registration_id: string,
+    sso_attributes?: Record<string, JsonValue> | null
+  }[],
+  is_breakglass: boolean,
+  member_password_id: string,
+  oauth_registrations: {
+    provider_type: string,
+    provider_subject: string,
+    member_oauth_registration_id: string,
+    profile_picture_url?: string | null,
+    locale?: string | null
+  }[],
+  email_address_verified: boolean,
+  mfa_phone_number_verified: boolean,
+  is_admin: boolean,
+  totp_registration_id: string,
+  retired_email_addresses: {
+    email_id: string,
+    email_address: string
+  }[],
+  is_locked: boolean,
+  mfa_enrolled: boolean,
+  mfa_phone_number: string,
+  default_mfa_method: string,
+  roles: {
+    role_id: string,
+    sources: {
+      type: string,
+      details?: Record<string, JsonValue> | null
+    }[]
+  }[],
+  created_at?: string | null,
+  updated_at?: string | null,
+  scim_registration?: {
+    connection_id: string,
+    registration_id: string,
+    external_id?: string | null,
+    scim_attributes?: {
+      user_name: string,
+      id: string,
+      external_id: string,
+      active: boolean,
+      groups: {
+        value: string,
+        display: string
+      }[],
+      display_name: string,
+      nick_name: string,
+      profile_url: string,
+      user_type: string,
+      title: string,
+      preferred_language: string,
+      locale: string,
+      timezone: string,
+      emails: {
+        value: string,
+        type: string,
+        primary: boolean
+      }[],
+      phone_numbers: {
+        value: string,
+        type: string,
+        primary: boolean
+      }[],
+      addresses: {
+        formatted: string,
+        street_address: string,
+        locality: string,
+        region: string,
+        postal_code: string,
+        country: string,
+        type: string,
+        primary: boolean
+      }[],
+      ims: {
+        value: string,
+        type: string,
+        primary: boolean
+      }[],
+      photos: {
+        value: string,
+        type: string,
+        primary: boolean
+      }[],
+      entitlements: {
+        value: string,
+        type: string,
+        primary: boolean
+      }[],
+      roles: {
+        value: string,
+        type: string,
+        primary: boolean
+      }[],
+      x509certificates: {
+        value: string,
+        type: string,
+        primary: boolean
+      }[],
+      name?: {
+        formatted: string,
+        family_name: string,
+        given_name: string,
+        middle_name: string,
+        honorific_prefix: string,
+        honorific_suffix: string
+      } | null,
+      enterprise_extension?: {
+        employee_number: string,
+        cost_center: string,
+        division: string,
+        department: string,
+        organization: string,
+        manager?: {
+          value: string,
+          ref: string,
+          display_name: string
+        } | null
+      } | null
+    } | null
+  } | null,
+  external_id?: string | null,
+  lock_created_at?: string | null,
+  lock_expires_at?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="organization full type">
+
+```text
+{
+  organization_id: string,
+  organization_name: string,
+  organization_logo_url: string,
+  organization_slug: string,
+  sso_jit_provisioning: string,
+  sso_jit_provisioning_allowed_connections: string[],
+  sso_active_connections: {
+    connection_id: string,
+    display_name: string,
+    identity_provider: string
+  }[],
+  email_allowed_domains: string[],
+  email_jit_provisioning: string,
+  email_invites: string,
+  auth_methods: string,
+  allowed_auth_methods: string[],
+  mfa_policy: string,
+  rbac_email_implicit_role_assignments: {
+    domain: string,
+    role_id: string
+  }[],
+  mfa_methods: string,
+  allowed_mfa_methods: string[],
+  oauth_tenant_jit_provisioning: string,
+  claimed_email_domains: string[],
+  first_party_connected_apps_allowed_type: string,
+  allowed_first_party_connected_apps: string[],
+  third_party_connected_apps_allowed_type: string,
+  allowed_third_party_connected_apps: string[],
+  custom_roles: {
+    role_id: string,
+    description: string,
+    permissions: {
+      resource_id: string,
+      actions: JsonValue[]
+    }[]
+  }[],
+  created_at?: string | null,
+  updated_at?: string | null,
+  organization_external_id?: string | null,
+  sso_default_connection_id?: string | null,
+  scim_active_connection?: {
+    connection_id: string,
+    display_name: string
+  } | null,
+  allowed_oauth_tenants?: Record<string, JsonValue> | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`members.update`
+
+Update members
+
+**Risk:** `destructive`
+
+```ts
+await corsair.stytch.api.members.update({
+	organization_id: 'item',
+	member_id: 'item',
+	body: { name: 'sample' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | — |
+| `member_id` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string,
+  trusted_metadata?: Record<string, JsonValue>,
+  untrusted_metadata?: Record<string, JsonValue>,
+  is_breakglass?: boolean,
+  mfa_phone_number?: string,
+  mfa_enrolled?: boolean,
+  roles?: string[],
+  preserve_existing_sessions?: boolean,
+  default_mfa_method?: string,
+  email_address?: string,
+  external_id?: string,
+  unlink_email?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string` | Yes | — |
+| `member_id` | `string` | Yes | — |
+| `member` | `object` | Yes | — |
+| `organization` | `object` | Yes | — |
+| `status_code` | `number` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="member full type">
+
+```text
+{
+  organization_id: string,
+  member_id: string,
+  email_address: string,
+  status: string,
+  name: string,
+  sso_registrations: {
+    connection_id: string,
+    external_id: string,
+    registration_id: string,
+    sso_attributes?: Record<string, JsonValue> | null
+  }[],
+  is_breakglass: boolean,
+  member_password_id: string,
+  oauth_registrations: {
+    provider_type: string,
+    provider_subject: string,
+    member_oauth_registration_id: string,
+    profile_picture_url?: string | null,
+    locale?: string | null
+  }[],
+  email_address_verified: boolean,
+  mfa_phone_number_verified: boolean,
+  is_admin: boolean,
+  totp_registration_id: string,
+  retired_email_addresses: {
+    email_id: string,
+    email_address: string
+  }[],
+  is_locked: boolean,
+  mfa_enrolled: boolean,
+  mfa_phone_number: string,
+  default_mfa_method: string,
+  roles: {
+    role_id: string,
+    sources: {
+      type: string,
+      details?: Record<string, JsonValue> | null
+    }[]
+  }[],
+  created_at?: string | null,
+  updated_at?: string | null,
+  scim_registration?: {
+    connection_id: string,
+    registration_id: string,
+    external_id?: string | null,
+    scim_attributes?: {
+      user_name: string,
+      id: string,
+      external_id: string,
+      active: boolean,
+      groups: {
+        value: string,
+        display: string
+      }[],
+      display_name: string,
+      nick_name: string,
+      profile_url: string,
+      user_type: string,
+      title: string,
+      preferred_language: string,
+      locale: string,
+      timezone: string,
+      emails: {
+        value: string,
+        type: string,
+        primary: boolean
+      }[],
+      phone_numbers: {
+        value: string,
+        type: string,
+        primary: boolean
+      }[],
+      addresses: {
+        formatted: string,
+        street_address: string,
+        locality: string,
+        region: string,
+        postal_code: string,
+        country: string,
+        type: string,
+        primary: boolean
+      }[],
+      ims: {
+        value: string,
+        type: string,
+        primary: boolean
+      }[],
+      photos: {
+        value: string,
+        type: string,
+        primary: boolean
+      }[],
+      entitlements: {
+        value: string,
+        type: string,
+        primary: boolean
+      }[],
+      roles: {
+        value: string,
+        type: string,
+        primary: boolean
+      }[],
+      x509certificates: {
+        value: string,
+        type: string,
+        primary: boolean
+      }[],
+      name?: {
+        formatted: string,
+        family_name: string,
+        given_name: string,
+        middle_name: string,
+        honorific_prefix: string,
+        honorific_suffix: string
+      } | null,
+      enterprise_extension?: {
+        employee_number: string,
+        cost_center: string,
+        division: string,
+        department: string,
+        organization: string,
+        manager?: {
+          value: string,
+          ref: string,
+          display_name: string
+        } | null
+      } | null
+    } | null
+  } | null,
+  external_id?: string | null,
+  lock_created_at?: string | null,
+  lock_expires_at?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="organization full type">
+
+```text
+{
+  organization_id: string,
+  organization_name: string,
+  organization_logo_url: string,
+  organization_slug: string,
+  sso_jit_provisioning: string,
+  sso_jit_provisioning_allowed_connections: string[],
+  sso_active_connections: {
+    connection_id: string,
+    display_name: string,
+    identity_provider: string
+  }[],
+  email_allowed_domains: string[],
+  email_jit_provisioning: string,
+  email_invites: string,
+  auth_methods: string,
+  allowed_auth_methods: string[],
+  mfa_policy: string,
+  rbac_email_implicit_role_assignments: {
+    domain: string,
+    role_id: string
+  }[],
+  mfa_methods: string,
+  allowed_mfa_methods: string[],
+  oauth_tenant_jit_provisioning: string,
+  claimed_email_domains: string[],
+  first_party_connected_apps_allowed_type: string,
+  allowed_first_party_connected_apps: string[],
+  third_party_connected_apps_allowed_type: string,
+  allowed_third_party_connected_apps: string[],
+  custom_roles: {
+    role_id: string,
+    description: string,
+    permissions: {
+      resource_id: string,
+      actions: JsonValue[]
+    }[]
+  }[],
+  created_at?: string | null,
+  updated_at?: string | null,
+  organization_external_id?: string | null,
+  sso_default_connection_id?: string | null,
+  scim_active_connection?: {
+    connection_id: string,
+    display_name: string
+  } | null,
+  allowed_oauth_tenants?: Record<string, JsonValue> | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

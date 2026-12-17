@@ -1329,6 +1329,7 @@ export const BaseProviders = [
 	'stripe',
 	'storyblok',
 	'studiobyai21labs',
+	'stytch',
 	'suitedash',
 	'sumble',
 	'superchat',
@@ -2884,6 +2885,7 @@ export const ProviderDisplayNames = {
 	stripe: 'Stripe',
 	storyblok: 'Storyblok',
 	studiobyai21labs: 'StudioByAI21Labs',
+	stytch: 'Stytch',
 	suitedash: 'SuiteDash',
 	sumble: 'Sumble',
 	superchat: 'Superchat',
@@ -4446,6 +4448,7 @@ export type AllProviders =
 	| 'stripe'
 	| 'storyblok'
 	| 'studiobyai21labs'
+	| 'stytch'
 	| 'suitedash'
 	| 'sumble'
 	| 'superchat'

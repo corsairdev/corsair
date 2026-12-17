@@ -1,0 +1,168 @@
+---
+title: "Stytch API: Sso"
+sidebarTitle: "Sso"
+description: "Stytch API reference for Sso: 2 `stytch.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Stytch API reference](/plugins/stytch/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## deleteConnection
+
+`sso.deleteConnection`
+
+Delete Connection sso
+
+**Risk:** `destructive`
+
+```ts
+await corsair.stytch.api.sso.deleteConnection({ organization_id: 'item', connection_id: 'item' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | — |
+| `connection_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string` | Yes | — |
+| `connection_id` | `string` | Yes | — |
+| `status_code` | `number` | Yes | — |
+
+
+
+---
+
+## getConnections
+
+`sso.getConnections`
+
+Get Connections sso
+
+**Risk:** `read`
+
+```ts
+await corsair.stytch.api.sso.getConnections({ organization_id: 'item' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string` | Yes | — |
+| `saml_connections` | `object[]` | Yes | — |
+| `oidc_connections` | `object[]` | Yes | — |
+| `external_connections` | `object[]` | Yes | — |
+| `status_code` | `number` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="saml_connections full type">
+
+```text
+{
+  organization_id: string,
+  connection_id: string,
+  status: string,
+  idp_entity_id: string,
+  display_name: string,
+  idp_sso_url: string,
+  acs_url: string,
+  audience_uri: string,
+  signing_certificates: {
+    certificate_id: string,
+    certificate: string,
+    issuer: string,
+    created_at?: string | null,
+    expires_at?: string | null,
+    updated_at?: string | null
+  }[],
+  verification_certificates: {
+    certificate_id: string,
+    certificate: string,
+    issuer: string,
+    created_at?: string | null,
+    expires_at?: string | null,
+    updated_at?: string | null
+  }[],
+  saml_connection_implicit_role_assignments: {
+    role_id: string
+  }[],
+  saml_group_implicit_role_assignments: {
+    role_id: string,
+    group: string
+  }[],
+  alternative_audience_uri: string,
+  identity_provider: string,
+  nameid_format: string,
+  alternative_acs_url: string,
+  idp_initiated_auth_disabled: boolean,
+  allow_gateway_callback: boolean,
+  attribute_mapping?: Record<string, JsonValue> | null
+}[]
+```
+</Accordion>
+
+<Accordion title="oidc_connections full type">
+
+```text
+{
+  organization_id: string,
+  connection_id: string,
+  status: string,
+  display_name: string,
+  redirect_url: string,
+  client_id: string,
+  issuer: string,
+  authorization_url: string,
+  token_url: string,
+  userinfo_url: string,
+  jwks_url: string,
+  identity_provider: string,
+  custom_scopes: string,
+  attribute_mapping?: Record<string, JsonValue> | null
+}[]
+```
+</Accordion>
+
+<Accordion title="external_connections full type">
+
+```text
+{
+  organization_id: string,
+  connection_id: string,
+  external_organization_id: string,
+  external_connection_id: string,
+  display_name: string,
+  status: string,
+  external_connection_implicit_role_assignments: {
+    role_id: string
+  }[],
+  external_group_implicit_role_assignments: {
+    role_id: string,
+    group: string
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
