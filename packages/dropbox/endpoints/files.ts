@@ -110,7 +110,11 @@ async function viaTemporaryLink(
 		const response = await fetch(link, {
 			signal: AbortSignal.timeout(LINK_DOWNLOAD_TIMEOUT_MS),
 		});
-		if (!response.ok) return null;
+		if (!response.ok) {
+			// Freed before the fallback starts its own request.
+			await response.body?.cancel().catch(() => undefined);
+			return null;
+		}
 		return {
 			bytes: new Uint8Array(await response.arrayBuffer()),
 			contentType: response.headers.get('content-type'),

@@ -30,7 +30,7 @@ function dropbox(opts: {
 	temporary?: { link: string; name?: string };
 	link?: { status: number };
 }) {
-	global.fetch = (async (url: unknown, init?: RequestInit) => {
+	global.fetch = (async (url: string | URL | Request, init?: RequestInit) => {
 		const address = url instanceof Request ? url.url : String(url);
 		asked.push({ url: address, headers: new Headers(init?.headers) });
 		if (address.endsWith('/files/get_temporary_link')) {
@@ -54,7 +54,7 @@ function dropbox(opts: {
 			status: 200,
 			headers: { 'Content-Type': opts.contentType },
 		});
-	}) as unknown as typeof fetch;
+	}) as typeof fetch;
 }
 
 // No temporary link: the bytes come from files/download, as before.
