@@ -106,6 +106,25 @@ describe('Boat auth types', () => {
 		expect(boat().options?.authType).toBe('api_key');
 	});
 
+	it('describes Sign in with boat with PKCE, revocation and no billing scope', () => {
+		const oauth = boat().oauthConfig;
+		expect(oauth).toMatchObject({
+			providerName: 'Boat',
+			authUrl: 'https://boat.dev/api/boat/oauth2/authorize',
+			tokenUrl: 'https://boat.dev/api/boat/oauth2/token',
+			revokeUrl: 'https://boat.dev/api/boat/oauth2/revoke',
+			pkce: true,
+			requiresRegisteredRedirect: true,
+		});
+		expect(oauth?.scopes).toContain('account.read');
+		expect(oauth?.scopes).toContain('exec');
+		expect(oauth?.scopes).not.toContain('billing.write');
+		// Boat refuses offline_access and the legacy box.* names for OAuth apps.
+		expect(
+			oauth?.scopes.some((s) => s === 'offline_access' || s.startsWith('box.')),
+		).toBe(false);
+	});
+
 	it('still sends options.key for api_key', async () => {
 		const plugin = boat({ key: 'boat_key_direct' });
 		const ctx = keyContext(undefined, plugin.options, {

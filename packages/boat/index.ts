@@ -65,6 +65,35 @@ export const boatAuthConfig = {
 /** Boat's token endpoint, for refreshing `oauth_2` tokens. */
 export const BOAT_OAUTH_TOKEN_URL = 'https://boat.dev/api/boat/oauth2/token';
 
+/**
+ * The scopes Corsair asks for: everything an OAuth app may have except
+ * `billing.write`. `account.read` is what `GET /me` needs. Boat adds
+ * `environment.values.read` itself (environment.read with exec reads
+ * secrets), and the person can untick any of them.
+ */
+export const BOAT_OAUTH_SCOPES = [
+	'account.read',
+	'sandbox.read',
+	'sandbox.create',
+	'sandbox.update',
+	'sandbox.stop',
+	'sandbox.resume',
+	'sandbox.fork',
+	'sandbox.delete',
+	'agent.prompt',
+	'exec',
+	'file.read',
+	'file.write',
+	'ssh',
+	'desktop',
+	'host',
+	'network.write',
+	'snapshot.read',
+	'snapshot.write',
+	'environment.read',
+	'environment.write',
+] as const;
+
 export type BoatContext = CorsairPluginContext<
 	typeof BoatSchema,
 	BoatPluginOptions,
@@ -129,6 +158,16 @@ export function boat<const T extends BoatPluginOptions>(
 		webhookSchemas: boatWebhookSchemas,
 		webhookHooks: options.webhookHooks,
 		authConfig: boatAuthConfig,
+		oauthConfig: {
+			providerName: 'Boat',
+			authUrl: 'https://boat.dev/api/boat/oauth2/authorize',
+			tokenUrl: BOAT_OAUTH_TOKEN_URL,
+			scopes: [...BOAT_OAUTH_SCOPES],
+			pkce: true,
+			requiresRegisteredRedirect: true,
+			// Takes the token alone (no client credentials) and ends the grant.
+			revokeUrl: 'https://boat.dev/api/boat/oauth2/revoke',
+		},
 		endpointMeta: boatEndpointMeta,
 		endpointSchemas: boatEndpointSchemas,
 		pluginWebhookMatcher: matchBoatWebhook,
