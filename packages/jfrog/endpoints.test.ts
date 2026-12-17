@@ -262,3 +262,13 @@ it('keeps a stored key and resolves only missing default account fields from opt
 		cleanup();
 	}
 });
+
+it('requires destructive approval for permanent deletion and background work', () => {
+	for (const id of [
+		'trashCan.emptyTrashCan',
+		'systemOperations.optimizeSystemStorage',
+		'metadataCalculation.calculateCargoRepositoryMetadata',
+		'metadataCalculation.createDebianSnapshot',
+	] as const)
+		expect(plugin.endpointMeta?.[id]?.riskLevel).toBe('destructive');
+});

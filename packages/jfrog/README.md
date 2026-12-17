@@ -55,29 +55,29 @@ pnpm add @corsair-dev/jfrog
 | `legacyFederationMonitoring.getUnavailableMirrors` | `jfrog.api.legacyFederationMonitoring.getUnavailableMirrors` | `read` | Get Unavailable Mirrors |
 | `maintenance.distributeByLastDays` | `jfrog.api.maintenance.distributeByLastDays` | `destructive` | Distribute by Last Days |
 | `maintenance.getStuckDistributions` | `jfrog.api.maintenance.getStuckDistributions` | `read` | Get Stuck Distributions |
-| `metadataCalculation.calculateAlpineRepositoryMetadata` | `jfrog.api.metadataCalculation.calculateAlpineRepositoryMetadata` | `write` | Calculate Alpine Repository Metadata |
-| `metadataCalculation.calculateBowerIndex` | `jfrog.api.metadataCalculation.calculateBowerIndex` | `write` | Calculate Bower Index |
-| `metadataCalculation.calculateCachedRemoteDebianRepositoryCoordinates` | `jfrog.api.metadataCalculation.calculateCachedRemoteDebianRepositoryCoordinates` | `write` | Calculate Cached Remote Debian Repository Coordinates |
-| `metadataCalculation.calculateCargoRepositoryMetadata` | `jfrog.api.metadataCalculation.calculateCargoRepositoryMetadata` | `write` | Calculate Cargo Repository Metadata |
-| `metadataCalculation.calculateCocoaPodsIndex` | `jfrog.api.metadataCalculation.calculateCocoaPodsIndex` | `write` | Calculate CocoaPods Index |
-| `metadataCalculation.calculateConanRepositoryMetadata` | `jfrog.api.metadataCalculation.calculateConanRepositoryMetadata` | `write` | Calculate Conan Repository Metadata |
-| `metadataCalculation.calculateCondaRepositoryMetadata` | `jfrog.api.metadataCalculation.calculateCondaRepositoryMetadata` | `write` | Calculate Conda Repository Metadata |
-| `metadataCalculation.calculateCranRepositoryMetadata` | `jfrog.api.metadataCalculation.calculateCranRepositoryMetadata` | `write` | Calculate CRAN Repository Metadata |
-| `metadataCalculation.calculateDebianRepositoryMetadata` | `jfrog.api.metadataCalculation.calculateDebianRepositoryMetadata` | `write` | Calculate Debian Repository Metadata |
-| `metadataCalculation.calculateHelmChartIndex` | `jfrog.api.metadataCalculation.calculateHelmChartIndex` | `write` | Calculate Helm Chart Index |
-| `metadataCalculation.calculateMavenIndex` | `jfrog.api.metadataCalculation.calculateMavenIndex` | `write` | Calculate Maven Index |
-| `metadataCalculation.calculateMavenMetadata` | `jfrog.api.metadataCalculation.calculateMavenMetadata` | `write` | Calculate Maven Metadata |
-| `metadataCalculation.calculateNpmRepositoryMetadata` | `jfrog.api.metadataCalculation.calculateNpmRepositoryMetadata` | `write` | Calculate Npm Repository Metadata |
-| `metadataCalculation.calculateNuGetRepositoryMetadata` | `jfrog.api.metadataCalculation.calculateNuGetRepositoryMetadata` | `write` | Calculate NuGet Repository Metadata |
-| `metadataCalculation.calculateOpkgRepositoryMetadata` | `jfrog.api.metadataCalculation.calculateOpkgRepositoryMetadata` | `write` | Calculate Opkg Repository Metadata |
-| `metadataCalculation.calculatePubRepositoryMetadata` | `jfrog.api.metadataCalculation.calculatePubRepositoryMetadata` | `write` | Calculate Pub Repository Metadata |
-| `metadataCalculation.calculatePypiRepositoryMetadata` | `jfrog.api.metadataCalculation.calculatePypiRepositoryMetadata` | `write` | Calculate PyPI Repository Metadata |
-| `metadataCalculation.calculateRubyGemsIndex` | `jfrog.api.metadataCalculation.calculateRubyGemsIndex` | `write` | Calculate RubyGems Index |
-| `metadataCalculation.calculateSwiftIndex` | `jfrog.api.metadataCalculation.calculateSwiftIndex` | `write` | Calculate Swift Index |
-| `metadataCalculation.calculateTerraformIndex` | `jfrog.api.metadataCalculation.calculateTerraformIndex` | `write` | Calculate Terraform Index |
-| `metadataCalculation.calculateYumRepositoryMetadata` | `jfrog.api.metadataCalculation.calculateYumRepositoryMetadata` | `write` | Calculate YUM Repository Metadata |
-| `metadataCalculation.createDebianSnapshot` | `jfrog.api.metadataCalculation.createDebianSnapshot` | `write` | Create Debian Snapshot |
-| `metadataCalculation.helmChartsPartialReIndexing` | `jfrog.api.metadataCalculation.helmChartsPartialReIndexing` | `write` | Helm Charts Partial Re-Indexing |
+| `metadataCalculation.calculateAlpineRepositoryMetadata` | `jfrog.api.metadataCalculation.calculateAlpineRepositoryMetadata` | `destructive` | Calculate Alpine Repository Metadata |
+| `metadataCalculation.calculateBowerIndex` | `jfrog.api.metadataCalculation.calculateBowerIndex` | `destructive` | Calculate Bower Index |
+| `metadataCalculation.calculateCachedRemoteDebianRepositoryCoordinates` | `jfrog.api.metadataCalculation.calculateCachedRemoteDebianRepositoryCoordinates` | `destructive` | Calculate Cached Remote Debian Repository Coordinates |
+| `metadataCalculation.calculateCargoRepositoryMetadata` | `jfrog.api.metadataCalculation.calculateCargoRepositoryMetadata` | `destructive` | Calculate Cargo Repository Metadata |
+| `metadataCalculation.calculateCocoaPodsIndex` | `jfrog.api.metadataCalculation.calculateCocoaPodsIndex` | `destructive` | Calculate CocoaPods Index |
+| `metadataCalculation.calculateConanRepositoryMetadata` | `jfrog.api.metadataCalculation.calculateConanRepositoryMetadata` | `destructive` | Calculate Conan Repository Metadata |
+| `metadataCalculation.calculateCondaRepositoryMetadata` | `jfrog.api.metadataCalculation.calculateCondaRepositoryMetadata` | `destructive` | Calculate Conda Repository Metadata |
+| `metadataCalculation.calculateCranRepositoryMetadata` | `jfrog.api.metadataCalculation.calculateCranRepositoryMetadata` | `destructive` | Calculate CRAN Repository Metadata |
+| `metadataCalculation.calculateDebianRepositoryMetadata` | `jfrog.api.metadataCalculation.calculateDebianRepositoryMetadata` | `destructive` | Calculate Debian Repository Metadata |
+| `metadataCalculation.calculateHelmChartIndex` | `jfrog.api.metadataCalculation.calculateHelmChartIndex` | `destructive` | Calculate Helm Chart Index |
+| `metadataCalculation.calculateMavenIndex` | `jfrog.api.metadataCalculation.calculateMavenIndex` | `destructive` | Calculate Maven Index |
+| `metadataCalculation.calculateMavenMetadata` | `jfrog.api.metadataCalculation.calculateMavenMetadata` | `destructive` | Calculate Maven Metadata |
+| `metadataCalculation.calculateNpmRepositoryMetadata` | `jfrog.api.metadataCalculation.calculateNpmRepositoryMetadata` | `destructive` | Calculate Npm Repository Metadata |
+| `metadataCalculation.calculateNuGetRepositoryMetadata` | `jfrog.api.metadataCalculation.calculateNuGetRepositoryMetadata` | `destructive` | Calculate NuGet Repository Metadata |
+| `metadataCalculation.calculateOpkgRepositoryMetadata` | `jfrog.api.metadataCalculation.calculateOpkgRepositoryMetadata` | `destructive` | Calculate Opkg Repository Metadata |
+| `metadataCalculation.calculatePubRepositoryMetadata` | `jfrog.api.metadataCalculation.calculatePubRepositoryMetadata` | `destructive` | Calculate Pub Repository Metadata |
+| `metadataCalculation.calculatePypiRepositoryMetadata` | `jfrog.api.metadataCalculation.calculatePypiRepositoryMetadata` | `destructive` | Calculate PyPI Repository Metadata |
+| `metadataCalculation.calculateRubyGemsIndex` | `jfrog.api.metadataCalculation.calculateRubyGemsIndex` | `destructive` | Calculate RubyGems Index |
+| `metadataCalculation.calculateSwiftIndex` | `jfrog.api.metadataCalculation.calculateSwiftIndex` | `destructive` | Calculate Swift Index |
+| `metadataCalculation.calculateTerraformIndex` | `jfrog.api.metadataCalculation.calculateTerraformIndex` | `destructive` | Calculate Terraform Index |
+| `metadataCalculation.calculateYumRepositoryMetadata` | `jfrog.api.metadataCalculation.calculateYumRepositoryMetadata` | `destructive` | Calculate YUM Repository Metadata |
+| `metadataCalculation.createDebianSnapshot` | `jfrog.api.metadataCalculation.createDebianSnapshot` | `destructive` | Create Debian Snapshot |
+| `metadataCalculation.helmChartsPartialReIndexing` | `jfrog.api.metadataCalculation.helmChartsPartialReIndexing` | `destructive` | Helm Charts Partial Re-Indexing |
 | `metrics.getArtifactoryApplicationMetrics` | `jfrog.api.metrics.getArtifactoryApplicationMetrics` | `read` | Get Artifactory Application Metrics |
 | `metrics.getOpenMetricsForArtifactory` | `jfrog.api.metrics.getOpenMetricsForArtifactory` | `read` | Get the Open Metrics for Artifactory |
 | `metrics.getOpenMetricsForDistribution` | `jfrog.api.metrics.getOpenMetricsForDistribution` | `read` | Get Open Metrics for Distribution |
@@ -145,13 +145,13 @@ pnpm add @corsair-dev/jfrog
 | `system.distributionPing` | `jfrog.api.system.distributionPing` | `read` | Distribution Ping |
 | `system.getDistributionSystemInfo` | `jfrog.api.system.getDistributionSystemInfo` | `read` | Get Distribution System Info |
 | `systemOperations.getBackgroundTasks` | `jfrog.api.systemOperations.getBackgroundTasks` | `read` | Get Background Tasks |
-| `systemOperations.optimizeSystemStorage` | `jfrog.api.systemOperations.optimizeSystemStorage` | `write` | Optimize System Storage |
+| `systemOperations.optimizeSystemStorage` | `jfrog.api.systemOperations.optimizeSystemStorage` | `destructive` | Optimize System Storage |
 | `systemOperations.zapCache` | `jfrog.api.systemOperations.zapCache` | `write` | Zap Cache |
 | `systemReplication.blockSystemReplication` | `jfrog.api.systemReplication.blockSystemReplication` | `destructive` | Block System Replication |
 | `systemReplication.unblockSystemReplication` | `jfrog.api.systemReplication.unblockSystemReplication` | `destructive` | Unblock System Replication |
 | `trashCan.deleteItemFromTrashCan` | `jfrog.api.trashCan.deleteItemFromTrashCan` | `destructive` | Delete Item From Trash Can |
 | `trashCan.deleteRedundantRecordsToTrashCanDirectories` | `jfrog.api.trashCan.deleteRedundantRecordsToTrashCanDirectories` | `write` | Delete Redundant Records to Trash Can Directories |
-| `trashCan.emptyTrashCan` | `jfrog.api.trashCan.emptyTrashCan` | `write` | Empty Trash Can |
+| `trashCan.emptyTrashCan` | `jfrog.api.trashCan.emptyTrashCan` | `destructive` | Empty Trash Can |
 | `trashCan.restoreItemFromTrashCan` | `jfrog.api.trashCan.restoreItemFromTrashCan` | `write` | Restore Item from Trash Can |
 | `vCS.getVcsBranches` | `jfrog.api.vCS.getVcsBranches` | `read` | Get VCS Branches |
 | `vCS.getVcsTags` | `jfrog.api.vCS.getVcsTags` | `read` | Get VCS Tags |

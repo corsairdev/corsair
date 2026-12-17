@@ -2891,7 +2891,7 @@ const operations = {
 	),
 	'metadataCalculation.calculateAlpineRepositoryMetadata': operation(
 		'Calculate Alpine Repository Metadata',
-		'write',
+		'destructive',
 		z.strictObject({ repoKey: segment }),
 		z.object({ text: z.string().min(1) }),
 		(a) => ({
@@ -2902,7 +2902,7 @@ const operations = {
 	),
 	'metadataCalculation.calculateBowerIndex': operation(
 		'Calculate Bower Index',
-		'write',
+		'destructive',
 		z.strictObject({ repoKey: segment }),
 		z.object({ text: z.string().min(1) }),
 		(a) => ({
@@ -2914,7 +2914,7 @@ const operations = {
 	'metadataCalculation.calculateCachedRemoteDebianRepositoryCoordinates':
 		operation(
 			'Calculate Cached Remote Debian Repository Coordinates',
-			'write',
+			'destructive',
 			z.strictObject({ repoKey: segment }),
 			z.object({ text: z.string().min(1) }),
 			(a) => ({
@@ -2925,7 +2925,7 @@ const operations = {
 		),
 	'metadataCalculation.calculateCargoRepositoryMetadata': operation(
 		'Calculate Cargo Repository Metadata',
-		'write',
+		'destructive',
 		z.strictObject({ repoKey: segment, async: z.boolean().optional() }),
 		z.object({ text: z.string().min(1) }),
 		(a) => ({
@@ -2937,7 +2937,7 @@ const operations = {
 	),
 	'metadataCalculation.calculateCocoaPodsIndex': operation(
 		'Calculate CocoaPods Index',
-		'write',
+		'destructive',
 		z.strictObject({ repoKey: segment }),
 		z.object({ text: z.string().min(1) }),
 		(a) => ({
@@ -2948,7 +2948,7 @@ const operations = {
 	),
 	'metadataCalculation.calculateConanRepositoryMetadata': operation(
 		'Calculate Conan Repository Metadata',
-		'write',
+		'destructive',
 		z.strictObject({ repoKey: segment, async: z.boolean().optional() }),
 		z.object({ text: z.string().min(1) }),
 		(a) => ({
@@ -2960,7 +2960,7 @@ const operations = {
 	),
 	'metadataCalculation.calculateCondaRepositoryMetadata': operation(
 		'Calculate Conda Repository Metadata',
-		'write',
+		'destructive',
 		z.strictObject({ repoKey: segment, async: z.boolean().optional() }),
 		z.object({ text: z.string().min(1) }),
 		(a) => ({
@@ -2972,7 +2972,7 @@ const operations = {
 	),
 	'metadataCalculation.calculateCranRepositoryMetadata': operation(
 		'Calculate CRAN Repository Metadata',
-		'write',
+		'destructive',
 		z.strictObject({ repoKey: segment, async: z.boolean().optional() }),
 		z.object({ text: z.string().min(1) }),
 		(a) => ({
@@ -2984,7 +2984,7 @@ const operations = {
 	),
 	'metadataCalculation.calculateDebianRepositoryMetadata': operation(
 		'Calculate Debian Repository Metadata',
-		'write',
+		'destructive',
 		z.strictObject({
 			repoKey: segment,
 			async: z.int().optional(),
@@ -3000,7 +3000,7 @@ const operations = {
 	),
 	'metadataCalculation.calculateHelmChartIndex': operation(
 		'Calculate Helm Chart Index',
-		'write',
+		'destructive',
 		z.strictObject({ repoKey: segment }),
 		z.object({ text: z.string().min(1) }),
 		(a) => ({
@@ -3011,7 +3011,7 @@ const operations = {
 	),
 	'metadataCalculation.calculateMavenIndex': operation(
 		'Calculate Maven Index',
-		'write',
+		'destructive',
 		z.strictObject({ repos: z.string().optional(), force: z.int().optional() }),
 		z.object({ text: z.string().min(1) }),
 		(a) => ({
@@ -3023,7 +3023,7 @@ const operations = {
 	),
 	'metadataCalculation.calculateMavenMetadata': operation(
 		'Calculate Maven Metadata',
-		'write',
+		'destructive',
 		z.strictObject({
 			repoKey: segment,
 			folderPath: nestedPath,
@@ -3039,7 +3039,7 @@ const operations = {
 	),
 	'metadataCalculation.calculateNpmRepositoryMetadata': operation(
 		'Calculate Npm Repository Metadata',
-		'write',
+		'destructive',
 		z.strictObject({ repoKey: segment }),
 		z.object({ text: z.string().min(1) }),
 		(a) => ({
@@ -3050,7 +3050,7 @@ const operations = {
 	),
 	'metadataCalculation.calculateNuGetRepositoryMetadata': operation(
 		'Calculate NuGet Repository Metadata',
-		'write',
+		'destructive',
 		z.strictObject({ repoKey: segment }),
 		z.object({ text: z.string().min(1) }),
 		(a) => ({
@@ -3061,7 +3061,7 @@ const operations = {
 	),
 	'metadataCalculation.calculateOpkgRepositoryMetadata': operation(
 		'Calculate Opkg Repository Metadata',
-		'write',
+		'destructive',
 		z.strictObject({
 			repoKey: segment,
 			async: z.int().optional(),
@@ -3077,7 +3077,7 @@ const operations = {
 	),
 	'metadataCalculation.calculatePubRepositoryMetadata': operation(
 		'Calculate Pub Repository Metadata',
-		'write',
+		'destructive',
 		z.strictObject({ repoKey: segment, async: z.boolean().optional() }),
 		z.object({ text: z.string().min(1) }),
 		(a) => ({
@@ -3089,7 +3089,7 @@ const operations = {
 	),
 	'metadataCalculation.calculatePypiRepositoryMetadata': operation(
 		'Calculate PyPI Repository Metadata',
-		'write',
+		'destructive',
 		z.strictObject({ repoKey: segment, async: z.boolean().optional() }),
 		z.object({ text: z.string().min(1) }),
 		(a) => ({
@@ -3101,7 +3101,7 @@ const operations = {
 	),
 	'metadataCalculation.calculateRubyGemsIndex': operation(
 		'Calculate RubyGems Index',
-		'write',
+		'destructive',
 		z.strictObject({ repoKey: segment }),
 		z.object({ text: z.string().min(1) }),
 		(a) => ({
@@ -3112,7 +3112,7 @@ const operations = {
 	),
 	'metadataCalculation.calculateSwiftIndex': operation(
 		'Calculate Swift Index',
-		'write',
+		'destructive',
 		z.strictObject({ repoKey: segment }),
 		z.object({ text: z.string().min(1) }),
 		(a) => ({
@@ -3123,7 +3123,7 @@ const operations = {
 	),
 	'metadataCalculation.calculateTerraformIndex': operation(
 		'Calculate Terraform Index',
-		'write',
+		'destructive',
 		z.strictObject({ repoKey: segment }),
 		z.object({ text: z.string().min(1) }),
 		(a) => ({
@@ -3134,7 +3134,7 @@ const operations = {
 	),
 	'metadataCalculation.calculateYumRepositoryMetadata': operation(
 		'Calculate YUM Repository Metadata',
-		'write',
+		'destructive',
 		z.strictObject({
 			repoKey: segment,
 			path: z.string().optional(),
@@ -3185,7 +3185,7 @@ const operations = {
 	),
 	'metadataCalculation.createDebianSnapshot': operation(
 		'Create Debian Snapshot',
-		'write',
+		'destructive',
 		z.strictObject({
 			repoKey: segment,
 			async: z.int().optional(),
@@ -3455,7 +3455,7 @@ const operations = {
 	),
 	'trashCan.emptyTrashCan': operation(
 		'Empty Trash Can',
-		'write',
+		'destructive',
 		z.strictObject({}),
 		z.object({ httpStatus: z.literal(202) }),
 		(a) => ({
@@ -3520,7 +3520,7 @@ const operations = {
 	),
 	'metadataCalculation.helmChartsPartialReIndexing': operation(
 		'Helm Charts Partial Re-Indexing',
-		'write',
+		'destructive',
 		z.strictObject({ repoKey: segment, pathForPartialReindex: nestedPath }),
 		z.object({ text: z.string().min(1) }),
 		(a) => ({
@@ -3554,7 +3554,7 @@ const operations = {
 	),
 	'systemOperations.optimizeSystemStorage': operation(
 		'Optimize System Storage',
-		'write',
+		'destructive',
 		z.strictObject({}),
 		z.object({ text: z.string().min(1) }),
 		(a) => ({
