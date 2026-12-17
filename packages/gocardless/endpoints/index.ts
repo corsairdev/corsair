@@ -2326,7 +2326,7 @@ const inputPayments218 = z.strictObject({
 const responseFx219 = responseObject({
 	estimated_exchange_rate: z.string().nullable().nullish(),
 	exchange_rate: z.string().nullable().nullish(),
-	fx_amount: z.number().nullable().nullish(),
+	fx_amount: z.union([z.number(), z.string()]).nullish(),
 	fx_currency: z
 		.literal(['AUD', 'CAD', 'DKK', 'EUR', 'GBP', 'NZD', 'SEK', 'USD'])
 		.nullish(),

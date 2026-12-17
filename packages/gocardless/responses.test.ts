@@ -19,3 +19,12 @@ it.each(examples)('parses $op response %#', ({ op, body }) => {
 		);
 	expect(result.success).toBe(true);
 });
+
+it('preserves string FX amounts after payment creation', () => {
+	const schema = outputs['payment.create'];
+	const response = schema.parse(
+		examples.find((e) => e.op === 'payment.create')!.body,
+	);
+	response.payments.fx.fx_amount = '19.75';
+	expect(schema.parse(response).payments.fx.fx_amount).toBe('19.75');
+});
