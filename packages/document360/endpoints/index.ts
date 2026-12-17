@@ -792,7 +792,7 @@ const operations = {
 						latest_version: z.int().nullish(),
 						enable_rtl: z.boolean().nullish(),
 						hidden: z.boolean().nullish(),
-						status: z.string().nullish(),
+						status: z.union([z.string(), z.number()]).nullish(),
 						order: z.int().nullish(),
 						created_by: z.string().nullish(),
 						authors: z
@@ -812,7 +812,9 @@ const operations = {
 						is_fall_back_content: z.boolean().nullish(),
 						stale_status: z
 							.looseObject({
-								article_stale_status: z.string().nullish(),
+								article_stale_status: z
+									.union([z.string(), z.number()])
+									.nullish(),
 								stale_reason: z.string().nullish(),
 								expired_at: z.string().nullish(),
 								is_from_document_settings: z.boolean().nullish(),
@@ -820,10 +822,10 @@ const operations = {
 							})
 							.nullish(),
 						description: z.string().nullish(),
-						category_type: z.string().nullish(),
-						content_type: z.string().nullish(),
+						category_type: z.union([z.string(), z.number()]).nullish(),
+						content_type: z.union([z.string(), z.number()]).nullish(),
 						is_shared_article: z.boolean().nullish(),
-						translation_option: z.string().nullish(),
+						translation_option: z.union([z.string(), z.number()]).nullish(),
 						url: z.string().nullish(),
 						current_workflow_status_id: z.string().nullish(),
 						lang_code: z.string().nullish(),
@@ -843,7 +845,7 @@ const operations = {
 								exclude_from_external_search: z.boolean().nullish(),
 							})
 							.nullish(),
-						security_visibility: z.string().nullish(),
+						security_visibility: z.union([z.string(), z.number()]).nullish(),
 						custom_fields: z
 							.array(
 								z.looseObject({
@@ -920,11 +922,11 @@ const operations = {
 					latest_version: z.int().nullish(),
 					language_code: z.string().nullish(),
 					hidden: z.boolean().nullish(),
-					status: z.string().nullish(),
+					status: z.union([z.string(), z.number()]).nullish(),
 					order: z.int().nullish(),
 					slug: z.string().nullish(),
-					content_type: z.string().nullish(),
-					translation_option: z.string().nullish(),
+					content_type: z.union([z.string(), z.number()]).nullish(),
+					translation_option: z.union([z.string(), z.number()]).nullish(),
 					is_shared_article: z.boolean().nullish(),
 					created_at: z.string().nullish(),
 					modified_at: z.string().nullish(),
@@ -999,8 +1001,8 @@ const operations = {
 						latest_version: z.int().nullish(),
 						enable_rtl: z.boolean().nullish(),
 						hidden: z.boolean().nullish(),
-						status: z.string().nullish(),
-						version_type: z.string().nullish(),
+						status: z.union([z.string(), z.number()]).nullish(),
+						version_type: z.union([z.string(), z.number()]).nullish(),
 						order: z.int().nullish(),
 						created_by: z.string().nullish(),
 						authors: z
@@ -1025,17 +1027,19 @@ const operations = {
 						description: z.string().nullish(),
 						stale_status: z
 							.looseObject({
-								article_stale_status: z.string().nullish(),
+								article_stale_status: z
+									.union([z.string(), z.number()])
+									.nullish(),
 								stale_reason: z.string().nullish(),
 								expired_at: z.string().nullish(),
 								is_from_document_settings: z.boolean().nullish(),
 								expire_days: z.int().nullish(),
 							})
 							.nullish(),
-						category_type: z.string().nullish(),
-						content_type: z.string().nullish(),
+						category_type: z.union([z.string(), z.number()]).nullish(),
+						content_type: z.union([z.string(), z.number()]).nullish(),
 						is_shared_article: z.boolean().nullish(),
-						translation_option: z.string().nullish(),
+						translation_option: z.union([z.string(), z.number()]).nullish(),
 						url: z.string().nullish(),
 						current_workflow_status_id: z.string().nullish(),
 						workflow_id: z.string().nullish(),
@@ -1048,7 +1052,7 @@ const operations = {
 								}),
 							)
 							.nullish(),
-						security_visibility: z.string().nullish(),
+						security_visibility: z.union([z.string(), z.number()]).nullish(),
 						custom_fields: z
 							.array(
 								z.looseObject({
@@ -1136,11 +1140,11 @@ const operations = {
 					latest_version: z.int().nullish(),
 					language_code: z.string().nullish(),
 					hidden: z.boolean().nullish(),
-					status: z.string().nullish(),
+					status: z.union([z.string(), z.number()]).nullish(),
 					order: z.int().nullish(),
 					slug: z.string().nullish(),
-					content_type: z.string().nullish(),
-					translation_option: z.string().nullish(),
+					content_type: z.union([z.string(), z.number()]).nullish(),
+					translation_option: z.union([z.string(), z.number()]).nullish(),
 					is_shared_article: z.boolean().nullish(),
 					created_at: z.string().nullish(),
 					modified_at: z.string().nullish(),
@@ -1211,7 +1215,7 @@ const operations = {
 						effective_show_published_version_log: z.boolean().nullish(),
 						featured_image_url: z.string().nullish(),
 						tags: z.array(z.string()).nullish(),
-						status_indicator: z.string().nullish(),
+						status_indicator: z.union([z.string(), z.number()]).nullish(),
 						status_indicator_expiry_date: z.string().nullish(),
 						exclude_from_search: z.boolean().nullish(),
 						exclude_from_ai_search: z.boolean().nullish(),
@@ -1331,7 +1335,7 @@ const operations = {
 					effective_show_published_version_log: z.boolean().nullish(),
 					featured_image_url: z.string().nullish(),
 					tags: z.array(z.string()).nullish(),
-					status_indicator: z.string().nullish(),
+					status_indicator: z.union([z.string(), z.number()]).nullish(),
 					status_indicator_expiry_date: z.string().nullish(),
 					exclude_from_search: z.boolean().nullish(),
 					exclude_from_ai_search: z.boolean().nullish(),
@@ -1420,10 +1424,10 @@ const operations = {
 							created_at: z.string().nullish(),
 							modified_at: z.string().nullish(),
 							base_version: z.int().nullish(),
-							status: z.string().nullish(),
+							status: z.union([z.string(), z.number()]).nullish(),
 							profile_url: z.string().nullish(),
 							comment: z.string().nullish(),
-							version_type: z.string().nullish(),
+							version_type: z.union([z.string(), z.number()]).nullish(),
 							system_backup_ordinal: z.int().nullish(),
 						}),
 					)
@@ -1500,8 +1504,8 @@ const operations = {
 						latest_version: z.int().nullish(),
 						enable_rtl: z.boolean().nullish(),
 						hidden: z.boolean().nullish(),
-						status: z.string().nullish(),
-						version_type: z.string().nullish(),
+						status: z.union([z.string(), z.number()]).nullish(),
+						version_type: z.union([z.string(), z.number()]).nullish(),
 						order: z.int().nullish(),
 						created_by: z.string().nullish(),
 						authors: z
@@ -1526,17 +1530,19 @@ const operations = {
 						description: z.string().nullish(),
 						stale_status: z
 							.looseObject({
-								article_stale_status: z.string().nullish(),
+								article_stale_status: z
+									.union([z.string(), z.number()])
+									.nullish(),
 								stale_reason: z.string().nullish(),
 								expired_at: z.string().nullish(),
 								is_from_document_settings: z.boolean().nullish(),
 								expire_days: z.int().nullish(),
 							})
 							.nullish(),
-						category_type: z.string().nullish(),
-						content_type: z.string().nullish(),
+						category_type: z.union([z.string(), z.number()]).nullish(),
+						content_type: z.union([z.string(), z.number()]).nullish(),
 						is_shared_article: z.boolean().nullish(),
-						translation_option: z.string().nullish(),
+						translation_option: z.union([z.string(), z.number()]).nullish(),
 						version_created_at: z.string().nullish(),
 						custom_fields: z
 							.array(
@@ -1614,7 +1620,7 @@ const operations = {
 						effective_show_published_version_log: z.boolean().nullish(),
 						featured_image_url: z.string().nullish(),
 						tags: z.array(z.string()).nullish(),
-						status_indicator: z.string().nullish(),
+						status_indicator: z.union([z.string(), z.number()]).nullish(),
 						status_indicator_expiry_date: z.string().nullish(),
 						exclude_from_search: z.boolean().nullish(),
 						exclude_from_ai_search: z.boolean().nullish(),
@@ -1730,7 +1736,7 @@ const operations = {
 					effective_show_published_version_log: z.boolean().nullish(),
 					featured_image_url: z.string().nullish(),
 					tags: z.array(z.string()).nullish(),
-					status_indicator: z.string().nullish(),
+					status_indicator: z.union([z.string(), z.number()]).nullish(),
 					status_indicator_expiry_date: z.string().nullish(),
 					exclude_from_search: z.boolean().nullish(),
 					exclude_from_ai_search: z.boolean().nullish(),
@@ -1815,10 +1821,10 @@ const operations = {
 							created_at: z.string().nullish(),
 							modified_at: z.string().nullish(),
 							base_version: z.int().nullish(),
-							status: z.string().nullish(),
+							status: z.union([z.string(), z.number()]).nullish(),
 							profile_url: z.string().nullish(),
 							comment: z.string().nullish(),
-							version_type: z.string().nullish(),
+							version_type: z.union([z.string(), z.number()]).nullish(),
 							system_backup_ordinal: z.int().nullish(),
 						}),
 					)
@@ -1891,8 +1897,8 @@ const operations = {
 						latest_version: z.int().nullish(),
 						enable_rtl: z.boolean().nullish(),
 						hidden: z.boolean().nullish(),
-						status: z.string().nullish(),
-						version_type: z.string().nullish(),
+						status: z.union([z.string(), z.number()]).nullish(),
+						version_type: z.union([z.string(), z.number()]).nullish(),
 						order: z.int().nullish(),
 						created_by: z.string().nullish(),
 						authors: z
@@ -1917,17 +1923,19 @@ const operations = {
 						description: z.string().nullish(),
 						stale_status: z
 							.looseObject({
-								article_stale_status: z.string().nullish(),
+								article_stale_status: z
+									.union([z.string(), z.number()])
+									.nullish(),
 								stale_reason: z.string().nullish(),
 								expired_at: z.string().nullish(),
 								is_from_document_settings: z.boolean().nullish(),
 								expire_days: z.int().nullish(),
 							})
 							.nullish(),
-						category_type: z.string().nullish(),
-						content_type: z.string().nullish(),
+						category_type: z.union([z.string(), z.number()]).nullish(),
+						content_type: z.union([z.string(), z.number()]).nullish(),
 						is_shared_article: z.boolean().nullish(),
-						translation_option: z.string().nullish(),
+						translation_option: z.union([z.string(), z.number()]).nullish(),
 						version_created_at: z.string().nullish(),
 						custom_fields: z
 							.array(
@@ -2010,11 +2018,11 @@ const operations = {
 					latest_version: z.int().nullish(),
 					language_code: z.string().nullish(),
 					hidden: z.boolean().nullish(),
-					status: z.string().nullish(),
+					status: z.union([z.string(), z.number()]).nullish(),
 					order: z.int().nullish(),
 					slug: z.string().nullish(),
-					content_type: z.string().nullish(),
-					translation_option: z.string().nullish(),
+					content_type: z.union([z.string(), z.number()]).nullish(),
+					translation_option: z.union([z.string(), z.number()]).nullish(),
 					is_shared_article: z.boolean().nullish(),
 					created_at: z.string().nullish(),
 					modified_at: z.string().nullish(),
@@ -2086,11 +2094,11 @@ const operations = {
 					latest_version: z.int().nullish(),
 					language_code: z.string().nullish(),
 					hidden: z.boolean().nullish(),
-					status: z.string().nullish(),
+					status: z.union([z.string(), z.number()]).nullish(),
 					order: z.int().nullish(),
 					slug: z.string().nullish(),
-					content_type: z.string().nullish(),
-					translation_option: z.string().nullish(),
+					content_type: z.union([z.string(), z.number()]).nullish(),
+					translation_option: z.union([z.string(), z.number()]).nullish(),
 					is_shared_article: z.boolean().nullish(),
 					created_at: z.string().nullish(),
 					modified_at: z.string().nullish(),
@@ -2158,11 +2166,11 @@ const operations = {
 					latest_version: z.int().nullish(),
 					language_code: z.string().nullish(),
 					hidden: z.boolean().nullish(),
-					status: z.string().nullish(),
+					status: z.union([z.string(), z.number()]).nullish(),
 					order: z.int().nullish(),
 					slug: z.string().nullish(),
-					content_type: z.string().nullish(),
-					translation_option: z.string().nullish(),
+					content_type: z.union([z.string(), z.number()]).nullish(),
+					translation_option: z.union([z.string(), z.number()]).nullish(),
 					is_shared_article: z.boolean().nullish(),
 					created_at: z.string().nullish(),
 					modified_at: z.string().nullish(),
@@ -2291,23 +2299,15 @@ const operations = {
 		}),
 		z.looseObject({
 			data: z
-				.looseObject({
-					id: z.string().nullish(),
-					title: z.string().nullish(),
-					public_version: z.int().nullish(),
-					latest_version: z.int().nullish(),
-					language_code: z.string().nullish(),
-					hidden: z.boolean().nullish(),
-					status: z.string().nullish(),
-					order: z.int().nullish(),
-					slug: z.string().nullish(),
-					content_type: z.string().nullish(),
-					translation_option: z.string().nullish(),
-					is_shared_article: z.boolean().nullish(),
-					created_at: z.string().nullish(),
-					modified_at: z.string().nullish(),
-					current_workflow_status_id: z.string().nullish(),
-				})
+				.array(
+					z.looseObject({
+						index: z.int().nullish(),
+						article_id: z.string().nullish(),
+						lang_code: z.string().nullish(),
+						success: z.boolean(),
+						details: z.string().nullish(),
+					}),
+				)
 				.nullish(),
 			extension_data: z.json().nullish(),
 			success: z.literal(true),
@@ -2546,10 +2546,10 @@ const operations = {
 					created_at: z.string().nullish(),
 					modified_at: z.string().nullish(),
 					base_version: z.int().nullish(),
-					status: z.string().nullish(),
+					status: z.union([z.string(), z.number()]).nullish(),
 					profile_url: z.string().nullish(),
 					comment: z.string().nullish(),
-					version_type: z.string().nullish(),
+					version_type: z.union([z.string(), z.number()]).nullish(),
 					system_backup_ordinal: z.int().nullish(),
 				})
 				.nullish(),
@@ -2671,7 +2671,7 @@ const operations = {
 						index: z.int().nullish(),
 						article_id: z.string().nullish(),
 						lang_code: z.string().nullish(),
-						success: z.literal(true),
+						success: z.boolean(),
 						details: z.string().nullish(),
 					}),
 				)
@@ -2990,15 +2990,17 @@ const operations = {
 						enable_rtl: z.boolean().nullish(),
 						html_content: z.string().nullish(),
 						version_number: z.int().nullish(),
-						category_type: z.string().nullish(),
+						category_type: z.union([z.string(), z.number()]).nullish(),
 						created_at: z.string().nullish(),
 						modified_at: z.string().nullish(),
-						status: z.string().nullish(),
-						content_type: z.string().nullish(),
+						status: z.union([z.string(), z.number()]).nullish(),
+						content_type: z.union([z.string(), z.number()]).nullish(),
 						current_workflow_status_id: z.string().nullish(),
 						stale_status: z
 							.looseObject({
-								article_stale_status: z.string().nullish(),
+								article_stale_status: z
+									.union([z.string(), z.number()])
+									.nullish(),
 								stale_reason: z.string().nullish(),
 								expired_at: z.string().nullish(),
 								is_from_document_settings: z.boolean().nullish(),
@@ -3022,7 +3024,7 @@ const operations = {
 								exclude_from_external_search: z.boolean().nullish(),
 							})
 							.nullish(),
-						security_visibility: z.string().nullish(),
+						security_visibility: z.union([z.string(), z.number()]).nullish(),
 						authors: z
 							.array(
 								z.looseObject({
@@ -3240,11 +3242,11 @@ const operations = {
 						icon: z.string().nullish(),
 						slug: z.string().nullish(),
 						language_code: z.string().nullish(),
-						category_type: z.string().nullish(),
+						category_type: z.union([z.string(), z.number()]).nullish(),
 						created_at: z.string().nullish(),
 						modified_at: z.string().nullish(),
-						status: z.string().nullish(),
-						content_type: z.string().nullish(),
+						status: z.union([z.string(), z.number()]).nullish(),
+						content_type: z.union([z.string(), z.number()]).nullish(),
 						current_workflow_status_id: z.string().nullish(),
 						workflow_id: z.string().nullish(),
 					})
@@ -3424,7 +3426,7 @@ const operations = {
 						effective_show_published_version_log: z.boolean().nullish(),
 						featured_image_url: z.string().nullish(),
 						tags: z.array(z.string()).nullish(),
-						status_indicator: z.string().nullish(),
+						status_indicator: z.union([z.string(), z.number()]).nullish(),
 						status_indicator_expiry_date: z.string().nullish(),
 						exclude_from_search: z.boolean().nullish(),
 						exclude_from_ai_search: z.boolean().nullish(),
@@ -3439,7 +3441,7 @@ const operations = {
 								}),
 							)
 							.nullish(),
-						content_type: z.string().nullish(),
+						content_type: z.union([z.string(), z.number()]).nullish(),
 						is_acknowledgement_enabled: z.boolean().nullish(),
 						custom_fields: z
 							.array(
@@ -3544,7 +3546,7 @@ const operations = {
 					effective_show_published_version_log: z.boolean().nullish(),
 					featured_image_url: z.string().nullish(),
 					tags: z.array(z.string()).nullish(),
-					status_indicator: z.string().nullish(),
+					status_indicator: z.union([z.string(), z.number()]).nullish(),
 					status_indicator_expiry_date: z.string().nullish(),
 					exclude_from_search: z.boolean().nullish(),
 					exclude_from_ai_search: z.boolean().nullish(),
@@ -3559,7 +3561,7 @@ const operations = {
 							}),
 						)
 						.nullish(),
-					content_type: z.string().nullish(),
+					content_type: z.union([z.string(), z.number()]).nullish(),
 					is_acknowledgement_enabled: z.boolean().nullish(),
 					custom_fields: z
 						.array(
@@ -3633,9 +3635,9 @@ const operations = {
 						created_at: z.string().nullish(),
 						modified_at: z.string().nullish(),
 						base_version: z.int().nullish(),
-						status: z.string().nullish(),
+						status: z.union([z.string(), z.number()]).nullish(),
 						profile_url: z.string().nullish(),
-						version_type: z.string().nullish(),
+						version_type: z.union([z.string(), z.number()]).nullish(),
 						system_backup_ordinal: z.int().nullish(),
 					}),
 				)
@@ -3711,8 +3713,8 @@ const operations = {
 					latest_version: z.int().nullish(),
 					enable_rtl: z.boolean().nullish(),
 					hidden: z.boolean().nullish(),
-					status: z.string().nullish(),
-					version_type: z.string().nullish(),
+					status: z.union([z.string(), z.number()]).nullish(),
+					version_type: z.union([z.string(), z.number()]).nullish(),
 					created_by: z.string().nullish(),
 					authors: z
 						.array(
@@ -3737,14 +3739,14 @@ const operations = {
 					is_fall_back_content: z.boolean().nullish(),
 					stale_status: z
 						.looseObject({
-							article_stale_status: z.string().nullish(),
+							article_stale_status: z.union([z.string(), z.number()]).nullish(),
 							stale_reason: z.string().nullish(),
 							expired_at: z.string().nullish(),
 							is_from_document_settings: z.boolean().nullish(),
 							expire_days: z.int().nullish(),
 						})
 						.nullish(),
-					content_type: z.string().nullish(),
+					content_type: z.union([z.string(), z.number()]).nullish(),
 					current_workflow_status_id: z.string().nullish(),
 					workflow_id: z.string().nullish(),
 					is_block_editor: z.boolean().nullish(),
@@ -3839,8 +3841,8 @@ const operations = {
 					latest_version: z.int().nullish(),
 					enable_rtl: z.boolean().nullish(),
 					hidden: z.boolean().nullish(),
-					status: z.string().nullish(),
-					version_type: z.string().nullish(),
+					status: z.union([z.string(), z.number()]).nullish(),
+					version_type: z.union([z.string(), z.number()]).nullish(),
 					order: z.int().nullish(),
 					created_by: z.string().nullish(),
 					authors: z
@@ -3928,7 +3930,7 @@ const operations = {
 						effective_show_published_version_log: z.boolean().nullish(),
 						featured_image_url: z.string().nullish(),
 						tags: z.array(z.string()).nullish(),
-						status_indicator: z.string().nullish(),
+						status_indicator: z.union([z.string(), z.number()]).nullish(),
 						status_indicator_expiry_date: z.string().nullish(),
 						exclude_from_search: z.boolean().nullish(),
 						exclude_from_ai_search: z.boolean().nullish(),
@@ -3943,7 +3945,7 @@ const operations = {
 								}),
 							)
 							.nullish(),
-						content_type: z.string().nullish(),
+						content_type: z.union([z.string(), z.number()]).nullish(),
 						is_acknowledgement_enabled: z.boolean().nullish(),
 						custom_fields: z
 							.array(
@@ -4044,7 +4046,7 @@ const operations = {
 					effective_show_published_version_log: z.boolean().nullish(),
 					featured_image_url: z.string().nullish(),
 					tags: z.array(z.string()).nullish(),
-					status_indicator: z.string().nullish(),
+					status_indicator: z.union([z.string(), z.number()]).nullish(),
 					status_indicator_expiry_date: z.string().nullish(),
 					exclude_from_search: z.boolean().nullish(),
 					exclude_from_ai_search: z.boolean().nullish(),
@@ -4059,7 +4061,7 @@ const operations = {
 							}),
 						)
 						.nullish(),
-					content_type: z.string().nullish(),
+					content_type: z.union([z.string(), z.number()]).nullish(),
 					is_acknowledgement_enabled: z.boolean().nullish(),
 					custom_fields: z
 						.array(
@@ -4129,9 +4131,9 @@ const operations = {
 						created_at: z.string().nullish(),
 						modified_at: z.string().nullish(),
 						base_version: z.int().nullish(),
-						status: z.string().nullish(),
+						status: z.union([z.string(), z.number()]).nullish(),
 						profile_url: z.string().nullish(),
-						version_type: z.string().nullish(),
+						version_type: z.union([z.string(), z.number()]).nullish(),
 						system_backup_ordinal: z.int().nullish(),
 					}),
 				)
@@ -4207,8 +4209,8 @@ const operations = {
 					latest_version: z.int().nullish(),
 					enable_rtl: z.boolean().nullish(),
 					hidden: z.boolean().nullish(),
-					status: z.string().nullish(),
-					version_type: z.string().nullish(),
+					status: z.union([z.string(), z.number()]).nullish(),
+					version_type: z.union([z.string(), z.number()]).nullish(),
 					created_by: z.string().nullish(),
 					authors: z
 						.array(
@@ -4233,14 +4235,14 @@ const operations = {
 					is_fall_back_content: z.boolean().nullish(),
 					stale_status: z
 						.looseObject({
-							article_stale_status: z.string().nullish(),
+							article_stale_status: z.union([z.string(), z.number()]).nullish(),
 							stale_reason: z.string().nullish(),
 							expired_at: z.string().nullish(),
 							is_from_document_settings: z.boolean().nullish(),
 							expire_days: z.int().nullish(),
 						})
 						.nullish(),
-					content_type: z.string().nullish(),
+					content_type: z.union([z.string(), z.number()]).nullish(),
 					current_workflow_status_id: z.string().nullish(),
 					workflow_id: z.string().nullish(),
 					is_block_editor: z.boolean().nullish(),
@@ -4327,8 +4329,8 @@ const operations = {
 					latest_version: z.int().nullish(),
 					enable_rtl: z.boolean().nullish(),
 					hidden: z.boolean().nullish(),
-					status: z.string().nullish(),
-					version_type: z.string().nullish(),
+					status: z.union([z.string(), z.number()]).nullish(),
+					version_type: z.union([z.string(), z.number()]).nullish(),
 					created_by: z.string().nullish(),
 					authors: z
 						.array(
@@ -4353,14 +4355,14 @@ const operations = {
 					is_fall_back_content: z.boolean().nullish(),
 					stale_status: z
 						.looseObject({
-							article_stale_status: z.string().nullish(),
+							article_stale_status: z.union([z.string(), z.number()]).nullish(),
 							stale_reason: z.string().nullish(),
 							expired_at: z.string().nullish(),
 							is_from_document_settings: z.boolean().nullish(),
 							expire_days: z.int().nullish(),
 						})
 						.nullish(),
-					content_type: z.string().nullish(),
+					content_type: z.union([z.string(), z.number()]).nullish(),
 					current_workflow_status_id: z.string().nullish(),
 					workflow_id: z.string().nullish(),
 					is_block_editor: z.boolean().nullish(),
@@ -4955,9 +4957,9 @@ const operations = {
 					created_at: z.string().nullish(),
 					modified_at: z.string().nullish(),
 					base_version: z.int().nullish(),
-					status: z.string().nullish(),
+					status: z.union([z.string(), z.number()]).nullish(),
 					profile_url: z.string().nullish(),
-					version_type: z.string().nullish(),
+					version_type: z.union([z.string(), z.number()]).nullish(),
 					system_backup_ordinal: z.int().nullish(),
 				})
 				.nullish(),
@@ -5130,7 +5132,7 @@ const operations = {
 						index: z.int().nullish(),
 						category_id: z.string().nullish(),
 						lang_code: z.string().nullish(),
-						success: z.literal(true),
+						success: z.boolean(),
 						details: z.string().nullish(),
 					}),
 				)
@@ -5332,7 +5334,7 @@ const operations = {
 						z.looseObject({
 							field_id: z.string().nullish(),
 							name: z.string().nullish(),
-							type: z.string().nullish(),
+							type: z.union([z.string(), z.number()]).nullish(),
 							placeholder: z.string().nullish(),
 							help_text: z.string().nullish(),
 							options: z.array(z.json()).nullish(),
@@ -5908,7 +5910,7 @@ const operations = {
 				.looseObject({
 					task_id: z.string().nullish(),
 					is_complete: z.boolean().nullish(),
-					status: z.string().nullish(),
+					status: z.union([z.string(), z.number()]).nullish(),
 				})
 				.nullish(),
 			extension_data: z.json().nullish(),
@@ -6407,11 +6409,11 @@ const operations = {
 								enable_rtl: z.boolean().nullish(),
 								html_content: z.string().nullish(),
 								version_number: z.int().nullish(),
-								category_type: z.string().nullish(),
+								category_type: z.union([z.string(), z.number()]).nullish(),
 								created_at: z.string().nullish(),
 								modified_at: z.string().nullish(),
-								status: z.string().nullish(),
-								content_type: z.string().nullish(),
+								status: z.union([z.string(), z.number()]).nullish(),
+								content_type: z.union([z.string(), z.number()]).nullish(),
 								current_workflow_status_id: z.string().nullish(),
 								stale_status: z
 									.looseObject({
@@ -6431,7 +6433,9 @@ const operations = {
 										exclude_from_external_search: z.boolean().nullish(),
 									})
 									.nullish(),
-								security_visibility: z.string().nullish(),
+								security_visibility: z
+									.union([z.string(), z.number()])
+									.nullish(),
 								authors: z.array(z.json()).nullish(),
 								articles: z.array(z.json()).nullish(),
 								child_categories: z.array(z.json()).nullish(),
@@ -6452,7 +6456,7 @@ const operations = {
 								latest_version: z.int().nullish(),
 								enable_rtl: z.boolean().nullish(),
 								hidden: z.boolean().nullish(),
-								status: z.string().nullish(),
+								status: z.union([z.string(), z.number()]).nullish(),
 								order: z.int().nullish(),
 								created_by: z.string().nullish(),
 								authors: z.array(z.json()).nullish(),
@@ -6470,10 +6474,10 @@ const operations = {
 									})
 									.nullish(),
 								description: z.string().nullish(),
-								category_type: z.string().nullish(),
-								content_type: z.string().nullish(),
+								category_type: z.union([z.string(), z.number()]).nullish(),
+								content_type: z.union([z.string(), z.number()]).nullish(),
 								is_shared_article: z.boolean().nullish(),
-								translation_option: z.string().nullish(),
+								translation_option: z.union([z.string(), z.number()]).nullish(),
 								url: z.string().nullish(),
 								current_workflow_status_id: z.string().nullish(),
 								lang_code: z.string().nullish(),
@@ -6485,7 +6489,9 @@ const operations = {
 										exclude_from_external_search: z.boolean().nullish(),
 									})
 									.nullish(),
-								security_visibility: z.string().nullish(),
+								security_visibility: z
+									.union([z.string(), z.number()])
+									.nullish(),
 								custom_fields: z.array(z.json()).nullish(),
 								custom_fields_data: z.json().nullish(),
 							})
@@ -6541,7 +6547,7 @@ const operations = {
 				.regex(/^(?!\.{1,2}$)[^/\\?#%]+$/),
 		}),
 		z.looseObject({
-			status: z.string().nullish(),
+			status: z.union([z.string(), z.number()]).nullish(),
 			download_url: z.string().nullish(),
 			extension_data: z.json().nullish(),
 			success: z.literal(true),
@@ -6606,7 +6612,7 @@ const operations = {
 						.nullish(),
 				})
 				.nullish(),
-			status: z.string().nullish(),
+			status: z.union([z.string(), z.number()]).nullish(),
 			extension_data: z.json().nullish(),
 			success: z.literal(true),
 			errors: z
@@ -6841,7 +6847,7 @@ const operations = {
 		}),
 		z.looseObject({
 			id: z.string().nullish(),
-			status: z.string().nullish(),
+			status: z.union([z.string(), z.number()]).nullish(),
 			extension_data: z.json().nullish(),
 			success: z.literal(true),
 			errors: z
@@ -6887,7 +6893,7 @@ const operations = {
 		}),
 		z.looseObject({
 			id: z.string().nullish(),
-			status: z.string().nullish(),
+			status: z.union([z.string(), z.number()]).nullish(),
 			extension_data: z.json().nullish(),
 			success: z.literal(true),
 			errors: z
@@ -6943,7 +6949,7 @@ const operations = {
 							language_versions: z.array(z.json()).nullish(),
 							slug: z.string().nullish(),
 							order: z.int().nullish(),
-							version_type: z.string().nullish(),
+							version_type: z.union([z.string(), z.number()]).nullish(),
 						}),
 					)
 					.nullish(),
@@ -7174,18 +7180,18 @@ const operations = {
 						z.looseObject({
 							url: z.string().nullish(),
 							exclude_from_external_search: z.boolean().nullish(),
-							security_visibility: z.string().nullish(),
+							security_visibility: z.union([z.string(), z.number()]).nullish(),
 							id: z.string().nullish(),
 							title: z.string().nullish(),
 							public_version: z.int().nullish(),
 							latest_version: z.int().nullish(),
 							language_code: z.string().nullish(),
 							hidden: z.boolean().nullish(),
-							status: z.string().nullish(),
+							status: z.union([z.string(), z.number()]).nullish(),
 							order: z.int().nullish(),
 							slug: z.string().nullish(),
-							content_type: z.string().nullish(),
-							translation_option: z.string().nullish(),
+							content_type: z.union([z.string(), z.number()]).nullish(),
+							translation_option: z.union([z.string(), z.number()]).nullish(),
 							is_shared_article: z.boolean().nullish(),
 							created_at: z.string().nullish(),
 							modified_at: z.string().nullish(),
@@ -7265,7 +7271,7 @@ const operations = {
 							articles: z.array(z.json()).nullish(),
 							child_categories: z.array(z.json()).nullish(),
 							exclude_from_external_search: z.boolean().nullish(),
-							security_visibility: z.string().nullish(),
+							security_visibility: z.union([z.string(), z.number()]).nullish(),
 							id: z.string().nullish(),
 							name: z.string().nullish(),
 							description: z.string().nullish(),
@@ -7276,11 +7282,11 @@ const operations = {
 							icon: z.string().nullish(),
 							slug: z.string().nullish(),
 							language_code: z.string().nullish(),
-							category_type: z.string().nullish(),
+							category_type: z.union([z.string(), z.number()]).nullish(),
 							created_at: z.string().nullish(),
 							modified_at: z.string().nullish(),
-							status: z.string().nullish(),
-							content_type: z.string().nullish(),
+							status: z.union([z.string(), z.number()]).nullish(),
+							content_type: z.union([z.string(), z.number()]).nullish(),
 							current_workflow_status_id: z.string().nullish(),
 							workflow_id: z.string().nullish(),
 						}),
@@ -7497,7 +7503,7 @@ const operations = {
 						article_slug: z.string().nullish(),
 						version_display_name: z.string().nullish(),
 						language_code: z.string().nullish(),
-						data_source_type: z.string().nullish(),
+						data_source_type: z.union([z.string(), z.number()]).nullish(),
 						external_source_link: z.string().nullish(),
 						external_source_name: z.string().nullish(),
 						external_source_id: z.string().nullish(),
@@ -7634,7 +7640,7 @@ const operations = {
 				email: z.string().nullish(),
 				access_scope: z
 					.looseObject({
-						access_level: z.string().nullish(),
+						access_level: z.union([z.string(), z.number()]).nullish(),
 						categories: z
 							.array(
 								z.looseObject({
@@ -7922,7 +7928,7 @@ const operations = {
 					associated_invited_sso_users: z.array(z.string()).nullish(),
 					access_scope: z
 						.looseObject({
-							access_level: z.string().nullish(),
+							access_level: z.union([z.string(), z.number()]).nullish(),
 							categories: z.array(z.json()).nullish(),
 							project_versions: z.array(z.string()).nullish(),
 							languages: z.array(z.json()).nullish(),
@@ -8596,7 +8602,7 @@ const operations = {
 						title: z.string().nullish(),
 						description: z.string().nullish(),
 						is_system_role: z.boolean().nullish(),
-						role_type: z.string().nullish(),
+						role_type: z.union([z.string(), z.number()]).nullish(),
 					}),
 				)
 				.nullish(),

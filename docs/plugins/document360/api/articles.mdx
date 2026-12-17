@@ -345,7 +345,7 @@ await corsair.document360.api.articles.bulkPublishArticle({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `data` | `object \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
 | `extension_data` | `JsonValue \| null` | No | — |
 | `success` | `true` | Yes | — |
 | `errors` | `object[] \| null` | No | — |
@@ -357,22 +357,12 @@ await corsair.document360.api.articles.bulkPublishArticle({
 
 ```text
 {
-  id?: string | null,
-  title?: string | null,
-  public_version?: number | null,
-  latest_version?: number | null,
-  language_code?: string | null,
-  hidden?: boolean | null,
-  status?: string | null,
-  order?: number | null,
-  slug?: string | null,
-  content_type?: string | null,
-  translation_option?: string | null,
-  is_shared_article?: boolean | null,
-  created_at?: string | null,
-  modified_at?: string | null,
-  current_workflow_status_id?: string | null
-} | null
+  index?: number | null,
+  article_id?: string | null,
+  lang_code?: string | null,
+  success: boolean,
+  details?: string | null
+}[] | null
 ```
 </Accordion>
 
@@ -587,7 +577,7 @@ await corsair.document360.api.articles.bulkUpdateArticle({
   index?: number | null,
   article_id?: string | null,
   lang_code?: string | null,
-  success: true,
+  success: boolean,
   details?: string | null
 }[] | null
 ```
@@ -693,11 +683,11 @@ await corsair.document360.api.articles.createArticle({
   latest_version?: number | null,
   language_code?: string | null,
   hidden?: boolean | null,
-  status?: string | null,
+  status?: string | number | null,
   order?: number | null,
   slug?: string | null,
-  content_type?: string | null,
-  translation_option?: string | null,
+  content_type?: string | number | null,
+  translation_option?: string | number | null,
   is_shared_article?: boolean | null,
   created_at?: string | null,
   modified_at?: string | null,
@@ -1016,10 +1006,10 @@ await corsair.document360.api.articles.forkArticleVersion({
   created_at?: string | null,
   modified_at?: string | null,
   base_version?: number | null,
-  status?: string | null,
+  status?: string | number | null,
   profile_url?: string | null,
   comment?: string | null,
-  version_type?: string | null,
+  version_type?: string | number | null,
   system_backup_ordinal?: number | null
 } | null
 ```
@@ -1130,8 +1120,8 @@ await corsair.document360.api.articles.getArticle({
   latest_version?: number | null,
   enable_rtl?: boolean | null,
   hidden?: boolean | null,
-  status?: string | null,
-  version_type?: string | null,
+  status?: string | number | null,
+  version_type?: string | number | null,
   order?: number | null,
   created_by?: string | null,
   authors?: {
@@ -1151,16 +1141,16 @@ await corsair.document360.api.articles.getArticle({
   is_fall_back_content?: boolean | null,
   description?: string | null,
   stale_status?: {
-    article_stale_status?: string | null,
+    article_stale_status?: string | number | null,
     stale_reason?: string | null,
     expired_at?: string | null,
     is_from_document_settings?: boolean | null,
     expire_days?: number | null
   } | null,
-  category_type?: string | null,
-  content_type?: string | null,
+  category_type?: string | number | null,
+  content_type?: string | number | null,
   is_shared_article?: boolean | null,
-  translation_option?: string | null,
+  translation_option?: string | number | null,
   url?: string | null,
   current_workflow_status_id?: string | null,
   workflow_id?: string | null,
@@ -1169,7 +1159,7 @@ await corsair.document360.api.articles.getArticle({
     url?: string | null,
     translation_status?: JsonValue | null
   }[] | null,
-  security_visibility?: string | null,
+  security_visibility?: string | number | null,
   custom_fields?: {
     field_id?: string | null,
     name?: string | null,
@@ -1267,7 +1257,7 @@ await corsair.document360.api.articles.getArticleSettings({ articleId: 'sample' 
   effective_show_published_version_log?: boolean | null,
   featured_image_url?: string | null,
   tags?: string[] | null,
-  status_indicator?: string | null,
+  status_indicator?: string | number | null,
   status_indicator_expiry_date?: string | null,
   exclude_from_search?: boolean | null,
   exclude_from_ai_search?: boolean | null,
@@ -1376,7 +1366,7 @@ await corsair.document360.api.articles.getArticleSettingsWithLangCode({ articleI
   effective_show_published_version_log?: boolean | null,
   featured_image_url?: string | null,
   tags?: string[] | null,
-  status_indicator?: string | null,
+  status_indicator?: string | number | null,
   status_indicator_expiry_date?: string | null,
   exclude_from_search?: boolean | null,
   exclude_from_ai_search?: boolean | null,
@@ -1503,8 +1493,8 @@ await corsair.document360.api.articles.getArticleVersion({
   latest_version?: number | null,
   enable_rtl?: boolean | null,
   hidden?: boolean | null,
-  status?: string | null,
-  version_type?: string | null,
+  status?: string | number | null,
+  version_type?: string | number | null,
   order?: number | null,
   created_by?: string | null,
   authors?: {
@@ -1524,16 +1514,16 @@ await corsair.document360.api.articles.getArticleVersion({
   is_fall_back_content?: boolean | null,
   description?: string | null,
   stale_status?: {
-    article_stale_status?: string | null,
+    article_stale_status?: string | number | null,
     stale_reason?: string | null,
     expired_at?: string | null,
     is_from_document_settings?: boolean | null,
     expire_days?: number | null
   } | null,
-  category_type?: string | null,
-  content_type?: string | null,
+  category_type?: string | number | null,
+  content_type?: string | number | null,
   is_shared_article?: boolean | null,
-  translation_option?: string | null,
+  translation_option?: string | number | null,
   version_created_at?: string | null,
   custom_fields?: {
     field_id?: string | null,
@@ -1627,10 +1617,10 @@ await corsair.document360.api.articles.getArticleVersions({ articleId: 'sample' 
   created_at?: string | null,
   modified_at?: string | null,
   base_version?: number | null,
-  status?: string | null,
+  status?: string | number | null,
   profile_url?: string | null,
   comment?: string | null,
-  version_type?: string | null,
+  version_type?: string | number | null,
   system_backup_ordinal?: number | null
 }[] | null
 ```
@@ -1717,10 +1707,10 @@ await corsair.document360.api.articles.getArticleVersionsWithLangCode({ articleI
   created_at?: string | null,
   modified_at?: string | null,
   base_version?: number | null,
-  status?: string | null,
+  status?: string | number | null,
   profile_url?: string | null,
   comment?: string | null,
-  version_type?: string | null,
+  version_type?: string | number | null,
   system_backup_ordinal?: number | null
 }[] | null
 ```
@@ -1832,8 +1822,8 @@ await corsair.document360.api.articles.getArticleVersionWithLangCode({
   latest_version?: number | null,
   enable_rtl?: boolean | null,
   hidden?: boolean | null,
-  status?: string | null,
-  version_type?: string | null,
+  status?: string | number | null,
+  version_type?: string | number | null,
   order?: number | null,
   created_by?: string | null,
   authors?: {
@@ -1853,16 +1843,16 @@ await corsair.document360.api.articles.getArticleVersionWithLangCode({
   is_fall_back_content?: boolean | null,
   description?: string | null,
   stale_status?: {
-    article_stale_status?: string | null,
+    article_stale_status?: string | number | null,
     stale_reason?: string | null,
     expired_at?: string | null,
     is_from_document_settings?: boolean | null,
     expire_days?: number | null
   } | null,
-  category_type?: string | null,
-  content_type?: string | null,
+  category_type?: string | number | null,
+  content_type?: string | number | null,
   is_shared_article?: boolean | null,
-  translation_option?: string | null,
+  translation_option?: string | number | null,
   version_created_at?: string | null,
   custom_fields?: {
     field_id?: string | null,
@@ -1985,7 +1975,7 @@ await corsair.document360.api.articles.getByUrl({
   latest_version?: number | null,
   enable_rtl?: boolean | null,
   hidden?: boolean | null,
-  status?: string | null,
+  status?: string | number | null,
   order?: number | null,
   created_by?: string | null,
   authors?: {
@@ -2000,17 +1990,17 @@ await corsair.document360.api.articles.getByUrl({
   slug?: string | null,
   is_fall_back_content?: boolean | null,
   stale_status?: {
-    article_stale_status?: string | null,
+    article_stale_status?: string | number | null,
     stale_reason?: string | null,
     expired_at?: string | null,
     is_from_document_settings?: boolean | null,
     expire_days?: number | null
   } | null,
   description?: string | null,
-  category_type?: string | null,
-  content_type?: string | null,
+  category_type?: string | number | null,
+  content_type?: string | number | null,
   is_shared_article?: boolean | null,
-  translation_option?: string | null,
+  translation_option?: string | number | null,
   url?: string | null,
   current_workflow_status_id?: string | null,
   lang_code?: string | null,
@@ -2024,7 +2014,7 @@ await corsair.document360.api.articles.getByUrl({
     description?: string | null,
     exclude_from_external_search?: boolean | null
   } | null,
-  security_visibility?: string | null,
+  security_visibility?: string | number | null,
   custom_fields?: {
     field_id?: string | null,
     name?: string | null,
@@ -2136,11 +2126,11 @@ await corsair.document360.api.articles.publishArticle({
   latest_version?: number | null,
   language_code?: string | null,
   hidden?: boolean | null,
-  status?: string | null,
+  status?: string | number | null,
   order?: number | null,
   slug?: string | null,
-  content_type?: string | null,
-  translation_option?: string | null,
+  content_type?: string | number | null,
+  translation_option?: string | number | null,
   is_shared_article?: boolean | null,
   created_at?: string | null,
   modified_at?: string | null,
@@ -2250,11 +2240,11 @@ await corsair.document360.api.articles.publishArticleWithLangCode({
   latest_version?: number | null,
   language_code?: string | null,
   hidden?: boolean | null,
-  status?: string | null,
+  status?: string | number | null,
   order?: number | null,
   slug?: string | null,
-  content_type?: string | null,
-  translation_option?: string | null,
+  content_type?: string | number | null,
+  translation_option?: string | number | null,
   is_shared_article?: boolean | null,
   created_at?: string | null,
   modified_at?: string | null,
@@ -2364,11 +2354,11 @@ await corsair.document360.api.articles.unpublishArticleWithLangCode({
   latest_version?: number | null,
   language_code?: string | null,
   hidden?: boolean | null,
-  status?: string | null,
+  status?: string | number | null,
   order?: number | null,
   slug?: string | null,
-  content_type?: string | null,
-  translation_option?: string | null,
+  content_type?: string | number | null,
+  translation_option?: string | number | null,
   is_shared_article?: boolean | null,
   created_at?: string | null,
   modified_at?: string | null,
@@ -2484,11 +2474,11 @@ await corsair.document360.api.articles.updateArticle({
   latest_version?: number | null,
   language_code?: string | null,
   hidden?: boolean | null,
-  status?: string | null,
+  status?: string | number | null,
   order?: number | null,
   slug?: string | null,
-  content_type?: string | null,
-  translation_option?: string | null,
+  content_type?: string | number | null,
+  translation_option?: string | number | null,
   is_shared_article?: boolean | null,
   created_at?: string | null,
   modified_at?: string | null,
@@ -2787,7 +2777,7 @@ await corsair.document360.api.articles.updateArticleSettings({
   effective_show_published_version_log?: boolean | null,
   featured_image_url?: string | null,
   tags?: string[] | null,
-  status_indicator?: string | null,
+  status_indicator?: string | number | null,
   status_indicator_expiry_date?: string | null,
   exclude_from_search?: boolean | null,
   exclude_from_ai_search?: boolean | null,
@@ -2930,7 +2920,7 @@ await corsair.document360.api.articles.updateArticleSettingsWithLangCode({
   effective_show_published_version_log?: boolean | null,
   featured_image_url?: string | null,
   tags?: string[] | null,
-  status_indicator?: string | null,
+  status_indicator?: string | number | null,
   status_indicator_expiry_date?: string | null,
   exclude_from_search?: boolean | null,
   exclude_from_ai_search?: boolean | null,
