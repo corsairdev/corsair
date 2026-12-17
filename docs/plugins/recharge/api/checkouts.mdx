@@ -403,7 +403,7 @@ await corsair.recharge.api.checkouts.import({
     weight?: number,
     tax_lines?: {
       price?: string,
-      rate?: number,
+      rate?: string | number,
       title?: string
     }[]
   }[],
@@ -432,7 +432,26 @@ await corsair.recharge.api.checkouts.import({
     shipping_lines_override?: string[],
     zip?: string
   },
-  payment_data?: string[],
+  payment_data?: {
+    authorization_token?: string,
+    enable_upsell_opportunity?: boolean,
+    free?: boolean,
+    mandate_data?: {
+      customer_acceptance?: {
+        type?: string,
+        accepted_at?: number,
+        online?: {
+          ip_address?: string,
+          user_agent?: string
+        }
+      }
+    },
+    payment_processor: authorize | braintree | stripe | mollie,
+    payment_processor_return_url?: string,
+    payment_type?: CREDIT_CARD | PAYPAL | APPLE_PAY | GOOGLE_PAY | SEPA_DEBIT | IDEAL | SHOP_PAY | PAYPAL_EXPRESS | SOFORT | GIROPAY | STORED_VALUE | AMAZON_PAY | INVOICE | AFTERPAY_CLEARPAY | KLARNA,
+    processor_customer_token?: string,
+    processor_payment_method_token?: string
+  }[],
   shipping_lines?: {
     code?: string,
     price?: string,
@@ -440,11 +459,15 @@ await corsair.recharge.api.checkouts.import({
     source?: string,
     handle?: string,
     taxable?: boolean,
-    tax_lines?: string[]
+    tax_lines?: {
+      price?: string,
+      rate?: string | number,
+      title?: string
+    }[]
   }[],
   tax_lines?: {
     price?: string,
-    rate?: string,
+    rate?: string | number,
     title?: string
   }[],
   total_price?: string,

@@ -45,6 +45,55 @@ const webhookMetadata = z.object({
 	version: z.string().nullish(),
 	included_objects: z.array(z.string()).nullish(),
 });
+const importTaxLine = z.strictObject({
+	price: z.string().optional(),
+	rate: z.union([z.string(), z.number()]).optional(),
+	title: z.string().optional(),
+});
+const checkoutPayment = z.strictObject({
+	authorization_token: z.string().optional(),
+	enable_upsell_opportunity: z.boolean().optional(),
+	free: z.boolean().optional(),
+	mandate_data: z
+		.strictObject({
+			customer_acceptance: z
+				.strictObject({
+					type: z.string().optional(),
+					accepted_at: z.int().optional(),
+					online: z
+						.strictObject({
+							ip_address: z.string().optional(),
+							user_agent: z.string().optional(),
+						})
+						.optional(),
+				})
+				.optional(),
+		})
+		.optional(),
+	payment_processor: z.enum(['authorize', 'braintree', 'stripe', 'mollie']),
+	payment_processor_return_url: z.string().optional(),
+	payment_type: z
+		.enum([
+			'CREDIT_CARD',
+			'PAYPAL',
+			'APPLE_PAY',
+			'GOOGLE_PAY',
+			'SEPA_DEBIT',
+			'IDEAL',
+			'SHOP_PAY',
+			'PAYPAL_EXPRESS',
+			'SOFORT',
+			'GIROPAY',
+			'STORED_VALUE',
+			'AMAZON_PAY',
+			'INVOICE',
+			'AFTERPAY_CLEARPAY',
+			'KLARNA',
+		])
+		.optional(),
+	processor_customer_token: z.string().optional(),
+	processor_payment_method_token: z.string().optional(),
+});
 const shippingRates = z.array(
 	z.looseObject({
 		checkout: z.looseObject({ subtotal_price: z.string().nullish() }).nullish(),
@@ -4656,7 +4705,7 @@ const operations = {
 						}),
 					)
 					.optional(),
-				payment_data: z.array(z.string()).optional(),
+				payment_data: z.array(checkoutPayment).optional(),
 				shipping_lines: z
 					.array(
 						z.strictObject({
@@ -4666,30 +4715,14 @@ const operations = {
 							source: z.string().optional(),
 							handle: z.string().optional(),
 							taxable: z.boolean().optional(),
-							tax_lines: z.array(z.string()).optional(),
+							tax_lines: z.array(importTaxLine).optional(),
 						}),
 					)
 					.optional(),
-				tax_lines: z
-					.array(
-						z.strictObject({
-							price: z.string().optional(),
-							rate: z.string().optional(),
-							title: z.string().optional(),
-						}),
-					)
-					.optional(),
+				tax_lines: z.array(importTaxLine).optional(),
 				line_items: z.array(
 					checkoutBody.shape.line_items.element.extend({
-						tax_lines: z
-							.array(
-								z.strictObject({
-									price: z.string().optional(),
-									rate: z.number().optional(),
-									title: z.string().optional(),
-								}),
-							)
-							.optional(),
+						tax_lines: z.array(importTaxLine).optional(),
 					}),
 				),
 				total_price: z.string().optional(),
@@ -4723,55 +4756,7 @@ const operations = {
 		'destructive',
 		z.strictObject({
 			token: segment,
-			body: z.strictObject({
-				authorization_token: z.string().optional(),
-				enable_upsell_opportunity: z.boolean().optional(),
-				free: z.boolean().optional(),
-				mandate_data: z
-					.strictObject({
-						customer_acceptance: z
-							.strictObject({
-								type: z.string().optional(),
-								accepted_at: z.int().optional(),
-								online: z
-									.strictObject({
-										ip_address: z.string().optional(),
-										user_agent: z.string().optional(),
-									})
-									.optional(),
-							})
-							.optional(),
-					})
-					.optional(),
-				payment_processor: z.enum([
-					'authorize',
-					'braintree',
-					'stripe',
-					'mollie',
-				]),
-				payment_processor_return_url: z.string().optional(),
-				payment_type: z
-					.enum([
-						'CREDIT_CARD',
-						'PAYPAL',
-						'APPLE_PAY',
-						'GOOGLE_PAY',
-						'SEPA_DEBIT',
-						'IDEAL',
-						'SHOP_PAY',
-						'PAYPAL_EXPRESS',
-						'SOFORT',
-						'GIROPAY',
-						'STORED_VALUE',
-						'AMAZON_PAY',
-						'INVOICE',
-						'AFTERPAY_CLEARPAY',
-						'KLARNA',
-					])
-					.optional(),
-				processor_customer_token: z.string().optional(),
-				processor_payment_method_token: z.string().optional(),
-			}),
+			body: checkoutPayment,
 		}),
 		z.looseObject({
 			checkout_charge: z.looseObject({
