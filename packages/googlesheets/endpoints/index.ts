@@ -1,5 +1,6 @@
 import * as Sheets from './sheets';
 import * as Spreadsheets from './spreadsheets';
+import * as Values from './values';
 
 export const SpreadsheetsEndpoints = {
 	create: Spreadsheets.create,
@@ -17,6 +18,15 @@ export const SheetsEndpoints = {
 	deleteSheet: Sheets.deleteSheet,
 	deleteRowsOrColumns: Sheets.deleteRowsOrColumns,
 	listSheetsInSpreadsheet: Sheets.listSheetsInSpreadsheet,
+};
+
+export const ValuesEndpoints = {
+	get: Values.get,
+	batchGet: Values.batchGet,
+	update: Values.update,
+	append: Values.append,
+	batchUpdate: Values.batchUpdate,
+	clear: Values.clear,
 };
 
 export * from './types';
