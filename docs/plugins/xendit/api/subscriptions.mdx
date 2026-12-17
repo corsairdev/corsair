@@ -1,0 +1,1019 @@
+---
+title: "Xendit API: Subscriptions"
+sidebarTitle: "Subscriptions"
+description: "Xendit API reference for Subscriptions: 10 `xendit.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Xendit API reference](/plugins/xendit/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## cancelRecurringCycle
+
+`subscriptions.cancelRecurringCycle`
+
+Cancel Subscription Cycle
+
+**Risk:** `destructive`
+
+```ts
+await corsair.xendit.api.subscriptions.cancelRecurringCycle({ 'api-version': '2026-01-01', plan_id: 'sample', id: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `api-version` | `2026-01-01` | Yes | — |
+| `for-user-id` | `string` | No | — |
+| `plan_id` | `string` | Yes | — |
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `type` | `SCHEDULED \| IMMEDIATE \| null` | No | — |
+| `reference_id` | `string \| null` | No | — |
+| `plan_id` | `string \| null` | No | — |
+| `customer_id` | `string \| null` | No | — |
+| `cycle_number` | `number \| null` | No | — |
+| `status` | `SCHEDULED \| PENDING \| RETRYING \| FAILED \| SUCCEEDED \| CANCELLED \| null` | No | — |
+| `attempt_details` | `object[] \| null` | No | — |
+| `attempt_count` | `number \| null` | No | — |
+| `forced_attempt_count` | `number \| null` | No | — |
+| `scheduled_timestamp` | `string \| null` | No | — |
+| `currency` | `string \| null` | No | — |
+| `amount` | `number \| null` | No | — |
+| `created` | `string \| null` | No | — |
+| `updated` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="attempt_details full type">
+
+```text
+{
+  attempt_number: number,
+  action_number: number,
+  type: INITIAL | RETRY | FORCED | PAYMENT_LINK,
+  created: string,
+  payment_id: string | null,
+  payment_token_id?: string | null | null,
+  status: SUCCEEDED | FAILED | PENDING | PENDING_FROM_SESSION,
+  failure_code: string | null,
+  next_retry_timestamp: string | null,
+  payment_session?: {
+    session_id?: string | null
+  } | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createRecurringPlan
+
+`subscriptions.createRecurringPlan`
+
+Create Subscription Plan
+
+**Risk:** `destructive`
+
+```ts
+await corsair.xendit.api.subscriptions.createRecurringPlan({
+	'api-version': '2026-01-01',
+	body: {
+		reference_id: 'sample',
+		customer_id: 'sample',
+		currency: 'sample',
+		amount: 1,
+		schedule: { interval: 'DAY', interval_count: 1, anchor_date: '2026-01-01T00:00:00Z' },
+		payment_tokens: [{ payment_token_id: 'sample', rank: 1 }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `api-version` | `2026-01-01` | Yes | — |
+| `for-user-id` | `string` | No | — |
+| `with-split-rule` | `string` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  reference_id: string,
+  customer_id: string,
+  currency: string,
+  amount: number,
+  schedule: {
+    interval: DAY | WEEK | MONTH | YEAR,
+    interval_count: number,
+    total_recurrence?: number | null,
+    anchor_date: string,
+    retry_interval?: DAY | null | null,
+    retry_interval_count?: number | null,
+    total_retry?: number | null,
+    failed_attempt_notifications?: number[]
+  },
+  payment_tokens: {
+    payment_token_id: string,
+    rank: number
+  }[],
+  immediate_payment?: boolean,
+  failed_cycle_action?: RESUME | STOP,
+  notification_channels?: (WHATSAPP | EMAIL)[],
+  locale?: string,
+  payment_link_for_failed_attempt?: boolean,
+  metadata?: Record<string, string> | null,
+  description?: string | null,
+  items?: {
+    type: DIGITAL_PRODUCT | PHYSICAL_PRODUCT | DIGITAL_SERVICE | PHYSICAL_SERVICE | FEE,
+    reference_id: string,
+    name: string,
+    net_unit_amount: number,
+    quantity: number,
+    url?: string | null,
+    category: string,
+    subcategory?: string | null,
+    description?: string | null,
+    metadata?: Record<string, string> | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reference_id` | `string` | Yes | — |
+| `customer_id` | `string` | Yes | — |
+| `currency` | `string` | Yes | — |
+| `amount` | `number` | Yes | — |
+| `schedule` | `object` | Yes | — |
+| `payment_tokens` | `object[]` | Yes | — |
+| `immediate_payment` | `boolean \| null` | No | — |
+| `failed_cycle_action` | `RESUME \| STOP \| null` | No | — |
+| `notification_channels` | `(WHATSAPP \| EMAIL)[] \| null` | No | — |
+| `locale` | `string \| null` | No | — |
+| `payment_link_for_failed_attempt` | `boolean \| null` | No | — |
+| `description` | `string \| null \| null` | No | — |
+| `items` | `object[] \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `status` | `ACTIVE \| INACTIVE \| PENDING \| REQUIRES_ACTION \| null` | No | — |
+| `failure_code` | `string \| null \| null` | No | — |
+| `country` | `string \| null \| null` | No | — |
+| `payment_session_id` | `string \| null \| null` | No | — |
+| `recurring_cycle_count` | `number \| null` | No | — |
+| `actions` | `object[] \| null` | No | — |
+| `created` | `string \| null` | No | — |
+| `updated` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="schedule full type">
+
+```text
+{
+  interval: DAY | WEEK | MONTH | YEAR,
+  interval_count: number,
+  total_recurrence: number | null,
+  anchor_date: string,
+  retry_interval: string | null,
+  retry_interval_count: number | null,
+  total_retry: number | null,
+  failed_attempt_notifications: number[],
+  created: string,
+  updated: string
+}
+```
+</Accordion>
+
+<Accordion title="payment_tokens full type">
+
+```text
+{
+  payment_token_id: string,
+  rank: number
+}[]
+```
+</Accordion>
+
+<Accordion title="items full type">
+
+```text
+{
+  type: DIGITAL_PRODUCT | PHYSICAL_PRODUCT | DIGITAL_SERVICE | PHYSICAL_SERVICE | FEE,
+  reference_id: string,
+  name: string,
+  net_unit_amount: number,
+  quantity: number,
+  url?: string | null | null,
+  category: string,
+  subcategory?: string | null | null,
+  description?: string | null | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="actions full type">
+
+```text
+{
+  action: string,
+  url_type?: WEB | null,
+  url?: string | null,
+  method?: GET | POST | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deactivateRecurringPlan
+
+`subscriptions.deactivateRecurringPlan`
+
+Deactivate Subscription Plan
+
+**Risk:** `destructive`
+
+```ts
+await corsair.xendit.api.subscriptions.deactivateRecurringPlan({ 'api-version': '2026-01-01', id: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `api-version` | `2026-01-01` | Yes | — |
+| `id` | `string` | Yes | — |
+| `for-user-id` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reference_id` | `string` | Yes | — |
+| `customer_id` | `string` | Yes | — |
+| `currency` | `string` | Yes | — |
+| `amount` | `number` | Yes | — |
+| `schedule` | `object` | Yes | — |
+| `payment_tokens` | `object[]` | Yes | — |
+| `immediate_payment` | `boolean \| null` | No | — |
+| `failed_cycle_action` | `RESUME \| STOP \| null` | No | — |
+| `notification_channels` | `(WHATSAPP \| EMAIL)[] \| null` | No | — |
+| `locale` | `string \| null` | No | — |
+| `payment_link_for_failed_attempt` | `boolean \| null` | No | — |
+| `description` | `string \| null \| null` | No | — |
+| `items` | `object[] \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `status` | `ACTIVE \| INACTIVE \| PENDING \| REQUIRES_ACTION \| null` | No | — |
+| `failure_code` | `string \| null \| null` | No | — |
+| `country` | `string \| null \| null` | No | — |
+| `payment_session_id` | `string \| null \| null` | No | — |
+| `recurring_cycle_count` | `number \| null` | No | — |
+| `actions` | `object[] \| null` | No | — |
+| `created` | `string \| null` | No | — |
+| `updated` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="schedule full type">
+
+```text
+{
+  interval: DAY | WEEK | MONTH | YEAR,
+  interval_count: number,
+  total_recurrence: number | null,
+  anchor_date: string,
+  retry_interval: string | null,
+  retry_interval_count: number | null,
+  total_retry: number | null,
+  failed_attempt_notifications: number[],
+  created: string,
+  updated: string
+}
+```
+</Accordion>
+
+<Accordion title="payment_tokens full type">
+
+```text
+{
+  payment_token_id: string,
+  rank: number
+}[]
+```
+</Accordion>
+
+<Accordion title="items full type">
+
+```text
+{
+  type: DIGITAL_PRODUCT | PHYSICAL_PRODUCT | DIGITAL_SERVICE | PHYSICAL_SERVICE | FEE,
+  reference_id: string,
+  name: string,
+  net_unit_amount: number,
+  quantity: number,
+  url?: string | null | null,
+  category: string,
+  subcategory?: string | null | null,
+  description?: string | null | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="actions full type">
+
+```text
+{
+  action: string,
+  url_type?: WEB | null,
+  url?: string | null,
+  method?: GET | POST | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## forceAttemptRecurringCycle
+
+`subscriptions.forceAttemptRecurringCycle`
+
+Force Attempt Subscription Cycle
+
+**Risk:** `destructive`
+
+```ts
+await corsair.xendit.api.subscriptions.forceAttemptRecurringCycle({ 'api-version': '2026-01-01', plan_id: 'sample', id: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `api-version` | `2026-01-01` | Yes | — |
+| `for-user-id` | `string` | No | — |
+| `plan_id` | `string` | Yes | — |
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `type` | `SCHEDULED \| IMMEDIATE \| null` | No | — |
+| `reference_id` | `string \| null` | No | — |
+| `plan_id` | `string \| null` | No | — |
+| `customer_id` | `string \| null` | No | — |
+| `cycle_number` | `number \| null` | No | — |
+| `status` | `SCHEDULED \| PENDING \| RETRYING \| FAILED \| SUCCEEDED \| CANCELLED \| null` | No | — |
+| `attempt_details` | `object[] \| null` | No | — |
+| `attempt_count` | `number \| null` | No | — |
+| `forced_attempt_count` | `number \| null` | No | — |
+| `scheduled_timestamp` | `string \| null` | No | — |
+| `currency` | `string \| null` | No | — |
+| `amount` | `number \| null` | No | — |
+| `created` | `string \| null` | No | — |
+| `updated` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="attempt_details full type">
+
+```text
+{
+  attempt_number: number,
+  action_number: number,
+  type: INITIAL | RETRY | FORCED | PAYMENT_LINK,
+  created: string,
+  payment_id: string | null,
+  payment_token_id?: string | null | null,
+  status: SUCCEEDED | FAILED | PENDING | PENDING_FROM_SESSION,
+  failure_code: string | null,
+  next_retry_timestamp: string | null,
+  payment_session?: {
+    session_id?: string | null
+  } | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getRecurringCycle
+
+`subscriptions.getRecurringCycle`
+
+Get Subscription Cycle
+
+**Risk:** `read`
+
+```ts
+await corsair.xendit.api.subscriptions.getRecurringCycle({ 'api-version': '2026-01-01', plan_id: 'sample', id: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `api-version` | `2026-01-01` | Yes | — |
+| `for-user-id` | `string` | No | — |
+| `plan_id` | `string` | Yes | — |
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `type` | `SCHEDULED \| IMMEDIATE \| null` | No | — |
+| `reference_id` | `string \| null` | No | — |
+| `plan_id` | `string \| null` | No | — |
+| `customer_id` | `string \| null` | No | — |
+| `cycle_number` | `number \| null` | No | — |
+| `status` | `SCHEDULED \| PENDING \| RETRYING \| FAILED \| SUCCEEDED \| CANCELLED \| null` | No | — |
+| `attempt_details` | `object[] \| null` | No | — |
+| `attempt_count` | `number \| null` | No | — |
+| `forced_attempt_count` | `number \| null` | No | — |
+| `scheduled_timestamp` | `string \| null` | No | — |
+| `currency` | `string \| null` | No | — |
+| `amount` | `number \| null` | No | — |
+| `created` | `string \| null` | No | — |
+| `updated` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="attempt_details full type">
+
+```text
+{
+  attempt_number: number,
+  action_number: number,
+  type: INITIAL | RETRY | FORCED | PAYMENT_LINK,
+  created: string,
+  payment_id: string | null,
+  payment_token_id?: string | null | null,
+  status: SUCCEEDED | FAILED | PENDING | PENDING_FROM_SESSION,
+  failure_code: string | null,
+  next_retry_timestamp: string | null,
+  payment_session?: {
+    session_id?: string | null
+  } | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getRecurringPlan
+
+`subscriptions.getRecurringPlan`
+
+Get Subscription Plan
+
+**Risk:** `read`
+
+```ts
+await corsair.xendit.api.subscriptions.getRecurringPlan({ 'api-version': '2026-01-01', id: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `api-version` | `2026-01-01` | Yes | — |
+| `for-user-id` | `string` | No | — |
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reference_id` | `string` | Yes | — |
+| `customer_id` | `string` | Yes | — |
+| `currency` | `string` | Yes | — |
+| `amount` | `number` | Yes | — |
+| `schedule` | `object` | Yes | — |
+| `payment_tokens` | `object[]` | Yes | — |
+| `immediate_payment` | `boolean \| null` | No | — |
+| `failed_cycle_action` | `RESUME \| STOP \| null` | No | — |
+| `notification_channels` | `(WHATSAPP \| EMAIL)[] \| null` | No | — |
+| `locale` | `string \| null` | No | — |
+| `payment_link_for_failed_attempt` | `boolean \| null` | No | — |
+| `description` | `string \| null \| null` | No | — |
+| `items` | `object[] \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `status` | `ACTIVE \| INACTIVE \| PENDING \| REQUIRES_ACTION \| null` | No | — |
+| `failure_code` | `string \| null \| null` | No | — |
+| `country` | `string \| null \| null` | No | — |
+| `payment_session_id` | `string \| null \| null` | No | — |
+| `recurring_cycle_count` | `number \| null` | No | — |
+| `actions` | `object[] \| null` | No | — |
+| `created` | `string \| null` | No | — |
+| `updated` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="schedule full type">
+
+```text
+{
+  interval: DAY | WEEK | MONTH | YEAR,
+  interval_count: number,
+  total_recurrence: number | null,
+  anchor_date: string,
+  retry_interval: string | null,
+  retry_interval_count: number | null,
+  total_retry: number | null,
+  failed_attempt_notifications: number[],
+  created: string,
+  updated: string
+}
+```
+</Accordion>
+
+<Accordion title="payment_tokens full type">
+
+```text
+{
+  payment_token_id: string,
+  rank: number
+}[]
+```
+</Accordion>
+
+<Accordion title="items full type">
+
+```text
+{
+  type: DIGITAL_PRODUCT | PHYSICAL_PRODUCT | DIGITAL_SERVICE | PHYSICAL_SERVICE | FEE,
+  reference_id: string,
+  name: string,
+  net_unit_amount: number,
+  quantity: number,
+  url?: string | null | null,
+  category: string,
+  subcategory?: string | null | null,
+  description?: string | null | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="actions full type">
+
+```text
+{
+  action: string,
+  url_type?: WEB | null,
+  url?: string | null,
+  method?: GET | POST | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listRecurringCycles
+
+`subscriptions.listRecurringCycles`
+
+Get List of Subscription Cycles
+
+**Risk:** `read`
+
+```ts
+await corsair.xendit.api.subscriptions.listRecurringCycles({ 'api-version': '2026-01-01', id: 'sample', limit: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `api-version` | `2026-01-01` | Yes | — |
+| `for-user-id` | `string` | No | — |
+| `id` | `string` | Yes | — |
+| `limit` | `number` | No | — |
+| `before_id` | `string` | No | — |
+| `after_id` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `has_more` | `boolean` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  type?: SCHEDULED | IMMEDIATE | null,
+  reference_id?: string | null,
+  plan_id?: string | null,
+  customer_id?: string | null,
+  cycle_number?: number | null,
+  status?: SCHEDULED | PENDING | RETRYING | FAILED | SUCCEEDED | CANCELLED | null,
+  attempt_details?: {
+    attempt_number: number,
+    action_number: number,
+    type: INITIAL | RETRY | FORCED | PAYMENT_LINK,
+    created: string,
+    payment_id: string | null,
+    payment_token_id?: string | null | null,
+    status: SUCCEEDED | FAILED | PENDING | PENDING_FROM_SESSION,
+    failure_code: string | null,
+    next_retry_timestamp: string | null,
+    payment_session?: {
+      session_id?: string | null
+    } | null | null
+  }[] | null,
+  attempt_count?: number | null,
+  forced_attempt_count?: number | null,
+  scheduled_timestamp?: string | null,
+  currency?: string | null,
+  amount?: number | null,
+  created?: string | null,
+  updated?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## simulateRecurringCycle
+
+`subscriptions.simulateRecurringCycle`
+
+Simulate cycle payment
+
+**Risk:** `destructive`
+
+```ts
+await corsair.xendit.api.subscriptions.simulateRecurringCycle({
+	'api-version': '2026-01-01',
+	plan_id: 'sample',
+	id: 'sample',
+	body: { amount: 1 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `api-version` | `2026-01-01` | Yes | — |
+| `for-user-id` | `string` | No | — |
+| `plan_id` | `string` | Yes | — |
+| `id` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  amount: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `type` | `SCHEDULED \| IMMEDIATE \| null` | No | — |
+| `reference_id` | `string \| null` | No | — |
+| `plan_id` | `string \| null` | No | — |
+| `customer_id` | `string \| null` | No | — |
+| `cycle_number` | `number \| null` | No | — |
+| `status` | `SCHEDULED \| PENDING \| RETRYING \| FAILED \| SUCCEEDED \| CANCELLED \| null` | No | — |
+| `attempt_details` | `object[] \| null` | No | — |
+| `attempt_count` | `number \| null` | No | — |
+| `forced_attempt_count` | `number \| null` | No | — |
+| `scheduled_timestamp` | `string \| null` | No | — |
+| `currency` | `string \| null` | No | — |
+| `amount` | `number \| null` | No | — |
+| `created` | `string \| null` | No | — |
+| `updated` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="attempt_details full type">
+
+```text
+{
+  attempt_number: number,
+  action_number: number,
+  type: INITIAL | RETRY | FORCED | PAYMENT_LINK,
+  created: string,
+  payment_id: string | null,
+  payment_token_id?: string | null | null,
+  status: SUCCEEDED | FAILED | PENDING | PENDING_FROM_SESSION,
+  failure_code: string | null,
+  next_retry_timestamp: string | null,
+  payment_session?: {
+    session_id?: string | null
+  } | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateRecurringCycle
+
+`subscriptions.updateRecurringCycle`
+
+Update Subscription Cycle
+
+**Risk:** `destructive`
+
+```ts
+await corsair.xendit.api.subscriptions.updateRecurringCycle({
+	'api-version': '2026-01-01',
+	plan_id: 'sample',
+	id: 'sample',
+	body: { scheduled_timestamp: 'sample' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `api-version` | `2026-01-01` | Yes | — |
+| `for-user-id` | `string` | No | — |
+| `plan_id` | `string` | Yes | — |
+| `id` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  scheduled_timestamp?: string,
+  currency?: string,
+  amount?: number,
+  metadata?: Record<string, JsonValue> | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `type` | `SCHEDULED \| IMMEDIATE \| null` | No | — |
+| `reference_id` | `string \| null` | No | — |
+| `plan_id` | `string \| null` | No | — |
+| `customer_id` | `string \| null` | No | — |
+| `cycle_number` | `number \| null` | No | — |
+| `status` | `SCHEDULED \| PENDING \| RETRYING \| FAILED \| SUCCEEDED \| CANCELLED \| null` | No | — |
+| `attempt_details` | `object[] \| null` | No | — |
+| `attempt_count` | `number \| null` | No | — |
+| `forced_attempt_count` | `number \| null` | No | — |
+| `scheduled_timestamp` | `string \| null` | No | — |
+| `currency` | `string \| null` | No | — |
+| `amount` | `number \| null` | No | — |
+| `created` | `string \| null` | No | — |
+| `updated` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="attempt_details full type">
+
+```text
+{
+  attempt_number: number,
+  action_number: number,
+  type: INITIAL | RETRY | FORCED | PAYMENT_LINK,
+  created: string,
+  payment_id: string | null,
+  payment_token_id?: string | null | null,
+  status: SUCCEEDED | FAILED | PENDING | PENDING_FROM_SESSION,
+  failure_code: string | null,
+  next_retry_timestamp: string | null,
+  payment_session?: {
+    session_id?: string | null
+  } | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateRecurringPlan
+
+`subscriptions.updateRecurringPlan`
+
+Update Subscription Plan
+
+**Risk:** `destructive`
+
+```ts
+await corsair.xendit.api.subscriptions.updateRecurringPlan({
+	'api-version': '2026-01-01',
+	id: 'sample',
+	body: { amount: 1 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `api-version` | `2026-01-01` | Yes | — |
+| `id` | `string` | Yes | — |
+| `for-user-id` | `string` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  amount?: number,
+  locale?: string,
+  notification_channels?: (WHATSAPP | EMAIL)[],
+  description?: string | null,
+  items?: {
+    type: DIGITAL_PRODUCT | PHYSICAL_PRODUCT | DIGITAL_SERVICE | PHYSICAL_SERVICE | FEE,
+    reference_id: string,
+    name: string,
+    net_unit_amount: number,
+    quantity: number,
+    url?: string | null,
+    category: string,
+    subcategory?: string | null,
+    description?: string | null,
+    metadata?: Record<string, string> | null
+  }[] | null,
+  payment_link_for_failed_attempt?: boolean,
+  metadata?: Record<string, string> | null,
+  payment_tokens?: {
+    payment_token_id: string,
+    rank: number
+  }[],
+  schedule?: {
+    interval: DAY | WEEK | MONTH | YEAR,
+    interval_count: number,
+    total_recurrence?: number | null,
+    anchor_date?: string,
+    retry_interval?: DAY | null | null,
+    retry_interval_count?: number | null,
+    total_retry?: number | null,
+    failed_attempt_notifications?: number[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reference_id` | `string` | Yes | — |
+| `customer_id` | `string` | Yes | — |
+| `currency` | `string` | Yes | — |
+| `amount` | `number` | Yes | — |
+| `schedule` | `object` | Yes | — |
+| `payment_tokens` | `object[]` | Yes | — |
+| `immediate_payment` | `boolean \| null` | No | — |
+| `failed_cycle_action` | `RESUME \| STOP \| null` | No | — |
+| `notification_channels` | `(WHATSAPP \| EMAIL)[] \| null` | No | — |
+| `locale` | `string \| null` | No | — |
+| `payment_link_for_failed_attempt` | `boolean \| null` | No | — |
+| `description` | `string \| null \| null` | No | — |
+| `items` | `object[] \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `status` | `ACTIVE \| INACTIVE \| PENDING \| REQUIRES_ACTION \| null` | No | — |
+| `failure_code` | `string \| null \| null` | No | — |
+| `country` | `string \| null \| null` | No | — |
+| `payment_session_id` | `string \| null \| null` | No | — |
+| `recurring_cycle_count` | `number \| null` | No | — |
+| `actions` | `object[] \| null` | No | — |
+| `created` | `string \| null` | No | — |
+| `updated` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="schedule full type">
+
+```text
+{
+  interval: DAY | WEEK | MONTH | YEAR,
+  interval_count: number,
+  total_recurrence: number | null,
+  anchor_date: string,
+  retry_interval: string | null,
+  retry_interval_count: number | null,
+  total_retry: number | null,
+  failed_attempt_notifications: number[],
+  created: string,
+  updated: string
+}
+```
+</Accordion>
+
+<Accordion title="payment_tokens full type">
+
+```text
+{
+  payment_token_id: string,
+  rank: number
+}[]
+```
+</Accordion>
+
+<Accordion title="items full type">
+
+```text
+{
+  type: DIGITAL_PRODUCT | PHYSICAL_PRODUCT | DIGITAL_SERVICE | PHYSICAL_SERVICE | FEE,
+  reference_id: string,
+  name: string,
+  net_unit_amount: number,
+  quantity: number,
+  url?: string | null | null,
+  category: string,
+  subcategory?: string | null | null,
+  description?: string | null | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="actions full type">
+
+```text
+{
+  action: string,
+  url_type?: WEB | null,
+  url?: string | null,
+  method?: GET | POST | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

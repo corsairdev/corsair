@@ -1,0 +1,135 @@
+---
+title: "Xendit plugin"
+sidebarTitle: "Overview"
+description: "Manage Xendit payment requests, recurring plans, refunds, payouts, transfers and disputes."
+---
+
+Use **Xendit** through Corsair: one client, typed API calls, and incoming webhooks.
+
+Use the secret API key for HTTP Basic authentication. Supply the documented api-version per route and put JSON in body. Use the callback verification token for webhooks. Store webhook_signing_secret on each account and send the raw body to processWebhook at a tenant-specific URL. Verification uses a constant-time comparison of the callback token over HTTPS. This token does not bind the body. Deduplicate events and check payment status through the API before fulfillment.
+
+**What you get:**
+
+- 59 typed API operations
+- 1 incoming webhook event types
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/xendit better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/xendit better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/xendit better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/xendit better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { xendit } from '@corsair-dev/xendit';
+
+export const corsair = createCorsair({
+	plugins: [
+		xendit(),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+Auth methods depend on how you configure `xendit({ ... })` — check the plugin source `*PluginOptions` type.
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'xendit',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**`balances.getBalance`**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.xendit.api.balances.getBalance({});
+```
+
+
+**`billPayments.createBillPayment`**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.xendit.api.billPayments.createBillPayment({
+	'Idempotency-Key': 'sample',
+	body: {
+		product_id: 'sample',
+		customer_number: 'sample',
+		reference_id: 'sample',
+		total_amount: 1,
+	},
+});
+```
+
+
+See the full list on the [API](/plugins/xendit/api) page.
+
+## Webhooks
+
+This plugin registers **1** webhook event type. Configure the provider to POST to your Corsair HTTP handler, then use `webhookHooks` on the plugin factory.
+
+See [Webhooks](/plugins/xendit/webhooks) for every event path and payload shape, and [Webhooks concept](/concepts/webhooks) for routing.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/xendit/api">
+    Every `xendit.api.*` operation with input and output types.
+  </Card>
+  <Card title="Webhooks" href="/plugins/xendit/webhooks">
+    Event paths, payloads, and `webhookHooks` examples.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

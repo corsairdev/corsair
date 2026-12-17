@@ -1,0 +1,401 @@
+---
+title: "Xendit API: Disputes"
+sidebarTitle: "Disputes"
+description: "Xendit API reference for Disputes: 7 `xendit.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Xendit API reference](/plugins/xendit/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## acceptDispute
+
+`disputes.acceptDispute`
+
+Accept a dispute
+
+**Risk:** `destructive`
+
+```ts
+await corsair.xendit.api.disputes.acceptDispute({ dispute_id: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dispute_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dispute_id` | `string` | Yes | — |
+| `message` | `string` | Yes | — |
+
+
+
+---
+
+## challengeDispute
+
+`disputes.challengeDispute`
+
+Finalize and submit evidence
+
+**Risk:** `destructive`
+
+```ts
+await corsair.xendit.api.disputes.challengeDispute({ dispute_id: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dispute_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dispute_id` | `string` | Yes | — |
+| `message` | `string` | Yes | — |
+
+
+
+---
+
+## deleteDisputeEvidence
+
+`disputes.deleteDisputeEvidence`
+
+Delete a submitted evidence
+
+**Risk:** `destructive`
+
+```ts
+await corsair.xendit.api.disputes.deleteDisputeEvidence({ dispute_id: 'sample', evidence_id: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dispute_id` | `string` | Yes | — |
+| `evidence_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `204` | Yes | — |
+
+
+
+---
+
+## getDispute
+
+`disputes.getDispute`
+
+Get dispute details
+
+**Risk:** `read`
+
+```ts
+await corsair.xendit.api.disputes.getDispute({ dispute_id: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dispute_id` | `string` | Yes | — |
+| `include_timeline` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `created_at` | `string` | Yes | — |
+| `updated_at` | `string` | Yes | — |
+| `channel_code` | `string` | Yes | — |
+| `card_brands` | `string \| null \| null` | No | — |
+| `status` | `ACTION_REQUIRED \| UNDER_REVIEW \| WON \| LOST` | Yes | — |
+| `status_reason` | `EXCEEDED_DEADLINE \| ACCEPTED \| CHALLENGED \| WITHDRAWN \| ARBITRATION \| NEED_MORE_INFORMATION \| null \| null` | No | — |
+| `currency` | `string` | Yes | — |
+| `amount` | `object` | Yes | — |
+| `note` | `string \| null` | Yes | — |
+| `due_date` | `string` | Yes | — |
+| `evidences` | `object[]` | Yes | — |
+| `category` | `object \| null` | Yes | — |
+| `related_disputes` | `string[]` | Yes | — |
+| `payment_id` | `string \| null` | Yes | — |
+| `reference_id` | `string \| null` | Yes | — |
+| `timeline` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="amount full type">
+
+```text
+{
+  initial: string,
+  terminal: string | null
+}
+```
+</Accordion>
+
+<Accordion title="evidences full type">
+
+```text
+{
+  id: string,
+  type: FILE | TEXT,
+  category_slug: string,
+  text_content?: string | null | null,
+  mime_type?: string | null | null,
+  filename?: string | null | null,
+  content_hash?: string | null | null,
+  created_at: string
+}[]
+```
+</Accordion>
+
+<Accordion title="category full type">
+
+```text
+{
+  name: string,
+  allowed_evidence: {
+    name: string,
+    type: FILE | TEXT,
+    max_length: number,
+    is_recommended: boolean,
+    max_evidences: number
+  }[]
+} | null
+```
+</Accordion>
+
+<Accordion title="timeline full type">
+
+```text
+{
+  status: ACTION_REQUIRED | UNDER_REVIEW | WON | LOST,
+  status_reason: EXCEEDED_DEADLINE | ACCEPTED | CHALLENGED | WITHDRAWN | ARBITRATION | NEED_MORE_INFORMATION | null,
+  actor: MERCHANT_VIA_DASHBOARD | MERCHANT_VIA_API | XENDIT,
+  action: string,
+  note?: string | null | null,
+  due_date?: string | null | null,
+  amount?: {
+    initial: string,
+    terminal: string | null
+  } | null | null,
+  evidences?: string[] | null,
+  timestamp: string
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listDisputes
+
+`disputes.listDisputes`
+
+List all disputes
+
+**Risk:** `read`
+
+```ts
+await corsair.xendit.api.disputes.listDisputes({ limit: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | — |
+| `cursor` | `string` | No | — |
+| `status` | `ACTION_REQUIRED \| UNDER_REVIEW \| WON \| LOST` | No | — |
+| `payment_id` | `string` | No | — |
+| `channel_code` | `string` | No | — |
+| `card_brands` | `string` | No | — |
+| `currency` | `string` | No | — |
+| `created_after` | `string` | No | — |
+| `created_before` | `string` | No | — |
+| `due_date_after` | `string` | No | — |
+| `due_date_before` | `string` | No | — |
+| `search` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `pagination` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  status: ACTION_REQUIRED | UNDER_REVIEW | WON | LOST,
+  status_reason: EXCEEDED_DEADLINE | ACCEPTED | CHALLENGED | WITHDRAWN | ARBITRATION | NEED_MORE_INFORMATION | null,
+  channel_code: string,
+  card_brands?: string | null | null,
+  currency: string,
+  amount: {
+    initial: string,
+    terminal: string | null
+  },
+  due_date: string,
+  note: string | null,
+  category: string,
+  payment_id: string | null,
+  reference_id: string | null,
+  created_at: string,
+  updated_at: string
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  next_cursor: string | null,
+  has_more: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## simulateDispute
+
+`disputes.simulateDispute`
+
+Simulate a dispute (Sandbox Only)
+
+**Risk:** `destructive`
+
+```ts
+await corsair.xendit.api.disputes.simulateDispute({
+	body: {
+		scenario: 'CREATE_DISPUTE',
+		payment_id: 'sample',
+		amount: 'sample',
+		currency: 'sample',
+		product_type: 'CARDS',
+		channel_code: 'sample',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  scenario: CREATE_DISPUTE | CREATE_DISPUTE_EXCEED_DEADLINE,
+  payment_id: string,
+  amount: string,
+  currency: string,
+  product_type: CARDS | QR,
+  channel_code: string,
+  deadline?: instant | 1m | 2m | 3m | 5m
+} | {
+  scenario: DISPUTE_WON | DISPUTE_LOST,
+  dispute_id: string,
+  amount?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dispute_id` | `string` | Yes | — |
+| `payment_id` | `string \| null` | Yes | — |
+
+
+
+---
+
+## updateDisputeEvidence
+
+`disputes.updateDisputeEvidence`
+
+Update text evidence
+
+**Risk:** `write`
+
+```ts
+await corsair.xendit.api.disputes.updateDisputeEvidence({
+	dispute_id: 'sample',
+	evidence_id: 'sample',
+	body: { text_content: 'sample' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dispute_id` | `string` | Yes | — |
+| `evidence_id` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  text_content: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `204` | Yes | — |
+
+
+
+---
