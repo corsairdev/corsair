@@ -640,9 +640,9 @@ export async function disconnectConnection(
  * one an endpoint call would get (refreshed through Hub or the token endpoint
  * when needed). Returns the accounts it chose, so a named disconnect deletes
  * that same row, and how each sign-out went (none when there were no
- * accounts). Undefined when the named account is ambiguous, which the delete
- * then refuses; a failed lookup throws, so nothing is deleted unsigned. A hook
- * that throws or hangs counts as failed. Runs
+ * accounts). An ambiguous name is refused with 400 and an unknown one
+ * disconnects nothing; a failed lookup throws, so nothing is deleted unsigned.
+ * A hook that throws or hangs counts as failed. Runs
  * before the delete, so an account connected between the two (only when no
  * account is named) is removed without being signed out.
  */
@@ -676,10 +676,14 @@ async function signOutAccounts(
 			ids = rows.map((r) => r.id);
 		}
 	} catch (error) {
-		// An ambiguous name is refused by the delete's own lookup. Anything else
-		// fails the disconnect before it deletes: removing accounts it couldn't
-		// sign out, and saying nothing about it, would leave grants behind.
-		if (error instanceof AccountSelectionError) return undefined;
+		// Settled here, not looked up again by the delete: a rename meanwhile
+		// could make the name match an account that was never signed out.
+		if (error instanceof AccountSelectionError) {
+			if (error.code === 'account_required') throw badRequest(error.message);
+			return { ids: [] };
+		}
+		// Anything else fails the disconnect before it deletes: removing accounts
+		// it couldn't sign out, and saying nothing about it, would leave grants behind.
 		throw error;
 	}
 	if (ids.length === 0) return { ids };

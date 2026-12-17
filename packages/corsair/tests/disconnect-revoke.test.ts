@@ -689,6 +689,45 @@ describe("disconnect with a plugin's revokeAccount hook", () => {
 		expect(await remaining(env.db)).toEqual(['a1']);
 	});
 
+	test('an ambiguous name is refused before any sign-out or delete', async () => {
+		await seedAccount(env.db, 'acme', 'a1', {
+			api_key: 'k-1',
+			account_label: 'team@acme.test',
+		});
+		await seedAccount(env.db, 'acme', 'a2', {
+			api_key: 'k-2',
+			account_label: 'team@acme.test',
+		});
+		const hook = jest.fn(async () => 'revoked' as const);
+		await expect(
+			disconnectConnection(internalWith(acme(hook)), {
+				plugin: 'acme',
+				tenantId: 't1',
+				account: 'team@acme.test',
+				revoke: true,
+			}),
+		).rejects.toThrow(/matches 2 accounts/);
+		expect(hook).not.toHaveBeenCalled();
+		expect(await remaining(env.db)).toEqual(['a1', 'a2']);
+	});
+
+	test('an unknown name signs nothing out and disconnects nothing', async () => {
+		await seedAccount(env.db, 'acme', 'a1', {
+			api_key: 'k-1',
+			account_ref: 'x@acme.test',
+		});
+		const hook = jest.fn(async () => 'revoked' as const);
+		const result = await disconnectConnection(internalWith(acme(hook)), {
+			plugin: 'acme',
+			tenantId: 't1',
+			account: 'nobody@acme.test',
+			revoke: true,
+		});
+		expect(result).toEqual({ ok: true, disconnected: false });
+		expect(hook).not.toHaveBeenCalled();
+		expect(await remaining(env.db)).toEqual(['a1']);
+	});
+
 	test('a hook that never answers is cut off and counted as failed', async () => {
 		let aborted = false;
 		const result = await runAccountRevoke(
