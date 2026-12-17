@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-16T22:00:13.578Z",
-  "corsairVersion": "0.2.142",
+  "generatedAt": "2026-12-17T06:59:08.440Z",
+  "corsairVersion": "0.2.143",
   "catalogVersion": 2,
   "categories": [
     {
@@ -15660,14 +15660,14 @@
     {
       "id": "ninox",
       "displayName": "Ninox",
-      "description": "Read a Ninox workspace and its modules, create and delete tables and fields, read, create, update, upsert and delete records with a row-level change feed, list views, and run Ninox script.",
+      "description": "Read and write Ninox records, and change the apps around them: tables, fields and their triggers, forms and pages, views, print layouts and printing, module definitions, scripts and runs, roles and webhooks.",
       "npmPackageName": "@corsair-dev/ninox",
       "authTypes": [
         "api_key"
       ],
       "defaultAuthType": "api_key",
       "counts": {
-        "api": 19,
+        "api": 89,
         "webhooks": 0,
         "db": 0
       },
@@ -501442,8 +501442,38 @@
     {
       "pluginId": "ninox",
       "kind": "api",
+      "shortPath": "components.create",
+      "haystack": "components.create ninox.api.components.create creates a page or component in a module. page, container, tabs, accordion, text, button, fieldcomponent, dynamichtmlcomponent, customwidget, metriccardcomponent, chartcomponent, tablecomponent, kanbancomponent, ganttcomponent, calendarcomponent and mapcomponent can be created through the public api today. every kind except page must nest under an existing component via parentid. write"
+    },
+    {
+      "pluginId": "ninox",
+      "kind": "api",
+      "shortPath": "components.delete",
+      "haystack": "components.delete ninox.api.components.delete deletes a page or component, and every component nested under it destructive"
+    },
+    {
+      "pluginId": "ninox",
+      "kind": "api",
+      "shortPath": "components.get",
+      "haystack": "components.get ninox.api.components.get retrieves a specific page or component by id read"
+    },
+    {
+      "pluginId": "ninox",
+      "kind": "api",
+      "shortPath": "components.update",
+      "haystack": "components.update ninox.api.components.update updates a page or component. only the kinds listed on create can be written through the public api today; changing an existing component's type to anything else is refused, and so is a stored component whose type is already unsupported. write"
+    },
+    {
+      "pluginId": "ninox",
+      "kind": "api",
       "shortPath": "fields.create",
       "haystack": "fields.create ninox.api.fields.create add a field to a table: text, number, choice, date, reference and the other ninox types write"
+    },
+    {
+      "pluginId": "ninox",
+      "kind": "api",
+      "shortPath": "fields.createBatch",
+      "haystack": "fields.createbatch ninox.api.fields.createbatch creates multiple fields in a table within a single transaction. if any field creation fails, all changes are rolled back. the same rules as the single-create endpoint apply per field: choice/multi fields accept an initial `options` array; dchoice/dmulti fields require an `options` expression; logic fields accept an optional `expression`. every script property — `expression`, `options`, `optionname`, `optionicon`, `optioncolor`, `canread`, `canwrite` — is compiled before the transaction, on every field in the batch: one field with an expression that does not parse returns 400 and no field in the batch is created. write"
     },
     {
       "pluginId": "ninox",
@@ -501454,8 +501484,140 @@
     {
       "pluginId": "ninox",
       "kind": "api",
+      "shortPath": "fields.deleteBatch",
+      "haystack": "fields.deletebatch ninox.api.fields.deletebatch deletes multiple fields in a table within a single transaction. if any field deletion fails, all changes are rolled back. destructive"
+    },
+    {
+      "pluginId": "ninox",
+      "kind": "api",
+      "shortPath": "fields.get",
+      "haystack": "fields.get ninox.api.fields.get retrieves detailed information about a specific field in a table. for choice/multi fields the response includes an `options` array with stable ids. for dchoice/dmulti fields the response includes the `options` expression and any configured `optionname`, `optionicon`, `optioncolor` formulas. for function fields the response includes the `expression`. any configured `canread` / `canwrite` permission guards are included for every type. read"
+    },
+    {
+      "pluginId": "ninox",
+      "kind": "api",
       "shortPath": "fields.list",
       "haystack": "fields.list ninox.api.fields.list list a table’s field names and types, which decide what a record write may set read"
+    },
+    {
+      "pluginId": "ninox",
+      "kind": "api",
+      "shortPath": "fields.update",
+      "haystack": "fields.update ninox.api.fields.update change an existing field: its labels, choice options (and their order), dynamic-choice label/order expressions (options, optionname), default value, required/unique/index flags, the onupdate trigger script, and read/write guards and roles. `options` replaces the whole option list: keep each existing option's `id`. write"
+    },
+    {
+      "pluginId": "ninox",
+      "kind": "api",
+      "shortPath": "fields.updateBatch",
+      "haystack": "fields.updatebatch ninox.api.fields.updatebatch change several existing fields of one table in one call, with the same settings fields.update takes (each item names its field). write"
+    },
+    {
+      "pluginId": "ninox",
+      "kind": "api",
+      "shortPath": "files.completeUpload",
+      "haystack": "files.completeupload ninox.api.files.completeupload finish a direct upload: pass `documentid`, `documentversionid` and `uploadid` from files.createuploadurl and the etag of each uploaded part. answers the file field value in `data`; write that object into the file field with records.create or records.update. write"
+    },
+    {
+      "pluginId": "ninox",
+      "kind": "api",
+      "shortPath": "files.createUploadUrl",
+      "haystack": "files.createuploadurl ninox.api.files.createuploadurl generates presigned urls for uploading a file directly to storage — the first step of a file-type field upload. upload the file bytes directly to the returned url(s) (one per part), then call `.../files/complete` with the resulting etags to finish. this never sends file bytes through this api. up to 10,000 parts of up to 5 gib each, so a file of up to 5 tib, storage's own limit; use this flow for a file larger than the single-request upload takes. the urls expire, so request them shortly before the upload. write"
+    },
+    {
+      "pluginId": "ninox",
+      "kind": "api",
+      "shortPath": "files.uploadToRecord",
+      "haystack": "files.uploadtorecord ninox.api.files.uploadtorecord upload a file and attach it to a record in one multipart request (the file in the `file` field). through corsair the file can be up to 50 mb; for a larger one use files.createuploadurl, upload the parts to the urls it returns, then files.completeupload. write"
+    },
+    {
+      "pluginId": "ninox",
+      "kind": "api",
+      "shortPath": "functions.create",
+      "haystack": "functions.create ninox.api.functions.create creates a script of global function definitions, callable from every script of the module. the code may only define functions and is compiled with the functions of the scripts before it by name. needs schema:write plus records:write. write"
+    },
+    {
+      "pluginId": "ninox",
+      "kind": "api",
+      "shortPath": "functions.delete",
+      "haystack": "functions.delete ninox.api.functions.delete deletes a global function script. scripts after it that call its functions are not checked again. needs records:write destructive"
+    },
+    {
+      "pluginId": "ninox",
+      "kind": "api",
+      "shortPath": "functions.get",
+      "haystack": "functions.get ninox.api.functions.get retrieves a global function script by name read"
+    },
+    {
+      "pluginId": "ninox",
+      "kind": "api",
+      "shortPath": "functions.list",
+      "haystack": "functions.list ninox.api.functions.list lists the module's global function scripts, in the name order they compile in read"
+    },
+    {
+      "pluginId": "ninox",
+      "kind": "api",
+      "shortPath": "functions.update",
+      "haystack": "functions.update ninox.api.functions.update updates or renames a global function script. the result is compiled again with the functions of the scripts before it by name. scripts after it that call its functions are not checked again. needs schema:write plus records:write. write"
+    },
+    {
+      "pluginId": "ninox",
+      "kind": "api",
+      "shortPath": "functions.validate",
+      "haystack": "functions.validate ninox.api.functions.validate compiles a script against the live schema without installing it. needs the schema:read grant. read"
+    },
+    {
+      "pluginId": "ninox",
+      "kind": "api",
+      "shortPath": "history.feed",
+      "haystack": "history.feed ninox.api.history.feed retrieves the audit log oldest first: record changes, data model changes and access changes, with the actor, the state before and after, and the hash chain. pass `page_info.next_cursor` as `cursor` to continue. a page can hold fewer than `limit` records, so continue until `page_info.next_cursor` is null. every record is served whole, without the row and field read rules and regardless of the plan's retention window, so the chain has no gap. each record has a `hash` and the `prevhash` of the record before it, so a consumer can check that the chain has no gap. the hash is the lowercase hex sha256 of the utf-8 text `prevhash` (empty for the first chained record) followed directly, with no separator, by the rfc 8785 canonical json of the stored entry. the canonical json sorts object members by name as utf-16 code units at every depth. read"
+    },
+    {
+      "pluginId": "ninox",
+      "kind": "api",
+      "shortPath": "layout.applyBatch",
+      "haystack": "layout.applybatch ninox.api.layout.applybatch change form and page layout in one atomic batch: pages, views and components. pass `expectedrevision` to refuse the write if the layout changed since. layout.getpage reads a page first; schema.undo takes a batch back. write"
+    },
+    {
+      "pluginId": "ninox",
+      "kind": "api",
+      "shortPath": "layout.getPage",
+      "haystack": "layout.getpage ninox.api.layout.getpage read one page's layout (its components and their placement), to plan a layout.applybatch. read"
+    },
+    {
+      "pluginId": "ninox",
+      "kind": "api",
+      "shortPath": "layout.validatePage",
+      "haystack": "layout.validatepage ninox.api.layout.validatepage runs every native query of one dashboard page and reports status per component. writes nothing. needs the schema:read grant. read"
+    },
+    {
+      "pluginId": "ninox",
+      "kind": "api",
+      "shortPath": "modules.addSampleData",
+      "haystack": "modules.addsampledata ninox.api.modules.addsampledata writes sample rows of several tables in one transaction. a row id names the row inside the body and a reference field holds that id. at most 25 rows per table. a refused body writes nothing. needs the records:write grant. write"
+    },
+    {
+      "pluginId": "ninox",
+      "kind": "api",
+      "shortPath": "modules.applyDefinition",
+      "haystack": "modules.applydefinition ninox.api.modules.applydefinition apply a module definition (the format modules.getdefinition gives) onto an app: matched objects are updated, the rest created; nothing is deleted. applying the same definition twice changes nothing the second time. write"
+    },
+    {
+      "pluginId": "ninox",
+      "kind": "api",
+      "shortPath": "modules.create",
+      "haystack": "modules.create ninox.api.modules.create creates a new module in a workspace write"
+    },
+    {
+      "pluginId": "ninox",
+      "kind": "api",
+      "shortPath": "modules.delete",
+      "haystack": "modules.delete ninox.api.modules.delete deletes a module in a workspace destructive"
+    },
+    {
+      "pluginId": "ninox",
+      "kind": "api",
+      "shortPath": "modules.draftDefinition",
+      "haystack": "modules.draftdefinition ninox.api.modules.draftdefinition answers the module definition a schema batch would leave, in the format of the definition get, without writing anything: the batch runs on a copy of the workspace through the same checks and object creation. an app that does not exist yet is drafted as new. ids are those of the copy. needs the schema:edit grant. read"
     },
     {
       "pluginId": "ninox",
@@ -501466,8 +501628,38 @@
     {
       "pluginId": "ninox",
       "kind": "api",
+      "shortPath": "modules.getDefinition",
+      "haystack": "modules.getdefinition ninox.api.modules.getdefinition read a whole app (module) as one definition: tables, fields, views, reports, pages, components and scripts. modules.applydefinition takes the same format. read"
+    },
+    {
+      "pluginId": "ninox",
+      "kind": "api",
       "shortPath": "modules.list",
       "haystack": "modules.list ninox.api.modules.list list the workspace’s modules, paged by limit and offset read"
+    },
+    {
+      "pluginId": "ninox",
+      "kind": "api",
+      "shortPath": "modules.update",
+      "haystack": "modules.update ninox.api.modules.update updates an existing module in a workspace write"
+    },
+    {
+      "pluginId": "ninox",
+      "kind": "api",
+      "shortPath": "modules.updateLabels",
+      "haystack": "modules.updatelabels ninox.api.modules.updatelabels updates labels across a module, its tables, their fields, and choice/multi option labels in a single transaction. labels are replaced wholesale per object, same as the single-field patch — send every locale you want kept, not just the one changing. every option id in an `options` entry must already exist on that field; an unknown id rejects the whole request. writes against a synced field are rejected. write"
+    },
+    {
+      "pluginId": "ninox",
+      "kind": "api",
+      "shortPath": "objects.browse",
+      "haystack": "objects.browse ninox.api.objects.browse find objects in the workspace (apps, tables, fields, views, reports, pages, components, scripts) by kind, app or part of the name, with their ids. read"
+    },
+    {
+      "pluginId": "ninox",
+      "kind": "api",
+      "shortPath": "objects.get",
+      "haystack": "objects.get ninox.api.objects.get read one object (app, table, field, view, report, page, component or script) by kind and id, with its parent chain and children. read"
     },
     {
       "pluginId": "ninox",
@@ -501496,6 +501688,12 @@
     {
       "pluginId": "ninox",
       "kind": "api",
+      "shortPath": "records.importCsv",
+      "haystack": "records.importcsv ninox.api.records.importcsv import records from a csv file into an existing table. the endpoint accepts multipart/form-data with: - a csv file (max 50 mb) - optional parsing and import options **auto-mapping**: by default, csv columns are automatically mapped to table fields by matching column header names to field names (case-insensitive). **import modes**: - `append`: always create new records (default) - `update`: only update existing records (requires key field mappings) - `upsert`: update existing records or create new ones (requires key field mappings) **field mappings**: optionally provide explicit mappings to control which csv columns map to which table fields, and which fields are used as keys for update/upsert operations. **choice and multi fields**: a cell for a `choice` field holds the option id or an option label, and it is stored as the option id. write"
+    },
+    {
+      "pluginId": "ninox",
+      "kind": "api",
       "shortPath": "records.list",
       "haystack": "records.list ninox.api.records.list read rows from a table with a field filter, sort order and offset paging; only columns the table marks filterable are accepted read"
     },
@@ -501514,8 +501712,140 @@
     {
       "pluginId": "ninox",
       "kind": "api",
+      "shortPath": "reports.create",
+      "haystack": "reports.create ninox.api.reports.create create a report (print layout) for a table. leave `objects` out and ninox lays it out from the table's current fields, like the report designer's automatic layout. reports.update changes a report and reports.delete removes one. write"
+    },
+    {
+      "pluginId": "ninox",
+      "kind": "api",
+      "shortPath": "reports.delete",
+      "haystack": "reports.delete ninox.api.reports.delete deletes a report. a dynamic layout’s uploaded template is released with it and removed from storage; no other layout that shares the file is affected. destructive"
+    },
+    {
+      "pluginId": "ninox",
+      "kind": "api",
+      "shortPath": "reports.deleteTemplate",
+      "haystack": "reports.deletetemplate ninox.api.reports.deletetemplate removes a report’s template, like the ninox 3 report files endpoint. the report becomes a default layout again, since a dynamic one with no template can’t print. accepts either the `carbone-{reportid}.{ext}` name or the name the file was uploaded under. destructive"
+    },
+    {
+      "pluginId": "ninox",
+      "kind": "api",
+      "shortPath": "reports.downloadTemplate",
+      "haystack": "reports.downloadtemplate ninox.api.reports.downloadtemplate download a dynamic report's template file (the print layout's .docx/.xlsx/.html template). read"
+    },
+    {
+      "pluginId": "ninox",
+      "kind": "api",
+      "shortPath": "reports.get",
+      "haystack": "reports.get ninox.api.reports.get retrieves a specific report by id read"
+    },
+    {
+      "pluginId": "ninox",
+      "kind": "api",
+      "shortPath": "reports.list",
+      "haystack": "reports.list ninox.api.reports.list retrieves all reports for a table read"
+    },
+    {
+      "pluginId": "ninox",
+      "kind": "api",
+      "shortPath": "reports.listTemplates",
+      "haystack": "reports.listtemplates ninox.api.reports.listtemplates lists a report’s template files. a layout holds one template, so this is an empty array for a default layout and a single entry for a dynamic one. read"
+    },
+    {
+      "pluginId": "ninox",
+      "kind": "api",
+      "shortPath": "reports.print",
+      "haystack": "reports.print ninox.api.reports.print render a report (print layout) for a record, or one merged run across several, as a pdf. answers the file name, type and a presigned download url. read"
+    },
+    {
+      "pluginId": "ninox",
+      "kind": "api",
+      "shortPath": "reports.update",
+      "haystack": "reports.update ninox.api.reports.update replaces the keys the body names and leaves the rest of the report as it is. a dynamic layout’s print defaults go in `output`; its template is set by uploading one to `/reports/{reportid}/files`, not here. write"
+    },
+    {
+      "pluginId": "ninox",
+      "kind": "api",
+      "shortPath": "reports.uploadTemplate",
+      "haystack": "reports.uploadtemplate ninox.api.reports.uploadtemplate upload or replace a dynamic report's template file (the print layout). write"
+    },
+    {
+      "pluginId": "ninox",
+      "kind": "api",
+      "shortPath": "roles.ensure",
+      "haystack": "roles.ensure ninox.api.roles.ensure makes each named role exist in the workspace. a role that exists, built-in or custom, is reused. a new role is custom and scoped to this workspace. the key owner must be a workspace admin. needs the schema:manage-roles grant, which schema:manage-permissions implies. write"
+    },
+    {
+      "pluginId": "ninox",
+      "kind": "api",
+      "shortPath": "roles.list",
+      "haystack": "roles.list ninox.api.roles.list lists the roles of the workspace, id and name. needs the schema:read grant. read"
+    },
+    {
+      "pluginId": "ninox",
+      "kind": "api",
+      "shortPath": "runs.cancel",
+      "haystack": "runs.cancel ninox.api.runs.cancel cancels a script run. a queued or paused run ends at once, a running one stops at its next checkpoint and then releases the tables it locked. requires the records:write grant, and the same visibility as get /workspace/{workspaceid}/runs/{runid}. a run that already ended is answered as it is. write"
+    },
+    {
+      "pluginId": "ninox",
+      "kind": "api",
+      "shortPath": "runs.get",
+      "haystack": "runs.get ninox.api.runs.get a script run, with its result once it succeeded or its error once it failed or paused, where it came from and the settings it ran with. requires the records:write grant. only the api key that started the run can read it, whatever its grants. a run the key may not read answers 404 like one that does not exist. read"
+    },
+    {
+      "pluginId": "ninox",
+      "kind": "api",
+      "shortPath": "runs.list",
+      "haystack": "runs.list ninox.api.runs.list script runs, newest first, filtered by status, what started them, who started them and when. page with `before` set to `page_info.next_before`. requires the records:write grant. a key sees only the runs it started. read"
+    },
+    {
+      "pluginId": "ninox",
+      "kind": "api",
+      "shortPath": "runs.listEvents",
+      "haystack": "runs.listevents ninox.api.runs.listevents the timeline of a run, oldest first: ids, counts and durations only. requires the records:write grant, and the same visibility as get /workspace/{workspaceid}/runs/{runid}. read"
+    },
+    {
+      "pluginId": "ninox",
+      "kind": "api",
+      "shortPath": "schema.applyBatch",
+      "haystack": "schema.applybatch ninox.api.schema.applybatch create, change or remove apps, tables and fields in one atomic batch, the way ninox's own agent does. pass `expectedrevision` to refuse the write if the schema changed since; the answer carries a historyentryid that schema.undo takes back. destructive"
+    },
+    {
+      "pluginId": "ninox",
+      "kind": "api",
+      "shortPath": "schema.changes",
+      "haystack": "schema.changes ninox.api.schema.changes retrieves the log of changes to modules, tables, and fields since a given timestamp, for incremental sync. one entry per recorded change, oldest first, so an object edited three times in the window appears three times. pass the response's `meta.asof` as `since` on the next poll to avoid gaps or duplicates. when paging through one poll with `limit`/`offset`, also pass the first page's `meta.asof` back as `asof` on every subsequent page of that same poll. changes older than `meta.retentioncutoff` are no longer available; fetch the full schema instead. read"
+    },
+    {
+      "pluginId": "ninox",
+      "kind": "api",
+      "shortPath": "schema.get",
+      "haystack": "schema.get ninox.api.schema.get read the workspace schema: apps, tables, fields with their settings, and the current revision that settings.applybatch, layout.applybatch and schema.applybatch take as expectedrevision. read"
+    },
+    {
+      "pluginId": "ninox",
+      "kind": "api",
+      "shortPath": "schema.undo",
+      "haystack": "schema.undo ninox.api.schema.undo undo one schema, settings or layout batch by the historyentryid its answer gave. refused once any later schema change was made. destructive"
+    },
+    {
+      "pluginId": "ninox",
+      "kind": "api",
       "shortPath": "scripts.execute",
       "haystack": "scripts.execute ninox.api.scripts.execute run ninox script in a module and return its result; a script can change or delete records destructive"
+    },
+    {
+      "pluginId": "ninox",
+      "kind": "api",
+      "shortPath": "scripts.executeAsync",
+      "haystack": "scripts.executeasync ninox.api.scripts.executeasync start ninox script against a record as a background run and answer the run at once; runs.get follows it. a script can change or delete records. destructive"
+    },
+    {
+      "pluginId": "ninox",
+      "kind": "api",
+      "shortPath": "settings.applyBatch",
+      "haystack": "settings.applybatch ninox.api.settings.applybatch change display settings of apps, tables, fields and pages in one atomic batch, the way ninox's own agent does: labels, icons, visibility, flags, guard and trigger scripts, and role lists. each item has `kind` (app, table, field or page), the exact names, and the settings to change. pass `expectedrevision` (from schema.get) to refuse the write if the schema changed since. write"
     },
     {
       "pluginId": "ninox",
@@ -501544,8 +501874,98 @@
     {
       "pluginId": "ninox",
       "kind": "api",
+      "shortPath": "tables.update",
+      "haystack": "tables.update ninox.api.tables.update change a table's labels, icon, flags (hidden, history, files, global search) and its row triggers: oncreate, onupdate and ondelete scripts, plus read/write/create/delete guards and roles. write"
+    },
+    {
+      "pluginId": "ninox",
+      "kind": "api",
+      "shortPath": "views.create",
+      "haystack": "views.create ninox.api.views.create creates a view in a table. every view type can be created, with field references by name. write"
+    },
+    {
+      "pluginId": "ninox",
+      "kind": "api",
+      "shortPath": "views.delete",
+      "haystack": "views.delete ninox.api.views.delete deletes a view destructive"
+    },
+    {
+      "pluginId": "ninox",
+      "kind": "api",
+      "shortPath": "views.exportXlsx",
+      "haystack": "views.exportxlsx ninox.api.views.exportxlsx export a view's rows as an xlsx workbook, columns in the view's order. read"
+    },
+    {
+      "pluginId": "ninox",
+      "kind": "api",
+      "shortPath": "views.get",
+      "haystack": "views.get ninox.api.views.get retrieves a specific view by id read"
+    },
+    {
+      "pluginId": "ninox",
+      "kind": "api",
       "shortPath": "views.list",
       "haystack": "views.list ninox.api.views.list list a table's saved views read"
+    },
+    {
+      "pluginId": "ninox",
+      "kind": "api",
+      "shortPath": "views.update",
+      "haystack": "views.update ninox.api.views.update updates a view. nested configs (chartconfig, ganttconfig, pivot) are merged onto the stored ones, so a patch can send just the settings it changes. write"
+    },
+    {
+      "pluginId": "ninox",
+      "kind": "api",
+      "shortPath": "webhooks.create",
+      "haystack": "webhooks.create ninox.api.webhooks.create returns the signing secret once. destructive"
+    },
+    {
+      "pluginId": "ninox",
+      "kind": "api",
+      "shortPath": "webhooks.delete",
+      "haystack": "webhooks.delete ninox.api.webhooks.delete delete an outgoing webhook destructive"
+    },
+    {
+      "pluginId": "ninox",
+      "kind": "api",
+      "shortPath": "webhooks.get",
+      "haystack": "webhooks.get ninox.api.webhooks.get get an outgoing webhook read"
+    },
+    {
+      "pluginId": "ninox",
+      "kind": "api",
+      "shortPath": "webhooks.list",
+      "haystack": "webhooks.list ninox.api.webhooks.list list outgoing webhooks read"
+    },
+    {
+      "pluginId": "ninox",
+      "kind": "api",
+      "shortPath": "widgets.create",
+      "haystack": "widgets.create ninox.api.widgets.create creates a custom widget folder with its files, which a customwidget component can then show by its widgetname. the files must include a widget.json with at least a name, which the builder palette reads. the widget code can change rows as the viewing user, so this needs schema:write plus records:write. destructive"
+    },
+    {
+      "pluginId": "ninox",
+      "kind": "api",
+      "shortPath": "widgets.delete",
+      "haystack": "widgets.delete ninox.api.widgets.delete deletes a custom widget folder and all its files. customwidget components that show it are kept and show that the widget is missing. needs schema:write plus records:write. destructive"
+    },
+    {
+      "pluginId": "ninox",
+      "kind": "api",
+      "shortPath": "widgets.get",
+      "haystack": "widgets.get ninox.api.widgets.get retrieves a custom widget with the text content of each of its files read"
+    },
+    {
+      "pluginId": "ninox",
+      "kind": "api",
+      "shortPath": "widgets.list",
+      "haystack": "widgets.list ninox.api.widgets.list lists the module's custom widgets in name order, with the paths of their files read"
+    },
+    {
+      "pluginId": "ninox",
+      "kind": "api",
+      "shortPath": "widgets.update",
+      "haystack": "widgets.update ninox.api.widgets.update replaces or adds the given files of a custom widget, a null value removes that file, files left out stay as they are. pages load the new files on their next load. needs schema:write plus records:write. destructive"
     },
     {
       "pluginId": "ninox",
