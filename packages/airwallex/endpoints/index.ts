@@ -3,6 +3,7 @@ import { z } from 'zod';
 import type { Route } from '../client';
 import { send } from '../client';
 import type { AirwallexContext } from '../index';
+import { responseObject } from './response';
 
 function operation<I extends z.ZodType, O extends z.ZodType>(
 	id: string,
@@ -35,14 +36,12 @@ function operation<I extends z.ZodType, O extends z.ZodType>(
 }
 
 // Generated from https://www.airwallex.com/docs/api
-const responseDetails1 = z
-	.object({
-		reason_codes: z.array(z.string()).nullish(),
-		mcc: z.string().nullish(),
-		mcc_candidates: z.array(z.string()).nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseRetrieveAccountCapabilityResult2 = z.object({
+const responseDetails1 = responseObject({
+	reason_codes: z.array(z.string()).nullish(),
+	mcc: z.string().nullish(),
+	mcc_candidates: z.array(z.string()).nullish(),
+});
+const responseRetrieveAccountCapabilityResult2 = responseObject({
 	comment: z.string(),
 	details: responseDetails1.nullish(),
 	entity_type: z.string().nullish(),
@@ -71,7 +70,7 @@ const inputApplyBody5 = z.strictObject({
 	request_id: z.string(),
 });
 const args1 = z.strictObject({ body: inputApplyBody5 });
-const result1 = z.object({ result: z.string() });
+const result1 = responseObject({ result: z.string() });
 const inputEnableBody6 = z.strictObject({
 	enroll_sme_program: z.boolean().optional(),
 	id: z.string(),
@@ -114,8 +113,8 @@ const args2 = z.strictObject({
 		),
 	body: z.union([inputEnableBody6, inputEnableBody11]).optional(),
 });
-const responseItemsItem12 = z.object({
-	availables: z.record(z.string(), z.number()).nullish(),
+const responseItemsItem12 = responseObject({
+	availables: z.record(z.string(), z.union([z.number(), z.string()])).nullish(),
 	currency: z.string(),
 	effective_at: z.string().nullish(),
 	limit: z.number(),
@@ -125,12 +124,10 @@ const responseItemsItem12 = z.object({
 	type: inputType3,
 	updated_at: z.string().nullish(),
 });
-const responseListFundingLimitsResult13 = z
-	.object({
-		has_more: z.boolean().nullish(),
-		items: z.array(responseItemsItem12).nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
+const responseListFundingLimitsResult13 = responseObject({
+	has_more: z.boolean().nullish(),
+	items: z.array(responseItemsItem12).nullish(),
+});
 const args3 = z.strictObject({
 	ccy: z.string().optional(),
 	effective_at: z.iso.datetime({ offset: true }).optional(),
@@ -146,7 +143,7 @@ const inputCreateAccountingFieldValueBody14 = z.strictObject({
 	external_id: z.string().optional(),
 	legal_entity_ids: z.array(z.string()).optional(),
 });
-const responseCreateAccountingFieldValueResult15 = z.object({
+const responseCreateAccountingFieldValueResult15 = responseObject({
 	id: z.string().min(1),
 	accounting_field_id: z.string(),
 	value: z.string(),
@@ -158,7 +155,7 @@ const responseCreateAccountingFieldValueResult15 = z.object({
 	updated_at: z.string(),
 });
 const args4 = z.strictObject({ body: inputCreateAccountingFieldValueBody14 });
-const responseListAccountingFieldValuesResult16 = z.object({
+const responseListAccountingFieldValuesResult16 = responseObject({
 	items: z.array(responseCreateAccountingFieldValueResult15),
 	page_after: z.string().nullish(),
 	page_before: z.string().nullish(),
@@ -214,7 +211,7 @@ const inputCreateAccountingFieldBody19 = z.strictObject({
 	name: inputName18,
 	name_label: z.string().optional(),
 });
-const responseCreateAccountingFieldResult20 = z.object({
+const responseCreateAccountingFieldResult20 = responseObject({
 	id: z.string().min(1),
 	name: z.string(),
 	name_label: z.string().nullish(),
@@ -223,7 +220,7 @@ const responseCreateAccountingFieldResult20 = z.object({
 	updated_at: z.string(),
 });
 const args8 = z.strictObject({ body: inputCreateAccountingFieldBody19 });
-const responseListAccountingFieldsResult21 = z.object({
+const responseListAccountingFieldsResult21 = responseObject({
 	items: z.array(responseCreateAccountingFieldResult20),
 	page_after: z.string().nullish(),
 	page_before: z.string().nullish(),
@@ -253,7 +250,7 @@ const inputCreateGlaccountBody23 = z.strictObject({
 	external_id: z.string().optional(),
 	legal_entity_ids: z.array(z.string()).optional(),
 });
-const responseCreateGlaccountResult24 = z.object({
+const responseCreateGlaccountResult24 = responseObject({
 	id: z.string().min(1),
 	code: z.string().nullish(),
 	value: z.string(),
@@ -265,7 +262,7 @@ const responseCreateGlaccountResult24 = z.object({
 	updated_at: z.string(),
 });
 const args12 = z.strictObject({ body: inputCreateGlaccountBody23 });
-const responseListGlaccountsResult25 = z.object({
+const responseListGlaccountsResult25 = responseObject({
 	items: z.array(responseCreateGlaccountResult24),
 	page_after: z.string().nullish(),
 	page_before: z.string().nullish(),
@@ -301,7 +298,7 @@ const inputCreateTaxCodeBody27 = z.strictObject({
 	external_id: z.string().optional(),
 	legal_entity_ids: z.array(z.string()).optional(),
 });
-const responseCreateTaxCodeResult28 = z.object({
+const responseCreateTaxCodeResult28 = responseObject({
 	id: z.string().min(1),
 	value: z.string(),
 	rate_percent: z.string(),
@@ -313,7 +310,7 @@ const responseCreateTaxCodeResult28 = z.object({
 	updated_at: z.string(),
 });
 const args16 = z.strictObject({ body: inputCreateTaxCodeBody27 });
-const responseListTaxCodesResult29 = z.object({
+const responseListTaxCodesResult29 = responseObject({
 	items: z.array(responseCreateTaxCodeResult28),
 	page_after: z.string().nullish(),
 	page_before: z.string().nullish(),
@@ -366,17 +363,15 @@ const inputCreateAutoPaymentBody35 = z.strictObject({
 	request_id: z.string(),
 	schedule: inputSchedule34,
 });
-const responseAmount36 = z
-	.object({
-		fixed_payout_amount: z.number().nullish(),
-		max_retained_balance: z.number().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseCondition37 = z.object({
-	currency: z.string(),
-	threshold: z.object({ balance_gt: z.number() }),
+const responseAmount36 = responseObject({
+	fixed_payout_amount: z.number().nullish(),
+	max_retained_balance: z.number().nullish(),
 });
-const responsePayment38 = z.object({
+const responseCondition37 = responseObject({
+	currency: z.string(),
+	threshold: responseObject({ balance_gt: z.number() }),
+});
+const responsePayment38 = responseObject({
 	amount: responseAmount36,
 	beneficiary_id: z.string().nullish(),
 	condition: responseCondition37,
@@ -386,16 +381,16 @@ const responsePayment38 = z.object({
 	reference: z.string().nullish(),
 	swift_charge_option: z.string().nullish(),
 });
-const responseSchedule39 = z.object({
+const responseSchedule39 = responseObject({
 	effective_date_time: z.string().nullish(),
-	execute_at: z.object({ time: z.string(), time_zone: z.string() }),
+	execute_at: responseObject({ time: z.string(), time_zone: z.string() }),
 	expiration_date_time: z.string().nullish(),
 	monthly_anchor: z.string().nullish(),
 	once_anchor: z.string().nullish(),
 	time_interval: z.string(),
 	weekly_anchor: z.string().nullish(),
 });
-const responseCreateAutoPaymentResult40 = z.object({
+const responseCreateAutoPaymentResult40 = responseObject({
 	id: z.string().min(1).nullish(),
 	payment: responsePayment38,
 	request_id: z.string(),
@@ -403,12 +398,10 @@ const responseCreateAutoPaymentResult40 = z.object({
 	status: z.string(),
 });
 const args20 = z.strictObject({ body: inputCreateAutoPaymentBody35 });
-const responseListAutoPaymentsResult41 = z
-	.object({
-		has_more: z.boolean().nullish(),
-		items: z.array(responseCreateAutoPaymentResult40).nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
+const responseListAutoPaymentsResult41 = responseObject({
+	has_more: z.boolean().nullish(),
+	items: z.array(responseCreateAutoPaymentResult40).nullish(),
+});
 const args22 = z.strictObject({
 	from_created_at: z.string().optional(),
 	page_num: z.int().optional(),
@@ -424,60 +417,52 @@ const args23 = z.strictObject({
 	body: inputCreateAutoPaymentBody35,
 });
 const result24 = z.string();
-const responseAdditionalInfo42 = z
-	.object({
-		business_area: z.string().nullish(),
-		external_identifier: z.string().nullish(),
-		legal_rep_first_name_in_chinese: z.string().nullish(),
-		legal_rep_last_name_in_chinese: z.string().nullish(),
-		personal_email: z.string().nullish(),
-		personal_first_name_in_chinese: z.string().nullish(),
-		personal_id_type: z.string().nullish(),
-		personal_last_name_in_chinese: z.string().nullish(),
-		recipient_account_id: z.string().nullish(),
-		security_question: z.string().nullish(),
-		security_question_answer: z.string().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseCard43 = z
-	.object({
-		brand: z.string().nullish(),
-		currency: z.string().nullish(),
-		expiry_month: z.string().nullish(),
-		expiry_year: z.string().nullish(),
-		number: z.string().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseDigitalWallet44 = z.object({
+const responseAdditionalInfo42 = responseObject({
+	business_area: z.string().nullish(),
+	external_identifier: z.string().nullish(),
+	legal_rep_first_name_in_chinese: z.string().nullish(),
+	legal_rep_last_name_in_chinese: z.string().nullish(),
+	personal_email: z.string().nullish(),
+	personal_first_name_in_chinese: z.string().nullish(),
+	personal_id_type: z.string().nullish(),
+	personal_last_name_in_chinese: z.string().nullish(),
+	recipient_account_id: z.string().nullish(),
+	security_question: z.string().nullish(),
+	security_question_answer: z.string().nullish(),
+});
+const responseCard43 = responseObject({
+	brand: z.string().nullish(),
+	currency: z.string().nullish(),
+	expiry_month: z.string().nullish(),
+	expiry_year: z.string().nullish(),
+	number: z.string().nullish(),
+});
+const responseDigitalWallet44 = responseObject({
 	account_name: z.string(),
 	country_code: z.string().nullish(),
 	id_type: z.string(),
 	id_value: z.string(),
 	provider: z.string(),
 });
-const responseBeneficiary45 = z
-	.object({
-		additional_info: responseAdditionalInfo42.nullish(),
-		card: responseCard43.nullish(),
-		company_name: z.string().nullish(),
-		digital_wallet: responseDigitalWallet44.nullish(),
-		entity_type: z.string().nullish(),
-		type: z.string().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseAdditionalInfo46 = z
-	.object({
-		business_registration_type: z.string().nullish(),
-		external_id: z.string().nullish(),
-		personal_email: z.string().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responsePayer47 = z.object({
+const responseBeneficiary45 = responseObject({
+	additional_info: responseAdditionalInfo42.nullish(),
+	card: responseCard43.nullish(),
+	company_name: z.string().nullish(),
+	digital_wallet: responseDigitalWallet44.nullish(),
+	entity_type: z.string().nullish(),
+	type: z.string().nullish(),
+});
+const responseAdditionalInfo46 = responseObject({
+	business_registration_type: z.string().nullish(),
+	external_id: z.string().nullish(),
+	personal_email: z.string().nullish(),
+});
+const responsePayer47 = responseObject({
 	additional_info: responseAdditionalInfo46.nullish(),
 	company_name: z.string().nullish(),
 	entity_type: z.string(),
 });
-const responseItemsItem48 = z.object({
+const responseItemsItem48 = responseObject({
 	beneficiary: responseBeneficiary45.nullish(),
 	error_code: z.string().nullish(),
 	id: z.string().min(1),
@@ -490,12 +475,10 @@ const responseItemsItem48 = z.object({
 	status: z.string().nullish(),
 	trigger_time: z.string().nullish(),
 });
-const responseListTaskResult49 = z
-	.object({
-		has_more: z.boolean().nullish(),
-		items: z.array(responseItemsItem48).nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
+const responseListTaskResult49 = responseObject({
+	has_more: z.boolean().nullish(),
+	items: z.array(responseItemsItem48).nullish(),
+});
 const inputCustomerData50 = z.strictObject({
 	email: z.string().max(200).optional(),
 	name: z.string().max(200).optional(),
@@ -610,32 +593,31 @@ const responseAutomaticTaxStatus63 = z.literal([
 	'ADDRESS_INCOMPLETE',
 	'DISABLED',
 ]);
-const responseBillingCustomer64 = z
-	.object({
-		name: z.string().nullish(),
-		type: z.literal(['BUSINESS', 'INDIVIDUAL']).nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseCustomerData65 = z
-	.object({ name: z.string().nullish(), type: z.string().nullish() })
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseCustomerDataCollection66 = z
-	.object({ name: z.literal(['AUTO', 'REQUIRED']).nullish() })
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseDiscountsItem67 = z.object({
-	coupon: z.object({ id: z.string().min(1) }).nullish(),
+const responseBillingCustomer64 = responseObject({
+	name: z.string().nullish(),
+	type: z.literal(['BUSINESS', 'INDIVIDUAL']).nullish(),
+});
+const responseCustomerData65 = responseObject({
+	name: z.string().nullish(),
+	type: z.string().nullish(),
+});
+const responseCustomerDataCollection66 = responseObject({
+	name: z.literal(['AUTO', 'REQUIRED']).nullish(),
+	billing_address: z.string().nullish(),
+	tax_id: z.string().nullish(),
+});
+const responseDiscountsItem67 = responseObject({
+	coupon: responseObject({ id: z.string().min(1) }).nullish(),
 	type: z.string(),
 });
-const responseInvoiceData68 = z
-	.object({
-		days_until_due: z.int().nullish(),
-		default_tax_percent: z.number().nullish(),
-		due_at: z.string().nullish(),
-		memo: z.string().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseLineItemsItem69 = z.object({
-	discounts: z.array(responseDiscountsItem67),
+const responseInvoiceData68 = responseObject({
+	days_until_due: z.int().nullish(),
+	default_tax_percent: z.number().nullish(),
+	due_at: z.string().nullish(),
+	memo: z.string().nullish(),
+});
+const responseLineItemsItem69 = responseObject({
+	discounts: z.array(responseDiscountsItem67).nullish(),
 	price_id: z.string().nullish(),
 	quantity: z.int().nullish(),
 	rate_card_id: z.string().nullish(),
@@ -644,39 +626,38 @@ const responseLineItemsItem69 = z.object({
 	type: z.literal(['CHARGE', 'CREDIT_CONSUMPTION']).nullish(),
 	entitlement_ids: z.array(z.string()).nullish(),
 });
-const responsePaymentMethodSave70 = z
-	.object({
-		mode: z.string().nullish(),
-		next_triggered_by: z.string().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responsePaymentOptions71 = z
-	.object({
-		automatic_currency_conversion: z.object({ enabled: z.boolean() }).nullish(),
-		pay_by_invoice_enabled: z.boolean().nullish(),
-		payment_method_save: responsePaymentMethodSave70.nullish(),
-		payment_method_types: z.array(z.string()).nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseDefaultInvoiceTemplate72 = z
-	.object({ invoice_memo: z.string().nullish() })
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseSubscriptionData73 = z.object({
+const responsePaymentMethodSave70 = responseObject({
+	mode: z.string().nullish(),
+	next_triggered_by: z.string().nullish(),
+});
+const responsePaymentOptions71 = responseObject({
+	automatic_currency_conversion: responseObject({
+		enabled: z.boolean(),
+	}).nullish(),
+	pay_by_invoice_enabled: z.boolean().nullish(),
+	payment_method_save: responsePaymentMethodSave70.nullish(),
+	payment_method_types: z.array(z.string()).nullish(),
+});
+const responseDefaultInvoiceTemplate72 = responseObject({
+	invoice_memo: z.string().nullish(),
+});
+const responseSubscriptionData73 = responseObject({
 	days_until_due: z.int(),
 	default_invoice_template: responseDefaultInvoiceTemplate72.nullish(),
 	default_tax_percent: z.number().nullish(),
-	duration: z.object({ period: z.int(), period_unit: z.string() }).nullish(),
-	recurring: z.object({ period: z.int(), period_unit: z.string() }),
+	duration: responseObject({
+		period: z.int(),
+		period_unit: z.string(),
+	}).nullish(),
+	recurring: responseObject({ period: z.int(), period_unit: z.string() }),
 	starts_at: z.string().nullish(),
 	trial_ends_at: z.string().nullish(),
 });
-const responseUiOptions74 = z
-	.object({
-		hide_known_customer_data: z.boolean().nullish(),
-		theme_id: z.string().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseCreateBillingCheckoutResult75 = z.object({
+const responseUiOptions74 = responseObject({
+	hide_known_customer_data: z.boolean().nullish(),
+	theme_id: z.string().nullish(),
+});
+const responseCreateBillingCheckoutResult75 = responseObject({
 	automatic_tax_status: responseAutomaticTaxStatus63,
 	back_url: z.string().nullish(),
 	billing_customer: responseBillingCustomer64.nullish(),
@@ -690,7 +671,7 @@ const responseCreateBillingCheckoutResult75 = z.object({
 	discounts: z.array(responseDiscountsItem67),
 	enable_automatic_tax: z.boolean(),
 	expires_at: z.string(),
-	hosted_completion_page: z.object({ display: z.boolean() }).nullish(),
+	hosted_completion_page: responseObject({ display: z.boolean() }).nullish(),
 	id: z.string().min(1),
 	invoice_data: responseInvoiceData68.nullish(),
 	invoice_id: z.string().nullish(),
@@ -711,7 +692,7 @@ const responseCreateBillingCheckoutResult75 = z.object({
 	updated_at: z.string(),
 });
 const args27 = z.strictObject({ body: inputCreateBillingCheckoutBody62 });
-const responseListBillingCheckoutsResult76 = z.object({
+const responseListBillingCheckoutsResult76 = responseObject({
 	items: z.array(responseCreateBillingCheckoutResult75),
 	page_after: z.string().nullish(),
 	page_before: z.string().nullish(),
@@ -761,7 +742,7 @@ const responseAutomaticTaxEligibility80 = z.literal([
 	'LOCATION_NOT_SUPPORTED',
 	'ADDRESS_INCOMPLETE',
 ]);
-const responseCreateBillingCustomerResult81 = z.object({
+const responseCreateBillingCustomerResult81 = responseObject({
 	automatic_tax_eligibility: responseAutomaticTaxEligibility80,
 	created_at: z.string(),
 	default_billing_currency: z.string().nullish(),
@@ -774,7 +755,7 @@ const responseCreateBillingCustomerResult81 = z.object({
 	updated_at: z.string(),
 });
 const args32 = z.strictObject({ body: inputCreateBillingCustomerBody79 });
-const responseMerchantAddress82 = z.object({
+const responseMerchantAddress82 = responseObject({
 	country_code: z.string(),
 	state: z.string().nullish(),
 	suburb: z.string().nullish(),
@@ -782,7 +763,7 @@ const responseMerchantAddress82 = z.object({
 	street_address: z.array(z.string()).nullish(),
 });
 const responseListBillingCustomerBankTransferInstructionsResultItem83 =
-	z.object({
+	responseObject({
 		currency: z.string(),
 		account_name: z.string(),
 		account_category: z.literal(['CHECKING', 'SAVINGS', 'BUSINESS']).nullish(),
@@ -796,7 +777,7 @@ const responseListBillingCustomerBankTransferInstructionsResultItem83 =
 const responseListBillingCustomerBankTransferInstructionsResult84 = z.array(
 	responseListBillingCustomerBankTransferInstructionsResultItem83,
 );
-const responseListBillingCustomersResult85 = z.object({
+const responseListBillingCustomersResult85 = responseObject({
 	items: z.array(responseCreateBillingCustomerResult81),
 	page_after: z.string().nullish(),
 	page_before: z.string().nullish(),
@@ -829,7 +810,7 @@ const args36 = z.strictObject({
 		),
 	body: inputUpdateBillingCustomerBody86,
 });
-const responseRetrieveBillingTransactionResult87 = z.object({
+const responseRetrieveBillingTransactionResult87 = responseObject({
 	amount: z.number(),
 	billing_customer_id: z.string(),
 	cancelled_at: z.string().nullish(),
@@ -847,7 +828,7 @@ const responseRetrieveBillingTransactionResult87 = z.object({
 	updated_at: z.string(),
 	credit_note_id: z.string().nullish(),
 });
-const responseListBillingTransactionsResult88 = z.object({
+const responseListBillingTransactionsResult88 = responseObject({
 	items: z.array(responseRetrieveBillingTransactionResult87),
 	page_after: z.string().nullish(),
 	page_before: z.string().nullish(),
@@ -873,24 +854,27 @@ const inputCreateCouponBody89 = z.strictObject({
 	percentage_off: z.number().min(0).max(100).optional(),
 	request_id: z.string().max(64),
 });
-const responseCreateCouponResult90 = z.object({
+const responseCreateCouponResult90 = responseObject({
 	active: z.boolean(),
 	amount_off: z.number().nullish(),
-	created_at: z.string(),
+	created_at: z.string().nullish(),
 	currency: z.string().nullish(),
 	description: z.string().nullish(),
 	discount_model: z.string(),
-	duration: z.object({ period: z.int(), period_unit: z.string() }).nullish(),
+	duration: responseObject({
+		period: z.int(),
+		period_unit: z.string(),
+	}).nullish(),
 	duration_type: z.string(),
 	expires_at: z.string().nullish(),
 	id: z.string().min(1),
 	name: z.string(),
 	percentage_off: z.number().nullish(),
 	times_redeemed: z.int(),
-	updated_at: z.string(),
+	updated_at: z.string().nullish(),
 });
 const args39 = z.strictObject({ body: inputCreateCouponBody89 });
-const responseListCouponsResult91 = z.object({
+const responseListCouponsResult91 = responseObject({
 	items: z.array(responseCreateCouponResult90),
 	page_after: z.string().nullish(),
 	page_before: z.string().nullish(),
@@ -927,10 +911,10 @@ const args42 = z.strictObject({
 		),
 	body: inputUpdateCouponBody92,
 });
-const responseApplicableTo93 = z.object({
-	subscription: z.object({ included_ids: z.array(z.string()) }),
+const responseApplicableTo93 = responseObject({
+	subscription: responseObject({ included_ids: z.array(z.string()) }),
 });
-const responseRetrieveCreditBalanceResult94 = z.object({
+const responseRetrieveCreditBalanceResult94 = responseObject({
 	billing_customer_id: z.string(),
 	credit_unit_id: z.string(),
 	applicable_to: responseApplicableTo93,
@@ -947,7 +931,7 @@ const inputCreateCreditGrantBody95 = z.strictObject({
 	subscription_id: z.string(),
 	request_id: z.string().max(64),
 });
-const responseCreateCreditGrantResult96 = z.object({
+const responseCreateCreditGrantResult96 = responseObject({
 	id: z.string().min(1),
 	billing_customer_id: z.string(),
 	subscription_id: z.string().nullish(),
@@ -965,7 +949,7 @@ const responseCreateCreditGrantResult96 = z.object({
 	updated_at: z.string(),
 });
 const args44 = z.strictObject({ body: inputCreateCreditGrantBody95 });
-const responseListCreditGrantsResult97 = z.object({
+const responseListCreditGrantsResult97 = responseObject({
 	items: z.array(responseCreateCreditGrantResult96),
 	page_after: z.string().nullish(),
 	page_before: z.string().nullish(),
@@ -1007,9 +991,9 @@ const inputCreateCreditNoteBody99 = z.strictObject({
 	type: z.string(),
 });
 const responseTotalDiscountAmounts100 = z.array(
-	z.object({ amount: z.number(), applied_discount_id: z.string() }),
+	responseObject({ amount: z.number(), applied_discount_id: z.string() }),
 );
-const responseCreateCreditNoteResult101 = z.object({
+const responseCreateCreditNoteResult101 = responseObject({
 	adjustment_amount: z.number(),
 	billing_customer_id: z.string(),
 	created_at: z.string(),
@@ -1034,7 +1018,7 @@ const responseCreateCreditNoteResult101 = z.object({
 	voided_at: z.string().nullish(),
 });
 const args48 = z.strictObject({ body: inputCreateCreditNoteBody99 });
-const responseListCreditNotesResult102 = z.object({
+const responseListCreditNotesResult102 = responseObject({
 	items: z.array(responseCreateCreditNoteResult101),
 	page_after: z.string().nullish(),
 	page_before: z.string().nullish(),
@@ -1082,13 +1066,13 @@ const inputCreditNotesPreviewBody105 = z.strictObject({
 	reason: z.string(),
 	type: z.string(),
 });
-const responseTaxBreakdownItem106 = z.object({
+const responseTaxBreakdownItem106 = responseObject({
 	name: z.string(),
 	tax_amount: z.number(),
 	tax_percent: z.number(),
 	taxable_amount: z.number(),
 });
-const responseLineItemsItem107 = z.object({
+const responseLineItemsItem107 = responseObject({
 	amount: z.number(),
 	currency: z.string(),
 	description: z.string().nullish(),
@@ -1097,10 +1081,10 @@ const responseLineItemsItem107 = z.object({
 	quantity: z.int().nullish(),
 	tax_amount: z.number().nullish(),
 	tax_breakdown: z.array(responseTaxBreakdownItem106),
-	tax_percent: z.number(),
+	tax_percent: z.number().nullish(),
 	unit_amount: z.number().nullish(),
 });
-const responseCreditNotesPreviewResult108 = z.object({
+const responseCreditNotesPreviewResult108 = responseObject({
 	adjustment_amount: z.number().nullish(),
 	billing_customer_id: z.string(),
 	currency: z.string(),
@@ -1128,7 +1112,10 @@ const args53 = z.strictObject({
 		),
 	body: inputCreditNotesFinalizeBody109,
 });
-const result54 = z.object({ deleted: z.boolean(), id: z.string().min(1) });
+const result54 = responseObject({
+	deleted: z.boolean(),
+	id: z.string().min(1),
+});
 const inputCreditNotesAddLineItemsBody110 = z.strictObject({
 	line_items: z.array(inputLineItemsItem104).max(100),
 	request_id: z.string().max(64),
@@ -1141,14 +1128,14 @@ const args56 = z.strictObject({
 		),
 	body: inputCreditNotesAddLineItemsBody110,
 });
-const responsePriceTier111 = z.object({
+const responsePriceTier111 = responseObject({
 	flat_amount: z.number().nullish(),
 	level: z.int(),
 	lower_bound: z.number().nullish(),
 	unit_amount: z.number().nullish(),
 	upper_bound: z.number().nullish(),
 });
-const responseCreditNotesRetrieveLineItemResult112 = z.object({
+const responseCreditNotesRetrieveLineItemResult112 = responseObject({
 	amount: z.number(),
 	created_at: z.string(),
 	credit_note_id: z.string(),
@@ -1161,7 +1148,7 @@ const responseCreditNotesRetrieveLineItemResult112 = z.object({
 	quantity: z.int().nullish(),
 	tax_amount: z.number().nullish(),
 	tax_breakdown: z.array(responseTaxBreakdownItem106),
-	tax_percent: z.number(),
+	tax_percent: z.number().nullish(),
 	unit_amount: z.number().nullish(),
 	updated_at: z.string(),
 });
@@ -1177,7 +1164,7 @@ const args57 = z.strictObject({
 			/^[a-zA-Z0-9_~:@+-][a-zA-Z0-9._~:@+-]*$/.test(String(value)),
 		),
 });
-const responseCreditNotesListLineItemsResult113 = z.object({
+const responseCreditNotesListLineItemsResult113 = responseObject({
 	items: z.array(responseCreditNotesRetrieveLineItemResult112),
 	page_after: z.string().nullish(),
 	page_before: z.string().nullish(),
@@ -1236,7 +1223,7 @@ const responseType118 = z.literal([
 	'INCREASE',
 	'DECREASE',
 ]);
-const responseCreateCreditTransactionResult119 = z.object({
+const responseCreateCreditTransactionResult119 = responseObject({
 	id: z.string().min(1),
 	credit_grant_id: z.string(),
 	type: responseType118,
@@ -1249,7 +1236,7 @@ const responseCreateCreditTransactionResult119 = z.object({
 	created_at: z.string(),
 });
 const args61 = z.strictObject({ body: inputCreateCreditTransactionBody117 });
-const responseListCreditTransactionsResult120 = z.object({
+const responseListCreditTransactionsResult120 = responseObject({
 	items: z.array(responseCreateCreditTransactionResult119),
 	page_after: z.string().nullish(),
 	page_before: z.string().nullish(),
@@ -1270,7 +1257,7 @@ const inputCreateCreditUnitBody121 = z.strictObject({
 	id: z.string().optional(),
 	name: z.string().min(1),
 });
-const responseCreateCreditUnitResult122 = z.object({
+const responseCreateCreditUnitResult122 = responseObject({
 	id: z.string().min(1),
 	name: z.string(),
 	active: z.boolean().nullish(),
@@ -1278,7 +1265,7 @@ const responseCreateCreditUnitResult122 = z.object({
 	updated_at: z.string(),
 });
 const args64 = z.strictObject({ body: inputCreateCreditUnitBody121 });
-const responseListCreditUnitsResult123 = z.object({
+const responseListCreditUnitsResult123 = responseObject({
 	items: z.array(responseCreateCreditUnitResult122),
 	page_after: z.string().nullish(),
 	page_before: z.string().nullish(),
@@ -1326,21 +1313,21 @@ const inputCreateEntitlementBody128 = z.strictObject({
 	grant: inputGrant127,
 	metadata: z.record(z.string(), z.string()).optional(),
 });
-const responseValidityDuration129 = z.object({
+const responseValidityDuration129 = responseObject({
 	period: z.int(),
 	period_unit: z.literal(['DAY', 'WEEK', 'MONTH', 'YEAR']),
 });
-const responseFrequency130 = z
-	.object({ type: z.literal(['ONE_TIME', 'RECURRING']).nullish() })
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseGrant131 = z.object({
+const responseFrequency130 = responseObject({
+	type: z.literal(['ONE_TIME', 'RECURRING']).nullish(),
+});
+const responseGrant131 = responseObject({
 	amount: z.number(),
 	credit_unit_id: z.string(),
 	validity_mode: inputValidityMode125,
 	validity_duration: responseValidityDuration129.nullable().nullish(),
 	frequency: responseFrequency130,
 });
-const responseCreateEntitlementResult132 = z.object({
+const responseCreateEntitlementResult132 = responseObject({
 	id: z.string().min(1),
 	name: z.string(),
 	active: z.boolean(),
@@ -1350,7 +1337,7 @@ const responseCreateEntitlementResult132 = z.object({
 	updated_at: z.string(),
 });
 const args68 = z.strictObject({ body: inputCreateEntitlementBody128 });
-const responseListEntitlementsResult133 = z.object({
+const responseListEntitlementsResult133 = responseObject({
 	items: z.array(responseCreateEntitlementResult132),
 	page_after: z.string().nullish(),
 	page_before: z.string().nullish(),
@@ -1401,16 +1388,19 @@ const inputCreateInvoiceBody136 = z.strictObject({
 	request_id: z.string().max(64),
 	ui_options: z.strictObject({ theme_id: z.string().optional() }).optional(),
 });
-const responseAppliedDiscountsItem137 = z.object({
+const responseAppliedDiscountsItem137 = responseObject({
 	amount_off: z.number().nullish(),
 	applied_to: z.string(),
 	applied_to_id: z.string(),
 	billing_customer_id: z.string(),
 	checkout_id: z.string().nullish(),
-	created_at: z.string(),
+	created_at: z.string().nullish(),
 	currency: z.string().nullish(),
 	discount_model: z.string(),
-	duration: z.object({ period: z.int(), period_unit: z.string() }).nullish(),
+	duration: responseObject({
+		period: z.int(),
+		period_unit: z.string(),
+	}).nullish(),
 	duration_type: z.string(),
 	ends_at: z.string().nullish(),
 	id: z.string().min(1),
@@ -1419,9 +1409,9 @@ const responseAppliedDiscountsItem137 = z.object({
 	source: z.string(),
 	source_id: z.string().nullish(),
 	starts_at: z.string(),
-	updated_at: z.string(),
+	updated_at: z.string().nullish(),
 });
-const responseBankTransferInstructions138 = z.object({
+const responseBankTransferInstructions138 = responseObject({
 	currency: z.string(),
 	account_name: z.string(),
 	account_category: z.literal(['CHECKING', 'SAVINGS', 'BUSINESS']).nullish(),
@@ -1433,16 +1423,12 @@ const responseBankTransferInstructions138 = z.object({
 	merchant_address: responseMerchantAddress82.nullish(),
 	reference: z.string().nullish(),
 });
-const responsePaymentOptions139 = z
-	.object({
-		payment_method_save: responsePaymentMethodSave70.nullish(),
-		payment_method_types: z.array(z.string()).nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseUiOptions140 = z
-	.object({ theme_id: z.string().nullish() })
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseCreateInvoiceResult141 = z.object({
+const responsePaymentOptions139 = responseObject({
+	payment_method_save: responsePaymentMethodSave70.nullish(),
+	payment_method_types: z.array(z.string()).nullish(),
+});
+const responseUiOptions140 = responseObject({ theme_id: z.string().nullish() });
+const responseCreateInvoiceResult141 = responseObject({
 	amount_due: z.number(),
 	applied_discounts: z.array(responseAppliedDiscountsItem137),
 	automatic_tax_status: responseAutomaticTaxStatus63,
@@ -1485,7 +1471,7 @@ const responseCreateInvoiceResult141 = z.object({
 	voided_at: z.string().nullish(),
 });
 const args72 = z.strictObject({ body: inputCreateInvoiceBody136 });
-const responseListInvoicesResult142 = z.object({
+const responseListInvoicesResult142 = responseObject({
 	items: z.array(responseCreateInvoiceResult141),
 	page_after: z.string().nullish(),
 	page_before: z.string().nullish(),
@@ -1563,15 +1549,15 @@ const inputInvoicesPreviewBody147 = z.strictObject({
 	default_proration_mode: z.literal(['NONE', 'PRORATED', 'ALL']).optional(),
 	proration_date: z.iso.datetime({ offset: true }).optional(),
 });
-const responseTiersItem148 = z.object({
+const responseTiersItem148 = responseObject({
 	flat_amount: z.number().nullish(),
-	level: z.int(),
-	lot: z.object({ rounding_mode: z.string(), size: z.int() }).nullish(),
+	level: z.int().nullish(),
+	lot: responseObject({ rounding_mode: z.string(), size: z.int() }).nullish(),
 	unit_amount: z.number().nullish(),
 	unit_description: z.string().nullish(),
 	upper_bound: z.number().nullish(),
 });
-const responsePrice149 = z.object({
+const responsePrice149 = responseObject({
 	active: z.boolean(),
 	billing_type: z.string().nullish(),
 	created_at: z.string(),
@@ -1579,12 +1565,15 @@ const responsePrice149 = z.object({
 	description: z.string().nullish(),
 	flat_amount: z.number().nullish(),
 	id: z.string().min(1),
-	lot: z.object({ rounding_mode: z.string(), size: z.int() }).nullish(),
+	lot: responseObject({ rounding_mode: z.string(), size: z.int() }).nullish(),
 	meter_id: z.string().nullish(),
 	metered: z.boolean(),
 	pricing_model: z.string(),
 	product_id: z.string(),
-	recurring: z.object({ period: z.int(), period_unit: z.string() }).nullish(),
+	recurring: responseObject({
+		period: z.int(),
+		period_unit: z.string(),
+	}).nullish(),
 	tax_included: z.boolean(),
 	tiers: z.array(responseTiersItem148).nullish(),
 	type: z.string(),
@@ -1594,7 +1583,7 @@ const responsePrice149 = z.object({
 	purpose: z.literal(['CHARGE', 'CREDIT_CONSUMPTION']).nullish(),
 	credit_unit_id: z.string().nullish(),
 });
-const responseItemsItem150 = z.object({
+const responseItemsItem150 = responseObject({
 	amount: z.number(),
 	applied_discounts: z.array(responseAppliedDiscountsItem137),
 	currency: z.string(),
@@ -1608,7 +1597,7 @@ const responseItemsItem150 = z.object({
 	tax_breakdown: z.array(responseTaxBreakdownItem106).nullish(),
 	tax_percent: z.number().nullish(),
 });
-const responseInvoicesPreviewResult151 = z.object({
+const responseInvoicesPreviewResult151 = responseObject({
 	applied_discounts: z.array(responseAppliedDiscountsItem137),
 	automatic_tax_status: responseAutomaticTaxStatus63,
 	billing_customer_id: z.string(),
@@ -1662,7 +1651,7 @@ const args82 = z.strictObject({
 		),
 	body: inputInvoicesAddLineItemsBody154,
 });
-const responseProduct155 = z.object({
+const responseProduct155 = responseObject({
 	active: z.boolean(),
 	created_at: z.string(),
 	description: z.string().nullish(),
@@ -1672,7 +1661,7 @@ const responseProduct155 = z.object({
 	unit: z.string(),
 	updated_at: z.string(),
 });
-const responsePrice156 = z.object({
+const responsePrice156 = responseObject({
 	active: z.boolean(),
 	billing_type: z.string().nullish(),
 	created_at: z.string(),
@@ -1680,13 +1669,16 @@ const responsePrice156 = z.object({
 	description: z.string().nullish(),
 	flat_amount: z.number().nullish(),
 	id: z.string().min(1),
-	lot: z.object({ rounding_mode: z.string(), size: z.int() }).nullish(),
+	lot: responseObject({ rounding_mode: z.string(), size: z.int() }).nullish(),
 	meter_id: z.string().nullish(),
 	metered: z.boolean(),
 	pricing_model: z.string(),
 	product: responseProduct155,
 	product_id: z.string(),
-	recurring: z.object({ period: z.int(), period_unit: z.string() }).nullish(),
+	recurring: responseObject({
+		period: z.int(),
+		period_unit: z.string(),
+	}).nullish(),
 	tax_included: z.boolean(),
 	tiers: z.array(responseTiersItem148).nullish(),
 	type: z.string(),
@@ -1696,18 +1688,18 @@ const responsePrice156 = z.object({
 	purpose: z.literal(['CHARGE', 'CREDIT_CONSUMPTION']).nullish(),
 	credit_unit_id: z.string().nullish(),
 });
-const responseRateCardItem157 = z.object({
+const responseRateCardItem157 = responseObject({
 	created_at: z.string(),
 	dimension_values: z.record(z.string(), z.string()),
 	id: z.string().min(1),
-	lot: z.object({ rounding_mode: z.string(), size: z.int() }).nullish(),
+	lot: responseObject({ rounding_mode: z.string(), size: z.int() }).nullish(),
 	pricing_model: z.string(),
 	rate_card_id: z.string(),
 	tiers: z.array(responseTiersItem148).nullish(),
 	unit_amount: z.number().nullish(),
 	unit_description: z.string().nullish(),
 });
-const responseInvoicesRetrieveLineItemResult158 = z.object({
+const responseInvoicesRetrieveLineItemResult158 = responseObject({
 	amount: z.number(),
 	applied_discounts: z.array(responseAppliedDiscountsItem137),
 	created_at: z.string(),
@@ -1744,7 +1736,7 @@ const args83 = z.strictObject({
 			/^[a-zA-Z0-9_~:@+-][a-zA-Z0-9._~:@+-]*$/.test(String(value)),
 		),
 });
-const responseInvoicesListLineItemsResult159 = z.object({
+const responseInvoicesListLineItemsResult159 = responseObject({
 	items: z.array(responseInvoicesRetrieveLineItemResult158),
 	page_after: z.string().nullish(),
 	page_before: z.string().nullish(),
@@ -1768,7 +1760,7 @@ const args85 = z.strictObject({
 		),
 	body: inputInvoicesUpdateLineItemsBody161,
 });
-const responseRetrieveLineItemGroupsResult162 = z.object({
+const responseRetrieveLineItemGroupsResult162 = responseObject({
 	id: z.string().min(1),
 	invoice_id: z.string(),
 	label: z.string().nullish(),
@@ -1793,7 +1785,7 @@ const args87 = z.strictObject({
 			/^[a-zA-Z0-9_~:@+-][a-zA-Z0-9._~:@+-]*$/.test(String(value)),
 		),
 });
-const responseListLineItemGroupsResult163 = z.object({
+const responseListLineItemGroupsResult163 = responseObject({
 	items: z.array(responseRetrieveLineItemGroupsResult162),
 	page_after: z.string().nullish(),
 	page_before: z.string().nullish(),
@@ -1808,7 +1800,7 @@ const inputCreateMeterBody164 = z.strictObject({
 	name: z.string().max(200),
 	request_id: z.string().max(64),
 });
-const responseCreateMeterResult165 = z.object({
+const responseCreateMeterResult165 = responseObject({
 	aggregation_method: z.string(),
 	aggregation_property: z.string().nullish(),
 	archived: z.boolean(),
@@ -1821,7 +1813,7 @@ const responseCreateMeterResult165 = z.object({
 	updated_at: z.string(),
 });
 const args89 = z.strictObject({ body: inputCreateMeterBody164 });
-const responseListMetersResult166 = z.object({
+const responseListMetersResult166 = responseObject({
 	items: z.array(responseCreateMeterResult165),
 	page_after: z.string().nullish(),
 	page_before: z.string().nullish(),
@@ -1850,7 +1842,7 @@ const args92 = z.strictObject({
 		),
 	body: inputUpdateMeterBody167,
 });
-const responseItemsItem168 = z.object({
+const responseItemsItem168 = responseObject({
 	billing_customer_id: z.string(),
 	dimension_values: z.record(z.string(), z.string()).nullish(),
 	event_count: z.int(),
@@ -1859,7 +1851,7 @@ const responseItemsItem168 = z.object({
 	to_happened_at: z.string(),
 	value: z.number(),
 });
-const responseListSummariesResult169 = z.object({
+const responseListSummariesResult169 = responseObject({
 	items: z.array(responseItemsItem168),
 	page_after: z.string().nullish(),
 	page_before: z.string().nullish(),
@@ -1886,7 +1878,7 @@ const inputCreatePaymentSourceBody170 = z.strictObject({
 	metadata: z.record(z.string(), z.string()).optional(),
 	request_id: z.string().max(64),
 });
-const responseCreatePaymentSourceResult171 = z.object({
+const responseCreatePaymentSourceResult171 = responseObject({
 	billing_customer_id: z.string(),
 	created_at: z.string(),
 	external_id: z.string(),
@@ -1895,7 +1887,7 @@ const responseCreatePaymentSourceResult171 = z.object({
 	updated_at: z.string(),
 });
 const args96 = z.strictObject({ body: inputCreatePaymentSourceBody170 });
-const responseListPaymentSourcesResult172 = z.object({
+const responseListPaymentSourcesResult172 = responseObject({
 	items: z.array(responseCreatePaymentSourceResult171),
 	page_after: z.string().nullish(),
 	page_before: z.string().nullish(),
@@ -1946,7 +1938,7 @@ const inputCreatePriceBody176 = z.strictObject({
 	credit_unit_id: z.string().optional(),
 });
 const args99 = z.strictObject({ body: inputCreatePriceBody176 });
-const responseListPricesResult177 = z.object({
+const responseListPricesResult177 = responseObject({
 	items: z.array(responsePrice149),
 	page_after: z.string().nullish(),
 	page_before: z.string().nullish(),
@@ -1984,7 +1976,7 @@ const inputCreateProductBody179 = z.strictObject({
 	unit: z.string().max(30).optional(),
 });
 const args103 = z.strictObject({ body: inputCreateProductBody179 });
-const responseListProductsResult180 = z.object({
+const responseListProductsResult180 = responseObject({
 	items: z.array(responseProduct155),
 	page_after: z.string().nullish(),
 	page_before: z.string().nullish(),
@@ -2040,7 +2032,7 @@ const inputCreateRateCardBody184 = z.strictObject({
 	purpose: z.literal(['CHARGE', 'CREDIT_CONSUMPTION']).optional(),
 	credit_unit_id: z.string().optional(),
 });
-const responseCreateRateCardResult185 = z.object({
+const responseCreateRateCardResult185 = responseObject({
 	active: z.boolean(),
 	created_at: z.string(),
 	currency: z.string(),
@@ -2049,14 +2041,14 @@ const responseCreateRateCardResult185 = z.object({
 	meter_id: z.string(),
 	name: z.string(),
 	product_id: z.string(),
-	recurring: z.object({ period: z.int(), period_unit: z.string() }),
+	recurring: responseObject({ period: z.int(), period_unit: z.string() }),
 	tax_included: z.boolean(),
 	updated_at: z.string(),
 	purpose: z.literal(['CHARGE', 'CREDIT_CONSUMPTION']).nullish(),
 	credit_unit_id: z.string().nullish(),
 });
 const args107 = z.strictObject({ body: inputCreateRateCardBody184 });
-const responseListRateCardsResult186 = z.object({
+const responseListRateCardsResult186 = responseObject({
 	items: z.array(responseCreateRateCardResult185),
 	page_after: z.string().nullish(),
 	page_before: z.string().nullish(),
@@ -2101,7 +2093,7 @@ const inputCreateRateCardVersionBody189 = z.strictObject({
 	items: z.array(inputItemsItem188).min(1),
 	request_id: z.string().max(64),
 });
-const responseCreateRateCardVersionResult190 = z.object({
+const responseCreateRateCardVersionResult190 = responseObject({
 	created_at: z.string(),
 	dimension_keys: z.array(z.string()),
 	rate_card_id: z.string(),
@@ -2127,7 +2119,7 @@ const args112 = z.strictObject({
 			/^[a-zA-Z0-9_~:@+-][a-zA-Z0-9._~:@+-]*$/.test(String(value)),
 		),
 });
-const responseListRateCardVersionsResult191 = z.object({
+const responseListRateCardVersionsResult191 = responseObject({
 	items: z.array(responseCreateRateCardVersionResult190),
 	page_after: z.string().nullish(),
 	page_before: z.string().nullish(),
@@ -2149,7 +2141,7 @@ const args114 = z.strictObject({
 			/^[a-zA-Z0-9_~:@+-][a-zA-Z0-9._~:@+-]*$/.test(String(value)),
 		),
 });
-const responseListRateCardVersionItemsResult192 = z.object({
+const responseListRateCardVersionItemsResult192 = responseObject({
 	items: z.array(responseRateCardItem157),
 	page_after: z.string().nullish(),
 	page_before: z.string().nullish(),
@@ -2214,13 +2206,11 @@ const inputCreateSubscriptionBody195 = z.strictObject({
 	trial_ends_at: z.string().optional(),
 	trial_entitlement_ids: z.array(z.string()).optional(),
 });
-const responsePaymentOptions196 = z
-	.object({
-		payment_method_types: z.array(z.string()).nullish(),
-		payment_method_save: responsePaymentMethodSave70.nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseCreateSubscriptionResult197 = z.object({
+const responsePaymentOptions196 = responseObject({
+	payment_method_types: z.array(z.string()).nullish(),
+	payment_method_save: responsePaymentMethodSave70.nullish(),
+});
+const responseCreateSubscriptionResult197 = responseObject({
 	applied_discounts: z.array(responseAppliedDiscountsItem137),
 	automatic_tax_status: responseAutomaticTaxStatus63,
 	billing_customer_id: z.string(),
@@ -2239,7 +2229,10 @@ const responseCreateSubscriptionResult197 = z.object({
 	days_until_due: z.int(),
 	default_invoice_template: responseDefaultInvoiceTemplate72.nullish(),
 	default_tax_percent: z.number().nullish(),
-	duration: z.object({ period: z.int(), period_unit: z.string() }).nullish(),
+	duration: responseObject({
+		period: z.int(),
+		period_unit: z.string(),
+	}).nullish(),
 	enable_automatic_tax: z.boolean(),
 	ends_at: z.string().nullish(),
 	id: z.string().min(1),
@@ -2249,7 +2242,7 @@ const responseCreateSubscriptionResult197 = z.object({
 	next_billing_at: z.string().nullish(),
 	payment_options: responsePaymentOptions196.nullish(),
 	payment_source_id: z.string().nullish(),
-	recurring: z.object({ period: z.int(), period_unit: z.string() }),
+	recurring: responseObject({ period: z.int(), period_unit: z.string() }),
 	starts_at: z.string(),
 	status: z.literal(['PENDING', 'IN_TRIAL', 'ACTIVE', 'UNPAID', 'CANCELLED']),
 	trial_ends_at: z.string().nullish(),
@@ -2258,7 +2251,7 @@ const responseCreateSubscriptionResult197 = z.object({
 	trial_entitlement_ids: z.array(z.string()).nullish(),
 });
 const args116 = z.strictObject({ body: inputCreateSubscriptionBody195 });
-const responseListSubscriptionsResult198 = z.object({
+const responseListSubscriptionsResult198 = responseObject({
 	items: z.array(responseCreateSubscriptionResult197),
 	page_after: z.string().nullish(),
 	page_before: z.string().nullish(),
@@ -2345,14 +2338,14 @@ const args120 = z.strictObject({
 		),
 	body: inputSubscriptionsCancelBody202,
 });
-const responseRateCardVersion203 = z.object({
+const responseRateCardVersion203 = responseObject({
 	created_at: z.string(),
 	dimension_keys: z.array(z.string()),
 	rate_card: responseCreateRateCardResult185,
 	rate_card_id: z.string(),
 	version: z.int(),
 });
-const responseRetrieveItemResult204 = z.object({
+const responseRetrieveItemResult204 = responseObject({
 	applied_discounts: z.array(responseAppliedDiscountsItem137),
 	created_at: z.string(),
 	current_period_ends_at: z.string().nullish(),
@@ -2367,7 +2360,7 @@ const responseRetrieveItemResult204 = z.object({
 	type: z.literal(['CHARGE', 'CREDIT_CONSUMPTION']).nullish(),
 	entitlement_ids: z.array(z.string()).nullish(),
 });
-const responseSubscriptionsListItemsResult205 = z.object({
+const responseSubscriptionsListItemsResult205 = responseObject({
 	items: z.array(responseRetrieveItemResult204),
 	page_after: z.string().nullish(),
 	page_before: z.string().nullish(),
@@ -2379,28 +2372,26 @@ const inputIngestBody206 = z.strictObject({
 	merchant_event_id: z.string().max(64),
 	properties: z.record(z.string(), z.string()),
 });
-const responseIngestResult207 = z.object({
+const responseIngestResult207 = responseObject({
 	billing_customer_id: z.string(),
 	event_name: z.string(),
 	happened_at: z.string(),
 	ingested_at: z.string(),
 	merchant_event_id: z.string(),
-	properties: z.record(z.string(), z.record(z.string(), z.json())),
+	properties: z.record(z.string(), z.json()),
 	voided: z.boolean(),
 	voided_at: z.string().nullish(),
 });
 const args123 = z.strictObject({ body: inputIngestBody206 });
-const responseListCurrentResultItem208 = z
-	.object({
-		account_type: z.string().nullish(),
-		available_amount: z.number().nullish(),
-		currency: z.string().nullish(),
-		pending_amount: z.number().nullish(),
-		prepayment_amount: z.number().nullish(),
-		reserved_amount: z.number().nullish(),
-		total_amount: z.number().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
+const responseListCurrentResultItem208 = responseObject({
+	account_type: z.string().nullish(),
+	available_amount: z.number().nullish(),
+	currency: z.string().nullish(),
+	pending_amount: z.number().nullish(),
+	prepayment_amount: z.number().nullish(),
+	reserved_amount: z.number().nullish(),
+	total_amount: z.number().nullish(),
+});
 const args124 = z.strictObject({
 	account_type: z.string().optional(),
 	'x-on-behalf-of': z
@@ -2409,7 +2400,7 @@ const args124 = z.strictObject({
 		.optional(),
 });
 const result124 = z.array(responseListCurrentResultItem208);
-const responseItemsItem209 = z.object({
+const responseItemsItem209 = responseObject({
 	account_type: z.string().nullish(),
 	amount: z.number().nullish(),
 	balance: z.number().nullish(),
@@ -2423,14 +2414,12 @@ const responseItemsItem209 = z.object({
 	source_type: z.string().nullish(),
 	transaction_type: z.string().nullish(),
 });
-const responseListHistoryResult210 = z
-	.object({
-		has_more: z.boolean().nullish(),
-		items: z.array(responseItemsItem209).nullish(),
-		page_after: z.string().nullish(),
-		page_before: z.string().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
+const responseListHistoryResult210 = responseObject({
+	has_more: z.boolean().nullish(),
+	items: z.array(responseItemsItem209).nullish(),
+	page_after: z.string().nullish(),
+	page_before: z.string().nullish(),
+});
 const args125 = z.strictObject({
 	account_type: z.string().optional(),
 	currency: z.string().optional(),
@@ -2453,40 +2442,36 @@ const inputCreateDepositBody211 = z.strictObject({
 	reference: z.string().optional(),
 	request_id: z.string(),
 });
-const responseProviderFailureDetails212 = z
-	.object({
-		code: z.string().nullish(),
-		local_clearing_system: z.string().nullish(),
-		message: z.string().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseFailureDetails213 = z
-	.object({
-		code: z.string().nullish(),
-		iso_code: z.string().nullish(),
-		provider_failure_details: responseProviderFailureDetails212.nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseFee214 = z
-	.object({ amount: z.number().nullish(), currency: z.string().nullish() })
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseDigitalWallet215 = z.object({
+const responseProviderFailureDetails212 = responseObject({
+	code: z.string().nullish(),
+	local_clearing_system: z.string().nullish(),
+	message: z.string().nullish(),
+});
+const responseFailureDetails213 = responseObject({
+	code: z.string().nullish(),
+	iso_code: z.string().nullish(),
+	provider_failure_details: responseProviderFailureDetails212.nullish(),
+});
+const responseFee214 = responseObject({
+	amount: z.number().nullish(),
+	currency: z.string().nullish(),
+});
+const responseDigitalWallet215 = responseObject({
 	account_name: z.string(),
 	id_type: z.string().nullish(),
 	id_value: z.string().nullish(),
 	provider: z.string(),
 });
-const responseStablecoinWallet216 = z
-	.object({ asset: z.string().nullish(), network: z.string().nullish() })
-	.refine((value: object) => Object.keys(value).length > 0);
-const responsePayer217 = z
-	.object({
-		country_code: z.string().nullish(),
-		digital_wallet: responseDigitalWallet215.nullish(),
-		name: z.string().nullish(),
-		stablecoin_wallet: responseStablecoinWallet216.nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
+const responseStablecoinWallet216 = responseObject({
+	asset: z.string().nullish(),
+	network: z.string().nullish(),
+});
+const responsePayer217 = responseObject({
+	country_code: z.string().nullish(),
+	digital_wallet: responseDigitalWallet215.nullish(),
+	name: z.string().nullish(),
+	stablecoin_wallet: responseStablecoinWallet216.nullish(),
+});
 const responseType218 = z.literal([
 	'BANK_TRANSFER',
 	'DIRECT_DEBIT',
@@ -2494,7 +2479,7 @@ const responseType218 = z.literal([
 	'AGGREGATE_FUNDS',
 	'STABLECOIN_TRANSFER',
 ]);
-const responseCreateDepositResult219 = z.object({
+const responseCreateDepositResult219 = responseObject({
 	amount: z.number().nullish(),
 	created_at: z.string().nullish(),
 	currency: z.string().nullish(),
@@ -2512,12 +2497,10 @@ const responseCreateDepositResult219 = z.object({
 	type: responseType218.nullish(),
 });
 const args126 = z.strictObject({ body: inputCreateDepositBody211 });
-const responseListDepositsResult220 = z
-	.object({
-		has_more: z.boolean().nullish(),
-		items: z.array(responseCreateDepositResult219).nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
+const responseListDepositsResult220 = responseObject({
+	has_more: z.boolean().nullish(),
+	items: z.array(responseCreateDepositResult219).nullish(),
+});
 const responseStatus221 = z.literal([
 	'NEW',
 	'IN_REVIEW',
@@ -2526,9 +2509,9 @@ const responseStatus221 = z.literal([
 	'REJECTED',
 	'RETURNED',
 ]);
-const responseRetrieveDirectDebitResult222 = z.object({
+const responseRetrieveDirectDebitResult222 = responseObject({
 	amount: z.number(),
-	created_at: z.string(),
+	created_at: z.string().nullish(),
 	currency: z.string(),
 	transaction_id: z.string(),
 	global_account_id: z.string(),
@@ -2544,7 +2527,7 @@ const args129 = z.strictObject({
 			/^[a-zA-Z0-9_~:@+-][a-zA-Z0-9._~:@+-]*$/.test(String(value)),
 		),
 });
-const responseListDirectDebitsResult223 = z.object({
+const responseListDirectDebitsResult223 = responseObject({
 	has_more: z.boolean(),
 	items: z.array(responseRetrieveDirectDebitResult222),
 });
@@ -2580,15 +2563,13 @@ const inputCreateFinancialReportBody225 = z.strictObject({
 	transaction_types: z.array(z.string()).optional(),
 	type: inputType224,
 });
-const responseReportParameters226 = z
-	.object({
-		currencies: z.array(z.string()).nullish(),
-		from_date: z.string().nullish(),
-		time_zone: z.string().nullish(),
-		to_date: z.string().nullish(),
-		transaction_types: z.array(z.string()).nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
+const responseReportParameters226 = responseObject({
+	currencies: z.array(z.string()).nullish(),
+	from_date: z.string().nullish(),
+	time_zone: z.string().nullish(),
+	to_date: z.string().nullish(),
+	transaction_types: z.array(z.string()).nullish(),
+});
 const responseType227 = z.literal([
 	'ACCOUNT_STATEMENT_REPORT',
 	'AGGREGATED_SETTLEMENT_REPORT',
@@ -2597,7 +2578,7 @@ const responseType227 = z.literal([
 	'SETTLEMENT_REPORT',
 	'TRANSACTION_RECON_REPORT',
 ]);
-const responseCreateFinancialReportResult228 = z.object({
+const responseCreateFinancialReportResult228 = responseObject({
 	file_format: z.string().nullish(),
 	file_name: z.string().nullish(),
 	id: z.string().min(1),
@@ -2608,17 +2589,15 @@ const responseCreateFinancialReportResult228 = z.object({
 	type: responseType227.nullish(),
 });
 const args132 = z.strictObject({ body: inputCreateFinancialReportBody225 });
-const responseListFinancialReportsResult229 = z
-	.object({
-		has_more: z.boolean().nullish(),
-		items: z.array(responseCreateFinancialReportResult228).nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
+const responseListFinancialReportsResult229 = responseObject({
+	has_more: z.boolean().nullish(),
+	items: z.array(responseCreateFinancialReportResult228).nullish(),
+});
 const args134 = z.strictObject({
 	page_num: z.int().optional(),
 	page_size: z.int().optional(),
 });
-const responseRetrieveFinancialTransactionResult230 = z.object({
+const responseRetrieveFinancialTransactionResult230 = responseObject({
 	amount: z.number().nullish(),
 	batch_id: z.string().nullish(),
 	client_rate: z.number().nullish(),
@@ -2648,12 +2627,10 @@ const args135 = z.strictObject({
 		.refine((value) => /^[ -~]+$/.test(String(value)))
 		.optional(),
 });
-const responseListFinancialTransactionsResult231 = z
-	.object({
-		has_more: z.boolean().nullish(),
-		items: z.array(responseRetrieveFinancialTransactionResult230).nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
+const responseListFinancialTransactionsResult231 = responseObject({
+	has_more: z.boolean().nullish(),
+	items: z.array(responseRetrieveFinancialTransactionResult230).nullish(),
+});
 const args136 = z.strictObject({
 	batch_id: z.string().optional(),
 	currency: z.string().optional(),
@@ -2682,13 +2659,13 @@ const inputCreateGlobalAccountBody233 = z.strictObject({
 	request_id: z.string(),
 	required_features: z.array(inputRequiredFeaturesItem232),
 });
-const responseInstitution234 = z.object({
+const responseInstitution234 = responseObject({
 	branch_name: z.string().nullish(),
 	city: z.string(),
 	name: z.string(),
 	zip_code: z.string().nullish(),
 });
-const responseRequiredFeaturesItem235 = z.object({
+const responseRequiredFeaturesItem235 = responseObject({
 	currency: z.string(),
 	transfer_method: z.string().nullish(),
 });
@@ -2757,22 +2734,22 @@ const responseType238 = z.literal([
 	'citad_bank_code',
 	'cnpj',
 ]);
-const responseSupportedFeaturesItem239 = z.object({
+const responseSupportedFeaturesItem239 = responseObject({
 	alias_types: responseAliasTypes236.nullish(),
 	currency: z.string(),
 	local_clearing_system: responseLocalClearingSystem237.nullish(),
 	routing_codes: z.array(
-		z.object({ type: responseType238, value: z.string() }),
+		responseObject({ type: responseType238, value: z.string() }),
 	),
 	transfer_method: z.literal(['LOCAL', 'SWIFT']).nullish(),
 	type: z.literal(['DEPOSIT', 'DIRECT_DEBIT']),
 });
-const responseCreateGlobalAccountResult240 = z.object({
+const responseCreateGlobalAccountResult240 = responseObject({
 	account_name: z.string(),
 	account_type: z
 		.literal(['Checking', 'Saving', 'Current', 'Payment'])
 		.nullish(),
-	alternate_account_identifiers: z.object({}).nullish(),
+	alternate_account_identifiers: responseObject({}).nullish(),
 	country_code: z.string(),
 	deposit_conversion_currency: z.string().nullish(),
 	id: z.string().min(1),
@@ -2785,12 +2762,12 @@ const responseCreateGlobalAccountResult240 = z.object({
 	swift_code: z.string().nullish(),
 });
 const args137 = z.strictObject({ body: inputCreateGlobalAccountBody233 });
-const responseRetrieveGlobalAccountResult241 = z.object({
-	account_name: z.string(),
+const responseRetrieveGlobalAccountResult241 = responseObject({
+	account_name: z.string().nullish(),
 	account_type: z
 		.literal(['Checking', 'Saving', 'Current', 'Payment'])
 		.nullish(),
-	alternate_account_identifiers: z.object({}).nullish(),
+	alternate_account_identifiers: responseObject({}).nullish(),
 	close_reason: z.string().nullish(),
 	country_code: z.string(),
 	deposit_conversion_currency: z.string().nullish(),
@@ -2804,13 +2781,11 @@ const responseRetrieveGlobalAccountResult241 = z.object({
 	supported_features: z.array(responseSupportedFeaturesItem239),
 	swift_code: z.string().nullish(),
 });
-const responseListGlobalAccountResult242 = z
-	.object({
-		items: z.array(responseRetrieveGlobalAccountResult241).nullish(),
-		page_after: z.string().nullish(),
-		page_before: z.string().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
+const responseListGlobalAccountResult242 = responseObject({
+	items: z.array(responseRetrieveGlobalAccountResult241).nullish(),
+	page_after: z.string().nullish(),
+	page_before: z.string().nullish(),
+});
 const args139 = z.strictObject({
 	country_code: z.string().optional(),
 	from_created_at: z.string().optional(),
@@ -2848,7 +2823,7 @@ const responseType245 = z.literal([
 	'request_new_verification_code',
 	'complete_port',
 ]);
-const responseNextAction246 = z.object({
+const responseNextAction246 = responseObject({
 	expires_at: z.string().nullish(),
 	remaining_attempts: z.int().nullish(),
 	type: responseType245,
@@ -2865,7 +2840,7 @@ const responseStatus247 = z.literal([
 	'SUSPENSION_REQUESTED',
 	'SUSPENDED',
 ]);
-const responseAliasesCreateResult248 = z.object({
+const responseAliasesCreateResult248 = responseObject({
 	global_account_id: z.string(),
 	id: z.string().min(1),
 	local_clearing_system: z.literal(['NPP']),
@@ -2896,13 +2871,11 @@ const args143 = z.strictObject({
 			/^[a-zA-Z0-9_~:@+-][a-zA-Z0-9._~:@+-]*$/.test(String(value)),
 		),
 });
-const responseListAliasesResult249 = z
-	.object({
-		items: z.array(responseAliasesCreateResult248).nullish(),
-		page_after: z.string().nullish(),
-		page_before: z.string().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
+const responseListAliasesResult249 = responseObject({
+	items: z.array(responseAliasesCreateResult248).nullish(),
+	page_after: z.string().nullish(),
+	page_before: z.string().nullish(),
+});
 const args144 = z.strictObject({
 	from_created_at: z.string().optional(),
 	global_account_id: z
@@ -2928,7 +2901,7 @@ const args146 = z.strictObject({
 		),
 	body: z.strictObject({ code: z.string() }),
 });
-const responseGlobalAccountRetrieveMandateResult250 = z.object({
+const responseGlobalAccountRetrieveMandateResult250 = responseObject({
 	created_at: z.string(),
 	creditor_name: z.string(),
 	currency: z.string(),
@@ -2939,12 +2912,10 @@ const responseGlobalAccountRetrieveMandateResult250 = z.object({
 	setup_time: z.string(),
 	status: z.string(),
 });
-const responseListMandatesResult251 = z
-	.object({
-		has_more: z.boolean().nullish(),
-		items: z.array(responseGlobalAccountRetrieveMandateResult250).nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
+const responseListMandatesResult251 = responseObject({
+	has_more: z.boolean().nullish(),
+	items: z.array(responseGlobalAccountRetrieveMandateResult250).nullish(),
+});
 const args150 = z.strictObject({
 	from_created_at: z.string().optional(),
 	global_account_id: z
@@ -3231,7 +3202,7 @@ const responsePayerCountry252 = z.literal([
 	'ZR',
 	'ZW',
 ]);
-const responseItemsItem253 = z.object({
+const responseItemsItem253 = responseObject({
 	amount: z.number(),
 	create_time: z.string().nullish(),
 	currency: z.string(),
@@ -3244,12 +3215,10 @@ const responseItemsItem253 = z.object({
 	status: z.literal(['PENDING', 'SETTLED', 'REJECTED', 'CANCELLED']).nullish(),
 	type: z.literal(['DEBIT', 'CREDIT']).nullish(),
 });
-const responseGlobalAccountListTransactionsResult254 = z
-	.object({
-		has_more: z.boolean().nullish(),
-		items: z.array(responseItemsItem253).nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
+const responseGlobalAccountListTransactionsResult254 = responseObject({
+	has_more: z.boolean().nullish(),
+	items: z.array(responseItemsItem253).nullish(),
+});
 const args152 = z.strictObject({
 	from_created_at: z.string().optional(),
 	id: z
@@ -3617,54 +3586,50 @@ const inputCreateLinkedAccountBody275 = z.strictObject({
 	type: inputType273,
 	us_bank: inputUsBank274.optional(),
 });
-const responseAuBank276 = z.object({
+const responseAuBank276 = responseObject({
 	account_name: z.string(),
 	bsb: z.string(),
 	currency: inputCurrency255,
 	entity_type: z.literal(['BUSINESS', 'INDIVIDUAL']),
 });
-const responseAuPayid277 = z.object({
+const responseAuPayid277 = responseObject({
 	account_identifier_type: inputAccountIdentifierType257,
 	currency: inputCurrency255,
 	entity_type: z.literal(['BUSINESS', 'INDIVIDUAL']),
 	payid: z.string(),
 });
-const responseCaBank278 = z.object({
+const responseCaBank278 = responseObject({
 	account_name: z.string().nullish(),
 	currency: inputCurrency255,
 	entity_type: z.literal(['BUSINESS', 'INDIVIDUAL']),
 	institution_number: z.string().nullish(),
 	transit_number: z.string().nullish(),
 });
-const responseCapabilities279 = z
-	.object({
-		balance_check: z.boolean().nullish(),
-		direct_debit_deposit: z.boolean().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseEuBank280 = z.object({
+const responseCapabilities279 = responseObject({
+	balance_check: z.boolean().nullish(),
+	direct_debit_deposit: z.boolean().nullish(),
+});
+const responseEuBank280 = responseObject({
 	account_name: z.string(),
 	currency: inputCurrency255,
 	entity_type: z.literal(['BUSINESS', 'INDIVIDUAL']),
 	swift_code: z.string(),
 });
-const responseGbBank281 = z.object({
+const responseGbBank281 = responseObject({
 	account_name: z.string(),
 	currency: inputCurrency255,
 	entity_type: z.literal(['BUSINESS', 'INDIVIDUAL']),
 });
-const responseCandidateAccountsItem282 = z
-	.object({
-		account_identity: z.string().nullish(),
-		bank_country_code: responsePayerCountry252.nullish(),
-		currency: inputCurrency255.nullish(),
-		entity_type: z.literal(['BUSINESS', 'INDIVIDUAL']).nullish(),
-		financial_institution_name: z.string().nullish(),
-		name: z.string().nullish(),
-		number: z.string().nullish(),
-		type: z.literal(['PLAID', 'TRUELAYER', 'EGIRO', 'BASIQ']).nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
+const responseCandidateAccountsItem282 = responseObject({
+	account_identity: z.string().nullish(),
+	bank_country_code: responsePayerCountry252.nullish(),
+	currency: inputCurrency255.nullish(),
+	entity_type: z.literal(['BUSINESS', 'INDIVIDUAL']).nullish(),
+	financial_institution_name: z.string().nullish(),
+	name: z.string().nullish(),
+	number: z.string().nullish(),
+	type: z.literal(['PLAID', 'TRUELAYER', 'EGIRO', 'BASIQ']).nullish(),
+});
 const responseType283 = z.literal([
 	'verify_micro_deposits',
 	'confirm_account',
@@ -3673,7 +3638,7 @@ const responseType283 = z.literal([
 	'external_authorize',
 	'external_unsuspend_mandate',
 ]);
-const responseNextAction284 = z.object({
+const responseNextAction284 = responseObject({
 	candidate_accounts: z.array(responseCandidateAccountsItem282).nullish(),
 	micro_deposit_count: z.int(),
 	remaining_attempts: z.int(),
@@ -3687,7 +3652,7 @@ const responseStatus285 = z.literal([
 	'FAILED',
 	'SUSPENDED',
 ]);
-const responseUsBank286 = z.object({
+const responseUsBank286 = responseObject({
 	account_name: z.string().nullish(),
 	account_type: z.literal(['CHECKING', 'SAVINGS']).nullish(),
 	ach: z.string().nullish(),
@@ -3695,7 +3660,7 @@ const responseUsBank286 = z.object({
 	entity_type: z.literal(['BUSINESS', 'INDIVIDUAL']),
 	fedwire: z.string().nullish(),
 });
-const responseCreateLinkedAccountResult287 = z.object({
+const responseCreateLinkedAccountResult287 = responseObject({
 	au_bank: responseAuBank276.nullish(),
 	au_payid: responseAuPayid277.nullish(),
 	ca_bank: responseCaBank278.nullish(),
@@ -3715,12 +3680,10 @@ const responseCreateLinkedAccountResult287 = z.object({
 	us_bank: responseUsBank286.nullish(),
 });
 const args153 = z.strictObject({ body: inputCreateLinkedAccountBody275 });
-const responseListLinkedAccountsResult288 = z
-	.object({
-		has_more: z.boolean().nullish(),
-		items: z.array(responseCreateLinkedAccountResult287).nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
+const responseListLinkedAccountsResult288 = responseObject({
+	has_more: z.boolean().nullish(),
+	items: z.array(responseCreateLinkedAccountResult287).nullish(),
+});
 const args155 = z.strictObject({
 	country_code: z.string().optional(),
 	from_created_at: z.string().optional(),
@@ -3753,12 +3716,10 @@ const inputAuthBody292 = z.strictObject({
 	truelayer: inputTruelayer291.optional(),
 	type: z.literal(['PLAID', 'TRUELAYER', 'EGIRO', 'BASIQ']),
 });
-const responseAuthResult293 = z
-	.object({
-		truelayer: z.object({}).nullish(),
-		type: z.literal(['PLAID', 'TRUELAYER', 'EGIRO', 'BASIQ']).nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
+const responseAuthResult293 = responseObject({
+	truelayer: responseObject({}).nullish(),
+	type: z.literal(['PLAID', 'TRUELAYER', 'EGIRO', 'BASIQ']).nullish(),
+});
 const args156 = z.strictObject({ body: inputAuthBody292 });
 const args157 = z.strictObject({
 	id: z
@@ -3776,18 +3737,14 @@ const args158 = z.strictObject({
 		),
 	body: z.strictObject({ amounts: z.array(z.number()) }),
 });
-const responseItemsItem294 = z
-	.object({
-		available_amount: z.number().nullish(),
-		currency: z.string().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseListBalancesResult295 = z
-	.object({
-		has_more: z.boolean().nullish(),
-		items: z.array(responseItemsItem294).nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
+const responseItemsItem294 = responseObject({
+	available_amount: z.number().nullish(),
+	currency: z.string().nullish(),
+});
+const responseListBalancesResult295 = responseObject({
+	has_more: z.boolean().nullish(),
+	items: z.array(responseItemsItem294).nullish(),
+});
 const args161 = z.strictObject({
 	id: z
 		.string()
@@ -3812,16 +3769,14 @@ const args162 = z.strictObject({
 		),
 	body: inputCompleteAuthBody296,
 });
-const responseControls297 = z
-	.object({
-		amount_type: z.literal(['VARIABLE', 'FIXED']).nullish(),
-		end_date: z.string().nullish(),
-		fixed_amount_per_transaction: z.number().nullish(),
-		max_amount_per_transaction: z.number().nullish(),
-		schedule: responseValidityDuration129.nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseLinkedAccountsRetrieveMandateResult298 = z.object({
+const responseControls297 = responseObject({
+	amount_type: z.literal(['VARIABLE', 'FIXED']).nullish(),
+	end_date: z.string().nullish(),
+	fixed_amount_per_transaction: z.number().nullish(),
+	max_amount_per_transaction: z.number().nullish(),
+	schedule: responseValidityDuration129.nullish(),
+});
+const responseLinkedAccountsRetrieveMandateResult298 = responseObject({
 	accepted_at: z.string(),
 	controls: responseControls297.nullish(),
 	reference: z.string().nullish(),
@@ -3838,24 +3793,20 @@ const args164 = z.strictObject({
 		),
 	body: inputMandate267,
 });
-const responseRetrieveSettlementResult299 = z
-	.object({
-		amount: z.number().nullish(),
-		created_at: z.string().nullish(),
-		currency: z.string().nullish(),
-		estimated_settled_at: z.string().nullish(),
-		fee: z.number().nullish(),
-		settlement_id: z.string().nullish(),
-		settled_at: z.string().nullish(),
-		status: z.string().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseListSettlementResult300 = z
-	.object({
-		has_more: z.boolean().nullish(),
-		items: z.array(responseRetrieveSettlementResult299).nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
+const responseRetrieveSettlementResult299 = responseObject({
+	amount: z.number().nullish(),
+	created_at: z.string().nullish(),
+	currency: z.string().nullish(),
+	estimated_settled_at: z.string().nullish(),
+	fee: z.number().nullish(),
+	settlement_id: z.string().nullish(),
+	settled_at: z.string().nullish(),
+	status: z.string().nullish(),
+});
+const responseListSettlementResult300 = responseObject({
+	has_more: z.boolean().nullish(),
+	items: z.array(responseRetrieveSettlementResult299).nullish(),
+});
 const args166 = z.strictObject({
 	currency: z.string(),
 	from_settled_at: z.string(),
@@ -3864,13 +3815,11 @@ const args166 = z.strictObject({
 	status: z.string(),
 	to_settled_at: z.string(),
 });
-const responseListReportResult301 = z
-	.object({
-		created_at: z.string().nullish(),
-		settlement_id: z.string().nullish(),
-		report_status: z.literal(['READY', 'IN_PROGRESS']).nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
+const responseListReportResult301 = responseObject({
+	created_at: z.string().nullish(),
+	settlement_id: z.string().nullish(),
+	report_status: z.literal(['READY', 'IN_PROGRESS']).nullish(),
+});
 const args167 = z.strictObject({
 	file_format: z.string().optional(),
 	id: z
@@ -3879,18 +3828,18 @@ const args167 = z.strictObject({
 			/^[a-zA-Z0-9_~:@+-][a-zA-Z0-9._~:@+-]*$/.test(String(value)),
 		),
 });
-const responseEligibleBinsItem302 = z.object({
+const responseEligibleBinsItem302 = responseObject({
 	number: z.string(),
 	interchange_percentages: z.array(z.string()),
 	supported_form_factors: z.array(z.literal(['VIRTUAL', 'PHYSICAL'])),
 });
-const responseRetrieveCardProfileResult303 = z.object({
+const responseRetrieveCardProfileResult303 = responseObject({
 	id: z.string().min(1),
 	program_type: z.string(),
 	program_brand: z.string(),
 	eligible_bins: z.array(responseEligibleBinsItem302).nullish(),
 });
-const responseListCardProfilesResult304 = z.object({
+const responseListCardProfilesResult304 = responseObject({
 	items: z.array(responseRetrieveCardProfileResult303),
 	page_after: z.string().nullish(),
 	page_before: z.string().nullish(),
@@ -3899,49 +3848,39 @@ const args169 = z.strictObject({
 	page: z.string().optional(),
 	page_size: z.int().optional(),
 });
-const responseConversionDetails305 = z
-	.object({
-		from_currency: z.string().nullish(),
-		rate: z.number().nullish(),
-		to_currency: z.string().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseFeeDetailsItem306 = z
-	.object({
-		amount: z.number().nullish(),
-		currency: z.string().nullish(),
-		type: z.string().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseAdditionalMerchantInfo307 = z
-	.object({
-		merchant_brand_category_id: z.int().nullish(),
-		merchant_brand_id: z.string().nullish(),
-		merchant_brand_name: z.string().nullish(),
-		merchant_brand_subcategory_id: z.int().nullish(),
-		merchant_logo_url: z.string().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseMerchant308 = z
-	.object({
-		additional_merchant_info: responseAdditionalMerchantInfo307.nullish(),
-		category_code: z.string().nullish(),
-		city: z.string().nullish(),
-		country: z.string().nullish(),
-		identifier: z.string().nullish(),
-		name: z.string().nullish(),
-		postcode: z.string().nullish(),
-		state: z.string().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseRiskDetails309 = z
-	.object({
-		risk_actions_performed: z.array(z.string()).nullish(),
-		risk_factors: z.array(z.string()).nullish(),
-		three_dsecure_outcome: z.string().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseRetrieveCardTransactionEventResult310 = z.object({
+const responseConversionDetails305 = responseObject({
+	from_currency: z.string().nullish(),
+	rate: z.number().nullish(),
+	to_currency: z.string().nullish(),
+});
+const responseFeeDetailsItem306 = responseObject({
+	amount: z.number().nullish(),
+	currency: z.string().nullish(),
+	type: z.string().nullish(),
+});
+const responseAdditionalMerchantInfo307 = responseObject({
+	merchant_brand_category_id: z.int().nullish(),
+	merchant_brand_id: z.string().nullish(),
+	merchant_brand_name: z.string().nullish(),
+	merchant_brand_subcategory_id: z.int().nullish(),
+	merchant_logo_url: z.string().nullish(),
+});
+const responseMerchant308 = responseObject({
+	additional_merchant_info: responseAdditionalMerchantInfo307.nullish(),
+	category_code: z.string().nullish(),
+	city: z.string().nullish(),
+	country: z.string().nullish(),
+	identifier: z.string().nullish(),
+	name: z.string().nullish(),
+	postcode: z.string().nullish(),
+	state: z.string().nullish(),
+});
+const responseRiskDetails309 = responseObject({
+	risk_actions_performed: z.array(z.string()).nullish(),
+	risk_factors: z.array(z.string()).nullish(),
+	three_dsecure_outcome: z.string().nullish(),
+});
+const responseRetrieveCardTransactionEventResult310 = responseObject({
 	acquiring_institution_identifier: z.string().nullish(),
 	auth_code: z.string().nullish(),
 	billing_amount: z.number().nullish(),
@@ -3976,7 +3915,7 @@ const inputType311 = z.literal([
 	'REVERSAL_AUTH',
 	'UNKNOWN',
 ]);
-const responseListCardTransactionEventsResult312 = z.object({
+const responseListCardTransactionEventsResult312 = responseObject({
 	items: z.array(responseRetrieveCardTransactionEventResult310),
 	page_after: z.string().nullish(),
 	page_before: z.string().nullish(),
@@ -3992,26 +3931,24 @@ const args171 = z.strictObject({
 	to_created_at: z.iso.datetime({ offset: true }).optional(),
 	type: inputType311.optional(),
 });
-const responseBillingAmountsItem313 = z
-	.object({
-		currency: z.string().nullish(),
-		total_authorized: z.number().nullish(),
-		total_credited: z.number().nullish(),
-		total_debited: z.number().nullish(),
-		total_declined: z.number().nullish(),
-		total_expired: z.number().nullish(),
-		total_pending: z.number().nullish(),
-		total_reversed: z.number().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseRetrieveLifecyclesResult314 = z.object({
+const responseBillingAmountsItem313 = responseObject({
+	currency: z.string().nullish(),
+	total_authorized: z.number().nullish(),
+	total_credited: z.number().nullish(),
+	total_debited: z.number().nullish(),
+	total_declined: z.number().nullish(),
+	total_expired: z.number().nullish(),
+	total_pending: z.number().nullish(),
+	total_reversed: z.number().nullish(),
+});
+const responseRetrieveLifecyclesResult314 = responseObject({
 	billing_amounts: z.array(responseBillingAmountsItem313).nullish(),
 	card_id: z.string().nullish(),
 	created_at: z.string().nullish(),
 	id: z.string().min(1),
 	updated_at: z.string().nullish(),
 });
-const responseListLifecyclesResult315 = z.object({
+const responseListLifecyclesResult315 = responseObject({
 	items: z.array(responseRetrieveLifecyclesResult314),
 	page_after: z.string().nullish(),
 	page_before: z.string().nullish(),
@@ -4023,7 +3960,7 @@ const args173 = z.strictObject({
 	page_size: z.int().optional(),
 	to_created_at: z.iso.datetime({ offset: true }).optional(),
 });
-const responseRetrieveCardTransactionResult316 = z.object({
+const responseRetrieveCardTransactionResult316 = responseObject({
 	billing_amounts: responseBillingAmountsItem313.nullish(),
 	card_id: z.string().nullish(),
 	created_at: z.string().nullish(),
@@ -4048,7 +3985,7 @@ const inputStatus317 = z.literal([
 	'VERIFIED',
 	'UNKNOWN',
 ]);
-const responseListCardTransactionsResult318 = z.object({
+const responseListCardTransactionsResult318 = responseObject({
 	items: z.array(responseRetrieveCardTransactionResult316),
 	page_after: z.string().nullish(),
 	page_before: z.string().nullish(),
@@ -4116,27 +4053,24 @@ const inputCreateCardholderBody325 = z.strictObject({
 	postal_address: inputAddress319.optional(),
 	type: z.string(),
 });
-const responseBusinessIdentifiersItem326 = z
-	.object({
-		country_code: z.string().nullish(),
-		number: z.string().nullish(),
-		type: z.literal(['BRN', 'EIN', 'SSN', 'VAT']).nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseEmployersItem327 = z
-	.object({
-		business_identifiers: z.array(responseBusinessIdentifiersItem326).nullish(),
-		business_name: z.string().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseName328 = z
-	.object({ middle_name: z.string().nullish(), title: z.string().nullish() })
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseIndividual329 = z.object({
+const responseBusinessIdentifiersItem326 = responseObject({
+	country_code: z.string().nullish(),
+	number: z.string().nullish(),
+	type: z.literal(['BRN', 'EIN', 'SSN', 'VAT']).nullish(),
+});
+const responseEmployersItem327 = responseObject({
+	business_identifiers: z.array(responseBusinessIdentifiersItem326).nullish(),
+	business_name: z.string().nullish(),
+});
+const responseName328 = responseObject({
+	middle_name: z.string().nullish(),
+	title: z.string().nullish(),
+});
+const responseIndividual329 = responseObject({
 	employers: z.array(responseEmployersItem327).nullish(),
 	name: responseName328,
 });
-const responsePostalAddress330 = z.object({
+const responsePostalAddress330 = responseObject({
 	city: z.string(),
 	country: z.string(),
 	line1: z.string(),
@@ -4144,19 +4078,17 @@ const responsePostalAddress330 = z.object({
 	postcode: z.string(),
 	state: z.string().nullish(),
 });
-const responseCreateCardholderResult331 = z
-	.object({
-		cardholder_id: z.string().nullish(),
-		individual: responseIndividual329.nullish(),
-		postal_address: responsePostalAddress330.nullish(),
-		status: z
-			.literal(['INCOMPLETE', 'PENDING', 'READY', 'DISABLED', 'DELETED'])
-			.nullish(),
-		type: z.literal(['INDIVIDUAL', 'DELEGATE']).nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
+const responseCreateCardholderResult331 = responseObject({
+	cardholder_id: z.string().nullish(),
+	individual: responseIndividual329.nullish(),
+	postal_address: responsePostalAddress330.nullish(),
+	status: z
+		.literal(['INCOMPLETE', 'PENDING', 'READY', 'DISABLED', 'DELETED'])
+		.nullish(),
+	type: z.literal(['INDIVIDUAL', 'DELEGATE']).nullish(),
+});
 const args176 = z.strictObject({ body: inputCreateCardholderBody325 });
-const responseListCardholdersResult332 = z.object({
+const responseListCardholdersResult332 = responseObject({
 	has_more: z.boolean(),
 	items: z.array(responseCreateCardholderResult331),
 });
@@ -4182,12 +4114,10 @@ const args179 = z.strictObject({
 		),
 	body: inputUpdateCardholderBody333,
 });
-const responseDeleteCardholderResult334 = z
-	.object({
-		cardholder_id: z.string().nullish(),
-		deleted: z.boolean().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
+const responseDeleteCardholderResult334 = responseObject({
+	cardholder_id: z.string().nullish(),
+	deleted: z.boolean().nullish(),
+});
 const inputAlertSettings335 = z.strictObject({
 	low_remaining_transaction_limit: z
 		.strictObject({ enabled: z.boolean(), percent: z.int() })
@@ -4257,13 +4187,12 @@ const inputCreateCardBody343 = z.strictObject({
 	purpose: z.string().optional(),
 	request_id: z.string(),
 });
-const responseAlertSettings344 = z
-	.object({
-		low_remaining_transaction_limit: z
-			.object({ enabled: z.boolean(), percent: z.int() })
-			.nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
+const responseAlertSettings344 = responseObject({
+	low_remaining_transaction_limit: responseObject({
+		enabled: z.boolean(),
+		percent: z.int(),
+	}).nullish(),
+});
 const responseCardStatus345 = z.literal([
 	'PENDING',
 	'FAILED',
@@ -4276,34 +4205,28 @@ const responseCardStatus345 = z.literal([
 	'EXPIRED',
 	'UNKNOWN',
 ]);
-const responseAllCardVersionsItem346 = z
-	.object({
-		card_status: responseCardStatus345.nullish(),
-		card_version: z.int().nullish(),
-		created_at: z.string().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseAllowedMerchantBrands347 = z
-	.object({
-		categories: z.array(z.string()).nullish(),
-		ids: z.array(z.string()).nullish(),
-		subcategories: z.array(z.string()).nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseBlockedTransactionUsagesItem348 = z
-	.object({
-		transaction_scope: z.string().nullish(),
-		usage_scope: z.string().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseTransactionLimits349 = z.object({
+const responseAllCardVersionsItem346 = responseObject({
+	card_status: responseCardStatus345.nullish(),
+	card_version: z.int().nullish(),
+	created_at: z.string().nullish(),
+});
+const responseAllowedMerchantBrands347 = responseObject({
+	categories: z.array(z.string()).nullish(),
+	ids: z.array(z.string()).nullish(),
+	subcategories: z.array(z.string()).nullish(),
+});
+const responseBlockedTransactionUsagesItem348 = responseObject({
+	transaction_scope: z.string().nullish(),
+	usage_scope: z.string().nullish(),
+});
+const responseTransactionLimits349 = responseObject({
 	cash_withdrawal_limits: z
-		.array(z.object({ amount: z.number(), interval: z.string() }))
+		.array(responseObject({ amount: z.number(), interval: z.string() }))
 		.nullish(),
 	currency: z.string().nullish(),
-	limits: z.array(z.object({ amount: z.number(), interval: z.string() })),
+	limits: z.array(responseObject({ amount: z.number(), interval: z.string() })),
 });
-const responseAuthorizationControls350 = z.object({
+const responseAuthorizationControls350 = responseObject({
 	active_from: z.string().nullish(),
 	active_to: z.string().nullish(),
 	allowed_currencies: z.array(z.string()).nullish(),
@@ -4340,24 +4263,20 @@ const responseStatus352 = z.literal([
 	'DELIVERY_DELAYED',
 	'UNKNOWN',
 ]);
-const responseDeliveryDetails353 = z
-	.object({
-		delivery_mode: z.literal(['MAIL', 'EXPRESS', 'UNKNOWN']).nullish(),
-		delivery_vendor: responseDeliveryVendor351.nullish(),
-		preferred_delivery_mode: z
-			.literal(['MAIL', 'EXPRESS', 'UNKNOWN'])
-			.nullish(),
-		status: responseStatus352.nullish(),
-		status_description: z.string().nullish(),
-		tracked: z.boolean().nullish(),
-		tracking_link: z.string().nullish(),
-		tracking_number: z.string().nullish(),
-		updated_at: z.string().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responsePrimaryContactDetails354 = z
-	.object({ full_name: z.string().nullish() })
-	.refine((value: object) => Object.keys(value).length > 0);
+const responseDeliveryDetails353 = responseObject({
+	delivery_mode: z.literal(['MAIL', 'EXPRESS', 'UNKNOWN']).nullish(),
+	delivery_vendor: responseDeliveryVendor351.nullish(),
+	preferred_delivery_mode: z.literal(['MAIL', 'EXPRESS', 'UNKNOWN']).nullish(),
+	status: responseStatus352.nullish(),
+	status_description: z.string().nullish(),
+	tracked: z.boolean().nullish(),
+	tracking_link: z.string().nullish(),
+	tracking_number: z.string().nullish(),
+	updated_at: z.string().nullish(),
+});
+const responsePrimaryContactDetails354 = responseObject({
+	full_name: z.string().nullish(),
+});
 const responseType355 = z.literal([
 	'UNKNOWN',
 	'DEBIT',
@@ -4365,17 +4284,13 @@ const responseType355 = z.literal([
 	'CREDIT',
 	'DEFERRED_DEBIT',
 ]);
-const responseProgram356 = z
-	.object({
-		card_profile_id: z.string().nullish(),
-		interchange_percent: z.string().nullish(),
-		purpose: z.literal(['CONSUMER', 'COMMERCIAL']).nullish(),
-		sub_type: z
-			.literal(['GOOD_FUNDS_CREDIT', 'B2B_TRAVEL', 'UNKNOWN'])
-			.nullish(),
-		type: responseType355.nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
+const responseProgram356 = responseObject({
+	card_profile_id: z.string().nullish(),
+	interchange_percent: z.string().nullish(),
+	purpose: z.literal(['CONSUMER', 'COMMERCIAL']).nullish(),
+	sub_type: z.literal(['GOOD_FUNDS_CREDIT', 'B2B_TRAVEL', 'UNKNOWN']).nullish(),
+	type: responseType355.nullish(),
+});
 const responsePurpose357 = z.literal([
 	'SUBSCRIPTIONS',
 	'OFFICE_SUPPLIES',
@@ -4387,39 +4302,37 @@ const responsePurpose357 = z.literal([
 	'BUSINESS_EXPENSES',
 	'OTHER',
 ]);
-const responseCreateCardResult358 = z
-	.object({
-		activate_on_issue: z.boolean().nullish(),
-		auto_close_date: z.string().nullish(),
-		additional_cardholder_ids: z.array(z.string()).nullish(),
-		alert_settings: responseAlertSettings344.nullish(),
-		all_card_versions: z.array(responseAllCardVersionsItem346).nullish(),
-		authorization_controls: responseAuthorizationControls350.nullish(),
-		brand: z.string().nullish(),
-		card_id: z.string().nullish(),
-		card_status: responseCardStatus345.nullish(),
-		card_version: z.int().nullish(),
-		cardholder_id: z.string().nullish(),
-		client_data: z.string().nullish(),
-		created_at: z.string().nullish(),
-		created_by: z.string().nullish(),
-		delivery_details: responseDeliveryDetails353.nullish(),
-		form_factor: z.literal(['PHYSICAL', 'VIRTUAL']).nullish(),
-		funding_source_id: z.string().nullish(),
-		is_personalized: z.boolean().nullish(),
-		name_on_card: z.string().nullish(),
-		nick_name: z.string().nullish(),
-		note: z.string().nullish(),
-		postal_address: responsePostalAddress330.nullish(),
-		primary_contact_details: responsePrimaryContactDetails354.nullish(),
-		program: responseProgram356.nullish(),
-		purpose: responsePurpose357.nullish(),
-		request_id: z.string().nullish(),
-		updated_at: z.string().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
+const responseCreateCardResult358 = responseObject({
+	activate_on_issue: z.boolean().nullish(),
+	auto_close_date: z.string().nullish(),
+	additional_cardholder_ids: z.array(z.string()).nullish(),
+	alert_settings: responseAlertSettings344.nullish(),
+	all_card_versions: z.array(responseAllCardVersionsItem346).nullish(),
+	authorization_controls: responseAuthorizationControls350.nullish(),
+	brand: z.string().nullish(),
+	card_id: z.string().nullish(),
+	card_status: responseCardStatus345.nullish(),
+	card_version: z.int().nullish(),
+	cardholder_id: z.string().nullish(),
+	client_data: z.string().nullish(),
+	created_at: z.string().nullish(),
+	created_by: z.string().nullish(),
+	delivery_details: responseDeliveryDetails353.nullish(),
+	form_factor: z.literal(['PHYSICAL', 'VIRTUAL']).nullish(),
+	funding_source_id: z.string().nullish(),
+	is_personalized: z.boolean().nullish(),
+	name_on_card: z.string().nullish(),
+	nick_name: z.string().nullish(),
+	note: z.string().nullish(),
+	postal_address: responsePostalAddress330.nullish(),
+	primary_contact_details: responsePrimaryContactDetails354.nullish(),
+	program: responseProgram356.nullish(),
+	purpose: responsePurpose357.nullish(),
+	request_id: z.string().nullish(),
+	updated_at: z.string().nullish(),
+});
 const args181 = z.strictObject({ body: inputCreateCardBody343 });
-const responseItemsItem359 = z.object({
+const responseItemsItem359 = responseObject({
 	additional_cardholder_ids: z.array(z.string()).nullish(),
 	brand: z.string(),
 	card_id: z.string(),
@@ -4429,7 +4342,7 @@ const responseItemsItem359 = z.object({
 	nick_name: z.string().nullish(),
 	updated_at: z.string().nullish(),
 });
-const responseListCardsResult360 = z.object({
+const responseListCardsResult360 = responseObject({
 	has_more: z.boolean(),
 	items: z.array(responseItemsItem359),
 });
@@ -4480,58 +4393,49 @@ const args184 = z.strictObject({
 		),
 	body: inputUpdateCardBody363,
 });
-const responseCashWithdrawalLimitsItem364 = z.object({
+const responseCashWithdrawalLimitsItem364 = responseObject({
 	amount: z.number(),
 	interval: z.string(),
 	remaining: z.number(),
 });
-const responseListLimitsResult365 = z
-	.object({
-		cash_withdrawal_limits: z
-			.array(responseCashWithdrawalLimitsItem364)
-			.nullish(),
-		currency: z.string().nullish(),
-		limits: z.array(responseCashWithdrawalLimitsItem364).nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseRemoteAuthSettings366 = z
-	.object({
-		created_at: z.string().nullish(),
-		default_action: z.literal(['AUTHORIZED', 'DECLINED']).nullish(),
-		enabled: z.boolean().nullish(),
-		updated_at: z.string().nullish(),
-		version: z.int().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseMethodsItem367 = z
-	.object({ name: z.string().nullish(), path: z.string().nullish() })
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseRemoteCallConfig368 = z
-	.object({ methods: z.array(responseMethodsItem367).nullish() })
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseRemoteProvisioningConfig369 = z
-	.object({
-		default_action: z
-			.literal(['UNKNOWN', 'CONDITIONAL_APPROVAL', 'GENERIC_DECLINE'])
-			.nullish(),
-		enabled: z.boolean().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responsePerTransactionLimitsItem370 = z
-	.object({
-		currency: z.string().nullish(),
-		default: z.number().nullish(),
-		maximum: z.number().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseSpendingLimitSettings371 = z
-	.object({
-		per_transaction_limits: z
-			.array(responsePerTransactionLimitsItem370)
-			.nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseListConfigResult372 = z.object({
+const responseListLimitsResult365 = responseObject({
+	cash_withdrawal_limits: z
+		.array(responseCashWithdrawalLimitsItem364)
+		.nullish(),
+	currency: z.string().nullish(),
+	limits: z.array(responseCashWithdrawalLimitsItem364).nullish(),
+});
+const responseRemoteAuthSettings366 = responseObject({
+	created_at: z.string().nullish(),
+	default_action: z.literal(['AUTHORIZED', 'DECLINED']).nullish(),
+	enabled: z.boolean().nullish(),
+	updated_at: z.string().nullish(),
+	version: z.int().nullish(),
+});
+const responseMethodsItem367 = responseObject({
+	name: z.string().nullish(),
+	path: z.string().nullish(),
+});
+const responseRemoteCallConfig368 = responseObject({
+	methods: z.array(responseMethodsItem367).nullish(),
+});
+const responseRemoteProvisioningConfig369 = responseObject({
+	default_action: z
+		.literal(['UNKNOWN', 'CONDITIONAL_APPROVAL', 'GENERIC_DECLINE'])
+		.nullish(),
+	enabled: z.boolean().nullish(),
+});
+const responsePerTransactionLimitsItem370 = responseObject({
+	currency: z.string().nullish(),
+	default: z.number().nullish(),
+	maximum: z.number().nullish(),
+});
+const responseSpendingLimitSettings371 = responseObject({
+	per_transaction_limits: z
+		.array(responsePerTransactionLimitsItem370)
+		.nullish(),
+});
+const responseListConfigResult372 = responseObject({
 	blocked_transaction_usages: z
 		.array(responseBlockedTransactionUsagesItem348)
 		.nullish(),
@@ -4572,12 +4476,12 @@ const inputUpdateConfigBody377 = z.strictObject({
 	remote_provisioning_config: inputRemoteProvisioningConfig376.optional(),
 });
 const args187 = z.strictObject({ body: inputUpdateConfigBody377 });
-const responseRetrieveMerchantBrandResult378 = z.object({
+const responseRetrieveMerchantBrandResult378 = responseObject({
 	id: z.string().min(1),
 	logo_url: z.string().nullish(),
 	name: z.string().nullish(),
 });
-const responseListMerchantBrandsResult379 = z.object({
+const responseListMerchantBrandsResult379 = responseObject({
 	items: z.array(responseRetrieveMerchantBrandResult378),
 	page_after: z.string().nullish(),
 	page_before: z.string().nullish(),
@@ -4617,16 +4521,14 @@ const inputCreateTransactionDisputeBody382 = z.strictObject({
 	reason: inputReason381.optional(),
 	reference: z.string().optional(),
 });
-const responseAdditionalInfo383 = z
-	.object({
-		actual_delivery_date: z.string().nullish(),
-		attempted_return_date: z.string().nullish(),
-		card_charge_permission_withdrawn_date: z.string().nullish(),
-		expected_delivery_date: z.string().nullish(),
-		order_cancellation_date: z.string().nullish(),
-		returned_date: z.string().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
+const responseAdditionalInfo383 = responseObject({
+	actual_delivery_date: z.string().nullish(),
+	attempted_return_date: z.string().nullish(),
+	card_charge_permission_withdrawn_date: z.string().nullish(),
+	expected_delivery_date: z.string().nullish(),
+	order_cancellation_date: z.string().nullish(),
+	returned_date: z.string().nullish(),
+});
 const responseDetailedStatus384 = z.literal([
 	'DISPUTE_FILED',
 	'PRE_ARB_RECEIVED',
@@ -4649,15 +4551,13 @@ const responseStatus385 = z.literal([
 	'WON',
 	'LOST',
 ]);
-const responseUpdateHistoryItem386 = z
-	.object({
-		evidence_files: z.array(z.string()).nullish(),
-		note: z.string().nullish(),
-		updated_at: z.string().nullish(),
-		updated_by: z.literal(['CUSTOMER', 'AIRWALLEX']).nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseCreateTransactionDisputeResult387 = z.object({
+const responseUpdateHistoryItem386 = responseObject({
+	evidence_files: z.array(z.string()).nullish(),
+	note: z.string().nullish(),
+	updated_at: z.string().nullish(),
+	updated_by: z.literal(['CUSTOMER', 'AIRWALLEX']).nullish(),
+});
+const responseCreateTransactionDisputeResult387 = responseObject({
 	additional_info: responseAdditionalInfo383.nullish(),
 	amount: z.number().nullish(),
 	card_transaction_event_id: z.string().nullish(),
@@ -4673,13 +4573,11 @@ const responseCreateTransactionDisputeResult387 = z.object({
 	updated_by: z.literal(['CUSTOMER', 'AIRWALLEX']).nullish(),
 });
 const args190 = z.strictObject({ body: inputCreateTransactionDisputeBody382 });
-const responseListTransactionDisputesResult388 = z
-	.object({
-		items: z.array(responseCreateTransactionDisputeResult387).nullish(),
-		page_after: z.string().nullish(),
-		page_before: z.string().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
+const responseListTransactionDisputesResult388 = responseObject({
+	items: z.array(responseCreateTransactionDisputeResult387).nullish(),
+	page_after: z.string().nullish(),
+	page_before: z.string().nullish(),
+});
 const args192 = z.strictObject({
 	card_transaction_event_id: z.uuid().optional(),
 	card_transaction_id: z.uuid().optional(),
@@ -4727,28 +4625,25 @@ const inputCreateBorrowerBody392 = z.strictObject({
 		.optional(),
 	request_id: z.string(),
 });
-const responseBalancesItem393 = z
-	.object({
-		available_amount: z.number().nullish(),
-		available_credit: z.number().nullish(),
-		currency: z.string().nullish(),
-		reserved_amount: z.number().nullish(),
-		utilized_credit: z.number().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseCreditLimitsItem394 = z
-	.object({ currency: z.string().nullish(), limit: z.number().nullish() })
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseBorrowerSettings395 = z
-	.object({
-		activation_status: z.literal(['ACTIVE', 'INACTIVE']).nullish(),
-		credit_limits: z.array(responseCreditLimitsItem394).nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseCredit396 = z
-	.object({ borrower_settings: responseBorrowerSettings395.nullish() })
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseCreateBorrowerResult397 = z.object({
+const responseBalancesItem393 = responseObject({
+	available_amount: z.number().nullish(),
+	available_credit: z.number().nullish(),
+	currency: z.string().nullish(),
+	reserved_amount: z.number().nullish(),
+	utilized_credit: z.number().nullish(),
+});
+const responseCreditLimitsItem394 = responseObject({
+	currency: z.string().nullish(),
+	limit: z.number().nullish(),
+});
+const responseBorrowerSettings395 = responseObject({
+	activation_status: z.literal(['ACTIVE', 'INACTIVE']).nullish(),
+	credit_limits: z.array(responseCreditLimitsItem394).nullish(),
+});
+const responseCredit396 = responseObject({
+	borrower_settings: responseBorrowerSettings395.nullish(),
+});
+const responseCreateBorrowerResult397 = responseObject({
 	account_id: z.string().nullish(),
 	balances: z.array(responseBalancesItem393).nullish(),
 	borrower_type: z.literal(['CREDIT']).nullish(),
@@ -4763,12 +4658,10 @@ const args196 = z.strictObject({
 		),
 	body: inputCreateBorrowerBody392,
 });
-const responseListBorrowerResult398 = z
-	.object({
-		hasMore: z.boolean().nullish(),
-		items: z.array(responseCreateBorrowerResult397).nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
+const responseListBorrowerResult398 = responseObject({
+	hasMore: z.boolean().nullish(),
+	items: z.array(responseCreateBorrowerResult397).nullish(),
+});
 const args197 = z.strictObject({
 	activation_statuses: z.array(z.string()).optional(),
 	borrower_account_ids: z.array(z.string()).optional(),
@@ -4811,26 +4704,20 @@ const args199 = z.strictObject({
 		),
 	body: inputUpdateBorrowerBody399,
 });
-const responseBalancesItem400 = z
-	.object({
-		available_amount: z.number().nullish(),
-		currency: z.string().nullish(),
-		reserved_amount: z.number().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseLendingSettings401 = z
-	.object({
-		activation_status: z.literal(['ACTIVE', 'INACTIVE']).nullish(),
-		lending_limits: z.array(responseCreditLimitsItem394).nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseLendingStatisticsItem402 = z
-	.object({
-		currency: z.string().nullish(),
-		limit_allocated: z.number().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseRetrieveLenderResult403 = z.object({
+const responseBalancesItem400 = responseObject({
+	available_amount: z.number().nullish(),
+	currency: z.string().nullish(),
+	reserved_amount: z.number().nullish(),
+});
+const responseLendingSettings401 = responseObject({
+	activation_status: z.literal(['ACTIVE', 'INACTIVE']).nullish(),
+	lending_limits: z.array(responseCreditLimitsItem394).nullish(),
+});
+const responseLendingStatisticsItem402 = responseObject({
+	currency: z.string().nullish(),
+	limit_allocated: z.number().nullish(),
+});
+const responseRetrieveLenderResult403 = responseObject({
 	account_id: z.string().nullish(),
 	balances: z.array(responseBalancesItem400).nullish(),
 	id: z.string().min(1),
@@ -4844,12 +4731,12 @@ const args200 = z.strictObject({
 			/^[a-zA-Z0-9_~:@+-][a-zA-Z0-9._~:@+-]*$/.test(String(value)),
 		),
 });
-const responseItemsItem404 = z.object({
+const responseItemsItem404 = responseObject({
 	id: z.string().min(1),
 	business_name: z.string(),
 	business_name_english: z.string().nullish(),
 });
-const responseListBusinessesResult405 = z.object({
+const responseListBusinessesResult405 = responseObject({
 	items: z.array(responseItemsItem404),
 	page_after: z.string().nullish(),
 	page_before: z.string().nullish(),
@@ -4858,12 +4745,12 @@ const args201 = z.strictObject({
 	page: z.string().optional(),
 	page_size: z.int().min(1).max(100).optional(),
 });
-const responseItemsItem406 = z.object({
+const responseItemsItem406 = responseObject({
 	id: z.string().min(1),
 	field_key: z.string(),
 	value: z.string(),
 });
-const responseListUserFieldValuesResult407 = z.object({
+const responseListUserFieldValuesResult407 = responseObject({
 	items: z.array(responseItemsItem406),
 	page_after: z.string().nullish(),
 	page_before: z.string().nullish(),
@@ -4874,7 +4761,10 @@ const args203 = z.strictObject({
 	page: z.string().optional(),
 	page_size: z.int().min(1).max(100).optional(),
 });
-const result205 = z.object({ id: z.string().min(1), deleted: z.boolean() });
+const result205 = responseObject({
+	id: z.string().min(1),
+	deleted: z.boolean(),
+});
 const args206 = z.strictObject({
 	id: z
 		.string()
@@ -4895,9 +4785,9 @@ const inputStatusItem408 = z.literal([
 	'SUSPENDED',
 	'REMOVED',
 ]);
-const responseItemsItem409 = z.object({
+const responseItemsItem409 = responseObject({
 	id: z.string().min(1),
-	profile: z.object({}),
+	profile: responseObject({}),
 	display_name: z.string(),
 	status: inputStatusItem408,
 	business_id: z.string(),
@@ -4906,7 +4796,7 @@ const responseItemsItem409 = z.object({
 	invitation_expires_at: z.string().nullish(),
 	updated_at: z.string(),
 });
-const responseListUsersResult410 = z.object({
+const responseListUsersResult410 = responseObject({
 	items: z.array(responseItemsItem409),
 	page_after: z.string().nullish(),
 	page_before: z.string().nullish(),
@@ -4941,45 +4831,33 @@ const inputSendUserInvitationBody412 = z.strictObject({
 	user_fields: z.record(z.string(), z.string()).optional(),
 });
 const args215 = z.strictObject({ body: inputSendUserInvitationBody412 });
-const responseDelayed413 = z
-	.object({ delay_in_days: z.int().nullish() })
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseDelayedRolling414 = z
-	.object({
-		delay_in_days: z.int().nullish(),
-		rolling_percentage: z.number().nullish(),
-		rolling_window_in_days: z.int().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseRolling415 = z
-	.object({
-		rolling_percentage: z.number().nullish(),
-		rolling_window_in_days: z.int().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseRetrieveReservePlanResult416 = z
-	.object({
-		delayed: responseDelayed413.nullish(),
-		delayed_rolling: responseDelayedRolling414.nullish(),
-		rolling: responseRolling415.nullish(),
-		type: z.string().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseItemsItem417 = z
-	.object({
-		active: z.boolean().nullish(),
-		flows: z.array(z.string()).nullish(),
-		name: z.string().nullish(),
-		transaction_currencies: z.array(z.string()).nullish(),
-		transaction_mode: z.string().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseListPaymentMethodTypesResult418 = z
-	.object({
-		has_more: z.boolean().nullish(),
-		items: z.array(responseItemsItem417).nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
+const responseDelayed413 = responseObject({ delay_in_days: z.int().nullish() });
+const responseDelayedRolling414 = responseObject({
+	delay_in_days: z.int().nullish(),
+	rolling_percentage: z.number().nullish(),
+	rolling_window_in_days: z.int().nullish(),
+});
+const responseRolling415 = responseObject({
+	rolling_percentage: z.number().nullish(),
+	rolling_window_in_days: z.int().nullish(),
+});
+const responseRetrieveReservePlanResult416 = responseObject({
+	delayed: responseDelayed413.nullish(),
+	delayed_rolling: responseDelayedRolling414.nullish(),
+	rolling: responseRolling415.nullish(),
+	type: z.string().nullish(),
+});
+const responseItemsItem417 = responseObject({
+	active: z.boolean().nullish(),
+	flows: z.array(z.string()).nullish(),
+	name: z.string().nullish(),
+	transaction_currencies: z.array(z.string()).nullish(),
+	transaction_mode: z.string().nullish(),
+});
+const responseListPaymentMethodTypesResult418 = responseObject({
+	has_more: z.boolean().nullish(),
+	items: z.array(responseItemsItem417).nullish(),
+});
 const args217 = z.strictObject({
 	active: z.boolean().optional(),
 	country_code: z.string().optional(),
@@ -4988,29 +4866,25 @@ const args217 = z.strictObject({
 	transaction_currency: z.string().optional(),
 	transaction_mode: z.string().optional(),
 });
-const responseResources419 = z
-	.object({ logo_url: z.string().nullish() })
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseItemsItem420 = z.object({
+const responseResources419 = responseObject({ logo_url: z.string().nullish() });
+const responseItemsItem420 = responseObject({
 	bank_name: z.string(),
 	display_name: z.string(),
 	resources: responseResources419,
 });
-const responseListBanksResult421 = z
-	.object({
-		has_more: z.boolean().nullish(),
-		items: z.array(responseItemsItem420).nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
+const responseListBanksResult421 = responseObject({
+	has_more: z.boolean().nullish(),
+	items: z.array(responseItemsItem420).nullish(),
+});
 const args218 = z.strictObject({
 	country_code: z.string().optional(),
 	page_num: z.int().optional(),
 	page_size: z.int().optional(),
 	payment_method_type: z.string(),
 });
-const responseListApplepayRegisteredDomainsResult422 = z
-	.object({ items: z.array(z.string()).nullish() })
-	.refine((value: object) => Object.keys(value).length > 0);
+const responseListApplepayRegisteredDomainsResult422 = responseObject({
+	items: z.array(z.string()).nullish(),
+});
 const args219 = z.strictObject({
 	'x-on-behalf-of': z
 		.string()
@@ -5041,7 +4915,7 @@ const inputCreateConversionQuoteBody424 = z.strictObject({
 	shopper_currency: z.string(),
 	validity_period: z.literal(['HR_1', 'HR_24']).optional(),
 });
-const responseCreateConversionQuoteResult425 = z.object({
+const responseCreateConversionQuoteResult425 = responseObject({
 	conversion_rate: z.number().nullish(),
 	created_at: z.string().nullish(),
 	expires_at: z.string().nullish(),
@@ -5052,74 +4926,62 @@ const responseCreateConversionQuoteResult425 = z.object({
 	validity_period: z.string().nullish(),
 });
 const args223 = z.strictObject({ body: inputCreateConversionQuoteBody424 });
-const responseAppliedToPayment426 = z
-	.object({
-		amount: z.number().nullish(),
-		currency: z.string().nullish(),
-		customer_balance_transaction_id: z.string().nullish(),
-		payment_attempt_id: z.string().nullish(),
-		payment_intent_amount: z.number().nullish(),
-		payment_intent_id: z.string().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseBankTransferInstructions427 = z
-	.object({
-		account_name: z.string().nullish(),
-		bank_name: z.string().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responsePayer428 = z
-	.object({
-		account_name: z.string().nullish(),
-		bank_name: z.string().nullish(),
-		customer_id: z.string().nullish(),
-		payer_email: z.string().nullish(),
-		payer_name: z.string().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseBankTransfer429 = z
-	.object({
-		amount: z.number().nullish(),
-		bank_transfer_instructions: responseBankTransferInstructions427.nullish(),
-		currency: z.string().nullish(),
-		payer: responsePayer428.nullish(),
-		received_at: z.string().nullish(),
-		status: z
-			.literal(['RECEIVED', 'PENDING_REVIEW', 'FAILED', 'SUCCEEDED'])
-			.nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseRemitter430 = z
-	.object({
-		account_name: z.string().nullish(),
-		bank_reference: z.string().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseBankTransferReversal431 = z
-	.object({
-		amount: z.number().nullish(),
-		beneficiary: responseBankTransferInstructions427.nullish(),
-		currency: z.string().nullish(),
-		customer_balance_transaction_id: z.string().nullish(),
-		failure_code: z.string().nullish(),
-		failure_reason: z.string().nullish(),
-		payment_attempt_id: z.string().nullish(),
-		payment_intent_id: z.string().nullish(),
-		refund_id: z.string().nullish(),
-		remitter: responseRemitter430.nullish(),
-		reversal_fee: z.number().nullish(),
-		reversal_reason: z.string().nullish(),
-		status: z
-			.literal(['CREATED', 'PENDING_REVIEW', 'FAILED', 'SUCCEEDED'])
-			.nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
+const responseAppliedToPayment426 = responseObject({
+	amount: z.number().nullish(),
+	currency: z.string().nullish(),
+	customer_balance_transaction_id: z.string().nullish(),
+	payment_attempt_id: z.string().nullish(),
+	payment_intent_amount: z.number().nullish(),
+	payment_intent_id: z.string().nullish(),
+});
+const responseBankTransferInstructions427 = responseObject({
+	account_name: z.string().nullish(),
+	bank_name: z.string().nullish(),
+});
+const responsePayer428 = responseObject({
+	account_name: z.string().nullish(),
+	bank_name: z.string().nullish(),
+	customer_id: z.string().nullish(),
+	payer_email: z.string().nullish(),
+	payer_name: z.string().nullish(),
+});
+const responseBankTransfer429 = responseObject({
+	amount: z.number().nullish(),
+	bank_transfer_instructions: responseBankTransferInstructions427.nullish(),
+	currency: z.string().nullish(),
+	payer: responsePayer428.nullish(),
+	received_at: z.string().nullish(),
+	status: z
+		.literal(['RECEIVED', 'PENDING_REVIEW', 'FAILED', 'SUCCEEDED'])
+		.nullish(),
+});
+const responseRemitter430 = responseObject({
+	account_name: z.string().nullish(),
+	bank_reference: z.string().nullish(),
+});
+const responseBankTransferReversal431 = responseObject({
+	amount: z.number().nullish(),
+	beneficiary: responseBankTransferInstructions427.nullish(),
+	currency: z.string().nullish(),
+	customer_balance_transaction_id: z.string().nullish(),
+	failure_code: z.string().nullish(),
+	failure_reason: z.string().nullish(),
+	payment_attempt_id: z.string().nullish(),
+	payment_intent_id: z.string().nullish(),
+	refund_id: z.string().nullish(),
+	remitter: responseRemitter430.nullish(),
+	reversal_fee: z.number().nullish(),
+	reversal_reason: z.string().nullish(),
+	status: z
+		.literal(['CREATED', 'PENDING_REVIEW', 'FAILED', 'SUCCEEDED'])
+		.nullish(),
+});
 const responseType432 = z.literal([
 	'bank_transfer',
 	'bank_transfer_reversal',
 	'applied_to_payment',
 ]);
-const responseRetrieveCustomerBalanceTransactionResult433 = z.object({
+const responseRetrieveCustomerBalanceTransactionResult433 = responseObject({
 	applied_to_payment: responseAppliedToPayment426.nullish(),
 	bank_transfer: responseBankTransfer429.nullish(),
 	bank_transfer_reversal: responseBankTransferReversal431.nullish(),
@@ -5139,7 +5001,7 @@ const inputCreateCustomerBody434 = z.strictObject({
 	phone_number: z.string().optional(),
 	request_id: z.string(),
 });
-const responseCreateCustomerResult435 = z.object({
+const responseCreateCustomerResult435 = responseObject({
 	business_name: z.string().nullish(),
 	created_at: z.string().nullish(),
 	id: z.string().min(1),
@@ -5148,12 +5010,10 @@ const responseCreateCustomerResult435 = z.object({
 	updated_at: z.string().nullish(),
 });
 const args226 = z.strictObject({ body: inputCreateCustomerBody434 });
-const responseListCustomersResult436 = z
-	.object({
-		has_more: z.boolean().nullish(),
-		items: z.array(responseCreateCustomerResult435).nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
+const responseListCustomersResult436 = responseObject({
+	has_more: z.boolean().nullish(),
+	items: z.array(responseCreateCustomerResult435).nullish(),
+});
 const args228 = z.strictObject({
 	from_created_at: z.string().optional(),
 	merchant_customer_id: z.string().optional(),
@@ -5203,19 +5063,19 @@ const inputCreateCustomsDeclarationBody441 = z.strictObject({
 	shopper_details: inputShopperDetails439.optional(),
 	sub_order: inputSubOrder440.optional(),
 });
-const responseCustomsDetails442 = z.object({
+const responseCustomsDetails442 = responseObject({
 	customs_code: z.string(),
 	merchant_customs_name: z.string(),
 	merchant_customs_number: z.string(),
 });
-const responseSubOrder443 = z.object({
+const responseSubOrder443 = responseObject({
 	amount: z.number(),
 	currency: z.string(),
 	order_number: z.string(),
 	provider_order_id: z.string().nullish(),
 	shipping_fee: z.number(),
 });
-const responseCreateCustomsDeclarationResult444 = z.object({
+const responseCreateCustomsDeclarationResult444 = responseObject({
 	awx_request_id: z.string().nullish(),
 	created_at: z.string().nullish(),
 	customs_details: responseCustomsDetails442.nullish(),
@@ -5262,8 +5122,8 @@ const inputCreateFundsSplitReversalBody446 = z.strictObject({
 	metadata: z.record(z.string(), z.json()).optional(),
 	request_id: z.string(),
 });
-const responseCreateFundsSplitReversalResult447 = z.object({
-	amount: z.number().nullish(),
+const responseCreateFundsSplitReversalResult447 = responseObject({
+	amount: z.union([z.number(), z.string()]).nullish(),
 	created_at: z.string().nullish(),
 	funds_split_id: z.string().nullish(),
 	id: z.string().min(1),
@@ -5277,12 +5137,10 @@ const args234 = z.strictObject({
 		.optional(),
 	body: inputCreateFundsSplitReversalBody446,
 });
-const responseListFundsSplitReversalsResult448 = z
-	.object({
-		has_more: z.boolean().nullish(),
-		items: z.array(responseCreateFundsSplitReversalResult447).nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
+const responseListFundsSplitReversalsResult448 = responseObject({
+	has_more: z.boolean().nullish(),
+	items: z.array(responseCreateFundsSplitReversalResult447).nullish(),
+});
 const args236 = z.strictObject({
 	funds_split_id: z.string(),
 	page_num: z.int().optional(),
@@ -5297,7 +5155,7 @@ const inputCreateFundsSplitBody449 = z.strictObject({
 	source_id: z.string(),
 	source_type: z.string(),
 });
-const responseCreateFundsSplitResult450 = z.object({
+const responseCreateFundsSplitResult450 = responseObject({
 	amount: z.string().nullish(),
 	auto_release: z.boolean().nullish(),
 	created_at: z.string().nullish(),
@@ -5316,46 +5174,40 @@ const args237 = z.strictObject({
 		.optional(),
 	body: inputCreateFundsSplitBody449,
 });
-const responseListFundsSplitsResult451 = z
-	.object({
-		has_more: z.boolean().nullish(),
-		items: z.array(responseCreateFundsSplitResult450).nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
+const responseListFundsSplitsResult451 = responseObject({
+	has_more: z.boolean().nullish(),
+	items: z.array(responseCreateFundsSplitResult450).nullish(),
+});
 const args239 = z.strictObject({
 	page_num: z.int().optional(),
 	page_size: z.int().optional(),
 	source_id: z.string(),
 	source_type: z.string(),
 });
-const responseFulfillmentItem452 = z.object({
+const responseFulfillmentItem452 = responseObject({
 	id: z.string().min(1),
 	line_item_ids: z.array(z.string()),
 	selected_destination_id: z.string(),
 	selected_option_id: z.string(),
 	type: z.string(),
 });
-const responseAgenticPaymentData453 = z
-	.object({ fulfillment: z.array(responseFulfillmentItem452).nullish() })
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseFailureDetails454 = z
-	.object({
-		code: z.string().nullish(),
-		details: z.record(z.string(), z.json()).nullish(),
-		message: z.string().nullish(),
-		trace_id: z.string().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseCard455 = z
-	.object({
-		authorization_type: z.string().nullish(),
-		auto_capture: z.boolean().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responsePaymentMethodOptions456 = z
-	.object({ card: responseCard455.nullish() })
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseRetrievePaymentAttemptResult457 = z.object({
+const responseAgenticPaymentData453 = responseObject({
+	fulfillment: z.array(responseFulfillmentItem452).nullish(),
+});
+const responseFailureDetails454 = responseObject({
+	code: z.string().nullish(),
+	details: z.record(z.string(), z.json()).nullish(),
+	message: z.string().nullish(),
+	trace_id: z.string().nullish(),
+});
+const responseCard455 = responseObject({
+	authorization_type: z.string().nullish(),
+	auto_capture: z.boolean().nullish(),
+});
+const responsePaymentMethodOptions456 = responseObject({
+	card: responseCard455.nullish(),
+});
+const responseRetrievePaymentAttemptResult457 = responseObject({
 	acquirer_reference_number: z.string().nullish(),
 	agentic_payment_data: responseAgenticPaymentData453.nullish(),
 	amount: z.number().nullish(),
@@ -5382,14 +5234,12 @@ const responseRetrievePaymentAttemptResult457 = z.object({
 	terminal_id: z.string().nullish(),
 	updated_at: z.string().nullish(),
 });
-const responseListPaymentAttemptsResult458 = z
-	.object({
-		has_more: z.boolean().nullish(),
-		page_before: z.string().nullable().nullish(),
-		page_after: z.string().nullable().nullish(),
-		items: z.array(responseRetrievePaymentAttemptResult457).nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
+const responseListPaymentAttemptsResult458 = responseObject({
+	has_more: z.boolean().nullish(),
+	page_before: z.string().nullable().nullish(),
+	page_after: z.string().nullable().nullish(),
+	items: z.array(responseRetrievePaymentAttemptResult457).nullish(),
+});
 const args242 = z.strictObject({
 	currency: z.string().optional(),
 	from_created_at: z.string().optional(),
@@ -5429,52 +5279,43 @@ const inputCreatePaymentConsentBody461 = z.strictObject({
 	request_id: z.string(),
 	terms_of_use: inputTermsOfUse460.optional(),
 });
-const responseFailureReason462 = z
-	.object({
-		code: z.string().nullish(),
-		details: z.record(z.string(), z.json()).nullish(),
-		message: z.string().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseBacsDirectDebit463 = z
-	.object({
-		ddi_reference: z.string().nullish(),
-		service_user_number: z.string().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseSepaDirectDebit464 = z
-	.object({
-		creditor_identifier: z.string().nullish(),
-		reference: z.string().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseMandate465 = z
-	.object({
-		accepted_at: z.string().nullish(),
-		bacs_direct_debit: responseBacsDirectDebit463.nullish(),
-		sepa_direct_debit: responseSepaDirectDebit464.nullish(),
-		type: z.string().nullish(),
-		version: z.string().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseNextAction466 = z
-	.object({
-		content_type: z.string().nullish(),
-		data: z.record(z.string(), z.json()).nullish(),
-		fallback_url: z.string().nullish(),
-		method: z.string().nullish(),
-		micro_deposit_count: z.int().nullish(),
-		package_name: z.string().nullish(),
-		qrcode: z.string().nullish(),
-		remaining_attempts: z.int().nullish(),
-		stage: z.string().nullish(),
-		type: z.string().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responsePaymentSchedule467 = z
-	.object({ period: z.int().nullish(), period_unit: z.string().nullish() })
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseTermsOfUse468 = z.object({
+const responseFailureReason462 = responseObject({
+	code: z.string().nullish(),
+	details: z.record(z.string(), z.json()).nullish(),
+	message: z.string().nullish(),
+});
+const responseBacsDirectDebit463 = responseObject({
+	ddi_reference: z.string().nullish(),
+	service_user_number: z.string().nullish(),
+});
+const responseSepaDirectDebit464 = responseObject({
+	creditor_identifier: z.string().nullish(),
+	reference: z.string().nullish(),
+});
+const responseMandate465 = responseObject({
+	accepted_at: z.string().nullish(),
+	bacs_direct_debit: responseBacsDirectDebit463.nullish(),
+	sepa_direct_debit: responseSepaDirectDebit464.nullish(),
+	type: z.string().nullish(),
+	version: z.string().nullish(),
+});
+const responseNextAction466 = responseObject({
+	content_type: z.string().nullish(),
+	data: z.record(z.string(), z.json()).nullish(),
+	fallback_url: z.string().nullish(),
+	method: z.string().nullish(),
+	micro_deposit_count: z.int().nullish(),
+	package_name: z.string().nullish(),
+	qrcode: z.string().nullish(),
+	remaining_attempts: z.int().nullish(),
+	stage: z.string().nullish(),
+	type: z.string().nullish(),
+});
+const responsePaymentSchedule467 = responseObject({
+	period: z.int().nullish(),
+	period_unit: z.string().nullish(),
+});
+const responseTermsOfUse468 = responseObject({
 	billing_cycle_charge_day: z.int().nullish(),
 	billing_cycle_charge_month: z.int().nullish(),
 	end_date: z.string().nullish(),
@@ -5488,7 +5329,7 @@ const responseTermsOfUse468 = z.object({
 	start_date: z.string().nullish(),
 	total_billing_cycles: z.int().nullish(),
 });
-const responseCreatePaymentConsentResult469 = z.object({
+const responseCreatePaymentConsentResult469 = responseObject({
 	connected_account_id: z.string().nullish(),
 	created_at: z.string(),
 	customer_id: z.string(),
@@ -5506,12 +5347,10 @@ const responseCreatePaymentConsentResult469 = z.object({
 	updated_at: z.string(),
 });
 const args243 = z.strictObject({ body: inputCreatePaymentConsentBody461 });
-const responseListPaymentConsentsResult470 = z
-	.object({
-		has_more: z.boolean().nullish(),
-		items: z.array(responseCreatePaymentConsentResult469).nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
+const responseListPaymentConsentsResult470 = responseObject({
+	has_more: z.boolean().nullish(),
+	items: z.array(responseCreatePaymentConsentResult469).nullish(),
+});
 const args245 = z.strictObject({
 	customer_id: z.string().optional(),
 	from_created_at: z.string().optional(),
@@ -5790,96 +5629,84 @@ const args248 = z.strictObject({
 		),
 	body: inputVerifyContinueBody504,
 });
-const responseRefund505 = z
-	.object({ amount: z.number().nullish(), reason: z.string().nullish() })
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseAcceptDetailsItem506 = z
-	.object({
-		accepted_at: z.string().nullish(),
-		accepted_by: z.string().nullish(),
-		description: z.string().nullish(),
-		reason: z.string().nullish(),
-		refund: responseRefund505.nullish(),
-		stage: z.string().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseRecommendation507 = z
-	.object({
-		action: z.string().nullish(),
-		evidence_to_submit: z.array(z.string()).nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseAiDisputeAutomation508 = z
-	.object({
-		recommendation: responseRecommendation507.nullish(),
-		status: z.string().nullish(),
-		unavailable_reason: z.string().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseCustomerInfo509 = z
-	.object({
-		device_id: z.string().nullish(),
-		ip: z.string().nullish(),
-		name: z.string().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseDeliveryInfo510 = z
-	.object({
-		delivered_at: z.string().nullish(),
-		fee_amount: z.number().nullish(),
-		fee_currency: z.string().nullish(),
-		name: z.string().nullish(),
-		shipped_at: z.string().nullish(),
-		shipping_company: z.string().nullish(),
-		shipping_method: z.string().nullish(),
-		status: z.string().nullish(),
-		tracking_number: z.string().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseEvidence511 = z
-	.object({
-		access_activity_file_ids: z.array(z.string()).nullish(),
-		authenticity_proof_file_ids: z.array(z.string()).nullish(),
-		customer_communication_file_ids: z.array(z.string()).nullish(),
-		duplicate_acquirer_reference_number: z.string().nullish(),
-		duplicate_explanation: z.string().nullish(),
-		duplicate_payment_file_ids: z.array(z.string()).nullish(),
-		duplicate_transaction_amount_currency: z.string().nullish(),
-		duplicate_transaction_created_at: z.string().nullish(),
-		merchant_business_model_description: z.string().nullish(),
-		order_fulfilled_at: z.string().nullish(),
-		order_fulfillment_file_ids: z.array(z.string()).nullish(),
-		order_snapshot_file_ids: z.array(z.string()).nullish(),
-		previous_dispute_won_on_same_card_file_ids: z.array(z.string()).nullish(),
-		previous_purchase_similar_product_file_ids: z.array(z.string()).nullish(),
-		product_consumption_file_ids: z.array(z.string()).nullish(),
-		product_description: z.string().nullish(),
-		product_snapshot_file_ids: z.array(z.string()).nullish(),
-		refund_policy_file_ids: z.array(z.string()).nullish(),
-		refund_policy_url: z.string().nullish(),
-		user_agreement_file_ids: z.array(z.string()).nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseSeller512 = z
-	.object({ identifier: z.string().nullish(), name: z.string().nullish() })
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseProductsItem513 = z
-	.object({
-		category: z.string().nullish(),
-		code: z.string().nullish(),
-		desc: z.string().nullish(),
-		effective_end_at: z.string().nullish(),
-		effective_start_at: z.string().nullish(),
-		image_url: z.string().nullish(),
-		name: z.string().nullish(),
-		quantity: z.int().nullish(),
-		seller: responseSeller512.nullish(),
-		sku: z.string().nullish(),
-		type: z.string().nullish(),
-		unit_price: z.number().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseOrderInfo514 = z.object({
+const responseRefund505 = responseObject({
+	amount: z.number().nullish(),
+	reason: z.string().nullish(),
+});
+const responseAcceptDetailsItem506 = responseObject({
+	accepted_at: z.string().nullish(),
+	accepted_by: z.string().nullish(),
+	description: z.string().nullish(),
+	reason: z.string().nullish(),
+	refund: responseRefund505.nullish(),
+	stage: z.string().nullish(),
+});
+const responseRecommendation507 = responseObject({
+	action: z.string().nullish(),
+	evidence_to_submit: z.array(z.string()).nullish(),
+});
+const responseAiDisputeAutomation508 = responseObject({
+	recommendation: responseRecommendation507.nullish(),
+	status: z.string().nullish(),
+	unavailable_reason: z.string().nullish(),
+});
+const responseCustomerInfo509 = responseObject({
+	device_id: z.string().nullish(),
+	ip: z.string().nullish(),
+	name: z.string().nullish(),
+});
+const responseDeliveryInfo510 = responseObject({
+	delivered_at: z.string().nullish(),
+	fee_amount: z.number().nullish(),
+	fee_currency: z.string().nullish(),
+	name: z.string().nullish(),
+	shipped_at: z.string().nullish(),
+	shipping_company: z.string().nullish(),
+	shipping_method: z.string().nullish(),
+	status: z.string().nullish(),
+	tracking_number: z.string().nullish(),
+});
+const responseEvidence511 = responseObject({
+	access_activity_file_ids: z.array(z.string()).nullish(),
+	authenticity_proof_file_ids: z.array(z.string()).nullish(),
+	customer_communication_file_ids: z.array(z.string()).nullish(),
+	duplicate_acquirer_reference_number: z.string().nullish(),
+	duplicate_explanation: z.string().nullish(),
+	duplicate_payment_file_ids: z.array(z.string()).nullish(),
+	duplicate_transaction_amount_currency: z.string().nullish(),
+	duplicate_transaction_created_at: z.string().nullish(),
+	merchant_business_model_description: z.string().nullish(),
+	order_fulfilled_at: z.string().nullish(),
+	order_fulfillment_file_ids: z.array(z.string()).nullish(),
+	order_snapshot_file_ids: z.array(z.string()).nullish(),
+	previous_dispute_won_on_same_card_file_ids: z.array(z.string()).nullish(),
+	previous_purchase_similar_product_file_ids: z.array(z.string()).nullish(),
+	product_consumption_file_ids: z.array(z.string()).nullish(),
+	product_description: z.string().nullish(),
+	product_snapshot_file_ids: z.array(z.string()).nullish(),
+	refund_policy_file_ids: z.array(z.string()).nullish(),
+	refund_policy_url: z.string().nullish(),
+	user_agreement_file_ids: z.array(z.string()).nullish(),
+});
+const responseSeller512 = responseObject({
+	identifier: z.string().nullish(),
+	name: z.string().nullish(),
+});
+const responseProductsItem513 = responseObject({
+	category: z.string().nullish(),
+	code: z.string().nullish(),
+	desc: z.string().nullish(),
+	effective_end_at: z.string().nullish(),
+	effective_start_at: z.string().nullish(),
+	image_url: z.string().nullish(),
+	name: z.string().nullish(),
+	quantity: z.int().nullish(),
+	seller: responseSeller512.nullish(),
+	sku: z.string().nullish(),
+	type: z.string().nullish(),
+	unit_price: z.number().nullish(),
+});
+const responseOrderInfo514 = responseObject({
 	created_at: z.string().nullish(),
 	id: z.string().min(1),
 	invoice_number: z.string().nullish(),
@@ -5887,64 +5714,54 @@ const responseOrderInfo514 = z.object({
 	total_amount: z.number().nullish(),
 	total_currency: z.string().nullish(),
 });
-const responseSellerInfo515 = z
-	.object({
-		name: z.string().nullish(),
-		store_name: z.string().nullish(),
-		store_physical_address: z.string().nullish(),
-		store_url: z.string().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseDocumentsItem516 = z
-	.object({
-		description: z.string().nullish(),
-		file_ids: z.array(z.string()).nullish(),
-		type: z.string().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseSupportingDocuments517 = z
-	.object({
-		customer_communication_documents: z.array(z.string()).nullish(),
-		customer_signature_documents: z.array(z.string()).nullish(),
-		documents: z.array(responseDocumentsItem516).nullish(),
-		duplicate_charge_defense_documents: z.array(z.string()).nullish(),
-		generated_files: z.array(z.string()).nullish(),
-		other_documents: z.array(z.string()).nullish(),
-		proof_of_delivery_documents: z.array(z.string()).nullish(),
-		receipt_documents: z.array(z.string()).nullish(),
-		refund_policy_documents: z.array(z.string()).nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseChallengeDetailsItem518 = z
-	.object({
-		challenge_method: z.string().nullish(),
-		challenged_at: z.string().nullish(),
-		challenged_by: z.string().nullish(),
-		customer_info: responseCustomerInfo509.nullish(),
-		delivery_info: responseDeliveryInfo510.nullish(),
-		evidence: responseEvidence511.nullish(),
-		order_info: responseOrderInfo514.nullish(),
-		product_description: z.string().nullish(),
-		product_type: z.string().nullish(),
-		reason: z.string().nullish(),
-		refund_refusal_reason: z.string().nullish(),
-		seller_info: responseSellerInfo515.nullish(),
-		stage: z.string().nullish(),
-		supporting_documents: responseSupportingDocuments517.nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseReason519 = z
-	.object({
-		description: z.string().nullish(),
-		original_code: z.string().nullish(),
-		type: z.string().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseRefundsItem520 = z.object({
+const responseSellerInfo515 = responseObject({
+	name: z.string().nullish(),
+	store_name: z.string().nullish(),
+	store_physical_address: z.string().nullish(),
+	store_url: z.string().nullish(),
+});
+const responseDocumentsItem516 = responseObject({
+	description: z.string().nullish(),
+	file_ids: z.array(z.string()).nullish(),
+	type: z.string().nullish(),
+});
+const responseSupportingDocuments517 = responseObject({
+	customer_communication_documents: z.array(z.string()).nullish(),
+	customer_signature_documents: z.array(z.string()).nullish(),
+	documents: z.array(responseDocumentsItem516).nullish(),
+	duplicate_charge_defense_documents: z.array(z.string()).nullish(),
+	generated_files: z.array(z.string()).nullish(),
+	other_documents: z.array(z.string()).nullish(),
+	proof_of_delivery_documents: z.array(z.string()).nullish(),
+	receipt_documents: z.array(z.string()).nullish(),
+	refund_policy_documents: z.array(z.string()).nullish(),
+});
+const responseChallengeDetailsItem518 = responseObject({
+	challenge_method: z.string().nullish(),
+	challenged_at: z.string().nullish(),
+	challenged_by: z.string().nullish(),
+	customer_info: responseCustomerInfo509.nullish(),
+	delivery_info: responseDeliveryInfo510.nullish(),
+	evidence: responseEvidence511.nullish(),
+	order_info: responseOrderInfo514.nullish(),
+	product_description: z.string().nullish(),
+	product_type: z.string().nullish(),
+	reason: z.string().nullish(),
+	refund_refusal_reason: z.string().nullish(),
+	seller_info: responseSellerInfo515.nullish(),
+	stage: z.string().nullish(),
+	supporting_documents: responseSupportingDocuments517.nullish(),
+});
+const responseReason519 = responseObject({
+	description: z.string().nullish(),
+	original_code: z.string().nullish(),
+	type: z.string().nullish(),
+});
+const responseRefundsItem520 = responseObject({
 	acquirer_reference_number: z.string().nullish(),
 	id: z.string().min(1),
 });
-const responseRetrievePaymentDisputeResult521 = z.object({
+const responseRetrievePaymentDisputeResult521 = responseObject({
 	accept_details: z.array(responseAcceptDetailsItem506).nullish(),
 	acquirer_reference_number: z.string().nullish(),
 	ai_dispute_automation: responseAiDisputeAutomation508.nullish(),
@@ -5972,13 +5789,11 @@ const responseRetrievePaymentDisputeResult521 = z.object({
 	transaction_type: z.string().nullish(),
 	updated_at: z.string().nullish(),
 });
-const responseListPaymentDisputesResult522 = z
-	.object({
-		items: z.array(responseRetrievePaymentDisputeResult521).nullish(),
-		page_after: z.string().nullish(),
-		page_before: z.string().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
+const responseListPaymentDisputesResult522 = responseObject({
+	items: z.array(responseRetrievePaymentDisputeResult521).nullish(),
+	page_after: z.string().nullish(),
+	page_before: z.string().nullish(),
+});
 const args251 = z.strictObject({
 	connected_account_id: z.string().optional(),
 	customer_id: z.string().optional(),
@@ -6146,37 +5961,31 @@ const args254 = z.strictObject({
 		),
 	body: inputChallengeBody535,
 });
-const responseMatchResults536 = z
-	.object({
-		same_amount: z.boolean().nullish(),
-		same_device_id: z.boolean().nullish(),
-		same_email_address: z.boolean().nullish(),
-		same_fingerprint: z.boolean().nullish(),
-		same_ip_address: z.boolean().nullish(),
-		same_payment_method: z.boolean().nullish(),
-		same_shipping_address: z.boolean().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseItemsItem537 = z
-	.object({
-		captured_amount: z.number().nullish(),
-		created_at: z.string().nullish(),
-		currency: z.string().nullish(),
-		disputed: z.boolean().nullish(),
-		fraudulent: z.boolean().nullish(),
-		match_results: responseMatchResults536.nullish(),
-		merchant_order_id: z.string().nullish(),
-		payment_intent_id: z.string().nullish(),
-		refunded_amount: z.number().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseListRelatedPaymentIntentsResult538 = z
-	.object({
-		items: z.array(responseItemsItem537).nullish(),
-		page_after: z.string().nullish(),
-		page_before: z.string().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
+const responseMatchResults536 = responseObject({
+	same_amount: z.boolean().nullish(),
+	same_device_id: z.boolean().nullish(),
+	same_email_address: z.boolean().nullish(),
+	same_fingerprint: z.boolean().nullish(),
+	same_ip_address: z.boolean().nullish(),
+	same_payment_method: z.boolean().nullish(),
+	same_shipping_address: z.boolean().nullish(),
+});
+const responseItemsItem537 = responseObject({
+	captured_amount: z.number().nullish(),
+	created_at: z.string().nullish(),
+	currency: z.string().nullish(),
+	disputed: z.boolean().nullish(),
+	fraudulent: z.boolean().nullish(),
+	match_results: responseMatchResults536.nullish(),
+	merchant_order_id: z.string().nullish(),
+	payment_intent_id: z.string().nullish(),
+	refunded_amount: z.number().nullish(),
+});
+const responseListRelatedPaymentIntentsResult538 = responseObject({
+	items: z.array(responseItemsItem537).nullish(),
+	page_after: z.string().nullish(),
+	page_before: z.string().nullish(),
+});
 const args255 = z.strictObject({
 	id: z
 		.string()
@@ -6598,19 +6407,20 @@ const inputCreatePaymentIntentBody585 = z.strictObject({
 	return_url: z.string().optional(),
 	risk_control_options: inputRiskControlOptions499.optional(),
 });
-const responseRecipient586 = z
-	.object({ middle_name: z.string().nullish() })
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseAccountFundingData587 = z.object({
+const responseRecipient586 = responseObject({
+	middle_name: z.string().nullish(),
+});
+const responseAccountFundingData587 = responseObject({
 	recipient: responseRecipient586.nullish(),
 	sender: responseRecipient586.nullish(),
 	transfer_between_own_accounts: z.boolean().nullish(),
 	type: z.string(),
 });
-const responseLinkedSocialNetworksItem588 = z
-	.object({ name: z.string().nullish(), profile_id: z.string().nullish() })
-	.refine((value: object) => Object.keys(value).length > 0);
-const responsePurchaseSummariesItem589 = z.object({
+const responseLinkedSocialNetworksItem588 = responseObject({
+	name: z.string().nullish(),
+	profile_id: z.string().nullish(),
+});
+const responsePurchaseSummariesItem589 = responseObject({
 	currency: z.string().nullish(),
 	first_successful_purchase_date: z.string().nullish(),
 	last_successful_purchase_date: z.string().nullish(),
@@ -6618,69 +6428,59 @@ const responsePurchaseSummariesItem589 = z.object({
 	successful_purchase_amount: z.number().nullish(),
 	successful_purchase_count: z.int().nullish(),
 });
-const responseCustomerActivityData590 = z
-	.object({
-		account_type: z.string().nullish(),
-		first_successful_order_date: z.string().nullish(),
-		last_login_ip_address: z.string().nullish(),
-		last_modified_at: z.string().nullish(),
-		linked_social_networks: z
-			.array(responseLinkedSocialNetworksItem588)
-			.nullish(),
-		purchase_summaries: z.array(responsePurchaseSummariesItem589).nullish(),
-		registered_via_social_media: z.boolean().nullish(),
-		registration_date: z.string().nullish(),
-		registration_ip_address: z.string().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseCustomer591 = z
-	.object({ reference: z.string().nullish() })
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseProductsItem592 = z
-	.object({
-		code: z.string().nullish(),
-		commodity_code: z.string().nullish(),
-		description: z.string().nullish(),
-		discount_amount: z.number().nullish(),
-		quantity: z.int().nullish(),
-		tax_percent: z.number().nullish(),
-		total_amount: z.number().nullish(),
-		total_tax_amount: z.number().nullish(),
-		unit: z.string().nullish(),
-		unit_price: z.number().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseShipping593 = z
-	.object({
-		date: z.string().nullish(),
-		fee_amount: z.number().nullish(),
-		from_postcode: z.string().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseEnhancedSchemeData594 = z
-	.object({
-		customer: responseCustomer591.nullish(),
-		customer_tax_identifier: z.string().nullish(),
-		duty_amount: z.number().nullish(),
-		invoice_reference: z.string().nullish(),
-		local_tax_amount: z.number().nullish(),
-		merchant_tax_identifier: z.string().nullish(),
-		national_tax_amount: z.number().nullish(),
-		products: z.array(responseProductsItem592).nullish(),
-		shipping: responseShipping593.nullish(),
-		summary_commodity_code: z.string().nullish(),
-		total_tax_amount: z.number().nullish(),
-		vat_invoice_reference: z.string().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseArenaLocation595 = z.object({
+const responseCustomerActivityData590 = responseObject({
+	account_type: z.string().nullish(),
+	first_successful_order_date: z.string().nullish(),
+	last_login_ip_address: z.string().nullish(),
+	last_modified_at: z.string().nullish(),
+	linked_social_networks: z
+		.array(responseLinkedSocialNetworksItem588)
+		.nullish(),
+	purchase_summaries: z.array(responsePurchaseSummariesItem589).nullish(),
+	registered_via_social_media: z.boolean().nullish(),
+	registration_date: z.string().nullish(),
+	registration_ip_address: z.string().nullish(),
+});
+const responseCustomer591 = responseObject({ reference: z.string().nullish() });
+const responseProductsItem592 = responseObject({
+	code: z.string().nullish(),
+	commodity_code: z.string().nullish(),
+	description: z.string().nullish(),
+	discount_amount: z.number().nullish(),
+	quantity: z.int().nullish(),
+	tax_percent: z.number().nullish(),
+	total_amount: z.number().nullish(),
+	total_tax_amount: z.number().nullish(),
+	unit: z.string().nullish(),
+	unit_price: z.number().nullish(),
+});
+const responseShipping593 = responseObject({
+	date: z.string().nullish(),
+	fee_amount: z.number().nullish(),
+	from_postcode: z.string().nullish(),
+});
+const responseEnhancedSchemeData594 = responseObject({
+	customer: responseCustomer591.nullish(),
+	customer_tax_identifier: z.string().nullish(),
+	duty_amount: z.number().nullish(),
+	invoice_reference: z.string().nullish(),
+	local_tax_amount: z.number().nullish(),
+	merchant_tax_identifier: z.string().nullish(),
+	national_tax_amount: z.number().nullish(),
+	products: z.array(responseProductsItem592).nullish(),
+	shipping: responseShipping593.nullish(),
+	summary_commodity_code: z.string().nullish(),
+	total_tax_amount: z.number().nullish(),
+	vat_invoice_reference: z.string().nullish(),
+});
+const responseArenaLocation595 = responseObject({
 	city: z.string().nullish(),
 	country_code: z.string(),
 	postcode: z.string().nullish(),
 	state: z.string().nullish(),
 	street: z.string().nullish(),
 });
-const responseEventsItem596 = z.object({
+const responseEventsItem596 = responseObject({
 	arena_location: responseArenaLocation595.nullish(),
 	arena_name: z.string().nullish(),
 	arena_seat_number: z.string().nullish(),
@@ -6692,17 +6492,15 @@ const responseEventsItem596 = z.object({
 	starts_at: z.string().nullish(),
 	type: z.string().nullish(),
 });
-const responseOnlineTicketAgencyData597 = z
-	.object({ events: z.array(responseEventsItem596).nullish() })
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseRatingsItem598 = z
-	.object({
-		score: z.string().nullish(),
-		source: z.string().nullish(),
-		type: z.string().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseAccommodationsItem599 = z.object({
+const responseOnlineTicketAgencyData597 = responseObject({
+	events: z.array(responseEventsItem596).nullish(),
+});
+const responseRatingsItem598 = responseObject({
+	score: z.string().nullish(),
+	source: z.string().nullish(),
+	type: z.string().nullish(),
+});
+const responseAccommodationsItem599 = responseObject({
 	check_in_date: z.string(),
 	check_out_date: z.string(),
 	early_checkin: z.boolean().nullish(),
@@ -6718,12 +6516,12 @@ const responseAccommodationsItem599 = z.object({
 	tax_amount: z.number().nullish(),
 	type: z.string(),
 });
-const responseInsurancesItem600 = z.object({
+const responseInsurancesItem600 = responseObject({
 	company: z.string(),
 	price: z.number(),
 	type: z.string(),
 });
-const responseBusesItem601 = z.object({
+const responseBusesItem601 = responseObject({
 	arrival_city: z.string(),
 	carrier: z.string().nullish(),
 	class_of_service: z.string(),
@@ -6736,14 +6534,14 @@ const responseBusesItem601 = z.object({
 	scheduled_arrival_at: z.string().nullish(),
 	scheduled_departure_at: z.string().nullish(),
 });
-const responseDropOffAddress602 = z.object({
+const responseDropOffAddress602 = responseObject({
 	city: z.string(),
 	country_code: z.string(),
 	postcode: z.string().nullish(),
 	state: z.string().nullish(),
 	street: z.string(),
 });
-const responseVehicle603 = z.object({
+const responseVehicle603 = responseObject({
 	condition: z.string().nullish(),
 	license_plate: z.string(),
 	manufacture_year: z.string().nullish(),
@@ -6751,7 +6549,7 @@ const responseVehicle603 = z.object({
 	model: z.string(),
 	vin: z.string().nullish(),
 });
-const responseCarRentalsItem604 = z.object({
+const responseCarRentalsItem604 = responseObject({
 	agreement_number: z.string(),
 	driver_email: z.string().nullish(),
 	driver_name: z.string(),
@@ -6766,15 +6564,13 @@ const responseCarRentalsItem604 = z.object({
 	tax_amount: z.number().nullish(),
 	vehicle: responseVehicle603.nullish(),
 });
-const responseCustomer605 = z
-	.object({
-		loyalty_program_name: z.string().nullish(),
-		loyalty_program_points: z.int().nullish(),
-		loyalty_program_tier: z.string().nullish(),
-		type: z.string().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseFlightsItem606 = z.object({
+const responseCustomer605 = responseObject({
+	loyalty_program_name: z.string().nullish(),
+	loyalty_program_points: z.int().nullish(),
+	loyalty_program_tier: z.string().nullish(),
+	type: z.string().nullish(),
+});
+const responseFlightsItem606 = responseObject({
 	arrival_airport_code: z.string(),
 	arrival_city: z.string(),
 	arrival_country: z.string(),
@@ -6795,162 +6591,135 @@ const responseFlightsItem606 = z.object({
 	tax_amount: z.number().nullish(),
 	type: z.string(),
 });
-const responseOrder607 = z.object({
+const responseOrder607 = responseObject({
 	cancellable: z.boolean(),
 	created_at: z.string(),
 	prepayment_model: z.string().nullish(),
 });
-const responseOnlineTravelAgencyData608 = z
-	.object({
-		accommodations: z.array(responseAccommodationsItem599).nullish(),
-		buses: z.array(responseBusesItem601).nullish(),
-		car_rentals: z.array(responseCarRentalsItem604).nullish(),
-		customer: responseCustomer605.nullish(),
-		ferries: z.array(responseBusesItem601).nullish(),
-		flights: z.array(responseFlightsItem606).nullish(),
-		order: responseOrder607.nullish(),
-		trains: z.array(responseBusesItem601).nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseAdditionalInfo609 = z
-	.object({
-		account_funding_data: responseAccountFundingData587.nullish(),
-		customer_activity_data: responseCustomerActivityData590.nullish(),
-		enhanced_scheme_data: responseEnhancedSchemeData594.nullish(),
-		online_ticket_agency_data: responseOnlineTicketAgencyData597.nullish(),
-		online_travel_agency_data: responseOnlineTravelAgencyData608.nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseCustomer610 = z
-	.object({
-		business_name: z.string().nullish(),
-		merchant_customer_id: z.string().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseFundsSplitDataItem611 = z.object({
+const responseOnlineTravelAgencyData608 = responseObject({
+	accommodations: z.array(responseAccommodationsItem599).nullish(),
+	buses: z.array(responseBusesItem601).nullish(),
+	car_rentals: z.array(responseCarRentalsItem604).nullish(),
+	customer: responseCustomer605.nullish(),
+	ferries: z.array(responseBusesItem601).nullish(),
+	flights: z.array(responseFlightsItem606).nullish(),
+	order: responseOrder607.nullish(),
+	trains: z.array(responseBusesItem601).nullish(),
+});
+const responseAdditionalInfo609 = responseObject({
+	account_funding_data: responseAccountFundingData587.nullish(),
+	customer_activity_data: responseCustomerActivityData590.nullish(),
+	enhanced_scheme_data: responseEnhancedSchemeData594.nullish(),
+	online_ticket_agency_data: responseOnlineTicketAgencyData597.nullish(),
+	online_travel_agency_data: responseOnlineTravelAgencyData608.nullish(),
+});
+const responseCustomer610 = responseObject({
+	business_name: z.string().nullish(),
+	merchant_customer_id: z.string().nullish(),
+});
+const responseFundsSplitDataItem611 = responseObject({
 	amount: z.number(),
 	destination: z.string().nullish(),
 });
-const responseDccData612 = z
-	.object({
-		amount: z.number().nullish(),
-		client_rate: z.number().nullish(),
-		currency: z.string().nullish(),
-		currency_pair: z.string().nullish(),
-		rate_expiry: z.string().nullish(),
-		rate_timestamp: z.string().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseNextAction613 = z
-	.object({
-		content_type: z.string().nullish(),
-		data: z.record(z.string(), z.json()).nullish(),
-		dcc_data: responseDccData612.nullish(),
-		fallback_url: z.string().nullish(),
-		method: z.string().nullish(),
-		package_name: z.string().nullish(),
-		qrcode: z.string().nullish(),
-		type: z.string().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseDiscount614 = z
-	.object({ coupon_code: z.string().nullish() })
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseSalesSummary615 = z
-	.object({
-		currency: z.string().nullish(),
-		period: z.string().nullish(),
-		sales_amount: z.number().nullish(),
-		sales_count: z.int().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseAdditionalInfo616 = z
-	.object({
-		address_updated_at: z.string().nullish(),
-		email_updated_at: z.string().nullish(),
-		products_updated_at: z.string().nullish(),
-		sales_summary: responseSalesSummary615.nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseBusinessInfo617 = z
-	.object({
-		rating: z.number().nullish(),
-		registration_date: z.string().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseSellersItem618 = z
-	.object({
-		additional_info: responseAdditionalInfo616.nullish(),
-		business_info: responseBusinessInfo617.nullish(),
-		identifier: z.string().nullish(),
-		name: z.string().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseShipping619 = z
-	.object({
-		fee_amount: z.number().nullish(),
-		shipping_company: z.string().nullish(),
-		shipping_delayed_at: z.string().nullish(),
-		shipping_method: z.string().nullish(),
-		tracking_number: z.string().nullish(),
-		tracking_url: z.string().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseOrder620 = z
-	.object({
-		discount: responseDiscount614.nullish(),
-		foreign_retailer_amount: z.number().nullish(),
-		products: z.array(responseProductsItem513).nullish(),
-		sellers: z.array(responseSellersItem618).nullish(),
-		shipping: responseShipping619.nullish(),
-		surcharge: z
-			.object({ amount: z.number(), percent: z.number().nullish() })
-			.nullish(),
-		tip: z.object({ amount: z.number() }).nullish(),
-		type: z.string().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responsePaymentConsent621 = z.object({
+const responseDccData612 = responseObject({
+	amount: z.number().nullish(),
+	client_rate: z.number().nullish(),
+	currency: z.string().nullish(),
+	currency_pair: z.string().nullish(),
+	rate_expiry: z.string().nullish(),
+	rate_timestamp: z.string().nullish(),
+});
+const responseNextAction613 = responseObject({
+	content_type: z.string().nullish(),
+	data: z.record(z.string(), z.json()).nullish(),
+	dcc_data: responseDccData612.nullish(),
+	fallback_url: z.string().nullish(),
+	method: z.string().nullish(),
+	package_name: z.string().nullish(),
+	qrcode: z.string().nullish(),
+	type: z.string().nullish(),
+});
+const responseDiscount614 = responseObject({
+	coupon_code: z.string().nullish(),
+});
+const responseSalesSummary615 = responseObject({
+	currency: z.string().nullish(),
+	period: z.string().nullish(),
+	sales_amount: z.number().nullish(),
+	sales_count: z.int().nullish(),
+});
+const responseAdditionalInfo616 = responseObject({
+	address_updated_at: z.string().nullish(),
+	email_updated_at: z.string().nullish(),
+	products_updated_at: z.string().nullish(),
+	sales_summary: responseSalesSummary615.nullish(),
+});
+const responseBusinessInfo617 = responseObject({
+	rating: z.number().nullish(),
+	registration_date: z.string().nullish(),
+});
+const responseSellersItem618 = responseObject({
+	additional_info: responseAdditionalInfo616.nullish(),
+	business_info: responseBusinessInfo617.nullish(),
+	identifier: z.string().nullish(),
+	name: z.string().nullish(),
+});
+const responseShipping619 = responseObject({
+	fee_amount: z.number().nullish(),
+	shipping_company: z.string().nullish(),
+	shipping_delayed_at: z.string().nullish(),
+	shipping_method: z.string().nullish(),
+	tracking_number: z.string().nullish(),
+	tracking_url: z.string().nullish(),
+});
+const responseOrder620 = responseObject({
+	discount: responseDiscount614.nullish(),
+	foreign_retailer_amount: z.number().nullish(),
+	products: z.array(responseProductsItem513).nullish(),
+	sellers: z.array(responseSellersItem618).nullish(),
+	shipping: responseShipping619.nullish(),
+	surcharge: responseObject({
+		amount: z.number(),
+		percent: z.number().nullish(),
+	}).nullish(),
+	tip: responseObject({ amount: z.number() }).nullish(),
+	type: z.string().nullish(),
+});
+const responsePaymentConsent621 = responseObject({
 	merchant_trigger_reason: z.string().nullish(),
 	next_triggered_by: z.string(),
 	terms_of_use: responseTermsOfUse468.nullish(),
 });
-const responseCard622 = z
-	.object({
-		authorization_type: z.string().nullish(),
-		auto_capture: z.boolean().nullish(),
-		card_input_via: z.string().nullish(),
-		merchant_trigger_reason: inputMerchantTriggerReason582.nullish(),
-		three_ds_action: z.string().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseWechatpay623 = z
-	.object({ enable_funds_split: z.boolean().nullish() })
-	.refine((value: object) => Object.keys(value).length > 0);
-const responsePaymentMethodOptions624 = z
-	.object({
-		card: responseCard622.nullish(),
-		wechatpay: responseWechatpay623.nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseRiskControlOptions625 = z
-	.object({
-		skip_risk_processing: z.boolean().nullish(),
-		tra_applicable: z.boolean().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
+const responseCard622 = responseObject({
+	authorization_type: z.string().nullish(),
+	auto_capture: z.boolean().nullish(),
+	card_input_via: z.string().nullish(),
+	merchant_trigger_reason: inputMerchantTriggerReason582.nullish(),
+	three_ds_action: z.string().nullish(),
+});
+const responseWechatpay623 = responseObject({
+	enable_funds_split: z.boolean().nullish(),
+});
+const responsePaymentMethodOptions624 = responseObject({
+	card: responseCard622.nullish(),
+	wechatpay: responseWechatpay623.nullish(),
+});
+const responseRiskControlOptions625 = responseObject({
+	skip_risk_processing: z.boolean().nullish(),
+	tra_applicable: z.boolean().nullish(),
+});
 const responseFailureCode626 = z.literal([
 	'time_limit_reached',
 	'count_limit_reached',
 	'declined',
 ]);
-const responseDunning627 = z.object({
+const responseDunning627 = responseObject({
 	status: z.literal(['ACTIVE', 'SUCCEEDED', 'FAILED', 'CANCELLED']),
 	failure_code: responseFailureCode626.nullish(),
 	max_attempts: z.int(),
 	expires_at: z.string(),
 });
-const responseCreatePaymentIntentResult628 = z.object({
+const responseCreatePaymentIntentResult628 = responseObject({
 	additional_info: responseAdditionalInfo609.nullish(),
 	amount: z.number().nullish(),
 	cancellation_reason: z.string().nullish(),
@@ -6979,13 +6748,13 @@ const responseCreatePaymentIntentResult628 = z.object({
 	request_id: z.string().nullish(),
 	return_url: z.string().nullish(),
 	risk_control_options: responseRiskControlOptions625.nullish(),
-	smart_retry: z.object({ dunning: responseDunning627 }).nullish(),
+	smart_retry: responseObject({ dunning: responseDunning627 }).nullish(),
 	status: z.string().nullish(),
 	triggered_by: z.string().nullish(),
 	updated_at: z.string().nullish(),
 });
 const args256 = z.strictObject({ body: inputCreatePaymentIntentBody585 });
-const responseItemsItem629 = z.object({
+const responseItemsItem629 = responseObject({
 	additional_info: responseAdditionalInfo609.nullish(),
 	amount: z.number().nullish(),
 	cancellation_reason: z.string().nullish(),
@@ -7001,7 +6770,7 @@ const responseItemsItem629 = z.object({
 	funds_split_data: z.array(responseFundsSplitDataItem611).nullish(),
 	id: z.string().min(1),
 	invoice_id: z.string().nullish(),
-	latest_payment_attempt: z.object({ id: z.string().min(1) }).nullish(),
+	latest_payment_attempt: responseObject({ id: z.string().min(1) }).nullish(),
 	merchant_category_code: z.string().nullish(),
 	merchant_order_id: z.string().nullish(),
 	merchant_website_url: z.string().nullish(),
@@ -7014,17 +6783,15 @@ const responseItemsItem629 = z.object({
 	request_id: z.string().nullish(),
 	return_url: z.string().nullish(),
 	risk_control_options: responseRiskControlOptions625.nullish(),
-	smart_retry: z.object({ dunning: responseDunning627 }).nullish(),
+	smart_retry: responseObject({ dunning: responseDunning627 }).nullish(),
 	status: z.string().nullish(),
 	triggered_by: z.string().nullish(),
 	updated_at: z.string().nullish(),
 });
-const responseListPaymentIntentsResult630 = z
-	.object({
-		has_more: z.boolean().nullish(),
-		items: z.array(responseItemsItem629).nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
+const responseListPaymentIntentsResult630 = responseObject({
+	has_more: z.boolean().nullish(),
+	items: z.array(responseItemsItem629).nullish(),
+});
 const args258 = z.strictObject({
 	connected_account_id: z.string().optional(),
 	currency: z.string().optional(),
@@ -7441,10 +7208,11 @@ const inputCreatePaymentLinkBody672 = z.strictObject({
 	ui_options: z.strictObject({ theme_id: z.string().optional() }).optional(),
 	title: z.string().max(200),
 });
-const responseCollectableShopperInfo673 = z
-	.object({ message: z.boolean().nullish(), reference: z.boolean().nullish() })
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseCreatePaymentLinkResult674 = z.object({
+const responseCollectableShopperInfo673 = responseObject({
+	message: z.boolean().nullish(),
+	reference: z.boolean().nullish(),
+});
+const responseCreatePaymentLinkResult674 = responseObject({
 	active: z.boolean().nullish(),
 	amount: z.number().nullish(),
 	collectable_shopper_info: responseCollectableShopperInfo673.nullish(),
@@ -7466,12 +7234,10 @@ const responseCreatePaymentLinkResult674 = z.object({
 	updated_at: z.string().nullish(),
 });
 const args265 = z.strictObject({ body: inputCreatePaymentLinkBody672 });
-const responseListPaymentLinksResult675 = z
-	.object({
-		has_more: z.boolean().nullish(),
-		items: z.array(responseCreatePaymentLinkResult674).nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
+const responseListPaymentLinksResult675 = responseObject({
+	has_more: z.boolean().nullish(),
+	items: z.array(responseCreatePaymentLinkResult674).nullish(),
+});
 const args267 = z.strictObject({
 	active: z.boolean().optional(),
 	from_created_at: z.iso.datetime({ offset: true }).optional(),
@@ -7527,86 +7293,70 @@ const inputCreatePaymentMethodBody678 = z.strictObject({
 	request_id: z.string(),
 	type: z.literal(['card', 'applepay', 'googlepay']),
 });
-const responseMicroDebit679 = z
-	.object({ status: z.string().nullish() })
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseAchDirectDebit680 = z
-	.object({
-		business_account: z.boolean().nullish(),
-		micro_debit: responseMicroDebit679.nullish(),
-		micro_deposit: responseMicroDebit679.nullish(),
-		owner_email: z.string().nullish(),
-		owner_name: z.string().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseApplepay681 = z
-	.object({
-		billing: z.object({}).nullish(),
-		lifecycle_id: z.string().nullish(),
-		payment_data_type: z.string().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseBacsDirectDebit682 = z
-	.object({
-		bank_name: z.string().nullish(),
-		business_account: z.boolean().nullish(),
-		micro_deposit: responseMicroDebit679.nullish(),
-		owner_email: z.string().nullish(),
-		owner_name: z.string().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseAdditionalInfo683 = z
-	.object({
-		merchant_verification_value: z.string().nullish(),
-		token_requestor_id: z.string().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseKoreanCard684 = z
-	.object({ business_number: z.string().nullish() })
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseCard685 = z
-	.object({
-		additional_info: responseAdditionalInfo683.nullish(),
-		billing: z.object({}).nullish(),
-		bin: z.string().nullish(),
-		brand: z.string().nullish(),
-		card_type: z.string().nullish(),
-		expiry_month: z.string().nullish(),
-		expiry_year: z.string().nullish(),
-		fingerprint: z.string().nullish(),
-		is_commercial: z.boolean().nullish(),
-		issuer_country_code: z.string().nullish(),
-		issuer_name: z.string().nullish(),
-		korean_card: responseKoreanCard684.nullish(),
-		last4: z.string().nullish(),
-		lifecycle_id: z.string().nullish(),
-		name: z.string().nullish(),
-		number_type: z.string().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseEftDirectDebit686 = z
-	.object({
-		business_account: z.boolean().nullish(),
-		institution_number: z.string().nullish(),
-		micro_debit: responseMicroDebit679.nullish(),
-		micro_deposit: responseMicroDebit679.nullish(),
-		owner_email: z.string().nullish(),
-		owner_name: z.string().nullish(),
-		transit_number: z.string().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseSepaDirectDebit687 = z
-	.object({
-		bank_name: z.string().nullish(),
-		business_account: z.boolean().nullish(),
-		country_code: z.string().nullish(),
-		micro_debit: responseMicroDebit679.nullish(),
-		micro_deposit: responseMicroDebit679.nullish(),
-		owner_email: z.string().nullish(),
-		owner_name: z.string().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseCreatePaymentMethodResult688 = z.object({
+const responseMicroDebit679 = responseObject({ status: z.string().nullish() });
+const responseAchDirectDebit680 = responseObject({
+	business_account: z.boolean().nullish(),
+	micro_debit: responseMicroDebit679.nullish(),
+	micro_deposit: responseMicroDebit679.nullish(),
+	owner_email: z.string().nullish(),
+	owner_name: z.string().nullish(),
+});
+const responseApplepay681 = responseObject({
+	billing: responseObject({}).nullish(),
+	lifecycle_id: z.string().nullish(),
+	payment_data_type: z.string().nullish(),
+});
+const responseBacsDirectDebit682 = responseObject({
+	bank_name: z.string().nullish(),
+	business_account: z.boolean().nullish(),
+	micro_deposit: responseMicroDebit679.nullish(),
+	owner_email: z.string().nullish(),
+	owner_name: z.string().nullish(),
+});
+const responseAdditionalInfo683 = responseObject({
+	merchant_verification_value: z.string().nullish(),
+	token_requestor_id: z.string().nullish(),
+});
+const responseKoreanCard684 = responseObject({
+	business_number: z.string().nullish(),
+});
+const responseCard685 = responseObject({
+	additional_info: responseAdditionalInfo683.nullish(),
+	billing: responseObject({}).nullish(),
+	bin: z.string().nullish(),
+	brand: z.string().nullish(),
+	card_type: z.string().nullish(),
+	expiry_month: z.string().nullish(),
+	expiry_year: z.string().nullish(),
+	fingerprint: z.string().nullish(),
+	is_commercial: z.boolean().nullish(),
+	issuer_country_code: z.string().nullish(),
+	issuer_name: z.string().nullish(),
+	korean_card: responseKoreanCard684.nullish(),
+	last4: z.string().nullish(),
+	lifecycle_id: z.string().nullish(),
+	name: z.string().nullish(),
+	number_type: z.string().nullish(),
+});
+const responseEftDirectDebit686 = responseObject({
+	business_account: z.boolean().nullish(),
+	institution_number: z.string().nullish(),
+	micro_debit: responseMicroDebit679.nullish(),
+	micro_deposit: responseMicroDebit679.nullish(),
+	owner_email: z.string().nullish(),
+	owner_name: z.string().nullish(),
+	transit_number: z.string().nullish(),
+});
+const responseSepaDirectDebit687 = responseObject({
+	bank_name: z.string().nullish(),
+	business_account: z.boolean().nullish(),
+	country_code: z.string().nullish(),
+	micro_debit: responseMicroDebit679.nullish(),
+	micro_deposit: responseMicroDebit679.nullish(),
+	owner_email: z.string().nullish(),
+	owner_name: z.string().nullish(),
+});
+const responseCreatePaymentMethodResult688 = responseObject({
 	ach_direct_debit: responseAchDirectDebit680.nullish(),
 	applepay: responseApplepay681.nullish(),
 	bacs_direct_debit: responseBacsDirectDebit682.nullish(),
@@ -7624,12 +7374,10 @@ const responseCreatePaymentMethodResult688 = z.object({
 	updated_at: z.string().nullish(),
 });
 const args272 = z.strictObject({ body: inputCreatePaymentMethodBody678 });
-const responseListPaymentMethodsResult689 = z
-	.object({
-		has_more: z.boolean().nullish(),
-		items: z.array(responseCreatePaymentMethodResult688).nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
+const responseListPaymentMethodsResult689 = responseObject({
+	has_more: z.boolean().nullish(),
+	items: z.array(responseCreatePaymentMethodResult688).nullish(),
+});
 const args274 = z.strictObject({
 	customer_id: z.string().optional(),
 	from_created_at: z.string().optional(),
@@ -7660,7 +7408,7 @@ const inputCreateRefundBody691 = z.strictObject({
 	reason: z.string().optional(),
 	request_id: z.string(),
 });
-const responseCreateRefundResult692 = z.object({
+const responseCreateRefundResult692 = responseObject({
 	acquirer_reference_number: z.string().nullish(),
 	amount: z.number().nullish(),
 	connected_account_id: z.string().nullish(),
@@ -7676,12 +7424,10 @@ const responseCreateRefundResult692 = z.object({
 	updated_at: z.string().nullish(),
 });
 const args277 = z.strictObject({ body: inputCreateRefundBody691 });
-const responseListRefundsResult693 = z
-	.object({
-		has_more: z.boolean().nullish(),
-		items: z.array(responseCreateRefundResult692).nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
+const responseListRefundsResult693 = responseObject({
+	has_more: z.boolean().nullish(),
+	items: z.array(responseCreateRefundResult692).nullish(),
+});
 const args279 = z.strictObject({
 	connected_account_id: z.string().optional(),
 	currency: z.string().optional(),
@@ -7693,78 +7439,72 @@ const args279 = z.strictObject({
 	status: z.string().optional(),
 	to_created_at: z.string().optional(),
 });
-const responseFeeDetailsListItem694 = z
-	.object({
-		exchange_rate: z.number().nullish(),
-		fee_currency: z.string().nullish(),
-		fee_subtotal_amount: z.number().nullish(),
-		fee_type: z.string().nullish(),
-		incurred_at: z.string().nullish(),
-		payment_method_number_or_id: z.string().nullish(),
-		settlement_currency: z.string().nullish(),
-		settlement_subtotal_amount: z.number().nullish(),
-		settlement_tax_amount: z.number().nullish(),
-		settlement_total_amount: z.number().nullish(),
-		source_status: z.string().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseItemsItem695 = z
-	.object({
-		account_id: z.string().nullish(),
-		acquirer_reference_number: z.string().nullish(),
-		card_category: z.string().nullish(),
-		card_funding: z.string().nullish(),
-		card_issuing_or_shopper_country: z.string().nullish(),
-		card_transaction_region: z.string().nullish(),
-		connected_account_id: z.string().nullish(),
-		created_at: z.string().nullish(),
-		customer_email: z.string().nullish(),
-		customer_id: z.string().nullish(),
-		customer_name: z.string().nullish(),
-		customer_phone: z.string().nullish(),
-		descriptor: z.string().nullish(),
-		dispute_reason: z.string().nullish(),
-		dispute_reason_code: z.string().nullish(),
-		dispute_status: z.string().nullish(),
-		exchange_rate: z.number().nullish(),
-		fee_details_list: z.array(responseFeeDetailsListItem694).nullish(),
-		fees: z.number().nullish(),
-		gross_amount: z.number().nullish(),
-		issuing_or_originating_bank: z.string().nullish(),
-		merchant_customer_id: z.string().nullish(),
-		net_amount: z.number().nullish(),
-		order_id: z.string().nullish(),
-		payment_attempt_ids: z.array(z.string()).nullish(),
-		payment_created_time: z.string().nullish(),
-		payment_intent_id: z.string().nullish(),
-		payment_link_reference: z.string().nullish(),
-		payment_method_type: z.string().nullish(),
-		request_id: z.string().nullish(),
-		settled_at: z.string().nullish(),
-		settlement_batch_id: z.string().nullish(),
-		settlement_currency: z.string().nullish(),
-		shipping_city: z.string().nullish(),
-		shipping_country: z.string().nullish(),
-		shipping_name: z.string().nullish(),
-		shipping_postal_code: z.string().nullish(),
-		shipping_state: z.string().nullish(),
-		source_entity: z.string().nullish(),
-		source_id: z.string().nullish(),
-		subscription_id: z.string().nullish(),
-		taxes_on_fees: z.number().nullish(),
-		transaction_amount: z.number().nullish(),
-		transaction_currency: z.string().nullish(),
-		transaction_id: z.string().nullish(),
-		transaction_type: z.string().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseListSettlementRecordsResult696 = z
-	.object({
-		has_more: z.boolean().nullish(),
-		items: z.array(responseItemsItem695).nullish(),
-		page_after: z.string().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
+const responseFeeDetailsListItem694 = responseObject({
+	exchange_rate: z.number().nullish(),
+	fee_currency: z.string().nullish(),
+	fee_subtotal_amount: z.number().nullish(),
+	fee_type: z.string().nullish(),
+	incurred_at: z.string().nullish(),
+	payment_method_number_or_id: z.string().nullish(),
+	settlement_currency: z.string().nullish(),
+	settlement_subtotal_amount: z.number().nullish(),
+	settlement_tax_amount: z.number().nullish(),
+	settlement_total_amount: z.number().nullish(),
+	source_status: z.string().nullish(),
+});
+const responseItemsItem695 = responseObject({
+	account_id: z.string().nullish(),
+	acquirer_reference_number: z.string().nullish(),
+	card_category: z.string().nullish(),
+	card_funding: z.string().nullish(),
+	card_issuing_or_shopper_country: z.string().nullish(),
+	card_transaction_region: z.string().nullish(),
+	connected_account_id: z.string().nullish(),
+	created_at: z.string().nullish(),
+	customer_email: z.string().nullish(),
+	customer_id: z.string().nullish(),
+	customer_name: z.string().nullish(),
+	customer_phone: z.string().nullish(),
+	descriptor: z.string().nullish(),
+	dispute_reason: z.string().nullish(),
+	dispute_reason_code: z.string().nullish(),
+	dispute_status: z.string().nullish(),
+	exchange_rate: z.number().nullish(),
+	fee_details_list: z.array(responseFeeDetailsListItem694).nullish(),
+	fees: z.number().nullish(),
+	gross_amount: z.number().nullish(),
+	issuing_or_originating_bank: z.string().nullish(),
+	merchant_customer_id: z.string().nullish(),
+	net_amount: z.number().nullish(),
+	order_id: z.string().nullish(),
+	payment_attempt_ids: z.array(z.string()).nullish(),
+	payment_created_time: z.string().nullish(),
+	payment_intent_id: z.string().nullish(),
+	payment_link_reference: z.string().nullish(),
+	payment_method_type: z.string().nullish(),
+	request_id: z.string().nullish(),
+	settled_at: z.string().nullish(),
+	settlement_batch_id: z.string().nullish(),
+	settlement_currency: z.string().nullish(),
+	shipping_city: z.string().nullish(),
+	shipping_country: z.string().nullish(),
+	shipping_name: z.string().nullish(),
+	shipping_postal_code: z.string().nullish(),
+	shipping_state: z.string().nullish(),
+	source_entity: z.string().nullish(),
+	source_id: z.string().nullish(),
+	subscription_id: z.string().nullish(),
+	taxes_on_fees: z.number().nullish(),
+	transaction_amount: z.number().nullish(),
+	transaction_currency: z.string().nullish(),
+	transaction_id: z.string().nullish(),
+	transaction_type: z.string().nullish(),
+});
+const responseListSettlementRecordsResult696 = responseObject({
+	has_more: z.boolean().nullish(),
+	items: z.array(responseItemsItem695).nullish(),
+	page_after: z.string().nullish(),
+});
 const args280 = z.strictObject({
 	page: z.string().optional(),
 	page_size: z.int().optional(),
@@ -7777,7 +7517,7 @@ const inputCreateTerminalBody697 = z.strictObject({
 	nickname: z.string().optional(),
 	request_id: z.string(),
 });
-const responseCreateTerminalResult698 = z.object({
+const responseCreateTerminalResult698 = responseObject({
 	admin_password_status: z.string().nullish(),
 	connected_account_id: z.string().nullish(),
 	id: z.string().min(1),
@@ -7788,13 +7528,11 @@ const responseCreateTerminalResult698 = z.object({
 	status: z.string().nullish(),
 });
 const args281 = z.strictObject({ body: inputCreateTerminalBody697 });
-const responseListTerminalsResult699 = z
-	.object({
-		items: z.array(responseCreateTerminalResult698).nullish(),
-		page_after: z.string().nullish(),
-		page_before: z.string().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
+const responseListTerminalsResult699 = responseObject({
+	items: z.array(responseCreateTerminalResult698).nullish(),
+	page_after: z.string().nullish(),
+	page_before: z.string().nullish(),
+});
 const args283 = z.strictObject({
 	connected_account_id: z.string().optional(),
 	device_model: z.string().optional(),
@@ -7849,25 +7587,23 @@ const inputCreateBatchTransferBody704 = z.strictObject({
 	request_id: z.string(),
 	transfer_date: z.string().optional(),
 });
-const responseFunding705 = z.object({
+const responseFunding705 = responseObject({
 	deposit_type: z.string().nullish(),
 	failure_details: responseFailureDetails213.nullish(),
 	funding_source_id: z.string().nullish(),
 	reference: z.string().nullish(),
 	status: z.string(),
 });
-const responseQuotesItem706 = z
-	.object({
-		amount_beneficiary_receives: z.number().nullish(),
-		amount_payer_pays: z.number().nullish(),
-		client_rate: z.number().nullish(),
-		currency_pair: z.string().nullish(),
-		fee_amount: z.number().nullish(),
-		fee_currency: z.string().nullish(),
-		source_currency: z.string().nullish(),
-		transfer_currency: z.string().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
+const responseQuotesItem706 = responseObject({
+	amount_beneficiary_receives: z.number().nullish(),
+	amount_payer_pays: z.number().nullish(),
+	client_rate: z.number().nullish(),
+	currency_pair: z.string().nullish(),
+	fee_amount: z.number().nullish(),
+	fee_currency: z.string().nullish(),
+	source_currency: z.string().nullish(),
+	transfer_currency: z.string().nullish(),
+});
 const responseValidity707 = z.literal([
 	'MIN_1',
 	'MIN_15',
@@ -7877,13 +7613,13 @@ const responseValidity707 = z.literal([
 	'HR_8',
 	'HR_24',
 ]);
-const responseQuoteSummary708 = z.object({
+const responseQuoteSummary708 = responseObject({
 	expires_at: z.string(),
 	last_quoted_at: z.string(),
 	quotes: z.array(responseQuotesItem706).nullish(),
 	validity: responseValidity707.nullish(),
 });
-const responseCreateBatchTransferResult709 = z.object({
+const responseCreateBatchTransferResult709 = responseObject({
 	funding: responseFunding705.nullish(),
 	id: z.string().min(1),
 	name: z.string().nullish(),
@@ -7898,13 +7634,11 @@ const responseCreateBatchTransferResult709 = z.object({
 	valid_item_count: z.int(),
 });
 const args290 = z.strictObject({ body: inputCreateBatchTransferBody704 });
-const responseListBatchTransfersResult710 = z
-	.object({
-		items: z.array(responseCreateBatchTransferResult709).nullish(),
-		page_after: z.string().nullish(),
-		page_before: z.string().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
+const responseListBatchTransfersResult710 = responseObject({
+	items: z.array(responseCreateBatchTransferResult709).nullish(),
+	page_after: z.string().nullish(),
+	page_before: z.string().nullish(),
+});
 const args292 = z.strictObject({
 	page: z.string().optional(),
 	page_size: z.int().optional(),
@@ -8064,43 +7798,36 @@ const args297 = z.strictObject({
 		),
 	body: z.strictObject({ item_ids: z.array(z.uuid()) }),
 });
-const responseErrorsItem722 = z
-	.object({
-		code: z.string().nullish(),
-		params: z.record(z.string(), z.json()).nullish(),
-		source: z.string().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseApplicationFeeOptionsItem723 = z
-	.object({
-		amount: z.string().nullish(),
-		currency: z.string().nullish(),
-		percentage: z.string().nullish(),
-		source_type: z.literal(['CONVERSION', 'TRANSFER']).nullish(),
-		type: z.literal(['FIXED', 'PERCENTAGE']).nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseApplicationFeesItem724 = z
-	.object({
-		amount: z.string().nullish(),
-		currency: z.string().nullish(),
-		source_type: z.literal(['CONVERSION', 'TRANSFER']).nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseBeneficiary725 = z
-	.object({
-		additional_info: responseAdditionalInfo42.nullish(),
-		card: responseCard43.nullish(),
-		company_name: z.string().nullish(),
-		digital_wallet: responseDigitalWallet44.nullish(),
-		entity_type: z.string().nullish(),
-		stablecoin_wallet: z
-			.object({ asset: z.string(), network: z.string() })
-			.nullish(),
-		type: z.string().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseTransferDraft726 = z.object({
+const responseErrorsItem722 = responseObject({
+	code: z.string().nullish(),
+	params: z.record(z.string(), z.json()).nullish(),
+	source: z.string().nullish(),
+});
+const responseApplicationFeeOptionsItem723 = responseObject({
+	amount: z.string().nullish(),
+	currency: z.string().nullish(),
+	percentage: z.string().nullish(),
+	source_type: z.literal(['CONVERSION', 'TRANSFER']).nullish(),
+	type: z.literal(['FIXED', 'PERCENTAGE']).nullish(),
+});
+const responseApplicationFeesItem724 = responseObject({
+	amount: z.string().nullish(),
+	currency: z.string().nullish(),
+	source_type: z.literal(['CONVERSION', 'TRANSFER']).nullish(),
+});
+const responseBeneficiary725 = responseObject({
+	additional_info: responseAdditionalInfo42.nullish(),
+	card: responseCard43.nullish(),
+	company_name: z.string().nullish(),
+	digital_wallet: responseDigitalWallet44.nullish(),
+	entity_type: z.string().nullish(),
+	stablecoin_wallet: responseObject({
+		asset: z.string(),
+		network: z.string(),
+	}).nullish(),
+	type: z.string().nullish(),
+});
+const responseTransferDraft726 = responseObject({
 	amount_beneficiary_receives: z.number(),
 	amount_payer_pays: z.number(),
 	application_fee_options: z
@@ -8126,7 +7853,7 @@ const responseTransferDraft726 = z.object({
 	transfer_date: z.string(),
 	transfer_method: z.string(),
 });
-const responseItemsItem727 = z.object({
+const responseItemsItem727 = responseObject({
 	errors: z.array(responseErrorsItem722).nullish(),
 	id: z.string().min(1),
 	request_id: z.string(),
@@ -8135,13 +7862,11 @@ const responseItemsItem727 = z.object({
 	transfer_id: z.string().nullish(),
 	updated_at: z.string(),
 });
-const responseBatchTransfersListItemsResult728 = z
-	.object({
-		items: z.array(responseItemsItem727).nullish(),
-		page_after: z.string().nullish(),
-		page_before: z.string().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
+const responseBatchTransfersListItemsResult728 = responseObject({
+	items: z.array(responseItemsItem727).nullish(),
+	page_after: z.string().nullish(),
+	page_before: z.string().nullish(),
+});
 const inputStablecoinWallet729 = z.strictObject({
 	asset: z.string(),
 	network: z.string(),
@@ -8169,7 +7894,7 @@ const inputCreateBeneficiaryBody731 = z.strictObject({
 	transfer_methods: z.array(z.string()),
 	transfer_reason: z.string().optional(),
 });
-const responseCreateBeneficiaryResult732 = z.object({
+const responseCreateBeneficiaryResult732 = responseObject({
 	beneficiary: responseBeneficiary725,
 	id: z.string().min(1),
 	nickname: z.string().nullish(),
@@ -8178,12 +7903,10 @@ const responseCreateBeneficiaryResult732 = z.object({
 	transfer_methods: z.array(z.string()),
 });
 const args299 = z.strictObject({ body: inputCreateBeneficiaryBody731 });
-const responseListBeneficiariesResult733 = z
-	.object({
-		has_more: z.boolean().nullish(),
-		items: z.array(responseCreateBeneficiaryResult732).nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
+const responseListBeneficiariesResult733 = responseObject({
+	has_more: z.boolean().nullish(),
+	items: z.array(responseCreateBeneficiaryResult732).nullish(),
+});
 const args301 = z.strictObject({
 	bank_account_number: z.string().optional(),
 	company_name: z.string().optional(),
@@ -8243,20 +7966,16 @@ const inputVerifyAccountBody737 = z.strictObject({
 	entity_type: z.string(),
 	transfer_method: z.string(),
 });
-const responseDetails738 = z
-	.object({
-		account_name_match_result: z.string().nullish(),
-		resolved_account_name: z.string().nullish(),
-		resolved_bank_name: z.string().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseVerifyAccountResult739 = z
-	.object({
-		code: z.string().nullish(),
-		details: responseDetails738.nullish(),
-		message: z.string().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
+const responseDetails738 = responseObject({
+	account_name_match_result: z.string().nullish(),
+	resolved_account_name: z.string().nullish(),
+	resolved_bank_name: z.string().nullish(),
+});
+const responseVerifyAccountResult739 = responseObject({
+	code: z.string().nullish(),
+	details: responseDetails738.nullish(),
+	message: z.string().nullish(),
+});
 const args304 = z.strictObject({ body: inputVerifyAccountBody737 });
 const inputGenerateApiSchemasBody740 = z.strictObject({
 	type: z.literal(['BANK_ACCOUNT']).optional(),
@@ -8281,68 +8000,52 @@ const inputGenerateApiSchemasBody743 = z.union([
 	z.strictObject({ type: z.literal(['CARD']).optional() }),
 	inputGenerateApiSchemasBody742,
 ]);
-const responseCondition744 = z
-	.object({
-		type: z.literal(['BANK_ACCOUNT']).nullish(),
-		entity_type: z.string().nullish(),
-		bank_country_code: z.string().nullish(),
-		account_currency: z.string().nullish(),
-		transfer_method: z.string().nullish(),
-		local_clearing_system: z.string().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseFieldsItem745 = z
-	.object({
-		key: z.string().nullish(),
-		path: z.string().nullish(),
-		required: z.boolean().nullish(),
-		rule: z.record(z.string(), z.json()).nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseGenerateApiSchemasResult746 = z
-	.object({
-		condition: responseCondition744.nullish(),
-		fields: z.array(responseFieldsItem745).nullish(),
-		key: z.string().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseCondition747 = z
-	.object({
-		type: z.literal(['DIGITAL_WALLET']).nullish(),
-		entity_type: z.string().nullish(),
-		provider: z.string().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseGenerateApiSchemasResult748 = z
-	.object({
-		condition: responseCondition747.nullish(),
-		fields: z.array(responseFieldsItem745).nullish(),
-		key: z.string().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseCondition749 = z
-	.object({ type: z.literal(['CARD']).nullish() })
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseGenerateApiSchemasResult750 = z
-	.object({
-		condition: responseCondition749.nullish(),
-		fields: z.array(responseFieldsItem745).nullish(),
-		key: z.string().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseCondition751 = z
-	.object({
-		type: z.literal(['STABLECOIN_WALLET']).nullish(),
-		entity_type: z.string().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseGenerateApiSchemasResult752 = z
-	.object({
-		condition: responseCondition751.nullish(),
-		fields: z.array(responseFieldsItem745).nullish(),
-		key: z.string().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
+const responseCondition744 = responseObject({
+	type: z.literal(['BANK_ACCOUNT']).nullish(),
+	entity_type: z.string().nullish(),
+	bank_country_code: z.string().nullish(),
+	account_currency: z.string().nullish(),
+	transfer_method: z.string().nullish(),
+	local_clearing_system: z.string().nullish(),
+});
+const responseFieldsItem745 = responseObject({
+	key: z.string().nullish(),
+	path: z.string().nullish(),
+	required: z.boolean().nullish(),
+	rule: z.record(z.string(), z.json()).nullish(),
+});
+const responseGenerateApiSchemasResult746 = responseObject({
+	condition: responseCondition744.nullish(),
+	fields: z.array(responseFieldsItem745).nullish(),
+	key: z.string().nullish(),
+});
+const responseCondition747 = responseObject({
+	type: z.literal(['DIGITAL_WALLET']).nullish(),
+	entity_type: z.string().nullish(),
+	provider: z.string().nullish(),
+});
+const responseGenerateApiSchemasResult748 = responseObject({
+	condition: responseCondition747.nullish(),
+	fields: z.array(responseFieldsItem745).nullish(),
+	key: z.string().nullish(),
+});
+const responseCondition749 = responseObject({
+	type: z.literal(['CARD']).nullish(),
+});
+const responseGenerateApiSchemasResult750 = responseObject({
+	condition: responseCondition749.nullish(),
+	fields: z.array(responseFieldsItem745).nullish(),
+	key: z.string().nullish(),
+});
+const responseCondition751 = responseObject({
+	type: z.literal(['STABLECOIN_WALLET']).nullish(),
+	entity_type: z.string().nullish(),
+});
+const responseGenerateApiSchemasResult752 = responseObject({
+	condition: responseCondition751.nullish(),
+	fields: z.array(responseFieldsItem745).nullish(),
+	key: z.string().nullish(),
+});
 const responseGenerateApiSchemasResult753 = z.union([
 	responseGenerateApiSchemasResult746,
 	responseGenerateApiSchemasResult748,
@@ -8370,68 +8073,54 @@ const responseType756 = z.literal([
 	'TRANSFER_METHOD',
 	'DYNAMIC_SELECT',
 ]);
-const responseQueryParamsItem757 = z
-	.object({
-		name: z.string().nullish(),
-		pattern: z.string().nullish(),
-		required: z.boolean().nullish(),
-		value_of: z.string().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseDynamicOptions758 = z
-	.object({ query_params: z.array(responseQueryParamsItem757).nullish() })
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseField759 = z
-	.object({
-		default: z.string().nullish(),
-		description: z.string().nullish(),
-		example: z.string().nullish(),
-		key: z.string().nullish(),
-		label: z.string().nullish(),
-		placeholder: z.string().nullish(),
-		refresh: z.boolean().nullish(),
-		tip: z.string().nullish(),
-		type: responseType756.nullish(),
-		dynamic_options: responseDynamicOptions758.nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseFieldsItem760 = z
-	.object({
-		enabled: z.boolean().nullish(),
-		field: responseField759.nullish(),
-		path: z.string().nullish(),
-		required: z.boolean().nullish(),
-		rule: z.record(z.string(), z.json()).nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseGenerateFormSchemasResult761 = z
-	.object({
-		condition: responseCondition744.nullish(),
-		fields: z.array(responseFieldsItem760).nullish(),
-		key: z.string().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseGenerateFormSchemasResult762 = z
-	.object({
-		condition: responseCondition747.nullish(),
-		fields: z.array(responseFieldsItem760).nullish(),
-		key: z.string().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseGenerateFormSchemasResult763 = z
-	.object({
-		condition: responseCondition749.nullish(),
-		fields: z.array(responseFieldsItem760).nullish(),
-		key: z.string().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseGenerateFormSchemasResult764 = z
-	.object({
-		condition: responseCondition751.nullish(),
-		fields: z.array(responseFieldsItem760).nullish(),
-		key: z.string().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
+const responseQueryParamsItem757 = responseObject({
+	name: z.string().nullish(),
+	pattern: z.string().nullish(),
+	required: z.boolean().nullish(),
+	value_of: z.string().nullish(),
+});
+const responseDynamicOptions758 = responseObject({
+	query_params: z.array(responseQueryParamsItem757).nullish(),
+});
+const responseField759 = responseObject({
+	default: z.string().nullish(),
+	description: z.string().nullish(),
+	example: z.string().nullish(),
+	key: z.string().nullish(),
+	label: z.string().nullish(),
+	placeholder: z.string().nullish(),
+	refresh: z.boolean().nullish(),
+	tip: z.string().nullish(),
+	type: responseType756.nullish(),
+	dynamic_options: responseDynamicOptions758.nullish(),
+});
+const responseFieldsItem760 = responseObject({
+	enabled: z.boolean().nullish(),
+	field: responseField759.nullish(),
+	path: z.string().nullish(),
+	required: z.boolean().nullish(),
+	rule: z.record(z.string(), z.json()).nullish(),
+});
+const responseGenerateFormSchemasResult761 = responseObject({
+	condition: responseCondition744.nullish(),
+	fields: z.array(responseFieldsItem760).nullish(),
+	key: z.string().nullish(),
+});
+const responseGenerateFormSchemasResult762 = responseObject({
+	condition: responseCondition747.nullish(),
+	fields: z.array(responseFieldsItem760).nullish(),
+	key: z.string().nullish(),
+});
+const responseGenerateFormSchemasResult763 = responseObject({
+	condition: responseCondition749.nullish(),
+	fields: z.array(responseFieldsItem760).nullish(),
+	key: z.string().nullish(),
+});
+const responseGenerateFormSchemasResult764 = responseObject({
+	condition: responseCondition751.nullish(),
+	fields: z.array(responseFieldsItem760).nullish(),
+	key: z.string().nullish(),
+});
 const responseGenerateFormSchemasResult765 = z.union([
 	responseGenerateFormSchemasResult761,
 	responseGenerateFormSchemasResult762,
@@ -8457,9 +8146,10 @@ const responseCode767 = z.literal([
 	'ERROR_VALIDATION_FAILED',
 	'PROVIDER_VERIFICATION_FAILED',
 ]);
-const responseErrorDetailsItem768 = z
-	.object({ code: z.string().nullish(), message: z.string().nullish() })
-	.refine((value: object) => Object.keys(value).length > 0);
+const responseErrorDetailsItem768 = responseObject({
+	code: z.string().nullish(),
+	message: z.string().nullish(),
+});
 const responseExpectedType769 = z.literal([
 	'array',
 	'boolean',
@@ -8576,53 +8266,44 @@ const responseName771 = z.literal([
 	'SecurityQuestionAnswerRequired',
 	'StablecoinWalletNetworkIsValid',
 ]);
-const responseValidationFunctionsItem772 = z
-	.object({
-		name: responseName771.nullish(),
-		parameters: z.record(z.string(), z.json()).nullish(),
-		server_side_only: z.boolean().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseErrorsValue773 = z
-	.object({
-		code: responseCode767.nullish(),
-		description: z.string().nullish(),
-		error_details: z.array(responseErrorDetailsItem768).nullish(),
-		expected_type: responseExpectedType769.nullish(),
-		schema_depends_on: z.string().nullish(),
-		schema_unknown_reason: responseSchemaUnknownReason770.nullish(),
-		validation_functions: z.array(responseValidationFunctionsItem772).nullish(),
-		value: z.record(z.string(), z.json()).nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseSchemaValue774 = z
-	.object({
-		depends_on: z.string().nullish(),
-		relevant: z.boolean().nullish(),
-		required: z.boolean().nullish(),
-		rules_known: z.boolean().nullish(),
-		schema_input_only: z.boolean().nullish(),
-		schema_unknown_reason: responseSchemaUnknownReason770.nullish(),
-		type: responseExpectedType769.nullish(),
-		validation_functions: z.array(responseValidationFunctionsItem772).nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseBeneficiariesSchemaResult775 = z
-	.object({
-		errors: z.record(z.string(), responseErrorsValue773).nullish(),
-		schema: z.record(z.string(), responseSchemaValue774).nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
+const responseValidationFunctionsItem772 = responseObject({
+	name: responseName771.nullish(),
+	parameters: z.record(z.string(), z.json()).nullish(),
+	server_side_only: z.boolean().nullish(),
+});
+const responseErrorsValue773 = responseObject({
+	code: responseCode767.nullish(),
+	description: z.string().nullish(),
+	error_details: z.array(responseErrorDetailsItem768).nullish(),
+	expected_type: responseExpectedType769.nullish(),
+	schema_depends_on: z.string().nullish(),
+	schema_unknown_reason: responseSchemaUnknownReason770.nullish(),
+	validation_functions: z.array(responseValidationFunctionsItem772).nullish(),
+	value: z.record(z.string(), z.json()).nullish(),
+});
+const responseSchemaValue774 = responseObject({
+	depends_on: z.string().nullish(),
+	relevant: z.boolean().nullish(),
+	required: z.boolean().nullish(),
+	rules_known: z.boolean().nullish(),
+	schema_input_only: z.boolean().nullish(),
+	schema_unknown_reason: responseSchemaUnknownReason770.nullish(),
+	type: responseExpectedType769.nullish(),
+	validation_functions: z.array(responseValidationFunctionsItem772).nullish(),
+});
+const responseBeneficiariesSchemaResult775 = responseObject({
+	errors: z.record(z.string(), responseErrorsValue773).nullish(),
+	schema: z.record(z.string(), responseSchemaValue774).nullish(),
+});
 const args308 = z.strictObject({ body: inputBeneficiariesSchemaBody766 });
-const responseItemsItem776 = z
-	.object({ label: z.string().nullish(), value: z.string().nullish() })
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseListSupportedFinancialInstitutionsResult777 = z
-	.object({
-		items: z.array(responseItemsItem776).nullish(),
-		truncated: z.boolean().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
+const responseItemsItem776 = responseObject({
+	label: z.string().nullish(),
+	value: z.string().nullish(),
+});
+const responseListSupportedFinancialInstitutionsResult777 = responseObject({
+	items: z.array(responseItemsItem776).nullish(),
+	truncated: z.boolean().nullish(),
+});
 const args309 = z.strictObject({
 	account_currency: z.string(),
 	bank_country_code: z.string(),
@@ -8839,7 +8520,7 @@ const responseStatus796 = z.literal([
 	'SUPERSEDED',
 	'READY',
 ]);
-const responseSupportingDocumentsItem797 = z.object({
+const responseSupportingDocumentsItem797 = responseObject({
 	tag: inputTag779,
 	file_id: z.string(),
 	description: z.string().nullish(),
@@ -8852,22 +8533,18 @@ const responseType798 = z.literal([
 	'BUSINESS_NAME',
 	'PHONE_NUMBER',
 ]);
-const responsePayerInfoRequiredItem799 = z
-	.object({
-		type: responseType798.nullish(),
-		description: z.string().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseRequirements800 = z
-	.object({
-		payer_info_required: z.array(responsePayerInfoRequiredItem799).nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseTaxIdentifier801 = z.object({
+const responsePayerInfoRequiredItem799 = responseObject({
+	type: responseType798.nullish(),
+	description: z.string().nullish(),
+});
+const responseRequirements800 = responseObject({
+	payer_info_required: z.array(responsePayerInfoRequiredItem799).nullish(),
+});
+const responseTaxIdentifier801 = responseObject({
 	type: z.literal(['SSN', 'EIN', 'ITIN', 'QI_EIN', 'WP_EIN', 'WT_EIN']),
 	number: z.string(),
 });
-const responseMailingAddress802 = z.object({
+const responseMailingAddress802 = responseObject({
 	country_code: z.string(),
 	country_name: z.string(),
 	address_line1: z.string(),
@@ -8877,100 +8554,86 @@ const responseMailingAddress802 = z.object({
 	state_code: z.string().nullish(),
 	suburb: z.string(),
 });
-const responseW8ExpCertification803 = z
-	.object({
-		foreign_government: z.boolean().nullish(),
-		integral_part_of_government: z.boolean().nullish(),
-		integral_part_government_name: z.string().nullish(),
-		controlled_entity: z.boolean().nullish(),
-		controlling_government_name: z.string().nullish(),
-		no_commercial_activity: z.boolean().nullish(),
-		no_us_commercial_activity: z.boolean().nullish(),
-		international_organization: z.boolean().nullish(),
-		foreign_central_bank_of_issue: z.boolean().nullish(),
-		has_irs_determination_letter: z.boolean().nullish(),
-		irs_determination_letter_date: z.string().nullish(),
-		has_us_counsel_opinion: z.boolean().nullish(),
-		not_private_foundation: z.boolean().nullish(),
-		private_foundation: z.boolean().nullish(),
-		us_territory_government: z.boolean().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseQi804 = z
-	.object({
-		qi_status: z.boolean().nullish(),
-		assumes_primary_withholding: z.boolean().nullish(),
-		assumes_primary_withholding_ptp_sales: z.boolean().nullish(),
-		assumes_primary_withholding_as_ptp_nominee: z.boolean().nullish(),
-		assumes_primary_withholding_as_qsl: z.boolean().nullish(),
-		assumes_primary_withholding_us_interest: z.boolean().nullish(),
-		assumes_1099_reporting_for_us_persons: z.boolean().nullish(),
-		does_not_assume_1099_reporting: z.boolean().nullish(),
-		meets_requirements_for_us_payee_pool: z.boolean().nullish(),
-		has_documentation_for_us_payee_pool: z.boolean().nullish(),
-		qdd_status: z.boolean().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseNonqualifiedIntermediary805 = z
-	.object({
-		not_acting_as_qi: z.boolean().nullish(),
-		has_provide_withholding_statement: z.boolean().nullish(),
-		meets_requirements_for_us_payee_pool: z.boolean().nullish(),
-		assumes_primary_withholding_as_qsl: z.boolean().nullish(),
-		withholding_statement_consistency_verified: z.boolean().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseTerritoryFinancialInstitution806 = z
-	.object({
-		territory_financial_institution: z.boolean().nullish(),
-		agrees_treat_as_us_person: z.boolean().nullish(),
-		has_provide_withholding_statement: z.boolean().nullish(),
-		agrees_treat_as_us_person_for_ptp_sales: z.boolean().nullish(),
-		agrees_act_as_nominee_for_ptp_distributions: z.boolean().nullish(),
-		not_nominee_for_ptp_distributions: z.boolean().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseUsBranch807 = z
-	.object({
-		us_branch: z.boolean().nullish(),
-		agrees_treat_as_us_person: z.boolean().nullish(),
-		has_provide_withholding_statement: z.boolean().nullish(),
-		agrees_act_as_us_person_for_ptp_sales: z.boolean().nullish(),
-		agrees_act_as_nominee_for_ptp_distributions: z.boolean().nullish(),
-		not_nominee_for_ptp_distributions: z.boolean().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseWithholdingForeignEntity808 = z
-	.object({ compliance_with_agreement: z.boolean().nullish() })
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseNonwithholdingForeignEntity809 = z
-	.object({
-		non_eci_payment: z.boolean().nullish(),
-		partner_in_lower_tier_partnership: z.boolean().nullish(),
-		has_receive_amount_from_partnership_transfer: z.boolean().nullish(),
-		has_provide_modified_amount_statement: z.boolean().nullish(),
-		acts_on_behalf_of_grantors: z.boolean().nullish(),
-		reliable_for_alternative_withholding: z.boolean().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseW8ImyCertification810 = z
-	.object({
-		qi: responseQi804.nullish(),
-		nonqualified_intermediary: responseNonqualifiedIntermediary805.nullish(),
-		territory_financial_institution:
-			responseTerritoryFinancialInstitution806.nullish(),
-		us_branch: responseUsBranch807.nullish(),
-		withholding_foreign_entity: responseWithholdingForeignEntity808.nullish(),
-		nonwithholding_foreign_entity:
-			responseNonwithholdingForeignEntity809.nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseTaxClassification811 = z.object({
+const responseW8ExpCertification803 = responseObject({
+	foreign_government: z.boolean().nullish(),
+	integral_part_of_government: z.boolean().nullish(),
+	integral_part_government_name: z.string().nullish(),
+	controlled_entity: z.boolean().nullish(),
+	controlling_government_name: z.string().nullish(),
+	no_commercial_activity: z.boolean().nullish(),
+	no_us_commercial_activity: z.boolean().nullish(),
+	international_organization: z.boolean().nullish(),
+	foreign_central_bank_of_issue: z.boolean().nullish(),
+	has_irs_determination_letter: z.boolean().nullish(),
+	irs_determination_letter_date: z.string().nullish(),
+	has_us_counsel_opinion: z.boolean().nullish(),
+	not_private_foundation: z.boolean().nullish(),
+	private_foundation: z.boolean().nullish(),
+	us_territory_government: z.boolean().nullish(),
+});
+const responseQi804 = responseObject({
+	qi_status: z.boolean().nullish(),
+	assumes_primary_withholding: z.boolean().nullish(),
+	assumes_primary_withholding_ptp_sales: z.boolean().nullish(),
+	assumes_primary_withholding_as_ptp_nominee: z.boolean().nullish(),
+	assumes_primary_withholding_as_qsl: z.boolean().nullish(),
+	assumes_primary_withholding_us_interest: z.boolean().nullish(),
+	assumes_1099_reporting_for_us_persons: z.boolean().nullish(),
+	does_not_assume_1099_reporting: z.boolean().nullish(),
+	meets_requirements_for_us_payee_pool: z.boolean().nullish(),
+	has_documentation_for_us_payee_pool: z.boolean().nullish(),
+	qdd_status: z.boolean().nullish(),
+});
+const responseNonqualifiedIntermediary805 = responseObject({
+	not_acting_as_qi: z.boolean().nullish(),
+	has_provide_withholding_statement: z.boolean().nullish(),
+	meets_requirements_for_us_payee_pool: z.boolean().nullish(),
+	assumes_primary_withholding_as_qsl: z.boolean().nullish(),
+	withholding_statement_consistency_verified: z.boolean().nullish(),
+});
+const responseTerritoryFinancialInstitution806 = responseObject({
+	territory_financial_institution: z.boolean().nullish(),
+	agrees_treat_as_us_person: z.boolean().nullish(),
+	has_provide_withholding_statement: z.boolean().nullish(),
+	agrees_treat_as_us_person_for_ptp_sales: z.boolean().nullish(),
+	agrees_act_as_nominee_for_ptp_distributions: z.boolean().nullish(),
+	not_nominee_for_ptp_distributions: z.boolean().nullish(),
+});
+const responseUsBranch807 = responseObject({
+	us_branch: z.boolean().nullish(),
+	agrees_treat_as_us_person: z.boolean().nullish(),
+	has_provide_withholding_statement: z.boolean().nullish(),
+	agrees_act_as_us_person_for_ptp_sales: z.boolean().nullish(),
+	agrees_act_as_nominee_for_ptp_distributions: z.boolean().nullish(),
+	not_nominee_for_ptp_distributions: z.boolean().nullish(),
+});
+const responseWithholdingForeignEntity808 = responseObject({
+	compliance_with_agreement: z.boolean().nullish(),
+});
+const responseNonwithholdingForeignEntity809 = responseObject({
+	non_eci_payment: z.boolean().nullish(),
+	partner_in_lower_tier_partnership: z.boolean().nullish(),
+	has_receive_amount_from_partnership_transfer: z.boolean().nullish(),
+	has_provide_modified_amount_statement: z.boolean().nullish(),
+	acts_on_behalf_of_grantors: z.boolean().nullish(),
+	reliable_for_alternative_withholding: z.boolean().nullish(),
+});
+const responseW8ImyCertification810 = responseObject({
+	qi: responseQi804.nullish(),
+	nonqualified_intermediary: responseNonqualifiedIntermediary805.nullish(),
+	territory_financial_institution:
+		responseTerritoryFinancialInstitution806.nullish(),
+	us_branch: responseUsBranch807.nullish(),
+	withholding_foreign_entity: responseWithholdingForeignEntity808.nullish(),
+	nonwithholding_foreign_entity:
+		responseNonwithholdingForeignEntity809.nullish(),
+});
+const responseTaxClassification811 = responseObject({
 	type: inputType792,
 	llc_type: z.literal(['C', 'S', 'P']).nullish(),
 	has_foreign_beneficiaries: z.boolean().nullish(),
 });
-const responseProfileDetails812 = z.object({
+const responseProfileDetails812 = responseObject({
 	name: z.string(),
 	tax_identifier: responseTaxIdentifier801,
 	country: z.string().nullish(),
@@ -9006,7 +8669,7 @@ const responseProfileDetails812 = z.object({
 	non_compensatory_exempt_amount: z.string().nullish(),
 	exemption_justification: z.string().nullish(),
 });
-const responseCreateBeneficiaryTaxProfileResult813 = z.object({
+const responseCreateBeneficiaryTaxProfileResult813 = responseObject({
 	id: z.string().min(1),
 	version: z.int(),
 	status: responseStatus796,
@@ -9023,7 +8686,7 @@ const responseCreateBeneficiaryTaxProfileResult813 = z.object({
 const args310 = z.strictObject({
 	body: inputCreateBeneficiaryTaxProfileBody795,
 });
-const responseListBeneficiaryTaxProfilesResult814 = z.object({
+const responseListBeneficiaryTaxProfilesResult814 = responseObject({
 	items: z.array(responseCreateBeneficiaryTaxProfileResult813),
 	page_before: z.string().nullish(),
 	page_after: z.string().nullish(),
@@ -9055,7 +8718,7 @@ const inputCreateBeneficiaryTaxProfileAmendmentBody815 = z.strictObject({
 	supporting_documents: z.array(inputSupportingDocumentsItem780).optional(),
 	profile_details: inputProfileDetails794,
 });
-const responseCreateBeneficiaryTaxProfileAmendmentResult816 = z.object({
+const responseCreateBeneficiaryTaxProfileAmendmentResult816 = responseObject({
 	id: z.string().min(1),
 	type: inputType778,
 	status: z.literal(['PENDING', 'APPROVED', 'REJECTED']).nullish(),
@@ -9095,21 +8758,17 @@ const responseStatus817 = z.literal([
 	'REJECTED',
 	'EXPIRED',
 ]);
-const responsePayerInfo818 = z
-	.object({
-		name: z.string().nullish(),
-		tax_identifier: responseTaxIdentifier801.nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseRecipientInfo819 = z
-	.object({
-		name: z.string().nullish(),
-		tax_identifier: responseTaxIdentifier801.nullish(),
-		beneficiary_tax_profile_id: z.string().nullish(),
-		beneficiary_tax_profile_version: z.int().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseRetrieveBeneficiaryTaxStatementResult820 = z.object({
+const responsePayerInfo818 = responseObject({
+	name: z.string().nullish(),
+	tax_identifier: responseTaxIdentifier801.nullish(),
+});
+const responseRecipientInfo819 = responseObject({
+	name: z.string().nullish(),
+	tax_identifier: responseTaxIdentifier801.nullish(),
+	beneficiary_tax_profile_id: z.string().nullish(),
+	beneficiary_tax_profile_version: z.int().nullish(),
+});
+const responseRetrieveBeneficiaryTaxStatementResult820 = responseObject({
 	id: z.string().min(1),
 	external_id: z.string(),
 	tax_year: z.int(),
@@ -9122,7 +8781,7 @@ const responseRetrieveBeneficiaryTaxStatementResult820 = z.object({
 	created_at: z.string().nullish(),
 	updated_at: z.string().nullish(),
 });
-const responseListBeneficiaryTaxStatementsResult821 = z.object({
+const responseListBeneficiaryTaxStatementsResult821 = responseObject({
 	items: z.array(responseRetrieveBeneficiaryTaxStatementResult820),
 	page_before: z.string().nullish(),
 	page_after: z.string().nullish(),
@@ -9138,18 +8797,16 @@ const inputCreatePayerBody822 = z.strictObject({
 	nickname: z.string().optional(),
 	payer: inputPayer720,
 });
-const responseCreatePayerResult823 = z.object({
+const responseCreatePayerResult823 = responseObject({
 	id: z.string().min(1),
 	nickname: z.string().nullish(),
 	payer: responsePayer47.nullish(),
 });
 const args320 = z.strictObject({ body: inputCreatePayerBody822 });
-const responseListPayersResult824 = z
-	.object({
-		has_more: z.boolean().nullish(),
-		items: z.array(responseCreatePayerResult823).nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
+const responseListPayersResult824 = responseObject({
+	has_more: z.boolean().nullish(),
+	items: z.array(responseCreatePayerResult823).nullish(),
+});
 const args322 = z.strictObject({
 	entity_type: z.string().optional(),
 	from_date: z.iso.datetime({ offset: true }).optional(),
@@ -9198,33 +8855,27 @@ const inputCreateTransferBody826 = z.strictObject({
 	transfer_date: z.string().optional(),
 	transfer_method: z.string().optional(),
 });
-const responseDispatchInfo827 = z
-	.object({
-		external_reference: z.string().nullish(),
-		external_reference_type: z.string().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseDetails828 = z
-	.object({
-		type: z.string().nullish(),
-		reason_codes: z.array(z.string()).nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseFailure829 = z
-	.object({
-		code: z.string().nullish(),
-		message: z.string().nullish(),
-		details: responseDetails828.nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseFunding830 = z.object({
+const responseDispatchInfo827 = responseObject({
+	external_reference: z.string().nullish(),
+	external_reference_type: z.string().nullish(),
+});
+const responseDetails828 = responseObject({
+	type: z.string().nullish(),
+	reason_codes: z.array(z.string()).nullish(),
+});
+const responseFailure829 = responseObject({
+	code: z.string().nullish(),
+	message: z.string().nullish(),
+	details: responseDetails828.nullish(),
+});
+const responseFunding830 = responseObject({
 	deposit_type: z.string().nullish(),
 	failure_details: responseFailureDetails213.nullish(),
 	failure_reason: z.string().nullish(),
 	funding_source_id: z.string().nullish(),
 	status: z.string(),
 });
-const responseCreateTransferResult831 = z.object({
+const responseCreateTransferResult831 = responseObject({
 	amount_beneficiary_receives: z.number(),
 	amount_payer_pays: z.number(),
 	application_fee_options: z
@@ -9234,9 +8885,10 @@ const responseCreateTransferResult831 = z.object({
 	batch_transfer_id: z.string().nullish(),
 	beneficiary: responseBeneficiary725,
 	beneficiary_id: z.string().nullish(),
-	conversion: z
-		.object({ currency_pair: z.string(), rate: z.number() })
-		.nullish(),
+	conversion: responseObject({
+		currency_pair: z.string(),
+		rate: z.number(),
+	}).nullish(),
 	created_at: z.string(),
 	dispatch_date: z.string().nullish(),
 	dispatch_info: responseDispatchInfo827.nullish(),
@@ -9249,7 +8901,10 @@ const responseCreateTransferResult831 = z.object({
 	lock_rate_on_create: z.boolean().nullish(),
 	payer: responsePayer47,
 	payer_id: z.string().nullish(),
-	prepayment: z.object({ amount: z.number(), currency: z.string() }).nullish(),
+	prepayment: responseObject({
+		amount: z.number(),
+		currency: z.string(),
+	}).nullish(),
 	reason: z.string(),
 	reference: z.string(),
 	remarks: z.string().nullish(),
@@ -9266,13 +8921,11 @@ const responseCreateTransferResult831 = z.object({
 	updated_at: z.string(),
 });
 const args327 = z.strictObject({ body: inputCreateTransferBody826 });
-const responseListTransfersResult832 = z
-	.object({
-		items: z.array(responseCreateTransferResult831).nullish(),
-		page_after: z.string().nullish(),
-		page_before: z.string().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
+const responseListTransfersResult832 = responseObject({
+	items: z.array(responseCreateTransferResult831).nullish(),
+	page_after: z.string().nullish(),
+	page_before: z.string().nullish(),
+});
 const args329 = z.strictObject({
 	batch_transfer_id: z.uuid().optional(),
 	beneficiary_id: z.uuid().optional(),
@@ -9311,7 +8964,7 @@ const inputTransfersValidateBody833 = z.strictObject({
 	transfer_method: z.string().optional(),
 });
 const args331 = z.strictObject({ body: inputTransfersValidateBody833 });
-const responseItemsItem834 = z.object({
+const responseItemsItem834 = responseObject({
 	amount: z.number().nullish(),
 	beneficiary_bank_account_name: z.string().nullish(),
 	beneficiary_bank_account_number: z.string().nullish(),
@@ -9330,12 +8983,10 @@ const responseItemsItem834 = z.object({
 	request_id: z.string().nullish(),
 	type: z.string().nullish(),
 });
-const responseListReconciliationBalancesResult835 = z
-	.object({
-		has_more: z.boolean().nullish(),
-		items: z.array(responseItemsItem834).nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
+const responseListReconciliationBalancesResult835 = responseObject({
+	has_more: z.boolean().nullish(),
+	items: z.array(responseItemsItem834).nullish(),
+});
 const args333 = z.strictObject({
 	client_request_id: z.string().optional(),
 	currency: z.string().optional(),
@@ -9349,7 +9000,7 @@ const args334 = z.strictObject({
 	not_found_as_error: z.boolean().optional(),
 	body: z.array(z.string()),
 });
-const responseItemsItem836 = z.object({
+const responseItemsItem836 = responseObject({
 	amount: z.number().nullish(),
 	beneficiary_bank_account_name: z.string().nullish(),
 	beneficiary_bank_account_number: z.string().nullish(),
@@ -9364,12 +9015,10 @@ const responseItemsItem836 = z.object({
 	status: z.string().nullish(),
 	type: z.string().nullish(),
 });
-const responseListReconciliationTransactionsResult837 = z
-	.object({
-		has_more: z.boolean().nullish(),
-		items: z.array(responseItemsItem836).nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
+const responseListReconciliationTransactionsResult837 = responseObject({
+	has_more: z.boolean().nullish(),
+	items: z.array(responseItemsItem836).nullish(),
+});
 const args335 = z.strictObject({
 	client_request_id: z.string().optional(),
 	from_created_at: z.string().optional(),
@@ -9382,26 +9031,22 @@ const inputIssuingFraudFeedbackBody838 = z.strictObject({
 	authorization_id: z.string(),
 	cardholder_decision: z.string().optional(),
 });
-const responseIssuingFraudFeedbackResult839 = z
-	.object({
-		authorization_id: z.string().nullish(),
-		card_id: z.string().nullish(),
-		cardholder_decision: z.string().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
+const responseIssuingFraudFeedbackResult839 = responseObject({
+	authorization_id: z.string().nullish(),
+	card_id: z.string().nullish(),
+	cardholder_decision: z.string().nullish(),
+});
 const args337 = z.strictObject({ body: inputIssuingFraudFeedbackBody838 });
-const responseAttachmentsItem840 = z
-	.object({ file_id: z.string().nullish() })
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseIdentityDocument841 = z
-	.object({
-		back_file_id: z.string().nullish(),
-		front_file_id: z.string().nullish(),
-		issuing_country: z.string().nullish(),
-		number: z.string().nullish(),
-		type: z.string().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
+const responseAttachmentsItem840 = responseObject({
+	file_id: z.string().nullish(),
+});
+const responseIdentityDocument841 = responseObject({
+	back_file_id: z.string().nullish(),
+	front_file_id: z.string().nullish(),
+	issuing_country: z.string().nullish(),
+	number: z.string().nullish(),
+	type: z.string().nullish(),
+});
 const responseType842 = z.literal([
 	'TEXT',
 	'ATTACHMENT',
@@ -9410,19 +9055,18 @@ const responseType842 = z.literal([
 	'LIVENESS',
 	'ADDRESS',
 ]);
-const responseAnswer843 = z
-	.object({
-		attachments: z.array(responseAttachmentsItem840).nullish(),
-		comment: z.string().nullish(),
-		confirmed: z.boolean().nullish(),
-		identity_document: responseIdentityDocument841.nullish(),
-		text: z.string().nullish(),
-		type: responseType842.nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseDescription844 = z
-	.object({ en: z.string().nullish(), zh: z.string().nullish() })
-	.refine((value: object) => Object.keys(value).length > 0);
+const responseAnswer843 = responseObject({
+	attachments: z.array(responseAttachmentsItem840).nullish(),
+	comment: z.string().nullish(),
+	confirmed: z.boolean().nullish(),
+	identity_document: responseIdentityDocument841.nullish(),
+	text: z.string().nullish(),
+	type: responseType842.nullish(),
+});
+const responseDescription844 = responseObject({
+	en: z.string().nullish(),
+	zh: z.string().nullish(),
+});
 const responseStatus845 = z.literal([
 	'NOT_STARTED',
 	'STARTED',
@@ -9430,18 +9074,18 @@ const responseStatus845 = z.literal([
 	'SUCCEEDED',
 	'FAILED',
 ]);
-const responseLiveness846 = z
-	.object({ status: responseStatus845.nullish() })
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseSourcesItem847 = z.object({
+const responseLiveness846 = responseObject({
+	status: responseStatus845.nullish(),
+});
+const responseSourcesItem847 = responseObject({
 	id: z.string().min(1),
-	person: z.object({}).nullish(),
+	person: responseObject({}).nullish(),
 	type: z.string().nullish(),
 });
-const responseUploadedOrdersItem848 = z
-	.object({ order_id: z.string().nullish() })
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseQuestionsItem849 = z.object({
+const responseUploadedOrdersItem848 = responseObject({
+	order_id: z.string().nullish(),
+});
+const responseQuestionsItem849 = responseObject({
 	answer: responseAnswer843.nullish(),
 	attachments: z.array(responseAttachmentsItem840).nullish(),
 	comment: z.string().nullish(),
@@ -9453,15 +9097,13 @@ const responseQuestionsItem849 = z.object({
 	title: responseDescription844.nullish(),
 	uploaded_orders: z.array(responseUploadedOrdersItem848).nullish(),
 });
-const responseActiveRequest850 = z
-	.object({
-		created_at: z.string().nullish(),
-		expires_at: z.string().nullish(),
-		questions: z.array(responseQuestionsItem849).nullish(),
-		updated_at: z.string().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseRetrieveRequestForInformationRfiResult851 = z.object({
+const responseActiveRequest850 = responseObject({
+	created_at: z.string().nullish(),
+	expires_at: z.string().nullish(),
+	questions: z.array(responseQuestionsItem849).nullish(),
+	updated_at: z.string().nullish(),
+});
+const responseRetrieveRequestForInformationRfiResult851 = responseObject({
 	account_id: z.string().nullish(),
 	active_request: responseActiveRequest850.nullish(),
 	answered_requests: z.array(responseActiveRequest850).nullish(),
@@ -9472,13 +9114,11 @@ const responseRetrieveRequestForInformationRfiResult851 = z.object({
 	type: z.string().nullish(),
 	updated_at: z.string().nullish(),
 });
-const responseListRequestForInformationRfiResult852 = z
-	.object({
-		items: z.array(responseRetrieveRequestForInformationRfiResult851).nullish(),
-		page_after: z.string().nullish(),
-		page_before: z.string().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
+const responseListRequestForInformationRfiResult852 = responseObject({
+	items: z.array(responseRetrieveRequestForInformationRfiResult851).nullish(),
+	page_after: z.string().nullish(),
+	page_before: z.string().nullish(),
+});
 const args339 = z.strictObject({
 	end_created_at: z.string().optional(),
 	from_created_at: z.string().optional(),
@@ -9528,10 +9168,11 @@ const args340 = z.strictObject({
 		),
 	body: inputRespondBody857,
 });
-const responseFile858 = z
-	.object({ name: z.string().nullish(), expires_at: z.string().nullish() })
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseRetrieveRiskReportResult859 = z.object({
+const responseFile858 = responseObject({
+	name: z.string().nullish(),
+	expires_at: z.string().nullish(),
+});
+const responseRetrieveRiskReportResult859 = responseObject({
 	id: z.string().min(1),
 	status: z.literal(['PENDING', 'COMPLETED', 'FAILED']),
 	start_date: z.string().nullish(),
@@ -9559,35 +9200,33 @@ const inputCreateSellerBody861 = z.strictObject({
 	trading_name: z.string().optional(),
 	websites: z.array(z.strictObject({ url: z.string().optional() })).optional(),
 });
-const responseCreateSellerResult862 = z.object({
+const responseCreateSellerResult862 = responseObject({
 	created_at: z.string().nullish(),
 	id: z.string().min(1),
 	status: z.string().nullish(),
 	updated_at: z.string().nullish(),
 });
 const args343 = z.strictObject({ body: inputCreateSellerBody861 });
-const responseDetails863 = z
-	.object({
-		industry_code: z.string().nullish(),
-		legal_entity_name: z.string().nullish(),
-		merchant_category_code: z.string().nullish(),
-		registration_country: z.string().nullish(),
-		registration_date: z.string().nullish(),
-		trading_name: z.string().nullish(),
-		websites: z.array(z.object({})).nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseRetrieveSellerResult864 = z.object({
+const responseDetails863 = responseObject({
+	industry_code: z.string().nullish(),
+	legal_entity_name: z.string().nullish(),
+	merchant_category_code: z.string().nullish(),
+	registration_country: z.string().nullish(),
+	registration_date: z.string().nullish(),
+	trading_name: z.string().nullish(),
+	websites: z.array(responseObject({})).nullish(),
+});
+const responseRetrieveSellerResult864 = responseObject({
 	created_at: z.string().nullish(),
 	details: responseDetails863.nullish(),
 	id: z.string().min(1),
 	status: z.string().nullish(),
 	updated_at: z.string().nullish(),
 });
-const responseRetrieveWatchlistResult865 = z.object({
+const responseRetrieveWatchlistResult865 = responseObject({
 	action: z.string().nullish(),
 	created_at: z.string().nullish(),
-	id: z.string().min(1),
+	id: z.string().min(1).nullish(),
 	reason: z.string().nullish(),
 	request_id: z.string().nullish(),
 	status: z.string().nullish(),
@@ -9602,13 +9241,11 @@ const args346 = z.strictObject({
 			/^[a-zA-Z0-9_~:@+-][a-zA-Z0-9._~:@+-]*$/.test(String(value)),
 		),
 });
-const responseListWatchlistResult866 = z
-	.object({
-		items: z.array(responseRetrieveWatchlistResult865).nullish(),
-		page_after: z.string().nullish(),
-		page_before: z.string().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
+const responseListWatchlistResult866 = responseObject({
+	items: z.array(responseRetrieveWatchlistResult865).nullish(),
+	page_after: z.string().nullish(),
+	page_before: z.string().nullish(),
+});
 const args347 = z.strictObject({
 	action: z.string().optional(),
 	from_created_at: z.iso.datetime({ offset: true }).optional(),
@@ -10164,27 +9801,22 @@ const inputCreateAccountBody923 = z.strictObject({
 	nickname: z.string().optional(),
 	primary_contact: inputPrimaryContact922.optional(),
 });
-const responseAdditionalFilesItem924 = z
-	.object({
-		description: z.string().nullish(),
-		file_id: z.string().nullish(),
-		tag: inputTag869.nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseAttachments925 = z
-	.object({
-		additional_files: z.array(responseAdditionalFilesItem924).nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseEstimatedMonthlyRevenue926 = z
-	.object({ amount: z.string().nullish(), currency: z.string().nullish() })
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseAccountUsage927 = z
-	.object({
-		estimated_monthly_revenue: responseEstimatedMonthlyRevenue926.nullish(),
-		product_reference: z.array(z.string()).nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
+const responseAdditionalFilesItem924 = responseObject({
+	description: z.string().nullish(),
+	file_id: z.string().nullish(),
+	tag: inputTag869.nullish(),
+});
+const responseAttachments925 = responseObject({
+	additional_files: z.array(responseAdditionalFilesItem924).nullish(),
+});
+const responseEstimatedMonthlyRevenue926 = responseObject({
+	amount: z.string().nullish(),
+	currency: z.string().nullish(),
+});
+const responseAccountUsage927 = responseObject({
+	estimated_monthly_revenue: responseEstimatedMonthlyRevenue926.nullish(),
+	product_reference: z.array(z.string()).nullish(),
+});
 const responseTag928 = z.literal([
 	'ACRA_COMPANY_PROFILE_DOCUMENT',
 	'ANNUAL_REPORT',
@@ -10213,229 +9845,187 @@ const responseTag928 = z.literal([
 	'THIRD_PARTY_SHAREHOLDING_DOCUMENT',
 	'EIN_LETTER',
 ]);
-const responseBusinessDocumentsItem929 = z
-	.object({
-		description: z.string().nullish(),
-		file_id: z.string().nullish(),
-		tag: responseTag928.nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseAttachments930 = z
-	.object({
-		business_documents: z.array(responseBusinessDocumentsItem929).nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseBusinessAddress931 = z
-	.object({
-		address_line1: z.string().nullish(),
-		address_line2: z.string().nullish(),
-		country_code: z.string().nullish(),
-		postcode: z.string().nullish(),
-		state: z.string().nullish(),
-		suburb: z.string().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseBusinessDetails932 = z
-	.object({
-		account_usage: responseAccountUsage927.nullish(),
-		as_trustee: z.boolean().nullish(),
-		attachments: responseAttachments930.nullish(),
-		business_address: responseBusinessAddress931.nullish(),
-		business_identifiers: z.array(responseBusinessIdentifiersItem326).nullish(),
-		business_name: z.string().nullish(),
-		business_name_english: z.string().nullish(),
-		business_name_trading: z.string().nullish(),
-		business_start_date: z.string().nullish(),
-		business_structure: inputBusinessStructure877.nullish(),
-		description_of_goods_or_services: z.string().nullish(),
-		explanation_for_high_risk_countries_exposure: z.string().nullish(),
-		exports_goods_or_services: z.boolean().nullish(),
-		fax_number: z.string().nullish(),
-		has_governing_document: z.boolean().nullish(),
-		has_member_holding_public_office: z.boolean().nullish(),
-		has_nominee_shareholders: z.boolean().nullish(),
-		has_prior_financial_institution_refusal: z.boolean().nullish(),
-		has_ringgit_borrowing: z.boolean().nullish(),
-		industry_category_code: z.string().nullish(),
-		no_shareholders_with_over_25percent: z.boolean().nullish(),
-		operating_country: z.array(z.string()).nullish(),
-		registration_address: responseBusinessAddress931.nullish(),
-		registration_address_english: responseBusinessAddress931.nullish(),
-		state_of_incorporation: z.string().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseBusinessPersonDocumentsItem933 = z
-	.object({
-		description: z.string().nullish(),
-		file_id: z.string().nullish(),
-		tag: inputTag879.nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseAttachments934 = z
-	.object({
-		business_person_documents: z
-			.array(responseBusinessPersonDocumentsItem933)
-			.nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseDriversLicense935 = z
-	.object({
-		back_file_id: z.string().nullish(),
-		effective_at: z.string().nullish(),
-		expire_at: z.string().nullish(),
-		front_file_id: z.string().nullish(),
-		gender: z.string().nullish(),
-		issuing_state: z.string().nullish(),
-		number: z.string().nullish(),
-		version: z.string().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responsePassport936 = z
-	.object({
-		effective_at: z.string().nullish(),
-		expire_at: z.string().nullish(),
-		front_file_id: z.string().nullish(),
-		mrz_line1: z.string().nullish(),
-		mrz_line2: z.string().nullish(),
-		number: z.string().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responsePersonalId937 = z
-	.object({
-		back_file_id: z.string().nullish(),
-		effective_at: z.string().nullish(),
-		expire_at: z.string().nullish(),
-		front_file_id: z.string().nullish(),
-		number: z.string().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responsePrimary938 = z
-	.object({
-		drivers_license: responseDriversLicense935.nullish(),
-		identification_type: z
-			.literal(['DRIVERS_LICENCE', 'PASSPORT', 'PERSONAL_ID', 'TAX_ID'])
-			.nullish(),
-		issuing_country_code: z.string().nullish(),
-		passport: responsePassport936.nullish(),
-		personal_id: responsePersonalId937.nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseIdentifications939 = z
-	.object({
-		primary: responsePrimary938.nullish(),
-		secondary: responsePrimary938.nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseBusinessPersonDetailsItem940 = z
-	.object({
-		attachments: responseAttachments934.nullish(),
-		first_name_english: z.string().nullish(),
-		identifications: responseIdentifications939.nullish(),
-		job_title: z.string().nullish(),
-		last_name_english: z.string().nullish(),
-		live_selfie_file_id: z.string().nullish(),
-		middle_name: z.string().nullish(),
-		middle_name_english: z.string().nullish(),
-		nationality: z.string().nullish(),
-		person_id: z.string().nullish(),
-		residential_address: responseBusinessAddress931.nullish(),
-		roles: z.array(inputRolesItem888).nullish(),
-		ownership_percentage: z.number().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseAccountUsage941 = z
-	.object({
-		card_usage: z.array(inputCardUsageItem890).nullish(),
-		collection_country_codes: z.array(z.string()).nullish(),
-		collection_from: z.array(inputCollectionFromItem891).nullish(),
-		expected_monthly_transaction_volume:
-			responseEstimatedMonthlyRevenue926.nullish(),
-		payout_country_codes: z.array(z.string()).nullish(),
-		payout_to: z.array(inputPayoutToItem892).nullish(),
-		product_reference: z.array(inputProductReferenceItem893).nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseIndividualDocumentsItem942 = z
-	.object({
-		description: z.string().nullish(),
-		file_id: z.string().nullish(),
-		tag: inputTag895.nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseAttachments943 = z
-	.object({
-		individual_documents: z.array(responseIndividualDocumentsItem942).nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseEmployer944 = z
-	.object({
-		business_identifiers: z.array(responseBusinessIdentifiersItem326).nullish(),
-		business_name: z.string().nullish(),
-		industry_category_code: z.string().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseMedicareCard945 = z
-	.object({
-		back_file_id: z.string().nullish(),
-		color: z.literal(['BLUE', 'GREEN', 'YELLOW']).nullish(),
-		effective_at: z.string().nullish(),
-		expire_at: z.string().nullish(),
-		front_file_id: z.string().nullish(),
-		reference_number: z.string().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responsePrimary946 = z
-	.object({
-		drivers_license: responseDriversLicense935.nullish(),
-		identification_type: inputIdentificationType899.nullish(),
-		issuing_country_code: z.string().nullish(),
-		medicare_card: responseMedicareCard945.nullish(),
-		passport: responsePassport936.nullish(),
-		personal_id: responsePersonalId937.nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseIdentifications947 = z
-	.object({
-		primary: responsePrimary946.nullish(),
-		secondary: responsePrimary946.nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseIndividualDetails948 = z
-	.object({
-		account_usage: responseAccountUsage941.nullish(),
-		attachments: responseAttachments943.nullish(),
-		employer: responseEmployer944.nullish(),
-		estimated_monthly_income: responseEstimatedMonthlyRevenue926.nullish(),
-		first_name_english: z.string().nullish(),
-		has_member_holding_public_office: z.boolean().nullish(),
-		has_prior_financial_institution_refusal: z.boolean().nullish(),
-		identifications: responseIdentifications947.nullish(),
-		last_name_english: z.string().nullish(),
-		live_selfie_file_id: z.string().nullish(),
-		middle_name: z.string().nullish(),
-		middle_name_english: z.string().nullish(),
-		nationality: z.string().nullish(),
-		occupation: inputOccupation904.nullish(),
-		other_names: z.array(responseRecipient586).nullish(),
-		person_id: z.string().nullish(),
-		photo_holding_identification_file_id: z.string().nullish(),
-		residential_address: responseBusinessAddress931.nullish(),
-		residential_address_english: responseBusinessAddress931.nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseEstimatedTransactionVolume949 = z.object({
+const responseBusinessDocumentsItem929 = responseObject({
+	description: z.string().nullish(),
+	file_id: z.string().nullish(),
+	tag: responseTag928.nullish(),
+});
+const responseAttachments930 = responseObject({
+	business_documents: z.array(responseBusinessDocumentsItem929).nullish(),
+});
+const responseBusinessAddress931 = responseObject({
+	address_line1: z.string().nullish(),
+	address_line2: z.string().nullish(),
+	country_code: z.string().nullish(),
+	postcode: z.string().nullish(),
+	state: z.string().nullish(),
+	suburb: z.string().nullish(),
+});
+const responseBusinessDetails932 = responseObject({
+	account_usage: responseAccountUsage927.nullish(),
+	as_trustee: z.boolean().nullish(),
+	attachments: responseAttachments930.nullish(),
+	business_address: responseBusinessAddress931.nullish(),
+	business_identifiers: z.array(responseBusinessIdentifiersItem326).nullish(),
+	business_name: z.string().nullish(),
+	business_name_english: z.string().nullish(),
+	business_name_trading: z.string().nullish(),
+	business_start_date: z.string().nullish(),
+	business_structure: inputBusinessStructure877.nullish(),
+	description_of_goods_or_services: z.string().nullish(),
+	explanation_for_high_risk_countries_exposure: z.string().nullish(),
+	exports_goods_or_services: z.boolean().nullish(),
+	fax_number: z.string().nullish(),
+	has_governing_document: z.boolean().nullish(),
+	has_member_holding_public_office: z.boolean().nullish(),
+	has_nominee_shareholders: z.boolean().nullish(),
+	has_prior_financial_institution_refusal: z.boolean().nullish(),
+	has_ringgit_borrowing: z.boolean().nullish(),
+	industry_category_code: z.string().nullish(),
+	no_shareholders_with_over_25percent: z.boolean().nullish(),
+	operating_country: z.array(z.string()).nullish(),
+	registration_address: responseBusinessAddress931.nullish(),
+	registration_address_english: responseBusinessAddress931.nullish(),
+	state_of_incorporation: z.string().nullish(),
+});
+const responseBusinessPersonDocumentsItem933 = responseObject({
+	description: z.string().nullish(),
+	file_id: z.string().nullish(),
+	tag: inputTag879.nullish(),
+});
+const responseAttachments934 = responseObject({
+	business_person_documents: z
+		.array(responseBusinessPersonDocumentsItem933)
+		.nullish(),
+});
+const responseDriversLicense935 = responseObject({
+	back_file_id: z.string().nullish(),
+	effective_at: z.string().nullish(),
+	expire_at: z.string().nullish(),
+	front_file_id: z.string().nullish(),
+	gender: z.string().nullish(),
+	issuing_state: z.string().nullish(),
+	number: z.string().nullish(),
+	version: z.string().nullish(),
+});
+const responsePassport936 = responseObject({
+	effective_at: z.string().nullish(),
+	expire_at: z.string().nullish(),
+	front_file_id: z.string().nullish(),
+	mrz_line1: z.string().nullish(),
+	mrz_line2: z.string().nullish(),
+	number: z.string().nullish(),
+});
+const responsePersonalId937 = responseObject({
+	back_file_id: z.string().nullish(),
+	effective_at: z.string().nullish(),
+	expire_at: z.string().nullish(),
+	front_file_id: z.string().nullish(),
+	number: z.string().nullish(),
+});
+const responsePrimary938 = responseObject({
+	drivers_license: responseDriversLicense935.nullish(),
+	identification_type: z
+		.literal(['DRIVERS_LICENCE', 'PASSPORT', 'PERSONAL_ID', 'TAX_ID'])
+		.nullish(),
+	issuing_country_code: z.string().nullish(),
+	passport: responsePassport936.nullish(),
+	personal_id: responsePersonalId937.nullish(),
+});
+const responseIdentifications939 = responseObject({
+	primary: responsePrimary938.nullish(),
+	secondary: responsePrimary938.nullish(),
+});
+const responseBusinessPersonDetailsItem940 = responseObject({
+	attachments: responseAttachments934.nullish(),
+	first_name_english: z.string().nullish(),
+	identifications: responseIdentifications939.nullish(),
+	job_title: z.string().nullish(),
+	last_name_english: z.string().nullish(),
+	live_selfie_file_id: z.string().nullish(),
+	middle_name: z.string().nullish(),
+	middle_name_english: z.string().nullish(),
+	nationality: z.string().nullish(),
+	person_id: z.string().nullish(),
+	residential_address: responseBusinessAddress931.nullish(),
+	roles: z.array(inputRolesItem888).nullish(),
+	ownership_percentage: z.number().nullish(),
+});
+const responseAccountUsage941 = responseObject({
+	card_usage: z.array(inputCardUsageItem890).nullish(),
+	collection_country_codes: z.array(z.string()).nullish(),
+	collection_from: z.array(inputCollectionFromItem891).nullish(),
+	expected_monthly_transaction_volume:
+		responseEstimatedMonthlyRevenue926.nullish(),
+	payout_country_codes: z.array(z.string()).nullish(),
+	payout_to: z.array(inputPayoutToItem892).nullish(),
+	product_reference: z.array(inputProductReferenceItem893).nullish(),
+});
+const responseIndividualDocumentsItem942 = responseObject({
+	description: z.string().nullish(),
+	file_id: z.string().nullish(),
+	tag: inputTag895.nullish(),
+});
+const responseAttachments943 = responseObject({
+	individual_documents: z.array(responseIndividualDocumentsItem942).nullish(),
+});
+const responseEmployer944 = responseObject({
+	business_identifiers: z.array(responseBusinessIdentifiersItem326).nullish(),
+	business_name: z.string().nullish(),
+	industry_category_code: z.string().nullish(),
+});
+const responseMedicareCard945 = responseObject({
+	back_file_id: z.string().nullish(),
+	color: z.literal(['BLUE', 'GREEN', 'YELLOW']).nullish(),
+	effective_at: z.string().nullish(),
+	expire_at: z.string().nullish(),
+	front_file_id: z.string().nullish(),
+	reference_number: z.string().nullish(),
+});
+const responsePrimary946 = responseObject({
+	drivers_license: responseDriversLicense935.nullish(),
+	identification_type: inputIdentificationType899.nullish(),
+	issuing_country_code: z.string().nullish(),
+	medicare_card: responseMedicareCard945.nullish(),
+	passport: responsePassport936.nullish(),
+	personal_id: responsePersonalId937.nullish(),
+});
+const responseIdentifications947 = responseObject({
+	primary: responsePrimary946.nullish(),
+	secondary: responsePrimary946.nullish(),
+});
+const responseIndividualDetails948 = responseObject({
+	account_usage: responseAccountUsage941.nullish(),
+	attachments: responseAttachments943.nullish(),
+	employer: responseEmployer944.nullish(),
+	estimated_monthly_income: responseEstimatedMonthlyRevenue926.nullish(),
+	first_name_english: z.string().nullish(),
+	has_member_holding_public_office: z.boolean().nullish(),
+	has_prior_financial_institution_refusal: z.boolean().nullish(),
+	identifications: responseIdentifications947.nullish(),
+	last_name_english: z.string().nullish(),
+	live_selfie_file_id: z.string().nullish(),
+	middle_name: z.string().nullish(),
+	middle_name_english: z.string().nullish(),
+	nationality: z.string().nullish(),
+	occupation: inputOccupation904.nullish(),
+	other_names: z.array(responseRecipient586).nullish(),
+	person_id: z.string().nullish(),
+	photo_holding_identification_file_id: z.string().nullish(),
+	residential_address: responseBusinessAddress931.nullish(),
+	residential_address_english: responseBusinessAddress931.nullish(),
+});
+const responseEstimatedTransactionVolume949 = responseObject({
 	average_amount_per_transaction: z.string(),
 	currency: z.string(),
 	max_amount_per_transaction: z.string(),
 	monthly_transaction_amount: z.string(),
 });
-const responsePaymentDistributionItem950 = z
-	.object({
-		payment_type: z.literal(['CARDS', 'BANK_DIRECT_DEBIT', 'OTHER']).nullish(),
-		percentage: z.string().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseStoreDetails951 = z.object({
+const responsePaymentDistributionItem950 = responseObject({
+	payment_type: z.literal(['CARDS', 'BANK_DIRECT_DEBIT', 'OTHER']).nullish(),
+	percentage: z.string().nullish(),
+});
+const responseStoreDetails951 = responseObject({
 	cross_border_transaction_percent: z.string(),
 	dispute_percent: z.string().nullish(),
 	employee_size: z.int().nullish(),
@@ -10452,130 +10042,104 @@ const responseStoreDetails951 = z.object({
 	store_address: responseBusinessAddress931.nullish(),
 	store_description: z.string(),
 	store_name: z.string(),
-	store_photos: z.array(z.object({ file_id: z.string() })).nullish(),
-	store_websites: z.array(z.object({})).nullish(),
+	store_photos: z.array(responseObject({ file_id: z.string() })).nullish(),
+	store_websites: z.array(responseObject({})).nullish(),
 });
-const responseBusinessPersonDetailsItem952 = z
-	.object({
-		attachments: responseAttachments934.nullish(),
-		first_name_english: z.string().nullish(),
-		identifications: responseIdentifications939.nullish(),
-		job_title: z.string().nullish(),
-		last_name_english: z.string().nullish(),
-		live_selfie_file_id: z.string().nullish(),
-		middle_name: z.string().nullish(),
-		middle_name_english: z.string().nullish(),
-		nationality: z.string().nullish(),
-		person_id: z.string().nullish(),
-		residential_address: responseBusinessAddress931.nullish(),
-		roles: z.array(inputRolesItem888).nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseBusinessDetails953 = z
-	.object({
-		attachments: responseAttachments930.nullish(),
-		business_identifiers: z.array(responseBusinessIdentifiersItem326).nullish(),
-		business_name: z.string().nullish(),
-		business_name_english: z.string().nullish(),
-		business_person_details: z
-			.array(responseBusinessPersonDetailsItem952)
-			.nullish(),
-		business_structure: z
-			.literal(['COMPANY', 'PARTNERSHIP', 'SOLE_PROPRIETOR'])
-			.nullish(),
-		description_of_goods_or_services: z.string().nullish(),
-		explanation_for_high_risk_countries_exposure: z.string().nullish(),
-		industry_category_code: z.string().nullish(),
-		operating_country: z.array(z.string()).nullish(),
-		registration_address: responseBusinessAddress931.nullish(),
-		registration_address_english: responseBusinessAddress931.nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseIdentityFilesItem954 = z
-	.object({
-		description: z.string().nullish(),
-		file_id: z.string().nullish(),
-		tag: inputTag913.nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseAttachments955 = z
-	.object({ identity_files: z.array(responseIdentityFilesItem954).nullish() })
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseIndividualDetailsItem956 = z
-	.object({
-		attachments: responseAttachments955.nullish(),
-		first_name_english: z.string().nullish(),
-		identification_drivers_license_version: z.string().nullish(),
-		identification_type: z.string().nullish(),
-		last_name_english: z.string().nullish(),
-		nationality: z.string().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseTrusteeDetails957 = z
-	.object({
-		business_details: responseBusinessDetails953.nullish(),
-		individual_details: z.array(responseIndividualDetailsItem956).nullish(),
-		legal_entity_type: z.literal(['BUSINESS', 'INDIVIDUAL']).nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseAccountDetails958 = z
-	.object({
-		attachments: responseAttachments925.nullish(),
-		business_details: responseBusinessDetails932.nullish(),
-		business_person_details: z
-			.array(responseBusinessPersonDetailsItem940)
-			.nullish(),
-		individual_details: responseIndividualDetails948.nullish(),
-		legal_entity_id: z.string().nullish(),
-		legal_entity_type: z.literal(['BUSINESS', 'INDIVIDUAL']).nullish(),
-		store_details: responseStoreDetails951.nullish(),
-		trustee_details: responseTrusteeDetails957.nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseDeviceData959 = z
-	.object({
-		ip_address: z.string().nullish(),
-		user_agent: z.string().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseTermsAndConditions960 = z
-	.object({
-		agreed_at: z.string().nullish(),
-		device_data: responseDeviceData959.nullish(),
-		service_agreement_type: z.literal(['FULL', 'RECIPIENT']).nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseCustomerAgreements961 = z
-	.object({
-		agreed_to_biometrics_consent: z.boolean().nullish(),
-		agreed_to_data_usage: z.boolean().nullish(),
-		agreed_to_terms_and_conditions: z.boolean().nullish(),
-		opt_in_for_marketing: z.boolean().nullish(),
-		terms_and_conditions: responseTermsAndConditions960.nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseNextAction962 = z
-	.object({ type: z.string().nullish() })
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseReactivateDetails963 = z
-	.object({
-		message: z.string().nullish(),
-		reactivated_at: z.string().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseAgreementToTermsAndConditionsRequired964 = z
-	.object({
-		endpoint: z.string().nullish(),
-		message: z.string().nullish(),
-		method: z.string().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseOtherItem965 = z
-	.object({
-		error_code: z.literal(['OTHER']).nullish(),
-		message: z.string().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
+const responseBusinessPersonDetailsItem952 = responseObject({
+	attachments: responseAttachments934.nullish(),
+	first_name_english: z.string().nullish(),
+	identifications: responseIdentifications939.nullish(),
+	job_title: z.string().nullish(),
+	last_name_english: z.string().nullish(),
+	live_selfie_file_id: z.string().nullish(),
+	middle_name: z.string().nullish(),
+	middle_name_english: z.string().nullish(),
+	nationality: z.string().nullish(),
+	person_id: z.string().nullish(),
+	residential_address: responseBusinessAddress931.nullish(),
+	roles: z.array(inputRolesItem888).nullish(),
+});
+const responseBusinessDetails953 = responseObject({
+	attachments: responseAttachments930.nullish(),
+	business_identifiers: z.array(responseBusinessIdentifiersItem326).nullish(),
+	business_name: z.string().nullish(),
+	business_name_english: z.string().nullish(),
+	business_person_details: z
+		.array(responseBusinessPersonDetailsItem952)
+		.nullish(),
+	business_structure: z
+		.literal(['COMPANY', 'PARTNERSHIP', 'SOLE_PROPRIETOR'])
+		.nullish(),
+	description_of_goods_or_services: z.string().nullish(),
+	explanation_for_high_risk_countries_exposure: z.string().nullish(),
+	industry_category_code: z.string().nullish(),
+	operating_country: z.array(z.string()).nullish(),
+	registration_address: responseBusinessAddress931.nullish(),
+	registration_address_english: responseBusinessAddress931.nullish(),
+});
+const responseIdentityFilesItem954 = responseObject({
+	description: z.string().nullish(),
+	file_id: z.string().nullish(),
+	tag: inputTag913.nullish(),
+});
+const responseAttachments955 = responseObject({
+	identity_files: z.array(responseIdentityFilesItem954).nullish(),
+});
+const responseIndividualDetailsItem956 = responseObject({
+	attachments: responseAttachments955.nullish(),
+	first_name_english: z.string().nullish(),
+	identification_drivers_license_version: z.string().nullish(),
+	identification_type: z.string().nullish(),
+	last_name_english: z.string().nullish(),
+	nationality: z.string().nullish(),
+});
+const responseTrusteeDetails957 = responseObject({
+	business_details: responseBusinessDetails953.nullish(),
+	individual_details: z.array(responseIndividualDetailsItem956).nullish(),
+	legal_entity_type: z.literal(['BUSINESS', 'INDIVIDUAL']).nullish(),
+});
+const responseAccountDetails958 = responseObject({
+	attachments: responseAttachments925.nullish(),
+	business_details: responseBusinessDetails932.nullish(),
+	business_person_details: z
+		.array(responseBusinessPersonDetailsItem940)
+		.nullish(),
+	individual_details: responseIndividualDetails948.nullish(),
+	legal_entity_id: z.string().nullish(),
+	legal_entity_type: z.literal(['BUSINESS', 'INDIVIDUAL']).nullish(),
+	store_details: responseStoreDetails951.nullish(),
+	trustee_details: responseTrusteeDetails957.nullish(),
+});
+const responseDeviceData959 = responseObject({
+	ip_address: z.string().nullish(),
+	user_agent: z.string().nullish(),
+});
+const responseTermsAndConditions960 = responseObject({
+	agreed_at: z.string().nullish(),
+	device_data: responseDeviceData959.nullish(),
+	service_agreement_type: z.literal(['FULL', 'RECIPIENT']).nullish(),
+});
+const responseCustomerAgreements961 = responseObject({
+	agreed_to_biometrics_consent: z.boolean().nullish(),
+	agreed_to_data_usage: z.boolean().nullish(),
+	agreed_to_terms_and_conditions: z.boolean().nullish(),
+	opt_in_for_marketing: z.boolean().nullish(),
+	terms_and_conditions: responseTermsAndConditions960.nullish(),
+});
+const responseNextAction962 = responseObject({ type: z.string().nullish() });
+const responseReactivateDetails963 = responseObject({
+	message: z.string().nullish(),
+	reactivated_at: z.string().nullish(),
+});
+const responseAgreementToTermsAndConditionsRequired964 = responseObject({
+	endpoint: z.string().nullish(),
+	message: z.string().nullish(),
+	method: z.string().nullish(),
+});
+const responseOtherItem965 = responseObject({
+	error_code: z.literal(['OTHER']).nullish(),
+	message: z.string().nullish(),
+});
 const responseErrorCode966 = z.literal([
 	'FACE_CLOSE_TO_BORDER',
 	'FACE_CROPPED',
@@ -10590,21 +10154,17 @@ const responseErrorCode966 = z.literal([
 	'TOO_MANY_FACES',
 	'UNKNOWN',
 ]);
-const responsePhotoFileIdRequired967 = z
-	.object({
-		error_code: responseErrorCode966.nullish(),
-		message: z.string().nullish(),
-		photo_file_id: z.string().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responsePhotoHoldingIdRequiredItem968 = z
-	.object({
-		error_code: z.literal(['FACE_MATCHING_FAILED']).nullish(),
-		front_file_id: z.string().nullish(),
-		message: z.string().nullish(),
-		photo_file_id: z.string().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
+const responsePhotoFileIdRequired967 = responseObject({
+	error_code: responseErrorCode966.nullish(),
+	message: z.string().nullish(),
+	photo_file_id: z.string().nullish(),
+});
+const responsePhotoHoldingIdRequiredItem968 = responseObject({
+	error_code: z.literal(['FACE_MATCHING_FAILED']).nullish(),
+	front_file_id: z.string().nullish(),
+	message: z.string().nullish(),
+	photo_file_id: z.string().nullish(),
+});
 const responseErrorCode969 = z.literal([
 	'ADDRESS_NOT_FOUND',
 	'BLURRY_IMAGE',
@@ -10617,43 +10177,37 @@ const responseErrorCode969 = z.literal([
 	'GLARE_IMAGE',
 	'OTHER',
 ]);
-const responsePrimaryIdentificationRequiredItem970 = z
-	.object({
-		back_file_id: z.string().nullish(),
-		error_code: responseErrorCode969.nullish(),
-		front_file_id: z.string().nullish(),
-		message: z.string().nullish(),
-		middle_name: z.string().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseReasonForDuplicateAccountRequiredItem971 = z
-	.object({
-		error_code: z
-			.literal(['CONFIRM_REASON_FOR_SECOND_ACCOUNT', 'OTHER'])
-			.nullish(),
-		message: z.string().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseRequirements972 = z
-	.object({
-		agreement_to_terms_and_conditions_required:
-			responseAgreementToTermsAndConditionsRequired964.nullish(),
-		other: z.array(responseOtherItem965).nullish(),
-		photo_file_id_required: responsePhotoFileIdRequired967.nullish(),
-		photo_holding_id_required: z
-			.array(responsePhotoHoldingIdRequiredItem968)
-			.nullish(),
-		primary_identification_required: z
-			.array(responsePrimaryIdentificationRequiredItem970)
-			.nullish(),
-		reason_for_duplicate_account_required: z
-			.array(responseReasonForDuplicateAccountRequiredItem971)
-			.nullish(),
-		secondary_identification_required: z
-			.array(responsePrimaryIdentificationRequiredItem970)
-			.nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
+const responsePrimaryIdentificationRequiredItem970 = responseObject({
+	back_file_id: z.string().nullish(),
+	error_code: responseErrorCode969.nullish(),
+	front_file_id: z.string().nullish(),
+	message: z.string().nullish(),
+	middle_name: z.string().nullish(),
+});
+const responseReasonForDuplicateAccountRequiredItem971 = responseObject({
+	error_code: z
+		.literal(['CONFIRM_REASON_FOR_SECOND_ACCOUNT', 'OTHER'])
+		.nullish(),
+	message: z.string().nullish(),
+});
+const responseRequirements972 = responseObject({
+	agreement_to_terms_and_conditions_required:
+		responseAgreementToTermsAndConditionsRequired964.nullish(),
+	other: z.array(responseOtherItem965).nullish(),
+	photo_file_id_required: responsePhotoFileIdRequired967.nullish(),
+	photo_holding_id_required: z
+		.array(responsePhotoHoldingIdRequiredItem968)
+		.nullish(),
+	primary_identification_required: z
+		.array(responsePrimaryIdentificationRequiredItem970)
+		.nullish(),
+	reason_for_duplicate_account_required: z
+		.array(responseReasonForDuplicateAccountRequiredItem971)
+		.nullish(),
+	secondary_identification_required: z
+		.array(responsePrimaryIdentificationRequiredItem970)
+		.nullish(),
+});
 const responseStatus973 = z.literal([
 	'CREATED',
 	'SUBMITTED',
@@ -10663,13 +10217,13 @@ const responseStatus973 = z.literal([
 	'DORMANT',
 	'CLOSED',
 ]);
-const responseSuspendDetailsItem974 = z.object({
-	code: z.string(),
+const responseSuspendDetailsItem974 = responseObject({
+	code: z.string().nullish(),
 	details: z.record(z.string(), z.string()).nullish(),
 	message: z.string().nullish(),
 	suspended_at: z.string().nullish(),
 });
-const responseCreateAccountResult975 = z.object({
+const responseCreateAccountResult975 = responseObject({
 	account_details: responseAccountDetails958.nullish(),
 	created_at: z.string().nullish(),
 	customer_agreements: responseCustomerAgreements961.nullish(),
@@ -10677,10 +10231,10 @@ const responseCreateAccountResult975 = z.object({
 	identifier: z.string().nullish(),
 	next_action: responseNextAction962.nullish(),
 	nickname: z.string().nullish(),
-	primary_contact: z.object({}).nullish(),
+	primary_contact: responseObject({}).nullish(),
 	reactivate_details: responseReactivateDetails963.nullish(),
 	requirements: responseRequirements972.nullish(),
-	status: responseStatus973.nullish(),
+	status: z.string().nullish(),
 	suspend_details: z.array(responseSuspendDetailsItem974).nullish(),
 	view_type: z.string().nullish(),
 });
@@ -10694,146 +10248,122 @@ const inputAccountStatus976 = z.literal([
 	'SUBMITTED',
 	'SUSPENDED',
 ]);
-const responseBusinessPersonDocumentsItem977 = z
-	.object({
-		description: z.json().nullish(),
-		file_id: z.json().nullish(),
-		tag: z.json().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseAttachments978 = z
-	.object({
-		business_person_documents: z
-			.array(responseBusinessPersonDocumentsItem977)
-			.nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseDriversLicense979 = z
-	.object({
-		back_file_id: z.json().nullish(),
-		effective_at: z.json().nullish(),
-		expire_at: z.json().nullish(),
-		front_file_id: z.json().nullish(),
-		gender: z.json().nullish(),
-		issuing_state: z.json().nullish(),
-		number: z.json().nullish(),
-		version: z.json().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responsePassport980 = z
-	.object({
-		effective_at: z.json().nullish(),
-		expire_at: z.json().nullish(),
-		front_file_id: z.json().nullish(),
-		mrz_line1: z.json().nullish(),
-		mrz_line2: z.json().nullish(),
-		number: z.json().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responsePersonalId981 = z
-	.object({
-		back_file_id: z.json().nullish(),
-		effective_at: z.json().nullish(),
-		expire_at: z.json().nullish(),
-		front_file_id: z.json().nullish(),
-		number: z.json().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responsePrimary982 = z
-	.object({
-		drivers_license: responseDriversLicense979.nullish(),
-		identification_type: z
-			.literal(['DRIVERS_LICENCE', 'PASSPORT', 'PERSONAL_ID', 'TAX_ID'])
-			.nullish(),
-		issuing_country_code: z.string().nullish(),
-		passport: responsePassport980.nullish(),
-		personal_id: responsePersonalId981.nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseIdentifications983 = z
-	.object({
-		primary: responsePrimary982.nullish(),
-		secondary: responsePrimary982.nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseBusinessPersonDetailsItem984 = z
-	.object({
-		attachments: responseAttachments978.nullish(),
-		first_name_english: z.string().nullish(),
-		identifications: responseIdentifications983.nullish(),
-		job_title: z.string().nullish(),
-		last_name_english: z.string().nullish(),
-		live_selfie_file_id: z.string().nullish(),
-		middle_name: z.string().nullish(),
-		middle_name_english: z.string().nullish(),
-		nationality: z.string().nullish(),
-		person_id: z.string().nullish(),
-		residential_address: responseBusinessAddress931.nullish(),
-		roles: z.array(inputRolesItem888).nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseBusinessDetails985 = z
-	.object({
-		attachments: responseAttachments930.nullish(),
-		business_identifiers: z.array(responseBusinessIdentifiersItem326).nullish(),
-		business_name: z.string().nullish(),
-		business_name_english: z.string().nullish(),
-		business_person_details: z
-			.array(responseBusinessPersonDetailsItem984)
-			.nullish(),
-		business_structure: z
-			.literal(['COMPANY', 'PARTNERSHIP', 'SOLE_PROPRIETOR'])
-			.nullish(),
-		description_of_goods_or_services: z.string().nullish(),
-		explanation_for_high_risk_countries_exposure: z.string().nullish(),
-		industry_category_code: z.string().nullish(),
-		operating_country: z.array(z.string()).nullish(),
-		registration_address: responseBusinessAddress931.nullish(),
-		registration_address_english: responseBusinessAddress931.nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseTrusteeDetails986 = z
-	.object({
-		business_details: responseBusinessDetails985.nullish(),
-		individual_details: z.array(responseIndividualDetailsItem956).nullish(),
-		legal_entity_type: z.literal(['BUSINESS', 'INDIVIDUAL']).nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseAccountDetails987 = z
-	.object({
-		attachments: responseAttachments925.nullish(),
-		business_details: responseBusinessDetails932.nullish(),
-		business_person_details: z
-			.array(responseBusinessPersonDetailsItem940)
-			.nullish(),
-		individual_details: responseIndividualDetails948.nullish(),
-		legal_entity_id: z.string().nullish(),
-		legal_entity_type: z.literal(['BUSINESS', 'INDIVIDUAL']).nullish(),
-		store_details: responseStoreDetails951.nullish(),
-		trustee_details: responseTrusteeDetails986.nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseItemsItem988 = z.object({
+const responseBusinessPersonDocumentsItem977 = responseObject({
+	description: z.json().nullish(),
+	file_id: z.json().nullish(),
+	tag: z.json().nullish(),
+});
+const responseAttachments978 = responseObject({
+	business_person_documents: z
+		.array(responseBusinessPersonDocumentsItem977)
+		.nullish(),
+});
+const responseDriversLicense979 = responseObject({
+	back_file_id: z.json().nullish(),
+	effective_at: z.json().nullish(),
+	expire_at: z.json().nullish(),
+	front_file_id: z.json().nullish(),
+	gender: z.json().nullish(),
+	issuing_state: z.json().nullish(),
+	number: z.json().nullish(),
+	version: z.json().nullish(),
+});
+const responsePassport980 = responseObject({
+	effective_at: z.json().nullish(),
+	expire_at: z.json().nullish(),
+	front_file_id: z.json().nullish(),
+	mrz_line1: z.json().nullish(),
+	mrz_line2: z.json().nullish(),
+	number: z.json().nullish(),
+});
+const responsePersonalId981 = responseObject({
+	back_file_id: z.json().nullish(),
+	effective_at: z.json().nullish(),
+	expire_at: z.json().nullish(),
+	front_file_id: z.json().nullish(),
+	number: z.json().nullish(),
+});
+const responsePrimary982 = responseObject({
+	drivers_license: responseDriversLicense979.nullish(),
+	identification_type: z
+		.literal(['DRIVERS_LICENCE', 'PASSPORT', 'PERSONAL_ID', 'TAX_ID'])
+		.nullish(),
+	issuing_country_code: z.string().nullish(),
+	passport: responsePassport980.nullish(),
+	personal_id: responsePersonalId981.nullish(),
+});
+const responseIdentifications983 = responseObject({
+	primary: responsePrimary982.nullish(),
+	secondary: responsePrimary982.nullish(),
+});
+const responseBusinessPersonDetailsItem984 = responseObject({
+	attachments: responseAttachments978.nullish(),
+	first_name_english: z.string().nullish(),
+	identifications: responseIdentifications983.nullish(),
+	job_title: z.string().nullish(),
+	last_name_english: z.string().nullish(),
+	live_selfie_file_id: z.string().nullish(),
+	middle_name: z.string().nullish(),
+	middle_name_english: z.string().nullish(),
+	nationality: z.string().nullish(),
+	person_id: z.string().nullish(),
+	residential_address: responseBusinessAddress931.nullish(),
+	roles: z.array(inputRolesItem888).nullish(),
+});
+const responseBusinessDetails985 = responseObject({
+	attachments: responseAttachments930.nullish(),
+	business_identifiers: z.array(responseBusinessIdentifiersItem326).nullish(),
+	business_name: z.string().nullish(),
+	business_name_english: z.string().nullish(),
+	business_person_details: z
+		.array(responseBusinessPersonDetailsItem984)
+		.nullish(),
+	business_structure: z
+		.literal(['COMPANY', 'PARTNERSHIP', 'SOLE_PROPRIETOR'])
+		.nullish(),
+	description_of_goods_or_services: z.string().nullish(),
+	explanation_for_high_risk_countries_exposure: z.string().nullish(),
+	industry_category_code: z.string().nullish(),
+	operating_country: z.array(z.string()).nullish(),
+	registration_address: responseBusinessAddress931.nullish(),
+	registration_address_english: responseBusinessAddress931.nullish(),
+});
+const responseTrusteeDetails986 = responseObject({
+	business_details: responseBusinessDetails985.nullish(),
+	individual_details: z.array(responseIndividualDetailsItem956).nullish(),
+	legal_entity_type: z.literal(['BUSINESS', 'INDIVIDUAL']).nullish(),
+});
+const responseAccountDetails987 = responseObject({
+	attachments: responseAttachments925.nullish(),
+	business_details: responseBusinessDetails932.nullish(),
+	business_person_details: z
+		.array(responseBusinessPersonDetailsItem940)
+		.nullish(),
+	individual_details: responseIndividualDetails948.nullish(),
+	legal_entity_id: z.string().nullish(),
+	legal_entity_type: z.literal(['BUSINESS', 'INDIVIDUAL']).nullish(),
+	store_details: responseStoreDetails951.nullish(),
+	trustee_details: responseTrusteeDetails986.nullish(),
+});
+const responseItemsItem988 = responseObject({
 	account_details: responseAccountDetails987.nullish(),
 	created_at: z.string().nullish(),
 	customer_agreements: responseCustomerAgreements961.nullish(),
-	id: z.string().min(1),
+	id: z.string().min(1).nullish(),
 	identifier: z.string().nullish(),
 	next_action: responseNextAction962.nullish(),
 	nickname: z.string().nullish(),
-	primary_contact: z.object({}).nullish(),
+	primary_contact: responseObject({}).nullish(),
 	reactivate_details: responseReactivateDetails963.nullish(),
 	requirements: responseRequirements972.nullish(),
 	status: responseStatus973.nullish(),
 	suspend_details: z.array(responseSuspendDetailsItem974).nullish(),
 	view_type: z.string().nullish(),
 });
-const responseListAccountsResult989 = z
-	.object({
-		has_more: z.boolean().nullish(),
-		items: z.array(responseItemsItem988).nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
+const responseListAccountsResult989 = responseObject({
+	has_more: z.boolean().nullish(),
+	items: z.array(responseItemsItem988).nullish(),
+});
 const args353 = z.strictObject({
 	account_status: inputAccountStatus976.optional(),
 	from_created_at: z.string().optional(),
@@ -10917,9 +10447,9 @@ const inputCreateAmendmentBody993 = z.strictObject({
 		.literal(['account_details.store_details', 'primary_contact'])
 		.optional(),
 });
-const responseCreateAmendmentResult994 = z.object({
+const responseCreateAmendmentResult994 = responseObject({
 	id: z.string().min(1),
-	primary_contact: z.object({}).nullish(),
+	primary_contact: responseObject({}).nullish(),
 	status: z.string().nullish(),
 	store_details: responseStoreDetails951.nullish(),
 	target: z
@@ -10934,7 +10464,7 @@ const args360 = z.strictObject({
 			/^[a-zA-Z0-9_~:@+-][a-zA-Z0-9._~:@+-]*$/.test(String(value)),
 		),
 });
-const result361 = z.object({ account_name: z.string() });
+const result361 = responseObject({ account_name: z.string() });
 const inputCreateChargeBody995 = z.strictObject({
 	amount: z.string(),
 	currency: z.string(),
@@ -10943,8 +10473,8 @@ const inputCreateChargeBody995 = z.strictObject({
 	request_id: z.string(),
 	source: z.string(),
 });
-const responseCreateChargeResult996 = z.object({
-	amount: z.number(),
+const responseCreateChargeResult996 = responseObject({
+	amount: z.union([z.number(), z.string()]),
 	created_at: z.string(),
 	currency: z.string(),
 	fee: z.number(),
@@ -10958,12 +10488,10 @@ const responseCreateChargeResult996 = z.object({
 	updated_at: z.string(),
 });
 const args362 = z.strictObject({ body: inputCreateChargeBody995 });
-const responseListChargesResult997 = z
-	.object({
-		has_more: z.boolean().nullish(),
-		items: z.array(responseCreateChargeResult996).nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
+const responseListChargesResult997 = responseObject({
+	has_more: z.boolean().nullish(),
+	items: z.array(responseCreateChargeResult996).nullish(),
+});
 const args364 = z.strictObject({
 	currency: z.string().optional(),
 	from_created_at: z.string().optional(),
@@ -11028,38 +10556,32 @@ const inputCreateConnectedAccountTransferBody1003 = z.strictObject({
 	reference: z.string(),
 	request_id: z.string(),
 });
-const responseCardPaymentData1004 = z
-	.object({
-		amount: z.string().nullish(),
-		brand: inputBrand998.nullish(),
-		card_issuing_country: z.string().nullish(),
-		card_type: z.literal(['CREDIT', 'DEBIT', 'PREPAID']).nullish(),
-		created_at: z.string().nullish(),
-		deposit_id: z.string().nullish(),
-		ip_address: z.string().nullish(),
-		three_dsecure_outcome: inputThreeDsecureOutcome999.nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseMerchantData1005 = z
-	.object({
-		business_name: z.string().nullish(),
-		business_registration_date: z.string().nullish(),
-		business_trading_name: z.string().nullish(),
-		industry_category_code: z.string().nullish(),
-		merchant_identifier: z.string().nullish(),
-		registration_country: z.string().nullish(),
-		store_urls: z.array(z.string()).nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseAdditionalInfo1006 = z
-	.object({
-		card_payment_data: responseCardPaymentData1004.nullish(),
-		merchant_data: responseMerchantData1005.nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseCreateConnectedAccountTransferResult1007 = z.object({
+const responseCardPaymentData1004 = responseObject({
+	amount: z.string().nullish(),
+	brand: inputBrand998.nullish(),
+	card_issuing_country: z.string().nullish(),
+	card_type: z.literal(['CREDIT', 'DEBIT', 'PREPAID']).nullish(),
+	created_at: z.string().nullish(),
+	deposit_id: z.string().nullish(),
+	ip_address: z.string().nullish(),
+	three_dsecure_outcome: inputThreeDsecureOutcome999.nullish(),
+});
+const responseMerchantData1005 = responseObject({
+	business_name: z.string().nullish(),
+	business_registration_date: z.string().nullish(),
+	business_trading_name: z.string().nullish(),
+	industry_category_code: z.string().nullish(),
+	merchant_identifier: z.string().nullish(),
+	registration_country: z.string().nullish(),
+	store_urls: z.array(z.string()).nullish(),
+});
+const responseAdditionalInfo1006 = responseObject({
+	card_payment_data: responseCardPaymentData1004.nullish(),
+	merchant_data: responseMerchantData1005.nullish(),
+});
+const responseCreateConnectedAccountTransferResult1007 = responseObject({
 	additional_info: responseAdditionalInfo1006.nullish(),
-	amount: z.number(),
+	amount: z.union([z.number(), z.string()]),
 	created_at: z.string(),
 	currency: z.string(),
 	destination: z.string(),
@@ -11076,12 +10598,10 @@ const responseCreateConnectedAccountTransferResult1007 = z.object({
 const args365 = z.strictObject({
 	body: inputCreateConnectedAccountTransferBody1003,
 });
-const responseListConnectedAccountTransfersResult1008 = z
-	.object({
-		has_more: z.boolean().nullish(),
-		items: z.array(responseCreateConnectedAccountTransferResult1007).nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
+const responseListConnectedAccountTransfersResult1008 = responseObject({
+	has_more: z.boolean().nullish(),
+	items: z.array(responseCreateConnectedAccountTransferResult1007).nullish(),
+});
 const args367 = z.strictObject({
 	currency: z.string().optional(),
 	destination: z.string().optional(),
@@ -11099,7 +10619,7 @@ const inputCreateHostedFlowBody1009 = z.strictObject({
 	return_url: z.string().optional(),
 	template: z.string(),
 });
-const responseCreateHostedFlowResult1010 = z.object({
+const responseCreateHostedFlowResult1010 = responseObject({
 	id: z.string().min(1),
 	result: z.record(z.string(), z.json()).nullish(),
 	status: z.literal(['INIT', 'PROCESSING', 'FINISHED']).nullish(),
@@ -11107,7 +10627,7 @@ const responseCreateHostedFlowResult1010 = z.object({
 const args368 = z.strictObject({
 	body: inputCreateHostedFlowBody1009.optional(),
 });
-const responseHostedFlowsAuthorizeResult1011 = z.object({
+const responseHostedFlowsAuthorizeResult1011 = responseObject({
 	authorization_code: z.string().nullish(),
 	id: z.string().min(1),
 	result: z.record(z.string(), z.json()).nullish(),
@@ -11151,19 +10671,19 @@ const inputCreateInvitationLinkBody1015 = z.strictObject({
 	identifier: z.string().optional(),
 	prefilled_formdata: z.array(inputPrefilledFormdataItem1014).optional(),
 });
-const responseOauth21016 = z.object({
+const responseOauth21016 = responseObject({
 	redirect_uri: z.string(),
 	response_type: z.string(),
 	scope: z.array(z.string()),
 	state: z.string().nullish(),
 });
-const responsePrefilledFormdataItem1017 = z.object({
+const responsePrefilledFormdataItem1017 = responseObject({
 	field: inputField1013,
 	value: z.string(),
 	verified: z.boolean().nullish(),
 	editable: z.boolean().nullish(),
 });
-const responseCreateInvitationLinkResult1018 = z.object({
+const responseCreateInvitationLinkResult1018 = responseObject({
 	account_id: z.string().nullish(),
 	created_at: z.string().nullish(),
 	expire_at: z.string().nullish(),
@@ -11172,14 +10692,14 @@ const responseCreateInvitationLinkResult1018 = z.object({
 	mode: z.string().nullish(),
 	oauth2: responseOauth21016.nullish(),
 	prefilled_formdata: z.array(responsePrefilledFormdataItem1017).nullish(),
-	scale_connect: z.object({ redirect_uri: z.string() }),
+	scale_connect: responseObject({ redirect_uri: z.string() }),
 });
 const args371 = z.strictObject({ body: inputCreateInvitationLinkBody1015 });
 const inputCreateOffboardingBody1019 = z.strictObject({
 	comment: z.string().optional(),
 	reason_code: z.string(),
 });
-const responseCreateOffboardingResult1020 = z.object({
+const responseCreateOffboardingResult1020 = responseObject({
 	comment: z.string().nullish(),
 	created_at: z.string().nullish(),
 	id: z.string().min(1),
@@ -11207,13 +10727,11 @@ const args374 = z.strictObject({
 			/^[a-zA-Z0-9_~:@+-][a-zA-Z0-9._~:@+-]*$/.test(String(value)),
 		),
 });
-const responseListOffboardingResult1021 = z
-	.object({
-		items: z.array(responseCreateOffboardingResult1020).nullish(),
-		page_after: z.string().nullish(),
-		page_before: z.string().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
+const responseListOffboardingResult1021 = responseObject({
+	items: z.array(responseCreateOffboardingResult1020).nullish(),
+	page_after: z.string().nullish(),
+	page_before: z.string().nullish(),
+});
 const args375 = z.strictObject({
 	account_id: z
 		.string()
@@ -11226,21 +10744,17 @@ const args375 = z.strictObject({
 	status: z.literal(['CANCELLED', 'COMPLETED', 'PENDING']).optional(),
 	to_created_at: z.string().optional(),
 });
-const responseLimitBalancesItem1022 = z
-	.object({
-		available_amount: z.number().nullish(),
-		currency: z.string().nullish(),
-		reserved_amount: z.number().nullish(),
-		total_amount: z.number().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseSupportedCurrenciesItem1023 = z
-	.object({
-		currency: z.string().nullish(),
-		low_balance_threshold: z.number().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseRetrievePlatformLiquidityProgramResult1024 = z.object({
+const responseLimitBalancesItem1022 = responseObject({
+	available_amount: z.number().nullish(),
+	currency: z.string().nullish(),
+	reserved_amount: z.number().nullish(),
+	total_amount: z.number().nullish(),
+});
+const responseSupportedCurrenciesItem1023 = responseObject({
+	currency: z.string().nullish(),
+	low_balance_threshold: z.number().nullish(),
+});
+const responseRetrievePlatformLiquidityProgramResult1024 = responseObject({
 	supported_connected_account_regions: z.array(z.string()).nullish(),
 	created_at: z.string().nullish(),
 	id: z.string().min(1),
@@ -11263,7 +10777,7 @@ const args377 = z.strictObject({
 		),
 	body: inputDepositBody1025,
 });
-const responseCreateProgramSpendingAccountResult1026 = z.object({
+const responseCreateProgramSpendingAccountResult1026 = responseObject({
 	connected_account_id: z.string().nullish(),
 	created_at: z.string().nullish(),
 	funding_source_id: z.string().nullish(),
@@ -11279,13 +10793,13 @@ const args379 = z.strictObject({
 		),
 	body: z.strictObject({ connected_account_id: z.string() }),
 });
-const responseLimitBalancesItem1027 = z.object({
+const responseLimitBalancesItem1027 = responseObject({
 	available_amount: z.number(),
 	currency: z.string(),
 	reserved_amount: z.number(),
 	total_amount: z.number(),
 });
-const responseRetrieveProgramSpendingAccountsResult1028 = z.object({
+const responseRetrieveProgramSpendingAccountsResult1028 = responseObject({
 	connected_account_id: z.string().nullish(),
 	created_at: z.string().nullish(),
 	funding_source_id: z.string().nullish(),
@@ -11307,13 +10821,11 @@ const args380 = z.strictObject({
 			/^[a-zA-Z0-9_~:@+-][a-zA-Z0-9._~:@+-]*$/.test(String(value)),
 		),
 });
-const responseListProgramSpendingAccountsResult1029 = z
-	.object({
-		items: z.array(responseRetrieveProgramSpendingAccountsResult1028).nullish(),
-		page_after: z.string().nullish(),
-		page_before: z.string().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
+const responseListProgramSpendingAccountsResult1029 = responseObject({
+	items: z.array(responseRetrieveProgramSpendingAccountsResult1028).nullish(),
+	page_after: z.string().nullish(),
+	page_before: z.string().nullish(),
+});
 const args381 = z.strictObject({
 	id: z
 		.string()
@@ -11344,7 +10856,7 @@ const args382 = z.strictObject({
 		),
 	body: inputProgramSpendingAccountsAdjustLimitsBody1031,
 });
-const responseItemsItem1032 = z.object({
+const responseItemsItem1032 = responseObject({
 	amount: z.number().nullish(),
 	available_limit: z.number().nullish(),
 	connected_account_id: z.string().nullish(),
@@ -11354,13 +10866,12 @@ const responseItemsItem1032 = z.object({
 	source_id: z.string().nullish(),
 	transaction_type: z.string().nullish(),
 });
-const responsePlatformLiquidityProgramsListTransactionsResult1033 = z
-	.object({
+const responsePlatformLiquidityProgramsListTransactionsResult1033 =
+	responseObject({
 		items: z.array(responseItemsItem1032).nullish(),
 		page_after: z.string().nullish(),
 		page_before: z.string().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
+	});
 const args383 = z.strictObject({
 	connected_account_id: z.string().optional(),
 	currency: z.string().optional(),
@@ -11394,8 +10905,8 @@ const inputCreatePlatformReportBody1035 = z.strictObject({
 	type: inputType1034,
 });
 const args384 = z.strictObject({ body: inputCreatePlatformReportBody1035 });
-const result384 = z.object({ id: z.string().min(1) });
-const responseRetrievePlatformReportResult1036 = z.object({
+const result384 = responseObject({ id: z.string().min(1) });
+const responseRetrievePlatformReportResult1036 = responseObject({
 	download_url_expires_at: z.string().nullish(),
 	failed_reason: z
 		.literal(['REPORT_SIZE_LIMIT_EXCEEDED', 'SYSTEM_FAILURE'])
@@ -11410,38 +10921,32 @@ const responseRetrievePlatformReportResult1036 = z.object({
 	to_updated_at: z.string().nullish(),
 	type: z.string().nullish(),
 });
-const responsePayer1037 = z
-	.object({ name: z.string().nullish() })
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseMatchingPspSettlementRequired1038 = z
-	.object({ message: z.string().nullish() })
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseRequirements1039 = z
-	.object({
-		matching_psp_settlement_required:
-			responseMatchingPspSettlementRequired1038.nullish(),
-		psp_settlement_intent_required:
-			responseMatchingPspSettlementRequired1038.nullish(),
-		reference_disambiguation_required: z
-			.object({ message: z.string() })
-			.nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseListPspSettlementDepositsResult1040 = z
-	.object({
-		amount: z.string().nullish(),
-		currency: z.string().nullish(),
-		deposit_id: z.string().nullish(),
-		deposited_at: z.string().nullish(),
-		global_account_id: z.string().nullish(),
-		holding_account_id: z.string().nullish(),
-		payer: responsePayer1037.nullish(),
-		psp_settlement_intent_id: z.string().nullish(),
-		reference: z.string().nullish(),
-		requirements: responseRequirements1039.nullish(),
-		status: z.string().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
+const responsePayer1037 = responseObject({ name: z.string().nullish() });
+const responseMatchingPspSettlementRequired1038 = responseObject({
+	message: z.string().nullish(),
+});
+const responseRequirements1039 = responseObject({
+	matching_psp_settlement_required:
+		responseMatchingPspSettlementRequired1038.nullish(),
+	psp_settlement_intent_required:
+		responseMatchingPspSettlementRequired1038.nullish(),
+	reference_disambiguation_required: responseObject({
+		message: z.string(),
+	}).nullish(),
+});
+const responseListPspSettlementDepositsResult1040 = responseObject({
+	amount: z.string().nullish(),
+	currency: z.string().nullish(),
+	deposit_id: z.string().nullish(),
+	deposited_at: z.string().nullish(),
+	global_account_id: z.string().nullish(),
+	holding_account_id: z.string().nullish(),
+	payer: responsePayer1037.nullish(),
+	psp_settlement_intent_id: z.string().nullish(),
+	reference: z.string().nullish(),
+	requirements: responseRequirements1039.nullish(),
+	status: z.string().nullish(),
+});
 const args386 = z.strictObject({
 	deposit_id: z.string().optional(),
 	from_deposited_at: z.string().optional(),
@@ -11461,16 +10966,14 @@ const inputCreatePspSettlementIntentBody1041 = z.strictObject({
 	request_id: z.string(),
 	settlement_reference: z.string(),
 });
-const responseRequirements1042 = z
-	.object({
-		matching_psp_settlement_required:
-			responseMatchingPspSettlementRequired1038.nullish(),
-		reference_disambiguation_required: z
-			.object({ message: z.string() })
-			.nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseCreatePspSettlementIntentResult1043 = z.object({
+const responseRequirements1042 = responseObject({
+	matching_psp_settlement_required:
+		responseMatchingPspSettlementRequired1038.nullish(),
+	reference_disambiguation_required: responseObject({
+		message: z.string(),
+	}).nullish(),
+});
+const responseCreatePspSettlementIntentResult1043 = responseObject({
 	associate_by_deposit_ids: z.array(z.string()).nullish(),
 	associated_deposit_ids: z.array(z.string()).nullish(),
 	created_at: z.string().nullish(),
@@ -11486,12 +10989,10 @@ const responseCreatePspSettlementIntentResult1043 = z.object({
 const args387 = z.strictObject({
 	body: inputCreatePspSettlementIntentBody1041,
 });
-const responseListPspSettlementIntentsResult1044 = z
-	.object({
-		has_more: z.boolean().nullish(),
-		items: z.array(responseCreatePspSettlementIntentResult1043).nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
+const responseListPspSettlementIntentsResult1044 = responseObject({
+	has_more: z.boolean().nullish(),
+	items: z.array(responseCreatePspSettlementIntentResult1043).nullish(),
+});
 const args389 = z.strictObject({
 	from_created_at: z.string().optional(),
 	global_account_id: z.string().optional(),
@@ -11518,7 +11019,7 @@ const args390 = z.strictObject({
 		),
 	body: inputUpdatePspSettlementIntentBody1045,
 });
-const responseRetrievePspSettlementSplitResult1046 = z.object({
+const responseRetrievePspSettlementSplitResult1046 = responseObject({
 	amount: z.string().nullish(),
 	created_at: z.string().nullish(),
 	id: z.string().min(1),
@@ -11526,12 +11027,10 @@ const responseRetrievePspSettlementSplitResult1046 = z.object({
 	status: z.string().nullish(),
 	target_account_id: z.string().nullish(),
 });
-const responseListPspSettlementSplitsResult1047 = z
-	.object({
-		has_more: z.boolean().nullish(),
-		items: z.array(responseRetrievePspSettlementSplitResult1046).nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
+const responseListPspSettlementSplitsResult1047 = responseObject({
+	has_more: z.boolean().nullish(),
+	items: z.array(responseRetrievePspSettlementSplitResult1046).nullish(),
+});
 const args394 = z.strictObject({
 	from_created_at: z.string().optional(),
 	global_account_id: z.string().optional(),
@@ -11555,7 +11054,7 @@ const inputSplitPspSettlementIntentBody1049 = z.strictObject({
 	request_id: z.string(),
 	splits: z.array(inputSplitsItem1048),
 });
-const responseSplitPspSettlementIntentResult1050 = z.object({
+const responseSplitPspSettlementIntentResult1050 = responseObject({
 	psp_settlement_intent_id: z.string(),
 	request_id: z.string(),
 });
@@ -11575,26 +11074,22 @@ const args396 = z.strictObject({
 		),
 	body: z.strictObject({ request_id: z.string() }).optional(),
 });
-const responseSettlementReportsPrepareResult1051 = z
-	.object({
-		create_at: z.string().nullish(),
-		file_id: z.string().nullish(),
-		settlement_report_id: z.string().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
+const responseSettlementReportsPrepareResult1051 = responseObject({
+	create_at: z.string().nullish(),
+	file_id: z.string().nullish(),
+	settlement_report_id: z.string().nullish(),
+});
 const args398 = z.strictObject({
 	body: z.strictObject({ deposit_id: z.string(), file_id: z.string() }),
 });
-const responseSessionInfo1052 = z
-	.object({
-		application: z.string().nullish(),
-		ip_address: z.string().nullish(),
-		location: z.string().nullish(),
-		operating_system: z.string().nullish(),
-		user_agent: z.string().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseItemsItem1053 = z.object({
+const responseSessionInfo1052 = responseObject({
+	application: z.string().nullish(),
+	ip_address: z.string().nullish(),
+	location: z.string().nullish(),
+	operating_system: z.string().nullish(),
+	user_agent: z.string().nullish(),
+});
+const responseItemsItem1053 = responseObject({
 	account_id: z.string().nullish(),
 	event_details: z.record(z.string(), z.json()).nullish(),
 	event_time: z.string().nullish(),
@@ -11603,13 +11098,11 @@ const responseItemsItem1053 = z.object({
 	operator_info: responseNextAction962.nullish(),
 	session_info: responseSessionInfo1052.nullish(),
 });
-const responseListSecurityAuditLogsResult1054 = z
-	.object({
-		items: z.array(responseItemsItem1053).nullish(),
-		page_after: z.string().nullish(),
-		page_before: z.string().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
+const responseListSecurityAuditLogsResult1054 = responseObject({
+	items: z.array(responseItemsItem1053).nullish(),
+	page_after: z.string().nullish(),
+	page_before: z.string().nullish(),
+});
 const args399 = z.strictObject({
 	end_event_time: z.string().optional(),
 	from_event_time: z.string().optional(),
@@ -11654,7 +11147,7 @@ const responseStatus1058 = z.literal([
 	'REJECTED',
 	'SCHEDULED',
 ]);
-const responseTransfer1059 = z.object({
+const responseTransfer1059 = responseObject({
 	transfer_id: z.string(),
 	account_id: z.string(),
 	multi_bill: z.boolean(),
@@ -11662,7 +11155,7 @@ const responseTransfer1059 = z.object({
 	source_currency: inputCurrency255.nullish(),
 	transfer_date: z.string(),
 });
-const responseCardTransaction1060 = z.object({
+const responseCardTransaction1060 = responseObject({
 	card_transaction_id: z.string(),
 	card_id: z.string(),
 	account_id: z.string(),
@@ -11671,7 +11164,7 @@ const responseCardTransaction1060 = z.object({
 	source_currency: inputCurrency255,
 	transacted_at: z.string(),
 });
-const responseBillPaymentsItem1061 = z.object({
+const responseBillPaymentsItem1061 = responseObject({
 	created_at: z.string(),
 	id: z.string().min(1),
 	type: z.literal(['TRANSFER', 'CARD_TRANSACTION', 'EXTERNAL']),
@@ -11680,13 +11173,13 @@ const responseBillPaymentsItem1061 = z.object({
 	transfer: responseTransfer1059.nullish(),
 	card_transaction: responseCardTransaction1060.nullish(),
 });
-const responseAttachmentsItem1062 = z.object({
+const responseAttachmentsItem1062 = responseObject({
 	id: z.string().min(1),
 	content_type: z.string(),
 	file_name: z.string(),
 	created_at: z.string(),
 });
-const responseAccountingFieldSelectionsItem1063 = z.object({
+const responseAccountingFieldSelectionsItem1063 = responseObject({
 	source_id: z.string(),
 	type: z.literal(['GENERAL_LEDGER_ACCOUNT', 'TAX_CODE', 'OTHER']),
 	name: z.string().nullish(),
@@ -11694,7 +11187,7 @@ const responseAccountingFieldSelectionsItem1063 = z.object({
 	value: z.string(),
 	value_label: z.string().nullish(),
 });
-const responseLineItemsItem1064 = z.object({
+const responseLineItemsItem1064 = responseObject({
 	id: z.string().min(1),
 	unit_price: z.string().nullish(),
 	quantity: z.string().nullish(),
@@ -11706,7 +11199,7 @@ const responseLineItemsItem1064 = z.object({
 	),
 	purchase_order_line_item_id: z.string().nullish(),
 });
-const responseCreateBillResult1065 = z.object({
+const responseCreateBillResult1065 = responseObject({
 	id: z.string().min(1),
 	legal_entity_id: z.string(),
 	invoice_number: z.string().nullish(),
@@ -11730,7 +11223,7 @@ const responseCreateBillResult1065 = z.object({
 	updated_at: z.string(),
 });
 const args400 = z.strictObject({ body: inputCreateBillBody1057 });
-const responseListBillsResult1066 = z.object({
+const responseListBillsResult1066 = responseObject({
 	items: z.array(responseCreateBillResult1065),
 	page_after: z.string().nullish(),
 	page_before: z.string().nullish(),
@@ -11778,13 +11271,13 @@ const responseStatus1070 = z.literal([
 	'ARCHIVED',
 	'DELETED',
 ]);
-const responseCardTransaction1071 = z.object({
+const responseCardTransaction1071 = responseObject({
 	card_transaction_id: z.string().nullish(),
 	status: z.literal(['AUTHORIZED', 'CLEARED', 'REVERSED']),
 	amount: z.string(),
 	currency: z.string(),
 });
-const responseAccountingFieldSelectionsItem1072 = z.object({
+const responseAccountingFieldSelectionsItem1072 = responseObject({
 	source_id: z.string(),
 	type: z.literal(['MERCHANT']),
 	name: z.string().nullish(),
@@ -11792,7 +11285,7 @@ const responseAccountingFieldSelectionsItem1072 = z.object({
 	value: z.string(),
 	value_label: z.string().nullish(),
 });
-const responseLineItemsItem1073 = z.object({
+const responseLineItemsItem1073 = responseObject({
 	id: z.string().min(1),
 	transaction_amount: z.string().nullish(),
 	description: z.string().nullish(),
@@ -11800,12 +11293,12 @@ const responseLineItemsItem1073 = z.object({
 		responseAccountingFieldSelectionsItem1063,
 	),
 });
-const responseCommentsItem1074 = z.object({
+const responseCommentsItem1074 = responseObject({
 	content: z.string(),
 	created_by: z.string().nullish(),
 	created_at: z.string(),
 });
-const responseAddExpenseLineItemsResult1075 = z.object({
+const responseAddExpenseLineItemsResult1075 = responseObject({
 	id: z.string().min(1),
 	account_id: z.string(),
 	legal_entity_id: z.string(),
@@ -11835,7 +11328,7 @@ const responseAddExpenseLineItemsResult1075 = z.object({
 	line_items: z.array(responseLineItemsItem1073),
 	comments: z.array(responseCommentsItem1074),
 	attendees: z
-		.array(z.object({ external: z.boolean(), name: z.string() }))
+		.array(responseObject({ external: z.boolean(), name: z.string() }))
 		.nullish(),
 });
 const args405 = z.strictObject({
@@ -11901,7 +11394,7 @@ const inputCardTransaction1081 = z.strictObject({
 const inputSyncStatus1082 = z.array(
 	z.literal(['NOT_SYNCED', 'READY_TO_SYNC', 'SYNCED', 'SYNC_FAILED']),
 );
-const responseListExpensesResult1083 = z.object({
+const responseListExpensesResult1083 = responseObject({
 	items: z.array(responseAddExpenseLineItemsResult1075),
 	page_after: z.string().nullish(),
 	page_before: z.string().nullish(),
@@ -11977,24 +11470,20 @@ const inputCreatePurchaseOrderBody1090 = z.strictObject({
 	contacts: inputContacts1089.optional(),
 	attachments: z.array(z.uuid()).optional(),
 });
-const responseRecurrence1091 = z.object({
+const responseRecurrence1091 = responseObject({
 	frequency: z.literal(['WEEKLY', 'MONTHLY', 'QUARTERLY', 'YEARLY']),
 	iterations: z.int(),
 });
-const responseVendorContact1092 = z
-	.object({
-		contact_name: z.string().nullish(),
-		company_name: z.string().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseContacts1093 = z
-	.object({
-		vendor_contact: responseVendorContact1092.nullish(),
-		shipping_contact: responseVendorContact1092.nullish(),
-		billing_contact: responseVendorContact1092.nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseLineItemsItem1094 = z.object({
+const responseVendorContact1092 = responseObject({
+	contact_name: z.string().nullish(),
+	company_name: z.string().nullish(),
+});
+const responseContacts1093 = responseObject({
+	vendor_contact: responseVendorContact1092.nullish(),
+	shipping_contact: responseVendorContact1092.nullish(),
+	billing_contact: responseVendorContact1092.nullish(),
+});
+const responseLineItemsItem1094 = responseObject({
 	id: z.string().min(1),
 	description: z.string().nullish(),
 	quantity: z.string(),
@@ -12003,7 +11492,7 @@ const responseLineItemsItem1094 = z.object({
 		responseAccountingFieldSelectionsItem1063,
 	),
 });
-const responseCreatePurchaseOrderResult1095 = z.object({
+const responseCreatePurchaseOrderResult1095 = responseObject({
 	id: z.string().min(1),
 	legal_entity_id: z.string(),
 	vendor_id: z.string(),
@@ -12031,7 +11520,7 @@ const responseCreatePurchaseOrderResult1095 = z.object({
 	updated_at: z.string(),
 });
 const args412 = z.strictObject({ body: inputCreatePurchaseOrderBody1090 });
-const responseListPurchaseOrdersResult1096 = z.object({
+const responseListPurchaseOrdersResult1096 = responseObject({
 	items: z.array(responseCreatePurchaseOrderResult1095),
 	page_after: z.string().nullish(),
 	page_before: z.string().nullish(),
@@ -12048,16 +11537,16 @@ const args414 = z.strictObject({
 	legal_entity_id: z.string().optional(),
 	external_id: z.string().optional(),
 });
-const responseLineItemsItem1097 = z.object({
+const responseLineItemsItem1097 = responseObject({
 	id: z.string().min(1),
-	billing_amount: z.string(),
+	billing_amount: z.string().nullish(),
 	transaction_amount: z.string(),
 	tax_amount: z.string().nullish(),
 	accounting_field_selections: z.array(
 		responseAccountingFieldSelectionsItem1063,
 	),
 });
-const responseRetrieveReimbursementResult1098 = z.object({
+const responseRetrieveReimbursementResult1098 = responseObject({
 	id: z.string().min(1),
 	description: z.string().nullish(),
 	merchant_name: z.string().nullish(),
@@ -12074,7 +11563,7 @@ const responseRetrieveReimbursementResult1098 = z.object({
 	created_at: z.string(),
 	updated_at: z.string(),
 	attendees: z
-		.array(z.object({ external: z.boolean(), name: z.string() }))
+		.array(responseObject({ external: z.boolean(), name: z.string() }))
 		.nullish(),
 });
 const args416 = z.strictObject({
@@ -12099,7 +11588,7 @@ const responseStatus1099 = z.literal([
 	'REJECTED',
 	'MARKED_AS_PAID',
 ]);
-const responseRetrieveReimbursementReportsResult1100 = z.object({
+const responseRetrieveReimbursementReportsResult1100 = responseObject({
 	id: z.string().min(1),
 	legal_entity_id: z.string(),
 	name: z.string().nullish(),
@@ -12111,10 +11600,10 @@ const responseRetrieveReimbursementReportsResult1100 = z.object({
 	created_at: z.string(),
 	updated_at: z.string(),
 	beneficiary_id: z.string().nullish(),
-	comments: z.array(responseCommentsItem1074),
-	reimbursement_report_transfer_ids: z.array(z.string()),
+	comments: z.array(responseCommentsItem1074).nullish(),
+	reimbursement_report_transfer_ids: z.array(z.string()).nullish(),
 });
-const responseRetrieveTransfersResult1101 = z.object({
+const responseRetrieveTransfersResult1101 = responseObject({
 	id: z.string().min(1),
 	sync_status: z.literal(['NOT_SYNCED', 'SYNCED', 'SYNC_FAILED']),
 	account_id: z.string(),
@@ -12133,7 +11622,7 @@ const args418 = z.strictObject({
 			/^[a-zA-Z0-9_~:@+-][a-zA-Z0-9._~:@+-]*$/.test(String(value)),
 		),
 });
-const responseListReimbursementsResult1102 = z.object({
+const responseListReimbursementsResult1102 = responseObject({
 	items: z.array(responseRetrieveReimbursementResult1098),
 	page_after: z.string().nullish(),
 	page_before: z.string().nullish(),
@@ -12147,7 +11636,7 @@ const args419 = z.strictObject({
 	page: z.string().optional(),
 	page_size: z.int().min(1).max(100).optional(),
 });
-const responseListReimbursementReportsResult1103 = z.object({
+const responseListReimbursementReportsResult1103 = responseObject({
 	items: z.array(responseRetrieveReimbursementReportsResult1100),
 	page_after: z.string().nullish(),
 	page_before: z.string().nullish(),
@@ -12208,10 +11697,10 @@ const inputCreateVendorBody1106 = z.strictObject({
 	contacts: z.array(inputContactsItem1105).optional(),
 	attachments: z.array(z.uuid()).optional(),
 });
-const responseContactsItem1107 = z
-	.object({ contact_name: z.string().nullish() })
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseCreateVendorResult1108 = z.object({
+const responseContactsItem1107 = responseObject({
+	contact_name: z.string().nullish(),
+});
+const responseCreateVendorResult1108 = responseObject({
 	id: z.string().min(1),
 	legal_entity_ids: z.array(z.string()),
 	name: z.string(),
@@ -12230,7 +11719,7 @@ const responseCreateVendorResult1108 = z.object({
 	updated_at: z.string(),
 });
 const args424 = z.strictObject({ body: inputCreateVendorBody1106 });
-const responseListVendorsResult1109 = z.object({
+const responseListVendorsResult1109 = responseObject({
 	items: z.array(responseCreateVendorResult1108),
 	page_after: z.string().nullish(),
 	page_before: z.string().nullish(),
@@ -12249,84 +11738,72 @@ const args426 = z.strictObject({
 	legal_entity_id: z.string().optional(),
 	external_id: z.string().optional(),
 });
-const responseRetrieveConnectedStoreResult1110 = z.object({
+const responseRetrieveConnectedStoreResult1110 = responseObject({
 	default_currency: z.string().nullish(),
 	id: z.string().min(1),
 	name: z.string().nullish(),
 	platform: z.string().nullish(),
 	platform_seller_id: z.string().nullish(),
-	status: z.literal(['CONNECTED', 'DISCONNECTED']).nullish(),
+	status: z.string().nullish(),
 });
-const responseListConnectedStoresResult1111 = z
-	.object({
-		has_more: z.boolean().nullish(),
-		items: z.array(responseRetrieveConnectedStoreResult1110).nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseValuesItem1112 = z
-	.object({
-		answer: z.literal(['Yes', 'No']).nullish(),
-		name: z.string().nullish(),
-		question: z.string().nullish(),
-		type: z.literal(['LIST', 'CODE', 'QUESTION']).nullish(),
-		value: z.string().nullish(),
-		values: z.array(z.json()).nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseValuesItem1113 = z
-	.object({
-		answer: z.literal(['Yes', 'No']).nullish(),
-		name: z.string().nullish(),
-		question: z.string().nullish(),
-		type: z.literal(['LIST', 'CODE', 'QUESTION']).nullish(),
-		value: z.string().nullish(),
-		values: z.array(responseValuesItem1112).nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseValuesItem1114 = z
-	.object({
-		answer: z.literal(['Yes', 'No']).nullish(),
-		name: z.string().nullish(),
-		question: z.string().nullish(),
-		type: z.literal(['LIST', 'CODE', 'QUESTION']).nullish(),
-		value: z.string().nullish(),
-		values: z.array(responseValuesItem1113).nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseValuesItem1115 = z
-	.object({
-		answer: z.literal(['Yes', 'No']).nullish(),
-		name: z.string().nullish(),
-		question: z.string().nullish(),
-		type: z.literal(['LIST', 'CODE', 'QUESTION']).nullish(),
-		value: z.string().nullish(),
-		values: z.array(responseValuesItem1114).nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseListIndustryCategoriesResultItem1116 = z
-	.object({
-		answer: z.literal(['Yes', 'No']).nullish(),
-		name: z.string().nullish(),
-		question: z.string().nullish(),
-		type: z.literal(['LIST', 'CODE', 'QUESTION']).nullish(),
-		value: z.string().nullish(),
-		values: z.array(responseValuesItem1115).nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
+const responseListConnectedStoresResult1111 = responseObject({
+	has_more: z.boolean().nullish(),
+	items: z.array(responseRetrieveConnectedStoreResult1110).nullish(),
+});
+const responseValuesItem1112 = responseObject({
+	answer: z.literal(['Yes', 'No']).nullish(),
+	name: z.string().nullish(),
+	question: z.string().nullish(),
+	type: z.literal(['LIST', 'CODE', 'QUESTION']).nullish(),
+	value: z.string().nullish(),
+	values: z.array(z.json()).nullish(),
+});
+const responseValuesItem1113 = responseObject({
+	answer: z.literal(['Yes', 'No']).nullish(),
+	name: z.string().nullish(),
+	question: z.string().nullish(),
+	type: z.literal(['LIST', 'CODE', 'QUESTION']).nullish(),
+	value: z.string().nullish(),
+	values: z.array(responseValuesItem1112).nullish(),
+});
+const responseValuesItem1114 = responseObject({
+	answer: z.literal(['Yes', 'No']).nullish(),
+	name: z.string().nullish(),
+	question: z.string().nullish(),
+	type: z.string().nullish(),
+	value: z.string().nullish(),
+	values: z.array(responseValuesItem1113).nullish(),
+});
+const responseValuesItem1115 = responseObject({
+	answer: z.literal(['Yes', 'No']).nullish(),
+	name: z.string().nullish(),
+	question: z.string().nullish(),
+	type: z.string().nullish(),
+	value: z.string().nullish(),
+	values: z.array(responseValuesItem1114).nullish(),
+});
+const responseListIndustryCategoriesResultItem1116 = responseObject({
+	answer: z.literal(['Yes', 'No']).nullish(),
+	name: z.string().nullish(),
+	question: z.string().nullish(),
+	type: z.literal(['LIST', 'CODE', 'QUESTION']).nullish(),
+	value: z.string().nullish(),
+	values: z.array(responseValuesItem1115).nullish(),
+});
 const result430 = z.array(responseListIndustryCategoriesResultItem1116);
-const responseListInvalidConversionDatesResult1117 = z.object({
+const responseListInvalidConversionDatesResult1117 = responseObject({
 	currency_pair: z.string(),
 	invalid_conversion_dates: z.array(
-		z.object({ date: z.string(), reason: z.string() }),
+		responseObject({ date: z.string(), reason: z.string() }),
 	),
 });
 const args431 = z.strictObject({ currency_pair: z.string() });
-const responseConversion1118 = z.object({
+const responseConversion1118 = responseObject({
 	buy_currencies: z.array(z.string()),
 	sell_currencies: z.array(z.string()),
 });
-const result432 = z.object({ conversion: responseConversion1118 });
-const responseRetrieveExpiringQuotaResult1119 = z.object({
+const result432 = responseObject({ conversion: responseConversion1118 });
+const responseRetrieveExpiringQuotaResult1119 = responseObject({
 	currency: z.string(),
 	expire_by: z.string(),
 	expiring_order_amount: z.number(),
@@ -12334,7 +11811,7 @@ const responseRetrieveExpiringQuotaResult1119 = z.object({
 const args433 = z.strictObject({
 	type: z.literal(['CN_INBOUND', 'ID_OUTBOUND', 'VN_OUTBOUND']).optional(),
 });
-const responseRetrieveQuotaResult1120 = z.object({
+const responseRetrieveQuotaResult1120 = responseObject({
 	available_order_amount: z.number(),
 	currency: z.string(),
 	history_order_amount: z.number(),
@@ -12377,33 +11854,29 @@ const inputCreateConversionBody1123 = z.strictObject({
 	sell_amount: z.string().optional(),
 	sell_currency: z.string(),
 });
-const responseFunding1124 = z
-	.object({
-		debit_type: z.literal(['DIRECT_DEBIT', 'FASTER_DIRECT_DEBIT']).nullish(),
-		failure_reason: z.string().nullish(),
-		funding_source_id: z.string().nullish(),
-		status: z.string().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseFundingSource1125 = z.object({
+const responseFunding1124 = responseObject({
+	debit_type: z.literal(['DIRECT_DEBIT', 'FASTER_DIRECT_DEBIT']).nullish(),
+	failure_reason: z.string().nullish(),
+	funding_source_id: z.string().nullish(),
+	status: z.string().nullish(),
+});
+const responseFundingSource1125 = responseObject({
 	debit_type: z.literal(['DIRECT_DEBIT', 'FASTER_DIRECT_DEBIT']).nullish(),
 	id: z.string().min(1),
 });
-const responseRateDetailsItem1126 = z
-	.object({
-		buy_amount: z.number().nullish(),
-		level: z.literal(['CLIENT', 'AWX', 'PLATFORM_CLIENT']).nullish(),
-		rate: z.number().nullish(),
-		sell_amount: z.number().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseCreateConversionResult1127 = z.object({
+const responseRateDetailsItem1126 = responseObject({
+	buy_amount: z.union([z.number(), z.string()]).nullish(),
+	level: z.literal(['CLIENT', 'AWX', 'PLATFORM_CLIENT']).nullish(),
+	rate: z.number().nullish(),
+	sell_amount: z.number().nullish(),
+});
+const responseCreateConversionResult1127 = responseObject({
 	application_fee_options: z
 		.array(responseApplicationFeeOptionsItem723)
 		.nullish(),
 	application_fees: z.array(responseApplicationFeesItem724).nullish(),
 	awx_rate: z.number(),
-	buy_amount: z.number(),
+	buy_amount: z.union([z.number(), z.string()]),
 	buy_currency: z.string(),
 	client_rate: z.number(),
 	conversion_date: z.string(),
@@ -12432,12 +11905,10 @@ const args437 = z.strictObject({
 			/^[a-zA-Z0-9_~:@+-][a-zA-Z0-9._~:@+-]*$/.test(String(value)),
 		),
 });
-const responseListConversionResult1128 = z
-	.object({
-		has_more: z.boolean().nullish(),
-		items: z.array(responseCreateConversionResult1127).nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
+const responseListConversionResult1128 = responseObject({
+	has_more: z.boolean().nullish(),
+	items: z.array(responseCreateConversionResult1127).nullish(),
+});
 const args438 = z.strictObject({
 	buy_currency: z.string().optional(),
 	from_created_at: z.string().optional(),
@@ -12455,28 +11926,24 @@ const inputCreateConversionAmendmentBody1129 = z.strictObject({
 	request_id: z.string(),
 	type: z.literal(['CANCEL']),
 });
-const responseChargesItem1130 = z
-	.object({
-		amount: z.number().nullish(),
-		awx_rate: z.number().nullish(),
-		client_rate: z.number().nullish(),
-		currency: z.string().nullish(),
-		currency_pair: z.string().nullish(),
-		type: z.literal(['FEE', 'CREDIT']).nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseCreateConversionAmendmentResult1131 = z
-	.object({
-		amendment_id: z.string().nullish(),
-		charges: z.array(responseChargesItem1130).nullish(),
-		conversion_id: z.string().nullish(),
-		created_at: z.string().nullish(),
-		request_id: z.string().nullish(),
-		short_reference_id: z.string().nullish(),
-		type: z.literal(['CANCEL']).nullish(),
-		updated_at: z.string().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
+const responseChargesItem1130 = responseObject({
+	amount: z.number().nullish(),
+	awx_rate: z.number().nullish(),
+	client_rate: z.number().nullish(),
+	currency: z.string().nullish(),
+	currency_pair: z.string().nullish(),
+	type: z.literal(['FEE', 'CREDIT']).nullish(),
+});
+const responseCreateConversionAmendmentResult1131 = responseObject({
+	amendment_id: z.string().nullish(),
+	charges: z.array(responseChargesItem1130).nullish(),
+	conversion_id: z.string().nullish(),
+	created_at: z.string().nullish(),
+	request_id: z.string().nullish(),
+	short_reference_id: z.string().nullish(),
+	type: z.literal(['CANCEL']).nullish(),
+	updated_at: z.string().nullish(),
+});
 const args439 = z.strictObject({
 	body: inputCreateConversionAmendmentBody1129,
 });
@@ -12487,22 +11954,18 @@ const args440 = z.strictObject({
 			/^[a-zA-Z0-9_~:@+-][a-zA-Z0-9._~:@+-]*$/.test(String(value)),
 		),
 });
-const responseListConversionAmendmentsResult1132 = z
-	.object({
-		has_more: z.boolean().nullish(),
-		items: z.array(responseCreateConversionAmendmentResult1131).nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
+const responseListConversionAmendmentsResult1132 = responseObject({
+	has_more: z.boolean().nullish(),
+	items: z.array(responseCreateConversionAmendmentResult1131).nullish(),
+});
 const args441 = z.strictObject({ conversion_id: z.string() });
-const responseConversionAmendmentsQuoteResult1133 = z
-	.object({
-		charges: z.array(responseChargesItem1130).nullish(),
-		conversion_id: z.string().nullish(),
-		request_id: z.string().nullish(),
-		short_reference_id: z.string().nullish(),
-		type: z.literal(['CANCEL']).nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
+const responseConversionAmendmentsQuoteResult1133 = responseObject({
+	charges: z.array(responseChargesItem1130).nullish(),
+	conversion_id: z.string().nullish(),
+	request_id: z.string().nullish(),
+	short_reference_id: z.string().nullish(),
+	type: z.literal(['CANCEL']).nullish(),
+});
 const inputCreateQuoteBody1134 = z.strictObject({
 	application_fee_options: z
 		.array(inputApplicationFeeOptionsItem711)
@@ -12514,7 +11977,7 @@ const inputCreateQuoteBody1134 = z.strictObject({
 	sell_currency: z.string(),
 	validity: responseValidity707,
 });
-const responseCreateQuoteResult1135 = z.object({
+const responseCreateQuoteResult1135 = responseObject({
 	application_fees: z.array(responseApplicationFeesItem724).nullish(),
 	awx_rate: z.number(),
 	buy_amount: z.number(),
@@ -12541,7 +12004,7 @@ const args444 = z.strictObject({
 			/^[a-zA-Z0-9_~:@+-][a-zA-Z0-9._~:@+-]*$/.test(String(value)),
 		),
 });
-const responseRetrieveCurrentResult1136 = z.object({
+const responseRetrieveCurrentResult1136 = responseObject({
 	buy_currency: z.string(),
 	conversion_date: z.string(),
 	created_at: z.string(),
@@ -12564,7 +12027,7 @@ const inputCreateWebhookBody1137 = z.strictObject({
 	events: z.array(z.string()),
 	request_id: z.string(),
 });
-const responseCreateWebhookResult1138 = z.object({
+const responseCreateWebhookResult1138 = responseObject({
 	id: z.string().min(1),
 	version: z.string(),
 	events: z.array(z.string()),
@@ -12572,11 +12035,12 @@ const responseCreateWebhookResult1138 = z.object({
 	updated_at: z.string(),
 	request_id: z.string(),
 });
-const createdWebhook = responseCreateWebhookResult1138.extend({
+const createdWebhook = responseObject({
+	...responseCreateWebhookResult1138.shape,
 	secret: z.string().min(1).optional(),
 });
 const args446 = z.strictObject({ body: inputCreateWebhookBody1137 });
-const responseListWebhooksResult1139 = z.object({
+const responseListWebhooksResult1139 = responseObject({
 	items: z.array(responseCreateWebhookResult1138),
 	page_before: z.string().nullish(),
 	page_after: z.string().nullish(),
