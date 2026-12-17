@@ -73,13 +73,9 @@ export async function resolveApiKey(
 		stored(() => ctx.keys?.get_api_secret?.()),
 	]);
 	const fallback =
-		!base &&
-		!saved &&
-		!secret &&
-		ctx.tenantId === 'default' &&
-		ctx.hasExplicitAccount === false;
-	const user = fallback ? configured : saved;
-	const password = fallback ? configuredSecret : secret;
+		ctx.tenantId === 'default' && ctx.hasExplicitAccount === false;
+	const user = saved ?? (fallback ? configured : undefined);
+	const password = secret ?? (fallback ? configuredSecret : undefined);
 	if (
 		!user?.trim() ||
 		!password?.trim() ||
@@ -87,7 +83,7 @@ export async function resolveApiKey(
 		/[\r\n\x00]/.test(password)
 	)
 		throw new AuthMissingError('listmonk', 'api_key');
-	const baseUrl = installation(fallback ? configuredUrl : base);
+	const baseUrl = installation(base ?? (fallback ? configuredUrl : undefined));
 	return JSON.stringify({
 		baseUrl,
 		auth: Buffer.from(user + ':' + password).toString('base64'),

@@ -98,7 +98,7 @@ it.each([false, true])(
 		}
 	},
 );
-it.each([undefined, { get_api_key: async () => '' }])(
+it.each([undefined, { get_api_key: async () => null }])(
 	'fails closed on older SDKs and other tenants',
 	async (keys) => {
 		const scope = { tenantId: 'default', keys };
@@ -312,17 +312,37 @@ it.each([
 		),
 	).rejects.toThrow(/HTTPS/);
 });
-it('never combines an incomplete saved connection with default options', async () => {
-	const keys = {
-		get_api_key: async () => key,
-		get_api_secret: async () => 'second',
-	};
-	await expect(
-		resolveApiKey(
-			{ tenantId: 'default', hasExplicitAccount: false, keys },
-			key,
-			'second',
-			'https://other.example.org',
-		),
-	).rejects.toBeInstanceOf(AuthMissingError);
+
+it('fills each missing default field without overriding stored values', async () => {
+	const { db, cleanup } = createTestDatabase();
+	try {
+		await createIntegrationAndAccount(db, 'listmonk');
+		const account = createCorsair({
+			database: db,
+			kek: Buffer.alloc(32, 4).toString('base64'),
+			plugins: [
+				listmonk({
+					key: 'configured',
+					secret: 'second',
+					baseUrl: 'https://configured.example.org',
+				}),
+			],
+		}).listmonk;
+		await account.keys.issue_new_dek();
+		await account.keys.set_api_key(key);
+		const wire = jest
+			.spyOn(globalThis, 'fetch')
+			.mockResolvedValueOnce(Response.json(fixture));
+		await account.api.lists.list({ per_page: 1 });
+		const [target, init] = wire.mock.calls[0]!;
+		expect(new URL(String(target)).protocol).toBe('https:');
+		expect(new URL(String(target)).origin).toBe(
+			'https://configured.example.org',
+		);
+		expect(new Headers(init?.headers).get('Authorization')).toBe(
+			'Basic ' + Buffer.from(key + ':second').toString('base64'),
+		);
+	} finally {
+		cleanup();
+	}
 });
