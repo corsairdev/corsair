@@ -1,5 +1,6 @@
 // Generated from https://docs.withorb.com/api-reference/orb-openapi.json
 import { z } from 'zod';
+import { responseObject } from './response';
 import {
 	inputEntryType326,
 	inputPriceFiltersItem26,
@@ -81,7 +82,7 @@ import {
 	responseUnitConfig66,
 	responseUnitWithMultiplierConfig158,
 } from './schemas-1';
-export const responsePrice353 = z.object({
+export const responsePrice353 = responseObject({
 	model_type: z.json(),
 	matrix_with_threshold_discounts_config: z.json(),
 	id: z.json(),
@@ -112,7 +113,7 @@ export const responsePrice353 = z.object({
 	maximum: z.json(),
 	maximum_amount: z.json(),
 });
-export const responsePrice354 = z.object({
+export const responsePrice354 = responseObject({
 	model_type: z.json(),
 	tiered_with_proration_config: z.json(),
 	id: z.json(),
@@ -143,7 +144,7 @@ export const responsePrice354 = z.object({
 	maximum: z.json(),
 	maximum_amount: z.json(),
 });
-export const responsePrice355 = z.object({
+export const responsePrice355 = responseObject({
 	model_type: z.json(),
 	unit_with_proration_config: z.json(),
 	id: z.json(),
@@ -174,7 +175,7 @@ export const responsePrice355 = z.object({
 	maximum: z.json(),
 	maximum_amount: z.json(),
 });
-export const responsePrice356 = z.object({
+export const responsePrice356 = responseObject({
 	model_type: z.json(),
 	grouped_allocation_config: z.json(),
 	id: z.json(),
@@ -205,7 +206,7 @@ export const responsePrice356 = z.object({
 	maximum: z.json(),
 	maximum_amount: z.json(),
 });
-export const responsePrice357 = z.object({
+export const responsePrice357 = responseObject({
 	model_type: z.json(),
 	bulk_with_proration_config: z.json(),
 	id: z.json(),
@@ -236,7 +237,7 @@ export const responsePrice357 = z.object({
 	maximum: z.json(),
 	maximum_amount: z.json(),
 });
-export const responsePrice358 = z.object({
+export const responsePrice358 = responseObject({
 	model_type: z.json(),
 	grouped_with_prorated_minimum_config: z.json(),
 	id: z.json(),
@@ -267,7 +268,7 @@ export const responsePrice358 = z.object({
 	maximum: z.json(),
 	maximum_amount: z.json(),
 });
-export const responsePrice359 = z.object({
+export const responsePrice359 = responseObject({
 	model_type: z.json(),
 	grouped_with_metered_minimum_config: z.json(),
 	id: z.json(),
@@ -298,7 +299,7 @@ export const responsePrice359 = z.object({
 	maximum: z.json(),
 	maximum_amount: z.json(),
 });
-export const responsePrice360 = z.object({
+export const responsePrice360 = responseObject({
 	model_type: z.json(),
 	grouped_with_min_max_thresholds_config: z.json(),
 	id: z.json(),
@@ -329,7 +330,7 @@ export const responsePrice360 = z.object({
 	maximum: z.json(),
 	maximum_amount: z.json(),
 });
-export const responsePrice361 = z.object({
+export const responsePrice361 = responseObject({
 	model_type: z.json(),
 	matrix_with_display_name_config: z.json(),
 	id: z.json(),
@@ -360,7 +361,7 @@ export const responsePrice361 = z.object({
 	maximum: z.json(),
 	maximum_amount: z.json(),
 });
-export const responsePrice362 = z.object({
+export const responsePrice362 = responseObject({
 	model_type: z.json(),
 	grouped_tiered_package_config: z.json(),
 	id: z.json(),
@@ -391,7 +392,7 @@ export const responsePrice362 = z.object({
 	maximum: z.json(),
 	maximum_amount: z.json(),
 });
-export const responsePrice363 = z.object({
+export const responsePrice363 = responseObject({
 	model_type: z.json(),
 	max_group_tiered_package_config: z.json(),
 	id: z.json(),
@@ -422,7 +423,7 @@ export const responsePrice363 = z.object({
 	maximum: z.json(),
 	maximum_amount: z.json(),
 });
-export const responsePrice364 = z.object({
+export const responsePrice364 = responseObject({
 	model_type: z.json(),
 	scalable_matrix_with_unit_pricing_config: z.json(),
 	id: z.json(),
@@ -453,7 +454,7 @@ export const responsePrice364 = z.object({
 	maximum: z.json(),
 	maximum_amount: z.json(),
 });
-export const responsePrice365 = z.object({
+export const responsePrice365 = responseObject({
 	model_type: z.json(),
 	scalable_matrix_with_tiered_pricing_config: z.json(),
 	id: z.json(),
@@ -484,7 +485,7 @@ export const responsePrice365 = z.object({
 	maximum: z.json(),
 	maximum_amount: z.json(),
 });
-export const responsePrice366 = z.object({
+export const responsePrice366 = responseObject({
 	model_type: z.json(),
 	cumulative_grouped_bulk_config: z.json(),
 	id: z.json(),
@@ -515,7 +516,7 @@ export const responsePrice366 = z.object({
 	maximum: z.json(),
 	maximum_amount: z.json(),
 });
-export const responsePrice367 = z.object({
+export const responsePrice367 = responseObject({
 	model_type: z.json(),
 	cumulative_grouped_allocation_config: z.json(),
 	id: z.json(),
@@ -546,7 +547,7 @@ export const responsePrice367 = z.object({
 	maximum: z.json(),
 	maximum_amount: z.json(),
 });
-export const responsePrice368 = z.object({
+export const responsePrice368 = responseObject({
 	model_type: z.json(),
 	daily_credit_allowance_config: z.json(),
 	id: z.json(),
@@ -577,7 +578,7 @@ export const responsePrice368 = z.object({
 	maximum: z.json(),
 	maximum_amount: z.json(),
 });
-export const responsePrice369 = z.object({
+export const responsePrice369 = responseObject({
 	model_type: z.json(),
 	metered_allowance_config: z.json(),
 	id: z.json(),
@@ -608,7 +609,7 @@ export const responsePrice369 = z.object({
 	maximum: z.json(),
 	maximum_amount: z.json(),
 });
-export const responsePrice370 = z.object({
+export const responsePrice370 = responseObject({
 	model_type: z.json(),
 	minimum_composite_config: z.json(),
 	id: z.json(),
@@ -639,7 +640,7 @@ export const responsePrice370 = z.object({
 	maximum: z.json(),
 	maximum_amount: z.json(),
 });
-export const responsePrice371 = z.object({
+export const responsePrice371 = responseObject({
 	model_type: z.json(),
 	percent_config: z.json(),
 	id: z.json(),
@@ -670,7 +671,7 @@ export const responsePrice371 = z.object({
 	maximum: z.json(),
 	maximum_amount: z.json(),
 });
-export const responsePrice372 = z.object({
+export const responsePrice372 = responseObject({
 	model_type: z.json(),
 	event_output_config: z.json(),
 	id: z.json(),
@@ -701,7 +702,7 @@ export const responsePrice372 = z.object({
 	maximum: z.json(),
 	maximum_amount: z.json(),
 });
-export const responsePrice373 = z.object({
+export const responsePrice373 = responseObject({
 	model_type: z.json(),
 	unit_with_multiplier_config: z.json(),
 	id: z.json(),
@@ -771,7 +772,7 @@ export const responsePrice374 = z.union([
 	responsePrice372,
 	responsePrice373,
 ]);
-export const responseLineItemsItem375 = z.object({
+export const responseLineItemsItem375 = responseObject({
 	amount: z.string(),
 	end_date: z.string(),
 	grouping: z.string().nullable(),
@@ -790,7 +791,7 @@ export const responseLineItemsItem375 = z.object({
 	usage_customer_ids: z.array(z.json()).nullable(),
 	filter: z.string().nullable(),
 });
-export const responseCreatedInvoicesItem376 = z.object({
+export const responseCreatedInvoicesItem376 = responseObject({
 	voided_at: z.string().nullable(),
 	paid_at: z.string().nullable(),
 	issued_at: z.string().nullable(),
@@ -810,7 +811,7 @@ export const responseCreatedInvoicesItem376 = z.object({
 	service_period_end: z.string().nullable(),
 	id: z.string().min(1),
 	invoice_number: z.string(),
-	subscription: z.object({ id: z.string().min(1) }).nullable(),
+	subscription: responseObject({ id: z.string().min(1) }).nullable(),
 	total: z.string(),
 	customer_balance_transactions: z.array(
 		responseCustomerBalanceTransactionsItem332,
@@ -834,7 +835,7 @@ export const responseCreatedInvoicesItem376 = z.object({
 	subtotal: z.string(),
 	invoice_date: z.string(),
 });
-export const responseDataItem377 = z.object({
+export const responseDataItem377 = responseObject({
 	id: z.string().min(1),
 	ledger_sequence_number: z.int(),
 	entry_status: z.literal(['committed', 'pending']),
@@ -853,7 +854,7 @@ export const responseDataItem377 = z.object({
 		.nullable()
 		.nullish(),
 });
-export const responseDataItem378 = z.object({
+export const responseDataItem378 = responseObject({
 	id: z.string().min(1),
 	ledger_sequence_number: z.int(),
 	entry_status: z.literal(['committed', 'pending']),
@@ -871,7 +872,7 @@ export const responseDataItem378 = z.object({
 	invoice_id: z.string().nullable().nullish(),
 	event_id: z.string().nullable().nullish(),
 });
-export const responseDataItem379 = z.object({
+export const responseDataItem379 = responseObject({
 	id: z.string().min(1),
 	ledger_sequence_number: z.int(),
 	entry_status: z.literal(['committed', 'pending']),
@@ -887,7 +888,7 @@ export const responseDataItem379 = z.object({
 	entry_type: z.literal(['expiration_change']),
 	new_block_expiry_date: z.string().nullable(),
 });
-export const responseDataItem380 = z.object({
+export const responseDataItem380 = responseObject({
 	id: z.string().min(1),
 	ledger_sequence_number: z.int(),
 	entry_status: z.literal(['committed', 'pending']),
@@ -902,7 +903,7 @@ export const responseDataItem380 = z.object({
 	actor: z.union([responseActor328, responseActor329]).nullable(),
 	entry_type: z.literal(['credit_block_expiry']),
 });
-export const responseDataItem381 = z.object({
+export const responseDataItem381 = responseObject({
 	id: z.string().min(1),
 	ledger_sequence_number: z.int(),
 	entry_status: z.literal(['committed', 'pending']),
@@ -919,7 +920,7 @@ export const responseDataItem381 = z.object({
 	void_reason: z.string().nullable(),
 	void_amount: z.number(),
 });
-export const responseDataItem382 = z.object({
+export const responseDataItem382 = responseObject({
 	id: z.string().min(1),
 	ledger_sequence_number: z.int(),
 	entry_status: z.literal(['committed', 'pending']),
@@ -937,7 +938,7 @@ export const responseDataItem382 = z.object({
 	void_reason: z.string().nullable(),
 	void_amount: z.number(),
 });
-export const responseDataItem383 = z.object({
+export const responseDataItem383 = responseObject({
 	id: z.string().min(1),
 	ledger_sequence_number: z.int(),
 	entry_status: z.literal(['committed', 'pending']),
@@ -961,10 +962,11 @@ export const responseDataItem384 = z.union([
 	responseDataItem382,
 	responseDataItem383,
 ]);
-export const responseFetchCustomerCreditsLedgerExternalIdResult385 = z.object({
-	data: z.array(responseDataItem384),
-	pagination_metadata: responsePaginationMetadata5,
-});
+export const responseFetchCustomerCreditsLedgerExternalIdResult385 =
+	responseObject({
+		data: z.array(responseDataItem384),
+		pagination_metadata: responsePaginationMetadata5,
+	});
 export const args41 = z.strictObject({
 	external_customer_id: z
 		.string()
@@ -1067,7 +1069,7 @@ export const inputCreateLedgerEntryExternalIdBody393 = z.union([
 	inputCreateLedgerEntryExternalIdBody391,
 	inputCreateLedgerEntryExternalIdBody392,
 ]);
-export const responseCustomerBalanceTransactionsItem394 = z.object({
+export const responseCustomerBalanceTransactionsItem394 = responseObject({
 	id: z.string().min(1),
 	created_at: z.string(),
 	starting_balance: z.string(),
@@ -1075,9 +1077,9 @@ export const responseCustomerBalanceTransactionsItem394 = z.object({
 	amount: z.string(),
 	action: responseAction331,
 	description: z.string().nullable(),
-	invoice: z.object({ id: z.string().min(1) }).nullable(),
+	invoice: responseObject({ id: z.string().min(1) }).nullable(),
 	type: z.literal(['increment', 'decrement']),
-	credit_note: z.object({ id: z.string().min(1) }).nullable(),
+	credit_note: responseObject({ id: z.string().min(1) }).nullable(),
 });
 export const responseDiscountsItem395 = z.union([
 	responseDiscount46,
@@ -1085,7 +1087,7 @@ export const responseDiscountsItem395 = z.union([
 	responseDiscount47,
 	responseDiscount51,
 ]);
-export const responseAdjustmentsItem396 = z.object({
+export const responseAdjustmentsItem396 = responseObject({
 	id: z.string().min(1),
 	is_invoice_level: z.boolean(),
 	filters: z.array(z.json()),
@@ -1096,7 +1098,7 @@ export const responseAdjustmentsItem396 = z.object({
 	usage_discount: z.number(),
 	amount: z.string(),
 });
-export const responseAdjustmentsItem397 = z.object({
+export const responseAdjustmentsItem397 = responseObject({
 	id: z.string().min(1),
 	is_invoice_level: z.boolean(),
 	filters: z.array(z.json()),
@@ -1107,7 +1109,7 @@ export const responseAdjustmentsItem397 = z.object({
 	amount_discount: z.string(),
 	amount: z.string(),
 });
-export const responseAdjustmentsItem398 = z.object({
+export const responseAdjustmentsItem398 = responseObject({
 	id: z.string().min(1),
 	is_invoice_level: z.boolean(),
 	filters: z.array(z.json()),
@@ -1118,7 +1120,7 @@ export const responseAdjustmentsItem398 = z.object({
 	percentage_discount: z.number(),
 	amount: z.string(),
 });
-export const responseAdjustmentsItem399 = z.object({
+export const responseAdjustmentsItem399 = responseObject({
 	id: z.string().min(1),
 	is_invoice_level: z.boolean(),
 	filters: z.array(z.json()),
@@ -1129,7 +1131,7 @@ export const responseAdjustmentsItem399 = z.object({
 	tiers: z.array(z.json()),
 	amount: z.string(),
 });
-export const responseAdjustmentsItem400 = z.object({
+export const responseAdjustmentsItem400 = responseObject({
 	id: z.string().min(1),
 	is_invoice_level: z.boolean(),
 	filters: z.array(z.json()),
@@ -1142,7 +1144,7 @@ export const responseAdjustmentsItem400 = z.object({
 	prorated: z.boolean().nullish(),
 	amount: z.string(),
 });
-export const responseAdjustmentsItem401 = z.object({
+export const responseAdjustmentsItem401 = responseObject({
 	id: z.string().min(1),
 	is_invoice_level: z.boolean(),
 	filters: z.array(z.json()),
@@ -1161,21 +1163,21 @@ export const responseAdjustmentsItem402 = z.union([
 	responseAdjustmentsItem400,
 	responseAdjustmentsItem401,
 ]);
-export const responseSubLineItemsItem403 = z.object({
+export const responseSubLineItemsItem403 = responseObject({
 	amount: z.string(),
 	name: z.string(),
 	quantity: z.number(),
 	grouping: z.json().nullable(),
 	type: z.literal(['matrix']),
 	scaled_quantity: z.json().nullable().nullish(),
-	matrix_config: z.object({ dimension_values: z.json() }),
+	matrix_config: responseObject({ dimension_values: z.json() }),
 });
-export const responseTierConfig404 = z.object({
+export const responseTierConfig404 = responseObject({
 	first_unit: z.json(),
 	last_unit: z.json(),
 	unit_amount: z.json(),
 });
-export const responseSubLineItemsItem405 = z.object({
+export const responseSubLineItemsItem405 = responseObject({
 	amount: z.string(),
 	name: z.string(),
 	quantity: z.number(),
@@ -1183,7 +1185,7 @@ export const responseSubLineItemsItem405 = z.object({
 	type: z.literal(['tier']),
 	tier_config: responseTierConfig404,
 });
-export const responseSubLineItemsItem406 = z.object({
+export const responseSubLineItemsItem406 = responseObject({
 	amount: z.string(),
 	name: z.string(),
 	quantity: z.number(),
@@ -1195,38 +1197,38 @@ export const responseSubLineItemsItem407 = z.union([
 	responseSubLineItemsItem405,
 	responseSubLineItemsItem406,
 ]);
-export const responseUnitConfig408 = z.object({
+export const responseUnitConfig408 = responseObject({
 	unit_amount: z.string(),
 	scaling_factor: z.json().nullable().nullish(),
 	prorated: z.boolean().nullish(),
 });
-export const responseDimensionalPriceConfiguration409 = z.object({
+export const responseDimensionalPriceConfiguration409 = responseObject({
 	dimensional_price_group_id: z.json(),
 	dimension_values: z.json(),
 });
-export const responseCreditAllocation410 = z.object({
+export const responseCreditAllocation410 = responseObject({
 	currency: z.json(),
 	allows_rollover: z.json(),
 	custom_expiration: z.json(),
 	filters: z.json().nullish(),
 	license_type_id: z.json().nullish(),
 });
-export const responseLicenseType411 = z.object({
+export const responseLicenseType411 = responseObject({
 	id: z.json(),
 	name: z.json(),
 	grouping_key: z.json(),
 });
-export const responseMinimum412 = z.object({
+export const responseMinimum412 = responseObject({
 	minimum_amount: z.json(),
 	filters: z.json(),
 	applies_to_price_ids: z.json(),
 });
-export const responseMaximum413 = z.object({
+export const responseMaximum413 = responseObject({
 	maximum_amount: z.json(),
 	filters: z.json(),
 	applies_to_price_ids: z.json(),
 });
-export const responsePrice414 = z.object({
+export const responsePrice414 = responseObject({
 	model_type: z.literal(['unit']),
 	unit_config: responseUnitConfig408,
 	id: z.string().min(1),
@@ -1239,7 +1241,7 @@ export const responsePrice414 = z.object({
 	billing_mode: z.literal(['in_advance', 'in_arrear']),
 	billing_cycle_configuration: responseBillingCycleConfiguration68,
 	invoicing_cycle_configuration: responseCustomExpiration177,
-	billable_metric: z.object({ id: z.json() }).nullable(),
+	billable_metric: responseObject({ id: z.json() }).nullable(),
 	dimensional_price_configuration: responseDimensionalPriceConfiguration409
 		.nullable()
 		.nullish(),
@@ -1248,7 +1250,7 @@ export const responsePrice414 = z.object({
 	currency: z.string(),
 	conversion_rate: z.number().nullable(),
 	conversion_rate_config: z.json().nullable(),
-	item: z.object({ id: z.string().min(1), name: z.string() }),
+	item: responseObject({ id: z.string().min(1), name: z.string() }),
 	credit_allocation: responseCreditAllocation410.nullable(),
 	composite_price_filters: z.array(z.json()).nullable(),
 	invoice_grouping_key: z.string().nullable(),
@@ -1259,11 +1261,11 @@ export const responsePrice414 = z.object({
 	maximum: responseMaximum413.nullable(),
 	maximum_amount: z.string().nullable(),
 });
-export const responseTieredConfig415 = z.object({
+export const responseTieredConfig415 = responseObject({
 	tiers: z.array(z.json()),
 	prorated: z.boolean().nullish(),
 });
-export const responsePrice416 = z.object({
+export const responsePrice416 = responseObject({
 	model_type: z.literal(['tiered']),
 	tiered_config: responseTieredConfig415,
 	id: z.string().min(1),
@@ -1276,7 +1278,7 @@ export const responsePrice416 = z.object({
 	billing_mode: z.literal(['in_advance', 'in_arrear']),
 	billing_cycle_configuration: responseBillingCycleConfiguration68,
 	invoicing_cycle_configuration: responseCustomExpiration177,
-	billable_metric: z.object({ id: z.json() }).nullable(),
+	billable_metric: responseObject({ id: z.json() }).nullable(),
 	dimensional_price_configuration: responseDimensionalPriceConfiguration409
 		.nullable()
 		.nullish(),
@@ -1285,7 +1287,7 @@ export const responsePrice416 = z.object({
 	currency: z.string(),
 	conversion_rate: z.number().nullable(),
 	conversion_rate_config: z.json().nullable(),
-	item: z.object({ id: z.string().min(1), name: z.string() }),
+	item: responseObject({ id: z.string().min(1), name: z.string() }),
 	credit_allocation: responseCreditAllocation410.nullable(),
 	composite_price_filters: z.array(z.json()).nullable(),
 	invoice_grouping_key: z.string().nullable(),
@@ -1296,9 +1298,9 @@ export const responsePrice416 = z.object({
 	maximum: responseMaximum413.nullable(),
 	maximum_amount: z.string().nullable(),
 });
-export const responsePrice417 = z.object({
+export const responsePrice417 = responseObject({
 	model_type: z.literal(['bulk']),
-	bulk_config: z.object({ tiers: z.array(z.json()) }),
+	bulk_config: responseObject({ tiers: z.array(z.json()) }),
 	id: z.string().min(1),
 	name: z.string(),
 	external_price_id: z.string().nullable(),
@@ -1309,7 +1311,7 @@ export const responsePrice417 = z.object({
 	billing_mode: z.literal(['in_advance', 'in_arrear']),
 	billing_cycle_configuration: responseBillingCycleConfiguration68,
 	invoicing_cycle_configuration: responseCustomExpiration177,
-	billable_metric: z.object({ id: z.json() }).nullable(),
+	billable_metric: responseObject({ id: z.json() }).nullable(),
 	dimensional_price_configuration: responseDimensionalPriceConfiguration409
 		.nullable()
 		.nullish(),
@@ -1318,7 +1320,7 @@ export const responsePrice417 = z.object({
 	currency: z.string(),
 	conversion_rate: z.number().nullable(),
 	conversion_rate_config: z.json().nullable(),
-	item: z.object({ id: z.string().min(1), name: z.string() }),
+	item: responseObject({ id: z.string().min(1), name: z.string() }),
 	credit_allocation: responseCreditAllocation410.nullable(),
 	composite_price_filters: z.array(z.json()).nullable(),
 	invoice_grouping_key: z.string().nullable(),
@@ -1329,11 +1331,11 @@ export const responsePrice417 = z.object({
 	maximum: responseMaximum413.nullable(),
 	maximum_amount: z.string().nullable(),
 });
-export const responseBulkWithFiltersConfig418 = z.object({
+export const responseBulkWithFiltersConfig418 = responseObject({
 	tiers: z.array(z.json()),
 	filters: z.array(z.json()),
 });
-export const responsePrice419 = z.object({
+export const responsePrice419 = responseObject({
 	model_type: z.literal(['bulk_with_filters']),
 	bulk_with_filters_config: responseBulkWithFiltersConfig418,
 	id: z.string().min(1),
@@ -1346,7 +1348,7 @@ export const responsePrice419 = z.object({
 	billing_mode: z.literal(['in_advance', 'in_arrear']),
 	billing_cycle_configuration: responseBillingCycleConfiguration68,
 	invoicing_cycle_configuration: responseCustomExpiration177,
-	billable_metric: z.object({ id: z.json() }).nullable(),
+	billable_metric: responseObject({ id: z.json() }).nullable(),
 	dimensional_price_configuration: responseDimensionalPriceConfiguration409
 		.nullable()
 		.nullish(),
@@ -1355,7 +1357,7 @@ export const responsePrice419 = z.object({
 	currency: z.string(),
 	conversion_rate: z.number().nullable(),
 	conversion_rate_config: z.json().nullable(),
-	item: z.object({ id: z.string().min(1), name: z.string() }),
+	item: responseObject({ id: z.string().min(1), name: z.string() }),
 	credit_allocation: responseCreditAllocation410.nullable(),
 	composite_price_filters: z.array(z.json()).nullable(),
 	invoice_grouping_key: z.string().nullable(),
@@ -1366,9 +1368,9 @@ export const responsePrice419 = z.object({
 	maximum: responseMaximum413.nullable(),
 	maximum_amount: z.string().nullable(),
 });
-export const responsePrice420 = z.object({
+export const responsePrice420 = responseObject({
 	model_type: z.literal(['package']),
-	package_config: z.object({
+	package_config: responseObject({
 		package_amount: z.string(),
 		package_size: z.int(),
 	}),
@@ -1382,7 +1384,7 @@ export const responsePrice420 = z.object({
 	billing_mode: z.literal(['in_advance', 'in_arrear']),
 	billing_cycle_configuration: responseBillingCycleConfiguration68,
 	invoicing_cycle_configuration: responseCustomExpiration177,
-	billable_metric: z.object({ id: z.json() }).nullable(),
+	billable_metric: responseObject({ id: z.json() }).nullable(),
 	dimensional_price_configuration: responseDimensionalPriceConfiguration409
 		.nullable()
 		.nullish(),
@@ -1391,7 +1393,7 @@ export const responsePrice420 = z.object({
 	currency: z.string(),
 	conversion_rate: z.number().nullable(),
 	conversion_rate_config: z.json().nullable(),
-	item: z.object({ id: z.string().min(1), name: z.string() }),
+	item: responseObject({ id: z.string().min(1), name: z.string() }),
 	credit_allocation: responseCreditAllocation410.nullable(),
 	composite_price_filters: z.array(z.json()).nullable(),
 	invoice_grouping_key: z.string().nullable(),
@@ -1402,13 +1404,13 @@ export const responsePrice420 = z.object({
 	maximum: responseMaximum413.nullable(),
 	maximum_amount: z.string().nullable(),
 });
-export const responseMatrixConfig421 = z.object({
+export const responseMatrixConfig421 = responseObject({
 	dimensions: z.array(z.json()),
 	default_unit_amount: z.string(),
 	scaling_factor: z.json().nullable().nullish(),
 	matrix_values: z.array(z.json()),
 });
-export const responsePrice422 = z.object({
+export const responsePrice422 = responseObject({
 	model_type: z.literal(['matrix']),
 	matrix_config: responseMatrixConfig421,
 	id: z.string().min(1),
@@ -1421,7 +1423,7 @@ export const responsePrice422 = z.object({
 	billing_mode: z.literal(['in_advance', 'in_arrear']),
 	billing_cycle_configuration: responseBillingCycleConfiguration68,
 	invoicing_cycle_configuration: responseCustomExpiration177,
-	billable_metric: z.object({ id: z.json() }).nullable(),
+	billable_metric: responseObject({ id: z.json() }).nullable(),
 	dimensional_price_configuration: responseDimensionalPriceConfiguration409
 		.nullable()
 		.nullish(),
@@ -1430,7 +1432,7 @@ export const responsePrice422 = z.object({
 	currency: z.string(),
 	conversion_rate: z.number().nullable(),
 	conversion_rate_config: z.json().nullable(),
-	item: z.object({ id: z.string().min(1), name: z.string() }),
+	item: responseObject({ id: z.string().min(1), name: z.string() }),
 	credit_allocation: responseCreditAllocation410.nullable(),
 	composite_price_filters: z.array(z.json()).nullable(),
 	invoice_grouping_key: z.string().nullable(),
@@ -1441,11 +1443,11 @@ export const responsePrice422 = z.object({
 	maximum: responseMaximum413.nullable(),
 	maximum_amount: z.string().nullable(),
 });
-export const responseThresholdTotalAmountConfig423 = z.object({
+export const responseThresholdTotalAmountConfig423 = responseObject({
 	consumption_table: z.array(z.json()),
 	prorate: z.json().nullable().nullish(),
 });
-export const responsePrice424 = z.object({
+export const responsePrice424 = responseObject({
 	model_type: z.literal(['threshold_total_amount']),
 	threshold_total_amount_config: responseThresholdTotalAmountConfig423,
 	id: z.string().min(1),
@@ -1458,7 +1460,7 @@ export const responsePrice424 = z.object({
 	billing_mode: z.literal(['in_advance', 'in_arrear']),
 	billing_cycle_configuration: responseBillingCycleConfiguration68,
 	invoicing_cycle_configuration: responseCustomExpiration177,
-	billable_metric: z.object({ id: z.json() }).nullable(),
+	billable_metric: responseObject({ id: z.json() }).nullable(),
 	dimensional_price_configuration: responseDimensionalPriceConfiguration409
 		.nullable()
 		.nullish(),
@@ -1467,7 +1469,7 @@ export const responsePrice424 = z.object({
 	currency: z.string(),
 	conversion_rate: z.number().nullable(),
 	conversion_rate_config: z.json().nullable(),
-	item: z.object({ id: z.string().min(1), name: z.string() }),
+	item: responseObject({ id: z.string().min(1), name: z.string() }),
 	credit_allocation: responseCreditAllocation410.nullable(),
 	composite_price_filters: z.array(z.json()).nullable(),
 	invoice_grouping_key: z.string().nullable(),
@@ -1478,9 +1480,9 @@ export const responsePrice424 = z.object({
 	maximum: responseMaximum413.nullable(),
 	maximum_amount: z.string().nullable(),
 });
-export const responsePrice425 = z.object({
+export const responsePrice425 = responseObject({
 	model_type: z.literal(['tiered_package']),
-	tiered_package_config: z.object({
+	tiered_package_config: responseObject({
 		tiers: z.array(z.json()),
 		package_size: z.string(),
 	}),
@@ -1494,7 +1496,7 @@ export const responsePrice425 = z.object({
 	billing_mode: z.literal(['in_advance', 'in_arrear']),
 	billing_cycle_configuration: responseBillingCycleConfiguration68,
 	invoicing_cycle_configuration: responseCustomExpiration177,
-	billable_metric: z.object({ id: z.json() }).nullable(),
+	billable_metric: responseObject({ id: z.json() }).nullable(),
 	dimensional_price_configuration: responseDimensionalPriceConfiguration409
 		.nullable()
 		.nullish(),
@@ -1503,7 +1505,7 @@ export const responsePrice425 = z.object({
 	currency: z.string(),
 	conversion_rate: z.number().nullable(),
 	conversion_rate_config: z.json().nullable(),
-	item: z.object({ id: z.string().min(1), name: z.string() }),
+	item: responseObject({ id: z.string().min(1), name: z.string() }),
 	credit_allocation: responseCreditAllocation410.nullable(),
 	composite_price_filters: z.array(z.json()).nullable(),
 	invoice_grouping_key: z.string().nullable(),
@@ -1514,12 +1516,12 @@ export const responsePrice425 = z.object({
 	maximum: responseMaximum413.nullable(),
 	maximum_amount: z.string().nullable(),
 });
-export const responseTieredWithMinimumConfig426 = z.object({
+export const responseTieredWithMinimumConfig426 = responseObject({
 	tiers: z.array(z.json()),
 	hide_zero_amount_tiers: z.boolean().nullish(),
 	prorate: z.boolean().nullish(),
 });
-export const responsePrice427 = z.object({
+export const responsePrice427 = responseObject({
 	model_type: z.literal(['tiered_with_minimum']),
 	tiered_with_minimum_config: responseTieredWithMinimumConfig426,
 	id: z.string().min(1),
@@ -1532,7 +1534,7 @@ export const responsePrice427 = z.object({
 	billing_mode: z.literal(['in_advance', 'in_arrear']),
 	billing_cycle_configuration: responseBillingCycleConfiguration68,
 	invoicing_cycle_configuration: responseCustomExpiration177,
-	billable_metric: z.object({ id: z.json() }).nullable(),
+	billable_metric: responseObject({ id: z.json() }).nullable(),
 	dimensional_price_configuration: responseDimensionalPriceConfiguration409
 		.nullable()
 		.nullish(),
@@ -1541,7 +1543,7 @@ export const responsePrice427 = z.object({
 	currency: z.string(),
 	conversion_rate: z.number().nullable(),
 	conversion_rate_config: z.json().nullable(),
-	item: z.object({ id: z.string().min(1), name: z.string() }),
+	item: responseObject({ id: z.string().min(1), name: z.string() }),
 	credit_allocation: responseCreditAllocation410.nullable(),
 	composite_price_filters: z.array(z.json()).nullable(),
 	invoice_grouping_key: z.string().nullable(),
@@ -1552,9 +1554,9 @@ export const responsePrice427 = z.object({
 	maximum: responseMaximum413.nullable(),
 	maximum_amount: z.string().nullable(),
 });
-export const responsePrice428 = z.object({
+export const responsePrice428 = responseObject({
 	model_type: z.literal(['grouped_tiered']),
-	grouped_tiered_config: z.object({
+	grouped_tiered_config: responseObject({
 		tiers: z.array(z.json()),
 		grouping_key: z.string(),
 	}),
@@ -1568,7 +1570,7 @@ export const responsePrice428 = z.object({
 	billing_mode: z.literal(['in_advance', 'in_arrear']),
 	billing_cycle_configuration: responseBillingCycleConfiguration68,
 	invoicing_cycle_configuration: responseCustomExpiration177,
-	billable_metric: z.object({ id: z.json() }).nullable(),
+	billable_metric: responseObject({ id: z.json() }).nullable(),
 	dimensional_price_configuration: responseDimensionalPriceConfiguration409
 		.nullable()
 		.nullish(),
@@ -1577,7 +1579,7 @@ export const responsePrice428 = z.object({
 	currency: z.string(),
 	conversion_rate: z.number().nullable(),
 	conversion_rate_config: z.json().nullable(),
-	item: z.object({ id: z.string().min(1), name: z.string() }),
+	item: responseObject({ id: z.string().min(1), name: z.string() }),
 	credit_allocation: responseCreditAllocation410.nullable(),
 	composite_price_filters: z.array(z.json()).nullable(),
 	invoice_grouping_key: z.string().nullable(),
@@ -1588,12 +1590,12 @@ export const responsePrice428 = z.object({
 	maximum: responseMaximum413.nullable(),
 	maximum_amount: z.string().nullable(),
 });
-export const responseGroupedTieredMatrixConfig429 = z.object({
+export const responseGroupedTieredMatrixConfig429 = responseObject({
 	dimension: z.string(),
 	default_unit_amount: z.string(),
 	tiers: z.array(z.json()),
 });
-export const responsePrice430 = z.object({
+export const responsePrice430 = responseObject({
 	model_type: z.literal(['grouped_tiered_matrix']),
 	grouped_tiered_matrix_config: responseGroupedTieredMatrixConfig429,
 	id: z.string().min(1),
@@ -1606,7 +1608,7 @@ export const responsePrice430 = z.object({
 	billing_mode: z.literal(['in_advance', 'in_arrear']),
 	billing_cycle_configuration: responseBillingCycleConfiguration68,
 	invoicing_cycle_configuration: responseCustomExpiration177,
-	billable_metric: z.object({ id: z.json() }).nullable(),
+	billable_metric: responseObject({ id: z.json() }).nullable(),
 	dimensional_price_configuration: responseDimensionalPriceConfiguration409
 		.nullable()
 		.nullish(),
@@ -1615,7 +1617,7 @@ export const responsePrice430 = z.object({
 	currency: z.string(),
 	conversion_rate: z.number().nullable(),
 	conversion_rate_config: z.json().nullable(),
-	item: z.object({ id: z.string().min(1), name: z.string() }),
+	item: responseObject({ id: z.string().min(1), name: z.string() }),
 	credit_allocation: responseCreditAllocation410.nullable(),
 	composite_price_filters: z.array(z.json()).nullable(),
 	invoice_grouping_key: z.string().nullable(),
@@ -1626,9 +1628,9 @@ export const responsePrice430 = z.object({
 	maximum: responseMaximum413.nullable(),
 	maximum_amount: z.string().nullable(),
 });
-export const responsePrice431 = z.object({
+export const responsePrice431 = responseObject({
 	model_type: z.literal(['tiered_package_with_minimum']),
-	tiered_package_with_minimum_config: z.object({
+	tiered_package_with_minimum_config: responseObject({
 		tiers: z.array(z.json()),
 		package_size: z.number(),
 	}),
@@ -1642,7 +1644,7 @@ export const responsePrice431 = z.object({
 	billing_mode: z.literal(['in_advance', 'in_arrear']),
 	billing_cycle_configuration: responseBillingCycleConfiguration68,
 	invoicing_cycle_configuration: responseCustomExpiration177,
-	billable_metric: z.object({ id: z.json() }).nullable(),
+	billable_metric: responseObject({ id: z.json() }).nullable(),
 	dimensional_price_configuration: responseDimensionalPriceConfiguration409
 		.nullable()
 		.nullish(),
@@ -1651,7 +1653,7 @@ export const responsePrice431 = z.object({
 	currency: z.string(),
 	conversion_rate: z.number().nullable(),
 	conversion_rate_config: z.json().nullable(),
-	item: z.object({ id: z.string().min(1), name: z.string() }),
+	item: responseObject({ id: z.string().min(1), name: z.string() }),
 	credit_allocation: responseCreditAllocation410.nullable(),
 	composite_price_filters: z.array(z.json()).nullable(),
 	invoice_grouping_key: z.string().nullable(),
@@ -1662,7 +1664,7 @@ export const responsePrice431 = z.object({
 	maximum: responseMaximum413.nullable(),
 	maximum_amount: z.string().nullable(),
 });
-export const responsePrice432 = z.object({
+export const responsePrice432 = responseObject({
 	model_type: z.literal(['package_with_allocation']),
 	package_with_allocation_config: responsePackageWithAllocationConfig105,
 	id: z.string().min(1),
@@ -1675,7 +1677,7 @@ export const responsePrice432 = z.object({
 	billing_mode: z.literal(['in_advance', 'in_arrear']),
 	billing_cycle_configuration: responseBillingCycleConfiguration68,
 	invoicing_cycle_configuration: responseCustomExpiration177,
-	billable_metric: z.object({ id: z.json() }).nullable(),
+	billable_metric: responseObject({ id: z.json() }).nullable(),
 	dimensional_price_configuration: responseDimensionalPriceConfiguration409
 		.nullable()
 		.nullish(),
@@ -1684,7 +1686,7 @@ export const responsePrice432 = z.object({
 	currency: z.string(),
 	conversion_rate: z.number().nullable(),
 	conversion_rate_config: z.json().nullable(),
-	item: z.object({ id: z.string().min(1), name: z.string() }),
+	item: responseObject({ id: z.string().min(1), name: z.string() }),
 	credit_allocation: responseCreditAllocation410.nullable(),
 	composite_price_filters: z.array(z.json()).nullable(),
 	invoice_grouping_key: z.string().nullable(),
@@ -1695,9 +1697,9 @@ export const responsePrice432 = z.object({
 	maximum: responseMaximum413.nullable(),
 	maximum_amount: z.string().nullable(),
 });
-export const responsePrice433 = z.object({
+export const responsePrice433 = responseObject({
 	model_type: z.literal(['unit_with_percent']),
-	unit_with_percent_config: z.object({
+	unit_with_percent_config: responseObject({
 		unit_amount: z.string(),
 		percent: z.string(),
 	}),
@@ -1711,7 +1713,7 @@ export const responsePrice433 = z.object({
 	billing_mode: z.literal(['in_advance', 'in_arrear']),
 	billing_cycle_configuration: responseBillingCycleConfiguration68,
 	invoicing_cycle_configuration: responseCustomExpiration177,
-	billable_metric: z.object({ id: z.json() }).nullable(),
+	billable_metric: responseObject({ id: z.json() }).nullable(),
 	dimensional_price_configuration: responseDimensionalPriceConfiguration409
 		.nullable()
 		.nullish(),
@@ -1720,7 +1722,7 @@ export const responsePrice433 = z.object({
 	currency: z.string(),
 	conversion_rate: z.number().nullable(),
 	conversion_rate_config: z.json().nullable(),
-	item: z.object({ id: z.string().min(1), name: z.string() }),
+	item: responseObject({ id: z.string().min(1), name: z.string() }),
 	credit_allocation: responseCreditAllocation410.nullable(),
 	composite_price_filters: z.array(z.json()).nullable(),
 	invoice_grouping_key: z.string().nullable(),
@@ -1731,14 +1733,14 @@ export const responsePrice433 = z.object({
 	maximum: responseMaximum413.nullable(),
 	maximum_amount: z.string().nullable(),
 });
-export const responseMatrixWithAllocationConfig434 = z.object({
+export const responseMatrixWithAllocationConfig434 = responseObject({
 	dimensions: z.array(z.json()),
 	default_unit_amount: z.string(),
 	scaling_factor: z.json().nullable().nullish(),
 	allocation: z.string(),
 	matrix_values: z.array(z.json()),
 });
-export const responsePrice435 = z.object({
+export const responsePrice435 = responseObject({
 	model_type: z.literal(['matrix_with_allocation']),
 	matrix_with_allocation_config: responseMatrixWithAllocationConfig434,
 	id: z.string().min(1),
@@ -1751,7 +1753,7 @@ export const responsePrice435 = z.object({
 	billing_mode: z.literal(['in_advance', 'in_arrear']),
 	billing_cycle_configuration: responseBillingCycleConfiguration68,
 	invoicing_cycle_configuration: responseCustomExpiration177,
-	billable_metric: z.object({ id: z.json() }).nullable(),
+	billable_metric: responseObject({ id: z.json() }).nullable(),
 	dimensional_price_configuration: responseDimensionalPriceConfiguration409
 		.nullable()
 		.nullish(),
@@ -1760,7 +1762,7 @@ export const responsePrice435 = z.object({
 	currency: z.string(),
 	conversion_rate: z.number().nullable(),
 	conversion_rate_config: z.json().nullable(),
-	item: z.object({ id: z.string().min(1), name: z.string() }),
+	item: responseObject({ id: z.string().min(1), name: z.string() }),
 	credit_allocation: responseCreditAllocation410.nullable(),
 	composite_price_filters: z.array(z.json()).nullable(),
 	invoice_grouping_key: z.string().nullable(),
@@ -1771,13 +1773,13 @@ export const responsePrice435 = z.object({
 	maximum: responseMaximum413.nullable(),
 	maximum_amount: z.string().nullable(),
 });
-export const responseTieredMatrixWithAllocationConfig436 = z.object({
+export const responseTieredMatrixWithAllocationConfig436 = responseObject({
 	dimensions: z.array(z.json()),
 	allocation: z.string(),
 	default_unit_amount: z.string(),
 	tiers: z.array(z.json()),
 });
-export const responsePrice437 = z.object({
+export const responsePrice437 = responseObject({
 	model_type: z.literal(['tiered_matrix_with_allocation']),
 	tiered_matrix_with_allocation_config:
 		responseTieredMatrixWithAllocationConfig436,
@@ -1791,7 +1793,7 @@ export const responsePrice437 = z.object({
 	billing_mode: z.literal(['in_advance', 'in_arrear']),
 	billing_cycle_configuration: responseBillingCycleConfiguration68,
 	invoicing_cycle_configuration: responseCustomExpiration177,
-	billable_metric: z.object({ id: z.json() }).nullable(),
+	billable_metric: responseObject({ id: z.json() }).nullable(),
 	dimensional_price_configuration: responseDimensionalPriceConfiguration409
 		.nullable()
 		.nullish(),
@@ -1800,7 +1802,7 @@ export const responsePrice437 = z.object({
 	currency: z.string(),
 	conversion_rate: z.number().nullable(),
 	conversion_rate_config: z.json().nullable(),
-	item: z.object({ id: z.string().min(1), name: z.string() }),
+	item: responseObject({ id: z.string().min(1), name: z.string() }),
 	credit_allocation: responseCreditAllocation410.nullable(),
 	composite_price_filters: z.array(z.json()).nullable(),
 	invoice_grouping_key: z.string().nullable(),
@@ -1811,14 +1813,14 @@ export const responsePrice437 = z.object({
 	maximum: responseMaximum413.nullable(),
 	maximum_amount: z.string().nullable(),
 });
-export const responseMatrixWithThresholdDiscountsConfig438 = z.object({
+export const responseMatrixWithThresholdDiscountsConfig438 = responseObject({
 	first_dimension: z.string(),
 	second_dimension: z.json().nullable().nullish(),
 	default_unit_amount: z.string(),
 	matrix_values: z.array(z.json()),
 	threshold_discount_groups: z.array(z.json()).nullish(),
 });
-export const responsePrice439 = z.object({
+export const responsePrice439 = responseObject({
 	model_type: z.literal(['matrix_with_threshold_discounts']),
 	matrix_with_threshold_discounts_config:
 		responseMatrixWithThresholdDiscountsConfig438,
@@ -1832,7 +1834,7 @@ export const responsePrice439 = z.object({
 	billing_mode: z.literal(['in_advance', 'in_arrear']),
 	billing_cycle_configuration: responseBillingCycleConfiguration68,
 	invoicing_cycle_configuration: responseCustomExpiration177,
-	billable_metric: z.object({ id: z.json() }).nullable(),
+	billable_metric: responseObject({ id: z.json() }).nullable(),
 	dimensional_price_configuration: responseDimensionalPriceConfiguration409
 		.nullable()
 		.nullish(),
@@ -1841,7 +1843,7 @@ export const responsePrice439 = z.object({
 	currency: z.string(),
 	conversion_rate: z.number().nullable(),
 	conversion_rate_config: z.json().nullable(),
-	item: z.object({ id: z.string().min(1), name: z.string() }),
+	item: responseObject({ id: z.string().min(1), name: z.string() }),
 	credit_allocation: responseCreditAllocation410.nullable(),
 	composite_price_filters: z.array(z.json()).nullable(),
 	invoice_grouping_key: z.string().nullable(),
@@ -1852,9 +1854,9 @@ export const responsePrice439 = z.object({
 	maximum: responseMaximum413.nullable(),
 	maximum_amount: z.string().nullable(),
 });
-export const responsePrice440 = z.object({
+export const responsePrice440 = responseObject({
 	model_type: z.literal(['tiered_with_proration']),
-	tiered_with_proration_config: z.object({ tiers: z.array(z.json()) }),
+	tiered_with_proration_config: responseObject({ tiers: z.array(z.json()) }),
 	id: z.string().min(1),
 	name: z.string(),
 	external_price_id: z.string().nullable(),
@@ -1865,7 +1867,7 @@ export const responsePrice440 = z.object({
 	billing_mode: z.literal(['in_advance', 'in_arrear']),
 	billing_cycle_configuration: responseBillingCycleConfiguration68,
 	invoicing_cycle_configuration: responseCustomExpiration177,
-	billable_metric: z.object({ id: z.json() }).nullable(),
+	billable_metric: responseObject({ id: z.json() }).nullable(),
 	dimensional_price_configuration: responseDimensionalPriceConfiguration409
 		.nullable()
 		.nullish(),
@@ -1874,7 +1876,7 @@ export const responsePrice440 = z.object({
 	currency: z.string(),
 	conversion_rate: z.number().nullable(),
 	conversion_rate_config: z.json().nullable(),
-	item: z.object({ id: z.string().min(1), name: z.string() }),
+	item: responseObject({ id: z.string().min(1), name: z.string() }),
 	credit_allocation: responseCreditAllocation410.nullable(),
 	composite_price_filters: z.array(z.json()).nullable(),
 	invoice_grouping_key: z.string().nullable(),
@@ -1885,9 +1887,9 @@ export const responsePrice440 = z.object({
 	maximum: responseMaximum413.nullable(),
 	maximum_amount: z.string().nullable(),
 });
-export const responsePrice441 = z.object({
+export const responsePrice441 = responseObject({
 	model_type: z.literal(['unit_with_proration']),
-	unit_with_proration_config: z.object({ unit_amount: z.string() }),
+	unit_with_proration_config: responseObject({ unit_amount: z.string() }),
 	id: z.string().min(1),
 	name: z.string(),
 	external_price_id: z.string().nullable(),
@@ -1898,7 +1900,7 @@ export const responsePrice441 = z.object({
 	billing_mode: z.literal(['in_advance', 'in_arrear']),
 	billing_cycle_configuration: responseBillingCycleConfiguration68,
 	invoicing_cycle_configuration: responseCustomExpiration177,
-	billable_metric: z.object({ id: z.json() }).nullable(),
+	billable_metric: responseObject({ id: z.json() }).nullable(),
 	dimensional_price_configuration: responseDimensionalPriceConfiguration409
 		.nullable()
 		.nullish(),
@@ -1907,7 +1909,7 @@ export const responsePrice441 = z.object({
 	currency: z.string(),
 	conversion_rate: z.number().nullable(),
 	conversion_rate_config: z.json().nullable(),
-	item: z.object({ id: z.string().min(1), name: z.string() }),
+	item: responseObject({ id: z.string().min(1), name: z.string() }),
 	credit_allocation: responseCreditAllocation410.nullable(),
 	composite_price_filters: z.array(z.json()).nullable(),
 	invoice_grouping_key: z.string().nullable(),
@@ -1918,7 +1920,7 @@ export const responsePrice441 = z.object({
 	maximum: responseMaximum413.nullable(),
 	maximum_amount: z.string().nullable(),
 });
-export const responsePrice442 = z.object({
+export const responsePrice442 = responseObject({
 	model_type: z.literal(['grouped_allocation']),
 	grouped_allocation_config: responseGroupedAllocationConfig119,
 	id: z.string().min(1),
@@ -1931,7 +1933,7 @@ export const responsePrice442 = z.object({
 	billing_mode: z.literal(['in_advance', 'in_arrear']),
 	billing_cycle_configuration: responseBillingCycleConfiguration68,
 	invoicing_cycle_configuration: responseCustomExpiration177,
-	billable_metric: z.object({ id: z.json() }).nullable(),
+	billable_metric: responseObject({ id: z.json() }).nullable(),
 	dimensional_price_configuration: responseDimensionalPriceConfiguration409
 		.nullable()
 		.nullish(),
@@ -1940,7 +1942,7 @@ export const responsePrice442 = z.object({
 	currency: z.string(),
 	conversion_rate: z.number().nullable(),
 	conversion_rate_config: z.json().nullable(),
-	item: z.object({ id: z.string().min(1), name: z.string() }),
+	item: responseObject({ id: z.string().min(1), name: z.string() }),
 	credit_allocation: responseCreditAllocation410.nullable(),
 	composite_price_filters: z.array(z.json()).nullable(),
 	invoice_grouping_key: z.string().nullable(),
@@ -1951,9 +1953,9 @@ export const responsePrice442 = z.object({
 	maximum: responseMaximum413.nullable(),
 	maximum_amount: z.string().nullable(),
 });
-export const responsePrice443 = z.object({
+export const responsePrice443 = responseObject({
 	model_type: z.literal(['bulk_with_proration']),
-	bulk_with_proration_config: z.object({ tiers: z.array(z.json()) }),
+	bulk_with_proration_config: responseObject({ tiers: z.array(z.json()) }),
 	id: z.string().min(1),
 	name: z.string(),
 	external_price_id: z.string().nullable(),
@@ -1964,7 +1966,7 @@ export const responsePrice443 = z.object({
 	billing_mode: z.literal(['in_advance', 'in_arrear']),
 	billing_cycle_configuration: responseBillingCycleConfiguration68,
 	invoicing_cycle_configuration: responseCustomExpiration177,
-	billable_metric: z.object({ id: z.json() }).nullable(),
+	billable_metric: responseObject({ id: z.json() }).nullable(),
 	dimensional_price_configuration: responseDimensionalPriceConfiguration409
 		.nullable()
 		.nullish(),
@@ -1973,7 +1975,7 @@ export const responsePrice443 = z.object({
 	currency: z.string(),
 	conversion_rate: z.number().nullable(),
 	conversion_rate_config: z.json().nullable(),
-	item: z.object({ id: z.string().min(1), name: z.string() }),
+	item: responseObject({ id: z.string().min(1), name: z.string() }),
 	credit_allocation: responseCreditAllocation410.nullable(),
 	composite_price_filters: z.array(z.json()).nullable(),
 	invoice_grouping_key: z.string().nullable(),
@@ -1984,7 +1986,7 @@ export const responsePrice443 = z.object({
 	maximum: responseMaximum413.nullable(),
 	maximum_amount: z.string().nullable(),
 });
-export const responsePrice444 = z.object({
+export const responsePrice444 = responseObject({
 	model_type: z.literal(['grouped_with_prorated_minimum']),
 	grouped_with_prorated_minimum_config:
 		responseGroupedWithProratedMinimumConfig122,
@@ -1998,7 +2000,7 @@ export const responsePrice444 = z.object({
 	billing_mode: z.literal(['in_advance', 'in_arrear']),
 	billing_cycle_configuration: responseBillingCycleConfiguration68,
 	invoicing_cycle_configuration: responseCustomExpiration177,
-	billable_metric: z.object({ id: z.json() }).nullable(),
+	billable_metric: responseObject({ id: z.json() }).nullable(),
 	dimensional_price_configuration: responseDimensionalPriceConfiguration409
 		.nullable()
 		.nullish(),
@@ -2007,7 +2009,7 @@ export const responsePrice444 = z.object({
 	currency: z.string(),
 	conversion_rate: z.number().nullable(),
 	conversion_rate_config: z.json().nullable(),
-	item: z.object({ id: z.string().min(1), name: z.string() }),
+	item: responseObject({ id: z.string().min(1), name: z.string() }),
 	credit_allocation: responseCreditAllocation410.nullable(),
 	composite_price_filters: z.array(z.json()).nullable(),
 	invoice_grouping_key: z.string().nullable(),
@@ -2018,7 +2020,7 @@ export const responsePrice444 = z.object({
 	maximum: responseMaximum413.nullable(),
 	maximum_amount: z.string().nullable(),
 });
-export const responseGroupedWithMeteredMinimumConfig445 = z.object({
+export const responseGroupedWithMeteredMinimumConfig445 = responseObject({
 	grouping_key: z.string(),
 	pricing_key: z.string(),
 	scaling_key: z.string(),
@@ -2026,7 +2028,7 @@ export const responseGroupedWithMeteredMinimumConfig445 = z.object({
 	unit_amounts: z.array(z.json()),
 	minimum_unit_amount: z.string(),
 });
-export const responsePrice446 = z.object({
+export const responsePrice446 = responseObject({
 	model_type: z.literal(['grouped_with_metered_minimum']),
 	grouped_with_metered_minimum_config:
 		responseGroupedWithMeteredMinimumConfig445,
@@ -2040,7 +2042,7 @@ export const responsePrice446 = z.object({
 	billing_mode: z.literal(['in_advance', 'in_arrear']),
 	billing_cycle_configuration: responseBillingCycleConfiguration68,
 	invoicing_cycle_configuration: responseCustomExpiration177,
-	billable_metric: z.object({ id: z.json() }).nullable(),
+	billable_metric: responseObject({ id: z.json() }).nullable(),
 	dimensional_price_configuration: responseDimensionalPriceConfiguration409
 		.nullable()
 		.nullish(),
@@ -2049,7 +2051,7 @@ export const responsePrice446 = z.object({
 	currency: z.string(),
 	conversion_rate: z.number().nullable(),
 	conversion_rate_config: z.json().nullable(),
-	item: z.object({ id: z.string().min(1), name: z.string() }),
+	item: responseObject({ id: z.string().min(1), name: z.string() }),
 	credit_allocation: responseCreditAllocation410.nullable(),
 	composite_price_filters: z.array(z.json()).nullable(),
 	invoice_grouping_key: z.string().nullable(),
@@ -2060,7 +2062,7 @@ export const responsePrice446 = z.object({
 	maximum: responseMaximum413.nullable(),
 	maximum_amount: z.string().nullable(),
 });
-export const responsePrice447 = z.object({
+export const responsePrice447 = responseObject({
 	model_type: z.literal(['grouped_with_min_max_thresholds']),
 	grouped_with_min_max_thresholds_config:
 		responseGroupedWithMinMaxThresholdsConfig128,
@@ -2074,7 +2076,7 @@ export const responsePrice447 = z.object({
 	billing_mode: z.literal(['in_advance', 'in_arrear']),
 	billing_cycle_configuration: responseBillingCycleConfiguration68,
 	invoicing_cycle_configuration: responseCustomExpiration177,
-	billable_metric: z.object({ id: z.json() }).nullable(),
+	billable_metric: responseObject({ id: z.json() }).nullable(),
 	dimensional_price_configuration: responseDimensionalPriceConfiguration409
 		.nullable()
 		.nullish(),
@@ -2083,7 +2085,7 @@ export const responsePrice447 = z.object({
 	currency: z.string(),
 	conversion_rate: z.number().nullable(),
 	conversion_rate_config: z.json().nullable(),
-	item: z.object({ id: z.string().min(1), name: z.string() }),
+	item: responseObject({ id: z.string().min(1), name: z.string() }),
 	credit_allocation: responseCreditAllocation410.nullable(),
 	composite_price_filters: z.array(z.json()).nullable(),
 	invoice_grouping_key: z.string().nullable(),
@@ -2094,11 +2096,11 @@ export const responsePrice447 = z.object({
 	maximum: responseMaximum413.nullable(),
 	maximum_amount: z.string().nullable(),
 });
-export const responseMatrixWithDisplayNameConfig448 = z.object({
+export const responseMatrixWithDisplayNameConfig448 = responseObject({
 	dimension: z.string(),
 	unit_amounts: z.array(z.json()),
 });
-export const responsePrice449 = z.object({
+export const responsePrice449 = responseObject({
 	model_type: z.literal(['matrix_with_display_name']),
 	matrix_with_display_name_config: responseMatrixWithDisplayNameConfig448,
 	id: z.string().min(1),
@@ -2111,7 +2113,7 @@ export const responsePrice449 = z.object({
 	billing_mode: z.literal(['in_advance', 'in_arrear']),
 	billing_cycle_configuration: responseBillingCycleConfiguration68,
 	invoicing_cycle_configuration: responseCustomExpiration177,
-	billable_metric: z.object({ id: z.json() }).nullable(),
+	billable_metric: responseObject({ id: z.json() }).nullable(),
 	dimensional_price_configuration: responseDimensionalPriceConfiguration409
 		.nullable()
 		.nullish(),
@@ -2120,7 +2122,7 @@ export const responsePrice449 = z.object({
 	currency: z.string(),
 	conversion_rate: z.number().nullable(),
 	conversion_rate_config: z.json().nullable(),
-	item: z.object({ id: z.string().min(1), name: z.string() }),
+	item: responseObject({ id: z.string().min(1), name: z.string() }),
 	credit_allocation: responseCreditAllocation410.nullable(),
 	composite_price_filters: z.array(z.json()).nullable(),
 	invoice_grouping_key: z.string().nullable(),
@@ -2131,12 +2133,12 @@ export const responsePrice449 = z.object({
 	maximum: responseMaximum413.nullable(),
 	maximum_amount: z.string().nullable(),
 });
-export const responseGroupedTieredPackageConfig450 = z.object({
+export const responseGroupedTieredPackageConfig450 = responseObject({
 	tiers: z.array(z.json()),
 	package_size: z.string(),
 	grouping_key: z.string(),
 });
-export const responsePrice451 = z.object({
+export const responsePrice451 = responseObject({
 	model_type: z.literal(['grouped_tiered_package']),
 	grouped_tiered_package_config: responseGroupedTieredPackageConfig450,
 	id: z.string().min(1),
@@ -2149,7 +2151,7 @@ export const responsePrice451 = z.object({
 	billing_mode: z.literal(['in_advance', 'in_arrear']),
 	billing_cycle_configuration: responseBillingCycleConfiguration68,
 	invoicing_cycle_configuration: responseCustomExpiration177,
-	billable_metric: z.object({ id: z.json() }).nullable(),
+	billable_metric: responseObject({ id: z.json() }).nullable(),
 	dimensional_price_configuration: responseDimensionalPriceConfiguration409
 		.nullable()
 		.nullish(),
@@ -2158,7 +2160,7 @@ export const responsePrice451 = z.object({
 	currency: z.string(),
 	conversion_rate: z.number().nullable(),
 	conversion_rate_config: z.json().nullable(),
-	item: z.object({ id: z.string().min(1), name: z.string() }),
+	item: responseObject({ id: z.string().min(1), name: z.string() }),
 	credit_allocation: responseCreditAllocation410.nullable(),
 	composite_price_filters: z.array(z.json()).nullable(),
 	invoice_grouping_key: z.string().nullable(),
@@ -2169,7 +2171,7 @@ export const responsePrice451 = z.object({
 	maximum: responseMaximum413.nullable(),
 	maximum_amount: z.string().nullable(),
 });
-export const responsePrice452 = z.object({
+export const responsePrice452 = responseObject({
 	model_type: z.literal(['max_group_tiered_package']),
 	max_group_tiered_package_config: responseGroupedTieredPackageConfig450,
 	id: z.string().min(1),
@@ -2182,7 +2184,7 @@ export const responsePrice452 = z.object({
 	billing_mode: z.literal(['in_advance', 'in_arrear']),
 	billing_cycle_configuration: responseBillingCycleConfiguration68,
 	invoicing_cycle_configuration: responseCustomExpiration177,
-	billable_metric: z.object({ id: z.json() }).nullable(),
+	billable_metric: responseObject({ id: z.json() }).nullable(),
 	dimensional_price_configuration: responseDimensionalPriceConfiguration409
 		.nullable()
 		.nullish(),
@@ -2191,7 +2193,7 @@ export const responsePrice452 = z.object({
 	currency: z.string(),
 	conversion_rate: z.number().nullable(),
 	conversion_rate_config: z.json().nullable(),
-	item: z.object({ id: z.string().min(1), name: z.string() }),
+	item: responseObject({ id: z.string().min(1), name: z.string() }),
 	credit_allocation: responseCreditAllocation410.nullable(),
 	composite_price_filters: z.array(z.json()).nullable(),
 	invoice_grouping_key: z.string().nullable(),
@@ -2202,7 +2204,7 @@ export const responsePrice452 = z.object({
 	maximum: responseMaximum413.nullable(),
 	maximum_amount: z.string().nullable(),
 });
-export const responseScalableMatrixWithUnitPricingConfig453 = z.object({
+export const responseScalableMatrixWithUnitPricingConfig453 = responseObject({
 	grouping_key: z.json().nullable().nullish(),
 	unit_price: z.string(),
 	first_dimension: z.string(),
@@ -2210,7 +2212,7 @@ export const responseScalableMatrixWithUnitPricingConfig453 = z.object({
 	matrix_scaling_factors: z.array(z.json()),
 	prorate: z.json().nullable().nullish(),
 });
-export const responsePrice454 = z.object({
+export const responsePrice454 = responseObject({
 	model_type: z.literal(['scalable_matrix_with_unit_pricing']),
 	scalable_matrix_with_unit_pricing_config:
 		responseScalableMatrixWithUnitPricingConfig453,
@@ -2224,7 +2226,7 @@ export const responsePrice454 = z.object({
 	billing_mode: z.literal(['in_advance', 'in_arrear']),
 	billing_cycle_configuration: responseBillingCycleConfiguration68,
 	invoicing_cycle_configuration: responseCustomExpiration177,
-	billable_metric: z.object({ id: z.json() }).nullable(),
+	billable_metric: responseObject({ id: z.json() }).nullable(),
 	dimensional_price_configuration: responseDimensionalPriceConfiguration409
 		.nullable()
 		.nullish(),
@@ -2233,7 +2235,7 @@ export const responsePrice454 = z.object({
 	currency: z.string(),
 	conversion_rate: z.number().nullable(),
 	conversion_rate_config: z.json().nullable(),
-	item: z.object({ id: z.string().min(1), name: z.string() }),
+	item: responseObject({ id: z.string().min(1), name: z.string() }),
 	credit_allocation: responseCreditAllocation410.nullable(),
 	composite_price_filters: z.array(z.json()).nullable(),
 	invoice_grouping_key: z.string().nullable(),
@@ -2244,13 +2246,13 @@ export const responsePrice454 = z.object({
 	maximum: responseMaximum413.nullable(),
 	maximum_amount: z.string().nullable(),
 });
-export const responseScalableMatrixWithTieredPricingConfig455 = z.object({
+export const responseScalableMatrixWithTieredPricingConfig455 = responseObject({
 	tiers: z.array(z.json()),
 	first_dimension: z.string(),
 	second_dimension: z.json().nullable().nullish(),
 	matrix_scaling_factors: z.array(z.json()),
 });
-export const responsePrice456 = z.object({
+export const responsePrice456 = responseObject({
 	model_type: z.literal(['scalable_matrix_with_tiered_pricing']),
 	scalable_matrix_with_tiered_pricing_config:
 		responseScalableMatrixWithTieredPricingConfig455,
@@ -2264,7 +2266,7 @@ export const responsePrice456 = z.object({
 	billing_mode: z.literal(['in_advance', 'in_arrear']),
 	billing_cycle_configuration: responseBillingCycleConfiguration68,
 	invoicing_cycle_configuration: responseCustomExpiration177,
-	billable_metric: z.object({ id: z.json() }).nullable(),
+	billable_metric: responseObject({ id: z.json() }).nullable(),
 	dimensional_price_configuration: responseDimensionalPriceConfiguration409
 		.nullable()
 		.nullish(),
@@ -2273,7 +2275,7 @@ export const responsePrice456 = z.object({
 	currency: z.string(),
 	conversion_rate: z.number().nullable(),
 	conversion_rate_config: z.json().nullable(),
-	item: z.object({ id: z.string().min(1), name: z.string() }),
+	item: responseObject({ id: z.string().min(1), name: z.string() }),
 	credit_allocation: responseCreditAllocation410.nullable(),
 	composite_price_filters: z.array(z.json()).nullable(),
 	invoice_grouping_key: z.string().nullable(),
@@ -2284,11 +2286,11 @@ export const responsePrice456 = z.object({
 	maximum: responseMaximum413.nullable(),
 	maximum_amount: z.string().nullable(),
 });
-export const responseCumulativeGroupedBulkConfig457 = z.object({
+export const responseCumulativeGroupedBulkConfig457 = responseObject({
 	group: z.string(),
 	dimension_values: z.array(z.json()),
 });
-export const responsePrice458 = z.object({
+export const responsePrice458 = responseObject({
 	model_type: z.literal(['cumulative_grouped_bulk']),
 	cumulative_grouped_bulk_config: responseCumulativeGroupedBulkConfig457,
 	id: z.string().min(1),
@@ -2301,7 +2303,7 @@ export const responsePrice458 = z.object({
 	billing_mode: z.literal(['in_advance', 'in_arrear']),
 	billing_cycle_configuration: responseBillingCycleConfiguration68,
 	invoicing_cycle_configuration: responseCustomExpiration177,
-	billable_metric: z.object({ id: z.json() }).nullable(),
+	billable_metric: responseObject({ id: z.json() }).nullable(),
 	dimensional_price_configuration: responseDimensionalPriceConfiguration409
 		.nullable()
 		.nullish(),
@@ -2310,7 +2312,7 @@ export const responsePrice458 = z.object({
 	currency: z.string(),
 	conversion_rate: z.number().nullable(),
 	conversion_rate_config: z.json().nullable(),
-	item: z.object({ id: z.string().min(1), name: z.string() }),
+	item: responseObject({ id: z.string().min(1), name: z.string() }),
 	credit_allocation: responseCreditAllocation410.nullable(),
 	composite_price_filters: z.array(z.json()).nullable(),
 	invoice_grouping_key: z.string().nullable(),
@@ -2321,7 +2323,7 @@ export const responsePrice458 = z.object({
 	maximum: responseMaximum413.nullable(),
 	maximum_amount: z.string().nullable(),
 });
-export const responsePrice459 = z.object({
+export const responsePrice459 = responseObject({
 	model_type: z.literal(['cumulative_grouped_allocation']),
 	cumulative_grouped_allocation_config:
 		responseCumulativeGroupedAllocationConfig145,
@@ -2335,7 +2337,7 @@ export const responsePrice459 = z.object({
 	billing_mode: z.literal(['in_advance', 'in_arrear']),
 	billing_cycle_configuration: responseBillingCycleConfiguration68,
 	invoicing_cycle_configuration: responseCustomExpiration177,
-	billable_metric: z.object({ id: z.json() }).nullable(),
+	billable_metric: responseObject({ id: z.json() }).nullable(),
 	dimensional_price_configuration: responseDimensionalPriceConfiguration409
 		.nullable()
 		.nullish(),
@@ -2344,7 +2346,7 @@ export const responsePrice459 = z.object({
 	currency: z.string(),
 	conversion_rate: z.number().nullable(),
 	conversion_rate_config: z.json().nullable(),
-	item: z.object({ id: z.string().min(1), name: z.string() }),
+	item: responseObject({ id: z.string().min(1), name: z.string() }),
 	credit_allocation: responseCreditAllocation410.nullable(),
 	composite_price_filters: z.array(z.json()).nullable(),
 	invoice_grouping_key: z.string().nullable(),
@@ -2355,14 +2357,14 @@ export const responsePrice459 = z.object({
 	maximum: responseMaximum413.nullable(),
 	maximum_amount: z.string().nullable(),
 });
-export const responseDailyCreditAllowanceConfig460 = z.object({
+export const responseDailyCreditAllowanceConfig460 = responseObject({
 	event_day_property: z.string(),
 	dimensions: z.array(z.json()),
 	default_unit_amount: z.string(),
 	daily_allowance: z.string(),
 	matrix_values: z.array(z.json()),
 });
-export const responsePrice461 = z.object({
+export const responsePrice461 = responseObject({
 	model_type: z.literal(['daily_credit_allowance']),
 	daily_credit_allowance_config: responseDailyCreditAllowanceConfig460,
 	id: z.string().min(1),
@@ -2375,7 +2377,7 @@ export const responsePrice461 = z.object({
 	billing_mode: z.literal(['in_advance', 'in_arrear']),
 	billing_cycle_configuration: responseBillingCycleConfiguration68,
 	invoicing_cycle_configuration: responseCustomExpiration177,
-	billable_metric: z.object({ id: z.json() }).nullable(),
+	billable_metric: responseObject({ id: z.json() }).nullable(),
 	dimensional_price_configuration: responseDimensionalPriceConfiguration409
 		.nullable()
 		.nullish(),
@@ -2384,7 +2386,7 @@ export const responsePrice461 = z.object({
 	currency: z.string(),
 	conversion_rate: z.number().nullable(),
 	conversion_rate_config: z.json().nullable(),
-	item: z.object({ id: z.string().min(1), name: z.string() }),
+	item: responseObject({ id: z.string().min(1), name: z.string() }),
 	credit_allocation: responseCreditAllocation410.nullable(),
 	composite_price_filters: z.array(z.json()).nullable(),
 	invoice_grouping_key: z.string().nullable(),
@@ -2395,7 +2397,7 @@ export const responsePrice461 = z.object({
 	maximum: responseMaximum413.nullable(),
 	maximum_amount: z.string().nullable(),
 });
-export const responsePrice462 = z.object({
+export const responsePrice462 = responseObject({
 	model_type: z.literal(['metered_allowance']),
 	metered_allowance_config: responseMeteredAllowanceConfig150,
 	id: z.string().min(1),
@@ -2408,7 +2410,7 @@ export const responsePrice462 = z.object({
 	billing_mode: z.literal(['in_advance', 'in_arrear']),
 	billing_cycle_configuration: responseBillingCycleConfiguration68,
 	invoicing_cycle_configuration: responseCustomExpiration177,
-	billable_metric: z.object({ id: z.json() }).nullable(),
+	billable_metric: responseObject({ id: z.json() }).nullable(),
 	dimensional_price_configuration: responseDimensionalPriceConfiguration409
 		.nullable()
 		.nullish(),
@@ -2417,7 +2419,7 @@ export const responsePrice462 = z.object({
 	currency: z.string(),
 	conversion_rate: z.number().nullable(),
 	conversion_rate_config: z.json().nullable(),
-	item: z.object({ id: z.string().min(1), name: z.string() }),
+	item: responseObject({ id: z.string().min(1), name: z.string() }),
 	credit_allocation: responseCreditAllocation410.nullable(),
 	composite_price_filters: z.array(z.json()).nullable(),
 	invoice_grouping_key: z.string().nullable(),
@@ -2428,7 +2430,7 @@ export const responsePrice462 = z.object({
 	maximum: responseMaximum413.nullable(),
 	maximum_amount: z.string().nullable(),
 });
-export const responsePrice463 = z.object({
+export const responsePrice463 = responseObject({
 	model_type: z.literal(['minimum_composite']),
 	minimum_composite_config: responseMinimumCompositeConfig152,
 	id: z.string().min(1),
@@ -2441,7 +2443,7 @@ export const responsePrice463 = z.object({
 	billing_mode: z.literal(['in_advance', 'in_arrear']),
 	billing_cycle_configuration: responseBillingCycleConfiguration68,
 	invoicing_cycle_configuration: responseCustomExpiration177,
-	billable_metric: z.object({ id: z.json() }).nullable(),
+	billable_metric: responseObject({ id: z.json() }).nullable(),
 	dimensional_price_configuration: responseDimensionalPriceConfiguration409
 		.nullable()
 		.nullish(),
@@ -2450,7 +2452,7 @@ export const responsePrice463 = z.object({
 	currency: z.string(),
 	conversion_rate: z.number().nullable(),
 	conversion_rate_config: z.json().nullable(),
-	item: z.object({ id: z.string().min(1), name: z.string() }),
+	item: responseObject({ id: z.string().min(1), name: z.string() }),
 	credit_allocation: responseCreditAllocation410.nullable(),
 	composite_price_filters: z.array(z.json()).nullable(),
 	invoice_grouping_key: z.string().nullable(),
@@ -2461,13 +2463,13 @@ export const responsePrice463 = z.object({
 	maximum: responseMaximum413.nullable(),
 	maximum_amount: z.string().nullable(),
 });
-export const responsePercentConfig464 = z.object({
+export const responsePercentConfig464 = responseObject({
 	percent: z.number(),
 	minimum_amount: z.json().nullable().nullish(),
 	maximum_amount: z.json().nullable().nullish(),
 	prorated: z.boolean().nullish(),
 });
-export const responsePrice465 = z.object({
+export const responsePrice465 = responseObject({
 	model_type: z.literal(['percent']),
 	percent_config: responsePercentConfig464,
 	id: z.string().min(1),
@@ -2480,7 +2482,7 @@ export const responsePrice465 = z.object({
 	billing_mode: z.literal(['in_advance', 'in_arrear']),
 	billing_cycle_configuration: responseBillingCycleConfiguration68,
 	invoicing_cycle_configuration: responseCustomExpiration177,
-	billable_metric: z.object({ id: z.json() }).nullable(),
+	billable_metric: responseObject({ id: z.json() }).nullable(),
 	dimensional_price_configuration: responseDimensionalPriceConfiguration409
 		.nullable()
 		.nullish(),
@@ -2489,7 +2491,7 @@ export const responsePrice465 = z.object({
 	currency: z.string(),
 	conversion_rate: z.number().nullable(),
 	conversion_rate_config: z.json().nullable(),
-	item: z.object({ id: z.string().min(1), name: z.string() }),
+	item: responseObject({ id: z.string().min(1), name: z.string() }),
 	credit_allocation: responseCreditAllocation410.nullable(),
 	composite_price_filters: z.array(z.json()).nullable(),
 	invoice_grouping_key: z.string().nullable(),
@@ -2500,12 +2502,12 @@ export const responsePrice465 = z.object({
 	maximum: responseMaximum413.nullable(),
 	maximum_amount: z.string().nullable(),
 });
-export const responseEventOutputConfig466 = z.object({
+export const responseEventOutputConfig466 = responseObject({
 	unit_rating_key: z.string(),
 	grouping_key: z.json().nullable().nullish(),
 	default_unit_rate: z.json().nullable().nullish(),
 });
-export const responsePrice467 = z.object({
+export const responsePrice467 = responseObject({
 	model_type: z.literal(['event_output']),
 	event_output_config: responseEventOutputConfig466,
 	id: z.string().min(1),
@@ -2518,7 +2520,7 @@ export const responsePrice467 = z.object({
 	billing_mode: z.literal(['in_advance', 'in_arrear']),
 	billing_cycle_configuration: responseBillingCycleConfiguration68,
 	invoicing_cycle_configuration: responseCustomExpiration177,
-	billable_metric: z.object({ id: z.json() }).nullable(),
+	billable_metric: responseObject({ id: z.json() }).nullable(),
 	dimensional_price_configuration: responseDimensionalPriceConfiguration409
 		.nullable()
 		.nullish(),
@@ -2527,7 +2529,7 @@ export const responsePrice467 = z.object({
 	currency: z.string(),
 	conversion_rate: z.number().nullable(),
 	conversion_rate_config: z.json().nullable(),
-	item: z.object({ id: z.string().min(1), name: z.string() }),
+	item: responseObject({ id: z.string().min(1), name: z.string() }),
 	credit_allocation: responseCreditAllocation410.nullable(),
 	composite_price_filters: z.array(z.json()).nullable(),
 	invoice_grouping_key: z.string().nullable(),
@@ -2538,7 +2540,7 @@ export const responsePrice467 = z.object({
 	maximum: responseMaximum413.nullable(),
 	maximum_amount: z.string().nullable(),
 });
-export const responsePrice468 = z.object({
+export const responsePrice468 = responseObject({
 	model_type: z.literal(['unit_with_multiplier']),
 	unit_with_multiplier_config: responseUnitWithMultiplierConfig158,
 	id: z.string().min(1),
@@ -2551,7 +2553,7 @@ export const responsePrice468 = z.object({
 	billing_mode: z.literal(['in_advance', 'in_arrear']),
 	billing_cycle_configuration: responseBillingCycleConfiguration68,
 	invoicing_cycle_configuration: responseCustomExpiration177,
-	billable_metric: z.object({ id: z.json() }).nullable(),
+	billable_metric: responseObject({ id: z.json() }).nullable(),
 	dimensional_price_configuration: responseDimensionalPriceConfiguration409
 		.nullable()
 		.nullish(),
@@ -2560,7 +2562,7 @@ export const responsePrice468 = z.object({
 	currency: z.string(),
 	conversion_rate: z.number().nullable(),
 	conversion_rate_config: z.json().nullable(),
-	item: z.object({ id: z.string().min(1), name: z.string() }),
+	item: responseObject({ id: z.string().min(1), name: z.string() }),
 	credit_allocation: responseCreditAllocation410.nullable(),
 	composite_price_filters: z.array(z.json()).nullable(),
 	invoice_grouping_key: z.string().nullable(),
@@ -2610,7 +2612,7 @@ export const responsePrice469 = z.union([
 	responsePrice467,
 	responsePrice468,
 ]);
-export const responseLineItemsItem470 = z.object({
+export const responseLineItemsItem470 = responseObject({
 	amount: z.string(),
 	end_date: z.string(),
 	grouping: z.string().nullable(),
@@ -2629,7 +2631,7 @@ export const responseLineItemsItem470 = z.object({
 	usage_customer_ids: z.array(z.string()).nullable(),
 	filter: z.string().nullable(),
 });
-export const responseCreatedInvoicesItem471 = z.object({
+export const responseCreatedInvoicesItem471 = responseObject({
 	voided_at: z.string().nullable(),
 	paid_at: z.string().nullable(),
 	issued_at: z.string().nullable(),
@@ -2649,7 +2651,7 @@ export const responseCreatedInvoicesItem471 = z.object({
 	service_period_end: z.string().nullable(),
 	id: z.string().min(1),
 	invoice_number: z.string(),
-	subscription: z.object({ id: z.string().min(1) }).nullable(),
+	subscription: responseObject({ id: z.string().min(1) }).nullable(),
 	total: z.string(),
 	customer_balance_transactions: z.array(
 		responseCustomerBalanceTransactionsItem394,
@@ -2673,7 +2675,7 @@ export const responseCreatedInvoicesItem471 = z.object({
 	subtotal: z.string(),
 	invoice_date: z.string(),
 });
-export const responseCreateLedgerEntryExternalIdResult472 = z.object({
+export const responseCreateLedgerEntryExternalIdResult472 = responseObject({
 	id: z.string().min(1),
 	ledger_sequence_number: z.int(),
 	entry_status: z.literal(['committed', 'pending']),
@@ -2715,13 +2717,13 @@ export const args42 = z.strictObject({
 		.optional(),
 	body: inputCreateLedgerEntryExternalIdBody393,
 });
-export const responseInvoiceSettings474 = z.object({
+export const responseInvoiceSettings474 = responseObject({
 	auto_collection: z.boolean(),
 	net_terms: z.int(),
 	memo: z.string().nullable().nullish(),
 	require_successful_payment: z.boolean().nullish(),
 });
-export const responseDataItem475 = z.object({
+export const responseDataItem475 = responseObject({
 	id: z.string().min(1),
 	currency: z.string(),
 	threshold: z.string(),
@@ -2733,7 +2735,7 @@ export const responseDataItem475 = z.object({
 	created_at: z.string(),
 	active: z.boolean(),
 });
-export const responseListTopUpsExternalIdResult476 = z.object({
+export const responseListTopUpsExternalIdResult476 = responseObject({
 	data: z.array(responseDataItem475),
 	pagination_metadata: responsePaginationMetadata5,
 });
@@ -2791,7 +2793,7 @@ export const args45 = z.strictObject({
 			/^[a-zA-Z0-9_~:@+-][a-zA-Z0-9._~:@+-]*$/.test(String(value)),
 		),
 });
-export const responsePaymentGatewayConnectionsItem479 = z.object({
+export const responsePaymentGatewayConnectionsItem479 = responseObject({
 	payment_gateway_connection_id: z.string(),
 	provider_type: z.literal(['stripe', 'adyen']),
 	external_account_id: z.string().nullable(),
@@ -2801,7 +2803,7 @@ export const responsePaymentGatewayConnectionsItem479 = z.object({
 	created_at: z.string(),
 });
 export const responseListCustomerPaymentGatewayConnectionsExternalIdResult480 =
-	z.object({
+	responseObject({
 		customer_id: z.string(),
 		payment_gateway_connections: z.array(
 			responsePaymentGatewayConnectionsItem479,
@@ -2875,7 +2877,7 @@ export const inputCreateCustomerPortalSessionByExternalIdBody483 =
 		invalidate_existing: z.boolean().optional(),
 	});
 export const responseCreateCustomerPortalSessionByExternalIdResult484 =
-	z.object({
+	responseObject({
 		id: z.string().min(1),
 		customer_id: z.string(),
 		created_at: z.string(),
@@ -2923,7 +2925,7 @@ export const args53 = z.strictObject({
 		),
 	body: inputUpdateCustomerExternalIdBody319,
 });
-export const responseListBalanceTransactionsResult485 = z.object({
+export const responseListBalanceTransactionsResult485 = responseObject({
 	data: z.array(responseCustomerBalanceTransactionsItem394),
 	pagination_metadata: responsePaginationMetadata5,
 });
@@ -3143,7 +3145,7 @@ export const args70 = z.strictObject({
 		.refine((value) => /^[ -~]+$/.test(String(value)))
 		.optional(),
 });
-export const responseDataItem487 = z.object({
+export const responseDataItem487 = responseObject({
 	id: z.string().min(1),
 	name: z.string(),
 	external_dimensional_price_group_id: z.string().nullable(),
@@ -3151,7 +3153,7 @@ export const responseDataItem487 = z.object({
 	billable_metric_id: z.string(),
 	price_count: z.int(),
 });
-export const responseListDimensionalPriceGroupsResult488 = z.object({
+export const responseListDimensionalPriceGroupsResult488 = responseObject({
 	data: z.array(responseDataItem487),
 	pagination_metadata: responsePaginationMetadata5,
 });
@@ -3209,33 +3211,33 @@ export const args76 = z.strictObject({
 		),
 	body: inputUpdateDimensionalPriceGroupExternalBody490,
 });
-export const responseConversionRateConfig491 = z.object({
+export const responseConversionRateConfig491 = responseObject({
 	conversion_rate_type: z.literal(['unit']),
-	unit_config: z.object({ unit_amount: z.string() }),
+	unit_config: responseObject({ unit_amount: z.string() }),
 });
-export const responseConversionRateConfig492 = z.object({
+export const responseConversionRateConfig492 = responseObject({
 	conversion_rate_type: z.literal(['tiered']),
-	tiered_config: z.object({ tiers: z.array(responseTiersItem188) }),
+	tiered_config: responseObject({ tiers: z.array(responseTiersItem188) }),
 });
 export const responseConversionRateConfig493 = z.union([
 	responseConversionRateConfig491,
 	responseConversionRateConfig492,
 ]);
-export const responseCreditAllocation494 = z.object({
+export const responseCreditAllocation494 = responseObject({
 	currency: z.string(),
 	allows_rollover: z.boolean(),
 	custom_expiration: responseBillingCycleConfiguration68.nullable(),
 	filters: z.array(responsePriceFiltersItem20).nullish(),
 	license_type_id: z.string().nullable().nullish(),
 });
-export const responseDiscount495 = z.object({
+export const responseDiscount495 = responseObject({
 	discount_type: z.literal(['percentage']),
 	applies_to_price_ids: z.array(z.string()).nullable().nullish(),
 	filters: z.array(responseFiltersItem161).nullable().nullish(),
 	reason: z.string().nullable().nullish(),
 	percentage_discount: z.number(),
 });
-export const responseDiscount496 = z.object({
+export const responseDiscount496 = responseObject({
 	discount_type: z.literal(['trial']),
 	applies_to_price_ids: z.array(z.string()).nullable().nullish(),
 	filters: z.array(responseFiltersItem161).nullable().nullish(),
@@ -3243,21 +3245,21 @@ export const responseDiscount496 = z.object({
 	trial_amount_discount: z.string().nullable().nullish(),
 	trial_percentage_discount: z.number().nullable().nullish(),
 });
-export const responseDiscount497 = z.object({
+export const responseDiscount497 = responseObject({
 	discount_type: z.literal(['usage']),
 	applies_to_price_ids: z.array(z.string()).nullable().nullish(),
 	filters: z.array(responseFiltersItem161).nullable().nullish(),
 	reason: z.string().nullable().nullish(),
 	usage_discount: z.number(),
 });
-export const responseDiscount498 = z.object({
+export const responseDiscount498 = responseObject({
 	discount_type: z.literal(['amount']),
 	applies_to_price_ids: z.array(z.string()).nullable().nullish(),
 	filters: z.array(responseFiltersItem161).nullable().nullish(),
 	reason: z.string().nullable().nullish(),
 	amount_discount: z.string(),
 });
-export const responseDiscount499 = z.object({
+export const responseDiscount499 = responseObject({
 	discount_type: z.literal(['tiered_percentage']),
 	applies_to_price_ids: z.array(z.string()).nullable().nullish(),
 	filters: z.array(responseFiltersItem161).nullable().nullish(),
@@ -3271,7 +3273,7 @@ export const responseDiscount500 = z.union([
 	responseDiscount498,
 	responseDiscount499,
 ]);
-export const responseDataItem501 = z.object({
+export const responseDataItem501 = responseObject({
 	model_type: z.literal(['unit']),
 	unit_config: responseUnitConfig66,
 	id: z.string().min(1),
@@ -3284,7 +3286,7 @@ export const responseDataItem501 = z.object({
 	billing_mode: z.literal(['in_advance', 'in_arrear']),
 	billing_cycle_configuration: responseBillingCycleConfiguration68,
 	invoicing_cycle_configuration: responseBillingCycleConfiguration68.nullable(),
-	billable_metric: z.object({ id: z.string().min(1) }).nullable(),
+	billable_metric: responseObject({ id: z.string().min(1) }).nullable(),
 	dimensional_price_configuration: responseDimensionalPriceConfiguration173
 		.nullable()
 		.nullish(),
@@ -3293,7 +3295,7 @@ export const responseDataItem501 = z.object({
 	currency: z.string(),
 	conversion_rate: z.number().nullable(),
 	conversion_rate_config: responseConversionRateConfig493.nullable(),
-	item: z.object({ id: z.string().min(1), name: z.string() }),
+	item: responseObject({ id: z.string().min(1), name: z.string() }),
 	credit_allocation: responseCreditAllocation494.nullable(),
 	composite_price_filters: z.array(responsePriceFiltersItem20).nullable(),
 	invoice_grouping_key: z.string().nullable(),
@@ -3304,16 +3306,16 @@ export const responseDataItem501 = z.object({
 	maximum: responseMaximum43.nullable(),
 	maximum_amount: z.string().nullable(),
 });
-export const responseTiersItem502 = z.object({
+export const responseTiersItem502 = responseObject({
 	first_unit: z.number(),
 	last_unit: z.number().nullable().nullish(),
 	unit_amount: z.string(),
 });
-export const responseTieredConfig503 = z.object({
+export const responseTieredConfig503 = responseObject({
 	tiers: z.array(responseTiersItem502),
 	prorated: z.boolean().nullish(),
 });
-export const responseDataItem504 = z.object({
+export const responseDataItem504 = responseObject({
 	model_type: z.literal(['tiered']),
 	tiered_config: responseTieredConfig503,
 	id: z.string().min(1),
@@ -3326,7 +3328,7 @@ export const responseDataItem504 = z.object({
 	billing_mode: z.literal(['in_advance', 'in_arrear']),
 	billing_cycle_configuration: responseBillingCycleConfiguration68,
 	invoicing_cycle_configuration: responseBillingCycleConfiguration68.nullable(),
-	billable_metric: z.object({ id: z.string().min(1) }).nullable(),
+	billable_metric: responseObject({ id: z.string().min(1) }).nullable(),
 	dimensional_price_configuration: responseDimensionalPriceConfiguration173
 		.nullable()
 		.nullish(),
@@ -3335,7 +3337,7 @@ export const responseDataItem504 = z.object({
 	currency: z.string(),
 	conversion_rate: z.number().nullable(),
 	conversion_rate_config: responseConversionRateConfig493.nullable(),
-	item: z.object({ id: z.string().min(1), name: z.string() }),
+	item: responseObject({ id: z.string().min(1), name: z.string() }),
 	credit_allocation: responseCreditAllocation494.nullable(),
 	composite_price_filters: z.array(responsePriceFiltersItem20).nullable(),
 	invoice_grouping_key: z.string().nullable(),
@@ -3346,13 +3348,13 @@ export const responseDataItem504 = z.object({
 	maximum: responseMaximum43.nullable(),
 	maximum_amount: z.string().nullable(),
 });
-export const responseTiersItem505 = z.object({
+export const responseTiersItem505 = responseObject({
 	maximum_units: z.number().nullable().nullish(),
 	unit_amount: z.string(),
 });
-export const responseDataItem506 = z.object({
+export const responseDataItem506 = responseObject({
 	model_type: z.literal(['bulk']),
-	bulk_config: z.object({ tiers: z.array(responseTiersItem505) }),
+	bulk_config: responseObject({ tiers: z.array(responseTiersItem505) }),
 	id: z.string().min(1),
 	name: z.string(),
 	external_price_id: z.string().nullable(),
@@ -3363,7 +3365,7 @@ export const responseDataItem506 = z.object({
 	billing_mode: z.literal(['in_advance', 'in_arrear']),
 	billing_cycle_configuration: responseBillingCycleConfiguration68,
 	invoicing_cycle_configuration: responseBillingCycleConfiguration68.nullable(),
-	billable_metric: z.object({ id: z.string().min(1) }).nullable(),
+	billable_metric: responseObject({ id: z.string().min(1) }).nullable(),
 	dimensional_price_configuration: responseDimensionalPriceConfiguration173
 		.nullable()
 		.nullish(),
@@ -3372,7 +3374,7 @@ export const responseDataItem506 = z.object({
 	currency: z.string(),
 	conversion_rate: z.number().nullable(),
 	conversion_rate_config: responseConversionRateConfig493.nullable(),
-	item: z.object({ id: z.string().min(1), name: z.string() }),
+	item: responseObject({ id: z.string().min(1), name: z.string() }),
 	credit_allocation: responseCreditAllocation494.nullable(),
 	composite_price_filters: z.array(responsePriceFiltersItem20).nullable(),
 	invoice_grouping_key: z.string().nullable(),
@@ -3383,15 +3385,15 @@ export const responseDataItem506 = z.object({
 	maximum: responseMaximum43.nullable(),
 	maximum_amount: z.string().nullable(),
 });
-export const responseTiersItem507 = z.object({
+export const responseTiersItem507 = responseObject({
 	tier_lower_bound: z.string().nullable().nullish(),
 	unit_amount: z.string(),
 });
-export const responseBulkWithFiltersConfig508 = z.object({
+export const responseBulkWithFiltersConfig508 = responseObject({
 	tiers: z.array(responseTiersItem507),
 	filters: z.array(responseFiltersItem194),
 });
-export const responseDataItem509 = z.object({
+export const responseDataItem509 = responseObject({
 	model_type: z.literal(['bulk_with_filters']),
 	bulk_with_filters_config: responseBulkWithFiltersConfig508,
 	id: z.string().min(1),
@@ -3404,7 +3406,7 @@ export const responseDataItem509 = z.object({
 	billing_mode: z.literal(['in_advance', 'in_arrear']),
 	billing_cycle_configuration: responseBillingCycleConfiguration68,
 	invoicing_cycle_configuration: responseBillingCycleConfiguration68.nullable(),
-	billable_metric: z.object({ id: z.string().min(1) }).nullable(),
+	billable_metric: responseObject({ id: z.string().min(1) }).nullable(),
 	dimensional_price_configuration: responseDimensionalPriceConfiguration173
 		.nullable()
 		.nullish(),
@@ -3413,7 +3415,7 @@ export const responseDataItem509 = z.object({
 	currency: z.string(),
 	conversion_rate: z.number().nullable(),
 	conversion_rate_config: responseConversionRateConfig493.nullable(),
-	item: z.object({ id: z.string().min(1), name: z.string() }),
+	item: responseObject({ id: z.string().min(1), name: z.string() }),
 	credit_allocation: responseCreditAllocation494.nullable(),
 	composite_price_filters: z.array(responsePriceFiltersItem20).nullable(),
 	invoice_grouping_key: z.string().nullable(),
@@ -3424,9 +3426,9 @@ export const responseDataItem509 = z.object({
 	maximum: responseMaximum43.nullable(),
 	maximum_amount: z.string().nullable(),
 });
-export const responseDataItem510 = z.object({
+export const responseDataItem510 = responseObject({
 	model_type: z.literal(['package']),
-	package_config: z.object({
+	package_config: responseObject({
 		package_amount: z.string(),
 		package_size: z.int(),
 	}),
@@ -3440,7 +3442,7 @@ export const responseDataItem510 = z.object({
 	billing_mode: z.literal(['in_advance', 'in_arrear']),
 	billing_cycle_configuration: responseBillingCycleConfiguration68,
 	invoicing_cycle_configuration: responseBillingCycleConfiguration68.nullable(),
-	billable_metric: z.object({ id: z.string().min(1) }).nullable(),
+	billable_metric: responseObject({ id: z.string().min(1) }).nullable(),
 	dimensional_price_configuration: responseDimensionalPriceConfiguration173
 		.nullable()
 		.nullish(),
@@ -3449,7 +3451,7 @@ export const responseDataItem510 = z.object({
 	currency: z.string(),
 	conversion_rate: z.number().nullable(),
 	conversion_rate_config: responseConversionRateConfig493.nullable(),
-	item: z.object({ id: z.string().min(1), name: z.string() }),
+	item: responseObject({ id: z.string().min(1), name: z.string() }),
 	credit_allocation: responseCreditAllocation494.nullable(),
 	composite_price_filters: z.array(responsePriceFiltersItem20).nullable(),
 	invoice_grouping_key: z.string().nullable(),
@@ -3460,18 +3462,18 @@ export const responseDataItem510 = z.object({
 	maximum: responseMaximum43.nullable(),
 	maximum_amount: z.string().nullable(),
 });
-export const responseMatrixValuesItem511 = z.object({
+export const responseMatrixValuesItem511 = responseObject({
 	unit_amount: z.string(),
 	scaling_factor: z.number().nullable().nullish(),
 	dimension_values: z.array(z.string().nullable()),
 });
-export const responseMatrixConfig512 = z.object({
+export const responseMatrixConfig512 = responseObject({
 	dimensions: z.array(z.string().nullable()),
 	default_unit_amount: z.string(),
 	scaling_factor: z.number().nullable().nullish(),
 	matrix_values: z.array(responseMatrixValuesItem511),
 });
-export const responseDataItem513 = z.object({
+export const responseDataItem513 = responseObject({
 	model_type: z.literal(['matrix']),
 	matrix_config: responseMatrixConfig512,
 	id: z.string().min(1),
@@ -3484,7 +3486,7 @@ export const responseDataItem513 = z.object({
 	billing_mode: z.literal(['in_advance', 'in_arrear']),
 	billing_cycle_configuration: responseBillingCycleConfiguration68,
 	invoicing_cycle_configuration: responseBillingCycleConfiguration68.nullable(),
-	billable_metric: z.object({ id: z.string().min(1) }).nullable(),
+	billable_metric: responseObject({ id: z.string().min(1) }).nullable(),
 	dimensional_price_configuration: responseDimensionalPriceConfiguration173
 		.nullable()
 		.nullish(),
@@ -3493,7 +3495,7 @@ export const responseDataItem513 = z.object({
 	currency: z.string(),
 	conversion_rate: z.number().nullable(),
 	conversion_rate_config: responseConversionRateConfig493.nullable(),
-	item: z.object({ id: z.string().min(1), name: z.string() }),
+	item: responseObject({ id: z.string().min(1), name: z.string() }),
 	credit_allocation: responseCreditAllocation494.nullable(),
 	composite_price_filters: z.array(responsePriceFiltersItem20).nullable(),
 	invoice_grouping_key: z.string().nullable(),
@@ -3504,7 +3506,7 @@ export const responseDataItem513 = z.object({
 	maximum: responseMaximum43.nullable(),
 	maximum_amount: z.string().nullable(),
 });
-export const responseDataItem514 = z.object({
+export const responseDataItem514 = responseObject({
 	model_type: z.literal(['threshold_total_amount']),
 	threshold_total_amount_config: responseThresholdTotalAmountConfig202,
 	id: z.string().min(1),
@@ -3517,7 +3519,7 @@ export const responseDataItem514 = z.object({
 	billing_mode: z.literal(['in_advance', 'in_arrear']),
 	billing_cycle_configuration: responseBillingCycleConfiguration68,
 	invoicing_cycle_configuration: responseBillingCycleConfiguration68.nullable(),
-	billable_metric: z.object({ id: z.string().min(1) }).nullable(),
+	billable_metric: responseObject({ id: z.string().min(1) }).nullable(),
 	dimensional_price_configuration: responseDimensionalPriceConfiguration173
 		.nullable()
 		.nullish(),
@@ -3526,7 +3528,7 @@ export const responseDataItem514 = z.object({
 	currency: z.string(),
 	conversion_rate: z.number().nullable(),
 	conversion_rate_config: responseConversionRateConfig493.nullable(),
-	item: z.object({ id: z.string().min(1), name: z.string() }),
+	item: responseObject({ id: z.string().min(1), name: z.string() }),
 	credit_allocation: responseCreditAllocation494.nullable(),
 	composite_price_filters: z.array(responsePriceFiltersItem20).nullable(),
 	invoice_grouping_key: z.string().nullable(),
@@ -3537,9 +3539,9 @@ export const responseDataItem514 = z.object({
 	maximum: responseMaximum43.nullable(),
 	maximum_amount: z.string().nullable(),
 });
-export const responseDataItem515 = z.object({
+export const responseDataItem515 = responseObject({
 	model_type: z.literal(['tiered_package']),
-	tiered_package_config: z.object({
+	tiered_package_config: responseObject({
 		tiers: responseTiers204,
 		package_size: z.string(),
 	}),
@@ -3553,7 +3555,7 @@ export const responseDataItem515 = z.object({
 	billing_mode: z.literal(['in_advance', 'in_arrear']),
 	billing_cycle_configuration: responseBillingCycleConfiguration68,
 	invoicing_cycle_configuration: responseBillingCycleConfiguration68.nullable(),
-	billable_metric: z.object({ id: z.string().min(1) }).nullable(),
+	billable_metric: responseObject({ id: z.string().min(1) }).nullable(),
 	dimensional_price_configuration: responseDimensionalPriceConfiguration173
 		.nullable()
 		.nullish(),
@@ -3562,7 +3564,7 @@ export const responseDataItem515 = z.object({
 	currency: z.string(),
 	conversion_rate: z.number().nullable(),
 	conversion_rate_config: responseConversionRateConfig493.nullable(),
-	item: z.object({ id: z.string().min(1), name: z.string() }),
+	item: responseObject({ id: z.string().min(1), name: z.string() }),
 	credit_allocation: responseCreditAllocation494.nullable(),
 	composite_price_filters: z.array(responsePriceFiltersItem20).nullable(),
 	invoice_grouping_key: z.string().nullable(),
@@ -3573,7 +3575,7 @@ export const responseDataItem515 = z.object({
 	maximum: responseMaximum43.nullable(),
 	maximum_amount: z.string().nullable(),
 });
-export const responseDataItem516 = z.object({
+export const responseDataItem516 = responseObject({
 	model_type: z.literal(['tiered_with_minimum']),
 	tiered_with_minimum_config: responseTieredWithMinimumConfig207,
 	id: z.string().min(1),
@@ -3586,7 +3588,7 @@ export const responseDataItem516 = z.object({
 	billing_mode: z.literal(['in_advance', 'in_arrear']),
 	billing_cycle_configuration: responseBillingCycleConfiguration68,
 	invoicing_cycle_configuration: responseBillingCycleConfiguration68.nullable(),
-	billable_metric: z.object({ id: z.string().min(1) }).nullable(),
+	billable_metric: responseObject({ id: z.string().min(1) }).nullable(),
 	dimensional_price_configuration: responseDimensionalPriceConfiguration173
 		.nullable()
 		.nullish(),
@@ -3595,7 +3597,7 @@ export const responseDataItem516 = z.object({
 	currency: z.string(),
 	conversion_rate: z.number().nullable(),
 	conversion_rate_config: responseConversionRateConfig493.nullable(),
-	item: z.object({ id: z.string().min(1), name: z.string() }),
+	item: responseObject({ id: z.string().min(1), name: z.string() }),
 	credit_allocation: responseCreditAllocation494.nullable(),
 	composite_price_filters: z.array(responsePriceFiltersItem20).nullable(),
 	invoice_grouping_key: z.string().nullable(),
@@ -3606,7 +3608,7 @@ export const responseDataItem516 = z.object({
 	maximum: responseMaximum43.nullable(),
 	maximum_amount: z.string().nullable(),
 });
-export const responseDataItem517 = z.object({
+export const responseDataItem517 = responseObject({
 	model_type: z.literal(['grouped_tiered']),
 	grouped_tiered_config: responseGroupedTieredConfig210,
 	id: z.string().min(1),
@@ -3619,7 +3621,7 @@ export const responseDataItem517 = z.object({
 	billing_mode: z.literal(['in_advance', 'in_arrear']),
 	billing_cycle_configuration: responseBillingCycleConfiguration68,
 	invoicing_cycle_configuration: responseBillingCycleConfiguration68.nullable(),
-	billable_metric: z.object({ id: z.string().min(1) }).nullable(),
+	billable_metric: responseObject({ id: z.string().min(1) }).nullable(),
 	dimensional_price_configuration: responseDimensionalPriceConfiguration173
 		.nullable()
 		.nullish(),
@@ -3628,7 +3630,7 @@ export const responseDataItem517 = z.object({
 	currency: z.string(),
 	conversion_rate: z.number().nullable(),
 	conversion_rate_config: responseConversionRateConfig493.nullable(),
-	item: z.object({ id: z.string().min(1), name: z.string() }),
+	item: responseObject({ id: z.string().min(1), name: z.string() }),
 	credit_allocation: responseCreditAllocation494.nullable(),
 	composite_price_filters: z.array(responsePriceFiltersItem20).nullable(),
 	invoice_grouping_key: z.string().nullable(),
@@ -3639,7 +3641,7 @@ export const responseDataItem517 = z.object({
 	maximum: responseMaximum43.nullable(),
 	maximum_amount: z.string().nullable(),
 });
-export const responseDataItem518 = z.object({
+export const responseDataItem518 = responseObject({
 	model_type: z.literal(['grouped_tiered_matrix']),
 	grouped_tiered_matrix_config: responseGroupedTieredMatrixConfig213,
 	id: z.string().min(1),
@@ -3652,7 +3654,7 @@ export const responseDataItem518 = z.object({
 	billing_mode: z.literal(['in_advance', 'in_arrear']),
 	billing_cycle_configuration: responseBillingCycleConfiguration68,
 	invoicing_cycle_configuration: responseBillingCycleConfiguration68.nullable(),
-	billable_metric: z.object({ id: z.string().min(1) }).nullable(),
+	billable_metric: responseObject({ id: z.string().min(1) }).nullable(),
 	dimensional_price_configuration: responseDimensionalPriceConfiguration173
 		.nullable()
 		.nullish(),
@@ -3661,7 +3663,7 @@ export const responseDataItem518 = z.object({
 	currency: z.string(),
 	conversion_rate: z.number().nullable(),
 	conversion_rate_config: responseConversionRateConfig493.nullable(),
-	item: z.object({ id: z.string().min(1), name: z.string() }),
+	item: responseObject({ id: z.string().min(1), name: z.string() }),
 	credit_allocation: responseCreditAllocation494.nullable(),
 	composite_price_filters: z.array(responsePriceFiltersItem20).nullable(),
 	invoice_grouping_key: z.string().nullable(),
@@ -3672,7 +3674,7 @@ export const responseDataItem518 = z.object({
 	maximum: responseMaximum43.nullable(),
 	maximum_amount: z.string().nullable(),
 });
-export const responseDataItem519 = z.object({
+export const responseDataItem519 = responseObject({
 	model_type: z.literal(['tiered_package_with_minimum']),
 	tiered_package_with_minimum_config: responseTieredPackageWithMinimumConfig216,
 	id: z.string().min(1),
@@ -3685,7 +3687,7 @@ export const responseDataItem519 = z.object({
 	billing_mode: z.literal(['in_advance', 'in_arrear']),
 	billing_cycle_configuration: responseBillingCycleConfiguration68,
 	invoicing_cycle_configuration: responseBillingCycleConfiguration68.nullable(),
-	billable_metric: z.object({ id: z.string().min(1) }).nullable(),
+	billable_metric: responseObject({ id: z.string().min(1) }).nullable(),
 	dimensional_price_configuration: responseDimensionalPriceConfiguration173
 		.nullable()
 		.nullish(),
@@ -3694,7 +3696,7 @@ export const responseDataItem519 = z.object({
 	currency: z.string(),
 	conversion_rate: z.number().nullable(),
 	conversion_rate_config: responseConversionRateConfig493.nullable(),
-	item: z.object({ id: z.string().min(1), name: z.string() }),
+	item: responseObject({ id: z.string().min(1), name: z.string() }),
 	credit_allocation: responseCreditAllocation494.nullable(),
 	composite_price_filters: z.array(responsePriceFiltersItem20).nullable(),
 	invoice_grouping_key: z.string().nullable(),
@@ -3705,7 +3707,7 @@ export const responseDataItem519 = z.object({
 	maximum: responseMaximum43.nullable(),
 	maximum_amount: z.string().nullable(),
 });
-export const responseDataItem520 = z.object({
+export const responseDataItem520 = responseObject({
 	model_type: z.literal(['package_with_allocation']),
 	package_with_allocation_config: responsePackageWithAllocationConfig105,
 	id: z.string().min(1),
@@ -3718,7 +3720,7 @@ export const responseDataItem520 = z.object({
 	billing_mode: z.literal(['in_advance', 'in_arrear']),
 	billing_cycle_configuration: responseBillingCycleConfiguration68,
 	invoicing_cycle_configuration: responseBillingCycleConfiguration68.nullable(),
-	billable_metric: z.object({ id: z.string().min(1) }).nullable(),
+	billable_metric: responseObject({ id: z.string().min(1) }).nullable(),
 	dimensional_price_configuration: responseDimensionalPriceConfiguration173
 		.nullable()
 		.nullish(),
@@ -3727,7 +3729,7 @@ export const responseDataItem520 = z.object({
 	currency: z.string(),
 	conversion_rate: z.number().nullable(),
 	conversion_rate_config: responseConversionRateConfig493.nullable(),
-	item: z.object({ id: z.string().min(1), name: z.string() }),
+	item: responseObject({ id: z.string().min(1), name: z.string() }),
 	credit_allocation: responseCreditAllocation494.nullable(),
 	composite_price_filters: z.array(responsePriceFiltersItem20).nullable(),
 	invoice_grouping_key: z.string().nullable(),
@@ -3738,9 +3740,9 @@ export const responseDataItem520 = z.object({
 	maximum: responseMaximum43.nullable(),
 	maximum_amount: z.string().nullable(),
 });
-export const responseDataItem521 = z.object({
+export const responseDataItem521 = responseObject({
 	model_type: z.literal(['unit_with_percent']),
-	unit_with_percent_config: z.object({
+	unit_with_percent_config: responseObject({
 		unit_amount: z.string(),
 		percent: z.string(),
 	}),
@@ -3754,7 +3756,7 @@ export const responseDataItem521 = z.object({
 	billing_mode: z.literal(['in_advance', 'in_arrear']),
 	billing_cycle_configuration: responseBillingCycleConfiguration68,
 	invoicing_cycle_configuration: responseBillingCycleConfiguration68.nullable(),
-	billable_metric: z.object({ id: z.string().min(1) }).nullable(),
+	billable_metric: responseObject({ id: z.string().min(1) }).nullable(),
 	dimensional_price_configuration: responseDimensionalPriceConfiguration173
 		.nullable()
 		.nullish(),
@@ -3763,7 +3765,7 @@ export const responseDataItem521 = z.object({
 	currency: z.string(),
 	conversion_rate: z.number().nullable(),
 	conversion_rate_config: responseConversionRateConfig493.nullable(),
-	item: z.object({ id: z.string().min(1), name: z.string() }),
+	item: responseObject({ id: z.string().min(1), name: z.string() }),
 	credit_allocation: responseCreditAllocation494.nullable(),
 	composite_price_filters: z.array(responsePriceFiltersItem20).nullable(),
 	invoice_grouping_key: z.string().nullable(),
@@ -3774,19 +3776,19 @@ export const responseDataItem521 = z.object({
 	maximum: responseMaximum43.nullable(),
 	maximum_amount: z.string().nullable(),
 });
-export const responseMatrixValuesItem522 = z.object({
+export const responseMatrixValuesItem522 = responseObject({
 	unit_amount: z.string(),
 	scaling_factor: z.string().nullable().nullish(),
 	dimension_values: z.array(z.string().nullable()),
 });
-export const responseMatrixWithAllocationConfig523 = z.object({
+export const responseMatrixWithAllocationConfig523 = responseObject({
 	dimensions: z.array(z.string().nullable()),
 	default_unit_amount: z.string(),
 	scaling_factor: z.string().nullable().nullish(),
 	allocation: z.string(),
 	matrix_values: z.array(responseMatrixValuesItem522),
 });
-export const responseDataItem524 = z.object({
+export const responseDataItem524 = responseObject({
 	model_type: z.literal(['matrix_with_allocation']),
 	matrix_with_allocation_config: responseMatrixWithAllocationConfig523,
 	id: z.string().min(1),
@@ -3799,7 +3801,7 @@ export const responseDataItem524 = z.object({
 	billing_mode: z.literal(['in_advance', 'in_arrear']),
 	billing_cycle_configuration: responseBillingCycleConfiguration68,
 	invoicing_cycle_configuration: responseBillingCycleConfiguration68.nullable(),
-	billable_metric: z.object({ id: z.string().min(1) }).nullable(),
+	billable_metric: responseObject({ id: z.string().min(1) }).nullable(),
 	dimensional_price_configuration: responseDimensionalPriceConfiguration173
 		.nullable()
 		.nullish(),
@@ -3808,7 +3810,7 @@ export const responseDataItem524 = z.object({
 	currency: z.string(),
 	conversion_rate: z.number().nullable(),
 	conversion_rate_config: responseConversionRateConfig493.nullable(),
-	item: z.object({ id: z.string().min(1), name: z.string() }),
+	item: responseObject({ id: z.string().min(1), name: z.string() }),
 	credit_allocation: responseCreditAllocation494.nullable(),
 	composite_price_filters: z.array(responsePriceFiltersItem20).nullable(),
 	invoice_grouping_key: z.string().nullable(),
@@ -3819,18 +3821,18 @@ export const responseDataItem524 = z.object({
 	maximum: responseMaximum43.nullable(),
 	maximum_amount: z.string().nullable(),
 });
-export const responseTiersItem525 = z.object({
+export const responseTiersItem525 = responseObject({
 	dimension_values: z.array(z.string()),
 	tier_lower_bound: z.string(),
 	unit_amount: z.string(),
 });
-export const responseTieredMatrixWithAllocationConfig526 = z.object({
+export const responseTieredMatrixWithAllocationConfig526 = responseObject({
 	dimensions: z.array(z.string()),
 	allocation: z.string(),
 	default_unit_amount: z.string(),
 	tiers: z.array(responseTiersItem525),
 });
-export const responseDataItem527 = z.object({
+export const responseDataItem527 = responseObject({
 	model_type: z.literal(['tiered_matrix_with_allocation']),
 	tiered_matrix_with_allocation_config:
 		responseTieredMatrixWithAllocationConfig526,
@@ -3844,7 +3846,7 @@ export const responseDataItem527 = z.object({
 	billing_mode: z.literal(['in_advance', 'in_arrear']),
 	billing_cycle_configuration: responseBillingCycleConfiguration68,
 	invoicing_cycle_configuration: responseBillingCycleConfiguration68.nullable(),
-	billable_metric: z.object({ id: z.string().min(1) }).nullable(),
+	billable_metric: responseObject({ id: z.string().min(1) }).nullable(),
 	dimensional_price_configuration: responseDimensionalPriceConfiguration173
 		.nullable()
 		.nullish(),
@@ -3853,7 +3855,7 @@ export const responseDataItem527 = z.object({
 	currency: z.string(),
 	conversion_rate: z.number().nullable(),
 	conversion_rate_config: responseConversionRateConfig493.nullable(),
-	item: z.object({ id: z.string().min(1), name: z.string() }),
+	item: responseObject({ id: z.string().min(1), name: z.string() }),
 	credit_allocation: responseCreditAllocation494.nullable(),
 	composite_price_filters: z.array(responsePriceFiltersItem20).nullable(),
 	invoice_grouping_key: z.string().nullable(),
@@ -3864,19 +3866,19 @@ export const responseDataItem527 = z.object({
 	maximum: responseMaximum43.nullable(),
 	maximum_amount: z.string().nullable(),
 });
-export const responseMatrixValuesItem528 = z.object({
+export const responseMatrixValuesItem528 = responseObject({
 	first_dimension_value: z.string(),
 	second_dimension_value: z.string().nullable().nullish(),
 	unit_amount: z.string(),
 });
-export const responseThresholdDiscountGroupsItem529 = z.object({
+export const responseThresholdDiscountGroupsItem529 = responseObject({
 	description: z.string().nullable().nullish(),
 	cell_coordinates: z.string(),
 	threshold_amount: z.string(),
 	below_threshold_discount_percentage: z.string(),
 	above_threshold_discount_percentage: z.string(),
 });
-export const responseMatrixWithThresholdDiscountsConfig530 = z.object({
+export const responseMatrixWithThresholdDiscountsConfig530 = responseObject({
 	first_dimension: z.string(),
 	second_dimension: z.string().nullable().nullish(),
 	default_unit_amount: z.string(),
@@ -3885,7 +3887,7 @@ export const responseMatrixWithThresholdDiscountsConfig530 = z.object({
 		.array(responseThresholdDiscountGroupsItem529)
 		.nullish(),
 });
-export const responseDataItem531 = z.object({
+export const responseDataItem531 = responseObject({
 	model_type: z.literal(['matrix_with_threshold_discounts']),
 	matrix_with_threshold_discounts_config:
 		responseMatrixWithThresholdDiscountsConfig530,
@@ -3899,7 +3901,7 @@ export const responseDataItem531 = z.object({
 	billing_mode: z.literal(['in_advance', 'in_arrear']),
 	billing_cycle_configuration: responseBillingCycleConfiguration68,
 	invoicing_cycle_configuration: responseBillingCycleConfiguration68.nullable(),
-	billable_metric: z.object({ id: z.string().min(1) }).nullable(),
+	billable_metric: responseObject({ id: z.string().min(1) }).nullable(),
 	dimensional_price_configuration: responseDimensionalPriceConfiguration173
 		.nullable()
 		.nullish(),
@@ -3908,7 +3910,7 @@ export const responseDataItem531 = z.object({
 	currency: z.string(),
 	conversion_rate: z.number().nullable(),
 	conversion_rate_config: responseConversionRateConfig493.nullable(),
-	item: z.object({ id: z.string().min(1), name: z.string() }),
+	item: responseObject({ id: z.string().min(1), name: z.string() }),
 	credit_allocation: responseCreditAllocation494.nullable(),
 	composite_price_filters: z.array(responsePriceFiltersItem20).nullable(),
 	invoice_grouping_key: z.string().nullable(),
@@ -3919,9 +3921,9 @@ export const responseDataItem531 = z.object({
 	maximum: responseMaximum43.nullable(),
 	maximum_amount: z.string().nullable(),
 });
-export const responseDataItem532 = z.object({
+export const responseDataItem532 = responseObject({
 	model_type: z.literal(['tiered_with_proration']),
-	tiered_with_proration_config: z.object({
+	tiered_with_proration_config: responseObject({
 		tiers: z.array(responseTiersItem209),
 	}),
 	id: z.string().min(1),
@@ -3934,7 +3936,7 @@ export const responseDataItem532 = z.object({
 	billing_mode: z.literal(['in_advance', 'in_arrear']),
 	billing_cycle_configuration: responseBillingCycleConfiguration68,
 	invoicing_cycle_configuration: responseBillingCycleConfiguration68.nullable(),
-	billable_metric: z.object({ id: z.string().min(1) }).nullable(),
+	billable_metric: responseObject({ id: z.string().min(1) }).nullable(),
 	dimensional_price_configuration: responseDimensionalPriceConfiguration173
 		.nullable()
 		.nullish(),
@@ -3943,7 +3945,7 @@ export const responseDataItem532 = z.object({
 	currency: z.string(),
 	conversion_rate: z.number().nullable(),
 	conversion_rate_config: responseConversionRateConfig493.nullable(),
-	item: z.object({ id: z.string().min(1), name: z.string() }),
+	item: responseObject({ id: z.string().min(1), name: z.string() }),
 	credit_allocation: responseCreditAllocation494.nullable(),
 	composite_price_filters: z.array(responsePriceFiltersItem20).nullable(),
 	invoice_grouping_key: z.string().nullable(),
@@ -3954,9 +3956,9 @@ export const responseDataItem532 = z.object({
 	maximum: responseMaximum43.nullable(),
 	maximum_amount: z.string().nullable(),
 });
-export const responseDataItem533 = z.object({
+export const responseDataItem533 = responseObject({
 	model_type: z.literal(['unit_with_proration']),
-	unit_with_proration_config: z.object({ unit_amount: z.string() }),
+	unit_with_proration_config: responseObject({ unit_amount: z.string() }),
 	id: z.string().min(1),
 	name: z.string(),
 	external_price_id: z.string().nullable(),
@@ -3967,7 +3969,7 @@ export const responseDataItem533 = z.object({
 	billing_mode: z.literal(['in_advance', 'in_arrear']),
 	billing_cycle_configuration: responseBillingCycleConfiguration68,
 	invoicing_cycle_configuration: responseBillingCycleConfiguration68.nullable(),
-	billable_metric: z.object({ id: z.string().min(1) }).nullable(),
+	billable_metric: responseObject({ id: z.string().min(1) }).nullable(),
 	dimensional_price_configuration: responseDimensionalPriceConfiguration173
 		.nullable()
 		.nullish(),
@@ -3976,7 +3978,7 @@ export const responseDataItem533 = z.object({
 	currency: z.string(),
 	conversion_rate: z.number().nullable(),
 	conversion_rate_config: responseConversionRateConfig493.nullable(),
-	item: z.object({ id: z.string().min(1), name: z.string() }),
+	item: responseObject({ id: z.string().min(1), name: z.string() }),
 	credit_allocation: responseCreditAllocation494.nullable(),
 	composite_price_filters: z.array(responsePriceFiltersItem20).nullable(),
 	invoice_grouping_key: z.string().nullable(),
@@ -3987,7 +3989,7 @@ export const responseDataItem533 = z.object({
 	maximum: responseMaximum43.nullable(),
 	maximum_amount: z.string().nullable(),
 });
-export const responseDataItem534 = z.object({
+export const responseDataItem534 = responseObject({
 	model_type: z.literal(['grouped_allocation']),
 	grouped_allocation_config: responseGroupedAllocationConfig119,
 	id: z.string().min(1),
@@ -4000,7 +4002,7 @@ export const responseDataItem534 = z.object({
 	billing_mode: z.literal(['in_advance', 'in_arrear']),
 	billing_cycle_configuration: responseBillingCycleConfiguration68,
 	invoicing_cycle_configuration: responseBillingCycleConfiguration68.nullable(),
-	billable_metric: z.object({ id: z.string().min(1) }).nullable(),
+	billable_metric: responseObject({ id: z.string().min(1) }).nullable(),
 	dimensional_price_configuration: responseDimensionalPriceConfiguration173
 		.nullable()
 		.nullish(),
@@ -4009,7 +4011,7 @@ export const responseDataItem534 = z.object({
 	currency: z.string(),
 	conversion_rate: z.number().nullable(),
 	conversion_rate_config: responseConversionRateConfig493.nullable(),
-	item: z.object({ id: z.string().min(1), name: z.string() }),
+	item: responseObject({ id: z.string().min(1), name: z.string() }),
 	credit_allocation: responseCreditAllocation494.nullable(),
 	composite_price_filters: z.array(responsePriceFiltersItem20).nullable(),
 	invoice_grouping_key: z.string().nullable(),
@@ -4020,9 +4022,9 @@ export const responseDataItem534 = z.object({
 	maximum: responseMaximum43.nullable(),
 	maximum_amount: z.string().nullable(),
 });
-export const responseDataItem535 = z.object({
+export const responseDataItem535 = responseObject({
 	model_type: z.literal(['bulk_with_proration']),
-	bulk_with_proration_config: z.object({
+	bulk_with_proration_config: responseObject({
 		tiers: z.array(responseTiersItem507),
 	}),
 	id: z.string().min(1),
@@ -4035,7 +4037,7 @@ export const responseDataItem535 = z.object({
 	billing_mode: z.literal(['in_advance', 'in_arrear']),
 	billing_cycle_configuration: responseBillingCycleConfiguration68,
 	invoicing_cycle_configuration: responseBillingCycleConfiguration68.nullable(),
-	billable_metric: z.object({ id: z.string().min(1) }).nullable(),
+	billable_metric: responseObject({ id: z.string().min(1) }).nullable(),
 	dimensional_price_configuration: responseDimensionalPriceConfiguration173
 		.nullable()
 		.nullish(),
@@ -4044,7 +4046,7 @@ export const responseDataItem535 = z.object({
 	currency: z.string(),
 	conversion_rate: z.number().nullable(),
 	conversion_rate_config: responseConversionRateConfig493.nullable(),
-	item: z.object({ id: z.string().min(1), name: z.string() }),
+	item: responseObject({ id: z.string().min(1), name: z.string() }),
 	credit_allocation: responseCreditAllocation494.nullable(),
 	composite_price_filters: z.array(responsePriceFiltersItem20).nullable(),
 	invoice_grouping_key: z.string().nullable(),
@@ -4055,7 +4057,7 @@ export const responseDataItem535 = z.object({
 	maximum: responseMaximum43.nullable(),
 	maximum_amount: z.string().nullable(),
 });
-export const responseDataItem536 = z.object({
+export const responseDataItem536 = responseObject({
 	model_type: z.literal(['grouped_with_prorated_minimum']),
 	grouped_with_prorated_minimum_config:
 		responseGroupedWithProratedMinimumConfig122,
@@ -4069,7 +4071,7 @@ export const responseDataItem536 = z.object({
 	billing_mode: z.literal(['in_advance', 'in_arrear']),
 	billing_cycle_configuration: responseBillingCycleConfiguration68,
 	invoicing_cycle_configuration: responseBillingCycleConfiguration68.nullable(),
-	billable_metric: z.object({ id: z.string().min(1) }).nullable(),
+	billable_metric: responseObject({ id: z.string().min(1) }).nullable(),
 	dimensional_price_configuration: responseDimensionalPriceConfiguration173
 		.nullable()
 		.nullish(),
@@ -4078,7 +4080,7 @@ export const responseDataItem536 = z.object({
 	currency: z.string(),
 	conversion_rate: z.number().nullable(),
 	conversion_rate_config: responseConversionRateConfig493.nullable(),
-	item: z.object({ id: z.string().min(1), name: z.string() }),
+	item: responseObject({ id: z.string().min(1), name: z.string() }),
 	credit_allocation: responseCreditAllocation494.nullable(),
 	composite_price_filters: z.array(responsePriceFiltersItem20).nullable(),
 	invoice_grouping_key: z.string().nullable(),
@@ -4089,7 +4091,7 @@ export const responseDataItem536 = z.object({
 	maximum: responseMaximum43.nullable(),
 	maximum_amount: z.string().nullable(),
 });
-export const responseDataItem537 = z.object({
+export const responseDataItem537 = responseObject({
 	model_type: z.literal(['grouped_with_metered_minimum']),
 	grouped_with_metered_minimum_config:
 		responseGroupedWithMeteredMinimumConfig236,
@@ -4103,7 +4105,7 @@ export const responseDataItem537 = z.object({
 	billing_mode: z.literal(['in_advance', 'in_arrear']),
 	billing_cycle_configuration: responseBillingCycleConfiguration68,
 	invoicing_cycle_configuration: responseBillingCycleConfiguration68.nullable(),
-	billable_metric: z.object({ id: z.string().min(1) }).nullable(),
+	billable_metric: responseObject({ id: z.string().min(1) }).nullable(),
 	dimensional_price_configuration: responseDimensionalPriceConfiguration173
 		.nullable()
 		.nullish(),
@@ -4112,7 +4114,7 @@ export const responseDataItem537 = z.object({
 	currency: z.string(),
 	conversion_rate: z.number().nullable(),
 	conversion_rate_config: responseConversionRateConfig493.nullable(),
-	item: z.object({ id: z.string().min(1), name: z.string() }),
+	item: responseObject({ id: z.string().min(1), name: z.string() }),
 	credit_allocation: responseCreditAllocation494.nullable(),
 	composite_price_filters: z.array(responsePriceFiltersItem20).nullable(),
 	invoice_grouping_key: z.string().nullable(),
@@ -4123,7 +4125,7 @@ export const responseDataItem537 = z.object({
 	maximum: responseMaximum43.nullable(),
 	maximum_amount: z.string().nullable(),
 });
-export const responseDataItem538 = z.object({
+export const responseDataItem538 = responseObject({
 	model_type: z.literal(['grouped_with_min_max_thresholds']),
 	grouped_with_min_max_thresholds_config:
 		responseGroupedWithMinMaxThresholdsConfig128,
@@ -4137,7 +4139,7 @@ export const responseDataItem538 = z.object({
 	billing_mode: z.literal(['in_advance', 'in_arrear']),
 	billing_cycle_configuration: responseBillingCycleConfiguration68,
 	invoicing_cycle_configuration: responseBillingCycleConfiguration68.nullable(),
-	billable_metric: z.object({ id: z.string().min(1) }).nullable(),
+	billable_metric: responseObject({ id: z.string().min(1) }).nullable(),
 	dimensional_price_configuration: responseDimensionalPriceConfiguration173
 		.nullable()
 		.nullish(),
@@ -4146,7 +4148,7 @@ export const responseDataItem538 = z.object({
 	currency: z.string(),
 	conversion_rate: z.number().nullable(),
 	conversion_rate_config: responseConversionRateConfig493.nullable(),
-	item: z.object({ id: z.string().min(1), name: z.string() }),
+	item: responseObject({ id: z.string().min(1), name: z.string() }),
 	credit_allocation: responseCreditAllocation494.nullable(),
 	composite_price_filters: z.array(responsePriceFiltersItem20).nullable(),
 	invoice_grouping_key: z.string().nullable(),
@@ -4157,7 +4159,7 @@ export const responseDataItem538 = z.object({
 	maximum: responseMaximum43.nullable(),
 	maximum_amount: z.string().nullable(),
 });
-export const responseDataItem539 = z.object({
+export const responseDataItem539 = responseObject({
 	model_type: z.literal(['matrix_with_display_name']),
 	matrix_with_display_name_config: responseMatrixWithDisplayNameConfig240,
 	id: z.string().min(1),
@@ -4170,7 +4172,7 @@ export const responseDataItem539 = z.object({
 	billing_mode: z.literal(['in_advance', 'in_arrear']),
 	billing_cycle_configuration: responseBillingCycleConfiguration68,
 	invoicing_cycle_configuration: responseBillingCycleConfiguration68.nullable(),
-	billable_metric: z.object({ id: z.string().min(1) }).nullable(),
+	billable_metric: responseObject({ id: z.string().min(1) }).nullable(),
 	dimensional_price_configuration: responseDimensionalPriceConfiguration173
 		.nullable()
 		.nullish(),
@@ -4179,7 +4181,7 @@ export const responseDataItem539 = z.object({
 	currency: z.string(),
 	conversion_rate: z.number().nullable(),
 	conversion_rate_config: responseConversionRateConfig493.nullable(),
-	item: z.object({ id: z.string().min(1), name: z.string() }),
+	item: responseObject({ id: z.string().min(1), name: z.string() }),
 	credit_allocation: responseCreditAllocation494.nullable(),
 	composite_price_filters: z.array(responsePriceFiltersItem20).nullable(),
 	invoice_grouping_key: z.string().nullable(),
@@ -4190,7 +4192,7 @@ export const responseDataItem539 = z.object({
 	maximum: responseMaximum43.nullable(),
 	maximum_amount: z.string().nullable(),
 });
-export const responseDataItem540 = z.object({
+export const responseDataItem540 = responseObject({
 	model_type: z.literal(['grouped_tiered_package']),
 	grouped_tiered_package_config: responseGroupedTieredPackageConfig242,
 	id: z.string().min(1),
@@ -4203,7 +4205,7 @@ export const responseDataItem540 = z.object({
 	billing_mode: z.literal(['in_advance', 'in_arrear']),
 	billing_cycle_configuration: responseBillingCycleConfiguration68,
 	invoicing_cycle_configuration: responseBillingCycleConfiguration68.nullable(),
-	billable_metric: z.object({ id: z.string().min(1) }).nullable(),
+	billable_metric: responseObject({ id: z.string().min(1) }).nullable(),
 	dimensional_price_configuration: responseDimensionalPriceConfiguration173
 		.nullable()
 		.nullish(),
@@ -4212,7 +4214,7 @@ export const responseDataItem540 = z.object({
 	currency: z.string(),
 	conversion_rate: z.number().nullable(),
 	conversion_rate_config: responseConversionRateConfig493.nullable(),
-	item: z.object({ id: z.string().min(1), name: z.string() }),
+	item: responseObject({ id: z.string().min(1), name: z.string() }),
 	credit_allocation: responseCreditAllocation494.nullable(),
 	composite_price_filters: z.array(responsePriceFiltersItem20).nullable(),
 	invoice_grouping_key: z.string().nullable(),
@@ -4223,7 +4225,7 @@ export const responseDataItem540 = z.object({
 	maximum: responseMaximum43.nullable(),
 	maximum_amount: z.string().nullable(),
 });
-export const responseDataItem541 = z.object({
+export const responseDataItem541 = responseObject({
 	model_type: z.literal(['max_group_tiered_package']),
 	max_group_tiered_package_config: responseMaxGroupTieredPackageConfig244,
 	id: z.string().min(1),
@@ -4236,7 +4238,7 @@ export const responseDataItem541 = z.object({
 	billing_mode: z.literal(['in_advance', 'in_arrear']),
 	billing_cycle_configuration: responseBillingCycleConfiguration68,
 	invoicing_cycle_configuration: responseBillingCycleConfiguration68.nullable(),
-	billable_metric: z.object({ id: z.string().min(1) }).nullable(),
+	billable_metric: responseObject({ id: z.string().min(1) }).nullable(),
 	dimensional_price_configuration: responseDimensionalPriceConfiguration173
 		.nullable()
 		.nullish(),
@@ -4245,7 +4247,7 @@ export const responseDataItem541 = z.object({
 	currency: z.string(),
 	conversion_rate: z.number().nullable(),
 	conversion_rate_config: responseConversionRateConfig493.nullable(),
-	item: z.object({ id: z.string().min(1), name: z.string() }),
+	item: responseObject({ id: z.string().min(1), name: z.string() }),
 	credit_allocation: responseCreditAllocation494.nullable(),
 	composite_price_filters: z.array(responsePriceFiltersItem20).nullable(),
 	invoice_grouping_key: z.string().nullable(),
@@ -4256,12 +4258,12 @@ export const responseDataItem541 = z.object({
 	maximum: responseMaximum43.nullable(),
 	maximum_amount: z.string().nullable(),
 });
-export const responseMatrixScalingFactorsItem542 = z.object({
+export const responseMatrixScalingFactorsItem542 = responseObject({
 	first_dimension_value: z.string(),
 	second_dimension_value: z.string().nullable().nullish(),
 	scaling_factor: z.string(),
 });
-export const responseScalableMatrixWithUnitPricingConfig543 = z.object({
+export const responseScalableMatrixWithUnitPricingConfig543 = responseObject({
 	grouping_key: z.string().nullable().nullish(),
 	unit_price: z.string(),
 	first_dimension: z.string(),
@@ -4269,7 +4271,7 @@ export const responseScalableMatrixWithUnitPricingConfig543 = z.object({
 	matrix_scaling_factors: z.array(responseMatrixScalingFactorsItem542),
 	prorate: z.boolean().nullable().nullish(),
 });
-export const responseDataItem544 = z.object({
+export const responseDataItem544 = responseObject({
 	model_type: z.literal(['scalable_matrix_with_unit_pricing']),
 	scalable_matrix_with_unit_pricing_config:
 		responseScalableMatrixWithUnitPricingConfig543,
@@ -4283,7 +4285,7 @@ export const responseDataItem544 = z.object({
 	billing_mode: z.literal(['in_advance', 'in_arrear']),
 	billing_cycle_configuration: responseBillingCycleConfiguration68,
 	invoicing_cycle_configuration: responseBillingCycleConfiguration68.nullable(),
-	billable_metric: z.object({ id: z.string().min(1) }).nullable(),
+	billable_metric: responseObject({ id: z.string().min(1) }).nullable(),
 	dimensional_price_configuration: responseDimensionalPriceConfiguration173
 		.nullable()
 		.nullish(),
@@ -4292,7 +4294,7 @@ export const responseDataItem544 = z.object({
 	currency: z.string(),
 	conversion_rate: z.number().nullable(),
 	conversion_rate_config: responseConversionRateConfig493.nullable(),
-	item: z.object({ id: z.string().min(1), name: z.string() }),
+	item: responseObject({ id: z.string().min(1), name: z.string() }),
 	credit_allocation: responseCreditAllocation494.nullable(),
 	composite_price_filters: z.array(responsePriceFiltersItem20).nullable(),
 	invoice_grouping_key: z.string().nullable(),
@@ -4303,13 +4305,13 @@ export const responseDataItem544 = z.object({
 	maximum: responseMaximum43.nullable(),
 	maximum_amount: z.string().nullable(),
 });
-export const responseScalableMatrixWithTieredPricingConfig545 = z.object({
+export const responseScalableMatrixWithTieredPricingConfig545 = responseObject({
 	tiers: z.array(responseTiersItem209),
 	first_dimension: z.string(),
 	second_dimension: z.string().nullable().nullish(),
 	matrix_scaling_factors: z.array(responseMatrixScalingFactorsItem542),
 });
-export const responseDataItem546 = z.object({
+export const responseDataItem546 = responseObject({
 	model_type: z.literal(['scalable_matrix_with_tiered_pricing']),
 	scalable_matrix_with_tiered_pricing_config:
 		responseScalableMatrixWithTieredPricingConfig545,
@@ -4323,7 +4325,7 @@ export const responseDataItem546 = z.object({
 	billing_mode: z.literal(['in_advance', 'in_arrear']),
 	billing_cycle_configuration: responseBillingCycleConfiguration68,
 	invoicing_cycle_configuration: responseBillingCycleConfiguration68.nullable(),
-	billable_metric: z.object({ id: z.string().min(1) }).nullable(),
+	billable_metric: responseObject({ id: z.string().min(1) }).nullable(),
 	dimensional_price_configuration: responseDimensionalPriceConfiguration173
 		.nullable()
 		.nullish(),
@@ -4332,7 +4334,7 @@ export const responseDataItem546 = z.object({
 	currency: z.string(),
 	conversion_rate: z.number().nullable(),
 	conversion_rate_config: responseConversionRateConfig493.nullable(),
-	item: z.object({ id: z.string().min(1), name: z.string() }),
+	item: responseObject({ id: z.string().min(1), name: z.string() }),
 	credit_allocation: responseCreditAllocation494.nullable(),
 	composite_price_filters: z.array(responsePriceFiltersItem20).nullable(),
 	invoice_grouping_key: z.string().nullable(),
@@ -4343,7 +4345,7 @@ export const responseDataItem546 = z.object({
 	maximum: responseMaximum43.nullable(),
 	maximum_amount: z.string().nullable(),
 });
-export const responseDataItem547 = z.object({
+export const responseDataItem547 = responseObject({
 	model_type: z.literal(['cumulative_grouped_bulk']),
 	cumulative_grouped_bulk_config: responseCumulativeGroupedBulkConfig252,
 	id: z.string().min(1),
@@ -4356,7 +4358,7 @@ export const responseDataItem547 = z.object({
 	billing_mode: z.literal(['in_advance', 'in_arrear']),
 	billing_cycle_configuration: responseBillingCycleConfiguration68,
 	invoicing_cycle_configuration: responseBillingCycleConfiguration68.nullable(),
-	billable_metric: z.object({ id: z.string().min(1) }).nullable(),
+	billable_metric: responseObject({ id: z.string().min(1) }).nullable(),
 	dimensional_price_configuration: responseDimensionalPriceConfiguration173
 		.nullable()
 		.nullish(),
@@ -4365,7 +4367,7 @@ export const responseDataItem547 = z.object({
 	currency: z.string(),
 	conversion_rate: z.number().nullable(),
 	conversion_rate_config: responseConversionRateConfig493.nullable(),
-	item: z.object({ id: z.string().min(1), name: z.string() }),
+	item: responseObject({ id: z.string().min(1), name: z.string() }),
 	credit_allocation: responseCreditAllocation494.nullable(),
 	composite_price_filters: z.array(responsePriceFiltersItem20).nullable(),
 	invoice_grouping_key: z.string().nullable(),
@@ -4376,7 +4378,7 @@ export const responseDataItem547 = z.object({
 	maximum: responseMaximum43.nullable(),
 	maximum_amount: z.string().nullable(),
 });
-export const responseDataItem548 = z.object({
+export const responseDataItem548 = responseObject({
 	model_type: z.literal(['cumulative_grouped_allocation']),
 	cumulative_grouped_allocation_config:
 		responseCumulativeGroupedAllocationConfig145,
@@ -4390,7 +4392,7 @@ export const responseDataItem548 = z.object({
 	billing_mode: z.literal(['in_advance', 'in_arrear']),
 	billing_cycle_configuration: responseBillingCycleConfiguration68,
 	invoicing_cycle_configuration: responseBillingCycleConfiguration68.nullable(),
-	billable_metric: z.object({ id: z.string().min(1) }).nullable(),
+	billable_metric: responseObject({ id: z.string().min(1) }).nullable(),
 	dimensional_price_configuration: responseDimensionalPriceConfiguration173
 		.nullable()
 		.nullish(),
@@ -4399,7 +4401,7 @@ export const responseDataItem548 = z.object({
 	currency: z.string(),
 	conversion_rate: z.number().nullable(),
 	conversion_rate_config: responseConversionRateConfig493.nullable(),
-	item: z.object({ id: z.string().min(1), name: z.string() }),
+	item: responseObject({ id: z.string().min(1), name: z.string() }),
 	credit_allocation: responseCreditAllocation494.nullable(),
 	composite_price_filters: z.array(responsePriceFiltersItem20).nullable(),
 	invoice_grouping_key: z.string().nullable(),
@@ -4410,18 +4412,18 @@ export const responseDataItem548 = z.object({
 	maximum: responseMaximum43.nullable(),
 	maximum_amount: z.string().nullable(),
 });
-export const responseMatrixValuesItem549 = z.object({
+export const responseMatrixValuesItem549 = responseObject({
 	unit_amount: z.string(),
 	dimension_values: z.array(z.string().nullable()),
 });
-export const responseDailyCreditAllowanceConfig550 = z.object({
+export const responseDailyCreditAllowanceConfig550 = responseObject({
 	event_day_property: z.string(),
 	dimensions: z.array(z.string().nullable()),
 	default_unit_amount: z.string(),
 	daily_allowance: z.string(),
 	matrix_values: z.array(responseMatrixValuesItem549),
 });
-export const responseDataItem551 = z.object({
+export const responseDataItem551 = responseObject({
 	model_type: z.literal(['daily_credit_allowance']),
 	daily_credit_allowance_config: responseDailyCreditAllowanceConfig550,
 	id: z.string().min(1),
@@ -4434,7 +4436,7 @@ export const responseDataItem551 = z.object({
 	billing_mode: z.literal(['in_advance', 'in_arrear']),
 	billing_cycle_configuration: responseBillingCycleConfiguration68,
 	invoicing_cycle_configuration: responseBillingCycleConfiguration68.nullable(),
-	billable_metric: z.object({ id: z.string().min(1) }).nullable(),
+	billable_metric: responseObject({ id: z.string().min(1) }).nullable(),
 	dimensional_price_configuration: responseDimensionalPriceConfiguration173
 		.nullable()
 		.nullish(),
@@ -4443,7 +4445,7 @@ export const responseDataItem551 = z.object({
 	currency: z.string(),
 	conversion_rate: z.number().nullable(),
 	conversion_rate_config: responseConversionRateConfig493.nullable(),
-	item: z.object({ id: z.string().min(1), name: z.string() }),
+	item: responseObject({ id: z.string().min(1), name: z.string() }),
 	credit_allocation: responseCreditAllocation494.nullable(),
 	composite_price_filters: z.array(responsePriceFiltersItem20).nullable(),
 	invoice_grouping_key: z.string().nullable(),
@@ -4454,7 +4456,7 @@ export const responseDataItem551 = z.object({
 	maximum: responseMaximum43.nullable(),
 	maximum_amount: z.string().nullable(),
 });
-export const responseDataItem552 = z.object({
+export const responseDataItem552 = responseObject({
 	model_type: z.literal(['metered_allowance']),
 	metered_allowance_config: responseMeteredAllowanceConfig150,
 	id: z.string().min(1),
@@ -4467,7 +4469,7 @@ export const responseDataItem552 = z.object({
 	billing_mode: z.literal(['in_advance', 'in_arrear']),
 	billing_cycle_configuration: responseBillingCycleConfiguration68,
 	invoicing_cycle_configuration: responseBillingCycleConfiguration68.nullable(),
-	billable_metric: z.object({ id: z.string().min(1) }).nullable(),
+	billable_metric: responseObject({ id: z.string().min(1) }).nullable(),
 	dimensional_price_configuration: responseDimensionalPriceConfiguration173
 		.nullable()
 		.nullish(),
@@ -4476,7 +4478,7 @@ export const responseDataItem552 = z.object({
 	currency: z.string(),
 	conversion_rate: z.number().nullable(),
 	conversion_rate_config: responseConversionRateConfig493.nullable(),
-	item: z.object({ id: z.string().min(1), name: z.string() }),
+	item: responseObject({ id: z.string().min(1), name: z.string() }),
 	credit_allocation: responseCreditAllocation494.nullable(),
 	composite_price_filters: z.array(responsePriceFiltersItem20).nullable(),
 	invoice_grouping_key: z.string().nullable(),
@@ -4487,7 +4489,7 @@ export const responseDataItem552 = z.object({
 	maximum: responseMaximum43.nullable(),
 	maximum_amount: z.string().nullable(),
 });
-export const responseDataItem553 = z.object({
+export const responseDataItem553 = responseObject({
 	model_type: z.literal(['minimum_composite']),
 	minimum_composite_config: responseMinimumCompositeConfig152,
 	id: z.string().min(1),
@@ -4500,7 +4502,7 @@ export const responseDataItem553 = z.object({
 	billing_mode: z.literal(['in_advance', 'in_arrear']),
 	billing_cycle_configuration: responseBillingCycleConfiguration68,
 	invoicing_cycle_configuration: responseBillingCycleConfiguration68.nullable(),
-	billable_metric: z.object({ id: z.string().min(1) }).nullable(),
+	billable_metric: responseObject({ id: z.string().min(1) }).nullable(),
 	dimensional_price_configuration: responseDimensionalPriceConfiguration173
 		.nullable()
 		.nullish(),
@@ -4509,7 +4511,7 @@ export const responseDataItem553 = z.object({
 	currency: z.string(),
 	conversion_rate: z.number().nullable(),
 	conversion_rate_config: responseConversionRateConfig493.nullable(),
-	item: z.object({ id: z.string().min(1), name: z.string() }),
+	item: responseObject({ id: z.string().min(1), name: z.string() }),
 	credit_allocation: responseCreditAllocation494.nullable(),
 	composite_price_filters: z.array(responsePriceFiltersItem20).nullable(),
 	invoice_grouping_key: z.string().nullable(),
@@ -4520,7 +4522,7 @@ export const responseDataItem553 = z.object({
 	maximum: responseMaximum43.nullable(),
 	maximum_amount: z.string().nullable(),
 });
-export const responseDataItem554 = z.object({
+export const responseDataItem554 = responseObject({
 	model_type: z.literal(['percent']),
 	percent_config: responsePercentConfig154,
 	id: z.string().min(1),
@@ -4533,7 +4535,7 @@ export const responseDataItem554 = z.object({
 	billing_mode: z.literal(['in_advance', 'in_arrear']),
 	billing_cycle_configuration: responseBillingCycleConfiguration68,
 	invoicing_cycle_configuration: responseBillingCycleConfiguration68.nullable(),
-	billable_metric: z.object({ id: z.string().min(1) }).nullable(),
+	billable_metric: responseObject({ id: z.string().min(1) }).nullable(),
 	dimensional_price_configuration: responseDimensionalPriceConfiguration173
 		.nullable()
 		.nullish(),
@@ -4542,7 +4544,7 @@ export const responseDataItem554 = z.object({
 	currency: z.string(),
 	conversion_rate: z.number().nullable(),
 	conversion_rate_config: responseConversionRateConfig493.nullable(),
-	item: z.object({ id: z.string().min(1), name: z.string() }),
+	item: responseObject({ id: z.string().min(1), name: z.string() }),
 	credit_allocation: responseCreditAllocation494.nullable(),
 	composite_price_filters: z.array(responsePriceFiltersItem20).nullable(),
 	invoice_grouping_key: z.string().nullable(),
@@ -4553,7 +4555,7 @@ export const responseDataItem554 = z.object({
 	maximum: responseMaximum43.nullable(),
 	maximum_amount: z.string().nullable(),
 });
-export const responseDataItem555 = z.object({
+export const responseDataItem555 = responseObject({
 	model_type: z.literal(['event_output']),
 	event_output_config: responseEventOutputConfig156,
 	id: z.string().min(1),
@@ -4566,7 +4568,7 @@ export const responseDataItem555 = z.object({
 	billing_mode: z.literal(['in_advance', 'in_arrear']),
 	billing_cycle_configuration: responseBillingCycleConfiguration68,
 	invoicing_cycle_configuration: responseBillingCycleConfiguration68.nullable(),
-	billable_metric: z.object({ id: z.string().min(1) }).nullable(),
+	billable_metric: responseObject({ id: z.string().min(1) }).nullable(),
 	dimensional_price_configuration: responseDimensionalPriceConfiguration173
 		.nullable()
 		.nullish(),
@@ -4575,7 +4577,7 @@ export const responseDataItem555 = z.object({
 	currency: z.string(),
 	conversion_rate: z.number().nullable(),
 	conversion_rate_config: responseConversionRateConfig493.nullable(),
-	item: z.object({ id: z.string().min(1), name: z.string() }),
+	item: responseObject({ id: z.string().min(1), name: z.string() }),
 	credit_allocation: responseCreditAllocation494.nullable(),
 	composite_price_filters: z.array(responsePriceFiltersItem20).nullable(),
 	invoice_grouping_key: z.string().nullable(),
@@ -4586,7 +4588,7 @@ export const responseDataItem555 = z.object({
 	maximum: responseMaximum43.nullable(),
 	maximum_amount: z.string().nullable(),
 });
-export const responseDataItem556 = z.object({
+export const responseDataItem556 = responseObject({
 	model_type: z.literal(['unit_with_multiplier']),
 	unit_with_multiplier_config: responseUnitWithMultiplierConfig158,
 	id: z.string().min(1),
@@ -4599,7 +4601,7 @@ export const responseDataItem556 = z.object({
 	billing_mode: z.literal(['in_advance', 'in_arrear']),
 	billing_cycle_configuration: responseBillingCycleConfiguration68,
 	invoicing_cycle_configuration: responseBillingCycleConfiguration68.nullable(),
-	billable_metric: z.object({ id: z.string().min(1) }).nullable(),
+	billable_metric: responseObject({ id: z.string().min(1) }).nullable(),
 	dimensional_price_configuration: responseDimensionalPriceConfiguration173
 		.nullable()
 		.nullish(),
@@ -4608,7 +4610,7 @@ export const responseDataItem556 = z.object({
 	currency: z.string(),
 	conversion_rate: z.number().nullable(),
 	conversion_rate_config: responseConversionRateConfig493.nullable(),
-	item: z.object({ id: z.string().min(1), name: z.string() }),
+	item: responseObject({ id: z.string().min(1), name: z.string() }),
 	credit_allocation: responseCreditAllocation494.nullable(),
 	composite_price_filters: z.array(responsePriceFiltersItem20).nullable(),
 	invoice_grouping_key: z.string().nullable(),
@@ -4658,7 +4660,7 @@ export const responseDataItem557 = z.union([
 	responseDataItem555,
 	responseDataItem556,
 ]);
-export const responseListDimensionalPriceGroupPricesResult558 = z.object({
+export const responseListDimensionalPriceGroupPricesResult558 = responseObject({
 	data: z.array(responseDataItem557),
 	pagination_metadata: responsePaginationMetadata5,
 });
@@ -4709,11 +4711,11 @@ export const args78 = z.strictObject({
 		.optional(),
 	body: inputCreateDimensionalPriceGroupPricesBody562,
 });
-export const result78 = z.object({ data: z.array(responseDataItem557) });
+export const result78 = responseObject({ data: z.array(responseDataItem557) });
 export const inputStatus563 = z
 	.literal(['pending', 'reflected', 'pending_revert', 'reverted'])
 	.nullable();
-export const responseDataItem564 = z.object({
+export const responseDataItem564 = responseObject({
 	id: z.string().min(1),
 	status: z.literal(['pending', 'reflected', 'pending_revert', 'reverted']),
 	created_at: z.string(),
@@ -4726,7 +4728,7 @@ export const responseDataItem564 = z.object({
 	deprecation_filter: z.string().nullable().nullish(),
 	replace_existing_events: z.boolean(),
 });
-export const responseListBackfillsResult565 = z.object({
+export const responseListBackfillsResult565 = responseObject({
 	data: z.array(responseDataItem564),
 	pagination_metadata: responsePaginationMetadata5,
 });
@@ -4777,7 +4779,7 @@ export const inputSearchEventsBody567 = z.strictObject({
 	timeframe_start: z.iso.datetime({ offset: true }).nullable().optional(),
 	timeframe_end: z.iso.datetime({ offset: true }).nullable().optional(),
 });
-export const responseDataItem568 = z.object({
+export const responseDataItem568 = responseObject({
 	id: z.string().min(1),
 	customer_id: z.string().nullable(),
 	external_customer_id: z.string().nullable(),
@@ -4794,8 +4796,8 @@ export const args84 = z.strictObject({
 		.optional(),
 	body: inputSearchEventsBody567,
 });
-export const result84 = z.object({ data: z.array(responseDataItem568) });
-export const responseDataItem569 = z.object({
+export const result84 = responseObject({ data: z.array(responseDataItem568) });
+export const responseDataItem569 = responseObject({
 	timeframe_start: z.string(),
 	timeframe_end: z.string(),
 	count: z.int(),
@@ -4806,7 +4808,7 @@ export const args85 = z.strictObject({
 	timeframe_start: z.iso.datetime({ offset: true }),
 	timeframe_end: z.iso.datetime({ offset: true }).optional(),
 });
-export const result85 = z.object({ data: z.array(responseDataItem569) });
+export const result85 = responseObject({ data: z.array(responseDataItem569) });
 export const inputAmendEventBody570 = z.strictObject({
 	customer_id: z.string().nullable().optional(),
 	external_customer_id: z.string().nullable().optional(),
@@ -4822,7 +4824,7 @@ export const args86 = z.strictObject({
 		),
 	body: inputAmendEventBody570,
 });
-export const result86 = z.object({ amended: z.string() });
+export const result86 = responseObject({ amended: z.string() });
 export const args87 = z.strictObject({
 	event_id: z
 		.string()
@@ -4830,7 +4832,7 @@ export const args87 = z.strictObject({
 			/^[a-zA-Z0-9_~:@+-][a-zA-Z0-9._~:@+-]*$/.test(String(value)),
 		),
 });
-export const result87 = z.object({ deprecated: z.string() });
+export const result87 = responseObject({ deprecated: z.string() });
 export const inputEventsItem571 = z.strictObject({
 	customer_id: z.string().nullable().optional(),
 	external_customer_id: z.string().nullable().optional(),
@@ -4839,11 +4841,11 @@ export const inputEventsItem571 = z.strictObject({
 	properties: z.record(z.string(), z.json()),
 	idempotency_key: z.string().min(1),
 });
-export const responseValidationFailedItem572 = z.object({
+export const responseValidationFailedItem572 = responseObject({
 	idempotency_key: z.string(),
 	validation_errors: z.array(z.string()),
 });
-export const responseIngestResult573 = z.object({
+export const responseIngestResult573 = responseObject({
 	validation_failed: z.array(responseValidationFailedItem572),
 });
 export const args88 = z.strictObject({
@@ -4864,7 +4866,7 @@ export const inputCreateInvoiceLineItemBody574 = z.strictObject({
 	amount: z.string(),
 	item_id: z.string().nullable().optional(),
 });
-export const responseAdjustmentsItem575 = z.object({
+export const responseAdjustmentsItem575 = responseObject({
 	id: z.string().min(1),
 	is_invoice_level: z.boolean(),
 	filters: z.array(responsePriceFiltersItem20),
@@ -4875,7 +4877,7 @@ export const responseAdjustmentsItem575 = z.object({
 	usage_discount: z.number(),
 	amount: z.string(),
 });
-export const responseAdjustmentsItem576 = z.object({
+export const responseAdjustmentsItem576 = responseObject({
 	id: z.string().min(1),
 	is_invoice_level: z.boolean(),
 	filters: z.array(responsePriceFiltersItem20),
@@ -4886,7 +4888,7 @@ export const responseAdjustmentsItem576 = z.object({
 	amount_discount: z.string(),
 	amount: z.string(),
 });
-export const responseAdjustmentsItem577 = z.object({
+export const responseAdjustmentsItem577 = responseObject({
 	id: z.string().min(1),
 	is_invoice_level: z.boolean(),
 	filters: z.array(responsePriceFiltersItem20),
@@ -4897,7 +4899,7 @@ export const responseAdjustmentsItem577 = z.object({
 	percentage_discount: z.number(),
 	amount: z.string(),
 });
-export const responseAdjustmentsItem578 = z.object({
+export const responseAdjustmentsItem578 = responseObject({
 	id: z.string().min(1),
 	is_invoice_level: z.boolean(),
 	filters: z.array(responsePriceFiltersItem20),
@@ -4908,7 +4910,7 @@ export const responseAdjustmentsItem578 = z.object({
 	tiers: z.array(responseTiersItem269),
 	amount: z.string(),
 });
-export const responseAdjustmentsItem579 = z.object({
+export const responseAdjustmentsItem579 = responseObject({
 	id: z.string().min(1),
 	is_invoice_level: z.boolean(),
 	filters: z.array(responsePriceFiltersItem20),
@@ -4921,7 +4923,7 @@ export const responseAdjustmentsItem579 = z.object({
 	prorated: z.boolean().nullish(),
 	amount: z.string(),
 });
-export const responseAdjustmentsItem580 = z.object({
+export const responseAdjustmentsItem580 = responseObject({
 	id: z.string().min(1),
 	is_invoice_level: z.boolean(),
 	filters: z.array(responsePriceFiltersItem20),
@@ -4940,24 +4942,27 @@ export const responseAdjustmentsItem581 = z.union([
 	responseAdjustmentsItem579,
 	responseAdjustmentsItem580,
 ]);
-export const responseGrouping582 = z
-	.object({ key: z.string(), value: z.string().nullable() })
-	.nullable();
-export const responseSubLineItemsItem583 = z.object({
+export const responseGrouping582 = responseObject({
+	key: z.string(),
+	value: z.string().nullable(),
+}).nullable();
+export const responseSubLineItemsItem583 = responseObject({
 	amount: z.string(),
 	name: z.string(),
 	quantity: z.number(),
 	grouping: responseGrouping582,
 	type: z.literal(['matrix']),
 	scaled_quantity: z.number().nullable().nullish(),
-	matrix_config: z.object({ dimension_values: z.array(z.string().nullable()) }),
+	matrix_config: responseObject({
+		dimension_values: z.array(z.string().nullable()),
+	}),
 });
-export const responseTierConfig584 = z.object({
+export const responseTierConfig584 = responseObject({
 	first_unit: z.number(),
 	last_unit: z.number().nullable(),
 	unit_amount: z.string(),
 });
-export const responseSubLineItemsItem585 = z.object({
+export const responseSubLineItemsItem585 = responseObject({
 	amount: z.string(),
 	name: z.string(),
 	quantity: z.number(),
@@ -4965,7 +4970,7 @@ export const responseSubLineItemsItem585 = z.object({
 	type: z.literal(['tier']),
 	tier_config: responseTierConfig584,
 });
-export const responseSubLineItemsItem586 = z.object({
+export const responseSubLineItemsItem586 = responseObject({
 	amount: z.string(),
 	name: z.string(),
 	quantity: z.number(),
@@ -4977,15 +4982,15 @@ export const responseSubLineItemsItem587 = z.union([
 	responseSubLineItemsItem585,
 	responseSubLineItemsItem586,
 ]);
-export const responseConversionRateConfig588 = z.object({
+export const responseConversionRateConfig588 = responseObject({
 	conversion_rate_type: z.literal(['tiered']),
-	tiered_config: z.object({ tiers: z.array(responseTiersItem502) }),
+	tiered_config: responseObject({ tiers: z.array(responseTiersItem502) }),
 });
 export const responseConversionRateConfig589 = z.union([
 	responseConversionRateConfig491,
 	responseConversionRateConfig588,
 ]);
-export const responseDiscount590 = z.object({
+export const responseDiscount590 = responseObject({
 	discount_type: z.literal(['trial']),
 	applies_to_price_ids: z.array(z.string()).nullable().nullish(),
 	filters: z.array(responsePriceFiltersItem20).nullable().nullish(),
@@ -4993,14 +4998,14 @@ export const responseDiscount590 = z.object({
 	trial_amount_discount: z.string().nullable().nullish(),
 	trial_percentage_discount: z.number().nullable().nullish(),
 });
-export const responseDiscount591 = z.object({
+export const responseDiscount591 = responseObject({
 	discount_type: z.literal(['usage']),
 	applies_to_price_ids: z.array(z.string()).nullable().nullish(),
 	filters: z.array(responsePriceFiltersItem20).nullable().nullish(),
 	reason: z.string().nullable().nullish(),
 	usage_discount: z.number(),
 });
-export const responseDiscount592 = z.object({
+export const responseDiscount592 = responseObject({
 	discount_type: z.literal(['tiered_percentage']),
 	applies_to_price_ids: z.array(z.string()).nullable().nullish(),
 	filters: z.array(responsePriceFiltersItem20).nullable().nullish(),
@@ -5014,7 +5019,7 @@ export const responseDiscount593 = z.union([
 	responseDiscount32,
 	responseDiscount592,
 ]);
-export const responsePrice594 = z.object({
+export const responsePrice594 = responseObject({
 	model_type: z.literal(['unit']),
 	unit_config: responseUnitConfig66,
 	id: z.string().min(1),
@@ -5027,7 +5032,7 @@ export const responsePrice594 = z.object({
 	billing_mode: z.literal(['in_advance', 'in_arrear']),
 	billing_cycle_configuration: responseBillingCycleConfiguration68,
 	invoicing_cycle_configuration: responseBillingCycleConfiguration68.nullable(),
-	billable_metric: z.object({ id: z.string().min(1) }).nullable(),
+	billable_metric: responseObject({ id: z.string().min(1) }).nullable(),
 	dimensional_price_configuration: responseDimensionalPriceConfiguration173
 		.nullable()
 		.nullish(),
@@ -5036,7 +5041,7 @@ export const responsePrice594 = z.object({
 	currency: z.string(),
 	conversion_rate: z.number().nullable(),
 	conversion_rate_config: responseConversionRateConfig589.nullable(),
-	item: z.object({ id: z.string().min(1), name: z.string() }),
+	item: responseObject({ id: z.string().min(1), name: z.string() }),
 	credit_allocation: responseCreditAllocation494.nullable(),
 	composite_price_filters: z.array(responsePriceFiltersItem20).nullable(),
 	invoice_grouping_key: z.string().nullable(),
@@ -5047,7 +5052,7 @@ export const responsePrice594 = z.object({
 	maximum: responseMaximum43.nullable(),
 	maximum_amount: z.string().nullable(),
 });
-export const responsePrice595 = z.object({
+export const responsePrice595 = responseObject({
 	model_type: z.literal(['tiered']),
 	tiered_config: responseTieredConfig503,
 	id: z.string().min(1),
@@ -5060,7 +5065,7 @@ export const responsePrice595 = z.object({
 	billing_mode: z.literal(['in_advance', 'in_arrear']),
 	billing_cycle_configuration: responseBillingCycleConfiguration68,
 	invoicing_cycle_configuration: responseBillingCycleConfiguration68.nullable(),
-	billable_metric: z.object({ id: z.string().min(1) }).nullable(),
+	billable_metric: responseObject({ id: z.string().min(1) }).nullable(),
 	dimensional_price_configuration: responseDimensionalPriceConfiguration173
 		.nullable()
 		.nullish(),
@@ -5069,7 +5074,7 @@ export const responsePrice595 = z.object({
 	currency: z.string(),
 	conversion_rate: z.number().nullable(),
 	conversion_rate_config: responseConversionRateConfig589.nullable(),
-	item: z.object({ id: z.string().min(1), name: z.string() }),
+	item: responseObject({ id: z.string().min(1), name: z.string() }),
 	credit_allocation: responseCreditAllocation494.nullable(),
 	composite_price_filters: z.array(responsePriceFiltersItem20).nullable(),
 	invoice_grouping_key: z.string().nullable(),
@@ -5080,9 +5085,9 @@ export const responsePrice595 = z.object({
 	maximum: responseMaximum43.nullable(),
 	maximum_amount: z.string().nullable(),
 });
-export const responsePrice596 = z.object({
+export const responsePrice596 = responseObject({
 	model_type: z.literal(['bulk']),
-	bulk_config: z.object({ tiers: z.array(responseTiersItem505) }),
+	bulk_config: responseObject({ tiers: z.array(responseTiersItem505) }),
 	id: z.string().min(1),
 	name: z.string(),
 	external_price_id: z.string().nullable(),
@@ -5093,7 +5098,7 @@ export const responsePrice596 = z.object({
 	billing_mode: z.literal(['in_advance', 'in_arrear']),
 	billing_cycle_configuration: responseBillingCycleConfiguration68,
 	invoicing_cycle_configuration: responseBillingCycleConfiguration68.nullable(),
-	billable_metric: z.object({ id: z.string().min(1) }).nullable(),
+	billable_metric: responseObject({ id: z.string().min(1) }).nullable(),
 	dimensional_price_configuration: responseDimensionalPriceConfiguration173
 		.nullable()
 		.nullish(),
@@ -5102,7 +5107,7 @@ export const responsePrice596 = z.object({
 	currency: z.string(),
 	conversion_rate: z.number().nullable(),
 	conversion_rate_config: responseConversionRateConfig589.nullable(),
-	item: z.object({ id: z.string().min(1), name: z.string() }),
+	item: responseObject({ id: z.string().min(1), name: z.string() }),
 	credit_allocation: responseCreditAllocation494.nullable(),
 	composite_price_filters: z.array(responsePriceFiltersItem20).nullable(),
 	invoice_grouping_key: z.string().nullable(),
@@ -5113,7 +5118,7 @@ export const responsePrice596 = z.object({
 	maximum: responseMaximum43.nullable(),
 	maximum_amount: z.string().nullable(),
 });
-export const responsePrice597 = z.object({
+export const responsePrice597 = responseObject({
 	model_type: z.literal(['bulk_with_filters']),
 	bulk_with_filters_config: responseBulkWithFiltersConfig508,
 	id: z.string().min(1),
@@ -5126,7 +5131,7 @@ export const responsePrice597 = z.object({
 	billing_mode: z.literal(['in_advance', 'in_arrear']),
 	billing_cycle_configuration: responseBillingCycleConfiguration68,
 	invoicing_cycle_configuration: responseBillingCycleConfiguration68.nullable(),
-	billable_metric: z.object({ id: z.string().min(1) }).nullable(),
+	billable_metric: responseObject({ id: z.string().min(1) }).nullable(),
 	dimensional_price_configuration: responseDimensionalPriceConfiguration173
 		.nullable()
 		.nullish(),
@@ -5135,7 +5140,7 @@ export const responsePrice597 = z.object({
 	currency: z.string(),
 	conversion_rate: z.number().nullable(),
 	conversion_rate_config: responseConversionRateConfig589.nullable(),
-	item: z.object({ id: z.string().min(1), name: z.string() }),
+	item: responseObject({ id: z.string().min(1), name: z.string() }),
 	credit_allocation: responseCreditAllocation494.nullable(),
 	composite_price_filters: z.array(responsePriceFiltersItem20).nullable(),
 	invoice_grouping_key: z.string().nullable(),
@@ -5146,9 +5151,9 @@ export const responsePrice597 = z.object({
 	maximum: responseMaximum43.nullable(),
 	maximum_amount: z.string().nullable(),
 });
-export const responsePrice598 = z.object({
+export const responsePrice598 = responseObject({
 	model_type: z.literal(['package']),
-	package_config: z.object({
+	package_config: responseObject({
 		package_amount: z.string(),
 		package_size: z.int(),
 	}),
@@ -5162,7 +5167,7 @@ export const responsePrice598 = z.object({
 	billing_mode: z.literal(['in_advance', 'in_arrear']),
 	billing_cycle_configuration: responseBillingCycleConfiguration68,
 	invoicing_cycle_configuration: responseBillingCycleConfiguration68.nullable(),
-	billable_metric: z.object({ id: z.string().min(1) }).nullable(),
+	billable_metric: responseObject({ id: z.string().min(1) }).nullable(),
 	dimensional_price_configuration: responseDimensionalPriceConfiguration173
 		.nullable()
 		.nullish(),
@@ -5171,7 +5176,7 @@ export const responsePrice598 = z.object({
 	currency: z.string(),
 	conversion_rate: z.number().nullable(),
 	conversion_rate_config: responseConversionRateConfig589.nullable(),
-	item: z.object({ id: z.string().min(1), name: z.string() }),
+	item: responseObject({ id: z.string().min(1), name: z.string() }),
 	credit_allocation: responseCreditAllocation494.nullable(),
 	composite_price_filters: z.array(responsePriceFiltersItem20).nullable(),
 	invoice_grouping_key: z.string().nullable(),
@@ -5182,7 +5187,7 @@ export const responsePrice598 = z.object({
 	maximum: responseMaximum43.nullable(),
 	maximum_amount: z.string().nullable(),
 });
-export const responsePrice599 = z.object({
+export const responsePrice599 = responseObject({
 	model_type: z.literal(['matrix']),
 	matrix_config: responseMatrixConfig512,
 	id: z.string().min(1),
@@ -5195,7 +5200,7 @@ export const responsePrice599 = z.object({
 	billing_mode: z.literal(['in_advance', 'in_arrear']),
 	billing_cycle_configuration: responseBillingCycleConfiguration68,
 	invoicing_cycle_configuration: responseBillingCycleConfiguration68.nullable(),
-	billable_metric: z.object({ id: z.string().min(1) }).nullable(),
+	billable_metric: responseObject({ id: z.string().min(1) }).nullable(),
 	dimensional_price_configuration: responseDimensionalPriceConfiguration173
 		.nullable()
 		.nullish(),
@@ -5204,7 +5209,7 @@ export const responsePrice599 = z.object({
 	currency: z.string(),
 	conversion_rate: z.number().nullable(),
 	conversion_rate_config: responseConversionRateConfig589.nullable(),
-	item: z.object({ id: z.string().min(1), name: z.string() }),
+	item: responseObject({ id: z.string().min(1), name: z.string() }),
 	credit_allocation: responseCreditAllocation494.nullable(),
 	composite_price_filters: z.array(responsePriceFiltersItem20).nullable(),
 	invoice_grouping_key: z.string().nullable(),
@@ -5215,7 +5220,7 @@ export const responsePrice599 = z.object({
 	maximum: responseMaximum43.nullable(),
 	maximum_amount: z.string().nullable(),
 });
-export const responsePrice600 = z.object({
+export const responsePrice600 = responseObject({
 	model_type: z.literal(['threshold_total_amount']),
 	threshold_total_amount_config: responseThresholdTotalAmountConfig202,
 	id: z.string().min(1),
@@ -5228,7 +5233,7 @@ export const responsePrice600 = z.object({
 	billing_mode: z.literal(['in_advance', 'in_arrear']),
 	billing_cycle_configuration: responseBillingCycleConfiguration68,
 	invoicing_cycle_configuration: responseBillingCycleConfiguration68.nullable(),
-	billable_metric: z.object({ id: z.string().min(1) }).nullable(),
+	billable_metric: responseObject({ id: z.string().min(1) }).nullable(),
 	dimensional_price_configuration: responseDimensionalPriceConfiguration173
 		.nullable()
 		.nullish(),
@@ -5237,7 +5242,7 @@ export const responsePrice600 = z.object({
 	currency: z.string(),
 	conversion_rate: z.number().nullable(),
 	conversion_rate_config: responseConversionRateConfig589.nullable(),
-	item: z.object({ id: z.string().min(1), name: z.string() }),
+	item: responseObject({ id: z.string().min(1), name: z.string() }),
 	credit_allocation: responseCreditAllocation494.nullable(),
 	composite_price_filters: z.array(responsePriceFiltersItem20).nullable(),
 	invoice_grouping_key: z.string().nullable(),
@@ -5248,9 +5253,9 @@ export const responsePrice600 = z.object({
 	maximum: responseMaximum43.nullable(),
 	maximum_amount: z.string().nullable(),
 });
-export const responsePrice601 = z.object({
+export const responsePrice601 = responseObject({
 	model_type: z.literal(['tiered_package']),
-	tiered_package_config: z.object({
+	tiered_package_config: responseObject({
 		tiers: responseTiers204,
 		package_size: z.string(),
 	}),
@@ -5264,7 +5269,7 @@ export const responsePrice601 = z.object({
 	billing_mode: z.literal(['in_advance', 'in_arrear']),
 	billing_cycle_configuration: responseBillingCycleConfiguration68,
 	invoicing_cycle_configuration: responseBillingCycleConfiguration68.nullable(),
-	billable_metric: z.object({ id: z.string().min(1) }).nullable(),
+	billable_metric: responseObject({ id: z.string().min(1) }).nullable(),
 	dimensional_price_configuration: responseDimensionalPriceConfiguration173
 		.nullable()
 		.nullish(),
@@ -5273,7 +5278,7 @@ export const responsePrice601 = z.object({
 	currency: z.string(),
 	conversion_rate: z.number().nullable(),
 	conversion_rate_config: responseConversionRateConfig589.nullable(),
-	item: z.object({ id: z.string().min(1), name: z.string() }),
+	item: responseObject({ id: z.string().min(1), name: z.string() }),
 	credit_allocation: responseCreditAllocation494.nullable(),
 	composite_price_filters: z.array(responsePriceFiltersItem20).nullable(),
 	invoice_grouping_key: z.string().nullable(),
@@ -5284,7 +5289,7 @@ export const responsePrice601 = z.object({
 	maximum: responseMaximum43.nullable(),
 	maximum_amount: z.string().nullable(),
 });
-export const responsePrice602 = z.object({
+export const responsePrice602 = responseObject({
 	model_type: z.literal(['tiered_with_minimum']),
 	tiered_with_minimum_config: responseTieredWithMinimumConfig207,
 	id: z.string().min(1),
@@ -5297,7 +5302,7 @@ export const responsePrice602 = z.object({
 	billing_mode: z.literal(['in_advance', 'in_arrear']),
 	billing_cycle_configuration: responseBillingCycleConfiguration68,
 	invoicing_cycle_configuration: responseBillingCycleConfiguration68.nullable(),
-	billable_metric: z.object({ id: z.string().min(1) }).nullable(),
+	billable_metric: responseObject({ id: z.string().min(1) }).nullable(),
 	dimensional_price_configuration: responseDimensionalPriceConfiguration173
 		.nullable()
 		.nullish(),
@@ -5306,7 +5311,7 @@ export const responsePrice602 = z.object({
 	currency: z.string(),
 	conversion_rate: z.number().nullable(),
 	conversion_rate_config: responseConversionRateConfig589.nullable(),
-	item: z.object({ id: z.string().min(1), name: z.string() }),
+	item: responseObject({ id: z.string().min(1), name: z.string() }),
 	credit_allocation: responseCreditAllocation494.nullable(),
 	composite_price_filters: z.array(responsePriceFiltersItem20).nullable(),
 	invoice_grouping_key: z.string().nullable(),
@@ -5317,7 +5322,7 @@ export const responsePrice602 = z.object({
 	maximum: responseMaximum43.nullable(),
 	maximum_amount: z.string().nullable(),
 });
-export const responsePrice603 = z.object({
+export const responsePrice603 = responseObject({
 	model_type: z.literal(['grouped_tiered']),
 	grouped_tiered_config: responseGroupedTieredConfig210,
 	id: z.string().min(1),
@@ -5330,7 +5335,7 @@ export const responsePrice603 = z.object({
 	billing_mode: z.literal(['in_advance', 'in_arrear']),
 	billing_cycle_configuration: responseBillingCycleConfiguration68,
 	invoicing_cycle_configuration: responseBillingCycleConfiguration68.nullable(),
-	billable_metric: z.object({ id: z.string().min(1) }).nullable(),
+	billable_metric: responseObject({ id: z.string().min(1) }).nullable(),
 	dimensional_price_configuration: responseDimensionalPriceConfiguration173
 		.nullable()
 		.nullish(),
@@ -5339,7 +5344,7 @@ export const responsePrice603 = z.object({
 	currency: z.string(),
 	conversion_rate: z.number().nullable(),
 	conversion_rate_config: responseConversionRateConfig589.nullable(),
-	item: z.object({ id: z.string().min(1), name: z.string() }),
+	item: responseObject({ id: z.string().min(1), name: z.string() }),
 	credit_allocation: responseCreditAllocation494.nullable(),
 	composite_price_filters: z.array(responsePriceFiltersItem20).nullable(),
 	invoice_grouping_key: z.string().nullable(),
@@ -5350,7 +5355,7 @@ export const responsePrice603 = z.object({
 	maximum: responseMaximum43.nullable(),
 	maximum_amount: z.string().nullable(),
 });
-export const responsePrice604 = z.object({
+export const responsePrice604 = responseObject({
 	model_type: z.literal(['grouped_tiered_matrix']),
 	grouped_tiered_matrix_config: responseGroupedTieredMatrixConfig213,
 	id: z.string().min(1),
@@ -5363,7 +5368,7 @@ export const responsePrice604 = z.object({
 	billing_mode: z.literal(['in_advance', 'in_arrear']),
 	billing_cycle_configuration: responseBillingCycleConfiguration68,
 	invoicing_cycle_configuration: responseBillingCycleConfiguration68.nullable(),
-	billable_metric: z.object({ id: z.string().min(1) }).nullable(),
+	billable_metric: responseObject({ id: z.string().min(1) }).nullable(),
 	dimensional_price_configuration: responseDimensionalPriceConfiguration173
 		.nullable()
 		.nullish(),
@@ -5372,7 +5377,7 @@ export const responsePrice604 = z.object({
 	currency: z.string(),
 	conversion_rate: z.number().nullable(),
 	conversion_rate_config: responseConversionRateConfig589.nullable(),
-	item: z.object({ id: z.string().min(1), name: z.string() }),
+	item: responseObject({ id: z.string().min(1), name: z.string() }),
 	credit_allocation: responseCreditAllocation494.nullable(),
 	composite_price_filters: z.array(responsePriceFiltersItem20).nullable(),
 	invoice_grouping_key: z.string().nullable(),
@@ -5383,7 +5388,7 @@ export const responsePrice604 = z.object({
 	maximum: responseMaximum43.nullable(),
 	maximum_amount: z.string().nullable(),
 });
-export const responsePrice605 = z.object({
+export const responsePrice605 = responseObject({
 	model_type: z.literal(['tiered_package_with_minimum']),
 	tiered_package_with_minimum_config: responseTieredPackageWithMinimumConfig216,
 	id: z.string().min(1),
@@ -5396,7 +5401,7 @@ export const responsePrice605 = z.object({
 	billing_mode: z.literal(['in_advance', 'in_arrear']),
 	billing_cycle_configuration: responseBillingCycleConfiguration68,
 	invoicing_cycle_configuration: responseBillingCycleConfiguration68.nullable(),
-	billable_metric: z.object({ id: z.string().min(1) }).nullable(),
+	billable_metric: responseObject({ id: z.string().min(1) }).nullable(),
 	dimensional_price_configuration: responseDimensionalPriceConfiguration173
 		.nullable()
 		.nullish(),
@@ -5405,7 +5410,7 @@ export const responsePrice605 = z.object({
 	currency: z.string(),
 	conversion_rate: z.number().nullable(),
 	conversion_rate_config: responseConversionRateConfig589.nullable(),
-	item: z.object({ id: z.string().min(1), name: z.string() }),
+	item: responseObject({ id: z.string().min(1), name: z.string() }),
 	credit_allocation: responseCreditAllocation494.nullable(),
 	composite_price_filters: z.array(responsePriceFiltersItem20).nullable(),
 	invoice_grouping_key: z.string().nullable(),
@@ -5416,7 +5421,7 @@ export const responsePrice605 = z.object({
 	maximum: responseMaximum43.nullable(),
 	maximum_amount: z.string().nullable(),
 });
-export const responsePrice606 = z.object({
+export const responsePrice606 = responseObject({
 	model_type: z.literal(['package_with_allocation']),
 	package_with_allocation_config: responsePackageWithAllocationConfig105,
 	id: z.string().min(1),
@@ -5429,7 +5434,7 @@ export const responsePrice606 = z.object({
 	billing_mode: z.literal(['in_advance', 'in_arrear']),
 	billing_cycle_configuration: responseBillingCycleConfiguration68,
 	invoicing_cycle_configuration: responseBillingCycleConfiguration68.nullable(),
-	billable_metric: z.object({ id: z.string().min(1) }).nullable(),
+	billable_metric: responseObject({ id: z.string().min(1) }).nullable(),
 	dimensional_price_configuration: responseDimensionalPriceConfiguration173
 		.nullable()
 		.nullish(),
@@ -5438,7 +5443,7 @@ export const responsePrice606 = z.object({
 	currency: z.string(),
 	conversion_rate: z.number().nullable(),
 	conversion_rate_config: responseConversionRateConfig589.nullable(),
-	item: z.object({ id: z.string().min(1), name: z.string() }),
+	item: responseObject({ id: z.string().min(1), name: z.string() }),
 	credit_allocation: responseCreditAllocation494.nullable(),
 	composite_price_filters: z.array(responsePriceFiltersItem20).nullable(),
 	invoice_grouping_key: z.string().nullable(),
@@ -5449,9 +5454,9 @@ export const responsePrice606 = z.object({
 	maximum: responseMaximum43.nullable(),
 	maximum_amount: z.string().nullable(),
 });
-export const responsePrice607 = z.object({
+export const responsePrice607 = responseObject({
 	model_type: z.literal(['unit_with_percent']),
-	unit_with_percent_config: z.object({
+	unit_with_percent_config: responseObject({
 		unit_amount: z.string(),
 		percent: z.string(),
 	}),
@@ -5465,7 +5470,7 @@ export const responsePrice607 = z.object({
 	billing_mode: z.literal(['in_advance', 'in_arrear']),
 	billing_cycle_configuration: responseBillingCycleConfiguration68,
 	invoicing_cycle_configuration: responseBillingCycleConfiguration68.nullable(),
-	billable_metric: z.object({ id: z.string().min(1) }).nullable(),
+	billable_metric: responseObject({ id: z.string().min(1) }).nullable(),
 	dimensional_price_configuration: responseDimensionalPriceConfiguration173
 		.nullable()
 		.nullish(),
@@ -5474,7 +5479,7 @@ export const responsePrice607 = z.object({
 	currency: z.string(),
 	conversion_rate: z.number().nullable(),
 	conversion_rate_config: responseConversionRateConfig589.nullable(),
-	item: z.object({ id: z.string().min(1), name: z.string() }),
+	item: responseObject({ id: z.string().min(1), name: z.string() }),
 	credit_allocation: responseCreditAllocation494.nullable(),
 	composite_price_filters: z.array(responsePriceFiltersItem20).nullable(),
 	invoice_grouping_key: z.string().nullable(),
@@ -5485,7 +5490,7 @@ export const responsePrice607 = z.object({
 	maximum: responseMaximum43.nullable(),
 	maximum_amount: z.string().nullable(),
 });
-export const responsePrice608 = z.object({
+export const responsePrice608 = responseObject({
 	model_type: z.literal(['matrix_with_allocation']),
 	matrix_with_allocation_config: responseMatrixWithAllocationConfig523,
 	id: z.string().min(1),
@@ -5498,7 +5503,7 @@ export const responsePrice608 = z.object({
 	billing_mode: z.literal(['in_advance', 'in_arrear']),
 	billing_cycle_configuration: responseBillingCycleConfiguration68,
 	invoicing_cycle_configuration: responseBillingCycleConfiguration68.nullable(),
-	billable_metric: z.object({ id: z.string().min(1) }).nullable(),
+	billable_metric: responseObject({ id: z.string().min(1) }).nullable(),
 	dimensional_price_configuration: responseDimensionalPriceConfiguration173
 		.nullable()
 		.nullish(),
@@ -5507,7 +5512,7 @@ export const responsePrice608 = z.object({
 	currency: z.string(),
 	conversion_rate: z.number().nullable(),
 	conversion_rate_config: responseConversionRateConfig589.nullable(),
-	item: z.object({ id: z.string().min(1), name: z.string() }),
+	item: responseObject({ id: z.string().min(1), name: z.string() }),
 	credit_allocation: responseCreditAllocation494.nullable(),
 	composite_price_filters: z.array(responsePriceFiltersItem20).nullable(),
 	invoice_grouping_key: z.string().nullable(),
@@ -5518,7 +5523,7 @@ export const responsePrice608 = z.object({
 	maximum: responseMaximum43.nullable(),
 	maximum_amount: z.string().nullable(),
 });
-export const responsePrice609 = z.object({
+export const responsePrice609 = responseObject({
 	model_type: z.literal(['tiered_matrix_with_allocation']),
 	tiered_matrix_with_allocation_config:
 		responseTieredMatrixWithAllocationConfig526,
@@ -5532,7 +5537,7 @@ export const responsePrice609 = z.object({
 	billing_mode: z.literal(['in_advance', 'in_arrear']),
 	billing_cycle_configuration: responseBillingCycleConfiguration68,
 	invoicing_cycle_configuration: responseBillingCycleConfiguration68.nullable(),
-	billable_metric: z.object({ id: z.string().min(1) }).nullable(),
+	billable_metric: responseObject({ id: z.string().min(1) }).nullable(),
 	dimensional_price_configuration: responseDimensionalPriceConfiguration173
 		.nullable()
 		.nullish(),
@@ -5541,7 +5546,7 @@ export const responsePrice609 = z.object({
 	currency: z.string(),
 	conversion_rate: z.number().nullable(),
 	conversion_rate_config: responseConversionRateConfig589.nullable(),
-	item: z.object({ id: z.string().min(1), name: z.string() }),
+	item: responseObject({ id: z.string().min(1), name: z.string() }),
 	credit_allocation: responseCreditAllocation494.nullable(),
 	composite_price_filters: z.array(responsePriceFiltersItem20).nullable(),
 	invoice_grouping_key: z.string().nullable(),
@@ -5552,7 +5557,7 @@ export const responsePrice609 = z.object({
 	maximum: responseMaximum43.nullable(),
 	maximum_amount: z.string().nullable(),
 });
-export const responsePrice610 = z.object({
+export const responsePrice610 = responseObject({
 	model_type: z.literal(['matrix_with_threshold_discounts']),
 	matrix_with_threshold_discounts_config:
 		responseMatrixWithThresholdDiscountsConfig530,
@@ -5566,7 +5571,7 @@ export const responsePrice610 = z.object({
 	billing_mode: z.literal(['in_advance', 'in_arrear']),
 	billing_cycle_configuration: responseBillingCycleConfiguration68,
 	invoicing_cycle_configuration: responseBillingCycleConfiguration68.nullable(),
-	billable_metric: z.object({ id: z.string().min(1) }).nullable(),
+	billable_metric: responseObject({ id: z.string().min(1) }).nullable(),
 	dimensional_price_configuration: responseDimensionalPriceConfiguration173
 		.nullable()
 		.nullish(),
@@ -5575,7 +5580,7 @@ export const responsePrice610 = z.object({
 	currency: z.string(),
 	conversion_rate: z.number().nullable(),
 	conversion_rate_config: responseConversionRateConfig589.nullable(),
-	item: z.object({ id: z.string().min(1), name: z.string() }),
+	item: responseObject({ id: z.string().min(1), name: z.string() }),
 	credit_allocation: responseCreditAllocation494.nullable(),
 	composite_price_filters: z.array(responsePriceFiltersItem20).nullable(),
 	invoice_grouping_key: z.string().nullable(),
@@ -5586,9 +5591,9 @@ export const responsePrice610 = z.object({
 	maximum: responseMaximum43.nullable(),
 	maximum_amount: z.string().nullable(),
 });
-export const responsePrice611 = z.object({
+export const responsePrice611 = responseObject({
 	model_type: z.literal(['tiered_with_proration']),
-	tiered_with_proration_config: z.object({
+	tiered_with_proration_config: responseObject({
 		tiers: z.array(responseTiersItem209),
 	}),
 	id: z.string().min(1),
@@ -5601,7 +5606,7 @@ export const responsePrice611 = z.object({
 	billing_mode: z.literal(['in_advance', 'in_arrear']),
 	billing_cycle_configuration: responseBillingCycleConfiguration68,
 	invoicing_cycle_configuration: responseBillingCycleConfiguration68.nullable(),
-	billable_metric: z.object({ id: z.string().min(1) }).nullable(),
+	billable_metric: responseObject({ id: z.string().min(1) }).nullable(),
 	dimensional_price_configuration: responseDimensionalPriceConfiguration173
 		.nullable()
 		.nullish(),
@@ -5610,7 +5615,7 @@ export const responsePrice611 = z.object({
 	currency: z.string(),
 	conversion_rate: z.number().nullable(),
 	conversion_rate_config: responseConversionRateConfig589.nullable(),
-	item: z.object({ id: z.string().min(1), name: z.string() }),
+	item: responseObject({ id: z.string().min(1), name: z.string() }),
 	credit_allocation: responseCreditAllocation494.nullable(),
 	composite_price_filters: z.array(responsePriceFiltersItem20).nullable(),
 	invoice_grouping_key: z.string().nullable(),
@@ -5621,9 +5626,9 @@ export const responsePrice611 = z.object({
 	maximum: responseMaximum43.nullable(),
 	maximum_amount: z.string().nullable(),
 });
-export const responsePrice612 = z.object({
+export const responsePrice612 = responseObject({
 	model_type: z.literal(['unit_with_proration']),
-	unit_with_proration_config: z.object({ unit_amount: z.string() }),
+	unit_with_proration_config: responseObject({ unit_amount: z.string() }),
 	id: z.string().min(1),
 	name: z.string(),
 	external_price_id: z.string().nullable(),
@@ -5634,7 +5639,7 @@ export const responsePrice612 = z.object({
 	billing_mode: z.literal(['in_advance', 'in_arrear']),
 	billing_cycle_configuration: responseBillingCycleConfiguration68,
 	invoicing_cycle_configuration: responseBillingCycleConfiguration68.nullable(),
-	billable_metric: z.object({ id: z.string().min(1) }).nullable(),
+	billable_metric: responseObject({ id: z.string().min(1) }).nullable(),
 	dimensional_price_configuration: responseDimensionalPriceConfiguration173
 		.nullable()
 		.nullish(),
@@ -5643,7 +5648,7 @@ export const responsePrice612 = z.object({
 	currency: z.string(),
 	conversion_rate: z.number().nullable(),
 	conversion_rate_config: responseConversionRateConfig589.nullable(),
-	item: z.object({ id: z.string().min(1), name: z.string() }),
+	item: responseObject({ id: z.string().min(1), name: z.string() }),
 	credit_allocation: responseCreditAllocation494.nullable(),
 	composite_price_filters: z.array(responsePriceFiltersItem20).nullable(),
 	invoice_grouping_key: z.string().nullable(),
@@ -5654,7 +5659,7 @@ export const responsePrice612 = z.object({
 	maximum: responseMaximum43.nullable(),
 	maximum_amount: z.string().nullable(),
 });
-export const responsePrice613 = z.object({
+export const responsePrice613 = responseObject({
 	model_type: z.literal(['grouped_allocation']),
 	grouped_allocation_config: responseGroupedAllocationConfig119,
 	id: z.string().min(1),
@@ -5667,7 +5672,7 @@ export const responsePrice613 = z.object({
 	billing_mode: z.literal(['in_advance', 'in_arrear']),
 	billing_cycle_configuration: responseBillingCycleConfiguration68,
 	invoicing_cycle_configuration: responseBillingCycleConfiguration68.nullable(),
-	billable_metric: z.object({ id: z.string().min(1) }).nullable(),
+	billable_metric: responseObject({ id: z.string().min(1) }).nullable(),
 	dimensional_price_configuration: responseDimensionalPriceConfiguration173
 		.nullable()
 		.nullish(),
@@ -5676,7 +5681,7 @@ export const responsePrice613 = z.object({
 	currency: z.string(),
 	conversion_rate: z.number().nullable(),
 	conversion_rate_config: responseConversionRateConfig589.nullable(),
-	item: z.object({ id: z.string().min(1), name: z.string() }),
+	item: responseObject({ id: z.string().min(1), name: z.string() }),
 	credit_allocation: responseCreditAllocation494.nullable(),
 	composite_price_filters: z.array(responsePriceFiltersItem20).nullable(),
 	invoice_grouping_key: z.string().nullable(),
@@ -5687,9 +5692,9 @@ export const responsePrice613 = z.object({
 	maximum: responseMaximum43.nullable(),
 	maximum_amount: z.string().nullable(),
 });
-export const responsePrice614 = z.object({
+export const responsePrice614 = responseObject({
 	model_type: z.literal(['bulk_with_proration']),
-	bulk_with_proration_config: z.object({
+	bulk_with_proration_config: responseObject({
 		tiers: z.array(responseTiersItem507),
 	}),
 	id: z.string().min(1),
@@ -5702,7 +5707,7 @@ export const responsePrice614 = z.object({
 	billing_mode: z.literal(['in_advance', 'in_arrear']),
 	billing_cycle_configuration: responseBillingCycleConfiguration68,
 	invoicing_cycle_configuration: responseBillingCycleConfiguration68.nullable(),
-	billable_metric: z.object({ id: z.string().min(1) }).nullable(),
+	billable_metric: responseObject({ id: z.string().min(1) }).nullable(),
 	dimensional_price_configuration: responseDimensionalPriceConfiguration173
 		.nullable()
 		.nullish(),
@@ -5711,7 +5716,7 @@ export const responsePrice614 = z.object({
 	currency: z.string(),
 	conversion_rate: z.number().nullable(),
 	conversion_rate_config: responseConversionRateConfig589.nullable(),
-	item: z.object({ id: z.string().min(1), name: z.string() }),
+	item: responseObject({ id: z.string().min(1), name: z.string() }),
 	credit_allocation: responseCreditAllocation494.nullable(),
 	composite_price_filters: z.array(responsePriceFiltersItem20).nullable(),
 	invoice_grouping_key: z.string().nullable(),
@@ -5722,7 +5727,7 @@ export const responsePrice614 = z.object({
 	maximum: responseMaximum43.nullable(),
 	maximum_amount: z.string().nullable(),
 });
-export const responsePrice615 = z.object({
+export const responsePrice615 = responseObject({
 	model_type: z.literal(['grouped_with_prorated_minimum']),
 	grouped_with_prorated_minimum_config:
 		responseGroupedWithProratedMinimumConfig122,
@@ -5736,7 +5741,7 @@ export const responsePrice615 = z.object({
 	billing_mode: z.literal(['in_advance', 'in_arrear']),
 	billing_cycle_configuration: responseBillingCycleConfiguration68,
 	invoicing_cycle_configuration: responseBillingCycleConfiguration68.nullable(),
-	billable_metric: z.object({ id: z.string().min(1) }).nullable(),
+	billable_metric: responseObject({ id: z.string().min(1) }).nullable(),
 	dimensional_price_configuration: responseDimensionalPriceConfiguration173
 		.nullable()
 		.nullish(),
@@ -5745,7 +5750,7 @@ export const responsePrice615 = z.object({
 	currency: z.string(),
 	conversion_rate: z.number().nullable(),
 	conversion_rate_config: responseConversionRateConfig589.nullable(),
-	item: z.object({ id: z.string().min(1), name: z.string() }),
+	item: responseObject({ id: z.string().min(1), name: z.string() }),
 	credit_allocation: responseCreditAllocation494.nullable(),
 	composite_price_filters: z.array(responsePriceFiltersItem20).nullable(),
 	invoice_grouping_key: z.string().nullable(),
@@ -5756,7 +5761,7 @@ export const responsePrice615 = z.object({
 	maximum: responseMaximum43.nullable(),
 	maximum_amount: z.string().nullable(),
 });
-export const responsePrice616 = z.object({
+export const responsePrice616 = responseObject({
 	model_type: z.literal(['grouped_with_metered_minimum']),
 	grouped_with_metered_minimum_config:
 		responseGroupedWithMeteredMinimumConfig236,
@@ -5770,7 +5775,7 @@ export const responsePrice616 = z.object({
 	billing_mode: z.literal(['in_advance', 'in_arrear']),
 	billing_cycle_configuration: responseBillingCycleConfiguration68,
 	invoicing_cycle_configuration: responseBillingCycleConfiguration68.nullable(),
-	billable_metric: z.object({ id: z.string().min(1) }).nullable(),
+	billable_metric: responseObject({ id: z.string().min(1) }).nullable(),
 	dimensional_price_configuration: responseDimensionalPriceConfiguration173
 		.nullable()
 		.nullish(),
@@ -5779,7 +5784,7 @@ export const responsePrice616 = z.object({
 	currency: z.string(),
 	conversion_rate: z.number().nullable(),
 	conversion_rate_config: responseConversionRateConfig589.nullable(),
-	item: z.object({ id: z.string().min(1), name: z.string() }),
+	item: responseObject({ id: z.string().min(1), name: z.string() }),
 	credit_allocation: responseCreditAllocation494.nullable(),
 	composite_price_filters: z.array(responsePriceFiltersItem20).nullable(),
 	invoice_grouping_key: z.string().nullable(),
@@ -5790,7 +5795,7 @@ export const responsePrice616 = z.object({
 	maximum: responseMaximum43.nullable(),
 	maximum_amount: z.string().nullable(),
 });
-export const responsePrice617 = z.object({
+export const responsePrice617 = responseObject({
 	model_type: z.literal(['grouped_with_min_max_thresholds']),
 	grouped_with_min_max_thresholds_config:
 		responseGroupedWithMinMaxThresholdsConfig128,
@@ -5804,7 +5809,7 @@ export const responsePrice617 = z.object({
 	billing_mode: z.literal(['in_advance', 'in_arrear']),
 	billing_cycle_configuration: responseBillingCycleConfiguration68,
 	invoicing_cycle_configuration: responseBillingCycleConfiguration68.nullable(),
-	billable_metric: z.object({ id: z.string().min(1) }).nullable(),
+	billable_metric: responseObject({ id: z.string().min(1) }).nullable(),
 	dimensional_price_configuration: responseDimensionalPriceConfiguration173
 		.nullable()
 		.nullish(),
@@ -5813,7 +5818,7 @@ export const responsePrice617 = z.object({
 	currency: z.string(),
 	conversion_rate: z.number().nullable(),
 	conversion_rate_config: responseConversionRateConfig589.nullable(),
-	item: z.object({ id: z.string().min(1), name: z.string() }),
+	item: responseObject({ id: z.string().min(1), name: z.string() }),
 	credit_allocation: responseCreditAllocation494.nullable(),
 	composite_price_filters: z.array(responsePriceFiltersItem20).nullable(),
 	invoice_grouping_key: z.string().nullable(),
@@ -5824,7 +5829,7 @@ export const responsePrice617 = z.object({
 	maximum: responseMaximum43.nullable(),
 	maximum_amount: z.string().nullable(),
 });
-export const responsePrice618 = z.object({
+export const responsePrice618 = responseObject({
 	model_type: z.literal(['matrix_with_display_name']),
 	matrix_with_display_name_config: responseMatrixWithDisplayNameConfig240,
 	id: z.string().min(1),
@@ -5837,7 +5842,7 @@ export const responsePrice618 = z.object({
 	billing_mode: z.literal(['in_advance', 'in_arrear']),
 	billing_cycle_configuration: responseBillingCycleConfiguration68,
 	invoicing_cycle_configuration: responseBillingCycleConfiguration68.nullable(),
-	billable_metric: z.object({ id: z.string().min(1) }).nullable(),
+	billable_metric: responseObject({ id: z.string().min(1) }).nullable(),
 	dimensional_price_configuration: responseDimensionalPriceConfiguration173
 		.nullable()
 		.nullish(),
@@ -5846,7 +5851,7 @@ export const responsePrice618 = z.object({
 	currency: z.string(),
 	conversion_rate: z.number().nullable(),
 	conversion_rate_config: responseConversionRateConfig589.nullable(),
-	item: z.object({ id: z.string().min(1), name: z.string() }),
+	item: responseObject({ id: z.string().min(1), name: z.string() }),
 	credit_allocation: responseCreditAllocation494.nullable(),
 	composite_price_filters: z.array(responsePriceFiltersItem20).nullable(),
 	invoice_grouping_key: z.string().nullable(),
@@ -5857,7 +5862,7 @@ export const responsePrice618 = z.object({
 	maximum: responseMaximum43.nullable(),
 	maximum_amount: z.string().nullable(),
 });
-export const responsePrice619 = z.object({
+export const responsePrice619 = responseObject({
 	model_type: z.literal(['grouped_tiered_package']),
 	grouped_tiered_package_config: responseGroupedTieredPackageConfig242,
 	id: z.string().min(1),
@@ -5870,7 +5875,7 @@ export const responsePrice619 = z.object({
 	billing_mode: z.literal(['in_advance', 'in_arrear']),
 	billing_cycle_configuration: responseBillingCycleConfiguration68,
 	invoicing_cycle_configuration: responseBillingCycleConfiguration68.nullable(),
-	billable_metric: z.object({ id: z.string().min(1) }).nullable(),
+	billable_metric: responseObject({ id: z.string().min(1) }).nullable(),
 	dimensional_price_configuration: responseDimensionalPriceConfiguration173
 		.nullable()
 		.nullish(),
@@ -5879,7 +5884,7 @@ export const responsePrice619 = z.object({
 	currency: z.string(),
 	conversion_rate: z.number().nullable(),
 	conversion_rate_config: responseConversionRateConfig589.nullable(),
-	item: z.object({ id: z.string().min(1), name: z.string() }),
+	item: responseObject({ id: z.string().min(1), name: z.string() }),
 	credit_allocation: responseCreditAllocation494.nullable(),
 	composite_price_filters: z.array(responsePriceFiltersItem20).nullable(),
 	invoice_grouping_key: z.string().nullable(),
@@ -5890,7 +5895,7 @@ export const responsePrice619 = z.object({
 	maximum: responseMaximum43.nullable(),
 	maximum_amount: z.string().nullable(),
 });
-export const responsePrice620 = z.object({
+export const responsePrice620 = responseObject({
 	model_type: z.literal(['max_group_tiered_package']),
 	max_group_tiered_package_config: responseMaxGroupTieredPackageConfig244,
 	id: z.string().min(1),
@@ -5903,7 +5908,7 @@ export const responsePrice620 = z.object({
 	billing_mode: z.literal(['in_advance', 'in_arrear']),
 	billing_cycle_configuration: responseBillingCycleConfiguration68,
 	invoicing_cycle_configuration: responseBillingCycleConfiguration68.nullable(),
-	billable_metric: z.object({ id: z.string().min(1) }).nullable(),
+	billable_metric: responseObject({ id: z.string().min(1) }).nullable(),
 	dimensional_price_configuration: responseDimensionalPriceConfiguration173
 		.nullable()
 		.nullish(),
@@ -5912,7 +5917,7 @@ export const responsePrice620 = z.object({
 	currency: z.string(),
 	conversion_rate: z.number().nullable(),
 	conversion_rate_config: responseConversionRateConfig589.nullable(),
-	item: z.object({ id: z.string().min(1), name: z.string() }),
+	item: responseObject({ id: z.string().min(1), name: z.string() }),
 	credit_allocation: responseCreditAllocation494.nullable(),
 	composite_price_filters: z.array(responsePriceFiltersItem20).nullable(),
 	invoice_grouping_key: z.string().nullable(),
@@ -5923,7 +5928,7 @@ export const responsePrice620 = z.object({
 	maximum: responseMaximum43.nullable(),
 	maximum_amount: z.string().nullable(),
 });
-export const responsePrice621 = z.object({
+export const responsePrice621 = responseObject({
 	model_type: z.literal(['scalable_matrix_with_unit_pricing']),
 	scalable_matrix_with_unit_pricing_config:
 		responseScalableMatrixWithUnitPricingConfig543,
@@ -5937,7 +5942,7 @@ export const responsePrice621 = z.object({
 	billing_mode: z.literal(['in_advance', 'in_arrear']),
 	billing_cycle_configuration: responseBillingCycleConfiguration68,
 	invoicing_cycle_configuration: responseBillingCycleConfiguration68.nullable(),
-	billable_metric: z.object({ id: z.string().min(1) }).nullable(),
+	billable_metric: responseObject({ id: z.string().min(1) }).nullable(),
 	dimensional_price_configuration: responseDimensionalPriceConfiguration173
 		.nullable()
 		.nullish(),
@@ -5946,7 +5951,7 @@ export const responsePrice621 = z.object({
 	currency: z.string(),
 	conversion_rate: z.number().nullable(),
 	conversion_rate_config: responseConversionRateConfig589.nullable(),
-	item: z.object({ id: z.string().min(1), name: z.string() }),
+	item: responseObject({ id: z.string().min(1), name: z.string() }),
 	credit_allocation: responseCreditAllocation494.nullable(),
 	composite_price_filters: z.array(responsePriceFiltersItem20).nullable(),
 	invoice_grouping_key: z.string().nullable(),
@@ -5957,7 +5962,7 @@ export const responsePrice621 = z.object({
 	maximum: responseMaximum43.nullable(),
 	maximum_amount: z.string().nullable(),
 });
-export const responsePrice622 = z.object({
+export const responsePrice622 = responseObject({
 	model_type: z.literal(['scalable_matrix_with_tiered_pricing']),
 	scalable_matrix_with_tiered_pricing_config:
 		responseScalableMatrixWithTieredPricingConfig545,
@@ -5971,7 +5976,7 @@ export const responsePrice622 = z.object({
 	billing_mode: z.literal(['in_advance', 'in_arrear']),
 	billing_cycle_configuration: responseBillingCycleConfiguration68,
 	invoicing_cycle_configuration: responseBillingCycleConfiguration68.nullable(),
-	billable_metric: z.object({ id: z.string().min(1) }).nullable(),
+	billable_metric: responseObject({ id: z.string().min(1) }).nullable(),
 	dimensional_price_configuration: responseDimensionalPriceConfiguration173
 		.nullable()
 		.nullish(),
@@ -5980,7 +5985,7 @@ export const responsePrice622 = z.object({
 	currency: z.string(),
 	conversion_rate: z.number().nullable(),
 	conversion_rate_config: responseConversionRateConfig589.nullable(),
-	item: z.object({ id: z.string().min(1), name: z.string() }),
+	item: responseObject({ id: z.string().min(1), name: z.string() }),
 	credit_allocation: responseCreditAllocation494.nullable(),
 	composite_price_filters: z.array(responsePriceFiltersItem20).nullable(),
 	invoice_grouping_key: z.string().nullable(),
@@ -5991,7 +5996,7 @@ export const responsePrice622 = z.object({
 	maximum: responseMaximum43.nullable(),
 	maximum_amount: z.string().nullable(),
 });
-export const responsePrice623 = z.object({
+export const responsePrice623 = responseObject({
 	model_type: z.literal(['cumulative_grouped_bulk']),
 	cumulative_grouped_bulk_config: responseCumulativeGroupedBulkConfig252,
 	id: z.string().min(1),
@@ -6004,7 +6009,7 @@ export const responsePrice623 = z.object({
 	billing_mode: z.literal(['in_advance', 'in_arrear']),
 	billing_cycle_configuration: responseBillingCycleConfiguration68,
 	invoicing_cycle_configuration: responseBillingCycleConfiguration68.nullable(),
-	billable_metric: z.object({ id: z.string().min(1) }).nullable(),
+	billable_metric: responseObject({ id: z.string().min(1) }).nullable(),
 	dimensional_price_configuration: responseDimensionalPriceConfiguration173
 		.nullable()
 		.nullish(),
@@ -6013,7 +6018,7 @@ export const responsePrice623 = z.object({
 	currency: z.string(),
 	conversion_rate: z.number().nullable(),
 	conversion_rate_config: responseConversionRateConfig589.nullable(),
-	item: z.object({ id: z.string().min(1), name: z.string() }),
+	item: responseObject({ id: z.string().min(1), name: z.string() }),
 	credit_allocation: responseCreditAllocation494.nullable(),
 	composite_price_filters: z.array(responsePriceFiltersItem20).nullable(),
 	invoice_grouping_key: z.string().nullable(),
@@ -6024,7 +6029,7 @@ export const responsePrice623 = z.object({
 	maximum: responseMaximum43.nullable(),
 	maximum_amount: z.string().nullable(),
 });
-export const responsePrice624 = z.object({
+export const responsePrice624 = responseObject({
 	model_type: z.literal(['cumulative_grouped_allocation']),
 	cumulative_grouped_allocation_config:
 		responseCumulativeGroupedAllocationConfig145,
@@ -6038,7 +6043,7 @@ export const responsePrice624 = z.object({
 	billing_mode: z.literal(['in_advance', 'in_arrear']),
 	billing_cycle_configuration: responseBillingCycleConfiguration68,
 	invoicing_cycle_configuration: responseBillingCycleConfiguration68.nullable(),
-	billable_metric: z.object({ id: z.string().min(1) }).nullable(),
+	billable_metric: responseObject({ id: z.string().min(1) }).nullable(),
 	dimensional_price_configuration: responseDimensionalPriceConfiguration173
 		.nullable()
 		.nullish(),
@@ -6047,7 +6052,7 @@ export const responsePrice624 = z.object({
 	currency: z.string(),
 	conversion_rate: z.number().nullable(),
 	conversion_rate_config: responseConversionRateConfig589.nullable(),
-	item: z.object({ id: z.string().min(1), name: z.string() }),
+	item: responseObject({ id: z.string().min(1), name: z.string() }),
 	credit_allocation: responseCreditAllocation494.nullable(),
 	composite_price_filters: z.array(responsePriceFiltersItem20).nullable(),
 	invoice_grouping_key: z.string().nullable(),
@@ -6058,7 +6063,7 @@ export const responsePrice624 = z.object({
 	maximum: responseMaximum43.nullable(),
 	maximum_amount: z.string().nullable(),
 });
-export const responsePrice625 = z.object({
+export const responsePrice625 = responseObject({
 	model_type: z.literal(['daily_credit_allowance']),
 	daily_credit_allowance_config: responseDailyCreditAllowanceConfig550,
 	id: z.string().min(1),
@@ -6071,7 +6076,7 @@ export const responsePrice625 = z.object({
 	billing_mode: z.literal(['in_advance', 'in_arrear']),
 	billing_cycle_configuration: responseBillingCycleConfiguration68,
 	invoicing_cycle_configuration: responseBillingCycleConfiguration68.nullable(),
-	billable_metric: z.object({ id: z.string().min(1) }).nullable(),
+	billable_metric: responseObject({ id: z.string().min(1) }).nullable(),
 	dimensional_price_configuration: responseDimensionalPriceConfiguration173
 		.nullable()
 		.nullish(),
@@ -6080,7 +6085,7 @@ export const responsePrice625 = z.object({
 	currency: z.string(),
 	conversion_rate: z.number().nullable(),
 	conversion_rate_config: responseConversionRateConfig589.nullable(),
-	item: z.object({ id: z.string().min(1), name: z.string() }),
+	item: responseObject({ id: z.string().min(1), name: z.string() }),
 	credit_allocation: responseCreditAllocation494.nullable(),
 	composite_price_filters: z.array(responsePriceFiltersItem20).nullable(),
 	invoice_grouping_key: z.string().nullable(),
@@ -6091,7 +6096,7 @@ export const responsePrice625 = z.object({
 	maximum: responseMaximum43.nullable(),
 	maximum_amount: z.string().nullable(),
 });
-export const responsePrice626 = z.object({
+export const responsePrice626 = responseObject({
 	model_type: z.literal(['metered_allowance']),
 	metered_allowance_config: responseMeteredAllowanceConfig150,
 	id: z.string().min(1),
@@ -6104,7 +6109,7 @@ export const responsePrice626 = z.object({
 	billing_mode: z.literal(['in_advance', 'in_arrear']),
 	billing_cycle_configuration: responseBillingCycleConfiguration68,
 	invoicing_cycle_configuration: responseBillingCycleConfiguration68.nullable(),
-	billable_metric: z.object({ id: z.string().min(1) }).nullable(),
+	billable_metric: responseObject({ id: z.string().min(1) }).nullable(),
 	dimensional_price_configuration: responseDimensionalPriceConfiguration173
 		.nullable()
 		.nullish(),
@@ -6113,7 +6118,7 @@ export const responsePrice626 = z.object({
 	currency: z.string(),
 	conversion_rate: z.number().nullable(),
 	conversion_rate_config: responseConversionRateConfig589.nullable(),
-	item: z.object({ id: z.string().min(1), name: z.string() }),
+	item: responseObject({ id: z.string().min(1), name: z.string() }),
 	credit_allocation: responseCreditAllocation494.nullable(),
 	composite_price_filters: z.array(responsePriceFiltersItem20).nullable(),
 	invoice_grouping_key: z.string().nullable(),
@@ -6124,7 +6129,7 @@ export const responsePrice626 = z.object({
 	maximum: responseMaximum43.nullable(),
 	maximum_amount: z.string().nullable(),
 });
-export const responsePrice627 = z.object({
+export const responsePrice627 = responseObject({
 	model_type: z.literal(['minimum_composite']),
 	minimum_composite_config: responseMinimumCompositeConfig152,
 	id: z.string().min(1),
@@ -6137,7 +6142,7 @@ export const responsePrice627 = z.object({
 	billing_mode: z.literal(['in_advance', 'in_arrear']),
 	billing_cycle_configuration: responseBillingCycleConfiguration68,
 	invoicing_cycle_configuration: responseBillingCycleConfiguration68.nullable(),
-	billable_metric: z.object({ id: z.string().min(1) }).nullable(),
+	billable_metric: responseObject({ id: z.string().min(1) }).nullable(),
 	dimensional_price_configuration: responseDimensionalPriceConfiguration173
 		.nullable()
 		.nullish(),
@@ -6146,7 +6151,7 @@ export const responsePrice627 = z.object({
 	currency: z.string(),
 	conversion_rate: z.number().nullable(),
 	conversion_rate_config: responseConversionRateConfig589.nullable(),
-	item: z.object({ id: z.string().min(1), name: z.string() }),
+	item: responseObject({ id: z.string().min(1), name: z.string() }),
 	credit_allocation: responseCreditAllocation494.nullable(),
 	composite_price_filters: z.array(responsePriceFiltersItem20).nullable(),
 	invoice_grouping_key: z.string().nullable(),
@@ -6157,7 +6162,7 @@ export const responsePrice627 = z.object({
 	maximum: responseMaximum43.nullable(),
 	maximum_amount: z.string().nullable(),
 });
-export const responsePrice628 = z.object({
+export const responsePrice628 = responseObject({
 	model_type: z.literal(['percent']),
 	percent_config: responsePercentConfig154,
 	id: z.string().min(1),
@@ -6170,7 +6175,7 @@ export const responsePrice628 = z.object({
 	billing_mode: z.literal(['in_advance', 'in_arrear']),
 	billing_cycle_configuration: responseBillingCycleConfiguration68,
 	invoicing_cycle_configuration: responseBillingCycleConfiguration68.nullable(),
-	billable_metric: z.object({ id: z.string().min(1) }).nullable(),
+	billable_metric: responseObject({ id: z.string().min(1) }).nullable(),
 	dimensional_price_configuration: responseDimensionalPriceConfiguration173
 		.nullable()
 		.nullish(),
@@ -6179,7 +6184,7 @@ export const responsePrice628 = z.object({
 	currency: z.string(),
 	conversion_rate: z.number().nullable(),
 	conversion_rate_config: responseConversionRateConfig589.nullable(),
-	item: z.object({ id: z.string().min(1), name: z.string() }),
+	item: responseObject({ id: z.string().min(1), name: z.string() }),
 	credit_allocation: responseCreditAllocation494.nullable(),
 	composite_price_filters: z.array(responsePriceFiltersItem20).nullable(),
 	invoice_grouping_key: z.string().nullable(),
@@ -6190,7 +6195,7 @@ export const responsePrice628 = z.object({
 	maximum: responseMaximum43.nullable(),
 	maximum_amount: z.string().nullable(),
 });
-export const responsePrice629 = z.object({
+export const responsePrice629 = responseObject({
 	model_type: z.literal(['event_output']),
 	event_output_config: responseEventOutputConfig156,
 	id: z.string().min(1),
@@ -6203,7 +6208,7 @@ export const responsePrice629 = z.object({
 	billing_mode: z.literal(['in_advance', 'in_arrear']),
 	billing_cycle_configuration: responseBillingCycleConfiguration68,
 	invoicing_cycle_configuration: responseBillingCycleConfiguration68.nullable(),
-	billable_metric: z.object({ id: z.string().min(1) }).nullable(),
+	billable_metric: responseObject({ id: z.string().min(1) }).nullable(),
 	dimensional_price_configuration: responseDimensionalPriceConfiguration173
 		.nullable()
 		.nullish(),
@@ -6212,7 +6217,7 @@ export const responsePrice629 = z.object({
 	currency: z.string(),
 	conversion_rate: z.number().nullable(),
 	conversion_rate_config: responseConversionRateConfig589.nullable(),
-	item: z.object({ id: z.string().min(1), name: z.string() }),
+	item: responseObject({ id: z.string().min(1), name: z.string() }),
 	credit_allocation: responseCreditAllocation494.nullable(),
 	composite_price_filters: z.array(responsePriceFiltersItem20).nullable(),
 	invoice_grouping_key: z.string().nullable(),
@@ -6223,7 +6228,7 @@ export const responsePrice629 = z.object({
 	maximum: responseMaximum43.nullable(),
 	maximum_amount: z.string().nullable(),
 });
-export const responsePrice630 = z.object({
+export const responsePrice630 = responseObject({
 	model_type: z.literal(['unit_with_multiplier']),
 	unit_with_multiplier_config: responseUnitWithMultiplierConfig158,
 	id: z.string().min(1),
@@ -6236,7 +6241,7 @@ export const responsePrice630 = z.object({
 	billing_mode: z.literal(['in_advance', 'in_arrear']),
 	billing_cycle_configuration: responseBillingCycleConfiguration68,
 	invoicing_cycle_configuration: responseBillingCycleConfiguration68.nullable(),
-	billable_metric: z.object({ id: z.string().min(1) }).nullable(),
+	billable_metric: responseObject({ id: z.string().min(1) }).nullable(),
 	dimensional_price_configuration: responseDimensionalPriceConfiguration173
 		.nullable()
 		.nullish(),
@@ -6245,7 +6250,7 @@ export const responsePrice630 = z.object({
 	currency: z.string(),
 	conversion_rate: z.number().nullable(),
 	conversion_rate_config: responseConversionRateConfig589.nullable(),
-	item: z.object({ id: z.string().min(1), name: z.string() }),
+	item: responseObject({ id: z.string().min(1), name: z.string() }),
 	credit_allocation: responseCreditAllocation494.nullable(),
 	composite_price_filters: z.array(responsePriceFiltersItem20).nullable(),
 	invoice_grouping_key: z.string().nullable(),
@@ -6295,7 +6300,7 @@ export const responsePrice631 = z.union([
 	responsePrice629,
 	responsePrice630,
 ]);
-export const responseCreateInvoiceLineItemResult632 = z.object({
+export const responseCreateInvoiceLineItemResult632 = responseObject({
 	amount: z.string(),
 	end_date: z.string(),
 	grouping: z.string().nullable(),
@@ -6331,7 +6336,7 @@ export const responseDiscountsItem634 = z.union([
 	responseDiscount590,
 	responseDiscount592,
 ]);
-export const responseAdjustmentsItem635 = z.object({
+export const responseAdjustmentsItem635 = responseObject({
 	id: z.string().min(1),
 	is_invoice_level: z.boolean(),
 	filters: z.array(responseFiltersItem161),
@@ -6342,7 +6347,7 @@ export const responseAdjustmentsItem635 = z.object({
 	usage_discount: z.number(),
 	amount: z.string(),
 });
-export const responseAdjustmentsItem636 = z.object({
+export const responseAdjustmentsItem636 = responseObject({
 	id: z.string().min(1),
 	is_invoice_level: z.boolean(),
 	filters: z.array(responseFiltersItem161),
@@ -6353,7 +6358,7 @@ export const responseAdjustmentsItem636 = z.object({
 	amount_discount: z.string(),
 	amount: z.string(),
 });
-export const responseAdjustmentsItem637 = z.object({
+export const responseAdjustmentsItem637 = responseObject({
 	id: z.string().min(1),
 	is_invoice_level: z.boolean(),
 	filters: z.array(responseFiltersItem161),
@@ -6364,7 +6369,7 @@ export const responseAdjustmentsItem637 = z.object({
 	percentage_discount: z.number(),
 	amount: z.string(),
 });
-export const responseAdjustmentsItem638 = z.object({
+export const responseAdjustmentsItem638 = responseObject({
 	id: z.string().min(1),
 	is_invoice_level: z.boolean(),
 	filters: z.array(responseFiltersItem161),
@@ -6375,7 +6380,7 @@ export const responseAdjustmentsItem638 = z.object({
 	tiers: z.array(responseTiersItem50),
 	amount: z.string(),
 });
-export const responseAdjustmentsItem639 = z.object({
+export const responseAdjustmentsItem639 = responseObject({
 	id: z.string().min(1),
 	is_invoice_level: z.boolean(),
 	filters: z.array(responseFiltersItem161),
@@ -6388,7 +6393,7 @@ export const responseAdjustmentsItem639 = z.object({
 	prorated: z.boolean().nullish(),
 	amount: z.string(),
 });
-export const responseAdjustmentsItem640 = z.object({
+export const responseAdjustmentsItem640 = responseObject({
 	id: z.string().min(1),
 	is_invoice_level: z.boolean(),
 	filters: z.array(responseFiltersItem161),
@@ -6407,19 +6412,22 @@ export const responseAdjustmentsItem641 = z.union([
 	responseAdjustmentsItem639,
 	responseAdjustmentsItem640,
 ]);
-export const responseGrouping642 = z
-	.object({ key: z.string(), value: z.json().nullable() })
-	.nullable();
-export const responseSubLineItemsItem643 = z.object({
+export const responseGrouping642 = responseObject({
+	key: z.string(),
+	value: z.json().nullable(),
+}).nullable();
+export const responseSubLineItemsItem643 = responseObject({
 	amount: z.string(),
 	name: z.string(),
 	quantity: z.number(),
 	grouping: responseGrouping642,
 	type: z.literal(['matrix']),
 	scaled_quantity: z.number().nullable().nullish(),
-	matrix_config: z.object({ dimension_values: z.array(z.json().nullable()) }),
+	matrix_config: responseObject({
+		dimension_values: z.array(z.json().nullable()),
+	}),
 });
-export const responseSubLineItemsItem644 = z.object({
+export const responseSubLineItemsItem644 = responseObject({
 	amount: z.string(),
 	name: z.string(),
 	quantity: z.number(),
@@ -6427,7 +6435,7 @@ export const responseSubLineItemsItem644 = z.object({
 	type: z.literal(['tier']),
 	tier_config: responseTierConfig584,
 });
-export const responseSubLineItemsItem645 = z.object({
+export const responseSubLineItemsItem645 = responseObject({
 	amount: z.string(),
 	name: z.string(),
 	quantity: z.number(),
@@ -6439,7 +6447,7 @@ export const responseSubLineItemsItem646 = z.union([
 	responseSubLineItemsItem644,
 	responseSubLineItemsItem645,
 ]);
-export const responseLineItemsItem647 = z.object({
+export const responseLineItemsItem647 = responseObject({
 	amount: z.string(),
 	end_date: z.string(),
 	grouping: z.string().nullable(),
@@ -6458,7 +6466,7 @@ export const responseLineItemsItem647 = z.object({
 	usage_customer_ids: z.array(z.string()).nullable(),
 	filter: z.string().nullable(),
 });
-export const responseDataItem648 = z.object({
+export const responseDataItem648 = responseObject({
 	voided_at: z.string().nullable(),
 	paid_at: z.string().nullable(),
 	issued_at: z.string().nullable(),
@@ -6478,7 +6486,7 @@ export const responseDataItem648 = z.object({
 	service_period_end: z.string().nullable(),
 	id: z.string().min(1),
 	invoice_number: z.string(),
-	subscription: z.object({ id: z.string().min(1) }).nullable(),
+	subscription: responseObject({ id: z.string().min(1) }).nullable(),
 	total: z.string(),
 	customer_balance_transactions: z.array(
 		responseCustomerBalanceTransactionsItem394,
@@ -6502,7 +6510,7 @@ export const responseDataItem648 = z.object({
 	subtotal: z.string(),
 	invoice_date: z.string(),
 });
-export const responseListInvoicesResult649 = z.object({
+export const responseListInvoicesResult649 = responseObject({
 	data: z.array(responseDataItem648),
 	pagination_metadata: responsePaginationMetadata5,
 });
@@ -6615,15 +6623,15 @@ export const inputCreateInvoiceBody659 = z.strictObject({
 	billing_entity_id: z.string().nullable().optional(),
 	external_billing_entity_id: z.string().nullable().optional(),
 });
-export const responseConversionRateConfig660 = z.object({
+export const responseConversionRateConfig660 = responseObject({
 	conversion_rate_type: z.literal(['tiered']),
-	tiered_config: z.object({ tiers: z.array(responseTiersItem76) }),
+	tiered_config: responseObject({ tiers: z.array(responseTiersItem76) }),
 });
 export const responseConversionRateConfig661 = z.union([
 	responseConversionRateConfig491,
 	responseConversionRateConfig660,
 ]);
-export const responsePrice662 = z.object({
+export const responsePrice662 = responseObject({
 	model_type: z.literal(['unit']),
 	unit_config: responseUnitConfig66,
 	id: z.string().min(1),
@@ -6636,7 +6644,7 @@ export const responsePrice662 = z.object({
 	billing_mode: z.literal(['in_advance', 'in_arrear']),
 	billing_cycle_configuration: responseBillingCycleConfiguration68,
 	invoicing_cycle_configuration: responseBillingCycleConfiguration68.nullable(),
-	billable_metric: z.object({ id: z.string().min(1) }).nullable(),
+	billable_metric: responseObject({ id: z.string().min(1) }).nullable(),
 	dimensional_price_configuration: responseDimensionalPriceConfiguration173
 		.nullable()
 		.nullish(),
@@ -6645,7 +6653,7 @@ export const responsePrice662 = z.object({
 	currency: z.string(),
 	conversion_rate: z.number().nullable(),
 	conversion_rate_config: responseConversionRateConfig661.nullable(),
-	item: z.object({ id: z.string().min(1), name: z.string() }),
+	item: responseObject({ id: z.string().min(1), name: z.string() }),
 	credit_allocation: responseCreditAllocation494.nullable(),
 	composite_price_filters: z.array(responsePriceFiltersItem20).nullable(),
 	invoice_grouping_key: z.string().nullable(),
@@ -6656,7 +6664,7 @@ export const responsePrice662 = z.object({
 	maximum: responseMaximum43.nullable(),
 	maximum_amount: z.string().nullable(),
 });
-export const responsePrice663 = z.object({
+export const responsePrice663 = responseObject({
 	model_type: z.literal(['tiered']),
 	tiered_config: responseTieredConfig503,
 	id: z.string().min(1),
@@ -6669,7 +6677,7 @@ export const responsePrice663 = z.object({
 	billing_mode: z.literal(['in_advance', 'in_arrear']),
 	billing_cycle_configuration: responseBillingCycleConfiguration68,
 	invoicing_cycle_configuration: responseBillingCycleConfiguration68.nullable(),
-	billable_metric: z.object({ id: z.string().min(1) }).nullable(),
+	billable_metric: responseObject({ id: z.string().min(1) }).nullable(),
 	dimensional_price_configuration: responseDimensionalPriceConfiguration173
 		.nullable()
 		.nullish(),
@@ -6678,7 +6686,7 @@ export const responsePrice663 = z.object({
 	currency: z.string(),
 	conversion_rate: z.number().nullable(),
 	conversion_rate_config: responseConversionRateConfig661.nullable(),
-	item: z.object({ id: z.string().min(1), name: z.string() }),
+	item: responseObject({ id: z.string().min(1), name: z.string() }),
 	credit_allocation: responseCreditAllocation494.nullable(),
 	composite_price_filters: z.array(responsePriceFiltersItem20).nullable(),
 	invoice_grouping_key: z.string().nullable(),
@@ -6689,9 +6697,9 @@ export const responsePrice663 = z.object({
 	maximum: responseMaximum43.nullable(),
 	maximum_amount: z.string().nullable(),
 });
-export const responsePrice664 = z.object({
+export const responsePrice664 = responseObject({
 	model_type: z.literal(['bulk']),
-	bulk_config: z.object({ tiers: z.array(responseTiersItem505) }),
+	bulk_config: responseObject({ tiers: z.array(responseTiersItem505) }),
 	id: z.string().min(1),
 	name: z.string(),
 	external_price_id: z.string().nullable(),
@@ -6702,7 +6710,7 @@ export const responsePrice664 = z.object({
 	billing_mode: z.literal(['in_advance', 'in_arrear']),
 	billing_cycle_configuration: responseBillingCycleConfiguration68,
 	invoicing_cycle_configuration: responseBillingCycleConfiguration68.nullable(),
-	billable_metric: z.object({ id: z.string().min(1) }).nullable(),
+	billable_metric: responseObject({ id: z.string().min(1) }).nullable(),
 	dimensional_price_configuration: responseDimensionalPriceConfiguration173
 		.nullable()
 		.nullish(),
@@ -6711,7 +6719,7 @@ export const responsePrice664 = z.object({
 	currency: z.string(),
 	conversion_rate: z.number().nullable(),
 	conversion_rate_config: responseConversionRateConfig661.nullable(),
-	item: z.object({ id: z.string().min(1), name: z.string() }),
+	item: responseObject({ id: z.string().min(1), name: z.string() }),
 	credit_allocation: responseCreditAllocation494.nullable(),
 	composite_price_filters: z.array(responsePriceFiltersItem20).nullable(),
 	invoice_grouping_key: z.string().nullable(),
@@ -6722,7 +6730,7 @@ export const responsePrice664 = z.object({
 	maximum: responseMaximum43.nullable(),
 	maximum_amount: z.string().nullable(),
 });
-export const responsePrice665 = z.object({
+export const responsePrice665 = responseObject({
 	model_type: z.literal(['bulk_with_filters']),
 	bulk_with_filters_config: responseBulkWithFiltersConfig508,
 	id: z.string().min(1),
@@ -6735,7 +6743,7 @@ export const responsePrice665 = z.object({
 	billing_mode: z.literal(['in_advance', 'in_arrear']),
 	billing_cycle_configuration: responseBillingCycleConfiguration68,
 	invoicing_cycle_configuration: responseBillingCycleConfiguration68.nullable(),
-	billable_metric: z.object({ id: z.string().min(1) }).nullable(),
+	billable_metric: responseObject({ id: z.string().min(1) }).nullable(),
 	dimensional_price_configuration: responseDimensionalPriceConfiguration173
 		.nullable()
 		.nullish(),
@@ -6744,7 +6752,7 @@ export const responsePrice665 = z.object({
 	currency: z.string(),
 	conversion_rate: z.number().nullable(),
 	conversion_rate_config: responseConversionRateConfig661.nullable(),
-	item: z.object({ id: z.string().min(1), name: z.string() }),
+	item: responseObject({ id: z.string().min(1), name: z.string() }),
 	credit_allocation: responseCreditAllocation494.nullable(),
 	composite_price_filters: z.array(responsePriceFiltersItem20).nullable(),
 	invoice_grouping_key: z.string().nullable(),
@@ -6755,9 +6763,9 @@ export const responsePrice665 = z.object({
 	maximum: responseMaximum43.nullable(),
 	maximum_amount: z.string().nullable(),
 });
-export const responsePrice666 = z.object({
+export const responsePrice666 = responseObject({
 	model_type: z.literal(['package']),
-	package_config: z.object({
+	package_config: responseObject({
 		package_amount: z.string(),
 		package_size: z.int(),
 	}),
@@ -6771,7 +6779,7 @@ export const responsePrice666 = z.object({
 	billing_mode: z.literal(['in_advance', 'in_arrear']),
 	billing_cycle_configuration: responseBillingCycleConfiguration68,
 	invoicing_cycle_configuration: responseBillingCycleConfiguration68.nullable(),
-	billable_metric: z.object({ id: z.string().min(1) }).nullable(),
+	billable_metric: responseObject({ id: z.string().min(1) }).nullable(),
 	dimensional_price_configuration: responseDimensionalPriceConfiguration173
 		.nullable()
 		.nullish(),
@@ -6780,7 +6788,7 @@ export const responsePrice666 = z.object({
 	currency: z.string(),
 	conversion_rate: z.number().nullable(),
 	conversion_rate_config: responseConversionRateConfig661.nullable(),
-	item: z.object({ id: z.string().min(1), name: z.string() }),
+	item: responseObject({ id: z.string().min(1), name: z.string() }),
 	credit_allocation: responseCreditAllocation494.nullable(),
 	composite_price_filters: z.array(responsePriceFiltersItem20).nullable(),
 	invoice_grouping_key: z.string().nullable(),
@@ -6791,7 +6799,7 @@ export const responsePrice666 = z.object({
 	maximum: responseMaximum43.nullable(),
 	maximum_amount: z.string().nullable(),
 });
-export const responsePrice667 = z.object({
+export const responsePrice667 = responseObject({
 	model_type: z.literal(['matrix']),
 	matrix_config: responseMatrixConfig512,
 	id: z.string().min(1),
@@ -6804,7 +6812,7 @@ export const responsePrice667 = z.object({
 	billing_mode: z.literal(['in_advance', 'in_arrear']),
 	billing_cycle_configuration: responseBillingCycleConfiguration68,
 	invoicing_cycle_configuration: responseBillingCycleConfiguration68.nullable(),
-	billable_metric: z.object({ id: z.string().min(1) }).nullable(),
+	billable_metric: responseObject({ id: z.string().min(1) }).nullable(),
 	dimensional_price_configuration: responseDimensionalPriceConfiguration173
 		.nullable()
 		.nullish(),
@@ -6813,7 +6821,7 @@ export const responsePrice667 = z.object({
 	currency: z.string(),
 	conversion_rate: z.number().nullable(),
 	conversion_rate_config: responseConversionRateConfig661.nullable(),
-	item: z.object({ id: z.string().min(1), name: z.string() }),
+	item: responseObject({ id: z.string().min(1), name: z.string() }),
 	credit_allocation: responseCreditAllocation494.nullable(),
 	composite_price_filters: z.array(responsePriceFiltersItem20).nullable(),
 	invoice_grouping_key: z.string().nullable(),
@@ -6824,7 +6832,7 @@ export const responsePrice667 = z.object({
 	maximum: responseMaximum43.nullable(),
 	maximum_amount: z.string().nullable(),
 });
-export const responsePrice668 = z.object({
+export const responsePrice668 = responseObject({
 	model_type: z.literal(['threshold_total_amount']),
 	threshold_total_amount_config: responseThresholdTotalAmountConfig202,
 	id: z.string().min(1),
@@ -6837,7 +6845,7 @@ export const responsePrice668 = z.object({
 	billing_mode: z.literal(['in_advance', 'in_arrear']),
 	billing_cycle_configuration: responseBillingCycleConfiguration68,
 	invoicing_cycle_configuration: responseBillingCycleConfiguration68.nullable(),
-	billable_metric: z.object({ id: z.string().min(1) }).nullable(),
+	billable_metric: responseObject({ id: z.string().min(1) }).nullable(),
 	dimensional_price_configuration: responseDimensionalPriceConfiguration173
 		.nullable()
 		.nullish(),
@@ -6846,7 +6854,7 @@ export const responsePrice668 = z.object({
 	currency: z.string(),
 	conversion_rate: z.number().nullable(),
 	conversion_rate_config: responseConversionRateConfig661.nullable(),
-	item: z.object({ id: z.string().min(1), name: z.string() }),
+	item: responseObject({ id: z.string().min(1), name: z.string() }),
 	credit_allocation: responseCreditAllocation494.nullable(),
 	composite_price_filters: z.array(responsePriceFiltersItem20).nullable(),
 	invoice_grouping_key: z.string().nullable(),
@@ -6857,9 +6865,9 @@ export const responsePrice668 = z.object({
 	maximum: responseMaximum43.nullable(),
 	maximum_amount: z.string().nullable(),
 });
-export const responsePrice669 = z.object({
+export const responsePrice669 = responseObject({
 	model_type: z.literal(['tiered_package']),
-	tiered_package_config: z.object({
+	tiered_package_config: responseObject({
 		tiers: responseTiers204,
 		package_size: z.string(),
 	}),
@@ -6873,7 +6881,7 @@ export const responsePrice669 = z.object({
 	billing_mode: z.literal(['in_advance', 'in_arrear']),
 	billing_cycle_configuration: responseBillingCycleConfiguration68,
 	invoicing_cycle_configuration: responseBillingCycleConfiguration68.nullable(),
-	billable_metric: z.object({ id: z.string().min(1) }).nullable(),
+	billable_metric: responseObject({ id: z.string().min(1) }).nullable(),
 	dimensional_price_configuration: responseDimensionalPriceConfiguration173
 		.nullable()
 		.nullish(),
@@ -6882,7 +6890,7 @@ export const responsePrice669 = z.object({
 	currency: z.string(),
 	conversion_rate: z.number().nullable(),
 	conversion_rate_config: responseConversionRateConfig661.nullable(),
-	item: z.object({ id: z.string().min(1), name: z.string() }),
+	item: responseObject({ id: z.string().min(1), name: z.string() }),
 	credit_allocation: responseCreditAllocation494.nullable(),
 	composite_price_filters: z.array(responsePriceFiltersItem20).nullable(),
 	invoice_grouping_key: z.string().nullable(),
@@ -6893,7 +6901,7 @@ export const responsePrice669 = z.object({
 	maximum: responseMaximum43.nullable(),
 	maximum_amount: z.string().nullable(),
 });
-export const responsePrice670 = z.object({
+export const responsePrice670 = responseObject({
 	model_type: z.literal(['tiered_with_minimum']),
 	tiered_with_minimum_config: responseTieredWithMinimumConfig207,
 	id: z.string().min(1),
@@ -6906,7 +6914,7 @@ export const responsePrice670 = z.object({
 	billing_mode: z.literal(['in_advance', 'in_arrear']),
 	billing_cycle_configuration: responseBillingCycleConfiguration68,
 	invoicing_cycle_configuration: responseBillingCycleConfiguration68.nullable(),
-	billable_metric: z.object({ id: z.string().min(1) }).nullable(),
+	billable_metric: responseObject({ id: z.string().min(1) }).nullable(),
 	dimensional_price_configuration: responseDimensionalPriceConfiguration173
 		.nullable()
 		.nullish(),
@@ -6915,7 +6923,7 @@ export const responsePrice670 = z.object({
 	currency: z.string(),
 	conversion_rate: z.number().nullable(),
 	conversion_rate_config: responseConversionRateConfig661.nullable(),
-	item: z.object({ id: z.string().min(1), name: z.string() }),
+	item: responseObject({ id: z.string().min(1), name: z.string() }),
 	credit_allocation: responseCreditAllocation494.nullable(),
 	composite_price_filters: z.array(responsePriceFiltersItem20).nullable(),
 	invoice_grouping_key: z.string().nullable(),
@@ -6926,7 +6934,7 @@ export const responsePrice670 = z.object({
 	maximum: responseMaximum43.nullable(),
 	maximum_amount: z.string().nullable(),
 });
-export const responsePrice671 = z.object({
+export const responsePrice671 = responseObject({
 	model_type: z.literal(['grouped_tiered']),
 	grouped_tiered_config: responseGroupedTieredConfig210,
 	id: z.string().min(1),
@@ -6939,7 +6947,7 @@ export const responsePrice671 = z.object({
 	billing_mode: z.literal(['in_advance', 'in_arrear']),
 	billing_cycle_configuration: responseBillingCycleConfiguration68,
 	invoicing_cycle_configuration: responseBillingCycleConfiguration68.nullable(),
-	billable_metric: z.object({ id: z.string().min(1) }).nullable(),
+	billable_metric: responseObject({ id: z.string().min(1) }).nullable(),
 	dimensional_price_configuration: responseDimensionalPriceConfiguration173
 		.nullable()
 		.nullish(),
@@ -6948,7 +6956,7 @@ export const responsePrice671 = z.object({
 	currency: z.string(),
 	conversion_rate: z.number().nullable(),
 	conversion_rate_config: responseConversionRateConfig661.nullable(),
-	item: z.object({ id: z.string().min(1), name: z.string() }),
+	item: responseObject({ id: z.string().min(1), name: z.string() }),
 	credit_allocation: responseCreditAllocation494.nullable(),
 	composite_price_filters: z.array(responsePriceFiltersItem20).nullable(),
 	invoice_grouping_key: z.string().nullable(),
@@ -6959,7 +6967,7 @@ export const responsePrice671 = z.object({
 	maximum: responseMaximum43.nullable(),
 	maximum_amount: z.string().nullable(),
 });
-export const responsePrice672 = z.object({
+export const responsePrice672 = responseObject({
 	model_type: z.literal(['grouped_tiered_matrix']),
 	grouped_tiered_matrix_config: responseGroupedTieredMatrixConfig213,
 	id: z.string().min(1),
@@ -6972,7 +6980,7 @@ export const responsePrice672 = z.object({
 	billing_mode: z.literal(['in_advance', 'in_arrear']),
 	billing_cycle_configuration: responseBillingCycleConfiguration68,
 	invoicing_cycle_configuration: responseBillingCycleConfiguration68.nullable(),
-	billable_metric: z.object({ id: z.string().min(1) }).nullable(),
+	billable_metric: responseObject({ id: z.string().min(1) }).nullable(),
 	dimensional_price_configuration: responseDimensionalPriceConfiguration173
 		.nullable()
 		.nullish(),
@@ -6981,7 +6989,7 @@ export const responsePrice672 = z.object({
 	currency: z.string(),
 	conversion_rate: z.number().nullable(),
 	conversion_rate_config: responseConversionRateConfig661.nullable(),
-	item: z.object({ id: z.string().min(1), name: z.string() }),
+	item: responseObject({ id: z.string().min(1), name: z.string() }),
 	credit_allocation: responseCreditAllocation494.nullable(),
 	composite_price_filters: z.array(responsePriceFiltersItem20).nullable(),
 	invoice_grouping_key: z.string().nullable(),
@@ -6992,7 +7000,7 @@ export const responsePrice672 = z.object({
 	maximum: responseMaximum43.nullable(),
 	maximum_amount: z.string().nullable(),
 });
-export const responsePrice673 = z.object({
+export const responsePrice673 = responseObject({
 	model_type: z.literal(['tiered_package_with_minimum']),
 	tiered_package_with_minimum_config: responseTieredPackageWithMinimumConfig216,
 	id: z.string().min(1),
@@ -7005,7 +7013,7 @@ export const responsePrice673 = z.object({
 	billing_mode: z.literal(['in_advance', 'in_arrear']),
 	billing_cycle_configuration: responseBillingCycleConfiguration68,
 	invoicing_cycle_configuration: responseBillingCycleConfiguration68.nullable(),
-	billable_metric: z.object({ id: z.string().min(1) }).nullable(),
+	billable_metric: responseObject({ id: z.string().min(1) }).nullable(),
 	dimensional_price_configuration: responseDimensionalPriceConfiguration173
 		.nullable()
 		.nullish(),
@@ -7014,7 +7022,7 @@ export const responsePrice673 = z.object({
 	currency: z.string(),
 	conversion_rate: z.number().nullable(),
 	conversion_rate_config: responseConversionRateConfig661.nullable(),
-	item: z.object({ id: z.string().min(1), name: z.string() }),
+	item: responseObject({ id: z.string().min(1), name: z.string() }),
 	credit_allocation: responseCreditAllocation494.nullable(),
 	composite_price_filters: z.array(responsePriceFiltersItem20).nullable(),
 	invoice_grouping_key: z.string().nullable(),
@@ -7025,7 +7033,7 @@ export const responsePrice673 = z.object({
 	maximum: responseMaximum43.nullable(),
 	maximum_amount: z.string().nullable(),
 });
-export const responsePrice674 = z.object({
+export const responsePrice674 = responseObject({
 	model_type: z.literal(['package_with_allocation']),
 	package_with_allocation_config: responsePackageWithAllocationConfig105,
 	id: z.string().min(1),
@@ -7038,7 +7046,7 @@ export const responsePrice674 = z.object({
 	billing_mode: z.literal(['in_advance', 'in_arrear']),
 	billing_cycle_configuration: responseBillingCycleConfiguration68,
 	invoicing_cycle_configuration: responseBillingCycleConfiguration68.nullable(),
-	billable_metric: z.object({ id: z.string().min(1) }).nullable(),
+	billable_metric: responseObject({ id: z.string().min(1) }).nullable(),
 	dimensional_price_configuration: responseDimensionalPriceConfiguration173
 		.nullable()
 		.nullish(),
@@ -7047,7 +7055,7 @@ export const responsePrice674 = z.object({
 	currency: z.string(),
 	conversion_rate: z.number().nullable(),
 	conversion_rate_config: responseConversionRateConfig661.nullable(),
-	item: z.object({ id: z.string().min(1), name: z.string() }),
+	item: responseObject({ id: z.string().min(1), name: z.string() }),
 	credit_allocation: responseCreditAllocation494.nullable(),
 	composite_price_filters: z.array(responsePriceFiltersItem20).nullable(),
 	invoice_grouping_key: z.string().nullable(),
@@ -7058,9 +7066,9 @@ export const responsePrice674 = z.object({
 	maximum: responseMaximum43.nullable(),
 	maximum_amount: z.string().nullable(),
 });
-export const responsePrice675 = z.object({
+export const responsePrice675 = responseObject({
 	model_type: z.literal(['unit_with_percent']),
-	unit_with_percent_config: z.object({
+	unit_with_percent_config: responseObject({
 		unit_amount: z.string(),
 		percent: z.string(),
 	}),
@@ -7074,7 +7082,7 @@ export const responsePrice675 = z.object({
 	billing_mode: z.literal(['in_advance', 'in_arrear']),
 	billing_cycle_configuration: responseBillingCycleConfiguration68,
 	invoicing_cycle_configuration: responseBillingCycleConfiguration68.nullable(),
-	billable_metric: z.object({ id: z.string().min(1) }).nullable(),
+	billable_metric: responseObject({ id: z.string().min(1) }).nullable(),
 	dimensional_price_configuration: responseDimensionalPriceConfiguration173
 		.nullable()
 		.nullish(),
@@ -7083,7 +7091,7 @@ export const responsePrice675 = z.object({
 	currency: z.string(),
 	conversion_rate: z.number().nullable(),
 	conversion_rate_config: responseConversionRateConfig661.nullable(),
-	item: z.object({ id: z.string().min(1), name: z.string() }),
+	item: responseObject({ id: z.string().min(1), name: z.string() }),
 	credit_allocation: responseCreditAllocation494.nullable(),
 	composite_price_filters: z.array(responsePriceFiltersItem20).nullable(),
 	invoice_grouping_key: z.string().nullable(),
@@ -7094,7 +7102,7 @@ export const responsePrice675 = z.object({
 	maximum: responseMaximum43.nullable(),
 	maximum_amount: z.string().nullable(),
 });
-export const responsePrice676 = z.object({
+export const responsePrice676 = responseObject({
 	model_type: z.literal(['matrix_with_allocation']),
 	matrix_with_allocation_config: responseMatrixWithAllocationConfig523,
 	id: z.string().min(1),
@@ -7107,7 +7115,7 @@ export const responsePrice676 = z.object({
 	billing_mode: z.literal(['in_advance', 'in_arrear']),
 	billing_cycle_configuration: responseBillingCycleConfiguration68,
 	invoicing_cycle_configuration: responseBillingCycleConfiguration68.nullable(),
-	billable_metric: z.object({ id: z.string().min(1) }).nullable(),
+	billable_metric: responseObject({ id: z.string().min(1) }).nullable(),
 	dimensional_price_configuration: responseDimensionalPriceConfiguration173
 		.nullable()
 		.nullish(),
@@ -7116,7 +7124,7 @@ export const responsePrice676 = z.object({
 	currency: z.string(),
 	conversion_rate: z.number().nullable(),
 	conversion_rate_config: responseConversionRateConfig661.nullable(),
-	item: z.object({ id: z.string().min(1), name: z.string() }),
+	item: responseObject({ id: z.string().min(1), name: z.string() }),
 	credit_allocation: responseCreditAllocation494.nullable(),
 	composite_price_filters: z.array(responsePriceFiltersItem20).nullable(),
 	invoice_grouping_key: z.string().nullable(),
@@ -7127,7 +7135,7 @@ export const responsePrice676 = z.object({
 	maximum: responseMaximum43.nullable(),
 	maximum_amount: z.string().nullable(),
 });
-export const responsePrice677 = z.object({
+export const responsePrice677 = responseObject({
 	model_type: z.literal(['tiered_matrix_with_allocation']),
 	tiered_matrix_with_allocation_config:
 		responseTieredMatrixWithAllocationConfig526,
@@ -7141,7 +7149,7 @@ export const responsePrice677 = z.object({
 	billing_mode: z.literal(['in_advance', 'in_arrear']),
 	billing_cycle_configuration: responseBillingCycleConfiguration68,
 	invoicing_cycle_configuration: responseBillingCycleConfiguration68.nullable(),
-	billable_metric: z.object({ id: z.string().min(1) }).nullable(),
+	billable_metric: responseObject({ id: z.string().min(1) }).nullable(),
 	dimensional_price_configuration: responseDimensionalPriceConfiguration173
 		.nullable()
 		.nullish(),
@@ -7150,7 +7158,7 @@ export const responsePrice677 = z.object({
 	currency: z.string(),
 	conversion_rate: z.number().nullable(),
 	conversion_rate_config: responseConversionRateConfig661.nullable(),
-	item: z.object({ id: z.string().min(1), name: z.string() }),
+	item: responseObject({ id: z.string().min(1), name: z.string() }),
 	credit_allocation: responseCreditAllocation494.nullable(),
 	composite_price_filters: z.array(responsePriceFiltersItem20).nullable(),
 	invoice_grouping_key: z.string().nullable(),
@@ -7161,7 +7169,7 @@ export const responsePrice677 = z.object({
 	maximum: responseMaximum43.nullable(),
 	maximum_amount: z.string().nullable(),
 });
-export const responsePrice678 = z.object({
+export const responsePrice678 = responseObject({
 	model_type: z.literal(['matrix_with_threshold_discounts']),
 	matrix_with_threshold_discounts_config:
 		responseMatrixWithThresholdDiscountsConfig530,
@@ -7175,7 +7183,7 @@ export const responsePrice678 = z.object({
 	billing_mode: z.literal(['in_advance', 'in_arrear']),
 	billing_cycle_configuration: responseBillingCycleConfiguration68,
 	invoicing_cycle_configuration: responseBillingCycleConfiguration68.nullable(),
-	billable_metric: z.object({ id: z.string().min(1) }).nullable(),
+	billable_metric: responseObject({ id: z.string().min(1) }).nullable(),
 	dimensional_price_configuration: responseDimensionalPriceConfiguration173
 		.nullable()
 		.nullish(),
@@ -7184,7 +7192,7 @@ export const responsePrice678 = z.object({
 	currency: z.string(),
 	conversion_rate: z.number().nullable(),
 	conversion_rate_config: responseConversionRateConfig661.nullable(),
-	item: z.object({ id: z.string().min(1), name: z.string() }),
+	item: responseObject({ id: z.string().min(1), name: z.string() }),
 	credit_allocation: responseCreditAllocation494.nullable(),
 	composite_price_filters: z.array(responsePriceFiltersItem20).nullable(),
 	invoice_grouping_key: z.string().nullable(),
@@ -7195,9 +7203,9 @@ export const responsePrice678 = z.object({
 	maximum: responseMaximum43.nullable(),
 	maximum_amount: z.string().nullable(),
 });
-export const responsePrice679 = z.object({
+export const responsePrice679 = responseObject({
 	model_type: z.literal(['tiered_with_proration']),
-	tiered_with_proration_config: z.object({
+	tiered_with_proration_config: responseObject({
 		tiers: z.array(responseTiersItem209),
 	}),
 	id: z.string().min(1),
@@ -7210,7 +7218,7 @@ export const responsePrice679 = z.object({
 	billing_mode: z.literal(['in_advance', 'in_arrear']),
 	billing_cycle_configuration: responseBillingCycleConfiguration68,
 	invoicing_cycle_configuration: responseBillingCycleConfiguration68.nullable(),
-	billable_metric: z.object({ id: z.string().min(1) }).nullable(),
+	billable_metric: responseObject({ id: z.string().min(1) }).nullable(),
 	dimensional_price_configuration: responseDimensionalPriceConfiguration173
 		.nullable()
 		.nullish(),
@@ -7219,7 +7227,7 @@ export const responsePrice679 = z.object({
 	currency: z.string(),
 	conversion_rate: z.number().nullable(),
 	conversion_rate_config: responseConversionRateConfig661.nullable(),
-	item: z.object({ id: z.string().min(1), name: z.string() }),
+	item: responseObject({ id: z.string().min(1), name: z.string() }),
 	credit_allocation: responseCreditAllocation494.nullable(),
 	composite_price_filters: z.array(responsePriceFiltersItem20).nullable(),
 	invoice_grouping_key: z.string().nullable(),
@@ -7230,9 +7238,9 @@ export const responsePrice679 = z.object({
 	maximum: responseMaximum43.nullable(),
 	maximum_amount: z.string().nullable(),
 });
-export const responsePrice680 = z.object({
+export const responsePrice680 = responseObject({
 	model_type: z.literal(['unit_with_proration']),
-	unit_with_proration_config: z.object({ unit_amount: z.string() }),
+	unit_with_proration_config: responseObject({ unit_amount: z.string() }),
 	id: z.string().min(1),
 	name: z.string(),
 	external_price_id: z.string().nullable(),
@@ -7243,7 +7251,7 @@ export const responsePrice680 = z.object({
 	billing_mode: z.literal(['in_advance', 'in_arrear']),
 	billing_cycle_configuration: responseBillingCycleConfiguration68,
 	invoicing_cycle_configuration: responseBillingCycleConfiguration68.nullable(),
-	billable_metric: z.object({ id: z.string().min(1) }).nullable(),
+	billable_metric: responseObject({ id: z.string().min(1) }).nullable(),
 	dimensional_price_configuration: responseDimensionalPriceConfiguration173
 		.nullable()
 		.nullish(),
@@ -7252,7 +7260,7 @@ export const responsePrice680 = z.object({
 	currency: z.string(),
 	conversion_rate: z.number().nullable(),
 	conversion_rate_config: responseConversionRateConfig661.nullable(),
-	item: z.object({ id: z.string().min(1), name: z.string() }),
+	item: responseObject({ id: z.string().min(1), name: z.string() }),
 	credit_allocation: responseCreditAllocation494.nullable(),
 	composite_price_filters: z.array(responsePriceFiltersItem20).nullable(),
 	invoice_grouping_key: z.string().nullable(),
@@ -7263,7 +7271,7 @@ export const responsePrice680 = z.object({
 	maximum: responseMaximum43.nullable(),
 	maximum_amount: z.string().nullable(),
 });
-export const responsePrice681 = z.object({
+export const responsePrice681 = responseObject({
 	model_type: z.literal(['grouped_allocation']),
 	grouped_allocation_config: responseGroupedAllocationConfig119,
 	id: z.string().min(1),
@@ -7276,7 +7284,7 @@ export const responsePrice681 = z.object({
 	billing_mode: z.literal(['in_advance', 'in_arrear']),
 	billing_cycle_configuration: responseBillingCycleConfiguration68,
 	invoicing_cycle_configuration: responseBillingCycleConfiguration68.nullable(),
-	billable_metric: z.object({ id: z.string().min(1) }).nullable(),
+	billable_metric: responseObject({ id: z.string().min(1) }).nullable(),
 	dimensional_price_configuration: responseDimensionalPriceConfiguration173
 		.nullable()
 		.nullish(),
@@ -7285,7 +7293,7 @@ export const responsePrice681 = z.object({
 	currency: z.string(),
 	conversion_rate: z.number().nullable(),
 	conversion_rate_config: responseConversionRateConfig661.nullable(),
-	item: z.object({ id: z.string().min(1), name: z.string() }),
+	item: responseObject({ id: z.string().min(1), name: z.string() }),
 	credit_allocation: responseCreditAllocation494.nullable(),
 	composite_price_filters: z.array(responsePriceFiltersItem20).nullable(),
 	invoice_grouping_key: z.string().nullable(),
@@ -7296,9 +7304,9 @@ export const responsePrice681 = z.object({
 	maximum: responseMaximum43.nullable(),
 	maximum_amount: z.string().nullable(),
 });
-export const responsePrice682 = z.object({
+export const responsePrice682 = responseObject({
 	model_type: z.literal(['bulk_with_proration']),
-	bulk_with_proration_config: z.object({
+	bulk_with_proration_config: responseObject({
 		tiers: z.array(responseTiersItem507),
 	}),
 	id: z.string().min(1),
@@ -7311,7 +7319,7 @@ export const responsePrice682 = z.object({
 	billing_mode: z.literal(['in_advance', 'in_arrear']),
 	billing_cycle_configuration: responseBillingCycleConfiguration68,
 	invoicing_cycle_configuration: responseBillingCycleConfiguration68.nullable(),
-	billable_metric: z.object({ id: z.string().min(1) }).nullable(),
+	billable_metric: responseObject({ id: z.string().min(1) }).nullable(),
 	dimensional_price_configuration: responseDimensionalPriceConfiguration173
 		.nullable()
 		.nullish(),
@@ -7320,7 +7328,7 @@ export const responsePrice682 = z.object({
 	currency: z.string(),
 	conversion_rate: z.number().nullable(),
 	conversion_rate_config: responseConversionRateConfig661.nullable(),
-	item: z.object({ id: z.string().min(1), name: z.string() }),
+	item: responseObject({ id: z.string().min(1), name: z.string() }),
 	credit_allocation: responseCreditAllocation494.nullable(),
 	composite_price_filters: z.array(responsePriceFiltersItem20).nullable(),
 	invoice_grouping_key: z.string().nullable(),
@@ -7331,7 +7339,7 @@ export const responsePrice682 = z.object({
 	maximum: responseMaximum43.nullable(),
 	maximum_amount: z.string().nullable(),
 });
-export const responsePrice683 = z.object({
+export const responsePrice683 = responseObject({
 	model_type: z.literal(['grouped_with_prorated_minimum']),
 	grouped_with_prorated_minimum_config:
 		responseGroupedWithProratedMinimumConfig122,
@@ -7345,7 +7353,7 @@ export const responsePrice683 = z.object({
 	billing_mode: z.literal(['in_advance', 'in_arrear']),
 	billing_cycle_configuration: responseBillingCycleConfiguration68,
 	invoicing_cycle_configuration: responseBillingCycleConfiguration68.nullable(),
-	billable_metric: z.object({ id: z.string().min(1) }).nullable(),
+	billable_metric: responseObject({ id: z.string().min(1) }).nullable(),
 	dimensional_price_configuration: responseDimensionalPriceConfiguration173
 		.nullable()
 		.nullish(),
@@ -7354,7 +7362,7 @@ export const responsePrice683 = z.object({
 	currency: z.string(),
 	conversion_rate: z.number().nullable(),
 	conversion_rate_config: responseConversionRateConfig661.nullable(),
-	item: z.object({ id: z.string().min(1), name: z.string() }),
+	item: responseObject({ id: z.string().min(1), name: z.string() }),
 	credit_allocation: responseCreditAllocation494.nullable(),
 	composite_price_filters: z.array(responsePriceFiltersItem20).nullable(),
 	invoice_grouping_key: z.string().nullable(),
@@ -7365,7 +7373,7 @@ export const responsePrice683 = z.object({
 	maximum: responseMaximum43.nullable(),
 	maximum_amount: z.string().nullable(),
 });
-export const responsePrice684 = z.object({
+export const responsePrice684 = responseObject({
 	model_type: z.literal(['grouped_with_metered_minimum']),
 	grouped_with_metered_minimum_config:
 		responseGroupedWithMeteredMinimumConfig236,
@@ -7379,7 +7387,7 @@ export const responsePrice684 = z.object({
 	billing_mode: z.literal(['in_advance', 'in_arrear']),
 	billing_cycle_configuration: responseBillingCycleConfiguration68,
 	invoicing_cycle_configuration: responseBillingCycleConfiguration68.nullable(),
-	billable_metric: z.object({ id: z.string().min(1) }).nullable(),
+	billable_metric: responseObject({ id: z.string().min(1) }).nullable(),
 	dimensional_price_configuration: responseDimensionalPriceConfiguration173
 		.nullable()
 		.nullish(),
@@ -7388,7 +7396,7 @@ export const responsePrice684 = z.object({
 	currency: z.string(),
 	conversion_rate: z.number().nullable(),
 	conversion_rate_config: responseConversionRateConfig661.nullable(),
-	item: z.object({ id: z.string().min(1), name: z.string() }),
+	item: responseObject({ id: z.string().min(1), name: z.string() }),
 	credit_allocation: responseCreditAllocation494.nullable(),
 	composite_price_filters: z.array(responsePriceFiltersItem20).nullable(),
 	invoice_grouping_key: z.string().nullable(),
@@ -7399,7 +7407,7 @@ export const responsePrice684 = z.object({
 	maximum: responseMaximum43.nullable(),
 	maximum_amount: z.string().nullable(),
 });
-export const responsePrice685 = z.object({
+export const responsePrice685 = responseObject({
 	model_type: z.literal(['grouped_with_min_max_thresholds']),
 	grouped_with_min_max_thresholds_config:
 		responseGroupedWithMinMaxThresholdsConfig128,
@@ -7413,7 +7421,7 @@ export const responsePrice685 = z.object({
 	billing_mode: z.literal(['in_advance', 'in_arrear']),
 	billing_cycle_configuration: responseBillingCycleConfiguration68,
 	invoicing_cycle_configuration: responseBillingCycleConfiguration68.nullable(),
-	billable_metric: z.object({ id: z.string().min(1) }).nullable(),
+	billable_metric: responseObject({ id: z.string().min(1) }).nullable(),
 	dimensional_price_configuration: responseDimensionalPriceConfiguration173
 		.nullable()
 		.nullish(),
@@ -7422,7 +7430,7 @@ export const responsePrice685 = z.object({
 	currency: z.string(),
 	conversion_rate: z.number().nullable(),
 	conversion_rate_config: responseConversionRateConfig661.nullable(),
-	item: z.object({ id: z.string().min(1), name: z.string() }),
+	item: responseObject({ id: z.string().min(1), name: z.string() }),
 	credit_allocation: responseCreditAllocation494.nullable(),
 	composite_price_filters: z.array(responsePriceFiltersItem20).nullable(),
 	invoice_grouping_key: z.string().nullable(),
@@ -7433,7 +7441,7 @@ export const responsePrice685 = z.object({
 	maximum: responseMaximum43.nullable(),
 	maximum_amount: z.string().nullable(),
 });
-export const responsePrice686 = z.object({
+export const responsePrice686 = responseObject({
 	model_type: z.literal(['matrix_with_display_name']),
 	matrix_with_display_name_config: responseMatrixWithDisplayNameConfig240,
 	id: z.string().min(1),
@@ -7446,7 +7454,7 @@ export const responsePrice686 = z.object({
 	billing_mode: z.literal(['in_advance', 'in_arrear']),
 	billing_cycle_configuration: responseBillingCycleConfiguration68,
 	invoicing_cycle_configuration: responseBillingCycleConfiguration68.nullable(),
-	billable_metric: z.object({ id: z.string().min(1) }).nullable(),
+	billable_metric: responseObject({ id: z.string().min(1) }).nullable(),
 	dimensional_price_configuration: responseDimensionalPriceConfiguration173
 		.nullable()
 		.nullish(),
@@ -7455,7 +7463,7 @@ export const responsePrice686 = z.object({
 	currency: z.string(),
 	conversion_rate: z.number().nullable(),
 	conversion_rate_config: responseConversionRateConfig661.nullable(),
-	item: z.object({ id: z.string().min(1), name: z.string() }),
+	item: responseObject({ id: z.string().min(1), name: z.string() }),
 	credit_allocation: responseCreditAllocation494.nullable(),
 	composite_price_filters: z.array(responsePriceFiltersItem20).nullable(),
 	invoice_grouping_key: z.string().nullable(),
@@ -7466,7 +7474,7 @@ export const responsePrice686 = z.object({
 	maximum: responseMaximum43.nullable(),
 	maximum_amount: z.string().nullable(),
 });
-export const responsePrice687 = z.object({
+export const responsePrice687 = responseObject({
 	model_type: z.literal(['grouped_tiered_package']),
 	grouped_tiered_package_config: responseGroupedTieredPackageConfig242,
 	id: z.string().min(1),
@@ -7479,7 +7487,7 @@ export const responsePrice687 = z.object({
 	billing_mode: z.literal(['in_advance', 'in_arrear']),
 	billing_cycle_configuration: responseBillingCycleConfiguration68,
 	invoicing_cycle_configuration: responseBillingCycleConfiguration68.nullable(),
-	billable_metric: z.object({ id: z.string().min(1) }).nullable(),
+	billable_metric: responseObject({ id: z.string().min(1) }).nullable(),
 	dimensional_price_configuration: responseDimensionalPriceConfiguration173
 		.nullable()
 		.nullish(),
@@ -7488,7 +7496,7 @@ export const responsePrice687 = z.object({
 	currency: z.string(),
 	conversion_rate: z.number().nullable(),
 	conversion_rate_config: responseConversionRateConfig661.nullable(),
-	item: z.object({ id: z.string().min(1), name: z.string() }),
+	item: responseObject({ id: z.string().min(1), name: z.string() }),
 	credit_allocation: responseCreditAllocation494.nullable(),
 	composite_price_filters: z.array(responsePriceFiltersItem20).nullable(),
 	invoice_grouping_key: z.string().nullable(),
@@ -7499,7 +7507,7 @@ export const responsePrice687 = z.object({
 	maximum: responseMaximum43.nullable(),
 	maximum_amount: z.string().nullable(),
 });
-export const responsePrice688 = z.object({
+export const responsePrice688 = responseObject({
 	model_type: z.literal(['max_group_tiered_package']),
 	max_group_tiered_package_config: responseMaxGroupTieredPackageConfig244,
 	id: z.string().min(1),
@@ -7512,7 +7520,7 @@ export const responsePrice688 = z.object({
 	billing_mode: z.literal(['in_advance', 'in_arrear']),
 	billing_cycle_configuration: responseBillingCycleConfiguration68,
 	invoicing_cycle_configuration: responseBillingCycleConfiguration68.nullable(),
-	billable_metric: z.object({ id: z.string().min(1) }).nullable(),
+	billable_metric: responseObject({ id: z.string().min(1) }).nullable(),
 	dimensional_price_configuration: responseDimensionalPriceConfiguration173
 		.nullable()
 		.nullish(),
@@ -7521,7 +7529,7 @@ export const responsePrice688 = z.object({
 	currency: z.string(),
 	conversion_rate: z.number().nullable(),
 	conversion_rate_config: responseConversionRateConfig661.nullable(),
-	item: z.object({ id: z.string().min(1), name: z.string() }),
+	item: responseObject({ id: z.string().min(1), name: z.string() }),
 	credit_allocation: responseCreditAllocation494.nullable(),
 	composite_price_filters: z.array(responsePriceFiltersItem20).nullable(),
 	invoice_grouping_key: z.string().nullable(),
@@ -7532,7 +7540,7 @@ export const responsePrice688 = z.object({
 	maximum: responseMaximum43.nullable(),
 	maximum_amount: z.string().nullable(),
 });
-export const responsePrice689 = z.object({
+export const responsePrice689 = responseObject({
 	model_type: z.literal(['scalable_matrix_with_unit_pricing']),
 	scalable_matrix_with_unit_pricing_config:
 		responseScalableMatrixWithUnitPricingConfig543,
@@ -7546,7 +7554,7 @@ export const responsePrice689 = z.object({
 	billing_mode: z.literal(['in_advance', 'in_arrear']),
 	billing_cycle_configuration: responseBillingCycleConfiguration68,
 	invoicing_cycle_configuration: responseBillingCycleConfiguration68.nullable(),
-	billable_metric: z.object({ id: z.string().min(1) }).nullable(),
+	billable_metric: responseObject({ id: z.string().min(1) }).nullable(),
 	dimensional_price_configuration: responseDimensionalPriceConfiguration173
 		.nullable()
 		.nullish(),
@@ -7555,7 +7563,7 @@ export const responsePrice689 = z.object({
 	currency: z.string(),
 	conversion_rate: z.number().nullable(),
 	conversion_rate_config: responseConversionRateConfig661.nullable(),
-	item: z.object({ id: z.string().min(1), name: z.string() }),
+	item: responseObject({ id: z.string().min(1), name: z.string() }),
 	credit_allocation: responseCreditAllocation494.nullable(),
 	composite_price_filters: z.array(responsePriceFiltersItem20).nullable(),
 	invoice_grouping_key: z.string().nullable(),

@@ -1,5 +1,6 @@
 // Generated from https://docs.withorb.com/api-reference/orb-openapi.json
 import { z } from 'zod';
+import { responseObject } from './response';
 import {
 	inputDiscount35,
 	inputUpdateCreditBlockBody287,
@@ -1359,12 +1360,12 @@ export const inputEvaluateMultiplePricesBody1066 = z.strictObject({
 		.max(100)
 		.optional(),
 });
-export const responsePriceGroupsItem1067 = z.object({
+export const responsePriceGroupsItem1067 = responseObject({
 	grouping_values: z.array(z.union([z.string(), z.number(), z.boolean()])),
 	quantity: z.number(),
 	amount: z.string(),
 });
-export const responseDataItem1068 = z.object({
+export const responseDataItem1068 = responseObject({
 	price_groups: z.array(responsePriceGroupsItem1067),
 	currency: z.string(),
 	price_id: z.string().nullable().nullish(),
@@ -1379,7 +1380,9 @@ export const args159 = z.strictObject({
 		.optional(),
 	body: inputEvaluateMultiplePricesBody1066,
 });
-export const result159 = z.object({ data: z.array(responseDataItem1068) });
+export const result159 = responseObject({
+	data: z.array(responseDataItem1068),
+});
 export const inputEvaluatePreviewEventsBody1069 = z.strictObject({
 	customer_id: z.string().nullable().optional(),
 	external_customer_id: z.string().nullable().optional(),
@@ -1455,10 +1458,10 @@ export const args165 = z.strictObject({
 		.optional(),
 	body: inputEvaluatePriceBody1070,
 });
-export const result165 = z.object({
+export const result165 = responseObject({
 	data: z.array(responsePriceGroupsItem1067),
 });
-export const responseDataItem1071 = z.object({
+export const responseDataItem1071 = responseObject({
 	id: z.string().min(1),
 	status: z.literal(['pending', 'applied', 'cancelled']),
 	applied_at: z.string().nullable().nullish(),
@@ -1466,7 +1469,7 @@ export const responseDataItem1071 = z.object({
 	expiration_time: z.string(),
 	subscription_id: z.string().nullable(),
 });
-export const responseListSubscriptionChangesResult1072 = z.object({
+export const responseListSubscriptionChangesResult1072 = responseObject({
 	data: z.array(responseDataItem1071),
 	pagination_metadata: responsePaginationMetadata5,
 });
@@ -1477,14 +1480,14 @@ export const args166 = z.strictObject({
 	external_customer_id: z.string().nullable().optional(),
 	status: z.literal(['pending', 'applied', 'cancelled']).nullable().optional(),
 });
-export const responseDiscountsItem1073 = z.object({
+export const responseDiscountsItem1073 = responseObject({
 	discount_type: z.literal(['percentage']),
 	percentage_discount: z.number(),
 	amount_applied: z.string(),
 	reason: z.string().nullable().nullish(),
 	applies_to_prices: z.array(z.json()).nullable().nullish(),
 });
-export const responseDiscountsItem1074 = z.object({
+export const responseDiscountsItem1074 = responseObject({
 	id: z.json(),
 	discount_type: z.json(),
 	percentage_discount: z.json(),
@@ -1493,7 +1496,7 @@ export const responseDiscountsItem1074 = z.object({
 	reason: z.json().nullish(),
 	applies_to_price_ids: z.json(),
 });
-export const responseLineItemsItem1075 = z.object({
+export const responseLineItemsItem1075 = responseObject({
 	id: z.string().min(1),
 	name: z.string(),
 	subtotal: z.string(),
@@ -1505,7 +1508,7 @@ export const responseLineItemsItem1075 = z.object({
 	start_time_inclusive: z.string().nullable().nullish(),
 	end_time_exclusive: z.string().nullable().nullish(),
 });
-export const responseCreatedCreditNotesItem1076 = z.object({
+export const responseCreatedCreditNotesItem1076 = responseObject({
 	id: z.string().min(1),
 	created_at: z.string(),
 	voided_at: z.string().nullable(),
@@ -1524,7 +1527,7 @@ export const responseCreatedCreditNotesItem1076 = z.object({
 	maximum_amount_adjustment: responseDiscountsItem1073.nullable(),
 	line_items: z.array(responseLineItemsItem1075),
 });
-export const responseCreatedInvoicesItem1077 = z.object({
+export const responseCreatedInvoicesItem1077 = responseObject({
 	voided_at: z.string().nullable(),
 	paid_at: z.string().nullable(),
 	issued_at: z.string().nullable(),
@@ -1544,7 +1547,7 @@ export const responseCreatedInvoicesItem1077 = z.object({
 	service_period_end: z.string().nullable(),
 	id: z.string().min(1),
 	invoice_number: z.string(),
-	subscription: z.object({ id: z.string().min(1) }).nullable(),
+	subscription: responseObject({ id: z.string().min(1) }).nullable(),
 	total: z.string(),
 	customer_balance_transactions: z.array(
 		responseCustomerBalanceTransactionsItem332,
@@ -1569,13 +1572,13 @@ export const responseCreatedInvoicesItem1077 = z.object({
 	invoice_date: z.string(),
 	is_payable_now: z.boolean(),
 });
-export const responseChangedResources1078 = z.object({
+export const responseChangedResources1078 = responseObject({
 	created_credit_notes: z.array(responseCreatedCreditNotesItem1076),
 	voided_credit_notes: z.array(responseCreatedCreditNotesItem1076),
 	created_invoices: z.array(responseCreatedInvoicesItem1077),
 	voided_invoices: z.array(responseCreatedInvoicesItem376),
 });
-export const responseSubscription1079 = z.object({
+export const responseSubscription1079 = responseObject({
 	id: z.string().min(1),
 	customer: responseCustomer42,
 	plan: responsePlan169.nullable(),
@@ -1586,7 +1589,7 @@ export const responseSubscription1079 = z.object({
 	current_billing_period_start_date: z.string().nullable(),
 	current_billing_period_end_date: z.string().nullable(),
 	status: z.literal(['active', 'ended', 'upcoming']),
-	trial_info: z.object({ end_date: z.string().nullable() }),
+	trial_info: responseObject({ end_date: z.string().nullable() }),
 	active_plan_phase_order: z.int().nullable(),
 	fixed_fee_quantity_schedule: z.array(responseFixedFeeQuantityScheduleItem170),
 	default_invoice_memo: z.string().nullable(),
@@ -1603,11 +1606,13 @@ export const responseSubscription1079 = z.object({
 	discount_intervals: z.array(responseDiscountIntervalsItem279),
 	minimum_intervals: z.array(responseMinimumIntervalsItem280),
 	maximum_intervals: z.array(responseMaximumIntervalsItem281),
-	pending_subscription_change: z.object({ id: z.string().min(1) }).nullable(),
+	pending_subscription_change: responseObject({
+		id: z.string().min(1),
+	}).nullable(),
 	billing_entity_id: z.string().nullable(),
 	changed_resources: responseChangedResources1078.nullable().nullish(),
 });
-export const responseFetchSubscriptionChangeResult1080 = z.object({
+export const responseFetchSubscriptionChangeResult1080 = responseObject({
 	id: z.string().min(1),
 	status: z.literal(['pending', 'applied', 'cancelled']),
 	applied_at: z.string().nullable().nullish(),
@@ -1788,7 +1793,7 @@ export const inputCreateSubscriptionBody1089 = z.strictObject({
 	billing_entity_id: z.string().nullable().optional(),
 	external_billing_entity_id: z.string().nullable().optional(),
 });
-export const responsePriceIntervalsItem1090 = z.object({
+export const responsePriceIntervalsItem1090 = responseObject({
 	id: z.string().min(1),
 	start_date: z.string(),
 	end_date: z.string().nullable(),
@@ -1807,7 +1812,7 @@ export const responsePriceIntervalsItem1090 = z.object({
 		.nullable()
 		.nullish(),
 });
-export const responseCreatedInvoicesItem1091 = z.object({
+export const responseCreatedInvoicesItem1091 = responseObject({
 	voided_at: z.string().nullable(),
 	paid_at: z.string().nullable(),
 	issued_at: z.string().nullable(),
@@ -1827,7 +1832,7 @@ export const responseCreatedInvoicesItem1091 = z.object({
 	service_period_end: z.string().nullable(),
 	id: z.string().min(1),
 	invoice_number: z.string(),
-	subscription: z.object({ id: z.string().min(1) }).nullable(),
+	subscription: responseObject({ id: z.string().min(1) }).nullable(),
 	total: z.string(),
 	customer_balance_transactions: z.array(
 		responseCustomerBalanceTransactionsItem394,
@@ -1852,13 +1857,13 @@ export const responseCreatedInvoicesItem1091 = z.object({
 	invoice_date: z.string(),
 	is_payable_now: z.boolean(),
 });
-export const responseChangedResources1092 = z.object({
+export const responseChangedResources1092 = responseObject({
 	created_credit_notes: z.array(responseDataItem297),
 	voided_credit_notes: z.array(responseDataItem297),
 	created_invoices: z.array(responseCreatedInvoicesItem1091),
 	voided_invoices: z.array(responseCreatedInvoicesItem471),
 });
-export const responseCreateSubscriptionResult1093 = z.object({
+export const responseCreateSubscriptionResult1093 = responseObject({
 	id: z.string().min(1),
 	customer: responseCustomer42,
 	plan: responseDataItem795.nullable(),
@@ -1869,7 +1874,7 @@ export const responseCreateSubscriptionResult1093 = z.object({
 	current_billing_period_start_date: z.string().nullable(),
 	current_billing_period_end_date: z.string().nullable(),
 	status: z.literal(['active', 'ended', 'upcoming']),
-	trial_info: z.object({ end_date: z.string().nullable() }),
+	trial_info: responseObject({ end_date: z.string().nullable() }),
 	active_plan_phase_order: z.int().nullable(),
 	fixed_fee_quantity_schedule: z.array(responseFixedFeeQuantityScheduleItem170),
 	default_invoice_memo: z.string().nullable(),
@@ -1886,7 +1891,9 @@ export const responseCreateSubscriptionResult1093 = z.object({
 	discount_intervals: z.array(responseDiscountIntervalsItem279),
 	minimum_intervals: z.array(responseMinimumIntervalsItem280),
 	maximum_intervals: z.array(responseMaximumIntervalsItem281),
-	pending_subscription_change: z.object({ id: z.string().min(1) }).nullable(),
+	pending_subscription_change: responseObject({
+		id: z.string().min(1),
+	}).nullable(),
 	billing_entity_id: z.string().nullable(),
 	changed_resources: responseChangedResources1092.nullable().nullish(),
 });
@@ -1898,7 +1905,7 @@ export const args171 = z.strictObject({
 		.optional(),
 	body: inputCreateSubscriptionBody1089,
 });
-export const responseDataItem1094 = z.object({
+export const responseDataItem1094 = responseObject({
 	id: z.string().min(1),
 	status: z.literal(['active', 'ended', 'upcoming']),
 	name: z.string(),
@@ -1908,11 +1915,11 @@ export const responseDataItem1094 = z.object({
 	plan: responseBasePlan65.nullable(),
 	customer: responseCustomer17,
 });
-export const responseListSubscriptionsSummaryResult1095 = z.object({
+export const responseListSubscriptionsSummaryResult1095 = responseObject({
 	data: z.array(responseDataItem1094),
 	pagination_metadata: responsePaginationMetadata5,
 });
-export const responseFetchSubscriptionResult1096 = z.object({
+export const responseFetchSubscriptionResult1096 = responseObject({
 	id: z.string().min(1),
 	customer: responseCustomer42,
 	plan: responseDataItem795.nullable(),
@@ -1923,7 +1930,7 @@ export const responseFetchSubscriptionResult1096 = z.object({
 	current_billing_period_start_date: z.string().nullable(),
 	current_billing_period_end_date: z.string().nullable(),
 	status: z.literal(['active', 'ended', 'upcoming']),
-	trial_info: z.object({ end_date: z.string().nullable() }),
+	trial_info: responseObject({ end_date: z.string().nullable() }),
 	active_plan_phase_order: z.int().nullable(),
 	fixed_fee_quantity_schedule: z.array(responseFixedFeeQuantityScheduleItem170),
 	default_invoice_memo: z.string().nullable(),
@@ -1940,7 +1947,9 @@ export const responseFetchSubscriptionResult1096 = z.object({
 	discount_intervals: z.array(responseDiscountIntervalsItem279),
 	minimum_intervals: z.array(responseMinimumIntervalsItem280),
 	maximum_intervals: z.array(responseMaximumIntervalsItem281),
-	pending_subscription_change: z.object({ id: z.string().min(1) }).nullable(),
+	pending_subscription_change: responseObject({
+		id: z.string().min(1),
+	}).nullable(),
 	billing_entity_id: z.string().nullable(),
 });
 export const args173 = z.strictObject({
@@ -2127,13 +2136,13 @@ export const args178 = z.strictObject({
 		.optional(),
 	body: inputRedeemCouponBody1112,
 });
-export const responseDataItem1113 = z.object({
+export const responseDataItem1113 = responseObject({
 	start_date: z.string(),
 	end_date: z.string().nullable(),
 	created_at: z.string(),
 	plan: responseBasePlan65.nullable(),
 });
-export const responseFetchSubscriptionScheduleResult1114 = z.object({
+export const responseFetchSubscriptionScheduleResult1114 = responseObject({
 	data: z.array(responseDataItem1113),
 	pagination_metadata: responsePaginationMetadata5,
 });
@@ -2288,28 +2297,28 @@ export const args186 = z.strictObject({
 		.optional(),
 	body: inputUpdateTrialBody1120,
 });
-export const responseUsageItem1121 = z.object({
+export const responseUsageItem1121 = responseObject({
 	quantity: z.number(),
 	timeframe_start: z.string(),
 	timeframe_end: z.string(),
 });
-export const responseDataItem1122 = z.object({
+export const responseDataItem1122 = responseObject({
 	usage: z.array(responseUsageItem1121),
-	billable_metric: z.object({ id: z.string().min(1), name: z.string() }),
+	billable_metric: responseObject({ id: z.string().min(1), name: z.string() }),
 	view_mode: z.literal(['periodic', 'cumulative']),
 });
-export const responseDataItem1123 = z.object({
+export const responseDataItem1123 = responseObject({
 	usage: z.array(responseUsageItem1121),
-	billable_metric: z.object({ id: z.string().min(1), name: z.string() }),
+	billable_metric: responseObject({ id: z.string().min(1), name: z.string() }),
 	metric_group: responseFiltersItem194,
 	view_mode: z.literal(['periodic', 'cumulative']),
 });
-export const responseFetchSubscriptionUsageResult1124 = z.object({
+export const responseFetchSubscriptionUsageResult1124 = responseObject({
 	data: z.array(responseDataItem1123),
 	pagination_metadata: responsePaginationMetadata5.nullable().nullish(),
 });
 export const responseFetchSubscriptionUsageResult1125 = z.union([
-	z.object({ data: z.array(responseDataItem1122) }),
+	responseObject({ data: z.array(responseDataItem1122) }),
 	responseFetchSubscriptionUsageResult1124,
 ]);
 export const args187 = z.strictObject({
@@ -2329,14 +2338,14 @@ export const args187 = z.strictObject({
 	second_dimension_key: z.string().nullable().optional(),
 	second_dimension_value: z.string().nullable().optional(),
 });
-export const responseDataItem1126 = z.object({
+export const responseDataItem1126 = responseObject({
 	id: z.string().min(1),
 	enabled: z.boolean(),
 	enabled_event_types: z.array(z.string()).nullable(),
 	payload_style: z.literal(['expanded', 'standard']),
 	created_at: z.string(),
 });
-export const responseListWebhookEndpointsResult1127 = z.object({
+export const responseListWebhookEndpointsResult1127 = responseObject({
 	data: z.array(responseDataItem1126),
 	pagination_metadata: responsePaginationMetadata5,
 });
@@ -2379,6 +2388,7 @@ export const createWebhookArgs = z.strictObject({
 		url: z.url({ protocol: /^https$/ }).max(2048),
 	}),
 });
-export const createdWebhook = responseDataItem1126.extend({
+export const createdWebhook = responseObject({
+	...responseDataItem1126.shape,
 	secret: z.string().min(1),
 });
