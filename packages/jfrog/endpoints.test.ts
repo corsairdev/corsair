@@ -324,3 +324,21 @@ it('handles compact signed bundle formats as text on both routes', async () => {
 		}),
 	).resolves.toEqual({ text });
 });
+
+it('keeps extension fields while removing nested credentials', async () => {
+	const entry = cases.find(
+		(row) => row.id === 'repositories.checkIfRepositoryExists',
+	)!;
+	const extra = {
+		region: 'west',
+		client_secret: 'private',
+		headers: { Authorization: 'private' },
+	};
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(Response.json({ ...entry.response, extra }));
+	await expect(invoke(entry)).resolves.toEqual({
+		...entry.response,
+		extra: { region: 'west' },
+	});
+});

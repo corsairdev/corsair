@@ -28,7 +28,15 @@ function operation<I extends z.ZodType, O extends z.ZodType>(
 			);
 		}
 		const result = output.safeParse(await send(ctx.key, wire(parsed.data)));
-		if (!result.success)
+		// An error-only envelope is not a successful result, even with HTTP 200.
+		if (
+			!result.success ||
+			(result.data &&
+				typeof result.data === 'object' &&
+				'error' in result.data &&
+				Object.keys(result.data).length === 1 &&
+				result.data.error != null)
+		)
 			throw new Error(
 				'Unexpected JFrog response. ' +
 					(riskLevel === 'read'
@@ -49,22 +57,18 @@ const nestedPath = z
 	.refine((value) =>
 		value.split('/').every((p) => segment.safeParse(p).success),
 	);
-const responsePlatformServiceInstance = z
-	.object({
-		service_id: z.string().nullish(),
-		name: z.string().nullish(),
-		type: z.string().nullish(),
-	})
-	.refine((v) =>
-		Object.keys(v).some((k) => ['service_id', 'name', 'type'].includes(k)),
-	);
-const responseCopyOrMoveMessage = z.object({
+const responsePlatformServiceInstance = z.looseObject({
+	service_id: z.string().nullish(),
+	name: z.string().nullish(),
+	type: z.string().nullish(),
+});
+const responseCopyOrMoveMessage = z.looseObject({
 	level: z.enum(['INFO', 'WARNING', 'ERROR']).nullish(),
 	message: z.string().nullish(),
 });
-const responseCopyOrMoveResult = z
-	.object({ messages: z.array(responseCopyOrMoveMessage).nullish() })
-	.refine((v) => Object.keys(v).some((k) => ['messages'].includes(k)));
+const responseCopyOrMoveResult = z.looseObject({
+	messages: z.array(responseCopyOrMoveMessage).nullish(),
+});
 const requestPackageTypeLocal = z.enum([
 	'alpine',
 	'cargo',
@@ -421,86 +425,65 @@ const requestReleaseBundleCreation = z.strictObject({
 	release_notes: requestReleaseNotes.optional(),
 	spec: requestReleaseBundleSpec,
 });
-const responseReleaseNotes = z.object({
+const responseReleaseNotes = z.looseObject({
 	content: z.string(),
 	syntax: z.enum(['markdown', 'asciidoc', 'plain_text']).nullish(),
 });
-const responseReleaseBundleAddedProperty = z.object({
+const responseReleaseBundleAddedProperty = z.looseObject({
 	key: z.string(),
 	values: z.array(z.json()).nullish(),
 });
-const responseReleaseBundleQuery = z.object({
+const responseReleaseBundleQuery = z.looseObject({
 	aql: z.string(),
 	query_name: z.string().nullish(),
 	mappings: z
-		.array(z.object({ input: z.string(), output: z.string() }))
+		.array(z.looseObject({ input: z.string(), output: z.string() }))
 		.nullish(),
 	added_props: z.array(responseReleaseBundleAddedProperty).nullish(),
 	exclude_props_patterns: z.array(z.string()).nullish(),
 });
-const responseReleaseBundleSpec = z.object({
+const responseReleaseBundleSpec = z.looseObject({
 	queries: z.array(responseReleaseBundleQuery),
 	project_key: z.string().nullish(),
 });
-const responseReleaseBundleV1Version = z
-	.object({
-		name: z.string().nullish(),
-		version: z.string().nullish(),
-		storing_repository: z.string().nullish(),
-		description: z.string().nullish(),
-		release_notes: responseReleaseNotes.nullish(),
-		created: z.string().nullish(),
-		created_by: z.string().nullish(),
-		state: z
-			.enum(['OPEN', 'SIGNED', 'STORED', 'READY_FOR_DISTRIBUTION'])
-			.nullish(),
-		state_details: z.string().nullish(),
-		archived: z.boolean().nullish(),
-		artifacts_size: z.int().nullish(),
-		xray_triggering_status: z
-			.enum(['TRIGGERED', 'NOT_TRIGGERED', 'PENDING_TRIGGERING'])
-			.nullish(),
-		spec: responseReleaseBundleSpec.nullish(),
-		artifacts: z
-			.array(
-				z.object({
-					checksum: z.string().nullish(),
-					source_artifactory_id: z.string().nullish(),
-					sourceRepoPath: z.string().nullish(),
-					targetRepoPath: z.string().nullish(),
-					props: z.array(responseReleaseBundleAddedProperty).nullish(),
-				}),
-			)
-			.nullish(),
-	})
-	.refine((v) =>
-		Object.keys(v).some((k) =>
-			[
-				'name',
-				'version',
-				'storing_repository',
-				'description',
-				'release_notes',
-				'created',
-				'created_by',
-				'state',
-				'state_details',
-				'archived',
-				'artifacts_size',
-				'xray_triggering_status',
-				'spec',
-				'artifacts',
-			].includes(k),
-		),
-	);
+const responseReleaseBundleV1Version = z.looseObject({
+	name: z.string().nullish(),
+	version: z.string().nullish(),
+	storing_repository: z.string().nullish(),
+	description: z.string().nullish(),
+	release_notes: responseReleaseNotes.nullish(),
+	created: z.string().nullish(),
+	created_by: z.string().nullish(),
+	state: z
+		.enum(['OPEN', 'SIGNED', 'STORED', 'READY_FOR_DISTRIBUTION'])
+		.nullish(),
+	state_details: z.string().nullish(),
+	archived: z.boolean().nullish(),
+	artifacts_size: z.int().nullish(),
+	xray_triggering_status: z
+		.enum(['TRIGGERED', 'NOT_TRIGGERED', 'PENDING_TRIGGERING'])
+		.nullish(),
+	spec: responseReleaseBundleSpec.nullish(),
+	artifacts: z
+		.array(
+			z.looseObject({
+				checksum: z.string().nullish(),
+				source_artifactory_id: z.string().nullish(),
+				sourceRepoPath: z.string().nullish(),
+				targetRepoPath: z.string().nullish(),
+				props: z.array(responseReleaseBundleAddedProperty).nullish(),
+			}),
+		)
+		.nullish(),
+});
 const requestDeleteDirectoryTrashPropertyRequest = z.strictObject({
 	batchSize: z.int().optional(),
 	pauseBetweenBatchesMs: z.int().optional(),
 	batchesCount: z.int().optional(),
 });
-const responseDeleteDirectoryTrashPropertyResponse = z
-	.object({ info: z.string().nullish() })
-	.refine((v) => Object.keys(v).some((k) => ['info'].includes(k)));
+const responseDeleteDirectoryTrashPropertyResponse = z.looseObject({
+	info: z.string().nullish(),
+});
 const requestDistributionRule = z.strictObject({
 	site_name: z.string().optional(),
 	city_name: z.string().optional(),
@@ -512,27 +495,25 @@ const requestDeleteReleaseBundleRequest = z.strictObject({
 	distribution_rules: z.array(requestDistributionRule).optional(),
 	on_success: z.enum(['keep', 'delete']).optional(),
 });
-const responseDistributionResponse = z
-	.object({
-		id: z.int().nullish(),
-		sites: z.array(responsePlatformServiceInstance).nullish(),
-	})
-	.refine((v) => Object.keys(v).some((k) => ['id', 'sites'].includes(k)));
-const responseRemoveRepositorySuccessReport = z.object({
+const responseDistributionResponse = z.looseObject({
+	id: z.int().nullish(),
+	sites: z.array(responsePlatformServiceInstance).nullish(),
+});
+const responseRemoveRepositorySuccessReport = z.looseObject({
 	repoKey: z.string(),
 	statusMsg: z.string(),
 	deletedArtifactsCount: z.int(),
 	success: z.boolean(),
 });
-const responseRemoveRepositoryFailureReport = z.object({
+const responseRemoveRepositoryFailureReport = z.looseObject({
 	repoKey: z.string(),
 	statusMsg: z.string(),
 	deletedArtifactsCount: z.int(),
 	deleteArtifactsFailureCount: z.int(),
-	errors: z.array(z.object({ status: z.int(), message: z.string() })),
+	errors: z.array(z.looseObject({ status: z.int(), message: z.string() })),
 	success: z.boolean(),
 });
-const responseRepoBulkRemovalReport = z.object({
+const responseRepoBulkRemovalReport = z.looseObject({
 	statusMessage: z.string(),
 	reports: z.array(
 		z.union([
@@ -552,14 +533,10 @@ const requestDistributeByLastDaysRequest = z.strictObject({
 	autoCreateMissingRepositories: z.boolean().optional(),
 	priority: z.enum(['low', 'medium', 'high']).optional(),
 });
-const responseDistributeByLastDaysResponse = z
-	.object({
-		totalTriggered: z.int().nullish(),
-		triggered: z.array(z.string()).nullish(),
-	})
-	.refine((v) =>
-		Object.keys(v).some((k) => ['totalTriggered', 'triggered'].includes(k)),
-	);
+const responseDistributeByLastDaysResponse = z.looseObject({
+	totalTriggered: z.int().nullish(),
+	triggered: z.array(z.string()).nullish(),
+});
 const requestDynamicDistributionRequest = z.strictObject({
 	distribution_rules: z.array(requestDistributionRule),
 	spec: z
@@ -569,7 +546,7 @@ const requestDynamicDistributionRequest = z.strictObject({
 		})
 		.optional(),
 });
-const responseDynamicDistributionResponse = z.object({
+const responseDynamicDistributionResponse = z.looseObject({
 	id: z.int().nullish(),
 	sites: z.array(responsePlatformServiceInstance).nullish(),
 	name: z.string(),
@@ -589,54 +566,36 @@ const requestRBv2DistributionRequest = z.strictObject({
 	include_evidence: z.boolean().optional(),
 	priority: z.enum(['low', 'medium', 'high']).optional(),
 });
-const responseMessageStatusResponse = z
-	.object({
-		message: z.string().nullish(),
-		status_code: z.int().nullish(),
-		detail: z.string().nullish(),
-	})
-	.refine((v) =>
-		Object.keys(v).some((k) =>
-			['message', 'status_code', 'detail'].includes(k),
-		),
-	);
-const responseDestinationPermission = z
-	.object({
-		id: z.string().nullish(),
-		name: z.string().nullish(),
-		resourceType: z.enum(['DESTINATION']).nullish(),
-		distribution_destinations: z
-			.array(
-				z.object({
-					siteName: z.string().nullish(),
-					cityName: z.string().nullish(),
-					countryCodes: z.array(z.string()).nullish(),
-				}),
-			)
-			.nullish(),
-		principals: z
-			.object({
-				users: z
-					.record(z.string(), z.array(z.enum(['distribute', 'delete'])))
-					.nullish(),
-				groups: z
-					.record(z.string(), z.array(z.enum(['distribute', 'delete'])))
-					.nullish(),
-			})
-			.nullish(),
-	})
-	.refine((v) =>
-		Object.keys(v).some((k) =>
-			[
-				'id',
-				'name',
-				'resourceType',
-				'distribution_destinations',
-				'principals',
-			].includes(k),
-		),
-	);
-const responseBackgroundTask = z.object({
+const responseMessageStatusResponse = z.looseObject({
+	message: z.string().nullish(),
+	status_code: z.int().nullish(),
+	detail: z.string().nullish(),
+});
+const responseDestinationPermission = z.looseObject({
+	id: z.string().nullish(),
+	name: z.string().nullish(),
+	resourceType: z.enum(['DESTINATION']).nullish(),
+	distribution_destinations: z
+		.array(
+			z.looseObject({
+				siteName: z.string().nullish(),
+				cityName: z.string().nullish(),
+				countryCodes: z.array(z.string()).nullish(),
+			}),
+		)
+		.nullish(),
+	principals: z
+		.looseObject({
+			users: z
+				.record(z.string(), z.array(z.enum(['distribute', 'delete'])))
+				.nullish(),
+			groups: z
+				.record(z.string(), z.array(z.enum(['distribute', 'delete'])))
+				.nullish(),
+		})
+		.nullish(),
+});
+const responseBackgroundTask = z.looseObject({
 	id: z.string().nullish(),
 	type: z.string().nullish(),
 	state: z.enum(['scheduled', 'running', 'stopped', 'cancelled']).nullish(),
@@ -644,187 +603,95 @@ const responseBackgroundTask = z.object({
 	nodeId: z.string().nullish(),
 	started: z.string().nullish(),
 });
-const responseBackgroundTasks = z
-	.object({ tasks: z.array(responseBackgroundTask).nullish() })
-	.refine((v) => Object.keys(v).some((k) => ['tasks'].includes(k)));
-const responseChecksumReplicationStatus = z
-	.object({
-		checkBinaryExistenceAllowed: z.boolean().nullish(),
-		trustUntil: z.string().nullish(),
-	})
-	.refine((v) =>
-		Object.keys(v).some((k) =>
-			['checkBinaryExistenceAllowed', 'trustUntil'].includes(k),
-		),
-	);
-const responseConnectableReposResponse = z
-	.object({
-		repos: z.array(z.object({ repoKey: z.string().nullish() })).nullish(),
-	})
-	.refine((v) => Object.keys(v).some((k) => ['repos'].includes(k)));
-const responseEdgeNodesInfo = z
-	.object({ edge_nodes: z.array(responsePlatformServiceInstance).nullish() })
-	.refine((v) => Object.keys(v).some((k) => ['edge_nodes'].includes(k)));
-const responseDistributionProgress = z
-	.object({
-		distribution_id: z.int().nullish(),
-		status: z.string().nullish(),
-		distributed_by: z.string().nullish(),
-		started: z.string().nullish(),
-		type: z.string().nullish(),
-		priority: z.enum(['low', 'medium', 'high']).nullish(),
-		edge_nodes: z
-			.array(
-				z.object({
-					name: z.string().nullish(),
-					service_id: z.string().nullish(),
-					status: z.string().nullish(),
-					priority: z.enum(['low', 'medium', 'high']).nullish(),
-				}),
-			)
-			.nullish(),
-	})
-	.refine((v) =>
-		Object.keys(v).some((k) =>
-			[
-				'distribution_id',
-				'status',
-				'distributed_by',
-				'started',
-				'type',
-				'priority',
-				'edge_nodes',
-			].includes(k),
-		),
-	);
-const responseSystemInfo = z
-	.object({
-		version: z.string().nullish(),
-		serviceId: z.string().nullish(),
-		status: z.enum(['STABLE', 'UNSTABLE']).nullish(),
-		message: z.string().nullish(),
-	})
-	.refine((v) =>
-		Object.keys(v).some((k) =>
-			['version', 'serviceId', 'status', 'message'].includes(k),
-		),
-	);
-const responseProjectScopedConsumersResponse = z
-	.object({
-		consumers: z
-			.array(
-				z.object({
-					repoKey: z.string().nullish(),
-					projectKey: z.string().nullish(),
-					projectName: z.string().nullish(),
-					created: z.int().nullish(),
-					stages: z.array(z.string()).nullish(),
-				}),
-			)
-			.nullish(),
-	})
-	.refine((v) => Object.keys(v).some((k) => ['consumers'].includes(k)));
-const responsePudTiming = z
-	.object({
-		startedAtMillis: z.int().nullish(),
-		startedAt: z.string().nullish(),
-		durationMillis: z.int().nullish(),
-		duration: z.string().nullish(),
-		lastUpdatedMillis: z.int().nullish(),
-		lastUpdated: z.string().nullish(),
-	})
-	.refine((v) =>
-		Object.keys(v).some((k) =>
-			[
-				'startedAtMillis',
-				'startedAt',
-				'durationMillis',
-				'duration',
-				'lastUpdatedMillis',
-				'lastUpdated',
-			].includes(k),
-		),
-	);
-const responsePudReport = z
-	.object({
-		totalBinariesProcessed: z.int().nullish(),
-		totalBinariesCleaned: z.int().nullish(),
-		totalBytesCleaned: z.int().nullish(),
-	})
-	.refine((v) =>
-		Object.keys(v).some((k) =>
-			[
-				'totalBinariesProcessed',
-				'totalBinariesCleaned',
-				'totalBytesCleaned',
-			].includes(k),
-		),
-	);
-const responsePudDirectoryInfo = z
-	.object({
-		name: z.string().nullish(),
-		status: z.enum(['running', 'stopped', 'finished', 'error']).nullish(),
-		binariesProcessed: z.int().nullish(),
-		binariesCleaned: z.int().nullish(),
-		bytesCleaned: z.int().nullish(),
-		timing: responsePudTiming.nullish(),
-	})
-	.refine((v) =>
-		Object.keys(v).some((k) =>
-			[
-				'name',
-				'status',
-				'binariesProcessed',
-				'binariesCleaned',
-				'bytesCleaned',
-				'timing',
-			].includes(k),
-		),
-	);
-const responsePudProcessStatus = z
-	.object({
-		status: z.enum(['running', 'stopped', 'finished', 'error']).nullish(),
-		dryRun: z.boolean().nullish(),
-		timing: responsePudTiming.nullish(),
-		progress: z.string().nullish(),
-		report: responsePudReport.nullish(),
-		lastHandledDirectory: responsePudDirectoryInfo.nullish(),
-		error: z.string().nullish(),
-	})
-	.refine((v) =>
-		Object.keys(v).some((k) =>
-			[
-				'status',
-				'dryRun',
-				'timing',
-				'progress',
-				'report',
-				'lastHandledDirectory',
-			].includes(k),
-		),
-	);
-const responseDistributionTrackerSimple = z
-	.object({
-		distribution_id: z.int().nullish(),
-		status: z.string().nullish(),
-		distributed_by: z.string().nullish(),
-		started: z.string().nullish(),
-		type: z.string().nullish(),
-		priority: z.enum(['low', 'medium', 'high']).nullish(),
-	})
-	.refine((v) =>
-		Object.keys(v).some((k) =>
-			[
-				'distribution_id',
-				'status',
-				'distributed_by',
-				'started',
-				'type',
-				'priority',
-			].includes(k),
-		),
-	);
-const responseReplicationTarget = z.object({
+const responseBackgroundTasks = z.looseObject({
+	tasks: z.array(responseBackgroundTask).nullish(),
+});
+const responseChecksumReplicationStatus = z.looseObject({
+	checkBinaryExistenceAllowed: z.boolean().nullish(),
+	trustUntil: z.string().nullish(),
+});
+const responseConnectableReposResponse = z.looseObject({
+	repos: z.array(z.looseObject({ repoKey: z.string().nullish() })).nullish(),
+});
+const responseEdgeNodesInfo = z.looseObject({
+	edge_nodes: z.array(responsePlatformServiceInstance).nullish(),
+});
+const responseDistributionProgress = z.looseObject({
+	distribution_id: z.int().nullish(),
+	status: z.string().nullish(),
+	distributed_by: z.string().nullish(),
+	started: z.string().nullish(),
+	type: z.string().nullish(),
+	priority: z.enum(['low', 'medium', 'high']).nullish(),
+	edge_nodes: z
+		.array(
+			z.looseObject({
+				name: z.string().nullish(),
+				service_id: z.string().nullish(),
+				status: z.string().nullish(),
+				priority: z.enum(['low', 'medium', 'high']).nullish(),
+			}),
+		)
+		.nullish(),
+});
+const responseSystemInfo = z.looseObject({
+	version: z.string().nullish(),
+	serviceId: z.string().nullish(),
+	status: z.enum(['STABLE', 'UNSTABLE']).nullish(),
+	message: z.string().nullish(),
+});
+const responseProjectScopedConsumersResponse = z.looseObject({
+	consumers: z
+		.array(
+			z.looseObject({
+				repoKey: z.string().nullish(),
+				projectKey: z.string().nullish(),
+				projectName: z.string().nullish(),
+				created: z.int().nullish(),
+				stages: z.array(z.string()).nullish(),
+			}),
+		)
+		.nullish(),
+});
+const responsePudTiming = z.looseObject({
+	startedAtMillis: z.int().nullish(),
+	startedAt: z.string().nullish(),
+	durationMillis: z.int().nullish(),
+	duration: z.string().nullish(),
+	lastUpdatedMillis: z.int().nullish(),
+	lastUpdated: z.string().nullish(),
+});
+const responsePudReport = z.looseObject({
+	totalBinariesProcessed: z.int().nullish(),
+	totalBinariesCleaned: z.int().nullish(),
+	totalBytesCleaned: z.int().nullish(),
+});
+const responsePudDirectoryInfo = z.looseObject({
+	name: z.string().nullish(),
+	status: z.enum(['running', 'stopped', 'finished', 'error']).nullish(),
+	binariesProcessed: z.int().nullish(),
+	binariesCleaned: z.int().nullish(),
+	bytesCleaned: z.int().nullish(),
+	timing: responsePudTiming.nullish(),
+});
+const responsePudProcessStatus = z.looseObject({
+	status: z.enum(['running', 'stopped', 'finished', 'error']).nullish(),
+	dryRun: z.boolean().nullish(),
+	timing: responsePudTiming.nullish(),
+	progress: z.string().nullish(),
+	report: responsePudReport.nullish(),
+	lastHandledDirectory: responsePudDirectoryInfo.nullish(),
+	error: z.string().nullish(),
+});
+const responseDistributionTrackerSimple = z.looseObject({
+	distribution_id: z.int().nullish(),
+	status: z.string().nullish(),
+	distributed_by: z.string().nullish(),
+	started: z.string().nullish(),
+	type: z.string().nullish(),
+	priority: z.enum(['low', 'medium', 'high']).nullish(),
+});
+const responseReplicationTarget = z.looseObject({
 	url: z.string().nullish(),
 	repoKey: z.string().nullish(),
 	status: z
@@ -841,7 +708,7 @@ const responseReplicationTarget = z.object({
 		.nullish(),
 	lastCompleted: z.string().nullish(),
 });
-const responseReplicationRepositoryStatus = z.object({
+const responseReplicationRepositoryStatus = z.looseObject({
 	status: z
 		.enum([
 			'unknown',
@@ -856,69 +723,42 @@ const responseReplicationRepositoryStatus = z.object({
 		.nullish(),
 	lastCompleted: z.string().nullish(),
 });
-const responseReplicationStatus = z
-	.object({
-		status: z
-			.enum([
-				'unknown',
-				'never_run',
-				'incomplete',
-				'error',
-				'warn',
-				'ok',
-				'inconsistent',
-				'partial_failure',
-			])
-			.nullish(),
-		lastCompleted: z.string().nullish(),
-		targets: z.array(responseReplicationTarget).nullish(),
-		repositories: z
-			.record(z.string(), responseReplicationRepositoryStatus)
-			.nullish(),
-	})
-	.refine((v) =>
-		Object.keys(v).some((k) =>
-			['status', 'lastCompleted', 'targets', 'repositories'].includes(k),
-		),
-	);
-const responseRubyGemVersion = z
-	.object({
-		authors: z.string().nullish(),
-		built_at: z.string().nullish(),
-		created_at: z.string().nullish(),
-		description: z.string().nullish(),
-		downloads_count: z.int().nullish(),
-		metadata: z.record(z.string(), z.json()).nullish(),
-		number: z.string().nullish(),
-		summary: z.string().nullish(),
-		platform: z.string().nullish(),
-		ruby_version: z.string().nullish(),
-		prerelease: z.boolean().nullish(),
-		licenses: z.array(z.string()).nullish(),
-		requirements: z.array(z.string()).nullish(),
-		sha: z.string().nullish(),
-	})
-	.refine((v) =>
-		Object.keys(v).some((k) =>
-			[
-				'authors',
-				'built_at',
-				'created_at',
-				'description',
-				'downloads_count',
-				'metadata',
-				'number',
-				'summary',
-				'platform',
-				'ruby_version',
-				'prerelease',
-				'licenses',
-				'requirements',
-				'sha',
-			].includes(k),
-		),
-	);
-const responseFileListItem = z.object({
+const responseReplicationStatus = z.looseObject({
+	status: z
+		.enum([
+			'unknown',
+			'never_run',
+			'incomplete',
+			'error',
+			'warn',
+			'ok',
+			'inconsistent',
+			'partial_failure',
+		])
+		.nullish(),
+	lastCompleted: z.string().nullish(),
+	targets: z.array(responseReplicationTarget).nullish(),
+	repositories: z
+		.record(z.string(), responseReplicationRepositoryStatus)
+		.nullish(),
+});
+const responseRubyGemVersion = z.looseObject({
+	authors: z.string().nullish(),
+	built_at: z.string().nullish(),
+	created_at: z.string().nullish(),
+	description: z.string().nullish(),
+	downloads_count: z.int().nullish(),
+	metadata: z.record(z.string(), z.json()).nullish(),
+	number: z.string().nullish(),
+	summary: z.string().nullish(),
+	platform: z.string().nullish(),
+	ruby_version: z.string().nullish(),
+	prerelease: z.boolean().nullish(),
+	licenses: z.array(z.string()).nullish(),
+	requirements: z.array(z.string()).nullish(),
+	sha: z.string().nullish(),
+});
+const responseFileListItem = z.looseObject({
 	uri: z.string().nullish(),
 	size: z.string().nullish(),
 	lastModified: z.string().nullish(),
@@ -926,165 +766,86 @@ const responseFileListItem = z.object({
 	sha1: z.string().nullish(),
 	mdTimestamps: z.record(z.string(), z.string()).nullish(),
 });
-const responseFileList = z
-	.object({
-		uri: z.string().nullish(),
-		created: z.string().nullish(),
-		files: z.array(responseFileListItem).nullish(),
-	})
-	.refine((v) =>
-		Object.keys(v).some((k) => ['uri', 'created', 'files'].includes(k)),
-	);
-const responseFileStatistics = z
-	.object({
-		uri: z.string().nullish(),
-		lastDownloaded: z.int().nullish(),
-		downloadCount: z.int().nullish(),
-		lastDownloadedBy: z.string().nullish(),
-	})
-	.refine((v) =>
-		Object.keys(v).some((k) =>
-			['uri', 'lastDownloaded', 'downloadCount', 'lastDownloadedBy'].includes(
-				k,
-			),
-		),
-	);
-const responseItemLastModified = z
-	.object({ uri: z.string().nullish(), lastModified: z.string().nullish() })
-	.refine((v) =>
-		Object.keys(v).some((k) => ['uri', 'lastModified'].includes(k)),
-	);
-const responseItemProperties = z
-	.object({
-		uri: z.string().nullish(),
-		properties: z.record(z.string(), z.array(z.string())).nullish(),
-	})
-	.refine((v) => Object.keys(v).some((k) => ['uri', 'properties'].includes(k)));
-const responseItemPermissions = z
-	.object({
-		uri: z.string().nullish(),
-		principals: z
-			.object({
-				users: z.record(z.string(), z.array(z.string())).nullish(),
-				groups: z.record(z.string(), z.array(z.string())).nullish(),
-			})
-			.nullish(),
-	})
-	.refine((v) => Object.keys(v).some((k) => ['uri', 'principals'].includes(k)));
-const responseFolderChild = z.object({
+const responseFileList = z.looseObject({
+	uri: z.string().nullish(),
+	created: z.string().nullish(),
+	files: z.array(responseFileListItem).nullish(),
+});
+const responseFileStatistics = z.looseObject({
+	uri: z.string().nullish(),
+	lastDownloaded: z.int().nullish(),
+	downloadCount: z.int().nullish(),
+	lastDownloadedBy: z.string().nullish(),
+});
+const responseItemLastModified = z.looseObject({
+	uri: z.string().nullish(),
+	lastModified: z.string().nullish(),
+});
+const responseItemProperties = z.looseObject({
+	uri: z.string().nullish(),
+	properties: z.record(z.string(), z.array(z.string())).nullish(),
+});
+const responseItemPermissions = z.looseObject({
+	uri: z.string().nullish(),
+	principals: z
+		.looseObject({
+			users: z.record(z.string(), z.array(z.string())).nullish(),
+			groups: z.record(z.string(), z.array(z.string())).nullish(),
+		})
+		.nullish(),
+});
+const responseFolderChild = z.looseObject({
 	uri: z.string().nullish(),
 	folder: z.boolean().nullish(),
 });
-const responseFolderInfo = z
-	.object({
-		uri: z.string().nullish(),
-		repo: z.string().nullish(),
-		path: z.string().nullish(),
-		created: z.string().nullish(),
-		createdBy: z.string().nullish(),
-		lastModified: z.string().nullish(),
-		modifiedBy: z.string().nullish(),
-		lastUpdated: z.string().nullish(),
-		children: z.array(responseFolderChild).nullish(),
-	})
-	.refine((v) =>
-		Object.keys(v).some((k) =>
-			[
-				'uri',
-				'repo',
-				'path',
-				'created',
-				'createdBy',
-				'lastModified',
-				'modifiedBy',
-				'lastUpdated',
-				'children',
-			].includes(k),
-		),
-	);
-const responseChecksums = z.object({
+const responseFolderInfo = z.looseObject({
+	uri: z.string().nullish(),
+	repo: z.string().nullish(),
+	path: z.string().nullish(),
+	created: z.string().nullish(),
+	createdBy: z.string().nullish(),
+	lastModified: z.string().nullish(),
+	modifiedBy: z.string().nullish(),
+	lastUpdated: z.string().nullish(),
+	children: z.array(responseFolderChild).nullish(),
+});
+const responseChecksums = z.looseObject({
 	md5: z.string().nullish(),
 	sha1: z.string().nullish(),
 	sha256: z.string().nullish(),
 });
-const responseFileInfo = z
-	.object({
-		uri: z.string().nullish(),
-		downloadUri: z.string().nullish(),
-		repo: z.string().nullish(),
-		path: z.string().nullish(),
-		remoteUrl: z.string().nullish(),
-		created: z.string().nullish(),
-		createdBy: z.string().nullish(),
-		lastModified: z.string().nullish(),
-		modifiedBy: z.string().nullish(),
-		lastUpdated: z.string().nullish(),
-		size: z.string().nullish(),
-		mimeType: z.string().nullish(),
-		checksums: responseChecksums.nullish(),
-		originalChecksums: responseChecksums.nullish(),
-	})
-	.refine((v) =>
-		Object.keys(v).some((k) =>
-			[
-				'uri',
-				'downloadUri',
-				'repo',
-				'path',
-				'remoteUrl',
-				'created',
-				'createdBy',
-				'lastModified',
-				'modifiedBy',
-				'lastUpdated',
-				'size',
-				'mimeType',
-				'checksums',
-				'originalChecksums',
-			].includes(k),
-		),
-	);
-const responseBinariesSummary = z
-	.object({
-		binariesCount: z.string().nullish(),
-		binariesSize: z.string().nullish(),
-		artifactsSize: z.string().nullish(),
-		optimization: z.string().nullish(),
-		itemsCount: z.string().nullish(),
-		artifactsCount: z.string().nullish(),
-	})
-	.refine((v) =>
-		Object.keys(v).some((k) =>
-			[
-				'binariesCount',
-				'binariesSize',
-				'artifactsSize',
-				'optimization',
-				'itemsCount',
-				'artifactsCount',
-			].includes(k),
-		),
-	);
-const responseFileStoreSummary = z
-	.object({
-		storageType: z.string().nullish(),
-		storageDirectory: z.string().nullish(),
-		totalSpace: z.string().nullish(),
-		usedSpace: z.string().nullish(),
-		freeSpace: z.string().nullish(),
-	})
-	.refine((v) =>
-		Object.keys(v).some((k) =>
-			[
-				'storageType',
-				'storageDirectory',
-				'totalSpace',
-				'usedSpace',
-				'freeSpace',
-			].includes(k),
-		),
-	);
-const responseRepositorySummary = z.object({
+const responseFileInfo = z.looseObject({
+	uri: z.string().nullish(),
+	downloadUri: z.string().nullish(),
+	repo: z.string().nullish(),
+	path: z.string().nullish(),
+	remoteUrl: z.string().nullish(),
+	created: z.string().nullish(),
+	createdBy: z.string().nullish(),
+	lastModified: z.string().nullish(),
+	modifiedBy: z.string().nullish(),
+	lastUpdated: z.string().nullish(),
+	size: z.string().nullish(),
+	mimeType: z.string().nullish(),
+	checksums: responseChecksums.nullish(),
+	originalChecksums: responseChecksums.nullish(),
+});
+const responseBinariesSummary = z.looseObject({
+	binariesCount: z.string().nullish(),
+	binariesSize: z.string().nullish(),
+	artifactsSize: z.string().nullish(),
+	optimization: z.string().nullish(),
+	itemsCount: z.string().nullish(),
+	artifactsCount: z.string().nullish(),
+});
+const responseFileStoreSummary = z.looseObject({
+	storageType: z.string().nullish(),
+	storageDirectory: z.string().nullish(),
+	totalSpace: z.string().nullish(),
+	usedSpace: z.string().nullish(),
+	freeSpace: z.string().nullish(),
+});
+const responseRepositorySummary = z.looseObject({
 	repoKey: z.string().nullish(),
 	repoType: z.string().nullish(),
 	foldersCount: z.int().nullish(),
@@ -1094,101 +855,66 @@ const responseRepositorySummary = z.object({
 	packageType: z.string().nullish(),
 	percentage: z.string().nullish(),
 });
-const responseStorageSummaryInfo = z
-	.object({
-		binariesSummary: responseBinariesSummary.nullish(),
-		fileStoreSummary: responseFileStoreSummary.nullish(),
-		repositoriesSummaryList: z.array(responseRepositorySummary).nullish(),
-	})
-	.refine((v) =>
-		Object.keys(v).some((k) =>
-			[
-				'binariesSummary',
-				'fileStoreSummary',
-				'repositoriesSummaryList',
-			].includes(k),
-		),
-	);
-const responseStuckDistribution = z
-	.object({
-		bundleName: z.string().nullish(),
-		bundleVersion: z.string().nullish(),
-		releaseBundlesSchema: z.enum(['RBV1', 'RBV2', 'RBV2_ATW']).nullish(),
-		distributionFriendlyId: z.int().nullish(),
-		status: z
-			.enum([
-				'STORING_IN_PROGRESS',
-				'XRAY_SCAN_IN_PROGRESS',
-				'QUEUED',
-				'IN_PROGRESS',
-				'VALIDATE',
-				'CLOSE_IN_PROGRESS',
-				'ABORT_IN_PROGRESS',
-			])
-			.nullish(),
-		distributionTrackerId: z.int().nullish(),
-	})
-	.refine((v) =>
-		Object.keys(v).some((k) =>
-			[
-				'bundleName',
-				'bundleVersion',
-				'releaseBundlesSchema',
-				'distributionFriendlyId',
-				'status',
-				'distributionTrackerId',
-			].includes(k),
-		),
-	);
+const responseStorageSummaryInfo = z.looseObject({
+	binariesSummary: responseBinariesSummary.nullish(),
+	fileStoreSummary: responseFileStoreSummary.nullish(),
+	repositoriesSummaryList: z.array(responseRepositorySummary).nullish(),
+});
+const responseStuckDistribution = z.looseObject({
+	bundleName: z.string().nullish(),
+	bundleVersion: z.string().nullish(),
+	releaseBundlesSchema: z.enum(['RBV1', 'RBV2', 'RBV2_ATW']).nullish(),
+	distributionFriendlyId: z.int().nullish(),
+	status: z
+		.enum([
+			'STORING_IN_PROGRESS',
+			'XRAY_SCAN_IN_PROGRESS',
+			'QUEUED',
+			'IN_PROGRESS',
+			'VALIDATE',
+			'CLOSE_IN_PROGRESS',
+			'ABORT_IN_PROGRESS',
+		])
+		.nullish(),
+	distributionTrackerId: z.int().nullish(),
+});
 const requestRBv2RemoteDeleteRequest = z.strictObject({
 	dry_run: z.boolean().optional(),
 	distribution_rules: z.array(requestDistributionRule).optional(),
 	auto_create_missing_repositories: z.boolean().optional(),
 	priority: z.enum(['low', 'medium', 'high']).optional(),
 });
-const responseAqlRange = z
-	.object({
-		start_pos: z.int().nullish(),
-		end_pos: z.int().nullish(),
-		total: z.int().nullish(),
-		limit: z.int().nullish(),
-		notification: z.string().nullish(),
-	})
-	.refine((v) =>
-		Object.keys(v).some((k) =>
-			['start_pos', 'end_pos', 'total', 'limit', 'notification'].includes(k),
-		),
-	);
-const responseArchiveSearchResult = z
-	.object({
-		results: z
-			.array(
-				z.object({
-					entry: z.string().nullish(),
-					archiveUris: z.array(z.string()).nullish(),
-				}),
-			)
-			.nullish(),
-	})
-	.refine((v) => Object.keys(v).some((k) => ['results'].includes(k)));
-const responseUriSearchResult = z
-	.object({
-		results: z.array(z.object({ uri: z.string().nullish() })).nullish(),
-	})
-	.refine((v) => Object.keys(v).some((k) => ['results'].includes(k)));
-const responseBadChecksumSearchResult = z
-	.object({
-		results: z
-			.array(
-				z.object({
-					uri: z.string().nullish(),
-					serverMd5: z.string().nullish(),
-					clientMd5: z.string().nullish(),
-				}),
-			)
-			.nullish(),
-	})
-	.refine((v) => Object.keys(v).some((k) => ['results'].includes(k)));
+const responseAqlRange = z.looseObject({
+	start_pos: z.int().nullish(),
+	end_pos: z.int().nullish(),
+	total: z.int().nullish(),
+	limit: z.int().nullish(),
+	notification: z.string().nullish(),
+});
+const responseArchiveSearchResult = z.looseObject({
+	results: z
+		.array(
+			z.looseObject({
+				entry: z.string().nullish(),
+				archiveUris: z.array(z.string()).nullish(),
+			}),
+		)
+		.nullish(),
+});
+const responseUriSearchResult = z.looseObject({
+	results: z.array(z.looseObject({ uri: z.string().nullish() })).nullish(),
+});
+const responseBadChecksumSearchResult = z.looseObject({
+	results: z
+		.array(
+			z.looseObject({
+				uri: z.string().nullish(),
+				serverMd5: z.string().nullish(),
+				clientMd5: z.string().nullish(),
+			}),
+		)
+		.nullish(),
+});
 const requestBuildArtifactsRequest = z.strictObject({
 	buildName: z.string(),
 	buildNumber: z.string(),
@@ -1198,113 +924,92 @@ const requestBuildArtifactsRequest = z.strictObject({
 		.array(z.strictObject({ input: z.string().optional() }))
 		.optional(),
 });
-const responseBuildArtifactsSearchResult = z
-	.object({
-		results: z.array(z.object({ downloadUri: z.string().nullish() })).nullish(),
-	})
-	.refine((v) => Object.keys(v).some((k) => ['results'].includes(k)));
-const responseCreationSearchResult = z
-	.object({
-		results: z
-			.array(
-				z.object({ uri: z.string().nullish(), created: z.string().nullish() }),
-			)
-			.nullish(),
-	})
-	.refine((v) => Object.keys(v).some((k) => ['results'].includes(k)));
-const responseDatesSearchResult = z
-	.object({
-		results: z
-			.array(
-				z.object({
-					uri: z.string().nullish(),
-					created: z.string().nullish(),
-					lastModified: z.string().nullish(),
-					lastDownloaded: z.string().nullish(),
-				}),
-			)
-			.nullish(),
-	})
-	.refine((v) => Object.keys(v).some((k) => ['results'].includes(k)));
-const responseBuildDependencySearchResult = z
-	.object({
-		results: z.array(z.object({ uri: z.string().nullish() })).nullish(),
-	})
-	.refine((v) => Object.keys(v).some((k) => ['results'].includes(k)));
-const responseGavcSearchResult = z
-	.object({
-		results: z
-			.array(
-				z.object({
-					uri: z.string().nullish(),
-					downloadUri: z.string().nullish(),
-					ext: z.string().nullish(),
-					version: z.string().nullish(),
-					classifier: z.string().nullish(),
-				}),
-			)
-			.nullish(),
-	})
-	.refine((v) => Object.keys(v).some((k) => ['results'].includes(k)));
-const responseLatestVersionByPropertiesResult = z
-	.object({
-		version: z.string().nullish(),
-		artifacts: z.array(z.object({ uri: z.string().nullish() })).nullish(),
-	})
-	.refine((v) =>
-		Object.keys(v).some((k) => ['version', 'artifacts'].includes(k)),
-	);
-const responseLicenseSearchResult = z
-	.object({
-		results: z
-			.array(
-				z.object({
-					uri: z.string().nullish(),
-					license: z.string().nullish(),
-					found: z.string().nullish(),
-					status: z
-						.enum(['approved', 'unapproved', 'neutral', 'unknown'])
-						.nullish(),
-				}),
-			)
-			.nullish(),
-	})
-	.refine((v) => Object.keys(v).some((k) => ['results'].includes(k)));
-const responsePatternSearchResult = z
-	.object({
-		repositoryUri: z.string().nullish(),
-		sourcePattern: z.string().nullish(),
-		files: z.array(z.string()).nullish(),
-	})
-	.refine((v) =>
-		Object.keys(v).some((k) =>
-			['repositoryUri', 'sourcePattern', 'files'].includes(k),
-		),
-	);
-const responseUsageSearchResult = z
-	.object({
-		results: z
-			.array(
-				z.object({
-					uri: z.string().nullish(),
-					lastDownloaded: z.string().nullish(),
-				}),
-			)
-			.nullish(),
-	})
-	.refine((v) => Object.keys(v).some((k) => ['results'].includes(k)));
-const responseVersionSearchResult = z
-	.object({
-		results: z
-			.array(
-				z.object({
-					version: z.string().nullish(),
-					integration: z.boolean().nullish(),
-				}),
-			)
-			.nullish(),
-	})
-	.refine((v) => Object.keys(v).some((k) => ['results'].includes(k)));
+const responseBuildArtifactsSearchResult = z.looseObject({
+	results: z
+		.array(z.looseObject({ downloadUri: z.string().nullish() }))
+		.nullish(),
+});
+const responseCreationSearchResult = z.looseObject({
+	results: z
+		.array(
+			z.looseObject({
+				uri: z.string().nullish(),
+				created: z.string().nullish(),
+			}),
+		)
+		.nullish(),
+});
+const responseDatesSearchResult = z.looseObject({
+	results: z
+		.array(
+			z.looseObject({
+				uri: z.string().nullish(),
+				created: z.string().nullish(),
+				lastModified: z.string().nullish(),
+				lastDownloaded: z.string().nullish(),
+			}),
+		)
+		.nullish(),
+});
+const responseBuildDependencySearchResult = z.looseObject({
+	results: z.array(z.looseObject({ uri: z.string().nullish() })).nullish(),
+});
+const responseGavcSearchResult = z.looseObject({
+	results: z
+		.array(
+			z.looseObject({
+				uri: z.string().nullish(),
+				downloadUri: z.string().nullish(),
+				ext: z.string().nullish(),
+				version: z.string().nullish(),
+				classifier: z.string().nullish(),
+			}),
+		)
+		.nullish(),
+});
+const responseLatestVersionByPropertiesResult = z.looseObject({
+	version: z.string().nullish(),
+	artifacts: z.array(z.looseObject({ uri: z.string().nullish() })).nullish(),
+});
+const responseLicenseSearchResult = z.looseObject({
+	results: z
+		.array(
+			z.looseObject({
+				uri: z.string().nullish(),
+				license: z.string().nullish(),
+				found: z.string().nullish(),
+				status: z
+					.enum(['approved', 'unapproved', 'neutral', 'unknown'])
+					.nullish(),
+			}),
+		)
+		.nullish(),
+});
+const responsePatternSearchResult = z.looseObject({
+	repositoryUri: z.string().nullish(),
+	sourcePattern: z.string().nullish(),
+	files: z.array(z.string()).nullish(),
+});
+const responseUsageSearchResult = z.looseObject({
+	results: z
+		.array(
+			z.looseObject({
+				uri: z.string().nullish(),
+				lastDownloaded: z.string().nullish(),
+			}),
+		)
+		.nullish(),
+});
+const responseVersionSearchResult = z.looseObject({
+	results: z
+		.array(
+			z.looseObject({
+				version: z.string().nullish(),
+				integration: z.boolean().nullish(),
+			}),
+		)
+		.nullish(),
+});
 const requestDestinationPermission = z.strictObject({
 	id: z.string(),
 	name: z.string().optional(),
@@ -1335,9 +1040,9 @@ const requestStartPudProcessRequest = z.strictObject({
 	startFromBinary: z.int().optional(),
 	binaryOlderThanDays: z.int().optional(),
 });
-const responsePudProcessResponse = z
-	.object({ info: z.string().nullish() })
-	.refine((v) => Object.keys(v).some((k) => ['info'].includes(k)));
+const responsePudProcessResponse = z.looseObject({
+	info: z.string().nullish(),
+});
 const requestUpdatePropertiesRequest = z.strictObject({
 	props: z
 		.record(z.string(), z.union([z.string(), z.array(z.string()), z.null()]))
@@ -1356,35 +1061,22 @@ const requestDistributionPriorityUpdateRequest = z.strictObject({
 	priority: z.enum(['low', 'medium', 'high']).optional(),
 	distribution_rules: z.array(requestDistributionRule).optional(),
 });
-const responseEdgePriorityUpdate = z.object({
+const responseEdgePriorityUpdate = z.looseObject({
 	edge_node_name: z.string().nullish(),
 	status: z.string().nullish(),
 	previous_priority: z.enum(['low', 'medium', 'high']).nullish(),
 	effective_priority: z.enum(['low', 'medium', 'high']).nullish(),
 	result: z.enum(['applied', 'recorded', 'skipped', 'unchanged']).nullish(),
 });
-const responseDistributionPriorityUpdateResponse = z
-	.object({
-		distribution_tracker_id: z.int().nullish(),
-		distribution_tracker_friendly_id: z.int().nullish(),
-		release_bundle_name: z.string().nullish(),
-		release_bundle_version: z.string().nullish(),
-		priority: z.enum(['low', 'medium', 'high']).nullish(),
-		edges: z.array(responseEdgePriorityUpdate).nullish(),
-	})
-	.refine((v) =>
-		Object.keys(v).some((k) =>
-			[
-				'distribution_tracker_id',
-				'distribution_tracker_friendly_id',
-				'release_bundle_name',
-				'release_bundle_version',
-				'priority',
-				'edges',
-			].includes(k),
-		),
-	);
-const signedBundle = z.object({
+const responseDistributionPriorityUpdateResponse = z.looseObject({
+	distribution_tracker_id: z.int().nullish(),
+	distribution_tracker_friendly_id: z.int().nullish(),
+	release_bundle_name: z.string().nullish(),
+	release_bundle_version: z.string().nullish(),
+	priority: z.enum(['low', 'medium', 'high']).nullish(),
+	edges: z.array(responseEdgePriorityUpdate).nullish(),
+});
+const signedBundle = z.looseObject({
 	text: z.string().regex(/^[a-zA-Z0-9_-]+\.[a-zA-Z0-9_-]*\.[a-zA-Z0-9_-]+$/),
 });
 const operations = {
@@ -1433,27 +1125,14 @@ const operations = {
 			limit: z.int().optional(),
 		}),
 		z.array(
-			z
-				.object({
-					key: z.string().nullish(),
-					type: z.string().nullish(),
-					description: z.string().nullish(),
-					url: z.string().nullish(),
-					packageType: z.string().nullish(),
-					upstreamRepoKey: z.string().nullable().nullish(),
-				})
-				.refine((v) =>
-					Object.keys(v).some((k) =>
-						[
-							'key',
-							'type',
-							'description',
-							'url',
-							'packageType',
-							'upstreamRepoKey',
-						].includes(k),
-					),
-				),
+			z.looseObject({
+				key: z.string().nullish(),
+				type: z.string().nullish(),
+				description: z.string().nullish(),
+				url: z.string().nullish(),
+				packageType: z.string().nullish(),
+				upstreamRepoKey: z.string().nullable().nullish(),
+			}),
 		),
 		(a) => ({
 			path: `/artifactory/api/repositories`,
@@ -1477,17 +1156,11 @@ const operations = {
 				.optional(),
 			projectKey: z.string().optional(),
 		}),
-		z
-			.object({
-				exists: z.boolean().nullish(),
-				matchingRepoTypes: z.array(z.string()).nullish(),
-				projectKey: z.string().nullish(),
-			})
-			.refine((v) =>
-				Object.keys(v).some((k) =>
-					['exists', 'matchingRepoTypes', 'projectKey'].includes(k),
-				),
-			),
+		z.looseObject({
+			exists: z.boolean().nullish(),
+			matchingRepoTypes: z.array(z.string()).nullish(),
+			projectKey: z.string().nullish(),
+		}),
 		(a) => ({
 			path: `/artifactory/api/repositories/existence`,
 			query: { type: a['type'], projectKey: a['projectKey'] },
@@ -1507,21 +1180,17 @@ const operations = {
 			'repo-key': segment,
 			body: z.strictObject({ dockerRepository: z.string(), tag: z.string() }),
 		}),
-		z
-			.object({
-				parentManifestLists: z
-					.array(
-						z.object({
-							dockerRepository: z.string().nullish(),
-							digest: z.string().nullish(),
-							tags: z.array(z.string()).nullish(),
-						}),
-					)
-					.nullish(),
-			})
-			.refine((v) =>
-				Object.keys(v).some((k) => ['parentManifestLists'].includes(k)),
-			),
+		z.looseObject({
+			parentManifestLists: z
+				.array(
+					z.looseObject({
+						dockerRepository: z.string().nullish(),
+						digest: z.string().nullish(),
+						tags: z.array(z.string()).nullish(),
+					}),
+				)
+				.nullish(),
+		}),
 		(a) => ({
 			path: `/artifactory/api/docker/${encodeURIComponent(a['repo-key'])}/v2/parentManifests`,
 			method: 'POST',
@@ -1533,15 +1202,11 @@ const operations = {
 		'read',
 		z.strictObject({ start_pos: z.int().optional() }),
 		z.array(
-			z
-				.object({
-					name: z.string().nullish(),
-					version: z.string().nullish(),
-					status: z.string().nullish(),
-				})
-				.refine((v) =>
-					Object.keys(v).some((k) => ['name', 'version', 'status'].includes(k)),
-				),
+			z.looseObject({
+				name: z.string().nullish(),
+				version: z.string().nullish(),
+				status: z.string().nullish(),
+			}),
 		),
 		(a) => ({
 			path: `/distribution/api/v1/release_bundle`,
@@ -1552,22 +1217,20 @@ const operations = {
 		'Get All Bundles',
 		'read',
 		z.strictObject({ type: z.enum(['target', 'source']).optional() }),
-		z
-			.object({
-				bundles: z
-					.record(
-						z.string(),
-						z.array(
-							z.object({
-								version: z.string().nullish(),
-								created: z.string().nullish(),
-								status: z.string().nullish(),
-							}),
-						),
-					)
-					.nullish(),
-			})
-			.refine((v) => Object.keys(v).some((k) => ['bundles'].includes(k))),
+		z.looseObject({
+			bundles: z
+				.record(
+					z.string(),
+					z.array(
+						z.looseObject({
+							version: z.string().nullish(),
+							created: z.string().nullish(),
+							status: z.string().nullish(),
+						}),
+					),
+				)
+				.nullish(),
+		}),
 		(a) => ({
 			path: `/artifactory/api/release/bundles`,
 			query: { type: a['type'] },
@@ -1577,19 +1240,17 @@ const operations = {
 		'Get All Bundle Versions',
 		'read',
 		z.strictObject({ bundleName: segment }),
-		z
-			.object({
-				versions: z
-					.array(
-						z.object({
-							version: z.string().nullish(),
-							created: z.string().nullish(),
-							status: z.string().nullish(),
-						}),
-					)
-					.nullish(),
-			})
-			.refine((v) => Object.keys(v).some((k) => ['versions'].includes(k))),
+		z.looseObject({
+			versions: z
+				.array(
+					z.looseObject({
+						version: z.string().nullish(),
+						created: z.string().nullish(),
+						status: z.string().nullish(),
+					}),
+				)
+				.nullish(),
+		}),
 		(a) => ({
 			path: `/artifactory/api/release/bundles/${encodeURIComponent(a['bundleName'])}`,
 		}),
@@ -1605,7 +1266,7 @@ const operations = {
 		'Get Artifactory Application Metrics',
 		'read',
 		z.strictObject({}),
-		z.object({ text: z.string().min(1) }),
+		z.looseObject({ text: z.string().min(1) }),
 		(a) => ({ path: `/artifactory/api/v1/metrics/application`, text: true }),
 	),
 	'systemOperations.getBackgroundTasks': operation(
@@ -1621,7 +1282,7 @@ const operations = {
 		z.strictObject({ names: z.array(z.string()) }),
 		z.record(
 			z.string(),
-			z.object({
+			z.looseObject({
 				key: z.string(),
 				packageType: z.string().nullish(),
 				description: z.string().nullish(),
@@ -1659,24 +1320,20 @@ const operations = {
 				type: z.enum(['MAX_VERSIONS_PER_RELEASE_BUNDLE', 'MAX_DAYS_TO_KEEP']),
 			}),
 		}),
-		z
-			.object({
-				total: z.int().nullish(),
-				items: z
-					.array(
-						z.object({
-							bundle_name: z.string().nullish(),
-							bundle_version: z.string().nullish(),
-							creation_time: z.int().nullish(),
-							distribution_time: z.int().nullish(),
-							keep: z.boolean().nullish(),
-						}),
-					)
-					.nullish(),
-			})
-			.refine((v) =>
-				Object.keys(v).some((k) => ['total', 'items'].includes(k)),
-			),
+		z.looseObject({
+			total: z.int().nullish(),
+			items: z
+				.array(
+					z.looseObject({
+						bundle_name: z.string().nullish(),
+						bundle_version: z.string().nullish(),
+						creation_time: z.int().nullish(),
+						distribution_time: z.int().nullish(),
+						keep: z.boolean().nullish(),
+					}),
+				)
+				.nullish(),
+		}),
 		(a) => ({
 			path: `/artifactory/api/v1/bundle/retention/report`,
 			method: 'POST',
@@ -1806,13 +1463,11 @@ const operations = {
 			release_bundle_name: segment,
 			release_bundle_version: segment,
 		}),
-		z
-			.object({
-				status: z
-					.enum(['IN_PROGRESS', 'NOT_EXPORTED', 'FAILED', 'COMPLETED'])
-					.nullish(),
-			})
-			.refine((v) => Object.keys(v).some((k) => ['status'].includes(k))),
+		z.looseObject({
+			status: z
+				.enum(['IN_PROGRESS', 'NOT_EXPORTED', 'FAILED', 'COMPLETED'])
+				.nullish(),
+		}),
 		(a) => ({
 			path: `/distribution/api/v1/export/release_bundle/${encodeURIComponent(a['release_bundle_name'])}/${encodeURIComponent(a['release_bundle_version'])}/status`,
 		}),
@@ -1821,35 +1476,17 @@ const operations = {
 		'Get Federated Repository Status',
 		'read',
 		z.strictObject({ repoKey: segment }),
-		z
-			.object({
-				localKey: z.string().nullish(),
-				binariesTasksInfo: z
-					.object({
-						inProgressTasks: z.int().nullish(),
-						failingTasks: z.int().nullish(),
-					})
-					.refine((v) =>
-						Object.keys(v).some((k) =>
-							['inProgressTasks', 'failingTasks'].includes(k),
-						),
-					)
-					.nullish(),
-				mirrorEventsStatusInfo: z
-					.array(z.record(z.string(), z.json()))
-					.nullish(),
-				federatedArtifactStatus: z.record(z.string(), z.json()).nullish(),
-			})
-			.refine((v) =>
-				Object.keys(v).some((k) =>
-					[
-						'localKey',
-						'binariesTasksInfo',
-						'mirrorEventsStatusInfo',
-						'federatedArtifactStatus',
-					].includes(k),
-				),
-			),
+		z.looseObject({
+			localKey: z.string().nullish(),
+			binariesTasksInfo: z
+				.looseObject({
+					inProgressTasks: z.int().nullish(),
+					failingTasks: z.int().nullish(),
+				})
+				.nullish(),
+			mirrorEventsStatusInfo: z.array(z.record(z.string(), z.json())).nullish(),
+			federatedArtifactStatus: z.record(z.string(), z.json()).nullish(),
+		}),
 		(a) => ({
 			path: `/artifactory/api/federation/status/repo/${encodeURIComponent(a['repoKey'])}`,
 		}),
@@ -1858,25 +1495,12 @@ const operations = {
 		'Get Federated Repository Status (v2)',
 		'read',
 		z.strictObject({ repoKey: segment }),
-		z
-			.object({
-				localKey: z.string().nullish(),
-				binariesTasksInfo: z.record(z.string(), z.json()).nullish(),
-				mirrorEventsStatusInfo: z
-					.array(z.record(z.string(), z.json()))
-					.nullish(),
-				federatedArtifactStatus: z.record(z.string(), z.json()).nullish(),
-			})
-			.refine((v) =>
-				Object.keys(v).some((k) =>
-					[
-						'localKey',
-						'binariesTasksInfo',
-						'mirrorEventsStatusInfo',
-						'federatedArtifactStatus',
-					].includes(k),
-				),
-			),
+		z.looseObject({
+			localKey: z.string().nullish(),
+			binariesTasksInfo: z.record(z.string(), z.json()).nullish(),
+			mirrorEventsStatusInfo: z.array(z.record(z.string(), z.json())).nullish(),
+			federatedArtifactStatus: z.record(z.string(), z.json()).nullish(),
+		}),
 		(a) => ({
 			path: `/artifactory/api/v2/federation/status/repo/${encodeURIComponent(a['repoKey'])}`,
 		}),
@@ -1885,27 +1509,23 @@ const operations = {
 		'Get Federation Connection Details',
 		'read',
 		z.strictObject({ repoKey: segment }),
-		z
-			.object({
-				memberConnections: z
-					.array(
-						z.object({
-							localRepoKey: z.string().nullish(),
-							localPlatformUrl: z.string().nullish(),
-							remoteRepoKey: z.string().nullish(),
-							remotePlatformUrl: z.string().nullish(),
-							status: z.string().nullish(),
-							lagInMs: z.int().nullish(),
-							queuedEvents: z.int().nullish(),
-							disabled: z.boolean().nullish(),
-							supported: z.boolean().nullish(),
-						}),
-					)
-					.nullish(),
-			})
-			.refine((v) =>
-				Object.keys(v).some((k) => ['memberConnections'].includes(k)),
-			),
+		z.looseObject({
+			memberConnections: z
+				.array(
+					z.looseObject({
+						localRepoKey: z.string().nullish(),
+						localPlatformUrl: z.string().nullish(),
+						remoteRepoKey: z.string().nullish(),
+						remotePlatformUrl: z.string().nullish(),
+						status: z.string().nullish(),
+						lagInMs: z.int().nullish(),
+						queuedEvents: z.int().nullish(),
+						disabled: z.boolean().nullish(),
+						supported: z.boolean().nullish(),
+					}),
+				)
+				.nullish(),
+		}),
 		(a) => ({
 			path: `/artifactory/api/federation/status/connectionStates/${encodeURIComponent(a['repoKey'])}`,
 		}),
@@ -1915,25 +1535,13 @@ const operations = {
 		'read',
 		z.strictObject({ thresholdTimeInMs: z.int().optional() }),
 		z.array(
-			z
-				.object({
-					localRepoKey: z.string().nullish(),
-					remoteUrl: z.string().nullish(),
-					remoteRepoKey: z.string().nullish(),
-					lagInMS: z.int().nullish(),
-					eventRegistrationTimeStamp: z.int().nullish(),
-				})
-				.refine((v) =>
-					Object.keys(v).some((k) =>
-						[
-							'localRepoKey',
-							'remoteUrl',
-							'remoteRepoKey',
-							'lagInMS',
-							'eventRegistrationTimeStamp',
-						].includes(k),
-					),
-				),
+			z.looseObject({
+				localRepoKey: z.string().nullish(),
+				remoteUrl: z.string().nullish(),
+				remoteRepoKey: z.string().nullish(),
+				lagInMS: z.int().nullish(),
+				eventRegistrationTimeStamp: z.int().nullish(),
+			}),
 		),
 		(a) => ({
 			path: `/artifactory/api/federation/status/mirrorsLag`,
@@ -1944,30 +1552,28 @@ const operations = {
 		'Get Federation State Details',
 		'read',
 		z.strictObject({ status: z.string().optional() }),
-		z
-			.object({
-				federations: z
-					.array(
-						z.object({
-							localRepoKey: z.string().nullish(),
-							memberInfoList: z
-								.array(
-									z.object({
-										url: z.string().nullish(),
-										repoKey: z.string().nullish(),
-										aggregatedStatus: z.string().nullish(),
-										isSupported: z.boolean().nullish(),
-										isDisabled: z.boolean().nullish(),
-										isInLag: z.boolean().nullish(),
-									}),
-								)
-								.nullish(),
-							priority: z.enum(['HIGH', 'STANDARD']).nullish(),
-						}),
-					)
-					.nullish(),
-			})
-			.refine((v) => Object.keys(v).some((k) => ['federations'].includes(k))),
+		z.looseObject({
+			federations: z
+				.array(
+					z.looseObject({
+						localRepoKey: z.string().nullish(),
+						memberInfoList: z
+							.array(
+								z.looseObject({
+									url: z.string().nullish(),
+									repoKey: z.string().nullish(),
+									aggregatedStatus: z.string().nullish(),
+									isSupported: z.boolean().nullish(),
+									isDisabled: z.boolean().nullish(),
+									isInLag: z.boolean().nullish(),
+								}),
+							)
+							.nullish(),
+						priority: z.enum(['HIGH', 'STANDARD']).nullish(),
+					}),
+				)
+				.nullish(),
+		}),
 		(a) => ({
 			path: `/artifactory/api/federation/status/stateList`,
 			query: { status: a['status'] },
@@ -1977,36 +1583,19 @@ const operations = {
 		'Get Federation State Summaries',
 		'read',
 		z.strictObject({}),
-		z
-			.object({
-				federationStates: z
-					.object({
-						HEALTHY: z.int().nullish(),
-						NOT_AVAILABLE: z.int().nullish(),
-						DELAYED: z.int().nullish(),
-						PENDING_FS: z.int().nullish(),
-						FULL_SYNC_RUNNING: z.int().nullish(),
-						ERROR: z.int().nullish(),
-						DISABLED: z.int().nullish(),
-					})
-					.refine((v) =>
-						Object.keys(v).some((k) =>
-							[
-								'HEALTHY',
-								'NOT_AVAILABLE',
-								'DELAYED',
-								'PENDING_FS',
-								'FULL_SYNC_RUNNING',
-								'ERROR',
-								'DISABLED',
-							].includes(k),
-						),
-					)
-					.nullish(),
-			})
-			.refine((v) =>
-				Object.keys(v).some((k) => ['federationStates'].includes(k)),
-			),
+		z.looseObject({
+			federationStates: z
+				.looseObject({
+					HEALTHY: z.int().nullish(),
+					NOT_AVAILABLE: z.int().nullish(),
+					DELAYED: z.int().nullish(),
+					PENDING_FS: z.int().nullish(),
+					FULL_SYNC_RUNNING: z.int().nullish(),
+					ERROR: z.int().nullish(),
+					DISABLED: z.int().nullish(),
+				})
+				.nullish(),
+		}),
 		(a) => ({ path: `/artifactory/api/federation/status/stateSummary` }),
 	),
 	'legacyFederationMonitoring.getFederationSyncState': operation(
@@ -2014,24 +1603,20 @@ const operations = {
 		'read',
 		z.strictObject({}),
 		z.array(
-			z
-				.object({
-					key: z.string().nullish(),
-					status: z
-						.enum(['SYNCING', 'FULL_SYNC_RUNNING', 'DISABLED', 'OUT_OF_SYNC'])
-						.nullish(),
-					members: z
-						.array(
-							z.object({
-								remoteKey: z.string().nullish(),
-								remoteUrl: z.string().nullish(),
-							}),
-						)
-						.nullish(),
-				})
-				.refine((v) =>
-					Object.keys(v).some((k) => ['key', 'status', 'members'].includes(k)),
-				),
+			z.looseObject({
+				key: z.string().nullish(),
+				status: z
+					.enum(['SYNCING', 'FULL_SYNC_RUNNING', 'DISABLED', 'OUT_OF_SYNC'])
+					.nullish(),
+				members: z
+					.array(
+						z.looseObject({
+							remoteKey: z.string().nullish(),
+							remoteUrl: z.string().nullish(),
+						}),
+					)
+					.nullish(),
+			}),
 		),
 		(a) => ({ path: `/artifactory/api/federation/state` }),
 	),
@@ -2044,18 +1629,12 @@ const operations = {
 			page: z.int().optional(),
 		}),
 		z.array(
-			z
-				.object({
-					sha1: z.string().nullish(),
-					repoKey: z.string().nullish(),
-					creationTime: z.int().nullish(),
-					failuresCount: z.int().nullish(),
-				})
-				.refine((v) =>
-					Object.keys(v).some((k) =>
-						['sha1', 'repoKey', 'creationTime', 'failuresCount'].includes(k),
-					),
-				),
+			z.looseObject({
+				sha1: z.string().nullish(),
+				repoKey: z.string().nullish(),
+				creationTime: z.int().nullish(),
+				failuresCount: z.int().nullish(),
+			}),
 		),
 		(a) => ({
 			path: `/artifactory/api/federation/binaries/failures/list`,
@@ -2073,14 +1652,14 @@ const operations = {
 		'Get the Open Metrics for Artifactory',
 		'read',
 		z.strictObject({}),
-		z.object({ text: z.string().min(1) }),
+		z.looseObject({ text: z.string().min(1) }),
 		(a) => ({ path: `/artifactory/api/v1/metrics`, text: true }),
 	),
 	'metrics.getOpenMetricsForDistribution': operation(
 		'Get Open Metrics for Distribution',
 		'read',
 		z.strictObject({}),
-		z.object({ text: z.string().min(1) }),
+		z.looseObject({ text: z.string().min(1) }),
 		(a) => ({ path: `/distribution/api/v1/metrics`, text: true }),
 	),
 	'repositories.getProjectScopedConsumers': operation(
@@ -2112,29 +1691,15 @@ const operations = {
 			limit: z.int().positive().optional(),
 			offset: z.int().nonnegative().optional(),
 		}),
-		z
-			.object({
-				total: z.int().nullish(),
-				limit: z.int().nullish(),
-				offset: z.int().nullish(),
-				current: z.string().nullish(),
-				next: z.string().nullish(),
-				previous: z.string().nullish(),
-				results: z.array(z.record(z.string(), z.json())).nullish(),
-			})
-			.refine((v) =>
-				Object.keys(v).some((k) =>
-					[
-						'total',
-						'limit',
-						'offset',
-						'current',
-						'next',
-						'previous',
-						'results',
-					].includes(k),
-				),
-			),
+		z.looseObject({
+			total: z.int().nullish(),
+			limit: z.int().nullish(),
+			offset: z.int().nullish(),
+			current: z.string().nullish(),
+			next: z.string().nullish(),
+			previous: z.string().nullish(),
+			results: z.array(z.record(z.string(), z.json())).nullish(),
+		}),
 		(a) => ({
 			path: `/artifactory/api/puppet/${encodeURIComponent(a['repoKey'])}/v3/modules`,
 			query: { limit: a.limit, offset: a.offset },
@@ -2148,29 +1713,15 @@ const operations = {
 			limit: z.int().positive().optional(),
 			offset: z.int().nonnegative().optional(),
 		}),
-		z
-			.object({
-				total: z.int().nullish(),
-				limit: z.int().nullish(),
-				offset: z.int().nullish(),
-				current: z.string().nullish(),
-				next: z.string().nullish(),
-				previous: z.string().nullish(),
-				results: z.array(z.record(z.string(), z.json())).nullish(),
-			})
-			.refine((v) =>
-				Object.keys(v).some((k) =>
-					[
-						'total',
-						'limit',
-						'offset',
-						'current',
-						'next',
-						'previous',
-						'results',
-					].includes(k),
-				),
-			),
+		z.looseObject({
+			total: z.int().nullish(),
+			limit: z.int().nullish(),
+			offset: z.int().nullish(),
+			current: z.string().nullish(),
+			next: z.string().nullish(),
+			previous: z.string().nullish(),
+			results: z.array(z.record(z.string(), z.json())).nullish(),
+		}),
 		(a) => ({
 			path: `/artifactory/api/puppet/${encodeURIComponent(a['repoKey'])}/v3/releases`,
 			query: { limit: a.limit, offset: a.offset },
@@ -2186,35 +1737,22 @@ const operations = {
 		}),
 		z.union([
 			signedBundle,
-			z
-				.object({
-					name: z.string().nullish(),
-					version: z.string().nullish(),
-					description: z.string().nullish(),
-					created: z.string().nullish(),
-					status: z.string().nullish(),
-					artifacts: z
-						.array(
-							z.object({
-								repo_path: z.string().nullish(),
-								checksum: z.string().nullish(),
-								props: z.array(z.record(z.string(), z.json())).nullish(),
-							}),
-						)
-						.nullish(),
-				})
-				.refine((v) =>
-					Object.keys(v).some((k) =>
-						[
-							'name',
-							'version',
-							'description',
-							'created',
-							'status',
-							'artifacts',
-						].includes(k),
-					),
-				),
+			z.looseObject({
+				name: z.string().nullish(),
+				version: z.string().nullish(),
+				description: z.string().nullish(),
+				created: z.string().nullish(),
+				status: z.string().nullish(),
+				artifacts: z
+					.array(
+						z.looseObject({
+							repo_path: z.string().nullish(),
+							checksum: z.string().nullish(),
+							props: z.array(z.record(z.string(), z.json())).nullish(),
+						}),
+					)
+					.nullish(),
+			}),
 		]),
 		(a) => ({
 			text: a.format === 'jws' || a.format === 'jose',
@@ -2230,17 +1768,11 @@ const operations = {
 			start_pos: z.int().optional(),
 		}),
 		z.array(
-			z
-				.object({
-					version: z.string().nullish(),
-					created: z.string().nullish(),
-					status: z.string().nullish(),
-				})
-				.refine((v) =>
-					Object.keys(v).some((k) =>
-						['version', 'created', 'status'].includes(k),
-					),
-				),
+			z.looseObject({
+				version: z.string().nullish(),
+				created: z.string().nullish(),
+				status: z.string().nullish(),
+			}),
 		),
 		(a) => ({
 			path: `/distribution/api/v1/release_bundle/${encodeURIComponent(a['release_bundle_name'])}`,
@@ -2272,29 +1804,21 @@ const operations = {
 		}),
 		z.union([
 			signedBundle,
-			z
-				.object({
-					name: z.string().nullish(),
-					version: z.string().nullish(),
-					description: z.string().nullish(),
-					created: z.string().nullish(),
-					artifacts: z
-						.array(
-							z.object({
-								repo_path: z.string().nullish(),
-								checksum: z.string().nullish(),
-								props: z.array(z.record(z.string(), z.json())).nullish(),
-							}),
-						)
-						.nullish(),
-				})
-				.refine((v) =>
-					Object.keys(v).some((k) =>
-						['name', 'version', 'description', 'created', 'artifacts'].includes(
-							k,
-						),
-					),
-				),
+			z.looseObject({
+				name: z.string().nullish(),
+				version: z.string().nullish(),
+				description: z.string().nullish(),
+				created: z.string().nullish(),
+				artifacts: z
+					.array(
+						z.looseObject({
+							repo_path: z.string().nullish(),
+							checksum: z.string().nullish(),
+							props: z.array(z.record(z.string(), z.json())).nullish(),
+						}),
+					)
+					.nullish(),
+			}),
 		]),
 		(a) => ({
 			text: a.format === 'jws',
@@ -2310,13 +1834,11 @@ const operations = {
 			version: segment,
 			format: z.enum(['json']).optional(),
 		}),
-		z
-			.object({
-				status: z
-					.enum(['IN_PROGRESS', 'NOT_EXPORTED', 'FAILED', 'COMPLETED'])
-					.nullish(),
-			})
-			.refine((v) => Object.keys(v).some((k) => ['status'].includes(k))),
+		z.looseObject({
+			status: z
+				.enum(['IN_PROGRESS', 'NOT_EXPORTED', 'FAILED', 'COMPLETED'])
+				.nullish(),
+		}),
 		(a) => ({
 			path: `/artifactory/api/release/import/${encodeURIComponent(a['name'])}/${encodeURIComponent(a['version'])}/status`,
 			query: { format: a['format'] },
@@ -2358,24 +1880,20 @@ const operations = {
 				.optional(),
 			direction: z.enum(['asc', 'desc']).optional(),
 		}),
-		z
-			.object({
-				total: z.int().nullish(),
-				items: z
-					.array(
-						z.object({
-							bundle_name: z.string().nullish(),
-							bundle_version: z.string().nullish(),
-							operation: z.enum(['DELETE', 'KEEP', 'UNKEEP']).nullish(),
-							created: z.string().nullish(),
-							created_by: z.string().nullish(),
-						}),
-					)
-					.nullish(),
-			})
-			.refine((v) =>
-				Object.keys(v).some((k) => ['total', 'items'].includes(k)),
-			),
+		z.looseObject({
+			total: z.int().nullish(),
+			items: z
+				.array(
+					z.looseObject({
+						bundle_name: z.string().nullish(),
+						bundle_version: z.string().nullish(),
+						operation: z.enum(['DELETE', 'KEEP', 'UNKEEP']).nullish(),
+						created: z.string().nullish(),
+						created_by: z.string().nullish(),
+					}),
+				)
+				.nullish(),
+		}),
 		(a) => ({
 			path: `/artifactory/api/v1/bundle/retention/audit`,
 			query: {
@@ -2390,25 +1908,13 @@ const operations = {
 		'Get Retention Policy Configuration',
 		'read',
 		z.strictObject({}),
-		z
-			.object({
-				automatic: z.boolean().nullish(),
-				num_of_versions_to_keep_per_release_bundle: z.int().nullish(),
-				max_days_to_keep: z.int().nullish(),
-				cron_pattern: z.string().nullish(),
-				max_deletions_per_background_run: z.int().nullish(),
-			})
-			.refine((v) =>
-				Object.keys(v).some((k) =>
-					[
-						'automatic',
-						'num_of_versions_to_keep_per_release_bundle',
-						'max_days_to_keep',
-						'cron_pattern',
-						'max_deletions_per_background_run',
-					].includes(k),
-				),
-			),
+		z.looseObject({
+			automatic: z.boolean().nullish(),
+			num_of_versions_to_keep_per_release_bundle: z.int().nullish(),
+			max_days_to_keep: z.int().nullish(),
+			cron_pattern: z.string().nullish(),
+			max_deletions_per_background_run: z.int().nullish(),
+		}),
 		(a) => ({ path: `/artifactory/api/v1/bundle/retention/config` }),
 	),
 	'artifactRetrieval.getRubyGemVersionList': operation(
@@ -2459,17 +1965,15 @@ const operations = {
 				);
 			}),
 		// Modes share uri, so a first-match union would discard fields from later variants.
-		z
-			.object({
-				...responseFileList.shape,
-				...responseFileStatistics.shape,
-				...responseItemLastModified.shape,
-				...responseItemProperties.shape,
-				...responseItemPermissions.shape,
-				...responseFolderInfo.shape,
-				...responseFileInfo.shape,
-			})
-			.refine((v) => Object.keys(v).length > 0),
+		z.looseObject({
+			...responseFileList.shape,
+			...responseFileStatistics.shape,
+			...responseItemLastModified.shape,
+			...responseItemProperties.shape,
+			...responseItemPermissions.shape,
+			...responseFolderInfo.shape,
+			...responseFileInfo.shape,
+		}),
 		(a) => ({
 			path: `/artifactory/api/storage/${encodeURIComponent(a['repoKey'])}/${a['itemPath'].split('/').map(encodeURIComponent).join('/')}`,
 			query: {
@@ -2505,20 +2009,12 @@ const operations = {
 		'read',
 		z.strictObject({}),
 		z.array(
-			z
-				.object({
-					localRepoKey: z.string().nullish(),
-					remoteUrl: z.string().nullish(),
-					remoteRepoKey: z.string().nullish(),
-					status: z.string().nullish(),
-				})
-				.refine((v) =>
-					Object.keys(v).some((k) =>
-						['localRepoKey', 'remoteUrl', 'remoteRepoKey', 'status'].includes(
-							k,
-						),
-					),
-				),
+			z.looseObject({
+				localRepoKey: z.string().nullish(),
+				remoteUrl: z.string().nullish(),
+				remoteRepoKey: z.string().nullish(),
+				status: z.string().nullish(),
+			}),
 		),
 		(a) => ({ path: `/artifactory/api/federation/status/unavailableMirrors` }),
 	),
@@ -2527,17 +2023,11 @@ const operations = {
 		'read',
 		z.strictObject({ repoKey: segment, userOrg: segment, repo: segment }),
 		z.array(
-			z
-				.object({
-					name: z.string().nullish(),
-					commitId: z.string().nullish(),
-					isBranch: z.boolean().nullish(),
-				})
-				.refine((v) =>
-					Object.keys(v).some((k) =>
-						['name', 'commitId', 'isBranch'].includes(k),
-					),
-				),
+			z.looseObject({
+				name: z.string().nullish(),
+				commitId: z.string().nullish(),
+				isBranch: z.boolean().nullish(),
+			}),
 		),
 		(a) => ({
 			path: `/artifactory/api/vcs/branches/${encodeURIComponent(a['repoKey'])}/${encodeURIComponent(a['userOrg'])}/${encodeURIComponent(a['repo'])}`,
@@ -2548,17 +2038,11 @@ const operations = {
 		'read',
 		z.strictObject({ repoKey: segment, userOrg: segment, repo: segment }),
 		z.array(
-			z
-				.object({
-					name: z.string().nullish(),
-					commitId: z.string().nullish(),
-					isBranch: z.boolean().nullish(),
-				})
-				.refine((v) =>
-					Object.keys(v).some((k) =>
-						['name', 'commitId', 'isBranch'].includes(k),
-					),
-				),
+			z.looseObject({
+				name: z.string().nullish(),
+				commitId: z.string().nullish(),
+				isBranch: z.boolean().nullish(),
+			}),
 		),
 		(a) => ({
 			path: `/artifactory/api/vcs/tags/${encodeURIComponent(a['repoKey'])}/${encodeURIComponent(a['userOrg'])}/${encodeURIComponent(a['repo'])}`,
@@ -2572,9 +2056,7 @@ const operations = {
 			n: z.int().optional(),
 			last: z.string().optional(),
 		}),
-		z
-			.object({ repositories: z.array(z.string()).nullish() })
-			.refine((v) => Object.keys(v).some((k) => ['repositories'].includes(k))),
+		z.looseObject({ repositories: z.array(z.string()).nullish() }),
 		(a) => ({
 			path: `/artifactory/api/docker/${encodeURIComponent(a['repo-key'])}/v2/_catalog`,
 			query: { n: a['n'], last: a['last'] },
@@ -2589,12 +2071,10 @@ const operations = {
 			n: z.int().optional(),
 			last: z.string().optional(),
 		}),
-		z
-			.object({
-				name: z.string().nullish(),
-				tags: z.array(z.string()).nullish(),
-			})
-			.refine((v) => Object.keys(v).some((k) => ['name', 'tags'].includes(k))),
+		z.looseObject({
+			name: z.string().nullish(),
+			tags: z.array(z.string()).nullish(),
+		}),
 		(a) => ({
 			path: `/artifactory/api/docker/${encodeURIComponent(a['repo-key'])}/v2/${a.imageName.split('/').map(encodeURIComponent).join('/')}/tags/list`,
 			query: { n: a['n'], last: a['last'] },
@@ -2604,23 +2084,17 @@ const operations = {
 		'Query the Status of the Retention Service',
 		'read',
 		z.strictObject({}),
-		z
-			.object({ enable: z.boolean().nullish() })
-			.refine((v) => Object.keys(v).some((k) => ['enable'].includes(k))),
+		z.looseObject({ enable: z.boolean().nullish() }),
 		(a) => ({ path: `/artifactory/api/v1/bundle/retention/config/enable` }),
 	),
 	'searches.searchAql': operation(
 		'Artifactory Query Language (AQL)',
 		'read',
 		z.strictObject({ body: z.string().min(1) }),
-		z
-			.object({
-				results: z.array(z.record(z.string(), z.json())).nullish(),
-				range: responseAqlRange.nullish(),
-			})
-			.refine((v) =>
-				Object.keys(v).some((k) => ['results', 'range'].includes(k)),
-			),
+		z.looseObject({
+			results: z.array(z.record(z.string(), z.json())).nullish(),
+			range: responseAqlRange.nullish(),
+		}),
 		(a) => ({
 			path: `/artifactory/api/search/aql`,
 			method: 'POST',
@@ -2773,7 +2247,7 @@ const operations = {
 			remote: z.int().optional(),
 			repos: z.string().optional(),
 		}),
-		z.object({ text: z.string().min(1) }),
+		z.looseObject({ text: z.string().min(1) }),
 		(a) => ({
 			path: `/artifactory/api/search/latestVersion`,
 			query: {
@@ -2912,7 +2386,7 @@ const operations = {
 			push: z.string().optional(),
 			pull: z.string().optional(),
 		}),
-		z.object({ text: z.string().min(1) }),
+		z.looseObject({ text: z.string().min(1) }),
 		(a) => ({
 			path: `/artifactory/api/system/replications/block`,
 			method: 'POST',
@@ -2924,7 +2398,7 @@ const operations = {
 		'Calculate Alpine Repository Metadata',
 		'destructive',
 		z.strictObject({ repoKey: segment }),
-		z.object({ text: z.string().min(1) }),
+		z.looseObject({ text: z.string().min(1) }),
 		(a) => ({
 			path: `/artifactory/api/alpine/${encodeURIComponent(a['repoKey'])}/reindex`,
 			method: 'POST',
@@ -2935,7 +2409,7 @@ const operations = {
 		'Calculate Bower Index',
 		'destructive',
 		z.strictObject({ repoKey: segment }),
-		z.object({ text: z.string().min(1) }),
+		z.looseObject({ text: z.string().min(1) }),
 		(a) => ({
 			path: `/artifactory/api/bower/${encodeURIComponent(a['repoKey'])}/reindex`,
 			method: 'POST',
@@ -2947,7 +2421,7 @@ const operations = {
 			'Calculate Cached Remote Debian Repository Coordinates',
 			'destructive',
 			z.strictObject({ repoKey: segment }),
-			z.object({ text: z.string().min(1) }),
+			z.looseObject({ text: z.string().min(1) }),
 			(a) => ({
 				path: `/artifactory/api/deb/indexCached/${encodeURIComponent(a['repoKey'])}`,
 				method: 'POST',
@@ -2958,7 +2432,7 @@ const operations = {
 		'Calculate Cargo Repository Metadata',
 		'destructive',
 		z.strictObject({ repoKey: segment, async: z.boolean().optional() }),
-		z.object({ text: z.string().min(1) }),
+		z.looseObject({ text: z.string().min(1) }),
 		(a) => ({
 			path: `/artifactory/api/cargo/${encodeURIComponent(a['repoKey'])}/reindex`,
 			method: 'POST',
@@ -2970,7 +2444,7 @@ const operations = {
 		'Calculate CocoaPods Index',
 		'destructive',
 		z.strictObject({ repoKey: segment }),
-		z.object({ text: z.string().min(1) }),
+		z.looseObject({ text: z.string().min(1) }),
 		(a) => ({
 			path: `/artifactory/api/cocoapods/${encodeURIComponent(a['repoKey'])}/reindex`,
 			method: 'POST',
@@ -2981,7 +2455,7 @@ const operations = {
 		'Calculate Conan Repository Metadata',
 		'destructive',
 		z.strictObject({ repoKey: segment, async: z.boolean().optional() }),
-		z.object({ text: z.string().min(1) }),
+		z.looseObject({ text: z.string().min(1) }),
 		(a) => ({
 			path: `/artifactory/api/conan/${encodeURIComponent(a['repoKey'])}/reindex`,
 			method: 'POST',
@@ -2993,7 +2467,7 @@ const operations = {
 		'Calculate Conda Repository Metadata',
 		'destructive',
 		z.strictObject({ repoKey: segment, async: z.boolean().optional() }),
-		z.object({ text: z.string().min(1) }),
+		z.looseObject({ text: z.string().min(1) }),
 		(a) => ({
 			path: `/artifactory/api/conda/${encodeURIComponent(a['repoKey'])}/reindex`,
 			method: 'POST',
@@ -3005,7 +2479,7 @@ const operations = {
 		'Calculate CRAN Repository Metadata',
 		'destructive',
 		z.strictObject({ repoKey: segment, async: z.boolean().optional() }),
-		z.object({ text: z.string().min(1) }),
+		z.looseObject({ text: z.string().min(1) }),
 		(a) => ({
 			path: `/artifactory/api/cran/reindex/${encodeURIComponent(a['repoKey'])}`,
 			method: 'POST',
@@ -3021,7 +2495,7 @@ const operations = {
 			async: z.int().optional(),
 			writeProps: z.int().optional(),
 		}),
-		z.object({ text: z.string().min(1) }),
+		z.looseObject({ text: z.string().min(1) }),
 		(a) => ({
 			path: `/artifactory/api/deb/reindex/${encodeURIComponent(a['repoKey'])}`,
 			method: 'POST',
@@ -3033,7 +2507,7 @@ const operations = {
 		'Calculate Helm Chart Index',
 		'destructive',
 		z.strictObject({ repoKey: segment }),
-		z.object({ text: z.string().min(1) }),
+		z.looseObject({ text: z.string().min(1) }),
 		(a) => ({
 			path: `/artifactory/api/helm/${encodeURIComponent(a['repoKey'])}/reindex`,
 			method: 'POST',
@@ -3044,7 +2518,7 @@ const operations = {
 		'Calculate Maven Index',
 		'destructive',
 		z.strictObject({ repos: z.string().optional(), force: z.int().optional() }),
-		z.object({ text: z.string().min(1) }),
+		z.looseObject({ text: z.string().min(1) }),
 		(a) => ({
 			path: `/artifactory/api/maven`,
 			method: 'POST',
@@ -3060,7 +2534,7 @@ const operations = {
 			folderPath: nestedPath,
 			noneRecursive: z.boolean().optional(),
 		}),
-		z.object({ text: z.string().min(1) }),
+		z.looseObject({ text: z.string().min(1) }),
 		(a) => ({
 			path: `/artifactory/api/maven/calculateMetadata/${encodeURIComponent(a['repoKey'])}/${a['folderPath'].split('/').map(encodeURIComponent).join('/')}`,
 			method: 'POST',
@@ -3072,7 +2546,7 @@ const operations = {
 		'Calculate Npm Repository Metadata',
 		'destructive',
 		z.strictObject({ repoKey: segment }),
-		z.object({ text: z.string().min(1) }),
+		z.looseObject({ text: z.string().min(1) }),
 		(a) => ({
 			path: `/artifactory/api/npm/${encodeURIComponent(a['repoKey'])}/reindex`,
 			method: 'POST',
@@ -3083,7 +2557,7 @@ const operations = {
 		'Calculate NuGet Repository Metadata',
 		'destructive',
 		z.strictObject({ repoKey: segment }),
-		z.object({ text: z.string().min(1) }),
+		z.looseObject({ text: z.string().min(1) }),
 		(a) => ({
 			path: `/artifactory/api/nuget/${encodeURIComponent(a['repoKey'])}/reindex`,
 			method: 'POST',
@@ -3098,7 +2572,7 @@ const operations = {
 			async: z.int().optional(),
 			writeProps: z.int().optional(),
 		}),
-		z.object({ text: z.string().min(1) }),
+		z.looseObject({ text: z.string().min(1) }),
 		(a) => ({
 			path: `/artifactory/api/opkg/reindex/${encodeURIComponent(a['repoKey'])}`,
 			method: 'POST',
@@ -3110,7 +2584,7 @@ const operations = {
 		'Calculate Pub Repository Metadata',
 		'destructive',
 		z.strictObject({ repoKey: segment, async: z.boolean().optional() }),
-		z.object({ text: z.string().min(1) }),
+		z.looseObject({ text: z.string().min(1) }),
 		(a) => ({
 			path: `/artifactory/api/pub/${encodeURIComponent(a['repoKey'])}/reindex`,
 			method: 'POST',
@@ -3122,7 +2596,7 @@ const operations = {
 		'Calculate PyPI Repository Metadata',
 		'destructive',
 		z.strictObject({ repoKey: segment, async: z.boolean().optional() }),
-		z.object({ text: z.string().min(1) }),
+		z.looseObject({ text: z.string().min(1) }),
 		(a) => ({
 			path: `/artifactory/api/pypi/${encodeURIComponent(a['repoKey'])}/reindex`,
 			method: 'POST',
@@ -3134,7 +2608,7 @@ const operations = {
 		'Calculate RubyGems Index',
 		'destructive',
 		z.strictObject({ repoKey: segment }),
-		z.object({ text: z.string().min(1) }),
+		z.looseObject({ text: z.string().min(1) }),
 		(a) => ({
 			path: `/artifactory/api/gems/${encodeURIComponent(a['repoKey'])}/reindex`,
 			method: 'POST',
@@ -3145,7 +2619,7 @@ const operations = {
 		'Calculate Swift Index',
 		'destructive',
 		z.strictObject({ repoKey: segment }),
-		z.object({ text: z.string().min(1) }),
+		z.looseObject({ text: z.string().min(1) }),
 		(a) => ({
 			path: `/artifactory/api/swift/${encodeURIComponent(a['repoKey'])}/reindex`,
 			method: 'POST',
@@ -3156,7 +2630,7 @@ const operations = {
 		'Calculate Terraform Index',
 		'destructive',
 		z.strictObject({ repoKey: segment }),
-		z.object({ text: z.string().min(1) }),
+		z.looseObject({ text: z.string().min(1) }),
 		(a) => ({
 			path: `/artifactory/api/terraform/${encodeURIComponent(a['repoKey'])}/reindex`,
 			method: 'POST',
@@ -3171,7 +2645,7 @@ const operations = {
 			path: z.string().optional(),
 			async: z.int().optional(),
 		}),
-		z.object({ text: z.string().min(1) }),
+		z.looseObject({ text: z.string().min(1) }),
 		(a) => ({
 			path: `/artifactory/api/yum/${encodeURIComponent(a['repoKey'])}`,
 			method: 'POST',
@@ -3185,17 +2659,11 @@ const operations = {
 		z.strictObject({ body: z.array(z.string()) }),
 		z.union([
 			z.string(),
-			z
-				.object({
-					failedConversionRepositories: z
-						.record(z.string(), z.string())
-						.nullish(),
-				})
-				.refine((v) =>
-					Object.keys(v).some((k) =>
-						['failedConversionRepositories'].includes(k),
-					),
-				),
+			z.looseObject({
+				failedConversionRepositories: z
+					.record(z.string(), z.string())
+					.nullish(),
+			}),
 		]),
 		(a) => ({
 			path: `/artifactory/api/federation/convertToLocal`,
@@ -3207,7 +2675,7 @@ const operations = {
 		'Convert Local Repository to a Federated Repository',
 		'destructive',
 		z.strictObject({ repoKey: segment }),
-		z.object({ text: z.string().min(1) }),
+		z.looseObject({ text: z.string().min(1) }),
 		(a) => ({
 			path: `/artifactory/api/federation/migrate/${encodeURIComponent(a['repoKey'])}`,
 			method: 'POST',
@@ -3226,7 +2694,7 @@ const operations = {
 				distribution: z.string(),
 			}),
 		}),
-		z.object({ text: z.string().min(1) }),
+		z.looseObject({ text: z.string().min(1) }),
 		(a) => ({
 			path: `/artifactory/api/deb/${encodeURIComponent(a['repoKey'])}/snapshot`,
 			method: 'POST',
@@ -3239,7 +2707,7 @@ const operations = {
 		'Create Multiple Repositories',
 		'write',
 		z.strictObject({ body: z.array(requestRepositoryConfiguration) }),
-		z.object({ text: z.string().min(1) }),
+		z.looseObject({ text: z.string().min(1) }),
 		(a) => ({
 			path: `/artifactory/api/v2/repositories/batch`,
 			method: 'PUT',
@@ -3266,7 +2734,7 @@ const operations = {
 		'Create Repository',
 		'write',
 		z.strictObject({ repoKey: segment, body: requestRepositoryConfiguration }),
-		z.object({ text: z.string().min(1) }),
+		z.looseObject({ text: z.string().min(1) }),
 		(a) => ({
 			path: `/artifactory/api/repositories/${encodeURIComponent(a['repoKey'])}`,
 			method: 'PUT',
@@ -3281,7 +2749,7 @@ const operations = {
 			release_bundle_name: segment,
 			archive: z.boolean().optional(),
 		}),
-		z.object({ httpStatus: z.literal(204) }),
+		z.looseObject({ httpStatus: z.literal(204) }),
 		(a) => ({
 			path: `/distribution/api/v1/release_bundle/${encodeURIComponent(a['release_bundle_name'])}`,
 			method: 'DELETE',
@@ -3293,7 +2761,7 @@ const operations = {
 		'Delete Permission by Name',
 		'destructive',
 		z.strictObject({ permission_name: segment }),
-		z.object({ httpStatus: z.literal(204) }),
+		z.looseObject({ httpStatus: z.literal(204) }),
 		(a) => ({
 			path: `/distribution/api/v1/security/permissions/${encodeURIComponent(a['permission_name'])}`,
 			method: 'DELETE',
@@ -3304,9 +2772,7 @@ const operations = {
 		'Delete Failed Binary Tasks',
 		'destructive',
 		z.strictObject({ repoKey: z.string(), sha1: z.string().optional() }),
-		z
-			.object({ deletedTasks: z.int().nullish() })
-			.refine((v) => Object.keys(v).some((k) => ['deletedTasks'].includes(k))),
+		z.looseObject({ deletedTasks: z.int().nullish() }),
 		(a) => ({
 			path: `/artifactory/api/federation/binaries/failures/delete`,
 			method: 'DELETE',
@@ -3317,7 +2783,7 @@ const operations = {
 		'Delete Item',
 		'destructive',
 		z.strictObject({ repoKey: segment, filePath: nestedPath }),
-		z.object({ httpStatus: z.literal(204) }),
+		z.looseObject({ httpStatus: z.literal(204) }),
 		(a) => ({
 			path: `/artifactory/${encodeURIComponent(a['repoKey'])}/${a['filePath'].split('/').map(encodeURIComponent).join('/')}`,
 			method: 'DELETE',
@@ -3328,7 +2794,7 @@ const operations = {
 		'Delete Item From Trash Can',
 		'destructive',
 		z.strictObject({ repoPath: nestedPath }),
-		z.object({ httpStatus: z.literal(204) }),
+		z.looseObject({ httpStatus: z.literal(204) }),
 		(a) => ({
 			path: `/artifactory/api/trash/clean/${a['repoPath'].split('/').map(encodeURIComponent).join('/')}`,
 			method: 'DELETE',
@@ -3344,7 +2810,7 @@ const operations = {
 			properties: z.string(),
 			recursive: z.int().optional(),
 		}),
-		z.object({ httpStatus: z.literal(204) }),
+		z.looseObject({ httpStatus: z.literal(204) }),
 		(a) => ({
 			path: `/artifactory/api/storage/${encodeURIComponent(a['repoKey'])}/${a['itemPath'].split('/').map(encodeURIComponent).join('/')}`,
 			method: 'DELETE',
@@ -3373,7 +2839,7 @@ const operations = {
 			release_bundle_version: segment,
 			archive: z.boolean().optional(),
 		}),
-		z.object({ httpStatus: z.literal(204) }),
+		z.looseObject({ httpStatus: z.literal(204) }),
 		(a) => ({
 			path: `/distribution/api/v1/release_bundle/${encodeURIComponent(a['release_bundle_name'])}/${encodeURIComponent(a['release_bundle_version'])}`,
 			method: 'DELETE',
@@ -3401,7 +2867,7 @@ const operations = {
 		'Delete a Release Bundle Version',
 		'destructive',
 		z.strictObject({ bundleName: segment, bundleVersion: segment }),
-		z.object({ text: z.string().min(1) }),
+		z.looseObject({ text: z.string().min(1) }),
 		(a) => ({
 			path: `/artifactory/api/release/bundles/source/${encodeURIComponent(a['bundleName'])}/${encodeURIComponent(a['bundleVersion'])}`,
 			method: 'DELETE',
@@ -3488,7 +2954,7 @@ const operations = {
 		'Empty Trash Can',
 		'destructive',
 		z.strictObject({}),
-		z.object({ httpStatus: z.literal(202) }),
+		z.looseObject({ httpStatus: z.literal(202) }),
 		(a) => ({
 			path: `/artifactory/api/trash/empty`,
 			method: 'POST',
@@ -3502,7 +2968,7 @@ const operations = {
 			release_bundle_name: segment,
 			release_bundle_version: segment,
 		}),
-		z.object({ httpStatus: z.literal(202) }),
+		z.looseObject({ httpStatus: z.literal(202) }),
 		(a) => ({
 			path: `/distribution/api/v1/export/release_bundle/${encodeURIComponent(a['release_bundle_name'])}/${encodeURIComponent(a['release_bundle_version'])}`,
 			method: 'POST',
@@ -3513,14 +2979,10 @@ const operations = {
 		'Federated Repository Force Full Sync',
 		'destructive',
 		z.strictObject({ repoKey: segment, mirror: z.string().optional() }),
-		z
-			.object({
-				message: z.string().nullish(),
-				resultPaths: z.array(z.string()).nullish(),
-			})
-			.refine((v) =>
-				Object.keys(v).some((k) => ['message', 'resultPaths'].includes(k)),
-			),
+		z.looseObject({
+			message: z.string().nullish(),
+			resultPaths: z.array(z.string()).nullish(),
+		}),
 		(a) => ({
 			path: `/artifactory/api/federation/forceFullSync/${encodeURIComponent(a['repoKey'])}`,
 			method: 'POST',
@@ -3535,14 +2997,10 @@ const operations = {
 			mirror: z.string().optional(),
 			isDry: z.boolean().optional(),
 		}),
-		z
-			.object({
-				message: z.string().nullish(),
-				resultPaths: z.array(z.string()).nullish(),
-			})
-			.refine((v) =>
-				Object.keys(v).some((k) => ['message', 'resultPaths'].includes(k)),
-			),
+		z.looseObject({
+			message: z.string().nullish(),
+			resultPaths: z.array(z.string()).nullish(),
+		}),
 		(a) => ({
 			path: `/artifactory/api/federation/fullSync/${encodeURIComponent(a['repoKey'])}`,
 			method: 'POST',
@@ -3553,7 +3011,7 @@ const operations = {
 		'Helm Charts Partial Re-Indexing',
 		'destructive',
 		z.strictObject({ repoKey: segment, pathForPartialReindex: nestedPath }),
-		z.object({ text: z.string().min(1) }),
+		z.looseObject({ text: z.string().min(1) }),
 		(a) => ({
 			path: `/artifactory/api/helm/${encodeURIComponent(a['repoKey'])}/${a['pathForPartialReindex'].split('/').map(encodeURIComponent).join('/')}/reindex`,
 			method: 'POST',
@@ -3587,7 +3045,7 @@ const operations = {
 		'Optimize System Storage',
 		'destructive',
 		z.strictObject({}),
-		z.object({ text: z.string().min(1) }),
+		z.looseObject({ text: z.string().min(1) }),
 		(a) => ({
 			path: `/artifactory/api/system/storage/optimize`,
 			method: 'POST',
@@ -3601,7 +3059,7 @@ const operations = {
 			repoKey: segment,
 			priorityLevel: z.enum(['high', 'standard']),
 		}),
-		z.object({ text: z.string().min(1) }),
+		z.looseObject({ text: z.string().min(1) }),
 		(a) => ({
 			path: `/artifactory/api/federation/prioritization/${encodeURIComponent(a['repoKey'])}`,
 			method: 'PUT',
@@ -3613,7 +3071,7 @@ const operations = {
 		'Reconnect to Federation Client',
 		'write',
 		z.strictObject({}),
-		z.object({ text: z.string().min(1) }),
+		z.looseObject({ text: z.string().min(1) }),
 		(a) => ({
 			path: `/artifactory/api/federation/reconnect`,
 			method: 'POST',
@@ -3624,7 +3082,7 @@ const operations = {
 		'Refresh Storage Summary Info',
 		'write',
 		z.strictObject({}),
-		z.object({ text: z.string().min(1) }),
+		z.looseObject({ text: z.string().min(1) }),
 		(a) => ({
 			path: `/artifactory/api/storageinfo/calculate`,
 			method: 'POST',
@@ -3654,9 +3112,7 @@ const operations = {
 		'Replay Failed Binary Tasks',
 		'destructive',
 		z.strictObject({ repoKey: z.string(), sha1: z.string().optional() }),
-		z
-			.object({ replayTasks: z.int().nullish() })
-			.refine((v) => Object.keys(v).some((k) => ['replayTasks'].includes(k))),
+		z.looseObject({ replayTasks: z.int().nullish() }),
 		(a) => ({
 			path: `/artifactory/api/federation/binaries/failures/replay`,
 			method: 'PUT',
@@ -3671,7 +3127,7 @@ const operations = {
 			to: z.string(),
 			'transaction-size': z.int().optional(),
 		}),
-		z.object({ text: z.string().min(1) }),
+		z.looseObject({ text: z.string().min(1) }),
 		(a) => ({
 			path: `/artifactory/api/trash/restore/${a['fromPath'].split('/').map(encodeURIComponent).join('/')}`,
 			method: 'POST',
@@ -3702,7 +3158,7 @@ const operations = {
 			properties: z.string(),
 			recursive: z.int().optional(),
 		}),
-		z.object({ httpStatus: z.literal(204) }),
+		z.looseObject({ httpStatus: z.literal(204) }),
 		(a) => ({
 			path: `/artifactory/api/storage/${encodeURIComponent(a['repoKey'])}/${a['itemPath'].split('/').map(encodeURIComponent).join('/')}`,
 			method: 'PUT',
@@ -3738,7 +3194,7 @@ const operations = {
 			push: z.string().optional(),
 			pull: z.string().optional(),
 		}),
-		z.object({ text: z.string().min(1) }),
+		z.looseObject({ text: z.string().min(1) }),
 		(a) => ({
 			path: `/artifactory/api/system/replications/unblock`,
 			method: 'POST',
@@ -3756,7 +3212,7 @@ const operations = {
 			atomicProperties: z.int().optional(),
 			body: requestUpdatePropertiesRequest,
 		}),
-		z.object({ httpStatus: z.literal(204) }),
+		z.looseObject({ httpStatus: z.literal(204) }),
 		(a) => ({
 			path: `/artifactory/api/metadata/${encodeURIComponent(a['repoKey'])}/${a['itemPath'].split('/').map(encodeURIComponent).join('/')}`,
 			method: 'PATCH',
@@ -3804,7 +3260,7 @@ const operations = {
 		'Update Repository Configuration',
 		'destructive',
 		z.strictObject({ repoKey: segment, body: requestRepositoryConfiguration }),
-		z.object({ text: z.string().min(1) }),
+		z.looseObject({ text: z.string().min(1) }),
 		(a) => ({
 			path: `/artifactory/api/repositories/${encodeURIComponent(a['repoKey'])}`,
 			method: 'POST',
@@ -3816,9 +3272,7 @@ const operations = {
 		'Zap Cache',
 		'write',
 		z.strictObject({ repoPath: nestedPath }),
-		z
-			.object({ Message: z.string().nullish() })
-			.refine((v) => Object.keys(v).some((k) => ['Message'].includes(k))),
+		z.looseObject({ Message: z.string().nullish() }),
 		(a) => ({
 			path: `/artifactory/api/zap/${a['repoPath'].split('/').map(encodeURIComponent).join('/')}`,
 			method: 'POST',
