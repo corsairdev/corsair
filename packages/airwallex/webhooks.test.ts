@@ -40,14 +40,24 @@ it('verifies raw deliveries, strips content and rejects substitution', async () 
 });
 
 it('trusts only the Hub verification flag and still requires a valid raw event', async () => {
-	const deliver = (hubVerified: boolean, rawBody: string) =>
+	const deliver = (
+		hubVerified: boolean,
+		rawBody: string,
+		timestamp = String(Date.now()),
+	) =>
 		webhooks.events.receive.handler({} as never, {
-			headers: { hubVerified: 'true' },
+			headers: { hubVerified: 'true', 'x-timestamp': timestamp },
 			hubVerified,
 			rawBody,
 			payload: {},
 		});
 	await expect(deliver(true, raw)).resolves.toMatchObject({ success: true });
+	await expect(
+		deliver(true, raw, String(Date.now() - 86400000)),
+	).resolves.toMatchObject({ success: false });
+	await expect(deliver(true, raw, '')).resolves.toMatchObject({
+		success: false,
+	});
 	await expect(deliver(false, raw)).resolves.toMatchObject({ success: false });
 	await expect(deliver(true, '{}')).resolves.toMatchObject({ success: false });
 	await expect(deliver(true, '')).resolves.toMatchObject({ success: false });
