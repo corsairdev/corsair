@@ -46,7 +46,7 @@ const page = z.strictObject({
 	offset: z.number().int().nonnegative().optional(),
 });
 const pagination = z
-	.object({
+	.looseObject({
 		total: z.number(),
 		limit: z.number().nullish(),
 		offset: z.number().nullish(),
@@ -55,7 +55,7 @@ const pagination = z
 const scan = z.strictObject({ scanId: id });
 const asset = z.strictObject({ assetId: z.uuid() });
 const dateRange = z.strictObject({ date_range: id.optional() });
-const finding = z.object({
+const finding = z.looseObject({
 	plugin_id: id,
 	plugin_name: z.string().nullish(),
 	severity: z.number().nullish(),
@@ -63,28 +63,27 @@ const finding = z.object({
 	vpr_score: z.number().nullish(),
 	vulnerability_state: z.string().nullish(),
 });
-const findings = z.object({
+const findings = z.looseObject({
 	vulnerabilities: z.array(finding),
 	total_vulnerability_count: z.number().nullish(),
 	total_asset_count: z.number().nullish(),
 });
-const remediation = z.object({
-	info: z
-		.object({
-			count: z.number().nullish(),
-			severity: z.number().nullish(),
-			synopsis: z.string().nullish(),
-			solution: z.string().nullish(),
-		})
-		.refine((info) => Object.keys(info).length > 0),
+const remediation = z.looseObject({
+	info: z.looseObject({
+		count: z.number().nullish(),
+		severity: z.number().nullish(),
+		synopsis: z.string().nullish(),
+		solution: z.string().nullish(),
+	}),
 });
+// Asset and scan details include target addresses and raw host inventory.
 const summary = z.object({
 	id: text,
 	last_seen: z.string().nullish(),
 	has_agent: z.boolean().nullish(),
 	name: z.string().nullish(),
 });
-const inventory = z.object({
+const inventory = z.looseObject({
 	assets: z.array(summary),
 	total: z.number().nullish(),
 });
@@ -94,9 +93,9 @@ const operations = {
 		'List folders',
 		'read',
 		z.strictObject({}),
-		z.object({
+		z.looseObject({
 			folders: z.array(
-				z.object({ id: id, name: text, type: z.string().nullish() }),
+				z.looseObject({ id: id, name: text, type: z.string().nullish() }),
 			),
 		}),
 		(a) => ({ path: '/folders' }),
@@ -105,7 +104,7 @@ const operations = {
 		'List policies',
 		'read',
 		z.strictObject({}),
-		z.object({
+		z.looseObject({
 			policies: z.array(
 				z.object({ id: id, name: text, description: z.string().nullish() }),
 			),
@@ -119,7 +118,7 @@ const operations = {
 			folder_id: id.optional(),
 			last_modification_date: id.optional(),
 		}),
-		z.object({
+		z.looseObject({
 			scans: z.array(
 				z.object({
 					id,
@@ -137,7 +136,7 @@ const operations = {
 		'Check latest scan status',
 		'read',
 		scan,
-		z.object({ status: text }),
+		z.looseObject({ status: text }),
 		(a) => ({ path: '/scans/' + a.scanId + '/latest-status' }),
 	),
 	'scans.details': operation(
@@ -161,9 +160,9 @@ const operations = {
 		'List previous scan runs',
 		'read',
 		page.extend({ scanId: id, exclude_rollover: z.boolean() }),
-		z.object({
+		z.looseObject({
 			history: z.array(
-				z.object({ id, status: text, is_archived: z.boolean().nullish() }),
+				z.looseObject({ id, status: text, is_archived: z.boolean().nullish() }),
 			),
 			pagination,
 		}),
@@ -180,9 +179,13 @@ const operations = {
 		'List networks',
 		'read',
 		page,
-		z.object({
+		z.looseObject({
 			networks: z.array(
-				z.object({ uuid: text, name: text, is_default: z.boolean().nullish() }),
+				z.looseObject({
+					uuid: text,
+					name: text,
+					is_default: z.boolean().nullish(),
+				}),
 			),
 			pagination,
 		}),
@@ -192,8 +195,8 @@ const operations = {
 		'List tags categories',
 		'read',
 		page,
-		z.object({
-			categories: z.array(z.object({ uuid: text, name: text })),
+		z.looseObject({
+			categories: z.array(z.looseObject({ uuid: text, name: text })),
 			pagination,
 		}),
 		(a) => ({ path: '/tags/categories', query: a }),
@@ -202,9 +205,9 @@ const operations = {
 		'List tags values',
 		'read',
 		page,
-		z.object({
+		z.looseObject({
 			values: z.array(
-				z.object({
+				z.looseObject({
 					uuid: text,
 					value: z.string(),
 					category_uuid: z.string().nullish(),
@@ -228,9 +231,13 @@ const operations = {
 		'List tags assigned to an asset',
 		'read',
 		asset,
-		z.object({
+		z.looseObject({
 			tags: z.array(
-				z.object({ value_uuid: text, category_name: text, value: z.string() }),
+				z.looseObject({
+					value_uuid: text,
+					category_name: text,
+					value: z.string(),
+				}),
 			),
 		}),
 		(a) => ({ path: '/tags/assets/' + a.assetId + '/assignments' }),
@@ -249,7 +256,7 @@ const operations = {
 		'List assets with finding counts',
 		'read',
 		dateRange,
-		z.object({
+		z.looseObject({
 			assets: z.array(summary.extend({ total: z.number().nullish() })),
 			total_asset_count: z.number().nullish(),
 		}),
