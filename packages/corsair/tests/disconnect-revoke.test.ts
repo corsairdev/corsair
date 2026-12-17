@@ -654,6 +654,41 @@ describe("disconnect with a plugin's revokeAccount hook", () => {
 		expect(await remaining(env.db)).toEqual(['a2']);
 	});
 
+	test('a failed account lookup fails the disconnect before anything is deleted', async () => {
+		await seedAccount(env.db, 'acme', 'a1', { api_key: 'k-1' });
+		const hook = jest.fn(async () => 'revoked' as const);
+		let failed = false;
+		// The first read of the accounts (the hook's) fails, as a dropped connection would.
+		const db = new Proxy(env.db, {
+			get(target, prop, receiver) {
+				if (prop === 'selectFrom') {
+					return (table: string) => {
+						if (table === 'corsair_accounts' && !failed) {
+							failed = true;
+							throw new Error('connection lost');
+						}
+						return target.selectFrom(table as never);
+					};
+				}
+				return Reflect.get(target, prop, receiver);
+			},
+		});
+		const internal = {
+			plugins: [acme(hook)],
+			database: { db },
+			kek: KEK,
+		} as unknown as CorsairInternalConfig;
+		await expect(
+			disconnectConnection(internal, {
+				plugin: 'acme',
+				tenantId: 't1',
+				revoke: true,
+			}),
+		).rejects.toThrow('connection lost');
+		expect(hook).not.toHaveBeenCalled();
+		expect(await remaining(env.db)).toEqual(['a1']);
+	});
+
 	test('a hook that never answers is cut off and counted as failed', async () => {
 		let aborted = false;
 		const result = await runAccountRevoke(
