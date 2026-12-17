@@ -271,3 +271,31 @@ it('keeps extension fields while removing nested credentials', async () => {
 		extra: { region: 'west' },
 	});
 });
+
+it.each([
+	'transformationProjectDetails',
+	'createTransformationProject',
+	'modifyTransformationProject',
+])('omits dbt environment assignments from %s', async (action) => {
+	const entry = cases.find(
+		(row) => row.id === `transformationProjects.${action}`,
+	)!;
+	const response = entry.response as { data: object };
+	const project_config = { branch: 'main' };
+	jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+		Response.json({
+			...response,
+			data: {
+				...response.data,
+				project_config: {
+					...project_config,
+					environment_vars: ['DBT_ENV_SECRET_TOKEN=private==', 'DBT_X=value'],
+				},
+			},
+		}),
+	);
+	await expect(invoke(entry)).resolves.toEqual({
+		...response,
+		data: { ...response.data, project_config },
+	});
+});
