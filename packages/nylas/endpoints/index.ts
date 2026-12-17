@@ -2545,9 +2545,7 @@ const outputworkflow = z.object({
 		.nullable()
 		.optional(),
 });
-const inputconfigurationappearance = z.strictObject({
-	'your-key': z.string().max(550).optional(),
-});
+const inputconfigurationappearance = z.record(z.string(), z.string().max(550));
 const inputconfigurationavailabilityopenhours = z.strictObject({
 	days: z.array(z.int()).optional(),
 	start: z.string().min(1).optional(),
@@ -2990,6 +2988,17 @@ const inputbookingconfirm = z.strictObject({
 	status: z.enum(['confirmed', 'cancelled']),
 	cancellation_reason: z.string().optional(),
 });
+const outputAdditionalFields = z.record(
+	z.string(),
+	z
+		.object({
+			label: z.string().optional(),
+			order: z.number().refine(Number.isInteger).optional(),
+			required: z.boolean().optional(),
+			type: z.string().optional(),
+		})
+		.refine((value) => Object.keys(value).length > 0, 'Missing field settings'),
+);
 const operations = {
 	'activity.getMessageSendEvents': operation(
 		'activity.getMessageSendEvents',
@@ -5176,29 +5185,36 @@ const operations = {
 			skip_nylas_email: z.boolean().optional(),
 			body: inputeventsendrsvp,
 		}),
-		z.object({
-			request_id: z.string().optional(),
-			data: z.union([
-				z
-					.object({
-						send_ics_error: z
+		z
+			.object({
+				request_id: z.string().optional(),
+				data: z
+					.union([
+						z
 							.object({
-								type: z.string().optional(),
-								message: z.string().optional(),
+								send_ics_error: z
+									.object({
+										type: z.string().optional(),
+										message: z.string().optional(),
+									})
+									.refine(
+										(value) => Object.keys(value).length > 0,
+										'Missing result fields',
+									)
+									.optional(),
 							})
 							.refine(
 								(value) => Object.keys(value).length > 0,
 								'Missing result fields',
-							)
-							.optional(),
-					})
-					.refine(
-						(value) => Object.keys(value).length > 0,
-						'Missing result fields',
-					),
-				outputeventcommon,
-			]),
-		}),
+							),
+						outputeventcommon,
+					])
+					.optional(),
+			})
+			.refine(
+				(value) => value.request_id !== undefined || value.data !== undefined,
+				'Missing RSVP result',
+			),
 		'Send RSVP',
 		'destructive',
 	),
@@ -7250,26 +7266,7 @@ const operations = {
 						requires_session_auth: z.boolean().nullable().optional(),
 						scheduler: z
 							.object({
-								additional_fields: z
-									.object({
-										example_field: z
-											.object({
-												label: z.string().optional(),
-												order: z.number().refine(Number.isInteger).optional(),
-												required: z.boolean().optional(),
-												type: z.string().optional(),
-											})
-											.refine(
-												(value) => Object.keys(value).length > 0,
-												'Missing result fields',
-											)
-											.optional(),
-									})
-									.refine(
-										(value) => Object.keys(value).length > 0,
-										'Missing result fields',
-									)
-									.optional(),
+								additional_fields: outputAdditionalFields.optional(),
 								available_days_in_future: z
 									.number()
 									.refine(Number.isInteger)
@@ -7581,26 +7578,7 @@ const operations = {
 							requires_session_auth: z.boolean().nullable().optional(),
 							scheduler: z
 								.object({
-									additional_fields: z
-										.object({
-											example_field: z
-												.object({
-													label: z.string().optional(),
-													order: z.number().refine(Number.isInteger).optional(),
-													required: z.boolean().optional(),
-													type: z.string().optional(),
-												})
-												.refine(
-													(value) => Object.keys(value).length > 0,
-													'Missing result fields',
-												)
-												.optional(),
-										})
-										.refine(
-											(value) => Object.keys(value).length > 0,
-											'Missing result fields',
-										)
-										.optional(),
+									additional_fields: outputAdditionalFields.optional(),
 									available_days_in_future: z
 										.number()
 										.refine(Number.isInteger)
@@ -8118,26 +8096,7 @@ const operations = {
 							requires_session_auth: z.boolean().nullable().optional(),
 							scheduler: z
 								.object({
-									additional_fields: z
-										.object({
-											example_field: z
-												.object({
-													label: z.string().optional(),
-													order: z.number().refine(Number.isInteger).optional(),
-													required: z.boolean().optional(),
-													type: z.string().optional(),
-												})
-												.refine(
-													(value) => Object.keys(value).length > 0,
-													'Missing result fields',
-												)
-												.optional(),
-										})
-										.refine(
-											(value) => Object.keys(value).length > 0,
-											'Missing result fields',
-										)
-										.optional(),
+									additional_fields: outputAdditionalFields.optional(),
 									available_days_in_future: z
 										.number()
 										.refine(Number.isInteger)
@@ -8526,26 +8485,7 @@ const operations = {
 							requires_session_auth: z.boolean().nullable().optional(),
 							scheduler: z
 								.object({
-									additional_fields: z
-										.object({
-											example_field: z
-												.object({
-													label: z.string().optional(),
-													order: z.number().refine(Number.isInteger).optional(),
-													required: z.boolean().optional(),
-													type: z.string().optional(),
-												})
-												.refine(
-													(value) => Object.keys(value).length > 0,
-													'Missing result fields',
-												)
-												.optional(),
-										})
-										.refine(
-											(value) => Object.keys(value).length > 0,
-											'Missing result fields',
-										)
-										.optional(),
+									additional_fields: outputAdditionalFields.optional(),
 									available_days_in_future: z
 										.number()
 										.refine(Number.isInteger)

@@ -4324,7 +4324,25 @@ it('scheduling.getConfigurations sends GET with read permissions', async () => {
 		grant_id: 'grant_1',
 		limit: 1,
 	};
-	const expected = { data: [] } as const;
+	const expected = {
+		data: [
+			{
+				availability: { duration_minutes: 30 },
+				event_booking: { title: 'Meeting' },
+				participants: [],
+				scheduler: {
+					additional_fields: {
+						company: {
+							label: 'Company',
+							order: 1,
+							type: 'text',
+							required: true,
+						},
+					},
+				},
+			},
+		],
+	} as const;
 	const wire = jest
 		.spyOn(globalThis, 'fetch')
 		.mockResolvedValueOnce(Response.json(expected, { status: 200 }));
@@ -4355,7 +4373,16 @@ it('scheduling.getConfigurationsId sends GET with read permissions', async () =>
 		grant_id: 'grant_1',
 		configuration_id: 'configuration_1',
 	};
-	const expected = { request_id: 'request_1' } as const;
+	const expected = {
+		request_id: 'request_1',
+		data: {
+			scheduler: {
+				additional_fields: {
+					company: { label: 'Company', order: 1, type: 'text', required: true },
+				},
+			},
+		},
+	} as const;
 	const wire = jest
 		.spyOn(globalThis, 'fetch')
 		.mockResolvedValueOnce(Response.json(expected, { status: 200 }));
@@ -4536,6 +4563,7 @@ it('scheduling.postConfigurations sends POST with write permissions', async () =
 	const args: Parameters<typeof api.scheduling.postConfigurations>[0] = {
 		grant_id: 'grant_1',
 		body: {
+			appearance: { accent: 'blue' },
 			availability: { duration_minutes: 1 },
 			event_booking: { title: 'title_1' },
 			participants: [
@@ -4547,7 +4575,16 @@ it('scheduling.postConfigurations sends POST with write permissions', async () =
 			],
 		},
 	};
-	const expected = { request_id: 'request_1' } as const;
+	const expected = {
+		request_id: 'request_1',
+		data: {
+			scheduler: {
+				additional_fields: {
+					company: { label: 'Company', order: 1, type: 'text', required: true },
+				},
+			},
+		},
+	} as const;
 	const wire = jest
 		.spyOn(globalThis, 'fetch')
 		.mockResolvedValueOnce(Response.json(expected, { status: 200 }));
@@ -4617,7 +4654,16 @@ it('scheduling.putConfigurationsId sends PUT with write permissions', async () =
 		configuration_id: 'configuration_1',
 		body: { name: 'Example' },
 	};
-	const expected = { request_id: 'request_1' } as const;
+	const expected = {
+		request_id: 'request_1',
+		data: {
+			scheduler: {
+				additional_fields: {
+					company: { label: 'Company', order: 1, type: 'text', required: true },
+				},
+			},
+		},
+	} as const;
 	const wire = jest
 		.spyOn(globalThis, 'fetch')
 		.mockResolvedValueOnce(Response.json(expected, { status: 200 }));
@@ -5843,4 +5889,20 @@ it('workspaces.updateWorkspace sends PATCH with write permissions', async () => 
 		'Bearer fixture',
 	);
 	expect(JSON.parse(String(init?.body))).toEqual(args.body);
+});
+
+it('accepts a request ID alone after a successful RSVP', async () => {
+	const result = { request_id: 'request_1' };
+	const wire = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(Response.json(result));
+	expect(
+		await api.events.sendRsvp({
+			grant_id: 'me',
+			event_id: 'event_1',
+			calendar_id: 'calendar_1',
+			body: { status: 'yes' },
+		}),
+	).toEqual(result);
+	expect(wire).toHaveBeenCalledTimes(1);
 });
