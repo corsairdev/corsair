@@ -93,11 +93,13 @@ export function vtiger<const T extends VtigerPluginOptions>(
 			const useDefaults =
 				ctx.tenantId === 'default' &&
 				'hasExplicitAccount' in ctx &&
-				ctx.hasExplicitAccount === false &&
-				!(key || username || instanceUrl);
-			const parsed = connection.safeParse(
-				useDefaults ? options : { key, username, instanceUrl },
-			);
+				ctx.hasExplicitAccount === false;
+			const parsed = connection.safeParse({
+				key: key ?? (useDefaults ? options.key : undefined),
+				username: username ?? (useDefaults ? options.username : undefined),
+				instanceUrl:
+					instanceUrl ?? (useDefaults ? options.instanceUrl : undefined),
+			});
 			if (!parsed.success) throw new AuthMissingError('vtiger', 'api_key');
 			return JSON.stringify(parsed.data);
 		},
