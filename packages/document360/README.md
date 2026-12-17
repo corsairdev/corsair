@@ -135,7 +135,7 @@ pnpm add @corsair-dev/document360
 
 ## Auth
 
-Authentication depends on how you configure the plugin factory. See the full reference for supported methods.
+Use the project API token as `api_key`. Set `region` to `global` or `eu` for the default European host (`apihub.document360.io`), or `us` for `apihub.us.document360.io`.
 
 ## Webhooks
 

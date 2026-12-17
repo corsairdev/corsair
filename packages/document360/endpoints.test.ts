@@ -227,3 +227,21 @@ it('uses saved credentials and fills missing default fields from options on the 
 		'https://apihub.document360.io/v2/Teams?skip=1&take=1',
 	);
 });
+
+it.each([
+	['eu', 'apihub.document360.io'],
+	['us', 'apihub.us.document360.io'],
+])('routes %s to %s', async (region, host) => {
+	const client = createCorsair({
+		plugins: [document360({ ...values, region })],
+	});
+	const spy = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(Response.json(cases[0]!.response));
+	await client.document360.api.teams.getAllTeamAccounts({
+		query: { skip: 1, take: 1 },
+	});
+	expect(spy.mock.calls[0]?.[0]).toBe(
+		'https://' + host + '/v2/Teams?skip=1&take=1',
+	);
+});

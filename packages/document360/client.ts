@@ -126,7 +126,7 @@ export async function send(resolved: string, request: Request) {
 	const { method, path, query, encoding } = request;
 	const url = new URL(
 		'https://apihub.' +
-			(credentials.region === 'global' ? '' : credentials.region + '.') +
+			(credentials.region === 'us' ? 'us.' : '') +
 			'document360.io' +
 			path,
 	);
