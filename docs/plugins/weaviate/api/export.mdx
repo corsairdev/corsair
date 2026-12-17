@@ -1,0 +1,148 @@
+---
+title: "Weaviate API: Export"
+sidebarTitle: "Export"
+description: "Weaviate API reference for Export: 3 `weaviate.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Weaviate API reference](/plugins/weaviate/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## cancel
+
+`export.cancel`
+
+Cancel an export
+
+**Risk:** `destructive`
+
+```ts
+await corsair.weaviate.api.export.cancel({ backend: 'item', id: 'item' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `backend` | `string` | Yes | — |
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `httpStatus` | `204` | Yes | — |
+
+
+
+---
+
+## create
+
+`export.create`
+
+Start a new export
+
+**Risk:** `destructive`
+
+```ts
+await corsair.weaviate.api.export.create({
+	backend: 'item',
+	body: { id: 'sample', file_format: 'parquet' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `backend` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  id: string,
+  file_format: parquet,
+  include?: string[],
+  exclude?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `backend` | `string \| null` | No | — |
+| `path` | `string \| null` | No | — |
+| `status` | `STARTED \| null` | No | — |
+| `startedAt` | `string \| null` | No | — |
+| `classes` | `string[] \| null` | No | — |
+
+
+
+---
+
+## status
+
+`export.status`
+
+Get export status
+
+**Risk:** `read`
+
+```ts
+await corsair.weaviate.api.export.status({ backend: 'item', id: 'item' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `backend` | `string` | Yes | — |
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `backend` | `string \| null` | No | — |
+| `path` | `string \| null` | No | — |
+| `status` | `STARTED \| TRANSFERRING \| SUCCESS \| FAILED \| CANCELED \| null` | No | — |
+| `startedAt` | `string \| null` | No | — |
+| `completedAt` | `string \| null` | No | — |
+| `tookInMs` | `number \| null` | No | — |
+| `classes` | `string[] \| null` | No | — |
+| `shardStatus` | `object \| null` | No | — |
+| `error` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="shardStatus full type">
+
+```text
+Record<string, Record<string, {
+  status?: TRANSFERRING | SUCCESS | FAILED | SKIPPED | null,
+  objectsExported?: number | null,
+  error?: string | null,
+  skipReason?: string | null
+}>> | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
