@@ -5363,3 +5363,20 @@ it('does not echo arbitrary template variable names in input errors', async () =
 	).rejects.toThrow(/^Invalid Ringover whatsapp.sendWhatsappTemplate input$/);
 	expect(wire).not.toHaveBeenCalled();
 });
+
+it('accepts transcripts from callers without a saved contact', async () => {
+	const records = [{ id: 42, contact: null }];
+	jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(Response.json(records));
+	expect(await api.transcriptions.getTranscriptions({})).toEqual(records);
+});
+
+it('accepts a no-content campaign lookup', async () => {
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(new Response(null, { status: 201 }));
+	expect(
+		await api.campaigns.getCampaignsCallCampaignscalllistuuid({
+			campaignscalllistuuid: 'campaign_1',
+		}),
+	).toEqual({ status: 201 });
+});

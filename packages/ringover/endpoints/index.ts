@@ -1194,7 +1194,7 @@ const outputtranscriptionsobject = z.looseObject({
 	channel_id: z.string().optional(),
 	provider: z.string().optional(),
 	user: outputuserlight.optional(),
-	contact: outputcontact.optional(),
+	contact: outputcontact.nullish(),
 	transcription_data: z
 		.looseObject({
 			duration: z.string().optional(),
@@ -2654,7 +2654,10 @@ const operations = {
 					'Use a resource ID',
 				),
 		}),
-		outputcampaigncalllistfull,
+		z.union([
+			z.strictObject({ status: z.literal(201) }),
+			outputcampaigncalllistfull,
+		]),
 		'Get a specific campaign by UUID',
 		'read',
 	),

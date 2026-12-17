@@ -127,6 +127,12 @@ export async function send(
 			return undefined;
 		});
 		if (response.ok) {
+			if (
+				method === 'GET' &&
+				path === '/campaigns/call/{campaignscalllistuuid}' &&
+				response.status === 201
+			)
+				return { status: 201 };
 			if (emptyStatus !== undefined) {
 				if (response.status !== emptyStatus)
 					throw new Error('Unexpected Ringover response status');
