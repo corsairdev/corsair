@@ -17,9 +17,12 @@ import {
 } from './endpoints';
 import { errorHandlers } from './error-handlers';
 import { ZuoraSchema } from './schema';
+import { match, webhookSchemas, webhooks } from './webhooks';
 
 export const zuoraAuthConfig = {
-	api_key: { account: ['client_id', 'environment'] as const },
+	api_key: {
+		account: ['client_id', 'environment', 'webhook_signing_secret'] as const,
+	},
 } as const satisfies PluginAuthConfig;
 
 export type ZuoraPluginOptions = {
@@ -37,6 +40,7 @@ export type ZuoraPluginOptions = {
 		| 'rest.eu.zuora.com'
 		| 'rest.test.ap.zuora.com'
 		| 'rest.ap.zuora.com';
+	webhookHooks?: ZuoraPlugin<ZuoraPluginOptions>['webhookHooks'];
 	hooks?: ZuoraPlugin<ZuoraPluginOptions>['hooks'];
 	errorHandlers?: CorsairErrorHandler;
 	permissions?: PluginPermissionsConfig<typeof zuoraEndpoints>;
@@ -54,7 +58,7 @@ export type ZuoraPlugin<T extends ZuoraPluginOptions> = CorsairPlugin<
 	'zuora',
 	typeof ZuoraSchema,
 	typeof zuoraEndpoints,
-	{},
+	typeof webhooks,
 	T,
 	'api_key',
 	typeof zuoraAuthConfig
@@ -75,7 +79,10 @@ export function zuora<const T extends ZuoraPluginOptions>(
 		options,
 		hooks: options.hooks,
 		endpoints: zuoraEndpoints,
-		webhooks: {},
+		webhooks,
+		webhookSchemas,
+		pluginWebhookMatcher: match,
+		webhookHooks: options.webhookHooks,
 
 		endpointMeta: zuoraEndpointMeta satisfies RequiredPluginEndpointMeta<
 			typeof zuoraEndpoints
@@ -95,6 +102,11 @@ export function zuora<const T extends ZuoraPluginOptions>(
 			ctx: KeyBuilderContext<ZuoraPluginOptions, typeof zuoraAuthConfig>,
 			source,
 		) => {
+			if (source === 'webhook')
+				return (
+					(await storedValue(() => ctx.keys?.get_webhook_signing_secret?.())) ??
+					''
+				);
 			if (source !== 'endpoint') return '';
 			const saved = await Promise.all([
 				storedValue(() => ctx.keys?.get_api_key?.()),
@@ -104,11 +116,15 @@ export function zuora<const T extends ZuoraPluginOptions>(
 			const fallback =
 				ctx.tenantId === 'default' &&
 				'hasExplicitAccount' in ctx &&
-				ctx.hasExplicitAccount === false &&
-				saved.every((value) => value === undefined);
-			const values = fallback
-				? [options.key, options.client_id, options.environment]
-				: saved;
+				ctx.hasExplicitAccount === false;
+			const optionValues = [
+				options.key,
+				options.client_id,
+				options.environment,
+			];
+			const values = saved.map(
+				(value, index) => value ?? (fallback ? optionValues[index] : undefined),
+			);
 			const [key, client_id, environment] = values;
 			if (!key || !client_id) throw new AuthMissingError('zuora', 'api_key');
 			return JSON.stringify({ key, client_id, environment });

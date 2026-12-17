@@ -95,7 +95,10 @@ it('uses saved keys only and fails closed for selected, unnamed, legacy or non-d
 			await expect(resolve(keys, scope)).rejects.toThrow();
 	}
 	await expect(
-		resolve({ get_client_id: async () => credential }),
+		resolve(
+			{ get_client_id: async () => credential },
+			{ tenantId: 'default', hasExplicitAccount: true },
+		),
 	).rejects.toThrow();
 	const saved = await resolve({
 		get_api_key: async () => 'stored',
@@ -212,4 +215,34 @@ it('rejects arbitrary hosts and never shares a token with a new credential set',
 	mock.mockResolvedValueOnce(new Response('{}'));
 	await expect(connection(other)).rejects.toThrow();
 	expect(mock).toHaveBeenCalledTimes(1);
+});
+
+it('uses the stored key and option-only connection fields for implicit default calls', async () => {
+	const local = zuora({
+		key: 'fallback',
+		environment: 'rest.test.zuora.com',
+		client_id: credential,
+	});
+	const keys = {
+		get_api_key: async () => 'stored',
+		get_environment: async () => null,
+		get_client_id: async () => null,
+	};
+	const key = await local.keyBuilder!(
+		{ keys, tenantId: 'default', hasExplicitAccount: false } as never,
+		'endpoint',
+	);
+	mock.mockResolvedValueOnce(authReply());
+	mock.mockResolvedValueOnce(reply(smoke));
+	await request(smoke, key);
+	const [url, init] = mock.mock.calls[0]!;
+	expect(new URL(String(url)).hostname).toBe('rest.test.zuora.com');
+	expect(init?.body).toBe(
+		new URLSearchParams({
+			client_id: credential,
+			client_secret: 'stored',
+			grant_type: 'client_credentials',
+		}).toString(),
+	);
+	expect(mock.mock.calls[1]?.[0]).toContain('https://rest.test.zuora.com/');
 });

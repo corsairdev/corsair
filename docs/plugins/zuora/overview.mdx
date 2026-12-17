@@ -4,13 +4,14 @@ sidebarTitle: "Overview"
 description: "Manage Zuora billing accounts, orders, subscriptions, invoices, collections and revenue operations."
 ---
 
-Use **Zuora** through Corsair: one client, typed API calls.
+Use **Zuora** through Corsair: one client, typed API calls, and incoming webhooks.
 
-Store the OAuth client secret as api_key and the client ID as client_id. Set environment to the exact REST hostname for your tenant, such as rest.test.zuora.com. The default is rest.zuora.com. The plugin exchanges these credentials for a short-lived token and caches it by host and credential pair. Use body for JSON requests.
+Store the OAuth client secret as api_key and the client ID as client_id. Set environment to the exact REST hostname for your tenant, such as rest.test.zuora.com. The default is rest.zuora.com. The plugin exchanges these credentials for a short-lived token and caches it by host and credential pair. Use body for JSON requests. For incoming callouts configure a JSON template with event_type and object_id fields. Select SHA-256 HMAC and BASE64 output. Set Data to `{{Request.Body}}` and the X-Zuora-Signature header value to `{{Request.HMAC.Signed}}`. Save webhook_signing_secret for the account, preserve the raw body and deduplicate deliveries.
 
 **What you get:**
 
 - 685 typed API operations
+- 1 incoming webhook event types
 
 ## Setup
 
@@ -102,11 +103,20 @@ await tenant.zuora.api.accountingCodes.deleteAccountingCode({ 'ac-id': 'sample' 
 
 See the full list on the [API](/plugins/zuora/api) page.
 
+## Webhooks
+
+This plugin registers **1** webhook event type. Configure the provider to POST to your Corsair HTTP handler, then use `webhookHooks` on the plugin factory.
+
+See [Webhooks](/plugins/zuora/webhooks) for every event path and payload shape, and [Webhooks concept](/concepts/webhooks) for routing.
+
 ## What's next
 
 <CardGroup cols={2}>
   <Card title="API reference" href="/plugins/zuora/api">
     Every `zuora.api.*` operation with input and output types.
+  </Card>
+  <Card title="Webhooks" href="/plugins/zuora/webhooks">
+    Event paths, payloads, and `webhookHooks` examples.
   </Card>
   <Card title="Connect / OAuth" href="/management/connect">
     createLink, Hub delivery, and tenant connect flows.
