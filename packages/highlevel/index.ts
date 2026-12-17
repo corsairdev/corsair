@@ -26,6 +26,7 @@ import type {
 } from './endpoints/types';
 import { errorHandlers } from './error-handlers';
 import { HighLevelSchema } from './schema';
+import { uninstallHighLevelApp } from './uninstall';
 import {
 	highLevelOAuthTenant,
 	highLevelWebhookSchemas,
@@ -325,6 +326,12 @@ export function highlevel<const T extends HighLevelPluginOptions>(
 			if (!storedKey) throw new AuthMissingError('highlevel', 'api_key');
 			return storedKey;
 		},
+		// Disconnect with revoke: true uninstalls the app from the account's
+		// agency or sub-account (Marketplace review requires it). `ctx.key` is
+		// the keyBuilder's, so a managed or OAuth token is fresh. A Private
+		// Integration Token is no app install: nothing to end.
+		revokeAccount: async (ctx: { key?: string }, { signal }) =>
+			uninstallHighLevelApp(ctx.key, signal),
 	} satisfies InternalHighLevelPlugin;
 }
 
@@ -344,3 +351,5 @@ export {
 	HighLevelEndpointInputSchemas,
 	HighLevelEndpointOutputSchemas,
 } from './endpoints/types';
+export type { HighLevelUninstallResult } from './uninstall';
+export { uninstallHighLevelApp } from './uninstall';
