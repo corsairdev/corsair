@@ -47,7 +47,7 @@ Authentication depends on how you configure the plugin factory. See the full ref
 
 ## Webhooks
 
-No webhooks.
+Handles 1 webhook event. See the reference for payloads and `webhookHooks`.
 
 ## Reference
 

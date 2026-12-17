@@ -1,4 +1,6 @@
+import { randomBytes } from 'node:crypto';
 import { AuthMissingError, createCorsair } from 'corsair/core';
+import { createIntegrationAndAccount, createTestDatabase } from 'corsair/tests';
 import { huntress, huntressEndpointSchemas } from './index';
 import { smoke } from './smoke';
 
@@ -179,16 +181,41 @@ it('drops enrollment keys and report recipients', async () => {
 		organization: { id: 1 },
 	});
 });
-it('never fills incomplete saved credentials from options', async () => {
+it('never fills missing fields for an explicitly selected account', async () => {
 	const build = plugin.keyBuilder!;
 	await expect(
 		build(
 			{
 				tenantId: 'default',
-				hasExplicitAccount: false,
+				hasExplicitAccount: true,
 				keys: { get_api_key: async () => 'saved' },
 			} as unknown as Parameters<typeof build>[0],
 			'endpoint',
 		),
 	).rejects.toThrow(AuthMissingError);
+});
+
+it('uses the stored API key and fills missing fields from default account options', async () => {
+	const { db, cleanup } = createTestDatabase();
+	try {
+		await createIntegrationAndAccount(db, 'huntress');
+		const { huntress: account } = createCorsair({
+			plugins: [huntress({ key: 'unused', ...settings })],
+			database: db,
+			kek: randomBytes(32).toString('base64'),
+		});
+		await account.keys.issue_new_dek();
+		await account.keys.set_api_key(key);
+		const fetcher = jest
+			.spyOn(globalThis, 'fetch')
+			.mockResolvedValueOnce(reply(cases[0]!.response));
+		await account.api.account.get({});
+		const [url, init] = fetcher.mock.calls.at(-1)!;
+		expect(url).toBe('https://api.huntress.io' + cases[0]!.path);
+		expect(init?.headers).toMatchObject({
+			Authorization: 'Basic Zml4dHVyZTpzYW1wbGU=',
+		});
+	} finally {
+		cleanup();
+	}
 });

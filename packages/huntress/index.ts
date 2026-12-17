@@ -17,6 +17,7 @@ import {
 } from './endpoints';
 import { errorHandlers } from './error-handlers';
 import { HuntressSchema } from './schema';
+import { matches, webhookContract, webhookSchemas, webhooks } from './webhooks';
 
 export const huntressAuthConfig = {
 	api_key: { account: ['api_secret'] as const },
@@ -26,6 +27,8 @@ export type HuntressPluginOptions = {
 	authType?: 'api_key';
 	/** Credentials for the implicit default account only. */
 	key?: string;
+	webhookSecret?: string;
+	webhookHooks?: HuntressPlugin<HuntressPluginOptions>['webhookHooks'];
 	apiSecret?: string;
 	hooks?: HuntressPlugin<HuntressPluginOptions>['hooks'];
 	errorHandlers?: CorsairErrorHandler;
@@ -44,7 +47,7 @@ export type HuntressPlugin<T extends HuntressPluginOptions> = CorsairPlugin<
 	'huntress',
 	typeof HuntressSchema,
 	typeof huntressEndpoints,
-	{},
+	typeof webhooks,
 	T,
 	'api_key',
 	typeof huntressAuthConfig
@@ -65,12 +68,16 @@ export function huntress<const T extends HuntressPluginOptions>(
 		options,
 		hooks: options.hooks,
 		endpoints: huntressEndpoints,
-		webhooks: {},
+		webhooks,
+		webhookSchemas,
+		webhookContract,
+		webhookHooks: options.webhookHooks,
 		endpointMeta: huntressEndpointMeta satisfies RequiredPluginEndpointMeta<
 			typeof huntressEndpoints
 		>,
 		endpointSchemas: huntressEndpointSchemas,
-		pluginWebhookMatcher: () => false,
+		pluginWebhookMatcher: matches,
+		pluginTenantWebhookMatcher: () => null,
 		errorHandlers: {
 			...caller,
 			...Object.fromEntries(
@@ -84,18 +91,26 @@ export function huntress<const T extends HuntressPluginOptions>(
 			ctx: KeyBuilderContext<HuntressPluginOptions, typeof huntressAuthConfig>,
 			source,
 		) => {
+			const fallback =
+				ctx.tenantId === 'default' &&
+				'hasExplicitAccount' in ctx &&
+				ctx.hasExplicitAccount === false;
+			if (source === 'webhook') {
+				const secret = await storedValue(() =>
+					ctx.keys?.get_webhook_signature?.(),
+				);
+				return secret ?? (fallback ? options.webhookSecret : undefined) ?? '';
+			}
 			if (source !== 'endpoint') return '';
 			const saved = await Promise.all([
 				storedValue(() => ctx.keys?.get_api_key?.()),
 				storedValue(() => ctx.keys?.get_api_secret?.()),
 			]);
-			const values =
-				ctx.tenantId === 'default' &&
-				'hasExplicitAccount' in ctx &&
-				ctx.hasExplicitAccount === false &&
-				saved.every((v) => !v)
-					? [options.key, options.apiSecret]
-					: saved;
+
+			const optionValues = [options.key, options.apiSecret];
+			const values = saved.map(
+				(value, index) => value ?? (fallback ? optionValues[index] : undefined),
+			);
 			if (values.some((v) => !v || !/^[!-~]+$/.test(v)))
 				throw new AuthMissingError('huntress', 'api_key');
 			return values.join('\n');
