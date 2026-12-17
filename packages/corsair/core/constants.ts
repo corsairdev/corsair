@@ -937,6 +937,7 @@ export const BaseProviders = [
 	'moz',
 	'motion',
 	'mrscraper',
+	'msg91',
 	'mural',
 	'mux',
 	'mxtechnologies',
@@ -2492,6 +2493,7 @@ export const ProviderDisplayNames = {
 	moz: 'Moz',
 	motion: 'Motion',
 	mrscraper: 'MrScraper',
+	msg91: 'MSG91',
 	mural: 'Mural',
 	mux: 'Mux',
 	mxtechnologies: 'MX Technologies',
@@ -4054,6 +4056,7 @@ export type AllProviders =
 	| 'moz'
 	| 'motion'
 	| 'mrscraper'
+	| 'msg91'
 	| 'mural'
 	| 'mux'
 	| 'mxtechnologies'

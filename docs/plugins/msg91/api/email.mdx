@@ -1,0 +1,374 @@
+---
+title: "MSG91 API: Email"
+sidebarTitle: "Email"
+description: "MSG91 API reference for Email: 4 `msg91.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [MSG91 API reference](/plugins/msg91/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createNewTemplate
+
+`email.createNewTemplate`
+
+Create HTML Template
+
+**Risk:** `write`
+
+```ts
+await corsair.msg91.api.email.createNewTemplate({
+	body: {
+		name: 'Example',
+		slug: 'slug_1',
+		subject: 'subject_1',
+		body: 'Example',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  slug: string,
+  subject: string,
+  body: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string` | Yes | — |
+| `data` | `object \| null` | No | — |
+| `hasError` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  name?: string,
+  slug?: string,
+  user_id?: number,
+  updated_at?: string,
+  created_at?: string,
+  id?: number,
+  versions?: {
+    id?: number,
+    template_id?: number,
+    name?: string,
+    slug?: string,
+    subject?: string,
+    text_plain?: string,
+    body?: string,
+    amp_html?: string,
+    preview_link?: string,
+    variables?: string[],
+    files?: string,
+    meta?: {
+      score?: number,
+      matched_keywords?: {
+        body?: {
+          1?: {
+            thanks for?: number
+          }
+        }
+      }
+    },
+    mail_type_id?: number,
+    status_id?: number,
+    is_active?: boolean,
+    is_draft?: number,
+    editor_id?: number,
+    template_syntax?: string,
+    description?: string,
+    created_at?: string,
+    updated_at?: string,
+    deleted_at?: string,
+    reason_id?: string
+  }[]
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## emailValidation
+
+`email.emailValidation`
+
+Email Validation
+
+**Risk:** `read`
+
+```ts
+await corsair.msg91.api.email.emailValidation({
+	body: { email: 'member@example.com' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  email: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string` | Yes | — |
+| `data` | `object \| null` | No | — |
+| `hasError` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  _id?: string,
+  user_id?: number,
+  count?: number,
+  is_bulk?: boolean,
+  route?: number,
+  email?: string,
+  created_at?: string,
+  updated_at?: string,
+  charged?: number,
+  result?: {
+    valid?: boolean,
+    result?: string,
+    reason?: string,
+    is_disposable?: boolean,
+    is_free?: boolean,
+    is_role?: boolean
+  },
+  summary?: {
+    total?: number,
+    deliverable?: number,
+    undeliverable?: number,
+    risky?: number,
+    unknown?: number
+  }
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## sendEmail
+
+`email.sendEmail`
+
+Send Email
+
+**Risk:** `destructive`
+
+```ts
+await corsair.msg91.api.email.sendEmail({
+	body: {
+		recipients: [{
+			to: [{ email: 'member@example.com' }],
+		}],
+		from: { email: 'member@example.com' },
+		domain: 'domain_1',
+		template_id: 'template_1',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  recipients: {
+    to: {
+      name?: string,
+      email: string
+    }[],
+    variables?: {
+      name?: string
+    }
+  }[],
+  from: {
+    name?: string,
+    email: string
+  },
+  domain: string,
+  reply_to?: {
+    email?: string
+  }[],
+  attachments?: {
+    filePath?: string,
+    fileName?: string
+  }[],
+  template_id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string` | Yes | — |
+| `data` | `object \| null` | No | — |
+| `hasError` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  unique_id?: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## sendEmailWithHandlebars
+
+`email.sendEmailWithHandlebars`
+
+Sending Emails Using Handlebars
+
+**Risk:** `destructive`
+
+```ts
+await corsair.msg91.api.email.sendEmailWithHandlebars({
+	body: {
+		recipients: [{
+			to: [{ name: 'Example' }],
+		}],
+		from: { name: 'Example' },
+		domain: 'domain_1',
+		template_id: 'template_1',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  recipients: {
+    to?: {
+      name?: string,
+      email?: string
+    }[],
+    cc?: {
+      name?: string,
+      email?: string
+    }[],
+    bcc?: {
+      name?: string,
+      email?: string
+    }[],
+    variables?: {
+      Name?: string,
+      items?: {
+        label?: string,
+        value?: string,
+        note?: string
+      }[]
+    }
+  }[],
+  from: {
+    name?: string,
+    email?: string
+  },
+  domain: string,
+  reply_to?: {
+    email?: string
+  }[],
+  attachments?: {
+    filePath?: string,
+    fileName?: string
+  }[],
+  template_id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string` | Yes | — |
+| `data` | `object \| null` | No | — |
+| `hasError` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  unique_id?: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
