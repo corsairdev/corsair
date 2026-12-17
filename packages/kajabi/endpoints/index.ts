@@ -34,6 +34,10 @@ function operation<I extends z.ZodType, O extends z.ZodType>(
 	return { endpoint, description, riskLevel, input, output };
 }
 
+const sampleResponse = z.union([
+	z.array(z.json()),
+	z.looseObject({ id: z.string(), event: z.string(), payload: z.json() }),
+]);
 const operations = {
 	'me.myUserProfile': operation(
 		'My user profile',
@@ -417,8 +421,9 @@ const operations = {
 					})
 					.nullish(),
 			})
-			.refine((a) => ['data', 'links'].some((k) => a[k] !== undefined))
-			.refine((a) => a.data !== undefined),
+			.refine(
+				(a) => a.data !== undefined || (a.links != null && a.meta != null),
+			),
 		(a) => ({ method: 'GET', path: `/v1/contact_tags`, query: a.query }),
 	),
 	'contactTags.contactTagDetails': operation(
@@ -468,28 +473,24 @@ const operations = {
 					attributes: z.looseObject({
 						name: z.string().optional(),
 						email: z.string().optional(),
-						phone_number: z.string().optional(),
-						business_number: z.string().optional(),
+						phone_number: z.string().nullish(),
+						business_number: z.string().nullish(),
 						subscribed: z.boolean().optional(),
-						address_line_1: z.string().optional(),
-						address_line_2: z.string().optional(),
-						address_city: z.string().optional(),
-						address_state: z.string().optional(),
-						address_country: z.string().optional(),
-						external_user_id: z.string().optional(),
-						address_zip: z.string().optional(),
-						custom_1: z.string().optional(),
-						custom_2: z.string().optional(),
-						custom_3: z.string().optional(),
+						address_line_1: z.string().nullish(),
+						address_line_2: z.string().nullish(),
+						address_city: z.string().nullish(),
+						address_state: z.string().nullish(),
+						address_country: z.string().nullish(),
+						external_user_id: z.string().nullish(),
+						address_zip: z.string().nullish(),
+						custom_1: z.string().nullish(),
+						custom_2: z.string().nullish(),
+						custom_3: z.string().nullish(),
 					}),
 					relationships: z.looseObject({
-						site: z
-							.looseObject({
-								data: z
-									.looseObject({ id: z.string(), type: z.string() })
-									.optional(),
-							})
-							.optional(),
+						site: z.looseObject({
+							data: z.looseObject({ id: z.string(), type: z.string() }),
+						}),
 					}),
 				}),
 			}),
@@ -805,19 +806,19 @@ const operations = {
 					attributes: z.looseObject({
 						name: z.string().optional(),
 						email: z.string().optional(),
-						phone_number: z.string().optional(),
-						business_number: z.string().optional(),
+						phone_number: z.string().nullish(),
+						business_number: z.string().nullish(),
 						subscribed: z.boolean().optional(),
-						address_line_1: z.string().optional(),
-						address_line_2: z.string().optional(),
-						address_city: z.string().optional(),
-						address_state: z.string().optional(),
-						address_country: z.string().optional(),
-						external_user_id: z.string().optional(),
-						address_zip: z.string().optional(),
-						custom_1: z.string().optional(),
-						custom_2: z.string().optional(),
-						custom_3: z.string().optional(),
+						address_line_1: z.string().nullish(),
+						address_line_2: z.string().nullish(),
+						address_city: z.string().nullish(),
+						address_state: z.string().nullish(),
+						address_country: z.string().nullish(),
+						external_user_id: z.string().nullish(),
+						address_zip: z.string().nullish(),
+						custom_1: z.string().nullish(),
+						custom_2: z.string().nullish(),
+						custom_3: z.string().nullish(),
 					}),
 				}),
 				relationships: z
@@ -898,10 +899,11 @@ const operations = {
 				.min(1)
 				.regex(/^(?!\.{1,2}$)[^/\\?#%]+$/),
 		}),
-		z
-			.looseObject({ data: z.json().nullish() })
-			.refine((a) => ['data'].some((k) => a[k] !== undefined))
-			.refine((a) => a.data !== undefined),
+		z.looseObject({
+			data: z.json().nullish(),
+			error: z.never().optional(),
+			errors: z.never().optional(),
+		}),
 		(a) => ({
 			method: 'DELETE',
 			path: `/v1/contacts/${encodeURIComponent(String(a['id']))}`,
@@ -1015,9 +1017,7 @@ const operations = {
 				.min(1)
 				.regex(/^(?!\.{1,2}$)[^/\\?#%]+$/),
 			body: z.looseObject({
-				data: z
-					.array(z.looseObject({ id: z.string(), type: z.string() }))
-					.min(1),
+				data: z.array(z.looseObject({ id: z.string(), type: z.string() })),
 			}),
 		}),
 		z
@@ -1145,9 +1145,7 @@ const operations = {
 				.min(1)
 				.regex(/^(?!\.{1,2}$)[^/\\?#%]+$/),
 			body: z.looseObject({
-				data: z
-					.array(z.looseObject({ id: z.string(), type: z.string() }))
-					.min(1),
+				data: z.array(z.looseObject({ id: z.string(), type: z.string() })),
 			}),
 		}),
 		z
@@ -1217,8 +1215,9 @@ const operations = {
 					})
 					.nullish(),
 			})
-			.refine((a) => ['data', 'links'].some((k) => a[k] !== undefined))
-			.refine((a) => a.data !== undefined),
+			.refine(
+				(a) => a.data !== undefined || (a.links != null && a.meta != null),
+			),
 		(a) => ({ method: 'GET', path: `/v1/courses`, query: a.query }),
 	),
 	'courses.courseDetails': operation(
@@ -1331,8 +1330,9 @@ const operations = {
 					})
 					.nullish(),
 			})
-			.refine((a) => ['data', 'links'].some((k) => a[k] !== undefined))
-			.refine((a) => a.data !== undefined),
+			.refine(
+				(a) => a.data !== undefined || (a.links != null && a.meta != null),
+			),
 		(a) => ({ method: 'GET', path: `/v1/custom_fields`, query: a.query }),
 	),
 	'customFields.customFieldDetails': operation(
@@ -1547,8 +1547,9 @@ const operations = {
 					})
 					.nullish(),
 			})
-			.refine((a) => ['data', 'links'].some((k) => a[k] !== undefined))
-			.refine((a) => a.data !== undefined),
+			.refine(
+				(a) => a.data !== undefined || (a.links != null && a.meta != null),
+			),
 		(a) => ({ method: 'GET', path: `/v1/customers`, query: a.query }),
 	),
 	'customers.customerDetails': operation(
@@ -1740,9 +1741,7 @@ const operations = {
 				.min(1)
 				.regex(/^(?!\.{1,2}$)[^/\\?#%]+$/),
 			body: z.looseObject({
-				data: z
-					.array(z.looseObject({ id: z.string(), type: z.string() }))
-					.min(1),
+				data: z.array(z.looseObject({ id: z.string(), type: z.string() })),
 			}),
 		}),
 		z
@@ -1819,8 +1818,9 @@ const operations = {
 					})
 					.nullish(),
 			})
-			.refine((a) => ['data', 'links'].some((k) => a[k] !== undefined))
-			.refine((a) => a.data !== undefined),
+			.refine(
+				(a) => a.data !== undefined || (a.links != null && a.meta != null),
+			),
 		(a) => ({ method: 'GET', path: `/v1/form_submissions`, query: a.query }),
 	),
 	'forms.formSubmissionDetails': operation(
@@ -1918,8 +1918,9 @@ const operations = {
 					)
 					.nullish(),
 			})
-			.refine((a) => ['data'].some((k) => a[k] !== undefined))
-			.refine((a) => a.data !== undefined),
+			.refine(
+				(a) => a.data !== undefined || (a.links != null && a.meta != null),
+			),
 		(a) => ({ method: 'GET', path: `/v1/forms`, query: a.query }),
 	),
 	'forms.formDetails': operation(
@@ -1940,27 +1941,36 @@ const operations = {
 		z
 			.looseObject({
 				data: z
-					.looseObject({
-						id: z.string().nullish(),
-						type: z.string().nullish(),
-						attributes: z
-							.looseObject({
-								title: z.string().nullish(),
-								default: z.boolean().nullish(),
-								webhook_url: z.json().nullish(),
-								url: z.string().nullish(),
-								created_at: z.string().nullish(),
-								updated_at: z.string().nullish(),
-							})
-							.nullish(),
-						relationships: z
-							.looseObject({
-								site: z.looseObject({ data: z.json().nullish() }).nullish(),
-								offer: z.looseObject({ data: z.json().nullish() }).nullish(),
-								fields: z.looseObject({ data: z.json().nullish() }).nullish(),
-							})
-							.nullish(),
-					})
+					.union([
+						z.array(
+							z.looseObject({
+								id: z.string(),
+								type: z.string(),
+								attributes: z.json().nullish(),
+							}),
+						),
+						z.looseObject({
+							id: z.string().nullish(),
+							type: z.string().nullish(),
+							attributes: z
+								.looseObject({
+									title: z.string().nullish(),
+									default: z.boolean().nullish(),
+									webhook_url: z.json().nullish(),
+									url: z.string().nullish(),
+									created_at: z.string().nullish(),
+									updated_at: z.string().nullish(),
+								})
+								.nullish(),
+							relationships: z
+								.looseObject({
+									site: z.looseObject({ data: z.json().nullish() }).nullish(),
+									offer: z.looseObject({ data: z.json().nullish() }).nullish(),
+									fields: z.looseObject({ data: z.json().nullish() }).nullish(),
+								})
+								.nullish(),
+						}),
+					])
 					.nullish(),
 			})
 			.refine((a) => ['data'].some((k) => a[k] !== undefined))
@@ -1983,8 +1993,8 @@ const operations = {
 				data: z.looseObject({
 					type: z.string(),
 					attributes: z.looseObject({
-						name: z.string().optional(),
-						email: z.string().optional(),
+						name: z.string().min(1),
+						email: z.string().min(1),
 						phone_number: z.string().optional(),
 						business_number: z.string().optional(),
 						address_line_1: z.string().optional(),
@@ -2092,8 +2102,9 @@ const operations = {
 					)
 					.nullish(),
 			})
-			.refine((a) => ['data'].some((k) => a[k] !== undefined))
-			.refine((a) => a.data !== undefined),
+			.refine(
+				(a) => a.data !== undefined || (a.links != null && a.meta != null),
+			),
 		(a) => ({ method: 'GET', path: `/v1/hooks`, query: a.query }),
 	),
 	'webhooks.createHook': operation(
@@ -2207,42 +2218,42 @@ const operations = {
 		'Tag added sample',
 		'read',
 		z.strictObject({}),
-		z.array(z.json()),
+		sampleResponse,
 		(a) => ({ method: 'GET', path: `/v1/hooks/tag_added_sample` }),
 	),
 	'webhooks.tagRemovedSample': operation(
 		'Tag removed sample',
 		'read',
 		z.strictObject({}),
-		z.array(z.json()),
+		sampleResponse,
 		(a) => ({ method: 'GET', path: `/v1/hooks/tag_removed_sample` }),
 	),
 	'webhooks.formSubmissionSample': operation(
 		'Form submission sample',
 		'read',
 		z.strictObject({}),
-		z.array(z.json()),
+		sampleResponse,
 		(a) => ({ method: 'GET', path: `/v1/hooks/form_submission_sample` }),
 	),
 	'webhooks.purchaseSample': operation(
 		'Purchase sample',
 		'read',
 		z.strictObject({}),
-		z.array(z.json()),
+		sampleResponse,
 		(a) => ({ method: 'GET', path: `/v1/hooks/purchase_sample` }),
 	),
 	'webhooks.paymentSucceededSample': operation(
 		'Payment succeeded sample',
 		'read',
 		z.strictObject({}),
-		z.array(z.json()),
+		sampleResponse,
 		(a) => ({ method: 'GET', path: `/v1/hooks/payment_succeeded_sample` }),
 	),
 	'webhooks.orderCreatedSample': operation(
 		'Order created sample',
 		'read',
 		z.strictObject({}),
-		z.array(z.json()),
+		sampleResponse,
 		(a) => ({ method: 'GET', path: `/v1/hooks/order_created_sample` }),
 	),
 	'kajabiPaymentsPayouts.listPayouts': operation(
@@ -2278,8 +2289,9 @@ const operations = {
 					)
 					.nullish(),
 			})
-			.refine((a) => a['data'] != null)
-			.refine((a) => a.data !== undefined),
+			.refine(
+				(a) => a.data !== undefined || (a.links != null && a.meta != null),
+			),
 		(a) => ({
 			method: 'GET',
 			path: `/v1/kajabi_payments_payouts`,
@@ -2483,8 +2495,9 @@ const operations = {
 					})
 					.nullish(),
 			})
-			.refine((a) => ['data', 'links'].some((k) => a[k] !== undefined))
-			.refine((a) => a.data !== undefined),
+			.refine(
+				(a) => a.data !== undefined || (a.links != null && a.meta != null),
+			),
 		(a) => ({ method: 'GET', path: `/v1/offers`, query: a.query }),
 	),
 	'offers.offerDetails': operation(
@@ -2638,8 +2651,9 @@ const operations = {
 					})
 					.nullish(),
 			})
-			.refine((a) => ['data', 'links'].some((k) => a[k] !== undefined))
-			.refine((a) => a.data !== undefined),
+			.refine(
+				(a) => a.data !== undefined || (a.links != null && a.meta != null),
+			),
 		(a) => ({ method: 'GET', path: `/v1/order_items`, query: a.query }),
 	),
 	'orders.orderItemDetails': operation(
@@ -2763,8 +2777,9 @@ const operations = {
 					})
 					.nullish(),
 			})
-			.refine((a) => ['data', 'links'].some((k) => a[k] !== undefined))
-			.refine((a) => a.data !== undefined),
+			.refine(
+				(a) => a.data !== undefined || (a.links != null && a.meta != null),
+			),
 		(a) => ({ method: 'GET', path: `/v1/orders`, query: a.query }),
 	),
 	'orders.orderDetails': operation(
@@ -2910,8 +2925,9 @@ const operations = {
 					})
 					.nullish(),
 			})
-			.refine((a) => ['data', 'links', 'meta'].some((k) => a[k] !== undefined))
-			.refine((a) => a.data !== undefined),
+			.refine(
+				(a) => a.data !== undefined || (a.links != null && a.meta != null),
+			),
 		(a) => ({ method: 'GET', path: `/v1/podcasts`, query: a.query }),
 	),
 	'podcasts.showPodcast': operation(
@@ -3032,9 +3048,15 @@ const operations = {
 					})
 					.nullish(),
 			})
-			.refine((a) => ['data', 'links'].some((k) => a[k] !== undefined))
-			.refine((a) => a.data !== undefined),
-		(a) => ({ method: 'GET', path: `/v1/products`, query: a.query }),
+			.refine(
+				(a) => a.data !== undefined || (a.links != null && a.meta != null),
+			),
+		(a) => ({
+			method: 'GET',
+			path: `/v1/products`,
+			query: a.query,
+			repeat: true,
+		}),
 	),
 	'products.productDetails': operation(
 		'Product details',
@@ -3177,8 +3199,9 @@ const operations = {
 					})
 					.nullish(),
 			})
-			.refine((a) => ['data', 'links'].some((k) => a[k] !== undefined))
-			.refine((a) => a.data !== undefined),
+			.refine(
+				(a) => a.data !== undefined || (a.links != null && a.meta != null),
+			),
 		(a) => ({ method: 'GET', path: `/v1/purchases`, query: a.query }),
 	),
 	'purchases.purchaseDetails': operation(
@@ -3625,8 +3648,9 @@ const operations = {
 					})
 					.nullish(),
 			})
-			.refine((a) => ['data', 'links'].some((k) => a[k] !== undefined))
-			.refine((a) => a.data !== undefined),
+			.refine(
+				(a) => a.data !== undefined || (a.links != null && a.meta != null),
+			),
 		(a) => ({ method: 'GET', path: `/v1/sites`, query: a.query }),
 	),
 	'sites.siteDetails': operation(
@@ -3730,8 +3754,9 @@ const operations = {
 					})
 					.nullish(),
 			})
-			.refine((a) => ['data', 'links'].some((k) => a[k] !== undefined))
-			.refine((a) => a.data !== undefined),
+			.refine(
+				(a) => a.data !== undefined || (a.links != null && a.meta != null),
+			),
 		(a) => ({ method: 'GET', path: `/v1/transactions`, query: a.query }),
 	),
 	'transactions.transactionDetails': operation(

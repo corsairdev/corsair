@@ -18,10 +18,7 @@ Form details
 **Risk:** `read`
 
 ```ts
-await corsair.kajabi.api.forms.formDetails({
-	id: 'sample',
-	query: { include: 'sample', 'fields[forms]': 'sample' },
-});
+await corsair.kajabi.api.forms.formDetails({ id: 'sample' });
 ```
 
 **Input**
@@ -51,13 +48,17 @@ await corsair.kajabi.api.forms.formDetails({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `data` | `object \| null` | No | — |
+| `data` | `object[] \| object \| null` | No | — |
 
 <AccordionGroup>
 <Accordion title="data full type">
 
 ```text
 {
+  id: string,
+  type: string,
+  attributes?: JsonValue | null
+}[] | {
   id?: string | null,
   type?: string | null,
   attributes?: {
@@ -97,10 +98,7 @@ Form submission details
 **Risk:** `read`
 
 ```ts
-await corsair.kajabi.api.forms.formSubmissionDetails({
-	id: 'sample',
-	query: { include: 'sample' },
-});
+await corsair.kajabi.api.forms.formSubmissionDetails({ id: 'sample' });
 ```
 
 **Input**
@@ -178,14 +176,7 @@ List forms
 
 ```ts
 await corsair.kajabi.api.forms.listForms({
-	query: {
-		sort: 'sample',
-		'page[number]': 1,
-		'page[size]': 1,
-		'fields[forms]': 'sample',
-		'filter[site_id]': 'sample',
-		'filter[title_cont]': 'sample',
-	},
+	query: { 'page[number]': 1, 'page[size]': 1 },
 });
 ```
 
@@ -274,13 +265,7 @@ List form submissions
 
 ```ts
 await corsair.kajabi.api.forms.listFormSubmissions({
-	query: {
-		sort: 'sample',
-		'page[number]': 1,
-		'page[size]': 1,
-		'filter[site_id]': 'sample',
-		'filter[form_id]': 'sample',
-	},
+	query: { 'page[number]': 1, 'page[size]': 1 },
 });
 ```
 
@@ -384,8 +369,8 @@ await corsair.kajabi.api.forms.submitForm({
 	id: 'sample',
 	body: {
 		data: {
-			type: 'sample',
-			attributes: { name: 'sample' },
+			type: 'form_submissions',
+			attributes: { name: 'Example', email: 'user@example.org' },
 		},
 	},
 });
@@ -406,8 +391,8 @@ await corsair.kajabi.api.forms.submitForm({
   data: {
     type: string,
     attributes: {
-      name?: string,
-      email?: string,
+      name: string,
+      email: string,
       phone_number?: string,
       business_number?: string,
       address_line_1?: string,

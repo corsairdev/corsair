@@ -39,16 +39,27 @@ function reply(value: unknown, test?: Case) {
 	if (test?.download) return new Response('col1,col2');
 	return Response.json(value);
 }
+beforeAll(async () => {
+	const wire = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(grant())
+		.mockResolvedValueOnce(reply(cases[0]!.response));
+	try {
+		await invoke(cases[0]!);
+	} finally {
+		wire.mockRestore();
+	}
+});
 it('covers every operation', () =>
 	expect(cases.map((x) => x.id).sort()).toEqual(
 		Object.keys(kajabiEndpointSchemas).sort(),
 	));
 it.each(cases)('$id checks wire format, risk and output', async (test) => {
 	const fetcher = jest.spyOn(globalThis, 'fetch');
-	if (test === cases[0]) fetcher.mockResolvedValueOnce(grant());
+
 	fetcher.mockResolvedValueOnce(reply(test.response, test));
 	await expect(invoke(test)).resolves.toEqual(test.response);
-	expect(fetcher).toHaveBeenCalledTimes(test === cases[0] ? 2 : 1);
+	expect(fetcher).toHaveBeenCalledTimes(1);
 	const [url, init] = fetcher.mock.calls.at(-1) ?? [];
 	expect(url).toBe('https://api.kajabi.com' + test.path);
 	expect(init).toMatchObject({
@@ -185,7 +196,9 @@ it.each([302, 503, 0])(
 				}),
 			);
 		else fetcher.mockRejectedValueOnce(new Error('private'));
-		await expect(invoke(cases.at(-1)!)).rejects.toThrow(/before resubmitting/);
+		await expect(
+			invoke(cases.find((c) => c.id === 'forms.submitForm')!),
+		).rejects.toThrow(/before resubmitting/);
 		expect(fetcher).toHaveBeenCalledTimes(1);
 	},
 );
@@ -248,4 +261,28 @@ it('uses saved credentials and fills missing default fields from options on the 
 	const send = plugin.endpoints!.me.myUserProfile;
 	await send({ key: resolved } as Parameters<typeof send>[0], {});
 	expect(spy.mock.calls.at(-1)?.[0]).toBe('https://api.kajabi.com/v1/me');
+});
+
+it('requires a site relationship to create a contact and both fields for form submission', () => {
+	const create = kajabiEndpointSchemas['contacts.createAContact'].input;
+	for (const relationships of [{}, { site: {} }])
+		expect(
+			create.safeParse({
+				body: {
+					data: {
+						type: 'contacts',
+						attributes: { name: 'Example' },
+						relationships,
+					},
+				},
+			}).success,
+		).toBe(false);
+	const submit = kajabiEndpointSchemas['forms.submitForm'].input;
+	for (const attributes of [{ name: 'Example' }, { email: 'user@example.org' }])
+		expect(
+			submit.safeParse({
+				id: '1',
+				body: { data: { type: 'form_submissions', attributes } },
+			}).success,
+		).toBe(false);
 });
