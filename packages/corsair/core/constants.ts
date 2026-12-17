@@ -912,6 +912,7 @@ export const BaseProviders = [
 	'metaads',
 	'metabase',
 	'metaview',
+	'metronome',
 	'mezmo',
 	'microsoftadvertising',
 	'microsoftbookings',
@@ -2512,6 +2513,7 @@ export const ProviderDisplayNames = {
 	metaads: 'Meta Ads',
 	metabase: 'Metabase',
 	metaview: 'Metaview',
+	metronome: 'Metronome',
 	mezmo: 'Mezmo',
 	microsoftadvertising: 'Microsoft Advertising',
 	microsoftbookings: 'Microsoft Bookings',
@@ -4119,6 +4121,7 @@ export type AllProviders =
 	| 'metaads'
 	| 'metabase'
 	| 'metaview'
+	| 'metronome'
 	| 'mezmo'
 	| 'microsoftadvertising'
 	| 'microsoftbookings'

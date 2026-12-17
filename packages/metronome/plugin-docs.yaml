@@ -1,0 +1,659 @@
+displayName: Metronome
+description: Manage Metronome customer contracts, rate cards, credit balances, usage events and invoices.
+category: commerce
+domain: metronome.com
+overviewNote: Use a Metronome API token. Pass request JSON under body and pagination fields at the top level when they are query parameters. Use a unique
+  Idempotency-Key for POST requests. Store webhook_signing_secret on each account and send the raw body to processWebhook at a tenant-specific URL. Verification
+  uses HMAC-SHA256 over X-Metronome-Date, a newline and the unmodified body. The clock tolerance is five minutes.
+apiExamples:
+  approvalRequests.submitApprovalRequestsV1:
+    Idempotency-Key: sample
+    body:
+      name: sample
+      description: sample
+      method: POST
+      path: sample
+      body:
+        item: sample
+  approvalRequests.listApprovalRequestsV1:
+    limit: 1
+  approvalRequests.getApprovalRequestV1:
+    id: aceb1045-b648-41ff-a953-ac3717f197c1
+  approvalRequests.approveApprovalRequestV1:
+    id: aceb1045-b648-41ff-a953-ac3717f197c1
+    Idempotency-Key: sample
+  approvalRequests.denyApprovalRequestV1:
+    id: aceb1045-b648-41ff-a953-ac3717f197c1
+    Idempotency-Key: sample
+  alerts.archiveAlertV1:
+    Idempotency-Key: sample
+    body:
+      id: aceb1045-b648-41ff-a953-ac3717f197c1
+  alerts.createAlertV1:
+    Idempotency-Key: sample
+    body:
+      alert_type: spend_threshold_reached
+      name: sample
+      threshold: 1
+  billableMetrics.createBillableMetricV1V1:
+    Idempotency-Key: sample
+    body:
+      name: sample
+  billableMetrics.archiveBillableMetricV1:
+    Idempotency-Key: sample
+    body:
+      id: aceb1045-b648-41ff-a953-ac3717f197c1
+  alerts.getCustomerAlertV1:
+    Idempotency-Key: sample
+    body:
+      customer_id: aceb1045-b648-41ff-a953-ac3717f197c1
+      alert_id: aceb1045-b648-41ff-a953-ac3717f197c1
+  alerts.listCustomerAlertsV1:
+    Idempotency-Key: sample
+    body:
+      customer_id: aceb1045-b648-41ff-a953-ac3717f197c1
+  alerts.resetCustomerAlertsV1:
+    Idempotency-Key: sample
+    body:
+      customer_id: aceb1045-b648-41ff-a953-ac3717f197c1
+      alert_id: aceb1045-b648-41ff-a953-ac3717f197c1
+  settings.listCreditTypesV1:
+    limit: 1
+  settings.createCreditTypeV1:
+    Idempotency-Key: sample
+    body:
+      name: sample
+  settings.archiveCreditTypeV1:
+    Idempotency-Key: sample
+    body:
+      id: aceb1045-b648-41ff-a953-ac3717f197c1
+  usage.ingestV1:
+    Idempotency-Key: sample
+    body:
+    - transaction_id: sample
+      customer_id: sample
+      event_type: sample
+      timestamp: sample
+  usage.getPagedUsageV1:
+    limit: 1
+    Idempotency-Key: sample
+    body:
+      customer_id: aceb1045-b648-41ff-a953-ac3717f197c1
+      billable_metric_id: aceb1045-b648-41ff-a953-ac3717f197c1
+      window_size: hour
+  usage.getUsageBatchV1:
+    Idempotency-Key: sample
+    body:
+      window_size: hour
+      starting_on: '2026-01-01T00:00:00Z'
+      ending_before: '2026-01-01T00:00:00Z'
+  usage.searchEventsV1:
+    Idempotency-Key: sample
+    body:
+      transactionIds:
+      - sample
+  billableMetrics.getBillableMetricV1:
+    billable_metric_id: aceb1045-b648-41ff-a953-ac3717f197c1
+  billableMetrics.updateBillableMetricV1:
+    billable_metric_id: aceb1045-b648-41ff-a953-ac3717f197c1
+    body:
+      name: sample
+  billableMetrics.listAllBillableMetricsV1:
+    limit: 1
+  customers.setCustomerBillableStatusV1:
+    Idempotency-Key: sample
+    body:
+      customer_id: aceb1045-b648-41ff-a953-ac3717f197c1
+      billable_status: billable
+      effective_at: '2026-01-01T00:00:00Z'
+  customers.archiveCustomerV1:
+    Idempotency-Key: sample
+    body:
+      id: aceb1045-b648-41ff-a953-ac3717f197c1
+  customers.getCustomerV1:
+    customer_id: aceb1045-b648-41ff-a953-ac3717f197c1
+  billableMetrics.listBillableMetricsV1:
+    customer_id: aceb1045-b648-41ff-a953-ac3717f197c1
+    limit: 1
+  customers.listCustomersV1:
+    limit: 1
+  customers.createCustomerV1:
+    Idempotency-Key: sample
+    body:
+      name: sample
+  customers.setIngestAliasesV1:
+    customer_id: aceb1045-b648-41ff-a953-ac3717f197c1
+    Idempotency-Key: sample
+    body:
+      ingest_aliases:
+      - sample
+  customers.setCustomerNameV1:
+    customer_id: aceb1045-b648-41ff-a953-ac3717f197c1
+    Idempotency-Key: sample
+    body:
+      name: sample
+  customers.updateCustomerConfigV1:
+    customer_id: aceb1045-b648-41ff-a953-ac3717f197c1
+    Idempotency-Key: sample
+    body:
+      salesforce_account_id: sample
+  invoices.chargeSeatsV1:
+    customer_id: aceb1045-b648-41ff-a953-ac3717f197c1
+    Idempotency-Key: sample
+    body:
+      seat_charges:
+      - charge_id: aceb1045-b648-41ff-a953-ac3717f197c1
+        seat_count: 1
+  invoices.listInvoicesV1:
+    customer_id: aceb1045-b648-41ff-a953-ac3717f197c1
+    limit: 1
+  invoices.listBreakdownInvoicesV1:
+    customer_id: aceb1045-b648-41ff-a953-ac3717f197c1
+    limit: 1
+    starting_on: '2026-01-01T00:00:00Z'
+    ending_before: '2026-01-01T00:00:00Z'
+  invoices.getInvoiceV1:
+    customer_id: aceb1045-b648-41ff-a953-ac3717f197c1
+    invoice_id: aceb1045-b648-41ff-a953-ac3717f197c1
+  invoices.listSpendBreakdownInvoicesV1:
+    customer_id: aceb1045-b648-41ff-a953-ac3717f197c1
+    Idempotency-Key: sample
+    body:
+      starting_on: '2026-01-01T00:00:00Z'
+      ending_before: '2026-01-01T00:00:00Z'
+  invoices.voidInvoiceV1:
+    Idempotency-Key: sample
+    body:
+      id: aceb1045-b648-41ff-a953-ac3717f197c1
+  invoices.regenerateInvoiceV1:
+    Idempotency-Key: sample
+    body:
+      id: aceb1045-b648-41ff-a953-ac3717f197c1
+  invoices.previewCustomerEventsV1:
+    customer_id: aceb1045-b648-41ff-a953-ac3717f197c1
+    Idempotency-Key: sample
+    body:
+      events:
+      - event_type: sample
+  settings.listConfiguredBillingProvidersV1:
+    Idempotency-Key: sample
+    body:
+      next_page: aceb1045-b648-41ff-a953-ac3717f197c1
+  customers.getCustomerBillingProviderConfigurationsV1:
+    Idempotency-Key: sample
+    body:
+      customer_id: aceb1045-b648-41ff-a953-ac3717f197c1
+  customers.getCustomerRevenueSystemConfigurationsV1:
+    Idempotency-Key: sample
+    body:
+      customer_id: aceb1045-b648-41ff-a953-ac3717f197c1
+  customers.setCustomerBillingProviderConfigurationsV1:
+    Idempotency-Key: sample
+    body:
+      data:
+      - billing_provider: aws_marketplace
+        customer_id: aceb1045-b648-41ff-a953-ac3717f197c1
+  customers.archiveCustomerBillingProviderConfigurationsV1:
+    Idempotency-Key: sample
+    body:
+      customer_billing_provider_configuration_ids:
+      - aceb1045-b648-41ff-a953-ac3717f197c1
+      customer_id: aceb1045-b648-41ff-a953-ac3717f197c1
+  customers.setCustomerRevenueSystemConfigurationsV1:
+    Idempotency-Key: sample
+    body:
+      data:
+      - provider: netsuite
+        customer_id: aceb1045-b648-41ff-a953-ac3717f197c1
+        configuration:
+          item: sample
+  customers.archiveCustomerRevenueSystemConfigurationsV1:
+    Idempotency-Key: sample
+    body:
+      customer_revenue_system_configuration_ids:
+      - aceb1045-b648-41ff-a953-ac3717f197c1
+      customer_id: aceb1045-b648-41ff-a953-ac3717f197c1
+  security.getAuditLogsV1:
+    limit: 1
+  security.getServicesV1: {}
+  customFields.addCustomFieldKeyV1:
+    Idempotency-Key: sample
+    body:
+      entity: alert
+      key: sample
+      enforce_uniqueness: true
+  customFields.disableCustomFieldKeyV1:
+    Idempotency-Key: sample
+    body:
+      entity: alert
+      key: sample
+  customFields.setCustomFieldsV1:
+    Idempotency-Key: sample
+    body:
+      entity: alert
+      entity_id: aceb1045-b648-41ff-a953-ac3717f197c1
+      custom_fields:
+        item: sample
+  customFields.deleteCustomFieldsV1:
+    Idempotency-Key: sample
+    body:
+      entity: alert
+      entity_id: aceb1045-b648-41ff-a953-ac3717f197c1
+      keys:
+      - sample
+  customFields.listCustomFieldKeysV1:
+    Idempotency-Key: sample
+    body:
+      entities:
+      - alert
+  products.getProductV1:
+    Idempotency-Key: sample
+    body:
+      id: aceb1045-b648-41ff-a953-ac3717f197c1
+  products.listProductsV1:
+    limit: 1
+    Idempotency-Key: sample
+    body:
+      archive_filter: ARCHIVED
+  products.createProductV1:
+    Idempotency-Key: sample
+    body:
+      name: sample
+      type: FIXED
+  products.updateProductV1:
+    Idempotency-Key: sample
+    body:
+      product_id: aceb1045-b648-41ff-a953-ac3717f197c1
+      starting_at: '2026-01-01T00:00:00Z'
+  products.archiveProductListItemV1:
+    Idempotency-Key: sample
+    body:
+      product_id: aceb1045-b648-41ff-a953-ac3717f197c1
+  rateCards.getRateScheduleV1:
+    limit: 1
+    Idempotency-Key: sample
+    body:
+      rate_card_id: aceb1045-b648-41ff-a953-ac3717f197c1
+      starting_at: '2026-01-01T00:00:00Z'
+  rateCards.getRatesV1:
+    limit: 1
+    Idempotency-Key: sample
+    body:
+      rate_card_id: aceb1045-b648-41ff-a953-ac3717f197c1
+      at: '2026-01-01T00:00:00Z'
+  rateCards.getRateCardV1:
+    Idempotency-Key: sample
+    body:
+      id: aceb1045-b648-41ff-a953-ac3717f197c1
+  rateCards.listRateCardsV1:
+    limit: 1
+    Idempotency-Key: sample
+    body:
+      item: sample
+  rateCards.createRateCardV1:
+    Idempotency-Key: sample
+    body:
+      name: sample
+  rateCards.updateRateCardV1:
+    Idempotency-Key: sample
+    body:
+      rate_card_id: aceb1045-b648-41ff-a953-ac3717f197c1
+  rateCards.archiveRateCardV1:
+    Idempotency-Key: sample
+    body:
+      id: aceb1045-b648-41ff-a953-ac3717f197c1
+  rateCards.addRateV1:
+    Idempotency-Key: sample
+    body:
+      rate_card_id: aceb1045-b648-41ff-a953-ac3717f197c1
+      product_id: aceb1045-b648-41ff-a953-ac3717f197c1
+      starting_at: '2026-01-01T00:00:00Z'
+      entitled: true
+      rate_type: FLAT
+  rateCards.addRatesV1:
+    Idempotency-Key: sample
+    body:
+      rate_card_id: aceb1045-b648-41ff-a953-ac3717f197c1
+      rates:
+      - product_id: aceb1045-b648-41ff-a953-ac3717f197c1
+        starting_at: '2026-01-01T00:00:00Z'
+        entitled: true
+        rate_type: FLAT
+  rateCards.setRateCardProductsOrderV1:
+    Idempotency-Key: sample
+    body:
+      rate_card_id: aceb1045-b648-41ff-a953-ac3717f197c1
+      product_order:
+      - aceb1045-b648-41ff-a953-ac3717f197c1
+  rateCards.moveRateCardProductsV1:
+    Idempotency-Key: sample
+    body:
+      rate_card_id: aceb1045-b648-41ff-a953-ac3717f197c1
+      product_moves:
+      - product_id: aceb1045-b648-41ff-a953-ac3717f197c1
+        position: 1
+  contracts.getContractV1:
+    Idempotency-Key: sample
+    body:
+      customer_id: aceb1045-b648-41ff-a953-ac3717f197c1
+      contract_id: aceb1045-b648-41ff-a953-ac3717f197c1
+  contracts.listContractsV1:
+    Idempotency-Key: sample
+    body:
+      customer_id: aceb1045-b648-41ff-a953-ac3717f197c1
+  contracts.createContractV1:
+    Idempotency-Key: sample
+    body:
+      customer_id: aceb1045-b648-41ff-a953-ac3717f197c1
+      starting_at: '2026-01-01T00:00:00Z'
+  contracts.amendContractV1:
+    Idempotency-Key: sample
+    body:
+      customer_id: aceb1045-b648-41ff-a953-ac3717f197c1
+      contract_id: aceb1045-b648-41ff-a953-ac3717f197c1
+      starting_at: '2026-01-01T00:00:00Z'
+  contracts.archiveContractV1:
+    Idempotency-Key: sample
+    body:
+      customer_id: aceb1045-b648-41ff-a953-ac3717f197c1
+      contract_id: aceb1045-b648-41ff-a953-ac3717f197c1
+      void_invoices: true
+  contracts.activateDraftContractV1:
+    Idempotency-Key: sample
+    body:
+      customer_id: aceb1045-b648-41ff-a953-ac3717f197c1
+      draft_contract_id: aceb1045-b648-41ff-a953-ac3717f197c1
+  contracts.setUsageFilterV1:
+    Idempotency-Key: sample
+    body:
+      customer_id: aceb1045-b648-41ff-a953-ac3717f197c1
+      contract_id: aceb1045-b648-41ff-a953-ac3717f197c1
+      group_key: sample
+      group_values:
+      - sample
+      starting_at: '2026-01-01T00:00:00Z'
+  creditsAndCommits.addManualBalanceLedgerEntryV1:
+    Idempotency-Key: sample
+    body:
+      customer_id: aceb1045-b648-41ff-a953-ac3717f197c1
+      id: aceb1045-b648-41ff-a953-ac3717f197c1
+      segment_id: aceb1045-b648-41ff-a953-ac3717f197c1
+      amount: 1
+      reason: sample
+  contracts.updateInvoiceIssueDateV1:
+    Idempotency-Key: sample
+    body:
+      invoice_id: aceb1045-b648-41ff-a953-ac3717f197c1
+      issue_date: '2026-01-01T00:00:00Z'
+  contracts.updateContractEndDateV1:
+    Idempotency-Key: sample
+    body:
+      customer_id: aceb1045-b648-41ff-a953-ac3717f197c1
+      contract_id: aceb1045-b648-41ff-a953-ac3717f197c1
+  contracts.getContractRateScheduleV1:
+    limit: 1
+    Idempotency-Key: sample
+    body:
+      customer_id: aceb1045-b648-41ff-a953-ac3717f197c1
+      contract_id: aceb1045-b648-41ff-a953-ac3717f197c1
+  contracts.getSubscriptionQuantityHistoryV1:
+    Idempotency-Key: sample
+    body:
+      customer_id: aceb1045-b648-41ff-a953-ac3717f197c1
+      contract_id: aceb1045-b648-41ff-a953-ac3717f197c1
+      subscription_id: aceb1045-b648-41ff-a953-ac3717f197c1
+  contracts.getSubscriptionSeatsHistoryV1:
+    Idempotency-Key: sample
+    body:
+      customer_id: aceb1045-b648-41ff-a953-ac3717f197c1
+      contract_id: aceb1045-b648-41ff-a953-ac3717f197c1
+      subscription_id: aceb1045-b648-41ff-a953-ac3717f197c1
+  contracts.getSubscriptionStatusV1:
+    Idempotency-Key: sample
+    body:
+      customer_id: aceb1045-b648-41ff-a953-ac3717f197c1
+      contract_id: aceb1045-b648-41ff-a953-ac3717f197c1
+      subscription_id: aceb1045-b648-41ff-a953-ac3717f197c1
+  creditsAndCommits.listCustomerCommitsV1:
+    Idempotency-Key: sample
+    body:
+      customer_id: aceb1045-b648-41ff-a953-ac3717f197c1
+  creditsAndCommits.createCustomerCommitV1:
+    Idempotency-Key: sample
+    body:
+      customer_id: aceb1045-b648-41ff-a953-ac3717f197c1
+      type: PREPAID
+      priority: 1
+      product_id: aceb1045-b648-41ff-a953-ac3717f197c1
+      access_schedule:
+        schedule_items:
+        - amount: 1
+          starting_at: '2026-01-01T00:00:00Z'
+          ending_before: '2026-01-01T00:00:00Z'
+  creditsAndCommits.updateCommitEndDateV1:
+    Idempotency-Key: sample
+    body:
+      customer_id: aceb1045-b648-41ff-a953-ac3717f197c1
+      commit_id: aceb1045-b648-41ff-a953-ac3717f197c1
+  creditsAndCommits.releaseExternalPaymentGateThresholdCommitV1:
+    Idempotency-Key: sample
+    body:
+      workflow_id: aceb1045-b648-41ff-a953-ac3717f197c1
+      outcome: paid
+  creditsAndCommits.disableCommitTrueupV1:
+    Idempotency-Key: sample
+    body:
+      customer_id: aceb1045-b648-41ff-a953-ac3717f197c1
+      commit_id: aceb1045-b648-41ff-a953-ac3717f197c1
+      contract_id: aceb1045-b648-41ff-a953-ac3717f197c1
+  creditsAndCommits.listCustomerCreditsV1:
+    Idempotency-Key: sample
+    body:
+      customer_id: aceb1045-b648-41ff-a953-ac3717f197c1
+  creditsAndCommits.createCustomerCreditV1:
+    Idempotency-Key: sample
+    body:
+      customer_id: aceb1045-b648-41ff-a953-ac3717f197c1
+      priority: 1
+      product_id: aceb1045-b648-41ff-a953-ac3717f197c1
+      access_schedule:
+        schedule_items:
+        - amount: 1
+          starting_at: '2026-01-01T00:00:00Z'
+          ending_before: '2026-01-01T00:00:00Z'
+  creditsAndCommits.updateCreditEndDateV1:
+    Idempotency-Key: sample
+    body:
+      customer_id: aceb1045-b648-41ff-a953-ac3717f197c1
+      credit_id: aceb1045-b648-41ff-a953-ac3717f197c1
+      access_ending_before: '2026-01-01T00:00:00Z'
+  creditsAndCommits.listHistoricalBalancesV1:
+    Idempotency-Key: sample
+    body:
+      customer_id: aceb1045-b648-41ff-a953-ac3717f197c1
+  creditsAndCommits.listCustomerBalancesV1:
+    Idempotency-Key: sample
+    body:
+      customer_id: aceb1045-b648-41ff-a953-ac3717f197c1
+  creditsAndCommits.getNetBalanceV1:
+    Idempotency-Key: sample
+    body:
+      customer_id: aceb1045-b648-41ff-a953-ac3717f197c1
+  creditsAndCommits.listSeatBalancesV1:
+    Idempotency-Key: sample
+    body:
+      customer_id: aceb1045-b648-41ff-a953-ac3717f197c1
+      contract_id: aceb1045-b648-41ff-a953-ac3717f197c1
+  contracts.scheduleProServicesInvoiceV1:
+    Idempotency-Key: sample
+    body:
+      customer_id: aceb1045-b648-41ff-a953-ac3717f197c1
+      contract_id: aceb1045-b648-41ff-a953-ac3717f197c1
+      issued_at: '2026-01-01T00:00:00Z'
+      line_items:
+      - professional_service_id: aceb1045-b648-41ff-a953-ac3717f197c1
+  contracts.createHistoricalContractUsageInvoicesV1:
+    Idempotency-Key: sample
+    body:
+      invoices:
+      - customer_id: aceb1045-b648-41ff-a953-ac3717f197c1
+        contract_id: aceb1045-b648-41ff-a953-ac3717f197c1
+        credit_type_id: aceb1045-b648-41ff-a953-ac3717f197c1
+        inclusive_start_date: '2026-01-01T00:00:00Z'
+        exclusive_end_date: '2026-01-01T00:00:00Z'
+        issue_date: '2026-01-01T00:00:00Z'
+        usage_line_items:
+        - product_id: aceb1045-b648-41ff-a953-ac3717f197c1
+          inclusive_start_date: '2026-01-01T00:00:00Z'
+          exclusive_end_date: '2026-01-01T00:00:00Z'
+      preview: true
+  contracts.createCustomerWithContractV1:
+    Idempotency-Key: sample
+    body:
+      customer:
+        name: sample
+      contract:
+        starting_at: '2026-01-01T00:00:00Z'
+  namedSchedules.getCustomerNamedScheduleV1:
+    Idempotency-Key: sample
+    body:
+      customer_id: aceb1045-b648-41ff-a953-ac3717f197c1
+      schedule_name: sample
+  namedSchedules.updateCustomerNamedScheduleV1:
+    Idempotency-Key: sample
+    body:
+      customer_id: aceb1045-b648-41ff-a953-ac3717f197c1
+      schedule_name: sample
+      starting_at: '2026-01-01T00:00:00Z'
+      value: sample
+  namedSchedules.getContractNamedScheduleV1:
+    Idempotency-Key: sample
+    body:
+      customer_id: aceb1045-b648-41ff-a953-ac3717f197c1
+      contract_id: aceb1045-b648-41ff-a953-ac3717f197c1
+      schedule_name: sample
+  namedSchedules.listContractsNamedSchedulesV1:
+    Idempotency-Key: sample
+    body:
+      customer_id: aceb1045-b648-41ff-a953-ac3717f197c1
+  namedSchedules.updateContractNamedScheduleV1:
+    Idempotency-Key: sample
+    body:
+      customer_id: aceb1045-b648-41ff-a953-ac3717f197c1
+      contract_id: aceb1045-b648-41ff-a953-ac3717f197c1
+      schedule_name: sample
+      starting_at: '2026-01-01T00:00:00Z'
+      value: sample
+  namedSchedules.getRateCardNamedScheduleV1:
+    Idempotency-Key: sample
+    body:
+      rate_card_id: aceb1045-b648-41ff-a953-ac3717f197c1
+      schedule_name: sample
+  namedSchedules.updateRateCardNamedScheduleV1:
+    Idempotency-Key: sample
+    body:
+      rate_card_id: aceb1045-b648-41ff-a953-ac3717f197c1
+      schedule_name: sample
+      starting_at: '2026-01-01T00:00:00Z'
+      value: sample
+  contracts.createPackageV1:
+    Idempotency-Key: sample
+    body:
+      name: sample
+  packages.getPackageV1:
+    Idempotency-Key: sample
+    body:
+      package_id: aceb1045-b648-41ff-a953-ac3717f197c1
+  packages.listPackagesV1:
+    limit: 1
+    Idempotency-Key: sample
+    body:
+      archive_filter: ARCHIVED
+  packages.archivePackageV1:
+    Idempotency-Key: sample
+    body:
+      package_id: aceb1045-b648-41ff-a953-ac3717f197c1
+  contracts.listContractsOnPackageV1:
+    limit: 1
+    Idempotency-Key: sample
+    body:
+      package_id: aceb1045-b648-41ff-a953-ac3717f197c1
+  webhooks.listWebhookDeliveriesV1:
+    webhook_id: aceb1045-b648-41ff-a953-ac3717f197c1
+    Idempotency-Key: sample
+    body:
+      start_date: '2026-01-01T00:00:00Z'
+  webhooks.getWebhookDeliveryV1:
+    webhook_id: aceb1045-b648-41ff-a953-ac3717f197c1
+    triggered_notification_id: aceb1045-b648-41ff-a953-ac3717f197c1
+  contracts.getContractV2:
+    Idempotency-Key: sample
+    body:
+      customer_id: aceb1045-b648-41ff-a953-ac3717f197c1
+      contract_id: aceb1045-b648-41ff-a953-ac3717f197c1
+  contracts.getContractEditHistoryV2:
+    Idempotency-Key: sample
+    body:
+      customer_id: aceb1045-b648-41ff-a953-ac3717f197c1
+      contract_id: aceb1045-b648-41ff-a953-ac3717f197c1
+  contracts.listContractsV2:
+    Idempotency-Key: sample
+    body:
+      customer_id: aceb1045-b648-41ff-a953-ac3717f197c1
+  contracts.editContractV2:
+    Idempotency-Key: sample
+    body:
+      customer_id: aceb1045-b648-41ff-a953-ac3717f197c1
+      contract_id: aceb1045-b648-41ff-a953-ac3717f197c1
+  creditsAndCommits.editCommitV2:
+    Idempotency-Key: sample
+    body:
+      customer_id: aceb1045-b648-41ff-a953-ac3717f197c1
+      commit_id: aceb1045-b648-41ff-a953-ac3717f197c1
+  creditsAndCommits.editCreditV2:
+    Idempotency-Key: sample
+    body:
+      customer_id: aceb1045-b648-41ff-a953-ac3717f197c1
+      credit_id: aceb1045-b648-41ff-a953-ac3717f197c1
+  creditsAndCommits.archiveCommitV2:
+    Idempotency-Key: sample
+    body:
+      customer_id: aceb1045-b648-41ff-a953-ac3717f197c1
+      commit_id: aceb1045-b648-41ff-a953-ac3717f197c1
+  creditsAndCommits.archiveCreditV2:
+    Idempotency-Key: sample
+    body:
+      customer_id: aceb1045-b648-41ff-a953-ac3717f197c1
+      credit_id: aceb1045-b648-41ff-a953-ac3717f197c1
+  creditsAndCommits.moveToHistoryV2:
+    Idempotency-Key: sample
+    body:
+      customer_id: aceb1045-b648-41ff-a953-ac3717f197c1
+      contract_id: aceb1045-b648-41ff-a953-ac3717f197c1
+  notifications.createNotificationConfigV2:
+    Idempotency-Key: sample
+    body:
+      name: sample
+      policy:
+        type: sample
+        offset: sample
+  notifications.getNotificationConfigV2:
+    Idempotency-Key: sample
+    body:
+      id: aceb1045-b648-41ff-a953-ac3717f197c1
+  notifications.listOffsetNotificationConfigsV2:
+    Idempotency-Key: sample
+    body:
+      limit: 1
+  notifications.listSystemNotificationConfigsV2:
+    Idempotency-Key: sample
+  notifications.editNotificationConfigV2:
+    Idempotency-Key: sample
+    body:
+      policy:
+        type: sample
+        offset: sample
+  notifications.archiveNotificationConfigV2:
+    Idempotency-Key: sample
+    body:
+      id: aceb1045-b648-41ff-a953-ac3717f197c1
