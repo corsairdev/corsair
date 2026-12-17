@@ -523,6 +523,55 @@ export const getThumbnails: OnedriveEndpoints['itemsGetThumbnails'] = async (
 	return result;
 };
 
+// How long the bytes behind an item's own download link may take to arrive.
+const LINK_DOWNLOAD_TIMEOUT_MS = 120_000;
+
+type ItemLink = {
+	file?: { mimeType?: string };
+	'@microsoft.graph.downloadUrl'?: string;
+};
+
+/**
+ * The file's bytes from its own pre-signed link, which Graph puts on the item
+ * (`@microsoft.graph.downloadUrl`): a short-lived address that needs no token,
+ * which the result passes on as `sourceUrl`. The item is read without $select,
+ * because Graph leaves the link out of a selected item. Null when the item has
+ * no link (a folder or package) or the bytes can't be read from it; the caller
+ * then downloads through /content as before. A missing item fails here, as it
+ * would there.
+ */
+async function viaDownloadUrl(
+	token: string,
+	itemUrl: string,
+): Promise<{
+	bytes: Uint8Array;
+	contentType: string | null;
+	sourceUrl: string;
+} | null> {
+	const item = await makeOnedriveRequest<ItemLink>(itemUrl, token, {
+		method: 'GET',
+	});
+	const link = item['@microsoft.graph.downloadUrl'];
+	if (!link?.startsWith('https://')) return null;
+	try {
+		// No Authorization header: the link is its own credential.
+		const response = await fetch(link, {
+			signal: AbortSignal.timeout(LINK_DOWNLOAD_TIMEOUT_MS),
+		});
+		if (!response.ok) return null;
+		const bytes = new Uint8Array(await response.arrayBuffer());
+		const served = response.headers.get('content-type');
+		// The download host serves most files as octet-stream; the item knows better.
+		const contentType =
+			served && !/octet-stream/i.test(served)
+				? served
+				: (item.file?.mimeType ?? served);
+		return { bytes, contentType, sourceUrl: link };
+	} catch {
+		return null;
+	}
+}
+
 export const download: OnedriveEndpoints['itemsDownload'] = async (
 	ctx,
 	input,
@@ -535,11 +584,16 @@ export const download: OnedriveEndpoints['itemsDownload'] = async (
 	if (format) query.format = format;
 	if (if_none_match) query['if-none-match'] = if_none_match;
 
-	const { bytes, contentType } = await makeOnedriveRequest<BinaryResponse>(
-		`${url}/content`,
-		ctx.key,
-		{ method: 'GET', query, responseType: 'binary' },
-	);
+	// A conversion or a conditional read has no pre-signed link: /content does those.
+	const linked =
+		format || if_none_match ? null : await viaDownloadUrl(ctx.key, url);
+	const { bytes, contentType } =
+		linked ??
+		(await makeOnedriveRequest<BinaryResponse>(`${url}/content`, ctx.key, {
+			method: 'GET',
+			query,
+			responseType: 'binary',
+		}));
 
 	await logEventFromContext(
 		ctx,
@@ -547,7 +601,10 @@ export const download: OnedriveEndpoints['itemsDownload'] = async (
 		{ item_id },
 		'completed',
 	);
-	return toFileOutput(bytes, contentType, { filename: file_name });
+	return toFileOutput(bytes, contentType, {
+		filename: file_name,
+		...(linked ? { sourceUrl: linked.sourceUrl } : {}),
+	});
 };
 
 export const downloadByPath: OnedriveEndpoints['itemsDownloadByPath'] = async (
@@ -556,11 +613,14 @@ export const downloadByPath: OnedriveEndpoints['itemsDownloadByPath'] = async (
 ) => {
 	const { item_path, file_name } = input;
 
-	const { bytes, contentType } = await makeOnedriveRequest<BinaryResponse>(
-		`me/drive/root:/${item_path}:/content`,
-		ctx.key,
-		{ method: 'GET', responseType: 'binary' },
-	);
+	const linked = await viaDownloadUrl(ctx.key, `me/drive/root:/${item_path}`);
+	const { bytes, contentType } =
+		linked ??
+		(await makeOnedriveRequest<BinaryResponse>(
+			`me/drive/root:/${item_path}:/content`,
+			ctx.key,
+			{ method: 'GET', responseType: 'binary' },
+		));
 
 	await logEventFromContext(
 		ctx,
@@ -568,7 +628,10 @@ export const downloadByPath: OnedriveEndpoints['itemsDownloadByPath'] = async (
 		{ item_path },
 		'completed',
 	);
-	return toFileOutput(bytes, contentType, { filename: file_name });
+	return toFileOutput(bytes, contentType, {
+		filename: file_name,
+		...(linked ? { sourceUrl: linked.sourceUrl } : {}),
+	});
 };
 
 export const downloadAsFormat: OnedriveEndpoints['itemsDownloadAsFormat'] =

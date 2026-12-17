@@ -21,15 +21,56 @@ const PDF = new Uint8Array([
 
 const originalFetch = global.fetch;
 const asked: string[] = [];
+// Whether each request carried an Authorization header, in order.
+const authorized: boolean[] = [];
 
-function serve(body: Uint8Array, contentType: string) {
-	global.fetch = (async (url: unknown) => {
-		asked.push(String(url));
-		return new Response(body, {
+const LINK = 'https://public.example.com/onedrive/dl?tempauth=abc';
+
+const authOf = (init: unknown, url: unknown) => {
+	const headers = new Headers(
+		(init as RequestInit | undefined)?.headers ??
+			(url instanceof Request ? url.headers : undefined),
+	);
+	return headers.has('Authorization');
+};
+
+/**
+ * Graph as these downloads see it: an item read (no /content) answers `item`,
+ * the item's own link answers `link`, and every /content answers the bytes.
+ */
+function graph(opts: {
+	body: Uint8Array;
+	contentType: string;
+	item?: Record<string, unknown>;
+	link?: { status: number; contentType?: string };
+}) {
+	global.fetch = (async (url: unknown, init?: unknown) => {
+		const address = url instanceof Request ? url.url : String(url);
+		asked.push(address);
+		authorized.push(authOf(init, url));
+		if (address.startsWith(LINK)) {
+			const status = opts.link?.status ?? 200;
+			return new Response(status === 200 ? opts.body : 'denied', {
+				status,
+				headers: { 'Content-Type': opts.link?.contentType ?? opts.contentType },
+			});
+		}
+		if (!address.includes('/content')) {
+			return new Response(JSON.stringify(opts.item ?? {}), {
+				status: 200,
+				headers: { 'Content-Type': 'application/json' },
+			});
+		}
+		return new Response(opts.body, {
 			status: 200,
-			headers: { 'Content-Type': contentType },
+			headers: { 'Content-Type': opts.contentType },
 		});
 	}) as unknown as typeof fetch;
+}
+
+// The old behaviour: no link on the item, so the bytes come from /content.
+function serve(body: Uint8Array, contentType: string) {
+	graph({ body, contentType });
 }
 
 // unknown: the endpoints read only ctx.key here, not a full plugin context.
@@ -45,6 +86,7 @@ const asBase64 = {
 afterEach(() => {
 	global.fetch = originalFetch;
 	asked.length = 0;
+	authorized.length = 0;
 });
 
 describe('onedrive downloads', () => {
@@ -53,7 +95,92 @@ describe('onedrive downloads', () => {
 		const out = await download(ctx, { item_id: 'item-1', file_name: 'a.pdf' });
 		expect(out).toEqual(asBase64);
 		expect(OnedriveEndpointOutputSchemas.itemsDownload.parse(out)).toEqual(out);
-		expect(asked[0]).toBe(`${BASE}/me/drive/items/item-1/content`);
+		expect(asked).toEqual([
+			`${BASE}/me/drive/items/item-1`,
+			`${BASE}/me/drive/items/item-1/content`,
+		]);
+	});
+
+	it("reads the bytes from the item's own link, with no token, and returns the link", async () => {
+		graph({
+			body: PDF,
+			contentType: 'application/octet-stream',
+			item: {
+				id: 'item-1',
+				name: 'a.pdf',
+				file: { mimeType: 'application/pdf' },
+				'@microsoft.graph.downloadUrl': LINK,
+			},
+		});
+		const out = await download(ctx, { item_id: 'item-1', file_name: 'a.pdf' });
+		// The download host's octet-stream gives way to the item's own type.
+		expect(out).toEqual({ ...asBase64, sourceUrl: LINK });
+		expect(OnedriveEndpointOutputSchemas.itemsDownload.parse(out)).toEqual(out);
+		expect(asked).toEqual([`${BASE}/me/drive/items/item-1`, LINK]);
+		expect(authorized).toEqual([true, false]);
+	});
+
+	it('falls back to /content when the link refuses, and returns no link then', async () => {
+		graph({
+			body: PDF,
+			contentType: 'application/pdf',
+			item: { '@microsoft.graph.downloadUrl': LINK },
+			link: { status: 403 },
+		});
+		const out = await download(ctx, { item_id: 'item-1', file_name: 'a.pdf' });
+		expect(out).toEqual(asBase64);
+		expect(asked).toEqual([
+			`${BASE}/me/drive/items/item-1`,
+			LINK,
+			`${BASE}/me/drive/items/item-1/content`,
+		]);
+	});
+
+	it('takes no link that is not https', async () => {
+		graph({
+			body: PDF,
+			contentType: 'application/pdf',
+			item: { '@microsoft.graph.downloadUrl': 'http://public.example.com/x' },
+		});
+		const out = await download(ctx, { item_id: 'item-1', file_name: 'a.pdf' });
+		expect(out).toEqual(asBase64);
+		expect(asked).toHaveLength(2);
+	});
+
+	it('a conversion or a conditional read goes straight to /content, as before', async () => {
+		graph({
+			body: PDF,
+			contentType: 'application/pdf',
+			item: { '@microsoft.graph.downloadUrl': LINK },
+		});
+		await download(ctx, {
+			item_id: 'item-1',
+			file_name: 'a.pdf',
+			format: 'pdf',
+		});
+		await download(ctx, {
+			item_id: 'item-1',
+			file_name: 'a.pdf',
+			if_none_match: 'etag-1',
+		});
+		expect(asked).toEqual([
+			`${BASE}/me/drive/items/item-1/content?format=pdf`,
+			`${BASE}/me/drive/items/item-1/content?if-none-match=etag-1`,
+		]);
+	});
+
+	it('items.downloadByPath uses the link too', async () => {
+		graph({
+			body: PDF,
+			contentType: 'application/pdf',
+			item: { '@microsoft.graph.downloadUrl': LINK },
+		});
+		const out = await downloadByPath(ctx, {
+			item_path: 'Docs/a.pdf',
+			file_name: 'a.pdf',
+		});
+		expect(out).toEqual({ ...asBase64, sourceUrl: LINK });
+		expect(asked).toEqual([`${BASE}/me/drive/root:/Docs/a.pdf`, LINK]);
 	});
 
 	it('the by-path, converted and version downloads keep the bytes too', async () => {
@@ -79,6 +206,7 @@ describe('onedrive downloads', () => {
 			}),
 		).toEqual(asBase64);
 		expect(asked).toEqual([
+			`${BASE}/me/drive/root:/Docs/a.pdf`,
 			`${BASE}/me/drive/root:/Docs/a.pdf:/content`,
 			`${BASE}/me/drive/root:/Docs/a.docx:/content?format=pdf`,
 			`${BASE}/me/drive/items/item-1/versions/2.0/content`,
