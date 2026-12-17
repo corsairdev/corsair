@@ -6397,10 +6397,10 @@ const operations = {
 		z.strictObject({ itemId: segment }),
 		z.looseObject({
 			itemId: z.string(),
-			listPrice: z.int().nullish(),
-			costPrice: z.int().nullish(),
-			markup: z.int().nullish(),
-			basePrice: z.int().nullish(),
+			listPrice: z.number().nullish(),
+			costPrice: z.number().nullish(),
+			markup: z.number().nullish(),
+			basePrice: z.number().nullish(),
 			fixedPrices: z.array(z.json()).nullish(),
 		}),
 		(a) => ({

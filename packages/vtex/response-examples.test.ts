@@ -12,3 +12,14 @@ const examples = [
 it.each(examples)('parses vendor example $# for $id', ({ id, response }) => {
 	expect(outputs[id].parse(response)).toBeDefined();
 });
+
+it('preserves fractional prices and markup on SKU lookup', () => {
+	const price = {
+		itemId: '42',
+		listPrice: 19.99,
+		costPrice: 11.5,
+		basePrice: 18.75,
+		markup: 0.25,
+	};
+	expect(outputs['pricing.getPriceBySKUID'].parse(price)).toEqual(price);
+});
