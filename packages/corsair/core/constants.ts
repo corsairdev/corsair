@@ -785,6 +785,7 @@ export const BaseProviders = [
 	'kling',
 	'klipfolio',
 	'knack',
+	'knowbe4',
 	'kobotoolbox',
 	'kofi',
 	'kommo',
@@ -2340,6 +2341,7 @@ export const ProviderDisplayNames = {
 	kling: 'Kling',
 	klipfolio: 'Klipfolio',
 	knack: 'Knack',
+	knowbe4: 'KnowBe4',
 	kobotoolbox: 'KoboToolbox',
 	kofi: 'Ko-fi',
 	kommo: 'Kommo',
@@ -3902,6 +3904,7 @@ export type AllProviders =
 	| 'kling'
 	| 'klipfolio'
 	| 'knack'
+	| 'knowbe4'
 	| 'kobotoolbox'
 	| 'kofi'
 	| 'kommo'

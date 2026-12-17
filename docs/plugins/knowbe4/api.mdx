@@ -1,0 +1,996 @@
+---
+title: "KnowBe4 API reference"
+sidebarTitle: "API"
+description: "API reference for the KnowBe4 plugin in Corsair: every `knowbe4.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Account
+
+### get
+
+`account.get`
+
+Get Account and Subscription Data
+
+**Risk:** `read`
+
+```ts
+await corsair.knowbe4.api.account.get({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `type` | `string \| null` | No | — |
+| `number_of_seats` | `number \| null` | No | — |
+| `current_risk_score` | `number \| null` | No | — |
+| `subscription_level` | `string \| null` | No | — |
+
+
+
+---
+
+### riskHistory
+
+`account.riskHistory`
+
+Get Account Risk Score History
+
+**Risk:** `read`
+
+```ts
+await corsair.knowbe4.api.account.riskHistory({ per_page: 5, cursor: 0 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `per_page` | `number` | No | — |
+| `cursor` | `number \| string` | No | — |
+| `full` | `boolean` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  risk_score?: number | null,
+  date: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Groups
+
+### get
+
+`groups.get`
+
+Get a Specific Group
+
+**Risk:** `read`
+
+```ts
+await corsair.knowbe4.api.groups.get({ group_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `name` | `string` | Yes | — |
+| `group_type` | `string \| null` | No | — |
+| `current_risk_score` | `number \| null` | No | — |
+| `member_count` | `number \| null` | No | — |
+| `status` | `string \| null` | No | — |
+
+
+
+---
+
+### list
+
+`groups.list`
+
+Get a List of All Groups
+
+**Risk:** `read`
+
+```ts
+await corsair.knowbe4.api.groups.list({ per_page: 5, cursor: 0 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `per_page` | `number` | No | — |
+| `cursor` | `number \| string` | No | — |
+| `status` | `active \| archived` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: number,
+  name: string,
+  group_type?: string | null,
+  current_risk_score?: number | null,
+  member_count?: number | null,
+  status?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### members
+
+`groups.members`
+
+Get a List of Users in a Specific Group
+
+**Risk:** `read`
+
+```ts
+await corsair.knowbe4.api.groups.members({ group_id: 1, per_page: 5, cursor: 0 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `per_page` | `number` | No | — |
+| `cursor` | `number \| string` | No | — |
+| `group_id` | `number` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: number,
+  current_risk_score?: number | null,
+  phish_prone_percentage?: number | null,
+  status?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### riskHistory
+
+`groups.riskHistory`
+
+Get a Specific Group's Risk Score History
+
+**Risk:** `read`
+
+```ts
+await corsair.knowbe4.api.groups.riskHistory({ group_id: 1, per_page: 5, cursor: 0 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `per_page` | `number` | No | — |
+| `cursor` | `number \| string` | No | — |
+| `group_id` | `number` | Yes | — |
+| `full` | `boolean` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  risk_score?: number | null,
+  date: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Phishing
+
+### campaign
+
+`phishing.campaign`
+
+Get a Specific Phishing Campaign
+
+**Risk:** `read`
+
+```ts
+await corsair.knowbe4.api.phishing.campaign({ campaign_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaign_id` | `number` | Yes | — |
+| `campaign_type` | `callback` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaign_id` | `number` | Yes | — |
+| `name` | `string` | Yes | — |
+| `status` | `string \| null` | No | — |
+| `last_phish_prone_percentage` | `number \| null` | No | — |
+| `psts_count` | `number \| null` | No | — |
+
+
+
+---
+
+### campaigns
+
+`phishing.campaigns`
+
+Get All Phishing Campaigns
+
+**Risk:** `read`
+
+```ts
+await corsair.knowbe4.api.phishing.campaigns({ per_page: 5, cursor: 0 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `per_page` | `number` | No | — |
+| `cursor` | `number \| string` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  campaign_id: number,
+  name: string,
+  status?: string | null,
+  last_phish_prone_percentage?: number | null,
+  psts_count?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### campaignTests
+
+`phishing.campaignTests`
+
+Get All PSTs From a Specific Campaign
+
+**Risk:** `read`
+
+```ts
+await corsair.knowbe4.api.phishing.campaignTests({ campaign_id: 1, per_page: 5, cursor: 0 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `per_page` | `number` | No | — |
+| `cursor` | `number \| string` | No | — |
+| `campaign_id` | `number` | Yes | — |
+| `campaign_type` | `callback` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  pst_id: number,
+  campaign_id?: number | null,
+  name?: string | null,
+  status?: string | null,
+  phish_prone_percentage?: number | null,
+  clicked_count?: number | null,
+  delivered_count?: number | null,
+  reported_count?: number | null,
+  started_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### recipient
+
+`phishing.recipient`
+
+Get a Specific Recipient's Results
+
+**Risk:** `read`
+
+```ts
+await corsair.knowbe4.api.phishing.recipient({ pst_id: 1, recipient_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pst_id` | `number` | Yes | — |
+| `recipient_id` | `number` | Yes | — |
+| `campaign_type` | `callback` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `recipient_id` | `number` | Yes | — |
+| `pst_id` | `number \| null` | No | — |
+| `user` | `object \| null` | No | — |
+| `clicked_at` | `string \| null` | No | — |
+| `delivered_at` | `string \| null` | No | — |
+| `reported_at` | `string \| null` | No | — |
+| `opened_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="user full type">
+
+```text
+{
+  id: number
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### recipients
+
+`phishing.recipients`
+
+Get All Recipient Results
+
+**Risk:** `read`
+
+```ts
+await corsair.knowbe4.api.phishing.recipients({ pst_id: 1, per_page: 5, cursor: 0 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `per_page` | `number` | No | — |
+| `cursor` | `number \| string` | No | — |
+| `pst_id` | `number` | Yes | — |
+| `campaign_type` | `callback` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  recipient_id: number,
+  pst_id?: number | null,
+  user?: {
+    id: number
+  } | null,
+  clicked_at?: string | null,
+  delivered_at?: string | null,
+  reported_at?: string | null,
+  opened_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### test
+
+`phishing.test`
+
+Get a Specific PST
+
+**Risk:** `read`
+
+```ts
+await corsair.knowbe4.api.phishing.test({ pst_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pst_id` | `number` | Yes | — |
+| `campaign_type` | `callback` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pst_id` | `number` | Yes | — |
+| `campaign_id` | `number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `phish_prone_percentage` | `number \| null` | No | — |
+| `clicked_count` | `number \| null` | No | — |
+| `delivered_count` | `number \| null` | No | — |
+| `reported_count` | `number \| null` | No | — |
+| `started_at` | `string \| null` | No | — |
+
+
+
+---
+
+### tests
+
+`phishing.tests`
+
+Get All Phishing Security Tests (PSTs)
+
+**Risk:** `read`
+
+```ts
+await corsair.knowbe4.api.phishing.tests({ per_page: 5, cursor: 0 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `per_page` | `number` | No | — |
+| `cursor` | `number \| string` | No | — |
+| `campaign_type` | `callback` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  pst_id: number,
+  campaign_id?: number | null,
+  name?: string | null,
+  status?: string | null,
+  phish_prone_percentage?: number | null,
+  clicked_count?: number | null,
+  delivered_count?: number | null,
+  reported_count?: number | null,
+  started_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Training
+
+### campaign
+
+`training.campaign`
+
+Get a Specific Training Campaign
+
+**Risk:** `read`
+
+```ts
+await corsair.knowbe4.api.training.campaign({ campaign_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaign_id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaign_id` | `number` | Yes | — |
+| `name` | `string` | Yes | — |
+| `status` | `string \| null` | No | — |
+| `start_date` | `string \| null` | No | — |
+| `end_date` | `string \| null` | No | — |
+| `completion_percentage` | `number \| null` | No | — |
+
+
+
+---
+
+### campaigns
+
+`training.campaigns`
+
+Get all Training Campaigns
+
+**Risk:** `read`
+
+```ts
+await corsair.knowbe4.api.training.campaigns({ per_page: 5, cursor: 0 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `per_page` | `number` | No | — |
+| `cursor` | `number \| string` | No | — |
+| `exclude_percentages` | `boolean` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  campaign_id: number,
+  name: string,
+  status?: string | null,
+  start_date?: string | null,
+  end_date?: string | null,
+  completion_percentage?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### enrollment
+
+`training.enrollment`
+
+Get a Specific Training Enrollment
+
+**Risk:** `read`
+
+```ts
+await corsair.knowbe4.api.training.enrollment({ enrollment_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `enrollment_id` | `number` | Yes | — |
+| `include_campaign_id` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `enrollment_id` | `number` | Yes | — |
+| `campaign_id` | `number \| null` | No | — |
+| `user` | `object \| null` | No | — |
+| `module_name` | `string \| null` | No | — |
+| `campaign_name` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `completion_date` | `string \| null` | No | — |
+| `time_spent` | `number \| null` | No | — |
+| `policy_acknowledged` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="user full type">
+
+```text
+{
+  id: number
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### enrollments
+
+`training.enrollments`
+
+Get all Training Enrollments
+
+**Risk:** `read`
+
+```ts
+await corsair.knowbe4.api.training.enrollments({ per_page: 5, cursor: 0 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `per_page` | `number` | No | — |
+| `cursor` | `number \| string` | No | — |
+| `store_purchase_id` | `number` | No | — |
+| `campaign_id` | `number` | No | — |
+| `user_id` | `number` | No | — |
+| `exclude_archived_users` | `boolean` | No | — |
+| `include_campaign_id` | `boolean` | No | — |
+| `include_store_purchase_id` | `boolean` | No | — |
+| `include_employee_number` | `boolean` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  enrollment_id: number,
+  campaign_id?: number | null,
+  user?: {
+    id: number
+  } | null,
+  module_name?: string | null,
+  campaign_name?: string | null,
+  status?: string | null,
+  completion_date?: string | null,
+  time_spent?: number | null,
+  policy_acknowledged?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### policies
+
+`training.policies`
+
+Get all Policies
+
+**Risk:** `read`
+
+```ts
+await corsair.knowbe4.api.training.policies({ per_page: 5, cursor: 0 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `per_page` | `number` | No | — |
+| `cursor` | `number \| string` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  policy_id: number,
+  name: string,
+  minimum_time?: number | null,
+  status?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### policy
+
+`training.policy`
+
+Get a Specific Policy
+
+**Risk:** `read`
+
+```ts
+await corsair.knowbe4.api.training.policy({ policy_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `policy_id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `policy_id` | `number` | Yes | — |
+| `name` | `string` | Yes | — |
+| `minimum_time` | `number \| null` | No | — |
+| `status` | `number \| string \| null` | No | — |
+
+
+
+---
+
+### purchase
+
+`training.purchase`
+
+Get a Specific Store Purchase
+
+**Risk:** `read`
+
+```ts
+await corsair.knowbe4.api.training.purchase({ store_purchase_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `store_purchase_id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `store_purchase_id` | `number \| null` | No | — |
+| `store_purchased_id` | `number \| null` | No | — |
+| `content_type` | `string \| null` | No | — |
+| `duration` | `number \| null` | No | — |
+| `retired` | `boolean \| null` | No | — |
+
+
+
+---
+
+### purchases
+
+`training.purchases`
+
+Get all Store Purchases
+
+**Risk:** `read`
+
+```ts
+await corsair.knowbe4.api.training.purchases({ per_page: 5, cursor: 0 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `per_page` | `number` | No | — |
+| `cursor` | `number \| string` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  name: string,
+  store_purchase_id?: number | null,
+  store_purchased_id?: number | null,
+  content_type?: string | null,
+  duration?: number | null,
+  retired?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Users
+
+### get
+
+`users.get`
+
+Get a Specific User
+
+**Risk:** `read`
+
+```ts
+await corsair.knowbe4.api.users.get({ user_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `current_risk_score` | `number \| null` | No | — |
+| `phish_prone_percentage` | `number \| null` | No | — |
+| `status` | `string \| null` | No | — |
+
+
+
+---
+
+### list
+
+`users.list`
+
+Get a List of All Users
+
+**Risk:** `read`
+
+```ts
+await corsair.knowbe4.api.users.list({ per_page: 5, cursor: 0 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `per_page` | `number` | No | — |
+| `cursor` | `number \| string` | No | — |
+| `status` | `active \| archived` | No | — |
+| `group_id` | `number` | No | — |
+| `expand` | `group` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: number,
+  current_risk_score?: number | null,
+  phish_prone_percentage?: number | null,
+  status?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### riskHistory
+
+`users.riskHistory`
+
+Get a Specific User's Risk Score History
+
+**Risk:** `read`
+
+```ts
+await corsair.knowbe4.api.users.riskHistory({ user_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `number` | Yes | — |
+| `full` | `boolean` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  risk_score?: number | null,
+  date: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
