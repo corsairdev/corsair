@@ -1617,6 +1617,7 @@ export const BaseProviders = [
 	'zohoworkdrive',
 	'zoom',
 	'zoominfo',
+	'zulip',
 	'zuora',
 	'zyte',
 ] as const;
@@ -3226,6 +3227,7 @@ export const ProviderDisplayNames = {
 	zohoworkdrive: 'Zoho WorkDrive',
 	zoom: 'Zoom',
 	zoominfo: 'ZoomInfo',
+	zulip: 'Zulip',
 	zuora: 'Zuora',
 	zyte: 'Zyte',
 } as const satisfies Record<(typeof BaseProviders)[number], string>;
@@ -4842,6 +4844,7 @@ export type AllProviders =
 	| 'zohoworkdrive'
 	| 'zoom'
 	| 'zoominfo'
+	| 'zulip'
 	| 'zuora'
 	| 'zyte'
 	| (string & {});
