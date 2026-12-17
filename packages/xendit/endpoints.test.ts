@@ -159,3 +159,12 @@ it('runs the live smoke path against a temporary stored account with mocked tran
 		cleanup();
 	}
 });
+
+it('sends the stored key when default options also provide one', async () => {
+	const key = await resolve({ get_api_key: async () => 'stored' });
+	mock.mockResolvedValueOnce(reply(smoke));
+	await request(smoke, key);
+	expect(
+		new Headers(mock.mock.calls[0]?.[1]?.headers).get('Authorization'),
+	).toBe('Basic ' + Buffer.from('stored:').toString('base64'));
+});
