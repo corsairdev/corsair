@@ -265,3 +265,38 @@ it.each(cases.filter(({ id }) => id.startsWith('search.')))(
 		expect(fetcher).not.toHaveBeenCalled();
 	},
 );
+
+it('does not send an option key to a different stored cluster', async () => {
+	const { db, cleanup } = createTestDatabase();
+	try {
+		await createIntegrationAndAccount(db, 'weaviate');
+		const app = createCorsair({
+			plugins: [weaviate({ key, base_url: second })],
+			database: db,
+			kek: randomBytes(32).toString('base64'),
+		});
+		await app.weaviate.keys.issue_new_dek();
+		await app.weaviate.keys.set_base_url('https://other.example.org');
+		const fetcher = jest.spyOn(globalThis, 'fetch');
+		await expect(app.weaviate.api.meta.get({})).rejects.toBeInstanceOf(
+			AuthMissingError,
+		);
+		expect(fetcher).not.toHaveBeenCalled();
+	} finally {
+		cleanup();
+	}
+});
+it('encodes the full tenant list in a single rebuild parameter', async () => {
+	const fetcher = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(Response.json({ taskId: 'task' }));
+	await api.schema.objectsIndexRebuild({
+		className: 'Article',
+		propertyName: 'title',
+		indexName: 'searchable',
+		tenants: ['one', 'two'],
+	});
+	expect(
+		new URL(String(fetcher.mock.calls[0]?.[0])).searchParams.getAll('tenants'),
+	).toEqual(['one,two']);
+});

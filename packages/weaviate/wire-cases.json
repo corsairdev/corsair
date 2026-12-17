@@ -207,7 +207,12 @@
     },
     "method": "GET",
     "path": "/v1/authz/users/item/roles/item",
-    "response": [],
+    "response": [
+      {
+        "name": "viewer",
+        "permissions": null
+      }
+    ],
     "risk": "read",
     "body": null
   },
@@ -219,7 +224,12 @@
     },
     "method": "GET",
     "path": "/v1/authz/groups/item/roles/item",
-    "response": [],
+    "response": [
+      {
+        "name": "viewer",
+        "permissions": null
+      }
+    ],
     "risk": "read",
     "body": null
   },
@@ -813,7 +823,8 @@
     "id": "replication.createRebalancePlan",
     "args": {
       "body": {
-        "sourceNodes": ["sample"]
+        "sourceNodes": ["node1"],
+        "targetNodes": ["node2"]
       }
     },
     "method": "POST",
@@ -823,7 +834,8 @@
     },
     "risk": "destructive",
     "body": {
-      "sourceNodes": ["sample"]
+      "sourceNodes": ["node1"],
+      "targetNodes": ["node2"]
     }
   },
   {
@@ -1218,8 +1230,14 @@
     "args": {
       "body": {
         "match": {
-          "class": "sample"
-        }
+          "class": "Article",
+          "where": {
+            "path": ["title"],
+            "operator": "Equal",
+            "valueText": "Draft"
+          }
+        },
+        "dryRun": true
       }
     },
     "method": "DELETE",
@@ -1232,8 +1250,14 @@
     "risk": "destructive",
     "body": {
       "match": {
-        "class": "sample"
-      }
+        "class": "Article",
+        "where": {
+          "path": ["title"],
+          "operator": "Equal",
+          "valueText": "Draft"
+        }
+      },
+      "dryRun": true
     }
   },
   {
@@ -1265,7 +1289,13 @@
     "method": "POST",
     "path": "/v1/graphql",
     "response": {
-      "data": {}
+      "data": {
+        "Explore": [
+          {
+            "beacon": "weaviate://localhost/Article/item"
+          }
+        ]
+      }
     },
     "risk": "destructive",
     "body": {
@@ -1283,7 +1313,17 @@
     },
     "method": "POST",
     "path": "/v1/graphql/batch",
-    "response": [],
+    "response": [
+      {
+        "data": {
+          "Explore": [
+            {
+              "beacon": "weaviate://localhost/Article/item"
+            }
+          ]
+        }
+      }
+    ],
     "risk": "destructive",
     "body": [
       {
@@ -1344,7 +1384,8 @@
     "args": {
       "className": "item",
       "body": {
-        "name": "sample"
+        "name": "title",
+        "dataType": ["text"]
       }
     },
     "method": "POST",
@@ -1354,7 +1395,8 @@
     },
     "risk": "write",
     "body": {
-      "name": "sample"
+      "name": "title",
+      "dataType": ["text"]
     }
   },
   {

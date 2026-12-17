@@ -121,7 +121,7 @@ const requestReplicationScalePlan = z.strictObject({
 });
 const requestReplicationRebalanceRequest = z.strictObject({
 	sourceNodes: z.array(z.string()).optional(),
-	targetNodes: z.array(z.string()).optional(),
+	targetNodes: z.array(z.string().min(1)).min(1),
 	collections: z.array(z.string()).optional(),
 });
 const responsePermission = z.looseObject({
@@ -216,7 +216,7 @@ const responsePermission = z.looseObject({
 });
 const responseRole = z.looseObject({
 	name: z.string(),
-	permissions: z.array(responsePermission),
+	permissions: z.array(responsePermission).nullable(),
 });
 const responseDBUserInfo = z.looseObject({
 	roles: z.array(z.string()),
@@ -429,8 +429,8 @@ const requestWhereFilterGeoRange = z.strictObject({
 });
 const requestBatchDelete = z.strictObject({
 	match: z.strictObject({
-		class: z.string().optional(),
-		where: requestWhereFilter.optional(),
+		class: z.string().min(1),
+		where: requestWhereFilter,
 	}),
 	output: z.string().optional(),
 	deletionTimeUnixMilli: z.int().optional(),
@@ -492,8 +492,16 @@ const responseGraphQLError = z.looseObject({
 	message: z.string().nullish(),
 	path: z.array(z.string()).nullish(),
 });
+const graphData = z.record(
+	z.string(),
+	z.union([
+		z.record(z.string(), z.json()),
+		z.array(z.record(z.string(), z.json())),
+		z.null(),
+	]),
+);
 const responseGraphQLResponse = z.looseObject({
-	data: z.record(z.string(), z.record(z.string(), z.json())).nullish(),
+	data: graphData.nullish(),
 	errors: z.array(responseGraphQLError).nullish(),
 });
 const responseMetaLicense = z.looseObject({
@@ -1575,7 +1583,7 @@ const operations = {
 		z.strictObject({ id: segment }),
 		z.looseObject({
 			name: z.string(),
-			permissions: z.array(responsePermission),
+			permissions: z.array(responsePermission).nullable(),
 		}),
 		(a) => ({ path: `/v1/authz/roles/${encodeURIComponent(a['id'])}` }),
 	),
@@ -2772,7 +2780,7 @@ const operations = {
 		z.strictObject({ body: requestGraphQLQuery }),
 		z
 			.looseObject({
-				data: z.record(z.string(), z.record(z.string(), z.json())).nullish(),
+				data: graphData.nullish(),
 				errors: z.array(responseGraphQLError).nullish(),
 			})
 			.refine((v) =>
@@ -2847,7 +2855,12 @@ const operations = {
 	'schema.objectsPropertiesAdd': operation(
 		'Add a property to a collection',
 		'write',
-		z.strictObject({ className: segment, body: requestProperty }),
+		z.strictObject({
+			className: segment,
+			body: requestProperty.extend({
+				dataType: z.array(z.string().min(1)).min(1),
+			}),
+		}),
 		z.looseObject({
 			dataType: z.array(z.string()).nullish(),
 			description: z.string().nullish(),
@@ -2929,7 +2942,10 @@ const operations = {
 			className: segment,
 			propertyName: segment,
 			indexName: segment,
-			tenants: z.array(z.string()).optional(),
+			tenants: z
+				.array(z.string().regex(/^[^,]+$/))
+				.min(1)
+				.optional(),
 		}),
 		z
 			.looseObject({
@@ -2942,7 +2958,7 @@ const operations = {
 		(a) => ({
 			path: `/v1/schema/${encodeURIComponent(a['className'])}/properties/${encodeURIComponent(a['propertyName'])}/index/${encodeURIComponent(a['indexName'])}/rebuild`,
 			method: 'POST',
-			query: { tenants: a['tenants'] },
+			query: { tenants: a.tenants?.join(',') },
 		}),
 	),
 	'schema.objectsIndexCancel': operation(

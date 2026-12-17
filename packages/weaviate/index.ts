@@ -94,6 +94,15 @@ export function weaviate<const T extends WeaviatePluginOptions>(
 				'hasExplicitAccount' in ctx &&
 				ctx.hasExplicitAccount === false;
 			const value = field ?? (fallback ? options.base_url : undefined);
+			// An option key configured for a specific cluster must never follow a different stored URL.
+			if (
+				!saved &&
+				fallback &&
+				field &&
+				options.base_url &&
+				field !== options.base_url
+			)
+				throw new AuthMissingError('weaviate', 'api_key');
 			const key = saved ?? (fallback ? options.key : undefined);
 			if (!key || !/^[!-~]+$/.test(key))
 				throw new AuthMissingError('weaviate', 'api_key');
