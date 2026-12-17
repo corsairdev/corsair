@@ -49,6 +49,7 @@ const period = z.object({
 	used: z.number(),
 	percent: z.number().nullish(),
 });
+const windowLimit = z.union([period, z.number()]);
 const hostname = z
 	.string()
 	.max(253)
@@ -85,13 +86,14 @@ const scan = z.object({
 		.nullish(),
 	verdicts: verdicts.nullish(),
 });
+const searchVerdict = verdict.extend({ hasVerdicts: z.boolean().nullish() });
 const matches = z.object({
 	total: z.number(),
 	has_more: z.boolean().optional(),
 	results: z.array(
 		z.object({
 			_id: text,
-			verdicts: verdicts.nullish(),
+			verdicts: searchVerdict.nullish(),
 			sort: z.array(z.union([z.number(), z.string()])).nullish(),
 		}),
 	),
@@ -110,11 +112,15 @@ const operations = {
 			scope: text,
 			limits: z.record(
 				text,
-				z.object({
-					minute: period.nullish(),
-					hour: period.nullish(),
-					day: period.nullish(),
-				}),
+				z.union([
+					z.number(),
+					z.array(z.string()),
+					z.object({
+						minute: windowLimit.nullish(),
+						hour: windowLimit.nullish(),
+						day: windowLimit.nullish(),
+					}),
+				]),
 			),
 		}),
 		(a) => ({ path: '/api/v1/quotas' }),
@@ -148,7 +154,7 @@ const operations = {
 		'Check malicious scan counts for a url',
 		'read',
 		z.strictObject({
-			value: z.httpUrl().refine((value) => {
+			value: z.url({ protocol: /^https?$/ }).refine((value) => {
 				const u = new URL(value);
 				return !u.username && !u.password;
 			}),

@@ -6,7 +6,21 @@
     "path": "/api/v1/quotas",
     "response": {
       "scope": "team",
-      "limits": {}
+      "limits": {
+        "maxRetentionPeriodDays": 90,
+        "products": ["livescan", "pro"],
+        "liveshot": {
+          "day": 1000
+        },
+        "livescan": {
+          "minute": {
+            "limit": 60,
+            "used": 0,
+            "remaining": 60,
+            "percent": 0
+          }
+        }
+      }
     },
     "risk": "read",
     "body": null
@@ -59,12 +73,12 @@
   {
     "id": "malicious.url",
     "args": {
-      "value": "https://example.com/path"
+      "value": "http://192.0.2.1/"
     },
     "method": "GET",
-    "path": "/api/v1/malicious/url/https%3A%2F%2Fexample.com%2Fpath",
+    "path": "/api/v1/malicious/url/http%3A%2F%2F192.0.2.1%2F",
     "response": {
-      "observable": "https://example.com/path",
+      "observable": "http://192.0.2.1/",
       "type": "url",
       "count": 0
     },
@@ -95,8 +109,17 @@
     "method": "GET",
     "path": "/api/v1/search?q=page.domain%3Aexample.com&size=5",
     "response": {
-      "total": 0,
-      "results": []
+      "total": 1,
+      "results": [
+        {
+          "_id": "sample",
+          "verdicts": {
+            "malicious": true,
+            "score": 80,
+            "hasVerdicts": true
+          }
+        }
+      ]
     },
     "risk": "read",
     "body": null
@@ -110,8 +133,17 @@
     "method": "GET",
     "path": "/api/v1/pro/result/12345678-1234-4123-8123-123456789012/similar/?size=5",
     "response": {
-      "total": 0,
-      "results": []
+      "total": 1,
+      "results": [
+        {
+          "_id": "sample",
+          "verdicts": {
+            "malicious": true,
+            "score": 80,
+            "hasVerdicts": true
+          }
+        }
+      ]
     },
     "risk": "read",
     "body": null
