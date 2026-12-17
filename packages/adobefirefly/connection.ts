@@ -79,19 +79,47 @@ async function exchange(
 	};
 }
 
+/**
+ * What a connected account saved: the client secret as its API key with the client id beside it, or (as the
+ * first version asked for) one JSON object holding clientId and clientSecret.
+ */
+function storedProject(saved: string, clientId: string | undefined): unknown {
+	const trimmed = saved.trim();
+	if (trimmed.startsWith('{')) {
+		try {
+			return JSON.parse(trimmed);
+		} catch {
+			return {};
+		}
+	}
+	return { clientId: clientId?.trim() || undefined, clientSecret: trimmed };
+}
+
 export async function resolveAdobeFireflyCredential(
 	ctx: AdobeFireflyKeyBuilderContext,
 ): Promise<string> {
 	const saved = await tryGetStoredKey(async () => ctx.keys?.get_api_key());
-	let project: ReturnType<typeof projectSchema.safeParse>;
-	try {
-		project = projectSchema.safeParse(
-			saved ? JSON.parse(saved) : ctx.tenantId === 'default' ? ctx.options : {},
+	const savedClientId = await tryGetStoredKey(async () =>
+		ctx.keys?.get_client_id?.(),
+	);
+	const project = projectSchema.safeParse(
+		saved
+			? storedProject(saved, savedClientId)
+			: ctx.tenantId === 'default'
+				? ctx.options
+				: {},
+	);
+	if (!project.success) {
+		// A saved key the plugin can't use reads as "not connected" with a new link, and a person who already
+		// connected would loop through the same form, so say what is missing.
+		throw new AuthMissingError(
+			'adobefirefly',
+			'api_key',
+			saved
+				? "Adobe Firefly needs the project's client ID and client secret from the Adobe Developer Console (OAuth Server-to-Server credential). Reconnect Adobe Firefly and fill in both."
+				: undefined,
 		);
-	} catch {
-		throw new AuthMissingError('adobefirefly', 'api_key');
 	}
-	if (!project.success) throw new AuthMissingError('adobefirefly', 'api_key');
 	const {
 		clientId,
 		clientSecret: secret,
