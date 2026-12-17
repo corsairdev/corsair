@@ -2,7 +2,7 @@ import { z } from 'zod';
 import walmartManifestJson from '../walmart-manifest.json';
 
 /**
- * walmart-manifest.json is Walmart's published OpenAPI spec (https://developer.walmart.com/us-marketplace/reference/getallorders)
+ * walmart-manifest.json is Walmart's US Marketplace OpenAPI reference (see sources)
  * cut down to what this plugin uses: one entry per operation with a flat
  * input schema (path, query, header and body fields in one object, each
  * property marked with `x-corsair-in`), the request and response kind and the
@@ -23,6 +23,8 @@ const OperationSchema = z
 		method: z.enum(['GET', 'POST', 'PUT', 'PATCH', 'DELETE']),
 		path: z.string().regex(/^\/[A-Za-z0-9_/{}.-]*$/),
 		tag: z.string(),
+		fixedQuery: z.record(z.string(), z.string()).optional(),
+		fixedHeaders: z.record(z.string(), z.string()).optional(),
 		summary: z.string(),
 		/** `json`: a JSON body. `multipart`: a form (file fields as bytes). `none`: no body. */
 		request: z.enum(['json', 'multipart', 'none']),
@@ -49,8 +51,14 @@ const OperationSchema = z
 
 export const WalmartManifestSchema = z
 	.object({
-		source: z.string().url(),
-		fetched: z.string(),
+		sources: z.record(
+			z.string(),
+			z.object({
+				fetched: z.iso.date(),
+				operationCount: z.number().int().positive(),
+				pages: z.record(z.url(), z.string()),
+			}),
+		),
 		operations: z.array(OperationSchema),
 		definitions: z.record(z.string(), OpenApiSchemaDocument),
 	})

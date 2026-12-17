@@ -21,8 +21,8 @@ function isRecord(value: unknown): value is OpenApiDocument {
  *
  * `response` parses what Walmart sends: every field is optional and nullable,
  * enums are open and unknown fields pass through, so a field the provider adds
- * or leaves empty doesn't fail a read. Types the spec declares (string, number,
- * array, object) are still checked.
+ * or leaves empty doesn't fail a read. Try the documented shape first, then preserve other
+ * JSON containers on drift (see buildOutputSchema).
  */
 type SchemaMode = 'request' | 'response';
 
@@ -75,7 +75,7 @@ function openScalarSchema(type: unknown, members: unknown[]): z.ZodType {
 	else for (const member of members) kinds.add(typeof member);
 	const options: z.ZodType[] = [];
 	if (kinds.has('string')) options.push(z.string());
-	if (kinds.has('number')) options.push(z.number());
+	if (kinds.has('number')) options.push(z.number(), z.string());
 	if (kinds.has('boolean')) options.push(z.boolean());
 	return options.length > 0 ? unionOf(options) : z.unknown();
 }
@@ -321,7 +321,7 @@ function schemaFromOpenApi(
 	} else if (type === 'integer' || type === 'number') {
 		let numberSchema = z.number();
 		// A cursor or count that comes back fractional would be refused when sent back.
-		if (type === 'integer') numberSchema = numberSchema.int();
+		if (strict && type === 'integer') numberSchema = numberSchema.int();
 		// OpenAPI 3.0 writes an exclusive bound as `exclusiveMinimum: true` next to
 		// `minimum`; 3.1 writes the bound itself as `exclusiveMinimum: 0`. The spec
 		// uses both.
@@ -343,7 +343,7 @@ function schemaFromOpenApi(
 		if (strict && typeof value.exclusiveMaximum === 'number') {
 			numberSchema = numberSchema.lt(value.exclusiveMaximum);
 		}
-		schema = numberSchema;
+		schema = strict ? numberSchema : numberSchema.or(z.string());
 	} else if (type === 'boolean') {
 		schema = z.boolean();
 	} else if (type === 'null') {
@@ -489,7 +489,10 @@ function buildOutputSchema(operation: WalmartOperationDefinition): z.ZodType {
 		'response',
 		definitionCache,
 	);
-	return schema;
+	// Walmart sometimes returns a collection in place of a single object or
+	// changes nested scalar types. Preserve the sanitized JSON verbatim in
+	// that case. A proxy error page or missing body still fails a read.
+	return z.union([schema, z.record(z.string(), z.json()), z.array(z.json())]);
 }
 
 export function getWalmartOutputSchema(id: string): z.ZodType {

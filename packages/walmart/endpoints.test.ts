@@ -10,8 +10,11 @@ import type { WalmartContext } from './index';
 import { walmart } from './index';
 
 const docs = require('./plugin-docs.yaml') as {
+	// Example arguments come from the docs JSON and differ per operation, so their values stay unknown.
 	apiExamples: Record<string, { args: Record<string, unknown> }>;
 };
+// Recorded Walmart replies: each operation's shape differs, and the output schema under test is what checks them.
+const examples: Record<string, unknown> = require('./response-examples.json');
 const merchantToken = 'mock-walmart-access-token';
 const reportId = '2ae33c9d-fdf7-40e3-9123-9a73fec09adb';
 const context = {
@@ -20,6 +23,7 @@ const context = {
 } as WalmartContext;
 
 function endpointFor(id: string) {
+	// Walked by a dotted operation id at runtime, so the nesting has no static type until the leaf is reached.
 	let endpoint: unknown = walmartEndpointsNested;
 	for (const part of id.split('.'))
 		endpoint = (endpoint as Record<string, unknown>)[part];
@@ -72,10 +76,25 @@ describe('Walmart Marketplace contract', () => {
 						returnOrders: [],
 					},
 				};
-				fetchMock.mockResolvedValueOnce(Response.json(fixtures[id] ?? {}));
+				fetchMock.mockResolvedValueOnce(
+					Response.json(examples[id] ?? fixtures[id] ?? {}),
+				);
 			}
 			const args = docs.apiExamples[id]?.args ?? {};
-			const result = await endpointFor(id)(context, args);
+			const simulation = id.startsWith('simulations.');
+			const result = await endpointFor(id)(
+				simulation
+					? {
+							...context,
+							key: encodeCredential({
+								accessToken: merchantToken,
+								sandbox: true,
+							}),
+						}
+					: context,
+				args,
+			);
+			if (examples[id] !== undefined) expect(result).toEqual(examples[id]);
 			expect(result).toBeDefined();
 			expect(fetchMock).toHaveBeenCalledTimes(
 				id === 'reports.download' ? 2 : 1,
@@ -85,7 +104,53 @@ describe('Walmart Marketplace contract', () => {
 			const path = operation.path.replace(/\{([^}]+)\}/g, (_, field: string) =>
 				encodeURIComponent(String(args[field])),
 			);
-			expect(url.hostname).toBe('marketplace.walmartapis.com');
+			expect(url.hostname).toBe(
+				simulation ? 'sandbox.walmartapis.com' : 'marketplace.walmartapis.com',
+			);
+			const headers = new Headers(init?.headers);
+			if (simulation) expect(headers.get('WM_SANDBOX')).toBe('v2');
+			for (const [key, value] of Object.entries(operation.fixedQuery ?? {}))
+				expect(url.searchParams.get(key)).toBe(value);
+			for (const [key, value] of Object.entries(operation.fixedHeaders ?? {}))
+				expect(headers.get(key)).toBe(value);
+			const properties = operation.input.properties as Record<
+				string,
+				Record<string, string>
+			>;
+			// Body fields vary by operation; the operation's input schema validates them.
+			const body: Record<string, unknown> = {};
+			for (const [key, value] of Object.entries(args)) {
+				const field = properties[key] ?? {};
+				const name = field['x-corsair-name'] ?? key;
+				switch (field['x-corsair-in']) {
+					case 'query':
+						expect(url.searchParams.get(name)).toBe(String(value));
+						break;
+					case 'header':
+						expect(headers.get(field['x-corsair-header'] ?? name)).toBe(
+							String(value),
+						);
+						break;
+					case 'path':
+					case 'rawBody':
+						break;
+					default:
+						body[name] = value;
+				}
+			}
+			if (
+				operation.request === 'json' &&
+				!['orders.refundLines', 'inventory.update'].includes(id)
+			) {
+				expect(JSON.parse(String(init?.body))).toEqual(
+					operation.bodyField ? args[operation.bodyField] : body,
+				);
+			}
+			if (operation.request === 'multipart') {
+				expect(init?.body).toBeInstanceOf(FormData);
+				for (const key of Object.keys(body))
+					expect((init?.body as FormData).has(key)).toBe(true);
+			}
 			expect(url.pathname).toBe(path);
 			expect(init?.method).toBe(operation.method);
 			expect(new Headers(init?.headers).get('WM_SEC.ACCESS_TOKEN')).toBe(
@@ -210,11 +275,18 @@ describe('Walmart Marketplace contract', () => {
 	});
 });
 
-it('keeps only documented WFS numeric pagination headers', async () => {
+it.each([
+	'inventory.listWfs',
+	'inventory.listLegacyWfs',
+	'wfs.getInventoryLog',
+	'wfs.listShipmentErrors',
+	'wfs.listShipmentItems',
+	'wfs.listShipments',
+])('keeps only documented numeric pagination headers for %s', async (id) => {
 	jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
 		Response.json({
 			headers: {
-				totalCount: 27,
+				totalCount: '27',
 				limit: 10,
 				offset: 20,
 				authorization: 'mock-sensitive',
@@ -222,11 +294,10 @@ it('keeps only documented WFS numeric pagination headers', async () => {
 			payload: { inventory: [] },
 		}),
 	);
-	const c = createCorsair({
-		plugins: [walmart({ accessToken: merchantToken })],
-	});
-	await expect(c.walmart.api.inventory.listWfs({})).resolves.toEqual({
-		headers: { totalCount: 27, limit: 10, offset: 20 },
+	await expect(
+		endpointFor(id)(context, docs.apiExamples[id]?.args),
+	).resolves.toEqual({
+		headers: { totalCount: '27', limit: 10, offset: 20 },
 		payload: { inventory: [] },
 	});
 });
@@ -307,4 +378,41 @@ it('downloads a report from Walmart’s sandbox asset service without forwarding
 	expect(
 		new Headers(fetch.mock.calls[1]?.[1]?.headers).has('WM_SEC.ACCESS_TOKEN'),
 	).toBe(false);
+});
+
+it('blocks sandbox simulations on production accounts before sending a request', async () => {
+	const fetchMock = jest.spyOn(globalThis, 'fetch');
+	await expect(
+		endpointFor('simulations.listItems')(context, {}),
+	).rejects.toThrow('sandbox credentials');
+	expect(fetchMock).not.toHaveBeenCalled();
+});
+
+it('keeps credentials out of a drifted response', async () => {
+	jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+		Response.json({
+			ItemResponse: { sku: 'MUG', password: 'hidden', note: merchantToken },
+		}),
+	);
+	await expect(endpointFor('items.list')(context, {})).resolves.toEqual({
+		ItemResponse: { sku: 'MUG', note: '[REDACTED]' },
+	});
+});
+
+it('routes shipping migration and Walmart+ enrollment to distinct program feeds', async () => {
+	const fetchMock = jest
+		.spyOn(globalThis, 'fetch')
+		.mockImplementation(async () => Response.json({ feedId: 'queued' }));
+	for (const [id, requestType] of [
+		['simplifiedShipping.migrateOffers', 'SHIPPING_CONFIG'],
+		['walmartPlus.enroll', 'WALMART_PLUS_SFF'],
+	] as const) {
+		await endpointFor(id)(context, docs.apiExamples[id]?.args);
+		const url = new URL(String(fetchMock.mock.calls.at(-1)?.[0]));
+		expect(url.pathname).toBe('/v3/feeds');
+		expect(Object.fromEntries(url.searchParams)).toEqual({
+			feedType: 'PROGRAM_ACTIONS',
+			requestType,
+		});
+	}
 });

@@ -1,13 +1,100 @@
 ---
 title: "Walmart Marketplace API: Subscriptions"
 sidebarTitle: "Subscriptions"
-description: "Walmart Marketplace API reference for Subscriptions: 3 `walmart.api.*` operations with input and output types."
+description: "Walmart Marketplace API reference for Subscriptions: 6 `walmart.api.*` operations with input and output types."
 robots: "noindex"
 ---
 
 <Info>
 Part of the [Walmart Marketplace API reference](/plugins/walmart/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
 </Info>
+
+## create
+
+`subscriptions.create`
+
+Subscribe a destination URL to Marketplace event notifications.
+
+**Risk:** `write`
+
+```ts
+await corsair.walmart.api.subscriptions.create({
+	events: [{
+		eventType: 'OFFER_UNPUBLISHED',
+		eventVersion: 'V1',
+		resourceName: 'sample',
+		eventUrl: 'https://example.com/notifications',
+		status: 'ACTIVE',
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `events` | `object[]` | Yes | Array of subscription definitions to create. |
+
+<AccordionGroup>
+<Accordion title="events full type">
+
+```text
+{
+  eventType: string,
+  eventVersion: string,
+  resourceName: string,
+  eventUrl: string,
+  authDetails?: {
+    authMethod?: string,
+    userName?: string,
+    password?: string,
+    authHeaderName?: string,
+    authUrl?: string,
+    clientSecret?: string,
+    clientId?: string
+  },
+  headers?: Record<string, string>,
+  status: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| Record<string, JsonValue> \| JsonValue[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  event?: {
+    eventType?: string | null,
+    subscriptionId?: string | null,
+    partnerId?: string | null,
+    eventVersion?: string | null,
+    resourceName?: string | null,
+    status?: string | null,
+    eventUrl?: string | null,
+    authDetails?: {
+      authMethod?: string | null,
+      userName?: string | null,
+      password?: string | null,
+      authHeaderName?: string | null,
+      authUrl?: string | null,
+      clientSecret?: string | null,
+      clientId?: string | null
+    } | null,
+    headers?: Record<string, string> | null
+  }[] | null
+} | Record<string, JsonValue> | JsonValue[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
 
 ## delete
 
@@ -29,13 +116,19 @@ await corsair.walmart.api.subscriptions.delete({ subscriptionId: '243ba4d0-b322-
 
 
 
-**Output**
+**Output:** `object \| Record<string, JsonValue> \| JsonValue[]`
 
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `subscriptionId` | `string \| null` | No | Unique identifier of the deleted subscription. |
-| `message` | `string \| null` | No | Confirmation message indicating the subscription was deleted. |
+<AccordionGroup>
+<Accordion title="Output full type">
 
+```text
+{
+  subscriptionId?: string | null,
+  message?: string | null
+} | Record<string, JsonValue> | JsonValue[]
+```
+</Accordion>
+</AccordionGroup>
 
 
 ---
@@ -63,14 +156,190 @@ await corsair.walmart.api.subscriptions.list({});
 
 
 
-**Output**
+**Output:** `object \| Record<string, JsonValue> \| JsonValue[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  events?: {
+    event?: {
+      eventType?: string | null,
+      subscriptionId?: string | null,
+      partnerId?: string | null,
+      eventVersion?: string | null,
+      resourceName?: string | null,
+      status?: string | null,
+      eventUrl?: string | null,
+      authDetails?: {
+        authMethod?: string | null,
+        userName?: string | null,
+        password?: string | null,
+        authHeaderName?: string | null,
+        authUrl?: string | null,
+        clientSecret?: string | null,
+        clientId?: string | null
+      } | null,
+      headers?: Record<string, string> | null
+    }[] | null
+  }[] | null
+} | Record<string, JsonValue> | JsonValue[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listEventTypes
+
+`subscriptions.listEventTypes`
+
+List notification event types and supported resource categories and versions.
+
+**Risk:** `read`
+
+```ts
+await corsair.walmart.api.subscriptions.listEventTypes({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object \| Record<string, JsonValue> \| JsonValue[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  eventTypes?: {
+    resourceName?: string | null,
+    eventType?: string | null,
+    eventVersion?: string | null,
+    description?: string | null
+  }[] | null
+} | Record<string, JsonValue> | JsonValue[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## test
+
+`subscriptions.test`
+
+Send a test notification to a destination URL using a sample payload.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.walmart.api.subscriptions.test({
+	eventType: 'OFFER_UNPUBLISHED',
+	eventVersion: 'V1',
+	resourceName: 'sample',
+	eventUrl: 'https://example.com/notifications',
+	headers: {},
+});
+```
+
+**Input**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `events` | `object[] \| null` | No | List of subscriptions that match the request filters. |
+| `eventType` | `string` | Yes | Event type to test. Use the same identifier you would use to subscribe. |
+| `eventVersion` | `string` | Yes | Version of the event type to test. |
+| `resourceName` | `string` | Yes | Resource (functional category) that the event type is mapped to. |
+| `eventUrl` | `string` | Yes | Destination URL where notifications are delivered. |
+| `authDetails` | `object` | No | Authentication details for accessing the destination URL, if the URL is protected. |
+| `headers` | `Record<string, string>` | No | Additional HTTP headers to include when delivering notifications to the destination URL. Use for custom authentication headers, tracking identifiers, or any other headers your endpoint requires. |
 
 <AccordionGroup>
-<Accordion title="events full type">
+<Accordion title="authDetails full type">
+
+```text
+{
+  authMethod?: string,
+  userName?: string,
+  password?: string,
+  authHeaderName?: string,
+  authUrl?: string,
+  clientSecret?: string,
+  clientId?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| Record<string, JsonValue> \| JsonValue[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  message?: string | null
+} | Record<string, JsonValue> | JsonValue[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`subscriptions.update`
+
+Change a notification subscription, its destination or its status.
+
+**Risk:** `write`
+
+```ts
+await corsair.walmart.api.subscriptions.update({ subscriptionId: 'sample', eventUrl: 'https://example.com/notifications', status: 'ACTIVE' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscriptionId` | `string` | Yes | Unique identifier of the subscription to update. |
+| `eventType` | `string` | No | Event type that is subscribed for notifications. |
+| `eventVersion` | `string` | No | Version of the event type. |
+| `resourceName` | `string` | No | Resource (functional category) that the event type is mapped to. |
+| `eventUrl` | `string` | No | Destination URL where notifications are delivered. |
+| `authDetails` | `object` | No | Authentication details for accessing the destination URL, if the URL is protected. |
+| `headers` | `Record<string, string>` | No | Additional HTTP headers to include when delivering notifications to the destination URL. Use for custom authentication headers, tracking identifiers, or any other headers your endpoint requires. |
+| `status` | `string` | No | Status of the subscription. Allowed values are ACTIVE or INACTIVE. |
+
+<AccordionGroup>
+<Accordion title="authDetails full type">
+
+```text
+{
+  authMethod?: string,
+  userName?: string,
+  password?: string,
+  authHeaderName?: string,
+  authUrl?: string,
+  clientSecret?: string,
+  clientId?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| Record<string, JsonValue> \| JsonValue[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
 
 ```text
 {
@@ -93,50 +362,10 @@ await corsair.walmart.api.subscriptions.list({});
     } | null,
     headers?: Record<string, string> | null
   }[] | null
-}[] | null
+} | Record<string, JsonValue> | JsonValue[]
 ```
 </Accordion>
 </AccordionGroup>
-
-
-
----
-
-## listEventTypes
-
-`subscriptions.listEventTypes`
-
-List notification event types and supported resource categories and versions.
-
-**Risk:** `read`
-
-```ts
-await corsair.walmart.api.subscriptions.listEventTypes({});
-```
-
-**Input:** _empty object_
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `eventTypes` | `object[] \| null` | No | List of event type definitions available for subscription. |
-
-<AccordionGroup>
-<Accordion title="eventTypes full type">
-
-```text
-{
-  resourceName?: string | null,
-  eventType?: string | null,
-  eventVersion?: string | null,
-  description?: string | null
-}[] | null
-```
-</Accordion>
-</AccordionGroup>
-
 
 
 ---

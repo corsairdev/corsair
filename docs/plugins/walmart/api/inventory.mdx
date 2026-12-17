@@ -1,7 +1,7 @@
 ---
 title: "Walmart Marketplace API: Inventory"
 sidebarTitle: "Inventory"
-description: "Walmart Marketplace API reference for Inventory: 6 `walmart.api.*` operations with input and output types."
+description: "Walmart Marketplace API reference for Inventory: 7 `walmart.api.*` operations with input and output types."
 robots: "noindex"
 ---
 
@@ -30,26 +30,23 @@ await corsair.walmart.api.inventory.get({ sku: 'MUG-BLUE' });
 
 
 
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `sku` | `string \| null` | No | A unique alphanumeric ID you assign to each item. The response returns the decoded SKU. |
-| `quantity` | `object \| null` | No | The quantity that customers have ordered but you haven't shipped yet. |
-| `inventoryAvailableDate` | `string \| null` | No | Information about when the inventory is expected at the given ship node.Format:YYYY-MM-DD |
+**Output:** `object \| Record<string, JsonValue> \| JsonValue[]`
 
 <AccordionGroup>
-<Accordion title="quantity full type">
+<Accordion title="Output full type">
 
 ```text
 {
-  unit?: string | null,
-  amount?: number | null
-} | null
+  sku?: string | null,
+  quantity?: {
+    unit?: string | null,
+    amount?: number | string | null
+  } | null,
+  inventoryAvailableDate?: string | null
+} | Record<string, JsonValue> | JsonValue[]
 ```
 </Accordion>
 </AccordionGroup>
-
 
 
 ---
@@ -75,53 +72,106 @@ await corsair.walmart.api.inventory.getNodes({ sku: 'MUG-BLUE' });
 
 
 
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `sku` | `string \| null` | No | An arbitrary alphanumeric unique ID, specified by the seller, which identifies each item. |
-| `nodes` | `object[] \| null` | No | — |
+**Output:** `object \| Record<string, JsonValue> \| JsonValue[]`
 
 <AccordionGroup>
-<Accordion title="nodes full type">
+<Accordion title="Output full type">
 
 ```text
 {
-  shipNode?: string | null,
-  inputQty?: {
-    unit?: string | null,
-    amount?: number | null
-  } | null,
-  availToSellQty?: {
-    unit?: string | null,
-    amount?: number | null
-  } | null,
-  errors?: {
-    code?: string | null,
-    field?: string | null,
-    description?: string | null,
-    info?: string | null,
-    severity?: string | null,
-    category?: string | null,
-    causes?: {
+  sku?: string | null,
+  nodes?: {
+    shipNode?: string | null,
+    inputQty?: {
+      unit?: string | null,
+      amount?: number | string | null
+    } | null,
+    availToSellQty?: {
+      unit?: string | null,
+      amount?: number | string | null
+    } | null,
+    errors?: {
       code?: string | null,
       field?: string | null,
-      type?: string | null,
-      description?: string | null
+      description?: string | null,
+      info?: string | null,
+      severity?: string | null,
+      category?: string | null,
+      causes?: {
+        code?: string | null,
+        field?: string | null,
+        type?: string | null,
+        description?: string | null
+      }[] | null,
+      errorIdentifiers?: Record<string, {
+      }> | null
     }[] | null,
-    errorIdentifiers?: Record<string, {
-    }> | null
-  }[] | null,
-  inventoryAvailableDate?: string | null,
-  reservedQty?: {
-    unit?: string | null,
-    amount?: number | null
-  } | null
-}[] | null
+    inventoryAvailableDate?: string | null,
+    reservedQty?: {
+      unit?: string | null,
+      amount?: number | string | null
+    } | null
+  }[] | null
+} | Record<string, JsonValue> | JsonValue[]
 ```
 </Accordion>
 </AccordionGroup>
 
+
+---
+
+## listLegacyWfs
+
+`inventory.listLegacyWfs`
+
+Returns Available-to-Sell quantities for your WFS items.
+
+**Risk:** `read`
+
+```ts
+await corsair.walmart.api.inventory.listLegacyWfs({ limit: '10', offset: '0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sku` | `string` | No | The unique alphanumeric ID you assign to an item. Use the same value in every request that references the item, including your XSD catalog file. If the SKU contains any of the following characters, encode them: ": / ? # [ ] @ ! $ & ' ( ) * + , ; = &#123; &#125; %" Encode spaces as "%20". You do not need to encode any other characters. |
+| `fromModifiedDate` | `string` | No | The start of the last modified date range. Returns only inventory records updated **on or after** this timestamp. Use 24-hour UTC format `YYYY-MM-DD HH:mm:ss` (for example, `2025-06-01 00:00:00`). |
+| `toModifiedDate` | `string` | No | The end of the last-modified date range. Returns only inventory records updated **on or before** this timestamp. Use the same `YYYY-MM-DD HH:mm:ss` format as `fromModifiedDate`. |
+| `limit` | `string` | No | The maximum number of SKUs to include in the response (1–300). If you omit this parameter, Walmart returns up to 10 SKUs. |
+| `offset` | `string` | No | The number of SKUs to skip before Walmart starts listing results. Set to `0` to start at the first SKU. |
+| `shipNodeType` | `string` | No | Filter results by ship-node type. - Only supported value is `multichannel`. - Use this parameter only if you are a multi-channel seller. - When you send `shipNodeType`, you must also send `sku`. All other query parameters are ignored. - `sku` can be a single value or several SKUs separated by commas (for example, "sku1,sku2"). |
+
+
+
+**Output:** `object \| Record<string, JsonValue> \| JsonValue[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  headers?: {
+    totalCount?: number | string | null,
+    limit?: number | string | null,
+    offset?: number | string | null
+  } | null,
+  payload?: {
+    inventory?: {
+      sku?: string | null,
+      shipNodes?: {
+        modifiedDate?: string | null,
+        availToSellQty?: number | string | null,
+        onHandQty?: number | string | null,
+        shipNodeType?: string | null
+      }[] | null
+    }[] | null
+  } | null
+} | Record<string, JsonValue> | JsonValue[]
+```
+</Accordion>
+</AccordionGroup>
 
 
 ---
@@ -147,51 +197,41 @@ await corsair.walmart.api.inventory.listNodes({});
 
 
 
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `meta` | `object \| null` | No | — |
-| `elements` | `object \| null` | No | — |
+**Output:** `object \| Record<string, JsonValue> \| JsonValue[]`
 
 <AccordionGroup>
-<Accordion title="meta full type">
+<Accordion title="Output full type">
 
 ```text
 {
-  totalCount?: number | null,
-  nextCursor?: string | null
-} | null
-```
-</Accordion>
-
-<Accordion title="elements full type">
-
-```text
-{
-  inventories?: {
-    sku?: string | null,
-    nodes?: {
-      shipNode?: string | null,
-      inputQty?: {
-        unit?: string | null,
-        amount?: number | null
-      } | null,
-      availToSellQty?: {
-        unit?: string | null,
-        amount?: number | null
-      } | null,
-      reservedQty?: {
-        unit?: string | null,
-        amount?: number | null
-      } | null
+  meta?: {
+    totalCount?: number | string | null,
+    nextCursor?: string | null
+  } | null,
+  elements?: {
+    inventories?: {
+      sku?: string | null,
+      nodes?: {
+        shipNode?: string | null,
+        inputQty?: {
+          unit?: string | null,
+          amount?: number | string | null
+        } | null,
+        availToSellQty?: {
+          unit?: string | null,
+          amount?: number | string | null
+        } | null,
+        reservedQty?: {
+          unit?: string | null,
+          amount?: number | string | null
+        } | null
+      }[] | null
     }[] | null
-  }[] | null
-} | null
+  } | null
+} | Record<string, JsonValue> | JsonValue[]
 ```
 </Accordion>
 </AccordionGroup>
-
 
 
 ---
@@ -220,77 +260,67 @@ await corsair.walmart.api.inventory.listWfs({});
 
 
 
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `headers` | `object \| null` | No | — |
-| `payload` | `object \| null` | No | — |
+**Output:** `object \| Record<string, JsonValue> \| JsonValue[]`
 
 <AccordionGroup>
-<Accordion title="headers full type">
+<Accordion title="Output full type">
 
 ```text
 {
-  totalCount?: number | null,
-  limit?: number | null,
-  offset?: number | null
-} | null
-```
-</Accordion>
-
-<Accordion title="payload full type">
-
-```text
-{
-  inventory?: {
-    itemInformation?: {
-      itemName?: string | null,
-      gtin?: string | null,
-      sku?: string | null,
-      itemID?: string | null,
-      offerID?: string | null,
-      brand?: string | null,
-      itemCondition?: string | null
-    } | null,
-    inventoryData?: {
-      publishingStatus?: string | null,
-      itemLifecycle?: string | null,
-      stockStatus?: string | null,
-      availableUnits?: number | null,
-      reservedUnits?: number | null,
-      inboundUnits?: number | null,
-      unavailableUnits?: {
-        inventoryReviewUnits?: number | null,
-        inventoryMovementUnits?: number | null
+  headers?: {
+    totalCount?: number | string | null,
+    limit?: number | string | null,
+    offset?: number | string | null
+  } | null,
+  payload?: {
+    inventory?: {
+      itemInformation?: {
+        itemName?: string | null,
+        gtin?: string | null,
+        sku?: string | null,
+        itemID?: string | null,
+        offerID?: string | null,
+        brand?: string | null,
+        itemCondition?: string | null
       } | null,
-      onhandUnits?: number | null,
-      inventoryAge?: {
-        0To90days?: number | null,
-        91To180days?: number | null,
-        181To270days?: number | null,
-        271To365days?: number | null,
-        365PlusDays?: number | null
+      inventoryData?: {
+        publishingStatus?: string | null,
+        itemLifecycle?: string | null,
+        stockStatus?: string | null,
+        availableUnits?: number | string | null,
+        reservedUnits?: number | string | null,
+        inboundUnits?: number | string | null,
+        unavailableUnits?: {
+          inventoryReviewUnits?: number | string | null,
+          inventoryMovementUnits?: number | string | null
+        } | null,
+        onhandUnits?: number | string | null,
+        inventoryAge?: {
+          0To90days?: number | string | null,
+          91To180days?: number | string | null,
+          181To270days?: number | string | null,
+          271To365days?: number | string | null,
+          365PlusDays?: number | string | null
+        } | null,
+        firstInStockDate?: string | null
       } | null,
-      firstInStockDate?: string | null
-    } | null,
-    inventoryInsights?: {
-      salesForecastWeek1to4?: number | null,
-      salesForecastWeek5to8?: number | null,
-      salesForecastWeek9to12?: number | null,
-      sellThroughRate?: number | null,
-      daysOfSupply?: string | null,
-      outOfStockDate?: string | null,
-      suggestedUnits?: number | null,
-      surplusUnits?: number | null,
-      customerFavorite?: boolean | null
-    } | null
-  }[] | null
-} | null
+      inventoryInsights?: {
+        salesForecastWeek1to4?: number | string | null,
+        salesForecastWeek5to8?: number | string | null,
+        salesForecastWeek9to12?: number | string | null,
+        sellThroughRate?: number | string | null,
+        daysOfSupply?: string | null,
+        outOfStockDate?: string | null,
+        suggestedUnits?: number | string | null,
+        surplusUnits?: number | string | null,
+        customerFavorite?: boolean | null
+      } | null
+    }[] | null
+  } | null
+} | Record<string, JsonValue> | JsonValue[]
 ```
 </Accordion>
 </AccordionGroup>
-
 
 
 ---
@@ -333,26 +363,23 @@ await corsair.walmart.api.inventory.update({
 
 
 
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `sku` | `string \| null` | No | A unique alphanumeric ID you assign to each item. The response returns the decoded SKU. |
-| `quantity` | `object \| null` | No | The replacement stock level for this SKU. |
-| `inventoryAvailableDate` | `string \| null` | No | Information about when the inventory is expected at the given ship node.Format:YYYY-MM-DD |
+**Output:** `object \| Record<string, JsonValue> \| JsonValue[]`
 
 <AccordionGroup>
-<Accordion title="quantity full type">
+<Accordion title="Output full type">
 
 ```text
 {
-  unit?: string | null,
-  amount?: number | null
-} | null
+  sku?: string | null,
+  quantity?: {
+    unit?: string | null,
+    amount?: number | string | null
+  } | null,
+  inventoryAvailableDate?: string | null
+} | Record<string, JsonValue> | JsonValue[]
 ```
 </Accordion>
 </AccordionGroup>
-
 
 
 ---
@@ -404,41 +431,38 @@ await corsair.walmart.api.inventory.updateNodes({
 
 
 
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `sku` | `string \| null` | No | An arbitrary alphanumeric unique ID, specified by the seller, which identifies each item. |
-| `nodes` | `object[] \| null` | No | — |
+**Output:** `object \| Record<string, JsonValue> \| JsonValue[]`
 
 <AccordionGroup>
-<Accordion title="nodes full type">
+<Accordion title="Output full type">
 
 ```text
 {
-  shipNode?: string | null,
-  status?: string | null,
-  errors?: {
-    code?: string | null,
-    field?: string | null,
-    description?: string | null,
-    info?: string | null,
-    severity?: string | null,
-    category?: string | null,
-    causes?: {
+  sku?: string | null,
+  nodes?: {
+    shipNode?: string | null,
+    status?: string | null,
+    errors?: {
       code?: string | null,
       field?: string | null,
-      type?: string | null,
-      description?: string | null
-    }[] | null,
-    errorIdentifiers?: Record<string, {
-    }> | null
+      description?: string | null,
+      info?: string | null,
+      severity?: string | null,
+      category?: string | null,
+      causes?: {
+        code?: string | null,
+        field?: string | null,
+        type?: string | null,
+        description?: string | null
+      }[] | null,
+      errorIdentifiers?: Record<string, {
+      }> | null
+    }[] | null
   }[] | null
-}[] | null
+} | Record<string, JsonValue> | JsonValue[]
 ```
 </Accordion>
 </AccordionGroup>
-
 
 
 ---

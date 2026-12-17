@@ -1,0 +1,239 @@
+---
+title: "Walmart Marketplace API: Reviews"
+sidebarTitle: "Reviews"
+description: "Walmart Marketplace API reference for Reviews: 3 `walmart.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Walmart Marketplace API reference](/plugins/walmart/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## listCategories
+
+`reviews.listCategories`
+
+List categories for items in the Review Accelerator program.
+
+**Risk:** `read`
+
+```ts
+await corsair.walmart.api.reviews.listCategories({ itemStatus: 'ENROLLED' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `itemStatus` | `ENROLLED \| ELIGIBLE \| COMPLETE` | No | An array representing the IRP status values for the items. |
+
+
+
+**Output:** `object \| Record<string, JsonValue> \| JsonValue[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  payload?: {
+    itemStatus?: string | null,
+    categories?: string[] | null
+  } | null,
+  statusCode?: number | string | null,
+  errors?: {
+    code?: string | null,
+    description?: string | null,
+    category?: string | null,
+    severity?: string | null
+  }[] | null
+} | Record<string, JsonValue> | JsonValue[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listItems
+
+`reviews.listItems`
+
+Use this endpoint to retrieve items by RAP status (ELIGIBLE, ENROLLED, COMPLETE).
+
+**Risk:** `read`
+
+```ts
+await corsair.walmart.api.reviews.listItems({
+	scrollId: 'sample',
+	filter: { itemStatus: 'ELIGIBLE' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `scrollId` | `string` | Yes | Scroll cursor for pagination. For the first request, pass "*" to fetch the initial page. For subsequent requests, pass the `scrollId` returned in the previous response. |
+| `search` | `object[]` | No | Search request criteria. Each object defines the parameters for an individual search operation. |
+| `filter` | `object` | Yes | Defines the set of filtering conditions to apply when retrieving items. Use this object to specify which items to include in the response based on their status, date range, category, and price. |
+| `sort` | `object[]` | No | An array of sorting criteria objects. Each object specifies how the results should be ordered based on one or more item attributes. |
+
+<AccordionGroup>
+<Accordion title="search full type">
+
+```text
+{
+  field?: ITEM_NAME | SKU,
+  value?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="filter full type">
+
+```text
+{
+  itemStatus: ELIGIBLE | ENROLLED | COMPLETE,
+  dateRange?: 7DAYS | 14DAYS | 30DAYS,
+  category?: string[],
+  price?: {
+    minimum?: number,
+    maximum?: number
+  },
+  isCustomerFavorite?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="sort full type">
+
+```text
+{
+  field?: ITEM_PRIORITY | PRICE,
+  order?: ASC | DESC,
+  priority?: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| Record<string, JsonValue> \| JsonValue[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  payload?: {
+    totalItems?: number | string | null,
+    fetchedItems?: number | string | null,
+    dateRange?: string | null,
+    items?: {
+      itemId?: string | null,
+      itemName?: string | null,
+      sales?: number | string | null | null,
+      currentReviews?: number | string | null,
+      impressions?: number | string | null | null,
+      currentPageViews?: number | string | null | null,
+      reviewsCollected?: number | string | null,
+      sku?: string | null,
+      itemStatus?: string | null,
+      itemPriority?: number | string | null,
+      isCustomerFavorite?: boolean | null | null
+    }[] | null,
+    scrollId?: string | null
+  } | null,
+  statusCode?: number | string | null,
+  errors?: {
+    code?: string | null,
+    description?: string | null,
+    category?: string | null,
+    severity?: string | null
+  }[] | null
+} | Record<string, JsonValue> | JsonValue[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateItems
+
+`reviews.updateItems`
+
+Enroll or disenroll items in the Review Accelerator Program (RAP).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.walmart.api.reviews.updateItems({
+	status: 'ENROLL',
+	items: [{ itemId: '2719243' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `ENROLL \| DISENROLL` | Yes | Action to apply to all items. - ENROLL: Enroll items into the program. Data type: String - DISENROLL: Opt out items from the program. Data type: String |
+| `items` | `object[]` | Yes | List of items to update. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  itemId: string,
+  targetReviews?: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| Record<string, JsonValue> \| JsonValue[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  payload?: {
+    success?: {
+      items?: {
+        itemId?: string | null,
+        itemDescription?: string | null,
+        sku?: string | null
+      }[] | null
+    } | null,
+    failure?: {
+      items?: {
+        itemId?: string | null,
+        errorCode?: string | null,
+        errorDescription?: string | null,
+        category?: string | null,
+        severity?: string | null
+      }[] | null
+    } | null
+  } | null,
+  statusCode?: number | string | null,
+  errors?: {
+    code?: string | null,
+    description?: string | null,
+    category?: string | null,
+    severity?: string | null
+  }[] | null
+} | Record<string, JsonValue> | JsonValue[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
