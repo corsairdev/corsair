@@ -1,0 +1,943 @@
+---
+title: "Cashfree API: Easy Split"
+sidebarTitle: "Easy Split"
+description: "Cashfree API reference for Easy Split: 12 `cashfree.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Cashfree API reference](/plugins/cashfree/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## pgescreateAdjustment
+
+`easySplit.pgescreateAdjustment`
+
+Create Adjustment
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cashfree.api.easySplit.pgescreateAdjustment({
+	'x-api-version': '2026-01-01',
+	vendor_id: 'sample',
+	body: {
+		vendor_id: 'sample',
+		adjustment_id: 1,
+		amount: 1,
+		type: 'sample',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `x-api-version` | `2026-01-01` | Yes | — |
+| `vendor_id` | `string` | Yes | — |
+| `x-request-id` | `string` | No | — |
+| `x-idempotency-key` | `string` | No | — |
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  vendor_id: string,
+  adjustment_id: number,
+  amount: number,
+  type: string,
+  remarks?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+
+
+
+---
+
+## pgescreateOnDemandTransfer
+
+`easySplit.pgescreateOnDemandTransfer`
+
+Create On Demand Transfer
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cashfree.api.easySplit.pgescreateOnDemandTransfer({
+	'x-api-version': '2026-01-01',
+	vendor_id: 'sample',
+	body: { transfer_from: 'sample', transfer_type: 'sample', transfer_amount: 1 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `x-api-version` | `2026-01-01` | Yes | — |
+| `vendor_id` | `string` | Yes | — |
+| `x-request-id` | `string` | No | — |
+| `x-idempotency-key` | `string` | No | — |
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  transfer_from: string,
+  transfer_type: string,
+  transfer_amount: number,
+  remark?: string,
+  tags?: Record<string, JsonValue>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `settlement_id` | `number \| null` | No | — |
+| `transfer_details` | `object \| null` | No | — |
+| `balances` | `object \| null` | No | — |
+| `charges` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="transfer_details full type">
+
+```text
+{
+  vendor_id?: string | null,
+  transfer_from?: string | null,
+  transfer_type?: string | null,
+  transfer_amount?: number | null,
+  remark?: string | null,
+  tags?: {
+    product?: string | null,
+    size?: number | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="balances full type">
+
+```text
+{
+  merchant_id?: number | null,
+  vendor_id?: string | null,
+  merchant_unsettled?: number | null,
+  vendor_unsettled?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="charges full type">
+
+```text
+{
+  service_charges?: number | null,
+  service_tax?: number | null,
+  amount?: number | null,
+  billed_to?: string | null,
+  is_postpaid?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## pgescreateVendors
+
+`easySplit.pgescreateVendors`
+
+Create vendor
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cashfree.api.easySplit.pgescreateVendors({
+	'x-api-version': '2026-01-01',
+	body: {
+		vendor_id: 'sample',
+		status: 'sample',
+		name: 'sample',
+		email: 'sample@example.org',
+		phone: 'sample',
+		kyc_details: { account_type: 'sample' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `x-api-version` | `2026-01-01` | Yes | — |
+| `x-request-id` | `string` | No | — |
+| `x-idempotency-key` | `string` | No | — |
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  vendor_id: string,
+  status: string,
+  name: string,
+  email: string,
+  phone: string,
+  verify_account?: boolean,
+  dashboard_access?: boolean,
+  schedule_option?: number,
+  bank?: {
+    account_number?: string,
+    account_holder?: string,
+    ifsc?: string
+  },
+  upi?: {
+    vpa?: string,
+    account_holder?: string
+  },
+  kyc_details: {
+    account_type?: string,
+    business_type?: string,
+    uidai?: number,
+    gst?: string,
+    cin?: string,
+    pan?: string,
+    passport_number?: string,
+    driving_license?: string,
+    voter_id?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | — |
+| `bank` | `object \| null` | No | — |
+| `upi` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `vendor_id` | `string \| null` | No | — |
+| `schedule_option` | `object \| null` | No | — |
+| `kyc_details` | `object \| null` | No | — |
+| `dashboard_access` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="bank full type">
+
+```text
+{
+  account_holder?: string | null,
+  ifsc?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="schedule_option full type">
+
+```text
+{
+  settlement_schedule_message?: string | null,
+  schedule_id?: number | null,
+  merchant_default?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="kyc_details full type">
+
+```text
+{
+  account_type?: string | null,
+  business_type?: string | null,
+  uidai?: number | null,
+  gst?: string | null,
+  cin?: string | null,
+  passport_number?: string | null,
+  driving_license?: string | null,
+  voter_id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## pgesfetchVendors
+
+`easySplit.pgesfetchVendors`
+
+Get Vendor All Details
+
+**Risk:** `read`
+
+```ts
+await corsair.cashfree.api.easySplit.pgesfetchVendors({ 'x-api-version': '2026-01-01', vendor_id: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `x-api-version` | `2026-01-01` | Yes | — |
+| `vendor_id` | `string` | Yes | — |
+| `x-request-id` | `string` | No | — |
+| `x-idempotency-key` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `vendor_id` | `string \| null` | No | — |
+| `added_on` | `string \| null` | No | — |
+| `updated_on` | `string \| null` | No | — |
+| `bank` | `object \| null` | No | — |
+| `upi` | `string \| null` | No | — |
+| `schedule_option` | `object \| null` | No | — |
+| `vendor_type` | `string \| null` | No | — |
+| `account_type` | `string \| null` | No | — |
+| `business_type` | `string \| null` | No | — |
+| `remarks` | `string \| null` | No | — |
+| `related_docs` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="bank full type">
+
+```text
+{
+  account_holder?: string | null,
+  ifsc?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="schedule_option full type">
+
+```text
+{
+  settlement_schedule_message?: string | null,
+  schedule_id?: number | null,
+  merchant_default?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="related_docs full type">
+
+```text
+{
+  vendor_id?: string | null,
+  doc_type?: string | null,
+  doc_value?: string | null,
+  status?: string | null,
+  remarks?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## pgesgetVendorBalance
+
+`easySplit.pgesgetVendorBalance`
+
+Get On Demand Balance
+
+**Risk:** `read`
+
+```ts
+await corsair.cashfree.api.easySplit.pgesgetVendorBalance({ 'x-api-version': '2026-01-01', vendor_id: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `x-api-version` | `2026-01-01` | Yes | — |
+| `vendor_id` | `string` | Yes | — |
+| `x-request-id` | `string` | No | — |
+| `x-idempotency-key` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `merchant_id` | `number \| null` | No | — |
+| `vendor_id` | `string \| null` | No | — |
+| `merchant_unsettled` | `number \| null` | No | — |
+| `vendor_unsettled` | `number \| null` | No | — |
+
+
+
+---
+
+## pgesgetVendorBalanceTransferCharges
+
+`easySplit.pgesgetVendorBalanceTransferCharges`
+
+Get Vendor Balance Transfer Charges
+
+**Risk:** `read`
+
+```ts
+await corsair.cashfree.api.easySplit.pgesgetVendorBalanceTransferCharges({ 'x-api-version': '2026-01-01', amount: 1, rate_type: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `x-api-version` | `2026-01-01` | Yes | — |
+| `amount` | `number` | Yes | — |
+| `rate_type` | `string` | Yes | — |
+| `x-request-id` | `string` | No | — |
+| `x-idempotency-key` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `service_charges` | `number \| null` | No | — |
+| `service_tax` | `number \| null` | No | — |
+| `amount` | `number \| null` | No | — |
+| `billed_to` | `string \| null` | No | — |
+| `is_postpaid` | `boolean \| null` | No | — |
+
+
+
+---
+
+## pgesgetVendorsDocs
+
+`easySplit.pgesgetVendorsDocs`
+
+Get Vendor All Documents Status
+
+**Risk:** `read`
+
+```ts
+await corsair.cashfree.api.easySplit.pgesgetVendorsDocs({ 'x-api-version': '2026-01-01', vendor_id: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `x-api-version` | `2026-01-01` | Yes | — |
+| `vendor_id` | `string` | Yes | — |
+| `x-request-id` | `string` | No | — |
+| `x-idempotency-key` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `documents` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="documents full type">
+
+```text
+{
+  vendor_id?: string | null,
+  doc_type?: string | null,
+  doc_value?: string | null,
+  status?: string | null,
+  remarks?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## pgesorderRecon
+
+`easySplit.pgesorderRecon`
+
+Get Split and Settlement Details by OrderID v2.0
+
+**Risk:** `read`
+
+```ts
+await corsair.cashfree.api.easySplit.pgesorderRecon({
+	'x-api-version': '2026-01-01',
+	body: {
+		filters: { start_date: 'sample' },
+		pagination: { cursor: 'sample' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `x-api-version` | `2026-01-01` | Yes | — |
+| `x-request-id` | `string` | No | — |
+| `x-idempotency-key` | `string` | No | — |
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  filters: {
+    start_date?: string,
+    end_date?: string,
+    order_ids?: string[]
+  },
+  pagination: {
+    cursor?: string,
+    limit?: number
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+| `limit` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  amount?: number | null,
+  settlement_eligibility_time?: string | null,
+  status?: string | null,
+  merchant_order_id?: string | null,
+  tx_time?: string | null,
+  settled?: string | null,
+  entity_id?: string | null,
+  merchant_settlement_utr?: string | null,
+  currency?: string | null,
+  sale_type?: string | null,
+  customer_name?: string | null,
+  merchant_vendor_commission?: string | null,
+  split_service_charge?: string | null,
+  split_service_tax?: string | null,
+  pg_service_tax?: string | null,
+  pg_service_charge?: string | null,
+  pg_charge_postpaid?: string | null,
+  merchant_settlement_id?: string | null,
+  added_on?: string | null,
+  tags?: string | null,
+  entity_type?: string | null,
+  settlement_initiated_on?: string | null,
+  settlement_time?: string | null,
+  order_splits?: {
+    split?: {
+      merchant_vendor_id?: string | null,
+      percentage?: number | null,
+      tags?: Record<string, JsonValue> | null
+    }[] | null,
+    created_at?: string | null
+  }[] | null,
+  eligible_split_balance?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## pgesupdateVendors
+
+`easySplit.pgesupdateVendors`
+
+Update vendor Details
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cashfree.api.easySplit.pgesupdateVendors({
+	'x-api-version': '2026-01-01',
+	vendor_id: 'sample',
+	body: { status: 'sample' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `x-api-version` | `2026-01-01` | Yes | — |
+| `vendor_id` | `string` | Yes | — |
+| `x-request-id` | `string` | No | — |
+| `x-idempotency-key` | `string` | No | — |
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  status?: string,
+  name?: string,
+  email?: string,
+  phone?: string,
+  verify_account?: boolean,
+  dashboard_access?: boolean,
+  schedule_option?: number,
+  bank?: {
+    account_number?: string,
+    account_holder?: string,
+    ifsc?: string
+  }[],
+  upi?: {
+    vpa?: string,
+    account_holder?: string
+  }[],
+  kyc_details?: {
+    account_type?: string,
+    business_type?: string,
+    uidai?: number,
+    gst?: string,
+    cin?: string,
+    pan?: string,
+    passport_number?: string,
+    driving_license?: string,
+    voter_id?: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | — |
+| `bank` | `object \| null` | No | — |
+| `upi` | `string \| null` | No | — |
+| `added_on` | `string \| null` | No | — |
+| `updated_on` | `string \| null` | No | — |
+| `vendor_type` | `string \| null` | No | — |
+| `account_type` | `string \| null` | No | — |
+| `business_type` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `vendor_id` | `string \| null` | No | — |
+| `schedule_option` | `object \| null` | No | — |
+| `kyc_details` | `object \| null` | No | — |
+| `dashboard_access` | `boolean \| null` | No | — |
+| `related_docs` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="bank full type">
+
+```text
+{
+  account_holder?: string | null,
+  ifsc?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="schedule_option full type">
+
+```text
+{
+  settlement_schedule_message?: string | null,
+  schedule_id?: number | null,
+  merchant_default?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="kyc_details full type">
+
+```text
+{
+  account_type?: string | null,
+  business_type?: string | null,
+  uidai?: number | null,
+  gst?: string | null,
+  cin?: string | null,
+  passport_number?: string | null,
+  driving_license?: string | null,
+  voter_id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="related_docs full type">
+
+```text
+{
+  vendor_id?: string | null,
+  doc_type?: string | null,
+  doc_value?: string | null,
+  status?: string | null,
+  remarks?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## pgorderSplitAfterPayment
+
+`easySplit.pgorderSplitAfterPayment`
+
+Split After Payment
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cashfree.api.easySplit.pgorderSplitAfterPayment({
+	'x-api-version': '2026-01-01',
+	order_id: 'sample',
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `x-api-version` | `2026-01-01` | Yes | — |
+| `order_id` | `string` | Yes | — |
+| `x-request-id` | `string` | No | — |
+| `x-idempotency-key` | `string` | No | — |
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  split?: {
+    vendor_id?: string,
+    amount?: number,
+    percentage?: number,
+    tags?: Record<string, string>
+  }[],
+  disable_split?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## pgorderStaticSplit
+
+`easySplit.pgorderStaticSplit`
+
+Create Static Split Configuration
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cashfree.api.easySplit.pgorderStaticSplit({
+	'x-api-version': '2026-01-01',
+	body: {
+		active: true,
+		product_type: 'sample',
+		scheme: [{ merchantVendorId: 'sample' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `x-api-version` | `2026-01-01` | Yes | — |
+| `x-request-id` | `string` | No | — |
+| `x-idempotency-key` | `string` | No | — |
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  active: boolean,
+  terminal_id?: string,
+  terminal_reference_id?: number,
+  product_type: string,
+  scheme: {
+    merchantVendorId?: string,
+    percentage?: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `active` | `boolean \| null` | No | — |
+| `terminal_id` | `string \| null` | No | — |
+| `terminal_reference_id` | `number \| null` | No | — |
+| `product_type` | `string \| null` | No | — |
+| `scheme` | `object[] \| null` | No | — |
+| `added_on` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="scheme full type">
+
+```text
+{
+  merchantVendorId?: string | null,
+  percentage?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## pgsplitOrderRecon
+
+`easySplit.pgsplitOrderRecon`
+
+Get Split and Settlement Details by OrderID
+
+**Risk:** `read`
+
+```ts
+await corsair.cashfree.api.easySplit.pgsplitOrderRecon({ 'x-api-version': '2026-01-01', order_id: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `x-api-version` | `2026-01-01` | Yes | — |
+| `order_id` | `string` | Yes | — |
+| `x-request-id` | `string` | No | — |
+| `x-idempotency-key` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `settlement` | `object \| null` | No | — |
+| `refunds` | `Record<string, JsonValue>[] \| null` | No | — |
+| `vendors` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="settlement full type">
+
+```text
+{
+  entity?: string | null,
+  cf_settlement_id?: number | null,
+  cf_payment_id?: number | null,
+  order_id?: string | null,
+  order_currency?: string | null,
+  transfer_id?: string | null | null,
+  order_amount?: number | null,
+  service_charge?: number | null,
+  service_tax?: number | null,
+  settlement_amount?: number | null,
+  settlement_currency?: string | null,
+  transfer_utr?: string | null | null,
+  transfer_time?: string | null | null,
+  payment_time?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="vendors full type">
+
+```text
+{
+  vendor_id?: string | null,
+  settlement_id?: number | null,
+  settlement_amount?: number | null,
+  settlement_eligibility_date?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

@@ -238,6 +238,7 @@ export const BaseProviders = [
 	'cardly',
 	'carta',
 	'cartesia',
+	'cashfree',
 	'castingwords',
 	'cdrplatform',
 	'celigo',
@@ -1793,6 +1794,7 @@ export const ProviderDisplayNames = {
 	cardly: 'Cardly',
 	carta: 'Carta',
 	cartesia: 'Cartesia',
+	cashfree: 'Cashfree',
 	castingwords: 'CastingWords',
 	cdrplatform: 'CDR Platform',
 	celigo: 'Celigo',
@@ -3355,6 +3357,7 @@ export type AllProviders =
 	| 'cardly'
 	| 'carta'
 	| 'cartesia'
+	| 'cashfree'
 	| 'castingwords'
 	| 'cdrplatform'
 	| 'celigo'

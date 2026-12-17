@@ -1,0 +1,318 @@
+---
+title: "Cashfree API: Simulation"
+sidebarTitle: "Simulation"
+description: "Cashfree API reference for Simulation: 6 `cashfree.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Cashfree API reference](/plugins/cashfree/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## pgfetchEasySplitSandboxStatus
+
+`simulation.pgfetchEasySplitSandboxStatus`
+
+Fetch Easy Split Status
+
+**Risk:** `read`
+
+```ts
+await corsair.cashfree.api.simulation.pgfetchEasySplitSandboxStatus({ 'x-api-version': '2026-01-01' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `x-api-version` | `2026-01-01` | Yes | — |
+| `x-request-id` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `ACTIVE \| HOLD \| NOT_ACTIVE \| RISK_APPROVAL_PENDING \| RISK_REJECTED \| null` | No | — |
+| `on_demand_enabled` | `boolean \| null` | No | — |
+| `static_split_enabled` | `boolean \| null` | No | — |
+| `vpa_enabled` | `boolean \| null` | No | — |
+| `vendor_dashboard_enabled` | `boolean \| null` | No | — |
+
+
+
+---
+
+## pgfetchSettlementSimulation
+
+`simulation.pgfetchSettlementSimulation`
+
+Fetch Settlement Simulation
+
+**Risk:** `read`
+
+```ts
+await corsair.cashfree.api.simulation.pgfetchSettlementSimulation({ 'x-api-version': '2026-01-01', simulation_id: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `x-api-version` | `2026-01-01` | Yes | — |
+| `x-request-id` | `string` | No | — |
+| `x-idempotency-key` | `string` | No | — |
+| `simulation_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `simulation_id` | `string \| null` | No | — |
+| `entity` | `string \| null` | No | — |
+| `settlement_ids` | `number[] \| null` | No | — |
+| `simulation_status` | `string \| null` | No | — |
+
+
+
+---
+
+## pgfetchSimulation
+
+`simulation.pgfetchSimulation`
+
+Fetch Simulation
+
+**Risk:** `read`
+
+```ts
+await corsair.cashfree.api.simulation.pgfetchSimulation({ 'x-api-version': '2026-01-01', simulation_id: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `x-api-version` | `2026-01-01` | Yes | — |
+| `x-request-id` | `string` | No | — |
+| `x-idempotency-key` | `string` | No | — |
+| `simulation_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `simulation_id` | `string \| null` | No | — |
+| `entity` | `string \| null` | No | — |
+| `entity_id` | `string \| null` | No | — |
+| `entity_simulation` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="entity_simulation full type">
+
+```text
+{
+  payment_status: string,
+  payment_error_code?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## pgsimulatePayment
+
+`simulation.pgsimulatePayment`
+
+Simulate Payment
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cashfree.api.simulation.pgsimulatePayment({
+	'x-api-version': '2026-01-01',
+	body: { entity: 'PAYMENTS' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `x-api-version` | `2026-01-01` | Yes | — |
+| `x-request-id` | `string` | No | — |
+| `x-idempotency-key` | `string` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  entity: PAYMENTS | SUBS_PAYMENTS | VBA_TRANSFER,
+  entity_id?: string,
+  entity_simulation?: {
+    payment_status: SUCCESS | FAILED | PENDING | USER_DROPPED,
+    payment_error_code?: string
+  },
+  vba_simulation?: {
+    vba_ifsc: string,
+    utr: string,
+    amount: number,
+    remitter_account: string,
+    remitter_ifsc: string,
+    remitter_name: string,
+    phone: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `simulation_id` | `string \| null` | No | — |
+| `entity` | `string \| null` | No | — |
+| `entity_id` | `string \| null` | No | — |
+| `entity_simulation` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="entity_simulation full type">
+
+```text
+{
+  payment_status: string,
+  payment_error_code?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## pgsimulateSettlement
+
+`simulation.pgsimulateSettlement`
+
+Simulate Settlement Payment
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cashfree.api.simulation.pgsimulateSettlement({
+	'x-api-version': '2026-01-01',
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `x-api-version` | `2026-01-01` | Yes | — |
+| `x-request-id` | `string` | No | — |
+| `x-idempotency-key` | `string` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  merchantOrderIds?: string[],
+  txnTime?: string,
+  status?: SUCCESS | FAILED | PENDING,
+  errorReason?: "Due to some technical issues,
+  your amount will be settled in the next settlement cycle." | "Bank account details you have provided is not active,
+  write to care@cashfree.com with the updated account details." | "Due to some technical issues at the bank,
+  your amount will be settled in the next settlement cycle." | "Beneficiary name you have provided is incorrect,
+  write to care@cashfree.com with the updated details." | "Unable to settle amount to this beneficiary account,
+  write to care@cashfree.com with the updated account details." | "Bank account details you have provided are invalid,
+  write to care@cashfree.com with the updated account details." | "The IFSC you have provided for the bank account is invalid,
+  write to care@cashfree.com with the valid IFSC."
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `simulation_id` | `string \| null` | No | — |
+| `entity` | `string \| null` | No | — |
+| `settlement_ids` | `number[] \| null` | No | — |
+| `simulation_status` | `string \| null` | No | — |
+
+
+
+---
+
+## pgsimulateVendorSettlement
+
+`simulation.pgsimulateVendorSettlement`
+
+Simulate Vendor Settlement
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cashfree.api.simulation.pgsimulateVendorSettlement({
+	'x-api-version': '2026-01-01',
+	body: { merchant_vendor_id: 'sample', status: 'INITIATED' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `x-api-version` | `2026-01-01` | Yes | — |
+| `x-request-id` | `string` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  merchant_vendor_id: string,
+  merchant_order_ids?: string[],
+  txn_time?: string,
+  status: INITIATED | SUCCESS | FAILED,
+  error_reason?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `simulation_id` | `string \| null` | No | — |
+| `entity` | `string \| null` | No | — |
+| `payout_ids` | `number[] \| null` | No | — |
+| `simulation_status` | `string \| null` | No | — |
+
+
+
+---
