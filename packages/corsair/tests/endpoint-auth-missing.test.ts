@@ -20,11 +20,18 @@ jest.mock('../hub/report-connection-status', () => ({
 	reportPluginConnectionStatusFromBinding: jest.fn(),
 }));
 
+jest.mock('../core/connect-request/store', () => ({
+	...jest.requireActual('../core/connect-request/store'),
+	recordConnectRequestBestEffort: jest.fn(async () => {}),
+}));
+
+import { recordConnectRequestBestEffort } from '../core/connect-request/store';
 import { createHubConnectSessionForPlugin } from '../hub/connect';
 import { reportPluginConnectionStatusFromBinding } from '../hub/report-connection-status';
 
 const hubSession = createHubConnectSessionForPlugin as jest.Mock;
 const reportStatus = reportPluginConnectionStatusFromBinding as jest.Mock;
+const recordConnect = recordConnectRequestBestEffort as jest.Mock;
 
 // An endpoint-thrown AuthMissingError, as TikTok Ads raises it when the provider
 // answers HTTP 200 with a revoked-token code (40105).
@@ -663,6 +670,158 @@ describe("a nested call that raises another plugin's AuthMissingError", () => {
 					verified: false,
 				}),
 			);
+		});
+	});
+});
+
+// The endpoint catches the enriched refresh error and throws a new
+// AuthMissingError. This binding already handled the refresh, so the new
+// object must be recorded too. Otherwise the caller, another endpoint of
+// the same plugin, mints a second link.
+describe('rethrown AuthMissingError after a handled refresh', () => {
+	const kek = 'test-kek-for-rethrown-refresh';
+	const rethrownMessage = 'Gmail must be connected again.';
+
+	const hubConfig: HubConfig = {
+		apiUrl: 'https://hub.example',
+		projectApiKey: 'ck_dev_test_key',
+		signingSecret: 'signing-secret',
+	};
+
+	const gmailPlugin = {
+		id: 'gmail',
+		options: { authType: 'oauth_2' },
+	} as unknown as CorsairPlugin;
+
+	type Ctx = Record<string, unknown>;
+
+	function createBoundCaller(opts: {
+		withHooks: boolean;
+		connectLinks?: boolean;
+	}) {
+		const tree: Record<string, unknown> = {};
+		const hooks = opts.withHooks
+			? {
+					getProfile: {
+						before: async (ctx: unknown, args: unknown) => ({ ctx, args }),
+					},
+					syncInbox: {
+						before: async (ctx: unknown, args: unknown) => ({ ctx, args }),
+					},
+				}
+			: undefined;
+		bindEndpointsRecursively({
+			endpoints: {
+				getProfile: async (ctx: Ctx) => {
+					const refresh = ctx._refreshAuth as () => Promise<string>;
+					try {
+						return await refresh();
+					} catch (error) {
+						if (!(error instanceof AuthMissingError)) throw error;
+						throw new AuthMissingError(
+							error.pluginId,
+							error.authType,
+							rethrownMessage,
+							{
+								connectUrl: error.connectUrl,
+								tenantId: error.tenantId,
+								reason: error.reason,
+							},
+						);
+					}
+				},
+				syncInbox: async () => {
+					const inner = tree.getProfile as (args?: unknown) => Promise<unknown>;
+					return inner();
+				},
+			},
+			hooks,
+			ctx: {},
+			tree,
+			pluginId: 'gmail',
+			errorHandlers: {},
+			currentPath: [],
+			keyBuilder: async (ctx: Ctx) => {
+				ctx._refreshAuth = async () => {
+					throw new AuthMissingError(
+						'gmail',
+						'oauth_2',
+						'Refresh token revoked',
+						{
+							connectUrl: null,
+							tenantId: 'tenant-1',
+							reason: 'revoked',
+						},
+					);
+				};
+				return 'stale-token';
+			},
+			hubConfig,
+			plugin: gmailPlugin,
+			kek,
+			allPlugins: [gmailPlugin],
+			database: {} as never,
+			tenantId: 'tenant-1',
+			connectLinks: opts.connectLinks,
+		});
+		return tree.syncInbox as (args?: unknown) => Promise<unknown>;
+	}
+
+	const unverifiedReports = () =>
+		reportStatus.mock.calls.filter(
+			([input]) => (input as { verified?: boolean }).verified === false,
+		).length;
+
+	beforeEach(() => {
+		hubSession.mockClear();
+		reportStatus.mockClear();
+		recordConnect.mockClear();
+	});
+
+	describe.each([
+		['without hooks', false],
+		['with hooks', true],
+	])('%s', (_label, withHooks) => {
+		it('mints one connect link and records one connect request', async () => {
+			const boundFn = createBoundCaller({ withHooks });
+
+			const err = await boundFn().catch((e: unknown) => e);
+			expect(err).toBeInstanceOf(AuthMissingError);
+			expect(err).toMatchObject({
+				pluginId: 'gmail',
+				connectUrl: mockHubConnectSession.connectUrl,
+				tenantId: 'tenant-1',
+				reason: 'revoked',
+			});
+			expect((err as Error).message).toBe(rethrownMessage);
+			expect(hubSession).toHaveBeenCalledTimes(1);
+			expect(unverifiedReports()).toBe(1);
+			expect(recordConnect).toHaveBeenCalledTimes(1);
+			expect(recordConnect).toHaveBeenCalledWith(
+				expect.anything(),
+				expect.objectContaining({
+					plugin: 'gmail',
+					connectUrl: mockHubConnectSession.connectUrl,
+					tenantId: 'tenant-1',
+				}),
+			);
+		});
+
+		it('reports unverified once and records nothing when connect links are off', async () => {
+			const boundFn = createBoundCaller({ withHooks, connectLinks: false });
+
+			const err = await boundFn().catch((e: unknown) => e);
+			expect(err).toBeInstanceOf(AuthMissingError);
+			expect(err).toMatchObject({
+				pluginId: 'gmail',
+				connectUrl: null,
+				tenantId: 'tenant-1',
+				reason: 'revoked',
+			});
+			expect((err as Error).message).toBe(rethrownMessage);
+			expect(hubSession).not.toHaveBeenCalled();
+			expect(unverifiedReports()).toBe(1);
+			expect(recordConnect).not.toHaveBeenCalled();
 		});
 	});
 });
