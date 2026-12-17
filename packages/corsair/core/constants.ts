@@ -871,6 +871,7 @@ export const BaseProviders = [
 	'malwarebytes',
 	'mapbox',
 	'maritime',
+	'marketo',
 	'marketstack',
 	'mattermost',
 	'matterport',
@@ -2426,6 +2427,7 @@ export const ProviderDisplayNames = {
 	malwarebytes: 'Malwarebytes',
 	mapbox: 'Mapbox',
 	maritime: 'Maritime',
+	marketo: 'Marketo',
 	marketstack: 'Marketstack',
 	mattermost: 'Mattermost',
 	matterport: 'Matterport',
@@ -3988,6 +3990,7 @@ export type AllProviders =
 	| 'malwarebytes'
 	| 'mapbox'
 	| 'maritime'
+	| 'marketo'
 	| 'marketstack'
 	| 'mattermost'
 	| 'matterport'
