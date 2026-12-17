@@ -43,7 +43,7 @@ function operation<I extends z.ZodType, O extends z.ZodType>(
 const text = z.string().trim().min(1);
 const identifier = z.string().regex(/^[a-zA-Z0-9_-]{1,128}$/);
 const byId = z.strictObject({ id: identifier });
-const period = z.object({
+const period = z.looseObject({
 	limit: z.number(),
 	remaining: z.number(),
 	used: z.number(),
@@ -54,24 +54,25 @@ const hostname = z
 	.string()
 	.max(253)
 	.regex(/^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z0-9-]{2,63}$/i);
-const stats = z.object({
+const stats = z.looseObject({
 	observable: text,
 	type: z.enum(['hostname', 'domain', 'ip', 'url']),
 	count: z.number().int().nonnegative(),
 	firstSeen: z.string().nullish(),
 	lastSeen: z.string().nullish(),
 });
-const verdict = z.object({
+const verdict = z.looseObject({
 	malicious: z.boolean().nullish(),
 	score: z.number().nullish(),
 	categories: z.array(z.string()).nullish(),
 });
-const verdicts = z.object({
+const verdicts = z.looseObject({
 	overall: verdict.nullish(),
 	urlscan: verdict.nullish(),
 	engines: verdict.nullish(),
 	community: verdict.nullish(),
 });
+// Raw captures include cookies and request headers. Return only scan metadata.
 const scan = z.object({
 	task: z.object({
 		uuid: z.uuid(),
@@ -87,7 +88,7 @@ const scan = z.object({
 	verdicts: verdicts.nullish(),
 });
 const searchVerdict = verdict.extend({ hasVerdicts: z.boolean().nullish() });
-const matches = z.object({
+const matches = z.looseObject({
 	total: z.number(),
 	has_more: z.boolean().optional(),
 	results: z.array(
@@ -108,14 +109,14 @@ const operations = {
 		'Review usage and remaining quota',
 		'read',
 		z.strictObject({}),
-		z.object({
+		z.looseObject({
 			scope: text,
 			limits: z.record(
 				text,
 				z.union([
 					z.number(),
 					z.array(z.string()),
-					z.object({
+					z.looseObject({
 						minute: windowLimit.nullish(),
 						hour: windowLimit.nullish(),
 						day: windowLimit.nullish(),
@@ -197,7 +198,7 @@ const operations = {
 		'Review saved search names',
 		'read',
 		z.strictObject({}),
-		z.object({
+		z.looseObject({
 			searches: z.array(
 				z.object({ _id: text, name: text, datasource: z.string().nullish() }),
 			),
@@ -208,7 +209,7 @@ const operations = {
 		'Review subscription status',
 		'read',
 		z.strictObject({}),
-		z.object({
+		z.looseObject({
 			subscriptions: z.array(
 				z.object({
 					name: text,
@@ -224,7 +225,7 @@ const operations = {
 		'Read incident dates',
 		'read',
 		byId,
-		z.object({
+		z.looseObject({
 			incident: z.object({
 				_id: text,
 				createdAt: z.string().nullish(),
@@ -238,9 +239,9 @@ const operations = {
 		'List incident state intervals',
 		'read',
 		byId,
-		z.object({
+		z.looseObject({
 			incidentstates: z.array(
-				z.object({
+				z.looseObject({
 					_id: text,
 					incident: text,
 					timeStart: z.string().nullish(),
