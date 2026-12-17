@@ -12,6 +12,7 @@ export const metadata: Metadata = {
 export const dynamic = 'force-dynamic';
 
 const VARIANTS = [
+	{ slug: 'home', name: 'Astra home', note: 'The chosen direction, full page' },
 	{
 		slug: 'blueprint',
 		name: 'TWA',

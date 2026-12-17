@@ -1,0 +1,265 @@
+import Link from 'next/link';
+import type { ReactNode } from 'react';
+import { escapeJsonLd } from '@/lib/integration-seo';
+import { CLAIM_HREF, DOCS_URL, GITHUB_URL, MCP_URL } from '@/lib/site-links';
+import { cases } from './cases';
+import { Copy } from './controls';
+import { Junction, Terminus } from './details';
+import type { Questions } from './faq';
+import { QuestionsList } from './faq';
+import { Brand, Connect, Header } from './header';
+import { Plate } from './plates';
+import { home, products, prompt, slugs } from './products';
+import './base.css';
+import './drawing.css';
+import './navigation.css';
+import './frame.css';
+
+export function Section({
+	children,
+	band = false,
+	className = '',
+	id,
+}: {
+	children: ReactNode;
+	band?: boolean;
+	className?: string;
+	id?: string;
+}) {
+	return (
+		<section id={id} className={band ? 'as-band' : ''}>
+			<div className={'as-width as-slice ' + className}>{children}</div>
+		</section>
+	);
+}
+export function Hero({
+	title,
+	children,
+	drawing,
+}: {
+	title: ReactNode;
+	children: ReactNode;
+	drawing: ReactNode;
+}) {
+	return (
+		<>
+			<section className="as-width as-hero">
+				<div className="as-intro">
+					<h1>{title}</h1>
+					<p>{children}</p>
+					<div className="as-actions">
+						<Link className="as-start" href={CLAIM_HREF}>
+							Get started free
+						</Link>
+						<Connect />
+					</div>
+					<div className="as-clients">
+						{['Claude', 'ChatGPT', 'Cursor', 'Codex'].map((name, i) => (
+							<span key={name}>
+								{i === 3 ? (
+									<svg
+										aria-hidden="true"
+										width="21"
+										height="21"
+										viewBox="0 0 24 24"
+										strokeWidth="2"
+										stroke="currentColor"
+										fill="none"
+									>
+										<path d="M6 20C0 19 0 10 5 9C6 1 18 1 19 9C25 11 23 20 18 20Z M7 10L10.5 13L7 16M12 16H17" />
+									</svg>
+								) : (
+									<i
+										style={{
+											maskImage: `url(/clients/${['claude', 'chatgpt', 'cursor-light'][i]}.svg)`,
+										}}
+									/>
+								)}
+								{name}
+							</span>
+						))}
+					</div>
+				</div>
+				{drawing}
+			</section>
+			<div className="as-band">
+				<div className="as-width as-works">
+					<span className="as-sign">Also works with</span>
+					{[
+						'VS Code',
+						'Windsurf',
+						'Raycast',
+						'Zed',
+						'Warp',
+						'Goose',
+						'Vercel AI SDK',
+					].map((name) => (
+						<span key={name}>{name}</span>
+					))}
+					<a className="as-link" href="/connect">
+						30+ agents
+					</a>
+				</div>
+			</div>
+			{/* Customer marks belong here once each company opts in. */}
+		</>
+	);
+}
+
+export function Cases({
+	jobs = cases.slice(0, 6),
+	band = false,
+}: {
+	jobs?: typeof cases;
+	band?: boolean;
+}) {
+	return (
+		<Section band={band}>
+			<div className="as-heading">
+				<h2>What you can ask.</h2>
+				<Link className="as-link" href="/use-cases">
+					All use cases
+				</Link>
+			</div>
+			<div
+				className={'as-grid as-cases ' + (jobs.length === 2 ? 'as-two' : '')}
+			>
+				{jobs.map(({ name, slug, summary, apps }) => (
+					<Link key={slug} href={'/use-cases/' + slug}>
+						<div className="as-icons">
+							{apps.map((id) => (
+								<i
+									key={id}
+									style={{
+										backgroundImage: `url(/plugin-icons/${id}?theme=light&v=4)`,
+									}}
+								/>
+							))}
+						</div>
+						<h3>{name}</h3>
+						<p>{summary}</p>
+					</Link>
+				))}
+			</div>
+		</Section>
+	);
+}
+export function FAQ({ groups }: { groups: Questions }) {
+	const schema = {
+		'@context': 'https://schema.org',
+		'@type': 'FAQPage',
+		mainEntity: Object.values(groups)
+			.flat()
+			.map(([name, text]) => ({
+				'@type': 'Question',
+				name,
+				acceptedAnswer: { '@type': 'Answer', text },
+			})),
+	};
+	return (
+		<Section className="as-half as-faq" id="faq">
+			<h2>
+				Frequently asked
+				<br />
+				questions.
+			</h2>
+			<QuestionsList groups={groups} />
+			<script
+				type="application/ld+json"
+				dangerouslySetInnerHTML={{
+					__html: escapeJsonLd(JSON.stringify(schema)),
+				}}
+			/>
+		</Section>
+	);
+}
+function Close() {
+	return (
+		<section className="as-band as-end">
+			<div className="as-width as-slice as-half as-close">
+				<div>
+					<h2>
+						One URL.
+						<br />
+						Any agent.
+					</h2>
+					<Link className="as-start" href={CLAIM_HREF}>
+						Start free
+					</Link>
+				</div>
+				<div className="as-setup">
+					<span>Paste this prompt into your agent</span>
+					<Copy text={prompt} />
+					<span>Or add Corsair as an MCP server</span>
+					<Copy text={MCP_URL} />
+				</div>
+			</div>
+			<Terminus />
+		</section>
+	);
+}
+const columns = {
+	Product: [
+		...slugs.map((slug) => [products[slug].name, home + '/' + slug]),
+		['Pricing', '/pricing'],
+	],
+	Developers: [
+		['Open-source SDK', '/developers'],
+		['MCP gateway', '/mcp-gateway'],
+		['Docs', DOCS_URL],
+		['GitHub', GITHUB_URL],
+	],
+	Resources: [
+		['Integrations', '/integrations'],
+		['Use cases', '/use-cases'],
+		['Skills', '/skills'],
+		['Compare', '/compare'],
+		['Blog', '/blog'],
+	],
+	Company: [
+		['Security', '/security'],
+		['Partners', '/partners'],
+		['Built with Corsair', '/built-with'],
+		['Brand', '/brand'],
+	],
+};
+function Footer() {
+	return (
+		<footer className="as-width">
+			<nav aria-label="Footer">
+				<Brand />
+				{Object.entries(columns).map(([title, links]) => (
+					<div key={title}>
+						<strong>{title}</strong>
+						{links.map(([label, url]) => (
+							<a key={label} href={url}>
+								{label}
+							</a>
+						))}
+					</div>
+				))}
+			</nav>
+			<div className="as-legal">
+				<span>© 2026 Demeter AI, Inc.</span>
+				<a href="/privacy-policy">Privacy</a>
+				<a href="/terms-of-service">Terms</a>
+			</div>
+		</footer>
+	);
+}
+export function Frame({ children }: { children: ReactNode }) {
+	return (
+		<div className="ah">
+			<Header
+				jobs={cases}
+				feature={<Plate product="agents" />}
+				junction={<Junction />}
+			/>
+			<main>
+				{children}
+				<Close />
+			</main>
+			<Footer />
+		</div>
+	);
+}
