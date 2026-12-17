@@ -91,11 +91,11 @@ export function kajabi<const T extends KajabiPluginOptions>(
 			const useDefaults =
 				ctx.tenantId === 'default' &&
 				'hasExplicitAccount' in ctx &&
-				ctx.hasExplicitAccount === false &&
-				!(key || clientId);
-			const parsed = connection.safeParse(
-				useDefaults ? options : { key, clientId },
-			);
+				ctx.hasExplicitAccount === false;
+			const parsed = connection.safeParse({
+				key: key ?? (useDefaults ? options.key : undefined),
+				clientId: clientId ?? (useDefaults ? options.clientId : undefined),
+			});
 			if (!parsed.success) throw new AuthMissingError('kajabi', 'api_key');
 			return JSON.stringify(parsed.data);
 		},
