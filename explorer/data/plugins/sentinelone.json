@@ -1,0 +1,1259 @@
+{
+  "id": "sentinelone",
+  "displayName": "SentinelOne",
+  "description": "Review managed agents, threats, cloud alerts, assets, mobile incidents, installed software, CVEs and reports. Disconnect or reconnect selected agents.",
+  "npmPackageName": "@corsair-dev/sentinelone",
+  "authTypes": ["api_key"],
+  "counts": {
+    "api": 20,
+    "webhooks": 0,
+    "db": 0
+  },
+  "category": "security",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature", "base_url"]
+    }
+  ],
+  "api": [
+    {
+      "path": "sentinelone.api.accounts.list",
+      "shortPath": "accounts.list",
+      "description": "Get Accounts",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "ids",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "accountIds",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "query",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "sortBy",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string | number, name?: string | null, state?: string | null, activeAgents?: number | null }[]"
+          },
+          {
+            "key": "pagination",
+            "optional": true,
+            "type": "{ nextCursor?: string | null, totalItems?: number | null } | null"
+          },
+          {
+            "key": "errors",
+            "optional": true,
+            "type": "any[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sentinelone.api.activities.list",
+      "shortPath": "activities.list",
+      "description": "Get Activities",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "ids",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "siteIds",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "accountIds",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "groupIds",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "agentIds",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "createdAt__gte",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "sortBy",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, createdAt?: string | null, activityType?: number | null, agentId?: string | null, siteId?: string | null, threatId?: string | null }[]"
+          },
+          {
+            "key": "pagination",
+            "optional": true,
+            "type": "{ nextCursor?: string | null, totalItems?: number | null } | null"
+          },
+          {
+            "key": "errors",
+            "optional": true,
+            "type": "any[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sentinelone.api.agents.connect",
+      "shortPath": "agents.connect",
+      "description": "Reconnect selected agents to the network",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ids",
+            "optional": false,
+            "type": "string[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ affected: number }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sentinelone.api.agents.count",
+      "shortPath": "agents.count",
+      "description": "Count matching agents",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "isActive",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "siteIds",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "ids",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ total: number }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sentinelone.api.agents.disconnect",
+      "shortPath": "agents.disconnect",
+      "description": "Disconnect selected agents from the network",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ids",
+            "optional": false,
+            "type": "string[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ affected: number }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sentinelone.api.agents.list",
+      "shortPath": "agents.list",
+      "description": "Get Agents",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "ids",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "siteIds",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "accountIds",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "groupIds",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "createdAt__gte",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "query",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "sortBy",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, computerName?: string | null, agentVersion?: string | null, osName?: string | null, siteId?: string | null, groupId?: string | null, isActive?: boolean | null, networkStatus?: string | null, lastActiveDate?: string | null }[]"
+          },
+          {
+            "key": "pagination",
+            "optional": true,
+            "type": "{ nextCursor?: string | null, totalItems?: number | null } | null"
+          },
+          {
+            "key": "errors",
+            "optional": true,
+            "type": "any[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sentinelone.api.alerts.list",
+      "shortPath": "alerts.list",
+      "description": "Get alerts",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "ids",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "siteIds",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "accountIds",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "groupIds",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "createdAt__gte",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "query",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "sortBy",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ alertInfo: { alertId: string, createdAt?: string | null, incidentStatus?: string | null, analystVerdict?: string | null } }[]"
+          },
+          {
+            "key": "pagination",
+            "optional": true,
+            "type": "{ nextCursor?: string | null, totalItems?: number | null } | null"
+          },
+          {
+            "key": "errors",
+            "optional": true,
+            "type": "any[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sentinelone.api.applications.cves",
+      "shortPath": "applications.cves",
+      "description": "[DEPRECATED] Get CVEs",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "ids",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "siteIds",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "accountIds",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "groupIds",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "createdAt__gte",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "sortBy",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, cveId?: string | null, score?: number | string | null, riskLevel?: string | null, publishedAt?: string | null }[]"
+          },
+          {
+            "key": "pagination",
+            "optional": true,
+            "type": "{ nextCursor?: string | null, totalItems?: number | null } | null"
+          },
+          {
+            "key": "errors",
+            "optional": true,
+            "type": "any[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sentinelone.api.applications.inventory",
+      "shortPath": "applications.inventory",
+      "description": "Get Application Inventory",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "siteIds",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "accountIds",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "groupIds",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "sortBy",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ applicationName: string, applicationVendor?: string | null, endpointsCount?: number | null }[]"
+          },
+          {
+            "key": "pagination",
+            "optional": true,
+            "type": "{ nextCursor?: string | null, totalItems?: number | null } | null"
+          },
+          {
+            "key": "errors",
+            "optional": true,
+            "type": "any[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sentinelone.api.applications.list",
+      "shortPath": "applications.list",
+      "description": "[DEPRECATED] Get Applications",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "ids",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "siteIds",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "accountIds",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "groupIds",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "sortBy",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, name?: string | null, version?: string | null, publisher?: string | null, agentId?: string | null, riskLevel?: string | null }[]"
+          },
+          {
+            "key": "pagination",
+            "optional": true,
+            "type": "{ nextCursor?: string | null, totalItems?: number | null } | null"
+          },
+          {
+            "key": "errors",
+            "optional": true,
+            "type": "any[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sentinelone.api.applications.risks",
+      "shortPath": "applications.risks",
+      "description": "Get CVE data",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "siteIds",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "accountIds",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "groupIds",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "sortBy",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | null, cveId?: string | null, applicationName?: string | null, applicationVersion?: string | null, severity?: string | null, remediationLevel?: string | null }[]"
+          },
+          {
+            "key": "pagination",
+            "optional": true,
+            "type": "{ nextCursor?: string | null, totalItems?: number | null } | null"
+          },
+          {
+            "key": "errors",
+            "optional": true,
+            "type": "any[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sentinelone.api.assets.list",
+      "shortPath": "assets.list",
+      "description": "Assets",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "siteIds",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "accountIds",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "groupIds",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "sortBy",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, category?: string | null, s1SiteId?: string | null, lastActiveDt?: string | null }[]"
+          },
+          {
+            "key": "pagination",
+            "optional": true,
+            "type": "{ nextCursor?: string | null, totalItems?: number | null } | null"
+          },
+          {
+            "key": "errors",
+            "optional": true,
+            "type": "any[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sentinelone.api.devices.events",
+      "shortPath": "devices.events",
+      "description": "Get Device Control Events",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "ids",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "siteIds",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "accountIds",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "groupIds",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "agentIds",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "query",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "sortBy",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, agentId?: string | null, eventType?: string | null, deviceClass?: string | null, eventTime?: string | null }[]"
+          },
+          {
+            "key": "pagination",
+            "optional": true,
+            "type": "{ nextCursor?: string | null, totalItems?: number | null } | null"
+          },
+          {
+            "key": "errors",
+            "optional": true,
+            "type": "any[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sentinelone.api.groups.list",
+      "shortPath": "groups.list",
+      "description": "Get Groups",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "siteIds",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "accountIds",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "groupIds",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "query",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "sortBy",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, name?: string | null, type?: string | null, siteId?: string | null, totalAgents?: number | null }[]"
+          },
+          {
+            "key": "pagination",
+            "optional": true,
+            "type": "{ nextCursor?: string | null, totalItems?: number | null } | null"
+          },
+          {
+            "key": "errors",
+            "optional": true,
+            "type": "any[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sentinelone.api.indicators.list",
+      "shortPath": "indicators.list",
+      "description": "Get IOCs",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "siteIds",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "accountIds",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "sortBy",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ uuid?: string | null, pattern?: string | null, patternType?: string | null, type?: string | null, validUntil?: string | null }[]"
+          },
+          {
+            "key": "pagination",
+            "optional": true,
+            "type": "{ nextCursor?: string | null, totalItems?: number | null } | null"
+          },
+          {
+            "key": "errors",
+            "optional": true,
+            "type": "any[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sentinelone.api.mobile.devices",
+      "shortPath": "mobile.devices",
+      "description": "Devices - Get list of devices for specific scope",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "siteIds",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "accountIds",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "groupIds",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "sortBy",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ deviceId?: string | null, model?: string | null, encrypted?: boolean | null, healthState?: string | null }[]"
+          },
+          {
+            "key": "pagination",
+            "optional": true,
+            "type": "{ nextCursor?: string | null, totalItems?: number | null } | null"
+          },
+          {
+            "key": "errors",
+            "optional": true,
+            "type": "any[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sentinelone.api.mobile.incidents",
+      "shortPath": "mobile.incidents",
+      "description": "Incidents - Get list of incidents",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "siteIds",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "accountIds",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "groupIds",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "sortBy",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ deviceId: string, siteId?: string | null, incidentStatus?: string | null, osType?: string | null, reportedTime?: string | null, kind?: string | null }[]"
+          },
+          {
+            "key": "pagination",
+            "optional": true,
+            "type": "{ nextCursor?: string | null, totalItems?: number | null } | null"
+          },
+          {
+            "key": "errors",
+            "optional": true,
+            "type": "any[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sentinelone.api.reports.list",
+      "shortPath": "reports.list",
+      "description": "Get Default Reports",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "ids",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "siteIds",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "accountIds",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "createdAt__gte",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "query",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "sortBy",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, name?: string | null, status?: string | null, createdAt?: string | null, frequency?: string | null }[]"
+          },
+          {
+            "key": "pagination",
+            "optional": true,
+            "type": "{ nextCursor?: string | null, totalItems?: number | null } | null"
+          },
+          {
+            "key": "errors",
+            "optional": true,
+            "type": "any[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sentinelone.api.sites.list",
+      "shortPath": "sites.list",
+      "description": "Get Sites",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "siteIds",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "accountIds",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "query",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "sortBy",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ sites: { id: string | number, name?: string | null, state?: string | null, healthStatus?: boolean | null, accountId?: string | null }[] }"
+          },
+          {
+            "key": "pagination",
+            "optional": true,
+            "type": "{ nextCursor?: string | null, totalItems?: number | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sentinelone.api.threats.list",
+      "shortPath": "threats.list",
+      "description": "Get Threats",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "ids",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "siteIds",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "accountIds",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "groupIds",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "agentIds",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "createdAt__gte",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "query",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "incidentStatuses",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "confidenceLevels",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "sortBy",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, threatInfo?: { threatName?: string | null, classification?: string | null, incidentStatus?: string | null, confidenceLevel?: string | null, mitigationStatus?: string | null } | null, agentRealtimeInfo?: { agentId?: string | null } | null, agentDetectionInfo?: { agentId?: string | null } | null }[]"
+          },
+          {
+            "key": "pagination",
+            "optional": true,
+            "type": "{ nextCursor?: string | null, totalItems?: number | null } | null"
+          },
+          {
+            "key": "errors",
+            "optional": true,
+            "type": "any[] | null"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}

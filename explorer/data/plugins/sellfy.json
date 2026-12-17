@@ -1,0 +1,1113 @@
+{
+  "id": "sellfy",
+  "displayName": "Sellfy",
+  "description": "Browse Sellfy products, manage shopping carts and licenses, and check paid orders.",
+  "npmPackageName": "@corsair-dev/sellfy",
+  "authTypes": ["api_key"],
+  "counts": {
+    "api": 17,
+    "webhooks": 0,
+    "db": 0
+  },
+  "category": "commerce",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature", "store_key"]
+    }
+  ],
+  "api": [
+    {
+      "path": "sellfy.api.licenses.activateLicense",
+      "shortPath": "licenses.activateLicense",
+      "description": "Activate a license key",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ product_id: string, license_key: string, meta?: Record<string, JsonValue> }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "activated_at",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sellfy.api.licenses.deactivateLicense",
+      "shortPath": "licenses.deactivateLicense",
+      "description": "Deactivate a license key activation",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "activation_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "valid",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "activations",
+            "optional": false,
+            "type": "{ id: string, activated_at: string }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sellfy.api.licenses.revokeLicense",
+      "shortPath": "licenses.revokeLicense",
+      "description": "Revoke a license key",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ product_id: string, license_key: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "valid",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "activations",
+            "optional": false,
+            "type": "{ id: string, activated_at: string }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sellfy.api.licenses.validateLicense",
+      "shortPath": "licenses.validateLicense",
+      "description": "Validate a license key",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "product_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "license_key",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "valid",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "activations",
+            "optional": false,
+            "type": "{ id: string, activated_at: string }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sellfy.api.orders.getOrder",
+      "shortPath": "orders.getOrder",
+      "description": "Get an order",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "order_ref",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "order_ref",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "paid | pending | refunded | partially_refunded | failed"
+          },
+          {
+            "key": "created_at",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "currency",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "items",
+            "optional": false,
+            "type": "{ product: { key: string, name: string }, variant: { id: string, name: string } | null, quantity: number, unit_price: { amount: number, currency: string, formatted: string }, discount: { amount: number, currency: string, formatted: string } | null, total: { amount: number, currency: string, formatted: string }, bundle_members: { name: string, variant: { id: string, name: string } }[] }[]"
+          },
+          {
+            "key": "subtotal",
+            "optional": false,
+            "type": "{ amount: number, currency: string, formatted: string }"
+          },
+          {
+            "key": "discount",
+            "optional": false,
+            "type": "{ code: string | null, amount: { amount: number, currency: string, formatted: string } } | null"
+          },
+          {
+            "key": "amount",
+            "optional": false,
+            "type": "{ amount: number, currency: string, formatted: string }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sellfy.api.ping.ping",
+      "shortPath": "ping.ping",
+      "description": "Ping the API",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "message",
+            "optional": false,
+            "type": "pong"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sellfy.api.storefront.addCartItem",
+      "shortPath": "storefront.addCartItem",
+      "description": "Add an item to a cart",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "cart_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ product: string, variant?: string | null, quantity?: number, pay_what_you_want_amount?: number | null, custom_fields?: Record<string, Record<string, boolean | number | number | string>> | null, bundle_selections?: string[] | null }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "open | completed"
+          },
+          {
+            "key": "currency",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "items",
+            "optional": false,
+            "type": "{ id: string, product: { key: string, name: string, url: string, image: { url: string, alt: string | null, width: number | null, height: number | null } | null, variant_count: number }, variant: { id: string, name: string } | null, quantity: number, unit_price: { amount: number, currency: string, formatted: string }, discount: { amount: number, currency: string, formatted: string } | null, total: { amount: number, currency: string, formatted: string }, discounted_unit_price: { amount: number, currency: string, formatted: string }, available_quantity: number | null, custom_fields: { label: string, value: JsonValue, type: text | textarea | number | dropdown | checkbox | date }[], bundle_members: { name: string, variant: { id: string, name: string } }[] }[]"
+          },
+          {
+            "key": "item_count",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "subtotal",
+            "optional": false,
+            "type": "{ amount: number, currency: string, formatted: string }"
+          },
+          {
+            "key": "discount",
+            "optional": false,
+            "type": "{ code: string | null, amount: { amount: number, currency: string, formatted: string } } | null"
+          },
+          {
+            "key": "total",
+            "optional": false,
+            "type": "{ amount: number, currency: string, formatted: string }"
+          },
+          {
+            "key": "prices_include_tax",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "checkout_url",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "checkout_popup_url",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "order_ref",
+            "optional": false,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sellfy.api.storefront.applyCartDiscount",
+      "shortPath": "storefront.applyCartDiscount",
+      "description": "Apply a discount code to a cart",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "cart_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ code: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "open | completed"
+          },
+          {
+            "key": "currency",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "items",
+            "optional": false,
+            "type": "{ id: string, product: { key: string, name: string, url: string, image: { url: string, alt: string | null, width: number | null, height: number | null } | null, variant_count: number }, variant: { id: string, name: string } | null, quantity: number, unit_price: { amount: number, currency: string, formatted: string }, discount: { amount: number, currency: string, formatted: string } | null, total: { amount: number, currency: string, formatted: string }, discounted_unit_price: { amount: number, currency: string, formatted: string }, available_quantity: number | null, custom_fields: { label: string, value: JsonValue, type: text | textarea | number | dropdown | checkbox | date }[], bundle_members: { name: string, variant: { id: string, name: string } }[] }[]"
+          },
+          {
+            "key": "item_count",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "subtotal",
+            "optional": false,
+            "type": "{ amount: number, currency: string, formatted: string }"
+          },
+          {
+            "key": "discount",
+            "optional": false,
+            "type": "{ code: string | null, amount: { amount: number, currency: string, formatted: string } } | null"
+          },
+          {
+            "key": "total",
+            "optional": false,
+            "type": "{ amount: number, currency: string, formatted: string }"
+          },
+          {
+            "key": "prices_include_tax",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "checkout_url",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "checkout_popup_url",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "order_ref",
+            "optional": false,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sellfy.api.storefront.createCart",
+      "shortPath": "storefront.createCart",
+      "description": "Create a cart",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ items: { product: string, variant?: string | null, quantity?: number, pay_what_you_want_amount?: number | null, custom_fields?: Record<string, Record<string, boolean | number | number | string>> | null, bundle_selections?: string[] | null }[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "open | completed"
+          },
+          {
+            "key": "currency",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "items",
+            "optional": false,
+            "type": "{ id: string, product: { key: string, name: string, url: string, image: { url: string, alt: string | null, width: number | null, height: number | null } | null, variant_count: number }, variant: { id: string, name: string } | null, quantity: number, unit_price: { amount: number, currency: string, formatted: string }, discount: { amount: number, currency: string, formatted: string } | null, total: { amount: number, currency: string, formatted: string }, discounted_unit_price: { amount: number, currency: string, formatted: string }, available_quantity: number | null, custom_fields: { label: string, value: JsonValue, type: text | textarea | number | dropdown | checkbox | date }[], bundle_members: { name: string, variant: { id: string, name: string } }[] }[]"
+          },
+          {
+            "key": "item_count",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "subtotal",
+            "optional": false,
+            "type": "{ amount: number, currency: string, formatted: string }"
+          },
+          {
+            "key": "discount",
+            "optional": false,
+            "type": "{ code: string | null, amount: { amount: number, currency: string, formatted: string } } | null"
+          },
+          {
+            "key": "total",
+            "optional": false,
+            "type": "{ amount: number, currency: string, formatted: string }"
+          },
+          {
+            "key": "prices_include_tax",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "checkout_url",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "checkout_popup_url",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "order_ref",
+            "optional": false,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sellfy.api.storefront.getCart",
+      "shortPath": "storefront.getCart",
+      "description": "Get a cart",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "cart_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "open | completed"
+          },
+          {
+            "key": "currency",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "items",
+            "optional": false,
+            "type": "{ id: string, product: { key: string, name: string, url: string, image: { url: string, alt: string | null, width: number | null, height: number | null } | null, variant_count: number }, variant: { id: string, name: string } | null, quantity: number, unit_price: { amount: number, currency: string, formatted: string }, discount: { amount: number, currency: string, formatted: string } | null, total: { amount: number, currency: string, formatted: string }, discounted_unit_price: { amount: number, currency: string, formatted: string }, available_quantity: number | null, custom_fields: { label: string, value: JsonValue, type: text | textarea | number | dropdown | checkbox | date }[], bundle_members: { name: string, variant: { id: string, name: string } }[] }[]"
+          },
+          {
+            "key": "item_count",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "subtotal",
+            "optional": false,
+            "type": "{ amount: number, currency: string, formatted: string }"
+          },
+          {
+            "key": "discount",
+            "optional": false,
+            "type": "{ code: string | null, amount: { amount: number, currency: string, formatted: string } } | null"
+          },
+          {
+            "key": "total",
+            "optional": false,
+            "type": "{ amount: number, currency: string, formatted: string }"
+          },
+          {
+            "key": "prices_include_tax",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "checkout_url",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "checkout_popup_url",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "order_ref",
+            "optional": false,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sellfy.api.storefront.getProduct",
+      "shortPath": "storefront.getProduct",
+      "description": "Get a product",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "key",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "key",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "slug",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "digital | physical | merch | freebie | subscription | bundle"
+          },
+          {
+            "key": "url",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "image",
+            "optional": false,
+            "type": "{ url: string, alt: string | null, width: number | null, height: number | null } | null"
+          },
+          {
+            "key": "description_text",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "price",
+            "optional": false,
+            "type": "{ amount: number, currency: string, formatted: string }"
+          },
+          {
+            "key": "price_max",
+            "optional": false,
+            "type": "{ amount: number, currency: string, formatted: string }"
+          },
+          {
+            "key": "compare_at_price",
+            "optional": false,
+            "type": "{ amount: number, currency: string, formatted: string } | null"
+          },
+          {
+            "key": "pay_what_you_want",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "sale",
+            "optional": false,
+            "type": "{ percent_off: number | null, amount_off: { amount: number, currency: string, formatted: string } | null, ends_at: string | null } | null"
+          },
+          {
+            "key": "available",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "sold_out",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "subscription",
+            "optional": false,
+            "type": "{ interval: week | month | year } | null"
+          },
+          {
+            "key": "variant_count",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "cart_supported",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "cart_unsupported_reason",
+            "optional": false,
+            "type": "subscription | null"
+          },
+          {
+            "key": "custom_fields_required",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "categories",
+            "optional": false,
+            "type": "string[]"
+          },
+          {
+            "key": "description_html",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "media",
+            "optional": false,
+            "type": "{ id: string, kind: image | embed, url: string, alt: string | null, width: number | null, height: number | null, embed_url: string | null }[]"
+          },
+          {
+            "key": "variants",
+            "optional": false,
+            "type": "{ id: string, name: string, is_default: boolean, price: { amount: number, currency: string, formatted: string }, compare_at_price: { amount: number, currency: string, formatted: string } | null, available: boolean, image: { url: string, alt: string | null, width: number | null, height: number | null } | null, media_ids: string[] }[]"
+          },
+          {
+            "key": "bundle",
+            "optional": false,
+            "type": "{ members: { key: string | null, name: string, url: string | null, image: { url: string, alt: string | null, width: number | null, height: number | null } | null, variants: { id: string, name: string, available: boolean, image: { url: string, alt: string | null, width: number | null, height: number | null } | null }[] }[] } | null"
+          },
+          {
+            "key": "custom_fields",
+            "optional": false,
+            "type": "{ name: string, fields: { name: string, label: string, type: text | textarea | number | dropdown | checkbox | date, required: boolean, placeholder: string | null, min_length: number | null, max_length: number | null, min_value: number | null, max_value: number | null, choices: string[] | null }[] }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sellfy.api.storefront.getStore",
+      "shortPath": "storefront.getStore",
+      "description": "Get the store",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "url",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "logo",
+            "optional": false,
+            "type": "{ url: string, alt: string | null, width: number | null, height: number | null } | null"
+          },
+          {
+            "key": "currency",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "language",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "cart_enabled",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "prices_include_tax",
+            "optional": false,
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sellfy.api.storefront.listCategories",
+      "shortPath": "storefront.listCategories",
+      "description": "List categories",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "items",
+            "optional": false,
+            "type": "{ id: string, slug: string, title: string, url: string }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sellfy.api.storefront.listProductReviews",
+      "shortPath": "storefront.listProductReviews",
+      "description": "List the reviews of a product",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "key",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "average_rating",
+            "optional": false,
+            "type": "number | null"
+          },
+          {
+            "key": "total",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "items",
+            "optional": false,
+            "type": "{ id: string, rating: number, display_name: string, content: string, created_at: string, images: { url: string, alt: string | null, width: number | null, height: number | null }[] }[]"
+          },
+          {
+            "key": "page",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "per_page",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "has_more",
+            "optional": false,
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sellfy.api.storefront.listProducts",
+      "shortPath": "storefront.listProducts",
+      "description": "List products",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "category",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "category_ids",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "q",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "featured | newest | oldest | price_asc | price_desc | name"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "items",
+            "optional": false,
+            "type": "{ key: string, slug: string, name: string, type: digital | physical | merch | freebie | subscription | bundle, url: string, image: { url: string, alt: string | null, width: number | null, height: number | null } | null, description_text: string, price: { amount: number, currency: string, formatted: string }, price_max: { amount: number, currency: string, formatted: string }, compare_at_price: { amount: number, currency: string, formatted: string } | null, pay_what_you_want: boolean, sale: { percent_off: number | null, amount_off: { amount: number, currency: string, formatted: string } | null, ends_at: string | null } | null, available: boolean, sold_out: boolean, subscription: { interval: week | month | year } | null, variant_count: number, cart_supported: boolean, cart_unsupported_reason: subscription | null, custom_fields_required: boolean, categories: string[] }[]"
+          },
+          {
+            "key": "page",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "per_page",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "total",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "has_more",
+            "optional": false,
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sellfy.api.storefront.removeCartItem",
+      "shortPath": "storefront.removeCartItem",
+      "description": "Remove a cart line",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "cart_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "item_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "open | completed"
+          },
+          {
+            "key": "currency",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "items",
+            "optional": false,
+            "type": "{ id: string, product: { key: string, name: string, url: string, image: { url: string, alt: string | null, width: number | null, height: number | null } | null, variant_count: number }, variant: { id: string, name: string } | null, quantity: number, unit_price: { amount: number, currency: string, formatted: string }, discount: { amount: number, currency: string, formatted: string } | null, total: { amount: number, currency: string, formatted: string }, discounted_unit_price: { amount: number, currency: string, formatted: string }, available_quantity: number | null, custom_fields: { label: string, value: JsonValue, type: text | textarea | number | dropdown | checkbox | date }[], bundle_members: { name: string, variant: { id: string, name: string } }[] }[]"
+          },
+          {
+            "key": "item_count",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "subtotal",
+            "optional": false,
+            "type": "{ amount: number, currency: string, formatted: string }"
+          },
+          {
+            "key": "discount",
+            "optional": false,
+            "type": "{ code: string | null, amount: { amount: number, currency: string, formatted: string } } | null"
+          },
+          {
+            "key": "total",
+            "optional": false,
+            "type": "{ amount: number, currency: string, formatted: string }"
+          },
+          {
+            "key": "prices_include_tax",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "checkout_url",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "checkout_popup_url",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "order_ref",
+            "optional": false,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sellfy.api.storefront.updateCartItem",
+      "shortPath": "storefront.updateCartItem",
+      "description": "Change the quantity of a cart line",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "cart_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "item_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ quantity: number }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "open | completed"
+          },
+          {
+            "key": "currency",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "items",
+            "optional": false,
+            "type": "{ id: string, product: { key: string, name: string, url: string, image: { url: string, alt: string | null, width: number | null, height: number | null } | null, variant_count: number }, variant: { id: string, name: string } | null, quantity: number, unit_price: { amount: number, currency: string, formatted: string }, discount: { amount: number, currency: string, formatted: string } | null, total: { amount: number, currency: string, formatted: string }, discounted_unit_price: { amount: number, currency: string, formatted: string }, available_quantity: number | null, custom_fields: { label: string, value: JsonValue, type: text | textarea | number | dropdown | checkbox | date }[], bundle_members: { name: string, variant: { id: string, name: string } }[] }[]"
+          },
+          {
+            "key": "item_count",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "subtotal",
+            "optional": false,
+            "type": "{ amount: number, currency: string, formatted: string }"
+          },
+          {
+            "key": "discount",
+            "optional": false,
+            "type": "{ code: string | null, amount: { amount: number, currency: string, formatted: string } } | null"
+          },
+          {
+            "key": "total",
+            "optional": false,
+            "type": "{ amount: number, currency: string, formatted: string }"
+          },
+          {
+            "key": "prices_include_tax",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "checkout_url",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "checkout_popup_url",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "order_ref",
+            "optional": false,
+            "type": "string | null"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}

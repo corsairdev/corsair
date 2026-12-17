@@ -1,0 +1,4102 @@
+{
+  "id": "sendcloud",
+  "displayName": "Sendcloud",
+  "description": "Create Sendcloud shipments and labels, track parcels, arrange pickups, handle returns and open support tickets.",
+  "npmPackageName": "@corsair-dev/sendcloud",
+  "authTypes": ["api_key"],
+  "counts": {
+    "api": 106,
+    "webhooks": 1,
+    "db": 0
+  },
+  "category": "commerce",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": [
+        "api_key",
+        "webhook_signature",
+        "webhook_signing_secret",
+        "public_key"
+      ]
+    }
+  ],
+  "api": [
+    {
+      "path": "sendcloud.api.analytics.carrierTransitTimes",
+      "shortPath": "analytics.carrierTransitTimes",
+      "description": "Retrieve carrier transit times",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "carrier_code",
+            "optional": false,
+            "type": "string[]"
+          },
+          {
+            "key": "from_country_code",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "to_country_code",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "start_date",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "end_date",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "transit_times",
+            "optional": false,
+            "type": "{ carrier_code: string, from_country_code?: string | null, to_country_code?: string | null, start_date?: string | null, end_date?: string | null, total_parcels?: number | null, transit_time_hours?: number | null, transit_time_days?: number | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sendcloud.api.analytics.shippingOptionTransitTimes",
+      "shortPath": "analytics.shippingOptionTransitTimes",
+      "description": "Retrieve shipping option transit times",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "shipping_option_code",
+            "optional": false,
+            "type": "string[]"
+          },
+          {
+            "key": "from_country_code",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "to_country_code",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "start_date",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "end_date",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "transit_times",
+            "optional": false,
+            "type": "{ shipping_option_code: string, from_country_code?: string | null, to_country_code?: string | null, start_date?: string | null, end_date?: string | null, total_parcels?: number | null, transit_time_hours?: number | null, transit_time_days?: number | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sendcloud.api.brands.allBrands",
+      "shortPath": "brands.allBrands",
+      "description": "Retrieve a list of brands",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "page_size",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: number, name?: string | null, domain?: string | null, color?: string | null, website?: string | null, screen_logo?: string | null, print_logo?: string | null, screen_thumb?: string | null, print_thumb?: string | null, notify_reply_to_email?: string | null, notify_bcc_email?: string | null, hide_powered_by?: boolean | null, google_analytics_id?: string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sendcloud.api.brands.brandById",
+      "shortPath": "brands.brandById",
+      "description": "Retrieve a brand",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: number, name?: string | null, domain?: string | null, color?: string | null, website?: string | null, screen_logo?: string | null, print_logo?: string | null, screen_thumb?: string | null, print_thumb?: string | null, notify_reply_to_email?: string | null, notify_bcc_email?: string | null, hide_powered_by?: boolean | null, google_analytics_id?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sendcloud.api.carriersDp.dpCarrierFinalizeOrder",
+      "shortPath": "carriersDp.dpCarrierFinalizeOrder",
+      "description": "Finalize a Deutsche Post order",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ copy_count?: number }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ copy_count: number, awb_document_url?: string | null, next_order_id?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sendcloud.api.compat.compatShippingOptions",
+      "shortPath": "compat.compatShippingOptions",
+      "description": "Retrieve a list of shipping options",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ shipping_method_ids: number[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "JsonValue"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sendcloud.api.contracts.allContracts",
+      "shortPath": "contracts.allContracts",
+      "description": "Retrieve a list of contracts",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "carrier_code",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "is_active",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "client_id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "country_code",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "page_size",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: number, client_id?: string | null, name?: string | null, country_code?: string | null, is_default_per_carrier?: boolean | null, state?: string | null, type?: string | null, error?: string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sendcloud.api.contracts.allContractsSchemas",
+      "shortPath": "contracts.allContractsSchemas",
+      "description": "Retrieve a list of contract schemas",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "carrier_code",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ carrier_code: string }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sendcloud.api.contracts.contract",
+      "shortPath": "contracts.contract",
+      "description": "Update a contract",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ is_active?: boolean, is_default_per_carrier?: boolean, contract_data?: Record<string, JsonValue>, name?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: number, client_id?: string | null, name?: string | null, country_code?: string | null, is_default_per_carrier?: boolean | null, state?: string | null, type?: string | null, error?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sendcloud.api.contracts.contractDelete",
+      "shortPath": "contracts.contractDelete",
+      "description": "Delete a contract",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "204"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sendcloud.api.contracts.createContract",
+      "shortPath": "contracts.createContract",
+      "description": "Create a contract for a carrier",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ is_active?: boolean, is_default_per_carrier?: boolean, contract_data?: Record<string, JsonValue>, carrier_code?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: number, client_id?: string | null, name?: string | null, country_code?: string | null, is_default_per_carrier?: boolean | null, state?: string | null, type?: string | null, error?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sendcloud.api.contracts.specificContract",
+      "shortPath": "contracts.specificContract",
+      "description": "Retrieve a contract",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: number, client_id?: string | null, name?: string | null, country_code?: string | null, is_default_per_carrier?: boolean | null, state?: string | null, type?: string | null, error?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sendcloud.api.cutOffTimes.createACutOffTime",
+      "shortPath": "cutOffTimes.createACutOffTime",
+      "description": "Create a cut-off time",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ shipping_option_id: number, active_from?: string, active_to?: string, monday?: string, tuesday?: string, wednesday?: string, thursday?: string, friday?: string, saturday?: string, sunday?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: number, shipping_option_id?: number | null, warehouse_id?: number | null, active_from?: string | null, active_to?: string | null, monday?: string | null, tuesday?: string | null, wednesday?: string | null, thursday?: string | null, friday?: string | null, saturday?: string | null, sunday?: string | null, created_at?: string | null, updated_at?: string | null, deleted_at?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sendcloud.api.cutOffTimes.retrieveACutOffTime",
+      "shortPath": "cutOffTimes.retrieveACutOffTime",
+      "description": "Retrieve a cut-off time",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "cut_off_time_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: number, shipping_option_id?: number | null, warehouse_id?: number | null, active_from?: string | null, active_to?: string | null, monday?: string | null, tuesday?: string | null, wednesday?: string | null, thursday?: string | null, friday?: string | null, saturday?: string | null, sunday?: string | null, created_at?: string | null, updated_at?: string | null, deleted_at?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sendcloud.api.cutOffTimes.retrieveAListOfCutOffTimes",
+      "shortPath": "cutOffTimes.retrieveAListOfCutOffTimes",
+      "description": "Retrieve a list of cut-off times",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "shipping_option_id",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "is_active",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: number, shipping_option_id?: number | null, warehouse_id?: number | null, active_from?: string | null, active_to?: string | null, monday?: string | null, tuesday?: string | null, wednesday?: string | null, thursday?: string | null, friday?: string | null, saturday?: string | null, sunday?: string | null, created_at?: string | null, updated_at?: string | null, deleted_at?: string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sendcloud.api.cutOffTimes.updateACutOffTime",
+      "shortPath": "cutOffTimes.updateACutOffTime",
+      "description": "Update a cut-off time",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "cut_off_time_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ active_from?: string, active_to?: string, monday?: string, tuesday?: string, wednesday?: string, thursday?: string, friday?: string, saturday?: string, sunday?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: number, shipping_option_id?: number | null, warehouse_id?: number | null, active_from?: string | null, active_to?: string | null, monday?: string | null, tuesday?: string | null, wednesday?: string | null, thursday?: string | null, friday?: string | null, saturday?: string | null, sunday?: string | null, created_at?: string | null, updated_at?: string | null, deleted_at?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sendcloud.api.dutiesAndTaxes.createADutiesAndTaxesCalculation",
+      "shortPath": "dutiesAndTaxes.createADutiesAndTaxesCalculation",
+      "description": "Create a duties and taxes calculation",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ from_address: { country_code: string, postal_code?: string }, to_address: { country_code: string, postal_code?: string }, items: { description: string, hs_code?: string, quantity?: number, price: { value?: number, currency?: string }, weight?: { value: string, unit: kg | g | lbs | oz }, origin_country?: string, sku?: string }[], shipping_cost?: { value?: number, currency?: string }, weight?: { value: string, unit: kg | g | lbs | oz }, currency?: string, options?: { is_gift?: boolean, is_tax_registered?: boolean, tax_registration_id?: string } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ calculated_at: string }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sendcloud.api.dynamicCheckout.deliveryOptions",
+      "shortPath": "dynamicCheckout.deliveryOptions",
+      "description": "Generate a list of delivery options",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ total_weight: { value: string, unit?: kg | g | lbs | oz }, total_price: { value: string }, parcel_dimensions?: { length?: string, width?: string, height?: string, unit?: cm | mm | m | yd | ft | in }, from_address: { country_code: string, postal_code?: string } | { sender_address_id: number }, to_address: { country_code: string, postal_code?: string }, metadata?: Record<string, JsonValue> }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "configuration_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "delivery_options",
+            "optional": true,
+            "type": "{ id: string, title?: string | null, internal_title?: string | null, description?: string | null, delivery_method_type?: string | null, cut_off_time?: string | null, carrier?: { code: JsonValue, name?: JsonValue | null, logo_url?: JsonValue | null } | null, sustainability_rating?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sendcloud.api.events.events",
+      "shortPath": "events.events",
+      "description": "Retrieve a list of events",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "page_size",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "resource_type",
+            "optional": true,
+            "type": "shipment"
+          },
+          {
+            "key": "resource_id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "operation",
+            "optional": true,
+            "type": "create | update | delete"
+          },
+          {
+            "key": "start_datetime",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "end_datetime",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ user_id: number, actor_id?: number | null, organization_id?: number | null, resource_type?: string | null, operation?: string | null, resource_id?: string | null, timestamp?: string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sendcloud.api.exchangeRates.exchangeRates",
+      "shortPath": "exchangeRates.exchangeRates",
+      "description": "Retrieve exchange rates",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "from_currency",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "to_currency",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "date_after",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "date_before",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "page_size",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ from_currency: string, to_currency?: string | null, date?: string | null, rate?: string | null, reference_rate?: string | null, currency_conversion_fee_rate?: string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sendcloud.api.integrations.createIntegrationLogs",
+      "shortPath": "integrations.createIntegrationLogs",
+      "description": "Create integration exception logs",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ base_url: string, full_url?: string, method?: string, response_code?: number, response?: { headers?: Record<string, JsonValue>, body?: string }, request?: { headers?: Record<string, JsonValue>, payload?: Record<string, JsonValue> }, created_at?: string, exception_type?: string, exception?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: number, integration_id?: number | null, base_url?: string | null, full_url?: string | null, method?: string | null, response_code?: number | null, created_at?: string | null, exception_type?: string | null, exception?: string | null, protected?: boolean | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sendcloud.api.integrations.deleteIntegration",
+      "shortPath": "integrations.deleteIntegration",
+      "description": "Delete an integration",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "204"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sendcloud.api.integrations.listIntegrations",
+      "shortPath": "integrations.listIntegrations",
+      "description": "Retrieve a list of integrations",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "JsonValue"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sendcloud.api.integrations.retrieveIntegration",
+      "shortPath": "integrations.retrieveIntegration",
+      "description": "Retrieve an integration",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ shop_name: string, shop_url?: string | null, service_point_enabled?: boolean | null, webhook_active?: boolean | null, webhook_url?: string | null, feedback_type?: string | null, id?: number | null, type?: string | null, started_failing_at?: string | null, last_fetched_at?: string | null, created_at?: string | null, updated_at?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sendcloud.api.integrations.retrieveIntegrationLogs",
+      "shortPath": "integrations.retrieveIntegrationLogs",
+      "description": "Retrieve exception logs for a specific integration",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "page_size",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: number, integration_id?: number | null, base_url?: string | null, full_url?: string | null, method?: string | null, response_code?: number | null, created_at?: string | null, exception_type?: string | null, exception?: string | null, protected?: boolean | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sendcloud.api.integrations.retrieveIntegrationsLogs",
+      "shortPath": "integrations.retrieveIntegrationsLogs",
+      "description": "Retrieve all integration exception logs",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "page_size",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: number, integration_id?: number | null, base_url?: string | null, full_url?: string | null, method?: string | null, response_code?: number | null, created_at?: string | null, exception_type?: string | null, exception?: string | null, protected?: boolean | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sendcloud.api.integrations.shopOrderStatuses",
+      "shortPath": "integrations.shopOrderStatuses",
+      "description": "Retrieve shop order statuses for an integration",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "integration_id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "language",
+            "optional": true,
+            "type": "en-us | en-gb | fr-fr | de-de | nl-nl | es-es | it-it | pt-pt | da-dk | sv-se"
+          },
+          {
+            "key": "show_deleted",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ external_id: string, status?: string | null, deleted_at?: string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sendcloud.api.integrations.shopOrderStatusesMapping",
+      "shortPath": "integrations.shopOrderStatusesMapping",
+      "description": "Retrieve custom status mapping for an integration",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "integration_id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ integration_id: number }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sendcloud.api.integrations.updateIntegration",
+      "shortPath": "integrations.updateIntegration",
+      "description": "Update certain parts of an integration",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ shop_name?: string, shop_url?: string, service_point_enabled?: boolean, service_point_carriers?: string[], webhook_active?: boolean, webhook_url?: string, feedback_type?: eager | delayed | none }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "204"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sendcloud.api.invoiceItems.invoiceItem",
+      "shortPath": "invoiceItems.invoiceItem",
+      "description": "Retrieve an invoice item",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "invoice_item_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: number, type?: string | null, subtype?: string | null, description?: string | null, created_at?: string | null, updated_at?: string | null, conversion?: JsonValue | null, tax?: JsonValue | null, tax_rate?: string | null, vat_code?: string | null, reference?: string | null, parcel_id?: number | null, brand?: JsonValue | null, integration?: JsonValue | null, pickup_id?: number | null, carrier_id?: number | null, from_country?: string | null, invoice_id?: number | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sendcloud.api.invoiceItems.invoiceItems",
+      "shortPath": "invoiceItems.invoiceItems",
+      "description": "Retrieve a list of invoice items",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "created_after",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "created_before",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "parcel_id",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "invoice_id",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "addon | addon_refund | carrier_impl_fee | carrier_parcel_fee | claim | coulance | customer_impl_fee | earned_credit | fuel_refund | fuel_surcharge | import_adm_fee | import_duties | import_vat | insurance | insurance_refund | invoice_check_fee | invoice_check_fee_refund | notification | overcharge_fee | parcel_cancelled | parcel_fee | parcel_fee_refund | pickup | pickup_cancelled | pickup_subscription | refund | shipment | subscription | subscription_refund | surcharge | surcharge_refund | unblock | validation"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "page_size",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: number, type?: string | null, subtype?: string | null, description?: string | null, created_at?: string | null, updated_at?: string | null, conversion?: JsonValue | null, tax?: JsonValue | null, tax_rate?: string | null, vat_code?: string | null, reference?: string | null, parcel_id?: number | null, brand?: JsonValue | null, integration?: JsonValue | null, pickup_id?: number | null, carrier_id?: number | null, from_country?: string | null, invoice_id?: number | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sendcloud.api.invoices.invoice",
+      "shortPath": "invoices.invoice",
+      "description": "Retrieve an invoice",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "invoice_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: number, reference?: string | null, created_at?: string | null, due_date?: string | null, price_taxable?: JsonValue | null, price_non_taxable?: JsonValue | null, description?: string | null, category?: string | null, issuer?: JsonValue | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sendcloud.api.invoices.invoices",
+      "shortPath": "invoices.invoices",
+      "description": "Retrieve a list of invoices",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "page_size",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: number, reference?: string | null, created_at?: string | null, due_date?: string | null, price_taxable?: JsonValue | null, price_non_taxable?: JsonValue | null, description?: string | null, category?: string | null, issuer?: JsonValue | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sendcloud.api.orders.createOrders",
+      "shortPath": "orders.createOrders",
+      "description": "Create/Update orders in batch",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ id?: string, order_id?: string, order_number?: string, order_details?: { integration: { id: number }, status: { code: string, message?: string }, order_created_at: string, order_updated_at?: string, order_items: { item_id?: string, product_id?: string, variant_id?: string, image_url?: string, name: string, description?: string, quantity: number, sku?: string, hs_code?: string, country_of_origin?: string, properties?: Record<string, JsonValue>, unit_price?: { value?: JsonValue, currency?: JsonValue }, total_price: { value?: JsonValue, currency?: JsonValue }, measurement?: { dimension?: JsonValue, weight?: JsonValue, volume?: JsonValue }, ean?: string, delivery_dates?: { handover_at?: JsonValue, deliver_at?: JsonValue }, mid_code?: string, material_content?: string, intended_use?: string, manufacturer_product_id?: string, manufacturer_product_id_std?: string, dangerous_goods?: { chemical_record_identifier?: JsonValue, regulation_set?: JsonValue, packaging_type_quantity?: JsonValue, packaging_type?: JsonValue, packaging_instruction_code?: JsonValue, id_number?: JsonValue, class_division_number?: JsonValue, quantity?: JsonValue, unit_of_measurement?: JsonValue, proper_shipping_name?: JsonValue, commodity_regulated_level_code?: JsonValue, transportation_mode?: JsonValue, emergency_contact_name?: JsonValue, emergency_contact_phone?: JsonValue, adr_packing_group_letter?: JsonValue, local_proper_shipping_name?: JsonValue, transport_category?: JsonValue, tunnel_restriction_code?: JsonValue, weight_type?: JsonValue }, dds_reference?: string, taric_code?: string, cpsc?: string }[], notes?: string, tags?: string[] }, payment_details?: { is_cash_on_delivery?: boolean, total_price: { value?: number, currency?: string }, subtotal_price?: { value?: number, currency?: string }, estimated_shipping_price?: { value?: number, currency?: string }, estimated_tax_price?: { value?: number, currency?: string }, status: { code: string, message?: string }, invoice_date?: string, discount_granted?: { value?: number, currency?: string }, insurance_costs?: { value?: number, currency?: string }, freight_costs?: { value?: number, currency?: string }, other_costs?: { value?: number, currency?: string } }, customs_details?: { commercial_invoice_number?: string, shipment_type?: gift | documents | commercial_goods | commercial_sample | returned_goods | personal_use, export_type?: private | commercial_b2c | commercial_b2b, tax_numbers?: { sender?: { name?: JsonValue, country_code?: JsonValue, value?: JsonValue }[], receiver?: { name?: JsonValue, country_code?: JsonValue, value?: JsonValue }[], importer_of_record?: { name?: JsonValue, country_code?: JsonValue, value?: JsonValue }[] } }, customer_details?: { name: string, phone_number?: string, email?: string }, billing_address?: { name?: string, company_name?: string, address_line_1?: string, house_number?: string, address_line_2?: string, postal_code?: string, city?: string, po_box?: string, state_province_code?: string, country_code?: string, email?: string, phone_number?: string }, shipping_address?: { name?: string, company_name?: string, address_line_1?: string, house_number?: string, address_line_2?: string, postal_code?: string, city?: string, po_box?: string, state_province_code?: string, country_code?: string, email?: string, phone_number?: string }, shipping_details?: { is_local_pickup?: boolean, delivery_indicator?: string, measurement?: { dimension?: { length: number, width: number, height: number, unit: cm | mm | m | yd | ft | in }, weight?: { value: number, unit: kg | g | lbs | oz }, volume?: { value: number, unit: m3 | cm3 | l | ml | gal } }, ship_with?: { type: shipping_option_code, properties: { shipping_option_code: string, contract_id?: number } } }, service_point_details?: { id: string, post_number?: string, latitude?: string, longitude?: string, type?: string, extra_data?: Record<string, JsonValue> } | { carrier_service_point_id: string, post_number?: string, latitude?: string, longitude?: string, type?: string, extra_data?: Record<string, JsonValue> } }[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: number, order_id?: string | null, order_number?: string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sendcloud.api.orders.deleteOrder",
+      "shortPath": "orders.deleteOrder",
+      "description": "Delete an order",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "204"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sendcloud.api.orders.listOrders",
+      "shortPath": "orders.listOrders",
+      "description": "Retrieve a list of orders",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "integration",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "order_number",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "order_id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "order_created_at",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "order_created_at_min",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "order_created_at_max",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "order_updated_at",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "order_updated_at_min",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "order_updated_at_max",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "page_size",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, order_id?: string | null, order_number?: string | null, created_at?: string | null, modified_at?: string | null, billing_address?: JsonValue | null, shipping_address?: JsonValue | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sendcloud.api.orders.partialUpdateOrder",
+      "shortPath": "orders.partialUpdateOrder",
+      "description": "Update an order",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ order_id?: string, order_number?: string, order_details?: { integration?: { id?: number }, status?: { code?: string, message?: string }, order_created_at?: string, order_updated_at?: string, order_items?: { item_id?: string, product_id?: string, variant_id?: string, image_url?: string, name?: string, description?: string, quantity?: number, sku?: string, hs_code?: string, country_of_origin?: string, properties?: Record<string, JsonValue>, unit_price?: { value?: number, currency?: string }, total_price?: { value?: number, currency?: string }, measurement?: { dimension?: { length: JsonValue, width: JsonValue, height: JsonValue, unit: JsonValue }, weight?: { value: JsonValue, unit: JsonValue }, volume?: { value: JsonValue, unit: JsonValue } }, ean?: string, dangerous_goods?: { chemical_record_identifier?: string, regulation_set?: IATA | ADR, packaging_type_quantity?: string, packaging_type?: string, packaging_instruction_code?: string, id_number?: string, class_division_number?: string, quantity?: string, unit_of_measurement?: kg | g | l | ml, proper_shipping_name?: string, commodity_regulated_level_code?: LQ | EQ, transportation_mode?: Highway | Ground | PAX | CAO, emergency_contact_name?: string, emergency_contact_phone?: string, adr_packing_group_letter?: I | II | III, local_proper_shipping_name?: string, transport_category?: string, tunnel_restriction_code?: string, weight_type?: net | gross }, mid_code?: string, material_content?: string, intended_use?: string, manufacturer_product_id?: string, manufacturer_product_id_std?: string, delivery_dates?: { handover_at?: string, deliver_at?: string }, dds_reference?: string, taric_code?: string, cpsc?: string }[], notes?: string, tags?: string[] }, payment_details?: { total_price?: { value?: number, currency?: string }, subtotal_price?: { value?: number, currency?: string }, estimated_shipping_price?: { value?: number, currency?: string }, estimated_tax_price?: { value?: number, currency?: string }, status?: { code?: string, message?: string }, invoice_date?: string, discount_granted?: { value?: number, currency?: string }, insurance_costs?: { value?: number, currency?: string }, freight_costs?: { value?: number, currency?: string }, other_costs?: { value?: number, currency?: string } }, customs_details?: { commercial_invoice_number?: string, shipment_type?: gift | documents | commercial_goods | commercial_sample | returned_goods | personal_use, export_type?: private | commercial_b2c | commercial_b2b, tax_numbers?: { sender?: { name?: string, country_code?: string, value?: string }[], receiver?: { name?: string, country_code?: string, value?: string }[], importer_of_record?: { name?: string, country_code?: string, value?: string }[] } }, customer_details?: { name?: string, phone_number?: string, email?: string }, billing_address?: { name?: string, company_name?: string, address_line_1?: string, house_number?: string, address_line_2?: string, postal_code?: string, city?: string, po_box?: string, state_province_code?: string, country_code?: string, email?: string, phone_number?: string }, shipping_address?: { name?: string, company_name?: string, address_line_1?: string, house_number?: string, address_line_2?: string, postal_code?: string, city?: string, po_box?: string, state_province_code?: string, country_code?: string, email?: string, phone_number?: string }, shipping_details?: { is_local_pickup?: boolean, delivery_indicator?: string, measurement?: { dimension?: { length?: number, width?: number, height?: number, unit?: cm | mm | m | yd | ft | in }, weight?: { value?: number, unit?: kg | g | lbs | oz }, volume?: { value?: number, unit?: m3 | cm3 | l | ml | gal } }, ship_with?: { type: shipping_option_code, properties: { shipping_option_code: string, contract_id?: number } } }, service_point_details?: { id: string, post_number?: string, latitude?: string, longitude?: string, type?: string, extra_data?: Record<string, JsonValue> } | { carrier_service_point_id: string, post_number?: string, latitude?: string, longitude?: string, type?: string, extra_data?: Record<string, JsonValue> } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: number, order_id?: string | null, order_number?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sendcloud.api.orders.retrieveOrder",
+      "shortPath": "orders.retrieveOrder",
+      "description": "Retrieve an order",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, order_id?: string | null, order_number?: string | null, created_at?: string | null, modified_at?: string | null, billing_address?: JsonValue | null, shipping_address?: JsonValue | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sendcloud.api.organization.get",
+      "shortPath": "organization.get",
+      "description": "Retrieve organization information",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: number, name?: string | null, registered?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sendcloud.api.parcelStatuses.allParcelStatuses",
+      "shortPath": "parcelStatuses.allParcelStatuses",
+      "description": "Retrieve a list of parcel statuses",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ code: string, message?: string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sendcloud.api.parcelTracking.getParcelByTrackingNumber",
+      "shortPath": "parcelTracking.getParcelByTrackingNumber",
+      "description": "Retrieve tracking information for a parcel",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "tracking_number",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "exclude_informative_events",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "announced_at",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "details",
+            "optional": true,
+            "type": "{ brand_id?: number | null, expected_delivery_date?: string | null, integration_id?: number | null, is_mail_box?: boolean | null, is_return?: boolean | null, is_to_service_point?: boolean | null } | null"
+          },
+          {
+            "key": "events",
+            "optional": true,
+            "type": "{ event_at: string, event_type?: string | null, phase?: string | null, exception?: string | null, sub_status?: string | null, description?: string | null, status_type?: string | null }[] | null"
+          },
+          {
+            "key": "from_address",
+            "optional": true,
+            "type": "{ address_line_1: string, address_line_2?: string | null, city?: string | null, company_name?: string | null, country_code?: string | null, email?: string | null, house_number?: string | null, name?: string | null, phone_number?: string | null, po_box?: string | null, postal_code?: string | null, state_province_code?: string | null } | null"
+          },
+          {
+            "key": "parcel_items",
+            "optional": true,
+            "type": "{ item_id: string, description?: string | null, quantity?: number | null, weight?: JsonValue | null, price?: { value: JsonValue, currency?: JsonValue | null } | null, hs_code?: string | null, origin_country?: string | null, sku?: string | null, product_id?: string | null, mid_code?: string | null, material_content?: string | null, intended_use?: string | null, cpsc?: JsonValue | null, dds_reference?: string | null, taric_doc_code?: string | null, manufacturer_product_id?: string | null, manufacturer_product_id_std?: string | null, source_id?: string | null }[] | null"
+          },
+          {
+            "key": "ship_with",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "source_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "to_address",
+            "optional": true,
+            "type": "{ address_line_1: string, address_line_2?: string | null, city?: string | null, company_name?: string | null, country_code?: string | null, email?: string | null, house_number?: string | null, name?: string | null, phone_number?: string | null, po_box?: string | null, postal_code?: string | null, state_province_code?: string | null } | null"
+          },
+          {
+            "key": "tracking_numbers",
+            "optional": true,
+            "type": "{ carrier_code: string, tracking_identifier?: string | null, tracking_number?: string | null, tracking_url?: string | null }[] | null"
+          },
+          {
+            "key": "updated_at",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sendcloud.api.parcelTracking.registerParcelForTracking",
+      "shortPath": "parcelTracking.registerParcelForTracking",
+      "description": "Create an external parcel for tracking",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ announced_at: string, details?: { brand_id?: number, integration_id?: number, is_return?: boolean }, from_address: { address_line_1?: string, address_line_2?: string, city?: string, company_name?: string, country_code: string, email?: string, house_number?: string, name?: string, phone_number?: string, po_box?: string, postal_code: string, state_province_code?: string }, insurance?: { insured_value?: string, policy_id?: string }, parcel_items?: { item_id?: string, description?: string, quantity?: number, weight?: { value: number, unit: kg | g | lbs | oz }, price?: { value?: string, currency?: string }, hs_code?: string, origin_country?: string, sku?: string, product_id?: string, mid_code?: string, material_content?: string, intended_use?: string, dangerous_goods?: { chemical_record_identifier?: string, regulation_set?: IATA | ADR, packaging_type_quantity?: string, packaging_type?: string, packaging_instruction_code?: string, id_number?: string, class_division_number?: string, quantity?: string, unit_of_measurement?: kg | g | l | ml, proper_shipping_name?: string, commodity_regulated_level_code?: LQ | EQ, transportation_mode?: Highway | Ground | PAX | CAO, emergency_contact_name?: string, emergency_contact_phone?: string, adr_packing_group_letter?: I | II | III, local_proper_shipping_name?: string, transport_category?: string, tunnel_restriction_code?: string, weight_type?: net | gross }, cpsc?: string, dds_reference?: string, taric_doc_code?: string, manufacturer_product_id?: string, manufacturer_product_id_std?: string, properties?: Record<string, JsonValue>, price_per_item?: { value?: string, currency?: string } }[], measurements?: { dimension?: { length: number, width: number, height: number, unit: cm | mm | m | yd | ft | in }, weight?: { value: number, unit: kg | g | lbs | oz }, volume?: { value: number, unit: m3 | cm3 | l | ml | gal } }, return_price?: string, ship_with: { type: string, properties: { shipping_option_code: string, contract_id: number, user_shipping_method_name?: string, user_shipping_method_id?: string } } | { type: string, properties: { contract_id: number, user_shipping_method_name?: string, user_shipping_method_id?: string } }, shipment: { external_reference_id?: string, order?: { order_number?: string, source_external_id?: string, source_id: string, total_order_price?: string }, price?: string, source_id: string }, source_id: string, to_address: { address_line_1?: string, address_line_2?: string, city?: string, company_name?: string, country_code: string, email?: string, house_number?: string, name?: string, phone_number?: string, po_box?: string, postal_code: string, state_province_code?: string }, tracking_number: { carrier_code: string, tracking_identifier?: string, tracking_number: string, tracking_url?: string } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "announced_at",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "created",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "details",
+            "optional": true,
+            "type": "{ brand_id?: number | null, expected_delivery_date?: string | null, integration_id?: number | null, is_mail_box?: boolean | null, is_return?: boolean | null, is_to_service_point?: boolean | null } | null"
+          },
+          {
+            "key": "from_address",
+            "optional": true,
+            "type": "{ address_line_1: string, address_line_2?: string | null, city?: string | null, company_name?: string | null, country_code?: string | null, email?: string | null, house_number?: string | null, name?: string | null, phone_number?: string | null, po_box?: string | null, postal_code?: string | null, state_province_code?: string | null } | null"
+          },
+          {
+            "key": "parcel_items",
+            "optional": true,
+            "type": "{ item_id: string, description?: string | null, quantity?: number | null, weight?: JsonValue | null, price?: { value: JsonValue, currency?: JsonValue | null } | null, hs_code?: string | null, origin_country?: string | null, sku?: string | null, product_id?: string | null, mid_code?: string | null, material_content?: string | null, intended_use?: string | null, cpsc?: JsonValue | null, dds_reference?: string | null, taric_doc_code?: string | null, manufacturer_product_id?: string | null, manufacturer_product_id_std?: string | null, source_id?: string | null }[] | null"
+          },
+          {
+            "key": "ship_with",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "source_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "to_address",
+            "optional": true,
+            "type": "{ address_line_1: string, address_line_2?: string | null, city?: string | null, company_name?: string | null, country_code?: string | null, email?: string | null, house_number?: string | null, name?: string | null, phone_number?: string | null, po_box?: string | null, postal_code?: string | null, state_province_code?: string | null } | null"
+          },
+          {
+            "key": "tracking_numbers",
+            "optional": true,
+            "type": "{ carrier_code: string, tracking_identifier?: string | null, tracking_number?: string | null, tracking_url?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sendcloud.api.pickups.allPickups",
+      "shortPath": "pickups.allPickups",
+      "description": "Retrieve a list of pickups",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page_size",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: number } | { id: number, carrier_code?: string | null, country?: string | null, tracking_number?: string | number | null, status?: string | null, created_at?: string | null, cancelled_at?: string | null, contract_id?: number | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sendcloud.api.pickups.cancelPickup",
+      "shortPath": "pickups.cancelPickup",
+      "description": "Cancel a pickup",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "JsonValue"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sendcloud.api.pickups.pickup",
+      "shortPath": "pickups.pickup",
+      "description": "Retrieve a pickup",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "JsonValue"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sendcloud.api.pickups.pickupPost",
+      "shortPath": "pickups.pickupPost",
+      "description": "Create a pickup",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ time_slots?: { start_at?: string, end_at?: string }[], items?: { quantity: number, container_type: parcel, total_weight: { value: string, unit: kg | g | lbs | oz } }[], reference?: string, special_instructions?: string, carrier_code?: brt, contract_id?: number, quantity?: number, total_weight?: { value: string, unit: kg | g | lbs | oz }, address?: { name: string, company_name?: string, address_line_1: string, house_number?: string, address_line_2?: string, postal_code: string, city: string, state_province_code: string, country_code: string, email?: string, phone_number?: string } } | { carrier_code: chronopost, address: { name?: string, company_name?: string, address_line_1?: string, house_number?: string, address_line_2?: string, postal_code?: string, city?: string, po_box?: string, state_province_code?: string, country_code?: string, email?: string, phone_number?: string }, time_slots: { start_at?: string, end_at?: string }[], items: { quantity: number, container_type?: parcel, total_weight?: { value: string, unit: kg | g | lbs | oz } }[], parcel_numbers: string, reference?: string, special_instructions?: string, contract_id?: number } | { time_slots?: { start_at?: string, end_at?: string }[], items?: { quantity: number, container_type: parcel, total_weight: { value: string, unit: kg | g | lbs | oz }, volumetric_weight_kind: envelope | small | medium | large | very_large | pallet }[], reference?: string, special_instructions?: string, carrier_code?: correos, contract_id?: number, quantity?: number, total_weight?: { value: string, unit: kg | g | lbs | oz }, address?: { name: string, company_name?: string, address_line_1: string, house_number?: string, address_line_2?: string, postal_code: string, city: string, state_province_code?: string, country_code: string, email?: string, phone_number?: string } } | { time_slots?: { start_at?: string, end_at?: string }[], items?: { quantity: number, container_type: parcel, total_weight: { value: string, unit: kg | g | lbs | oz } }[], reference?: string, special_instructions?: string, carrier_code?: correos_express, contract_id?: number, quantity?: number, total_weight?: { value: string, unit: kg | g | lbs | oz }, address?: { name: string, company_name?: string, address_line_1: string, house_number?: string, address_line_2?: string, postal_code: string, city: string, state_province_code?: string, country_code: string, email?: string, phone_number: string } } | { time_slots?: { start_at?: string, end_at?: string }[], items?: { quantity: number, container_type: parcel | pallet, total_weight: { value: string, unit: kg | g | lbs | oz } }[], reference?: string, special_instructions?: string, carrier_code?: dhl, contract_id?: number, total_weight?: { value: string, unit: kg | g | lbs | oz }, address?: { name: string, company_name?: string, address_line_1: string, house_number?: string, address_line_2?: string, postal_code: string, city: string, state_province_code?: string, country_code: string, email?: string, phone_number?: string } } | { time_slots?: { start_at?: string, end_at?: string }[], items?: { quantity: number, container_type: parcel | pallet, total_weight: { value: string, unit: kg | g | lbs | oz } }[], reference?: string, special_instructions?: string, carrier_code?: dpd_at, contract_id?: number, quantity?: number, total_weight?: { value: string, unit: kg | g | lbs | oz }, address?: { name: string, company_name?: string, address_line_1: string, house_number?: string, address_line_2?: string, postal_code: string, city: string, state_province_code?: string, country_code: string, email?: string, phone_number?: string } } | { time_slots?: { start_at?: string, end_at?: string }[], items?: { quantity: number, container_type?: parcel, total_weight?: { value: string, unit: kg | g | lbs | oz } }[], reference?: string, special_instructions?: string, carrier_code?: dhl_de, contract_id?: number, quantity?: number, total_weight?: { value: string, unit: kg | g | lbs | oz }, address?: { name: string, company_name?: string, address_line_1: string, house_number?: string, address_line_2?: string, postal_code: string, city: string, state_province_code?: string, country_code: string, email?: string, phone_number?: string } } | { time_slots?: { start_at?: string, end_at?: string }[], items?: { quantity: number, container_type: parcel, total_weight: { value: string, unit: kg | g | lbs | oz } }[], reference?: string, special_instructions?: string, carrier_code?: dhl_express, contract_id?: number, quantity?: number, total_weight?: { value: string, unit: kg | g | lbs | oz }, address?: { name: string, company_name?: string, address_line_1: string, house_number?: string, address_line_2?: string, postal_code: string, city: string, state_province_code?: string, country_code: string, email?: string, phone_number: string } } | { time_slots?: { start_at?: string, end_at?: string }[], items?: { quantity: number, container_type: parcel, total_weight: { value: string, unit: kg | g | lbs | oz } }[], reference?: string, special_instructions?: string, carrier_code?: dhl_parcel_iberia, contract_id?: number, quantity?: number, total_weight?: { value: string, unit: kg | g | lbs | oz }, address?: { name: string, company_name?: string, address_line_1: string, house_number?: string, address_line_2?: string, postal_code: string, city: string, state_province_code?: string, country_code: string, email?: string, phone_number?: string } } | { time_slots: { start_at?: string, end_at?: string }[], items?: { quantity: number, container_type: parcel, total_weight: { value: string, unit: kg | g | lbs | oz } }[], reference?: string, special_instructions?: string, carrier_code: dhl_parcel_gb, contract_id?: number, quantity: number, total_weight: { value: string, unit: kg | g | lbs | oz }, address: { name: string, company_name?: string, address_line_1: string, house_number?: string, address_line_2?: string, postal_code: string, city: string, state_province_code?: string, country_code: string, email?: string, phone_number?: string }, customer_account_number: string, trading_location_id: string } | { time_slots?: { start_at?: string, end_at?: string }[], items?: { quantity: number, container_type: parcel, total_weight: { value: string, unit: kg | g | lbs | oz } }[], reference?: string, special_instructions?: string, carrier_code?: dpd, contract_id?: number, quantity?: number, total_weight?: { value: string, unit: kg | g | lbs | oz }, address?: { name: string, company_name?: string, address_line_1: string, house_number?: string, address_line_2?: string, postal_code: string, city: string, state_province_code?: string, country_code: string, email?: string, phone_number?: string } } | { time_slots: { start_at?: string, end_at?: string }[], items?: { quantity: number, container_type: parcel, total_weight: { value: string, unit: kg | g | lbs | oz } }[], reference?: string, special_instructions?: string, carrier_code: fedex, contract_id?: number, quantity: number, total_weight: { value: string, unit: kg | g | lbs | oz }, address: { name: string, company_name?: string, address_line_1: string, house_number?: string, address_line_2?: string, postal_code: string, city: string, state_province_code?: string, country_code: string, email?: string, phone_number: string }, origin_detail: { package_location: front | none | rear | side, building_part: apartment | building | department | floor | room | suite, building_part_description?: string, company_close_time: string } } | { time_slots?: { start_at?: string, end_at?: string }[], items?: { quantity: number, container_type: parcel, total_weight: { value: string, unit: kg | g | lbs | oz } }[], reference?: string, special_instructions?: string, carrier_code?: gls_it, contract_id?: number, quantity?: number, total_weight?: { value: string, unit: kg | g | lbs | oz }, address?: { name: string, company_name?: string, address_line_1: string, house_number?: string, address_line_2?: string, postal_code: string, city: string, state_province_code: string, country_code: string, email?: string, phone_number?: string } } | { time_slots?: { start_at?: string, end_at?: string }[], items?: { quantity: number, container_type: parcel, total_weight: { value: string, unit: kg | g | lbs | oz } }[], reference?: string, special_instructions?: string, carrier_code?: hermes_de, contract_id?: number, quantity?: number, total_weight?: { value: string, unit: kg | g | lbs | oz }, address?: { name: string, company_name?: string, address_line_1: string, house_number?: string, address_line_2?: string, postal_code: string, city: string, state_province_code?: string, country_code: string, email?: string, phone_number?: string } } | { time_slots?: { start_at?: string, end_at?: string }[], items?: { quantity: number, container_type: parcel, total_weight: { value: string, unit: kg | g | lbs | oz } }[], reference?: string, special_instructions?: string, carrier_code?: poste_it_delivery, contract_id?: number, quantity?: number, total_weight?: { value: string, unit: kg | g | lbs | oz }, address?: { name: string, company_name?: string, address_line_1: string, house_number?: string, address_line_2?: string, postal_code: string, city: string, state_province_code: string, country_code: string, email?: string, phone_number?: string } } | { time_slots: { start_at?: string, end_at?: string }[], items?: { quantity: number, container_type: parcel | pallet, total_weight: { value: string, unit: kg | g | lbs | oz }, destination_country_code: string, shipping_option: standard | express | express_saver }[], reference?: string, special_instructions?: string, carrier_code: ups, contract_id?: number, quantity?: number, total_weight: { value: string, unit: kg | g | lbs | oz }, address: { name: string, company_name?: string, address_line_1: string, house_number?: string, address_line_2?: string, postal_code: string, city: string, state_province_code?: string, country_code: string, email?: string, phone_number?: string, floor?: string, room?: string, is_alternate_address?: boolean, is_residential?: boolean }, is_overweight?: boolean }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "JsonValue"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sendcloud.api.reporting.createParcelsReport",
+      "shortPath": "reporting.createParcelsReport",
+      "description": "Create a parcels report",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ fields: (parcel_id | direction | carrier_code | carrier_name | from_address_company_name | contract_id | contract_type | from_address_city | from_address_postal_code | from_address_country_code | from_address_country_name | to_address_city | to_address_postal_code | to_address_country_code | to_address_country_name | order_number | tracking_number | announced_at | shipped_at | first_offer_at | delivered_at | shipping_option_code | total_cost | status | sub_status | integration_id | integration_type | weight | brand_id | brand_name)[], filters: { announced_after: string, announced_before: string, direction?: incoming | outgoing, integration_id?: number, brand_id?: number, shipping_option_code?: string, updated_after?: string, updated_before?: string } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "organization_id",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status_message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "filters",
+            "optional": true,
+            "type": "{ announced_after: string, announced_before?: string | null, direction?: string | null, integration_id?: number | null, brand_id?: number | null, shipping_option_code?: string | null, updated_after?: string | null, updated_before?: string | null } | null"
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "expires_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "updated_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sendcloud.api.reporting.retrieveParcelsReport",
+      "shortPath": "reporting.retrieveParcelsReport",
+      "description": "Retrieve a parcels report",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "report_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "organization_id",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status_message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "filters",
+            "optional": true,
+            "type": "{ announced_after: string, announced_before?: string | null, direction?: string | null, integration_id?: number | null, brand_id?: number | null, shipping_option_code?: string | null, updated_after?: string | null, updated_before?: string | null } | null"
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "expires_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "updated_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sendcloud.api.returns.returnsCancel",
+      "shortPath": "returns.returnsCancel",
+      "description": "Request cancellation of a return",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "message",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sendcloud.api.returns.returnsCreateNewReturn",
+      "shortPath": "returns.returnsCreateNewReturn",
+      "description": "Create a return",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ from_address: { name?: string, company_name?: string, address_line_1?: string, house_number?: string, address_line_2?: string, postal_code?: string, city?: string, po_box?: string, state_province_code?: string, country_code?: string, email?: string, phone_number?: string }, to_address: { name?: string, company_name?: string, address_line_1?: string, house_number?: string, address_line_2?: string, postal_code?: string, city?: string, po_box?: string, state_province_code?: string, country_code?: string, email?: string, phone_number?: string }, from_service_point?: number, ship_with: { type?: shipping_option_code | shipping_product_code, shipping_option_code?: string, shipping_product_code?: string, functionalities?: { age_check?: number, b2b?: boolean, b2c?: boolean, boxable?: boolean, bulky_goods?: boolean, carrier_billing_type?: string, cash_on_delivery?: number, dangerous_goods?: boolean, delivery_attempts?: number, delivery_before?: string, delivery_deadline?: string, direct_contract_only?: boolean, eco_delivery?: boolean, first_mile?: string, flex_delivery?: boolean, form_factor?: string, fragile_goods?: boolean, fresh_goods?: boolean, harmonized_label?: boolean, id_check?: boolean, incoterm?: string, insurance?: number, last_mile?: home_delivery | service_point | mailbox | locker | locker_or_service_point, manually?: boolean, multicollo?: boolean, neighbor_delivery?: boolean, non_conveyable?: boolean, personalized_delivery?: boolean, premium?: boolean, priority?: string, registered_delivery?: boolean, returns?: boolean, segment?: string, service_area?: string, signature?: boolean, size?: string, sorted?: boolean, surcharge?: boolean, tracked?: boolean, tyres?: boolean, weekend_delivery?: string, ers?: boolean, pick_up?: boolean, labelless?: boolean }, contract?: number }, dimensions?: { length: number, width: number, height: number, unit: cm | mm | m | yd | ft | in }, weight: { value: number, unit: kg | g | lbs | oz }, collo_count?: number, parcel_items?: ({ item_id?: string, description?: string, quantity?: number, weight?: { value: number, unit: kg | g | lbs | oz }, price?: { value: number, currency: string }, value?: { value: number, currency: string }, hs_code?: string, origin_country?: string, sku?: string, product_id?: string, return_reason_id?: string, return_message?: string, mid_code?: string, material_content?: string, intended_use?: string, dangerous_goods?: { chemical_record_identifier?: string, regulation_set?: IATA | ADR, packaging_type_quantity?: string, packaging_type?: string, packaging_instruction_code?: string, id_number?: string, class_division_number?: string, quantity?: string, unit_of_measurement?: kg | g | l | ml, proper_shipping_name?: string, commodity_regulated_level_code?: LQ | EQ, transportation_mode?: Highway | Ground | PAX | CAO, emergency_contact_name?: string, emergency_contact_phone?: string, adr_packing_group_letter?: I | II | III, local_proper_shipping_name?: string, transport_category?: string, tunnel_restriction_code?: string, weight_type?: net | gross }, dds_reference?: string, taric_doc_code?: string, manufacturer_product_id?: string, manufacturer_product_id_std?: string, cpsc?: string, properties?: Record<string, JsonValue> } | { item_id?: string, description?: string, quantity?: number, weight?: { value: number, unit: kg | g | lbs | oz }, price?: { value: number, currency: string }, value?: { value: number, currency: string }, hs_code?: string, origin_country?: string, sku?: string, product_id?: string, return_reason_id?: string, return_message?: string, mid_code?: string, material_content?: string, intended_use?: string, dangerous_goods?: { chemical_record_identifier?: string, regulation_set?: IATA | ADR, packaging_type_quantity?: string, packaging_type?: string, packaging_instruction_code?: string, id_number?: string, class_division_number?: string, quantity?: string, unit_of_measurement?: kg | g | l | ml, proper_shipping_name?: string, commodity_regulated_level_code?: LQ | EQ, transportation_mode?: Highway | Ground | PAX | CAO, emergency_contact_name?: string, emergency_contact_phone?: string, adr_packing_group_letter?: I | II | III, local_proper_shipping_name?: string, transport_category?: string, tunnel_restriction_code?: string, weight_type?: net | gross }, dds_reference?: string, taric_doc_code?: string, manufacturer_product_id?: string, manufacturer_product_id_std?: string, cpsc?: string, properties?: Record<string, JsonValue> })[], send_tracking_emails?: boolean, brand_id?: number, total_insured_value?: { value?: number, currency?: EUR | GBP | USD | SEK | DKK }, order_number?: string, total_order_value?: { value: number, currency: string }, external_reference?: string, customs_invoice_nr?: string, delivery_option?: string, customs_information?: { invoice_number: string, export_reason: gift | documents | commercial_goods | commercial_sample | returned_goods | personal_use, export_type?: private | commercial_b2c | commercial_b2b, invoice_date?: string, discount_granted?: string, freight_costs?: string, insurance_costs?: string, other_costs?: string, general_notes?: string, additional_declaration_statements?: string[], importer_of_record?: { name: string, company_name?: string, address_line_1: string, address_line_2?: string, house_number?: string, city: string, postal_code: string, country_code: string, state_province_code?: string, telephone?: string, email?: string }, mrn?: string, tax_numbers?: { sender: { name: VAT | EIN | GST | SSN | EORI | DUN | FED | STA | CNP | IE | INN | KPP | OGR | OKP | IOSS | FTZ | DAN | TAN | DTF | RGP | DLI | NID | PAS | MID | UKIMS | VOEC, country_code: string, value: string }[], receiver: { name: VAT | EIN | GST | SSN | EORI | DUN | FED | STA | CNP | IE | INN | KPP | OGR | OKP | IOSS | FTZ | DAN | TAN | DTF | RGP | DLI | NID | PAS | MID | UKIMS | VOEC, country_code: string, value: string }[], importer_of_record: { name: VAT | EIN | GST | SSN | EORI | DUN | FED | STA | CNP | IE | INN | KPP | OGR | OKP | IOSS | FTZ | DAN | TAN | DTF | RGP | DLI | NID | PAS | MID | UKIMS | VOEC, country_code: string, value: string }[] }, return_data?: { return_postal_code: string, outbound_tracking_number: string, outbound_shipment_date: string, outbound_carrier_name: string } }, apply_rules?: boolean }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "return_id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "parcel_id",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "multi_collo_ids",
+            "optional": true,
+            "type": "number[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sendcloud.api.returns.returnsCreateNewReturnSynchronously",
+      "shortPath": "returns.returnsCreateNewReturnSynchronously",
+      "description": "Create a return synchronously",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ from_address: { name?: string, company_name?: string, address_line_1?: string, house_number?: string, address_line_2?: string, postal_code?: string, city?: string, po_box?: string, state_province_code?: string, country_code?: string, email?: string, phone_number?: string }, to_address: { name?: string, company_name?: string, address_line_1?: string, house_number?: string, address_line_2?: string, postal_code?: string, city?: string, po_box?: string, state_province_code?: string, country_code?: string, email?: string, phone_number?: string }, from_service_point?: number, ship_with: { type?: shipping_option_code | shipping_product_code, shipping_option_code?: string, shipping_product_code?: string, functionalities?: { age_check?: number, b2b?: boolean, b2c?: boolean, boxable?: boolean, bulky_goods?: boolean, carrier_billing_type?: string, cash_on_delivery?: number, dangerous_goods?: boolean, delivery_attempts?: number, delivery_before?: string, delivery_deadline?: string, direct_contract_only?: boolean, eco_delivery?: boolean, first_mile?: string, flex_delivery?: boolean, form_factor?: string, fragile_goods?: boolean, fresh_goods?: boolean, harmonized_label?: boolean, id_check?: boolean, incoterm?: string, insurance?: number, last_mile?: home_delivery | service_point | mailbox | locker | locker_or_service_point, manually?: boolean, multicollo?: boolean, neighbor_delivery?: boolean, non_conveyable?: boolean, personalized_delivery?: boolean, premium?: boolean, priority?: string, registered_delivery?: boolean, returns?: boolean, segment?: string, service_area?: string, signature?: boolean, size?: string, sorted?: boolean, surcharge?: boolean, tracked?: boolean, tyres?: boolean, weekend_delivery?: string, ers?: boolean, pick_up?: boolean, labelless?: boolean }, contract?: number }, dimensions?: { length: number, width: number, height: number, unit: cm | mm | m | yd | ft | in }, weight: { value: number, unit: kg | g | lbs | oz }, collo_count?: number, parcel_items?: ({ item_id?: string, description?: string, quantity?: number, weight?: { value: number, unit: kg | g | lbs | oz }, price?: { value: number, currency: string }, value?: { value: number, currency: string }, hs_code?: string, origin_country?: string, sku?: string, product_id?: string, return_reason_id?: string, return_message?: string, mid_code?: string, material_content?: string, intended_use?: string, dangerous_goods?: { chemical_record_identifier?: string, regulation_set?: IATA | ADR, packaging_type_quantity?: string, packaging_type?: string, packaging_instruction_code?: string, id_number?: string, class_division_number?: string, quantity?: string, unit_of_measurement?: kg | g | l | ml, proper_shipping_name?: string, commodity_regulated_level_code?: LQ | EQ, transportation_mode?: Highway | Ground | PAX | CAO, emergency_contact_name?: string, emergency_contact_phone?: string, adr_packing_group_letter?: I | II | III, local_proper_shipping_name?: string, transport_category?: string, tunnel_restriction_code?: string, weight_type?: net | gross }, dds_reference?: string, taric_doc_code?: string, manufacturer_product_id?: string, manufacturer_product_id_std?: string, cpsc?: string, properties?: Record<string, JsonValue> } | { item_id?: string, description?: string, quantity?: number, weight?: { value: number, unit: kg | g | lbs | oz }, price?: { value: number, currency: string }, value?: { value: number, currency: string }, hs_code?: string, origin_country?: string, sku?: string, product_id?: string, return_reason_id?: string, return_message?: string, mid_code?: string, material_content?: string, intended_use?: string, dangerous_goods?: { chemical_record_identifier?: string, regulation_set?: IATA | ADR, packaging_type_quantity?: string, packaging_type?: string, packaging_instruction_code?: string, id_number?: string, class_division_number?: string, quantity?: string, unit_of_measurement?: kg | g | l | ml, proper_shipping_name?: string, commodity_regulated_level_code?: LQ | EQ, transportation_mode?: Highway | Ground | PAX | CAO, emergency_contact_name?: string, emergency_contact_phone?: string, adr_packing_group_letter?: I | II | III, local_proper_shipping_name?: string, transport_category?: string, tunnel_restriction_code?: string, weight_type?: net | gross }, dds_reference?: string, taric_doc_code?: string, manufacturer_product_id?: string, manufacturer_product_id_std?: string, cpsc?: string, properties?: Record<string, JsonValue> })[], send_tracking_emails?: boolean, brand_id?: number, total_insured_value?: { value?: number, currency?: EUR | GBP | USD | SEK | DKK }, order_number?: string, total_order_value?: { value: number, currency: string }, external_reference?: string, customs_invoice_nr?: string, delivery_option?: string, customs_information?: { invoice_number: string, export_reason: gift | documents | commercial_goods | commercial_sample | returned_goods | personal_use, export_type?: private | commercial_b2c | commercial_b2b, invoice_date?: string, discount_granted?: string, freight_costs?: string, insurance_costs?: string, other_costs?: string, general_notes?: string, additional_declaration_statements?: string[], importer_of_record?: { name: string, company_name?: string, address_line_1: string, address_line_2?: string, house_number?: string, city: string, postal_code: string, country_code: string, state_province_code?: string, telephone?: string, email?: string }, mrn?: string, tax_numbers?: { sender: { name: VAT | EIN | GST | SSN | EORI | DUN | FED | STA | CNP | IE | INN | KPP | OGR | OKP | IOSS | FTZ | DAN | TAN | DTF | RGP | DLI | NID | PAS | MID | UKIMS | VOEC, country_code: string, value: string }[], receiver: { name: VAT | EIN | GST | SSN | EORI | DUN | FED | STA | CNP | IE | INN | KPP | OGR | OKP | IOSS | FTZ | DAN | TAN | DTF | RGP | DLI | NID | PAS | MID | UKIMS | VOEC, country_code: string, value: string }[], importer_of_record: { name: VAT | EIN | GST | SSN | EORI | DUN | FED | STA | CNP | IE | INN | KPP | OGR | OKP | IOSS | FTZ | DAN | TAN | DTF | RGP | DLI | NID | PAS | MID | UKIMS | VOEC, country_code: string, value: string }[] }, return_data?: { return_postal_code: string, outbound_tracking_number: string, outbound_shipment_date: string, outbound_carrier_name: string } }, apply_rules?: boolean }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "return_id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "parcel_id",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "multi_collo_ids",
+            "optional": true,
+            "type": "number[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sendcloud.api.returns.returnsGetDetails",
+      "shortPath": "returns.returnsGetDetails",
+      "description": "Retrieve a return",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "from_address",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "to_address",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "shipping_product",
+            "optional": true,
+            "type": "{ code: string } | null"
+          },
+          {
+            "key": "shipping_option",
+            "optional": true,
+            "type": "{ code: string } | null"
+          },
+          {
+            "key": "dimensions",
+            "optional": true,
+            "type": "{ length: number, width?: number | null, height?: number | null, unit?: string | null } | null"
+          },
+          {
+            "key": "weight",
+            "optional": true,
+            "type": "{ value: number, unit?: string | null } | null"
+          },
+          {
+            "key": "collo_count",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "parcel_items",
+            "optional": true,
+            "type": "{ item_id: string, description?: string | null, quantity?: number | null, hs_code?: string | null, origin_country?: string | null, sku?: string | null, product_id?: string | null, return_reason_id?: string | null, return_message?: string | null, mid_code?: string | null, material_content?: string | null, intended_use?: string | null, dds_reference?: string | null, taric_doc_code?: string | null, manufacturer_product_id?: string | null, manufacturer_product_id_std?: string | null, cpsc?: JsonValue | null, variant_id?: string | null }[] | null"
+          },
+          {
+            "key": "send_tracking_emails",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "brand_id",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "label_url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "label",
+            "optional": true,
+            "type": "{ label_printer: string } | null"
+          },
+          {
+            "key": "label_cost",
+            "optional": true,
+            "type": "{ value: number, currency?: string | null } | null"
+          },
+          {
+            "key": "converted_label_cost",
+            "optional": true,
+            "type": "{ value: string, currency?: string | null, rate?: string | null, rate_date?: string | null, reference_rate?: string | null } | null"
+          },
+          {
+            "key": "insurance",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "tracking_number",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "tracking_numbers",
+            "optional": true,
+            "type": "{ tracking_number: string }[] | null"
+          },
+          {
+            "key": "tracking_url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "is_cancellable",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "status_history",
+            "optional": true,
+            "type": "{ carrier_update_timestamp: string, parcel_status_history_id?: string | null, parent_status?: string | null, carrier_code?: string | null, carrier_message?: string | null }[] | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "delivered_at",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "delivered_at_iso",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "reason",
+            "optional": true,
+            "type": "{ id: number, description?: string | null } | null"
+          },
+          {
+            "key": "refund",
+            "optional": true,
+            "type": "{ refund_type: string, message?: string | null } | null"
+          },
+          {
+            "key": "return_fee",
+            "optional": true,
+            "type": "{ value: number, currency?: string | null } | null"
+          },
+          {
+            "key": "order_number",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "contract",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "customs_invoice_nr",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "customs_shipment_type",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "delivery_option",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "images",
+            "optional": true,
+            "type": "{ product_id: string, uploaded_image?: string | null, thumbnail_image?: string | null, description?: string | null }[] | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "customs_information",
+            "optional": true,
+            "type": "{ invoice_number: string, export_reason?: string | null, export_type?: string | null, invoice_date?: string | null, discount_granted?: JsonValue | null, freight_costs?: JsonValue | null, insurance_costs?: JsonValue | null, other_costs?: JsonValue | null, general_notes?: string | null, mrn?: string | null } | null"
+          },
+          {
+            "key": "errors",
+            "optional": true,
+            "type": "{ id: string, status?: string | null, code?: string | null, title?: string | null, detail?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sendcloud.api.returns.returnsGetReturns",
+      "shortPath": "returns.returnsGetReturns",
+      "description": "Retrieve a list of returns",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "from_date",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "to_date",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "parent_parcel_status",
+            "optional": true,
+            "type": "ready-to-send | announced | to-sorting | delayed | sorted | unsorted | sorting | delivery-failed | delivery-forced | delivered | awaiting-customer-pickup | announced-uncollected | collect-error | unsorted2 | undeliverable | shipment-on-route | driver-on-route | picked-up-by-driver | collected-by-customer | no-label | announcing | cancelling-upstream | cancelling | cancelled | cancelled-upstream | unknown | announcement-failed | at-customs | at-sorting-centre | refused-by-recipient | returned-to-sender | delivery-method-changed | delivery-date-changed | delivery-address-changed | exception | address-invalid"
+          },
+          {
+            "key": "page_size",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "next",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "previous",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ collo_count: number, send_tracking_emails?: boolean | null, brand_id?: number | null, label_url?: string | null, insurance?: boolean | null, tracking_number?: string | null, tracking_url?: string | null, is_cancellable?: boolean | null, created_at?: string | null, delivered_at?: number | null, delivered_at_iso?: string | null, order_number?: string | null, contract?: number | null, customs_invoice_nr?: string | null, customs_shipment_type?: number | null, delivery_option?: string | null, status?: string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sendcloud.api.returns.returnsValidate",
+      "shortPath": "returns.returnsValidate",
+      "description": "Validate a return",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ from_address: { name?: string, company_name?: string, address_line_1?: string, house_number?: string, address_line_2?: string, postal_code?: string, city?: string, po_box?: string, state_province_code?: string, country_code?: string, email?: string, phone_number?: string }, to_address: { name?: string, company_name?: string, address_line_1?: string, house_number?: string, address_line_2?: string, postal_code?: string, city?: string, po_box?: string, state_province_code?: string, country_code?: string, email?: string, phone_number?: string }, from_service_point?: number, ship_with: { type?: shipping_option_code | shipping_product_code, shipping_option_code?: string, shipping_product_code?: string, functionalities?: { age_check?: number, b2b?: boolean, b2c?: boolean, boxable?: boolean, bulky_goods?: boolean, carrier_billing_type?: string, cash_on_delivery?: number, dangerous_goods?: boolean, delivery_attempts?: number, delivery_before?: string, delivery_deadline?: string, direct_contract_only?: boolean, eco_delivery?: boolean, first_mile?: string, flex_delivery?: boolean, form_factor?: string, fragile_goods?: boolean, fresh_goods?: boolean, harmonized_label?: boolean, id_check?: boolean, incoterm?: string, insurance?: number, last_mile?: home_delivery | service_point | mailbox | locker | locker_or_service_point, manually?: boolean, multicollo?: boolean, neighbor_delivery?: boolean, non_conveyable?: boolean, personalized_delivery?: boolean, premium?: boolean, priority?: string, registered_delivery?: boolean, returns?: boolean, segment?: string, service_area?: string, signature?: boolean, size?: string, sorted?: boolean, surcharge?: boolean, tracked?: boolean, tyres?: boolean, weekend_delivery?: string, ers?: boolean, pick_up?: boolean, labelless?: boolean }, contract?: number }, dimensions?: { length: number, width: number, height: number, unit: cm | mm | m | yd | ft | in }, weight: { value: number, unit: kg | g | lbs | oz }, collo_count?: number, parcel_items?: ({ item_id?: string, description?: string, quantity?: number, weight?: { value: number, unit: kg | g | lbs | oz }, price?: { value: number, currency: string }, value?: { value: number, currency: string }, hs_code?: string, origin_country?: string, sku?: string, product_id?: string, return_reason_id?: string, return_message?: string, mid_code?: string, material_content?: string, intended_use?: string, dangerous_goods?: { chemical_record_identifier?: string, regulation_set?: IATA | ADR, packaging_type_quantity?: string, packaging_type?: string, packaging_instruction_code?: string, id_number?: string, class_division_number?: string, quantity?: string, unit_of_measurement?: kg | g | l | ml, proper_shipping_name?: string, commodity_regulated_level_code?: LQ | EQ, transportation_mode?: Highway | Ground | PAX | CAO, emergency_contact_name?: string, emergency_contact_phone?: string, adr_packing_group_letter?: I | II | III, local_proper_shipping_name?: string, transport_category?: string, tunnel_restriction_code?: string, weight_type?: net | gross }, dds_reference?: string, taric_doc_code?: string, manufacturer_product_id?: string, manufacturer_product_id_std?: string, cpsc?: string, properties?: Record<string, JsonValue> } | { item_id?: string, description?: string, quantity?: number, weight?: { value: number, unit: kg | g | lbs | oz }, price?: { value: number, currency: string }, value?: { value: number, currency: string }, hs_code?: string, origin_country?: string, sku?: string, product_id?: string, return_reason_id?: string, return_message?: string, mid_code?: string, material_content?: string, intended_use?: string, dangerous_goods?: { chemical_record_identifier?: string, regulation_set?: IATA | ADR, packaging_type_quantity?: string, packaging_type?: string, packaging_instruction_code?: string, id_number?: string, class_division_number?: string, quantity?: string, unit_of_measurement?: kg | g | l | ml, proper_shipping_name?: string, commodity_regulated_level_code?: LQ | EQ, transportation_mode?: Highway | Ground | PAX | CAO, emergency_contact_name?: string, emergency_contact_phone?: string, adr_packing_group_letter?: I | II | III, local_proper_shipping_name?: string, transport_category?: string, tunnel_restriction_code?: string, weight_type?: net | gross }, dds_reference?: string, taric_doc_code?: string, manufacturer_product_id?: string, manufacturer_product_id_std?: string, cpsc?: string, properties?: Record<string, JsonValue> })[], send_tracking_emails?: boolean, brand_id?: number, total_insured_value?: { value?: number, currency?: EUR | GBP | USD | SEK | DKK }, order_number?: string, total_order_value?: { value: number, currency: string }, external_reference?: string, customs_invoice_nr?: string, delivery_option?: string, customs_information?: { invoice_number: string, export_reason: gift | documents | commercial_goods | commercial_sample | returned_goods | personal_use, export_type?: private | commercial_b2c | commercial_b2b, invoice_date?: string, discount_granted?: string, freight_costs?: string, insurance_costs?: string, other_costs?: string, general_notes?: string, additional_declaration_statements?: string[], importer_of_record?: { name: string, company_name?: string, address_line_1: string, address_line_2?: string, house_number?: string, city: string, postal_code: string, country_code: string, state_province_code?: string, telephone?: string, email?: string }, mrn?: string, tax_numbers?: { sender: { name: VAT | EIN | GST | SSN | EORI | DUN | FED | STA | CNP | IE | INN | KPP | OGR | OKP | IOSS | FTZ | DAN | TAN | DTF | RGP | DLI | NID | PAS | MID | UKIMS | VOEC, country_code: string, value: string }[], receiver: { name: VAT | EIN | GST | SSN | EORI | DUN | FED | STA | CNP | IE | INN | KPP | OGR | OKP | IOSS | FTZ | DAN | TAN | DTF | RGP | DLI | NID | PAS | MID | UKIMS | VOEC, country_code: string, value: string }[], importer_of_record: { name: VAT | EIN | GST | SSN | EORI | DUN | FED | STA | CNP | IE | INN | KPP | OGR | OKP | IOSS | FTZ | DAN | TAN | DTF | RGP | DLI | NID | PAS | MID | UKIMS | VOEC, country_code: string, value: string }[] }, return_data?: { return_postal_code: string, outbound_tracking_number: string, outbound_shipment_date: string, outbound_carrier_name: string } }, apply_rules?: boolean }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "from_address",
+            "optional": false,
+            "type": "JsonValue"
+          },
+          {
+            "key": "to_address",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "ship_with",
+            "optional": true,
+            "type": "{ type: string, shipping_option_code?: string | null, shipping_product_code?: string | null, contract?: number | null } | null"
+          },
+          {
+            "key": "dimensions",
+            "optional": true,
+            "type": "{ height: number, width?: number | null, length?: number | null } | null"
+          },
+          {
+            "key": "weight",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "collo_count",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "parcel_items",
+            "optional": true,
+            "type": "{ item_id: string, description?: string | null, quantity?: number | null, hs_code?: string | null, origin_country?: string | null, sku?: string | null, product_id?: string | null, return_reason_id?: string | null, return_message?: string | null, mid_code?: string | null, material_content?: string | null, intended_use?: string | null, dds_reference?: string | null, taric_doc_code?: string | null, manufacturer_product_id?: string | null, manufacturer_product_id_std?: string | null, cpsc?: JsonValue | null, variant_id?: string | null }[] | null"
+          },
+          {
+            "key": "send_tracking_emails",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "brand_id",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "total_insured_value",
+            "optional": true,
+            "type": "{ value: number, currency?: string | null } | null"
+          },
+          {
+            "key": "order_number",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "total_order_value",
+            "optional": true,
+            "type": "{ value: number, currency?: string | null } | null"
+          },
+          {
+            "key": "external_reference",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "customs_shipment_type",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "delivery_option",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sendcloud.api.savedContacts.savedContact",
+      "shortPath": "savedContacts.savedContact",
+      "description": "Create a saved contact",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name?: string, company_name?: string, email?: string, phone_number?: string, address_line_1?: string, house_number?: string, address_line_2?: string, postal_code?: string, city?: string, country_code?: string, state_province_code?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: number, name?: string | null, company_name?: string | null, email?: string | null, phone_number?: string | null, address_line_1?: string | null, house_number?: string | null, address_line_2?: string | null, postal_code?: string | null, city?: string | null, country_code?: string | null, state_province_code?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sendcloud.api.savedContacts.savedContactDelete",
+      "shortPath": "savedContacts.savedContactDelete",
+      "description": "Delete a saved contact",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "204"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sendcloud.api.savedContacts.savedContactGet",
+      "shortPath": "savedContacts.savedContactGet",
+      "description": "Retrieve a saved contact",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: number, name?: string | null, company_name?: string | null, email?: string | null, phone_number?: string | null, address_line_1?: string | null, house_number?: string | null, address_line_2?: string | null, postal_code?: string | null, city?: string | null, country_code?: string | null, state_province_code?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sendcloud.api.savedContacts.savedContactPatch",
+      "shortPath": "savedContacts.savedContactPatch",
+      "description": "Update a saved contact",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name?: string, company_name?: string, email?: string, phone_number?: string, address_line_1?: string, house_number?: string, address_line_2?: string, postal_code?: string, city?: string, country_code?: string, state_province_code?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: number, name?: string | null, company_name?: string | null, email?: string | null, phone_number?: string | null, address_line_1?: string | null, house_number?: string | null, address_line_2?: string | null, postal_code?: string | null, city?: string | null, country_code?: string | null, state_province_code?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sendcloud.api.savedContacts.savedContacts",
+      "shortPath": "savedContacts.savedContacts",
+      "description": "Retrieve a list of saved contacts",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "page_size",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "search",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: number, name?: string | null, company_name?: string | null, email?: string | null, phone_number?: string | null, address_line_1?: string | null, house_number?: string | null, address_line_2?: string | null, postal_code?: string | null, city?: string | null, country_code?: string | null, state_province_code?: string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sendcloud.api.senderAddresses.allSenderAddresses",
+      "shortPath": "senderAddresses.allSenderAddresses",
+      "description": "Retrieve a list of sender addresses",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "page_size",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ name: string, company_name?: string | null, address_line_1?: string | null, house_number?: string | null, address_line_2?: string | null, postal_code?: string | null, city?: string | null, po_box?: string | null, state_province_code?: string | null, country_code?: string | null, email?: string | null, phone_number?: string | null, id?: number | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sendcloud.api.senderAddresses.senderAddressById",
+      "shortPath": "senderAddresses.senderAddressById",
+      "description": "Retrieve a sender address",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ name: string, company_name?: string | null, address_line_1?: string | null, house_number?: string | null, address_line_2?: string | null, postal_code?: string | null, city?: string | null, po_box?: string | null, state_province_code?: string | null, country_code?: string | null, email?: string | null, phone_number?: string | null, id?: number | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sendcloud.api.servicePoints.checkAvailability",
+      "shortPath": "servicePoints.checkAvailability",
+      "description": "Check availability of a service point",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "service_point_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ is_available: boolean }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sendcloud.api.servicePoints.listServicePoints",
+      "shortPath": "servicePoints.listServicePoints",
+      "description": "Retrieve a list of service points",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "country_code",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "carrier_code",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "use_integration_carriers",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "address",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "address_street",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "address_house_number",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "address_postal_code",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "address_city",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "latitude",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "longitude",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "ne_latitude",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "ne_longitude",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "sw_latitude",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "sw_longitude",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "radius",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "carrier_service_point_id",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "carrier_shop_type",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "general_shop_type",
+            "optional": true,
+            "type": "(servicepoint | locker | post_office | carrier_depot)[]"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ geocoding: JsonValue }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sendcloud.api.servicePoints.servicePoint",
+      "shortPath": "servicePoints.servicePoint",
+      "description": "Retrieve a service point",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "service_point_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: number, name?: string | null, carrier_service_point_id?: string | null, carrier_shop_type?: string | null, general_shop_type?: string | null, is_open_tomorrow?: boolean | null, next_open_at?: string | null, is_expired?: boolean | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sendcloud.api.shipAnOrder.createLabelsAsync",
+      "shortPath": "shipAnOrder.createLabelsAsync",
+      "description": "Request a label for one or more orders asynchronously",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ integration_id?: number, sender_address_id?: number, brand_id?: number, ship_with?: { type: shipping_option_code, properties: { shipping_option_code?: string, contract_id?: number } }, orders?: { order_id?: string, order_number?: string, parcels?: { dimensions?: { length: JsonValue, width: JsonValue, height: JsonValue, unit: JsonValue }, weight: { value: JsonValue, unit: JsonValue }, parcel_items: JsonValue[] }[] }[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ shipment_id: string, order_id?: string | null, order_number?: string | null, parcel_id?: number | null }[]"
+          },
+          {
+            "key": "errors",
+            "optional": true,
+            "type": "{ status: string, code?: string | null, detail?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sendcloud.api.shipAnOrder.createLabelsSync",
+      "shortPath": "shipAnOrder.createLabelsSync",
+      "description": "Request a label for a single order synchronously",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ integration_id?: number, sender_address_id?: number, brand_id?: number, ship_with?: { type: shipping_option_code, properties: { shipping_option_code?: string, contract_id?: number } }, order?: { order_id: string, order_number?: string, apply_shipping_rules?: boolean } | { order_id?: string, order_number: string, apply_shipping_rules?: boolean }, label_details?: { mime_type?: application/pdf | application/zpl | image/png, dpi?: number } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ shipment_id: string, order_id?: string | null, order_number?: string | null, parcel_id?: number | null, tracking_number?: string | null, tracking_url?: string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sendcloud.api.shipments.allShipments",
+      "shortPath": "shipments.allShipments",
+      "description": "Retrieve shipments",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "parcel_status",
+            "optional": true,
+            "type": "string | number"
+          },
+          {
+            "key": "tracking_number",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "external_reference_id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "order_number",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "integration_id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "updated_before",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "updated_after",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "announced_before",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "announced_after",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "ids",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "shipment_uuids",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "page_size",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ brand_id?: number | null, order_number?: string | null, total_order_price?: JsonValue | null, reference?: string | null, external_reference_id?: string | null, customs_information?: {} | null, id?: string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sendcloud.api.shipments.announceShipment",
+      "shortPath": "shipments.announceShipment",
+      "description": "Create and announce a shipment synchronously",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ brand_id?: number, ship_with?: { type: shipping_option_code, properties: { shipping_option_code?: string, contract_id?: number } }, to_address?: { name?: string, company_name?: string, address_line_1?: string, house_number?: string, address_line_2?: string, postal_code?: string, city?: string, po_box?: string, state_province_code?: string, country_code?: string, email?: string, phone_number?: string }, order_number?: string, total_order_price?: string | { value: string, currency: string } | null, reference?: string, external_reference_id?: string, validation_methods?: here[], carrier_fields?: Record<string, JsonValue> | { hide_sender?: boolean } | { tail_lift_loading?: boolean, tail_lift_unloading?: boolean, fixed_delivery_date?: { date: string }, time_slot_booking_delivery?: boolean } | { expiry_date?: string }, customs_information?: { invoice_number?: string, export_reason?: string, additional_documents?: string[] }, from_address?: { sender_address_id: number } | { name?: string, company_name?: string, address_line_1?: string, house_number?: string, address_line_2?: string, postal_code?: string, city?: string, po_box?: string, state_province_code?: string, country_code?: string, email?: string, phone_number?: string }, to_service_point?: Record<string, JsonValue>, label_details?: { mime_type?: application/pdf | application/zpl | image/png, dpi?: number }, delivery_dates?: { handover_at?: string, deliver_at?: string, earliest_delivery_time?: string, latest_delivery_time?: string } | string, parcels?: { dimensions?: { length: string, width: string, height: string, unit: cm | mm | m | yd | ft | in }, weight?: { value: string, unit: kg | g | lbs | oz }, additional_insured_price?: string, label_notes?: string[], sscc?: string, package_type?: string, carrier_fields?: Record<string, JsonValue> | { collo_barcode?: string } | { expiration_date?: string }, parcel_items?: ({ item_id?: JsonValue, description?: JsonValue, quantity?: JsonValue, weight?: JsonValue, price?: JsonValue, hs_code?: JsonValue, origin_country?: JsonValue, sku?: JsonValue, product_id?: JsonValue, mid_code?: JsonValue, material_content?: JsonValue, intended_use?: JsonValue, dangerous_goods?: JsonValue, cpsc?: JsonValue, dds_reference?: JsonValue, taric_doc_code?: JsonValue, manufacturer_product_id?: JsonValue, manufacturer_product_id_std?: JsonValue, properties?: JsonValue } | { item_id?: JsonValue, description?: JsonValue, quantity?: JsonValue, weight?: JsonValue, price?: JsonValue, hs_code?: JsonValue, origin_country?: JsonValue, sku?: JsonValue, product_id?: JsonValue, mid_code?: JsonValue, material_content?: JsonValue, intended_use?: JsonValue, dangerous_goods?: JsonValue, cpsc?: JsonValue, dds_reference?: JsonValue, taric_doc_code?: JsonValue, manufacturer_product_id?: JsonValue, manufacturer_product_id_std?: JsonValue, properties?: JsonValue })[] }[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ brand_id?: number | null, order_number?: string | null, total_order_price?: JsonValue | null, reference?: string | null, external_reference_id?: string | null, customs_information?: {} | null, id?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sendcloud.api.shipments.announceShipmentWithRules",
+      "shortPath": "shipments.announceShipmentWithRules",
+      "description": "Create a shipment with rules and/or defaults and announce it synchronously",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ brand_id?: number, ship_with?: { type: shipping_option_code, properties: { shipping_option_code?: string, contract_id?: number } }, to_address?: { name?: string, company_name?: string, address_line_1?: string, house_number?: string, address_line_2?: string, postal_code?: string, city?: string, po_box?: string, state_province_code?: string, country_code?: string, email?: string, phone_number?: string }, order_number?: string, total_order_price?: string | { value: string, currency: string } | null, reference?: string, external_reference_id?: string, validation_methods?: here[], carrier_fields?: Record<string, JsonValue> | { hide_sender?: boolean } | { tail_lift_loading?: boolean, tail_lift_unloading?: boolean, fixed_delivery_date?: { date: string }, time_slot_booking_delivery?: boolean } | { expiry_date?: string }, from_address?: { sender_address_id: number } | { name?: string, company_name?: string, address_line_1?: string, house_number?: string, address_line_2?: string, postal_code?: string, city?: string, po_box?: string, state_province_code?: string, country_code?: string, email?: string, phone_number?: string }, customs_information?: { invoice_number?: string, export_reason?: string, additional_documents?: string[] }, to_service_point?: Record<string, JsonValue>, label_details?: { mime_type?: application/pdf | application/zpl | image/png, dpi?: number }, delivery_dates?: { handover_at?: string, deliver_at?: string, earliest_delivery_time?: string, latest_delivery_time?: string } | string, parcels?: { dimensions?: { length: string, width: string, height: string, unit: cm | mm | m | yd | ft | in }, weight?: { value: string, unit: kg | g | lbs | oz }, additional_insured_price?: string, label_notes?: string[], sscc?: string, package_type?: string, carrier_fields?: Record<string, JsonValue> | { collo_barcode?: string } | { expiration_date?: string }, parcel_items?: ({ item_id?: JsonValue, description?: JsonValue, quantity?: JsonValue, weight?: JsonValue, price?: JsonValue, hs_code?: JsonValue, origin_country?: JsonValue, sku?: JsonValue, product_id?: JsonValue, mid_code?: JsonValue, material_content?: JsonValue, intended_use?: JsonValue, dangerous_goods?: JsonValue, cpsc?: JsonValue, dds_reference?: JsonValue, taric_doc_code?: JsonValue, manufacturer_product_id?: JsonValue, manufacturer_product_id_std?: JsonValue, properties?: JsonValue } | { item_id?: JsonValue, description?: JsonValue, quantity?: JsonValue, weight?: JsonValue, price?: JsonValue, hs_code?: JsonValue, origin_country?: JsonValue, sku?: JsonValue, product_id?: JsonValue, mid_code?: JsonValue, material_content?: JsonValue, intended_use?: JsonValue, dangerous_goods?: JsonValue, cpsc?: JsonValue, dds_reference?: JsonValue, taric_doc_code?: JsonValue, manufacturer_product_id?: JsonValue, manufacturer_product_id_std?: JsonValue, properties?: JsonValue })[] }[], apply_shipping_defaults?: boolean, apply_shipping_rules?: boolean, delivery_indicator?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ brand_id?: number | null, order_number?: string | null, total_order_price?: JsonValue | null, reference?: string | null, external_reference_id?: string | null, customs_information?: {} | null, id?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sendcloud.api.shipments.cancelShipment",
+      "shortPath": "shipments.cancelShipment",
+      "description": "Cancel a shipment",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ status: string, message?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sendcloud.api.shipments.createShipment",
+      "shortPath": "shipments.createShipment",
+      "description": "Create and announce a shipment asynchronously",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ brand_id?: number, ship_with?: { type: shipping_option_code, properties: { shipping_option_code?: string, contract_id?: number } }, to_address?: { name?: string, company_name?: string, address_line_1?: string, house_number?: string, address_line_2?: string, postal_code?: string, city?: string, po_box?: string, state_province_code?: string, country_code?: string, email?: string, phone_number?: string }, order_number?: string, total_order_price?: string | { value: string, currency: string } | null, reference?: string, external_reference_id?: string, validation_methods?: here[], carrier_fields?: Record<string, JsonValue> | { hide_sender?: boolean } | { tail_lift_loading?: boolean, tail_lift_unloading?: boolean, fixed_delivery_date?: { date: string }, time_slot_booking_delivery?: boolean } | { expiry_date?: string }, customs_information?: { invoice_number?: string, export_reason?: string, additional_documents?: string[] }, from_address?: { sender_address_id: number } | { name?: string, company_name?: string, address_line_1?: string, house_number?: string, address_line_2?: string, postal_code?: string, city?: string, po_box?: string, state_province_code?: string, country_code?: string, email?: string, phone_number?: string }, to_service_point?: Record<string, JsonValue>, label_details?: { mime_type?: application/pdf | application/zpl | image/png, dpi?: number }, delivery_dates?: { handover_at?: string, deliver_at?: string, earliest_delivery_time?: string, latest_delivery_time?: string } | string, parcels?: { dimensions?: { length: string, width: string, height: string, unit: cm | mm | m | yd | ft | in }, weight?: { value: string, unit: kg | g | lbs | oz }, additional_insured_price?: string, label_notes?: string[], sscc?: string, package_type?: string, carrier_fields?: Record<string, JsonValue> | { collo_barcode?: string } | { expiration_date?: string }, parcel_items?: ({ item_id?: JsonValue, description?: JsonValue, quantity?: JsonValue, weight?: JsonValue, price?: JsonValue, hs_code?: JsonValue, origin_country?: JsonValue, sku?: JsonValue, product_id?: JsonValue, mid_code?: JsonValue, material_content?: JsonValue, intended_use?: JsonValue, dangerous_goods?: JsonValue, cpsc?: JsonValue, dds_reference?: JsonValue, taric_doc_code?: JsonValue, manufacturer_product_id?: JsonValue, manufacturer_product_id_std?: JsonValue, properties?: JsonValue } | { item_id?: JsonValue, description?: JsonValue, quantity?: JsonValue, weight?: JsonValue, price?: JsonValue, hs_code?: JsonValue, origin_country?: JsonValue, sku?: JsonValue, product_id?: JsonValue, mid_code?: JsonValue, material_content?: JsonValue, intended_use?: JsonValue, dangerous_goods?: JsonValue, cpsc?: JsonValue, dds_reference?: JsonValue, taric_doc_code?: JsonValue, manufacturer_product_id?: JsonValue, manufacturer_product_id_std?: JsonValue, properties?: JsonValue })[] }[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ brand_id?: number | null, order_number?: string | null, total_order_price?: JsonValue | null, reference?: string | null, external_reference_id?: string | null, customs_information?: {} | null, id?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sendcloud.api.shipments.createShipmentWithRules",
+      "shortPath": "shipments.createShipmentWithRules",
+      "description": "Create a shipment with rules and/or defaults and announce it asynchronously",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ brand_id?: number, ship_with?: { type: shipping_option_code, properties: { shipping_option_code?: string, contract_id?: number } }, to_address?: { name?: string, company_name?: string, address_line_1?: string, house_number?: string, address_line_2?: string, postal_code?: string, city?: string, po_box?: string, state_province_code?: string, country_code?: string, email?: string, phone_number?: string }, order_number?: string, total_order_price?: string | { value: string, currency: string } | null, reference?: string, external_reference_id?: string, validation_methods?: here[], carrier_fields?: Record<string, JsonValue> | { hide_sender?: boolean } | { tail_lift_loading?: boolean, tail_lift_unloading?: boolean, fixed_delivery_date?: { date: string }, time_slot_booking_delivery?: boolean } | { expiry_date?: string }, from_address?: { sender_address_id: number } | { name?: string, company_name?: string, address_line_1?: string, house_number?: string, address_line_2?: string, postal_code?: string, city?: string, po_box?: string, state_province_code?: string, country_code?: string, email?: string, phone_number?: string }, customs_information?: { invoice_number?: string, export_reason?: string, additional_documents?: string[] }, to_service_point?: Record<string, JsonValue>, label_details?: { mime_type?: application/pdf | application/zpl | image/png, dpi?: number }, delivery_dates?: { handover_at?: string, deliver_at?: string, earliest_delivery_time?: string, latest_delivery_time?: string } | string, parcels?: { dimensions?: { length: string, width: string, height: string, unit: cm | mm | m | yd | ft | in }, weight?: { value: string, unit: kg | g | lbs | oz }, additional_insured_price?: string, label_notes?: string[], sscc?: string, package_type?: string, carrier_fields?: Record<string, JsonValue> | { collo_barcode?: string } | { expiration_date?: string }, parcel_items?: ({ item_id?: JsonValue, description?: JsonValue, quantity?: JsonValue, weight?: JsonValue, price?: JsonValue, hs_code?: JsonValue, origin_country?: JsonValue, sku?: JsonValue, product_id?: JsonValue, mid_code?: JsonValue, material_content?: JsonValue, intended_use?: JsonValue, dangerous_goods?: JsonValue, cpsc?: JsonValue, dds_reference?: JsonValue, taric_doc_code?: JsonValue, manufacturer_product_id?: JsonValue, manufacturer_product_id_std?: JsonValue, properties?: JsonValue } | { item_id?: JsonValue, description?: JsonValue, quantity?: JsonValue, weight?: JsonValue, price?: JsonValue, hs_code?: JsonValue, origin_country?: JsonValue, sku?: JsonValue, product_id?: JsonValue, mid_code?: JsonValue, material_content?: JsonValue, intended_use?: JsonValue, dangerous_goods?: JsonValue, cpsc?: JsonValue, dds_reference?: JsonValue, taric_doc_code?: JsonValue, manufacturer_product_id?: JsonValue, manufacturer_product_id_std?: JsonValue, properties?: JsonValue })[] }[], apply_shipping_defaults?: boolean, apply_shipping_rules?: boolean, delivery_indicator?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ brand_id?: number | null, order_number?: string | null, total_order_price?: JsonValue | null, reference?: string | null, external_reference_id?: string | null, customs_information?: {} | null, id?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sendcloud.api.shipments.returnPortalUrl",
+      "shortPath": "shipments.returnPortalUrl",
+      "description": "Retrieve a return portal URL",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ url: string }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sendcloud.api.shipments.shipmentById",
+      "shortPath": "shipments.shipmentById",
+      "description": "Retrieve a shipment",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ brand_id?: number | null, order_number?: string | null, total_order_price?: JsonValue | null, reference?: string | null, external_reference_id?: string | null, customs_information?: {} | null, id?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sendcloud.api.shipments.validateAddress",
+      "shortPath": "shipments.validateAddress",
+      "description": "Validate an address",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ address: { address_line_1?: string, house_number?: string, address_line_2?: string, postal_code?: string, city?: string, po_box?: string, state_province_code?: string, country_code?: string }, carrier_code: string, validation_methods?: here[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "input_address_is_valid",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "results",
+            "optional": false,
+            "type": "{ address: JsonValue, validation_method?: JsonValue | null, recommended?: boolean | null, analysis?: JsonValue | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sendcloud.api.shippingDefaults.retrieveYourShippingDefaults",
+      "shortPath": "shippingDefaults.retrieveYourShippingDefaults",
+      "description": "Retrieve your shipping defaults",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ ship_with: JsonValue, insurance?: JsonValue | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sendcloud.api.shippingDefaults.updateYourShippingDefaults",
+      "shortPath": "shippingDefaults.updateYourShippingDefaults",
+      "description": "Update your shipping defaults",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ weight?: { value: string, unit: kg | g | lbs | oz }, ship_with?: { type: string, properties: { shipping_method_id: number } } | string, insurance?: { type: string, properties: { percentage: number } } | { type: string, properties: { value: number } } | string, customs_options?: { export_reason?: gift | documents | commercial_goods | commercial_sample | returned_goods | personal_use | string, use_order_number_as_invoice_number?: boolean }, label_options?: { label_notes?: (order_reference | shop_note | skus)[], show_qr_code_letter?: boolean, show_port_letter?: boolean } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ ship_with: JsonValue, insurance?: JsonValue | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sendcloud.api.shippingOptions.shippingOptions",
+      "shortPath": "shippingOptions.shippingOptions",
+      "description": "Return a list of available shipping options",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ from_address?: { country_code: string, postal_code?: string, address_line_1?: string, city?: string, state_province_code?: string } | string, to_address?: { country_code: string, postal_code?: string, address_line_1?: string, city?: string, state_province_code?: string } | string, from_country_code?: string, to_country_code?: string, from_postal_code?: string, to_postal_code?: string, to_service_point_id?: number, to_service_point?: Record<string, JsonValue>, parcels?: { dimensions?: { length: string, width: string, height: string, unit: cm | mm | m | yd | ft | in }, weight?: { value: string, unit: kg | g | lbs | oz }, additional_insured_price?: number, total_insured_price?: number }[], functionalities?: { age_check?: number, b2b?: boolean, b2c?: boolean, boxable?: boolean, bulky_goods?: boolean, carrier_billing_type?: string, cash_on_delivery?: number, dangerous_goods?: boolean, delivery_attempts?: number, delivery_before?: string, delivery_deadline?: string, direct_contract_only?: boolean, eco_delivery?: boolean, first_mile?: string, flex_delivery?: boolean, form_factor?: string, fragile_goods?: boolean, fresh_goods?: boolean, harmonized_label?: boolean, id_check?: boolean, incoterm?: string, insurance?: number, last_mile?: home_delivery | service_point | mailbox | locker | locker_or_service_point, manually?: boolean, multicollo?: boolean, neighbor_delivery?: boolean, non_conveyable?: boolean, personalized_delivery?: boolean, premium?: boolean, priority?: string, registered_delivery?: boolean, returns?: boolean, segment?: string, service_area?: string, signature?: boolean, size?: string, sorted?: boolean, surcharge?: boolean, tracked?: boolean, tyres?: boolean, weekend_delivery?: string, ers?: boolean, pick_up?: boolean, labelless?: boolean } | string, carrier_code?: string, contract_id?: number, shipping_product_code?: string, shipping_option_code?: string, lead_time?: { gt?: number, gte?: number, eq?: number, lt?: number, lte?: number }, calculate_quotes?: boolean }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ code: string, name?: string | null, charging_type?: string | null, quote_source?: string | null, quote_error?: JsonValue | null, usage_counter?: number | null }[]"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sendcloud.api.shippingRules.action",
+      "shortPath": "shippingRules.action",
+      "description": "Retrieve an action",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "identifier",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "identifier",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "help_text",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "trigger_update",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "possibilities",
+            "optional": true,
+            "type": "string[][] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sendcloud.api.shippingRules.condition",
+      "shortPath": "shippingRules.condition",
+      "description": "Retrieve a condition property",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "identifier",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "identifier",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "operators",
+            "optional": true,
+            "type": "{ identifier: string, name?: string | null, multiple?: boolean | null, unary?: boolean | null, help_text?: string | null }[] | null"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "help_text",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "multiple",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "delimiter",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "trigger_update",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "possibilities",
+            "optional": true,
+            "type": "string[][] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sendcloud.api.shippingRules.createAShippingRule",
+      "shortPath": "shippingRules.createAShippingRule",
+      "description": "Create a shipping rule",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name: string, is_active?: boolean, criteria: { is_and?: boolean, conditions?: { property: string, operator: string, compare_to?: string }[] }, actions: { identifier: string, value?: string }[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "is_active",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "is_invalid",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "order",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "updated_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "criteria",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "actions",
+            "optional": true,
+            "type": "{ identifier: string, value?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sendcloud.api.shippingRules.retrieveAListOfAvailableActions",
+      "shortPath": "shippingRules.retrieveAListOfAvailableActions",
+      "description": "Retrieve a list of available actions",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "actions",
+            "optional": false,
+            "type": "{ identifier: string, name?: string | null, type?: string | null, help_text?: string | null, trigger_update?: boolean | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sendcloud.api.shippingRules.retrieveAListOfAvailableConditions",
+      "shortPath": "shippingRules.retrieveAListOfAvailableConditions",
+      "description": "Retrieve a list of available conditions",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "properties",
+            "optional": false,
+            "type": "{ identifier: string, name?: string | null, type?: string | null, help_text?: string | null, multiple?: boolean | null, delimiter?: string | null, trigger_update?: boolean | null }[]"
+          },
+          {
+            "key": "operators",
+            "optional": true,
+            "type": "{ identifier: string, name?: string | null, multiple?: boolean | null, unary?: boolean | null, help_text?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sendcloud.api.shippingRules.retrieveAListOfAvailableOperators",
+      "shortPath": "shippingRules.retrieveAListOfAvailableOperators",
+      "description": "Retrieve a list of available operators",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "operators",
+            "optional": false,
+            "type": "{ identifier: string, name?: string | null, multiple?: boolean | null, unary?: boolean | null, help_text?: string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sendcloud.api.shippingRules.retrieveAListOfShippingRules",
+      "shortPath": "shippingRules.retrieveAListOfShippingRules",
+      "description": "Retrieve a list of shipping rules",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "active",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "page_size",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: number, name?: string | null, is_active?: boolean | null, is_invalid?: boolean | null, order?: number | null, updated_at?: string | null, criteria?: JsonValue | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sendcloud.api.shippingRules.rule",
+      "shortPath": "shippingRules.rule",
+      "description": "Retrieve a shipping rule",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "rule_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "is_active",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "is_invalid",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "order",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "updated_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "criteria",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "actions",
+            "optional": true,
+            "type": "{ identifier: string, value?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sendcloud.api.shippingRules.ruleDelete",
+      "shortPath": "shippingRules.ruleDelete",
+      "description": "Delete a shipping rule",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "rule_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "204"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sendcloud.api.shippingRules.updateAShippingRule",
+      "shortPath": "shippingRules.updateAShippingRule",
+      "description": "Update a shipping rule",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "rule_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name?: string, is_active?: boolean, criteria?: { is_and?: boolean, conditions: { property: string, operator: string, compare_to?: string }[] } | string, actions?: { identifier: string, value?: string }[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "is_active",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "is_invalid",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "order",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "updated_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "criteria",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "actions",
+            "optional": true,
+            "type": "{ identifier: string, value?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sendcloud.api.support.carrierSupportContacts",
+      "shortPath": "support.carrierSupportContacts",
+      "description": "Create carrier support contact",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ carrier_code: amazon | bpost | bol | bring | brt | budbee | cainiao | chronopost | colisprive | colissimo | colissimo_ec2c | correos | correos_express | cirro | dachser | dbschenker | delivengo | der_kurier | dp | dhl | dhl_de | dhl_ecommerce | dhl_freight | dhl_gb | dhl_parcel_gb | dhl_parcel_iberia | dhl_express | dpd | dpd_at | dpd_fr | dpd_gb | dpd_local | fadello | fairsenden | fedex | fedexcrossborder | fietskoeriers | geodis | gls_de | gls_es | gls_eu | gls_it | gls_nl | glovo | hermes_c2c_gb | hermes_at | hermes_de | hermes_gb | hived | homerr | hurby | inpost_gb | inpost_es | inpost_it | inpost_pl | jongstra | landmark | lettresuivie | mondial_relay | mhi | nacex | ontime | paack | packs | parcelforce | mrw | plx | postat | poste_italiane | poste_it_delivery | postnl | postnl_fulfilment | postnl_large | postnord | quicargo | relais_colis | rjpv2 | rjp | royal_mail | royal_mailv2 | sandd | sendcloud | seur | skymail | storeshippers | tipsa | transmission | trunkrs | ups | van_straaten | viatim | ctt_express | tnt_it | yodel | europaket | spring | evri_international | asendia | transforce | dhl_2_man_handling, email: string, language: de-de | en-gb | en-us | es-es | fr-fr | nl-nl | it-it }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "carrier_code",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "language",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sendcloud.api.support.carrierSupportContactsDelete",
+      "shortPath": "support.carrierSupportContactsDelete",
+      "description": "Delete a carrier support contact",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "204"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sendcloud.api.support.carrierSupportContactsGet",
+      "shortPath": "support.carrierSupportContactsGet",
+      "description": "Retrieve carrier support contacts",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "carrier_code",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "language",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sendcloud.api.support.carrierSupportContactsPatch",
+      "shortPath": "support.carrierSupportContactsPatch",
+      "description": "Update a carrier support contact",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ email?: string, language?: de-de | en-gb | en-us | es-es | fr-fr | nl-nl | it-it }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "carrier_code",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "language",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sendcloud.api.support.documentsGenerateClaimLetter",
+      "shortPath": "support.documentsGenerateClaimLetter",
+      "description": "Create a claim letter",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ tracking_number: string, items: { description: string, quantity: number, unit_price: number }[], currency_code: string, tax_rate: number, ticket_category: damaged | lost | unjust_return | delivered_not_received, force?: boolean }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "file_token",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "preview_url",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sendcloud.api.support.documentsGenerateInvoice",
+      "shortPath": "support.documentsGenerateInvoice",
+      "description": "Create a sales invoice",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ tracking_number: string, items: { description: string, quantity: number, unit_price: number }[], currency_code: string, tax_rate: number, company_logo_path?: string, force?: boolean }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "file_token",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "preview_url",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sendcloud.api.support.requestedData",
+      "shortPath": "support.requestedData",
+      "description": "Retrieve requested data for open tickets",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "size",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ data: {}[] } | { total?: number | null, page?: number | null, pages?: number | null, size?: number | null, items: { created_at: string, request_id?: number | null, title?: string | null, tracking_number?: string | null, order_number?: string | null, data_type?: string | null }[] }"
+      }
+    },
+    {
+      "path": "sendcloud.api.support.tickets",
+      "shortPath": "support.tickets",
+      "description": "Retrieve support tickets",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "size",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "action_required | carrier_reminder_sent | carrier_update_received | claim_paid | closed | communicated_to_carrier | customer_documents_requested | customer_reminder_sent | delayed | delivered_scan_received | delivery_confirmation_rejected | delivery_confirmation_requested | documents_forwarded_to_carrier | escalated | escalated_ava | hold | manually_solved | new_scan_received | pending | processing | smart_refund_available | smart_refund_update | solved | solved_by_automation | unknown | waiting_for_carrier | waiting_for_customer | waiting_for_scan"
+          },
+          {
+            "key": "parcel_id",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "carrier",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "tracking_number",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "created_after",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "created_before",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "pages",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "size",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "items",
+            "optional": false,
+            "type": "{ id: number, status?: string | null, stage?: string | null, type?: string | null, parcel_id?: number | null, carrier?: string | null, tracking_number?: string | null, order_number?: string | null, brand_id?: number | null, created_at?: string | null, updated_at?: string | null, resolution?: JsonValue | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sendcloud.api.support.ticketsAddressChange",
+      "shortPath": "support.ticketsAddressChange",
+      "description": "Create a ticket for an address change",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "is_portal_claim",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ tracking_number: string, new_address: string, additional_details?: string } | { tracking_number: string, carrier_contract_id?: number, new_address: string, additional_details?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ticket_id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sendcloud.api.support.ticketsDamage",
+      "shortPath": "support.ticketsDamage",
+      "description": "Create a ticket for a damaged parcel",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "is_portal_claim",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ tracking_number: string, carrier_contract_id?: number, contents_sales_price?: { price?: number, currency?: string }, contents_purchase_price?: { price?: number, currency?: string }, contents_description?: string, parcel_exterior_description?: string, additional_remarks?: string, customer_confirmation?: { file_token?: string }, sales_invoice?: { file_token?: string }, purchase_invoice?: { file_token?: string }, exterior_photo?: { file_token?: string }, interior_photo?: { file_token?: string }, damage_photo_1?: { file_token?: string }, damage_photo_2?: { file_token?: string }, package_photo?: { file_token?: string }, entire_product_photo?: { file_token?: string } } | { tracking_number: string, contents_sales_price: { price?: number, currency?: string }, contents_purchase_price?: { price?: number, currency?: string }, contents_description: string, parcel_exterior_description: string, additional_remarks: string, customer_confirmation: { file_token?: string }, sales_invoice: { file_token?: string }, purchase_invoice: { file_token?: string }, exterior_photo: { file_token?: string }, interior_photo: { file_token?: string }, damage_photo_1: { file_token?: string }, damage_photo_2: { file_token?: string }, package_photo: { file_token?: string }, entire_product_photo: { file_token?: string } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ticket_id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sendcloud.api.support.ticketsDelay",
+      "shortPath": "support.ticketsDelay",
+      "description": "Create a ticket for a delayed parcel",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "is_portal_claim",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ tracking_number: string, contents_sales_price: { price?: number, currency?: string }, contents_purchase_price?: { price?: number, currency?: string }, contents_description: string, parcel_exterior_description: string, sales_invoice: { file_token?: string }, purchase_invoice: { file_token?: string } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ticket_id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sendcloud.api.support.ticketsDeliveredButNotReceived",
+      "shortPath": "support.ticketsDeliveredButNotReceived",
+      "description": "Create a ticket for a delivered but not received parcel",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "is_portal_claim",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ tracking_number: string, carrier_contract_id?: number, contents_sales_price?: { price?: number, currency?: string }, contents_purchase_price?: { price?: number, currency?: string }, contents_description?: string, parcel_exterior_description?: string, parcel_dimensions?: { length: number, width: number, height: number }, additional_remarks?: string, sales_invoice?: { file_token?: string }, purchase_invoice?: { file_token?: string }, carrier_claim_form?: { file_token?: string } } | { tracking_number: string, contents_sales_price: { price?: number, currency?: string }, contents_purchase_price?: { price?: number, currency?: string }, contents_description: string, parcel_exterior_description: string, parcel_dimensions: { length: number, width: number, height: number }, additional_remarks: string, sales_invoice: { file_token?: string }, purchase_invoice: { file_token?: string }, carrier_claim_form: { file_token?: string } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ticket_id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sendcloud.api.support.ticketsId",
+      "shortPath": "support.ticketsId",
+      "description": "Retrieve a support ticket",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ticket_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "stage",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "parcel_id",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "carrier",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "tracking_number",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "order_number",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "brand_id",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "updated_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "requested_actions",
+            "optional": true,
+            "type": "{ id: number, data_type?: string | null, created_at?: string | null }[] | null"
+          },
+          {
+            "key": "resolution",
+            "optional": true,
+            "type": "JsonValue | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sendcloud.api.support.ticketsLateDelivery",
+      "shortPath": "support.ticketsLateDelivery",
+      "description": "Create a ticket for a late delivery",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "is_portal_claim",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ tracking_number: string, carrier_contract_id?: number, additional_remarks?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ticket_id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sendcloud.api.support.ticketsLost",
+      "shortPath": "support.ticketsLost",
+      "description": "Create a ticket for a lost parcel",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "is_portal_claim",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ tracking_number: string, carrier_contract_id?: number, contents_sales_price?: { price?: number, currency?: string }, contents_purchase_price?: { price?: number, currency?: string }, contents_description?: string, parcel_exterior_description?: string, parcel_dimensions?: { length: number, width: number, height: number }, additional_remarks?: string, sales_invoice?: { file_token?: string }, purchase_invoice?: { file_token?: string }, customer_confirmation?: { file_token?: string }, carrier_claim_form?: { file_token?: string } } | { tracking_number: string, contents_sales_price: { price?: number, currency?: string }, contents_purchase_price?: { price?: number, currency?: string }, contents_description: string, parcel_exterior_description: string, parcel_dimensions: { length: number, width: number, height: number }, additional_remarks: string, sales_invoice: { file_token?: string }, purchase_invoice: { file_token?: string }, customer_confirmation: { file_token?: string }, carrier_claim_form: { file_token?: string } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ticket_id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sendcloud.api.support.ticketsOther",
+      "shortPath": "support.ticketsOther",
+      "description": "Create a ticket for another issue",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "is_portal_claim",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ tracking_number: string, subject: string, question: string } | { tracking_number: string, carrier_contract_id?: number, subject: string, question: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ticket_id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sendcloud.api.support.ticketsUnjustReturn",
+      "shortPath": "support.ticketsUnjustReturn",
+      "description": "Create a ticket for an unjustly returned parcel",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "is_portal_claim",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ tracking_number: string, carrier_contract_id?: number, is_parcel_returned?: boolean, additional_details?: string } | { tracking_number: string, is_parcel_returned: boolean, additional_details: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ticket_id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sendcloud.api.user.userAuthMetadata",
+      "shortPath": "user.userAuthMetadata",
+      "description": "Retrieve metadata associated with the authentication method",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ user_id: number, integration_id?: number | null }"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [
+    {
+      "path": "sendcloud.webhooks.events.receive",
+      "shortPath": "events.receive",
+      "payload": {
+        "kind": "inline",
+        "type": "unknown"
+      },
+      "responseType": "{ action: test_webhook } | { action: integration_connected | integration_updated | integration_deleted | parcel_status_changed | return_created, timestamp: number }",
+      "usageExample": "sendcloud({\n    webhookHooks: {\n        events: {\n            receive: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    }
+  ],
+  "db": []
+}

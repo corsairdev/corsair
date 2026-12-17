@@ -1,0 +1,2380 @@
+{
+  "id": "mailchannels",
+  "displayName": "MailChannels",
+  "description": "Send and preview MailChannels email, inspect delivery metrics, manage inbound domains and search outbound traffic.",
+  "npmPackageName": "@corsair-dev/mailchannels",
+  "authTypes": ["api_key"],
+  "counts": {
+    "api": 63,
+    "webhooks": 1,
+    "db": 0
+  },
+  "category": "email",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature"]
+    }
+  ],
+  "api": [
+    {
+      "path": "mailchannels.api.email.activateSubAccount",
+      "shortPath": "email.activateSubAccount",
+      "description": "Activate Sub-account",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "handle",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "204"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mailchannels.api.email.checkDomain",
+      "shortPath": "email.checkDomain",
+      "description": "DKIM, SPF & Domain Lockdown Check",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ dkim_settings?: { dkim_domain?: string, dkim_selector?: string }[], domain: string, envelope_from_domain?: string, sender_id?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "check_results",
+            "optional": true,
+            "type": "{ dkim?: { dkim_domain?: string, dkim_key_status?: string, dkim_selector?: string, reason?: string, verdict?: passed | failed }[], domain_lockdown?: { reason?: string, verdict?: passed | failed }, sender_domain?: { a?: { reason?: string, verdict?: passed | failed }, mx?: { reason?: string, verdict?: passed | failed }, verdict?: passed | failed }, spf?: { reason?: string, spfRecord?: string, spfRecordError?: string, verdict?: passed | failed | soft failed | temporary error | permanent error | neutral | none | unknown } }"
+          },
+          {
+            "key": "references",
+            "optional": true,
+            "type": "string[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mailchannels.api.email.createDKIMKeyPair",
+      "shortPath": "email.createDKIMKeyPair",
+      "description": "Create DKIM Key Pair",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "domain",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ algorithm?: rsa, key_length?: number, selector: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "algorithm",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "dkim_dns_records",
+            "optional": true,
+            "type": "({ name: string, type: string, value: string } | null)[]"
+          },
+          {
+            "key": "domain",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "gracePeriodExpiresAt",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "key_length",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "public_key",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "retiresAt",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "selector",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "active | retired | revoked | rotated"
+          },
+          {
+            "key": "status_modified_at",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mailchannels.api.email.createSubAccount",
+      "shortPath": "email.createSubAccount",
+      "description": "Create Sub-account",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ company_name: string, handle?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "company_name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "enabled",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "handle",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mailchannels.api.email.createSuppressionEntries",
+      "shortPath": "email.createSuppressionEntries",
+      "description": "Create Suppression Entries",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ add_to_sub_accounts?: boolean, suppression_entries: { notes?: string | null, recipient: string, suppression_types?: (transactional | non-transactional)[] }[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "201"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mailchannels.api.email.deleteCustomerWebhooks",
+      "shortPath": "email.deleteCustomerWebhooks",
+      "description": "Delete Customer Webhooks",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "204"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mailchannels.api.email.deleteCustomTrackingDomain",
+      "shortPath": "email.deleteCustomTrackingDomain",
+      "description": "Delete Custom Tracking Domain",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "hostname",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "scope",
+            "optional": false,
+            "type": "click | open | unsubscribe"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "204"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mailchannels.api.email.deleteSubAccount",
+      "shortPath": "email.deleteSubAccount",
+      "description": "Delete Sub-account",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "handle",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "204"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mailchannels.api.email.deleteSubAccountLimit",
+      "shortPath": "email.deleteSubAccountLimit",
+      "description": "Delete Sub-account Limit",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "handle",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "204"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mailchannels.api.email.deleteSuppressionEntry",
+      "shortPath": "email.deleteSuppressionEntry",
+      "description": "Delete Suppression Entry",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "recipient",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "source",
+            "optional": true,
+            "type": "api | unsubscribe_link | list_unsubscribe | hard_bounce | spam_complaint | all"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "204"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mailchannels.api.email.preview",
+      "shortPath": "email.preview",
+      "description": "Render an email without delivery",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "dry-run",
+            "optional": false,
+            "type": "true"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ attachments?: { content: string, content_id?: string, filename: string, type?: string }[], campaign_id?: string, content: { template_type?: mustache, type: string, value: string }[], dkim_domain?: string, dkim_selector?: string, envelope_from?: { email: string, name?: string }, from: { email: string, name?: string }, headers?: Record<string, string>, personalizations: { bcc?: { email: string, name?: string }[], cc?: { email: string, name?: string }[], dkim_domain?: string, dkim_selector?: string, dynamic_template_data?: Record<string, JsonValue>, envelope_from?: { email: string, name?: string }, from?: { email: string, name?: string }, headers?: Record<string, string>, reply_to?: { email: string, name?: string }, subject?: string, to: { email: string, name?: string }[] }[], reply_to?: { email: string, name?: string }, subject: string, tracking_settings?: { click_tracking?: { custom_domain_name?: string, enable?: boolean }, open_tracking?: { custom_domain_name?: string, enable?: boolean } }, transactional?: boolean | null, unsubscribe_settings?: { custom_domain_name?: string } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "string[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mailchannels.api.email.registerCustomTrackingDomain",
+      "shortPath": "email.registerCustomTrackingDomain",
+      "description": "Register Custom Tracking Domain",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ hostname: string, name: string, scope: click | open | unsubscribe }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ created_at: string, hostname: string, name: string, scope: click | open | unsubscribe, status: active | disabled } | { token: string, txt_record_name: string, txt_record_value: string, instructions: string }"
+      }
+    },
+    {
+      "path": "mailchannels.api.email.removeWebhookFailureThreshold",
+      "shortPath": "email.removeWebhookFailureThreshold",
+      "description": "Remove Webhook Failure Threshold",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "endpoint",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "204"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mailchannels.api.email.resendEvents",
+      "shortPath": "email.resendEvents",
+      "description": "Resend Events",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "batch_id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "batch_id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "created_at",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "customer_handle",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "duration_in_ms",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "event_count",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "status_code",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "webhook",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mailchannels.api.email.retrieveCustomerWebhooks",
+      "shortPath": "email.retrieveCustomerWebhooks",
+      "description": "Retrieve Customer Webhooks",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ failure_threshold?: number | null, webhook: string }[]"
+      }
+    },
+    {
+      "path": "mailchannels.api.email.retrieveCustomTrackingDomains",
+      "shortPath": "email.retrieveCustomTrackingDomains",
+      "description": "Retrieve Custom Tracking Domains",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "active | disabled"
+          },
+          {
+            "key": "scope",
+            "optional": true,
+            "type": "click | open | unsubscribe"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "custom_tracking_domains",
+            "optional": false,
+            "type": "{ created_at: string, hostname: string, name: string, scope: click | open | unsubscribe, status: active | disabled }[]"
+          },
+          {
+            "key": "total",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mailchannels.api.email.retrieveDKIMKeys",
+      "shortPath": "email.retrieveDKIMKeys",
+      "description": "Retrieve DKIM Keys",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "domain",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "selector",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "active | retired | revoked | rotated"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "include_dns_record",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "keys",
+            "optional": false,
+            "type": "{ algorithm: string, created_at?: string | null, dkim_dns_records?: ({ name: string, type: string, value: string } | null)[], domain: string, gracePeriodExpiresAt?: string | null, key_length?: number, public_key: string, retiresAt?: string | null, selector: string, status: active | retired | revoked | rotated, status_modified_at?: string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mailchannels.api.email.retrieveEngagementMetrics",
+      "shortPath": "email.retrieveEngagementMetrics",
+      "description": "Retrieve Engagement Metrics",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "start_time",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "end_time",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "campaign_id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "interval",
+            "optional": true,
+            "type": "hour | day | week | month"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "buckets",
+            "optional": false,
+            "type": "{ click: { count: number, period_start: string }[], click_tracking_delivered: { count: number, period_start: string }[], open: { count: number, period_start: string }[], open_tracking_delivered: { count: number, period_start: string }[], unique_click?: { count: number, period_start: string }[], unique_click_tracking_delivered?: { count: number, period_start: string }[], unique_open?: { count: number, period_start: string }[], unique_open_tracking_delivered?: { count: number, period_start: string }[] }"
+          },
+          {
+            "key": "click",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "click_tracking_delivered",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "end_time",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "open",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "open_tracking_delivered",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "start_time",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "unique_click",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "unique_click_tracking_delivered",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "unique_open",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "unique_open_tracking_delivered",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mailchannels.api.email.retrievePerformanceMetrics",
+      "shortPath": "email.retrievePerformanceMetrics",
+      "description": "Retrieve Performance Metrics",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "start_time",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "end_time",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "campaign_id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "interval",
+            "optional": true,
+            "type": "hour | day | week | month"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "bounced",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "buckets",
+            "optional": false,
+            "type": "{ bounced: { count: number, period_start: string }[], complained: { count: number, period_start: string }[], delivered: { count: number, period_start: string }[], processed: { count: number, period_start: string }[] }"
+          },
+          {
+            "key": "complained",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "delivered",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "end_time",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "processed",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "start_time",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mailchannels.api.email.retrieveRecipientBehaviourMetrics",
+      "shortPath": "email.retrieveRecipientBehaviourMetrics",
+      "description": "Retrieve Recipient Behaviour Metrics",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "start_time",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "end_time",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "campaign_id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "interval",
+            "optional": true,
+            "type": "hour | day | week | month"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "buckets",
+            "optional": false,
+            "type": "{ unsubscribe_delivered: { count: number, period_start: string }[], unsubscribed: { count: number, period_start: string }[] }"
+          },
+          {
+            "key": "end_time",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "start_time",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "unsubscribe_delivered",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "unsubscribed",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mailchannels.api.email.retrieveSenderMetrics",
+      "shortPath": "email.retrieveSenderMetrics",
+      "description": "Retrieve Sender Metrics",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sender_type",
+            "optional": false,
+            "type": "campaigns | sub-accounts"
+          },
+          {
+            "key": "start_time",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "end_time",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "sort_order",
+            "optional": true,
+            "type": "asc | desc"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "end_time",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "limit",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "offset",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "senders",
+            "optional": false,
+            "type": "{ bounced: number, delivered: number, dropped: number, name: string, processed: number }[]"
+          },
+          {
+            "key": "start_time",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "total",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mailchannels.api.email.retrieveSubAccountLimit",
+      "shortPath": "email.retrieveSubAccountLimit",
+      "description": "Retrieve Sub-account Limit",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "handle",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sends",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mailchannels.api.email.retrieveSubAccounts",
+      "shortPath": "email.retrieveSubAccounts",
+      "description": "Retrieve Sub-accounts",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ company_name?: string, enabled: boolean, handle: string }[]"
+      }
+    },
+    {
+      "path": "mailchannels.api.email.retrieveSubAccountUsageStats",
+      "shortPath": "email.retrieveSubAccountUsageStats",
+      "description": "Retrieve Sub-account Usage Stats",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "handle",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "monthly_limit",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "period_end_date",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "period_start_date",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "total_usage",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mailchannels.api.email.retrieveSuppressionList",
+      "shortPath": "email.retrieveSuppressionList",
+      "description": "Retrieve Suppression List",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "recipient",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "source",
+            "optional": true,
+            "type": "api | unsubscribe_link | list_unsubscribe | hard_bounce | spam_complaint"
+          },
+          {
+            "key": "created_before",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "created_after",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "suppression_list",
+            "optional": false,
+            "type": "{ created_at?: string, notes?: string | null, recipient: string, sender?: string | null, source?: api | unsubscribe_link | list_unsubscribe | hard_bounce | spam_complaint, suppression_types?: (transactional | non-transactional)[] }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mailchannels.api.email.retrieveVolumeMetrics",
+      "shortPath": "email.retrieveVolumeMetrics",
+      "description": "Retrieve Volume Metrics",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "start_time",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "end_time",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "campaign_id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "interval",
+            "optional": true,
+            "type": "hour | day | week | month"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "buckets",
+            "optional": false,
+            "type": "{ delivered: { count: number, period_start: string }[], dropped: { count: number, period_start: string }[], processed: { count: number, period_start: string }[] }"
+          },
+          {
+            "key": "delivered",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "dropped",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "end_time",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "processed",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "start_time",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mailchannels.api.email.retrieveWebhookBatches",
+      "shortPath": "email.retrieveWebhookBatches",
+      "description": "Retrieve Webhook Batches",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "created_after",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "created_before",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "statuses",
+            "optional": true,
+            "type": "(1xx | 2xx | 3xx | 4xx | 5xx | no_response)[]"
+          },
+          {
+            "key": "webhook",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "webhook_batches",
+            "optional": false,
+            "type": "{ batch_id: number, created_at: string, customer_handle: string, duration?: { unit: milliseconds, value: number }, event_count: number, status: 1xx_response | 2xx_response | 3xx_response | 4xx_response | 5xx_response | no_response, status_code?: number | null, webhook: string }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mailchannels.api.email.rotateDKIMKeyPair",
+      "shortPath": "email.rotateDKIMKeyPair",
+      "description": "Rotate DKIM Key Pair",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "domain",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "selector",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ new_key: { selector: string } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "new_key",
+            "optional": false,
+            "type": "{ algorithm: string, created_at?: string | null, dkim_dns_records?: ({ name: string, type: string, value: string } | null)[], domain: string, gracePeriodExpiresAt?: string | null, key_length?: number, public_key: string, retiresAt?: string | null, selector: string, status: active | retired | revoked | rotated, status_modified_at?: string | null }"
+          },
+          {
+            "key": "rotated_key",
+            "optional": false,
+            "type": "{ algorithm: string, created_at?: string | null, dkim_dns_records?: ({ name: string, type: string, value: string } | null)[], domain: string, gracePeriodExpiresAt?: string | null, key_length?: number, public_key: string, retiresAt?: string | null, selector: string, status: active | retired | revoked | rotated, status_modified_at?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mailchannels.api.email.send",
+      "shortPath": "email.send",
+      "description": "Send an Email",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ attachments?: { content: string, content_id?: string, filename: string, type?: string }[], campaign_id?: string, content: { template_type?: mustache, type: string, value: string }[], dkim_domain?: string, dkim_selector?: string, envelope_from?: { email: string, name?: string }, from: { email: string, name?: string }, headers?: Record<string, string>, personalizations: { bcc?: { email: string, name?: string }[], cc?: { email: string, name?: string }[], dkim_domain?: string, dkim_selector?: string, dynamic_template_data?: Record<string, JsonValue>, envelope_from?: { email: string, name?: string }, from?: { email: string, name?: string }, headers?: Record<string, string>, reply_to?: { email: string, name?: string }, subject?: string, to: { email: string, name?: string }[] }[], reply_to?: { email: string, name?: string }, subject: string, tracking_settings?: { click_tracking?: { custom_domain_name?: string, enable?: boolean }, open_tracking?: { custom_domain_name?: string, enable?: boolean } }, transactional?: boolean | null, unsubscribe_settings?: { custom_domain_name?: string } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "request_id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "results",
+            "optional": false,
+            "type": "{ index?: number, message_id?: string, reason?: string, status?: sent | failed }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mailchannels.api.email.sendAsync",
+      "shortPath": "email.sendAsync",
+      "description": "Send an Email Asynchronously",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ attachments?: { content: string, content_id?: string, filename: string, type?: string }[], campaign_id?: string, content: { template_type?: mustache, type: string, value: string }[], dkim_domain?: string, dkim_selector?: string, envelope_from?: { email: string, name?: string }, from: { email: string, name?: string }, headers?: Record<string, string>, personalizations: { bcc?: { email: string, name?: string }[], cc?: { email: string, name?: string }[], dkim_domain?: string, dkim_selector?: string, dynamic_template_data?: Record<string, JsonValue>, envelope_from?: { email: string, name?: string }, from?: { email: string, name?: string }, headers?: Record<string, string>, reply_to?: { email: string, name?: string }, subject?: string, to: { email: string, name?: string }[] }[], reply_to?: { email: string, name?: string }, subject: string, tracking_settings?: { click_tracking?: { custom_domain_name?: string, enable?: boolean }, open_tracking?: { custom_domain_name?: string, enable?: boolean } }, transactional?: boolean | null, unsubscribe_settings?: { custom_domain_name?: string } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "queued_at",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "request_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mailchannels.api.email.setSubAccountLimit",
+      "shortPath": "email.setSubAccountLimit",
+      "description": "Set Sub-account Limit",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "handle",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ sends: number }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "{ sends: number }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mailchannels.api.email.suspendSubAccount",
+      "shortPath": "email.suspendSubAccount",
+      "description": "Suspend Sub-account",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "handle",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "204"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mailchannels.api.email.updateCustomTrackingDomain",
+      "shortPath": "email.updateCustomTrackingDomain",
+      "description": "Update Custom Tracking Domain",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "hostname",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "scope",
+            "optional": false,
+            "type": "click | open | unsubscribe"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name?: string, status?: active | disabled }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "created_at",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "hostname",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "scope",
+            "optional": false,
+            "type": "click | open | unsubscribe"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "active | disabled"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mailchannels.api.email.updateDKIMKeyStatus",
+      "shortPath": "email.updateDKIMKeyStatus",
+      "description": "Update DKIM Key Status",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "domain",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "selector",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ status: revoked | retired | rotated }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "204"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mailchannels.api.email.updateWebhookSettings",
+      "shortPath": "email.updateWebhookSettings",
+      "description": "Update Webhook Settings",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "endpoint",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ failure_threshold: number }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "204"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mailchannels.api.email.usage",
+      "shortPath": "email.usage",
+      "description": "Retrieve Usage Stats",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "monthly_limit",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "period_end_date",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "period_start_date",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "total_usage",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mailchannels.api.email.validateEnrolledWebhook",
+      "shortPath": "email.validateEnrolledWebhook",
+      "description": "Validate Enrolled Webhook",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ request_id?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "all_passed",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "results",
+            "optional": false,
+            "type": "{ response: { body?: string, status: number } | null, result: passed | failed, webhook: string }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mailchannels.api.inbound.addDomainListEntry",
+      "shortPath": "inbound.addDomainListEntry",
+      "description": "Add domain list entry",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "domain",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "listname",
+            "optional": false,
+            "type": "blocklist | safelist | blacklist | whitelist"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ item: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "item",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "item_type",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "action",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mailchannels.api.inbound.addItemToCustomerList",
+      "shortPath": "inbound.addItemToCustomerList",
+      "description": "Add item to customer list",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "listname",
+            "optional": false,
+            "type": "blocklist | safelist | blacklist | whitelist"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ item: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "item",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "item_type",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "action",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mailchannels.api.inbound.addItemToRecipientList",
+      "shortPath": "inbound.addItemToRecipientList",
+      "description": "Add item to recipient list",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "email",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "listname",
+            "optional": false,
+            "type": "blocklist | safelist | blacklist | whitelist"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ item: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "item",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "item_type",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "action",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mailchannels.api.inbound.bulkProvisionDomains",
+      "shortPath": "inbound.bulkProvisionDomains",
+      "description": "Bulk provision domains",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "subscriptionHandle",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "associate-key",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "overwrite",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ domains?: { domain: string, downstreamAddress?: { priority: number, weight: number, port: number, target: string }[], settings?: { abusePolicy?: block | flag | quarantine | null, abusePolicyOverride?: boolean | null, spamHeaderName?: string | null, spamHeaderValue?: string | null }, aliases?: string[], admins?: string[] }[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "successes",
+            "optional": false,
+            "type": "{ domain: { domain: string, subscriptionHandle: string, settings?: { abusePolicy?: block | flag | quarantine | null, abusePolicyOverride?: boolean | null, spamHeaderName?: string | null, spamHeaderValue?: string | null }, admins: string[], downstreamAddresses: { priority: number, weight: number, port: number, target: string }[], aliases: string[] }, code: number, comment?: string }[]"
+          },
+          {
+            "key": "errors",
+            "optional": false,
+            "type": "{ domain: { domain: string, subscriptionHandle: string, settings?: { abusePolicy?: block | flag | quarantine | null, abusePolicyOverride?: boolean | null, spamHeaderName?: string | null, spamHeaderValue?: string | null }, admins: string[], downstreamAddresses: { priority: number, weight: number, port: number, target: string }[], aliases: string[] }, code: number, comment?: string }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mailchannels.api.inbound.createDomainAlias",
+      "shortPath": "inbound.createDomainAlias",
+      "description": "Create domain alias",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "domain",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "alias",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "domain",
+            "optional": false,
+            "type": "{ domain: string, subscriptionHandle: string, settings?: { abusePolicy?: block | flag | quarantine | null, abusePolicyOverride?: boolean | null, spamHeaderName?: string | null, spamHeaderValue?: string | null }, admins: string[], downstreamAddresses: { priority: number, weight: number, port: number, target: string }[], aliases: string[] }"
+          },
+          {
+            "key": "alias",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mailchannels.api.inbound.deleteDomainListEntry",
+      "shortPath": "inbound.deleteDomainListEntry",
+      "description": "Delete domain list entry",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "domain",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "listname",
+            "optional": false,
+            "type": "blocklist | safelist | blacklist | whitelist"
+          },
+          {
+            "key": "item",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "204"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mailchannels.api.inbound.deleteItemFromCustomerList",
+      "shortPath": "inbound.deleteItemFromCustomerList",
+      "description": "Delete item from customer list",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "listname",
+            "optional": false,
+            "type": "blocklist | safelist | blacklist | whitelist"
+          },
+          {
+            "key": "item",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "204"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mailchannels.api.inbound.deleteItemFromRecipientList",
+      "shortPath": "inbound.deleteItemFromRecipientList",
+      "description": "Delete item from recipient list",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "email",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "listname",
+            "optional": false,
+            "type": "blocklist | safelist | blacklist | whitelist"
+          },
+          {
+            "key": "item",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "204"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mailchannels.api.inbound.fetchDownstreamAddresses",
+      "shortPath": "inbound.fetchDownstreamAddresses",
+      "description": "Fetch downstream addresses",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "domain",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "records",
+            "optional": false,
+            "type": "{ priority: number, weight: number, port: number, target: string }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mailchannels.api.inbound.getCustomerListEntries",
+      "shortPath": "inbound.getCustomerListEntries",
+      "description": "Get customer list entries",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "listname",
+            "optional": false,
+            "type": "blocklist | safelist | blacklist | whitelist"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ item?: string, item_type?: string, action?: string }[]"
+      }
+    },
+    {
+      "path": "mailchannels.api.inbound.getDomainListEntries",
+      "shortPath": "inbound.getDomainListEntries",
+      "description": "Get domain list entries",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "domain",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "listname",
+            "optional": false,
+            "type": "blocklist | safelist | blacklist | whitelist"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ item?: string, item_type?: string, action?: string }[]"
+      }
+    },
+    {
+      "path": "mailchannels.api.inbound.getRecipientListEntries",
+      "shortPath": "inbound.getRecipientListEntries",
+      "description": "Get recipient list entries",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "email",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "listname",
+            "optional": false,
+            "type": "blocklist | safelist | blacklist | whitelist"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ item?: string, item_type?: string, action?: string }[]"
+      }
+    },
+    {
+      "path": "mailchannels.api.inbound.listDomains",
+      "shortPath": "inbound.listDomains",
+      "description": "List domains",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "domains",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "domains",
+            "optional": false,
+            "type": "{ domain: string, subscriptionHandle: string, settings?: { abusePolicy?: block | flag | quarantine | null, abusePolicyOverride?: boolean | null, spamHeaderName?: string | null, spamHeaderValue?: string | null }, admins: string[], downstreamAddresses: { priority: number, weight: number, port: number, target: string }[], aliases: string[] }[]"
+          },
+          {
+            "key": "total",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mailchannels.api.inbound.listSubscriptions",
+      "shortPath": "inbound.listSubscriptions",
+      "description": "Get a list of your subscriptions to MailChannels Inbound",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ handle: string, active: boolean, plan: { handle: string, name: string }, limits: { featureHandle: string, value: string }[], activeAccountsCount: number }[]"
+      }
+    },
+    {
+      "path": "mailchannels.api.inbound.provisionDomain",
+      "shortPath": "inbound.provisionDomain",
+      "description": "Provision domain",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "associate-key",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "overwrite",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ domain: string, subscriptionHandle: string, settings?: { abusePolicy?: block | flag | quarantine | null, abusePolicyOverride?: boolean | null, spamHeaderName?: string | null, spamHeaderValue?: string | null }, admins: string[], downstreamAddresses: { priority: number, weight: number, port: number, target: string }[], aliases: string[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "domain",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "subscriptionHandle",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "settings",
+            "optional": true,
+            "type": "{ abusePolicy?: block | flag | quarantine | null, abusePolicyOverride?: boolean | null, spamHeaderName?: string | null, spamHeaderValue?: string | null }"
+          },
+          {
+            "key": "admins",
+            "optional": false,
+            "type": "string[]"
+          },
+          {
+            "key": "downstreamAddresses",
+            "optional": false,
+            "type": "{ priority: number, weight: number, port: number, target: string }[]"
+          },
+          {
+            "key": "aliases",
+            "optional": false,
+            "type": "string[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mailchannels.api.inbound.removeDomain",
+      "shortPath": "inbound.removeDomain",
+      "description": "Remove domain",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "domain",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "204"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mailchannels.api.inbound.removeDomainAlias",
+      "shortPath": "inbound.removeDomainAlias",
+      "description": "Remove domain alias",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "domain",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "alias",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "204"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mailchannels.api.inbound.setDownstreamAddress",
+      "shortPath": "inbound.setDownstreamAddress",
+      "description": "Set downstream address",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "domain",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ records?: { priority: number, weight: number, port: number, target: string }[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "records",
+            "optional": false,
+            "type": "{ priority: number, weight: number, port: number, target: string }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mailchannels.api.inbound.status",
+      "shortPath": "inbound.status",
+      "description": "Retrieve the condition of the service",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "200"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mailchannels.api.inbound.submitReport",
+      "shortPath": "inbound.submitReport",
+      "description": "Submit a false negative or false positive report",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "report_type",
+            "optional": false,
+            "type": "false_negative | false_positive"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ messageContent: string, smtpEnvelopeInformation?: { ehlo?: string, mailFrom?: string, rcptTo?: string }, sendingHostInformation?: { name?: string } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "204"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mailchannels.api.inbound.updateDomainSettings",
+      "shortPath": "inbound.updateDomainSettings",
+      "description": "Update domain settings",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "domain",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ abusePolicy?: block | flag | quarantine | null, abusePolicyOverride?: boolean | null, spamHeaderName?: string | null, spamHeaderValue?: string | null, admins?: string[], downstreamAddresses?: { priority: number, weight: number, port: number, target: string }[], aliases?: string[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "200"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mailchannels.api.outbound.getAlertCounts",
+      "shortPath": "outbound.getAlertCounts",
+      "description": "Get alert counts",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ end_date: string, interval?: days | hours | weeks, sender_id: string, start_date: string, sub_account_filter?: parent | subaccount }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "Record<string, number>"
+      }
+    },
+    {
+      "path": "mailchannels.api.outbound.getAlerts",
+      "shortPath": "outbound.getAlerts",
+      "description": "Get alerts",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ condition_name?: SENDING_SPAM | INVALID_RECIPIENTS | POOR_DELIVERABILITY | SB01 | SB02 | STF | ESA | IP_VOLUME | IP_NDR_VOLUME | IP_ENV_SENDER | FBL_BLOCK_550, end_date: string, env_sender?: string, env_sender_domain?: string, ip_address?: string, sender_id: string, start_date: string, sub_account_filter?: parent | subaccount }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ auth_id?: string, condition?: { description?: string, type?: string }, condition_name?: string, envelope_sender?: string, ip_address?: string, parent?: string | null, sender_id?: string, timestamp?: string }[]"
+      }
+    },
+    {
+      "path": "mailchannels.api.outbound.getSenderProfile",
+      "shortPath": "outbound.getSenderProfile",
+      "description": "Get sender profile",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ end_date: string, interval?: days | hours | weeks, senderid: string, start_date: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "counts",
+            "optional": false,
+            "type": "Record<string, { blocked: number, delivered: number, queued: number, rejected: number, sent: number }>"
+          },
+          {
+            "key": "policyDisposition",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mailchannels.api.outbound.requestSenderDelisting",
+      "shortPath": "outbound.requestSenderDelisting",
+      "description": "Request sender delisting",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "message_id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "sender",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "200"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mailchannels.api.outbound.searchTrafficLogs",
+      "shortPath": "outbound.searchTrafficLogs",
+      "description": "Search traffic logs",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "start_at",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ delivered?: Y | N, end_date?: string, lastcmd?: string, message_id?: string, rcpt?: string, rspcode?: number, rspmsg?: string, sender?: string, sender_id?: string, spam_disposition?: CONFIRMED | SUSPECT | BULK | UNKNOWN, start_date?: string, subject?: string, upstream?: string, upstream_hostname?: string, virus_disposition?: CONFIRMED | HIGH | MEDIUM | UNKNOWN }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "notice",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "results",
+            "optional": true,
+            "type": "{ @timestamp?: string, auth?: string, delivered?: string, lastcmd?: string, message_id?: string, rcpt?: string, remediation_options?: DELIST, rspcode?: string, rspmsg?: string, sender?: string, sender_id?: string, size?: number, spam_disposition?: string, subject?: string, upstream_hostname?: string, virus_disposition?: string }[]"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [
+    {
+      "path": "mailchannels.webhooks.events.received",
+      "shortPath": "events.received",
+      "description": "An authenticated batch of MailChannels events.",
+      "payload": {
+        "kind": "inline",
+        "type": "{ event: string, timestamp: number }[]"
+      },
+      "responseType": "{ event: string, timestamp: number }[]",
+      "usageExample": "mailchannels({\n    webhookHooks: {\n        events: {\n            received: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    }
+  ],
+  "db": []
+}

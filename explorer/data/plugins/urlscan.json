@@ -1,0 +1,453 @@
+{
+  "id": "urlscan",
+  "displayName": "Urlscan.io",
+  "description": "Check historical malicious verdicts for observed URLs, hosts, domains and IPs. Review existing scan results, saved searches, subscriptions and incident history.",
+  "npmPackageName": "@corsair-dev/urlscan",
+  "authTypes": ["api_key"],
+  "counts": {
+    "api": 12,
+    "webhooks": 0,
+    "db": 0
+  },
+  "category": "security",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature"]
+    }
+  ],
+  "api": [
+    {
+      "path": "urlscan.api.account.quotas",
+      "shortPath": "account.quotas",
+      "description": "Review usage and remaining quota",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "scope",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "limits",
+            "optional": false,
+            "type": "Record<string, number | string[] | { minute?: { limit: number, remaining: number, used: number, percent?: number | null } | number | null, hour?: { limit: number, remaining: number, used: number, percent?: number | null } | number | null, day?: { limit: number, remaining: number, used: number, percent?: number | null } | number | null }>"
+          }
+        ]
+      }
+    },
+    {
+      "path": "urlscan.api.incidents.get",
+      "shortPath": "incidents.get",
+      "description": "Read incident dates",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "incident",
+            "optional": false,
+            "type": "{ _id: string, createdAt?: string | null, scannedAt?: string | null, expireAt?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "urlscan.api.incidents.history",
+      "shortPath": "incidents.history",
+      "description": "List incident state intervals",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "incidentstates",
+            "optional": false,
+            "type": "{ _id: string, incident: string, timeStart?: string | null, timeEnd?: string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "urlscan.api.malicious.domain",
+      "shortPath": "malicious.domain",
+      "description": "Check malicious scan counts for a domain",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "value",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "observable",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "hostname | domain | ip | url"
+          },
+          {
+            "key": "count",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "firstSeen",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "lastSeen",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "urlscan.api.malicious.hostname",
+      "shortPath": "malicious.hostname",
+      "description": "Check malicious scan counts for a hostname",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "value",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "observable",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "hostname | domain | ip | url"
+          },
+          {
+            "key": "count",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "firstSeen",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "lastSeen",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "urlscan.api.malicious.ip",
+      "shortPath": "malicious.ip",
+      "description": "Check malicious scan counts for a ip",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "value",
+            "optional": false,
+            "type": "string | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "observable",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "hostname | domain | ip | url"
+          },
+          {
+            "key": "count",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "firstSeen",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "lastSeen",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "urlscan.api.malicious.url",
+      "shortPath": "malicious.url",
+      "description": "Check malicious scan counts for a url",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "value",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "observable",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "hostname | domain | ip | url"
+          },
+          {
+            "key": "count",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "firstSeen",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "lastSeen",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "urlscan.api.results.byDomain",
+      "shortPath": "results.byDomain",
+      "description": "Review completed scans for a page domain",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "domain",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "size",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "search_after",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "total",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "has_more",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "results",
+            "optional": false,
+            "type": "{ _id: string, verdicts?: { malicious?: boolean | null, score?: number | null, categories?: string[] | null, hasVerdicts?: boolean | null } | null, sort?: (number | string)[] | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "urlscan.api.results.get",
+      "shortPath": "results.get",
+      "description": "Read verdicts for an existing scan",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "scanId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "task",
+            "optional": false,
+            "type": "{ uuid: string, time?: string | null, visibility?: string | null }"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "{ domain?: string | null, status?: number | string | null } | null"
+          },
+          {
+            "key": "verdicts",
+            "optional": true,
+            "type": "{ overall?: { malicious?: boolean | null, score?: number | null, categories?: string[] | null } | null, urlscan?: { malicious?: boolean | null, score?: number | null, categories?: string[] | null } | null, engines?: { malicious?: boolean | null, score?: number | null, categories?: string[] | null } | null, community?: { malicious?: boolean | null, score?: number | null, categories?: string[] | null } | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "urlscan.api.results.similar",
+      "shortPath": "results.similar",
+      "description": "Review similar existing scans with Pro",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "scanId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "size",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "search_after",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "total",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "has_more",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "results",
+            "optional": false,
+            "type": "{ _id: string, verdicts?: { malicious?: boolean | null, score?: number | null, categories?: string[] | null, hasVerdicts?: boolean | null } | null, sort?: (number | string)[] | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "urlscan.api.searches.list",
+      "shortPath": "searches.list",
+      "description": "Review saved search names",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "searches",
+            "optional": false,
+            "type": "{ _id: string, name: string, datasource?: string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "urlscan.api.subscriptions.list",
+      "shortPath": "subscriptions.list",
+      "description": "Review subscription status",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "subscriptions",
+            "optional": false,
+            "type": "{ name: string, isActive: boolean, frequency?: string | null, searchIds?: string[] | null }[]"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}
