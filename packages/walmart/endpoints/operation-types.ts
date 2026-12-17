@@ -10100,7 +10100,8 @@ export type WalmartOperationOutputs = {
 									date?: {
 										/** Fulfillment minimum promise date detail. */
 										minPromiseDate?: string | null;
-										'Fulfillment maximum promise date detail.'?: string | null;
+										/** Fulfillment maximum promise date detail. */
+										maxPromiseDate?: string | null;
 									} | null;
 								} | null;
 								/** Error list details. */
