@@ -105,6 +105,20 @@ const newCase = z.looseObject({
 	labels: labels.optional(),
 	is_legacy: z.boolean().optional(),
 });
+const planAttachments = z.array(
+	z.looseObject({
+		id: attachmentId,
+		name: z.string().nullish(),
+		size: z.number().nullish(),
+		created_on: z.number().nullish(),
+		project_id: z.number().nullish(),
+		case_id: z.json().nullish(),
+		user_id: z.number().nullish(),
+		entity_attachments_id: z.number().nullish(),
+		icon_name: z.string().nullish(),
+		result_id: z.json().nullish(),
+	}),
+);
 const operations = {
 	'projects.getProjects': operation(
 		'Get projects',
@@ -171,20 +185,7 @@ const operations = {
 			limit: z.int().optional(),
 			offset: z.int().optional(),
 		}),
-		z.array(
-			z.looseObject({
-				id: attachmentId,
-				name: z.string().nullish(),
-				size: z.number().nullish(),
-				created_on: z.number().nullish(),
-				project_id: z.number().nullish(),
-				case_id: z.json().nullish(),
-				user_id: z.number().nullish(),
-				entity_attachments_id: z.number().nullish(),
-				icon_name: z.string().nullish(),
-				result_id: z.json().nullish(),
-			}),
-		),
+		planAttachments,
 		(a) => ({
 			path: `/index.php?/api/v2/get_attachments_for_plan/${encodeURIComponent(a['plan_id'])}`,
 			query: { limit: a['limit'], offset: a['offset'] },
@@ -199,13 +200,16 @@ const operations = {
 			limit: z.int().optional(),
 			offset: z.int().optional(),
 		}),
-		z.looseObject({
-			attachments: z.array(z.looseObject({ id: attachmentId })),
-			size: z.number().nullish(),
-			limit: z.number().nullish(),
-			offset: z.number().nullish(),
-			_links: z.record(z.string(), z.json()).nullish(),
-		}),
+		z.union([
+			planAttachments,
+			z.looseObject({
+				attachments: z.array(z.looseObject({ id: attachmentId })),
+				size: z.number().nullish(),
+				limit: z.number().nullish(),
+				offset: z.number().nullish(),
+				_links: z.record(z.string(), z.json()).nullish(),
+			}),
+		]),
 		(a) => ({
 			path: `/index.php?/api/v2/get_attachments_for_plan_entry/${encodeURIComponent(a['plan_id'])}/${encodeURIComponent(a['entry_id'])}`,
 			query: { limit: a['limit'], offset: a['offset'] },
@@ -219,13 +223,16 @@ const operations = {
 			limit: z.int().optional(),
 			offset: z.int().optional(),
 		}),
-		z.looseObject({
-			attachments: z.array(z.looseObject({ id: attachmentId })),
-			size: z.number().nullish(),
-			limit: z.number().nullish(),
-			offset: z.number().nullish(),
-			_links: z.record(z.string(), z.json()).nullish(),
-		}),
+		z.union([
+			planAttachments,
+			z.looseObject({
+				attachments: z.array(z.looseObject({ id: attachmentId })),
+				size: z.number().nullish(),
+				limit: z.number().nullish(),
+				offset: z.number().nullish(),
+				_links: z.record(z.string(), z.json()).nullish(),
+			}),
+		]),
 		(a) => ({
 			path: `/index.php?/api/v2/get_attachments_for_run/${encodeURIComponent(a['run_id'])}`,
 			query: { limit: a['limit'], offset: a['offset'] },
