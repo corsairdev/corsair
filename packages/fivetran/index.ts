@@ -17,10 +17,16 @@ import {
 } from './endpoints';
 import { errorHandlers } from './error-handlers';
 import { FivetranSchema } from './schema';
-import { match, webhookSchemas, webhooks } from './webhooks';
+import {
+	authenticatedHooks,
+	match,
+	webhookContract,
+	webhookSchemas,
+	webhooks,
+} from './webhooks';
 
 export const fivetranAuthConfig = {
-	api_key: { account: ['api_key_id', 'webhook_signing_secret'] as const },
+	api_key: { account: ['api_key_id'] as const },
 } as const satisfies PluginAuthConfig;
 
 export type FivetranPluginOptions = {
@@ -69,7 +75,8 @@ export function fivetran<const T extends FivetranPluginOptions>(
 		endpoints: fivetranEndpoints,
 		webhooks,
 		webhookSchemas,
-		webhookHooks: options.webhookHooks,
+		webhookHooks: authenticatedHooks(options.webhookHooks),
+		webhookContract,
 		endpointMeta: fivetranEndpointMeta satisfies RequiredPluginEndpointMeta<
 			typeof fivetranEndpoints
 		>,
@@ -88,24 +95,25 @@ export function fivetran<const T extends FivetranPluginOptions>(
 			ctx: KeyBuilderContext<FivetranPluginOptions, typeof fivetranAuthConfig>,
 			source,
 		) => {
-			if (source === 'webhook')
-				return (
-					(await storedValue(() => ctx.keys?.get_webhook_signing_secret?.())) ??
-					''
+			if (source === 'webhook') {
+				const secret = await storedValue(() =>
+					ctx.keys?.get_webhook_signature?.(),
 				);
+				if (!secret?.trim())
+					throw new AuthMissingError('fivetran', 'webhook_signature');
+				return secret;
+			}
 			if (source !== 'endpoint') return '';
 			const [saved, field] = await Promise.all([
 				storedValue(() => ctx.keys?.get_api_key?.()),
 				storedValue(() => ctx.keys?.get_api_key_id?.()),
 			]);
 			const fallback =
-				!saved &&
-				!field &&
 				ctx.tenantId === 'default' &&
 				'hasExplicitAccount' in ctx &&
 				ctx.hasExplicitAccount === false;
-			const value = fallback ? options.api_key_id : field;
-			const key = fallback ? options.key : saved;
+			const value = field ?? (fallback ? options.api_key_id : undefined);
+			const key = saved ?? (fallback ? options.key : undefined);
 			if (!key || !/^[!-~]+$/.test(key))
 				throw new AuthMissingError('fivetran', 'api_key');
 			if (!value || !/^[!-~]+$/.test(value))

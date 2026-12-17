@@ -1,63 +1,128 @@
 import { createHmac, timingSafeEqual } from 'node:crypto';
-import type { CorsairWebhook, RawWebhookRequest } from 'corsair/core';
-import { readBodyRecord } from 'corsair/core';
+import type {
+	BeforeHookResult,
+	CorsairWebhook,
+	RawWebhookRequest,
+	WebhookRequest,
+	WebhookResponse,
+} from 'corsair/core';
 import { z } from 'zod';
-import type { FivetranContext } from '../index';
+import type { FivetranContext, FivetranPluginOptions } from '../index';
 
 const event = z.object({
 	event: z.string().regex(/^[a-z][a-z0-9_]{0,95}$/),
 	created: z.iso.datetime({ offset: true }),
 });
+type Event = z.output<typeof event>;
+type Delivery = Pick<WebhookRequest, 'rawBody' | 'headers'>;
+function header(req: Pick<Delivery, 'headers'>, key: string) {
+	const entries = Object.entries(req.headers).filter(
+		([name]) => name.toLowerCase() === key,
+	);
+	const value = entries[0]?.[1];
+	return entries.length === 1 && typeof value === 'string' ? value : undefined;
+}
+function parse(body: unknown) {
+	try {
+		return event.safeParse(typeof body === 'string' ? JSON.parse(body) : body)
+			.data;
+	} catch {
+		return undefined;
+	}
+}
 export function match(req: RawWebhookRequest) {
-	return Object.keys(req.headers).some(
-		(k) => k.toLowerCase() === 'x-fivetran-signature-256',
+	return !!header(req, 'x-fivetran-signature-256') && !!parse(req.body);
+}
+function verify(req: Delivery, secret: string) {
+	const digest = header(req, 'x-fivetran-signature-256');
+	if (!req.rawBody || !secret || !digest || !/^[a-f0-9]{64}$/i.test(digest))
+		return false;
+	return timingSafeEqual(
+		createHmac('sha256', secret).update(req.rawBody).digest(),
+		Buffer.from(digest, 'hex'),
 	);
 }
-// The request payload is untrusted. Only the validated event has a known shape.
-const receive: CorsairWebhook<
-	FivetranContext,
-	unknown,
-	z.output<typeof event>
-> = {
-	match: (req) => event.safeParse(readBodyRecord(req)).success,
+export const webhookContract = {
+	verify,
+	eventName: (req: Delivery) => (parse(req.rawBody) ? 'events.receive' : null),
+};
+const verified = new WeakSet<WebhookRequest>();
+const receive: CorsairWebhook<FivetranContext, Event, Event> = {
+	match: (req) => !!parse(req.body),
 	handler: async (ctx, req) => {
-		const secret = ctx.key;
-		const invalid = {
-			success: false,
-			statusCode: 401,
-			error: 'Invalid Fivetran signature',
-		};
-		let payload = req.payload;
-		{
-			const signatures = Object.entries(req.headers).filter(
-				([name]) => name.toLowerCase() === 'x-fivetran-signature-256',
-			);
-			const signature =
-				signatures.length === 1 ? signatures[0]?.[1] : undefined;
-			if (
-				!secret ||
-				!req.rawBody ||
-				typeof signature !== 'string' ||
-				!/^[a-fA-F0-9]{64}$/.test(signature)
-			)
-				return invalid;
-			const mac = createHmac('sha256', secret)
-				.update(req.rawBody)
-				.digest('hex');
-			if (
-				!timingSafeEqual(Buffer.from(mac), Buffer.from(signature.toLowerCase()))
-			)
-				return invalid;
-			try {
-				payload = JSON.parse(req.rawBody);
-			} catch {
-				return invalid;
-			}
-		}
-		const data = event.safeParse(payload);
-		if (!data.success) return invalid;
-		return { success: true, data: data.data };
+		const fromHook = verified.delete(req);
+		if (!fromHook && req.hubVerified !== true && !(await verify(req, ctx.key)))
+			return {
+				success: false,
+				statusCode: 401,
+				error: 'Invalid webhook signature',
+			};
+		const data = parse(fromHook ? req.payload : (req.rawBody ?? req.payload));
+		if (!data)
+			return {
+				success: false,
+				statusCode: 400,
+				error: 'Invalid webhook payload',
+			};
+		return { success: true, data };
 	},
 };
 export const webhooks = { events: { receive } };
-export const webhookSchemas = { 'events.receive': { response: event } };
+export const webhookSchemas = {
+	'events.receive': {
+		description:
+			'Signed Fivetran event type and creation time, without connector data.',
+		payload: event,
+		response: event,
+	},
+};
+export function authenticatedHooks(
+	hooks: FivetranPluginOptions['webhookHooks'],
+): FivetranPluginOptions['webhookHooks'] {
+	if (!hooks) return;
+	return { events: { receive: guard(receive, hooks.events?.receive) } };
+}
+type DeliveryResult<T> = BeforeHookResult<FivetranContext, WebhookRequest<T>>;
+
+function guard<T>(
+	receiver: CorsairWebhook<FivetranContext, T, T>,
+	hooks?: {
+		before?: (
+			ctx: FivetranContext,
+			request: WebhookRequest<T>,
+		) => DeliveryResult<T> | Promise<DeliveryResult<T>>;
+		after?: (
+			ctx: FivetranContext,
+			response: WebhookResponse<T>,
+			marker?: string,
+		) => void | Promise<void>;
+	},
+) {
+	const before = hooks?.before;
+	if (!before) return hooks;
+	return {
+		...hooks,
+		async before(ctx: FivetranContext, args: WebhookRequest<T>) {
+			// Core invokes before first. These receivers only authenticate and parse.
+			// On failure, let the normal handler return its original 401 or 400.
+			const result = await receiver.handler(ctx, args);
+			if (!result.success || result.data === undefined) return { ctx, args };
+			const signingKey = ctx.key;
+			const next = await before(
+				{ ...ctx },
+				{
+					...args,
+					headers: structuredClone(args.headers),
+					payload: result.data,
+				},
+			);
+			if (next.continue === false) return next;
+			// Hooks can change the payload. Keep the original signed bytes, headers and Hub provenance.
+			const request = { ...args, payload: next.args.payload };
+			// Hub authentication does not depend on the provider signing key.
+			if (args.hubVerified === true || next.ctx.key === signingKey)
+				verified.add(request);
+			return { ...next, args: request };
+		},
+	};
+}

@@ -6,7 +6,9 @@ description: "Manage Fivetran connections, destinations, schemas, transformation
 
 Use **Fivetran** through Corsair: one client, typed API calls, and incoming webhooks.
 
-Store credentials on each account. The key option applies only when the SDK confirms default scope without an explicit account. Set api_key_id to the Fivetran key and api_key to its secret for HTTP Basic. Pass next_cursor as cursor. Connector config and auth vary by service. Inspect state before retrying a sync. Bind the receiver to the tenant and account server-side, store webhook_signing_secret on that account, and forward the raw body and X-Fivetran-Signature-256. events.receive verifies HMAC-SHA256 and exposes only event type and creation time. Deduplicate deliveries upstream.
+Store credentials on each account. Each stored credential takes precedence. Options fill missing fields only in the default tenant when the SDK confirms that no account was selected. Set api_key_id to the Fivetran key and api_key to its secret for HTTP Basic. Pass next_cursor as cursor. Connector config and auth vary by service. Inspect state before retrying a sync. Bind the receiver to the tenant and account server-side, store webhook_signature on that account, and forward the raw body and X-Fivetran-Signature-256. events.receive verifies HMAC-SHA256 and exposes only event type and creation time. Deduplicate deliveries upstream.
+
+For direct SDK delivery, store the Fivetran webhook secret with set_webhook_signature. X-Fivetran-Signature-256 must match the raw body HMAC-SHA256. Bind the receiver to its account server-side. Pass the original body and headers unchanged and deduplicate retries. events.receive exposes metadata only.
 
 **What you get:**
 
