@@ -1,0 +1,479 @@
+---
+title: "seven.io API: Numbers"
+sidebarTitle: "Numbers"
+description: "seven.io API reference for Numbers: 7 `sevenio.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [seven.io API reference](/plugins/sevenio/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## delete
+
+`numbers.delete`
+
+Delete Number
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sevenio.api.numbers.delete({
+	number: '+12025550123',
+	body: { delete_immediately: 'delete_immediately_1' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `number` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  delete_immediately?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | No | — |
+
+
+
+---
+
+## get
+
+`numbers.get`
+
+Get Number
+
+**Risk:** `read`
+
+```ts
+await corsair.sevenio.api.numbers.get({ number: '+12025550123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `number` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `country` | `string` | No | — |
+| `number` | `string` | No | — |
+| `friendly_name` | `string` | No | — |
+| `billing` | `object` | No | — |
+| `features` | `object` | No | — |
+| `forward_sms_mo` | `object` | No | — |
+| `expires` | `string` | No | — |
+| `created` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="billing full type">
+
+```text
+{
+  fees?: {
+    setup?: number,
+    basic_charge?: number,
+    sms_mo?: number,
+    voice_mo?: number
+  },
+  payment_interval?: string
+}
+```
+</Accordion>
+
+<Accordion title="features full type">
+
+```text
+{
+  sms?: boolean,
+  a2p_sms?: boolean,
+  voice?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="forward_sms_mo full type">
+
+```text
+{
+  sms?: {
+    number?: string,
+    enabled?: boolean
+  },
+  email?: {
+    address?: string[],
+    enabled?: boolean
+  },
+  slack?: {
+    uri?: string,
+    enabled?: boolean
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listActive
+
+`numbers.listActive`
+
+List Active Numbers
+
+**Risk:** `read`
+
+```ts
+await corsair.sevenio.api.numbers.listActive({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `activeNumbers` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="activeNumbers full type">
+
+```text
+{
+  country?: string,
+  number?: string,
+  friendly_name?: string,
+  billing?: {
+    fees?: {
+      setup?: number,
+      basic_charge?: number,
+      sms_mo?: number,
+      voice_mo?: number
+    },
+    payment_interval?: string
+  },
+  features?: {
+    sms?: boolean,
+    a2p_sms?: boolean,
+    voice?: boolean
+  },
+  forward_sms_mo?: {
+    sms?: {
+      number?: string,
+      enabled?: boolean
+    },
+    email?: {
+      address?: string[],
+      enabled?: boolean
+    },
+    slack?: {
+      uri?: string,
+      enabled?: boolean
+    }
+  },
+  expires?: string,
+  created?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listAvailable
+
+`numbers.listAvailable`
+
+Get Available Numbers
+
+**Risk:** `read`
+
+```ts
+await corsair.sevenio.api.numbers.listAvailable({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `country` | `string` | No | — |
+| `features_sms` | `boolean` | No | — |
+| `features_a2p_sms` | `boolean` | No | — |
+| `features_voice` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `availableNumbers` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="availableNumbers full type">
+
+```text
+{
+  country?: string,
+  number?: string,
+  number_parsed?: string,
+  fees?: {
+    monthly?: {
+      basic_charge?: number,
+      setup?: number
+    },
+    annually?: {
+      basic_charge?: number,
+      setup?: number
+    },
+    sms_mo?: number,
+    voice_mo?: number
+  },
+  features?: {
+    sms?: boolean,
+    a2p_sms?: boolean,
+    voice?: boolean
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## order
+
+`numbers.order`
+
+Order Number
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sevenio.api.numbers.order({
+	body: { number: '+12025550123' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  number: string,
+  payment_interval?: annually | monthly
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `string` | No | — |
+| `success` | `boolean` | No | — |
+
+
+
+---
+
+## reactivate
+
+`numbers.reactivate`
+
+Reactivate Number
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sevenio.api.numbers.reactivate({
+	body: { number: '+12025550123' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  number: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | No | — |
+| `error` | `string \| null` | No | — |
+| `invoice` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="invoice full type">
+
+```text
+{
+  id?: string,
+  status?: string,
+  amount_net?: number,
+  amount_gross?: number,
+  currency?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`numbers.update`
+
+Update Number
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sevenio.api.numbers.update({
+	number: '+12025550123',
+	body: { friendly_name: 'friendly_name_1' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `number` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  friendly_name?: string,
+  sms_forward?: string[],
+  email_forward?: string[],
+  slack_forward?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `country` | `string` | No | — |
+| `number` | `string` | No | — |
+| `friendly_name` | `string` | No | — |
+| `billing` | `object` | No | — |
+| `features` | `object` | No | — |
+| `forward_sms_mo` | `object` | No | — |
+| `expires` | `string` | No | — |
+| `created` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="billing full type">
+
+```text
+{
+  fees?: {
+    setup?: number,
+    basic_charge?: number,
+    sms_mo?: number,
+    voice_mo?: number
+  },
+  payment_interval?: string
+}
+```
+</Accordion>
+
+<Accordion title="features full type">
+
+```text
+{
+  sms?: boolean,
+  a2p_sms?: boolean,
+  voice?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="forward_sms_mo full type">
+
+```text
+{
+  sms?: {
+    number?: string,
+    enabled?: boolean
+  },
+  email?: {
+    address?: string[],
+    enabled?: boolean
+  },
+  slack?: {
+    uri?: string,
+    enabled?: boolean
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

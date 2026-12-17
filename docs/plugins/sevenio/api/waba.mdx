@@ -1,0 +1,274 @@
+---
+title: "seven.io API: Waba"
+sidebarTitle: "Waba"
+description: "seven.io API reference for Waba: 4 `sevenio.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [seven.io API reference](/plugins/sevenio/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## delete
+
+`waba.delete`
+
+Delete WhatsApp Message
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sevenio.api.waba.delete({ id: 'example_1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | No | — |
+
+
+
+---
+
+## dispatch
+
+`waba.dispatch`
+
+Send WhatsApp Message
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sevenio.api.waba.dispatch({
+	body: { from: '+12025550123', to: '+12025550123' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  from: string,
+  to: string,
+  type?: template | text | image | video | audio | document | sticker | location | contacts | interactive,
+  template?: string,
+  language?: string,
+  text?: string,
+  delay?: string,
+  label?: string,
+  foreign_id?: string,
+  ttl?: number,
+  performance_tracking?: boolean,
+  components?: {
+    header?: string[],
+    body?: string[],
+    buttons?: {
+      type?: button,
+      sub_type?: url,
+      parameters?: {
+        type?: text,
+        text?: string
+      }[]
+    }[]
+  },
+  url?: string,
+  caption?: string,
+  filename?: string,
+  latitude?: number,
+  longitude?: number,
+  name?: string,
+  address?: string,
+  contacts?: {
+    name: {
+      first_name: string,
+      last_name?: string
+    },
+    phones: {
+      phone: string,
+      type?: cell | main | iphone | home | work
+    }[]
+  }[],
+  interactive_type?: button | list,
+  body?: string,
+  header?: string,
+  footer?: string,
+  buttons?: {
+    id: string,
+    title: string
+  }[],
+  button_text?: string,
+  sections?: {
+    title: string,
+    rows: {
+      id: string,
+      title: string,
+      description?: string
+    }[]
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `string` | No | — |
+| `total_price` | `number` | No | — |
+| `balance` | `number` | No | — |
+| `debug` | `string` | No | — |
+| `sms_type` | `WA` | No | — |
+| `messages` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="messages full type">
+
+```text
+{
+  id?: string,
+  sender?: string,
+  recipient?: string,
+  text?: string,
+  encoding?: string,
+  label?: string,
+  parts?: number,
+  udh?: string,
+  is_binary?: boolean,
+  price?: number,
+  channel?: WA,
+  success?: boolean,
+  error?: string,
+  error_text?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## event
+
+`waba.event`
+
+Trigger WhatsApp Event
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sevenio.api.waba.event({
+	body: { event: 'read' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  from?: string,
+  to?: string,
+  event: read | is_typing | reaction,
+  msg_id?: string,
+  message_id?: string,
+  emoji?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | No | — |
+
+
+
+---
+
+## templates
+
+`waba.templates`
+
+List WhatsApp Templates
+
+**Risk:** `read`
+
+```ts
+await corsair.sevenio.api.waba.templates({ from: '+12025550123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `from` | `string` | Yes | — |
+| `name` | `string` | No | — |
+| `status` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `templates` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="templates full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  language?: string | null,
+  status?: string | null,
+  category?: string | null,
+  rejected_reason?: string | null,
+  parameter_format?: string,
+  variables?: {
+    header?: string[],
+    body?: string[],
+    buttons?: {
+      index?: number,
+      type?: URL | COPY_CODE
+    }[]
+  },
+  components?: Record<string, JsonValue>[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
