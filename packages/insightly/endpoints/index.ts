@@ -138,6 +138,7 @@ const operations = {
 		z.strictObject({
 			objectName: z.string().regex(/^[A-Za-z0-9_]+__c$/i),
 			body: z.looseObject({
+				RECORD_ID: z.int(),
 				RECORD_NAME: z.string().min(1),
 				OWNER_USER_ID: z.int().optional(),
 				VISIBLE_TO: z.string().min(1).optional(),
@@ -351,7 +352,7 @@ const operations = {
 			id: z.int(),
 			documentTemplateId: z.int(),
 			query: z
-				.strictObject({ format: z.string().min(1).optional() })
+				.strictObject({ format: z.enum(['Binary', 'JSON']).optional() })
 				.optional(),
 		}),
 		attachment,
@@ -359,7 +360,7 @@ const operations = {
 			method: 'POST',
 			path: `/v3.1/${encodeURIComponent(String(a['objectName']))}/${encodeURIComponent(String(a['id']))}/MergeDocument/${encodeURIComponent(String(a['documentTemplateId']))}`,
 			query: a.query,
-			download: a.query?.format?.toUpperCase() !== 'JSON',
+			download: a.query?.format !== 'JSON',
 		}),
 	),
 	'customObjectsRecords.getTranslation': operation(
@@ -676,6 +677,7 @@ const operations = {
 		'destructive',
 		z.strictObject({
 			body: z.looseObject({
+				COMMENT_ID: z.int(),
 				BODY: z.string().min(1).optional(),
 				OWNER_USER_ID: z.int().optional(),
 			}),
@@ -820,6 +822,7 @@ const operations = {
 		'destructive',
 		z.strictObject({
 			body: z.looseObject({
+				COMMENT_ID: z.int(),
 				BODY: z.string().min(1).optional(),
 				ANSWER: z.boolean().optional(),
 				SPAM: z.boolean().optional(),
@@ -1027,6 +1030,7 @@ const operations = {
 		'write',
 		z.strictObject({
 			body: z.looseObject({
+				FORUM_ID: z.int(),
 				FORUM_CATEGORY_ID: z.int(),
 				FORUM_NAME: z.string().min(1),
 				DESCRIPTION: z.string().min(1).optional(),
@@ -1360,6 +1364,7 @@ const operations = {
 		'destructive',
 		z.strictObject({
 			body: z.looseObject({
+				POST_ID: z.int(),
 				FORUM_ID: z.int(),
 				POST_NAME: z.string().min(1).optional(),
 				MESSAGE: z.string().min(1).optional(),
@@ -1778,6 +1783,7 @@ const operations = {
 		'write',
 		z.strictObject({
 			body: z.looseObject({
+				CONTACT_ID: z.int(),
 				SALUTATION: z.string().min(1).optional(),
 				FIRST_NAME: z.string().min(1),
 				LAST_NAME: z.string().min(1).optional(),
@@ -2805,7 +2811,7 @@ const operations = {
 			id: z.int(),
 			documentTemplateId: z.int(),
 			query: z
-				.strictObject({ format: z.string().min(1).optional() })
+				.strictObject({ format: z.enum(['Binary', 'JSON']).optional() })
 				.optional(),
 		}),
 		attachment,
@@ -2813,7 +2819,7 @@ const operations = {
 			method: 'POST',
 			path: `/v3.1/Contacts/${encodeURIComponent(String(a['id']))}/MergeDocument/${encodeURIComponent(String(a['documentTemplateId']))}`,
 			query: a.query,
-			download: a.query?.format?.toUpperCase() !== 'JSON',
+			download: a.query?.format !== 'JSON',
 		}),
 	),
 	'contacts.getNotes': operation(
@@ -3981,6 +3987,7 @@ const operations = {
 		'write',
 		z.strictObject({
 			body: z.looseObject({
+				EVENT_ID: z.int(),
 				TITLE: z.string().min(1).optional(),
 				LOCATION: z.string().min(1).optional(),
 				START_DATE_UTC: z.string().min(1),
@@ -4410,7 +4417,7 @@ const operations = {
 		z.strictObject({
 			id: z.int(),
 			query: z
-				.strictObject({ format: z.string().min(1).optional() })
+				.strictObject({ format: z.enum(['Binary', 'JSON']).optional() })
 				.optional(),
 		}),
 		attachment,
@@ -4418,7 +4425,7 @@ const operations = {
 			method: 'GET',
 			path: `/v3.1/FileAttachments/${encodeURIComponent(String(a['id']))}`,
 			query: a.query,
-			download: a.query?.format?.toUpperCase() !== 'JSON',
+			download: a.query?.format !== 'JSON',
 		}),
 	),
 	'fileAttachments.deleteFileAttachment': operation(
@@ -4734,6 +4741,7 @@ const operations = {
 		'write',
 		z.strictObject({
 			body: z.looseObject({
+				ARTICLE_ID: z.int(),
 				CATEGORY_ID: z.int().optional(),
 				FOLDER_ID: z.int(),
 				Title: z.string().min(1),
@@ -5436,6 +5444,7 @@ const operations = {
 		'write',
 		z.strictObject({
 			body: z.looseObject({
+				CATEGORY_ID: z.int(),
 				CATEGORY_NAME: z.string().min(1),
 				DESCRIPTION: z.string().min(1).optional(),
 			}),
@@ -5568,6 +5577,7 @@ const operations = {
 		'write',
 		z.strictObject({
 			body: z.looseObject({
+				FOLDER_ID: z.int(),
 				FOLDER_NAME: z.string().min(1),
 				CATEGORY_ID: z.string().min(1),
 				VISIBILITY: z.string().min(1).optional(),
@@ -5748,6 +5758,7 @@ const operations = {
 		'write',
 		z.strictObject({
 			body: z.looseObject({
+				LEAD_ID: z.int(),
 				SALUTATION: z.string().min(1).optional(),
 				FIRST_NAME: z.string().min(1).optional(),
 				LAST_NAME: z.string().min(1),
@@ -6470,7 +6481,7 @@ const operations = {
 			id: z.int(),
 			documentTemplateId: z.int(),
 			query: z
-				.strictObject({ format: z.string().min(1).optional() })
+				.strictObject({ format: z.enum(['Binary', 'JSON']).optional() })
 				.optional(),
 		}),
 		attachment,
@@ -6478,7 +6489,7 @@ const operations = {
 			method: 'POST',
 			path: `/v3.1/Leads/${encodeURIComponent(String(a['id']))}/MergeDocument/${encodeURIComponent(String(a['documentTemplateId']))}`,
 			query: a.query,
-			download: a.query?.format?.toUpperCase() !== 'JSON',
+			download: a.query?.format !== 'JSON',
 		}),
 	),
 	'leads.getNotes': operation(
@@ -7199,6 +7210,7 @@ const operations = {
 		'write',
 		z.strictObject({
 			body: z.looseObject({
+				NOTE_ID: z.int(),
 				TITLE: z.string().min(1),
 				BODY: z.string().min(1).optional(),
 				DATE_CREATED_UTC: z.string().min(1).optional(),
@@ -7758,6 +7770,7 @@ const operations = {
 		'write',
 		z.strictObject({
 			body: z.looseObject({
+				OPPORTUNITY_ID: z.int(),
 				OPPORTUNITY_NAME: z.string().min(1),
 				OPPORTUNITY_DETAILS: z.string().min(1).optional(),
 				OPPORTUNITY_STATE: z.string().min(1).optional(),
@@ -8611,7 +8624,7 @@ const operations = {
 			id: z.int(),
 			documentTemplateId: z.int(),
 			query: z
-				.strictObject({ format: z.string().min(1).optional() })
+				.strictObject({ format: z.enum(['Binary', 'JSON']).optional() })
 				.optional(),
 		}),
 		attachment,
@@ -8619,7 +8632,7 @@ const operations = {
 			method: 'POST',
 			path: `/v3.1/Opportunities/${encodeURIComponent(String(a['id']))}/MergeDocument/${encodeURIComponent(String(a['documentTemplateId']))}`,
 			query: a.query,
-			download: a.query?.format?.toUpperCase() !== 'JSON',
+			download: a.query?.format !== 'JSON',
 		}),
 	),
 	'opportunities.getNotes': operation(
@@ -9811,6 +9824,7 @@ const operations = {
 		'write',
 		z.strictObject({
 			body: z.looseObject({
+				ORGANISATION_ID: z.int(),
 				ORGANISATION_NAME: z.string().min(1),
 				BACKGROUND: z.string().min(1).optional(),
 				IMAGE_URL: z.string().min(1).optional(),
@@ -10840,7 +10854,7 @@ const operations = {
 			id: z.int(),
 			documentTemplateId: z.int(),
 			query: z
-				.strictObject({ format: z.string().min(1).optional() })
+				.strictObject({ format: z.enum(['Binary', 'JSON']).optional() })
 				.optional(),
 		}),
 		attachment,
@@ -10848,7 +10862,7 @@ const operations = {
 			method: 'POST',
 			path: `/v3.1/Organisations/${encodeURIComponent(String(a['id']))}/MergeDocument/${encodeURIComponent(String(a['documentTemplateId']))}`,
 			query: a.query,
-			download: a.query?.format?.toUpperCase() !== 'JSON',
+			download: a.query?.format !== 'JSON',
 		}),
 	),
 	'organisations.getNotes': operation(
@@ -11372,6 +11386,7 @@ const operations = {
 		'write',
 		z.strictObject({
 			body: z.looseObject({
+				PRICEBOOK_ID: z.int(),
 				NAME: z.string().min(1),
 				DESCRIPTION: z.string().min(1).optional(),
 				CURRENCY_CODE: z.string().min(1).optional(),
@@ -11885,6 +11900,7 @@ const operations = {
 		'write',
 		z.strictObject({
 			body: z.looseObject({
+				PRODUCT_ID: z.int(),
 				PRODUCT_NAME: z.string().min(1),
 				PRODUCT_CODE: z.string().min(1).optional(),
 				PRODUCT_SKU: z.string().min(1).optional(),
@@ -12220,7 +12236,7 @@ const operations = {
 			id: z.int(),
 			documentTemplateId: z.int(),
 			query: z
-				.strictObject({ format: z.string().min(1).optional() })
+				.strictObject({ format: z.enum(['Binary', 'JSON']).optional() })
 				.optional(),
 		}),
 		attachment,
@@ -12228,7 +12244,7 @@ const operations = {
 			method: 'POST',
 			path: `/v3.1/Product/${encodeURIComponent(String(a['id']))}/MergeDocument/${encodeURIComponent(String(a['documentTemplateId']))}`,
 			query: a.query,
-			download: a.query?.format?.toUpperCase() !== 'JSON',
+			download: a.query?.format !== 'JSON',
 		}),
 	),
 	'products.getChildEntities': operation(
@@ -12574,6 +12590,7 @@ const operations = {
 		'write',
 		z.strictObject({
 			body: z.looseObject({
+				PROJECT_ID: z.int(),
 				PROJECT_NAME: z.string().min(1),
 				STATUS: z.string().min(1),
 				PROJECT_DETAILS: z.string().min(1).optional(),
@@ -13380,7 +13397,7 @@ const operations = {
 			id: z.int(),
 			documentTemplateId: z.int(),
 			query: z
-				.strictObject({ format: z.string().min(1).optional() })
+				.strictObject({ format: z.enum(['Binary', 'JSON']).optional() })
 				.optional(),
 		}),
 		attachment,
@@ -13388,7 +13405,7 @@ const operations = {
 			method: 'POST',
 			path: `/v3.1/Projects/${encodeURIComponent(String(a['id']))}/MergeDocument/${encodeURIComponent(String(a['documentTemplateId']))}`,
 			query: a.query,
-			download: a.query?.format?.toUpperCase() !== 'JSON',
+			download: a.query?.format !== 'JSON',
 		}),
 	),
 	'projects.getMilestones': operation(
@@ -13992,6 +14009,7 @@ const operations = {
 		'write',
 		z.strictObject({
 			body: z.looseObject({
+				PROSPECT_ID: z.int(),
 				SALUTATION: z.string().min(1).optional(),
 				FIRST_NAME: z.string().min(1).optional(),
 				LAST_NAME: z.string().min(1).optional(),
@@ -14690,6 +14708,7 @@ const operations = {
 		'write',
 		z.strictObject({
 			body: z.looseObject({
+				QUOTE_ID: z.int(),
 				QUOTATION_NAME: z.string().min(1),
 				OPPORTUNITY_ID: z.int(),
 				CONTACT_ID: z.int().optional(),
@@ -15091,7 +15110,7 @@ const operations = {
 			id: z.int(),
 			documentTemplateId: z.int(),
 			query: z
-				.strictObject({ format: z.string().min(1).optional() })
+				.strictObject({ format: z.enum(['Binary', 'JSON']).optional() })
 				.optional(),
 		}),
 		attachment,
@@ -15099,7 +15118,7 @@ const operations = {
 			method: 'POST',
 			path: `/v3.1/Quotation/${encodeURIComponent(String(a['id']))}/MergeDocument/${encodeURIComponent(String(a['documentTemplateId']))}`,
 			query: a.query,
-			download: a.query?.format?.toUpperCase() !== 'JSON',
+			download: a.query?.format !== 'JSON',
 		}),
 	),
 	'quotes.getChildEntities': operation(
@@ -15837,6 +15856,7 @@ const operations = {
 		'write',
 		z.strictObject({
 			body: z.looseObject({
+				TASK_ID: z.int(),
 				TITLE: z.string().min(1),
 				CATEGORY_ID: z.int().optional(),
 				DUE_DATE: z.string().min(1).optional(),
@@ -16782,6 +16802,7 @@ const operations = {
 		'destructive',
 		z.strictObject({
 			body: z.looseObject({
+				TICKET_ID: z.int(),
 				ORGANISATION_ID: z.int().optional(),
 				TICKET_TYPE: z.string().min(1).optional(),
 				SUBJECT: z.string().min(1),

@@ -85,7 +85,7 @@ it.each(cases)('$id checks wire format, risk and output', async (test) => {
 			?.riskLevel,
 	).toBe(test.risk);
 });
-it.each(cases.filter((x) => x.empty !== 200))(
+it.each(cases.filter((x) => x.empty !== 200 && !x.download))(
 	'$id rejects malformed and empty successes without replay',
 	async (test) => {
 		const fetcher = jest
@@ -271,4 +271,40 @@ it.each(
 	expect(wire.mock.calls[0]?.[0]).toBe(
 		'https://api.na1.insightly.com' + c.path + '?format=JSON',
 	);
+});
+
+it.each(cases.filter((c) => c.download))(
+	'$id rejects an empty download',
+	async (c) => {
+		jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(new Response(null));
+		await expect(invoke(c)).rejects.toThrow();
+	},
+);
+it.each([
+	['application/json', '{"hello":"world"}'],
+	['text/html', '<html>file</html>'],
+] as const)('preserves %s file bytes', async (type, file) => {
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(
+			new Response(file, { headers: { 'content-type': type } }),
+		);
+	await expect(
+		api.fileAttachments.getFileAttachment({
+			id: 1,
+			query: { format: 'Binary' },
+		}),
+	).resolves.toEqual({ base64: Buffer.from(file).toString('base64') });
+});
+it('rejects unsupported file formats and updates without an ID before dispatch', async () => {
+	const wire = jest.spyOn(globalThis, 'fetch');
+	const file = cases.find((c) => c.id === 'fileAttachments.getFileAttachment')!;
+	await expect(
+		invoke({ ...file, args: { id: 1, query: { format: 'typo' } } }),
+	).rejects.toThrow();
+	const contact = cases.find((c) => c.id === 'contacts.updateEntity')!;
+	await expect(
+		invoke({ ...contact, args: { body: { FIRST_NAME: 'test' } } }),
+	).rejects.toThrow();
+	expect(wire).not.toHaveBeenCalled();
 });

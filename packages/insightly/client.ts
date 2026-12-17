@@ -83,17 +83,12 @@ async function exchange(
 			}
 			chunks.push(value);
 		}
-		if (
-			download &&
-			size &&
-			!/json|html/i.test(response.headers.get('content-type') ?? '')
-		)
+		// The MIME type describes the file itself, including JSON and HTML files.
+		if (download && size)
 			return { base64: Buffer.concat(chunks).toString('base64') };
 		const content = Buffer.concat(chunks).toString('utf8');
 		if (!content.trim() && empty?.includes(response.status))
 			return { status: response.status };
-		if (download && content.trim() && !/^\s*[\[{<]/.test(content))
-			return { content };
 		return JSON.parse(content) as unknown;
 	} catch (error) {
 		if (error instanceof ApiError) throw error;
