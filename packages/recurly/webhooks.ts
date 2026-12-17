@@ -34,8 +34,8 @@ function verify(
 	const [ts, ...macs] = signature.split(',');
 	if (
 		!ts ||
-		!/^\d{10}$/.test(ts) ||
-		Math.abs(Math.floor(Date.now() / 1000) - Number(ts)) > 300 ||
+		!/^\d{13}$/.test(ts) ||
+		Math.abs(Date.now() - Number(ts)) > 300000 ||
 		macs.some((mac) => !/^[a-f0-9]{64}$/.test(mac))
 	)
 		return false;

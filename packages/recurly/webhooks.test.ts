@@ -11,7 +11,7 @@ const raw = JSON.stringify({
 	private: 'untrusted',
 });
 function sign(body: string, secret: string, time = Date.now()) {
-	const ts = Math.floor(time / 1000);
+	const ts = time;
 	return {
 		'Recurly-Signature':
 			ts +
@@ -38,4 +38,22 @@ it('verifies raw deliveries, strips content and rejects substitution', async () 
 		success: false,
 	});
 	expect(await run(sign('{}', key), '{}')).toMatchObject({ success: false });
+});
+
+it('uses the signed 13-digit millisecond timestamp and a five-minute window', async () => {
+	const now = 1797510000123;
+	const clock = jest.spyOn(Date, 'now').mockReturnValue(now);
+	try {
+		const headers = sign(raw, key, now);
+		expect(headers['Recurly-Signature']).toMatch(/^1797510000123,/);
+		expect(await run(headers)).toMatchObject({ success: true });
+		for (const offset of [-300000, 300000])
+			expect(await run(sign(raw, key, now + offset))).toMatchObject({
+				success: true,
+			});
+		for (const ts of [Math.floor(now / 1000), now - 300001, now + 300001])
+			expect(await run(sign(raw, key, ts))).toMatchObject({ success: false });
+	} finally {
+		clock.mockRestore();
+	}
 });

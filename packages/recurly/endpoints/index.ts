@@ -3,6 +3,7 @@ import { z } from 'zod';
 import type { Route } from '../client';
 import { send } from '../client';
 import type { RecurlyContext } from '../index';
+import { responseObject } from './response';
 
 function operation<I extends z.ZodType, O extends z.ZodType>(
 	id: string,
@@ -35,22 +36,20 @@ function operation<I extends z.ZodType, O extends z.ZodType>(
 }
 
 // Generated from https://github.com/recurly/recurly-client-node/blob/v3-v2021-02-25/openapi/api.yaml
-const responseSettings1 = z
-	.object({
-		billing_address_requirement: z
-			.literal(['full', 'none', 'streetzip', 'zip'])
-			.nullish(),
-		accepted_currencies: z.array(z.string()).nullish(),
-		default_currency: z.string().nullish(),
-	})
-	.refine((value) => Object.keys(value).length > 0);
+const responseSettings1 = responseObject({
+	billing_address_requirement: z
+		.literal(['full', 'none', 'streetzip', 'zip'])
+		.nullish(),
+	accepted_currencies: z.array(z.string()).nullish(),
+	default_currency: z.string().nullish(),
+});
 const responseFeaturesItem2 = z.literal([
 	'credit_memos',
 	'manual_invoicing',
 	'only_bill_what_changed',
 	'subscription_terms',
 ]);
-const responseDataItem3 = z.object({
+const responseDataItem3 = responseObject({
 	id: z.string().min(1),
 	object: z.string().nullish(),
 	subdomain: z.string().nullish(),
@@ -62,7 +61,7 @@ const responseDataItem3 = z.object({
 	updated_at: z.string().nullish(),
 	deleted_at: z.string().nullish(),
 });
-const responseListSitesResult4 = z.object({
+const responseListSitesResult4 = responseObject({
 	object: z.string().nullish(),
 	has_more: z.boolean(),
 	next: z.string().nullable().nullish(),
@@ -83,7 +82,7 @@ const args1 = z.strictObject({
 			/^[a-zA-Z0-9_~:@+-][a-zA-Z0-9._~:@+-]*$/.test(String(value)),
 		),
 });
-const responseShippingAddressesItem5 = z.object({
+const responseShippingAddressesItem5 = responseObject({
 	id: z.string().min(1),
 	object: z.string().nullish(),
 	account_id: z.string().nullish(),
@@ -132,7 +131,7 @@ const responsePreferredLocale6 = z.literal([
 	'tr-TR',
 	'zh-CN',
 ]);
-const responseExternalAccountsItem7 = z.object({
+const responseExternalAccountsItem7 = responseObject({
 	object: z.string().nullish(),
 	id: z.string().min(1),
 	external_account_code: z.string().nullish(),
@@ -140,17 +139,16 @@ const responseExternalAccountsItem7 = z.object({
 	created_at: z.string().nullish(),
 	updated_at: z.string().nullish(),
 });
-const responseFraud8 = z
-	.object({
-		score: z.int().nullish(),
-		decision: z.literal(['approve', 'decline', 'escalate', 'review']).nullish(),
-		risk_rules_triggered: z.record(z.string(), z.json()).nullish(),
-	})
-	.refine((value) => Object.keys(value).length > 0);
-const responseUpdatedBy9 = z
-	.object({ ip: z.string().nullish(), country: z.string().nullish() })
-	.refine((value) => Object.keys(value).length > 0);
-const responseBillingInfo10 = z.object({
+const responseFraud8 = responseObject({
+	score: z.int().nullish(),
+	decision: z.literal(['approve', 'decline', 'escalate', 'review']).nullish(),
+	risk_rules_triggered: z.record(z.string(), z.json()).nullish(),
+});
+const responseUpdatedBy9 = responseObject({
+	ip: z.string().nullish(),
+	country: z.string().nullish(),
+});
+const responseBillingInfo10 = responseObject({
 	id: z.string().min(1),
 	object: z.string().nullish(),
 	account_id: z.string().nullish(),
@@ -162,7 +160,7 @@ const responseBillingInfo10 = z.object({
 	updated_at: z.string().nullish(),
 	updated_by: responseUpdatedBy9.nullish(),
 });
-const responseDataItem11 = z.object({
+const responseDataItem11 = responseObject({
 	id: z.string().min(1),
 	object: z.string().nullish(),
 	state: z.literal(['active', 'inactive']).nullish(),
@@ -191,7 +189,7 @@ const responseDataItem11 = z.object({
 	entity_use_code: z.string().nullish(),
 	bill_date: z.string().nullish(),
 });
-const responseListAccountsResult12 = z.object({
+const responseListAccountsResult12 = responseObject({
 	object: z.string().nullish(),
 	has_more: z.boolean(),
 	next: z.string().nullable().nullish(),
@@ -453,7 +451,7 @@ const args7 = z.strictObject({
 		.refine((value) => /^[ -~]+$/.test(String(value)))
 		.optional(),
 });
-const responseAccount27 = z.object({
+const responseAccount27 = responseObject({
 	id: z.string().min(1),
 	object: z.string().nullish(),
 	code: z.string().nullish(),
@@ -461,7 +459,7 @@ const responseAccount27 = z.object({
 	bill_to: z.string().nullish(),
 	dunning_campaign_id: z.string().nullish(),
 });
-const responseGetAccountAcquisitionResult28 = z.object({
+const responseGetAccountAcquisitionResult28 = responseObject({
 	cost: z.array(z.record(z.string(), z.json())).nullish(),
 	channel: inputChannel13.nullish(),
 	subchannel: z.string().nullish(),
@@ -486,23 +484,19 @@ const args9 = z.strictObject({
 		.optional(),
 	body: inputAcquisition14,
 });
-const result10 = z.object({ status: z.literal(204) });
-const responseBalancesItem29 = z
-	.object({
-		currency: z.string().nullish(),
-		amount: z.number().nullish(),
-		processing_prepayment_amount: z.number().nullish(),
-		available_credit_amount: z.number().nullish(),
-	})
-	.refine((value) => Object.keys(value).length > 0);
-const responseGetAccountBalanceResult30 = z
-	.object({
-		object: z.string().nullish(),
-		account: responseAccount27.nullish(),
-		past_due: z.boolean().nullish(),
-		balances: z.array(responseBalancesItem29).nullish(),
-	})
-	.refine((value) => Object.keys(value).length > 0);
+const result10 = responseObject({ status: z.literal(204) });
+const responseBalancesItem29 = responseObject({
+	currency: z.string().nullish(),
+	amount: z.number().nullish(),
+	processing_prepayment_amount: z.number().nullish(),
+	available_credit_amount: z.number().nullish(),
+});
+const responseGetAccountBalanceResult30 = responseObject({
+	object: z.string().nullish(),
+	account: responseAccount27.nullish(),
+	past_due: z.boolean().nullish(),
+	balances: z.array(responseBalancesItem29).nullish(),
+});
 const args14 = z.strictObject({
 	account_id: z
 		.string()
@@ -530,7 +524,7 @@ const responseState32 = z.literal([
 	'failed',
 	'voided',
 ]);
-const responseInvoice33 = z.object({
+const responseInvoice33 = responseObject({
 	id: z.string().min(1),
 	object: z.string().nullish(),
 	number: z.string().nullish(),
@@ -582,7 +576,7 @@ const responseStatus37 = z.literal([
 	'success',
 	'void',
 ]);
-const responsePaymentGateway38 = z.object({
+const responsePaymentGateway38 = responseObject({
 	id: z.string().min(1),
 	object: z.string().nullish(),
 	type: z.string().nullish(),
@@ -616,7 +610,7 @@ const responseAvsCheck39 = z.literal([
 	'Y',
 	'Z',
 ]);
-const responseVerifyBillingInfoResult40 = z.object({
+const responseVerifyBillingInfoResult40 = responseObject({
 	id: z.string().min(1),
 	object: z.string().nullish(),
 	uuid: z.string().nullish(),
@@ -665,7 +659,7 @@ const args16 = z.strictObject({
 		.optional(),
 	body: inputVerifyBillingInfoBody31.optional(),
 });
-const responseListBillingInfosResult41 = z.object({
+const responseListBillingInfosResult41 = responseObject({
 	object: z.string().nullish(),
 	has_more: z.boolean(),
 	next: z.string().nullable().nullish(),
@@ -748,7 +742,7 @@ const args22 = z.strictObject({
 		.optional(),
 	body: inputVerifyBillingInfoBody31.optional(),
 });
-const responseUniqueCouponCode42 = z.object({
+const responseUniqueCouponCode42 = responseObject({
 	id: z.string().min(1),
 	object: z.string().nullish(),
 	code: z.string().nullish(),
@@ -763,13 +757,13 @@ const responseUniqueCouponCode42 = z.object({
 	expired_at: z.string().nullish(),
 	redeem_by_date: z.string().nullish(),
 });
-const responsePlansItem43 = z.object({
+const responsePlansItem43 = responseObject({
 	id: z.string().min(1),
 	object: z.string().nullish(),
 	code: z.string().nullish(),
 	name: z.string().nullish(),
 });
-const responseItemsItem44 = z.object({
+const responseItemsItem44 = responseObject({
 	id: z.string().min(1),
 	object: z.string().nullish(),
 	code: z.string().nullish(),
@@ -777,24 +771,21 @@ const responseItemsItem44 = z.object({
 	name: z.string().nullish(),
 	description: z.string().nullish(),
 });
-const responseCurrenciesItem45 = z
-	.object({ currency: z.string().nullish(), amount: z.number().nullish() })
-	.refine((value) => Object.keys(value).length > 0);
-const responseTrial46 = z
-	.object({
-		unit: z.literal(['day', 'month', 'week', 'billing_period']).nullish(),
-		length: z.int().nullish(),
-	})
-	.refine((value) => Object.keys(value).length > 0);
-const responseDiscount47 = z
-	.object({
-		type: z.literal(['fixed', 'free_trial', 'percent']).nullish(),
-		percent: z.int().nullish(),
-		currencies: z.array(responseCurrenciesItem45).nullish(),
-		trial: responseTrial46.nullish(),
-	})
-	.refine((value) => Object.keys(value).length > 0);
-const responseCoupon48 = z.object({
+const responseCurrenciesItem45 = responseObject({
+	currency: z.string().nullish(),
+	amount: z.number().nullish(),
+});
+const responseTrial46 = responseObject({
+	unit: z.literal(['day', 'month', 'week', 'billing_period']).nullish(),
+	length: z.int().nullish(),
+});
+const responseDiscount47 = responseObject({
+	type: z.literal(['fixed', 'free_trial', 'percent']).nullish(),
+	percent: z.int().nullish(),
+	currencies: z.array(responseCurrenciesItem45).nullish(),
+	trial: responseTrial46.nullish(),
+});
+const responseCoupon48 = responseObject({
 	id: z.string().min(1),
 	object: z.string().nullish(),
 	code: z.string().nullish(),
@@ -837,16 +828,14 @@ const responseCoupon48 = z.object({
 	updated_at: z.string().nullish(),
 	expired_at: z.string().nullish(),
 });
-const responseRemainingDuration49 = z
-	.object({
-		type: z
-			.literal(['forever', 'single_use', 'temporal', 'billing_periods'])
-			.nullish(),
-		expires_at: z.string().nullish(),
-		redemptions_remaining: z.int().nullish(),
-	})
-	.refine((value) => Object.keys(value).length > 0);
-const responseDataItem50 = z.object({
+const responseRemainingDuration49 = responseObject({
+	type: z
+		.literal(['forever', 'single_use', 'temporal', 'billing_periods'])
+		.nullish(),
+	expires_at: z.string().nullish(),
+	redemptions_remaining: z.int().nullish(),
+});
+const responseDataItem50 = responseObject({
 	id: z.string().min(1),
 	object: z.string().nullish(),
 	uuid: z.string().nullish(),
@@ -863,7 +852,7 @@ const responseDataItem50 = z.object({
 	remaining_discount: z.number().nullish(),
 	discount_period_ends_at: z.string().nullish(),
 });
-const responseListAccountCouponRedemptionsResult51 = z.object({
+const responseListAccountCouponRedemptionsResult51 = responseObject({
 	object: z.string().nullish(),
 	has_more: z.boolean(),
 	next: z.string().nullable().nullish(),
@@ -937,7 +926,7 @@ const args28 = z.strictObject({
 		.refine((value) => /^[ -~]+$/.test(String(value)))
 		.optional(),
 });
-const responseDataItem53 = z.object({
+const responseDataItem53 = responseObject({
 	id: z.string().min(1),
 	object: z.string().nullish(),
 	uuid: z.string().nullish(),
@@ -953,7 +942,7 @@ const responseDataItem53 = z.object({
 	updated_at: z.string().nullish(),
 	voided_at: z.string().nullish(),
 });
-const responseListAccountCreditPaymentsResult54 = z.object({
+const responseListAccountCreditPaymentsResult54 = responseObject({
 	object: z.string().nullish(),
 	has_more: z.boolean(),
 	next: z.string().nullable().nullish(),
@@ -972,7 +961,7 @@ const args29 = z.strictObject({
 	end_time: z.iso.datetime({ offset: true }).optional(),
 	cursor: z.string().optional(),
 });
-const responseListAccountExternalAccountResult55 = z.object({
+const responseListAccountExternalAccountResult55 = responseObject({
 	object: z.string().nullish(),
 	has_more: z.boolean(),
 	next: z.string().nullable().nullish(),
@@ -1042,7 +1031,7 @@ const args34 = z.strictObject({
 		.refine((value) => /^[ -~]+$/.test(String(value)))
 		.optional(),
 });
-const responseExternalProductReference57 = z.object({
+const responseExternalProductReference57 = responseObject({
 	id: z.string().min(1),
 	object: z.string().nullish(),
 	reference_code: z.string().nullish(),
@@ -1050,12 +1039,12 @@ const responseExternalProductReference57 = z.object({
 	created_at: z.string().nullish(),
 	updated_at: z.string().nullish(),
 });
-const responseExternalProduct58 = z.object({
+const responseExternalProduct58 = responseObject({
 	id: z.string().min(1),
 	object: z.string().nullish(),
 	name: z.string().nullish(),
 });
-const responseExternalPaymentPhasesItem59 = z.object({
+const responseExternalPaymentPhasesItem59 = responseObject({
 	id: z.string().min(1),
 	object: z.string().nullish(),
 	started_at: z.string().nullish(),
@@ -1071,7 +1060,7 @@ const responseExternalPaymentPhasesItem59 = z.object({
 	created_at: z.string().nullish(),
 	updated_at: z.string().nullish(),
 });
-const responseExternalSubscription60 = z.object({
+const responseExternalSubscription60 = responseObject({
 	id: z.string().min(1),
 	object: z.string().nullish(),
 	account: responseAccount27.nullish(),
@@ -1099,7 +1088,7 @@ const responseExternalSubscription60 = z.object({
 	created_at: z.string().nullish(),
 	updated_at: z.string().nullish(),
 });
-const responseLineItemsItem61 = z.object({
+const responseLineItemsItem61 = responseObject({
 	id: z.string().min(1),
 	object: z.string().nullish(),
 	account: responseAccount27.nullish(),
@@ -1111,7 +1100,7 @@ const responseLineItemsItem61 = z.object({
 	created_at: z.string().nullish(),
 	updated_at: z.string().nullish(),
 });
-const responseDataItem62 = z.object({
+const responseDataItem62 = responseObject({
 	id: z.string().min(1),
 	object: z.string().nullish(),
 	account: responseAccount27.nullish(),
@@ -1125,7 +1114,7 @@ const responseDataItem62 = z.object({
 	created_at: z.string().nullish(),
 	updated_at: z.string().nullish(),
 });
-const responseListAccountExternalInvoicesResult63 = z.object({
+const responseListAccountExternalInvoicesResult63 = responseObject({
 	object: z.string().nullish(),
 	has_more: z.boolean(),
 	next: z.string().nullable().nullish(),
@@ -1170,7 +1159,7 @@ const responseOrigin65 = z.literal([
 	'usage_correction',
 	'write_off',
 ]);
-const responseCoupon66 = z.object({
+const responseCoupon66 = responseObject({
 	id: z.string().min(1),
 	object: z.string().nullish(),
 	code: z.string().nullish(),
@@ -1180,7 +1169,7 @@ const responseCoupon66 = z.object({
 	coupon_type: z.literal(['bulk', 'single_code']).nullish(),
 	expired_at: z.string().nullish(),
 });
-const responseCouponRedemptionsItem67 = z.object({
+const responseCouponRedemptionsItem67 = responseObject({
 	id: z.string().min(1),
 	object: z.string().nullish(),
 	coupon: responseCoupon66.nullish(),
@@ -1191,35 +1180,29 @@ const responseCouponRedemptionsItem67 = z.object({
 	remaining_discount: z.number().nullish(),
 	discount_period_ends_at: z.string().nullish(),
 });
-const responseReferenceOnlyCurrencyConversion68 = z
-	.object({
-		currency: z.string().nullish(),
-		subtotal_in_cents: z.number().nullish(),
-		tax_in_cents: z.number().nullish(),
-		rate: z.string().nullish(),
-		source: z.string().nullish(),
-		date: z.string().nullish(),
-	})
-	.refine((value) => Object.keys(value).length > 0);
-const responseTaxDetailsItem69 = z
-	.object({
-		type: z.string().nullish(),
-		region: z.string().nullish(),
-		rate: z.number().nullish(),
-		tax: z.number().nullish(),
-		name: z.string().nullish(),
-		level: z.string().nullish(),
-		billable: z.boolean().nullish(),
-	})
-	.refine((value) => Object.keys(value).length > 0);
-const responseTaxInfo70 = z
-	.object({
-		type: z.string().nullish(),
-		region: z.string().nullish(),
-		rate: z.number().nullish(),
-		tax_details: z.array(responseTaxDetailsItem69).nullish(),
-	})
-	.refine((value) => Object.keys(value).length > 0);
+const responseReferenceOnlyCurrencyConversion68 = responseObject({
+	currency: z.string().nullish(),
+	subtotal_in_cents: z.number().nullish(),
+	tax_in_cents: z.number().nullish(),
+	rate: z.string().nullish(),
+	source: z.string().nullish(),
+	date: z.string().nullish(),
+});
+const responseTaxDetailsItem69 = responseObject({
+	type: z.string().nullish(),
+	region: z.string().nullish(),
+	rate: z.number().nullish(),
+	tax: z.number().nullish(),
+	name: z.string().nullish(),
+	level: z.string().nullish(),
+	billable: z.boolean().nullish(),
+});
+const responseTaxInfo70 = responseObject({
+	type: z.string().nullish(),
+	region: z.string().nullish(),
+	rate: z.number().nullish(),
+	tax_details: z.array(responseTaxDetailsItem69).nullish(),
+});
 const responseRevenueScheduleType71 = z.literal([
 	'at_invoice',
 	'at_range_end',
@@ -1248,17 +1231,15 @@ const responseCreditReasonCode73 = z.literal([
 	'service',
 	'write_off',
 ]);
-const responseDiscountsItem74 = z
-	.object({
-		object: z.string().nullish(),
-		coupon_id: z.string().nullish(),
-		coupon_redemption_id: z.string().nullish(),
-		order_applied: z.int().nullish(),
-		discount_amount: z.number().nullish(),
-		currency: z.string().nullish(),
-	})
-	.refine((value) => Object.keys(value).length > 0);
-const responseLineItemsItem75 = z.object({
+const responseDiscountsItem74 = responseObject({
+	object: z.string().nullish(),
+	coupon_id: z.string().nullish(),
+	coupon_redemption_id: z.string().nullish(),
+	order_applied: z.int().nullish(),
+	discount_amount: z.number().nullish(),
+	currency: z.string().nullish(),
+});
+const responseLineItemsItem75 = responseObject({
 	id: z.string().min(1),
 	object: z.string().nullish(),
 	uuid: z.string().nullish(),
@@ -1323,7 +1304,7 @@ const responseLineItemsItem75 = z.object({
 	created_at: z.string().nullish(),
 	updated_at: z.string().nullish(),
 });
-const responseDataItem76 = z.object({
+const responseDataItem76 = responseObject({
 	id: z.string().min(1),
 	uuid: z.string().nullish(),
 	object: z.string().nullish(),
@@ -1369,7 +1350,7 @@ const responseDataItem76 = z.object({
 	final_dunning_event: z.boolean().nullish(),
 	business_entity_id: z.string().nullish(),
 });
-const responseListAccountInvoicesResult77 = z.object({
+const responseListAccountInvoicesResult77 = responseObject({
 	object: z.string().nullish(),
 	has_more: z.boolean(),
 	next: z.string().nullable().nullish(),
@@ -1426,16 +1407,14 @@ const inputCreateInvoiceBody80 = z.strictObject({
 	vertex_transaction_type: z.literal(['sale', 'rental', 'lease']).optional(),
 	transaction_descriptor_suffix: z.string().max(255).optional(),
 });
-const responseCreateInvoiceResult81 = z
-	.object({
-		object: z.string().nullish(),
-		charge_invoice: responseDataItem76.nullish(),
-		credit_invoices: z.array(responseDataItem76).nullish(),
-		verification_transactions: z
-			.array(responseVerifyBillingInfoResult40)
-			.nullish(),
-	})
-	.refine((value) => Object.keys(value).length > 0);
+const responseCreateInvoiceResult81 = responseObject({
+	object: z.string().nullish(),
+	charge_invoice: responseDataItem76.nullish(),
+	credit_invoices: z.array(responseDataItem76).nullish(),
+	verification_transactions: z
+		.array(responseVerifyBillingInfoResult40)
+		.nullish(),
+});
 const args37 = z.strictObject({
 	account_id: z
 		.string()
@@ -1449,7 +1428,7 @@ const args37 = z.strictObject({
 		.optional(),
 	body: inputCreateInvoiceBody80,
 });
-const responseListAccountLineItemsResult82 = z.object({
+const responseListAccountLineItemsResult82 = responseObject({
 	object: z.string().nullish(),
 	has_more: z.boolean(),
 	next: z.string().nullable().nullish(),
@@ -1518,14 +1497,14 @@ const args40 = z.strictObject({
 		.optional(),
 	body: inputCreateLineItemBody83,
 });
-const responseUser84 = z.object({
+const responseUser84 = responseObject({
 	id: z.string().min(1),
 	object: z.string().nullish(),
 	time_zone: z.string().nullish(),
 	created_at: z.string().nullish(),
 	deleted_at: z.string().nullish(),
 });
-const responseDataItem85 = z.object({
+const responseDataItem85 = responseObject({
 	id: z.string().min(1).nullish(),
 	object: z.string().nullish(),
 	account_id: z.string().nullish(),
@@ -1533,7 +1512,7 @@ const responseDataItem85 = z.object({
 	message: z.string(),
 	created_at: z.string().nullish(),
 });
-const responseListAccountNotesResult86 = z.object({
+const responseListAccountNotesResult86 = responseObject({
 	object: z.string().nullish(),
 	has_more: z.boolean(),
 	next: z.string().nullable().nullish(),
@@ -1590,7 +1569,7 @@ const args44 = z.strictObject({
 		.refine((value) => /^[ -~]+$/.test(String(value)))
 		.optional(),
 });
-const responseListShippingAddressesResult87 = z.object({
+const responseListShippingAddressesResult87 = responseObject({
 	object: z.string().nullish(),
 	has_more: z.boolean(),
 	next: z.string().nullable().nullish(),
@@ -1702,14 +1681,12 @@ const responseState90 = z.literal([
 	'future',
 	'paused',
 ]);
-const responseShipping91 = z
-	.object({
-		object: z.string().nullish(),
-		method: responsePlansItem43.nullish(),
-		amount: z.number().nullish(),
-	})
-	.refine((value) => Object.keys(value).length > 0);
-const responseAddOn92 = z.object({
+const responseShipping91 = responseObject({
+	object: z.string().nullish(),
+	method: responsePlansItem43.nullish(),
+	amount: z.number().nullish(),
+});
+const responseAddOn92 = responseObject({
 	id: z.string().min(1),
 	object: z.string().nullish(),
 	code: z.string().nullish(),
@@ -1722,21 +1699,17 @@ const responseAddOn92 = z.object({
 	external_sku: z.string().nullish(),
 	accounting_code: z.string().nullish(),
 });
-const responseTiersItem93 = z
-	.object({
-		ending_quantity: z.int().nullish(),
-		unit_amount: z.number().nullish(),
-		unit_amount_decimal: z.string().nullish(),
-		usage_percentage: z.string().nullish(),
-	})
-	.refine((value) => Object.keys(value).length > 0);
-const responsePercentageTiersItem94 = z
-	.object({
-		ending_amount: z.number().nullish(),
-		usage_percentage: z.string().nullish(),
-	})
-	.refine((value) => Object.keys(value).length > 0);
-const responseAddOnsItem95 = z.object({
+const responseTiersItem93 = responseObject({
+	ending_quantity: z.int().nullish(),
+	unit_amount: z.number().nullish(),
+	unit_amount_decimal: z.string().nullish(),
+	usage_percentage: z.string().nullish(),
+});
+const responsePercentageTiersItem94 = responseObject({
+	ending_amount: z.number().nullish(),
+	usage_percentage: z.string().nullish(),
+});
+const responseAddOnsItem95 = responseObject({
 	id: z.string().min(1),
 	object: z.string().nullish(),
 	subscription_id: z.string().nullish(),
@@ -1758,16 +1731,14 @@ const responseAddOnsItem95 = z.object({
 	updated_at: z.string().nullish(),
 	expired_at: z.string().nullish(),
 });
-const responseRampIntervalsItem97 = z
-	.object({
-		starting_billing_cycle: z.int().nullish(),
-		remaining_billing_cycles: z.int().nullish(),
-		starting_on: z.string().nullish(),
-		ending_on: z.string().nullish(),
-		unit_amount: z.number().nullish(),
-	})
-	.refine((value) => Object.keys(value).length > 0);
-const responsePendingChange98 = z.object({
+const responseRampIntervalsItem97 = responseObject({
+	starting_billing_cycle: z.int().nullish(),
+	remaining_billing_cycles: z.int().nullish(),
+	starting_on: z.string().nullish(),
+	ending_on: z.string().nullish(),
+	unit_amount: z.number().nullish(),
+});
+const responsePendingChange98 = responseObject({
 	id: z.string().min(1),
 	object: z.string().nullish(),
 	subscription_id: z.string().nullish(),
@@ -1791,11 +1762,11 @@ const responsePendingChange98 = z.object({
 	ramp_intervals: z.array(responseRampIntervalsItem97).nullish(),
 	next_bill_date: z.string().nullish(),
 });
-const responseCreditApplicationPolicy99 = z.object({
+const responseCreditApplicationPolicy99 = responseObject({
 	mode: z.literal(['all', 'none']),
 	allowed_origins: z.array(inputAllowedOriginsItem78).nullish(),
 });
-const responseDataItem100 = z.object({
+const responseDataItem100 = responseObject({
 	id: z.string().min(1),
 	object: z.string().nullish(),
 	uuid: z.string().nullish(),
@@ -1854,7 +1825,7 @@ const responseDataItem100 = z.object({
 	started_with_gift: z.boolean().nullish(),
 	converted_at: z.string().nullish(),
 });
-const responseListAccountSubscriptionsResult101 = z.object({
+const responseListAccountSubscriptionsResult101 = responseObject({
 	object: z.string().nullish(),
 	has_more: z.boolean(),
 	next: z.string().nullable().nullish(),
@@ -1883,7 +1854,7 @@ const inputType102 = z.literal([
 	'refund',
 	'verify',
 ]);
-const responseListAccountTransactionsResult103 = z.object({
+const responseListAccountTransactionsResult103 = responseObject({
 	object: z.string().nullish(),
 	has_more: z.boolean(),
 	next: z.string().nullable().nullish(),
@@ -1922,7 +1893,7 @@ const args52 = z.strictObject({
 	past_due: z.literal([true]).optional(),
 	cursor: z.string().optional(),
 });
-const responseListAccountAcquisitionResult104 = z.object({
+const responseListAccountAcquisitionResult104 = responseObject({
 	object: z.string().nullish(),
 	has_more: z.boolean(),
 	next: z.string().nullable().nullish(),
@@ -1937,7 +1908,7 @@ const args53 = z.strictObject({
 	end_time: z.iso.datetime({ offset: true }).optional(),
 	cursor: z.string().optional(),
 });
-const responseListCouponsResult105 = z.object({
+const responseListCouponsResult105 = responseObject({
 	object: z.string().nullish(),
 	has_more: z.boolean(),
 	next: z.string().nullable().nullish(),
@@ -2039,14 +2010,12 @@ const args58 = z.strictObject({
 const inputGenerateUniqueCouponCodesBody109 = z.strictObject({
 	number_of_unique_codes: z.int().min(1).optional(),
 });
-const responseGenerateUniqueCouponCodesResult110 = z
-	.object({
-		limit: z.int().nullish(),
-		order: z.string().nullish(),
-		sort: z.string().nullish(),
-		begin_time: z.string().nullish(),
-	})
-	.refine((value) => Object.keys(value).length > 0);
+const responseGenerateUniqueCouponCodesResult110 = responseObject({
+	limit: z.int().nullish(),
+	order: z.string().nullish(),
+	sort: z.string().nullish(),
+	begin_time: z.string().nullish(),
+});
 const args59 = z.strictObject({
 	coupon_id: z
 		.string()
@@ -2063,12 +2032,10 @@ const args59 = z.strictObject({
 const inputGenerateUniqueCouponCodesSyncBody111 = z.strictObject({
 	number_of_unique_codes: z.int().min(1).max(200),
 });
-const responseGenerateUniqueCouponCodesSyncResult112 = z
-	.object({
-		object: z.string().nullish(),
-		unique_coupon_codes: z.array(responseUniqueCouponCode42).nullish(),
-	})
-	.refine((value) => Object.keys(value).length > 0);
+const responseGenerateUniqueCouponCodesSyncResult112 = responseObject({
+	object: z.string().nullish(),
+	unique_coupon_codes: z.array(responseUniqueCouponCode42).nullish(),
+});
 const args60 = z.strictObject({
 	coupon_id: z
 		.string()
@@ -2082,7 +2049,7 @@ const args60 = z.strictObject({
 		.optional(),
 	body: inputGenerateUniqueCouponCodesSyncBody111,
 });
-const responseListUniqueCouponCodesResult113 = z.object({
+const responseListUniqueCouponCodesResult113 = responseObject({
 	object: z.string().nullish(),
 	has_more: z.boolean(),
 	next: z.string().nullable().nullish(),
@@ -2118,7 +2085,7 @@ const args64 = z.strictObject({
 			/^[a-zA-Z0-9_~:@+-][a-zA-Z0-9._~:@+-]*$/.test(String(value)),
 		),
 });
-const responseDataItem114 = z.object({
+const responseDataItem114 = responseObject({
 	id: z.string().min(1),
 	object: z.string().nullish(),
 	related_type: z
@@ -2134,7 +2101,7 @@ const responseDataItem114 = z.object({
 	updated_at: z.string().nullish(),
 	deleted_at: z.string().nullish(),
 });
-const responseListCustomFieldDefinitionsResult115 = z.object({
+const responseListCustomFieldDefinitionsResult115 = responseObject({
 	object: z.string().nullish(),
 	has_more: z.boolean(),
 	next: z.string().nullable().nullish(),
@@ -2164,7 +2131,7 @@ const inputCreateGeneralLedgerAccountBody116 = z.strictObject({
 	description: z.string().max(255).optional(),
 	account_type: z.literal(['liability', 'revenue']).optional(),
 });
-const responseCreateGeneralLedgerAccountResult117 = z.object({
+const responseCreateGeneralLedgerAccountResult117 = responseObject({
 	id: z.string().min(1),
 	object: z.string().nullish(),
 	code: z.string().nullish(),
@@ -2181,7 +2148,7 @@ const args67 = z.strictObject({
 		.optional(),
 	body: inputCreateGeneralLedgerAccountBody116,
 });
-const responseListGeneralLedgerAccountsResult118 = z.object({
+const responseListGeneralLedgerAccountsResult118 = responseObject({
 	object: z.string().nullish(),
 	has_more: z.boolean(),
 	next: z.string().nullable().nullish(),
@@ -2221,7 +2188,7 @@ const args70 = z.strictObject({
 		.optional(),
 	body: inputUpdateGeneralLedgerAccountBody119,
 });
-const responseGetPerformanceObligationResult120 = z.object({
+const responseGetPerformanceObligationResult120 = responseObject({
 	id: z.string().min(1),
 	name: z.string().nullish(),
 	created_at: z.string().nullish(),
@@ -2235,7 +2202,7 @@ const args71 = z.strictObject({
 			/^[a-zA-Z0-9_~:@+-][a-zA-Z0-9._~:@+-]*$/.test(String(value)),
 		),
 });
-const responseGetPerformanceObligationsResult121 = z.object({
+const responseGetPerformanceObligationsResult121 = responseObject({
 	object: z.string().nullish(),
 	has_more: z.boolean(),
 	next: z.string().nullable().nullish(),
@@ -2259,12 +2226,12 @@ const args73 = z.strictObject({
 	past_due: z.literal([true]).optional(),
 	cursor: z.string().optional(),
 });
-const responseCurrenciesItem122 = z.object({
+const responseCurrenciesItem122 = responseObject({
 	currency: z.string(),
 	unit_amount: z.number(),
 	tax_inclusive: z.boolean().nullish(),
 });
-const responseDataItem123 = z.object({
+const responseDataItem123 = responseObject({
 	id: z.string().min(1),
 	object: z.string().nullish(),
 	code: z.string().nullish(),
@@ -2289,7 +2256,7 @@ const responseDataItem123 = z.object({
 	updated_at: z.string().nullish(),
 	deleted_at: z.string().nullish(),
 });
-const responseListItemsResult124 = z.object({
+const responseListItemsResult124 = responseObject({
 	object: z.string().nullish(),
 	has_more: z.boolean(),
 	next: z.string().nullable().nullish(),
@@ -2390,7 +2357,7 @@ const args78 = z.strictObject({
 		.refine((value) => /^[ -~]+$/.test(String(value)))
 		.optional(),
 });
-const responseDataItem128 = z.object({
+const responseDataItem128 = responseObject({
 	id: z.string().min(1),
 	object: z.string().nullish(),
 	name: z.string().nullish(),
@@ -2401,7 +2368,7 @@ const responseDataItem128 = z.object({
 	updated_at: z.string().nullish(),
 	deleted_at: z.string().nullish(),
 });
-const responseListMeasuredUnitResult129 = z.object({
+const responseListMeasuredUnitResult129 = responseObject({
 	object: z.string().nullish(),
 	has_more: z.boolean(),
 	next: z.string().nullable().nullish(),
@@ -2457,7 +2424,7 @@ const args84 = z.strictObject({
 		.refine((value) => /^[ -~]+$/.test(String(value)))
 		.optional(),
 });
-const responseDataItem132 = z.object({
+const responseDataItem132 = responseObject({
 	id: z.string().min(1),
 	object: z.string().nullish(),
 	name: z.string().nullish(),
@@ -2468,7 +2435,7 @@ const responseDataItem132 = z.object({
 		.array(responseExternalProductReference57)
 		.nullish(),
 });
-const responseListExternalProductsResult133 = z.object({
+const responseListExternalProductsResult133 = responseObject({
 	object: z.string().nullish(),
 	has_more: z.boolean(),
 	next: z.string().nullable().nullish(),
@@ -2529,12 +2496,13 @@ const args89 = z.strictObject({
 		.refine((value) => /^[ -~]+$/.test(String(value)))
 		.optional(),
 });
-const responseListExternalProductExternalProductReferencesResult136 = z.object({
-	object: z.string().nullish(),
-	has_more: z.boolean(),
-	next: z.string().nullable().nullish(),
-	data: z.array(responseExternalProductReference57),
-});
+const responseListExternalProductExternalProductReferencesResult136 =
+	responseObject({
+		object: z.string().nullish(),
+		has_more: z.boolean(),
+		next: z.string().nullable().nullish(),
+		data: z.array(responseExternalProductReference57),
+	});
 const args90 = z.strictObject({
 	external_product_id: z
 		.string()
@@ -2615,7 +2583,7 @@ const args94 = z.strictObject({
 		.optional(),
 	body: inputCreateExternalSubscriptionBody138,
 });
-const responseListExternalSubscriptionsResult139 = z.object({
+const responseListExternalSubscriptionsResult139 = responseObject({
 	object: z.string().nullish(),
 	has_more: z.boolean(),
 	next: z.string().nullable().nullish(),
@@ -3019,38 +2987,33 @@ const args117 = z.strictObject({
 		.refine((value) => /^[ -~]+$/.test(String(value)))
 		.optional(),
 });
-const responseCurrenciesItem161 = z
-	.object({
-		currency: z.string().nullish(),
-		setup_fee: z.number().nullish(),
-		unit_amount: z.number().nullish(),
-		price_segment_id: z.string().nullish(),
-		tax_inclusive: z.boolean().nullish(),
-	})
-	.refine((value) => Object.keys(value).length > 0);
-const responseCurrenciesItem162 = z.object({
+const responseCurrenciesItem161 = responseObject({
+	currency: z.string().nullish(),
+	setup_fee: z.number().nullish(),
+	unit_amount: z.number().nullish(),
+	price_segment_id: z.string().nullish(),
+	tax_inclusive: z.boolean().nullish(),
+});
+const responseCurrenciesItem162 = responseObject({
 	currency: z.string(),
 	unit_amount: z.number(),
 	price_segment_id: z.string().nullish(),
 });
-const responseRampIntervalsItem163 = z
-	.object({
-		starting_billing_cycle: z.int().nullish(),
-		currencies: z.array(responseCurrenciesItem162).nullish(),
-	})
-	.refine((value) => Object.keys(value).length > 0);
-const responseSetupFeesItem164 = z
-	.object({ currency: z.string().nullish(), unit_amount: z.number().nullish() })
-	.refine((value) => Object.keys(value).length > 0);
-const responseHostedPages165 = z
-	.object({
-		success_url: z.string().nullish(),
-		cancel_url: z.string().nullish(),
-		bypass_confirmation: z.boolean().nullish(),
-		display_quantity: z.boolean().nullish(),
-	})
-	.refine((value) => Object.keys(value).length > 0);
-const responseDataItem166 = z.object({
+const responseRampIntervalsItem163 = responseObject({
+	starting_billing_cycle: z.int().nullish(),
+	currencies: z.array(responseCurrenciesItem162).nullish(),
+});
+const responseSetupFeesItem164 = responseObject({
+	currency: z.string().nullish(),
+	unit_amount: z.number().nullish(),
+});
+const responseHostedPages165 = responseObject({
+	success_url: z.string().nullish(),
+	cancel_url: z.string().nullish(),
+	bypass_confirmation: z.boolean().nullish(),
+	display_quantity: z.boolean().nullish(),
+});
+const responseDataItem166 = responseObject({
 	id: z.string().min(1).nullish(),
 	object: z.string().nullish(),
 	code: z.string(),
@@ -3095,7 +3058,7 @@ const responseDataItem166 = z.object({
 	updated_at: z.string().nullish(),
 	deleted_at: z.string().nullish(),
 });
-const responseListPlansResult167 = z.object({
+const responseListPlansResult167 = responseObject({
 	object: z.string().nullish(),
 	has_more: z.boolean(),
 	next: z.string().nullable().nullish(),
@@ -3304,31 +3267,27 @@ const args122 = z.strictObject({
 		.refine((value) => /^[ -~]+$/.test(String(value)))
 		.optional(),
 });
-const responseCurrenciesItem181 = z.object({
+const responseCurrenciesItem181 = responseObject({
 	currency: z.string(),
 	unit_amount: z.number().nullish(),
 	unit_amount_decimal: z.string().nullish(),
 	tax_inclusive: z.boolean().nullish(),
 });
-const responseCurrenciesItem182 = z.object({
+const responseCurrenciesItem182 = responseObject({
 	currency: z.string(),
 	unit_amount: z.number().nullish(),
 	unit_amount_decimal: z.string().nullish(),
 });
-const responseTiersItem183 = z
-	.object({
-		ending_quantity: z.int().nullish(),
-		usage_percentage: z.string().nullish(),
-		currencies: z.array(responseCurrenciesItem182).nullish(),
-	})
-	.refine((value) => Object.keys(value).length > 0);
-const responsePercentageTiersItem184 = z
-	.object({
-		currency: z.string().nullish(),
-		tiers: z.array(responsePercentageTiersItem94).nullish(),
-	})
-	.refine((value) => Object.keys(value).length > 0);
-const responseDataItem185 = z.object({
+const responseTiersItem183 = responseObject({
+	ending_quantity: z.int().nullish(),
+	usage_percentage: z.string().nullish(),
+	currencies: z.array(responseCurrenciesItem182).nullish(),
+});
+const responsePercentageTiersItem184 = responseObject({
+	currency: z.string().nullish(),
+	tiers: z.array(responsePercentageTiersItem94).nullish(),
+});
+const responseDataItem185 = responseObject({
 	id: z.string().min(1).nullish(),
 	object: z.string().nullish(),
 	plan_id: z.string().nullish(),
@@ -3365,7 +3324,7 @@ const responseDataItem185 = z.object({
 	updated_at: z.string().nullish(),
 	deleted_at: z.string().nullish(),
 });
-const responseListPlanAddOnsResult186 = z.object({
+const responseListPlanAddOnsResult186 = responseObject({
 	object: z.string().nullish(),
 	has_more: z.boolean(),
 	next: z.string().nullable().nullish(),
@@ -3473,12 +3432,12 @@ const args127 = z.strictObject({
 		.refine((value) => /^[ -~]+$/.test(String(value)))
 		.optional(),
 });
-const responseDataItem188 = z.object({
+const responseDataItem188 = responseObject({
 	object: z.string().nullish(),
 	id: z.string().min(1),
 	code: z.string().nullish(),
 });
-const responseListPriceSegmentsResult189 = z.object({
+const responseListPriceSegmentsResult189 = responseObject({
 	object: z.string().nullish(),
 	has_more: z.boolean(),
 	next: z.string().nullable().nullish(),
@@ -3505,7 +3464,7 @@ const args131 = z.strictObject({
 			/^[a-zA-Z0-9_~:@+-][a-zA-Z0-9._~:@+-]*$/.test(String(value)),
 		),
 });
-const responseDataItem190 = z.object({
+const responseDataItem190 = responseObject({
 	id: z.string().min(1),
 	object: z.string().nullish(),
 	code: z.string().nullish(),
@@ -3519,7 +3478,7 @@ const responseDataItem190 = z.object({
 	updated_at: z.string().nullish(),
 	deleted_at: z.string().nullish(),
 });
-const responseListShippingMethodsResult191 = z.object({
+const responseListShippingMethodsResult191 = responseObject({
 	object: z.string().nullish(),
 	has_more: z.boolean(),
 	next: z.string().nullable().nullish(),
@@ -3927,7 +3886,7 @@ const args156 = z.strictObject({
 		.refine((value) => /^[ -~]+$/.test(String(value)))
 		.optional(),
 });
-const responseDataItem209 = z.object({
+const responseDataItem209 = responseObject({
 	id: z.string().min(1),
 	object: z.string().nullish(),
 	merchant_tag: z.string().nullish(),
@@ -3946,7 +3905,7 @@ const responseDataItem209 = z.object({
 	created_at: z.string().nullish(),
 	updated_at: z.string().nullish(),
 });
-const responseListUsageResult210 = z.object({
+const responseListUsageResult210 = responseObject({
 	object: z.string().nullish(),
 	has_more: z.boolean(),
 	next: z.string().nullable().nullish(),
@@ -4189,36 +4148,30 @@ const args171 = z.strictObject({
 		.refine((value) => /^[ -~]+$/.test(String(value)))
 		.optional(),
 });
-const responseGetExportDatesResult219 = z
-	.object({
-		object: z.string().nullish(),
-		dates: z.array(z.string()).nullish(),
-	})
-	.refine((value) => Object.keys(value).length > 0);
-const responseIntervalsItem220 = z
-	.object({
-		days: z.int().nullish(),
-		email_template: z.string().nullish(),
-		email_template_id: z.string().nullable().nullish(),
-	})
-	.refine((value) => Object.keys(value).length > 0);
-const responseDunningCyclesItem221 = z
-	.object({
-		type: z.literal(['automatic', 'manual', 'trial']).nullish(),
-		applies_to_manual_trial: z.boolean().nullish(),
-		first_communication_interval: z.int().nullish(),
-		send_immediately_on_hard_decline: z.boolean().nullish(),
-		intervals: z.array(responseIntervalsItem220).nullish(),
-		expire_subscription: z.boolean().nullish(),
-		fail_invoice: z.boolean().nullish(),
-		total_dunning_days: z.int().nullish(),
-		total_recycling_days: z.int().nullish(),
-		version: z.int().nullish(),
-		created_at: z.string().nullish(),
-		updated_at: z.string().nullish(),
-	})
-	.refine((value) => Object.keys(value).length > 0);
-const responseDataItem222 = z.object({
+const responseGetExportDatesResult219 = responseObject({
+	object: z.string().nullish(),
+	dates: z.array(z.string()).nullish(),
+});
+const responseIntervalsItem220 = responseObject({
+	days: z.int().nullish(),
+	email_template: z.string().nullish(),
+	email_template_id: z.string().nullable().nullish(),
+});
+const responseDunningCyclesItem221 = responseObject({
+	type: z.literal(['automatic', 'manual', 'trial']).nullish(),
+	applies_to_manual_trial: z.boolean().nullish(),
+	first_communication_interval: z.int().nullish(),
+	send_immediately_on_hard_decline: z.boolean().nullish(),
+	intervals: z.array(responseIntervalsItem220).nullish(),
+	expire_subscription: z.boolean().nullish(),
+	fail_invoice: z.boolean().nullish(),
+	total_dunning_days: z.int().nullish(),
+	total_recycling_days: z.int().nullish(),
+	version: z.int().nullish(),
+	created_at: z.string().nullish(),
+	updated_at: z.string().nullish(),
+});
+const responseDataItem222 = responseObject({
 	id: z.string().min(1),
 	object: z.string().nullish(),
 	code: z.string().nullish(),
@@ -4230,7 +4183,7 @@ const responseDataItem222 = z.object({
 	updated_at: z.string().nullish(),
 	deleted_at: z.string().nullish(),
 });
-const responseListDunningCampaignsResult223 = z.object({
+const responseListDunningCampaignsResult223 = responseObject({
 	object: z.string().nullish(),
 	has_more: z.boolean(),
 	next: z.string().nullable().nullish(),
@@ -4303,12 +4256,12 @@ const args178 = z.strictObject({
 		.refine((value) => /^[ -~]+$/.test(String(value)))
 		.optional(),
 });
-const responseDataItem228 = z.object({
+const responseDataItem228 = responseObject({
 	id: z.string().min(1),
 	name: z.string().nullish(),
 	type: z.string().nullish(),
 });
-const responseListDunningCampaignEmailTemplatesResult229 = z.object({
+const responseListDunningCampaignEmailTemplatesResult229 = responseObject({
 	object: z.string().nullish(),
 	has_more: z.boolean(),
 	next: z.string().nullable().nullish(),
@@ -4319,12 +4272,10 @@ const inputPutDunningCampaignBulkUpdateBody230 = z.strictObject({
 	plan_codes: z.array(z.string()).max(200).optional(),
 	plan_ids: z.array(z.string()).max(200).optional(),
 });
-const responsePutDunningCampaignBulkUpdateResult231 = z
-	.object({
-		object: z.string().nullish(),
-		plans: z.array(responseDataItem166).nullish(),
-	})
-	.refine((value) => Object.keys(value).length > 0);
+const responsePutDunningCampaignBulkUpdateResult231 = responseObject({
+	object: z.string().nullish(),
+	plans: z.array(responseDataItem166).nullish(),
+});
 const args180 = z.strictObject({
 	dunning_campaign_id: z
 		.string()
@@ -4338,7 +4289,7 @@ const args180 = z.strictObject({
 		.optional(),
 	body: inputPutDunningCampaignBulkUpdateBody230.optional(),
 });
-const responseDataItem232 = z.object({
+const responseDataItem232 = responseObject({
 	id: z.string().min(1),
 	code: z.string().nullish(),
 	name: z.string().nullish(),
@@ -4346,7 +4297,7 @@ const responseDataItem232 = z.object({
 	created_at: z.string().nullish(),
 	updated_at: z.string().nullish(),
 });
-const responseListInvoiceTemplatesResult233 = z.object({
+const responseListInvoiceTemplatesResult233 = responseObject({
 	object: z.string().nullish(),
 	has_more: z.boolean(),
 	next: z.string().nullable().nullish(),
@@ -4372,14 +4323,13 @@ const args184 = z.strictObject({
 			/^[a-zA-Z0-9_~:@+-][a-zA-Z0-9._~:@+-]*$/.test(String(value)),
 		),
 });
-const responseListExternalSubscriptionExternalPaymentPhasesResult234 = z.object(
-	{
+const responseListExternalSubscriptionExternalPaymentPhasesResult234 =
+	responseObject({
 		object: z.string().nullish(),
 		has_more: z.boolean(),
 		next: z.string().nullable().nullish(),
 		data: z.array(responseExternalPaymentPhasesItem59),
-	},
-);
+	});
 const args186 = z.strictObject({
 	external_subscription_id: z
 		.string()
@@ -4392,7 +4342,7 @@ const args186 = z.strictObject({
 			/^[a-zA-Z0-9_~:@+-][a-zA-Z0-9._~:@+-]*$/.test(String(value)),
 		),
 });
-const responseCustomerPermission235 = z.object({
+const responseCustomerPermission235 = responseObject({
 	id: z.string().min(1),
 	code: z.string().nullish(),
 	name: z.string().nullish(),
@@ -4400,18 +4350,16 @@ const responseCustomerPermission235 = z.object({
 	object: z.string().nullish(),
 });
 const responseGrantedBy236 = z.array(
-	z.object({ object: z.string().nullish(), id: z.string().min(1) }),
+	responseObject({ object: z.string().nullish(), id: z.string().min(1) }),
 );
-const responseDataItem237 = z
-	.object({
-		object: z.string().nullish(),
-		customer_permission: responseCustomerPermission235.nullish(),
-		granted_by: responseGrantedBy236.nullish(),
-		created_at: z.string().nullish(),
-		updated_at: z.string().nullish(),
-	})
-	.refine((value) => Object.keys(value).length > 0);
-const responseListEntitlementsResult238 = z.object({
+const responseDataItem237 = responseObject({
+	object: z.string().nullish(),
+	customer_permission: responseCustomerPermission235.nullish(),
+	granted_by: responseGrantedBy236.nullish(),
+	created_at: z.string().nullish(),
+	updated_at: z.string().nullish(),
+});
+const responseListEntitlementsResult238 = responseObject({
 	object: z.string().nullish(),
 	has_more: z.boolean(),
 	next: z.string().nullable().nullish(),
@@ -4435,18 +4383,16 @@ const args188 = z.strictObject({
 	sort: z.literal(['created_at', 'updated_at']).optional(),
 	cursor: z.string().optional(),
 });
-const responseInvoiceDisplayAddress239 = z
-	.object({
-		street1: z.string().nullish(),
-		street2: z.string().nullish(),
-		city: z.string().nullish(),
-		region: z.string().nullish(),
-		postal_code: z.string().nullish(),
-		country: z.string().nullish(),
-		geo_code: z.string().nullish(),
-	})
-	.refine((value) => Object.keys(value).length > 0);
-const responseGetBusinessEntityResult240 = z.object({
+const responseInvoiceDisplayAddress239 = responseObject({
+	street1: z.string().nullish(),
+	street2: z.string().nullish(),
+	city: z.string().nullish(),
+	region: z.string().nullish(),
+	postal_code: z.string().nullish(),
+	country: z.string().nullish(),
+	geo_code: z.string().nullish(),
+});
+const responseGetBusinessEntityResult240 = responseObject({
 	id: z.string().min(1),
 	object: z.string().nullish(),
 	code: z.string().nullish(),
@@ -4472,23 +4418,21 @@ const args189 = z.strictObject({
 			/^[a-zA-Z0-9_~:@+-][a-zA-Z0-9._~:@+-]*$/.test(String(value)),
 		),
 });
-const responseListBusinessEntitiesResult241 = z.object({
+const responseListBusinessEntitiesResult241 = responseObject({
 	object: z.string().nullish(),
 	has_more: z.boolean(),
 	next: z.string().nullable().nullish(),
 	data: z.array(responseGetBusinessEntityResult240),
 });
-const responseDelivery242 = z
-	.object({
-		method: z.literal(['email', 'post']).nullish(),
-		email_address: z.string().nullish(),
-		deliver_at: z.string().nullish(),
-		recipient_address: responseInvoiceDisplayAddress239.nullish(),
-		gifter_name: z.string().nullish(),
-		personal_message: z.string().nullish(),
-	})
-	.refine((value) => Object.keys(value).length > 0);
-const responseDataItem243 = z.object({
+const responseDelivery242 = responseObject({
+	method: z.literal(['email', 'post']).nullish(),
+	email_address: z.string().nullish(),
+	deliver_at: z.string().nullish(),
+	recipient_address: responseInvoiceDisplayAddress239.nullish(),
+	gifter_name: z.string().nullish(),
+	personal_message: z.string().nullish(),
+});
+const responseDataItem243 = responseObject({
 	id: z.string().min(1),
 	object: z.string().nullish(),
 	gifter_account_id: z.string().nullish(),
@@ -4509,7 +4453,7 @@ const responseDataItem243 = z.object({
 	redeemed_at: z.string().nullish(),
 	canceled_at: z.string().nullish(),
 });
-const responseListGiftCardsResult244 = z.object({
+const responseListGiftCardsResult244 = responseObject({
 	object: z.string().nullish(),
 	has_more: z.boolean(),
 	next: z.string().nullable().nullish(),
@@ -5335,7 +5279,7 @@ const operations: {
 	),
 	'account.createAccount': operation(
 		'account.createAccount',
-		'write',
+		'destructive',
 		'Create an account',
 		args3,
 		responseDataItem11,

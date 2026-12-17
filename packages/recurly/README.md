@@ -12,7 +12,7 @@ pnpm add @corsair-dev/recurly
 
 | Operation | Operation ID | Risk | Description |
 |-----------|--------------|------|-------------|
-| `account.createAccount` | `recurly.api.account.createAccount` | `write` | Create an account |
+| `account.createAccount` | `recurly.api.account.createAccount` | `destructive` | Create an account |
 | `account.deactivateAccount` | `recurly.api.account.deactivateAccount` | `destructive` | Deactivate an account |
 | `account.getAccount` | `recurly.api.account.getAccount` | `read` | Fetch an account |
 | `account.getAccountBalance` | `recurly.api.account.getAccountBalance` | `read` | Fetch an account's balance and past due status |
