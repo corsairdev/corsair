@@ -1455,6 +1455,7 @@ export const BaseProviders = [
 	'uploadcare',
 	'upstash',
 	'uptimerobot',
+	'urlscan',
 	'userflow',
 	'userlist',
 	'userstack',
@@ -3013,6 +3014,7 @@ export const ProviderDisplayNames = {
 	uploadcare: 'Uploadcare',
 	upstash: 'Upstash',
 	uptimerobot: 'UptimeRobot',
+	urlscan: 'Urlscan.io',
 	userflow: 'Userflow',
 	userlist: 'Userlist',
 	userstack: 'Userstack',
@@ -4578,6 +4580,7 @@ export type AllProviders =
 	| 'uploadcare'
 	| 'upstash'
 	| 'uptimerobot'
+	| 'urlscan'
 	| 'userflow'
 	| 'userlist'
 	| 'userstack'
