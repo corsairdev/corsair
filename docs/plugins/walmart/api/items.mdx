@@ -1,13 +1,53 @@
 ---
 title: "Walmart Marketplace API: Items"
 sidebarTitle: "Items"
-description: "Walmart Marketplace API reference for Items: 8 `walmart.api.*` operations with input and output types."
+description: "Walmart Marketplace API reference for Items: 11 `walmart.api.*` operations with input and output types."
 robots: "noindex"
 ---
 
 <Info>
 Part of the [Walmart Marketplace API reference](/plugins/walmart/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
 </Info>
+
+## countByGroup
+
+`items.countByGroup`
+
+This API retrieves the total number of items based on variant group information.
+
+**Risk:** `read`
+
+```ts
+await corsair.walmart.api.items.countByGroup({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `variantGroupId` | `string` | No | Variant Id to retrieve all items with the same variant id |
+
+
+
+**Output:** `object \| Record<string, JsonValue> \| JsonValue[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status?: string | null,
+  payload?: {
+    variantGroupId?: string | null,
+    count?: string | null
+  }[] | null
+} | Record<string, JsonValue> | JsonValue[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
 
 ## countByStatus
 
@@ -29,12 +69,18 @@ await corsair.walmart.api.items.countByStatus({});
 
 
 
-**Output**
+**Output:** `object \| Record<string, JsonValue> \| JsonValue[]`
 
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `published` | `number \| null` | No | — |
+<AccordionGroup>
+<Accordion title="Output full type">
 
+```text
+{
+  published?: number | string | null
+} | Record<string, JsonValue> | JsonValue[]
+```
+</Accordion>
+</AccordionGroup>
 
 
 ---
@@ -64,84 +110,213 @@ await corsair.walmart.api.items.get({ id: 'MUG-BLUE', productIdType: 'SKU' });
 
 
 
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `responseRecord` | `object \| null` | No | — |
+**Output:** `object \| Record<string, JsonValue> \| JsonValue[]`
 
 <AccordionGroup>
-<Accordion title="responseRecord full type">
+<Accordion title="Output full type">
 
 ```text
 {
-  mart?: string | null,
-  sku?: string | null,
-  condition?: string | null,
-  wpid?: string | null,
-  upc?: string | null,
-  gtin?: string | null,
-  productName?: string | null,
-  shelf?: string | null,
-  productType?: string | null,
-  price?: {
-    currency?: string | null,
-    amount?: number | null
-  } | null,
-  publishedStatus?: string | null,
-  additionalAttributes?: {
-    nameValueAttribute?: {
-      name?: string | null,
-      type?: string | null,
-      isVariant?: boolean | null,
-      variantResourceType?: string | null,
-      value?: {
-        value?: string | null,
-        group?: string | null,
-        source?: string | null,
-        rank?: number | null,
-        isVariant?: boolean | null
-      }[] | null
-    }[] | null
-  } | null,
-  unpublishedReasons?: {
-    reason?: string[] | null
-  } | null,
-  lifecycleStatus?: string | null,
-  variantGroupId?: string | null | null,
-  variantGroupInfo?: {
-    isPrimary?: boolean | null,
-    groupingAttributes?: {
-      name?: string | null,
-      value?: string | null
-    }[] | {
-      name?: string | null,
-      value?: string | null
+  responseRecord?: {
+    mart?: string | null,
+    sku?: string | null,
+    condition?: string | null,
+    wpid?: string | null,
+    upc?: string | null,
+    gtin?: string | null,
+    productName?: string | null,
+    shelf?: string | null,
+    productType?: string | null,
+    price?: {
+      currency?: string | null,
+      amount?: number | string | null
     } | null,
-    primary?: boolean | null
-  } | null | null,
-  isDuplicate?: boolean | null,
-  isCustomerFavorite?: boolean | null,
-  duplicateItemdetails?: {
-    status?: string | null,
-    lastUpdatedDate?: string | null,
-    identifiedDate?: string | null,
-    destinationItem?: {
-      mart?: string | null,
-      wpid?: string | null,
-      gtin?: string | null,
-      upc?: string | null,
-      itemId?: string | null,
-      productName?: string | null,
-      productType?: string | null,
-      additionalAttributes?: string[] | null
+    publishedStatus?: string | null,
+    additionalAttributes?: {
+      nameValueAttribute?: {
+        name?: string | null,
+        type?: string | null,
+        isVariant?: boolean | null,
+        variantResourceType?: string | null,
+        value?: {
+          value?: string | null,
+          group?: string | null,
+          source?: string | null,
+          rank?: number | string | null,
+          isVariant?: boolean | null
+        }[] | null
+      }[] | null
+    } | null,
+    unpublishedReasons?: {
+      reason?: string[] | null
+    } | null,
+    lifecycleStatus?: string | null,
+    variantGroupId?: string | null | null,
+    variantGroupInfo?: {
+      isPrimary?: boolean | null,
+      groupingAttributes?: {
+        name?: string | null,
+        value?: string | null
+      }[] | {
+        name?: string | null,
+        value?: string | null
+      } | null,
+      primary?: boolean | null
+    } | null | null,
+    isDuplicate?: boolean | null,
+    isCustomerFavorite?: boolean | null,
+    duplicateItemdetails?: {
+      status?: string | null,
+      lastUpdatedDate?: string | null,
+      identifiedDate?: string | null,
+      destinationItem?: {
+        mart?: string | null,
+        wpid?: string | null,
+        gtin?: string | null,
+        upc?: string | null,
+        itemId?: string | null,
+        productName?: string | null,
+        productType?: string | null,
+        additionalAttributes?: string[] | null
+      } | null
     } | null
   } | null
-} | null
+} | Record<string, JsonValue> | JsonValue[]
 ```
 </Accordion>
 </AccordionGroup>
 
+
+---
+
+## getAssociations
+
+`items.getAssociations`
+
+The get item associations API allows you to retrieve the Shipping Templates and Fulfillment Centers associated with your item SKUs.
+
+**Risk:** `read`
+
+```ts
+await corsair.walmart.api.items.getAssociations({
+	items: [{ sku: 'RG-IRAE-79VD' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | List of items whose associations need to be fetched. It should not have more than 50 items. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  sku: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| Record<string, JsonValue> \| JsonValue[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  items?: {
+    sku?: string | null,
+    associations?: {
+      shippingTemplate?: {
+        name?: string | null,
+        type?: string | null,
+        id?: string | null
+      } | null,
+      shipNodeName?: string | null,
+      shipNode?: string | null
+    }[] | null,
+    errors?: {
+      code?: string | null,
+      field?: string | null,
+      description?: string | null,
+      info?: string | null,
+      severity?: string | null,
+      category?: string | null,
+      causes?: {
+        code?: string | null,
+        field?: string | null,
+        type?: string | null,
+        description?: string | null
+      }[] | null,
+      errorIdentifiers?: Record<string, {
+      }> | null
+    }[] | null
+  }[] | null
+} | Record<string, JsonValue> | JsonValue[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getGtinExemption
+
+`items.getGtinExemption`
+
+Sellers can query the details and status of their GTIN exemption submissions using various filter criteria.
+
+**Risk:** `read`
+
+```ts
+await corsair.walmart.api.items.getGtinExemption({ limit: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `category` | `string` | No | Specifies the product category for which GTIN exemption is being requested. Supports partial keyword search that is not case-sensitive. |
+| `productType` | `string` | No | Specifies the product type for the GTIN exemption request. Supports partial keyword search that is not case-sensitive. |
+| `brand` | `string` | No | Specifies the brand name for the GTIN exemption request. Supports partial keyword search that is not case-sensitive. |
+| `exemptionStatus` | `APPROVED \| DENIED \| PROCESSING \| NEEDS_INFO \| CLOSED` | No | Filters results based on the GTIN exemption status. Not case-sensitive. |
+| `submissionId` | `string` | No | Filters results based on a specific submission ID. Supports partial keyword search that is not case-sensitive. |
+| `submissionTimeFrom` | `number` | No | Specifies the start of the time range used to filter GTIN exemption submissions. The timestamp should be in epoch milliseconds. |
+| `submissionTimeUpto` | `number` | No | Specifies the end of the time range used to filter GTIN exemption submissions. The timestamp should be in epoch milliseconds. |
+| `sortBy` | `category \| productType \| brand \| exemptionStatus \| submissionId \| submissionTime` | No | Specifies the sort criteria for items. Not case-sensitive. |
+| `sortOrder` | `ASC \| DESC` | No | Specifies the sort direction for the results. Valid values are ASC for ascending and DESC for descending order and are not case-sensitive. |
+| `nextCursor` | `string` | No | Use this parameter to paginate results. Do not include nextCursor in your first request, or pass an empty value. For subsequent requests, use the cursor value returned by the API. |
+| `limit` | `number` | No | Specifies the number of items to return. Allowed range is 1 to 1000. |
+
+
+
+**Output:** `object \| Record<string, JsonValue> \| JsonValue[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  totalExemptions?: number | string | null,
+  gtinExemptions?: {
+    category?: string | null,
+    productType?: string | null,
+    brand?: string | null,
+    exemptionStatus?: string | null,
+    statusReason?: string | null,
+    submissionId?: string | null,
+    submissionTime?: number | string | null
+  }[] | null,
+  nextCursor?: string | null
+} | Record<string, JsonValue> | JsonValue[]
+```
+</Accordion>
+</AccordionGroup>
 
 
 ---
@@ -172,7 +347,7 @@ await corsair.walmart.api.items.getSpec({
 
 
 
-**Output:** `object`
+**Output:** `object \| Record<string, JsonValue> \| JsonValue[]`
 
 <AccordionGroup>
 <Accordion title="Output full type">
@@ -197,7 +372,7 @@ await corsair.walmart.api.items.getSpec({
     additionalProperties?: boolean | null
   } | null,
   errors?: string[] | null
-}
+} | Record<string, JsonValue> | JsonValue[]
 ```
 </Accordion>
 </AccordionGroup>
@@ -226,51 +401,56 @@ await corsair.walmart.api.items.getTaxonomy({});
 
 
 
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `itemTaxonomy` | `object \| null` | No | This contains the Item Taxonomy. |
-| `status` | `string \| null` | No | The value SUCCESS is returned when the hierarchy data is retrieved successfully. |
-| `payload` | `object[] \| null` | No | — |
+**Output:** `object \| Record<string, JsonValue> \| JsonValue[]`
 
 <AccordionGroup>
-<Accordion title="itemTaxonomy full type">
+<Accordion title="Output full type">
 
 ```text
 {
-  category?: string | null,
-  description?: string | null,
-  productTypeGroup?: {
-    productTypeGroupName?: string | null,
+  itemTaxonomy?: {
+    category?: string | null,
     description?: string | null,
-    productType?: {
-      productTypeName?: string | null,
-      description?: string | null
-    }[] | null,
-    department?: {
-      departmentName?: string | null,
-      departmentNumber?: string | null
+    productTypeGroup?: {
+      productTypeGroupName?: string | null,
+      description?: string | null,
+      productType?: {
+        productTypeName?: string | null,
+        description?: string | null
+      }[] | null,
+      department?: {
+        departmentName?: string | null,
+        departmentNumber?: string | null
+      }[] | null
+    }[] | null
+  } | {
+    category?: string | null,
+    description?: string | null,
+    productTypeGroup?: {
+      productTypeGroupName?: string | null,
+      description?: string | null,
+      productType?: {
+        productTypeName?: string | null,
+        description?: string | null
+      }[] | null,
+      department?: {
+        departmentName?: string | null,
+        departmentNumber?: string | null
+      }[] | null
+    }[] | null
+  }[] | null,
+  status?: string | null,
+  payload?: {
+    category?: string | null,
+    subcategory?: {
+      subCategoryName?: string | null,
+      subCategoryId?: string | null
     }[] | null
   }[] | null
-} | null
-```
-</Accordion>
-
-<Accordion title="payload full type">
-
-```text
-{
-  category?: string | null,
-  subcategory?: {
-    subCategoryName?: string | null,
-    subCategoryId?: string | null
-  }[] | null
-}[] | null
+} | Record<string, JsonValue> | JsonValue[]
 ```
 </Accordion>
 </AccordionGroup>
-
 
 
 ---
@@ -307,35 +487,92 @@ await corsair.walmart.api.items.list({ limit: '1' });
 
 
 
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `ItemResponse` | `object[] \| null` | No | Items included in the response list |
-| `additionalAttributes` | `object \| null` | No | Bag of additional attributes |
-| `totalItems` | `number \| null` | No | Total items for the query |
-| `nextCursor` | `string \| null` | No | Used for pagination to fetch the next set of items |
+**Output:** `object \| Record<string, JsonValue> \| JsonValue[]`
 
 <AccordionGroup>
-<Accordion title="ItemResponse full type">
+<Accordion title="Output full type">
 
 ```text
 {
-  mart?: string | null,
-  sku?: string | null,
-  condition?: string | null,
-  availability?: string | null,
-  wpid?: string | null,
-  upc?: string | null,
-  gtin?: string | null,
-  productName?: string | null,
-  shelf?: string | null,
-  productType?: string | null,
-  price?: {
-    currency?: string | null,
-    amount?: number | null
-  } | null,
-  publishedStatus?: string | null,
+  ItemResponse?: {
+    mart?: string | null,
+    sku?: string | null,
+    condition?: string | null,
+    availability?: string | null,
+    wpid?: string | null,
+    upc?: string | null,
+    gtin?: string | null,
+    productName?: string | null,
+    shelf?: string | null,
+    productType?: string | null,
+    price?: {
+      currency?: string | null,
+      amount?: number | string | null
+    } | null,
+    publishedStatus?: string | null,
+    additionalAttributes?: {
+      nameValueAttribute?: {
+        name?: string | null,
+        type?: string | null,
+        isVariant?: boolean | null,
+        variantResourceType?: string | null,
+        value?: {
+          value?: string | null,
+          group?: string | null,
+          source?: string | null,
+          rank?: number | string | null,
+          isVariant?: boolean | null
+        }[] | null
+      }[] | null
+    } | null,
+    unpublishedReasons?: {
+      reason?: string[] | null
+    } | null,
+    lifecycleStatus?: string | null,
+    variantGroupId?: string | null | null,
+    variantGroupInfo?: {
+      isPrimary?: boolean | null,
+      groupingAttributes?: {
+        name?: string | null,
+        value?: string | null
+      }[] | {
+        name?: string | null,
+        value?: string | null
+      } | null,
+      primary?: boolean | null
+    } | null | null,
+    isCustomerFavorite?: boolean | null,
+    isDuplicate?: boolean | null,
+    duplicateItemInfo?: {
+      status?: string | null,
+      lastUpdatedDate?: string | null,
+      identifiedDate?: string | null,
+      destinationItem?: {
+        mart?: string | null,
+        wpid?: string | null,
+        gtin?: string | null,
+        upc?: string | null,
+        itemId?: string | null,
+        productName?: string | null,
+        productType?: string | null
+      } | null
+    } | null,
+    bundles?: {
+      bundleType?: string | null,
+      productName?: string | null,
+      offerPublishStatus?: string | null,
+      itemId?: string | null,
+      sku?: string | null,
+      mainImageUrl?: string | null,
+      price?: {
+        currency?: string | null,
+        amount?: number | string | null
+      } | null,
+      quantity?: number | string | null,
+      siteStartDate?: string | null,
+      siteEndDate?: string | null
+    }[] | null
+  }[] | null,
   additionalAttributes?: {
     nameValueAttribute?: {
       name?: string | null,
@@ -346,84 +583,17 @@ await corsair.walmart.api.items.list({ limit: '1' });
         value?: string | null,
         group?: string | null,
         source?: string | null,
-        rank?: number | null,
+        rank?: number | string | null,
         isVariant?: boolean | null
       }[] | null
     }[] | null
   } | null,
-  unpublishedReasons?: {
-    reason?: string[] | null
-  } | null,
-  lifecycleStatus?: string | null,
-  variantGroupId?: string | null | null,
-  variantGroupInfo?: {
-    isPrimary?: boolean | null,
-    groupingAttributes?: {
-      name?: string | null,
-      value?: string | null
-    }[] | {
-      name?: string | null,
-      value?: string | null
-    } | null,
-    primary?: boolean | null
-  } | null | null,
-  isCustomerFavorite?: boolean | null,
-  isDuplicate?: boolean | null,
-  duplicateItemInfo?: {
-    status?: string | null,
-    lastUpdatedDate?: string | null,
-    identifiedDate?: string | null,
-    destinationItem?: {
-      mart?: string | null,
-      wpid?: string | null,
-      gtin?: string | null,
-      upc?: string | null,
-      itemId?: string | null,
-      productName?: string | null,
-      productType?: string | null
-    } | null
-  } | null,
-  bundles?: {
-    bundleType?: string | null,
-    productName?: string | null,
-    offerPublishStatus?: string | null,
-    itemId?: string | null,
-    sku?: string | null,
-    mainImageUrl?: string | null,
-    price?: {
-      currency?: string | null,
-      amount?: number | null
-    } | null,
-    quantity?: number | null,
-    siteStartDate?: string | null,
-    siteEndDate?: string | null
-  }[] | null
-}[] | null
-```
-</Accordion>
-
-<Accordion title="additionalAttributes full type">
-
-```text
-{
-  nameValueAttribute?: {
-    name?: string | null,
-    type?: string | null,
-    isVariant?: boolean | null,
-    variantResourceType?: string | null,
-    value?: {
-      value?: string | null,
-      group?: string | null,
-      source?: string | null,
-      rank?: number | null,
-      isVariant?: boolean | null
-    }[] | null
-  }[] | null
-} | null
+  totalItems?: number | string | null,
+  nextCursor?: string | null
+} | Record<string, JsonValue> | JsonValue[]
 ```
 </Accordion>
 </AccordionGroup>
-
 
 
 ---
@@ -448,13 +618,19 @@ await corsair.walmart.api.items.retire({ sku: 'MUG-BLUE' });
 
 
 
-**Output**
+**Output:** `object \| Record<string, JsonValue> \| JsonValue[]`
 
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `sku` | `string \| null` | No | An arbitrary alphanumeric unique ID, specified by the seller, which identifies each item. |
-| `message` | `string \| null` | No | Message confirming the deletion or retirement of an item from the Walmart Catalog |
+<AccordionGroup>
+<Accordion title="Output full type">
 
+```text
+{
+  sku?: string | null,
+  message?: string | null
+} | Record<string, JsonValue> | JsonValue[]
+```
+</Accordion>
+</AccordionGroup>
 
 
 ---
@@ -519,69 +695,66 @@ await corsair.walmart.api.items.searchCatalog({
 
 
 
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `status` | `string \| null` | No | Response Status |
-| `payload` | `object[] \| null` | No | Items included in the response list |
-| `totalItems` | `number \| null` | No | Total items for the query |
-| `limit` | `number \| null` | No | Number of items shown in this page |
-| `nextCursor` | `string \| null` | No | Used for pagination to fetch the next set of items |
-| `statuss` | `string \| null` | No | — |
+**Output:** `object \| Record<string, JsonValue> \| JsonValue[]`
 
 <AccordionGroup>
-<Accordion title="payload full type">
+<Accordion title="Output full type">
 
 ```text
 {
-  mart?: string | null,
-  sku?: string | null,
-  condition?: string | null,
-  wpid?: string | null,
-  upc?: string | null,
-  isbn?: string | null,
-  ean?: string | null,
-  gtin?: string | null,
-  itemId?: string | null,
-  productName?: string | null,
-  shelf?: string | null,
-  productType?: string | null,
-  price?: {
-    unit?: string | null,
-    amount?: number | null
-  } | null,
-  brand?: string | null,
-  num_reviews?: string | null,
-  customerRating?: string | null,
-  manufacturer?: string | null,
-  fulfillmentType?: string | null,
-  publishedStatus?: {
-    status?: string | null,
-    reasons?: string[] | null
-  } | null,
-  inventoryStatus?: string | null,
-  lifecycleStatus?: string | null,
-  shop_ref?: string | null,
-  shop_product_id?: string | null,
-  shop_variant_id?: string | null,
-  variantGroupId?: string | null,
-  variantGroupInfo?: {
-    isPrimary?: boolean | null,
-    groupingAttributes?: {
-      name?: string | null,
-      value?: string | null
-    }[] | {
-      name?: string | null,
-      value?: string | null
+  status?: string | null,
+  payload?: {
+    mart?: string | null,
+    sku?: string | null,
+    condition?: string | null,
+    wpid?: string | null,
+    upc?: string | null,
+    isbn?: string | null,
+    ean?: string | null,
+    gtin?: string | null,
+    itemId?: string | null,
+    productName?: string | null,
+    shelf?: string | null,
+    productType?: string | null,
+    price?: {
+      unit?: string | null,
+      amount?: number | string | null
     } | null,
-    primary?: boolean | null
-  } | null
-}[] | null
+    brand?: string | null,
+    num_reviews?: string | null,
+    customerRating?: string | null,
+    manufacturer?: string | null,
+    fulfillmentType?: string | null,
+    publishedStatus?: {
+      status?: string | null,
+      reasons?: string[] | null
+    } | null,
+    inventoryStatus?: string | null,
+    lifecycleStatus?: string | null,
+    shop_ref?: string | null,
+    shop_product_id?: string | null,
+    shop_variant_id?: string | null,
+    variantGroupId?: string | null,
+    variantGroupInfo?: {
+      isPrimary?: boolean | null,
+      groupingAttributes?: {
+        name?: string | null,
+        value?: string | null
+      }[] | {
+        name?: string | null,
+        value?: string | null
+      } | null,
+      primary?: boolean | null
+    } | null
+  }[] | null,
+  totalItems?: number | string | null,
+  limit?: number | string | null,
+  nextCursor?: string | null,
+  statuss?: string | null
+} | Record<string, JsonValue> | JsonValue[]
 ```
 </Accordion>
 </AccordionGroup>
-
 
 
 ---
@@ -612,7 +785,7 @@ await corsair.walmart.api.items.searchWalmart({ query: 'blue mug' });
 
 
 
-**Output:** `object`
+**Output:** `object \| Record<string, JsonValue> \| JsonValue[]`
 
 <AccordionGroup>
 <Accordion title="Output full type">
@@ -678,7 +851,7 @@ await corsair.walmart.api.items.searchWalmart({ query: 'blue mug' });
       }[] | null
     } | null
   }[] | null
-}
+} | Record<string, JsonValue> | JsonValue[]
 ```
 </Accordion>
 </AccordionGroup>

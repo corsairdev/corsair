@@ -1,0 +1,277 @@
+---
+title: "Walmart Marketplace API: Recommendations"
+sidebarTitle: "Recommendations"
+description: "Walmart Marketplace API reference for Recommendations: 4 `walmart.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Walmart Marketplace API reference](/plugins/walmart/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getFulfillWithWfs
+
+`recommendations.getFulfillWithWfs`
+
+Fulfill with WFS Recommendations (Recommendations API).
+
+**Risk:** `read`
+
+```ts
+await corsair.walmart.api.recommendations.getFulfillWithWfs({ limit: 10, offset: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customerFavorite` | `boolean` | No | Filters items by customer favorite status. When set to `true`, only customer favorites are returned. When set to `false`, only non-favorites are returned. If omitted, all items are returned. |
+| `showInsights` | `boolean` | No | Shows aggregate recommendation values for all items. |
+| `limit` | `number` | No | The maximum number of SKUs to include in the response (1–300). If you omit this parameter, Walmart returns up to 30 SKUs. |
+| `offset` | `number` | No | The number of SKUs to skip before Walmart starts listing results. Set to 0 to start at the first SKU. |
+| `sort_by` | `string` | No | The attribute to be used in sorting the response. |
+| `sort_order` | `ACS \| DESC` | No | The order in which the response should be sorted. This can be in set to "ASC" or "DESC" order of value. Default is "DESC. |
+| `showHiddenRecordsOnly` | `boolean` | No | Shows insights you have hidden. |
+
+
+
+**Output:** `object \| Record<string, JsonValue> \| JsonValue[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status?: string | null,
+  payload?: {
+    recommendedItems?: {
+      gtin?: string | null,
+      sku?: string | null,
+      itemId?: string | null,
+      brand?: string | null,
+      itemName?: string | null,
+      insights?: {
+        estimatedSalesLift?: number | string | null,
+        suggestedUnits?: number | string | null,
+        customerFavorite?: boolean | null
+      }[] | {
+        estimatedSalesLift?: number | string | null,
+        suggestedUnits?: number | string | null,
+        customerFavorite?: boolean | null
+      } | null
+    }[] | null,
+    totalInsights?: {
+      sellerFulfilledPast30DaysSales?: number | string | null,
+      walmartFulfilledEstimatedSales?: number | string | null,
+      totalEstimatedSalesLift?: number | string | null
+    }[] | {
+      sellerFulfilledPast30DaysSales?: number | string | null,
+      walmartFulfilledEstimatedSales?: number | string | null,
+      totalEstimatedSalesLift?: number | string | null
+    } | null,
+    totalRecords?: number | string | null
+  } | null
+} | Record<string, JsonValue> | JsonValue[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getRestock
+
+`recommendations.getRestock`
+
+Restock Recommendations (Recommendations API).
+
+**Risk:** `read`
+
+```ts
+await corsair.walmart.api.recommendations.getRestock({ limit: 10, offset: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customerFavorite` | `boolean` | No | Filters items by customer favorite status. When set to `true`, only customer favorites are returned. When set to `false`, only non-favorites are returned. If omitted, all items are returned. |
+| `showInsights` | `boolean` | No | Shows aggregate recommendation values for all items. |
+| `limit` | `number` | No | The maximum number of SKUs to include in the response (1–300). If you omit this parameter, Walmart returns up to 30 SKUs. |
+| `offset` | `number` | No | The number of SKUs to skip before Walmart starts listing results. Set to 0 to start at the first SKU. |
+| `sort_by` | `string` | No | The attribute to be used in sorting the response. |
+| `sort_order` | `ACS \| DESC` | No | The order in which the response should be sorted. This can be in set to "ASC" or "DESC" order of value. Default is "DESC. |
+| `showHiddenRecordsOnly` | `boolean` | No | Shows insights you have hidden. |
+
+
+
+**Output:** `object \| Record<string, JsonValue> \| JsonValue[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status?: string | null,
+  payload?: {
+    recommendedItems?: {
+      gtin?: string | null,
+      sku?: string | null,
+      itemId?: string | null,
+      brand?: string | null,
+      itemName?: string | null,
+      stockStatus?: string | null,
+      itemCondition?: string | null,
+      insights?: {
+        daysOfSupply?: number | string | null,
+        suggestedUnits?: number | string | null,
+        forecastedSalesLift?: number | string | null,
+        customerFavorite?: boolean | null
+      }[] | {
+        daysOfSupply?: number | string | null,
+        suggestedUnits?: number | string | null,
+        forecastedSalesLift?: number | string | null,
+        customerFavorite?: boolean | null
+      } | null
+    }[] | null,
+    totalInsights?: {
+      totalEstimatedSalesLift?: number | string | null,
+      totalForecastedSalesLost?: number | string | null,
+      totalForecastedSalesAtRisk?: number | string | null
+    }[] | {
+      totalEstimatedSalesLift?: number | string | null,
+      totalForecastedSalesLost?: number | string | null,
+      totalForecastedSalesAtRisk?: number | string | null
+    } | null,
+    totalRecords?: number | string | null
+  } | null
+} | Record<string, JsonValue> | JsonValue[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getShipmentQuantities
+
+`recommendations.getShipmentQuantities`
+
+Get recommended shipment quantities for the items that you plan to send to Walmart Fulfillment Services (WFS) in order to achieve optimal inventory levels.
+
+**Risk:** `read`
+
+```ts
+await corsair.walmart.api.recommendations.getShipmentQuantities({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `listOfGtins` | `string[]` | No | List of GTINs to request recommended shipment quantities for. |
+| `listOfSkus` | `string[]` | No | List of SKUs to request recommended shipment quantities for. |
+
+
+
+**Output:** `object \| Record<string, JsonValue> \| JsonValue[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status?: string | null,
+  payload?: {
+    replenishments?: {
+      itemId?: string | null,
+      gtin?: string | null,
+      upc?: string | null,
+      vendorSku?: string | null,
+      maxQty?: number | string | null,
+      suggestedQty?: number | string | null,
+      customerFavorite?: boolean | null
+    }[] | null
+  } | null
+} | Record<string, JsonValue> | JsonValue[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getUnpublished
+
+`recommendations.getUnpublished`
+
+This call helps you identify the estimated storage fees with Walmart for your unpublished WFS items.
+
+**Risk:** `read`
+
+```ts
+await corsair.walmart.api.recommendations.getUnpublished({ limit: 10, offset: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customerFavorite` | `boolean` | No | Filters items by customer favorite status. When set to `true`, only customer favorites are returned. When set to `false`, only non-favorites are returned. If omitted, all items are returned. |
+| `showInsights` | `boolean` | No | Shows aggregate recommendation values for all items. |
+| `limit` | `number` | No | The maximum number of SKUs to include in the response (1–300). If you omit this parameter, Walmart returns up to 30 SKUs. |
+| `offset` | `number` | No | The number of SKUs to skip before Walmart starts listing results. Set to 0 to start at the first SKU. |
+| `sort_by` | `string` | No | The attribute to be used in sorting the response. |
+| `sort_order` | `ACS \| DESC` | No | The order in which the response should be sorted. This can be in set to "ASC" or "DESC" order of value. Default is "DESC. |
+
+
+
+**Output:** `object \| Record<string, JsonValue> \| JsonValue[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status?: string | null,
+  payload?: {
+    recommendedItems?: {
+      gtin?: string | null,
+      sku?: string | null,
+      itemId?: string | null,
+      brand?: string | null,
+      itemName?: string | null,
+      itemCondition?: string | null,
+      unitsStored?: number | string | null,
+      publishingStatus?: string | null,
+      insights?: {
+        unpublishedIssueType?: string | null,
+        estimatedStorageFee?: number | string | null,
+        inventoryValue?: number | string | null,
+        customerFavorite?: boolean | null
+      }[] | {
+        unpublishedIssueType?: string | null,
+        estimatedStorageFee?: number | string | null,
+        inventoryValue?: number | string | null,
+        customerFavorite?: boolean | null
+      } | null
+    }[] | null,
+    totalInsights?: {
+      totalUnpublishedUnitsStored?: number | string | null,
+      totalEstimatedStorageFee?: number | string | null,
+      totalInventoryValue?: number | string | null
+    }[] | {
+      totalUnpublishedUnitsStored?: number | string | null,
+      totalEstimatedStorageFee?: number | string | null,
+      totalInventoryValue?: number | string | null
+    } | null,
+    totalRecords?: number | string | null
+  } | null
+} | Record<string, JsonValue> | JsonValue[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

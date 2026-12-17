@@ -1,0 +1,183 @@
+---
+title: "Walmart Marketplace API: Rich Media"
+sidebarTitle: "Rich Media"
+description: "Walmart Marketplace API reference for Rich Media: 2 `walmart.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Walmart Marketplace API reference](/plugins/walmart/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## listAssets
+
+`richMedia.listAssets`
+
+Retrieve rich media assets, including videos, from the seller catalog.
+
+**Risk:** `read`
+
+```ts
+await corsair.walmart.api.richMedia.listAssets({
+	page: 1,
+	limit: 25,
+	linkedGtins: ['00011111111111', '00022222222222'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Indicates the page number to return in the paginated result set. Use this parameter to navigate through multiple pages of results. The value should be a positive integer. For example, 1 for the first page, 2 for the second, and so on. |
+| `limit` | `number` | No | Defines the maximum number of items to return per page when retrieving paginated data. Use this parameter to control the number of results included in a single page. The value should be a positive integer. |
+| `linkedGtins` | `string[]` | No | Filters assets by linked GTIN. Provide multiple GTINs as a list. If omitted, all assets are returned. |
+| `richMediaTitle` | `string` | No | Filters assets by rich media title or asset title. If omitted, all assets are returned. |
+| `richMediaType` | `VIDEO` | No | Filters assets by rich media type. Allowed value: `VIDEO`. |
+
+
+
+**Output:** `object \| Record<string, JsonValue> \| JsonValue[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status?: string | null,
+  payload?: {
+    hash?: string | null,
+    mediaTitle?: string | null,
+    mediaType?: string | null,
+    source?: string | null,
+    items?: {
+      itemId?: string | null,
+      gtin?: string | null,
+      updatedDtm?: string | null,
+      mediaType?: string | null,
+      locale?: string | null,
+      status?: string | null
+    }[] | null,
+    richMediaAsset?: {
+      mediaType?: string | null,
+      richMediaClosedCaption?: {
+        richMediaCaptionLanguage?: string | null,
+        richMediaVideoClosedCaptionUrl?: string | null
+      }[] | null,
+      richMediaVideoAssetUrl?: string | null,
+      richMediaVideoCategory?: string | null,
+      richMediaVideoTitle?: string | null,
+      richMediaVideoThumbnailUrl?: string | null
+    } | null,
+    addedDtm?: string | null,
+    updatedDtm?: string | null
+  }[] | null,
+  totalRecords?: number | string | null,
+  headerAttributes?: {
+  } | null,
+  errors?: {
+  }[] | null
+} | Record<string, JsonValue> | JsonValue[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`richMedia.update`
+
+Create, update, or delink rich media assets for items in the seller catalog.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.walmart.api.richMedia.update({
+	SupplierItemFeedHeader: {
+		feedType: 'OMNI_RICH_MEDIA',
+		locale: 'en',
+		version: '2.0.20240524-16_47_14',
+		subCategory: 'video',
+		subset: 'EXTERNAL',
+	},
+	SupplierItem: [{
+		Orderable: { productId: '06703211947310' },
+		Visible: {
+			Video: {
+				richMediaVideoAssetUrl: 'sample',
+				richMediaVideoTitle: 'Test-Sample-Video',
+				richMediaVideoThumbnailUrl: 'sample',
+				richMediaVideoCategory: 'Product Overview',
+				richMediaClosedCaption: [{ richMediaClosedCaptioningUrl: 'sample', richMediaCaptionLanguage: 'English' }],
+			},
+		},
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `SupplierItemFeedHeader` | `object` | Yes | Metadata header for the rich media feed. |
+| `SupplierItem` | `object[]` | Yes | One or multiple rich media asset details and associated items. |
+
+<AccordionGroup>
+<Accordion title="SupplierItemFeedHeader full type">
+
+```text
+{
+  feedType: OMNI_RICH_MEDIA,
+  locale: string,
+  version: string,
+  subCategory: video,
+  subset: EXTERNAL
+}
+```
+</Accordion>
+
+<Accordion title="SupplierItem full type">
+
+```text
+{
+  Orderable: {
+    productId: string
+  },
+  Visible: {
+    Video?: {
+      richMediaVideoAssetUrl: string,
+      richMediaVideoTitle: string,
+      richMediaVideoThumbnailUrl?: string,
+      richMediaVideoCategory: Product Overview,
+      mediaOperations?: Delink | null,
+      richMediaClosedCaption?: {
+        richMediaClosedCaptioningUrl?: string,
+        richMediaCaptionLanguage?: string
+      }[]
+    }
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| Record<string, JsonValue> \| JsonValue[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  feedId?: string | null
+} | Record<string, JsonValue> | JsonValue[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

@@ -140,7 +140,7 @@ async function buildForm(
 					form.append(key, resolved.file, resolved.filename);
 				}
 			}
-		} else if (Array.isArray(value)) {
+		} else if (Array.isArray(value) && name !== 'documentTypes') {
 			for (const item of value) {
 				form.append(
 					key,
@@ -241,14 +241,15 @@ export function queryValue(value: unknown, join?: string): unknown {
  * each named field goes to the path, query string or a header as the spec
  * says, and everything else is the request body.
  */
-function wfsPagination(value: unknown): Record<string, number> {
+function wfsPagination(value: unknown): Record<string, number | string> {
 	const headers = (value as { headers?: unknown } | undefined)?.headers;
 	if (!headers || typeof headers !== 'object') return {};
 	return Object.fromEntries(
 		Object.entries(headers).filter(
 			([name, value]) =>
 				['totalCount', 'limit', 'offset'].includes(name) &&
-				Number.isSafeInteger(value),
+				(Number.isSafeInteger(value) ||
+					(typeof value === 'string' && /^\d+$/.test(value))),
 		),
 	);
 }
@@ -256,126 +257,140 @@ function wfsPagination(value: unknown): Record<string, number> {
 export function createWalmartOperation<Id extends WalmartOperationId>(
 	id: Id,
 ): WalmartOperationEndpoint<Id> {
-	return async (ctx, input) => {
-		const operation = walmartOperationFor(id);
-		const parsedInput = getWalmartInputSchema(id).safeParse(input ?? {});
-		if (!parsedInput.success) {
-			// Paths and messages only: zod's messages name what was expected, not the value sent.
-			throw new Error(
-				`Invalid input for walmart ${id}: ${describeIssues(id, parsedInput.error.issues, 'input', 5)}`,
-			);
-		}
-		// Send what was validated, not the caller's object.
-		// `unknown` is necessary because the fields differ per operation; each was just validated.
-		const valid: Record<string, unknown> = { ...parsedInput.data };
-		const fields = walmartInputFields(id);
-		const wireNames = new Map(fields.map((field) => [field.name, field.wire]));
-		const wire = (name: string) => wireNames.get(name) ?? name;
+	// Keep the async implementation independent of Id. Inferring Awaited over
+	// the entire Marketplace response union exhausts the TypeScript heap.
+	// The operation's paired input/output schemas validate the dispatch below.
+	return (ctx, input) =>
+		executeWalmartOperation(id, ctx, input) as Promise<
+			WalmartOperationOutputs[Id]
+		>;
+}
 
-		const pathParameters: Record<string, string> = {};
-		// `unknown` because query values are validated scalars or lists.
-		const query: Record<string, unknown> = {};
-		const headers: Record<string, string> = {};
-		// `unknown` because a raw body is a validated JSON value or a file.
-		let rawBody: unknown;
-		for (const field of fields) {
-			if (field.in === 'body') continue;
-			const value = valid[field.name];
-			delete valid[field.name];
-			if (value === undefined) continue;
-			if (field.in === 'rawBody') {
-				rawBody = value;
-				continue;
-			}
-			if (value === null) continue;
-			switch (field.in) {
-				case 'path':
-					pathParameters[field.wire] = String(value);
-					break;
-				case 'header':
-					headers[field.header ?? field.wire] = String(value);
-					break;
-				case 'query':
-					query[field.wire] = queryValue(value, field.join);
-					break;
-			}
-		}
+async function executeWalmartOperation(
+	id: WalmartOperationId,
+	ctx: WalmartContext,
+	input: unknown,
+): Promise<unknown> {
+	const operation = walmartOperationFor(id);
+	const parsedInput = getWalmartInputSchema(id).safeParse(input ?? {});
+	if (!parsedInput.success) {
+		// Paths and messages only: zod's messages name what was expected, not the value sent.
+		throw new Error(
+			`Invalid input for walmart ${id}: ${describeIssues(id, parsedInput.error.issues, 'input', 5)}`,
+		);
+	}
+	// Send what was validated, not the caller's object.
+	// `unknown` is necessary because the fields differ per operation; each was just validated.
+	const valid: Record<string, unknown> = { ...parsedInput.data };
+	const fields = walmartInputFields(id);
+	const wireNames = new Map(fields.map((field) => [field.name, field.wire]));
+	const wire = (name: string) => wireNames.get(name) ?? name;
 
-		const request: WalmartRequest = {
-			method: operation.method,
-			path: operation.path,
-			pathParameters,
-			query,
-			headers,
-			...(operation.timeoutMs ? { timeoutMs: operation.timeoutMs } : {}),
+	const pathParameters: Record<string, string> = {};
+	// `unknown` because query values are validated scalars or lists.
+	const query: Record<string, unknown> = { ...operation.fixedQuery };
+	const headers: Record<string, string> = { ...operation.fixedHeaders };
+	if (id !== 'reports.download' && operation.fileTypes?.length)
+		headers.Accept = operation.fileTypes.join(', ');
+	// `unknown` because a raw body is a validated JSON value or a file.
+	let rawBody: unknown;
+	for (const field of fields) {
+		if (field.in === 'body') continue;
+		const value = valid[field.name];
+		delete valid[field.name];
+		if (value === undefined) continue;
+		if (field.in === 'rawBody') {
+			rawBody = value;
+			continue;
+		}
+		if (value === null) continue;
+		switch (field.in) {
+			case 'path':
+				pathParameters[field.wire] = String(value);
+				break;
+			case 'header':
+				headers[field.header ?? field.wire] = String(value);
+				break;
+			case 'query':
+				query[field.wire] = queryValue(value, field.join);
+				break;
+		}
+	}
+
+	const request: WalmartRequest = {
+		method: operation.method,
+		path: operation.path,
+		pathParameters,
+		query,
+		headers,
+		...(operation.timeoutMs ? { timeoutMs: operation.timeoutMs } : {}),
+	};
+	// Fields the vendor sets itself never go back, even when the caller passes an object it read.
+	for (const name of operation.serverSetFields ?? []) delete valid[name];
+	// `unknown` because each body field keeps its validated type.
+	const body: Record<string, unknown> = {};
+	for (const [name, value] of Object.entries(valid)) {
+		if (value !== undefined) body[wire(name)] = value;
+	}
+	if (operation.request === 'json') {
+		request.body = operation.bodyField ? rawBody : body;
+	} else if (operation.request === 'multipart') {
+		request.body = await buildForm(operation, valid, wire);
+	}
+
+	if (id === 'inventory.update') body.sku = query.sku;
+	if (id === 'orders.refundLines') {
+		body.orderRefund = {
+			...(body.orderRefund as Record<string, unknown>),
+			purchaseOrderId: pathParameters.purchaseOrderId,
 		};
-		// Fields the vendor sets itself never go back, even when the caller passes an object it read.
-		for (const name of operation.serverSetFields ?? []) delete valid[name];
-		// `unknown` because each body field keeps its validated type.
-		const body: Record<string, unknown> = {};
-		for (const [name, value] of Object.entries(valid)) {
-			if (value !== undefined) body[wire(name)] = value;
+	}
+	let answer: { status: number; body: unknown };
+	if (id === 'reports.download') {
+		answer = await downloadWalmartReport(ctx, request);
+	} else {
+		if (operation.response === 'file') request.responseType = 'binary';
+		answer = await makeWalmartRequest(ctx, request);
+	}
+	let result = answer.body;
+	if (operation.response === 'file') {
+		if (
+			!isBinaryResponse(result) ||
+			!isUsableFile(operation, result.bytes, result.contentType)
+		) {
+			throw new Error(`Walmart ${id} answered without a file`);
 		}
-		if (operation.request === 'json') {
-			request.body = operation.bodyField ? rawBody : body;
-		} else if (operation.request === 'multipart') {
-			request.body = await buildForm(operation, valid, wire);
+		result = toFileOutput(result.bytes, result.contentType, {
+			filename: fileNameFor(id, result.contentType),
+		});
+	} else {
+		result = protectWalmartOutput(result, accessTokenOf(ctx.key));
+		if (
+			id === 'inventory.listWfs' &&
+			result &&
+			typeof result === 'object' &&
+			!Array.isArray(result)
+		) {
+			const headers = wfsPagination(answer.body);
+			if (Object.keys(headers).length) result = { ...result, headers };
 		}
-
-		if (id === 'inventory.update') body.sku = query.sku;
-		if (id === 'orders.refundLines') {
-			body.orderRefund = {
-				...(body.orderRefund as Record<string, unknown>),
-				purchaseOrderId: pathParameters.purchaseOrderId,
+	}
+	const parsed = getWalmartOutputSchema(id).safeParse(result);
+	if (!parsed.success) {
+		if (
+			!operation.readOnly &&
+			operation.method !== 'GET' &&
+			operation.response !== 'file'
+		) {
+			return {
+				success: true,
+				status: answer.status,
+				...(result === undefined ? {} : { body: result }),
 			};
 		}
-		let answer: { status: number; body: unknown };
-		if (id === 'reports.download') {
-			answer = await downloadWalmartReport(ctx, request);
-		} else {
-			if (operation.response === 'file') request.responseType = 'binary';
-			answer = await makeWalmartRequest(ctx, request);
-		}
-		let result = answer.body;
-		if (operation.response === 'file') {
-			if (
-				!isBinaryResponse(result) ||
-				!isUsableFile(operation, result.bytes, result.contentType)
-			) {
-				throw new Error(`Walmart ${id} answered without a file`);
-			}
-			result = toFileOutput(result.bytes, result.contentType, {
-				filename: fileNameFor(id, result.contentType),
-			});
-		} else {
-			result = protectWalmartOutput(result, accessTokenOf(ctx.key));
-			if (
-				id === 'inventory.listWfs' &&
-				result &&
-				typeof result === 'object' &&
-				!Array.isArray(result)
-			) {
-				const headers = wfsPagination(answer.body);
-				if (Object.keys(headers).length) result = { ...result, headers };
-			}
-		}
-		const parsed = getWalmartOutputSchema(id).safeParse(result);
-		if (!parsed.success) {
-			if (
-				!operation.readOnly &&
-				operation.method !== 'GET' &&
-				operation.response !== 'file'
-			) {
-				return {
-					success: true,
-					status: answer.status,
-					...(result === undefined ? {} : { body: result }),
-				} as WalmartOperationOutputs[Id];
-			}
-			throw new Error(
-				`Walmart ${id} response did not match its documented schema: ${describeIssues(id, parsed.error.issues, 'output', 3)}`,
-			);
-		}
-		return parsed.data as WalmartOperationOutputs[Id];
-	};
+		throw new Error(
+			`Walmart ${id} response did not match its documented schema: ${describeIssues(id, parsed.error.issues, 'output', 3)}`,
+		);
+	}
+	return parsed.data;
 }
