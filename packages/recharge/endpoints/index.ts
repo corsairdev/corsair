@@ -38,6 +38,13 @@ const segment = z
 	.min(1)
 	.refine((v) => v !== '.' && v !== '..' && !/[\x00-\x1f\x7f]/.test(v));
 
+// Receiver URLs, credentials and custom headers must stay out of responses.
+const webhookMetadata = z.object({
+	id: z.number(),
+	topic: z.string().nullish(),
+	version: z.string().nullish(),
+	included_objects: z.array(z.string()).nullish(),
+});
 const operations = {
 	'store.get': operation(
 		'Retrieve a store',
@@ -3789,14 +3796,7 @@ const operations = {
 		'Retrieve a webhook',
 		'read',
 		z.strictObject({ id: segment }),
-		z.looseObject({
-			webhook: z.looseObject({
-				id: z.number(),
-				address: z.string().nullish(),
-				topic: z.string().nullish(),
-				version: z.string().nullish(),
-			}),
-		}),
+		z.object({ webhook: webhookMetadata }),
 		(a) => ({ path: `/webhooks/${encodeURIComponent(a['id'])}` }),
 	),
 	'webhooks.list': operation(
@@ -3807,7 +3807,11 @@ const operations = {
 			page: z.int().optional(),
 			sort_by: z.enum(['id-asc', 'id-desc']).optional(),
 		}),
-		z.looseObject({ webhooks: z.array(z.looseObject({ id: z.number() })) }),
+		z.object({
+			webhooks: z.array(webhookMetadata),
+			next_cursor: z.string().nullish(),
+			previous_cursor: z.string().nullish(),
+		}),
 		(a) => ({
 			path: `/webhooks`,
 			query: { limit: a['limit'], page: a['page'], sort_by: a['sort_by'] },
@@ -6947,14 +6951,7 @@ const operations = {
 				version: z.enum(['v2', '2021-01', '2021-11']).optional(),
 			}),
 		}),
-		z.looseObject({
-			webhook: z.looseObject({
-				id: z.number(),
-				address: z.string().nullish(),
-				topic: z.string().nullish(),
-				version: z.string().nullish(),
-			}),
-		}),
+		z.object({ webhook: webhookMetadata }),
 		(a) => ({ path: `/webhooks`, method: 'POST', body: a.body }),
 	),
 	'webhooks.delete': operation(
@@ -6991,14 +6988,7 @@ const operations = {
 				version: z.enum(['v2', '2021-01', '2021-11']).optional(),
 			}),
 		}),
-		z.looseObject({
-			webhook: z.looseObject({
-				id: z.number(),
-				address: z.string().nullish(),
-				topic: z.string().nullish(),
-				version: z.string().nullish(),
-			}),
-		}),
+		z.object({ webhook: webhookMetadata }),
 		(a) => ({
 			path: `/webhooks/${encodeURIComponent(a['id'])}`,
 			method: 'PUT',
