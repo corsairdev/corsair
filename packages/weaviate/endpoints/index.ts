@@ -4,6 +4,11 @@ import type { Request } from '../client';
 import { send } from '../client';
 import type { WeaviateContext } from '../index';
 
+const namedVectors = z.record(
+	z.string(),
+	z.union([z.array(z.number()), z.array(z.array(z.number()))]),
+);
+
 function operation<I extends z.ZodType, O extends z.ZodType>(
 	description: string,
 	riskLevel: 'read' | 'destructive' | 'write',
@@ -326,7 +331,7 @@ const responseObject = z.looseObject({
 	creationTimeUnix: z.int().nullish(),
 	lastUpdateTimeUnix: z.int().nullish(),
 	vector: z.array(z.number()).nullish(),
-	vectors: z.record(z.string(), z.record(z.string(), z.json())).nullish(),
+	vectors: namedVectors.nullish(),
 	tenant: z.string().nullish(),
 	additional: z.record(z.string(), z.record(z.string(), z.json())).nullish(),
 });
@@ -351,7 +356,7 @@ const requestObject = z.strictObject({
 	creationTimeUnix: z.int().optional(),
 	lastUpdateTimeUnix: z.int().optional(),
 	vector: z.array(z.number()).optional(),
-	vectors: z.record(z.string(), z.record(z.string(), z.json())).optional(),
+	vectors: namedVectors.optional(),
 	tenant: z.string().optional(),
 	additional: z.record(z.string(), z.record(z.string(), z.json())).optional(),
 });
@@ -385,7 +390,7 @@ const responseObjectsGetResponse = z.looseObject({
 	creationTimeUnix: z.int().nullish(),
 	lastUpdateTimeUnix: z.int().nullish(),
 	vector: z.array(z.number()).nullish(),
-	vectors: z.record(z.string(), z.record(z.string(), z.json())).nullish(),
+	vectors: namedVectors.nullish(),
 	tenant: z.string().nullish(),
 	additional: z.record(z.string(), z.record(z.string(), z.json())).nullish(),
 	deprecations: z.array(responseDeprecation).nullish(),
@@ -1076,6 +1081,7 @@ const requestSearchVectorIndexParams = z.strictObject({
 	searchProbe: z.int().optional(),
 	filterStrategy: z.enum(['sweeping', 'acorn', 'pathseer']).optional(),
 });
+// Read-only REST searches exclude generation prompts. Use destructive GraphQL for generation.
 const requestSearchBm25Request = z.strictObject({
 	where: requestWhereFilter.optional(),
 	limit: z.int().optional(),
@@ -1097,8 +1103,6 @@ const requestSearchBm25Request = z.strictObject({
 		.optional(),
 	tenant: z.string().optional(),
 	consistencyLevel: z.enum(['ONE', 'QUORUM', 'ALL']).optional(),
-	singlePrompt: z.string().optional(),
-	groupedTask: z.string().optional(),
 	groupBy: z.string().optional(),
 	numberOfGroups: z.int().optional(),
 	objectsPerGroup: z.int().optional(),
@@ -1131,7 +1135,7 @@ const responseSearchResultMetadata = z.looseObject({
 });
 const responseSearchResultObject = z.looseObject({
 	id: z.string(),
-	properties: z.record(z.string(), z.record(z.string(), z.json())),
+	properties: z.record(z.string(), z.json()),
 	references: z
 		.record(z.string(), z.array(responseSearchResultReference))
 		.nullish(),
@@ -1164,8 +1168,6 @@ const requestSearchHybridRequest = z.strictObject({
 		.optional(),
 	tenant: z.string().optional(),
 	consistencyLevel: z.enum(['ONE', 'QUORUM', 'ALL']).optional(),
-	singlePrompt: z.string().optional(),
-	groupedTask: z.string().optional(),
 	groupBy: z.string().optional(),
 	numberOfGroups: z.int().optional(),
 	objectsPerGroup: z.int().optional(),
@@ -1205,8 +1207,6 @@ const requestSearchNearObjectRequest = z.strictObject({
 		.optional(),
 	tenant: z.string().optional(),
 	consistencyLevel: z.enum(['ONE', 'QUORUM', 'ALL']).optional(),
-	singlePrompt: z.string().optional(),
-	groupedTask: z.string().optional(),
 	groupBy: z.string().optional(),
 	numberOfGroups: z.int().optional(),
 	objectsPerGroup: z.int().optional(),
@@ -1243,8 +1243,6 @@ const requestSearchNearTextRequest = z.strictObject({
 		.optional(),
 	tenant: z.string().optional(),
 	consistencyLevel: z.enum(['ONE', 'QUORUM', 'ALL']).optional(),
-	singlePrompt: z.string().optional(),
-	groupedTask: z.string().optional(),
 	groupBy: z.string().optional(),
 	numberOfGroups: z.int().optional(),
 	objectsPerGroup: z.int().optional(),
@@ -1281,8 +1279,6 @@ const requestSearchNearVectorRequest = z.strictObject({
 		.optional(),
 	tenant: z.string().optional(),
 	consistencyLevel: z.enum(['ONE', 'QUORUM', 'ALL']).optional(),
-	singlePrompt: z.string().optional(),
-	groupedTask: z.string().optional(),
 	groupBy: z.string().optional(),
 	numberOfGroups: z.int().optional(),
 	objectsPerGroup: z.int().optional(),
@@ -1709,7 +1705,7 @@ const operations = {
 				creationTimeUnix: z.int().nullish(),
 				lastUpdateTimeUnix: z.int().nullish(),
 				vector: z.array(z.number()).nullish(),
-				vectors: z.record(z.string(), z.record(z.string(), z.json())).nullish(),
+				vectors: namedVectors.nullish(),
 				tenant: z.string().nullish(),
 				additional: z
 					.record(z.string(), z.record(z.string(), z.json()))
@@ -1753,9 +1749,7 @@ const operations = {
 				creationTimeUnix: z.int().optional(),
 				lastUpdateTimeUnix: z.int().optional(),
 				vector: z.array(z.number()).optional(),
-				vectors: z
-					.record(z.string(), z.record(z.string(), z.json()))
-					.optional(),
+				vectors: namedVectors.optional(),
 				tenant: z.string().optional(),
 				additional: z
 					.record(z.string(), z.record(z.string(), z.json()))
@@ -2589,7 +2583,7 @@ const operations = {
 				creationTimeUnix: z.int().nullish(),
 				lastUpdateTimeUnix: z.int().nullish(),
 				vector: z.array(z.number()).nullish(),
-				vectors: z.record(z.string(), z.record(z.string(), z.json())).nullish(),
+				vectors: namedVectors.nullish(),
 				tenant: z.string().nullish(),
 				additional: z
 					.record(z.string(), z.record(z.string(), z.json()))
@@ -3360,9 +3354,7 @@ const operations = {
 				creationTimeUnix: z.int().optional(),
 				lastUpdateTimeUnix: z.int().optional(),
 				vector: z.array(z.number()).optional(),
-				vectors: z
-					.record(z.string(), z.record(z.string(), z.json()))
-					.optional(),
+				vectors: namedVectors.optional(),
 				tenant: z.string().optional(),
 				additional: z
 					.record(z.string(), z.record(z.string(), z.json()))
@@ -3378,7 +3370,7 @@ const operations = {
 				creationTimeUnix: z.int().nullish(),
 				lastUpdateTimeUnix: z.int().nullish(),
 				vector: z.array(z.number()).nullish(),
-				vectors: z.record(z.string(), z.record(z.string(), z.json())).nullish(),
+				vectors: namedVectors.nullish(),
 				tenant: z.string().nullish(),
 				additional: z
 					.record(z.string(), z.record(z.string(), z.json()))

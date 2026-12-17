@@ -249,3 +249,19 @@ it('keeps a stored key and resolves only missing default account fields from opt
 		cleanup();
 	}
 });
+
+it.each(cases.filter(({ id }) => id.startsWith('search.')))(
+	'$id refuses paid generation before sending a read',
+	async (test) => {
+		const fetcher = jest.spyOn(globalThis, 'fetch');
+		for (const field of ['singlePrompt', 'groupedTask']) {
+			await expect(
+				invoke({
+					...test,
+					args: { ...test.args, body: { ...test.body, [field]: 'summarize' } },
+				}),
+			).rejects.toThrow('Invalid Weaviate input');
+		}
+		expect(fetcher).not.toHaveBeenCalled();
+	},
+);
