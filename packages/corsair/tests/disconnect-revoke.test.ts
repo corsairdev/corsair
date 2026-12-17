@@ -5,7 +5,12 @@ import {
 	generateDEK,
 } from '../core/auth/encryption';
 import { AuthMissingError } from '../core/auth/errors/auth-missing';
-import { revokeDeleted, runAccountRevoke } from '../core/auth/revoke';
+import {
+	getAccountRevoke,
+	revokeDeleted,
+	runAccountRevoke,
+} from '../core/auth/revoke';
+import { buildCorsairClient } from '../core/client';
 import { disconnectConnection } from '../core/management/operations';
 import type { CorsairPluginRevokeAccount } from '../core/plugins';
 
@@ -574,6 +579,79 @@ describe("disconnect with a plugin's revokeAccount hook", () => {
 			{ plugin: 'acme', tenantId: 't1', revoke: true },
 		);
 		expect(result.revoke?.failed).toBe(1);
+	});
+
+	test('an outcome that is not a plain string counts as failed', async () => {
+		for (const answer of [['revoked'], new String('revoked')]) {
+			await expect(
+				runAccountRevoke(async () => answer as unknown as 'revoked'),
+			).resolves.toBe('failed');
+		}
+	});
+
+	test('a key that arrives after the cutoff does not start the hook', async () => {
+		await seedAccount(env.db, 'acme', 'a1', { api_key: 'k-1' });
+		const hook = jest.fn(async () => 'revoked' as const);
+		const slow = {
+			...acme(hook),
+			keyBuilder: async () => {
+				await new Promise((r) => setTimeout(r, 60));
+				return 'late-key';
+			},
+		};
+		const client = buildCorsairClient([slow] as never, {
+			database: { db: env.db } as never,
+			tenantId: 't1',
+			kek: KEK,
+			accounts: { acme: 'a1' },
+		}) as unknown as Record<string, object>;
+		const handle = getAccountRevoke(client.acme);
+		expect(handle).toBeDefined();
+		await expect(runAccountRevoke(handle!, 20)).resolves.toBe('failed');
+		await new Promise((r) => setTimeout(r, 80));
+		expect(hook).not.toHaveBeenCalled();
+	});
+
+	test('a named disconnect deletes the account it signed out, even if the name moved meanwhile', async () => {
+		await seedAccount(env.db, 'acme', 'a1', {
+			api_key: 'k-1',
+			account_ref: 'x@acme.test',
+		});
+		await seedAccount(env.db, 'acme', 'a2', {
+			api_key: 'k-2',
+			account_ref: 'y@acme.test',
+		});
+		const keys: string[] = [];
+		// While a1 is signed out, its login moves to a2 (a reconnect, a rename).
+		const hook: CorsairPluginRevokeAccount = async (ctx) => {
+			keys.push(ctx.key);
+			const rows = await env.db
+				.selectFrom('corsair_accounts')
+				.select(['id', 'config', 'dek'])
+				.execute();
+			const a1 = rows.find((r) => r.id === 'a1')!;
+			const a2 = rows.find((r) => r.id === 'a2')!;
+			await env.db
+				.updateTable('corsair_accounts')
+				.set({ config: a2.config, dek: a2.dek })
+				.where('id', '=', 'a1')
+				.execute();
+			await env.db
+				.updateTable('corsair_accounts')
+				.set({ config: a1.config, dek: a1.dek })
+				.where('id', '=', 'a2')
+				.execute();
+			return 'revoked';
+		};
+		const result = await disconnectConnection(internalWith(acme(hook)), {
+			plugin: 'acme',
+			tenantId: 't1',
+			account: 'x@acme.test',
+			revoke: true,
+		});
+		expect(result.revoke?.revoked).toBe(1);
+		expect(keys).toEqual(['built:k-1']);
+		expect(await remaining(env.db)).toEqual(['a2']);
 	});
 
 	test('a hook that never answers is cut off and counted as failed', async () => {

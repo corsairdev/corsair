@@ -113,7 +113,7 @@ A tenant can connect more than one account for a plugin, such as a work and a pe
 
 Pass `revoke: true` to also end the grant at the provider. After the delete commits, Corsair POSTs each removed account's refresh token (or its access token when there is no refresh token) to the plugin's `oauthConfig.revokeUrl`, as RFC 7009 describes. Corsair knows Google's endpoint, so Google plugins need no setting. Plugins with neither a revocation endpoint nor a `revokeAccount` hook (below) only disconnect.
 
-Corsair skips the revoke while another account in the tenant is, or could be, signed in as the same login, since some providers end the grant for the whole login. Revoking is best effort, never throws, and needs a `kek` to read the stored tokens: without one, the call only disconnects. When accounts were removed and a `kek` is set, the result gains a `revoke` object counting each removed account:
+For a revocation endpoint, Corsair skips the revoke while another account in the tenant is, or could be, signed in as the same login, since some providers end the grant for the whole login. Revoking is best effort, never throws, and needs a `kek` to read the stored tokens: without one, the call only disconnects. When accounts were removed and a `kek` is set, the result gains a `revoke` object counting each removed account:
 
 | Field      | Meaning                                                    |
 | ---------- | ---------------------------------------------------------- |
@@ -122,7 +122,7 @@ Corsair skips the revoke while another account in the tenant is, or could be, si
 | `failed`   | Sent and refused, or no answer: the grant may still stand  |
 | `noToken`  | No stored token to send                                    |
 
-A provider whose sign-out isn't an RFC 7009 endpoint gets a `revokeAccount` hook on its plugin instead, such as HighLevel, whose Marketplace requires an app to call its Uninstall API on disconnect. Corsair runs the hook for each account before deleting it, with the key the plugin's `keyBuilder` returns for that account, so a managed or OAuth token is refreshed first, as for any call. A hook that throws or takes longer than 15 seconds counts as `failed`, and the account is removed either way. Each hook decides for itself whether to count an account as `shared`.
+A provider whose sign-out isn't an RFC 7009 endpoint gets a `revokeAccount` hook on its plugin instead, such as HighLevel, whose Marketplace requires an app to call its Uninstall API on disconnect. Corsair runs the hook for each account before deleting it, with the key the plugin's `keyBuilder` returns for that account, so a managed or OAuth token is refreshed first, as for any call. A hook that throws or takes longer than 15 seconds counts as `failed`, and the account is removed either way. Core doesn't run the same-login check for a hook: each hook decides for itself whether to leave an account as `shared`. Without `account`, an account connected while the hooks run is removed without being signed out.
 
 ### Name, note, and default
 

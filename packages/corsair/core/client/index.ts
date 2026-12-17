@@ -877,6 +877,8 @@ export function buildCorsairClient<
 					}
 					throw error;
 				}
+				// Cut off while the key was built: the disconnect has moved on.
+				signal.throwIfAborted();
 				return revokeAccount({ ...ctxForPlugin, key }, { signal });
 			});
 		}

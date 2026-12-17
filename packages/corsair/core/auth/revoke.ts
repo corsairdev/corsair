@@ -304,7 +304,8 @@ export async function runAccountRevoke(
 		]);
 		// A plugin is typed to answer an outcome, but one built against an older
 		// core, or plain JS, could answer anything.
-		return Object.prototype.hasOwnProperty.call(OUTCOME_KEYS, result)
+		return typeof result === 'string' &&
+			Object.prototype.hasOwnProperty.call(OUTCOME_KEYS, result)
 			? result
 			: 'failed';
 	} finally {

@@ -537,7 +537,7 @@ export async function disconnectConnection(
 		input.revoke === true && !pluginDef.revokeAccount
 			? revokeUrlOf(pluginDef)
 			: undefined;
-	const signedOut =
+	const signOut =
 		input.revoke === true && pluginDef.revokeAccount && internal.kek
 			? await signOutAccounts(
 					internal,
@@ -559,7 +559,12 @@ export async function disconnectConnection(
 		}
 
 		let accountId: string | undefined;
-		if (account !== undefined) {
+		if (account !== undefined && signOut) {
+			// The account the hook signed out, not the name looked up again: a
+			// rename while the hook ran could point the name at another account.
+			accountId = signOut.ids[0];
+			if (!accountId) return;
+		} else if (account !== undefined) {
 			try {
 				accountId = (
 					await resolveAccount({
@@ -611,7 +616,9 @@ export async function disconnectConnection(
 		disconnected = (removed.numDeletedRows ?? 0n) > 0n;
 	});
 
-	if (signedOut) return { ok: true, disconnected, revoke: signedOut };
+	if (signOut?.outcome) {
+		return { ok: true, disconnected, revoke: signOut.outcome };
+	}
 	// After the commit, so "still signed in" sees only the accounts that remain.
 	if (revokeUrl && disconnected && internal.kek) {
 		const revoke = await revokeDeleted({
@@ -631,10 +638,12 @@ export async function disconnectConnection(
  * Runs the plugin's `revokeAccount` for each account the disconnect is about
  * to remove, each through a client held to that account, so the key is the
  * one an endpoint call would get (refreshed through Hub or the token endpoint
- * when needed). Best effort: undefined when the accounts can't be looked up
- * (the delete decides what is there), and a hook that throws or hangs counts
- * as failed. Runs before the delete, so an account connected between the two
- * is removed unsigned-out, as one connected after a disconnect would stay.
+ * when needed). Returns the accounts it chose, so a named disconnect deletes
+ * that same row, and how each sign-out went (none when there were no
+ * accounts). Undefined when the accounts can't be looked up: the delete then
+ * decides what is there. A hook that throws or hangs counts as failed. Runs
+ * before the delete, so an account connected between the two (only when no
+ * account is named) is removed without being signed out.
  */
 async function signOutAccounts(
 	internal: CorsairInternalConfig,
@@ -642,7 +651,7 @@ async function signOutAccounts(
 	integrationId: string,
 	tenantId: string,
 	account: string | undefined,
-): Promise<RevokeOutcome | undefined> {
+): Promise<{ ids: string[]; outcome?: RevokeOutcome } | undefined> {
 	const database = internal.database;
 	if (!database) return undefined;
 	let ids: string[];
@@ -670,7 +679,7 @@ async function signOutAccounts(
 		// is the database's trouble, which the delete meets too.
 		return undefined;
 	}
-	if (ids.length === 0) return undefined;
+	if (ids.length === 0) return { ids };
 
 	const outcome: RevokeOutcome = {
 		revoked: 0,
@@ -687,6 +696,9 @@ async function signOutAccounts(
 					database,
 					tenantId,
 					kek: internal.kek,
+					// For data-at-rest encryption and the account mode. Without its
+					// database, a row deleted meanwhile is not provisioned again.
+					internalConfig: { ...internal, database: undefined },
 					manualConfig: internal.manual,
 					hubConfig: internal.hub,
 					accounts: { [pluginDef.id]: id },
@@ -700,7 +712,7 @@ async function signOutAccounts(
 		}),
 	);
 	for (const result of results) outcome[result]++;
-	return outcome;
+	return { ids, outcome };
 }
 
 // ── permissions ────────────────────────────────────────────────────────────
