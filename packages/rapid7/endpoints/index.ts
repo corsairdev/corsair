@@ -48,7 +48,7 @@ const idrPage = z.strictObject({
 const investigation = z.object({
 	rrn: z.union([
 		text,
-		z.object({
+		z.looseObject({
 			resource: text,
 			regionCode: z.string().nullish(),
 			organizationId: z.string().nullish(),
@@ -62,10 +62,10 @@ const investigation = z.object({
 	source: z.string().nullish(),
 });
 function idrList<T extends z.ZodType>(item: T) {
-	return z.object({
+	return z.looseObject({
 		data: z.array(item),
 		metadata: z
-			.object({
+			.looseObject({
 				index: z.number(),
 				size: z.number(),
 				total_pages: z.number().nullish(),
@@ -79,6 +79,7 @@ const vmPage = z.strictObject({
 	size: z.number().int().min(1).max(100).optional(),
 });
 const vmId = z.strictObject({ id: z.uuid() });
+// Omit raw asset evidence and vulnerability exploit links from reports.
 const asset = z.object({
 	id: text,
 	host_name: z.string().nullish(),
@@ -86,13 +87,13 @@ const asset = z.object({
 	critical_vulnerabilities: z.number().nullish(),
 	assessed_for_vulnerabilities: z.boolean().nullish(),
 });
-const engine = z.object({
+const engine = z.looseObject({
 	id: text,
 	name: z.string().nullish(),
 	status: z.string().nullish(),
 	last_seen: z.string().nullish(),
 });
-const scan = z.object({
+const scan = z.looseObject({
 	id: text,
 	name: z.string().nullish(),
 	status: z.string().nullish(),
@@ -100,10 +101,10 @@ const scan = z.object({
 	finished: z.string().nullish(),
 });
 function vmList<T extends z.ZodType>(item: T) {
-	return z.object({
+	return z.looseObject({
 		data: z.array(item),
 		metadata: z
-			.object({
+			.looseObject({
 				cursor: z.string().nullish(),
 				number: z.number().nullish(),
 				size: z.number().nullish(),
@@ -141,7 +142,7 @@ const operations = {
 		'read',
 		byCase.extend(idrPage.shape),
 		idrList(
-			z.object({
+			z.looseObject({
 				id: text,
 				title: z.string().nullish(),
 				alertType: z.string().nullish(),
@@ -158,7 +159,7 @@ const operations = {
 		'Read associated Rapid7 product alert types',
 		'read',
 		byCase,
-		z.array(z.object({ type: text })),
+		z.array(z.looseObject({ type: text })),
 		(a) => ({
 			path:
 				'/idr/v2/investigations/' +
@@ -222,7 +223,7 @@ const operations = {
 		'List InsightVM sites',
 		'read',
 		vmPage.extend({ cursor: text.optional() }),
-		vmList(z.object({ name: text, type: text })),
+		vmList(z.looseObject({ name: text, type: text })),
 		(a) => ({ path: '/vm/v4/integration/sites', query: a, method: 'POST' }),
 	),
 	'vulnerabilities.list': operation(
