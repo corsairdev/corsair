@@ -202,7 +202,10 @@ export function boat<const T extends BoatPluginOptions>(
 				ctx.authType === undefined &&
 				(options.authType === 'managed' || options.authType === 'oauth_2')
 			) {
-				// No account storage either: say the connection is missing.
+				// No account storage either: say the connection is missing. The
+				// narrowed ctx is `never` here (no auth type matches undefined), so
+				// it is read as a plain record; `unknown`: only the field's presence
+				// matters.
 				if (!(ctx as { keys?: unknown }).keys)
 					throw new AuthMissingError('boat', options.authType);
 				return options.authType === 'managed'
