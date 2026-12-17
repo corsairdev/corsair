@@ -107,7 +107,22 @@ export async function send(
 		}
 		const bytes = Buffer.concat(chunks);
 		if (!size) throw new Error();
-		return JSON.parse(bytes.toString('utf8'));
+		// Recover the original digits before a rounded ID can be used in a filter.
+		return JSON.parse(
+			bytes.toString('utf8'),
+			(_key, value: unknown, context?: { source?: string }) => {
+				if (
+					typeof value === 'number' &&
+					Number.isInteger(value) &&
+					!Number.isSafeInteger(value)
+				) {
+					if (!context?.source)
+						throw new Error('Cannot decode an unsafe integer');
+					return context.source;
+				}
+				return value;
+			},
+		);
 	} catch (error) {
 		if (error instanceof ApiError) throw error;
 		throw new Error(

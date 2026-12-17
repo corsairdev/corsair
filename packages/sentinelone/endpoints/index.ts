@@ -40,6 +40,7 @@ function operation<I extends z.ZodType, O extends z.ZodType>(
 	return { endpoint, description, riskLevel, input, output };
 }
 const text = z.string().trim().min(1);
+const scopeId = z.union([z.string(), z.int()]).transform(String);
 const page = z.looseObject({
 	nextCursor: z.string().nullish(),
 	totalItems: z.number().nullish(),
@@ -96,7 +97,7 @@ const operations = {
 		}),
 		collection(
 			z.object({
-				id: z.union([z.string(), z.number()]),
+				id: scopeId,
 				name: z.string().nullish(),
 				state: z.string().nullish(),
 				activeAgents: z.number().nullish(),
@@ -119,7 +120,7 @@ const operations = {
 			data: z.object({
 				sites: z.array(
 					z.object({
-						id: z.union([z.string(), z.number()]),
+						id: scopeId,
 						name: z.string().nullish(),
 						state: z.string().nullish(),
 						healthStatus: z.boolean().nullish(),

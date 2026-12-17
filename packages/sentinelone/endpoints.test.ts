@@ -35,6 +35,30 @@ function invoke(test: Case) {
 function reply(value: object) {
 	return Response.json(value);
 }
+it('reuses unquoted 18-digit account and site IDs without rounding', async () => {
+	const accountId = '182483948009279264';
+	const siteId = '182483948009279265';
+	const fetcher = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(new Response(`{"data":[{"id":${accountId}}]}`))
+		.mockResolvedValueOnce(
+			new Response(
+				`{"data":{"sites":[{"id":${siteId},"accountId":${accountId}}]}}`,
+			),
+		)
+		.mockResolvedValueOnce(reply({ data: [] }));
+
+	const accounts = await api.accounts.list({});
+	const sites = await api.sites.list({ accountIds: accounts.data[0]!.id });
+	const site = sites.data.sites[0]!;
+	await api.agents.list({ accountIds: site.accountId!, siteIds: site.id });
+
+	const query = (index: number) =>
+		new URL(String(fetcher.mock.calls[index]![0])).searchParams;
+	expect(query(1).get('accountIds')).toBe(accountId);
+	expect(query(2).get('accountIds')).toBe(accountId);
+	expect(query(2).get('siteIds')).toBe(siteId);
+});
 it('covers every operation', () =>
 	expect(cases.map((x) => x.id).sort()).toEqual(
 		Object.keys(sentineloneEndpointSchemas).sort(),
