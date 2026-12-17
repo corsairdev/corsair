@@ -192,6 +192,9 @@ describe('risk levels (R8)', () => {
 		'mailMessages.getAttachmentUrls': 'destructive',
 		'minutes.getMedia': 'destructive',
 		'mailGroupManagers.deleteMany': 'destructive',
+		'userMigrations.cancel': 'destructive',
+		// Stream commands (start, finalize, cancel) change state: never resent as a query.
+		'ai.transcribeStream': 'write',
 		// A CalDAV password that works until it is revoked in the Lark client.
 		'calendars.createCaldavConfig': 'destructive',
 		// Who may see or edit (review 6, 2-3): sheet protection and deletes,
@@ -259,7 +262,6 @@ describe('risk levels (R8)', () => {
 			'ai.recognizeJpDrivingLicense',
 			'ai.recognizeText',
 			'ai.transcribeFile',
-			'ai.transcribeStream',
 			'ai.translate',
 			'approvalInstances.preview',
 			'approvalInstances.search',

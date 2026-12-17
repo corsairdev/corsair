@@ -1924,7 +1924,7 @@ export const larkEndpointMeta = {
 			'File Recognition. An audio speech recognition API is provided to recognize the entire audio file (less than 60s) at one time. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `speech_to_text:speech`.',
 	},
 	'ai.transcribeStream': {
-		riskLevel: 'read',
+		riskLevel: 'write',
 		description:
 			'Stream Recognition. A streaming speech recognition API is provided to input an audio clip by clip and receive recognition results in real time. Each audio clip is recommended to be within 100 to 200 ms. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `speech_to_text:speech`.',
 	},
@@ -5261,9 +5261,9 @@ export const larkEndpointMeta = {
 			'Update User Group. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `contact:group`.',
 	},
 	'userMigrations.cancel': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Cancel user migration. This operation can only be done for users whose migration has not been started . Scopes (any one): `contact:user.employee_id:readonly`, `security_and_compliance:user_migration`, `security_and_compliance:user_migration:multi-geo`.',
+			"Cancel user migration. This operation can only be done for users whose migration has not been started . It stops a pending move of the people's data to another storage region. Scopes (any one): `contact:user.employee_id:readonly`, `security_and_compliance:user_migration`, `security_and_compliance:user_migration:multi-geo`.",
 	},
 	'userMigrations.create': {
 		riskLevel: 'destructive',

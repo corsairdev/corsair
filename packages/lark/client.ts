@@ -140,7 +140,6 @@ export const LARK_RETRYABLE_POSTS: ReadonlySet<string> = new Set([
 	'ai.recognizeJpDrivingLicense',
 	'ai.recognizeText',
 	'ai.transcribeFile',
-	'ai.transcribeStream',
 	'ai.translate',
 	'approvalInstances.preview',
 	'approvalInstances.search',
