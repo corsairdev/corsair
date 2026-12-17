@@ -1,6 +1,4 @@
 import {
-	base64ByteLength,
-	contentOmission,
 	contentTypeOfOutputFormat,
 	ElevenLabsRequestError,
 	elevenLabsBinary,
@@ -60,7 +58,7 @@ export const convert: ElevenLabsEndpoints['textToSpeechConvert'] = async (
 					timeoutMs: TIMEOUTS_MS.shortGeneration,
 				},
 			),
-			resultOptions,
+			{ ...resultOptions, name: 'speech' },
 		),
 	);
 	await logQuietly(ctx, 'elevenlabs.textToSpeech.convert', {
@@ -99,22 +97,20 @@ export const convertWithTimestamps: ElevenLabsEndpoints['textToSpeechConvertWith
 				'ElevenLabs answered textToSpeech.convertWithTimestamps with success but no audio_base64. It may have been billed, so check before sending it again.',
 			);
 		}
-		const byteLength = base64ByteLength(audio);
-		// The base64 is already here; the rule is the same as for raw bytes.
-		const omission = contentOmission(
-			byteLength,
-			metadata.historyItemId,
-			resultOptions,
-		);
-
+		// The audio comes inside the JSON: decoded, it goes the same way as any binary output.
 		const response =
 			ElevenLabsEndpointOutputSchemas.textToSpeechConvertWithTimestamps.parse({
 				...rest,
-				...metadata,
-				contentType: contentTypeOfOutputFormat(input.outputFormat),
-				byteLength,
-				...(omission ?? { contentBase64: audio }),
+				...toBinaryResult(
+					{
+						...metadata,
+						bytes: Buffer.from(audio, 'base64'),
+						contentType: contentTypeOfOutputFormat(input.outputFormat),
+					},
+					{ ...resultOptions, name: 'speech' },
+				),
 			});
+		const byteLength = response.byteLength;
 		await logQuietly(ctx, 'elevenlabs.textToSpeech.convertWithTimestamps', {
 			voiceId: input.voiceId,
 			byteLength,
@@ -156,7 +152,7 @@ export const convertDialogue: ElevenLabsEndpoints['textToDialogueConvert'] =
 						},
 						timeoutMs: TIMEOUTS_MS.shortGeneration,
 					}),
-					resultOptions,
+					{ ...resultOptions, name: 'dialogue' },
 				),
 			);
 		await logQuietly(ctx, 'elevenlabs.textToDialogue.convert', {

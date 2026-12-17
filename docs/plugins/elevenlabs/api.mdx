@@ -519,7 +519,9 @@ ElevenLabs refuses audio under about 4.6 s. No history item, so the output alway
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `contentBase64` | `string` | No | The output, base64-encoded. Missing when contentOmitted is set. |
+| `contentBase64` | `string` | No | The output, base64-encoded. Missing when contentOmitted is set, and for a long output a host kept as a file (see fileId). |
+| `fileId` | `string` | No | Where a host that keeps files (Corsair’s cloud) kept the output. Pass it to another app that takes a file, or download it from the host. |
+| `filename` | `string` | No | The name the output is kept under, from what made it: speech-&lt;historyItemId&gt;.mp3, music.mp3, stems.zip. |
 | `contentType` | `string` | Yes | Media type of the output, for example audio/mpeg. |
 | `byteLength` | `number` | Yes | Size of the output in bytes. |
 | `contentOmitted` | `not_requested \| over_limit` | No | Set when contentBase64 was left out: includeContent was false, or the output was over the limit. |
@@ -670,9 +672,9 @@ await corsair.elevenlabs.api.dubbing.getAudio({ dubbingId: '<dubbing id>', langu
 | `dubbingId` | `string` | Yes | The dubbing_id that dubbing.create returned. |
 | `languageCode` | `string` | Yes | A target language of the dub; for transcripts also `source`. |
 | `includeContent` | `boolean` | No | false returns the size and type only. Default true. |
-| `maxBytes` | `number` | No | Largest audio to carry in the result, in bytes. Over it, contentBase64 is left out and contentOmitted says so. Default 700000 (about 43 s of 128 kbps mp3), so the base64 fits the 1,000,000 byte cap on a script’s result on Corsair’s cloud. At most 50 MB. |
+| `maxBytes` | `number` | No | Largest audio to carry in the result, in bytes. Over it, a host that keeps files (Corsair’s cloud) keeps the audio and returns its fileId; with no host, contentBase64 is left out and contentOmitted says so. Default 700000 (about 43 s of 128 kbps mp3), so the base64 fits the 1,000,000 byte cap on a script’s result on Corsair’s cloud. At most 50 MB. |
 
-Audio or video, per `contentType`. Subject to `maxBytes`, so raise it for anything long.
+Audio or video, per `contentType`. With no host that keeps files it is subject to `maxBytes`, so raise it for anything long.
 
 
 
@@ -680,7 +682,9 @@ Audio or video, per `contentType`. Subject to `maxBytes`, so raise it for anythi
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `contentBase64` | `string` | No | The output, base64-encoded. Missing when contentOmitted is set. |
+| `contentBase64` | `string` | No | The output, base64-encoded. Missing when contentOmitted is set, and for a long output a host kept as a file (see fileId). |
+| `fileId` | `string` | No | Where a host that keeps files (Corsair’s cloud) kept the output. Pass it to another app that takes a file, or download it from the host. |
+| `filename` | `string` | No | The name the output is kept under, from what made it: speech-&lt;historyItemId&gt;.mp3, music.mp3, stems.zip. |
 | `contentType` | `string` | Yes | Media type of the output, for example audio/mpeg. |
 | `byteLength` | `number` | Yes | Size of the output in bytes. |
 | `contentOmitted` | `not_requested \| over_limit` | No | Set when contentBase64 was left out: includeContent was false, or the output was over the limit. |
@@ -941,9 +945,9 @@ await corsair.elevenlabs.api.history.getAudio({ historyItemId: '<history item id
 |------|------|----------|-------------|
 | `historyItemId` | `string` | Yes | historyItemId from a speech operation, or history_item_id from history.list. |
 | `includeContent` | `boolean` | No | false returns the size and type only. Default true. |
-| `maxBytes` | `number` | No | Largest audio to carry in the result, in bytes. Over it, contentBase64 is left out and contentOmitted says so. Default 700000 (about 43 s of 128 kbps mp3), so the base64 fits the 1,000,000 byte cap on a script’s result on Corsair’s cloud. At most 50 MB. |
+| `maxBytes` | `number` | No | Largest audio to carry in the result, in bytes. Over it, a host that keeps files (Corsair’s cloud) keeps the audio and returns its fileId; with no host, contentBase64 is left out and contentOmitted says so. Default 700000 (about 43 s of 128 kbps mp3), so the base64 fits the 1,000,000 byte cap on a script’s result on Corsair’s cloud. At most 50 MB. |
 
-Subject to `maxBytes` (default 700000 bytes), so raise it for anything long. A new item can take a few seconds to appear, and reading it before then answers 400.
+Kept under the name the speech operation gave it, so a host keeps one copy of the clip. With no host that keeps files it is subject to `maxBytes` (default 700000 bytes), so raise it for anything long. A new item can take a few seconds to appear, and reading it before then answers 400.
 
 
 
@@ -951,7 +955,9 @@ Subject to `maxBytes` (default 700000 bytes), so raise it for anything long. A n
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `contentBase64` | `string` | No | The output, base64-encoded. Missing when contentOmitted is set. |
+| `contentBase64` | `string` | No | The output, base64-encoded. Missing when contentOmitted is set, and for a long output a host kept as a file (see fileId). |
+| `fileId` | `string` | No | Where a host that keeps files (Corsair’s cloud) kept the output. Pass it to another app that takes a file, or download it from the host. |
+| `filename` | `string` | No | The name the output is kept under, from what made it: speech-&lt;historyItemId&gt;.mp3, music.mp3, stems.zip. |
 | `contentType` | `string` | Yes | Media type of the output, for example audio/mpeg. |
 | `byteLength` | `number` | Yes | Size of the output in bytes. |
 | `contentOmitted` | `not_requested \| over_limit` | No | Set when contentBase64 was left out: includeContent was false, or the output was over the limit. |
@@ -1114,7 +1120,9 @@ Pass `prompt` or `compositionPlan`; `musicLengthMs` only works with `prompt`. De
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `contentBase64` | `string` | No | The output, base64-encoded. Missing when contentOmitted is set. |
+| `contentBase64` | `string` | No | The output, base64-encoded. Missing when contentOmitted is set, and for a long output a host kept as a file (see fileId). |
+| `fileId` | `string` | No | Where a host that keeps files (Corsair’s cloud) kept the output. Pass it to another app that takes a file, or download it from the host. |
+| `filename` | `string` | No | The name the output is kept under, from what made it: speech-&lt;historyItemId&gt;.mp3, music.mp3, stems.zip. |
 | `contentType` | `string` | Yes | Media type of the output, for example audio/mpeg. |
 | `byteLength` | `number` | Yes | Size of the output in bytes. |
 | `contentOmitted` | `not_requested \| over_limit` | No | Set when contentBase64 was left out: includeContent was false, or the output was over the limit. |
@@ -1197,7 +1205,9 @@ Returns a zip with one file per stem. No `characterCost` header; `account.usageS
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `contentBase64` | `string` | No | The output, base64-encoded. Missing when contentOmitted is set. |
+| `contentBase64` | `string` | No | The output, base64-encoded. Missing when contentOmitted is set, and for a long output a host kept as a file (see fileId). |
+| `fileId` | `string` | No | Where a host that keeps files (Corsair’s cloud) kept the output. Pass it to another app that takes a file, or download it from the host. |
+| `filename` | `string` | No | The name the output is kept under, from what made it: speech-&lt;historyItemId&gt;.mp3, music.mp3, stems.zip. |
 | `contentType` | `string` | Yes | Media type of the output, for example audio/mpeg. |
 | `byteLength` | `number` | Yes | Size of the output in bytes. |
 | `contentOmitted` | `not_requested \| over_limit` | No | Set when contentBase64 was left out: includeContent was false, or the output was over the limit. |
@@ -1279,7 +1289,9 @@ Defaults to eleven_text_to_sound_v3, because the API's own default, eleven_text_
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `contentBase64` | `string` | No | The output, base64-encoded. Missing when contentOmitted is set. |
+| `contentBase64` | `string` | No | The output, base64-encoded. Missing when contentOmitted is set, and for a long output a host kept as a file (see fileId). |
+| `fileId` | `string` | No | Where a host that keeps files (Corsair’s cloud) kept the output. Pass it to another app that takes a file, or download it from the host. |
+| `filename` | `string` | No | The name the output is kept under, from what made it: speech-&lt;historyItemId&gt;.mp3, music.mp3, stems.zip. |
 | `contentType` | `string` | Yes | Media type of the output, for example audio/mpeg. |
 | `byteLength` | `number` | Yes | Size of the output in bytes. |
 | `contentOmitted` | `not_requested \| over_limit` | No | Set when contentBase64 was left out: includeContent was false, or the output was over the limit. |
@@ -1482,8 +1494,8 @@ await corsair.elevenlabs.api.textToDialogue.convert({ inputs: [{ text: 'Are you 
 | `applyTextNormalization` | `auto \| on \| off` | No | — |
 | `outputFormat` | `string` | No | codec_samplerate_bitrate, for example mp3_22050_32 or mp3_44100_128 (the usual default). Higher quality formats may need a higher plan. |
 | `enableLogging` | `boolean` | No | false turns on zero retention (enterprise plans): no history item, so the audio can only come back in this result. |
-| `includeContent` | `boolean` | No | false leaves contentBase64 out of the result and returns its metadata only, which keeps a long clip out of an agent’s context. Read the audio later with history.getAudio. Default true. |
-| `maxBytes` | `number` | No | Largest audio to carry in the result, in bytes. Over it, contentBase64 is left out and contentOmitted says so. Default 700000 (about 43 s of 128 kbps mp3), so the base64 fits the 1,000,000 byte cap on a script’s result on Corsair’s cloud. At most 50 MB. |
+| `includeContent` | `boolean` | No | false leaves contentBase64 out of the result and returns its metadata only, which keeps a long clip out of an agent’s context; a host that keeps files is not offered it either. Read the audio later with history.getAudio. Default true. |
+| `maxBytes` | `number` | No | Largest audio to carry in the result, in bytes. Over it, a host that keeps files (Corsair’s cloud) keeps the audio and returns its fileId; with no host, contentBase64 is left out and contentOmitted says so. Default 700000 (about 43 s of 128 kbps mp3), so the base64 fits the 1,000,000 byte cap on a script’s result on Corsair’s cloud. At most 50 MB. |
 
 <AccordionGroup>
 <Accordion title="inputs full type">
@@ -1513,7 +1525,9 @@ await corsair.elevenlabs.api.textToDialogue.convert({ inputs: [{ text: 'Are you 
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `contentBase64` | `string` | No | The output, base64-encoded. Missing when contentOmitted is set. |
+| `contentBase64` | `string` | No | The output, base64-encoded. Missing when contentOmitted is set, and for a long output a host kept as a file (see fileId). |
+| `fileId` | `string` | No | Where a host that keeps files (Corsair’s cloud) kept the output. Pass it to another app that takes a file, or download it from the host. |
+| `filename` | `string` | No | The name the output is kept under, from what made it: speech-&lt;historyItemId&gt;.mp3, music.mp3, stems.zip. |
 | `contentType` | `string` | Yes | Media type of the output, for example audio/mpeg. |
 | `byteLength` | `number` | Yes | Size of the output in bytes. |
 | `contentOmitted` | `not_requested \| over_limit` | No | Set when contentBase64 was left out: includeContent was false, or the output was over the limit. |
@@ -1561,8 +1575,8 @@ await corsair.elevenlabs.api.textToSpeech.convert({ voiceId: 'FGY2WhTYpPnrIDTdsK
 | `applyLanguageTextNormalization` | `boolean` | No | — |
 | `outputFormat` | `string` | No | codec_samplerate_bitrate, for example mp3_22050_32 or mp3_44100_128 (the usual default). Higher quality formats may need a higher plan. |
 | `enableLogging` | `boolean` | No | false turns on zero retention (enterprise plans): no history item, so the audio can only come back in this result. |
-| `includeContent` | `boolean` | No | false leaves contentBase64 out of the result and returns its metadata only, which keeps a long clip out of an agent’s context. Read the audio later with history.getAudio. Default true. |
-| `maxBytes` | `number` | No | Largest audio to carry in the result, in bytes. Over it, contentBase64 is left out and contentOmitted says so. Default 700000 (about 43 s of 128 kbps mp3), so the base64 fits the 1,000,000 byte cap on a script’s result on Corsair’s cloud. At most 50 MB. |
+| `includeContent` | `boolean` | No | false leaves contentBase64 out of the result and returns its metadata only, which keeps a long clip out of an agent’s context; a host that keeps files is not offered it either. Read the audio later with history.getAudio. Default true. |
+| `maxBytes` | `number` | No | Largest audio to carry in the result, in bytes. Over it, a host that keeps files (Corsair’s cloud) keeps the audio and returns its fileId; with no host, contentBase64 is left out and contentOmitted says so. Default 700000 (about 43 s of 128 kbps mp3), so the base64 fits the 1,000,000 byte cap on a script’s result on Corsair’s cloud. At most 50 MB. |
 
 Spends credits by text length (`characterCost` says how many). The history item keeps its own stored format, so `history.getAudio` can return a different bitrate from `outputFormat`.
 
@@ -1597,7 +1611,9 @@ Spends credits by text length (`characterCost` says how many). The history item 
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `contentBase64` | `string` | No | The output, base64-encoded. Missing when contentOmitted is set. |
+| `contentBase64` | `string` | No | The output, base64-encoded. Missing when contentOmitted is set, and for a long output a host kept as a file (see fileId). |
+| `fileId` | `string` | No | Where a host that keeps files (Corsair’s cloud) kept the output. Pass it to another app that takes a file, or download it from the host. |
+| `filename` | `string` | No | The name the output is kept under, from what made it: speech-&lt;historyItemId&gt;.mp3, music.mp3, stems.zip. |
 | `contentType` | `string` | Yes | Media type of the output, for example audio/mpeg. |
 | `byteLength` | `number` | Yes | Size of the output in bytes. |
 | `contentOmitted` | `not_requested \| over_limit` | No | Set when contentBase64 was left out: includeContent was false, or the output was over the limit. |
@@ -1643,8 +1659,8 @@ await corsair.elevenlabs.api.textToSpeech.convertWithTimestamps({ voiceId: 'FGY2
 | `applyLanguageTextNormalization` | `boolean` | No | — |
 | `outputFormat` | `string` | No | codec_samplerate_bitrate, for example mp3_22050_32 or mp3_44100_128 (the usual default). Higher quality formats may need a higher plan. |
 | `enableLogging` | `boolean` | No | false turns on zero retention (enterprise plans): no history item, so the audio can only come back in this result. |
-| `includeContent` | `boolean` | No | false leaves contentBase64 out of the result and returns its metadata only, which keeps a long clip out of an agent’s context. Read the audio later with history.getAudio. Default true. |
-| `maxBytes` | `number` | No | Largest audio to carry in the result, in bytes. Over it, contentBase64 is left out and contentOmitted says so. Default 700000 (about 43 s of 128 kbps mp3), so the base64 fits the 1,000,000 byte cap on a script’s result on Corsair’s cloud. At most 50 MB. |
+| `includeContent` | `boolean` | No | false leaves contentBase64 out of the result and returns its metadata only, which keeps a long clip out of an agent’s context; a host that keeps files is not offered it either. Read the audio later with history.getAudio. Default true. |
+| `maxBytes` | `number` | No | Largest audio to carry in the result, in bytes. Over it, a host that keeps files (Corsair’s cloud) keeps the audio and returns its fileId; with no host, contentBase64 is left out and contentOmitted says so. Default 700000 (about 43 s of 128 kbps mp3), so the base64 fits the 1,000,000 byte cap on a script’s result on Corsair’s cloud. At most 50 MB. |
 
 Same audio fields as `textToSpeech.convert`, plus `alignment` and `normalized_alignment`.
 
@@ -1679,7 +1695,9 @@ Same audio fields as `textToSpeech.convert`, plus `alignment` and `normalized_al
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `contentBase64` | `string` | No | The output, base64-encoded. Missing when contentOmitted is set. |
+| `contentBase64` | `string` | No | The output, base64-encoded. Missing when contentOmitted is set, and for a long output a host kept as a file (see fileId). |
+| `fileId` | `string` | No | Where a host that keeps files (Corsair’s cloud) kept the output. Pass it to another app that takes a file, or download it from the host. |
+| `filename` | `string` | No | The name the output is kept under, from what made it: speech-&lt;historyItemId&gt;.mp3, music.mp3, stems.zip. |
 | `contentType` | `string` | Yes | Media type of the output, for example audio/mpeg. |
 | `byteLength` | `number` | Yes | Size of the output in bytes. |
 | `contentOmitted` | `not_requested \| over_limit` | No | Set when contentBase64 was left out: includeContent was false, or the output was over the limit. |
@@ -1749,8 +1767,8 @@ await corsair.elevenlabs.api.voiceChanger.convert({ voiceId: 'JBFqnCBsd6RMkjVDRZ
 | `fileFormat` | `pcm_s16le_16 \| other` | No | pcm_s16le_16 for raw 16-bit 16 kHz mono PCM, which is faster. Default other. |
 | `outputFormat` | `string` | No | codec_samplerate_bitrate, for example mp3_22050_32 or mp3_44100_128 (the usual default). Higher quality formats may need a higher plan. |
 | `enableLogging` | `boolean` | No | false turns on zero retention (enterprise plans): no history item, so the audio can only come back in this result. |
-| `includeContent` | `boolean` | No | false leaves contentBase64 out of the result and returns its metadata only, which keeps a long clip out of an agent’s context. Read the audio later with history.getAudio. Default true. |
-| `maxBytes` | `number` | No | Largest audio to carry in the result, in bytes. Over it, contentBase64 is left out and contentOmitted says so. Default 700000 (about 43 s of 128 kbps mp3), so the base64 fits the 1,000,000 byte cap on a script’s result on Corsair’s cloud. At most 50 MB. |
+| `includeContent` | `boolean` | No | false leaves contentBase64 out of the result and returns its metadata only, which keeps a long clip out of an agent’s context; a host that keeps files is not offered it either. Read the audio later with history.getAudio. Default true. |
+| `maxBytes` | `number` | No | Largest audio to carry in the result, in bytes. Over it, a host that keeps files (Corsair’s cloud) keeps the audio and returns its fileId; with no host, contentBase64 is left out and contentOmitted says so. Default 700000 (about 43 s of 128 kbps mp3), so the base64 fits the 1,000,000 byte cap on a script’s result on Corsair’s cloud. At most 50 MB. |
 
 <AccordionGroup>
 <Accordion title="voiceSettings full type">
@@ -1773,7 +1791,9 @@ await corsair.elevenlabs.api.voiceChanger.convert({ voiceId: 'JBFqnCBsd6RMkjVDRZ
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `contentBase64` | `string` | No | The output, base64-encoded. Missing when contentOmitted is set. |
+| `contentBase64` | `string` | No | The output, base64-encoded. Missing when contentOmitted is set, and for a long output a host kept as a file (see fileId). |
+| `fileId` | `string` | No | Where a host that keeps files (Corsair’s cloud) kept the output. Pass it to another app that takes a file, or download it from the host. |
+| `filename` | `string` | No | The name the output is kept under, from what made it: speech-&lt;historyItemId&gt;.mp3, music.mp3, stems.zip. |
 | `contentType` | `string` | Yes | Media type of the output, for example audio/mpeg. |
 | `byteLength` | `number` | Yes | Size of the output in bytes. |
 | `contentOmitted` | `not_requested \| over_limit` | No | Set when contentBase64 was left out: includeContent was false, or the output was over the limit. |
@@ -1922,7 +1942,7 @@ await corsair.elevenlabs.api.voiceDesign.getPreview({ generatedVoiceId: '<genera
 |------|------|----------|-------------|
 | `generatedVoiceId` | `string` | Yes | generated_voice_id from a preview of voiceDesign.design or voiceDesign.remix. |
 | `includeContent` | `boolean` | No | false returns the size and type only. Default true. |
-| `maxBytes` | `number` | No | Largest audio to carry in the result, in bytes. Over it, contentBase64 is left out and contentOmitted says so. Default 700000 (about 43 s of 128 kbps mp3), so the base64 fits the 1,000,000 byte cap on a script’s result on Corsair’s cloud. At most 50 MB. |
+| `maxBytes` | `number` | No | Largest audio to carry in the result, in bytes. Over it, a host that keeps files (Corsair’s cloud) keeps the audio and returns its fileId; with no host, contentBase64 is left out and contentOmitted says so. Default 700000 (about 43 s of 128 kbps mp3), so the base64 fits the 1,000,000 byte cap on a script’s result on Corsair’s cloud. At most 50 MB. |
 
 Reading a preview spent no credits in our test, read twice. `outputFormat` on the design or remix sets its format. We didn't test how long a preview stays readable.
 
@@ -1932,7 +1952,9 @@ Reading a preview spent no credits in our test, read twice. `outputFormat` on th
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `contentBase64` | `string` | No | The output, base64-encoded. Missing when contentOmitted is set. |
+| `contentBase64` | `string` | No | The output, base64-encoded. Missing when contentOmitted is set, and for a long output a host kept as a file (see fileId). |
+| `fileId` | `string` | No | Where a host that keeps files (Corsair’s cloud) kept the output. Pass it to another app that takes a file, or download it from the host. |
+| `filename` | `string` | No | The name the output is kept under, from what made it: speech-&lt;historyItemId&gt;.mp3, music.mp3, stems.zip. |
 | `contentType` | `string` | Yes | Media type of the output, for example audio/mpeg. |
 | `byteLength` | `number` | Yes | Size of the output in bytes. |
 | `contentOmitted` | `not_requested \| over_limit` | No | Set when contentBase64 was left out: includeContent was false, or the output was over the limit. |
