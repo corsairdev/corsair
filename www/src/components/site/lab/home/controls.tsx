@@ -9,6 +9,16 @@ export function Copy({ text, label }: { text: string; label?: string }) {
 		const id = setTimeout(() => setState('ready'), 2200);
 		return () => clearTimeout(id);
 	}, [state]);
+	if (state === 'manual' && text.includes('\n'))
+		return (
+			<textarea
+				readOnly
+				aria-label="Select and copy script"
+				value={text}
+				onFocus={(e) => e.currentTarget.select()}
+				onClick={(e) => e.currentTarget.select()}
+			/>
+		);
 	if (state === 'manual')
 		return (
 			<input
@@ -35,9 +45,7 @@ export function Copy({ text, label }: { text: string; label?: string }) {
 			title={text}
 		>
 			{label ? (
-				<span aria-live="polite">
-					{state === 'copied' ? 'Prompt copied' : label}
-				</span>
+				<span aria-live="polite">{state === 'copied' ? 'Copied' : label}</span>
 			) : (
 				<code>{text}</code>
 			)}

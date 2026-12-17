@@ -198,7 +198,7 @@ function Team() {
 						<circle r="29" cy="-3" />
 						<path d="M-20 12Q0 23 20 12M-16 -20L-22 -12M16 -20L22 -12M-13 36H13V42H-13ZM-11 43H11V48H-11Z" />
 					</Trace>
-					<Trace at={1300 + i * 160} length={256}>
+					<Trace at={1130 + i * 130} length={256}>
 						<path
 							d="M-8 48V148Q0 156 8 148V48M-4 49V148M4 49V148M-12 101H12V106H-12Z"
 							strokeWidth="2.3"
@@ -296,7 +296,7 @@ function Board() {
 			{[
 				'01  REVIEW     CLAIMED',
 				'02  TEST       BLOCKED',
-				'03  RELEASE    WAITING',
+				'03  RELEASE    READY  ',
 			].map((row, i) => (
 				<g key={row} transform={`translate(-218 ${181 + i * 44})`}>
 					<Trace at={1540 + i * 245} length={440} duration={580}>
