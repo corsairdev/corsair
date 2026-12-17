@@ -41,6 +41,7 @@ function operation<I extends z.ZodType, O extends z.ZodType>(
 }
 const text = z.string().trim().min(1);
 const ip = z.strictObject({ ip: z.ipv4() });
+// Raw observations include request authorization and cookies.
 const profile = z.object({
 	ip: z.ipv4(),
 	internet_scanner_intelligence: z
@@ -78,7 +79,7 @@ const operations = {
 		'Check community reputation',
 		'read',
 		ip,
-		z.object({
+		z.looseObject({
 			ip: z.ipv4(),
 			noise: z.boolean(),
 			riot: z.boolean(),
@@ -100,10 +101,10 @@ const operations = {
 		'Match an IP to business service providers',
 		'read',
 		ip,
-		z.object({
+		z.looseObject({
 			ip: z.ipv4(),
 			matches: z.array(
-				z.object({
+				z.looseObject({
 					name: text,
 					category: z.string().nullish(),
 					trust_level: z.string().nullish(),
@@ -116,11 +117,11 @@ const operations = {
 		'Read daily classification history',
 		'read',
 		ip.extend({ days: z.number().int().min(1).max(90).optional() }),
-		z.object({
+		z.looseObject({
 			results: z.array(
-				z.object({ timestamp: text, label: text, data: z.number() }),
+				z.looseObject({ timestamp: text, label: text, data: z.number() }),
 			),
-			metadata: z.object({ field: text, ip: z.ipv4() }).optional(),
+			metadata: z.looseObject({ field: text, ip: z.ipv4() }).optional(),
 		}),
 		(a) => ({
 			path: '/v3/noise/ips/' + a.ip + '/timeline',
@@ -149,9 +150,9 @@ const operations = {
 			slug: text.optional(),
 			cve: text.optional(),
 		}),
-		z.object({
+		z.looseObject({
 			tags: z.array(
-				z.object({
+				z.looseObject({
 					id: text,
 					name: text,
 					category: z.string().nullish(),
@@ -166,10 +167,10 @@ const operations = {
 		'List workspace sensor profiles',
 		'read',
 		z.strictObject({}),
-		z.object({
+		z.looseObject({
 			profiles: z.array(
-				z.object({
-					id: text,
+				z.looseObject({
+					id: text.nullish(),
 					name: text,
 					series_id: z.string().nullish(),
 					version: z.number().nullish(),
