@@ -1,0 +1,775 @@
+displayName: Marketo
+domain: marketo.com
+category: marketing
+description: "Manage Adobe Marketo Engage leads, campaigns, marketing assets and user access."
+recommendedAuth: api_key
+overviewNote: |
+  Store the LaunchPoint client secret as api_key, the client ID as client_id and the subscription ID as munchkin_id (for example 123-ABC-456). The plugin obtains and caches a bearer token per connection. Use nextPageToken or offset on subsequent pages. Pass text for multipart uploads and use Range for export files larger than 32 MiB. User management availability depends on the identity system. Factory options apply only to the default tenant when the SDK confirms that no account was selected. Store a complete set on each account.
+examples:
+  read:
+    path: usage.getDailyUsage
+    title: "Get Daily Usage"
+    args: {}
+  write:
+    path: bulkExportActivities.createExportActivityJob
+    title: "Create Export Activity Job"
+    args: {"body": {"fields": ["marketoGUID"], "filter": {"createdAt": {"startAt":"2026-01-01T00:00:00Z","endAt":"2026-01-02T00:00:00Z"}}}}
+apiExamples:
+  usage.getDailyUsage:
+    args: {}
+  bulkExportActivities.getExportActivityJobs:
+    args: {"query": {"status": ["sample"], "batchSize": 1, "nextPageToken": "sample"}}
+  bulkExportActivities.createExportActivityJob:
+    args: {"body": {"fields": ["marketoGUID"], "filter": {"createdAt": {"startAt":"2026-01-01T00:00:00Z","endAt":"2026-01-02T00:00:00Z"}}}}
+  bulkExportActivities.cancelExportActivityJob:
+    args: {"exportId": "sample"}
+  bulkExportActivities.enqueueExportActivityJob:
+    args: {"exportId": "sample"}
+  bulkExportActivities.getExportActivityFile:
+    args: {"exportId": "sample", "range": "bytes=0-99"}
+  bulkExportActivities.getExportActivityJobStatus:
+    args: {"exportId": "sample"}
+  bulkImportCustomObjects.importCustomObjects:
+    args: {"apiName": "sample", "query": {"format": "csv"}, "body": {"file": "sample"}}
+  bulkImportCustomObjects.getImportCustomObjectFailures:
+    args: {"apiName": "sample", "batchId": 1}
+  bulkImportCustomObjects.getImportCustomObjectStatus:
+    args: {"apiName": "sample", "batchId": 1}
+  bulkImportCustomObjects.getImportCustomObjectWarnings:
+    args: {"apiName": "sample", "batchId": 1}
+  bulkImportProgramMembers.importProgramMembers:
+    args: {"programId": "sample", "query": {"programMemberStatus": "sample", "format": "CSV"}, "body": {"file": "sample"}}
+  bulkImportProgramMembers.getImportProgramMemberFailures:
+    args: {"batchId": 1}
+  bulkImportProgramMembers.getImportProgramMemberStatus:
+    args: {"batchId": 1}
+  bulkImportProgramMembers.getImportProgramMemberWarnings:
+    args: {"batchId": 1}
+  bulkImportLeads.importLeads:
+    args: {"query": {"format": "csv", "lookupField": "sample", "partitionName": "sample", "listId": 1}, "body": {"file": "sample"}}
+  bulkImportLeads.getImportLeadStatus:
+    args: {"batchId": 1}
+  bulkImportLeads.getImportLeadFailures:
+    args: {"batchId": 1}
+  bulkImportLeads.getImportLeadWarnings:
+    args: {"batchId": 1}
+  bulkExportLeads.getExportLeadJobs:
+    args: {"query": {"status": ["sample"], "batchSize": 1, "nextPageToken": "sample"}}
+  bulkExportLeads.createExportLeadJob:
+    args: {"body": {"fields": ["id"], "filter": {"createdAt": {"startAt":"2026-01-01T00:00:00Z","endAt":"2026-01-02T00:00:00Z"}}}}
+  bulkExportLeads.cancelExportLeadJob:
+    args: {"exportId": "sample"}
+  bulkExportLeads.enqueueExportLeadJob:
+    args: {"exportId": "sample"}
+  bulkExportLeads.getExportLeadFile:
+    args: {"exportId": "sample", "range": "bytes=0-99"}
+  bulkExportLeads.getExportLeadJobStatus:
+    args: {"exportId": "sample"}
+  bulkExportCustomObjects.getExportCustomObjectJobs:
+    args: {"apiName": "sample", "query": {"status": ["sample"], "batchSize": 1, "nextPageToken": "sample"}}
+  bulkExportCustomObjects.createExportCustomObjectJob:
+    args: {"apiName": "sample", "body": {"fields": ["sample"], "filter": {"updatedAt": {"startAt":"2026-01-01T00:00:00Z","endAt":"2026-01-02T00:00:00Z"}}}}
+  bulkExportCustomObjects.cancelExportCustomObjectJob:
+    args: {"apiName": "sample", "exportId": "sample"}
+  bulkExportCustomObjects.enqueueExportCustomObjectJob:
+    args: {"apiName": "sample", "exportId": "sample"}
+  bulkExportCustomObjects.getExportCustomObjectFile:
+    args: {"apiName": "sample", "exportId": "sample", "range": "bytes=0-99"}
+  bulkExportCustomObjects.getExportCustomObjectJobStatus:
+    args: {"apiName": "sample", "exportId": "sample"}
+  bulkExportProgramMembers.getExportProgramMemberJobs:
+    args: {"query": {"status": ["sample"], "batchSize": 1, "nextPageToken": "sample"}}
+  bulkExportProgramMembers.createExportProgramMemberJob:
+    args: {"body": {"fields": ["sample"], "filter": {"programId": 1}}}
+  bulkExportProgramMembers.cancelExportProgramMemberJob:
+    args: {"exportId": "sample"}
+  bulkExportProgramMembers.enqueueExportProgramMemberJob:
+    args: {"exportId": "sample"}
+  bulkExportProgramMembers.getExportProgramMemberFile:
+    args: {"exportId": "sample", "range": "bytes=0-99"}
+  bulkExportProgramMembers.getExportProgramMemberJobStatus:
+    args: {"exportId": "sample"}
+  activities.getLeadActivities:
+    args: {"query": {"nextPageToken": "sample", "activityTypeIds": [1], "assetIds": [1], "listId": 1, "leadIds": [1], "batchSize": 1}}
+  activities.getDeletedLeads:
+    args: {"query": {"nextPageToken": "sample", "batchSize": 1}}
+  activities.addCustomActivities:
+    args: {"body": {"input": [{"activityDate": "2026-01-01T00:00:00Z", "activityTypeId": 1, "attributes": [{"apiName": "sample", "value": "sample"}], "leadId": 1, "primaryAttributeValue": "sample"}]}}
+  activities.createCustomActivityType:
+    args: {"body": {"apiName": "sample", "filterName": "sample", "name": "sample", "primaryAttribute": {"apiName": "sample", "name": "sample"}, "triggerName": "sample"}}
+  activities.updateCustomActivityType:
+    args: {"apiName": "sample", "body": {"apiName": "sample", "filterName": "sample", "name": "sample", "primaryAttribute": {"apiName": "sample", "name": "sample"}, "triggerName": "sample"}}
+  activities.approveCustomActivityType:
+    args: {"apiName": "sample"}
+  activities.createCustomActivityTypeAttributes:
+    args: {"apiName": "sample", "body": {"attributes": [{"apiName": "sample", "name": "sample"}]}}
+  activities.deleteCustomActivityTypeAttributes:
+    args: {"apiName": "sample", "body": {"attributes": [{"apiName": "sample", "name": "sample"}]}}
+  activities.updateCustomActivityTypeAttributes:
+    args: {"apiName": "sample", "body": {"attributes": [{"apiName": "sample", "name": "sample"}]}}
+  activities.deleteCustomActivityType:
+    args: {"apiName": "sample"}
+  activities.describeCustomActivityType:
+    args: {"apiName": "sample", "query": {"draft": true}}
+  activities.discardCustomActivityTypeDraft:
+    args: {"apiName": "sample"}
+  activities.getCustomActivityTypes:
+    args: {}
+  activities.getLeadChanges:
+    args: {"query": {"nextPageToken": "sample", "fields": ["sample"], "listId": 1, "leadIds": [1], "batchSize": 1}}
+  activities.getPagingToken:
+    args: {"query": {"sinceDatetime": "2026-01-01T00:00:00Z"}}
+  activities.getActivityTypes:
+    args: {}
+  campaigns.getCampaigns:
+    args: {"query": {"id": [1], "name": ["sample"], "programName": ["sample"], "workspaceName": ["sample"], "batchSize": 1, "nextPageToken": "sample", "isTriggerable": true}}
+  campaigns.getCampaignById:
+    args: {"campaignId": 1}
+  campaigns.scheduleCampaign:
+    args: {"campaignId": 1, "body": {"input": {"cloneToProgramName": "sample"}}}
+  campaigns.requestCampaign:
+    args: {"campaignId": 1, "body": {"input": {"leads": [{"id": 1}]}}}
+  companies.getCompanies:
+    args: {"query": {"filterType": "sample", "filterValues": ["sample"], "fields": ["sample"], "batchSize": 1, "nextPageToken": "sample"}}
+  companies.syncCompanies:
+    args: {"body": {"input": [{"externalCompanyId": "sample"}]}}
+  companies.deleteCompanies:
+    args: {"body": {"deleteBy": "sample"}}
+  companies.describeCompanies:
+    args: {}
+  customObjects.listCustomObjects:
+    args: {"query": {"names": ["sample"]}}
+  customObjects.getCustomObjects:
+    args: {"customObjectName": "sample", "query": {"filterType": "sample", "filterValues": ["sample"], "fields": ["sample"], "batchSize": 1, "nextPageToken": "sample"}}
+  customObjects.syncCustomObjects:
+    args: {"customObjectName": "sample", "body": {"input": [{"marketoGUID": "sample", "seq": 1}]}}
+  customObjects.deleteCustomObjects:
+    args: {"customObjectName": "sample", "body": {"input": [{"marketoGUID": "sample", "seq": 1}]}}
+  customObjects.describeCustomObjects:
+    args: {"customObjectName": "sample"}
+  customObjects.listCustomObjectTypes:
+    args: {"query": {"names": ["sample"], "state": "draft"}}
+  customObjects.syncCustomObjectType:
+    args: {"body": {"displayName": "sample", "apiName": "sample"}}
+  customObjects.approveCustomObjectType:
+    args: {"apiName": "sample"}
+  customObjects.discardCustomObjectTypeDraft:
+    args: {"apiName": "sample"}
+  customObjects.deleteCustomObjectType:
+    args: {"apiName": "sample"}
+  customObjects.describeCustomObjectType:
+    args: {"apiName": "sample", "query": {"state": "draft"}}
+  customObjects.addCustomObjectTypeFields:
+    args: {"apiName": "sample", "body": {"input": [{"name": "sample", "displayName": "sample", "dataType": "sample"}]}}
+  customObjects.deleteCustomObjectTypeFields:
+    args: {"apiName": "sample", "body": {"input": [{"name": "sample"}]}}
+  customObjects.updateCustomObjectTypeField:
+    args: {"apiName": "sample", "fieldApiName": "sample", "body": {"name": "sample"}}
+  customObjects.getCustomObjectTypeFieldDataTypes:
+    args: {}
+  customObjects.getCustomObjectLinkableObjects:
+    args: {}
+  customObjects.getCustomObjectDependentAssets:
+    args: {"apiName": "sample"}
+  leads.getLeadById:
+    args: {"leadId": 1, "query": {"fields": ["sample"]}}
+  leads.getLeadsByFilterType:
+    args: {"query": {"filterType": "sample", "filterValues": ["sample"], "fields": ["sample"], "batchSize": 1, "nextPageToken": "sample"}}
+  leads.syncLeads:
+    args: {"body": {"input": [{"id": 1}]}}
+  leads.deleteLeads:
+    args: {"query": {"id": [1]}, "body": {"input": [{"id": 1}]}}
+  leads.describeLead:
+    args: {}
+  leads.describeLead2:
+    args: {}
+  leads.getLeadFieldByName:
+    args: {"fieldApiName": "sample"}
+  leads.updateLeadField:
+    args: {"fieldApiName": "sample", "body": {"input": [{"displayName": "sample"}]}}
+  leads.getLeadFields:
+    args: {"query": {"batchSize": 1, "nextPageToken": "sample"}}
+  leads.createLeadFields:
+    args: {"body": {"input": [{"displayName": "sample", "name": "sample", "dataType": "boolean"}]}}
+  programMembers.getProgramMemberFieldByName:
+    args: {"fieldApiName": "sample"}
+  programMembers.updateProgramMemberField:
+    args: {"fieldApiName": "sample", "body": {"input": [{"displayName": "sample"}]}}
+  programMembers.getProgramMemberFields:
+    args: {"query": {"batchSize": 1, "nextPageToken": "sample"}}
+  programMembers.createProgramMemberFields:
+    args: {"body": {"input": [{"displayName": "sample", "name": "sample", "dataType": "boolean"}]}}
+  companies.getCompanyFieldByName:
+    args: {"fieldApiName": "sample"}
+  companies.getCompanyFields:
+    args: {"query": {"batchSize": 1, "nextPageToken": "sample"}}
+  opportunities.getOpportunityFieldByName:
+    args: {"fieldApiName": "sample"}
+  opportunities.getOpportunityFields:
+    args: {"query": {"batchSize": 1, "nextPageToken": "sample"}}
+  namedAccounts.getNamedAccountFieldByName:
+    args: {"fieldApiName": "sample"}
+  namedAccounts.getNamedAccountFields:
+    args: {"query": {"batchSize": 1, "nextPageToken": "sample"}}
+  leads.describeProgramMember:
+    args: {}
+  programMembers.syncProgramMemberStatus:
+    args: {"programId": 1, "body": {"statusName": "sample", "input": [{"leadId": 1}]}}
+  programMembers.getProgramMembers:
+    args: {"programId": 1, "query": {"filterType": "sample", "filterValues": ["sample"], "startAt":"2026-01-01T00:00:00Z","endAt":"2026-01-02T00:00:00Z", "fields": ["sample"], "batchSize": 1, "nextPageToken": "sample"}}
+  programMembers.syncProgramMemberData:
+    args: {"programId": 1, "body": {"input": [{"leadId": 1, "memberScore": "5"}]}}
+  programMembers.deleteProgramMembers:
+    args: {"programId": 1, "body": {"input": [{"leadId": 1}]}}
+  programMembers.describeProgramMember:
+    args: {}
+  leads.getLeadPartitions:
+    args: {}
+  leads.updateLeadPartition:
+    args: {"body": {"input": [{"id": 1, "partitionName": "sample"}]}}
+  leads.getLeadsByProgramId:
+    args: {"programId": 1, "query": {"fields": ["sample"], "batchSize": 1, "nextPageToken": "sample"}}
+  leads.changeLeadProgramStatus:
+    args: {"programId": 1, "body": {"input": [{"id": 1}], "status": "sample"}}
+  leads.pushLeadToMarketo:
+    args: {"body": {"input": [{"id": 1}]}}
+  leads.submitForm:
+    args: {"body": {"input": [{"leadFormFields": {"email": "sample"}}], "formId": 1}}
+  leads.associateLead:
+    args: {"leadId": 1, "query": {"cookie": "sample"}}
+  leads.mergeLeads:
+    args: {"leadId": 1, "query": {"leadId": 1, "leadIds": [1], "mergeInCRM": true}}
+  leads.getListsByLeadId:
+    args: {"leadId": 1, "query": {"nextPageToken": "sample", "batchSize": 1}}
+  leads.getProgramsByLeadId:
+    args: {"leadId": 1, "query": {"nextPageToken": "sample", "batchSize": 1, "earliestUpdatedAt": "2026-01-01T00:00:00Z", "latestUpdatedAt": "2026-01-01T00:00:00Z", "filterType": "sample", "filterValues": ["sample"]}}
+  leads.getSmartCampaignsByLeadId:
+    args: {"leadId": 1, "query": {"nextPageToken": "sample", "batchSize": 1, "earliestUpdatedAt": "2026-01-01T00:00:00Z", "latestUpdatedAt": "2026-01-01T00:00:00Z"}}
+  staticLists.getLeadsByListId:
+    args: {"listId": 1, "query": {"fields": ["sample"], "batchSize": 1, "nextPageToken": "sample"}}
+  staticLists.getLists:
+    args: {"query": {"id": [1], "name": ["sample"], "programName": ["sample"], "workspaceName": ["sample"], "batchSize": 1, "nextPageToken": "sample"}}
+  staticLists.getListById:
+    args: {"listId": 1}
+  staticLists.getLeadsByListIdGet:
+    args: {"listId": 1, "query": {"fields": ["sample"], "batchSize": 1, "nextPageToken": "sample"}}
+  staticLists.addToList:
+    args: {"listId": 1, "query": {"id": [1, 2]}}
+  staticLists.removeFromList:
+    args: {"listId": 1, "query": {"id": [1, 2]}}
+  staticLists.memberOfList:
+    args: {"listId": 1, "query": {"id": [1, 2]}}
+  namedAccountLists.getNamedAccountListMembers:
+    args: {"id": "sample", "query": {"fields": ["sample"], "batchSize": 1, "nextPageToken": "sample"}}
+  namedAccountLists.addNamedAccountListMembers:
+    args: {"id": "sample", "body": {"input": [{"marketoGUID": "sample"}]}}
+  namedAccountLists.removeNamedAccountListMembers:
+    args: {"id": "sample", "body": {"input": [{"marketoGUID": "sample"}]}}
+  namedAccountLists.getNamedAccountLists:
+    args: {"query": {"filterType": "sample", "filterValues": ["sample"], "batchSize": 1, "nextPageToken": "sample"}}
+  namedAccountLists.syncNamedAccountLists:
+    args: {"body": {"action": "createOnly", "input": [{"name": "SAAS List"}]}}
+  namedAccountLists.deleteNamedAccountLists:
+    args: {"body": {"input": [{"marketoGUID": "sample"}]}}
+  namedAccounts.getNamedAccounts:
+    args: {"query": {"filterType": "sample", "filterValues": ["sample"], "fields": ["sample"], "batchSize": 1, "nextPageToken": "sample"}}
+  namedAccounts.syncNamedAccounts:
+    args: {"body": {"input": [{"marketoGUID": "sample", "seq": 1}]}}
+  namedAccounts.deleteNamedAccounts:
+    args: {"body": {"input": [{"marketoGUID": "sample", "seq": 1}]}}
+  namedAccounts.describeNamedAccounts:
+    args: {}
+  opportunities.getOpportunities:
+    args: {"query": {"filterType": "sample", "filterValues": ["sample"], "fields": ["sample"], "batchSize": 1, "nextPageToken": "sample"}}
+  opportunities.syncOpportunities:
+    args: {"body": {"input": [{"externalOpportunityId": "x", "name": "Deal"}]}}
+  opportunities.deleteOpportunities:
+    args: {"body": {"input": [{"marketoGUID": "sample"}]}}
+  opportunities.describeOpportunity:
+    args: {}
+  opportunities.getOpportunityRoles:
+    args: {"query": {"filterType": "sample", "filterValues": ["sample"], "fields": ["sample"], "batchSize": 1, "nextPageToken": "sample"}}
+  opportunities.syncOpportunityRoles:
+    args: {"body": {"input": [{"marketoGUID": "sample"}]}}
+  opportunities.deleteOpportunityRoles:
+    args: {"body": {"input": [{"marketoGUID": "sample"}]}}
+  opportunities.describeOpportunityRole:
+    args: {}
+  salesPersons.getSalesPersons:
+    args: {"query": {"filterType": "sample", "filterValues": ["sample"], "fields": ["sample"], "batchSize": 1, "nextPageToken": "sample"}}
+  salesPersons.syncSalesPersons:
+    args: {"body": {"input": [{"id": 1}]}}
+  salesPersons.deleteSalesPersons:
+    args: {"body": {"input": [{"id": 1}]}}
+  salesPersons.describeSalesPersons:
+    args: {}
+  usage.getDailyErrors:
+    args: {}
+  usage.getWeeklyErrors:
+    args: {}
+  usage.getWeeklyUsage:
+    args: {}
+  channels.getChannelByName:
+    args: {"query": {"Name": "sample"}}
+  channels.getChannels:
+    args: {"query": {"maxReturn": 1, "offset": 1}}
+  emails.getEmailByName:
+    args: {"query": {"name": "sample", "status": "approved", "folder": "sample"}}
+  emails.getEmailById:
+    args: {"id": 1, "query": {"status": "approved"}}
+  emails.updateEmailMetadata:
+    args: {"id": 1, "body": {"description": "sample"}}
+  emails.approveEmailDraft:
+    args: {"id": 1}
+  emails.cloneEmail:
+    args: {"id": 1, "body": {"folder": {"id": 1, "type": "Folder"}, "name": "sample"}}
+  emails.getEmailContent:
+    args: {"id": 1, "query": {"status": "approved"}}
+  emails.updateEmailContent:
+    args: {"id": 1, "body": {"fromEmail": {"type": "sample", "value": "sample"}}}
+  emails.rearrangeEmailModules:
+    args: {"id": 1, "body": {"positions": "sample"}}
+  emails.updateEmailContentSection:
+    args: {"id": 1, "htmlId": "sample", "body": {"type": "Text", "value": "sample"}}
+  emails.addEmailModule:
+    args: {"id": 1, "moduleId": "sample", "query": {"name": "sample", "index": 1}}
+  emails.deleteModule:
+    args: {"id": 1, "moduleId": "sample"}
+  emails.duplicateEmailModule:
+    args: {"id": 1, "moduleId": "sample", "query": {"name": "sample"}}
+  emails.renameEmailModule:
+    args: {"id": 1, "moduleId": "sample", "query": {"name": "sample"}}
+  emails.deleteEmail:
+    args: {"id": 1}
+  emails.discardEmailDraft:
+    args: {"id": 1}
+  emails.getEmailDynamicContent:
+    args: {"id": 1, "contentId": "sample", "query": {"status": "approved"}}
+  emails.updateEmailDynamicContentSection:
+    args: {"id": 1, "contentId": "sample", "body": {"type": "Text", "value": "sample"}}
+  emails.sendSampleEmail:
+    args: {"id": 1, "body": {"emailAddress": "sample"}}
+  emails.unapproveEmail:
+    args: {"id": 1}
+  emails.updateEmailVariable:
+    args: {"id": 1, "name": "sample", "body": {"value": "sample"}}
+  emails.getEmailVariables:
+    args: {"id": 1}
+  emails.getEmailCCFields:
+    args: {}
+  emailTemplates.getEmailTemplateByName:
+    args: {"query": {"name": "sample", "status": "approved"}}
+  emailTemplates.getEmailTemplateById:
+    args: {"id": 1, "query": {"status": "approved"}}
+  emailTemplates.updateEmailTemplateMetadata:
+    args: {"id": 1, "body": {"description": "sample"}}
+  emailTemplates.approveEmailTemplateDraft:
+    args: {"id": 1}
+  emailTemplates.cloneEmailTemplate:
+    args: {"id": 1, "body": {"folder": {"id": 1, "type": "Folder"}, "name": "sample"}}
+  emailTemplates.getEmailTemplateContentById:
+    args: {"id": 1, "query": {"status": "approved"}}
+  emailTemplates.updateEmailTemplateContent:
+    args: {"id": 1, "body": {"content": "sample"}}
+  emailTemplates.deleteEmailTemplate:
+    args: {"id": 1}
+  emailTemplates.discardEmailTemplateDraft:
+    args: {"id": 1}
+  emailTemplates.unapproveEmailTemplateDraft:
+    args: {"id": 1}
+  emailTemplates.getEmailTemplates:
+    args: {"query": {"offset": 1, "maxReturn": 1, "status": "approved"}}
+  emailTemplates.createEmailTemplate:
+    args: {"body": {"name": "sample", "folder": {"id": 1, "type": "Folder"}, "content": "sample"}}
+  emailTemplates.getEmailTemplateUsedBy:
+    args: {"id": 1, "query": {"offset": 1, "maxReturn": 1}}
+  emails.getEmails:
+    args: {"query": {"status": "approved", "folder": "sample", "offset": 1, "maxReturn": 1, "earliestUpdatedAt": "2026-01-01T00:00:00Z", "latestUpdatedAt": "2026-01-01T00:00:00Z"}}
+  emails.createEmail:
+    args: {"body": {"folder": {"id": 1, "type": "Folder"}, "fromEmail": "sample", "fromName": "sample", "name": "sample", "replyEmail": "sample", "subject": "sample", "template": 1}}
+  emails.getEmailFullContent:
+    args: {"id": 1, "query": {"status": "approved", "leadId": 1, "type": "Text"}}
+  emails.updateEmailFullContent:
+    args: {"id": 1, "body": {"content": "sample"}}
+  files.getFileByName:
+    args: {"query": {"name": "sample"}}
+  files.getFileById:
+    args: {"id": 1}
+  fileContents.updateFileContent:
+    args: {"id": 1, "body": {"file": "sample", "id": 1}}
+  files.getFiles:
+    args: {"query": {"folder": "sample", "offset": 1, "maxReturn": 1}}
+  files.createFile:
+    args: {"body": {"file": "sample", "folder": {"id": 1, "type": "Folder"}, "name": "sample"}}
+  folders.getFolderByName:
+    args: {"query": {"name": "sample", "type": "sample", "root": "sample", "workSpace": "sample"}}
+  folders.getFolderById:
+    args: {"id": 1, "query": {"type": "Folder"}}
+  folders.updateFolderMetadata:
+    args: {"id": 1, "body": {"type": "Folder"}}
+  folders.getFolderContents:
+    args: {"id": 1, "query": {"maxReturn": 1, "offset": 1, "type": "Folder"}}
+  folders.deleteFolder:
+    args: {"id": 1, "body": {"type": "Program"}}
+  tokens.getTokensByFolderId:
+    args: {"id": 1, "query": {"folderType": "Folder"}}
+  tokens.createToken:
+    args: {"id": 1, "body": {"folderType": "Program", "name": "sample", "type": "date", "value": "sample"}}
+  tokens.deleteTokenByName:
+    args: {"id": 1, "body": {"folderType": "Program"}}
+  folders.getFolders:
+    args: {"query": {"root": "sample", "maxDepth": 1, "maxReturn": 1, "offset": 1, "workSpace": "sample"}}
+  folders.createFolder:
+    args: {"body": {"name": "sample", "parent": {"id": 1, "type": "Folder"}}}
+  forms.getFormByName:
+    args: {"query": {"name": "sample", "status": "approved", "folder": "sample"}}
+  formFields.getAvailableFormFields:
+    args: {"query": {"maxReturn": 1, "offset": 1}}
+  formFields.getAvailableFormProgramMemberFields:
+    args: {"query": {"maxReturn": 1, "offset": 1}}
+  formFields.addFormFieldVisibilityRules:
+    args: {"formId": 1, "fieldId": "sample", "body": {"visibilityRule": {"ruleType": "show", "rules": [{"operator": "is", "subjectField": "sample", "values": ["sample"]}]}}}
+  forms.getFormById:
+    args: {"id": 1, "query": {"status": "approved"}}
+  forms.updateFormMetadata:
+    args: {"id": 1, "body": {"customCss": "sample"}}
+  forms.approveFormDraft:
+    args: {"id": 1}
+  forms.cloneForm:
+    args: {"id": 1, "body": {"name": "sample", "folder": {"id": 1, "type": "Folder"}}}
+  forms.deleteForm:
+    args: {"id": 1}
+  forms.discardFormDraft:
+    args: {"id": 1}
+  formFields.updateFormField:
+    args: {"id": 1, "fieldId": "sample", "body": {"blankFields": 1}}
+  formFields.deleteFormField:
+    args: {"id": 1, "fieldId": "sample"}
+  formFields.addFieldsetToForm:
+    args: {"id": 1, "body": {"label": "sample"}}
+  formFields.deleteFieldFromFieldset:
+    args: {"id": 1, "fieldSetId": "sample", "fieldId": "sample"}
+  formFields.getFieldsForForm:
+    args: {"id": 1, "query": {"status": "approved"}}
+  formFields.addFieldToForm:
+    args: {"id": 1, "body": {"fieldId": "sample"}}
+  formFields.updateFieldPositions:
+    args: {"id": 1, "body": {"positions": [{"columnNumber": 1, "fieldName": "sample", "rowNumber": 1}]}}
+  formFields.addRichTextField:
+    args: {"id": 1, "body": {"text": "sample"}}
+  forms.updateSubmitButton:
+    args: {"id": 1, "body": {"buttonPosition": 1}}
+  forms.getThankYouPageByFormId:
+    args: {"id": 1, "query": {"status": "approved"}}
+  forms.updateThankYouPage:
+    args: {"id": 1, "body": {"thankyou": [{"followupType": "sample", "followupValue": "sample", "operator": "sample", "subjectField": "sample", "values": ["sample"]}]}}
+  forms.getForms:
+    args: {"query": {"status": "approved", "folder": "sample", "maxReturn": 1, "offset": "sample"}}
+  forms.createForm:
+    args: {"body": {"folder": {"id": 1, "type": "Folder"}}}
+  forms.getFormUsedBy:
+    args: {"id": 1, "query": {"offset": 1, "maxReturn": 1}}
+  landingPages.getLandingPageByName:
+    args: {"query": {"name": "sample", "status": "approved", "maxReturn": 1, "offset": 1}}
+  landingPages.getLandingPageById:
+    args: {"id": 1, "query": {"status": "approved"}}
+  landingPages.updateLandingPageMetadata:
+    args: {"id": 1, "body": {"customHeadHTML": "sample"}}
+  landingPages.approveLandingPageDraft:
+    args: {"id": 1}
+  landingPages.cloneLandingPage:
+    args: {"id": 1, "body": {"folder": {"id": 1, "type": "Folder"}, "name": "sample"}}
+  landingPageContent.getLandingPageContent:
+    args: {"id": 1, "query": {"status": "approved"}}
+  landingPageContent.addLandingPageContentSection:
+    args: {"id": 1, "body": {"contentId": "sample", "type": "Image"}}
+  landingPageContent.updateLandingPageContentSection:
+    args: {"id": 1, "contentId": "sample", "body": {"type": "Image"}}
+  landingPageContent.deleteLandingPageContentSection:
+    args: {"id": 1, "contentId": "sample"}
+  landingPages.deleteLandingPage:
+    args: {"id": 1}
+  landingPages.discardLandingPageDraft:
+    args: {"id": 1}
+  landingPageContent.getLandingPageDynamicContent:
+    args: {"id": 1, "contentId": "sample"}
+  landingPageContent.updateLandingPageDynamicContentSection:
+    args: {"id": 1, "contentId": "sample", "body": {"backgroundColor": "sample"}}
+  landingPages.unapproveLandingPage:
+    args: {"id": 1}
+  landingPages.updateLandingPageVariable:
+    args: {"id": 1, "variableId": "sample", "query": {"value": 1}}
+  landingPages.getLandingPageVariables:
+    args: {"id": 1, "query": {"status": "approved"}}
+  landingPageTemplates.getLandingPageTemplateByName:
+    args: {"query": {"name": "sample"}}
+  landingPageTemplates.getLandingPageTemplateById:
+    args: {"id": 1, "query": {"status": "approved"}}
+  landingPageTemplates.updateLandingPageTemplateMetadata:
+    args: {"id": 1, "body": {"description": "sample"}}
+  landingPageTemplates.approveLandingPageTemplateDraft:
+    args: {"id": 1}
+  landingPageTemplates.cloneLandingPageTemplate:
+    args: {"id": 1, "body": {"folder": {"id": 1, "type": "Folder"}, "name": "sample"}}
+  landingPageTemplates.getLandingPageTemplateContent:
+    args: {"id": 1, "query": {"status": "approved"}}
+  landingPageTemplates.updateLandingPageTemplateContent:
+    args: {"id": 1, "body": {"content": "sample"}}
+  landingPageTemplates.deleteLandingPageTemplate:
+    args: {"id": 1}
+  landingPageTemplates.discardLandingPageTemplateDraft:
+    args: {"id": 1}
+  landingPageTemplates.unapproveLandingPageTemplate:
+    args: {"id": 1}
+  landingPageTemplates.getLandingPageTemplates:
+    args: {"query": {"maxReturn": 1, "offset": 1, "status": "approved", "folder": "sample"}}
+  landingPageTemplates.createLandingPageTemplate:
+    args: {"body": {"folder": {"id": 1, "type": "Folder"}, "name": "sample"}}
+  landingPages.getLandingPages:
+    args: {"query": {"status": "approved", "maxReturn": 1, "offset": 1, "folder": "sample"}}
+  landingPages.createLandingPage:
+    args: {"body": {"folder": {"id": 1, "type": "Folder"}, "name": "sample", "template": 1}}
+  landingPages.getLandingPageFullContent:
+    args: {"id": 1, "query": {"leadId": 1, "segmentation": "sample"}}
+  landingPageRedirectRules.getLandingPageRedirectRules:
+    args: {"query": {"maxReturn": 1, "offset": 1, "redirectTolandingPageId": "sample", "redirectToPath": "sample", "earliestUpdatedAt": "2026-01-01T00:00:00Z", "latestUpdatedAt": "2026-01-01T00:00:00Z"}}
+  landingPageRedirectRules.createLandingPageRedirectRule:
+    args: {"body": {"hostname": "sample", "redirectFrom": {"type": "landingPageId", "value": "sample"}, "redirectTo": {"type": "landingPageId", "value": "sample"}}}
+  landingPageRedirectRules.getLandingPageRedirectRuleById:
+    args: {"id": 1}
+  landingPageRedirectRules.updateLandingPageRedirectRule:
+    args: {"id": 1, "body": {"hostname": "sample"}}
+  landingPageRedirectRules.deleteLandingPageRedirectRule:
+    args: {"id": 1}
+  landingPageRedirectRules.getLandingPageDomains:
+    args: {"query": {"maxReturn": 1, "offset": 1}}
+  programs.getProgramByName:
+    args: {"query": {"name": "sample", "includeTags": true, "includeCosts": true}}
+  programs.getProgramsByTag:
+    args: {"query": {"tagType": "sample", "tagValue": "sample", "maxReturn": 1, "offset": 1}}
+  programs.getProgramById:
+    args: {"id": 1}
+  programs.updateProgramMetadata:
+    args: {"id": 1, "body": {"channel": "sample"}}
+  programs.getSmartListByProgramId:
+    args: {"programId": 1, "query": {"includeRules": true}}
+  programs.approveProgram:
+    args: {"id": 1}
+  programs.cloneProgram:
+    args: {"id": 1, "body": {"folder": {"id": 1, "type": "Folder"}, "name": "sample"}}
+  programs.deleteProgram:
+    args: {"id": 1}
+  programs.unapproveProgram:
+    args: {"id": 1}
+  programs.getPrograms:
+    args: {"query": {"maxReturn": 1, "offset": 1, "filterType": "programId", "earliestUpdatedAt": "2026-01-01T00:00:00Z", "latestUpdatedAt": "2026-01-01T00:00:00Z", "filterValues": [1, 2]}}
+  programs.createProgram:
+    args: {"body": {"channel": "sample", "folder": {"id": 1, "type": "Folder"}, "name": "sample", "type": "sample"}}
+  segments.getSegmentations:
+    args: {"query": {"status": "approved"}}
+  segments.getSegmentsForSegmentation:
+    args: {"id": 1, "query": {"status": "approved", "offset": 1, "maxReturn": 1}}
+  smartCampaigns.getSmartCampaignById:
+    args: {"id": 1, "query": {"includeFlowSteps": true}}
+  smartCampaigns.updateSmartCampaign:
+    args: {"id": 1, "body": {"description": "sample"}}
+  smartCampaigns.getSmartCampaignByName:
+    args: {"query": {"name": "sample", "includeFlowSteps": true}}
+  smartCampaigns.getSmartCampaignUsedBy:
+    args: {"id": 1, "query": {"offset": 1, "maxReturn": 1, "sortByColumn": "updatedAt", "order": "asc", "query": "sample"}}
+  smartCampaigns.getSmartCampaignRules:
+    args: {}
+  smartCampaigns.getSmartCampaignFlowSteps:
+    args: {}
+  smartCampaigns.getSmartCampaignFlowStepTypes:
+    args: {}
+  smartCampaigns.getAutoSuggestForSmartCampaign:
+    args: {"id": 1, "query": {"ruleTypeId": "sample", "optionTypeId": "sample", "primaryAttributeValue": "sample"}}
+  smartCampaigns.addFlowStep:
+    args: {"id": 1, "body": {"activityType": "sample", "index": 1}}
+  smartCampaigns.addStepChoice:
+    args: {"id": 1, "stepId": 1}
+  smartCampaigns.updateFlowStepChoice:
+    args: {"id": 1, "stepId": 1, "choiceId": 1, "body": {"operator": "sample"}}
+  smartCampaigns.removeFlowStep:
+    args: {"id": 1, "stepId": 1}
+  smartCampaigns.removeFlowStepChoice:
+    args: {"id": 1, "stepId": 1, "choiceId": 1}
+  smartCampaigns.reorderFlowStepChoice:
+    args: {"id": 1, "stepId": 1, "choiceId": 1, "query": {"newSeqNumZeroBased": 1}}
+  smartCampaigns.getSmartListBySmartCampaignId:
+    args: {"id": 1, "query": {"includeRules": true}}
+  smartCampaigns.getSmartCampaigns:
+    args: {"query": {"maxReturn": 1, "offset": 1, "folder": "sample", "earliestUpdatedAt": "2026-01-01T00:00:00Z", "latestUpdatedAt": "2026-01-01T00:00:00Z", "isActive": true}}
+  smartCampaigns.createSmartCampaign:
+    args: {"body": {"folder": {"id": 1, "type": "Folder"}, "name": "sample"}}
+  smartCampaigns.activateSmartCampaign:
+    args: {"id": 1}
+  smartCampaigns.deactivateSmartCampaign:
+    args: {"id": 1}
+  smartCampaigns.cloneSmartCampaign:
+    args: {"id": 1, "body": {"folder": {"id": 1, "type": "Folder"}, "name": "sample"}}
+  smartCampaigns.deleteSmartCampaign:
+    args: {"id": 1}
+  snippets.getSnippetById:
+    args: {"id": 1, "query": {"status": "approved"}}
+  snippets.updateSnippetMetadata:
+    args: {"id": 1, "body": {"description": "sample"}}
+  snippets.approveSnippetDraft:
+    args: {"id": 1}
+  snippets.cloneSnippet:
+    args: {"id": 1, "body": {"name": "sample", "folder": {"id": 1, "type": "Folder"}}}
+  snippets.getSnippetContent:
+    args: {"id": 1, "query": {"status": "approved"}}
+  snippets.updateSnippetContent:
+    args: {"id": 1, "query": {"content": "sample", "type": "DynamicContent"}}
+  snippets.deleteSnippet:
+    args: {"id": 1}
+  snippets.discardSnippetDraft:
+    args: {"id": 1}
+  snippets.getDynamicContent:
+    args: {"id": 1, "query": {"status": "approved"}}
+  snippets.updateSnippetDynamicContent:
+    args: {"id": 1, "segmentId": 1, "body": {"type": "Text"}}
+  snippets.unapproveSnippet:
+    args: {"id": 1}
+  snippets.getSnippets:
+    args: {"query": {"status": "approved", "maxReturn": 1, "offset": 1}}
+  snippets.createSnippet:
+    args: {"body": {"folder": {"id": 1, "type": "Folder"}, "name": "sample"}}
+  tags.getTagByName:
+    args: {"query": {"name": "sample"}}
+  smartLists.getSmartListById:
+    args: {"id": 1, "query": {"includeRules": true}}
+  smartLists.getSmartListByName:
+    args: {"query": {"name": "sample"}}
+  smartLists.deleteSmartList:
+    args: {"id": 1}
+  smartLists.getSmartLists:
+    args: {"query": {"folder": "sample", "offset": 1, "maxReturn": 1, "earliestUpdatedAt": "2026-01-01T00:00:00Z", "latestUpdatedAt": "2026-01-01T00:00:00Z"}}
+  smartLists.createSmartList:
+    args: {"body": {"name": "sample", "folder": {"id": 1, "type": "Folder"}}}
+  smartLists.getSmartListRules:
+    args: {}
+  smartLists.getAutoSuggestForSmartList:
+    args: {"id": 1, "query": {"ruleTypeId": "sample", "optionTypeId": "sample", "primaryAttributeValue": "sample"}}
+  smartLists.addRule:
+    args: {"id": 1, "body": {"ruleId": "sample", "index": 1}}
+  smartLists.updateRule:
+    args: {"id": 1, "ruleId": 1, "body": {"attributeId": "sample", "values": "sample"}}
+  smartLists.updateFilterLogic:
+    args: {"id": 1, "body": {"matchType": "all"}}
+  smartLists.deleteRule:
+    args: {"id": 1, "ruleId": 1}
+  smartLists.removeRuleConstraint:
+    args: {"id": 1, "ruleId": 1, "body": {"attributeId": "sample"}}
+  smartLists.reorderRules:
+    args: {"id": 1, "body": {"order": "sample"}}
+  smartLists.deleteAllRules:
+    args: {"id": 1}
+  smartLists.cloneSmartList:
+    args: {"id": 1, "body": {"name": "sample", "folder": {"id": 1, "type": "Folder"}}}
+  staticLists.getStaticListById:
+    args: {"id": 1}
+  staticLists.updateStaticListMetadata:
+    args: {"id": 1, "body": {"description": "sample"}}
+  staticLists.getStaticLists:
+    args: {"query": {"folder": "sample", "offset": 1, "maxReturn": 1, "earliestUpdatedAt": "2026-01-01T00:00:00Z", "latestUpdatedAt": "2026-01-01T00:00:00Z"}}
+  staticLists.createStaticList:
+    args: {"body": {"name": "sample", "folder": {"id": 1, "type": "Folder"}}}
+  staticLists.getStaticListByName:
+    args: {"query": {"name": "sample"}}
+  staticLists.deleteStaticList:
+    args: {"id": 1}
+  tags.getTagTypes:
+    args: {"query": {"maxReturn": 1, "offset": 1}}
+  emailsNew.createEmail:
+    args: {"body": {"name": "sample", "appData": {"editorType": "sample"}, "headers": {"subject": "sample"}}}
+  emailTemplatesNew.createEmailTemplate:
+    args: {"body": {"name": "sample", "appData": {"editorType": "sample"}}}
+  fragmentsNew.createFragment:
+    args: {"body": {"name": "sample", "appData": {"editorType": "sample"}, "settings": {"fragmentType": "sample", "supportedChannels": ["sample"]}}}
+  emailsNew.cloneEmail:
+    args: {"body": {"assetId": "sample", "newAsset": {"name": "sample", "appData": {"folderId": "sample"}}}}
+  emailTemplatesNew.cloneEmailTemplate:
+    args: {"body": {"assetId": "sample", "newAsset": {"name": "sample", "appData": {"folderId": "sample"}}}}
+  fragmentsNew.cloneFragment:
+    args: {"body": {"assetId": "sample", "newAsset": {"name": "sample", "appData": {"folderId": "sample"}}}}
+  emailsNew.listEmails:
+    args: {"query": {"workspaceId": "sample", "folderId": "sample", "folderType": "Folder", "status": ["sample"], "pageIndex": 1, "pageSize": 1, "createdAtEnd": "2026-01-01T00:00:00Z", "createdAtStart": "sample", "modifiedAtStart": "sample", "modifiedAtEnd": "2026-01-01T00:00:00Z", "name": "sample", "sortKey": "sample", "sortOrder": "ASC", "isCreatedByMe": true, "isModifiedByMe": true, "templateId": "sample", "scriptEngine": "sample", "isValueNonNullable": "sample", "includeArchived": true}}
+  emailTemplatesNew.listEmailTemplates:
+    args: {"query": {"workspaceId": "sample", "folderId": "sample", "folderType": "Folder", "status": ["sample"], "pageIndex": 1, "pageSize": 1, "createdAtEnd": "2026-01-01T00:00:00Z", "createdAtStart": "sample", "modifiedAtStart": "sample", "modifiedAtEnd": "2026-01-01T00:00:00Z", "name": "sample", "sortKey": "sample", "sortOrder": "ASC", "isCreatedByMe": true, "isModifiedByMe": true, "scriptEngine": "sample", "isValueNonNullable": "sample", "includeArchived": true}}
+  fragmentsNew.listFragments:
+    args: {"query": {"workspaceId": "sample", "folderId": "sample", "folderType": "Folder", "status": ["sample"], "pageIndex": 1, "pageSize": 1, "createdAtEnd": "2026-01-01T00:00:00Z", "createdAtStart": "sample", "modifiedAtStart": "sample", "modifiedAtEnd": "2026-01-01T00:00:00Z", "name": "sample", "fragmentType": "sample", "sortKey": "sample", "sortOrder": "ASC", "isCreatedByMe": true, "isModifiedByMe": true, "scriptEngine": "sample", "isValueNonNullable": "sample", "includeArchived": true}}
+  emailsNew.updateEmailStatus:
+    args: {"body": {"contentId": "sample", "action": "approve"}}
+  emailTemplatesNew.updateEmailTemplateStatus:
+    args: {"body": {"contentId": "sample", "action": "approve"}}
+  fragmentsNew.updateFragmentStatus:
+    args: {"body": {"contentId": "sample", "action": "approve"}}
+  emailsNew.getEmailUsedBy:
+    args: {"body": {"assetId": "sample"}}
+  emailTemplatesNew.getEmailTemplateUsedBy:
+    args: {"body": {"assetId": "sample"}}
+  fragmentsNew.getFragmentUsedBy:
+    args: {"body": {"assetId": "sample"}}
+  emailsNew.getEmailById:
+    args: {"id": "sample"}
+  emailTemplatesNew.getEmailTemplateById:
+    args: {"id": "sample"}
+  fragmentsNew.getFragmentById:
+    args: {"id": "sample"}
+  emailsNew.deleteEmail:
+    args: {"id": "sample"}
+  emailTemplatesNew.deleteEmailTemplate:
+    args: {"id": "sample"}
+  fragmentsNew.deleteFragment:
+    args: {"id": "sample"}
+  emailsNew.updateEmail:
+    args: {"id": "sample", "body": {"name": "sample"}}
+  emailTemplatesNew.updateEmailTemplate:
+    args: {"id": "sample", "body": {"name": "sample"}}
+  fragmentsNew.updateFragment:
+    args: {"id": "sample", "body": {"name": "sample"}}
+  emailsNew.bulkGetEmails:
+    args: {"body": {"assetIds": ["sample"]}}
+  emailTemplatesNew.bulkGetEmailTemplates:
+    args: {"body": {"assetIds": ["sample"]}}
+  fragmentsNew.bulkGetFragments:
+    args: {"body": {"assetIds": ["sample"]}}
+  emailsNew.bulkDeleteEmails:
+    args: {"body": {"assetIds": ["sample"]}}
+  emailTemplatesNew.bulkDeleteEmailTemplates:
+    args: {"body": {"assetIds": ["sample"]}}
+  fragmentsNew.bulkDeleteFragments:
+    args: {"body": {"assetIds": ["sample"]}}
+  emailsNew.bulkGetEmailsUsedBy:
+    args: {"body": {"assetIds": ["sample"]}}
+  emailTemplatesNew.bulkGetEmailTemplatesUsedBy:
+    args: {"body": {"assetIds": ["sample"]}}
+  fragmentsNew.bulkGetFragmentsUsedBy:
+    args: {"body": {"assetIds": ["sample"]}}
+  userManagement.getUsers:
+    args: {"query": {"pageOffset": 1, "pageSize": 1, "includeRoleWorkspace": true}}
+  userManagement.inviteUser:
+    args: {"body": {"emailAddress": "sample", "firstName": "sample", "lastName": "sample", "userRoleWorkspaces": [{"accessRoleId": 1, "workspaceId": 1}]}}
+  userManagement.getRoles:
+    args: {}
+  userManagement.getWorkspaces:
+    args: {}
+  userManagement.deleteUser:
+    args: {"userid": "sample"}
+  userManagement.deleteInvitedUser:
+    args: {"userid": "sample"}
+  userManagement.updateUserAttributes:
+    args: {"userid": "sample", "body": {"apiOnly": true}}
+  userManagement.getRolesAndWorkspacesById:
+    args: {"userid": "sample"}
+  userManagement.addRoles:
+    args: {"userid": "sample", "body": {"input": [{"accessRoleId": 1, "workspaceId": 1}]}}
+  userManagement.deleteRoles:
+    args: {"userid": "sample", "body": {"input": [{"accessRoleId": 1, "workspaceId": 1}]}}
+  userManagement.getUserById:
+    args: {"userid": "sample"}
+  userManagement.getInvitedUserById:
+    args: {"userid": "sample"}
