@@ -27,7 +27,15 @@ function operation<I extends z.ZodType, O extends z.ZodType>(
 			);
 		}
 		const result = output.safeParse(await send(ctx.key, wire(parsed.data)));
-		if (!result.success)
+		// An error-only envelope is not a successful result, even with HTTP 200.
+		if (
+			!result.success ||
+			(result.data &&
+				typeof result.data === 'object' &&
+				'error' in result.data &&
+				Object.keys(result.data).length === 1 &&
+				result.data.error != null)
+		)
 			throw new Error(
 				'Unexpected xAI response. ' +
 					(riskLevel === 'read'
@@ -97,8 +105,8 @@ const responseServerSideToolUsageDetails = z.looseObject({
 const responseUsage = z.looseObject({
 	completion_tokens: z.int(),
 	completion_tokens_details: responseCompletionUsageDetail,
-	cost_in_usd_ticks: z.int(),
-	num_sources_used: z.int(),
+	cost_in_usd_ticks: z.int().nullish(),
+	num_sources_used: z.int().nullish(),
 	prompt_tokens: z.int(),
 	prompt_tokens_details: responsePromptUsageDetail,
 	server_side_tool_usage_details: z
@@ -117,7 +125,7 @@ const responseChatResponse = z.looseObject({
 		.array(z.looseObject({ file_id: z.string(), name: z.string() }))
 		.nullable()
 		.nullish(),
-	service_tier: z.enum(['default', 'priority', 'fast']),
+	service_tier: z.enum(['default', 'priority', 'fast']).nullish(),
 	system_fingerprint: z.string().nullable().nullish(),
 	usage: z.union([z.null(), responseUsage]).nullish(),
 });
@@ -397,7 +405,7 @@ const responseSearchMatch = z.looseObject({
 	chunk_content: z.string(),
 	chunk_id: z.string(),
 	collection_ids: z.array(z.string()),
-	fields: z.record(z.string(), z.string()),
+	fields: z.record(z.string(), z.string()).nullish(),
 	file_id: z.string(),
 	page_number: z.int().nullish(),
 	score: z.number(),
@@ -405,11 +413,11 @@ const responseSearchMatch = z.looseObject({
 const responseEmbeddingModel = z.looseObject({
 	aliases: z.array(z.string()),
 	created: z.int(),
-	fingerprint: z.string(),
+	fingerprint: z.string().nullish(),
 	id: z.string(),
 	input_modalities: z.array(z.string()),
 	object: z.string(),
-	output_modalities: z.array(z.string()),
+	output_modalities: z.array(z.string()).nullish(),
 	owned_by: z.string(),
 	prompt_image_token_price: z.int(),
 	prompt_text_token_price: z.int(),
@@ -464,7 +472,7 @@ const responseListFilesResponse = z.looseObject({
 const responseDeleteFileResponse = z.looseObject({
 	deleted: z.boolean(),
 	id: z.string(),
-	object: z.string(),
+	object: z.string().nullish(),
 });
 const requestCreatePublicUrlRequest = z.strictObject({
 	expires_after: z.int().nullable().optional(),
@@ -488,11 +496,11 @@ const responseImageGenerationModel = z.looseObject({
 	created: z.int(),
 	fingerprint: z.string(),
 	id: z.string(),
-	image_price: z.int(),
-	input_modalities: z.array(z.string()),
+	image_price: z.int().nullish(),
+	input_modalities: z.array(z.string()).nullish(),
 	max_prompt_length: z.int(),
 	object: z.string(),
-	output_modalities: z.array(z.string()),
+	output_modalities: z.array(z.string()).nullish(),
 	owned_by: z.string(),
 	pricing: z.array(responseImagePricingTier).nullish(),
 	version: z.string(),
@@ -526,7 +534,7 @@ const responseMediaOutputTokensDetails = z.looseObject({
 	text_tokens: z.int(),
 });
 const responseMediaUsage = z.looseObject({
-	cost_in_usd_ticks: z.int(),
+	cost_in_usd_ticks: z.int().nullish(),
 	input_tokens: z.int().nullable().nullish(),
 	input_tokens_details: z
 		.union([z.null(), responseMediaInputTokensDetails])
@@ -632,22 +640,22 @@ const responseModelCapabilities = z.looseObject({
 const responseLanguageModel = z.looseObject({
 	aliases: z.array(z.string()),
 	cached_prompt_text_token_price: z.int(),
-	cached_prompt_text_token_price_long_context: z.int(),
+	cached_prompt_text_token_price_long_context: z.int().nullish(),
 	capabilities: z.union([z.null(), responseModelCapabilities]).nullish(),
 	completion_text_token_price: z.int(),
-	completion_text_token_price_long_context: z.int(),
+	completion_text_token_price_long_context: z.int().nullish(),
 	created: z.int(),
 	fingerprint: z.string(),
 	id: z.string(),
 	input_modalities: z.array(z.string()),
-	long_context_threshold: z.int(),
+	long_context_threshold: z.int().nullish(),
 	object: z.string(),
 	output_modalities: z.array(z.string()),
 	owned_by: z.string(),
 	prompt_image_token_price: z.int(),
 	prompt_text_token_price: z.int(),
-	prompt_text_token_price_long_context: z.int(),
-	search_price: z.int(),
+	prompt_text_token_price_long_context: z.int().nullish(),
+	search_price: z.int().nullish(),
 	version: z.string(),
 });
 const responseListLanguageModelsResponse = z.looseObject({
@@ -778,7 +786,7 @@ const responseMessageResponse = z.looseObject({
 	usage: responseMessageUsage,
 });
 const responseModel = z.looseObject({
-	aliases: z.array(z.string()),
+	aliases: z.array(z.string()).nullish(),
 	cached_prompt_text_token_price: z.int().nullable().nullish(),
 	cached_prompt_text_token_price_long_context: z.int().nullable().nullish(),
 	capabilities: z.union([z.null(), responseModelCapabilities]).nullish(),
@@ -1107,37 +1115,37 @@ const responseModelUsage = z.looseObject({
 	total_tokens: z.int(),
 });
 const responseModelResponse = z.looseObject({
-	background: z.boolean(),
+	background: z.boolean().nullish(),
 	completed_at: z.int().nullable().nullish(),
 	created_at: z.int(),
 	error: z.json().nullish(),
-	frequency_penalty: z.number(),
+	frequency_penalty: z.number().nullish(),
 	id: z.string(),
 	incomplete_details: z.union([z.null(), responseIncompleteDetails]).nullish(),
 	instructions: z.string().nullable().nullish(),
 	max_output_tokens: z.int().nullable().nullish(),
 	max_tool_calls: z.int().nullable().nullish(),
-	metadata: z.json(),
+	metadata: z.json().nullish(),
 	model: z.string(),
 	object: z.string(),
 	output: z.array(z.json()),
 	parallel_tool_calls: z.boolean(),
-	presence_penalty: z.number(),
+	presence_penalty: z.number().nullish(),
 	previous_response_id: z.string().nullable().nullish(),
 	prompt_cache_key: z.string().nullable().nullish(),
 	reasoning: z.union([z.null(), responseReasoningConfiguration]).nullish(),
 	safety_identifier: z.string().nullable().nullish(),
-	service_tier: z.enum(['default', 'priority', 'fast']),
+	service_tier: z.enum(['default', 'priority', 'fast']).nullish(),
 	status: z.string(),
 	store: z.boolean(),
 	temperature: z.number().nullable().nullish(),
 	text: responseModelResponseConfiguration,
 	tool_choice: responseModelToolChoice,
 	tools: z.array(responseModelTool),
-	top_logprobs: z.int(),
+	top_logprobs: z.int().nullish(),
 	top_p: z.number().nullable().nullish(),
-	truncation: z.string(),
-	usage: z.union([z.null(), responseModelUsage]).nullish(),
+	truncation: z.string().nullish(),
+	usage: z.union([z.null(), responseModelUsage, responseUsage]).nullish(),
 	user: z.string().nullable().nullish(),
 });
 const requestCompactRequest = z.strictObject({
@@ -1183,11 +1191,11 @@ const responseCompactUsage = z.looseObject({
 	total_tokens: z.int(),
 });
 const responseCompactResponse = z.looseObject({
-	created_at: z.int(),
-	id: z.string(),
-	model: z.string(),
-	object: z.string(),
-	output: z.array(responseModelInputPart),
+	created_at: z.int().nullish(),
+	id: z.string().nullish(),
+	model: z.string().nullish(),
+	object: z.string().nullish(),
+	output: z.array(responseModelInputPart).nullish(),
 	usage: z.union([z.null(), responseCompactUsage]).nullish(),
 });
 const responseDeleteStoredCompletionResponse = z.looseObject({
@@ -1372,7 +1380,10 @@ const operations = {
 		'Tries to fetch a result for a previously-started deferred completion. Returns `200 Success` with the response body, if the request has been completed. Returns `202 Accepted` when the request is pending processing.',
 		'read',
 		z.strictObject({ request_id: segment }),
-		z.union([responseChatResponse, z.object({ httpStatus: z.literal(202) })]),
+		z.union([
+			responseChatResponse,
+			z.looseObject({ httpStatus: z.literal(202) }),
+		]),
 		(a) => ({
 			path: `/v1/chat/deferred-completion/${encodeURIComponent(a['request_id'])}`,
 			pending: true,
@@ -1454,7 +1465,7 @@ const operations = {
 		z.strictObject({ request_id: segment }),
 		z.union([
 			responseGetDeferredImageResponse,
-			z.object({ httpStatus: z.literal(202) }),
+			z.looseObject({ httpStatus: z.literal(202) }),
 		]),
 		(a) => ({
 			path: `/v1/images/${encodeURIComponent(a['request_id'])}`,
@@ -1561,7 +1572,10 @@ const operations = {
 		'Get the result of a deferred video generation request.',
 		'read',
 		z.strictObject({ request_id: segment }),
-		z.union([responseVideoResponse, z.object({ httpStatus: z.literal(202) })]),
+		z.union([
+			responseVideoResponse,
+			z.looseObject({ httpStatus: z.literal(202) }),
+		]),
 		(a) => ({
 			path: `/v1/videos/${encodeURIComponent(a['request_id'])}`,
 			pending: true,
@@ -1574,7 +1588,7 @@ const operations = {
 			limit: z.int().optional(),
 			pagination_token: z.string().optional(),
 		}),
-		z.object({
+		z.looseObject({
 			batches: z.array(batch),
 			pagination_token: z.string().nullish(),
 		}),
@@ -1598,7 +1612,7 @@ const operations = {
 			limit: z.int().optional(),
 			pagination_token: z.string().optional(),
 		}),
-		z.object({
+		z.looseObject({
 			batch_request_metadata: z.array(z.record(z.string(), z.json())),
 			pagination_token: z.string().nullish(),
 		}),
@@ -1615,7 +1629,7 @@ const operations = {
 			limit: z.int().optional(),
 			pagination_token: z.string().optional(),
 		}),
-		z.object({
+		z.looseObject({
 			results: z.array(z.record(z.string(), z.json())),
 			pagination_token: z.string().nullish(),
 		}),
@@ -1628,7 +1642,7 @@ const operations = {
 		'List speech voices',
 		'read',
 		z.strictObject({}),
-		z.object({
+		z.looseObject({
 			voices: z.array(
 				z.looseObject({ voice_id: z.string(), name: z.string() }),
 			),
@@ -1700,7 +1714,7 @@ const operations = {
 		z.strictObject({ body: requestEditImageRequest }),
 		z.union([
 			responseGeneratedImageResponse,
-			z.object({ request_id: z.string().min(1) }),
+			z.looseObject({ request_id: z.string().min(1) }),
 		]),
 		(a) => ({ path: `/v1/images/edits`, method: 'POST', body: a.body }),
 	),
@@ -1710,7 +1724,7 @@ const operations = {
 		z.strictObject({ body: requestGenerateImageRequest }),
 		z.union([
 			responseGeneratedImageResponse,
-			z.object({ request_id: z.string().min(1) }),
+			z.looseObject({ request_id: z.string().min(1) }),
 		]),
 		(a) => ({ path: `/v1/images/generations`, method: 'POST', body: a.body }),
 	),
@@ -1829,7 +1843,7 @@ const operations = {
 		z.strictObject({ body: requestChatRequest }),
 		z.union([
 			responseChatResponse,
-			z.object({ request_id: z.string().min(1) }),
+			z.looseObject({ request_id: z.string().min(1) }),
 		]),
 		(a) => ({ path: `/v1/chat/completions`, method: 'POST', body: a.body }),
 	),
