@@ -434,40 +434,7 @@ const operations = {
 								updatedAt: z.string().nullish(),
 							})
 							.nullish(),
-						Subscription: z
-							.looseObject({
-								billingPolicyId: z.string().nullish(),
-								cancelledAt: z.json().nullish(),
-								churnPredictedAt: z.string().nullish(),
-								churnScore: z.number().nullish(),
-								createdAt: z.string().nullish(),
-								currencyCode: z.string().nullish(),
-								cyclesCompleted: z.number().nullish(),
-								deliveryPolicyId: z.string().nullish(),
-								deliveryPrice: z.number().nullish(),
-								deliveryPriceOverride: z.json().nullish(),
-								id: z.string(),
-								isPickup: z.boolean().nullish(),
-								lastBillingAttemptAt: z.string().nullish(),
-								maxStreakCount: z.number().nullish(),
-								migrationIndex: z.json().nullish(),
-								nextBillingDate: z.string().nullish(),
-								nextRenewalDate: z.string().nullish(),
-								note: z.string().nullish(),
-								originOrderId: z.string().nullish(),
-								platformId: z.string().nullish(),
-								prepaidDeliveryPolicyId: z.string().nullish(),
-								remainingCyclesUntilRenewal: z.number().nullish(),
-								shippingAddressId: z.string().nullish(),
-								siteId: z.string().nullish(),
-								status: z.string().nullish(),
-								statusContext: z.json().nullish(),
-								storefrontUserId: z.string().nullish(),
-								streakCount: z.number().nullish(),
-								streakExpiresAt: z.string().nullish(),
-								updatedAt: z.string().nullish(),
-							})
-							.nullish(),
+						Subscription: z.looseObject({ id: z.string() }).nullish(),
 						SubscriptionLine: z
 							.looseObject({
 								createdAt: z.string().nullish(),
@@ -517,7 +484,7 @@ const operations = {
 			method: 'POST',
 			body: {
 				query:
-					'query DiscountByPk($id: uuid!) {\n  DiscountByPk(id: $id) {\n    CancelFlowSession {\n      cancelFlowId\n      createdAt\n      id\n      status\n      subscriptionId\n      updatedAt\n    }\n    OrderLineItem {\n      attributionGroupId\n      createdAt\n      currencyCode\n      customAttributes\n      groupId\n      id\n      orderId\n      platformId\n      pricePresentmentAmount\n      pricePresentmentCurrencyCode\n      priceWithoutDiscount\n      productVariantId\n      quantity\n      subscriptionLineId\n      updatedAt\n    }\n    ShippingLine {\n      createdAt\n      id\n      orderId\n      platformId\n      pricePresentmentAmount\n      pricePresentmentCurrencyCode\n      priceWithoutDiscount\n      title\n      updatedAt\n    }\n    Subscription {\n      billingPolicyId\n      cancelledAt\n      churnPredictedAt\n      churnRiskReasons\n      churnScore\n      createdAt\n      currencyCode\n      customAttributes\n      cyclesCompleted\n      deliveryPolicyId\n      deliveryPrice\n      deliveryPriceOverride\n      id\n      isPickup\n      lastBillingAttemptAt\n      maxStreakCount\n      metadata\n      migrationIndex\n      nextBillingDate\n      nextRenewalDate\n      note\n      originOrderId\n      platformId\n      prepaidDeliveryPolicyId\n      prepaidProductPricesPerDelivery\n      remainingCyclesUntilRenewal\n      shippingAddressId\n      siteId\n      status\n      statusContext\n      storefrontUserId\n      streakCount\n      streakExpiresAt\n      updatedAt\n    }\n    SubscriptionLine {\n      createdAt\n      customAttributes\n      groupId\n      id\n      isPrepaid\n      ordersRemaining\n      platformId\n      prepaidSubscriptionId\n      priceWithoutDiscount\n      productVariantId\n      quantity\n      reChargeId\n      removedAt\n      sellingPlanId\n      subscriptionId\n      taxable\n      titleOverride\n      updatedAt\n    }\n    allocationPresentmentAmount\n    allocationPresentmentCurrencyCode\n    appliesOnEachItem\n    cancelFlowSessionId\n    createdAt\n    fixedValue\n    id\n    maxTimesUsed\n    orderLineItemId\n    percentage\n    platformId\n    redeemCode\n    shippingLineId\n    subscriptionId\n    subscriptionLineId\n    timesUsed\n    title\n    type\n    updatedAt\n  }\n}',
+					'query DiscountByPk($id: uuid!) {\n  DiscountByPk(id: $id) {\n    CancelFlowSession {\n      cancelFlowId\n      createdAt\n      id\n      status\n      subscriptionId\n      updatedAt\n    }\n    OrderLineItem {\n      attributionGroupId\n      createdAt\n      currencyCode\n      customAttributes\n      groupId\n      id\n      orderId\n      platformId\n      pricePresentmentAmount\n      pricePresentmentCurrencyCode\n      priceWithoutDiscount\n      productVariantId\n      quantity\n      subscriptionLineId\n      updatedAt\n    }\n    ShippingLine {\n      createdAt\n      id\n      orderId\n      platformId\n      pricePresentmentAmount\n      pricePresentmentCurrencyCode\n      priceWithoutDiscount\n      title\n      updatedAt\n    }\n    Subscription {\n      id\n    }\n    SubscriptionLine {\n      createdAt\n      customAttributes\n      groupId\n      id\n      isPrepaid\n      ordersRemaining\n      platformId\n      prepaidSubscriptionId\n      priceWithoutDiscount\n      productVariantId\n      quantity\n      reChargeId\n      removedAt\n      sellingPlanId\n      subscriptionId\n      taxable\n      titleOverride\n      updatedAt\n    }\n    allocationPresentmentAmount\n    allocationPresentmentCurrencyCode\n    appliesOnEachItem\n    cancelFlowSessionId\n    createdAt\n    fixedValue\n    id\n    maxTimesUsed\n    orderLineItemId\n    percentage\n    platformId\n    redeemCode\n    shippingLineId\n    subscriptionId\n    subscriptionLineId\n    timesUsed\n    title\n    type\n    updatedAt\n  }\n}',
 				variables: a,
 			},
 		}),
@@ -599,40 +566,7 @@ const operations = {
 						OriginSubscriptions: z
 							.array(z.looseObject({ id: z.string() }))
 							.nullish(),
-						PrepaidSubscription: z
-							.looseObject({
-								billingPolicyId: z.string().nullish(),
-								cancelledAt: z.json().nullish(),
-								churnPredictedAt: z.string().nullish(),
-								churnScore: z.number().nullish(),
-								createdAt: z.string().nullish(),
-								currencyCode: z.string().nullish(),
-								cyclesCompleted: z.number().nullish(),
-								deliveryPolicyId: z.string().nullish(),
-								deliveryPrice: z.number().nullish(),
-								deliveryPriceOverride: z.json().nullish(),
-								id: z.string(),
-								isPickup: z.boolean().nullish(),
-								lastBillingAttemptAt: z.string().nullish(),
-								maxStreakCount: z.number().nullish(),
-								migrationIndex: z.json().nullish(),
-								nextBillingDate: z.string().nullish(),
-								nextRenewalDate: z.string().nullish(),
-								note: z.string().nullish(),
-								originOrderId: z.string().nullish(),
-								platformId: z.string().nullish(),
-								prepaidDeliveryPolicyId: z.string().nullish(),
-								remainingCyclesUntilRenewal: z.number().nullish(),
-								shippingAddressId: z.string().nullish(),
-								siteId: z.string().nullish(),
-								status: z.string().nullish(),
-								statusContext: z.json().nullish(),
-								storefrontUserId: z.string().nullish(),
-								streakCount: z.number().nullish(),
-								streakExpiresAt: z.string().nullish(),
-								updatedAt: z.string().nullish(),
-							})
-							.nullish(),
+						PrepaidSubscription: z.looseObject({ id: z.string() }).nullish(),
 						ShippingAddress: z
 							.looseObject({
 								address1: z.string().nullish(),
@@ -680,40 +614,7 @@ const operations = {
 								updatedAt: z.string().nullish(),
 							})
 							.nullish(),
-						Subscription: z
-							.looseObject({
-								billingPolicyId: z.string().nullish(),
-								cancelledAt: z.json().nullish(),
-								churnPredictedAt: z.string().nullish(),
-								churnScore: z.number().nullish(),
-								createdAt: z.string().nullish(),
-								currencyCode: z.string().nullish(),
-								cyclesCompleted: z.number().nullish(),
-								deliveryPolicyId: z.string().nullish(),
-								deliveryPrice: z.number().nullish(),
-								deliveryPriceOverride: z.json().nullish(),
-								id: z.string(),
-								isPickup: z.boolean().nullish(),
-								lastBillingAttemptAt: z.string().nullish(),
-								maxStreakCount: z.number().nullish(),
-								migrationIndex: z.json().nullish(),
-								nextBillingDate: z.string().nullish(),
-								nextRenewalDate: z.string().nullish(),
-								note: z.string().nullish(),
-								originOrderId: z.string().nullish(),
-								platformId: z.string().nullish(),
-								prepaidDeliveryPolicyId: z.string().nullish(),
-								remainingCyclesUntilRenewal: z.number().nullish(),
-								shippingAddressId: z.string().nullish(),
-								siteId: z.string().nullish(),
-								status: z.string().nullish(),
-								statusContext: z.json().nullish(),
-								storefrontUserId: z.string().nullish(),
-								streakCount: z.number().nullish(),
-								streakExpiresAt: z.string().nullish(),
-								updatedAt: z.string().nullish(),
-							})
-							.nullish(),
+						Subscription: z.looseObject({ id: z.string() }).nullish(),
 						Tags: z.array(z.looseObject({ id: z.string() })).nullish(),
 						appId: z.string().nullish(),
 						cancelledAt: z.json().nullish(),
@@ -750,7 +651,7 @@ const operations = {
 			method: 'POST',
 			body: {
 				query:
-					'query OrderByPk($id: uuid!) {\n  OrderByPk(id: $id) {\n    OrderDiscountApplications {\n      allocationMethod\n      code\n      created_at\n      currencyCode\n      fixedValue\n      id\n      index\n      orderId\n      percentage\n      targetSelection\n      targetType\n      title\n      type\n      updated_at\n    }\n    OrderLineItems {\n      attributionGroupId\n      createdAt\n      currencyCode\n      customAttributes\n      groupId\n      id\n      orderId\n      platformId\n      pricePresentmentAmount\n      pricePresentmentCurrencyCode\n      priceWithoutDiscount\n      productVariantId\n      quantity\n      subscriptionLineId\n      updatedAt\n    }\n    OriginSubscriptions {\n      billingPolicyId\n      cancelledAt\n      churnPredictedAt\n      churnRiskReasons\n      churnScore\n      createdAt\n      currencyCode\n      customAttributes\n      cyclesCompleted\n      deliveryPolicyId\n      deliveryPrice\n      deliveryPriceOverride\n      id\n      isPickup\n      lastBillingAttemptAt\n      maxStreakCount\n      metadata\n      migrationIndex\n      nextBillingDate\n      nextRenewalDate\n      note\n      originOrderId\n      platformId\n      prepaidDeliveryPolicyId\n      prepaidProductPricesPerDelivery\n      remainingCyclesUntilRenewal\n      shippingAddressId\n      siteId\n      status\n      statusContext\n      storefrontUserId\n      streakCount\n      streakExpiresAt\n      updatedAt\n    }\n    PrepaidSubscription {\n      billingPolicyId\n      cancelledAt\n      churnPredictedAt\n      churnRiskReasons\n      churnScore\n      createdAt\n      currencyCode\n      customAttributes\n      cyclesCompleted\n      deliveryPolicyId\n      deliveryPrice\n      deliveryPriceOverride\n      id\n      isPickup\n      lastBillingAttemptAt\n      maxStreakCount\n      metadata\n      migrationIndex\n      nextBillingDate\n      nextRenewalDate\n      note\n      originOrderId\n      platformId\n      prepaidDeliveryPolicyId\n      prepaidProductPricesPerDelivery\n      remainingCyclesUntilRenewal\n      shippingAddressId\n      siteId\n      status\n      statusContext\n      storefrontUserId\n      streakCount\n      streakExpiresAt\n      updatedAt\n    }\n    ShippingAddress {\n      address1\n      address2\n      city\n      company\n      country\n      createdAt\n      doorCode\n      firstName\n      id\n      lastName\n      phoneNumber\n      platformId\n      province\n      storefrontUserId\n      updatedAt\n      zip\n    }\n    ShippingLines {\n      createdAt\n      id\n      orderId\n      platformId\n      pricePresentmentAmount\n      pricePresentmentCurrencyCode\n      priceWithoutDiscount\n      title\n      updatedAt\n    }\n    Site {\n      appProxyPathPrefix\n      currencyCode\n      ianaTimezone\n      id\n      qaAuthSettings\n    }\n    StorefrontUser {\n      createdAt\n      email\n      emailLower\n      firstName\n      id\n      lastName\n      phoneNumber\n      platformId\n      redactedAt\n      removedAt\n      shopifyTags\n      siteId\n      smsTransactionalOptIn\n      tempSmsTransactionalOptIn\n      updatedAt\n    }\n    Subscription {\n      billingPolicyId\n      cancelledAt\n      churnPredictedAt\n      churnRiskReasons\n      churnScore\n      createdAt\n      currencyCode\n      customAttributes\n      cyclesCompleted\n      deliveryPolicyId\n      deliveryPrice\n      deliveryPriceOverride\n      id\n      isPickup\n      lastBillingAttemptAt\n      maxStreakCount\n      metadata\n      migrationIndex\n      nextBillingDate\n      nextRenewalDate\n      note\n      originOrderId\n      platformId\n      prepaidDeliveryPolicyId\n      prepaidProductPricesPerDelivery\n      remainingCyclesUntilRenewal\n      shippingAddressId\n      siteId\n      status\n      statusContext\n      storefrontUserId\n      streakCount\n      streakExpiresAt\n      updatedAt\n    }\n    Tags {\n      createdAt\n      id\n      orderId\n      productId\n      storefrontUserId\n      tagId\n      updatedAt\n    }\n    appId\n    cancelledAt\n    clientIp\n    createdAt\n    currencyCode\n    deletedAt\n    deliveredAt\n    firstOrderInPrepaidSequence\n    fulfillAt\n    fulfillmentOrderCredit\n    id\n    name\n    note\n    platformId\n    platformNumber\n    prepaidSubscriptionId\n    processedAt\n    shippingAddressId\n    siteId\n    storefrontUserId\n    subscriptionId\n    taxExempt\n    taxesIncluded\n    totalPrice\n    totalPricePresentmentAmount\n    updatedAt\n  }\n}',
+					'query OrderByPk($id: uuid!) {\n  OrderByPk(id: $id) {\n    OrderDiscountApplications {\n      id\n    }\n    OrderLineItems {\n      id\n    }\n    OriginSubscriptions {\n      id\n    }\n    PrepaidSubscription {\n      id\n    }\n    ShippingAddress {\n      address1\n      address2\n      city\n      company\n      country\n      createdAt\n      doorCode\n      firstName\n      id\n      lastName\n      phoneNumber\n      platformId\n      province\n      storefrontUserId\n      updatedAt\n      zip\n    }\n    ShippingLines {\n      id\n    }\n    Site {\n      appProxyPathPrefix\n      currencyCode\n      ianaTimezone\n      id\n      qaAuthSettings\n    }\n    StorefrontUser {\n      createdAt\n      email\n      emailLower\n      firstName\n      id\n      lastName\n      phoneNumber\n      platformId\n      redactedAt\n      removedAt\n      shopifyTags\n      siteId\n      smsTransactionalOptIn\n      tempSmsTransactionalOptIn\n      updatedAt\n    }\n    Subscription {\n      id\n    }\n    Tags {\n      id\n    }\n    appId\n    cancelledAt\n    clientIp\n    createdAt\n    currencyCode\n    deletedAt\n    deliveredAt\n    firstOrderInPrepaidSequence\n    fulfillAt\n    fulfillmentOrderCredit\n    id\n    name\n    note\n    platformId\n    platformNumber\n    prepaidSubscriptionId\n    processedAt\n    shippingAddressId\n    siteId\n    storefrontUserId\n    subscriptionId\n    taxExempt\n    taxesIncluded\n    totalPrice\n    totalPricePresentmentAmount\n    updatedAt\n  }\n}',
 				variables: a,
 			},
 		}),
@@ -899,7 +800,7 @@ const operations = {
 			method: 'POST',
 			body: {
 				query:
-					'query PolicyByPk($id: uuid!) {\n  PolicyByPk(id: $id) {\n    Anchors {\n      createdAt\n      cutoffDay\n      day\n      id\n      missedAnchorAllowance\n      month\n      policyId\n      strictness\n      type\n      updatedAt\n    }\n    SellingPlansByBillingPolicy {\n      availableInCustomerPortal\n      availableInDashboard\n      availableOnStorefront\n      availableViaApi\n      billingPolicyId\n      createdAt\n      deliveryPolicyId\n      description\n      id\n      name\n      option\n      platformId\n      position\n      prepaidDeliveryPolicyId\n      productVariantIdToSwapToAfterFirstOrder\n      sellingPlanGroupId\n      siteId\n      updatedAt\n    }\n    SellingPlansByDeliveryPolicy {\n      availableInCustomerPortal\n      availableInDashboard\n      availableOnStorefront\n      availableViaApi\n      billingPolicyId\n      createdAt\n      deliveryPolicyId\n      description\n      id\n      name\n      option\n      platformId\n      position\n      prepaidDeliveryPolicyId\n      productVariantIdToSwapToAfterFirstOrder\n      sellingPlanGroupId\n      siteId\n      updatedAt\n    }\n    SellingPlansByPrepaidDeliveryPolicy {\n      availableInCustomerPortal\n      availableInDashboard\n      availableOnStorefront\n      availableViaApi\n      billingPolicyId\n      createdAt\n      deliveryPolicyId\n      description\n      id\n      name\n      option\n      platformId\n      position\n      prepaidDeliveryPolicyId\n      productVariantIdToSwapToAfterFirstOrder\n      sellingPlanGroupId\n      siteId\n      updatedAt\n    }\n    SubscriptionsByBillingPolicy {\n      billingPolicyId\n      cancelledAt\n      churnPredictedAt\n      churnRiskReasons\n      churnScore\n      createdAt\n      currencyCode\n      customAttributes\n      cyclesCompleted\n      deliveryPolicyId\n      deliveryPrice\n      deliveryPriceOverride\n      id\n      isPickup\n      lastBillingAttemptAt\n      maxStreakCount\n      metadata\n      migrationIndex\n      nextBillingDate\n      nextRenewalDate\n      note\n      originOrderId\n      platformId\n      prepaidDeliveryPolicyId\n      prepaidProductPricesPerDelivery\n      remainingCyclesUntilRenewal\n      shippingAddressId\n      siteId\n      status\n      statusContext\n      storefrontUserId\n      streakCount\n      streakExpiresAt\n      updatedAt\n    }\n    SubscriptionsByDeliveryPolicy {\n      billingPolicyId\n      cancelledAt\n      churnPredictedAt\n      churnRiskReasons\n      churnScore\n      createdAt\n      currencyCode\n      customAttributes\n      cyclesCompleted\n      deliveryPolicyId\n      deliveryPrice\n      deliveryPriceOverride\n      id\n      isPickup\n      lastBillingAttemptAt\n      maxStreakCount\n      metadata\n      migrationIndex\n      nextBillingDate\n      nextRenewalDate\n      note\n      originOrderId\n      platformId\n      prepaidDeliveryPolicyId\n      prepaidProductPricesPerDelivery\n      remainingCyclesUntilRenewal\n      shippingAddressId\n      siteId\n      status\n      statusContext\n      storefrontUserId\n      streakCount\n      streakExpiresAt\n      updatedAt\n    }\n    SubscriptionsByPrepaidDeliveryPolicy {\n      billingPolicyId\n      cancelledAt\n      churnPredictedAt\n      churnRiskReasons\n      churnScore\n      createdAt\n      currencyCode\n      customAttributes\n      cyclesCompleted\n      deliveryPolicyId\n      deliveryPrice\n      deliveryPriceOverride\n      id\n      isPickup\n      lastBillingAttemptAt\n      maxStreakCount\n      metadata\n      migrationIndex\n      nextBillingDate\n      nextRenewalDate\n      note\n      originOrderId\n      platformId\n      prepaidDeliveryPolicyId\n      prepaidProductPricesPerDelivery\n      remainingCyclesUntilRenewal\n      shippingAddressId\n      siteId\n      status\n      statusContext\n      storefrontUserId\n      streakCount\n      streakExpiresAt\n      updatedAt\n    }\n    createdAt\n    id\n    interval\n    intervalCount\n    isMaxCycleV2\n    maxCycles\n    minCycles\n    updatedAt\n  }\n}',
+					'query PolicyByPk($id: uuid!) {\n  PolicyByPk(id: $id) {\n    Anchors {\n      id\n    }\n    SellingPlansByBillingPolicy {\n      id\n    }\n    SellingPlansByDeliveryPolicy {\n      id\n    }\n    SellingPlansByPrepaidDeliveryPolicy {\n      id\n    }\n    SubscriptionsByBillingPolicy {\n      id\n    }\n    SubscriptionsByDeliveryPolicy {\n      id\n    }\n    SubscriptionsByPrepaidDeliveryPolicy {\n      id\n    }\n    createdAt\n    id\n    interval\n    intervalCount\n    isMaxCycleV2\n    maxCycles\n    minCycles\n    updatedAt\n  }\n}',
 				variables: a,
 			},
 		}),
@@ -1272,7 +1173,7 @@ const operations = {
 			method: 'POST',
 			body: {
 				query:
-					'query SiteByPk($id: uuid!) {\n  SiteByPk(id: $id) {\n    CancelFlowV3s {\n      cancelFlowId\n      createdAt\n      edges\n      enabledAt\n      name\n      nodes\n      ranking\n      settings\n      siteId\n      status\n      updatedAt\n      versionNumber\n    }\n    CreditRewards {\n      enabled\n      id\n      removedAt\n      type\n      value\n    }\n    Holidays {\n      id\n    }\n    Notifications {\n      enabledAt\n      id\n    }\n    Products {\n      canUpsell\n      createdAt\n      deletedAt\n      description\n      hideOn1TimeUpsells\n      hideOnEditProductsPage\n      id\n      imageSrc\n      images\n      isDigitalOverride\n      limitOneTimeUpsellQuantity\n      metafields\n      oneTimeUpsellPercentageOff\n      platformId\n      shopifyTags\n      siteId\n      slug\n      smsOrder\n      status\n      title\n      updatedAt\n    }\n    SkioSmsMessagingHistory {\n      createdAt\n      customerMessage\n      id\n      response\n      sessionId\n      siteId\n      storefrontUserId\n      updatedAt\n    }\n    StorefrontUsers {\n      createdAt\n      email\n      emailLower\n      firstName\n      id\n      lastName\n      phoneNumber\n      platformId\n      redactedAt\n      removedAt\n      shopifyTags\n      siteId\n      smsTransactionalOptIn\n      tempSmsTransactionalOptIn\n      updatedAt\n    }\n    Tags {\n      createdAt\n      id\n      name\n      siteId\n      type\n      updatedAt\n    }\n    Theme {\n      id\n    }\n    Theme2 {\n      accentColor\n      accentTextColor\n      badgeBGColor\n      badgeTextColor\n      buttonBGColor\n      buttonBorderRadius\n      buttonTextColor\n      cardBorderRadius\n      cardBorderWidth\n      carouselSlideSeconds\n      disableHalfSkip\n      expandAllButtons\n      headingColor\n      headingWeight\n      hideQuantityEditing\n      id\n      isPreview\n      loyaltyGradientEndColor\n      loyaltyGradientStartColor\n      loyaltyIconBgColor\n      loyaltyIconColor\n      neverHideOTUCards\n      noSecondaryButtons\n      primaryColor\n      qaPrimaryAccentColor\n      qaSecondaryAccentColor\n      radioBorderRadius\n      showTaxAndDuties\n      siteId\n      tagBGColor\n      tagBorderRadius\n      tagTextColor\n      textAnchorColor\n      textApplyDiscountCode\n      textCancelNow\n      textColor\n      textEditFrequency\n      textOrderNow\n      textWeight\n      updated_at\n    }\n    appProxyPathPrefix\n    currencyCode\n    ianaTimezone\n    id\n    qaAuthSettings\n  }\n}',
+					'query SiteByPk($id: uuid!) {\n  SiteByPk(id: $id) {\n    CancelFlowV3s {\n      cancelFlowId\n    }\n    CreditRewards {\n      id\n    }\n    Holidays {\n      id\n    }\n    Notifications {\n      id\n    }\n    Products {\n      id\n    }\n    SkioSmsMessagingHistory {\n      id\n    }\n    StorefrontUsers {\n      id\n    }\n    Tags {\n      id\n    }\n    Theme {\n      id\n    }\n    Theme2 {\n      accentColor\n      accentTextColor\n      badgeBGColor\n      badgeTextColor\n      buttonBGColor\n      buttonBorderRadius\n      buttonTextColor\n      cardBorderRadius\n      cardBorderWidth\n      carouselSlideSeconds\n      disableHalfSkip\n      expandAllButtons\n      headingColor\n      headingWeight\n      hideQuantityEditing\n      id\n      isPreview\n      loyaltyGradientEndColor\n      loyaltyGradientStartColor\n      loyaltyIconBgColor\n      loyaltyIconColor\n      neverHideOTUCards\n      noSecondaryButtons\n      primaryColor\n      qaPrimaryAccentColor\n      qaSecondaryAccentColor\n      radioBorderRadius\n      showTaxAndDuties\n      siteId\n      tagBGColor\n      tagBorderRadius\n      tagTextColor\n      textAnchorColor\n      textApplyDiscountCode\n      textCancelNow\n      textColor\n      textEditFrequency\n      textOrderNow\n      textWeight\n      updated_at\n    }\n    appProxyPathPrefix\n    currencyCode\n    ianaTimezone\n    id\n    qaAuthSettings\n  }\n}',
 				variables: a,
 			},
 		}),

@@ -177,3 +177,15 @@ it('rejects unknown inputs without sending them', async () => {
 	).rejects.toThrow();
 	expect(fetcher).not.toHaveBeenCalled();
 });
+
+it('keeps every Skio GraphQL selection within the 100-field limit', () => {
+	// The generated documents put each selected field on its own indented line.
+	const counts = cases.flatMap(({ id, body }) => {
+		if (!body || !('query' in body) || typeof body.query !== 'string')
+			return [];
+		const fields = body.query.match(/^ +\w+/gm)?.length ?? 0;
+		return [{ id, fields }];
+	});
+	expect(counts.length).toBeGreaterThan(0);
+	expect(counts.filter(({ fields }) => fields > 100)).toEqual([]);
+});
