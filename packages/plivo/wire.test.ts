@@ -3301,3 +3301,19 @@ it('does not expose multipart compliance operations or form callbacks', () => {
 	expect(Object.keys(api.compliance)).not.toContain('update');
 	expect(plivo().webhooks).toEqual({});
 });
+
+it('strips auth_token from individual and listed subaccounts', async () => {
+	const subaccount = { auth_id: 'subauth_1', name: 'Example' };
+	const record = { ...subaccount, auth_token: 'private' };
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(Response.json({ api_id: 'api_1', ...record }))
+		.mockResolvedValueOnce(Response.json({ objects: [record] }));
+	expect(await api.subaccounts.get({ subauth_id: subaccount.auth_id })).toEqual(
+		{
+			api_id: 'api_1',
+			...subaccount,
+		},
+	);
+	expect(await api.subaccounts.list({})).toEqual({ objects: [subaccount] });
+});
