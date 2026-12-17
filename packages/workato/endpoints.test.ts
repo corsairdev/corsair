@@ -1,3 +1,6 @@
+import { randomBytes } from 'node:crypto';
+import { createIntegrationAndAccount, createTestDatabase } from 'corsair/tests';
+
 const second = 'https://app.workato.com';
 
 import { AuthMissingError, createCorsair } from 'corsair/core';
@@ -179,14 +182,14 @@ it('rejects unknown inputs without sending them', async () => {
 it.each([
 	{ get_api_key: async () => 'stored' },
 	{ get_base_url: async () => second },
-])('rejects partial stored accounts', async (keys) => {
+])('isolates partial selected accounts', async (keys) => {
 	const build = plugin.keyBuilder!;
 	await expect(
 		build(
 			{
 				keys,
 				tenantId: 'default',
-				hasExplicitAccount: false,
+				hasExplicitAccount: true,
 			} as unknown as Parameters<typeof build>[0],
 			'endpoint',
 		),
@@ -206,4 +209,28 @@ it.each([
 	} = createCorsair({ plugins: [workato({ key, base_url })] });
 	await expect(client.users.getDetails({})).rejects.toThrow();
 	expect(fetcher).not.toHaveBeenCalled();
+});
+
+it('keeps a stored key and resolves only missing default account fields from options', async () => {
+	const { db, cleanup } = createTestDatabase();
+	try {
+		await createIntegrationAndAccount(db, 'workato');
+		const app = createCorsair({
+			plugins: [workato({ key: 'unused', base_url: second })],
+			database: db,
+			kek: randomBytes(32).toString('base64'),
+		});
+		await app.workato.keys.issue_new_dek();
+		await app.workato.keys.set_api_key('stored');
+		const fetcher = jest
+			.spyOn(globalThis, 'fetch')
+			.mockResolvedValueOnce(reply(cases[0]!.response));
+		await app.workato.api.users.getDetails({});
+		expect(fetcher).toHaveBeenCalledWith(
+			'https://app.workato.com/api/users/me',
+			expect.objectContaining({ headers: { Authorization: 'Bearer stored' } }),
+		);
+	} finally {
+		cleanup();
+	}
 });
