@@ -55,9 +55,21 @@ it.each(cases)('$id checks wire format, risk and output', async (test) => {
 	});
 	expect(init?.headers).toEqual({
 		...{ 'X-Authorization': 'fixture' },
-		...(test.body ? { 'Content-Type': 'application/json' } : {}),
+		...(test.body && test.id !== 'bulkOperations.createBulkOperation'
+			? { 'Content-Type': 'application/json' }
+			: {}),
 	});
-	expect(init?.body ? JSON.parse(String(init.body)) : null).toEqual(test.body);
+	if (test.id === 'bulkOperations.createBulkOperation') {
+		const form = init?.body;
+		if (!(form instanceof FormData))
+			throw new Error('Expected a multipart upload');
+		const file = form.get('file');
+		if (!(file instanceof Blob)) throw new Error('Expected a JSONL file');
+		expect({ file: await file.text() }).toEqual(test.body);
+	} else
+		expect(init?.body ? JSON.parse(String(init.body)) : null).toEqual(
+			test.body,
+		);
 	expect(
 		plugin.endpointMeta?.[test.id as keyof typeof loopreturnsEndpointSchemas]
 			?.riskLevel,

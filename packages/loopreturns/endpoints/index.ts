@@ -46,6 +46,30 @@ const webhookMetadata = z.object({
 	trigger: z.string().nullish(),
 	status: z.string().nullish(),
 });
+const detailedReturns = z.array(
+	z.looseObject({
+		id: z.string(),
+		state: z.string().nullish(),
+		created_at: z.string().nullish(),
+		updated_at: z.string().nullish(),
+		edited_at: z.string().nullish(),
+		total: z.string().nullish(),
+		outcome: z.string().nullish(),
+		order_id: z.string().nullish(),
+		order_name: z.string().nullish(),
+		provider_order_id: z.string().nullish(),
+		order_number: z.string().nullish(),
+		provider_order_number: z.string().nullish(),
+		customer: z.string().nullish(),
+		origin_country: z.string().nullish(),
+		origin_country_code: z.string().nullish(),
+		multi_currency: z.json().nullish(),
+		currency: z.string().nullish(),
+		return_product_total: z.string().nullish(),
+		return_discount_total: z.string().nullish(),
+		return_tax_total: z.string().nullish(),
+	}),
+);
 const operations = {
 	'returns.getDetailedReturnsList': operation(
 		'Detailed Returns List',
@@ -61,30 +85,14 @@ const operations = {
 			pageSize: z.int().optional(),
 			cursor: z.string().optional(),
 		}),
-		z.array(
+		z.union([
+			detailedReturns,
 			z.looseObject({
-				id: z.string(),
-				state: z.string().nullish(),
-				created_at: z.string().nullish(),
-				updated_at: z.string().nullish(),
-				edited_at: z.string().nullish(),
-				total: z.string().nullish(),
-				outcome: z.string().nullish(),
-				order_id: z.string().nullish(),
-				order_name: z.string().nullish(),
-				provider_order_id: z.string().nullish(),
-				order_number: z.string().nullish(),
-				provider_order_number: z.string().nullish(),
-				customer: z.string().nullish(),
-				origin_country: z.string().nullish(),
-				origin_country_code: z.string().nullish(),
-				multi_currency: z.json().nullish(),
-				currency: z.string().nullish(),
-				return_product_total: z.string().nullish(),
-				return_discount_total: z.string().nullish(),
-				return_tax_total: z.string().nullish(),
+				returns: detailedReturns,
+				nextPageUrl: z.string().nullish(),
+				previousPageUrl: z.string().nullish(),
 			}),
-		),
+		]),
 		(a) => ({
 			path: `/api/2026-10/warehouse/return/list`,
 			query: {
@@ -195,7 +203,7 @@ const operations = {
 		}),
 		z.looseObject({
 			token: z.string(),
-			data: z.looseObject({ shopify: z.string() }).nullish(),
+			data: z.looseObject({ shopify: z.string().optional() }).nullish(),
 		}),
 		(a) => ({ path: `/api/2026-10/cart`, method: 'POST', body: a.body }),
 	),
@@ -1299,17 +1307,17 @@ const operations = {
 			links: z
 				.array(
 					z.looseObject({
-						url: z.string(),
-						label: z.string().nullish(),
+						url: z.string().nullable(),
+						label: z.union([z.string(), z.int()]).nullish(),
 						active: z.boolean().nullish(),
 					}),
 				)
 				.nullish(),
 			next_page_url: z.string().nullish(),
 			current_page: z.int().nullish(),
-			from: z.string().nullish(),
+			from: z.union([z.string(), z.int()]).nullish(),
 			first_page_url: z.string().nullish(),
-			last_page: z.string().nullish(),
+			last_page: z.union([z.string(), z.int()]).nullish(),
 			last_page_url: z.string().nullish(),
 			path: z.string().nullish(),
 			per_page: z.int().nullish(),
@@ -1336,17 +1344,17 @@ const operations = {
 			links: z
 				.array(
 					z.looseObject({
-						url: z.string(),
-						label: z.string().nullish(),
+						url: z.string().nullable(),
+						label: z.union([z.string(), z.int()]).nullish(),
 						active: z.boolean().nullish(),
 					}),
 				)
 				.nullish(),
 			next_page_url: z.string().nullish(),
 			current_page: z.int().nullish(),
-			from: z.string().nullish(),
+			from: z.union([z.string(), z.int()]).nullish(),
 			first_page_url: z.string().nullish(),
-			last_page: z.string().nullish(),
+			last_page: z.union([z.string(), z.int()]).nullish(),
 			last_page_url: z.string().nullish(),
 			path: z.string().nullish(),
 			per_page: z.int().nullish(),
@@ -2283,7 +2291,7 @@ const operations = {
 		(a) => ({
 			path: `/api/2026-10/bulk-operations`,
 			method: 'POST',
-			body: a.body,
+			upload: a.body.file,
 		}),
 	),
 	'carts.deleteCart': operation(
@@ -2911,7 +2919,9 @@ const operations = {
 		'destructive',
 		z.strictObject({
 			draft_return_id: segment,
-			body: z.strictObject({ order_line_item_id: z.string() }),
+			body: z.strictObject({
+				order_line_item_id: z.union([z.string(), z.int()]),
+			}),
 		}),
 		z.looseObject({
 			id: z.string(),

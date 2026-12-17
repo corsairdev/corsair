@@ -19,6 +19,7 @@ export type Request = {
 		string | boolean | number | (string | number | boolean)[] | undefined
 	>;
 	body?: unknown;
+	upload?: string;
 	empty?: number;
 };
 
@@ -34,6 +35,13 @@ export async function send(key: string, request: Request): Promise<unknown> {
 	const caution =
 		method === 'GET' ? '' : ' Check the account before resubmitting.';
 	try {
+		const form = request.upload === undefined ? undefined : new FormData();
+		if (form && request.upload !== undefined)
+			form.set(
+				'file',
+				new Blob([request.upload], { type: 'application/x-ndjson' }),
+				'operations.jsonl',
+			);
 		const response = await fetch(url.href, {
 			method,
 			redirect: 'manual',
@@ -45,8 +53,7 @@ export async function send(key: string, request: Request): Promise<unknown> {
 					? { 'Content-Type': 'application/json' }
 					: {}),
 			},
-			body:
-				request.body === undefined ? undefined : JSON.stringify(request.body),
+			body: form ?? JSON.stringify(request.body),
 		});
 		if (!response.ok) {
 			void response.body?.cancel().catch(() => {});
