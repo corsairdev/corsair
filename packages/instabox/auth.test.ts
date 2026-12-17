@@ -110,6 +110,24 @@ describe('InstaBox auth types', () => {
 		expect(instabox().options?.authType).toBe('api_key');
 	});
 
+	it('describes InstaBox as an OAuth provider with PKCE and all six scopes', () => {
+		expect(instabox().oauthConfig).toEqual({
+			providerName: 'InstaBox',
+			authUrl: 'https://api.instabox.sh/oauth/authorize',
+			tokenUrl: 'https://api.instabox.sh/oauth/token',
+			scopes: [
+				'machines:read',
+				'machines:write',
+				'machines:delete',
+				'images:read',
+				'images:write',
+				'images:delete',
+			],
+			pkce: true,
+			requiresRegisteredRedirect: true,
+		});
+	});
+
 	it('still sends options.key for api_key', async () => {
 		const plugin = instabox({ key: 'ibk_direct' });
 		const ctx = keyContext(undefined, plugin.options, {

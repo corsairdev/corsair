@@ -71,6 +71,20 @@ export const instaboxAuthConfig = {
 /** InstaBox's token endpoint, for refreshing `oauth_2` tokens. */
 export const INSTABOX_OAUTH_TOKEN_URL = 'https://api.instabox.sh/oauth/token';
 
+/**
+ * Every scope an InstaBox OAuth app can ask for. The person picks one
+ * workspace and may untick scopes on InstaBox's screen; the token answer's
+ * `scope` says what they kept.
+ */
+export const INSTABOX_OAUTH_SCOPES = [
+	'machines:read',
+	'machines:write',
+	'machines:delete',
+	'images:read',
+	'images:write',
+	'images:delete',
+] as const;
+
 export type InstaboxContext = CorsairPluginContext<
 	typeof InstaboxSchema,
 	InstaboxPluginOptions,
@@ -144,6 +158,16 @@ export function instabox<const T extends InstaboxPluginOptions>(
 		endpoints: instaboxEndpointsNested,
 		webhooks: instaboxWebhooksNested,
 		authConfig: instaboxAuthConfig,
+		// No revokeUrl: InstaBox's /oauth/revoke wants the client's credentials,
+		// and core's revoke-on-disconnect sends only the token.
+		oauthConfig: {
+			providerName: 'InstaBox',
+			authUrl: 'https://api.instabox.sh/oauth/authorize',
+			tokenUrl: INSTABOX_OAUTH_TOKEN_URL,
+			scopes: [...INSTABOX_OAUTH_SCOPES],
+			pkce: true,
+			requiresRegisteredRedirect: true,
+		},
 		endpointMeta: instaboxEndpointMeta,
 		endpointSchemas: instaboxEndpointSchemas,
 		webhookSchemas: instaboxWebhookSchemas,
