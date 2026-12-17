@@ -521,6 +521,24 @@ describe('records.update', () => {
 		expect(first?.attachment).toEqual(file);
 	});
 
+	it('takes the completeUpload value with its nullable fields as they come', async () => {
+		const { init } = await capture(
+			endpoints.records.update,
+			{
+				workspaceId: WORKSPACE,
+				moduleName: 'crm',
+				tableName: 'contacts',
+				records: [
+					{ id: 12, attachment: { documentId: 'doc1', fileName: null } },
+				],
+			},
+			updatedRows,
+		);
+		const records = sentBody(init).records;
+		const first = asRecord(Array.isArray(records) ? records[0] : null);
+		expect(first?.attachment).toEqual({ documentId: 'doc1', fileName: null });
+	});
+
 	it('still refuses any other nested object as a field value', async () => {
 		await expect(
 			endpoints.records.update(

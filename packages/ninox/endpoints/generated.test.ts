@@ -164,6 +164,8 @@ describe('generated catalog', () => {
 		// Widget code runs later in every viewer's browser, like a script.
 		expect(meta['widgets.create']?.riskLevel).toBe('destructive');
 		expect(meta['widgets.update']?.riskLevel).toBe('destructive');
+		// An outgoing webhook sends record data out on every later event.
+		expect(meta['webhooks.create']?.riskLevel).toBe('destructive');
 		expect(meta['scripts.executeAsync']).toMatchObject({
 			riskLevel: 'destructive',
 			irreversible: true,

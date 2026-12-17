@@ -45,10 +45,12 @@ const RecordIdSchema = z
 const FileValueSchema = z
 	.looseObject({
 		documentId: z.string(),
-		documentVersionId: z.string().optional(),
-		fileName: z.string().optional(),
-		fileSize: z.number().optional(),
-		fileType: z.string().optional(),
+		// nullish: files.completeUpload's answer types these as optional and
+		// nullable, so its `data` passes here as it is.
+		documentVersionId: z.string().nullish(),
+		fileName: z.string().nullish(),
+		fileSize: z.number().nullish(),
+		fileType: z.string().nullish(),
 	})
 	.describe(
 		'A file field value: the `data` object files.completeUpload answers, passed as it is.',

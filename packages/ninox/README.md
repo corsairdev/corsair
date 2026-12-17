@@ -91,7 +91,7 @@ pnpm add @corsair-dev/ninox
 | `views.get` | `ninox.api.views.get` | `read` | Retrieves a specific view by id |
 | `views.list` | `ninox.api.views.list` | `read` | List a table's saved views |
 | `views.update` | `ninox.api.views.update` | `write` | Updates a view. Nested configs (chartConfig, ganttConfig, pivot) are merged onto the stored ones, so a PATCH can send just the settings it changes. |
-| `webhooks.create` | `ninox.api.webhooks.create` | `write` | Returns the signing secret once. |
+| `webhooks.create` | `ninox.api.webhooks.create` | `destructive` | Returns the signing secret once. |
 | `webhooks.delete` | `ninox.api.webhooks.delete` | `destructive` | Delete an outgoing webhook |
 | `webhooks.get` | `ninox.api.webhooks.get` | `read` | Get an outgoing webhook |
 | `webhooks.list` | `ninox.api.webhooks.list` | `read` | List outgoing webhooks |

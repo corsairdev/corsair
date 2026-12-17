@@ -494,7 +494,7 @@ export const ninoxGeneratedEndpointMeta = {
 	},
 	'webhooks.create': {
 		description: 'Returns the signing secret once.',
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 	},
 	'webhooks.delete': {
 		description: 'Delete an outgoing webhook',
