@@ -1,0 +1,1029 @@
+---
+title: "Loop Returns API: Orders"
+sidebarTitle: "Orders"
+description: "Loop Returns API reference for Orders: 9 `loopreturns.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Loop Returns API reference](/plugins/loopreturns/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createOrder
+
+`orders.createOrder`
+
+Create Order
+
+**Risk:** `destructive`
+
+```ts
+await corsair.loopreturns.api.orders.createOrder({
+	body: {
+		name: 'sample',
+		sales_channel: 'sample',
+		status: 'active',
+		taxes_included: true,
+		total_price: { amount: 1, currency_code: 'sample' },
+		line_items: [{
+			product: { id: 1 },
+			unit_price: { amount: 1, currency_code: 'sample' },
+			taxable: true,
+		}],
+		source: { name: 'sample' },
+		created_at: '2027-04-01',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  external_id?: string,
+  name: string,
+  secondary_identifier?: string,
+  sales_channel: string,
+  customer?: {
+    id?: number
+  } | {
+    external_id?: string,
+    first_name?: string,
+    last_name?: string,
+    email?: string,
+    phone?: string
+  },
+  status: active | archived | cancelled | unknown,
+  shipping_address?: {
+    name?: string,
+    company?: string,
+    address1: string,
+    address2?: string,
+    city: string,
+    region?: string,
+    postal_code?: string,
+    country_code: string
+  },
+  billing_address?: {
+    name?: string,
+    company?: string,
+    address1: string,
+    address2?: string,
+    city: string,
+    region?: string,
+    postal_code?: string,
+    country_code: string
+  },
+  taxes_included: boolean,
+  total_price: {
+    amount: number,
+    currency_code: string
+  },
+  total_price_presentment?: string,
+  total_discounts?: string,
+  total_discounts_presentment?: string,
+  total_taxes?: string,
+  total_taxes_presentment?: string,
+  order_discounts?: {
+    external_id?: string,
+    name?: string,
+    discount_type?: amount | bonus | bonus_choice | fixed_price | free | percentage | percentage_off_options | price_book_price | total_fixed_price,
+    code?: string,
+    reason?: string,
+    rate?: number,
+    tax_adjustment_money?: {
+      amount: number,
+      currency_code: string
+    },
+    net_adjustment_money?: {
+      amount: number,
+      currency_code: string
+    }
+  }[][],
+  shipping_lines?: {
+    title?: string,
+    price?: {
+      amount: number,
+      currency_code: string
+    },
+    discounts?: {
+      external_id?: string,
+      name?: string,
+      discount_type?: amount | bonus | bonus_choice | fixed_price | free | percentage | percentage_off_options | price_book_price | total_fixed_price,
+      code?: string,
+      reason?: string,
+      rate?: number,
+      net_adjustment_money?: {
+        amount: JsonValue,
+        currency_code: JsonValue
+      },
+      tax_adjustment_money?: {
+        amount: JsonValue,
+        currency_code: JsonValue
+      }
+    },
+    tax_lines?: {
+      title: JsonValue,
+      rate: JsonValue,
+      price: JsonValue
+    }[]
+  }[][],
+  refunds?: {
+    external_id?: string,
+    type: line_item | shipping | other,
+    amount: {
+      amount: number,
+      currency_code: string
+    },
+    line_items?: {
+      external_id: JsonValue,
+      quantity?: JsonValue,
+      restock?: JsonValue
+    }[],
+    line_item?: string,
+    created_at?: string | string,
+    updated_at?: string | string
+  }[][],
+  line_items: {
+    external_id?: string,
+    product: {
+      id: number
+    } | {
+      external_id: string
+    },
+    product_variant?: string,
+    quantity?: number,
+    unit_price: {
+      amount: number,
+      currency_code: string
+    },
+    unit_price_presentment?: string,
+    unit_discounts?: string,
+    unit_discounts_presentment?: string,
+    taxable: boolean,
+    tax_lines?: string,
+    refunds?: string,
+    discounts?: {
+      external_id?: JsonValue,
+      discount_type?: JsonValue,
+      discount_relation?: JsonValue,
+      name?: JsonValue,
+      code?: JsonValue,
+      reason?: JsonValue,
+      rate?: JsonValue,
+      tax_adjustment_money?: JsonValue,
+      net_adjustment_money?: JsonValue
+    }[] | string,
+    duties?: {
+      hs_code?: JsonValue,
+      country_of_origin?: JsonValue,
+      price?: JsonValue,
+      tax_lines?: JsonValue
+    }[] | string,
+    metadata?: {
+      key: string,
+      value: string
+    }[]
+  }[],
+  fulfillments?: {
+    external_id?: string,
+    status: success | failure | cancelled | pending | open | error,
+    fulfilled_at?: string,
+    delivered_at?: string,
+    shipping_carrier?: string,
+    location?: string,
+    fulfillment_line_items?: {
+      external_id?: string,
+      order_line_item_external_id?: string,
+      quantity?: number
+    }[],
+    tracking_numbers?: string[]
+  }[],
+  source: {
+    name: string
+  },
+  tags?: string[],
+  created_at: string,
+  updated_at?: string | string,
+  financial_status?: string,
+  cancel_reason?: string,
+  processed_at?: string | string,
+  browser_ip?: string | string | string,
+  client_details_user_agent?: string,
+  total_tip_received?: string,
+  metadata?: {
+    key: string,
+    value: string
+  }[],
+  fees?: {
+    name: string,
+    amount: {
+      amount: number,
+      currency_code: string
+    },
+    presentment_amount?: string,
+    tax?: string,
+    accepted_offer_mode?: string[],
+    external_id?: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `order` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="order full type">
+
+```text
+{
+  id: number,
+  external_id?: string | null,
+  name?: string | null,
+  secondary_identifier?: string | null,
+  source?: string | null,
+  sales_channel?: string | null,
+  status?: string | null,
+  taxes_included?: boolean | null,
+  created_at?: JsonValue | null,
+  updated_at?: JsonValue | null,
+  financial_status?: string | null,
+  cancel_reason?: string | null,
+  processed_at?: JsonValue | null,
+  browser_ip?: JsonValue | null,
+  client_details_user_agent?: string | null,
+  total_tip_received?: JsonValue | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteOrder
+
+`orders.deleteOrder`
+
+Delete Order
+
+**Risk:** `destructive`
+
+```ts
+await corsair.loopreturns.api.orders.deleteOrder({ id: 'sample 42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `success` | `boolean \| null` | No | — |
+
+
+
+---
+
+## deleteOrderByExternalId
+
+`orders.deleteOrderByExternalId`
+
+Delete Order by External ID
+
+**Risk:** `destructive`
+
+```ts
+await corsair.loopreturns.api.orders.deleteOrderByExternalId({ externalId: 'sample 42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `externalId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `external_id` | `string` | Yes | — |
+| `success` | `boolean` | Yes | — |
+
+
+
+---
+
+## getOrder
+
+`orders.getOrder`
+
+Get Order
+
+**Risk:** `read`
+
+```ts
+await corsair.loopreturns.api.orders.getOrder({ id: 'sample 42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `order` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="order full type">
+
+```text
+{
+  id: number,
+  external_id?: string | null,
+  name?: string | null,
+  secondary_identifier?: string | null,
+  source?: string | null,
+  sales_channel?: string | null,
+  status?: string | null,
+  taxes_included?: boolean | null,
+  created_at?: JsonValue | null,
+  updated_at?: JsonValue | null,
+  financial_status?: string | null,
+  cancel_reason?: string | null,
+  processed_at?: JsonValue | null,
+  browser_ip?: JsonValue | null,
+  client_details_user_agent?: string | null,
+  total_tip_received?: JsonValue | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getOrderByExternalId
+
+`orders.getOrderByExternalId`
+
+Get Order by External ID
+
+**Risk:** `read`
+
+```ts
+await corsair.loopreturns.api.orders.getOrderByExternalId({ externalId: 'sample 42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `externalId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `order` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="order full type">
+
+```text
+{
+  id: number,
+  external_id?: string | null,
+  name?: string | null,
+  secondary_identifier?: string | null,
+  source?: string | null,
+  sales_channel?: string | null,
+  status?: string | null,
+  taxes_included?: boolean | null,
+  created_at?: JsonValue | null,
+  updated_at?: JsonValue | null,
+  financial_status?: string | null,
+  cancel_reason?: string | null,
+  processed_at?: JsonValue | null,
+  browser_ip?: JsonValue | null,
+  client_details_user_agent?: string | null,
+  total_tip_received?: JsonValue | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listOrders
+
+`orders.listOrders`
+
+List Orders
+
+**Risk:** `read`
+
+```ts
+await corsair.loopreturns.api.orders.listOrders({ limit: 1, cursor: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sort_order` | `asc \| desc` | No | — |
+| `limit` | `number` | No | — |
+| `cursor` | `string` | No | — |
+| `external_id` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orders` | `object[]` | Yes | — |
+| `next_page_url` | `string \| null` | No | — |
+| `previous_page_url` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="orders full type">
+
+```text
+{
+  id: number,
+  external_id?: string | null,
+  name?: string | null,
+  secondary_identifier?: string | null,
+  source?: string | null,
+  sales_channel?: string | null,
+  status?: string | null,
+  taxes_included?: boolean | null,
+  created_at?: JsonValue | null,
+  updated_at?: JsonValue | null,
+  financial_status?: string | null,
+  cancel_reason?: string | null,
+  processed_at?: JsonValue | null,
+  browser_ip?: JsonValue | null,
+  client_details_user_agent?: string | null,
+  total_tip_received?: JsonValue | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## lookupOrderReturnEligibilityByName
+
+`orders.lookupOrderReturnEligibilityByName`
+
+Look Up Order Return Eligibility by Order Name
+
+**Risk:** `destructive`
+
+```ts
+await corsair.loopreturns.api.orders.lookupOrderReturnEligibilityByName({
+	body: { order_name: 'sample' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  order_name: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `return_eligibility` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="return_eligibility full type">
+
+```text
+{
+  order_id: number,
+  as_of?: string | null,
+  advisory?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateOrder
+
+`orders.updateOrder`
+
+Update Order
+
+**Risk:** `destructive`
+
+```ts
+await corsair.loopreturns.api.orders.updateOrder({
+	id: 'sample 42',
+	body: {
+		sales_channel: 'sample',
+		source: { name: 'sample' },
+		created_at: '2027-04-01',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  external_id?: string,
+  name?: string,
+  secondary_identifier?: string,
+  sales_channel: string,
+  customer?: {
+    id?: number,
+    external_id?: string
+  },
+  status?: active | archived | cancelled | unknown,
+  shipping_address?: {
+    name?: string,
+    company?: string,
+    address1: string,
+    address2?: string,
+    city: string,
+    region?: string,
+    postal_code?: string,
+    country_code: string
+  },
+  billing_address?: {
+    name?: string,
+    company?: string,
+    address1: string,
+    address2?: string,
+    city: string,
+    region?: string,
+    postal_code?: string,
+    country_code: string
+  },
+  taxes_included?: boolean,
+  total_price?: {
+    amount: number,
+    currency_code: string
+  },
+  total_price_presentment?: string,
+  total_discounts?: string,
+  total_discounts_presentment?: string,
+  total_taxes?: string,
+  total_taxes_presentment?: string,
+  shipping_lines?: {
+    title?: string,
+    price?: {
+      amount: number,
+      currency_code: string
+    },
+    discounts?: {
+      external_id?: string,
+      name?: string,
+      discount_type?: amount | bonus | bonus_choice | fixed_price | free | percentage | percentage_off_options | price_book_price | total_fixed_price,
+      code?: string,
+      reason?: string,
+      rate?: number,
+      net_adjustment_money?: {
+        amount: JsonValue,
+        currency_code: JsonValue
+      },
+      tax_adjustment_money?: {
+        amount: JsonValue,
+        currency_code: JsonValue
+      }
+    },
+    tax_lines?: {
+      title: JsonValue,
+      rate: JsonValue,
+      price: JsonValue
+    }[]
+  }[][],
+  refunds?: {
+    external_id?: string,
+    type: line_item | shipping | other,
+    amount: {
+      amount: number,
+      currency_code: string
+    },
+    line_items?: (JsonValue | JsonValue)[],
+    line_item?: string,
+    created_at?: string | string,
+    updated_at?: string | string
+  }[][],
+  line_items?: (string | string)[],
+  fulfillments?: {
+    external_id?: string,
+    status: success | failure | cancelled | pending | open | error,
+    fulfilled_at?: string,
+    delivered_at?: string,
+    shipping_carrier?: string,
+    location?: string,
+    fulfillment_line_items?: {
+      external_id?: string,
+      order_line_item_external_id?: string,
+      quantity?: number
+    }[],
+    tracking_numbers?: string[]
+  }[],
+  source: {
+    name: string
+  },
+  tags?: string[],
+  created_at: string,
+  updated_at?: string | string,
+  cancelled_at?: string | string,
+  financial_status?: string,
+  cancel_reason?: string,
+  processed_at?: string | string,
+  browser_ip?: string | string | string,
+  client_details_user_agent?: string,
+  total_tip_received?: string,
+  metadata?: {
+    key: string,
+    value: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `order` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="order full type">
+
+```text
+{
+  id: number,
+  external_id?: string | null,
+  name?: string | null,
+  secondary_identifier?: string | null,
+  source?: string | null,
+  sales_channel?: string | null,
+  status?: string | null,
+  taxes_included?: boolean | null,
+  created_at?: JsonValue | null,
+  updated_at?: JsonValue | null,
+  financial_status?: string | null,
+  cancel_reason?: string | null,
+  processed_at?: JsonValue | null,
+  browser_ip?: JsonValue | null,
+  client_details_user_agent?: string | null,
+  total_tip_received?: JsonValue | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## upsertOrder
+
+`orders.upsertOrder`
+
+Upsert Order
+
+**Risk:** `destructive`
+
+```ts
+await corsair.loopreturns.api.orders.upsertOrder({
+	body: {
+		external_id: '42',
+		name: 'sample',
+		sales_channel: 'sample',
+		status: 'active',
+		taxes_included: true,
+		total_price: { amount: 1, currency_code: 'sample' },
+		line_items: [{}],
+		source: { name: 'sample' },
+		created_at: '2027-04-01',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  external_id: string,
+  name: string,
+  secondary_identifier?: string,
+  sales_channel: string,
+  customer?: {
+    id?: number
+  } | {
+    external_id?: string,
+    first_name?: string,
+    last_name?: string,
+    email?: string,
+    phone?: string
+  },
+  status: active | archived | cancelled | unknown,
+  shipping_address?: {
+    name?: string,
+    company?: string,
+    address1: string,
+    address2?: string,
+    city: string,
+    region?: string,
+    postal_code?: string,
+    country_code: string
+  },
+  billing_address?: {
+    name?: string,
+    company?: string,
+    address1: string,
+    address2?: string,
+    city: string,
+    region?: string,
+    postal_code?: string,
+    country_code: string
+  },
+  taxes_included: boolean,
+  total_price: {
+    amount: number,
+    currency_code: string
+  },
+  total_price_presentment?: string,
+  total_discounts?: string,
+  total_discounts_presentment?: string,
+  total_taxes?: string,
+  total_taxes_presentment?: string,
+  order_discounts?: {
+    external_id?: string,
+    name?: string,
+    discount_type?: amount | bonus | bonus_choice | fixed_price | free | percentage | percentage_off_options | price_book_price | total_fixed_price,
+    code?: string,
+    reason?: string,
+    rate?: number,
+    tax_adjustment_money?: {
+      amount: number,
+      currency_code: string
+    },
+    net_adjustment_money?: {
+      amount: number,
+      currency_code: string
+    }
+  }[][],
+  shipping_lines?: {
+    title?: string,
+    price?: {
+      amount: number,
+      currency_code: string
+    },
+    discounts?: {
+      external_id?: string,
+      name?: string,
+      discount_type?: amount | bonus | bonus_choice | fixed_price | free | percentage | percentage_off_options | price_book_price | total_fixed_price,
+      code?: string,
+      reason?: string,
+      rate?: number,
+      net_adjustment_money?: {
+        amount: number,
+        currency_code: string
+      },
+      tax_adjustment_money?: {
+        amount: number,
+        currency_code: string
+      }
+    },
+    tax_lines?: {
+      title: string,
+      rate: number,
+      price: {
+        amount: JsonValue,
+        currency_code: JsonValue
+      }
+    }[]
+  }[],
+  refunds?: {
+    external_id?: string,
+    type: line_item | shipping | other,
+    amount: {
+      amount: number,
+      currency_code: string
+    },
+    line_items?: (JsonValue | JsonValue)[],
+    line_item?: string,
+    created_at?: string | string,
+    updated_at?: string | string
+  }[][],
+  line_items: {
+    external_id?: string,
+    product?: {
+      id: number
+    } | {
+      external_id: string
+    },
+    product_variant?: string,
+    quantity?: number,
+    unit_price?: {
+      amount: number,
+      currency_code: string
+    },
+    unit_price_presentment?: string,
+    unit_discounts?: string,
+    unit_discounts_presentment?: string,
+    taxable?: boolean,
+    tax_lines?: {
+      title: JsonValue,
+      rate: JsonValue,
+      price: JsonValue
+    }[] | string,
+    refunds?: {
+      external_id?: JsonValue,
+      type: JsonValue,
+      amount: JsonValue,
+      line_item?: JsonValue,
+      created_at?: JsonValue,
+      updated_at?: JsonValue
+    }[] | string,
+    discounts?: {
+      external_id?: JsonValue,
+      discount_type?: JsonValue,
+      discount_relation?: JsonValue,
+      name?: JsonValue,
+      code?: JsonValue,
+      reason?: JsonValue,
+      rate?: JsonValue,
+      tax_adjustment_money?: JsonValue,
+      net_adjustment_money?: JsonValue
+    }[] | string,
+    duties?: {
+      hs_code?: JsonValue,
+      country_of_origin?: JsonValue,
+      price?: JsonValue,
+      tax_lines?: JsonValue
+    }[] | string,
+    metadata?: {
+      key: string,
+      value: string
+    }[]
+  }[],
+  fulfillments?: {
+    external_id?: string,
+    status: success | failure | cancelled | pending | open | error,
+    fulfilled_at?: string,
+    delivered_at?: string,
+    shipping_carrier?: string,
+    location?: string,
+    fulfillment_line_items?: {
+      external_id?: string,
+      order_line_item_external_id?: string,
+      quantity?: number
+    }[],
+    tracking_numbers?: string[]
+  }[],
+  source: {
+    name: string
+  },
+  tags?: string[],
+  created_at: string,
+  updated_at?: string | string,
+  cancelled_at?: string | string,
+  financial_status?: string,
+  cancel_reason?: string,
+  processed_at?: string | string,
+  browser_ip?: string | string | string,
+  client_details_user_agent?: string,
+  total_tip_received?: string,
+  metadata?: {
+    key: string,
+    value: string
+  }[],
+  fees?: {
+    name: string,
+    amount: {
+      amount: number,
+      currency_code: string
+    },
+    presentment_amount?: string,
+    tax?: string,
+    accepted_offer_mode?: string[],
+    external_id?: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `order` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="order full type">
+
+```text
+{
+  id: number,
+  external_id?: string | null,
+  name?: string | null,
+  secondary_identifier?: string | null,
+  source?: string | null,
+  sales_channel?: string | null,
+  status?: string | null,
+  taxes_included?: boolean | null,
+  created_at?: JsonValue | null,
+  updated_at?: JsonValue | null,
+  financial_status?: string | null,
+  cancel_reason?: string | null,
+  processed_at?: JsonValue | null,
+  browser_ip?: JsonValue | null,
+  client_details_user_agent?: string | null,
+  total_tip_received?: JsonValue | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

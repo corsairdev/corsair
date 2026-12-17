@@ -846,6 +846,7 @@ export const BaseProviders = [
 	'looker',
 	'lookerstudio',
 	'loomio',
+	'loopreturns',
 	'loops',
 	'lovable',
 	'loyaltylion',
@@ -2413,6 +2414,7 @@ export const ProviderDisplayNames = {
 	looker: 'Looker',
 	lookerstudio: 'Looker Studio',
 	loomio: 'Loomio',
+	loopreturns: 'Loop Returns',
 	loops: 'Loops',
 	lovable: 'Lovable',
 	loyaltylion: 'LoyaltyLion',
@@ -3987,6 +3989,7 @@ export type AllProviders =
 	| 'looker'
 	| 'lookerstudio'
 	| 'loomio'
+	| 'loopreturns'
 	| 'loops'
 	| 'lovable'
 	| 'loyaltylion'
