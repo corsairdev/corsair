@@ -139,7 +139,7 @@ pnpm add @corsair-dev/insightly
 | `forumPosts.getFollow` | `insightly.api.forumPosts.getFollow` | `read` | Gets a Follow state for a Forum Post |
 | `forumPosts.updateChildEntity` | `insightly.api.forumPosts.updateChildEntity` | `destructive` | Updates a Forum Comment of a Forum Post |
 | `forumPosts.updateEntity` | `insightly.api.forumPosts.updateEntity` | `destructive` | Updates a Forum Post |
-| `forums.addChildEntity` | `insightly.api.forums.addChildEntity` | `write` | Adds a Forum Post to a Forum |
+| `forums.addChildEntity` | `insightly.api.forums.addChildEntity` | `destructive` | Adds a Forum Post to a Forum |
 | `forums.addEntity` | `insightly.api.forums.addEntity` | `write` | Adds a Forum |
 | `forums.addFollow` | `insightly.api.forums.addFollow` | `write` | Start following a Forum |
 | `forums.deleteChildEntity` | `insightly.api.forums.deleteChildEntity` | `destructive` | Deletes a Forum Post of a Forum |

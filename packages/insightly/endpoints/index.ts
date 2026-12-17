@@ -1189,7 +1189,7 @@ const operations = {
 	),
 	'forums.addChildEntity': operation(
 		'Adds a Forum Post to a Forum',
-		'write',
+		'destructive',
 		z.strictObject({
 			id: z.int(),
 			body: z.looseObject({
