@@ -33,7 +33,10 @@ function operation<I extends z.ZodType, O extends z.ZodType>(
 	};
 	return { endpoint, description, riskLevel, input, output };
 }
-
+const resource = z.looseObject({
+	id: z.string().min(1),
+	type: z.string().min(1),
+});
 const operations = {
 	'customers.getCustomers': operation(
 		'Get customers',
@@ -5471,18 +5474,7 @@ const operations = {
 				.strictObject({ include: z.string().min(1).optional() })
 				.optional(),
 		}),
-		z
-			.looseObject({
-				data: z
-					.looseObject({
-						id: z.string().nullish(),
-						type: z.string().nullish(),
-						attributes: z.json().nullish(),
-						relationships: z.json().nullish(),
-					})
-					.nullish(),
-			})
-			.refine((a) => a['data'] != null),
+		z.looseObject({ data: z.union([resource, z.array(resource)]) }),
 		(a) => ({
 			method: 'GET',
 			path: `/v1/comments/${encodeURIComponent(String(a['id']))}`,
@@ -5939,18 +5931,7 @@ const operations = {
 				.strictObject({ include: z.string().min(1).optional() })
 				.optional(),
 		}),
-		z
-			.looseObject({
-				data: z
-					.looseObject({
-						id: z.string().nullish(),
-						type: z.string().nullish(),
-						attributes: z.json().nullish(),
-						relationships: z.json().nullish(),
-					})
-					.nullish(),
-			})
-			.refine((a) => a['data'] != null),
+		z.looseObject({ data: z.union([resource, z.array(resource)]) }),
 		(a) => ({
 			method: 'GET',
 			path: `/v1/customers/${encodeURIComponent(String(a['id']))}`,
