@@ -1458,7 +1458,7 @@ const responseDataItem87 = responseObject({
 	event_id: z.string(),
 	event_type: responseName84,
 	occurred_at: z.string(),
-	data: z.record(z.string(), z.json()),
+	data: responseObject({}),
 });
 const responseListResult88 = responseObject({
 	data: z.array(responseDataItem87),
@@ -3851,6 +3851,7 @@ const responseStatus367 = z.literal([
 const responseOrigin368 = z.literal([
 	'api',
 	'subscription_charge',
+	'subscription_import',
 	'subscription_payment_method_change',
 	'subscription_recurring',
 	'subscription_update',
@@ -4034,7 +4035,7 @@ const responseData382 = responseObject({
 	address: responseDataItem6.optional(),
 	business: responseDataItem34.optional(),
 	discount: responseData80.optional(),
-	adjustments: z.array(responseDataItem26),
+	adjustments: z.array(responseDataItem26).optional(),
 	adjustments_totals: responseAdjustmentsTotals381.optional(),
 	available_payment_methods: z.array(responseAvailablePaymentMethodsItem170),
 });

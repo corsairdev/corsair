@@ -19,3 +19,39 @@ it.each(examples)('parses $op response %#', ({ op, body }) => {
 		);
 	expect(result.success).toBe(true);
 });
+
+it('scrubs nested event data without dropping resource identifiers', () => {
+	const page = outputs['events.list'].parse(
+		examples.find((e) => e.op === 'events.list')!.body,
+	);
+	const data = {
+		id: 'customer',
+		email: 'private',
+		payments: [{ card: { last4: '1234' }, id: 'payment' }],
+	};
+	const result = outputs['events.list'].parse({
+		...page,
+		data: [{ ...page.data[0], data }],
+	});
+	expect(result.data[0]?.data).toEqual({
+		id: 'customer',
+		payments: [{ id: 'payment' }],
+	});
+});
+
+it('accepts imported transactions and payment changes without adjustment access', () => {
+	const transactions = outputs['transactions.list'];
+	const page = transactions.parse(
+		examples.find((e) => e.op === 'transactions.list')!.body,
+	);
+	expect(
+		transactions.parse({
+			...page,
+			data: [{ ...page.data[0], origin: 'subscription_import' }],
+		}).data[0]?.origin,
+	).toBe('subscription_import');
+	const op = 'subscriptions.getSubscriptionUpdatePaymentMethodTransaction';
+	const update = outputs[op].parse(examples.find((e) => e.op === op)!.body);
+	update.data.adjustments = undefined;
+	expect(outputs[op].parse(update).data.id).toBe(update.data.id);
+});
