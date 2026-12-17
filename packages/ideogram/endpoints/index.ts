@@ -28,7 +28,15 @@ function operation<I extends z.ZodType, O extends z.ZodType>(
 			);
 		}
 		const result = output.safeParse(await send(ctx.key, wire(parsed.data)));
-		if (!result.success)
+		// An error-only envelope is not a successful result, even with HTTP 200.
+		if (
+			!result.success ||
+			(result.data &&
+				typeof result.data === 'object' &&
+				'error' in result.data &&
+				Object.keys(result.data).length === 1 &&
+				result.data.error != null)
+		)
 			throw new Error(
 				'Unexpected Ideogram response. ' +
 					(riskLevel === 'read'
@@ -44,7 +52,7 @@ const segment = z
 	.min(1)
 	.refine((v) => !['.', '..'].includes(v) && !/[\/\\\x00-\x1f]/.test(v));
 
-const quote = z.object({
+const quote = z.looseObject({
 	object: z.literal('price_quote'),
 	billing_identifier: z.string(),
 	quantity: z.number(),
@@ -141,10 +149,10 @@ const responseGenerateImageIdeogram46Response = z.looseObject({
 	seed: z.int(),
 });
 const responseGenerateImageIdeogram45Response = z.looseObject({
-	generation_kind: z.enum(['sampling', 'workflow']),
+	generation_kind: z.enum(['sampling', 'workflow']).nullish(),
 	generation_id: z.string(),
 	data: z.array(responseGeneratedImageObject).nullish(),
-	seed: z.int(),
+	seed: z.int().nullish(),
 });
 const responseGenerateImageIdeogramV4Response = z.looseObject({
 	generation_id: z.string(),
@@ -819,13 +827,11 @@ const responseBackgroundRemovedImageObject = z.looseObject({
 	url: z.string().nullable().nullish(),
 	is_image_safe: z.boolean(),
 });
-const responseRemoveBackgroundV2Response = z
-	.object({
-		generation_id: z.string().min(1).nullish(),
-		data: z.array(responseBackgroundRemovedImageObject).nullish(),
-		status_code: z.int().nullish(),
-	})
-	.refine((v) => !!(v.generation_id || v.data?.length));
+const responseRemoveBackgroundV2Response = z.looseObject({
+	generation_id: z.string().min(1).nullish(),
+	data: z.array(responseBackgroundRemovedImageObject).nullish(),
+	status_code: z.int().nullish(),
+});
 const responseV4StyleDescription = z.looseObject({
 	aesthetics: z.string().nullish(),
 	art_style: z.string().nullish(),
@@ -2202,13 +2208,11 @@ const requestLegacyInitialImageRequest = z.strictObject({
 	color_palette: requestLegacyColorPaletteWithPresetNameOrMembers.optional(),
 	image_weight: z.int().optional(),
 });
-const responseLegacyDescribeResponse = z
-	.looseObject({
-		descriptions: z
-			.array(z.looseObject({ text: z.string().nullish() }))
-			.nullish(),
-	})
-	.refine((v) => Object.keys(v).some((k) => ['descriptions'].includes(k)));
+const responseLegacyDescribeResponse = z.looseObject({
+	descriptions: z
+		.array(z.looseObject({ text: z.string().nullish() }))
+		.nullish(),
+});
 const requestLegacyUpscaleInitialImageRequest = z.strictObject({
 	prompt: z.string().optional(),
 	resemblance: z.int().optional(),
