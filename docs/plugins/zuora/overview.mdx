@@ -1,0 +1,117 @@
+---
+title: "Zuora plugin"
+sidebarTitle: "Overview"
+description: "Manage Zuora billing accounts, orders, subscriptions, invoices, collections and revenue operations."
+---
+
+Use **Zuora** through Corsair: one client, typed API calls.
+
+Store the OAuth client secret as api_key and the client ID as client_id. Set environment to the exact REST hostname for your tenant, such as rest.test.zuora.com. The default is rest.zuora.com. The plugin exchanges these credentials for a short-lived token and caches it by host and credential pair. Use body for JSON requests.
+
+**What you get:**
+
+- 685 typed API operations
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/zuora better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/zuora better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/zuora better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/zuora better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { zuora } from '@corsair-dev/zuora';
+
+export const corsair = createCorsair({
+	plugins: [
+		zuora(),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+Auth methods depend on how you configure `zuora({ ... })` — check the plugin source `*PluginOptions` type.
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'zuora',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**`accountingCodes.getAccountingCode`**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.zuora.api.accountingCodes.getAccountingCode({ 'ac-id': 'sample' });
+```
+
+
+**`accountingCodes.deleteAccountingCode`**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.zuora.api.accountingCodes.deleteAccountingCode({ 'ac-id': 'sample' });
+```
+
+
+See the full list on the [API](/plugins/zuora/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/zuora/api">
+    Every `zuora.api.*` operation with input and output types.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

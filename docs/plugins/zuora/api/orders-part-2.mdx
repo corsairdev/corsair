@@ -1,0 +1,311 @@
+---
+title: "Zuora API: Orders, part 2 of 2"
+sidebarTitle: "Orders (2/2)"
+description: "Zuora API reference for Orders, part 2 of 2: 5 `zuora.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+This part has `orders.putOrderCancel` to `orders.rescanCommitmentAccountAssociations`. Part of the [Zuora API reference](/plugins/zuora/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## putOrderCancel
+
+`orders.putOrderCancel`
+
+Cancel an order
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zuora.api.orders.putOrderCancel({
+	orderNumber: 'sample',
+	body: { cancelReason: 'sample' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Zuora-Track-Id` | `string` | No | — |
+| `Zuora-Entity-Ids` | `string` | No | — |
+| `Zuora-Org-Ids` | `string` | No | — |
+| `orderNumber` | `string` | Yes | — |
+| `Zuora-Version` | `string` | No | — |
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  cancelReason?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `processId` | `string \| null` | No | — |
+| `requestId` | `string \| null` | No | — |
+| `success` | `boolean` | Yes | — |
+| `accountNumber` | `string \| null` | No | — |
+| `cancelReason` | `string \| null` | No | — |
+| `orderNumber` | `string \| null` | No | — |
+| `status` | `Cancelled \| null` | No | — |
+
+
+
+---
+
+## putOrderTriggerDates
+
+`orders.putOrderTriggerDates`
+
+Update order action trigger dates
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zuora.api.orders.putOrderTriggerDates({
+	orderNumber: 'sample',
+	body: {
+		subscriptions: [{ subscriptionNumber: 'sample' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Zuora-Track-Id` | `string` | No | — |
+| `Zuora-Entity-Ids` | `string` | No | — |
+| `Zuora-Org-Ids` | `string` | No | — |
+| `orderNumber` | `string` | Yes | — |
+| `Zuora-Version` | `string` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  subscriptions?: {
+    orderActions?: {
+      charges?: {
+        chargeNumber?: string,
+        specificTriggerDate?: string
+      }[],
+      sequence: number,
+      triggerDates?: {
+        name?: ServiceActivation | CustomerAcceptance,
+        triggerDate?: string
+      }[]
+    }[],
+    subscriptionNumber: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `processId` | `string \| null` | No | — |
+| `requestId` | `string \| null` | No | — |
+| `success` | `boolean` | Yes | — |
+| `accountNumber` | `string \| null` | No | — |
+| `orderNumber` | `string \| null` | No | — |
+| `status` | `Completed \| Pending \| null` | No | — |
+| `subscriptions` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="subscriptions full type">
+
+```text
+{
+  status?: Active | Pending Activation | Pending Acceptance | null,
+  subscriptionNumber?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## putUpdateOrderCustomFields
+
+`orders.putUpdateOrderCustomFields`
+
+Update order custom fields
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zuora.api.orders.putUpdateOrderCustomFields({
+	orderNumber: 'sample',
+	body: {
+		customFields: { item: 'sample' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Zuora-Track-Id` | `string` | No | — |
+| `Zuora-Entity-Ids` | `string` | No | — |
+| `Zuora-Org-Ids` | `string` | No | — |
+| `orderNumber` | `string` | Yes | — |
+| `Zuora-Version` | `string` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  customFields?: Record<string, JsonValue>,
+  subscriptions?: {
+    orderActions?: {
+      customFields?: Record<string, JsonValue>,
+      orderActionId?: string,
+      sequence?: number
+    }[],
+    subscriptionNumber?: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `processId` | `string \| null` | No | — |
+| `requestId` | `string \| null` | No | — |
+| `success` | `boolean` | Yes | — |
+
+
+
+---
+
+## putUpdateSubscriptionCustomFields
+
+`orders.putUpdateSubscriptionCustomFields`
+
+Update subscription custom fields
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zuora.api.orders.putUpdateSubscriptionCustomFields({
+	subscriptionNumber: 'sample',
+	body: {
+		customFields: { item: 'sample' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Zuora-Track-Id` | `string` | No | — |
+| `Zuora-Entity-Ids` | `string` | No | — |
+| `Zuora-Org-Ids` | `string` | No | — |
+| `subscriptionNumber` | `string` | Yes | — |
+| `Zuora-Version` | `string` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  customFields?: Record<string, JsonValue>,
+  ratePlans?: {
+    charges?: {
+      chargeId?: string,
+      chargeNumber?: string,
+      customFields?: Record<string, JsonValue>
+    }[],
+    customFields?: Record<string, JsonValue>,
+    ratePlanId?: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `processId` | `string \| null` | No | — |
+| `requestId` | `string \| null` | No | — |
+| `success` | `boolean` | Yes | — |
+
+
+
+---
+
+## rescanCommitmentAccountAssociations
+
+`orders.rescanCommitmentAccountAssociations`
+
+Rescan a commitment's account associations
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zuora.api.orders.rescanCommitmentAccountAssociations({ commitmentNumber: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Zuora-Track-Id` | `string` | No | — |
+| `Zuora-Entity-Ids` | `string` | No | — |
+| `commitmentNumber` | `string` | Yes | — |
+| `Zuora-Version` | `string` | No | — |
+| `Zuora-Org-Ids` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `processId` | `string \| null` | No | — |
+| `requestId` | `string \| null` | No | — |
+| `success` | `boolean` | Yes | — |
+| `commitmentNumber` | `string \| null` | No | — |
+| `accountsActivated` | `number \| null` | No | — |
+| `accountsUnchanged` | `number \| null` | No | — |
+| `activatedAccountNumbers` | `string[] \| null` | No | — |
+
+
+
+---
+
