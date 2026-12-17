@@ -2,6 +2,7 @@
 import { z } from 'zod';
 import { responseObject } from './response';
 import {
+	externalPathId,
 	inputDiscount35,
 	inputUpdateCreditBlockBody287,
 	responseAdjustmentIntervalsItem274,
@@ -1404,18 +1405,10 @@ export const args160 = z.strictObject({
 	body: inputEvaluatePreviewEventsBody1069,
 });
 export const args161 = z.strictObject({
-	external_price_id: z
-		.string()
-		.refine((value) =>
-			/^[a-zA-Z0-9_~:@+-][a-zA-Z0-9._~:@+-]*$/.test(String(value)),
-		),
+	external_price_id: externalPathId,
 });
 export const args162 = z.strictObject({
-	external_price_id: z
-		.string()
-		.refine((value) =>
-			/^[a-zA-Z0-9_~:@+-][a-zA-Z0-9._~:@+-]*$/.test(String(value)),
-		),
+	external_price_id: externalPathId,
 	body: inputUpdateCreditBlockBody287,
 });
 export const args163 = z.strictObject({

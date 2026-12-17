@@ -2,6 +2,7 @@
 import { z } from 'zod';
 import { responseObject } from './response';
 import {
+	externalPathId,
 	inputPriceFiltersItem26,
 	responseAdjustment273,
 	responseAutoCollection330,
@@ -883,11 +884,7 @@ export const args114 = z.strictObject({
 });
 export const result114 = responseObject({ data: z.array(responseDataItem722) });
 export const args115 = z.strictObject({
-	external_license_id: z
-		.string()
-		.refine((value) =>
-			/^[a-zA-Z0-9_~:@+-][a-zA-Z0-9._~:@+-]*$/.test(String(value)),
-		),
+	external_license_id: externalPathId,
 	subscription_id: z.string(),
 	license_type_id: z.string(),
 });
@@ -910,11 +907,7 @@ export const responseGetLicenseUsageByExternalIdResult724 = responseObject({
 	pagination_metadata: responsePaginationMetadata5,
 });
 export const args116 = z.strictObject({
-	external_license_id: z
-		.string()
-		.refine((value) =>
-			/^[a-zA-Z0-9_~:@+-][a-zA-Z0-9._~:@+-]*$/.test(String(value)),
-		),
+	external_license_id: externalPathId,
 	start_date: z.iso.date().nullable().optional(),
 	end_date: z.iso.date().nullable().optional(),
 	group_by: z.string().nullable().optional(),
@@ -4163,11 +4156,7 @@ export const args135 = z.strictObject({
 	body: inputCreatePlanBody907,
 });
 export const args136 = z.strictObject({
-	external_plan_id: z
-		.string()
-		.refine((value) =>
-			/^[a-zA-Z0-9_~:@+-][a-zA-Z0-9._~:@+-]*$/.test(String(value)),
-		),
+	external_plan_id: externalPathId,
 });
 export const inputUpdatePlanExternalBody910 = z.strictObject({
 	metadata: z.record(z.string(), z.string().nullable()).nullable().optional(),
@@ -4177,11 +4166,7 @@ export const inputUpdatePlanExternalBody910 = z.strictObject({
 	billing_entity_id: z.string().nullable().optional(),
 });
 export const args137 = z.strictObject({
-	external_plan_id: z
-		.string()
-		.refine((value) =>
-			/^[a-zA-Z0-9_~:@+-][a-zA-Z0-9._~:@+-]*$/.test(String(value)),
-		),
+	external_plan_id: externalPathId,
 	body: inputUpdatePlanExternalBody910,
 });
 export const responsePlanPhasesItem911 = responseObject({
@@ -4203,12 +4188,7 @@ export const responseFetchPlanVersionDraftExternalIdResult912 = responseObject({
 	adjustments: z.array(responseAdjustment273),
 });
 export const args138 = z.strictObject({
-	external_plan_id: z
-		.string()
-		.nullable()
-		.refine((value) =>
-			/^[a-zA-Z0-9_~:@+-][a-zA-Z0-9._~:@+-]*$/.test(String(value)),
-		),
+	external_plan_id: externalPathId,
 });
 export const inputConversionRateConfig913 = z.strictObject({
 	conversion_rate_type: z.literal(['unit']),
@@ -5449,12 +5429,7 @@ export const inputSavePlanVersionDraftExternalIdBody978 = z.strictObject({
 	description: z.string().max(500).nullable().optional(),
 });
 export const args139 = z.strictObject({
-	external_plan_id: z
-		.string()
-		.nullable()
-		.refine((value) =>
-			/^[a-zA-Z0-9_~:@+-][a-zA-Z0-9._~:@+-]*$/.test(String(value)),
-		),
+	external_plan_id: externalPathId,
 	body: inputSavePlanVersionDraftExternalIdBody978,
 });
 export const responsePublishPlanVersionDraftExternalIdResult979 =
@@ -5466,12 +5441,7 @@ export const responsePublishPlanVersionDraftExternalIdResult979 =
 		adjustments: z.array(responseAdjustment273),
 	});
 export const args141 = z.strictObject({
-	external_plan_id: z
-		.string()
-		.nullable()
-		.refine((value) =>
-			/^[a-zA-Z0-9_~:@+-][a-zA-Z0-9._~:@+-]*$/.test(String(value)),
-		),
+	external_plan_id: externalPathId,
 	'Idempotency-Key': z
 		.string()
 		.min(1)
@@ -5480,12 +5450,7 @@ export const args141 = z.strictObject({
 	body: z.strictObject({ set_as_default: z.boolean().optional() }).optional(),
 });
 export const args142 = z.strictObject({
-	external_plan_id: z
-		.string()
-		.nullable()
-		.refine((value) =>
-			/^[a-zA-Z0-9_~:@+-][a-zA-Z0-9._~:@+-]*$/.test(String(value)),
-		),
+	external_plan_id: externalPathId,
 	'Idempotency-Key': z
 		.string()
 		.min(1)
@@ -5510,12 +5475,7 @@ export const inputCreatePlanVersionExternalIdBody980 = z.strictObject({
 	version: z.int(),
 });
 export const args143 = z.strictObject({
-	external_plan_id: z
-		.string()
-		.nullable()
-		.refine((value) =>
-			/^[a-zA-Z0-9_~:@+-][a-zA-Z0-9._~:@+-]*$/.test(String(value)),
-		),
+	external_plan_id: externalPathId,
 	'Idempotency-Key': z
 		.string()
 		.min(1)
@@ -5529,12 +5489,7 @@ export const args144 = z.strictObject({
 		.refine((value) =>
 			/^[a-zA-Z0-9_~:@+-][a-zA-Z0-9._~:@+-]*$/.test(String(value)),
 		),
-	external_plan_id: z
-		.string()
-		.nullable()
-		.refine((value) =>
-			/^[a-zA-Z0-9_~:@+-][a-zA-Z0-9._~:@+-]*$/.test(String(value)),
-		),
+	external_plan_id: externalPathId,
 });
 export const args145 = z.strictObject({
 	plan_id: z

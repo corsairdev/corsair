@@ -192,3 +192,27 @@ it.each([
 	);
 	expect(await request(route, await resolve())).toEqual(response(summary));
 });
+
+it('encodes external IDs as one segment and rejects dot segments', async () => {
+	const c = cases.find((c) => c.id === 'customer.fetchCustomerExternalId')!;
+	const key = await resolve();
+	const fetchCustomer = (external_customer_id: string) => {
+		const args = { ...c.args, external_customer_id };
+		return request({ ...c, args }, key);
+	};
+	for (const id of ['', '.', '..'])
+		await expect(fetchCustomer(id)).rejects.toThrow();
+	expect(mock).not.toHaveBeenCalled();
+	mock.mockResolvedValueOnce(reply(c));
+	await fetchCustomer('acme/europe west?#');
+	expect(String(mock.mock.calls[0]?.[0])).toBe(
+		'https://api.withorb.com/v1/customers/external_customer_id/acme%2Feurope%20west%3F%23',
+	);
+});
+it('omits null query fields', async () => {
+	const c = cases.find((c) => c.id === 'creditNote.listCreditNotes')!;
+	mock.mockResolvedValueOnce(reply(c));
+	const args = { ...c.args, cursor: null };
+	await request({ ...c, args }, await resolve());
+	expect(new URL(String(mock.mock.calls[0]?.[0])).search).toBe('?limit=1');
+});

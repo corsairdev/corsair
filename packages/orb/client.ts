@@ -80,7 +80,8 @@ export async function send(
 	const query = new URLSearchParams();
 	for (const [name, [location, wire]] of Object.entries(route.fields)) {
 		const value = input[name];
-		if (value === undefined) continue;
+		if (value === undefined || (location === 'query' && value === null))
+			continue;
 		if (location === 'path')
 			path = path.replace('{' + wire + '}', encodeURIComponent(String(value)));
 		if (location === 'query') {

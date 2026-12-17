@@ -60,3 +60,20 @@ it('accepts either signing key during an Orb secret rotation', async () => {
 		}),
 	).toMatchObject({ success: false });
 });
+
+it('trusts only authenticated Hub deliveries and still validates their raw events', async () => {
+	const deliver = (rawBody: string, hubVerified: boolean) =>
+		webhooks.events.receive.handler(
+			{ key: '' } as never,
+			{
+				headers: { hubVerified: 'true' },
+				rawBody,
+				payload: {},
+				hubVerified,
+			} as never,
+		);
+	expect(await deliver(raw, false)).toMatchObject({ success: false });
+	expect(await deliver(raw, true)).toMatchObject({ success: true });
+	expect(await deliver('{}', true)).toMatchObject({ success: false });
+	expect(await deliver('', true)).toMatchObject({ success: false });
+});

@@ -2,6 +2,13 @@
 import { z } from 'zod';
 import { responseObject } from './response';
 
+// External IDs are customer-defined and encoded as one segment by send.
+// URL normalization would consume a literal dot or double dot.
+export const externalPathId = z
+	.string()
+	.min(1)
+	.refine((id) => id !== '.' && id !== '..');
+
 export const responseAddress1 = responseObject({
 	line1: z.string().nullable(),
 	line2: z.string().nullable(),
@@ -80,12 +87,7 @@ export const args1 = z.strictObject({
 	body: inputCreateBillingEntityBody10,
 });
 export const args2 = z.strictObject({
-	external_billing_entity_id: z
-		.string()
-		.nullable()
-		.refine((value) =>
-			/^[a-zA-Z0-9_~:@+-][a-zA-Z0-9._~:@+-]*$/.test(String(value)),
-		),
+	external_billing_entity_id: externalPathId,
 });
 export const inputPaymentGatewayConnectionsItem11 = z.strictObject({
 	payment_provider_type: z.literal(['stripe', 'adyen']),
@@ -109,21 +111,11 @@ export const inputUpdateBillingEntityExternalIdBody12 = z.strictObject({
 	default_payment_gateway_connection_id: z.string().nullable().optional(),
 });
 export const args3 = z.strictObject({
-	external_billing_entity_id: z
-		.string()
-		.nullable()
-		.refine((value) =>
-			/^[a-zA-Z0-9_~:@+-][a-zA-Z0-9._~:@+-]*$/.test(String(value)),
-		),
+	external_billing_entity_id: externalPathId,
 	body: inputUpdateBillingEntityExternalIdBody12,
 });
 export const args4 = z.strictObject({
-	external_billing_entity_id: z
-		.string()
-		.nullable()
-		.refine((value) =>
-			/^[a-zA-Z0-9_~:@+-][a-zA-Z0-9._~:@+-]*$/.test(String(value)),
-		),
+	external_billing_entity_id: externalPathId,
 	'Idempotency-Key': z
 		.string()
 		.min(1)
@@ -286,12 +278,7 @@ export const args13 = z.strictObject({
 	body: inputCreateCustomerAlertBody25,
 });
 export const args14 = z.strictObject({
-	external_customer_id: z
-		.string()
-		.nullable()
-		.refine((value) =>
-			/^[a-zA-Z0-9_~:@+-][a-zA-Z0-9._~:@+-]*$/.test(String(value)),
-		),
+	external_customer_id: externalPathId,
 	'Idempotency-Key': z
 		.string()
 		.min(1)
@@ -4661,11 +4648,7 @@ export const args35 = z.strictObject({
 	body: inputCreateCustomerBody318,
 });
 export const args36 = z.strictObject({
-	external_customer_id: z
-		.string()
-		.refine((value) =>
-			/^[a-zA-Z0-9_~:@+-][a-zA-Z0-9._~:@+-]*$/.test(String(value)),
-		),
+	external_customer_id: externalPathId,
 });
 export const inputUpdateCustomerExternalIdBody319 = z.strictObject({
 	metadata: z.record(z.string(), z.string().nullable()).nullable().optional(),
@@ -4697,11 +4680,7 @@ export const inputUpdateCustomerExternalIdBody319 = z.strictObject({
 	default_payment_method_id: z.string().nullable().optional(),
 });
 export const args37 = z.strictObject({
-	external_customer_id: z
-		.string()
-		.refine((value) =>
-			/^[a-zA-Z0-9_~:@+-][a-zA-Z0-9._~:@+-]*$/.test(String(value)),
-		),
+	external_customer_id: externalPathId,
 	body: inputUpdateCustomerExternalIdBody319,
 });
 export const responsePerPriceCostsItem320 = responseObject({
@@ -4719,12 +4698,7 @@ export const responseDataItem321 = responseObject({
 	per_price_costs: z.array(responsePerPriceCostsItem320),
 });
 export const args38 = z.strictObject({
-	external_customer_id: z
-		.string()
-		.nullable()
-		.refine((value) =>
-			/^[a-zA-Z0-9_~:@+-][a-zA-Z0-9._~:@+-]*$/.test(String(value)),
-		),
+	external_customer_id: externalPathId,
 	timeframe_start: z.iso.datetime({ offset: true }).nullable().optional(),
 	timeframe_end: z.iso.datetime({ offset: true }).nullable().optional(),
 	view_mode: z.literal(['periodic', 'cumulative']).nullable().optional(),
@@ -4759,12 +4733,7 @@ export const responseFetchCustomerCreditsExternalIdResult324 = responseObject({
 	pagination_metadata: responsePaginationMetadata5,
 });
 export const args39 = z.strictObject({
-	external_customer_id: z
-		.string()
-		.nullable()
-		.refine((value) =>
-			/^[a-zA-Z0-9_~:@+-][a-zA-Z0-9._~:@+-]*$/.test(String(value)),
-		),
+	external_customer_id: externalPathId,
 	limit: z.int().min(1.0).max(100.0).optional(),
 	cursor: z.string().nullable().optional(),
 	currency: z.string().nullable().optional(),
@@ -4783,12 +4752,7 @@ export const responseFetchCustomerCreditBalanceSummaryExternalIdResult325 =
 		next_expiry_balance: z.number().nullable(),
 	});
 export const args40 = z.strictObject({
-	external_customer_id: z
-		.string()
-		.nullable()
-		.refine((value) =>
-			/^[a-zA-Z0-9_~:@+-][a-zA-Z0-9._~:@+-]*$/.test(String(value)),
-		),
+	external_customer_id: externalPathId,
 	currency: z.string().nullable().optional(),
 });
 export const inputEntryType326 = z.literal([

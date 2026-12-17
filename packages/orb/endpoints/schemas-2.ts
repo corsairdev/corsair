@@ -2,6 +2,7 @@
 import { z } from 'zod';
 import { responseObject } from './response';
 import {
+	externalPathId,
 	inputEntryType326,
 	inputPriceFiltersItem26,
 	inputUpdateCustomerExternalIdBody319,
@@ -968,12 +969,7 @@ export const responseFetchCustomerCreditsLedgerExternalIdResult385 =
 		pagination_metadata: responsePaginationMetadata5,
 	});
 export const args41 = z.strictObject({
-	external_customer_id: z
-		.string()
-		.nullable()
-		.refine((value) =>
-			/^[a-zA-Z0-9_~:@+-][a-zA-Z0-9._~:@+-]*$/.test(String(value)),
-		),
+	external_customer_id: externalPathId,
 	limit: z.int().min(1.0).max(1000.0).optional(),
 	cursor: z.string().nullable().optional(),
 	currency: z.string().nullable().optional(),
@@ -2704,12 +2700,7 @@ export const responseCreateLedgerEntryExternalIdResult473 = z.union([
 	responseDataItem383,
 ]);
 export const args42 = z.strictObject({
-	external_customer_id: z
-		.string()
-		.nullable()
-		.refine((value) =>
-			/^[a-zA-Z0-9_~:@+-][a-zA-Z0-9._~:@+-]*$/.test(String(value)),
-		),
+	external_customer_id: externalPathId,
 	'Idempotency-Key': z
 		.string()
 		.min(1)
@@ -2740,12 +2731,7 @@ export const responseListTopUpsExternalIdResult476 = responseObject({
 	pagination_metadata: responsePaginationMetadata5,
 });
 export const args43 = z.strictObject({
-	external_customer_id: z
-		.string()
-		.nullable()
-		.refine((value) =>
-			/^[a-zA-Z0-9_~:@+-][a-zA-Z0-9._~:@+-]*$/.test(String(value)),
-		),
+	external_customer_id: externalPathId,
 	limit: z.int().min(1.0).max(100.0).optional(),
 	cursor: z.string().nullable().optional(),
 	include_inactive: z.boolean().optional(),
@@ -2767,12 +2753,7 @@ export const inputCreateTopUpExternalIdBody478 = z.strictObject({
 	active_from: z.iso.datetime({ offset: true }).nullable().optional(),
 });
 export const args44 = z.strictObject({
-	external_customer_id: z
-		.string()
-		.nullable()
-		.refine((value) =>
-			/^[a-zA-Z0-9_~:@+-][a-zA-Z0-9._~:@+-]*$/.test(String(value)),
-		),
+	external_customer_id: externalPathId,
 	'Idempotency-Key': z
 		.string()
 		.min(1)
@@ -2786,12 +2767,7 @@ export const args45 = z.strictObject({
 		.refine((value) =>
 			/^[a-zA-Z0-9_~:@+-][a-zA-Z0-9._~:@+-]*$/.test(String(value)),
 		),
-	external_customer_id: z
-		.string()
-		.nullable()
-		.refine((value) =>
-			/^[a-zA-Z0-9_~:@+-][a-zA-Z0-9._~:@+-]*$/.test(String(value)),
-		),
+	external_customer_id: externalPathId,
 });
 export const responsePaymentGatewayConnectionsItem479 = responseObject({
 	payment_gateway_connection_id: z.string(),
@@ -2810,12 +2786,7 @@ export const responseListCustomerPaymentGatewayConnectionsExternalIdResult480 =
 		),
 	});
 export const args46 = z.strictObject({
-	external_customer_id: z
-		.string()
-		.nullable()
-		.refine((value) =>
-			/^[a-zA-Z0-9_~:@+-][a-zA-Z0-9._~:@+-]*$/.test(String(value)),
-		),
+	external_customer_id: externalPathId,
 	payment_gateway_connection_id: z.string().nullable().optional(),
 	billing_entity_id: z.string().nullable().optional(),
 });
@@ -2826,12 +2797,7 @@ export const inputCreateCustomerPaymentGatewayConnectionExternalIdBody481 =
 		is_default: z.boolean().optional(),
 	});
 export const args47 = z.strictObject({
-	external_customer_id: z
-		.string()
-		.nullable()
-		.refine((value) =>
-			/^[a-zA-Z0-9_~:@+-][a-zA-Z0-9._~:@+-]*$/.test(String(value)),
-		),
+	external_customer_id: externalPathId,
 	'Idempotency-Key': z
 		.string()
 		.min(1)
@@ -2850,12 +2816,7 @@ export const args48 = z.strictObject({
 		.refine((value) =>
 			/^[a-zA-Z0-9_~:@+-][a-zA-Z0-9._~:@+-]*$/.test(String(value)),
 		),
-	external_customer_id: z
-		.string()
-		.nullable()
-		.refine((value) =>
-			/^[a-zA-Z0-9_~:@+-][a-zA-Z0-9._~:@+-]*$/.test(String(value)),
-		),
+	external_customer_id: externalPathId,
 	body: inputUpdateCustomerPaymentGatewayConnectionExternalIdBody482,
 });
 export const args49 = z.strictObject({
@@ -2864,12 +2825,7 @@ export const args49 = z.strictObject({
 		.refine((value) =>
 			/^[a-zA-Z0-9_~:@+-][a-zA-Z0-9._~:@+-]*$/.test(String(value)),
 		),
-	external_customer_id: z
-		.string()
-		.nullable()
-		.refine((value) =>
-			/^[a-zA-Z0-9_~:@+-][a-zA-Z0-9._~:@+-]*$/.test(String(value)),
-		),
+	external_customer_id: externalPathId,
 });
 export const inputCreateCustomerPortalSessionByExternalIdBody483 =
 	z.strictObject({
@@ -2884,12 +2840,7 @@ export const responseCreateCustomerPortalSessionByExternalIdResult484 =
 		expires_at: z.string().nullable(),
 	});
 export const args50 = z.strictObject({
-	external_customer_id: z
-		.string()
-		.nullable()
-		.refine((value) =>
-			/^[a-zA-Z0-9_~:@+-][a-zA-Z0-9._~:@+-]*$/.test(String(value)),
-		),
+	external_customer_id: externalPathId,
 	'Idempotency-Key': z
 		.string()
 		.min(1)
@@ -2898,12 +2849,7 @@ export const args50 = z.strictObject({
 	body: inputCreateCustomerPortalSessionByExternalIdBody483,
 });
 export const args51 = z.strictObject({
-	external_customer_id: z
-		.string()
-		.nullable()
-		.refine((value) =>
-			/^[a-zA-Z0-9_~:@+-][a-zA-Z0-9._~:@+-]*$/.test(String(value)),
-		),
+	external_customer_id: externalPathId,
 	'Idempotency-Key': z
 		.string()
 		.min(1)
@@ -3178,22 +3124,14 @@ export const args72 = z.strictObject({
 	body: inputCreateDimensionalPriceGroupBody489,
 });
 export const args73 = z.strictObject({
-	external_dimensional_price_group_id: z
-		.string()
-		.refine((value) =>
-			/^[a-zA-Z0-9_~:@+-][a-zA-Z0-9._~:@+-]*$/.test(String(value)),
-		),
+	external_dimensional_price_group_id: externalPathId,
 });
 export const inputUpdateDimensionalPriceGroupExternalBody490 = z.strictObject({
 	metadata: z.record(z.string(), z.string().nullable()).nullable().optional(),
 	external_dimensional_price_group_id: z.string().nullable().optional(),
 });
 export const args74 = z.strictObject({
-	external_dimensional_price_group_id: z
-		.string()
-		.refine((value) =>
-			/^[a-zA-Z0-9_~:@+-][a-zA-Z0-9._~:@+-]*$/.test(String(value)),
-		),
+	external_dimensional_price_group_id: externalPathId,
 	body: inputUpdateDimensionalPriceGroupExternalBody490,
 });
 export const args75 = z.strictObject({

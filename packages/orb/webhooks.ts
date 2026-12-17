@@ -51,7 +51,10 @@ const receive: CorsairWebhook<OrbContext, unknown, z.output<typeof event>> = {
 			statusCode: 401,
 			error: 'Invalid Orb webhook',
 		};
-		if (!verify(req, ctx.key) || !req.rawBody) return invalid;
+		// Only the authenticated Hub adapter can set this flag. Direct deliveries
+		// must pass the provider's signature and timestamp checks.
+		if (!req.rawBody || (req.hubVerified !== true && !verify(req, ctx.key)))
+			return invalid;
 		try {
 			const result = event.safeParse(JSON.parse(req.rawBody));
 			if (result.success) return { success: true, data: result.data };
