@@ -18,7 +18,11 @@ import type {
 	GoogleSheetsEndpointInputs,
 	GoogleSheetsEndpointOutputs,
 } from './endpoints';
-import { SheetsEndpoints, SpreadsheetsEndpoints } from './endpoints';
+import {
+	SheetsEndpoints,
+	SpreadsheetsEndpoints,
+	ValuesEndpoints,
+} from './endpoints';
 import {
 	GoogleSheetsEndpointInputSchemas,
 	GoogleSheetsEndpointOutputSchemas,
@@ -61,6 +65,12 @@ export type GoogleSheetsEndpoints = {
 	sheetsDeleteSheet: GoogleSheetsEndpoint<'sheetsDeleteSheet'>;
 	sheetsDeleteRowsOrColumns: GoogleSheetsEndpoint<'sheetsDeleteRowsOrColumns'>;
 	sheetsListSheetsInSpreadsheet: GoogleSheetsEndpoint<'sheetsListSheetsInSpreadsheet'>;
+	valuesGet: GoogleSheetsEndpoint<'valuesGet'>;
+	valuesBatchGet: GoogleSheetsEndpoint<'valuesBatchGet'>;
+	valuesUpdate: GoogleSheetsEndpoint<'valuesUpdate'>;
+	valuesAppend: GoogleSheetsEndpoint<'valuesAppend'>;
+	valuesBatchUpdate: GoogleSheetsEndpoint<'valuesBatchUpdate'>;
+	valuesClear: GoogleSheetsEndpoint<'valuesClear'>;
 };
 
 export type GoogleSheetsBoundEndpoints = BindEndpoints<
@@ -100,6 +110,14 @@ const googleSheetsEndpointsNested = {
 		deleteSheet: SheetsEndpoints.deleteSheet,
 		deleteRowsOrColumns: SheetsEndpoints.deleteRowsOrColumns,
 		listSheetsInSpreadsheet: SheetsEndpoints.listSheetsInSpreadsheet,
+	},
+	values: {
+		get: ValuesEndpoints.get,
+		batchGet: ValuesEndpoints.batchGet,
+		update: ValuesEndpoints.update,
+		append: ValuesEndpoints.append,
+		batchUpdate: ValuesEndpoints.batchUpdate,
+		clear: ValuesEndpoints.clear,
 	},
 } as const;
 
@@ -151,6 +169,30 @@ export const googlesheetsEndpointSchemas = {
 	'sheets.listSheetsInSpreadsheet': {
 		input: GoogleSheetsEndpointInputSchemas.sheetsListSheetsInSpreadsheet,
 		output: GoogleSheetsEndpointOutputSchemas.sheetsListSheetsInSpreadsheet,
+	},
+	'values.get': {
+		input: GoogleSheetsEndpointInputSchemas.valuesGet,
+		output: GoogleSheetsEndpointOutputSchemas.valuesGet,
+	},
+	'values.batchGet': {
+		input: GoogleSheetsEndpointInputSchemas.valuesBatchGet,
+		output: GoogleSheetsEndpointOutputSchemas.valuesBatchGet,
+	},
+	'values.update': {
+		input: GoogleSheetsEndpointInputSchemas.valuesUpdate,
+		output: GoogleSheetsEndpointOutputSchemas.valuesUpdate,
+	},
+	'values.append': {
+		input: GoogleSheetsEndpointInputSchemas.valuesAppend,
+		output: GoogleSheetsEndpointOutputSchemas.valuesAppend,
+	},
+	'values.batchUpdate': {
+		input: GoogleSheetsEndpointInputSchemas.valuesBatchUpdate,
+		output: GoogleSheetsEndpointOutputSchemas.valuesBatchUpdate,
+	},
+	'values.clear': {
+		input: GoogleSheetsEndpointInputSchemas.valuesClear,
+		output: GoogleSheetsEndpointOutputSchemas.valuesClear,
 	},
 } as const;
 
@@ -240,6 +282,34 @@ const googleSheetsEndpointMeta = {
 	'sheets.listSheetsInSpreadsheet': {
 		riskLevel: 'read',
 		description: 'List all sheet tabs in a spreadsheet',
+	},
+	'values.get': {
+		riskLevel: 'read',
+		description:
+			'Read a range in A1 notation (Sheet1!A1:D50, or Sheet1 for the whole tab) as rows of cells.',
+	},
+	'values.batchGet': {
+		riskLevel: 'read',
+		description: 'Read several ranges in one call.',
+	},
+	'values.update': {
+		riskLevel: 'write',
+		description:
+			'Write rows of cells to a range in one call: values is a list of rows, so 100 rows are one write, not 100. Formulas work with USER_ENTERED (the default).',
+	},
+	'values.append': {
+		riskLevel: 'write',
+		description:
+			'Add rows of cells after the last row of a table (Sheet1 or Sheet1!A:C) in one call.',
+	},
+	'values.batchUpdate': {
+		riskLevel: 'write',
+		description:
+			'Write rows to several ranges, or several tabs, in one request.',
+	},
+	'values.clear': {
+		riskLevel: 'destructive',
+		description: "Empty a range's values; formatting stays.",
 	},
 } satisfies RequiredPluginEndpointMeta<typeof googleSheetsEndpointsNested>;
 
