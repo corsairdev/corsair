@@ -259,3 +259,22 @@ it('keeps a stored key and resolves only missing default account fields from opt
 		cleanup();
 	}
 });
+
+it('rejects invalid status and plan entry identifiers before transport', () => {
+	const edit = testrailEndpointSchemas['results.editResult'].input;
+	for (const status_id of [true, 1.5])
+		expect(edit.safeParse({ result_id: 1, body: { status_id } }).success).toBe(
+			false,
+		);
+	expect(
+		testrailEndpointSchemas[
+			'attachments.getAttachmentsForPlanEntry'
+		].input.safeParse({ plan_id: 1, entry_id: '../other' }).success,
+	).toBe(false);
+	expect(
+		testrailEndpointSchemas['cases.addCases'].input.safeParse({
+			section_id: 1,
+			body: { cases: [{}] },
+		}).success,
+	).toBe(false);
+});

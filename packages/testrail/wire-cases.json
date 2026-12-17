@@ -23,7 +23,14 @@
     "method": "GET",
     "path": "/index.php?/api/v2/get_attachments_for_case/1&limit=1&offset=1",
     "response": {
-      "attachments": []
+      "attachments": [
+        {
+          "id": "2ec27be4-c48f-4b3d-92a4-9afc691af98a"
+        },
+        {
+          "id": 11
+        }
+      ]
     },
     "risk": "read",
     "body": null
@@ -37,7 +44,14 @@
     },
     "method": "GET",
     "path": "/index.php?/api/v2/get_attachments_for_plan/1&limit=1&offset=1",
-    "response": [],
+    "response": [
+      {
+        "id": "2ec27be4-c48f-4b3d-92a4-9afc691af98a"
+      },
+      {
+        "id": 11
+      }
+    ],
     "risk": "read",
     "body": null
   },
@@ -45,14 +59,21 @@
     "id": "attachments.getAttachmentsForPlanEntry",
     "args": {
       "plan_id": 1,
-      "entry_id": 1,
+      "entry_id": "2ec27be4-c48f-4b3d-92a4-9afc691af98a",
       "limit": 1,
       "offset": 1
     },
     "method": "GET",
-    "path": "/index.php?/api/v2/get_attachments_for_plan_entry/1/1&limit=1&offset=1",
+    "path": "/index.php?/api/v2/get_attachments_for_plan_entry/1/2ec27be4-c48f-4b3d-92a4-9afc691af98a&limit=1&offset=1",
     "response": {
-      "attachments": []
+      "attachments": [
+        {
+          "id": "2ec27be4-c48f-4b3d-92a4-9afc691af98a"
+        },
+        {
+          "id": 11
+        }
+      ]
     },
     "risk": "read",
     "body": null
@@ -67,7 +88,14 @@
     "method": "GET",
     "path": "/index.php?/api/v2/get_attachments_for_run/1&limit=1&offset=1",
     "response": {
-      "attachments": []
+      "attachments": [
+        {
+          "id": "2ec27be4-c48f-4b3d-92a4-9afc691af98a"
+        },
+        {
+          "id": 11
+        }
+      ]
     },
     "risk": "read",
     "body": null
@@ -82,7 +110,14 @@
     "method": "GET",
     "path": "/index.php?/api/v2/get_attachments_for_test/1&limit=1&offset=1",
     "response": {
-      "attachments": []
+      "attachments": [
+        {
+          "id": "2ec27be4-c48f-4b3d-92a4-9afc691af98a"
+        },
+        {
+          "id": 11
+        }
+      ]
     },
     "risk": "read",
     "body": null
@@ -256,11 +291,10 @@
     "args": {
       "project_id": 1,
       "offset": 1,
-      "limit": 1,
-      "title": "sample"
+      "limit": 1
     },
     "method": "GET",
-    "path": "/index.php?/api/v2/get_labels/1&offset=1&limit=1&title=sample",
+    "path": "/index.php?/api/v2/get_labels/1&offset=1&limit=1",
     "response": {
       "labels": []
     },
@@ -379,10 +413,11 @@
     "args": {
       "test_id": 1,
       "limit": 1,
-      "offset": 1
+      "offset": 1,
+      "status_id": [4, 5]
     },
     "method": "GET",
-    "path": "/index.php?/api/v2/get_results/1&limit=1&offset=1",
+    "path": "/index.php?/api/v2/get_results/1&limit=1&offset=1&status_id=4%2C5",
     "response": {
       "results": []
     },
@@ -700,10 +735,20 @@
     "id": "caseFields.addCaseField",
     "args": {
       "body": {
-        "type": "sample",
-        "name": "sample",
-        "label": "sample",
-        "configs": {}
+        "type": "String",
+        "name": "reference",
+        "label": "Reference",
+        "configs": [
+          {
+            "context": {
+              "is_global": true,
+              "project_ids": ""
+            },
+            "options": {
+              "is_required": false
+            }
+          }
+        ]
       }
     },
     "method": "POST",
@@ -713,10 +758,20 @@
     },
     "risk": "write",
     "body": {
-      "type": "sample",
-      "name": "sample",
-      "label": "sample",
-      "configs": {}
+      "type": "String",
+      "name": "reference",
+      "label": "Reference",
+      "configs": [
+        {
+          "context": {
+            "is_global": true,
+            "project_ids": ""
+          },
+          "options": {
+            "is_required": false
+          }
+        }
+      ]
     }
   },
   {
@@ -724,8 +779,12 @@
     "args": {
       "section_id": 1,
       "body": {
-        "cases": [{}],
-        "title": "sample"
+        "cases": [
+          {
+            "title": "Confirm order",
+            "labels": [1, "smoke"]
+          }
+        ]
       }
     },
     "method": "POST",
@@ -733,8 +792,12 @@
     "response": [],
     "risk": "write",
     "body": {
-      "cases": [{}],
-      "title": "sample"
+      "cases": [
+        {
+          "title": "Confirm order",
+          "labels": [1, "smoke"]
+        }
+      ]
     }
   },
   {
@@ -760,7 +823,7 @@
     "args": {
       "case_id": 1,
       "body": {
-        "section_id": 1
+        "labels": [1, "smoke"]
       }
     },
     "method": "POST",
@@ -770,7 +833,7 @@
     },
     "risk": "write",
     "body": {
-      "section_id": 1
+      "labels": [1, "smoke"]
     }
   },
   {
@@ -1011,36 +1074,45 @@
     "args": {
       "plan_id": 1,
       "body": {
-        "dynamic_filters": {}
+        "suite_id": 1,
+        "name": "Release"
       }
     },
     "method": "POST",
     "path": "/index.php?/api/v2/add_plan_entry/1",
     "response": {
-      "id": 1
+      "id": "2ec27be4-c48f-4b3d-92a4-9afc691af98a",
+      "suite_id": 1,
+      "name": "Release",
+      "runs": [
+        {
+          "id": 3
+        }
+      ]
     },
     "risk": "write",
     "body": {
-      "dynamic_filters": {}
+      "suite_id": 1,
+      "name": "Release"
     }
   },
   {
     "id": "plans.addRunToPlanEntry",
     "args": {
       "plan_id": 1,
-      "entry_id": "item",
+      "entry_id": "2ec27be4-c48f-4b3d-92a4-9afc691af98a",
       "body": {
-        "config_ids": [{}]
+        "config_ids": [1]
       }
     },
     "method": "POST",
-    "path": "/index.php?/api/v2/add_run_to_plan_entry/1/item",
+    "path": "/index.php?/api/v2/add_run_to_plan_entry/1/2ec27be4-c48f-4b3d-92a4-9afc691af98a",
     "response": {
       "id": 1
     },
     "risk": "write",
     "body": {
-      "config_ids": [{}]
+      "config_ids": [1]
     }
   },
   {
@@ -1065,15 +1137,22 @@
     "id": "plans.updatePlanEntry",
     "args": {
       "plan_id": 1,
-      "entry_id": "item",
+      "entry_id": "2ec27be4-c48f-4b3d-92a4-9afc691af98a",
       "body": {
         "name": "sample"
       }
     },
     "method": "POST",
-    "path": "/index.php?/api/v2/update_plan_entry/1/item",
+    "path": "/index.php?/api/v2/update_plan_entry/1/2ec27be4-c48f-4b3d-92a4-9afc691af98a",
     "response": {
-      "id": 1
+      "id": "2ec27be4-c48f-4b3d-92a4-9afc691af98a",
+      "suite_id": 1,
+      "name": "Release",
+      "runs": [
+        {
+          "id": 3
+        }
+      ]
     },
     "risk": "write",
     "body": {
@@ -1234,7 +1313,12 @@
       "body": {
         "results": [
           {
-            "test_id": 1
+            "test_id": 1,
+            "status_id": 1,
+            "elapsed": "3s",
+            "version": "1.0",
+            "assignedto_id": 15,
+            "custom_notes": "sample"
           }
         ]
       }
@@ -1246,7 +1330,12 @@
     "body": {
       "results": [
         {
-          "test_id": 1
+          "test_id": 1,
+          "status_id": 1,
+          "elapsed": "3s",
+          "version": "1.0",
+          "assignedto_id": 15,
+          "custom_notes": "sample"
         }
       ]
     }
@@ -1258,7 +1347,12 @@
       "body": {
         "results": [
           {
-            "case_id": 1
+            "case_id": 1,
+            "status_id": 1,
+            "elapsed": "3s",
+            "version": "1.0",
+            "assignedto_id": 15,
+            "custom_notes": "sample"
           }
         ]
       }
@@ -1270,7 +1364,12 @@
     "body": {
       "results": [
         {
-          "case_id": 1
+          "case_id": 1,
+          "status_id": 1,
+          "elapsed": "3s",
+          "version": "1.0",
+          "assignedto_id": 15,
+          "custom_notes": "sample"
         }
       ]
     }
@@ -1280,7 +1379,7 @@
     "args": {
       "result_id": 1,
       "body": {
-        "status_id": true
+        "status_id": 5
       }
     },
     "method": "POST",
@@ -1290,15 +1389,20 @@
     },
     "risk": "destructive",
     "body": {
-      "status_id": true
+      "status_id": 5
     }
   },
   {
     "id": "results.updateResults",
     "args": {
       "body": {
-        "result": [{}],
-        "result_id": 1
+        "results": [
+          {
+            "result_id": 101,
+            "status_id": 1,
+            "assignedto_id": 15
+          }
+        ]
       }
     },
     "method": "POST",
@@ -1308,8 +1412,13 @@
     },
     "risk": "destructive",
     "body": {
-      "result": [{}],
-      "result_id": 1
+      "results": [
+        {
+          "result_id": 101,
+          "status_id": 1,
+          "assignedto_id": 15
+        }
+      ]
     }
   },
   {
@@ -1353,7 +1462,7 @@
     "args": {
       "run_id": 1,
       "body": {
-        "case_ids": [{}]
+        "case_ids": [1]
       }
     },
     "method": "POST",
@@ -1363,7 +1472,7 @@
     },
     "risk": "write",
     "body": {
-      "case_ids": [{}]
+      "case_ids": [1]
     }
   },
   {
@@ -1371,7 +1480,7 @@
     "args": {
       "run_id": 1,
       "body": {
-        "copy_ai_priority": true
+        "milestone_id": null
       }
     },
     "method": "POST",
@@ -1381,7 +1490,7 @@
     },
     "risk": "destructive",
     "body": {
-      "copy_ai_priority": true
+      "milestone_id": null
     }
   },
   {
@@ -1420,7 +1529,8 @@
     "args": {
       "section_id": 1,
       "body": {
-        "parent_id": 1
+        "parent_id": null,
+        "after_id": null
       }
     },
     "method": "POST",
@@ -1430,7 +1540,8 @@
     },
     "risk": "destructive",
     "body": {
-      "parent_id": 1
+      "parent_id": null,
+      "after_id": null
     }
   },
   {
@@ -1545,8 +1656,8 @@
     "id": "tests.updateTests",
     "args": {
       "body": {
-        "test_id": 1,
-        "labels": [1]
+        "test_ids": [1, 2],
+        "labels": [1, "smoke"]
       }
     },
     "method": "POST",
@@ -1556,15 +1667,16 @@
     },
     "risk": "write",
     "body": {
-      "test_id": 1,
-      "labels": [1]
+      "test_ids": [1, 2],
+      "labels": [1, "smoke"]
     }
   },
   {
     "id": "users.addUser",
     "args": {
       "body": {
-        "name": "sample"
+        "name": "Test user",
+        "email": "test@example.invalid"
       }
     },
     "method": "POST",
@@ -1574,24 +1686,31 @@
     },
     "risk": "destructive",
     "body": {
-      "name": "sample"
+      "name": "Test user",
+      "email": "test@example.invalid"
     }
   },
   {
     "id": "users.updateUser",
     "args": {
+      "user_id": 42,
       "body": {
-        "user_id": 1
+        "name": "Test user",
+        "is_active": true
       }
     },
     "method": "POST",
-    "path": "/index.php?/api/v2/update_user/:user_id",
+    "path": "/index.php?/api/v2/update_user/42",
     "response": {
-      "id": 1
+      "id": 42,
+      "name": "Test user",
+      "is_active": true,
+      "role_id": 2
     },
     "risk": "destructive",
     "body": {
-      "user_id": 1
+      "name": "Test user",
+      "is_active": true
     }
   },
   {

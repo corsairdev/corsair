@@ -22,7 +22,7 @@ apiExamples:
   attachments.getAttachmentsForPlan:
     args: {"plan_id": 1, "limit": 1, "offset": 1}
   attachments.getAttachmentsForPlanEntry:
-    args: {"plan_id": 1, "entry_id": 1, "limit": 1, "offset": 1}
+    args: {"plan_id": 1, "entry_id": "2ec27be4-c48f-4b3d-92a4-9afc691af98a", "limit": 1, "offset": 1}
   attachments.getAttachmentsForRun:
     args: {"run_id": 1, "limit": 1, "offset": 1}
   attachments.getAttachmentsForTest:
@@ -54,7 +54,7 @@ apiExamples:
   labels.getLabel:
     args: {"label_id": 1}
   labels.getLabels:
-    args: {"project_id": 1, "offset": 1, "limit": 1, "title": "sample"}
+    args: {"project_id": 1, "offset": 1, "limit": 1}
   milestones.getMilestone:
     args: {"milestone_id": 1}
   milestones.getMilestones:
@@ -74,7 +74,7 @@ apiExamples:
   resultFields.getResultFields:
     args: {}
   results.getResults:
-    args: {"test_id": 1, "limit": 1, "offset": 1}
+    args: {"test_id": 1, "limit": 1, "offset": 1, "status_id": [4, 5]}
   results.getResultsForCase:
     args: {"run_id": 1, "case_id": 1, "limit": 1, "offset": 1}
   results.getResultsForRun:
@@ -122,13 +122,13 @@ apiExamples:
   variables.getVariables:
     args: {"project_id": 1, "limit": 1, "offset": 1}
   caseFields.addCaseField:
-    args: {"body": {"type": "sample", "name": "sample", "label": "sample", "configs": {}}}
+    args: {"body": {"type": "String", "name": "reference", "label": "Reference", "configs": [{"context": {"is_global": true, "project_ids": ""}, "options": {"is_required": false}}]}}
   cases.addCases:
-    args: {"section_id": 1, "body": {"cases": [{}], "title": "sample"}}
+    args: {"section_id": 1, "body": {"cases": [{"title": "Confirm order", "labels": [1, "smoke"]}]}}
   cases.copyCasesToSection:
     args: {"section_id": 1, "body": {"case_ids": [1]}}
   cases.updateCase:
-    args: {"case_id": 1, "body": {"section_id": 1}}
+    args: {"case_id": 1, "body": {"labels": [1, "smoke"]}}
   cases.updateCases:
     args: {"suite_id": 1, "body": {"case_ids": [1]}}
   cases.moveCasesToSection:
@@ -156,13 +156,13 @@ apiExamples:
   plans.addPlan:
     args: {"project_id": 1, "body": {"name": "sample"}}
   plans.addPlanEntry:
-    args: {"plan_id": 1, "body": {"dynamic_filters": {}}}
+    args: {"plan_id": 1, "body": {"suite_id": 1, "name": "Release"}}
   plans.addRunToPlanEntry:
-    args: {"plan_id": 1, "entry_id": "item", "body": {"config_ids": [{}]}}
+    args: {"plan_id": 1, "entry_id": "2ec27be4-c48f-4b3d-92a4-9afc691af98a", "body": {"config_ids": [1]}}
   plans.updatePlan:
     args: {"plan_id": 1, "body": {"name": "sample"}}
   plans.updatePlanEntry:
-    args: {"plan_id": 1, "entry_id": "item", "body": {"name": "sample"}}
+    args: {"plan_id": 1, "entry_id": "2ec27be4-c48f-4b3d-92a4-9afc691af98a", "body": {"name": "sample"}}
   plans.updateRunInPlanEntry:
     args: {"run_id": 1, "body": {"dynamic_filters": {}}}
   plans.closePlan:
@@ -182,27 +182,27 @@ apiExamples:
   results.addResultForCase:
     args: {"run_id": 1, "case_id": 1, "body": {"status_id": 1}}
   results.addResults:
-    args: {"run_id": 1, "body": {"results": [{"test_id": 1}]}}
+    args: {"run_id": 1, "body": {"results": [{"test_id": 1, "status_id": 1, "elapsed": "3s", "version": "1.0", "assignedto_id": 15, "custom_notes": "sample"}]}}
   results.addResultsForCases:
-    args: {"run_id": 1, "body": {"results": [{"case_id": 1}]}}
+    args: {"run_id": 1, "body": {"results": [{"case_id": 1, "status_id": 1, "elapsed": "3s", "version": "1.0", "assignedto_id": 15, "custom_notes": "sample"}]}}
   results.editResult:
-    args: {"result_id": 1, "body": {"status_id": true}}
+    args: {"result_id": 1, "body": {"status_id": 5}}
   results.updateResults:
-    args: {"body": {"result": [{}], "result_id": 1}}
+    args: {"body": {"results": [{"result_id": 101, "status_id": 1, "assignedto_id": 15}]}}
   runs.addRun:
     args: {"project_id": 1, "body": {"dynamic_filters": {}}}
   runs.updateRun:
     args: {"run_id": 1, "body": {"description": "sample"}}
   runs.addCasesToRun:
-    args: {"run_id": 1, "body": {"case_ids": [{}]}}
+    args: {"run_id": 1, "body": {"case_ids": [1]}}
   runs.rerunRun:
-    args: {"run_id": 1, "body": {"copy_ai_priority": true}}
+    args: {"run_id": 1, "body": {"milestone_id": null}}
   runs.closeRun:
     args: {"run_id": 1}
   sections.addSection:
     args: {"project_id": 1, "body": {"name": "sample"}}
   sections.moveSection:
-    args: {"section_id": 1, "body": {"parent_id": 1}}
+    args: {"section_id": 1, "body": {"parent_id": null, "after_id": null}}
   sections.updateSection:
     args: {"section_id": 1, "body": {"description": "sample"}}
   sharedSteps.addSharedStep:
@@ -216,11 +216,11 @@ apiExamples:
   tests.updateTest:
     args: {"test_id": 1, "body": {"labels": [1]}}
   tests.updateTests:
-    args: {"body": {"test_id": 1, "labels": [1]}}
+    args: {"body": {"test_ids": [1, 2], "labels": [1, "smoke"]}}
   users.addUser:
-    args: {"body": {"name": "sample"}}
+    args: {"body": {"name": "Test user", "email": "test@example.invalid"}}
   users.updateUser:
-    args: {"body": {"user_id": 1}}
+    args: {"user_id": 42, "body": {"name": "Test user", "is_active": true}}
   variables.addVariable:
     args: {"project_id": 1, "body": {"name": "sample"}}
   variables.updateVariable:

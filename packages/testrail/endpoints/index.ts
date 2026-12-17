@@ -44,6 +44,59 @@ const segment = z
 	.min(1)
 	.refine((v) => !['.', '..'].includes(v) && !/[\/\\\x00-\x1f]/.test(v));
 
+const attachmentId = z.union([z.number(), z.string()]);
+const labels = z.array(z.union([z.int(), z.string()]));
+const planEntry = z.looseObject({
+	id: z.string(),
+	suite_id: z.int().nullish(),
+	name: z.string().nullish(),
+	description: z.string().nullish(),
+	runs: z.array(z.looseObject({ id: z.int() })).nullish(),
+});
+const resultFields = {
+	status_id: z.int().optional(),
+	comment: z.string().optional(),
+	elapsed: z.json().optional(),
+	version: z.string().optional(),
+	defects: z.string().optional(),
+	assignedto_id: z.int().optional(),
+};
+const userResponse = z.looseObject({
+	id: z.number(),
+	email: z.string().nullish(),
+	email_notifications: z.boolean().nullish(),
+	is_active: z.boolean().nullish(),
+	is_admin: z.boolean().nullish(),
+	name: z.string().nullish(),
+	role_id: z.number().nullish(),
+	role: z.string().nullish(),
+	group_ids: z.array(z.number()).nullish(),
+	mfa_required: z.boolean().nullish(),
+});
+const userFields = z.looseObject({
+	name: z.string().optional(),
+	email: z.string().optional(),
+	assigned_projects: z.array(z.json()).optional(),
+	email_notifications: z.boolean().optional(),
+	is_active: z.boolean().optional(),
+	is_admin: z.boolean().optional(),
+	group_ids: z.array(z.json()).optional(),
+	mfa_required: z.boolean().optional(),
+	role_id: z.int().optional(),
+	sso_enabled: z.boolean().optional(),
+});
+const newCase = z.looseObject({
+	title: z.string(),
+	template_id: z.int().optional(),
+	type_id: z.int().optional(),
+	priority_id: z.int().optional(),
+	estimate: z.json().optional(),
+	milestone_id: z.int().optional(),
+	refs: z.string().optional(),
+	version: z.string().optional(),
+	labels: labels.optional(),
+	is_legacy: z.boolean().optional(),
+});
 const operations = {
 	'projects.getProjects': operation(
 		'Get projects',
@@ -86,7 +139,7 @@ const operations = {
 				.nullish(),
 			attachments: z.array(
 				z.looseObject({
-					id: z.number(),
+					id: attachmentId,
 					name: z.string().nullish(),
 					size: z.number().nullish(),
 					created_on: z.number().nullish(),
@@ -112,7 +165,7 @@ const operations = {
 		}),
 		z.array(
 			z.looseObject({
-				id: z.number(),
+				id: attachmentId,
 				name: z.string().nullish(),
 				size: z.number().nullish(),
 				created_on: z.number().nullish(),
@@ -134,12 +187,12 @@ const operations = {
 		'read',
 		z.strictObject({
 			plan_id: z.int().positive(),
-			entry_id: z.int().positive(),
+			entry_id: segment,
 			limit: z.int().optional(),
 			offset: z.int().optional(),
 		}),
 		z.looseObject({
-			attachments: z.array(z.looseObject({ id: z.number() })),
+			attachments: z.array(z.looseObject({ id: attachmentId })),
 			size: z.number().nullish(),
 			limit: z.number().nullish(),
 			offset: z.number().nullish(),
@@ -159,7 +212,7 @@ const operations = {
 			offset: z.int().optional(),
 		}),
 		z.looseObject({
-			attachments: z.array(z.looseObject({ id: z.number() })),
+			attachments: z.array(z.looseObject({ id: attachmentId })),
 			size: z.number().nullish(),
 			limit: z.number().nullish(),
 			offset: z.number().nullish(),
@@ -179,7 +232,7 @@ const operations = {
 			offset: z.int().optional(),
 		}),
 		z.looseObject({
-			attachments: z.array(z.looseObject({ id: z.number() })),
+			attachments: z.array(z.looseObject({ id: attachmentId })),
 			size: z.number().nullish(),
 			limit: z.number().nullish(),
 			offset: z.number().nullish(),
@@ -550,7 +603,7 @@ const operations = {
 			project_id: z.int().positive(),
 			offset: z.int().optional(),
 			limit: z.int().optional(),
-			title: z.string(),
+			title: z.string().optional(),
 		}),
 		z.looseObject({
 			offset: z.number().nullish(),
@@ -1645,18 +1698,7 @@ const operations = {
 		'Get user',
 		'read',
 		z.strictObject({ user_id: z.int().positive() }),
-		z.looseObject({
-			id: z.number(),
-			email: z.string().nullish(),
-			email_notifications: z.boolean().nullish(),
-			is_active: z.boolean().nullish(),
-			is_admin: z.boolean().nullish(),
-			name: z.string().nullish(),
-			role_id: z.number().nullish(),
-			role: z.string().nullish(),
-			group_ids: z.array(z.number()).nullish(),
-			mfa_required: z.boolean().nullish(),
-		}),
+		userResponse,
 		(a) => ({
 			path: `/index.php?/api/v2/get_user/${encodeURIComponent(a['user_id'])}`,
 		}),
@@ -1766,18 +1808,7 @@ const operations = {
 		'write',
 		z.strictObject({
 			section_id: z.int().positive(),
-			body: z.looseObject({
-				cases: z.array(z.json()),
-				title: z.string(),
-				template_id: z.int().optional(),
-				type_id: z.int().optional(),
-				priority_id: z.int().optional(),
-				estimate: z.json().optional(),
-				milestone_id: z.int().optional(),
-				refs: z.string().optional(),
-				labels: z.array(z.int()).optional(),
-				is_legacy: z.boolean().optional(),
-			}),
+			body: z.looseObject({ cases: z.array(newCase) }),
 		}),
 		z.array(
 			z.looseObject({
@@ -1834,7 +1865,7 @@ const operations = {
 				estimate: z.json().optional(),
 				milestone_id: z.int().optional(),
 				refs: z.string().optional(),
-				labels: z.array(z.int()).optional(),
+				labels: labels.optional(),
 				is_legacy: z.boolean().optional(),
 			}),
 		}),
@@ -1867,7 +1898,7 @@ const operations = {
 				estimate: z.json().optional(),
 				milestone_id: z.int().optional(),
 				refs: z.string().optional(),
-				labels: z.array(z.int()).optional(),
+				labels: labels.optional(),
 			}),
 		}),
 		z.array(z.looseObject({ id: z.number(), status_id: z.number().nullish() })),
@@ -2184,14 +2215,7 @@ const operations = {
 				runs: z.array(z.json()).optional(),
 			}),
 		}),
-		z.looseObject({
-			id: z.number(),
-			name: z.string().nullish(),
-			title: z.string().nullish(),
-			description: z.string().nullish(),
-			status_id: z.number().nullish(),
-			is_completed: z.boolean().nullish(),
-		}),
+		planEntry,
 		(a) => ({
 			path: `/index.php?/api/v2/add_plan_entry/${encodeURIComponent(a['plan_id'])}`,
 			method: 'POST',
@@ -2275,14 +2299,7 @@ const operations = {
 				refs: z.string().optional(),
 			}),
 		}),
-		z.looseObject({
-			id: z.number(),
-			name: z.string().nullish(),
-			title: z.string().nullish(),
-			description: z.string().nullish(),
-			status_id: z.number().nullish(),
-			is_completed: z.boolean().nullish(),
-		}),
+		planEntry,
 		(a) => ({
 			path: `/index.php?/api/v2/update_plan_entry/${encodeURIComponent(a['plan_id'])}/${encodeURIComponent(a['entry_id'])}`,
 			method: 'POST',
@@ -2525,16 +2542,9 @@ const operations = {
 		z.strictObject({
 			run_id: z.int().positive(),
 			body: z.looseObject({
-				results: z
-					.array(
-						z.strictObject({
-							test_id: z.number().optional(),
-							status_id: z.number().optional(),
-							comment: z.string().optional(),
-							defects: z.string().optional(),
-						}),
-					)
-					.optional(),
+				results: z.array(
+					z.looseObject({ test_id: z.int().positive(), ...resultFields }),
+				),
 			}),
 		}),
 		z.array(z.looseObject({ id: z.number(), status_id: z.number().nullish() })),
@@ -2550,16 +2560,9 @@ const operations = {
 		z.strictObject({
 			run_id: z.int().positive(),
 			body: z.looseObject({
-				results: z
-					.array(
-						z.strictObject({
-							case_id: z.number().optional(),
-							status_id: z.number().optional(),
-							comment: z.string().optional(),
-							defects: z.string().optional(),
-						}),
-					)
-					.optional(),
+				results: z.array(
+					z.looseObject({ case_id: z.int().positive(), ...resultFields }),
+				),
 			}),
 		}),
 		z.array(
@@ -2589,7 +2592,7 @@ const operations = {
 		z.strictObject({
 			result_id: z.int().positive(),
 			body: z.looseObject({
-				status_id: z.boolean().optional(),
+				status_id: z.int().optional(),
 				comment: z.string().optional(),
 				version: z.string().optional(),
 				elapsed: z.json().optional(),
@@ -2626,23 +2629,9 @@ const operations = {
 		'destructive',
 		z.strictObject({
 			body: z.looseObject({
-				result: z.array(z.json()),
-				result_id: z.int(),
-				status_id: z.int().optional(),
-				comment: z.string().optional(),
-				elapsed: z.json().optional(),
-				version: z.string().optional(),
-				defects: z.string().optional(),
-				assignedto_id: z.int().optional(),
-				results: z
-					.array(
-						z.strictObject({
-							result_id: z.number().optional(),
-							status_id: z.number().optional(),
-							comment: z.string().optional(),
-						}),
-					)
-					.optional(),
+				results: z.array(
+					z.looseObject({ result_id: z.int().positive(), ...resultFields }),
+				),
 			}),
 		}),
 		z
@@ -2760,10 +2749,10 @@ const operations = {
 			run_id: z.int().positive(),
 			body: z.looseObject({
 				name: z.string().optional(),
-				milestone_id: z.int().optional(),
+				milestone_id: z.int().nullish(),
 				status_ids: z.array(z.json()).optional(),
 				copy_assignees: z.boolean().optional(),
-				copy_ai_priority: z.boolean(),
+				copy_ai_priority: z.boolean().optional(),
 			}),
 		}),
 		z.looseObject({
@@ -2829,8 +2818,8 @@ const operations = {
 		z.strictObject({
 			section_id: z.int().positive(),
 			body: z.looseObject({
-				parent_id: z.int().optional(),
-				after_id: z.int().optional(),
+				parent_id: z.int().nullish(),
+				after_id: z.int().nullish(),
 			}),
 		}),
 		z.looseObject({
@@ -2999,7 +2988,7 @@ const operations = {
 		'write',
 		z.strictObject({
 			test_id: z.int().positive(),
-			body: z.looseObject({ labels: z.array(z.int()) }),
+			body: z.looseObject({ labels: labels }),
 		}),
 		z.looseObject({
 			assignedto_id: z.number().nullish(),
@@ -3036,7 +3025,7 @@ const operations = {
 		'Update tests',
 		'write',
 		z.strictObject({
-			body: z.looseObject({ test_id: z.int(), labels: z.array(z.int()) }),
+			body: z.looseObject({ test_ids: z.array(z.int().positive()), labels }),
 		}),
 		z
 			.looseObject({
@@ -3058,27 +3047,9 @@ const operations = {
 		'Add user',
 		'destructive',
 		z.strictObject({
-			body: z.looseObject({
-				name: z.string().optional(),
-				email: z.string().optional(),
-				assigned_projects: z.array(z.json()).optional(),
-				email_notifications: z.boolean().optional(),
-				is_active: z.boolean().optional(),
-				is_admin: z.boolean().optional(),
-				group_ids: z.array(z.json()).optional(),
-				mfa_required: z.boolean().optional(),
-				role_id: z.int().optional(),
-				sso_enabled: z.boolean().optional(),
-			}),
+			body: userFields.extend({ name: z.string(), email: z.string() }),
 		}),
-		z.looseObject({
-			id: z.number(),
-			name: z.string().nullish(),
-			title: z.string().nullish(),
-			description: z.string().nullish(),
-			status_id: z.number().nullish(),
-			is_completed: z.boolean().nullish(),
-		}),
+		userResponse,
 		(a) => ({
 			path: `/index.php?/api/v2/add_user`,
 			method: 'POST',
@@ -3088,17 +3059,10 @@ const operations = {
 	'users.updateUser': operation(
 		'Update user',
 		'destructive',
-		z.strictObject({ body: z.looseObject({ user_id: z.int() }) }),
-		z.looseObject({
-			id: z.number(),
-			name: z.string().nullish(),
-			title: z.string().nullish(),
-			description: z.string().nullish(),
-			status_id: z.number().nullish(),
-			is_completed: z.boolean().nullish(),
-		}),
+		z.strictObject({ user_id: z.int().positive(), body: userFields }),
+		userResponse,
 		(a) => ({
-			path: `/index.php?/api/v2/update_user/:user_id`,
+			path: `/index.php?/api/v2/update_user/${encodeURIComponent(a.user_id)}`,
 			method: 'POST',
 			body: a.body,
 		}),
@@ -3143,18 +3107,7 @@ const operations = {
 		'write',
 		z.strictObject({
 			section_id: z.int().positive(),
-			body: z.looseObject({
-				title: z.string(),
-				template_id: z.int().optional(),
-				type_id: z.int().optional(),
-				priority_id: z.int().optional(),
-				estimate: z.json().optional(),
-				milestone_id: z.int().optional(),
-				refs: z.string().optional(),
-				version: z.string().optional(),
-				labels: z.array(z.int()).optional(),
-				is_legacy: z.boolean().optional(),
-			}),
+			body: newCase,
 		}),
 		z.looseObject({
 			id: z.number(),

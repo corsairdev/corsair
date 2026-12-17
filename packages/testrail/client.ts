@@ -31,11 +31,14 @@ export async function send(pair: string, request: Request): Promise<unknown> {
 	const params = new URLSearchParams();
 	for (const [name, value] of Object.entries(request.query ?? {}))
 		if (value !== undefined)
-			for (const item of Array.isArray(value) ? value : [value])
-				params.append(
-					name,
-					typeof item === 'boolean' ? String(Number(item)) : String(item),
-				);
+			params.append(
+				name,
+				Array.isArray(value)
+					? value.join(',')
+					: typeof value === 'boolean'
+						? String(Number(value))
+						: String(value),
+			);
 	const method = request.method ?? 'GET';
 	const caution =
 		method === 'GET' ? '' : ' Check the account before resubmitting.';

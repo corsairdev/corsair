@@ -139,7 +139,14 @@ Add results
 await corsair.testrail.api.results.addResults({
 	run_id: 1,
 	body: {
-		results: [{ test_id: 1 }],
+		results: [{
+			test_id: 1,
+			status_id: 1,
+			elapsed: '3s',
+			version: '1.0',
+			assignedto_id: 15,
+			custom_notes: 'sample',
+		}],
 	},
 });
 ```
@@ -156,11 +163,14 @@ await corsair.testrail.api.results.addResults({
 
 ```text
 {
-  results?: {
-    test_id?: number,
+  results: {
+    test_id: number,
     status_id?: number,
     comment?: string,
-    defects?: string
+    elapsed?: JsonValue,
+    version?: string,
+    defects?: string,
+    assignedto_id?: number
   }[]
 }
 ```
@@ -198,7 +208,14 @@ Add results for cases
 await corsair.testrail.api.results.addResultsForCases({
 	run_id: 1,
 	body: {
-		results: [{ case_id: 1 }],
+		results: [{
+			case_id: 1,
+			status_id: 1,
+			elapsed: '3s',
+			version: '1.0',
+			assignedto_id: 15,
+			custom_notes: 'sample',
+		}],
 	},
 });
 ```
@@ -215,11 +232,14 @@ await corsair.testrail.api.results.addResultsForCases({
 
 ```text
 {
-  results?: {
-    case_id?: number,
+  results: {
+    case_id: number,
     status_id?: number,
     comment?: string,
-    defects?: string
+    elapsed?: JsonValue,
+    version?: string,
+    defects?: string,
+    assignedto_id?: number
   }[]
 }
 ```
@@ -265,7 +285,7 @@ Edit result
 ```ts
 await corsair.testrail.api.results.editResult({
 	result_id: 1,
-	body: { status_id: true },
+	body: { status_id: 5 },
 });
 ```
 
@@ -281,7 +301,7 @@ await corsair.testrail.api.results.editResult({
 
 ```text
 {
-  status_id?: boolean,
+  status_id?: number,
   comment?: string,
   version?: string,
   elapsed?: JsonValue,
@@ -324,7 +344,12 @@ Get results
 **Risk:** `read`
 
 ```ts
-await corsair.testrail.api.results.getResults({ test_id: 1, limit: 1, offset: 1 });
+await corsair.testrail.api.results.getResults({
+	test_id: 1,
+	limit: 1,
+	offset: 1,
+	status_id: [4, 5],
+});
 ```
 
 **Input**
@@ -623,8 +648,7 @@ Update results
 ```ts
 await corsair.testrail.api.results.updateResults({
 	body: {
-		result: [{}],
-		result_id: 1,
+		results: [{ result_id: 101, status_id: 1, assignedto_id: 15 }],
 	},
 });
 ```
@@ -640,18 +664,14 @@ await corsair.testrail.api.results.updateResults({
 
 ```text
 {
-  result: JsonValue[],
-  result_id: number,
-  status_id?: number,
-  comment?: string,
-  elapsed?: JsonValue,
-  version?: string,
-  defects?: string,
-  assignedto_id?: number,
-  results?: {
-    result_id?: number,
+  results: {
+    result_id: number,
     status_id?: number,
-    comment?: string
+    comment?: string,
+    elapsed?: JsonValue,
+    version?: string,
+    defects?: string,
+    assignedto_id?: number
   }[]
 }
 ```
