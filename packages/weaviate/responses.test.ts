@@ -11,3 +11,14 @@ const examples = require('./fixtures/responses.json') as {
 it.each(examples)('$id parses $source (example $#)', ({ id, response }) => {
 	expect(outputs[id].parse(response)).toEqual(response);
 });
+
+it('accepts the unlimited Go heap sentinel alongside finite memory limits', () => {
+	const plan = JSON.parse(
+		'{"nodes":[{"memoryLimitBytes":9223372036854775807},{"memoryLimitBytes":4096}]}',
+	);
+	const output = outputs['replication.getRebalancePlan'];
+	expect(output.parse(plan)).toEqual(plan);
+	expect(output.safeParse({ nodes: [{ memoryLimitBytes: 1.5 }] }).success).toBe(
+		false,
+	);
+});

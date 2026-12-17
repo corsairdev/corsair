@@ -1456,7 +1456,10 @@ const operations = {
 						diskTotalBytes: z.int().nullish(),
 						diskAvailableBytes: z.int().nullish(),
 						diskWarningPercentage: z.int().nullish(),
-						memoryLimitBytes: z.int().nullish(),
+						// An unlimited Go heap is reported as MaxInt64, rounded when decoded as JSON.
+						memoryLimitBytes: z
+							.union([z.int(), z.literal(Number('9223372036854775807'))])
+							.nullish(),
 						replicationWorkers: z.int().nullish(),
 						error: z.string().nullish(),
 					}),
