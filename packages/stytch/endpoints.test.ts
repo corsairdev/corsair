@@ -194,7 +194,15 @@ it('drops secret fields and selects the live origin from the stored project pref
 			...cases[0]!.response,
 			client_secret: 'private',
 			signing_key: 'private',
-			metadata: { password: 'private', locale: 'en' },
+			trusted_metadata: { private: 'omit' },
+			untrusted_metadata: { private: 'omit' },
+			metadata: {
+				password: 'private',
+				locale: 'en',
+				users: [
+					{ trusted_metadata: {}, untrusted_metadata: {}, name: 'Example' },
+				],
+			},
 		}),
 	);
 	const client = createCorsair({
@@ -202,7 +210,7 @@ it('drops secret fields and selects the live origin from the stored project pref
 	});
 	await expect(client.stytch.api.debug.whoami({})).resolves.toEqual({
 		...cases[0]!.response,
-		metadata: { locale: 'en' },
+		metadata: { locale: 'en', users: [{ name: 'Example' }] },
 	});
 	expect(fetcher.mock.calls[0]?.[0]).toBe(
 		'https://api.stytch.com/v1/debug/whoami',

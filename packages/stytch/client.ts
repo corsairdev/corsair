@@ -120,7 +120,7 @@ export async function send(pair: string, request: Request): Promise<unknown> {
 		}
 		// Preserve new response fields without exposing nested credentials.
 		return JSON.parse(bytes.toString('utf8'), (field, value: unknown) =>
-			/^(secret|clientsecret|signingsecret|webhooksecret|token|authtoken|accesstoken|refreshtoken|idtoken|sessiontoken|password|privatekey|signingkey|apikey|credentials|authorization|headers|authheaders|apikeys|apisecret|secretkey|accesskeysecret|signingprivatekey|samlencryptionprivatekey)$/i.test(
+			/^(secret|clientsecret|signingsecret|webhooksecret|token|authtoken|accesstoken|refreshtoken|idtoken|sessiontoken|password|privatekey|signingkey|apikey|credentials|authorization|headers|authheaders|apikeys|apisecret|secretkey|accesskeysecret|signingprivatekey|samlencryptionprivatekey|trustedmetadata|untrustedmetadata)$/i.test(
 				field.replace(/[^a-z]/gi, ''),
 			)
 				? undefined
