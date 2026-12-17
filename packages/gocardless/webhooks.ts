@@ -54,7 +54,9 @@ const receive: CorsairWebhook<
 			statusCode: 401,
 			error: 'Invalid GoCardless webhook',
 		};
-		if (!verify(req, ctx.key) || !req.rawBody) return invalid;
+		// Core sets hubVerified only after authenticating the tunnel envelope.
+		if (!req.rawBody || (req.hubVerified !== true && !verify(req, ctx.key)))
+			return invalid;
 		try {
 			const result = event.safeParse(JSON.parse(req.rawBody));
 			if (result.success) return { success: true, data: result.data };
