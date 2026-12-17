@@ -120,13 +120,14 @@
   {
     "id": "repositories.getBatchOfRepositoriesByName",
     "args": {
-      "names": ["sample"]
+      "names": ["libs-release"]
     },
     "method": "GET",
-    "path": "/artifactory/api/v2/repositories/batch?names=sample",
+    "path": "/artifactory/api/v2/repositories/batch?names=libs-release",
     "response": {
-      "wproj-dev-docker-local-1": {
-        "key": "sample"
+      "libs-release": {
+        "key": "libs-release",
+        "packageType": "generic"
       }
     },
     "risk": "read",
@@ -442,10 +443,12 @@
   {
     "id": "puppet.getPuppetModules",
     "args": {
-      "repoKey": "item"
+      "repoKey": "item",
+      "limit": 20,
+      "offset": 20
     },
     "method": "GET",
-    "path": "/artifactory/api/puppet/item/v3/modules",
+    "path": "/artifactory/api/puppet/item/v3/modules?limit=20&offset=20",
     "response": {
       "total": 1
     },
@@ -455,10 +458,12 @@
   {
     "id": "puppet.getPuppetReleases",
     "args": {
-      "repoKey": "item"
+      "repoKey": "item",
+      "limit": 20,
+      "offset": 20
     },
     "method": "GET",
-    "path": "/artifactory/api/puppet/item/v3/releases",
+    "path": "/artifactory/api/puppet/item/v3/releases?limit=20&offset=20",
     "response": {
       "total": 1
     },
@@ -600,7 +605,11 @@
     "method": "GET",
     "path": "/artifactory/api/storage/item/dir/item",
     "response": {
-      "uri": "sample"
+      "uri": "sample",
+      "checksums": {
+        "sha256": "abc"
+      },
+      "repo": "item"
     },
     "risk": "read",
     "body": null
@@ -679,10 +688,10 @@
     "id": "searches.listDockerTags",
     "args": {
       "repo-key": "item",
-      "imageName": "item"
+      "imageName": "team/image"
     },
     "method": "GET",
-    "path": "/artifactory/api/docker/item/v2/item/tags/list",
+    "path": "/artifactory/api/docker/item/v2/team/image/tags/list",
     "response": {
       "name": "sample"
     },
@@ -1487,7 +1496,21 @@
     "path": "/artifactory/api/v2/repositories/batch",
     "response": {
       "statusMessage": "sample",
-      "reports": []
+      "reports": [
+        {
+          "repoKey": "sample",
+          "statusMsg": "failed",
+          "deletedArtifactsCount": 0,
+          "deleteArtifactsFailureCount": 1,
+          "errors": [
+            {
+              "status": 403,
+              "message": "Denied"
+            }
+          ],
+          "success": false
+        }
+      ]
     },
     "risk": "destructive",
     "body": ["sample"]

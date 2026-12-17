@@ -92,9 +92,12 @@ export async function send(pair: string, request: Request): Promise<unknown> {
 				{ retryAfter: Number.isFinite(ms) ? Math.max(0, ms) : undefined },
 			);
 		}
-		const reader = response.body?.getReader();
-		if (request.receipt === response.status)
+		if (request.receipt !== undefined) {
+			void response.body?.cancel().catch(() => {});
+			if (response.status !== request.receipt) throw new Error();
 			return { httpStatus: response.status };
+		}
+		const reader = response.body?.getReader();
 		if (!reader) throw new Error();
 		const chunks: Uint8Array[] = [];
 		let size = 0;

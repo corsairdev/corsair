@@ -272,3 +272,55 @@ it('requires destructive approval for permanent deletion and background work', (
 	] as const)
 		expect(plugin.endpointMeta?.[id]?.riskLevel).toBe('destructive');
 });
+
+it('checks the HTTP receipt status and cancels unused streams', async () => {
+	const response = new Response('accepted', { status: 202 });
+	const cancel = jest.spyOn(response.body!, 'cancel');
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(response)
+		.mockResolvedValueOnce(Response.json({ httpStatus: 202 }));
+	await expect(api.trashCan.emptyTrashCan({})).resolves.toEqual({
+		httpStatus: 202,
+	});
+	expect(cancel).toHaveBeenCalledTimes(1);
+	await expect(api.trashCan.emptyTrashCan({})).rejects.toThrow();
+});
+it('validates storage modes and preserves statistics', async () => {
+	const item = { repoKey: 'libs', itemPath: 'folder/file' };
+	const stats = { uri: 'item', downloadCount: 12 };
+	const fetcher = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(Response.json(stats));
+	await expect(
+		api.itemManagementAPIs.getStorageItem({ ...item, stats: true, list: true }),
+	).rejects.toThrow();
+	await expect(
+		api.itemManagementAPIs.getStorageItem({ ...item, deep: 1 }),
+	).rejects.toThrow();
+	await expect(
+		api.itemManagementAPIs.getStorageItem({ ...item, stats: true }),
+	).resolves.toEqual(stats);
+	expect(fetcher).toHaveBeenCalledTimes(1);
+});
+it('handles compact signed bundle formats as text on both routes', async () => {
+	const text = 'header.payload.signature';
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(new Response(text))
+		.mockResolvedValueOnce(new Response(text));
+	await expect(
+		api.releaseBundlesV1.getReleaseBundleVersion({
+			bundleName: 'bundle',
+			bundleVersion: '1',
+			format: 'jws',
+		}),
+	).resolves.toEqual({ text });
+	await expect(
+		api.releaseBundlesV1.getReleaseBundleV1VersionDetails({
+			release_bundle_name: 'bundle',
+			release_bundle_version: '1',
+			format: 'jose',
+		}),
+	).resolves.toEqual({ text });
+});

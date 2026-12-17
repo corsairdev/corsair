@@ -536,8 +536,12 @@ const responseRepoBulkRemovalReport = z.object({
 	statusMessage: z.string(),
 	reports: z.array(
 		z.union([
-			responseRemoveRepositorySuccessReport,
-			responseRemoveRepositoryFailureReport,
+			responseRemoveRepositorySuccessReport.extend({
+				success: z.literal(true),
+			}),
+			responseRemoveRepositoryFailureReport.extend({
+				success: z.literal(false),
+			}),
 		]),
 	),
 });
@@ -1380,6 +1384,9 @@ const responseDistributionPriorityUpdateResponse = z
 			].includes(k),
 		),
 	);
+const signedBundle = z.object({
+	text: z.string().regex(/^[a-zA-Z0-9_-]+\.[a-zA-Z0-9_-]*\.[a-zA-Z0-9_-]+$/),
+});
 const operations = {
 	'repositories.getRepositoriesByTypeAndProject': operation(
 		'Get Repositories by Type and Project',
@@ -1612,36 +1619,18 @@ const operations = {
 		'Get Batch of Repositories by Name',
 		'read',
 		z.strictObject({ names: z.array(z.string()) }),
-		z
-			.object({
-				'wproj-dev-docker-local-1': z
-					.object({
-						key: z.string(),
-						packageType: z.string().nullish(),
-						description: z.string().nullish(),
-						notes: z.string().nullish(),
-						includesPattern: z.string().nullish(),
-						excludesPattern: z.string().nullish(),
-						rclass: z.string().nullish(),
-					})
-					.nullish(),
-				'wproj-dev-docker-local-2': z
-					.object({
-						key: z.string(),
-						packageType: z.string().nullish(),
-						description: z.string().nullish(),
-						notes: z.string().nullish(),
-						includesPattern: z.string().nullish(),
-						excludesPattern: z.string().nullish(),
-						rclass: z.string().nullish(),
-					})
-					.nullish(),
-			})
-			.refine((v) =>
-				Object.keys(v).some((k) =>
-					['wproj-dev-docker-local-1', 'wproj-dev-docker-local-2'].includes(k),
-				),
-			),
+		z.record(
+			z.string(),
+			z.object({
+				key: z.string(),
+				packageType: z.string().nullish(),
+				description: z.string().nullish(),
+				notes: z.string().nullish(),
+				includesPattern: z.string().nullish(),
+				excludesPattern: z.string().nullish(),
+				rclass: z.string().nullish(),
+			}),
+		),
 		(a) => ({
 			path: `/artifactory/api/v2/repositories/batch`,
 			query: { names: a['names'] },
@@ -2118,7 +2107,11 @@ const operations = {
 	'puppet.getPuppetModules': operation(
 		'Get Puppet Modules',
 		'read',
-		z.strictObject({ repoKey: segment }),
+		z.strictObject({
+			repoKey: segment,
+			limit: z.int().positive().optional(),
+			offset: z.int().nonnegative().optional(),
+		}),
 		z
 			.object({
 				total: z.int().nullish(),
@@ -2144,12 +2137,17 @@ const operations = {
 			),
 		(a) => ({
 			path: `/artifactory/api/puppet/${encodeURIComponent(a['repoKey'])}/v3/modules`,
+			query: { limit: a.limit, offset: a.offset },
 		}),
 	),
 	'puppet.getPuppetReleases': operation(
 		'Get Puppet Releases',
 		'read',
-		z.strictObject({ repoKey: segment }),
+		z.strictObject({
+			repoKey: segment,
+			limit: z.int().positive().optional(),
+			offset: z.int().nonnegative().optional(),
+		}),
 		z
 			.object({
 				total: z.int().nullish(),
@@ -2175,6 +2173,7 @@ const operations = {
 			),
 		(a) => ({
 			path: `/artifactory/api/puppet/${encodeURIComponent(a['repoKey'])}/v3/releases`,
+			query: { limit: a.limit, offset: a.offset },
 		}),
 	),
 	'releaseBundlesV1.getReleaseBundleV1VersionDetails': operation(
@@ -2185,36 +2184,40 @@ const operations = {
 			release_bundle_version: segment,
 			format: z.enum(['jws', 'jose']).optional(),
 		}),
-		z
-			.object({
-				name: z.string().nullish(),
-				version: z.string().nullish(),
-				description: z.string().nullish(),
-				created: z.string().nullish(),
-				status: z.string().nullish(),
-				artifacts: z
-					.array(
-						z.object({
-							repo_path: z.string().nullish(),
-							checksum: z.string().nullish(),
-							props: z.array(z.record(z.string(), z.json())).nullish(),
-						}),
-					)
-					.nullish(),
-			})
-			.refine((v) =>
-				Object.keys(v).some((k) =>
-					[
-						'name',
-						'version',
-						'description',
-						'created',
-						'status',
-						'artifacts',
-					].includes(k),
+		z.union([
+			signedBundle,
+			z
+				.object({
+					name: z.string().nullish(),
+					version: z.string().nullish(),
+					description: z.string().nullish(),
+					created: z.string().nullish(),
+					status: z.string().nullish(),
+					artifacts: z
+						.array(
+							z.object({
+								repo_path: z.string().nullish(),
+								checksum: z.string().nullish(),
+								props: z.array(z.record(z.string(), z.json())).nullish(),
+							}),
+						)
+						.nullish(),
+				})
+				.refine((v) =>
+					Object.keys(v).some((k) =>
+						[
+							'name',
+							'version',
+							'description',
+							'created',
+							'status',
+							'artifacts',
+						].includes(k),
+					),
 				),
-			),
+		]),
 		(a) => ({
+			text: a.format === 'jws' || a.format === 'jose',
 			path: `/distribution/api/v1/release_bundle/${encodeURIComponent(a['release_bundle_name'])}/${encodeURIComponent(a['release_bundle_version'])}`,
 			query: { format: a['format'] },
 		}),
@@ -2267,30 +2270,34 @@ const operations = {
 			bundleVersion: segment,
 			format: z.enum(['jws', 'json']).optional(),
 		}),
-		z
-			.object({
-				name: z.string().nullish(),
-				version: z.string().nullish(),
-				description: z.string().nullish(),
-				created: z.string().nullish(),
-				artifacts: z
-					.array(
-						z.object({
-							repo_path: z.string().nullish(),
-							checksum: z.string().nullish(),
-							props: z.array(z.record(z.string(), z.json())).nullish(),
-						}),
-					)
-					.nullish(),
-			})
-			.refine((v) =>
-				Object.keys(v).some((k) =>
-					['name', 'version', 'description', 'created', 'artifacts'].includes(
-						k,
+		z.union([
+			signedBundle,
+			z
+				.object({
+					name: z.string().nullish(),
+					version: z.string().nullish(),
+					description: z.string().nullish(),
+					created: z.string().nullish(),
+					artifacts: z
+						.array(
+							z.object({
+								repo_path: z.string().nullish(),
+								checksum: z.string().nullish(),
+								props: z.array(z.record(z.string(), z.json())).nullish(),
+							}),
+						)
+						.nullish(),
+				})
+				.refine((v) =>
+					Object.keys(v).some((k) =>
+						['name', 'version', 'description', 'created', 'artifacts'].includes(
+							k,
+						),
 					),
 				),
-			),
+		]),
 		(a) => ({
+			text: a.format === 'jws',
 			path: `/artifactory/api/release/bundles/${encodeURIComponent(a['bundleName'])}/${encodeURIComponent(a['bundleVersion'])}`,
 			query: { format: a['format'] },
 		}),
@@ -2416,37 +2423,61 @@ const operations = {
 	'itemManagementAPIs.getStorageItem': operation(
 		'Get Storage Item Information',
 		'read',
-		z.strictObject({
-			repoKey: segment,
-			itemPath: nestedPath,
-			properties: z.string().optional(),
-			lastModified: z.boolean().optional(),
-			stats: z.boolean().optional(),
-			permissions: z.boolean().optional(),
-			list: z.boolean().optional(),
-			deep: z.int().optional(),
-			depth: z.int().optional(),
-			listFolders: z.int().optional(),
-			mdTimestamps: z.int().optional(),
-			includeRootPath: z.int().optional(),
-		}),
-		z.union([
-			responseFileList,
-			responseFileStatistics,
-			responseItemLastModified,
-			responseItemProperties,
-			responseItemPermissions,
-			responseFolderInfo,
-			responseFileInfo,
-		]),
+		z
+			.strictObject({
+				repoKey: segment,
+				itemPath: nestedPath,
+				properties: z.string().optional(),
+				lastModified: z.boolean().optional(),
+				stats: z.boolean().optional(),
+				permissions: z.boolean().optional(),
+				list: z.boolean().optional(),
+				deep: z.int().optional(),
+				depth: z.int().optional(),
+				listFolders: z.int().optional(),
+				mdTimestamps: z.int().optional(),
+				includeRootPath: z.int().optional(),
+			})
+			.refine((v) => {
+				const modes = [
+					v.properties !== undefined,
+					v.list,
+					v.stats,
+					v.permissions,
+					v.lastModified,
+				];
+				const listing = [
+					v.deep,
+					v.depth,
+					v.listFolders,
+					v.mdTimestamps,
+					v.includeRootPath,
+				];
+				return (
+					modes.filter(Boolean).length <= 1 &&
+					(v.list === true || listing.every((value) => value === undefined))
+				);
+			}),
+		// Modes share uri, so a first-match union would discard fields from later variants.
+		z
+			.object({
+				...responseFileList.shape,
+				...responseFileStatistics.shape,
+				...responseItemLastModified.shape,
+				...responseItemProperties.shape,
+				...responseItemPermissions.shape,
+				...responseFolderInfo.shape,
+				...responseFileInfo.shape,
+			})
+			.refine((v) => Object.keys(v).length > 0),
 		(a) => ({
 			path: `/artifactory/api/storage/${encodeURIComponent(a['repoKey'])}/${a['itemPath'].split('/').map(encodeURIComponent).join('/')}`,
 			query: {
 				properties: a['properties'],
-				lastModified: a['lastModified'],
-				stats: a['stats'],
-				permissions: a['permissions'],
-				list: a['list'],
+				lastModified: a['lastModified'] || undefined,
+				stats: a['stats'] || undefined,
+				permissions: a['permissions'] || undefined,
+				list: a['list'] || undefined,
 				deep: a['deep'],
 				depth: a['depth'],
 				listFolders: a['listFolders'],
@@ -2554,7 +2585,7 @@ const operations = {
 		'read',
 		z.strictObject({
 			'repo-key': segment,
-			imageName: segment,
+			imageName: nestedPath,
 			n: z.int().optional(),
 			last: z.string().optional(),
 		}),
@@ -2565,7 +2596,7 @@ const operations = {
 			})
 			.refine((v) => Object.keys(v).some((k) => ['name', 'tags'].includes(k))),
 		(a) => ({
-			path: `/artifactory/api/docker/${encodeURIComponent(a['repo-key'])}/v2/${encodeURIComponent(a['imageName'])}/tags/list`,
+			path: `/artifactory/api/docker/${encodeURIComponent(a['repo-key'])}/v2/${a.imageName.split('/').map(encodeURIComponent).join('/')}/tags/list`,
 			query: { n: a['n'], last: a['last'] },
 		}),
 	),
