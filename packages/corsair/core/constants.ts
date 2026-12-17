@@ -311,6 +311,7 @@ export const BaseProviders = [
 	'cometapi',
 	'commcare',
 	'commercelayer',
+	'commercetools',
 	'companieshouse',
 	'companycam',
 	'companyenrich',
@@ -1882,6 +1883,7 @@ export const ProviderDisplayNames = {
 	cometapi: 'CometAPI',
 	commcare: 'CommCare',
 	commercelayer: 'Commerce Layer',
+	commercetools: 'Commercetools',
 	companieshouse: 'Companies House',
 	companycam: 'CompanyCam',
 	companyenrich: 'CompanyEnrich',
@@ -3460,6 +3462,7 @@ export type AllProviders =
 	| 'cometapi'
 	| 'commcare'
 	| 'commercelayer'
+	| 'commercetools'
 	| 'companieshouse'
 	| 'companycam'
 	| 'companyenrich'
