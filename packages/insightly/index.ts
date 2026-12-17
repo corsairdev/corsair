@@ -94,9 +94,11 @@ export function insightly<const T extends InsightlyPluginOptions>(
 			const useDefaults =
 				ctx.tenantId === 'default' &&
 				'hasExplicitAccount' in ctx &&
-				ctx.hasExplicitAccount === false &&
-				!(key || pod);
-			const parsed = connection.safeParse(useDefaults ? options : { key, pod });
+				ctx.hasExplicitAccount === false;
+			const parsed = connection.safeParse({
+				key: key ?? (useDefaults ? options.key : undefined),
+				pod: pod ?? (useDefaults ? options.pod : undefined),
+			});
 			if (!parsed.success) throw new AuthMissingError('insightly', 'api_key');
 			return JSON.stringify(parsed.data);
 		},
