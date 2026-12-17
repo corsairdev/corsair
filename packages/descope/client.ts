@@ -124,7 +124,7 @@ export async function send(pair: string, request: Request): Promise<unknown> {
 		return JSON.parse(bytes.toString('utf8'), (field, value: unknown) =>
 			(auditConnector &&
 				/^(configuration|headers|authorization)$/i.test(field)) ||
-			/^(cleartext|seed|secret|clientsecret|signingsecret|webhooksecret|token|accesstoken|refreshtoken|idtoken|sessiontoken|password|hashedpassword|privatekey|signingkey|apikey|credentials|recoverycodes|accesskeyvalue|pemfile)$/i.test(
+			/^(cleartext|seed|secret|clientsecret|signingsecret|webhooksecret|token|accesstoken|refreshtoken|idtoken|sessiontoken|password|hashedpassword|privatekey|signingkey|apikey|credentials|recoverycodes|accesskeyvalue|pemfile|trustedproxysecret|testuserfixedauthtoken|apitoken)$/i.test(
 				field.replace(/[^a-z0-9]/gi, ''),
 			)
 				? undefined

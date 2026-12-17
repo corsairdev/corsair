@@ -338,3 +338,19 @@ it('excludes TOTP migration seeds from batch user creation', () => {
 		}).success,
 	).toBe(false);
 });
+
+it('strips proxy, fixed sign-in and migration secrets from project settings', async () => {
+	const entry = cases.find((row) => row.id === 'project.getProjectSettings')!;
+	jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+		Response.json({
+			...entry.response,
+			trustedProxySecret: 'proxy-secret',
+			testUserFixedAuthToken: 'fixed-code',
+			sessionMigration: { apiToken: 'migration-token', enabled: true },
+		}),
+	);
+	await expect(invoke(entry)).resolves.toEqual({
+		...entry.response,
+		sessionMigration: { enabled: true },
+	});
+});
