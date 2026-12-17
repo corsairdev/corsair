@@ -19,13 +19,14 @@ import { errorHandlers } from './error-handlers';
 import { JFrogSchema } from './schema';
 
 export const jfrogAuthConfig = {
-	api_key: { account: [] as const },
+	api_key: { account: ['base_url'] as const },
 } as const satisfies PluginAuthConfig;
 
 export type JFrogPluginOptions = {
 	authType?: 'api_key';
 	/** API key for the default tenant. */
 	key?: string;
+	base_url?: string;
 	hooks?: JFrogPlugin<JFrogPluginOptions>['hooks'];
 	errorHandlers?: CorsairErrorHandler;
 	permissions?: PluginPermissionsConfig<typeof jfrogEndpoints>;
@@ -84,17 +85,23 @@ export function jfrog<const T extends JFrogPluginOptions>(
 			source,
 		) => {
 			if (source !== 'endpoint') return '';
-			const saved = await storedValue(() => ctx.keys?.get_api_key?.());
-			const key =
-				saved ??
-				(ctx.tenantId === 'default' &&
+			const [saved, field] = await Promise.all([
+				storedValue(() => ctx.keys?.get_api_key?.()),
+				storedValue(() => ctx.keys?.get_base_url?.()),
+			]);
+			const fallback =
+				!saved &&
+				!field &&
+				ctx.tenantId === 'default' &&
 				'hasExplicitAccount' in ctx &&
-				ctx.hasExplicitAccount === false
-					? options.key
-					: undefined);
+				ctx.hasExplicitAccount === false;
+			const value = fallback ? options.base_url : field;
+			const key = fallback ? options.key : saved;
 			if (!key || !/^[!-~]+$/.test(key))
 				throw new AuthMissingError('jfrog', 'api_key');
-			return key;
+			if (!value || !/^[!-~]+$/.test(value))
+				throw new AuthMissingError('jfrog', 'api_key');
+			return value + '\n' + key;
 		},
 	};
 }

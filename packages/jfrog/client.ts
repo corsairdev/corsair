@@ -21,10 +21,13 @@ export type Request = {
 	plain?: boolean;
 };
 
-export async function send(key: string, request: Request): Promise<unknown> {
-	if (!key || !/^[!-~]+$/.test(key))
+export async function send(pair: string, request: Request): Promise<unknown> {
+	const [second, key] = pair.split('\n');
+	if (!second || !key || !/^[!-~]+$/.test(key))
 		throw new AuthMissingError('jfrog', 'api_key');
-	const url = new URL('https://instance.example.org' + request.path);
+	if (!/^https:\/\/[a-z0-9.\-]+(?::\d+)?(?:\/[a-zA-Z0-9_-]+)*$/.test(second))
+		throw new AuthMissingError('jfrog', 'api_key');
+	const url = new URL(second + request.path);
 	for (const [name, value] of Object.entries(request.query ?? {}))
 		if (value !== undefined)
 			for (const item of Array.isArray(value) ? value : [value])
@@ -77,9 +80,9 @@ export async function send(key: string, request: Request): Promise<unknown> {
 				)[status] ?? 'Request failed';
 			// Never include paths, response text or status text that can echo caller data.
 			throw new ApiError(
-				{ url: 'https://instance.example.org', method },
+				{ url: '/', method },
 				{
-					url: 'https://instance.example.org',
+					url: '/',
 					status,
 					statusText: reason,
 					body: { error: reason },

@@ -1,9 +1,11 @@
+const second = 'https://instance.example.org';
+
 import { AuthMissingError, createCorsair } from 'corsair/core';
 import { jfrog, jfrogEndpointSchemas } from './index';
 import { smoke } from './smoke';
 
 const key = 'fixture';
-const plugin = jfrog({ key });
+const plugin = jfrog({ base_url: second, key });
 const {
 	jfrog: { api },
 } = createCorsair({ plugins: [plugin] });
@@ -90,7 +92,7 @@ it('exercises the live smoke through storage', async () => {
 	const fetcher = jest
 		.spyOn(globalThis, 'fetch')
 		.mockResolvedValueOnce(reply(cases[0]!.response));
-	await smoke(key);
+	await smoke(key, second);
 	expect(fetcher.mock.calls[0]?.[1]?.headers).toEqual({
 		Authorization: 'Bearer fixture',
 	});
@@ -115,7 +117,7 @@ for (const storage of [true, false]) {
 				'endpoint',
 			);
 			if (tenantId === 'default' && hasExplicitAccount === false)
-				await expect(result).resolves.toBe(key);
+				await expect(result).resolves.toBe(second + '\n' + key);
 			else await expect(result).rejects.toBeInstanceOf(AuthMissingError);
 		},
 	);
@@ -129,11 +131,14 @@ it.each([true, false])(
 				{
 					tenantId: 'default',
 					hasExplicitAccount,
-					keys: { get_api_key: async () => 'stored' },
+					keys: {
+						get_base_url: async () => second,
+						get_api_key: async () => 'stored',
+					},
 				} as unknown as Parameters<typeof build>[0],
 				'endpoint',
 			),
-		).resolves.toBe('stored');
+		).resolves.toBe(second + '\nstored');
 	},
 );
 it.each(['7234', '!@!!'])(
@@ -141,7 +146,7 @@ it.each(['7234', '!@!!'])(
 	async (value) => {
 		const {
 			jfrog: { api: client },
-		} = createCorsair({ plugins: [jfrog({ key: value })] });
+		} = createCorsair({ plugins: [jfrog({ base_url: second, key: value })] });
 		const fetcher = jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
 			new Response('a'.repeat(80000) + value, {
 				status: 429,
@@ -177,6 +182,53 @@ it('rejects unknown inputs without sending them', async () => {
 	const fetcher = jest.spyOn(globalThis, 'fetch');
 	await expect(
 		invoke({ ...cases[0]!, args: { ...cases[0]!.args, extra: '' } }),
+	).rejects.toThrow();
+	expect(fetcher).not.toHaveBeenCalled();
+});
+it.each(['../item', 'a/../b', 'a//b', '/path'])(
+	'rejects unsafe artifact paths',
+	async (itemPath) => {
+		const get = cases.find((c) => c.id.endsWith('.getStorageItem'))!;
+		const fetcher = jest.spyOn(globalThis, 'fetch');
+		await expect(
+			invoke({ ...get, args: { ...get.args, itemPath } }),
+		).rejects.toThrow();
+		expect(fetcher).not.toHaveBeenCalled();
+	},
+);
+
+it.each([
+	{ get_api_key: async () => 'stored' },
+	{ get_base_url: async () => second },
+])('rejects partial stored accounts', async (keys) => {
+	const build = plugin.keyBuilder!;
+	await expect(
+		build(
+			{
+				keys,
+				tenantId: 'default',
+				hasExplicitAccount: false,
+			} as unknown as Parameters<typeof build>[0],
+			'endpoint',
+		),
+	).rejects.toBeInstanceOf(AuthMissingError);
+});
+
+it.each([
+	'https://user:pw@example.org',
+	'http://localhost',
+	'https://example.org?x',
+	'https://example.org/#secret',
+])('blocks invalid endpoints %s', async (base_url) => {
+	const fetcher = jest.spyOn(globalThis, 'fetch');
+	const {
+		jfrog: { api: client },
+	} = createCorsair({ plugins: [jfrog({ key, base_url })] });
+	await expect(
+		client.repositories.getRepositoriesByTypeAndProject({
+			offset: 1,
+			limit: 1,
+		}),
 	).rejects.toThrow();
 	expect(fetcher).not.toHaveBeenCalled();
 });
