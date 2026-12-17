@@ -201,8 +201,14 @@ const operations = {
 		'write',
 		z.strictObject({
 			body: z.union([
-				z.strictObject({ shopifyCollectionId: z.string() }),
 				z.strictObject({
+					name: z.string(),
+					isAutoAssignProductsEnabled: z.boolean(),
+					shopifyCollectionId: z.string(),
+				}),
+				z.strictObject({
+					name: z.string(),
+					isAutoAssignProductsEnabled: z.boolean(),
 					includeMode: z.enum(['all', 'any']),
 					includeTags: z.array(z.string()),
 					excludeMode: z.enum(['all', 'any']).optional(),
