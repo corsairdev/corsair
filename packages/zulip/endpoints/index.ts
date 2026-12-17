@@ -4,6 +4,7 @@ import { send } from '../client';
 import type { ZulipContext } from '../index';
 
 function operation<
+	// The shared constraint permits different fields. Each route supplies its own schema.
 	I extends z.ZodType<Record<string, unknown>>,
 	O extends z.ZodType,
 >(
@@ -6215,14 +6216,13 @@ const operations = {
 				.looseObject({
 					active_timestamp: z.number().refine(Number.isInteger).optional(),
 					idle_timestamp: z.number().refine(Number.isInteger).optional(),
-					website: z.looseObject({
-						status: z.enum(['idle', 'active']).optional(),
-						timestamp: z.number().refine(Number.isInteger).optional(),
-					}),
-					aggregated: z.looseObject({
-						status: z.enum(['idle', 'active', 'offline']).optional(),
-						timestamp: z.number().refine(Number.isInteger).optional(),
-					}),
+					// Client names are dynamic. Slim responses contain only the timestamps above.
+					aggregated: z
+						.looseObject({
+							status: z.enum(['idle', 'active', 'offline']).optional(),
+							timestamp: z.number().refine(Number.isInteger).optional(),
+						})
+						.optional(),
 				})
 				.optional(),
 		}),
