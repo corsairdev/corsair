@@ -188,12 +188,11 @@ export type WalmartGetallitemsVariantGroupInfo = {
 	/** Returns true if the item is a primary variant */
 	isPrimary?: boolean | null;
 	/** The list of variant attributes used to create the variant item */
-	groupingAttributes?: {
-		/** Returns true if the item is a primary variant */
-		name?: string | null;
-		/** The list of variant attributes used to create the variant item */
-		value?: string | null;
-	} | null;
+	/** Walmart's spec says one object; the live API returns an array of these. */
+	groupingAttributes?:
+		| Array<{ name?: string | null; value?: string | null }>
+		| { name?: string | null; value?: string | null }
+		| null;
 	primary?: boolean | null;
 };
 
@@ -330,12 +329,11 @@ export type WalmartGetanitemVariantGroupInfo = {
 	/** Returns true if the item is a primary variant */
 	isPrimary?: boolean | null;
 	/** The list of variant attributes used to create the variant item */
-	groupingAttributes?: {
-		/** Returns true if the item is a primary variant */
-		name?: string | null;
-		/** The list of variant attributes used to create the variant item */
-		value?: string | null;
-	} | null;
+	/** Walmart's spec says one object; the live API returns an array of these. */
+	groupingAttributes?:
+		| Array<{ name?: string | null; value?: string | null }>
+		| { name?: string | null; value?: string | null }
+		| null;
 	primary?: boolean | null;
 };
 
@@ -2615,12 +2613,11 @@ export type WalmartOperationOutputs = {
 						/** Returns true if the item is a primary variant */
 						isPrimary?: boolean | null;
 						/** The list of variant attributes used to create the variant item */
-						groupingAttributes?: {
-							/** Returns true if the item is a primary variant */
-							name?: string | null;
-							/** The list of variant attributes used to create the variant item */
-							value?: string | null;
-						} | null;
+						/** Walmart's spec says one object; the live API returns an array of these. */
+						groupingAttributes?:
+							| Array<{ name?: string | null; value?: string | null }>
+							| { name?: string | null; value?: string | null }
+							| null;
 						primary?: boolean | null;
 					} | null;
 				}> | null;
