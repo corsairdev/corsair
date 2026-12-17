@@ -1,0 +1,276 @@
+---
+title: "VTEX API: Capacity"
+sidebarTitle: "Capacity"
+description: "VTEX API reference for Capacity: 5 `vtex.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [VTEX API reference](/plugins/vtex/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## configureLocationCapacity
+
+`capacity.configureLocationCapacity`
+
+Configure location capacity
+
+**Risk:** `write`
+
+```ts
+await corsair.vtex.api.capacity.configureLocationCapacity({
+	locationId: 'sample 42',
+	code: 'sample 42',
+	body: { capacityType: 'FIXED' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `locationId` | `string` | Yes | — |
+| `code` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  capacityType?: FIXED | UNLIMITED,
+  capacityUnit?: ORDERS | ORDER_ITEMS,
+  fullCapacityAction?: PAUSE | MOVE_TO_NEXT_SHIFT,
+  maxIncreasePromise?: {
+    amount?: number
+  },
+  dayCapacity?: {
+    MONDAY?: number,
+    TUESDAY?: number,
+    WEDNESDAY?: number,
+    THURSDAY?: number,
+    FRIDAY?: number,
+    SATURDAY?: number,
+    SUNDAY?: number,
+    HOLIDAYS_AND_EXCEPTIONS?: number
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `capacityType` | `string \| null` | No | — |
+| `capacityUnit` | `string \| null` | No | — |
+| `fullCapacityAction` | `string \| null` | No | — |
+| `taskId` | `number \| null` | No | — |
+| `locationTask` | `JsonValue \| null` | No | — |
+| `capacityShifts` | `JsonValue[] \| null` | No | — |
+| `additionalInfo` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="additionalInfo full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getLocationsCapacitiesByAccount
+
+`capacity.getLocationsCapacitiesByAccount`
+
+Get locations capacities by account
+
+**Risk:** `read`
+
+```ts
+await corsair.vtex.api.capacity.getLocationsCapacitiesByAccount({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  locationId: string,
+  accountName?: string | null,
+  accountId?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listLocationCapacities
+
+`capacity.listLocationCapacities`
+
+List location capacities
+
+**Risk:** `read`
+
+```ts
+await corsair.vtex.api.capacity.listLocationCapacities({ locationId: 'sample 42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `daysRequested` | `number` | No | — |
+| `locationId` | `string` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  amountPercentage: number,
+  capacityLimitAmount?: number | null,
+  capacityUsageAmount?: number | null,
+  startAt?: string | null,
+  endAt?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listLocations
+
+`capacity.listLocations`
+
+List locations
+
+**Risk:** `read`
+
+```ts
+await corsair.vtex.api.capacity.listLocations({ page: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | — |
+| `pageSize` | `number` | No | — |
+| `status` | `ACTIVE \| MANUALLY_PAUSED \| PAUSED` | No | — |
+| `search` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `hasNextPage` | `boolean \| null` | No | — |
+| `data` | `JsonValue[]` | Yes | — |
+
+
+
+---
+
+## updateLocationStatus
+
+`capacity.updateLocationStatus`
+
+Update location status
+
+**Risk:** `write`
+
+```ts
+await corsair.vtex.api.capacity.updateLocationStatus({
+	locationId: 'sample 42',
+	body: { status: 'ACTIVE' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `locationId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  status: ACTIVE | MANUALLY_PAUSED
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `timeZone` | `string \| null` | No | — |
+| `vtexAccountName` | `string \| null` | No | — |
+| `vtexAccount` | `object \| null` | No | — |
+| `locationTasks` | `JsonValue[] \| null` | No | — |
+| `address` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="vtexAccount full type">
+
+```text
+{
+  id: string,
+  name?: string | null,
+  companyName?: string | null,
+  ownerAccountName?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="address full type">
+
+```text
+{
+  formattedAddress: string,
+  country?: string | null,
+  administrativeAreaLevel1?: string | null,
+  administrativeAreaLevel2?: string | null,
+  postalCode?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

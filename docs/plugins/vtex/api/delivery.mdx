@@ -1,0 +1,250 @@
+---
+title: "VTEX API: Delivery"
+sidebarTitle: "Delivery"
+description: "VTEX API reference for Delivery: 5 `vtex.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [VTEX API reference](/plugins/vtex/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getDeliverySuggestions
+
+`delivery.getDeliverySuggestions`
+
+Get delivery suggestions
+
+**Risk:** `read`
+
+```ts
+await corsair.vtex.api.delivery.getDeliverySuggestions({ 'products[0].productId': 'sample', deliveryZonesHash: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `products[0].productId` | `string` | Yes | — |
+| `products[0].itemId` | `string` | No | — |
+| `deliveryZonesHash` | `string` | Yes | — |
+| `pickupsHash` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `suggestions` | `JsonValue[]` | Yes | — |
+
+
+
+---
+
+## getDeliveryZonesAndPickupPointsHashes
+
+`delivery.getDeliveryZonesAndPickupPointsHashes`
+
+Get delivery zones and pickup points hashes
+
+**Risk:** `read`
+
+```ts
+await corsair.vtex.api.delivery.getDeliveryZonesAndPickupPointsHashes({
+	body: {
+		zipCode: 'sample',
+		coordinate: {},
+		country: 'sample',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  zipCode: string,
+  coordinate: {
+    latitude?: number,
+    longitude?: number
+  },
+  country: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deliveryZoneIds` | `string[]` | Yes | — |
+| `deliveryZonesHash` | `string \| null` | No | — |
+| `pickupPointsHash` | `string \| null` | No | — |
+| `pickupDistances` | `JsonValue[] \| null` | No | — |
+
+
+
+---
+
+## searchDeliverySuggestions
+
+`delivery.searchDeliverySuggestions`
+
+Search delivery suggestions
+
+**Risk:** `read`
+
+```ts
+await corsair.vtex.api.delivery.searchDeliverySuggestions({
+	body: {
+		products: [{}],
+		deliveryZonesHash: 'sample',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  products: Record<string, JsonValue>[],
+  deliveryZonesHash: string,
+  pickupsHash?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `suggestions` | `JsonValue[]` | Yes | — |
+
+
+
+---
+
+## searchDeliveryZones
+
+`delivery.searchDeliveryZones`
+
+Search delivery zones
+
+**Risk:** `read`
+
+```ts
+await corsair.vtex.api.delivery.searchDeliveryZones({
+	body: { zipCode: 'sample', country: 'sample' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  zipCode: string,
+  coordinate?: {
+    latitude?: number,
+    longitude?: number
+  },
+  country: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deliveryZonesIds` | `string[]` | Yes | — |
+| `deliveryZonesHash` | `string \| null` | No | — |
+| `countryCode` | `string \| null` | No | — |
+
+
+
+---
+
+## searchPickupPoints
+
+`delivery.searchPickupPoints`
+
+Search pickup points
+
+**Risk:** `read`
+
+```ts
+await corsair.vtex.api.delivery.searchPickupPoints({
+	body: {
+		zipCode: 'sample',
+		coordinate: {},
+		country: 'sample',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `maxDistance` | `number` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  zipCode: string,
+  coordinate: {
+    latitude?: number,
+    longitude?: number
+  },
+  country: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pickupPointDistances` | `JsonValue[]` | Yes | — |
+| `pickupPointsHash` | `string \| null` | No | — |
+
+
+
+---
