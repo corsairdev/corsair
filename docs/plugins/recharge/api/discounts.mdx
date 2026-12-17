@@ -1,0 +1,378 @@
+---
+title: "Recharge API: Discounts"
+sidebarTitle: "Discounts"
+description: "Recharge API reference for Discounts: 5 `recharge.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Recharge API reference](/plugins/recharge/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`discounts.create`
+
+Create a discount
+
+**Risk:** `write`
+
+```ts
+await corsair.recharge.api.discounts.create({
+	body: { code: 'sample', value: 'sample', value_type: 'fixed_amount' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  applies_to?: {
+    ids?: string[],
+    purchase_item_type?: ALL | ONETIME | SUBSCRIPTION,
+    resource?: shopify_product | shopify_collection_id | collection_id
+  },
+  channel_settings?: {
+    api?: {
+      can_apply?: boolean
+    },
+    customer_portal?: {
+      can_apply?: boolean
+    },
+    merchant_portal?: {
+      can_apply?: boolean
+    },
+    checkout_page?: {
+      can_apply?: boolean
+    }
+  },
+  code: string,
+  ends_at?: string,
+  external_discount_id?: {
+    ecommerce?: string
+  },
+  external_discount_source?: big_commerce | shopify | recharge | headless | magento,
+  prerequisite_subtotal_min?: string,
+  starts_at?: string,
+  status?: enabled | disabled,
+  title?: string,
+  usage_limits?: {
+    one_application_per_customer?: boolean,
+    first_time_customer_restriction?: boolean,
+    max_subsequent_redemptions?: number,
+    redemptions?: number,
+    automatic_redemptions_per_customer?: number
+  },
+  value: string,
+  value_type: fixed_amount | percentage | shipping
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `discount` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="discount full type">
+
+```text
+{
+  id: number,
+  application_method?: string | null,
+  applies_to_existing_addresses?: boolean | null,
+  code?: string | null,
+  created_at?: string | null,
+  ends_at?: JsonValue | null,
+  external_discount_source?: JsonValue | null,
+  prerequisite_subtotal_min?: JsonValue | null,
+  starts_at?: JsonValue | null,
+  status?: string | null,
+  title?: JsonValue | null,
+  updated_at?: string | null,
+  value?: string | null,
+  value_type?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`discounts.delete`
+
+Delete a discount
+
+**Risk:** `destructive`
+
+```ts
+await corsair.recharge.api.discounts.delete({
+	id: 'sample 42',
+	body: { commit: true },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  commit?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `204` | Yes | — |
+
+
+
+---
+
+## get
+
+`discounts.get`
+
+Retrieve a discount
+
+**Risk:** `read`
+
+```ts
+await corsair.recharge.api.discounts.get({ id: 'sample 42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `discount` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="discount full type">
+
+```text
+{
+  id: number,
+  application_method?: string | null,
+  applies_to_existing_addresses?: boolean | null,
+  code?: string | null,
+  created_at?: string | null,
+  ends_at?: JsonValue | null,
+  external_discount_source?: JsonValue | null,
+  prerequisite_subtotal_min?: JsonValue | null,
+  starts_at?: JsonValue | null,
+  status?: string | null,
+  title?: JsonValue | null,
+  updated_at?: string | null,
+  value?: string | null,
+  value_type?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`discounts.list`
+
+List discounts
+
+**Risk:** `read`
+
+```ts
+await corsair.recharge.api.discounts.list({ cursor: 'sample', limit: 'sample', page: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `application_method` | `code \| automatic` | No | — |
+| `created_at_max` | `string` | No | — |
+| `created_at_min` | `string` | No | — |
+| `cursor` | `string` | No | — |
+| `discount_code` | `string` | No | — |
+| `discount_title` | `string` | No | — |
+| `discount_type` | `percentage \| fixed_amount \| shipping` | No | — |
+| `sort_by` | `id-asc \| id-desc \| created_at-asc \| created_at-desc \| updated_at-asc \| updated_at-desc` | No | — |
+| `ids` | `string` | No | — |
+| `limit` | `string` | No | — |
+| `page` | `string` | No | — |
+| `status` | `enabled \| disabled \| fully_disabled` | No | — |
+| `updated_at_max` | `string` | No | — |
+| `updated_at_min` | `string` | No | — |
+| `wildcard_search` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `next_cursor` | `string \| null` | No | — |
+| `previous_cursor` | `string \| null` | No | — |
+| `discounts` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="discounts full type">
+
+```text
+{
+  id: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`discounts.update`
+
+Update a discount
+
+**Risk:** `write`
+
+```ts
+await corsair.recharge.api.discounts.update({
+	id: 'sample 42',
+	body: {
+		applies_to: {},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  applies_to?: {
+    ids?: string[],
+    purchase_item_type?: ALL | ONETIME | SUBSCRIPTION,
+    resource?: shopify_product | shopify_collection_id | collection_id
+  },
+  channel_settings?: {
+    api?: {
+      can_apply?: boolean
+    },
+    customer_portal?: {
+      can_apply?: boolean
+    },
+    merchant_portal?: {
+      can_apply?: boolean
+    },
+    checkout_page?: {
+      can_apply?: boolean
+    }
+  },
+  code?: string,
+  commit?: boolean,
+  ends_at?: string,
+  external_discount_id?: {
+    ecommerce?: string
+  },
+  external_discount_source?: big_commerce | shopify | recharge | headless | magento,
+  prerequisite_subtotal_min?: string,
+  starts_at?: string,
+  status?: enabled | disabled | fully_disabled,
+  usage_limits?: {
+    one_application_per_customer?: boolean,
+    first_time_customer_restriction?: boolean,
+    max_subsequent_redemptions?: number,
+    redemptions?: number,
+    automatic_redemptions_per_customer?: number
+  },
+  value?: string,
+  value_type?: fixed_amount | percentage | shipping
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `discount` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="discount full type">
+
+```text
+{
+  id: number,
+  application_method?: string | null,
+  applies_to_existing_addresses?: boolean | null,
+  code?: string | null,
+  created_at?: string | null,
+  ends_at?: JsonValue | null,
+  external_discount_source?: JsonValue | null,
+  prerequisite_subtotal_min?: JsonValue | null,
+  starts_at?: JsonValue | null,
+  status?: string | null,
+  title?: JsonValue | null,
+  updated_at?: string | null,
+  value?: string | null,
+  value_type?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
