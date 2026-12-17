@@ -28,7 +28,15 @@ function operation<I extends z.ZodType, O extends z.ZodType>(
 			);
 		}
 		const result = output.safeParse(await send(ctx.key, wire(parsed.data)));
-		if (!result.success)
+		// An error-only envelope is not a successful result, even with HTTP 200.
+		if (
+			!result.success ||
+			(result.data &&
+				typeof result.data === 'object' &&
+				'error' in result.data &&
+				Object.keys(result.data).length === 1 &&
+				result.data.error != null)
+		)
 			throw new Error(
 				'Unexpected TestRail response. ' +
 					(riskLevel === 'read'
@@ -247,15 +255,11 @@ const operations = {
 		'Get bdds count',
 		'read',
 		z.strictObject({ project_id: z.int().positive() }),
-		z
-			.looseObject({
-				count: z.number().nullish(),
-				pages: z.number().nullish(),
-				requests: z.number().nullish(),
-			})
-			.refine((v) =>
-				Object.keys(v).some((k) => ['count', 'pages', 'requests'].includes(k)),
-			),
+		z.looseObject({
+			count: z.number().nullish(),
+			pages: z.number().nullish(),
+			requests: z.number().nullish(),
+		}),
 		(a) => ({
 			path: `/index.php?/api/v2/get_bdds_count/${encodeURIComponent(a['project_id'])}`,
 		}),
@@ -391,15 +395,11 @@ const operations = {
 		'Get cases count',
 		'read',
 		z.strictObject({ project_id: z.int().positive() }),
-		z
-			.looseObject({
-				count: z.number().nullish(),
-				pages: z.number().nullish(),
-				requests: z.number().nullish(),
-			})
-			.refine((v) =>
-				Object.keys(v).some((k) => ['count', 'pages', 'requests'].includes(k)),
-			),
+		z.looseObject({
+			count: z.number().nullish(),
+			pages: z.number().nullish(),
+			requests: z.number().nullish(),
+		}),
 		(a) => ({
 			path: `/index.php?/api/v2/get_cases_count/${encodeURIComponent(a['project_id'])}`,
 		}),
@@ -774,17 +774,24 @@ const operations = {
 			milestone_id: z.json().optional(),
 			refs: z.string().optional(),
 		}),
-		z.looseObject({
-			offset: z.number().nullish(),
-			limit: z.number().nullish(),
-			size: z.number().nullish(),
-			_links: z
-				.looseObject({ next: z.json().nullish(), prev: z.json().nullish() })
-				.nullish(),
-			plans: z.array(
-				z.looseObject({ id: z.number(), name: z.string().nullish() }),
-			),
-		}),
+		z.union([
+			z.looseObject({
+				id: z.number(),
+				name: z.string().nullish(),
+				entries: z.array(z.record(z.string(), z.json())),
+			}),
+			z.looseObject({
+				offset: z.number().nullish(),
+				limit: z.number().nullish(),
+				size: z.number().nullish(),
+				_links: z
+					.looseObject({ next: z.json().nullish(), prev: z.json().nullish() })
+					.nullish(),
+				plans: z.array(
+					z.looseObject({ id: z.number(), name: z.string().nullish() }),
+				),
+			}),
+		]),
 		(a) => ({
 			path: `/index.php?/api/v2/get_plans/${encodeURIComponent(a['project_id'])}`,
 			query: {
@@ -2435,17 +2442,11 @@ const operations = {
 		'Run report',
 		'destructive',
 		z.strictObject({ report_template_id: z.int().positive() }),
-		z
-			.looseObject({
-				report_url: z.string().nullish(),
-				report_html: z.string().nullish(),
-				report_pdf: z.string().nullish(),
-			})
-			.refine((v) =>
-				Object.keys(v).some((k) =>
-					['report_url', 'report_html', 'report_pdf'].includes(k),
-				),
-			),
+		z.looseObject({
+			report_url: z.string().nullish(),
+			report_html: z.string().nullish(),
+			report_pdf: z.string().nullish(),
+		}),
 		(a) => ({
 			path: `/index.php?/api/v2/run_report/${encodeURIComponent(a['report_template_id'])}`,
 		}),
@@ -2454,17 +2455,11 @@ const operations = {
 		'Run cross project report',
 		'destructive',
 		z.strictObject({ report_template_id: z.int().positive() }),
-		z
-			.looseObject({
-				report_url: z.string().nullish(),
-				report_html: z.string().nullish(),
-				report_pdf: z.string().nullish(),
-			})
-			.refine((v) =>
-				Object.keys(v).some((k) =>
-					['report_url', 'report_html', 'report_pdf'].includes(k),
-				),
-			),
+		z.looseObject({
+			report_url: z.string().nullish(),
+			report_html: z.string().nullish(),
+			report_pdf: z.string().nullish(),
+		}),
 		(a) => ({
 			path: `/index.php?/api/v2/run_cross_project_report/${encodeURIComponent(a['report_template_id'])}`,
 		}),
@@ -2634,28 +2629,24 @@ const operations = {
 				),
 			}),
 		}),
-		z
-			.looseObject({
-				updated: z
-					.array(
-						z.looseObject({
-							result_id: z.number().nullish(),
-							success: z.literal(true),
-						}),
-					)
-					.nullish(),
-				failed: z
-					.array(
-						z.looseObject({
-							result_id: z.number().nullish(),
-							error: z.string().nullish(),
-						}),
-					)
-					.nullish(),
-			})
-			.refine((v) =>
-				Object.keys(v).some((k) => ['updated', 'failed'].includes(k)),
-			),
+		z.looseObject({
+			updated: z
+				.array(
+					z.looseObject({
+						result_id: z.number().nullish(),
+						success: z.literal(true),
+					}),
+				)
+				.nullish(),
+			failed: z
+				.array(
+					z.looseObject({
+						result_id: z.number().nullish(),
+						error: z.string().nullish(),
+					}),
+				)
+				.nullish(),
+		}),
 		(a) => ({
 			path: `/index.php?/api/v2/update_results`,
 			method: 'POST',
@@ -3027,16 +3018,12 @@ const operations = {
 		z.strictObject({
 			body: z.looseObject({ test_ids: z.array(z.int().positive()), labels }),
 		}),
-		z
-			.looseObject({
-				test_ids: z.array(z.number()).nullish(),
-				labels: z
-					.array(z.looseObject({ id: z.number(), title: z.string().nullish() }))
-					.nullish(),
-			})
-			.refine((v) =>
-				Object.keys(v).some((k) => ['test_ids', 'labels'].includes(k)),
-			),
+		z.looseObject({
+			test_ids: z.array(z.number()).nullish(),
+			labels: z
+				.array(z.looseObject({ id: z.number(), title: z.string().nullish() }))
+				.nullish(),
+		}),
 		(a) => ({
 			path: `/index.php?/api/v2/update_tests`,
 			method: 'POST',
