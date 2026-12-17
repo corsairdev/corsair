@@ -12,3 +12,10 @@ it.each(examples)('%s parses %s', (operation, _source, body) => {
 	if (!result.success) throw result.error;
 	expect(result.success).toBe(true);
 });
+
+it.each([{ data: [] }, { data: [{ id: 1, name: 'News' }] }])(
+	'accepts minimal list data %#',
+	(body) => {
+		expect(outputs['lists.list'].parse(body)).toEqual(body);
+	},
+);

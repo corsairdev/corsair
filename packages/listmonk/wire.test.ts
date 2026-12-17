@@ -265,8 +265,8 @@ it('campaigns.get sends GET with read permissions', async () => {
 it('campaigns.getCampaignAnalytics sends GET with read permissions', async () => {
 	const args: Parameters<typeof api.campaigns.getCampaignAnalytics>[0] = {
 		type: 'links',
-		from: '+12025550123',
-		to: '+12025550123',
+		from: '2026-01-01',
+		to: '2026-01-31',
 		id: [4, 9],
 	};
 	const expected = {
@@ -292,8 +292,8 @@ it('campaigns.getCampaignAnalytics sends GET with read permissions', async () =>
 			[...url.searchParams.keys()].map((k) => [k, url.searchParams.getAll(k)]),
 		),
 	).toEqual({
-		from: ['+12025550123'],
-		to: ['+12025550123'],
+		from: ['2026-01-01'],
+		to: ['2026-01-31'],
 		id: ['4', '9'],
 	});
 	expect(new Headers(init?.headers).get('Authorization')).toBe(
@@ -982,7 +982,7 @@ it('subscribers.blocklistSubscribersQuery sends PUT with destructive permissions
 });
 it('subscribers.create sends POST with destructive permissions', async () => {
 	const args: Parameters<typeof api.subscribers.create>[0] = {
-		body: { email: 'member@example.com', status: 'status_1' },
+		body: { email: 'member@example.com', status: 'enabled' },
 	};
 	const expected = { data: { id: 1 } } as const;
 	const wire = jest

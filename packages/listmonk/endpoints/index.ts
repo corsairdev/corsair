@@ -811,7 +811,7 @@ const operations = {
 		}),
 		z.looseObject({
 			data: z.union([
-				z.tuple([]),
+				z.array(outputList),
 				z.looseObject({
 					results: z.array(outputList).optional(),
 					total: z.number().refine(Number.isInteger).optional(),
