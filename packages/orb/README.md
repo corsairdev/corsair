@@ -200,6 +200,7 @@ pnpm add @corsair-dev/orb
 | `subscriptionChange.cancelSubscriptionChange` | `orb.api.subscriptionChange.cancelSubscriptionChange` | `destructive` | Cancel subscription change |
 | `subscriptionChange.fetchSubscriptionChange` | `orb.api.subscriptionChange.fetchSubscriptionChange` | `read` | Fetch subscription change |
 | `subscriptionChange.listSubscriptionChanges` | `orb.api.subscriptionChange.listSubscriptionChanges` | `read` | List subscription changes |
+| `webhookEndpoint.createWebhookEndpoint` | `orb.api.webhookEndpoint.createWebhookEndpoint` | `destructive` | Create a webhook endpoint and return its signing secret once |
 | `webhookEndpoint.deleteWebhookEndpoint` | `orb.api.webhookEndpoint.deleteWebhookEndpoint` | `destructive` | Delete webhook endpoint |
 | `webhookEndpoint.disableWebhookEndpoint` | `orb.api.webhookEndpoint.disableWebhookEndpoint` | `destructive` | Disable webhook endpoint |
 | `webhookEndpoint.enableWebhookEndpoint` | `orb.api.webhookEndpoint.enableWebhookEndpoint` | `destructive` | Enable webhook endpoint |

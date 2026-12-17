@@ -277,6 +277,8 @@ import {
 	args189,
 	args190,
 	args192,
+	createdWebhook,
+	createWebhookArgs,
 	responseCreateSubscriptionResult1093,
 	responseDataItem1126,
 	responseFetchSubscriptionChangeResult1080,
@@ -1043,6 +1045,9 @@ const operations: {
 			typeof args187,
 			typeof responseFetchSubscriptionUsageResult1125
 		>
+	>;
+	'webhookEndpoint.createWebhookEndpoint': ReturnType<
+		typeof operation<typeof createWebhookArgs, typeof createdWebhook>
 	>;
 	'webhookEndpoint.listWebhookEndpoints': ReturnType<
 		typeof operation<
@@ -3921,6 +3926,18 @@ const operations: {
 			},
 		},
 	),
+	'webhookEndpoint.createWebhookEndpoint': operation(
+		'webhookEndpoint.createWebhookEndpoint',
+		'destructive',
+		'Create a webhook endpoint and return its signing secret once',
+		createWebhookArgs,
+		createdWebhook,
+		{
+			path: '/webhook_endpoints',
+			method: 'POST',
+			fields: { 'Idempotency-Key': ['header', 'Idempotency-Key'] },
+		},
+	),
 	'webhookEndpoint.listWebhookEndpoints': operation(
 		'webhookEndpoint.listWebhookEndpoints',
 		'read',
@@ -4231,6 +4248,7 @@ export const orbEndpoints: {
 		addEditPriceIntervals: Operations['priceInterval.addEditPriceIntervals']['endpoint'];
 	};
 	webhookEndpoint: {
+		createWebhookEndpoint: Operations['webhookEndpoint.createWebhookEndpoint']['endpoint'];
 		listWebhookEndpoints: Operations['webhookEndpoint.listWebhookEndpoints']['endpoint'];
 		fetchWebhookEndpoint: Operations['webhookEndpoint.fetchWebhookEndpoint']['endpoint'];
 		updateWebhookEndpoint: Operations['webhookEndpoint.updateWebhookEndpoint']['endpoint'];
@@ -4551,6 +4569,8 @@ export const orbEndpoints: {
 			operations['priceInterval.addEditPriceIntervals'].endpoint,
 	},
 	webhookEndpoint: {
+		createWebhookEndpoint:
+			operations['webhookEndpoint.createWebhookEndpoint'].endpoint,
 		listWebhookEndpoints:
 			operations['webhookEndpoint.listWebhookEndpoints'].endpoint,
 		fetchWebhookEndpoint:

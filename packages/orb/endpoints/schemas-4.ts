@@ -2372,3 +2372,13 @@ export const args192 = z.strictObject({
 		.refine((value) => /^[ -~]+$/.test(String(value)))
 		.optional(),
 });
+
+export const createWebhookArgs = z.strictObject({
+	'Idempotency-Key': args192.shape['Idempotency-Key'],
+	body: inputUpdateWebhookEndpointBody1128.extend({
+		url: z.url({ protocol: /^https$/ }).max(2048),
+	}),
+});
+export const createdWebhook = responseDataItem1126.extend({
+	secret: z.string().min(1),
+});
