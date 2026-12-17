@@ -1183,330 +1183,6 @@ const inputMailjetUpdateUser = z.strictObject({
 	LastIp: z.string().optional(),
 	Username: z.string().optional(),
 });
-const outputMailjetOutputNewsletter = z
-	.object({
-		AXFraction: z.number().optional(),
-		AXFractionName: z.string().optional(),
-		AXTesting: z.record(z.string(), z.json()).optional(),
-		Callback: z.string().optional(),
-		EditMode: z.string().optional(),
-		EditType: z.string().optional(),
-		Footer: z.string().optional(),
-		FooterAddress: z.string().optional(),
-		FooterWYSIWYGType: z.number().refine(Number.isInteger).optional(),
-		HeaderFilename: z.string().optional(),
-		HeaderLink: z.string().optional(),
-		HeaderText: z.string().optional(),
-		HeaderUrl: z.string().optional(),
-		Ip: z.string().optional(),
-		IsStarred: z.boolean().optional(),
-		IsTextPartIncluded: z.boolean().optional(),
-		Permalink: z.string().optional(),
-		PermalinkHost: z.string().optional(),
-		PermalinkWYSIWYGType: z.number().refine(Number.isInteger).optional(),
-		PolitenessMode: z.number().refine(Number.isInteger).optional(),
-		ReplyEmail: z.string().optional(),
-		SenderName: z.string().optional(),
-		Status: z.number().refine(Number.isInteger).optional(),
-		TemplateID: z.number().refine(Number.isInteger).optional(),
-		TestAddress: z.string().optional(),
-		Title: z.string().optional(),
-		Url: z.string().optional(),
-		CampaignID: z.number().refine(Number.isInteger).optional(),
-		ContactsListID: z.number().refine(Number.isInteger).optional(),
-		CreatedAt: z.string().optional(),
-		DeliveredAt: z.string().optional(),
-		ID: z.number().refine(Number.isInteger).optional(),
-		IsHandled: z.boolean().optional(),
-		Locale: z.string().optional(),
-		ModifiedAt: z.string().optional(),
-		SegmentationID: z.number().refine(Number.isInteger).optional(),
-		Sender: z.string().optional(),
-		SenderEmail: z.string().optional(),
-		Subject: z.string().optional(),
-	})
-	.refine((value) => Object.keys(value).length > 0, 'Missing result fields');
-const inputMailjetNewNewsletter = z.strictObject({
-	AXFraction: z.number().optional(),
-	AXFractionName: z.string().optional(),
-	AXTesting: z.record(z.string(), z.json()).optional(),
-	Callback: z.string().optional(),
-	EditMode: z.string().optional(),
-	EditType: z.string().optional(),
-	Footer: z.string().optional(),
-	FooterAddress: z.string().optional(),
-	FooterWYSIWYGType: z.int().optional(),
-	HeaderFilename: z.string().optional(),
-	HeaderLink: z.string().optional(),
-	HeaderText: z.string().optional(),
-	HeaderUrl: z.string().optional(),
-	Ip: z.string().optional(),
-	IsStarred: z.boolean().optional(),
-	IsTextPartIncluded: z.boolean().optional(),
-	Permalink: z.string().optional(),
-	PermalinkHost: z.string().optional(),
-	PermalinkWYSIWYGType: z.int().optional(),
-	PolitenessMode: z.int().optional(),
-	ReplyEmail: z.string().optional(),
-	SenderName: z.string().optional(),
-	Status: z.int().optional(),
-	TemplateID: z.int().optional(),
-	TestAddress: z.string().optional(),
-	Title: z.string().optional(),
-	Url: z.string().optional(),
-	ContactsListID: z.int().optional(),
-	ContactsListAlt: z.string().optional(),
-	Locale: z.string(),
-	SegmentationID: z.int().optional(),
-	SegmentationAlt: z.string().optional(),
-	Sender: z.string().optional(),
-	SenderEmail: z.string().optional(),
-	Subject: z.string(),
-});
-const inputMailjetUpdateNewsletter = z.strictObject({
-	AXFraction: z.number().optional(),
-	AXFractionName: z.string().optional(),
-	AXTesting: z.record(z.string(), z.json()).optional(),
-	Callback: z.string().optional(),
-	EditMode: z.string().optional(),
-	EditType: z.string().optional(),
-	Footer: z.string().optional(),
-	FooterAddress: z.string().optional(),
-	FooterWYSIWYGType: z.int().optional(),
-	HeaderFilename: z.string().optional(),
-	HeaderLink: z.string().optional(),
-	HeaderText: z.string().optional(),
-	HeaderUrl: z.string().optional(),
-	Ip: z.string().optional(),
-	IsStarred: z.boolean().optional(),
-	IsTextPartIncluded: z.boolean().optional(),
-	Permalink: z.string().optional(),
-	PermalinkHost: z.string().optional(),
-	PermalinkWYSIWYGType: z.int().optional(),
-	PolitenessMode: z.int().optional(),
-	ReplyEmail: z.string().optional(),
-	SenderName: z.string().optional(),
-	Status: z.int().optional(),
-	TemplateID: z.int().optional(),
-	TestAddress: z.string().optional(),
-	Title: z.string().optional(),
-	Url: z.string().optional(),
-	ContactsListID: z.int().optional(),
-	Locale: z.string().optional(),
-	SegmentationID: z.int().optional(),
-	SegmentationAlt: z.string().optional(),
-	Sender: z.string().optional(),
-	SenderEmail: z.string().optional(),
-	Subject: z.string().optional(),
-});
-const outputMailjetOutputNewsletterDetailcontent = z
-	.object({
-		'Html-part': z.string().optional(),
-		'Text-part': z.string().optional(),
-	})
-	.refine((value) => Object.keys(value).length > 0, 'Missing result fields');
-const inputMailjetNewNewsletterDetailcontent = z.strictObject({
-	'Html-part': z.string().optional(),
-	'Text-part': z.string().optional(),
-});
-const inputMailjetUpdateNewsletterDetailcontent = z.strictObject({
-	'Html-part': z.string().optional(),
-	'Text-part': z.string().optional(),
-});
-const inputMailjetArrayNewsletterTestRecipients = z.strictObject({
-	Email: z.string(),
-	Name: z.string().optional(),
-});
-const inputMailjetNewNewsletterTest = z.strictObject({
-	Recipients: z.array(inputMailjetArrayNewsletterTestRecipients),
-});
-const outputMailjetActionStatusNewsletterTest = z.object({
-	Status: z.string(),
-});
-const outputMailjetOutputNewsletterSchedule = z
-	.object({ Date: z.string().optional() })
-	.refine((value) => Object.keys(value).length > 0, 'Missing result fields');
-const inputMailjetNewNewsletterSchedule = z.strictObject({ Date: z.string() });
-const inputMailjetUpdateNewsletterSchedule = z.strictObject({
-	Date: z.string().optional(),
-});
-const outputMailjetActionStatusNewsletterSend = z.object({
-	Status: z.string(),
-});
-const outputMailjetActionStatusNewsletterStatus = z.object({
-	Status: z.string(),
-});
-const outputMailjetOutputApikeytotals = z
-	.object({
-		BlockedCount: z.number().refine(Number.isInteger).optional(),
-		BouncedCount: z.number().refine(Number.isInteger).optional(),
-		ClickedCount: z.number().refine(Number.isInteger).optional(),
-		DeferredCount: z.number().refine(Number.isInteger).optional(),
-		DeliveredCount: z.number().refine(Number.isInteger).optional(),
-		HardbouncedCount: z.number().refine(Number.isInteger).optional(),
-		LastActivity: z.number().refine(Number.isInteger).optional(),
-		OpenedCount: z.number().refine(Number.isInteger).optional(),
-		ProcessedCount: z.number().refine(Number.isInteger).optional(),
-		QueuedCount: z.number().refine(Number.isInteger).optional(),
-		SoftbouncedCount: z.number().refine(Number.isInteger).optional(),
-		SpamcomplaintCount: z.number().refine(Number.isInteger).optional(),
-		UnsubscribedCount: z.number().refine(Number.isInteger).optional(),
-		WorkFlowExitedCount: z.number().refine(Number.isInteger).optional(),
-	})
-	.refine((value) => Object.keys(value).length > 0, 'Missing result fields');
-const outputMailjetOutputCampaigngraphstatistics = z
-	.object({
-		Clickcount: z.number().refine(Number.isInteger).optional(),
-		ID: z.number().refine(Number.isInteger).optional(),
-		Opencount: z.number().refine(Number.isInteger).optional(),
-		Spamcount: z.number().refine(Number.isInteger).optional(),
-		Tick: z.number().refine(Number.isInteger).optional(),
-		Unsubcount: z.number().refine(Number.isInteger).optional(),
-	})
-	.refine((value) => Object.keys(value).length > 0, 'Missing result fields');
-const outputMailjetOutputCampaignstatistics = z
-	.object({
-		AXTestingID: z.record(z.string(), z.json()).optional(),
-		BlockedCount: z.number().refine(Number.isInteger).optional(),
-		BouncedCount: z.number().refine(Number.isInteger).optional(),
-		CampaignID: z.number().refine(Number.isInteger).optional(),
-		CampaignIsStarred: z.boolean().optional(),
-		CampaignSendStartAt: z.string().optional(),
-		CampaignSubject: z.string().optional(),
-		ClickedCount: z.number().refine(Number.isInteger).optional(),
-		ContactListName: z.string().optional(),
-		DeferredCount: z.number().refine(Number.isInteger).optional(),
-		DeliveredCount: z.number().refine(Number.isInteger).optional(),
-		HardbouncedCount: z.number().refine(Number.isInteger).optional(),
-		LastActivityAt: z.string().optional(),
-		NewsLetterID: z.number().refine(Number.isInteger).optional(),
-		OpenedCount: z.number().refine(Number.isInteger).optional(),
-		PreQueuedCount: z.number().refine(Number.isInteger).optional(),
-		ProcessedCount: z.number().refine(Number.isInteger).optional(),
-		QueuedCount: z.number().refine(Number.isInteger).optional(),
-		SegmentName: z.string().optional(),
-		SoftbouncedCount: z.number().refine(Number.isInteger).optional(),
-		SpamComplaintCount: z.number().refine(Number.isInteger).optional(),
-		UnsubscribedCount: z.number().refine(Number.isInteger).optional(),
-		WorkFlowExitedCount: z.number().refine(Number.isInteger).optional(),
-		WorkflowID: z.number().refine(Number.isInteger).optional(),
-	})
-	.refine((value) => Object.keys(value).length > 0, 'Missing result fields');
-const outputMailjetOutputDomainstatistics = z
-	.object({
-		BlockedCount: z.number().refine(Number.isInteger).optional(),
-		BouncedCount: z.number().refine(Number.isInteger).optional(),
-		ClickedCount: z.number().refine(Number.isInteger).optional(),
-		DeliveredCount: z.number().refine(Number.isInteger).optional(),
-		Domain: z.string().optional(),
-		ID: z.number().refine(Number.isInteger).optional(),
-		OpenedCount: z.number().refine(Number.isInteger).optional(),
-		ProcessedCount: z.number().refine(Number.isInteger).optional(),
-		QueuedCount: z.number().refine(Number.isInteger).optional(),
-		SpamComplaintCount: z.number().refine(Number.isInteger).optional(),
-		UnsubscribedCount: z.number().refine(Number.isInteger).optional(),
-	})
-	.refine((value) => Object.keys(value).length > 0, 'Missing result fields');
-const outputMailjetOutputGraphstatistics = z
-	.object({
-		BlockedCount: z.number().refine(Number.isInteger).optional(),
-		BouncedCount: z.number().refine(Number.isInteger).optional(),
-		ClickedCount: z.number().refine(Number.isInteger).optional(),
-		DeferredCount: z.number().refine(Number.isInteger).optional(),
-		DeliveredCount: z.number().refine(Number.isInteger).optional(),
-		HardbouncedCount: z.number().refine(Number.isInteger).optional(),
-		OpenedCount: z.number().refine(Number.isInteger).optional(),
-		ProcessedCount: z.number().refine(Number.isInteger).optional(),
-		QueuedCount: z.number().refine(Number.isInteger).optional(),
-		RefTimestamp: z.string().optional(),
-		SendtimeStart: z.number().refine(Number.isInteger).optional(),
-		SoftbouncedCount: z.number().refine(Number.isInteger).optional(),
-		SpamcomplaintCount: z.number().refine(Number.isInteger).optional(),
-		UnsubscribedCount: z.number().refine(Number.isInteger).optional(),
-	})
-	.refine((value) => Object.keys(value).length > 0, 'Missing result fields');
-const outputMailjetOutputListstatistics = z
-	.object({
-		ActiveCount: z.number().refine(Number.isInteger).optional(),
-		ActiveExcludedSubscriberCount: z
-			.number()
-			.refine(Number.isInteger)
-			.optional(),
-		ActiveUnsubscribedCount: z.number().refine(Number.isInteger).optional(),
-		BlockedCount: z.number().refine(Number.isInteger).optional(),
-		BouncedCount: z.number().refine(Number.isInteger).optional(),
-		ClickedCount: z.number().refine(Number.isInteger).optional(),
-		CreatedAt: z.string().optional(),
-		DeferredCount: z.number().refine(Number.isInteger).optional(),
-		DeliveredCount: z.number().refine(Number.isInteger).optional(),
-		ExcludedSubscriberCount: z.number().refine(Number.isInteger).optional(),
-		HardbouncedCount: z.number().refine(Number.isInteger).optional(),
-		ID: z.number().refine(Number.isInteger).optional(),
-		IsDeleted: z.boolean().optional(),
-		LastActivityAt: z.string().optional(),
-		Name: z.string().optional(),
-		OpenedCount: z.number().refine(Number.isInteger).optional(),
-		PreQueuedCount: z.number().refine(Number.isInteger).optional(),
-		ProcessedCount: z.number().refine(Number.isInteger).optional(),
-		QueuedCount: z.number().refine(Number.isInteger).optional(),
-		SoftbouncedCount: z.number().refine(Number.isInteger).optional(),
-		SpamComplaintCount: z.number().refine(Number.isInteger).optional(),
-		SubscriberCount: z.number().refine(Number.isInteger).optional(),
-		UnsubscribedCount: z.number().refine(Number.isInteger).optional(),
-		WorkFlowExitedCount: z.number().refine(Number.isInteger).optional(),
-	})
-	.refine((value) => Object.keys(value).length > 0, 'Missing result fields');
-const outputMailjetOutputMessagestatistics = z
-	.object({
-		AverageClickDelay: z.number().optional(),
-		AverageClickedCount: z.number().optional(),
-		AverageOpenDelay: z.number().optional(),
-		AverageOpenedCount: z.number().optional(),
-		BlockedCount: z.number().refine(Number.isInteger).optional(),
-		BouncedCount: z.number().refine(Number.isInteger).optional(),
-		CampaignCount: z.number().refine(Number.isInteger).optional(),
-		ClickedCount: z.number().refine(Number.isInteger).optional(),
-		DeferredCount: z.number().refine(Number.isInteger).optional(),
-		DeliveredCount: z.number().refine(Number.isInteger).optional(),
-		HardbouncedCount: z.number().refine(Number.isInteger).optional(),
-		OpenedCount: z.number().refine(Number.isInteger).optional(),
-		ProcessedCount: z.number().refine(Number.isInteger).optional(),
-		QueuedCount: z.number().refine(Number.isInteger).optional(),
-		SoftbouncedCount: z.number().refine(Number.isInteger).optional(),
-		SpamComplaintCount: z.number().refine(Number.isInteger).optional(),
-		TotalClicksCount: z.number().refine(Number.isInteger).optional(),
-		TotalOpensCount: z.number().refine(Number.isInteger).optional(),
-		TransactionalCount: z.number().refine(Number.isInteger).optional(),
-		UnsubscribedCount: z.number().refine(Number.isInteger).optional(),
-	})
-	.refine((value) => Object.keys(value).length > 0, 'Missing result fields');
-const outputMailjetOutputOpenstatistics = z
-	.object({
-		OpenedCount: z.number().refine(Number.isInteger).optional(),
-		OpenedDelay: z.number().optional(),
-		ProcessedCount: z.number().refine(Number.isInteger).optional(),
-	})
-	.refine((value) => Object.keys(value).length > 0, 'Missing result fields');
-const outputMailjetOutputSenderstatistics = z
-	.object({
-		BlockedCount: z.number().refine(Number.isInteger).optional(),
-		BouncedCount: z.number().refine(Number.isInteger).optional(),
-		ClickedCount: z.number().refine(Number.isInteger).optional(),
-		DeferredCount: z.number().refine(Number.isInteger).optional(),
-		DeliveredCount: z.number().refine(Number.isInteger).optional(),
-		LastActivityAt: z.string().optional(),
-		HardBouncedCount: z.number().refine(Number.isInteger).optional(),
-		OpenedCount: z.number().refine(Number.isInteger).optional(),
-		PreQueuedCount: z.number().refine(Number.isInteger).optional(),
-		ProcessedCount: z.number().refine(Number.isInteger).optional(),
-		QueuedCount: z.number().refine(Number.isInteger).optional(),
-		SenderID: z.number().refine(Number.isInteger).optional(),
-		SoftbouncedCount: z.number().refine(Number.isInteger).optional(),
-		SpamComplaintCount: z.number().refine(Number.isInteger).optional(),
-		UnsubscribedCount: z.number().refine(Number.isInteger).optional(),
-		WorkFlowExitedCount: z.number().refine(Number.isInteger).optional(),
-	})
-	.refine((value) => Object.keys(value).length > 0, 'Missing result fields');
 const outputPassporttemplatesResponse = z.object({
 	Count: z.number().refine(Number.isInteger).optional(),
 	Data: z.array(
@@ -1683,23 +1359,6 @@ const inputPassportUpdateLabelRequest = z.strictObject({
 	Color: z.string().optional(),
 });
 const operations = {
-	'apikeytotals.list': operation(
-		'apikeytotals.list',
-		'GET',
-		'/v3/REST/apikeytotals',
-		z.strictObject({
-			Limit: z.int().min(1).max(1000).optional(),
-			Offset: z.int().min(0).optional(),
-			Sort: z.string().optional(),
-		}),
-		z.object({
-			Count: z.number().refine(Number.isInteger).optional(),
-			Data: z.array(outputMailjetOutputApikeytotals),
-			Total: z.number().refine(Number.isInteger).optional(),
-		}),
-		'API Key Totals',
-		'read',
-	),
 	'bouncestatistics.get': operation(
 		'bouncestatistics.get',
 		'GET',
@@ -1744,56 +1403,6 @@ const operations = {
 			Total: z.number().refine(Number.isInteger).optional(),
 		}),
 		'Bounce Statistics',
-		'read',
-	),
-	'campaigngraphstatistics.get': operation(
-		'campaigngraphstatistics.get',
-		'GET',
-		'/v3/REST/campaigngraphstatistics/{campaign_ID}',
-		z.strictObject({
-			campaign_ID: z
-				.int()
-				.refine(
-					(v) =>
-						String(v).trim().length > 0 &&
-						!['.', '..'].includes(String(v).trim()),
-					'Use a resource ID',
-				),
-			Click: z.boolean().optional(),
-			Open: z.boolean().optional(),
-			Range: z.string().optional(),
-			Spam: z.boolean().optional(),
-			Unsub: z.boolean().optional(),
-		}),
-		z.object({
-			Count: z.number().refine(Number.isInteger).optional(),
-			Data: z.array(outputMailjetOutputCampaigngraphstatistics),
-			Total: z.number().refine(Number.isInteger).optional(),
-		}),
-		'Campaign Graph Statistics by ID',
-		'read',
-	),
-	'campaigngraphstatistics.list': operation(
-		'campaigngraphstatistics.list',
-		'GET',
-		'/v3/REST/campaigngraphstatistics',
-		z.strictObject({
-			Click: z.boolean().optional(),
-			IDS: z.string(),
-			Open: z.boolean().optional(),
-			Range: z.string().optional(),
-			Spam: z.boolean().optional(),
-			Unsub: z.boolean().optional(),
-			Limit: z.int().min(1).max(1000).optional(),
-			Offset: z.int().min(0).optional(),
-			Sort: z.string().optional(),
-		}),
-		z.object({
-			Count: z.number().refine(Number.isInteger).optional(),
-			Data: z.array(outputMailjetOutputCampaigngraphstatistics),
-			Total: z.number().refine(Number.isInteger).optional(),
-		}),
-		'Campaign Graph Statistics',
 		'read',
 	),
 	'campaignoverview.get': operation(
@@ -1920,73 +1529,6 @@ const operations = {
 		}),
 		'Update Campaign',
 		'write',
-	),
-	'campaignstatistics.get': operation(
-		'campaignstatistics.get',
-		'GET',
-		'/v3/REST/campaignstatistics/{campaign_ID}',
-		z.strictObject({
-			campaign_ID: z
-				.int()
-				.refine(
-					(v) =>
-						String(v).trim().length > 0 &&
-						!['.', '..'].includes(String(v).trim()),
-					'Use a resource ID',
-				),
-		}),
-		z.object({
-			Count: z.number().refine(Number.isInteger).optional(),
-			Data: z.array(outputMailjetOutputCampaignstatistics),
-			Total: z.number().refine(Number.isInteger).optional(),
-		}),
-		'Campaign Statistics by ID',
-		'read',
-	),
-	'campaignstatistics.list': operation(
-		'campaignstatistics.list',
-		'GET',
-		'/v3/REST/campaignstatistics',
-		z.strictObject({
-			AXTesting: z.int().optional(),
-			Blocked: z.boolean().optional(),
-			Bounced: z.boolean().optional(),
-			Click: z.boolean().optional(),
-			ContactsList: z.int().optional(),
-			Deferred: z.boolean().optional(),
-			FromTS: z.string().optional(),
-			FromType: z.int().optional(),
-			GroupAX: z.boolean().optional(),
-			Hardbounced: z.boolean().optional(),
-			IsDeleted: z.boolean().optional(),
-			IsStarred: z.boolean().optional(),
-			LastActivityAt: z.string().optional(),
-			MaxLastActivityAt: z.string().optional(),
-			MinLastActivityAt: z.string().optional(),
-			NewsLetter: z.int().optional(),
-			Open: z.boolean().optional(),
-			Queued: z.boolean().optional(),
-			Segmentation: z.int().optional(),
-			Sender: z.int().optional(),
-			Sent: z.boolean().optional(),
-			ShowExtraData: z.boolean().optional(),
-			Spam: z.boolean().optional(),
-			Softbounced: z.boolean().optional(),
-			Subject: z.string().optional(),
-			ToTS: z.string().optional(),
-			Unsubscribed: z.boolean().optional(),
-			WorkflowID: z.int().optional(),
-			Limit: z.int().min(1).max(1000).optional(),
-			Offset: z.int().min(0).optional(),
-			Sort: z.string().optional(),
-		}),
-		z.object({
-			Count: z.number().refine(Number.isInteger).optional(),
-			Data: z.array(outputMailjetOutputCampaignstatistics),
-			Total: z.number().refine(Number.isInteger).optional(),
-		}),
-		'Campaign Statistics',
-		'read',
 	),
 	'clickstatistics.list': operation(
 		'clickstatistics.list',
@@ -2612,37 +2154,6 @@ const operations = {
 		'DNS List',
 		'read',
 	),
-	'domainstatistics.list': operation(
-		'domainstatistics.list',
-		'GET',
-		'/v3/REST/domainstatistics',
-		z.strictObject({
-			CampaignID: z.int().optional(),
-			ContactsList: z.int().optional(),
-			CustomCampaign: z.string().optional(),
-			From: z.string().optional(),
-			FromDomain: z.string().optional(),
-			FromID: z.int().optional(),
-			FromTS: z.string().optional(),
-			FromType: z.int().optional(),
-			IsDeleted: z.boolean().optional(),
-			IsNewsletterTool: z.boolean().optional(),
-			IsStarred: z.boolean().optional(),
-			MessageStatus: z.int().optional(),
-			Period: z.string().optional(),
-			ToTS: z.string().optional(),
-			Limit: z.int().min(1).max(1000).optional(),
-			Offset: z.int().min(0).optional(),
-			Sort: z.string().optional(),
-		}),
-		z.object({
-			Count: z.number().refine(Number.isInteger).optional(),
-			Data: z.array(outputMailjetOutputDomainstatistics),
-			Total: z.number().refine(Number.isInteger).optional(),
-		}),
-		'Domain Statistics',
-		'read',
-	),
 	'drafts.create': operation(
 		'drafts.create',
 		'POST',
@@ -2994,41 +2505,6 @@ const operations = {
 			Total: z.number().refine(Number.isInteger).optional(),
 		}),
 		'Geographic Statistics',
-		'read',
-	),
-	'graphstatistics.list': operation(
-		'graphstatistics.list',
-		'GET',
-		'/v3/REST/graphstatistics',
-		z.strictObject({
-			CampaignID: z.int().optional(),
-			ContactID: z.int().optional(),
-			ContactsList: z.int().optional(),
-			CustomCampaign: z.string().optional(),
-			From: z.string().optional(),
-			FromDomain: z.string().optional(),
-			FromID: z.int().optional(),
-			FromTS: z.string().optional(),
-			FromType: z.int().optional(),
-			IsDeleted: z.boolean().optional(),
-			IsNewsletterTool: z.boolean().optional(),
-			IsStarred: z.boolean().optional(),
-			MessageStatus: z.int().optional(),
-			Period: z.string().optional(),
-			Scale: z.string(),
-			TimeShift: z.int().optional(),
-			ToTS: z.string().optional(),
-			WorkflowID: z.int().optional(),
-			Limit: z.int().min(1).max(1000).optional(),
-			Offset: z.int().min(0).optional(),
-			Sort: z.string().optional(),
-		}),
-		z.object({
-			Count: z.number().refine(Number.isInteger).optional(),
-			Data: z.array(outputMailjetOutputGraphstatistics),
-			Total: z.number().refine(Number.isInteger).optional(),
-		}),
-		'Graph Statistics',
 		'read',
 	),
 	'images.delete': operation(
@@ -3800,49 +3276,6 @@ const operations = {
 		'Contact List: Verify',
 		'destructive',
 	),
-	'liststatistics.get': operation(
-		'liststatistics.get',
-		'GET',
-		'/v3/REST/liststatistics/{list_ID}',
-		z.strictObject({
-			list_ID: z
-				.int()
-				.refine(
-					(v) =>
-						String(v).trim().length > 0 &&
-						!['.', '..'].includes(String(v).trim()),
-					'Use a resource ID',
-				),
-		}),
-		z.object({
-			Count: z.number().refine(Number.isInteger).optional(),
-			Data: z.array(outputMailjetOutputListstatistics),
-			Total: z.number().refine(Number.isInteger).optional(),
-		}),
-		'List Statistics by ID',
-		'read',
-	),
-	'liststatistics.list': operation(
-		'liststatistics.list',
-		'GET',
-		'/v3/REST/liststatistics',
-		z.strictObject({
-			Address: z.string().optional(),
-			CalcExcludedSubscriber: z.boolean().optional(),
-			ContactsListID: z.int().optional(),
-			ExcludeID: z.int().optional(),
-			Limit: z.int().min(1).max(1000).optional(),
-			Offset: z.int().min(0).optional(),
-			Sort: z.string().optional(),
-		}),
-		z.object({
-			Count: z.number().refine(Number.isInteger).optional(),
-			Data: z.array(outputMailjetOutputListstatistics),
-			Total: z.number().refine(Number.isInteger).optional(),
-		}),
-		'List Statistics',
-		'read',
-	),
 	'messagehistory.get': operation(
 		'messagehistory.get',
 		'GET',
@@ -3972,64 +3405,6 @@ const operations = {
 		'Message List',
 		'read',
 	),
-	'messagestatistics.get': operation(
-		'messagestatistics.get',
-		'GET',
-		'/v3/REST/messagestatistics/{message_ID}',
-		z.strictObject({
-			message_ID: z
-				.int()
-				.refine(
-					(v) =>
-						String(v).trim().length > 0 &&
-						!['.', '..'].includes(String(v).trim()),
-					'Use a resource ID',
-				),
-		}),
-		z.object({
-			Count: z.number().refine(Number.isInteger).optional(),
-			Data: z.array(outputMailjetOutputMessagestatistics),
-			Total: z.number().refine(Number.isInteger).optional(),
-		}),
-		'Message Statistics by ID',
-		'read',
-	),
-	'messagestatistics.list': operation(
-		'messagestatistics.list',
-		'GET',
-		'/v3/REST/messagestatistics',
-		z.strictObject({
-			CampaignID: z.int().optional(),
-			ContactEmail: z.string().optional(),
-			ContactID: z.int().optional(),
-			ContactListID: z.int().optional(),
-			ContactsList: z.int().optional(),
-			CustomCampaign: z.string().optional(),
-			From: z.string().optional(),
-			FromDomain: z.string().optional(),
-			FromID: z.int().optional(),
-			FromTS: z.string().optional(),
-			FromType: z.int().optional(),
-			IsDeleted: z.boolean().optional(),
-			IsNewsletterTool: z.boolean().optional(),
-			IsStarred: z.boolean().optional(),
-			MessageStatus: z.int().optional(),
-			Period: z.string().optional(),
-			ProcessTotalClicksCount: z.boolean().optional(),
-			ProcessTotalOpensCount: z.boolean().optional(),
-			ToTS: z.string().optional(),
-			Limit: z.int().min(1).max(1000).optional(),
-			Offset: z.int().min(0).optional(),
-			Sort: z.string().optional(),
-		}),
-		z.object({
-			Count: z.number().refine(Number.isInteger).optional(),
-			Data: z.array(outputMailjetOutputMessagestatistics),
-			Total: z.number().refine(Number.isInteger).optional(),
-		}),
-		'Message Statistics',
-		'read',
-	),
 	'metaSenders.create': operation(
 		'metaSenders.create',
 		'POST',
@@ -4132,337 +3507,6 @@ const operations = {
 		'Update My Profile',
 		'write',
 	),
-	'newsletters.create': operation(
-		'newsletters.create',
-		'POST',
-		'/v3/REST/newsletter',
-		z.strictObject({ body: inputMailjetNewNewsletter }),
-		z.object({
-			Count: z.number().refine(Number.isInteger).optional(),
-			Data: z.array(outputMailjetOutputNewsletter),
-			Total: z.number().refine(Number.isInteger).optional(),
-		}),
-		'Create Newsletter',
-		'write',
-	),
-	'newsletters.createDetailcontent': operation(
-		'newsletters.createDetailcontent',
-		'POST',
-		'/v3/REST/newsletter/{newsletter_ID}/detailcontent',
-		z.strictObject({
-			newsletter_ID: z
-				.int()
-				.refine(
-					(v) =>
-						String(v).trim().length > 0 &&
-						!['.', '..'].includes(String(v).trim()),
-					'Use a resource ID',
-				),
-			body: inputMailjetNewNewsletterDetailcontent,
-		}),
-		z.object({
-			Count: z.number().refine(Number.isInteger).optional(),
-			Data: z.array(outputMailjetOutputNewsletterDetailcontent),
-			Total: z.number().refine(Number.isInteger).optional(),
-		}),
-		'Newsletter: Detail Content',
-		'write',
-	),
-	'newsletters.createSchedule': operation(
-		'newsletters.createSchedule',
-		'POST',
-		'/v3/REST/newsletter/{newsletter_ID}/schedule',
-		z.strictObject({
-			newsletter_ID: z
-				.int()
-				.refine(
-					(v) =>
-						String(v).trim().length > 0 &&
-						!['.', '..'].includes(String(v).trim()),
-					'Use a resource ID',
-				),
-			body: inputMailjetNewNewsletterSchedule,
-		}),
-		z.object({
-			Count: z.number().refine(Number.isInteger).optional(),
-			Data: z.array(outputMailjetOutputNewsletterSchedule),
-			Total: z.number().refine(Number.isInteger).optional(),
-		}),
-		'Newsletter: Schedule',
-		'destructive',
-	),
-	'newsletters.deleteDetailcontent': operation(
-		'newsletters.deleteDetailcontent',
-		'DELETE',
-		'/v3/REST/newsletter/{newsletter_ID}/detailcontent',
-		z.strictObject({
-			newsletter_ID: z
-				.int()
-				.refine(
-					(v) =>
-						String(v).trim().length > 0 &&
-						!['.', '..'].includes(String(v).trim()),
-					'Use a resource ID',
-				),
-		}),
-		z.object({ status: z.literal(204) }),
-		'Delete Newsletter: Detail Content',
-		'destructive',
-		204,
-	),
-	'newsletters.deleteSchedule': operation(
-		'newsletters.deleteSchedule',
-		'DELETE',
-		'/v3/REST/newsletter/{newsletter_ID}/schedule',
-		z.strictObject({
-			newsletter_ID: z
-				.int()
-				.refine(
-					(v) =>
-						String(v).trim().length > 0 &&
-						!['.', '..'].includes(String(v).trim()),
-					'Use a resource ID',
-				),
-		}),
-		z.object({ status: z.literal(204) }),
-		'Delete Newsletter: Schedule',
-		'destructive',
-		204,
-	),
-	'newsletters.get': operation(
-		'newsletters.get',
-		'GET',
-		'/v3/REST/newsletter/{newsletter_ID}',
-		z.strictObject({
-			newsletter_ID: z
-				.int()
-				.refine(
-					(v) =>
-						String(v).trim().length > 0 &&
-						!['.', '..'].includes(String(v).trim()),
-					'Use a resource ID',
-				),
-		}),
-		z.object({
-			Count: z.number().refine(Number.isInteger).optional(),
-			Data: z.array(outputMailjetOutputNewsletter),
-			Total: z.number().refine(Number.isInteger).optional(),
-		}),
-		'Newsletter by ID',
-		'read',
-	),
-	'newsletters.getDetailcontent': operation(
-		'newsletters.getDetailcontent',
-		'GET',
-		'/v3/REST/newsletter/{newsletter_ID}/detailcontent',
-		z.strictObject({
-			newsletter_ID: z
-				.int()
-				.refine(
-					(v) =>
-						String(v).trim().length > 0 &&
-						!['.', '..'].includes(String(v).trim()),
-					'Use a resource ID',
-				),
-		}),
-		z.object({
-			Count: z.number().refine(Number.isInteger).optional(),
-			Data: z.array(outputMailjetOutputNewsletterDetailcontent),
-			Total: z.number().refine(Number.isInteger).optional(),
-		}),
-		'Get Newsletter: Detail Content',
-		'read',
-	),
-	'newsletters.getSchedule': operation(
-		'newsletters.getSchedule',
-		'GET',
-		'/v3/REST/newsletter/{newsletter_ID}/schedule',
-		z.strictObject({
-			newsletter_ID: z
-				.int()
-				.refine(
-					(v) =>
-						String(v).trim().length > 0 &&
-						!['.', '..'].includes(String(v).trim()),
-					'Use a resource ID',
-				),
-		}),
-		z.object({
-			Count: z.number().refine(Number.isInteger).optional(),
-			Data: z.array(outputMailjetOutputNewsletterSchedule),
-			Total: z.number().refine(Number.isInteger).optional(),
-		}),
-		'Get Newsletter: Schedule',
-		'read',
-	),
-	'newsletters.getStatus': operation(
-		'newsletters.getStatus',
-		'GET',
-		'/v3/REST/newsletter/{newsletter_ID}/status',
-		z.strictObject({
-			newsletter_ID: z
-				.int()
-				.refine(
-					(v) =>
-						String(v).trim().length > 0 &&
-						!['.', '..'].includes(String(v).trim()),
-					'Use a resource ID',
-				),
-		}),
-		z.object({
-			Count: z.number().refine(Number.isInteger).optional(),
-			Data: z.array(outputMailjetActionStatusNewsletterStatus),
-			Total: z.number().refine(Number.isInteger).optional(),
-		}),
-		'Get Newsletter: Status',
-		'read',
-	),
-	'newsletters.list': operation(
-		'newsletters.list',
-		'GET',
-		'/v3/REST/newsletter',
-		z.strictObject({
-			AXTesting: z.int().optional(),
-			Campaign: z.int().optional(),
-			ContactsList: z.int().optional(),
-			DeliveredAt: z.string().optional(),
-			EditMode: z.string().optional(),
-			IsArchived: z.boolean().optional(),
-			IsCampaign: z.boolean().optional(),
-			IsDeleted: z.boolean().optional(),
-			IsHandled: z.boolean().optional(),
-			IsStarred: z.boolean().optional(),
-			Modified: z.boolean().optional(),
-			NewsLetterTemplate: z.int().optional(),
-			Segmentation: z.int().optional(),
-			Status: z.string().optional(),
-			Subject: z.string().optional(),
-			Limit: z.int().min(1).max(1000).optional(),
-			Offset: z.int().min(0).optional(),
-			Sort: z.string().optional(),
-		}),
-		z.object({
-			Count: z.number().refine(Number.isInteger).optional(),
-			Data: z.array(outputMailjetOutputNewsletter),
-			Total: z.number().refine(Number.isInteger).optional(),
-		}),
-		'Newsletter List',
-		'read',
-	),
-	'newsletters.send': operation(
-		'newsletters.send',
-		'POST',
-		'/v3/REST/newsletter/{newsletter_ID}/send',
-		z.strictObject({
-			newsletter_ID: z
-				.int()
-				.refine(
-					(v) =>
-						String(v).trim().length > 0 &&
-						!['.', '..'].includes(String(v).trim()),
-					'Use a resource ID',
-				),
-		}),
-		z.object({
-			Count: z.number().refine(Number.isInteger).optional(),
-			Data: z.array(outputMailjetActionStatusNewsletterSend),
-			Total: z.number().refine(Number.isInteger).optional(),
-		}),
-		'Newsletter: Send',
-		'destructive',
-	),
-	'newsletters.test': operation(
-		'newsletters.test',
-		'POST',
-		'/v3/REST/newsletter/{newsletter_ID}/test',
-		z.strictObject({
-			newsletter_ID: z
-				.int()
-				.refine(
-					(v) =>
-						String(v).trim().length > 0 &&
-						!['.', '..'].includes(String(v).trim()),
-					'Use a resource ID',
-				),
-			body: inputMailjetNewNewsletterTest,
-		}),
-		z.object({
-			Count: z.number().refine(Number.isInteger).optional(),
-			Data: z.array(outputMailjetActionStatusNewsletterTest),
-			Total: z.number().refine(Number.isInteger).optional(),
-		}),
-		'Newsletter: Test',
-		'destructive',
-	),
-	'newsletters.update': operation(
-		'newsletters.update',
-		'PUT',
-		'/v3/REST/newsletter/{newsletter_ID}',
-		z.strictObject({
-			newsletter_ID: z
-				.int()
-				.refine(
-					(v) =>
-						String(v).trim().length > 0 &&
-						!['.', '..'].includes(String(v).trim()),
-					'Use a resource ID',
-				),
-			body: inputMailjetUpdateNewsletter,
-		}),
-		z.object({
-			Count: z.number().refine(Number.isInteger).optional(),
-			Data: z.array(outputMailjetOutputNewsletter),
-			Total: z.number().refine(Number.isInteger).optional(),
-		}),
-		'Update Newsletter',
-		'write',
-	),
-	'newsletters.updateDetailcontent': operation(
-		'newsletters.updateDetailcontent',
-		'PUT',
-		'/v3/REST/newsletter/{newsletter_ID}/detailcontent',
-		z.strictObject({
-			newsletter_ID: z
-				.int()
-				.refine(
-					(v) =>
-						String(v).trim().length > 0 &&
-						!['.', '..'].includes(String(v).trim()),
-					'Use a resource ID',
-				),
-			body: inputMailjetUpdateNewsletterDetailcontent,
-		}),
-		z.object({
-			Count: z.number().refine(Number.isInteger).optional(),
-			Data: z.array(outputMailjetOutputNewsletterDetailcontent),
-			Total: z.number().refine(Number.isInteger).optional(),
-		}),
-		'Update Newsletter: Detail Content',
-		'write',
-	),
-	'newsletters.updateSchedule': operation(
-		'newsletters.updateSchedule',
-		'PUT',
-		'/v3/REST/newsletter/{newsletter_ID}/schedule',
-		z.strictObject({
-			newsletter_ID: z
-				.int()
-				.refine(
-					(v) =>
-						String(v).trim().length > 0 &&
-						!['.', '..'].includes(String(v).trim()),
-					'Use a resource ID',
-				),
-			body: inputMailjetUpdateNewsletterSchedule,
-		}),
-		z.object({
-			Count: z.number().refine(Number.isInteger).optional(),
-			Data: z.array(outputMailjetOutputNewsletterSchedule),
-			Total: z.number().refine(Number.isInteger).optional(),
-		}),
-		'Update Newsletter: Schedule',
-		'destructive',
-	),
 	'openinformation.get': operation(
 		'openinformation.get',
 		'GET',
@@ -4514,37 +3558,6 @@ const operations = {
 			Total: z.number().refine(Number.isInteger).optional(),
 		}),
 		'Open Information',
-		'read',
-	),
-	'openstatistics.list': operation(
-		'openstatistics.list',
-		'GET',
-		'/v3/REST/openstatistics',
-		z.strictObject({
-			CampaignID: z.int().optional(),
-			ContactsList: z.int().optional(),
-			CustomCampaign: z.string().optional(),
-			From: z.string().optional(),
-			FromDomain: z.string().optional(),
-			FromID: z.int().optional(),
-			FromTS: z.string().optional(),
-			FromType: z.int().optional(),
-			IsDeleted: z.boolean().optional(),
-			IsNewsletterTool: z.boolean().optional(),
-			IsStarred: z.boolean().optional(),
-			MessageStatus: z.int().optional(),
-			Period: z.string().optional(),
-			ToTS: z.string().optional(),
-			Limit: z.int().min(1).max(1000).optional(),
-			Offset: z.int().min(0).optional(),
-			Sort: z.string().optional(),
-		}),
-		z.object({
-			Count: z.number().refine(Number.isInteger).optional(),
-			Data: z.array(outputMailjetOutputOpenstatistics),
-			Total: z.number().refine(Number.isInteger).optional(),
-		}),
-		'Open Statistics',
 		'read',
 	),
 	'segments.create': operation(
@@ -4765,48 +3778,6 @@ const operations = {
 		}),
 		'Sender: Validate',
 		'destructive',
-	),
-	'senderstatistics.get': operation(
-		'senderstatistics.get',
-		'GET',
-		'/v3/REST/senderstatistics/{sender_ID}',
-		z.strictObject({
-			sender_ID: z
-				.int()
-				.refine(
-					(v) =>
-						String(v).trim().length > 0 &&
-						!['.', '..'].includes(String(v).trim()),
-					'Use a resource ID',
-				),
-		}),
-		z.object({
-			Count: z.number().refine(Number.isInteger).optional(),
-			Data: z.array(outputMailjetOutputSenderstatistics),
-			Total: z.number().refine(Number.isInteger).optional(),
-		}),
-		'Sender Statistics by ID',
-		'read',
-	),
-	'senderstatistics.list': operation(
-		'senderstatistics.list',
-		'GET',
-		'/v3/REST/senderstatistics',
-		z.strictObject({
-			Domain: z.string().optional(),
-			Email: z.string().optional(),
-			Sender: z.int().optional(),
-			Limit: z.int().min(1).max(1000).optional(),
-			Offset: z.int().min(0).optional(),
-			Sort: z.string().optional(),
-		}),
-		z.object({
-			Count: z.number().refine(Number.isInteger).optional(),
-			Data: z.array(outputMailjetOutputSenderstatistics),
-			Total: z.number().refine(Number.isInteger).optional(),
-		}),
-		'Sender Statistics',
-		'read',
 	),
 	'statcounters.list': operation(
 		'statcounters.list',
@@ -5203,14 +4174,9 @@ const operations = {
 	),
 };
 export const mailjetEndpoints = {
-	apikeytotals: { list: operations['apikeytotals.list'].endpoint },
 	bouncestatistics: {
 		get: operations['bouncestatistics.get'].endpoint,
 		list: operations['bouncestatistics.list'].endpoint,
-	},
-	campaigngraphstatistics: {
-		get: operations['campaigngraphstatistics.get'].endpoint,
-		list: operations['campaigngraphstatistics.list'].endpoint,
 	},
 	campaignoverview: {
 		get: operations['campaignoverview.get'].endpoint,
@@ -5220,10 +4186,6 @@ export const mailjetEndpoints = {
 		get: operations['campaigns.get'].endpoint,
 		list: operations['campaigns.list'].endpoint,
 		update: operations['campaigns.update'].endpoint,
-	},
-	campaignstatistics: {
-		get: operations['campaignstatistics.get'].endpoint,
-		list: operations['campaignstatistics.list'].endpoint,
 	},
 	clickstatistics: { list: operations['clickstatistics.list'].endpoint },
 	contactData: {
@@ -5269,7 +4231,6 @@ export const mailjetEndpoints = {
 		get: operations['dns.get'].endpoint,
 		list: operations['dns.list'].endpoint,
 	},
-	domainstatistics: { list: operations['domainstatistics.list'].endpoint },
 	drafts: {
 		create: operations['drafts.create'].endpoint,
 		createDetailcontent: operations['drafts.createDetailcontent'].endpoint,
@@ -5290,7 +4251,6 @@ export const mailjetEndpoints = {
 		sendLegacy: operations['email.sendLegacy'].endpoint,
 	},
 	geostatistics: { list: operations['geostatistics.list'].endpoint },
-	graphstatistics: { list: operations['graphstatistics.list'].endpoint },
 	images: {
 		delete: operations['images.delete'].endpoint,
 		get: operations['images.get'].endpoint,
@@ -5341,10 +4301,6 @@ export const mailjetEndpoints = {
 		update: operations['lists.update'].endpoint,
 		verify: operations['lists.verify'].endpoint,
 	},
-	liststatistics: {
-		get: operations['liststatistics.get'].endpoint,
-		list: operations['liststatistics.list'].endpoint,
-	},
 	messagehistory: { get: operations['messagehistory.get'].endpoint },
 	messageinformation: {
 		get: operations['messageinformation.get'].endpoint,
@@ -5353,10 +4309,6 @@ export const mailjetEndpoints = {
 	messages: {
 		get: operations['messages.get'].endpoint,
 		list: operations['messages.list'].endpoint,
-	},
-	messagestatistics: {
-		get: operations['messagestatistics.get'].endpoint,
-		list: operations['messagestatistics.list'].endpoint,
 	},
 	metaSenders: {
 		create: operations['metaSenders.create'].endpoint,
@@ -5368,28 +4320,10 @@ export const mailjetEndpoints = {
 		get: operations['myprofile.get'].endpoint,
 		update: operations['myprofile.update'].endpoint,
 	},
-	newsletters: {
-		create: operations['newsletters.create'].endpoint,
-		createDetailcontent: operations['newsletters.createDetailcontent'].endpoint,
-		createSchedule: operations['newsletters.createSchedule'].endpoint,
-		deleteDetailcontent: operations['newsletters.deleteDetailcontent'].endpoint,
-		deleteSchedule: operations['newsletters.deleteSchedule'].endpoint,
-		get: operations['newsletters.get'].endpoint,
-		getDetailcontent: operations['newsletters.getDetailcontent'].endpoint,
-		getSchedule: operations['newsletters.getSchedule'].endpoint,
-		getStatus: operations['newsletters.getStatus'].endpoint,
-		list: operations['newsletters.list'].endpoint,
-		send: operations['newsletters.send'].endpoint,
-		test: operations['newsletters.test'].endpoint,
-		update: operations['newsletters.update'].endpoint,
-		updateDetailcontent: operations['newsletters.updateDetailcontent'].endpoint,
-		updateSchedule: operations['newsletters.updateSchedule'].endpoint,
-	},
 	openinformation: {
 		get: operations['openinformation.get'].endpoint,
 		list: operations['openinformation.list'].endpoint,
 	},
-	openstatistics: { list: operations['openstatistics.list'].endpoint },
 	segments: {
 		create: operations['segments.create'].endpoint,
 		delete: operations['segments.delete'].endpoint,
@@ -5404,10 +4338,6 @@ export const mailjetEndpoints = {
 		list: operations['senders.list'].endpoint,
 		update: operations['senders.update'].endpoint,
 		validate: operations['senders.validate'].endpoint,
-	},
-	senderstatistics: {
-		get: operations['senderstatistics.get'].endpoint,
-		list: operations['senderstatistics.list'].endpoint,
 	},
 	statcounters: { list: operations['statcounters.list'].endpoint },
 	statistics: {

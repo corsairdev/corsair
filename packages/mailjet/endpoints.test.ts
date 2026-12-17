@@ -12,7 +12,7 @@ import { mailjet } from './index';
 import { smoke } from './smoke';
 
 const key = 'stored+/?&';
-const fixture = { Data: [] };
+const fixture = { Data: [] } as const;
 const api = createCorsair({
 	plugins: [mailjet({ secret: 'second', key, permissions: { mode: 'open' } })],
 }).mailjet.api;

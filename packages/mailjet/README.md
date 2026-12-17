@@ -12,18 +12,13 @@ pnpm add @corsair-dev/mailjet
 
 | Operation | Operation ID | Risk | Description |
 |-----------|--------------|------|-------------|
-| `apikeytotals.list` | `mailjet.api.apikeytotals.list` | `read` | API Key Totals |
 | `bouncestatistics.get` | `mailjet.api.bouncestatistics.get` | `read` | Bounce Statistics by ID |
 | `bouncestatistics.list` | `mailjet.api.bouncestatistics.list` | `read` | Bounce Statistics |
-| `campaigngraphstatistics.get` | `mailjet.api.campaigngraphstatistics.get` | `read` | Campaign Graph Statistics by ID |
-| `campaigngraphstatistics.list` | `mailjet.api.campaigngraphstatistics.list` | `read` | Campaign Graph Statistics |
 | `campaignoverview.get` | `mailjet.api.campaignoverview.get` | `read` | Campaign Overview by ID |
 | `campaignoverview.list` | `mailjet.api.campaignoverview.list` | `read` | Campaign Overview List |
 | `campaigns.get` | `mailjet.api.campaigns.get` | `read` | Campaign by ID |
 | `campaigns.list` | `mailjet.api.campaigns.list` | `read` | Campaign List |
 | `campaigns.update` | `mailjet.api.campaigns.update` | `write` | Update Campaign |
-| `campaignstatistics.get` | `mailjet.api.campaignstatistics.get` | `read` | Campaign Statistics by ID |
-| `campaignstatistics.list` | `mailjet.api.campaignstatistics.list` | `read` | Campaign Statistics |
 | `clickstatistics.list` | `mailjet.api.clickstatistics.list` | `read` | Click Statistics |
 | `contactData.delete` | `mailjet.api.contactData.delete` | `destructive` | Delete Contact Data |
 | `contactData.get` | `mailjet.api.contactData.get` | `read` | Contact Data by ID |
@@ -53,7 +48,6 @@ pnpm add @corsair-dev/mailjet
 | `dns.check` | `mailjet.api.dns.check` | `write` | DNS: Check |
 | `dns.get` | `mailjet.api.dns.get` | `read` | DNS by ID |
 | `dns.list` | `mailjet.api.dns.list` | `read` | DNS List |
-| `domainstatistics.list` | `mailjet.api.domainstatistics.list` | `read` | Domain Statistics |
 | `drafts.create` | `mailjet.api.drafts.create` | `write` | Create Campaign Draft |
 | `drafts.createDetailcontent` | `mailjet.api.drafts.createDetailcontent` | `write` | Campaign Draft: Detail Content |
 | `drafts.createSchedule` | `mailjet.api.drafts.createSchedule` | `destructive` | Campaign Draft: Schedule |
@@ -70,7 +64,6 @@ pnpm add @corsair-dev/mailjet
 | `email.send` | `mailjet.api.email.send` | `destructive` | Send an email message via Send API v3.1 |
 | `email.sendLegacy` | `mailjet.api.email.sendLegacy` | `destructive` | Send an email message via Send API v3 |
 | `geostatistics.list` | `mailjet.api.geostatistics.list` | `read` | Geographic Statistics |
-| `graphstatistics.list` | `mailjet.api.graphstatistics.list` | `read` | Graph Statistics |
 | `images.delete` | `mailjet.api.images.delete` | `destructive` | Delete an image |
 | `images.get` | `mailjet.api.images.get` | `read` | Retrieve image metadata |
 | `images.list` | `mailjet.api.images.list` | `read` | List image metadata |
@@ -107,39 +100,19 @@ pnpm add @corsair-dev/mailjet
 | `lists.managemanycontacts` | `mailjet.api.lists.managemanycontacts` | `destructive` | Contact List: Manage Many Contacts |
 | `lists.update` | `mailjet.api.lists.update` | `write` | Update Contact List |
 | `lists.verify` | `mailjet.api.lists.verify` | `destructive` | Contact List: Verify |
-| `liststatistics.get` | `mailjet.api.liststatistics.get` | `read` | List Statistics by ID |
-| `liststatistics.list` | `mailjet.api.liststatistics.list` | `read` | List Statistics |
 | `messagehistory.get` | `mailjet.api.messagehistory.get` | `read` | Message History by ID |
 | `messageinformation.get` | `mailjet.api.messageinformation.get` | `read` | Message Information by ID |
 | `messageinformation.list` | `mailjet.api.messageinformation.list` | `read` | Message Information |
 | `messages.get` | `mailjet.api.messages.get` | `read` | Message by ID |
 | `messages.list` | `mailjet.api.messages.list` | `read` | Message List |
-| `messagestatistics.get` | `mailjet.api.messagestatistics.get` | `read` | Message Statistics by ID |
-| `messagestatistics.list` | `mailjet.api.messagestatistics.list` | `read` | Message Statistics |
 | `metaSenders.create` | `mailjet.api.metaSenders.create` | `destructive` | Create Meta Sender |
 | `metaSenders.get` | `mailjet.api.metaSenders.get` | `read` | Meta Sender by ID |
 | `metaSenders.list` | `mailjet.api.metaSenders.list` | `read` | Meta Sender List |
 | `metaSenders.update` | `mailjet.api.metaSenders.update` | `destructive` | Update Metasender |
 | `myprofile.get` | `mailjet.api.myprofile.get` | `read` | My Profile |
 | `myprofile.update` | `mailjet.api.myprofile.update` | `write` | Update My Profile |
-| `newsletters.create` | `mailjet.api.newsletters.create` | `write` | Create Newsletter |
-| `newsletters.createDetailcontent` | `mailjet.api.newsletters.createDetailcontent` | `write` | Newsletter: Detail Content |
-| `newsletters.createSchedule` | `mailjet.api.newsletters.createSchedule` | `destructive` | Newsletter: Schedule |
-| `newsletters.deleteDetailcontent` | `mailjet.api.newsletters.deleteDetailcontent` | `destructive` | Delete Newsletter: Detail Content |
-| `newsletters.deleteSchedule` | `mailjet.api.newsletters.deleteSchedule` | `destructive` | Delete Newsletter: Schedule |
-| `newsletters.get` | `mailjet.api.newsletters.get` | `read` | Newsletter by ID |
-| `newsletters.getDetailcontent` | `mailjet.api.newsletters.getDetailcontent` | `read` | Get Newsletter: Detail Content |
-| `newsletters.getSchedule` | `mailjet.api.newsletters.getSchedule` | `read` | Get Newsletter: Schedule |
-| `newsletters.getStatus` | `mailjet.api.newsletters.getStatus` | `read` | Get Newsletter: Status |
-| `newsletters.list` | `mailjet.api.newsletters.list` | `read` | Newsletter List |
-| `newsletters.send` | `mailjet.api.newsletters.send` | `destructive` | Newsletter: Send |
-| `newsletters.test` | `mailjet.api.newsletters.test` | `destructive` | Newsletter: Test |
-| `newsletters.update` | `mailjet.api.newsletters.update` | `write` | Update Newsletter |
-| `newsletters.updateDetailcontent` | `mailjet.api.newsletters.updateDetailcontent` | `write` | Update Newsletter: Detail Content |
-| `newsletters.updateSchedule` | `mailjet.api.newsletters.updateSchedule` | `destructive` | Update Newsletter: Schedule |
 | `openinformation.get` | `mailjet.api.openinformation.get` | `read` | Open Information by ID |
 | `openinformation.list` | `mailjet.api.openinformation.list` | `read` | Open Information |
-| `openstatistics.list` | `mailjet.api.openstatistics.list` | `read` | Open Statistics |
 | `segments.create` | `mailjet.api.segments.create` | `write` | Create Contact Filter |
 | `segments.delete` | `mailjet.api.segments.delete` | `destructive` | Delete Contact Filter |
 | `segments.get` | `mailjet.api.segments.get` | `read` | Contact Filter by ID |
@@ -151,8 +124,6 @@ pnpm add @corsair-dev/mailjet
 | `senders.list` | `mailjet.api.senders.list` | `read` | Sender List |
 | `senders.update` | `mailjet.api.senders.update` | `destructive` | Update Sender |
 | `senders.validate` | `mailjet.api.senders.validate` | `destructive` | Sender: Validate |
-| `senderstatistics.get` | `mailjet.api.senderstatistics.get` | `read` | Sender Statistics by ID |
-| `senderstatistics.list` | `mailjet.api.senderstatistics.list` | `read` | Sender Statistics |
 | `statcounters.list` | `mailjet.api.statcounters.list` | `read` | Stat Counters List |
 | `statistics.listLinkclick` | `mailjet.api.statistics.listLinkclick` | `read` | Link Click Statistics |
 | `statistics.listRecipientesp` | `mailjet.api.statistics.listRecipientesp` | `read` | Recipient ESP Statistics |
