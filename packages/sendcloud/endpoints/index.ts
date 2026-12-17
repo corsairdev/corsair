@@ -1184,7 +1184,7 @@ const operations = {
 	),
 	'reporting.createParcelsReport': operation(
 		'Create a parcels report',
-		'write',
+		'destructive',
 		z.strictObject({
 			body: z.strictObject({
 				fields: z.array(

@@ -58,7 +58,7 @@ pnpm add @corsair-dev/sendcloud
 | `pickups.cancelPickup` | `sendcloud.api.pickups.cancelPickup` | `destructive` | Cancel a pickup |
 | `pickups.pickup` | `sendcloud.api.pickups.pickup` | `read` | Retrieve a pickup |
 | `pickups.pickupPost` | `sendcloud.api.pickups.pickupPost` | `destructive` | Create a pickup |
-| `reporting.createParcelsReport` | `sendcloud.api.reporting.createParcelsReport` | `write` | Create a parcels report |
+| `reporting.createParcelsReport` | `sendcloud.api.reporting.createParcelsReport` | `destructive` | Create a parcels report |
 | `reporting.retrieveParcelsReport` | `sendcloud.api.reporting.retrieveParcelsReport` | `read` | Retrieve a parcels report |
 | `returns.returnsCancel` | `sendcloud.api.returns.returnsCancel` | `destructive` | Request cancellation of a return |
 | `returns.returnsCreateNewReturn` | `sendcloud.api.returns.returnsCreateNewReturn` | `destructive` | Create a return |
