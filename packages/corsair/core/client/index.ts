@@ -879,7 +879,15 @@ export function buildCorsairClient<
 				}
 				// Cut off while the key was built: the disconnect has moved on.
 				signal.throwIfAborted();
-				return revokeAccount({ ...ctxForPlugin, key }, { signal });
+				return revokeAccount(
+					{
+						key,
+						tenantId: effectiveTenantId,
+						...(plugin.options ? { options: plugin.options } : {}),
+						...(hubConfig ? { hub: hubConfig } : {}),
+					},
+					{ signal },
+				);
 			});
 		}
 	}

@@ -508,6 +508,7 @@ describe("disconnect with a plugin's revokeAccount hook", () => {
 	// hook got the keyBuilder's answer and not the raw stored value.
 	const acme = (
 		revokeAccount: CorsairPluginRevokeAccount,
+		// `unknown`: extra plugin fields of any shape (oauthConfig, a keyBuilder).
 		extra: Record<string, unknown> = {},
 	) => ({
 		id: 'acme',
@@ -523,6 +524,8 @@ describe("disconnect with a plugin's revokeAccount hook", () => {
 		...extra,
 	});
 
+	// Cast: disconnect reads only plugins, database and kek, so the test
+	// builds just those rather than a whole CorsairInternalConfig.
 	const internalWith = (plugin: object) =>
 		({
 			plugins: [plugin],
@@ -534,7 +537,10 @@ describe("disconnect with a plugin's revokeAccount hook", () => {
 		await seedAccount(env.db, 'acme', 'a1', { api_key: 'k-1' });
 		const seen: { key: string; rowsDuringHook: string[] }[] = [];
 		const hook: CorsairPluginRevokeAccount = async (ctx) => {
-			seen.push({ key: ctx.key, rowsDuringHook: await remaining(env.db) });
+			seen.push({
+				key: ctx.key ?? '',
+				rowsDuringHook: await remaining(env.db),
+			});
 			return 'revoked';
 		};
 		const result = await disconnectConnection(internalWith(acme(hook)), {
@@ -624,7 +630,7 @@ describe("disconnect with a plugin's revokeAccount hook", () => {
 		const keys: string[] = [];
 		// While a1 is signed out, its login moves to a2 (a reconnect, a rename).
 		const hook: CorsairPluginRevokeAccount = async (ctx) => {
-			keys.push(ctx.key);
+			keys.push(ctx.key ?? '');
 			const rows = await env.db
 				.selectFrom('corsair_accounts')
 				.select(['id', 'config', 'dek'])
@@ -749,7 +755,7 @@ describe("disconnect with a plugin's revokeAccount hook", () => {
 		await seedAccount(env.db, 'acme', 'other', { api_key: 'k-9' }, 't2');
 		const keys: string[] = [];
 		const hook: CorsairPluginRevokeAccount = async (ctx) => {
-			keys.push(ctx.key);
+			keys.push(ctx.key ?? '');
 			return 'revoked';
 		};
 		const result = await disconnectConnection(internalWith(acme(hook)), {
@@ -773,7 +779,7 @@ describe("disconnect with a plugin's revokeAccount hook", () => {
 		await seedAccount(env.db, 'acme', 'a2', { api_key: 'k-2' });
 		const keys: string[] = [];
 		const hook: CorsairPluginRevokeAccount = async (ctx) => {
-			keys.push(ctx.key);
+			keys.push(ctx.key ?? '');
 			return 'revoked';
 		};
 		const result = await disconnectConnection(internalWith(acme(hook)), {

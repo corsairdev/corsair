@@ -484,6 +484,7 @@ export type {
 	RequiredPluginEndpointMeta,
 	RequiredPluginEndpointSchemas,
 	RequiredPluginWebhookSchemas,
+	RevokeAccountContext,
 	WebhookHooks,
 } from './plugins';
 // Workflow runs namespace

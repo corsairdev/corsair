@@ -699,6 +699,9 @@ async function signOutAccounts(
 			try {
 				// Only this plugin, held to this account; no connect links, since
 				// nobody is there to open one.
+				// Cast: CorsairClient<[plugin]> is keyed by the plugin's literal id,
+				// which a CorsairPlugin from the instance's list doesn't carry, so
+				// the plugin's api object is read by name.
 				const client = buildCorsairClient([pluginDef], {
 					database,
 					tenantId,

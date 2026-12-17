@@ -506,12 +506,30 @@ export type CorsairPluginSubscribe = (
 ) => Promise<CorsairPluginSubscribeResult | null>;
 
 /**
+ * What `revokeAccount` gets for the account being disconnected: the parts of
+ * the keyBuilder's context a sign-out needs, plus `key`.
+ */
+export type RevokeAccountContext = {
+	/**
+	 * What the plugin's keyBuilder returned for an endpoint call on this
+	 * account, so a managed or OAuth token has already been refreshed.
+	 * Undefined for a plugin without a keyBuilder.
+	 */
+	key: string | undefined;
+	/** The tenant the account belongs to. */
+	tenantId: string;
+	/** The plugin's options. */
+	options?: Record<string, unknown>;
+	/** Hub config when createCorsair({ hub: ... }) is configured. */
+	hub?: HubConfig;
+};
+
+/**
  * Signs one account out at the provider when it is disconnected with
  * `revoke: true`, for a provider whose sign-out isn't an RFC 7009 revocation
  * endpoint (HighLevel's app uninstall, for one). Core calls it before the
- * account's row is deleted. `ctx` is the context keyBuilder receives for that
- * account, plus `key`: what the keyBuilder returned for an endpoint call, so a
- * managed or OAuth token has already been refreshed. Answer:
+ * account's row is deleted, with `ctx.key` from the plugin's own keyBuilder.
+ * Answer:
  * - `'revoked'`: the provider ended the grant (or it was already gone).
  * - `'failed'`: the provider refused or the call failed.
  * - `'noToken'`: there was nothing to sign out, such as an API key.
@@ -519,10 +537,9 @@ export type CorsairPluginSubscribe = (
  *
  * Best effort: core counts a throw, or no answer within 15 s (`signal`
  * aborts), as `'failed'`, and disconnects either way. Never log the key.
- * Typed `any` like CorsairPluginSubscribe, for array variance.
  */
 export type CorsairPluginRevokeAccount = (
-	ctx: any,
+	ctx: RevokeAccountContext,
 	input: { signal: AbortSignal },
 ) => Promise<'revoked' | 'failed' | 'noToken' | 'shared'>;
 
