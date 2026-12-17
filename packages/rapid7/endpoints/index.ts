@@ -209,9 +209,14 @@ const operations = {
 	'assets.get': operation(
 		'Read InsightVM asset status',
 		'read',
-		vmId,
+		z.strictObject({
+			id: z
+				.string()
+				.regex(/^[A-Za-z0-9._-]+$/)
+				.refine((id) => id !== '.' && id !== '..'),
+		}),
 		asset,
-		(a) => ({ path: '/vm/v4/integration/assets/' + a.id }),
+		(a) => ({ path: '/vm/v4/integration/assets/' + encodeURIComponent(a.id) }),
 	),
 	'sites.list': operation(
 		'List InsightVM sites',

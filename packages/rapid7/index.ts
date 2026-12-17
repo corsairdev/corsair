@@ -17,6 +17,7 @@ import {
 } from './endpoints';
 import { errorHandlers } from './error-handlers';
 import { Rapid7Schema } from './schema';
+import { matches, webhookContract, webhookSchemas, webhooks } from './webhooks';
 
 export const rapid7AuthConfig = {
 	api_key: { account: ['region'] as const },
@@ -26,6 +27,8 @@ export type Rapid7PluginOptions = {
 	authType?: 'api_key';
 	/** Credentials for the implicit default account only. */
 	key?: string;
+	webhookSecret?: string;
+	webhookHooks?: Rapid7Plugin<Rapid7PluginOptions>['webhookHooks'];
 	region?: string;
 	hooks?: Rapid7Plugin<Rapid7PluginOptions>['hooks'];
 	errorHandlers?: CorsairErrorHandler;
@@ -44,7 +47,7 @@ export type Rapid7Plugin<T extends Rapid7PluginOptions> = CorsairPlugin<
 	'rapid7',
 	typeof Rapid7Schema,
 	typeof rapid7Endpoints,
-	{},
+	typeof webhooks,
 	T,
 	'api_key',
 	typeof rapid7AuthConfig
@@ -65,12 +68,16 @@ export function rapid7<const T extends Rapid7PluginOptions>(
 		options,
 		hooks: options.hooks,
 		endpoints: rapid7Endpoints,
-		webhooks: {},
+		webhooks,
+		webhookSchemas,
+		webhookContract,
+		webhookHooks: options.webhookHooks,
 		endpointMeta: rapid7EndpointMeta satisfies RequiredPluginEndpointMeta<
 			typeof rapid7Endpoints
 		>,
 		endpointSchemas: rapid7EndpointSchemas,
-		pluginWebhookMatcher: () => false,
+		pluginWebhookMatcher: matches,
+		pluginTenantWebhookMatcher: () => null,
 		errorHandlers: {
 			...caller,
 			...Object.fromEntries(
@@ -84,18 +91,26 @@ export function rapid7<const T extends Rapid7PluginOptions>(
 			ctx: KeyBuilderContext<Rapid7PluginOptions, typeof rapid7AuthConfig>,
 			source,
 		) => {
+			const fallback =
+				ctx.tenantId === 'default' &&
+				'hasExplicitAccount' in ctx &&
+				ctx.hasExplicitAccount === false;
+			if (source === 'webhook') {
+				const secret = await storedValue(() =>
+					ctx.keys?.get_webhook_signature?.(),
+				);
+				return secret ?? (fallback ? options.webhookSecret : undefined) ?? '';
+			}
 			if (source !== 'endpoint') return '';
 			const saved = await Promise.all([
 				storedValue(() => ctx.keys?.get_api_key?.()),
 				storedValue(() => ctx.keys?.get_region?.()),
 			]);
-			const values =
-				ctx.tenantId === 'default' &&
-				'hasExplicitAccount' in ctx &&
-				ctx.hasExplicitAccount === false &&
-				saved.every((v) => !v)
-					? [options.key, options.region]
-					: saved;
+
+			const optionValues = [options.key, options.region];
+			const values = saved.map(
+				(value, index) => value ?? (fallback ? optionValues[index] : undefined),
+			);
 			if (values.some((v) => !v || !/^[!-~]+$/.test(v)))
 				throw new AuthMissingError('rapid7', 'api_key');
 			return values.join('\n');

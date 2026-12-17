@@ -1,4 +1,6 @@
+import { randomBytes } from 'node:crypto';
 import { AuthMissingError, createCorsair } from 'corsair/core';
+import { createIntegrationAndAccount, createTestDatabase } from 'corsair/tests';
 import { rapid7, rapid7EndpointSchemas } from './index';
 import { smoke } from './smoke';
 
@@ -180,16 +182,39 @@ it('rejects a host in the region field', async () => {
 	).rejects.toThrow();
 	expect(spy).not.toHaveBeenCalled();
 });
-it('never fills incomplete saved credentials from options', async () => {
+it('never fills missing fields for an explicitly selected account', async () => {
 	const build = plugin.keyBuilder!;
 	await expect(
 		build(
 			{
 				tenantId: 'default',
-				hasExplicitAccount: false,
+				hasExplicitAccount: true,
 				keys: { get_api_key: async () => 'saved' },
 			} as unknown as Parameters<typeof build>[0],
 			'endpoint',
 		),
 	).rejects.toThrow(AuthMissingError);
+});
+
+it('uses the stored API key and fills missing fields from default account options', async () => {
+	const { db, cleanup } = createTestDatabase();
+	try {
+		await createIntegrationAndAccount(db, 'rapid7');
+		const { rapid7: account } = createCorsair({
+			plugins: [rapid7({ key: 'unused', ...settings })],
+			database: db,
+			kek: randomBytes(32).toString('base64'),
+		});
+		await account.keys.issue_new_dek();
+		await account.keys.set_api_key(key);
+		const fetcher = jest
+			.spyOn(globalThis, 'fetch')
+			.mockResolvedValueOnce(reply(cases[0]!.response));
+		await account.api.investigations.list({ index: 0, size: 5 });
+		const [url, init] = fetcher.mock.calls.at(-1)!;
+		expect(url).toBe('https://us.api.insight.rapid7.com' + cases[0]!.path);
+		expect(init?.headers).toMatchObject({ 'X-Api-Key': 'fixture' });
+	} finally {
+		cleanup();
+	}
 });

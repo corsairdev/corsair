@@ -4,13 +4,16 @@ sidebarTitle: "Overview"
 description: "Review InsightIDR investigations and alerts, update case triage, and read InsightVM assets, vulnerabilities, sites, scans and engine status."
 ---
 
-Use **Rapid7** through Corsair: one client, typed API calls.
+Use **Rapid7** through Corsair: one client, typed API calls, and incoming webhooks.
 
-Set api_key to a Rapid7 platform API key and region to us, us2, us3, eu, ca, au or ap. InsightIDR investigation read access is needed for the smoke test. InsightVM endpoints require separate product access. Updating an investigation changes the shared case. Save all fields on the same account. Factory options apply only to the implicit default account when storage is empty.
+Set api_key to a Rapid7 platform API key and region to us, us2, us3, eu, ca, au or ap. InsightIDR investigation read access is needed for the smoke test. InsightVM endpoints require separate product access. Updating an investigation changes the shared case. Stored values take precedence. Only the implicit default account can use options for missing fields.
+
+Save the InsightIDR Universal Webhook exporter secret as webhook_signature. Forward the unchanged request body with X-Rapid7-Event and X-Rapid7-Signature. The verifier expects a Base64 HMAC-SHA256 of the raw body. Rapid7 documents HMAC and shows a 32-byte digest without naming the hash. Confirm the exporter test before relying on notifications.
 
 **What you get:**
 
 - 15 typed API operations
+- 2 incoming webhook event types
 
 ## Setup
 
@@ -102,11 +105,20 @@ await tenant.rapid7.api.investigations.setDisposition({ id: 'case-1', dispositio
 
 See the full list on the [API](/plugins/rapid7/api) page.
 
+## Webhooks
+
+This plugin registers **2** webhook event types. Configure the provider to POST to your Corsair HTTP handler, then use `webhookHooks` on the plugin factory.
+
+See [Webhooks](/plugins/rapid7/webhooks) for every event path and payload shape, and [Webhooks concept](/concepts/webhooks) for routing.
+
 ## What's next
 
 <CardGroup cols={2}>
   <Card title="API reference" href="/plugins/rapid7/api">
     Every `rapid7.api.*` operation with input and output types.
+  </Card>
+  <Card title="Webhooks" href="/plugins/rapid7/webhooks">
+    Event paths, payloads, and `webhookHooks` examples.
   </Card>
   <Card title="Connect / OAuth" href="/management/connect">
     createLink, Hub delivery, and tenant connect flows.
