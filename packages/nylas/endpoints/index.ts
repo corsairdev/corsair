@@ -43,7 +43,7 @@ function operation<
 	return { endpoint, input, output, description, riskLevel };
 }
 
-const outputAutodetectObject = z.object({
+const outputAutodetectObject = z.looseObject({
 	provider: z.string().optional(),
 	type: z.string().optional(),
 	email_address: z.string(),
@@ -57,7 +57,7 @@ const outputAutodetectObject = z.object({
 		.optional(),
 	detected: z.boolean(),
 });
-const outputGrantObject = z.object({
+const outputGrantObject = z.looseObject({
 	account_id: z.string().optional(),
 	blocked: z.boolean().optional(),
 	created_at: z.number().refine(Number.isInteger),
@@ -87,267 +87,229 @@ const outputGrantObject = z.object({
 	workspace_id: z.string().optional(),
 	credential_id: z.string().optional(),
 });
-const outputGrantSettingsObject = z
-	.object({ 'synced-calendars': z.array(z.string()).nullable().optional() })
-	.refine((value) => Object.keys(value).length > 0, 'Missing result fields');
-const outputWorkspaceObject = z
-	.object({
-		application_id: z.string().optional(),
-		auto_group: z.boolean().optional(),
-		created_at: z.number().refine(Number.isInteger).optional(),
-		default: z.boolean().optional(),
-		domain: z.string().optional(),
-		name: z.string().optional(),
-		policy_id: z.string().optional(),
-		rule_ids: z.array(z.string()).optional(),
-		updated_at: z.number().refine(Number.isInteger).optional(),
-		workspace_id: z.string().optional(),
-	})
-	.refine((value) => Object.keys(value).length > 0, 'Missing result fields');
-const outputDomainObject = z
-	.object({
-		id: z.string().optional(),
-		name: z.string().optional(),
-		branded: z.boolean().optional(),
-		domain_address: z.string().optional(),
-		organization_id: z.string().optional(),
-		region: z.enum(['us', 'eu']).optional(),
-		verified_ownership: z.boolean().optional(),
-		verified_dkim: z.boolean().optional(),
-		verified_spf: z.boolean().optional(),
-		verified_mx: z.boolean().optional(),
-		verified_feedback: z.boolean().optional(),
-		verified_dmarc: z.boolean().optional(),
-		verified_arc: z.boolean().optional(),
-		disabled: z.boolean().optional(),
-		dkim_public_key: z.string().optional(),
-		dkim_submitted_at: z.number().optional(),
-		created_at: z.number().optional(),
-		updated_at: z.number().optional(),
-	})
-	.refine((value) => Object.keys(value).length > 0, 'Missing result fields');
+const outputGrantSettingsObject = z.looseObject({
+	'synced-calendars': z.array(z.string()).nullable().optional(),
+});
+const outputWorkspaceObject = z.looseObject({
+	application_id: z.string().optional(),
+	auto_group: z.boolean().optional(),
+	created_at: z.number().refine(Number.isInteger).optional(),
+	default: z.boolean().optional(),
+	domain: z.string().optional(),
+	name: z.string().optional(),
+	policy_id: z.string().optional(),
+	rule_ids: z.array(z.string()).optional(),
+	updated_at: z.number().refine(Number.isInteger).optional(),
+	workspace_id: z.string().optional(),
+});
+const outputDomainObject = z.looseObject({
+	id: z.string().optional(),
+	name: z.string().optional(),
+	branded: z.boolean().optional(),
+	domain_address: z.string().optional(),
+	organization_id: z.string().optional(),
+	region: z.enum(['us', 'eu']).optional(),
+	verified_ownership: z.boolean().optional(),
+	verified_dkim: z.boolean().optional(),
+	verified_spf: z.boolean().optional(),
+	verified_mx: z.boolean().optional(),
+	verified_feedback: z.boolean().optional(),
+	verified_dmarc: z.boolean().optional(),
+	verified_arc: z.boolean().optional(),
+	disabled: z.boolean().optional(),
+	dkim_public_key: z.string().optional(),
+	dkim_submitted_at: z.number().optional(),
+	created_at: z.number().optional(),
+	updated_at: z.number().optional(),
+});
 const inputDomainVerificationRequest = z.strictObject({
 	type: z.enum(['ownership', 'mx', 'spf', 'dkim', 'feedback', 'dmarc', 'arc']),
 	options: z
 		.strictObject({ use_2048_bit_key: z.boolean().optional() })
 		.optional(),
 });
-const outputDomainVerificationResponse = z
-	.object({
-		domain_id: z.string().optional(),
-		attempt: z
-			.object({
-				type: z
-					.enum(['ownership', 'mx', 'spf', 'dkim', 'feedback', 'dmarc', 'arc'])
-					.optional(),
-				options: z
-					.object({
-						host: z.string().optional(),
-						type: z.string().optional(),
-						value: z.string().optional(),
-					})
-					.refine(
-						(value) => Object.keys(value).length > 0,
-						'Missing result fields',
-					)
-					.optional(),
-			})
-			.refine((value) => Object.keys(value).length > 0, 'Missing result fields')
-			.optional(),
-		status: z.enum(['done', 'failed', 'pending']).optional(),
-		created_at: z.number().optional(),
-		expires_at: z.number().optional(),
-		message: z.string().optional(),
-	})
-	.refine((value) => Object.keys(value).length > 0, 'Missing result fields');
-const outputPolicyObject = z
-	.object({
-		id: z.string().optional(),
-		name: z.string().optional(),
-		application_id: z.string().optional(),
-		organization_id: z.string().optional(),
-		limits: z
-			.object({
-				limit_attachment_size_limit: z
-					.number()
-					.refine(Number.isInteger)
-					.optional(),
-				limit_attachment_count_limit: z
-					.number()
-					.refine(Number.isInteger)
-					.optional(),
-				limit_attachment_allowed_types: z.array(z.string()).optional(),
-				limit_size_total_mime: z.number().refine(Number.isInteger).optional(),
-				limit_storage_total: z.number().refine(Number.isInteger).optional(),
-				limit_count_daily_message_received: z
-					.number()
-					.refine(Number.isInteger)
-					.optional(),
-				limit_count_daily_email_sent: z
-					.number()
-					.refine(Number.isInteger)
-					.optional(),
-				limit_inbox_retention_period: z
-					.number()
-					.refine(Number.isInteger)
-					.optional(),
-				limit_spam_retention_period: z
-					.number()
-					.refine(Number.isInteger)
-					.optional(),
-			})
-			.refine((value) => Object.keys(value).length > 0, 'Missing result fields')
-			.optional(),
-		rules: z.array(z.string()).optional(),
-		spam_detection: z
-			.object({
-				use_list_dnsbl: z.boolean().optional(),
-				use_header_anomaly_detection: z.boolean().optional(),
-				spam_sensitivity: z.number().optional(),
-			})
-			.refine((value) => Object.keys(value).length > 0, 'Missing result fields')
-			.optional(),
-		created_at: z.number().refine(Number.isInteger).optional(),
-		updated_at: z.number().refine(Number.isInteger).optional(),
-	})
-	.refine((value) => Object.keys(value).length > 0, 'Missing result fields');
-const outputRuleObject = z
-	.object({
-		id: z.string().optional(),
-		name: z.string().optional(),
-		description: z.string().optional(),
-		priority: z.number().refine(Number.isInteger).optional(),
-		enabled: z.boolean().optional(),
-		trigger: z.enum(['inbound', 'outbound']).optional(),
-		match: z
-			.object({
-				operator: z.enum(['any', 'all']).optional(),
-				conditions: z
-					.array(
-						z
-							.object({
-								field: z
-									.enum([
-										'from.address',
-										'from.domain',
-										'from.tld',
-										'recipient.address',
-										'recipient.domain',
-										'recipient.tld',
-										'outbound.type',
-									])
-									.optional(),
-								operator: z
-									.enum(['is', 'is_not', 'contains', 'in_list'])
-									.optional(),
-								value: z
-									.union([z.string(), z.array(z.string()).min(1)])
-									.optional(),
-							})
-							.refine(
-								(value) => Object.keys(value).length > 0,
-								'Missing result fields',
-							),
-					)
-					.min(1)
-					.optional(),
-			})
-			.refine((value) => Object.keys(value).length > 0, 'Missing result fields')
-			.optional(),
-		actions: z
-			.array(
-				z
-					.object({
-						type: z
+const outputDomainVerificationResponse = z.looseObject({
+	domain_id: z.string().optional(),
+	attempt: z
+		.looseObject({
+			type: z
+				.enum(['ownership', 'mx', 'spf', 'dkim', 'feedback', 'dmarc', 'arc'])
+				.optional(),
+			options: z
+				.looseObject({
+					host: z.string().optional(),
+					type: z.string().optional(),
+					value: z.string().optional(),
+				})
+				.optional(),
+		})
+		.optional(),
+	status: z.enum(['done', 'failed', 'pending']).optional(),
+	created_at: z.number().optional(),
+	expires_at: z.number().optional(),
+	message: z.string().optional(),
+});
+const outputPolicyObject = z.looseObject({
+	id: z.string().optional(),
+	name: z.string().optional(),
+	application_id: z.string().optional(),
+	organization_id: z.string().optional(),
+	limits: z
+		.looseObject({
+			limit_attachment_size_limit: z
+				.number()
+				.refine(Number.isInteger)
+				.optional(),
+			limit_attachment_count_limit: z
+				.number()
+				.refine(Number.isInteger)
+				.optional(),
+			limit_attachment_allowed_types: z.array(z.string()).optional(),
+			limit_size_total_mime: z.number().refine(Number.isInteger).optional(),
+			limit_storage_total: z.number().refine(Number.isInteger).optional(),
+			limit_count_daily_message_received: z
+				.number()
+				.refine(Number.isInteger)
+				.optional(),
+			limit_count_daily_email_sent: z
+				.number()
+				.refine(Number.isInteger)
+				.optional(),
+			limit_inbox_retention_period: z
+				.number()
+				.refine(Number.isInteger)
+				.optional(),
+			limit_spam_retention_period: z
+				.number()
+				.refine(Number.isInteger)
+				.optional(),
+		})
+		.optional(),
+	rules: z.array(z.string()).optional(),
+	spam_detection: z
+		.looseObject({
+			use_list_dnsbl: z.boolean().optional(),
+			use_header_anomaly_detection: z.boolean().optional(),
+			spam_sensitivity: z.number().optional(),
+		})
+		.optional(),
+	created_at: z.number().refine(Number.isInteger).optional(),
+	updated_at: z.number().refine(Number.isInteger).optional(),
+});
+const outputRuleObject = z.looseObject({
+	id: z.string().optional(),
+	name: z.string().optional(),
+	description: z.string().optional(),
+	priority: z.number().refine(Number.isInteger).optional(),
+	enabled: z.boolean().optional(),
+	trigger: z.enum(['inbound', 'outbound']).optional(),
+	match: z
+		.looseObject({
+			operator: z.enum(['any', 'all']).optional(),
+			conditions: z
+				.array(
+					z.looseObject({
+						field: z
 							.enum([
-								'block',
-								'mark_as_spam',
-								'assign_to_folder',
-								'mark_as_read',
-								'mark_as_starred',
-								'archive',
-								'trash',
+								'from.address',
+								'from.domain',
+								'from.tld',
+								'recipient.address',
+								'recipient.domain',
+								'recipient.tld',
+								'outbound.type',
 							])
 							.optional(),
-						value: z.string().optional(),
-					})
-					.refine(
-						(value) => Object.keys(value).length > 0,
-						'Missing result fields',
-					),
-			)
-			.min(1)
-			.optional(),
-		application_id: z.string().optional(),
-		organization_id: z.string().optional(),
-		created_at: z.number().refine(Number.isInteger).optional(),
-		updated_at: z.number().refine(Number.isInteger).optional(),
-	})
-	.refine((value) => Object.keys(value).length > 0, 'Missing result fields');
-const outputGrantRuleEvaluationObject = z
-	.object({
-		id: z.string().optional(),
-		grant_id: z.string().optional(),
-		message_id: z.string().optional(),
-		evaluated_at: z.number().refine(Number.isInteger).optional(),
-		evaluation_stage: z
-			.enum(['smtp_rcpt', 'inbox_processing', 'outbound_send'])
-			.optional(),
-		evaluation_input: z
-			.object({
-				from_address: z.string().optional(),
-				from_domain: z.string().optional(),
-				from_tld: z.string().optional(),
-				recipient_addresses: z.array(z.string()).optional(),
-				recipient_domains: z.array(z.string()).optional(),
-				recipient_tlds: z.array(z.string()).optional(),
-				outbound_type: z.enum(['compose', 'reply']).optional(),
-			})
-			.refine((value) => Object.keys(value).length > 0, 'Missing result fields')
-			.optional(),
-		applied_actions: z
-			.object({
-				blocked: z.boolean().optional(),
-				blocked_by_evaluation_error: z.boolean().optional(),
-				marked_as_spam: z.boolean().optional(),
-				marked_as_read: z.boolean().optional(),
-				marked_starred: z.boolean().optional(),
-				archived: z.boolean().optional(),
-				trashed: z.boolean().optional(),
-				folder_ids: z.array(z.string()).optional(),
-			})
-			.refine((value) => Object.keys(value).length > 0, 'Missing result fields')
-			.optional(),
-		matched_rule_ids: z.array(z.string()).optional(),
-		application_id: z.string().optional(),
-		organization_id: z.string().optional(),
-		created_at: z.number().refine(Number.isInteger).optional(),
-		updated_at: z.number().refine(Number.isInteger).optional(),
-	})
-	.refine((value) => Object.keys(value).length > 0, 'Missing result fields');
-const outputListObject = z
-	.object({
-		id: z.string().optional(),
-		name: z.string().optional(),
-		description: z.string().optional(),
-		type: z.enum(['domain', 'tld', 'address']).optional(),
-		items_count: z.number().refine(Number.isInteger).optional(),
-		application_id: z.string().optional(),
-		organization_id: z.string().optional(),
-		created_at: z.number().refine(Number.isInteger).optional(),
-		updated_at: z.number().refine(Number.isInteger).optional(),
-	})
-	.refine((value) => Object.keys(value).length > 0, 'Missing result fields');
-const outputListItemObject = z
-	.object({
-		id: z.string().optional(),
-		list_id: z.string().optional(),
-		value: z.string().optional(),
-		created_at: z.number().refine(Number.isInteger).optional(),
-	})
-	.refine((value) => Object.keys(value).length > 0, 'Missing result fields');
+						operator: z
+							.enum(['is', 'is_not', 'contains', 'in_list'])
+							.optional(),
+						value: z.union([z.string(), z.array(z.string()).min(1)]).optional(),
+					}),
+				)
+				.min(1)
+				.optional(),
+		})
+		.optional(),
+	actions: z
+		.array(
+			z.looseObject({
+				type: z
+					.enum([
+						'block',
+						'mark_as_spam',
+						'assign_to_folder',
+						'mark_as_read',
+						'mark_as_starred',
+						'archive',
+						'trash',
+					])
+					.optional(),
+				value: z.string().optional(),
+			}),
+		)
+		.min(1)
+		.optional(),
+	application_id: z.string().optional(),
+	organization_id: z.string().optional(),
+	created_at: z.number().refine(Number.isInteger).optional(),
+	updated_at: z.number().refine(Number.isInteger).optional(),
+});
+const outputGrantRuleEvaluationObject = z.looseObject({
+	id: z.string().optional(),
+	grant_id: z.string().optional(),
+	message_id: z.string().optional(),
+	evaluated_at: z.number().refine(Number.isInteger).optional(),
+	evaluation_stage: z
+		.enum(['smtp_rcpt', 'inbox_processing', 'outbound_send'])
+		.optional(),
+	evaluation_input: z
+		.looseObject({
+			from_address: z.string().optional(),
+			from_domain: z.string().optional(),
+			from_tld: z.string().optional(),
+			recipient_addresses: z.array(z.string()).optional(),
+			recipient_domains: z.array(z.string()).optional(),
+			recipient_tlds: z.array(z.string()).optional(),
+			outbound_type: z.enum(['compose', 'reply']).optional(),
+		})
+		.optional(),
+	applied_actions: z
+		.looseObject({
+			blocked: z.boolean().optional(),
+			blocked_by_evaluation_error: z.boolean().optional(),
+			marked_as_spam: z.boolean().optional(),
+			marked_as_read: z.boolean().optional(),
+			marked_starred: z.boolean().optional(),
+			archived: z.boolean().optional(),
+			trashed: z.boolean().optional(),
+			folder_ids: z.array(z.string()).optional(),
+		})
+		.optional(),
+	matched_rule_ids: z.array(z.string()).optional(),
+	application_id: z.string().optional(),
+	organization_id: z.string().optional(),
+	created_at: z.number().refine(Number.isInteger).optional(),
+	updated_at: z.number().refine(Number.isInteger).optional(),
+});
+const outputListObject = z.looseObject({
+	id: z.string().optional(),
+	name: z.string().optional(),
+	description: z.string().optional(),
+	type: z.enum(['domain', 'tld', 'address']).optional(),
+	items_count: z.number().refine(Number.isInteger).optional(),
+	application_id: z.string().optional(),
+	organization_id: z.string().optional(),
+	created_at: z.number().refine(Number.isInteger).optional(),
+	updated_at: z.number().refine(Number.isInteger).optional(),
+});
+const outputListItemObject = z.looseObject({
+	id: z.string().optional(),
+	list_id: z.string().optional(),
+	value: z.string().optional(),
+	created_at: z.number().refine(Number.isInteger).optional(),
+});
 const outputgrantid = z.string();
-const outputattachment = z.object({
+const outputattachment = z.looseObject({
 	id: z.string(),
 	content_type: z.string().optional(),
 	filename: z.string().optional(),
@@ -357,309 +319,263 @@ const outputattachment = z.object({
 	is_inline: z.boolean().optional(),
 	size: z.number().refine(Number.isInteger).optional(),
 });
-const outputmessageparticipant = z.object({
+const outputmessageparticipant = z.looseObject({
 	name: z.string().optional(),
 	email: z.string(),
 });
-const outputmessageparticipantresponse = z
-	.object({ name: z.string().optional(), email: z.string().optional() })
-	.refine((value) => Object.keys(value).length > 0, 'Missing result fields');
-const outputmessageheader = z.object({ name: z.string(), value: z.string() });
+const outputmessageparticipantresponse = z.looseObject({
+	name: z.string().optional(),
+	email: z.string().optional(),
+});
+const outputmessageheader = z.looseObject({
+	name: z.string(),
+	value: z.string(),
+});
 const outputid = z.string();
 const outputmetadata = z.record(z.string(), z.string());
-const outputmessage = z
-	.object({
-		attachments: z.array(outputattachment).optional(),
-		bcc: z.array(outputmessageparticipant).optional(),
-		body: z.string().optional(),
-		cc: z.array(outputmessageparticipant).optional(),
-		created_at: z.number().refine(Number.isInteger).optional(),
-		date: z.number().refine(Number.isInteger).optional(),
-		folders: z.array(z.string()).optional(),
-		from: z.array(outputmessageparticipantresponse).optional(),
-		grant_id: outputgrantid.optional(),
-		headers: z.array(outputmessageheader).optional(),
-		id: outputid.optional(),
-		in_reply_to: z.string().optional(),
-		junk_reason: z
-			.object({
-				source: z.enum(['rule', 'spamd']).optional(),
-				matched_rule_ids: z.array(z.string()).optional(),
-				spam_detection: z
-					.object({
-						is_spam: z.boolean().optional(),
-						score: z.number().optional(),
-						threshold: z.number().optional(),
-						symbols: z
-							.array(
-								z
-									.object({
-										name: z.string().optional(),
-										score: z.number().optional(),
-										description: z.string().optional(),
-									})
-									.refine(
-										(value) => Object.keys(value).length > 0,
-										'Missing result fields',
-									),
-							)
-							.optional(),
-					})
-					.refine(
-						(value) => Object.keys(value).length > 0,
-						'Missing result fields',
-					)
-					.optional(),
-			})
-			.refine((value) => Object.keys(value).length > 0, 'Missing result fields')
-			.optional(),
-		metadata: outputmetadata.optional(),
-		object: z.string().optional(),
-		raw_mime: z.string().optional(),
-		reply_to: z.array(outputmessageparticipant).optional(),
-		snippet: z.string().optional(),
-		starred: z.boolean().optional(),
-		subject: z.string().optional(),
-		thread_id: z.string().optional(),
-		to: z.array(outputmessageparticipant).optional(),
-		tracking_options: z
-			.object({
-				opens: z.boolean().optional(),
-				thread_replies: z.boolean().optional(),
-				links: z.boolean().optional(),
-				label: z.string().optional(),
-			})
-			.refine((value) => Object.keys(value).length > 0, 'Missing result fields')
-			.optional(),
-		unread: z.boolean().optional(),
-	})
-	.refine((value) => Object.keys(value).length > 0, 'Missing result fields');
+const outputmessage = z.looseObject({
+	attachments: z.array(outputattachment).optional(),
+	bcc: z.array(outputmessageparticipant).optional(),
+	body: z.string().optional(),
+	cc: z.array(outputmessageparticipant).optional(),
+	created_at: z.number().refine(Number.isInteger).optional(),
+	date: z.number().refine(Number.isInteger).optional(),
+	folders: z.array(z.string()).optional(),
+	from: z.array(outputmessageparticipantresponse).optional(),
+	grant_id: outputgrantid.optional(),
+	headers: z.array(outputmessageheader).optional(),
+	id: outputid.optional(),
+	in_reply_to: z.string().optional(),
+	junk_reason: z
+		.looseObject({
+			source: z.enum(['rule', 'spamd']).optional(),
+			matched_rule_ids: z.array(z.string()).optional(),
+			spam_detection: z
+				.looseObject({
+					is_spam: z.boolean().optional(),
+					score: z.number().optional(),
+					threshold: z.number().optional(),
+					symbols: z
+						.array(
+							z.looseObject({
+								name: z.string().optional(),
+								score: z.number().optional(),
+								description: z.string().optional(),
+							}),
+						)
+						.optional(),
+				})
+				.optional(),
+		})
+		.optional(),
+	metadata: outputmetadata.optional(),
+	object: z.string().optional(),
+	raw_mime: z.string().optional(),
+	reply_to: z.array(outputmessageparticipant).optional(),
+	snippet: z.string().optional(),
+	starred: z.boolean().optional(),
+	subject: z.string().optional(),
+	thread_id: z.string().optional(),
+	to: z.array(outputmessageparticipant).optional(),
+	tracking_options: z
+		.looseObject({
+			opens: z.boolean().optional(),
+			thread_replies: z.boolean().optional(),
+			links: z.boolean().optional(),
+			label: z.string().optional(),
+		})
+		.optional(),
+	unread: z.boolean().optional(),
+});
 const inputmetadata = z.record(z.string(), z.string().max(500));
 const inputtrackingdomainname = z.string().min(1).max(253);
 const outputusedraft = z.boolean();
-const outputmessagesendresponse = z
-	.object({
-		attachments: z.array(outputattachment).optional(),
-		bcc: z.array(outputmessageparticipant).optional(),
-		body: z.string().optional(),
-		cc: z.array(outputmessageparticipant).optional(),
-		created_at: z.number().refine(Number.isInteger).optional(),
-		date: z.number().refine(Number.isInteger).optional(),
-		folders: z.array(z.string()).optional(),
-		from: z.array(outputmessageparticipantresponse).optional(),
-		grant_id: outputgrantid.optional(),
-		headers: z.array(outputmessageheader).optional(),
-		id: outputid.optional(),
-		object: z.string().optional(),
-		reply_to: z.array(outputmessageparticipant).optional(),
-		reply_to_message_id: z.string().optional(),
-		send_at: z.number().refine(Number.isInteger).optional(),
-		schedule_id: z.string().optional(),
-		snippet: z.string().optional(),
-		starred: z.boolean().optional(),
-		subject: z.string().optional(),
-		thread_id: z.string().optional(),
-		tracking_options: z
-			.object({
-				opens: z.boolean().optional(),
-				thread_replies: z.boolean().optional(),
-				links: z.boolean().optional(),
-				label: z.string().optional(),
-			})
-			.refine((value) => Object.keys(value).length > 0, 'Missing result fields')
-			.optional(),
-		to: z.array(outputmessageparticipant).optional(),
-		unread: z.boolean().optional(),
-		use_draft: outputusedraft.optional(),
-	})
-	.refine((value) => Object.keys(value).length > 0, 'Missing result fields');
-const outputSchedules = z.object({
-	schedule_id: z.string(),
-	status: z
-		.object({
-			code: z
-				.enum([
-					'pending',
-					'success',
-					'failed',
-					'canceled',
-					'cancellation_requested',
-				])
-				.optional(),
-			description: z.string().optional(),
-			reason: z.string().optional(),
+const outputmessagesendresponse = z.looseObject({
+	attachments: z.array(outputattachment).optional(),
+	bcc: z.array(outputmessageparticipant).optional(),
+	body: z.string().optional(),
+	cc: z.array(outputmessageparticipant).optional(),
+	created_at: z.number().refine(Number.isInteger).optional(),
+	date: z.number().refine(Number.isInteger).optional(),
+	folders: z.array(z.string()).optional(),
+	from: z.array(outputmessageparticipantresponse).optional(),
+	grant_id: outputgrantid.optional(),
+	headers: z.array(outputmessageheader).optional(),
+	id: outputid.optional(),
+	object: z.string().optional(),
+	reply_to: z.array(outputmessageparticipant).optional(),
+	reply_to_message_id: z.string().optional(),
+	send_at: z.number().refine(Number.isInteger).optional(),
+	schedule_id: z.string().optional(),
+	snippet: z.string().optional(),
+	starred: z.boolean().optional(),
+	subject: z.string().optional(),
+	thread_id: z.string().optional(),
+	tracking_options: z
+		.looseObject({
+			opens: z.boolean().optional(),
+			thread_replies: z.boolean().optional(),
+			links: z.boolean().optional(),
+			label: z.string().optional(),
 		})
-		.refine((value) => Object.keys(value).length > 0, 'Missing result fields'),
+		.optional(),
+	to: z.array(outputmessageparticipant).optional(),
+	unread: z.boolean().optional(),
+	use_draft: outputusedraft.optional(),
+});
+const outputSchedules = z.looseObject({
+	schedule_id: z.string(),
+	status: z.looseObject({
+		code: z
+			.enum([
+				'pending',
+				'success',
+				'failed',
+				'canceled',
+				'cancellation_requested',
+			])
+			.optional(),
+		description: z.string().optional(),
+		reason: z.string().optional(),
+	}),
 	close_time: z.number().refine(Number.isInteger).optional(),
 });
-const outputsmartcomposesuggestion = z.object({ suggestion: z.string() });
-const outputattachmenttransactionalsend = z
-	.object({
-		id: z.string().optional(),
-		content_type: z.string().optional(),
-		filename: z.string().optional(),
-		content_id: z.string().optional(),
-		content_disposition: z.string().optional(),
-		is_inline: z.boolean().optional(),
-		size: z.number().refine(Number.isInteger).optional(),
-	})
-	.refine((value) => Object.keys(value).length > 0, 'Missing result fields');
-const outputtransactionalsendmessage = z
-	.object({
-		id: z.string().optional(),
-		date: z.number().refine(Number.isInteger).optional(),
-		request_id: z.string().optional(),
-		attachments: z.array(outputattachmenttransactionalsend).optional(),
-		bcc: z.array(outputmessageparticipant).optional(),
-		body: z.string().optional(),
-		cc: z.array(outputmessageparticipant).optional(),
-		custom_headers: z
-			.array(
-				z
-					.object({ name: z.string().optional(), value: z.string().optional() })
-					.refine(
-						(value) => Object.keys(value).length > 0,
-						'Missing result fields',
-					),
-			)
-			.optional(),
-		from: z.array(outputmessageparticipantresponse).optional(),
-		is_plaintext: z.boolean().optional(),
-		metadata: outputmetadata.optional(),
-		object: z.string().optional(),
-		reply_to: z.array(outputmessageparticipant).optional(),
-		reply_to_message_id: z.string().optional(),
-		schedule_id: z.string().optional(),
-		send_at: z.number().refine(Number.isInteger).optional(),
-		snippet: z.string().optional(),
-		subject: z.string().optional(),
-		template: z
-			.object({
-				id: z.string().optional(),
-				strict: z.boolean().optional(),
-				variables: z.record(z.string(), z.json()).optional(),
-			})
-			.refine((value) => Object.keys(value).length > 0, 'Missing result fields')
-			.optional(),
-		tracking_options: z
-			.object({
-				opens: z.boolean().optional(),
-				links: z.boolean().optional(),
-				label: z.string().optional(),
-			})
-			.refine((value) => Object.keys(value).length > 0, 'Missing result fields')
-			.optional(),
-		to: z.array(outputmessageparticipant).optional(),
-	})
-	.refine((value) => Object.keys(value).length > 0, 'Missing result fields');
-const outputdetail = z
-	.object({
-		smtp_response: z.string().optional(),
-		processing_time_ms: z.number().refine(Number.isInteger).optional(),
-		reporting_mta: z.string().optional(),
-		remote_mta_ip: z.string().optional(),
-		bounce_type: z.string().optional(),
-		bounce_subtype: z.string().optional(),
-		status: z.string().optional(),
-		action: z.string().optional(),
-		diagnostic_code: z.string().optional(),
-		feedback_type: z.string().optional(),
-		complaint_subtype: z.string().optional(),
-	})
-	.refine((value) => Object.keys(value).length > 0, 'Missing result fields');
-const outputsendevent = z
-	.object({
-		id: z.string().optional(),
-		event_type: z
-			.enum(['accepted', 'delivered', 'bounced', 'complaint', 'rejected'])
-			.optional(),
-		bounce_class: z.enum(['hard', 'soft', 'undetermined']).optional(),
-		timestamp: z.number().refine(Number.isInteger).optional(),
-		application_id: z.string().optional(),
-		grant_id: z.string().optional(),
-		message_id: z.string().optional(),
-		thread_id: z.string().optional(),
-		from: z.string().optional(),
-		sending_domain: z.string().optional(),
-		recipient: z.string().optional(),
-		recipient_domain: z.string().optional(),
-		subject: z.string().optional(),
-		reason: z.string().optional(),
-		detail: outputdetail.optional(),
-	})
-	.refine((value) => Object.keys(value).length > 0, 'Missing result fields');
-const outputsendmessage = z
-	.object({
-		message: z
-			.object({
-				message_id: z.string().optional(),
-				thread_id: z.string().optional(),
-				grant_id: z.string().optional(),
-				application_id: z.string().optional(),
-				from: z.string().optional(),
-				sending_domain: z.string().optional(),
-				subject: z.string().optional(),
-				sent_at: z.number().refine(Number.isInteger).optional(),
-				last_event_at: z.number().refine(Number.isInteger).optional(),
-			})
-			.refine((value) => Object.keys(value).length > 0, 'Missing result fields')
-			.optional(),
-		recipients: z
-			.array(
-				z
-					.object({
-						recipient: z.string().optional(),
-						recipient_domain: z.string().optional(),
-						current_status: z
-							.enum([
-								'accepted',
-								'delivered',
-								'bounced',
-								'complaint',
-								'rejected',
-							])
-							.optional(),
-						bounce_class: z.enum(['hard', 'soft', 'undetermined']).optional(),
-						events: z
-							.array(
-								z
-									.object({
-										id: z.string().optional(),
-										event_type: z
-											.enum([
-												'accepted',
-												'delivered',
-												'bounced',
-												'complaint',
-												'rejected',
-											])
-											.optional(),
-										timestamp: z.number().refine(Number.isInteger).optional(),
-										bounce_class: z
-											.enum(['hard', 'soft', 'undetermined'])
-											.optional(),
-										reason: z.string().optional(),
-										detail: outputdetail.optional(),
-									})
-									.refine(
-										(value) => Object.keys(value).length > 0,
-										'Missing result fields',
-									),
-							)
-							.optional(),
-					})
-					.refine(
-						(value) => Object.keys(value).length > 0,
-						'Missing result fields',
-					),
-			)
-			.optional(),
-	})
-	.refine((value) => Object.keys(value).length > 0, 'Missing result fields');
-const outputwindow = z
-	.object({ start: z.string().optional(), end: z.string().optional() })
-	.refine((value) => Object.keys(value).length > 0, 'Missing result fields');
-const outputcounts = z.object({
+const outputsmartcomposesuggestion = z.looseObject({ suggestion: z.string() });
+const outputattachmenttransactionalsend = z.looseObject({
+	id: z.string().optional(),
+	content_type: z.string().optional(),
+	filename: z.string().optional(),
+	content_id: z.string().optional(),
+	content_disposition: z.string().optional(),
+	is_inline: z.boolean().optional(),
+	size: z.number().refine(Number.isInteger).optional(),
+});
+const outputtransactionalsendmessage = z.looseObject({
+	id: z.string().optional(),
+	date: z.number().refine(Number.isInteger).optional(),
+	request_id: z.string().optional(),
+	attachments: z.array(outputattachmenttransactionalsend).optional(),
+	bcc: z.array(outputmessageparticipant).optional(),
+	body: z.string().optional(),
+	cc: z.array(outputmessageparticipant).optional(),
+	custom_headers: z
+		.array(
+			z.looseObject({
+				name: z.string().optional(),
+				value: z.string().optional(),
+			}),
+		)
+		.optional(),
+	from: z.array(outputmessageparticipantresponse).optional(),
+	is_plaintext: z.boolean().optional(),
+	metadata: outputmetadata.optional(),
+	object: z.string().optional(),
+	reply_to: z.array(outputmessageparticipant).optional(),
+	reply_to_message_id: z.string().optional(),
+	schedule_id: z.string().optional(),
+	send_at: z.number().refine(Number.isInteger).optional(),
+	snippet: z.string().optional(),
+	subject: z.string().optional(),
+	template: z
+		.looseObject({
+			id: z.string().optional(),
+			strict: z.boolean().optional(),
+			variables: z.record(z.string(), z.json()).optional(),
+		})
+		.optional(),
+	tracking_options: z
+		.looseObject({
+			opens: z.boolean().optional(),
+			links: z.boolean().optional(),
+			label: z.string().optional(),
+		})
+		.optional(),
+	to: z.array(outputmessageparticipant).optional(),
+});
+const outputdetail = z.looseObject({
+	smtp_response: z.string().optional(),
+	processing_time_ms: z.number().refine(Number.isInteger).optional(),
+	reporting_mta: z.string().optional(),
+	remote_mta_ip: z.string().optional(),
+	bounce_type: z.string().optional(),
+	bounce_subtype: z.string().optional(),
+	status: z.string().optional(),
+	action: z.string().optional(),
+	diagnostic_code: z.string().optional(),
+	feedback_type: z.string().optional(),
+	complaint_subtype: z.string().optional(),
+});
+const outputsendevent = z.looseObject({
+	id: z.string().optional(),
+	event_type: z
+		.enum(['accepted', 'delivered', 'bounced', 'complaint', 'rejected'])
+		.optional(),
+	bounce_class: z.enum(['hard', 'soft', 'undetermined']).optional(),
+	timestamp: z.number().refine(Number.isInteger).optional(),
+	application_id: z.string().optional(),
+	grant_id: z.string().optional(),
+	message_id: z.string().optional(),
+	thread_id: z.string().optional(),
+	from: z.string().optional(),
+	sending_domain: z.string().optional(),
+	recipient: z.string().optional(),
+	recipient_domain: z.string().optional(),
+	subject: z.string().optional(),
+	reason: z.string().optional(),
+	detail: outputdetail.optional(),
+});
+const outputsendmessage = z.looseObject({
+	message: z
+		.looseObject({
+			message_id: z.string().optional(),
+			thread_id: z.string().optional(),
+			grant_id: z.string().optional(),
+			application_id: z.string().optional(),
+			from: z.string().optional(),
+			sending_domain: z.string().optional(),
+			subject: z.string().optional(),
+			sent_at: z.number().refine(Number.isInteger).optional(),
+			last_event_at: z.number().refine(Number.isInteger).optional(),
+		})
+		.optional(),
+	recipients: z
+		.array(
+			z.looseObject({
+				recipient: z.string().optional(),
+				recipient_domain: z.string().optional(),
+				current_status: z
+					.enum(['accepted', 'delivered', 'bounced', 'complaint', 'rejected'])
+					.optional(),
+				bounce_class: z.enum(['hard', 'soft', 'undetermined']).optional(),
+				events: z
+					.array(
+						z.looseObject({
+							id: z.string().optional(),
+							event_type: z
+								.enum([
+									'accepted',
+									'delivered',
+									'bounced',
+									'complaint',
+									'rejected',
+								])
+								.optional(),
+							timestamp: z.number().refine(Number.isInteger).optional(),
+							bounce_class: z.enum(['hard', 'soft', 'undetermined']).optional(),
+							reason: z.string().optional(),
+							detail: outputdetail.optional(),
+						}),
+					)
+					.optional(),
+			}),
+		)
+		.optional(),
+});
+const outputwindow = z.looseObject({
+	start: z.string().optional(),
+	end: z.string().optional(),
+});
+const outputcounts = z.looseObject({
 	sent: z.number().refine(Number.isInteger),
 	delivered: z.number().refine(Number.isInteger),
 	bounced_hard: z.number().refine(Number.isInteger),
@@ -669,420 +585,341 @@ const outputcounts = z.object({
 	complaints: z.number().refine(Number.isInteger),
 	complaint_eligible: z.number().refine(Number.isInteger),
 });
-const outputsendfinding = z
-	.object({
-		rule: z.enum(['concentration', 'spike', 'overall']).optional(),
-		severity: z.enum(['high', 'watch']).optional(),
-		title: z.string().optional(),
-		evidence: z
-			.object({
-				metric: z
-					.enum(['delivery_rate', 'bounce_rate', 'complaint_rate'])
-					.optional(),
-				value: z.number().optional(),
-				threshold: z.number().optional(),
-				dimension: z
-					.enum(['sending_domain', 'agent_account', 'recipient_domain', ''])
-					.optional(),
-				dimension_value: z.string().optional(),
-				share_of_excess: z.number().optional(),
-				day: z.string().optional(),
-				baseline_value: z.number().optional(),
-				totals: outputcounts.optional(),
-				window: outputwindow.optional(),
-			})
-			.refine((value) => Object.keys(value).length > 0, 'Missing result fields')
-			.optional(),
-		recommendation: z.string().optional(),
-		logs_filter: z.record(z.string(), z.json()).optional(),
-	})
-	.refine((value) => Object.keys(value).length > 0, 'Missing result fields');
-const outputsendsummary = z
-	.object({
-		health: z
-			.object({
-				state: z
-					.enum(['healthy', 'at_risk', 'critical', 'insufficient_data'])
-					.optional(),
-				window: outputwindow.optional(),
-				min_assess_volume: z.number().refine(Number.isInteger).optional(),
-				findings: z.array(outputsendfinding).optional(),
-			})
-			.refine((value) => Object.keys(value).length > 0, 'Missing result fields')
-			.optional(),
-		totals: outputcounts.optional(),
-		metrics: z
-			.object({
-				delivery_rate: z
-					.object({
-						value: z.number().nullable().optional(),
-						delta_pp: z.number().nullable().optional(),
-						prior_value: z.number().nullable().optional(),
-						status: z.string().nullable().optional(),
-					})
-					.refine(
-						(value) => Object.keys(value).length > 0,
-						'Missing result fields',
-					)
-					.optional(),
-				bounce_rate: z
-					.object({
-						value: z.number().nullable().optional(),
-						delta_pp: z.number().nullable().optional(),
-						prior_value: z.number().nullable().optional(),
-						status: z.string().nullable().optional(),
-					})
-					.refine(
-						(value) => Object.keys(value).length > 0,
-						'Missing result fields',
-					)
-					.optional(),
-				complaint_rate: z
-					.object({
-						value: z.number().nullable().optional(),
-						delta_pp: z.number().nullable().optional(),
-						prior_value: z.number().nullable().optional(),
-						status: z.string().nullable().optional(),
-					})
-					.refine(
-						(value) => Object.keys(value).length > 0,
-						'Missing result fields',
-					)
-					.optional(),
-			})
-			.refine((value) => Object.keys(value).length > 0, 'Missing result fields')
-			.optional(),
-		prior_period: z.union([outputwindow, z.null()]).optional(),
-	})
-	.refine((value) => Object.keys(value).length > 0, 'Missing result fields');
-const outputsendtimeseries = z
-	.object({
-		granularity: z.enum(['day', 'week', 'month']).optional(),
-		buckets: z
-			.array(
-				z.object({
-					start: z.string().optional(),
-					end: z.string().optional(),
-					sent: z.number().refine(Number.isInteger),
-					delivered: z.number().refine(Number.isInteger),
-					bounced_hard: z.number().refine(Number.isInteger),
-					bounced_soft: z.number().refine(Number.isInteger),
-					bounced_undetermined: z.number().refine(Number.isInteger),
-					rejected: z.number().refine(Number.isInteger),
-					complaints: z.number().refine(Number.isInteger),
-					complaint_eligible: z.number().refine(Number.isInteger),
-					bounce_rate: z.number().nullable().optional(),
-					complaint_rate: z.number().nullable().optional(),
-				}),
-			)
-			.optional(),
-	})
-	.refine((value) => Object.keys(value).length > 0, 'Missing result fields');
-const outputsendbreakdown = z
-	.object({
-		group_by: z
-			.enum(['sending_domain', 'agent_account', 'recipient_domain'])
-			.optional(),
-		window: z.union([outputwindow, z.null()]).optional(),
-		rows: z
-			.array(
-				z
-					.object({
-						key: z.string().optional(),
-						sent: z.number().refine(Number.isInteger).optional(),
-						delivered: z.number().refine(Number.isInteger).optional(),
-						bounced_hard: z.number().refine(Number.isInteger).optional(),
-						complaints: z.number().refine(Number.isInteger).optional(),
-						complaint_eligible: z.number().refine(Number.isInteger).optional(),
-						delivery_rate: z.number().nullable().optional(),
-						bounce_rate: z.number().nullable().optional(),
-						complaint_rate: z.number().nullable().optional(),
-						is_others: z.boolean().optional(),
-					})
-					.refine(
-						(value) => Object.keys(value).length > 0,
-						'Missing result fields',
-					),
-			)
-			.optional(),
-	})
-	.refine((value) => Object.keys(value).length > 0, 'Missing result fields');
-const outputtrackingevent = z
-	.object({
-		id: z.string().optional(),
-		event_type: z.enum(['opened', 'link_clicked']).optional(),
-		timestamp: z.number().refine(Number.isInteger).optional(),
-		application_id: z.string().optional(),
-		grant_id: z.string().optional(),
-		message_id: z.string().optional(),
-		thread_id: z.string().optional(),
-		from: z.string().optional(),
-		sending_domain: z.string().optional(),
-		label: z.string().optional(),
-		is_first: z.boolean().optional(),
-		url: z.string().optional(),
-		link_index: z.number().refine(Number.isInteger).optional(),
-		ip: z.string().optional(),
-		user_agent: z.string().optional(),
-	})
-	.refine((value) => Object.keys(value).length > 0, 'Missing result fields');
-const outputtrackingmessage = z
-	.object({
-		message_id: z.string().optional(),
-		thread_id: z.string().optional(),
-		grant_id: z.string().optional(),
-		from: z.string().optional(),
-		sending_domain: z.string().optional(),
-		label: z.string().optional(),
-		tracking: z
-			.object({ opens: z.boolean().optional(), links: z.boolean().optional() })
-			.refine((value) => Object.keys(value).length > 0, 'Missing result fields')
-			.optional(),
-		opens: z
-			.object({
-				total: z.number().refine(Number.isInteger).optional(),
-				first_at: z.number().refine(Number.isInteger).nullable().optional(),
-				last_at: z.number().refine(Number.isInteger).nullable().optional(),
-			})
-			.refine((value) => Object.keys(value).length > 0, 'Missing result fields')
-			.optional(),
-		clicks: z
-			.object({
-				total: z.number().refine(Number.isInteger).optional(),
-				first_at: z.number().refine(Number.isInteger).nullable().optional(),
-				last_at: z.number().refine(Number.isInteger).nullable().optional(),
-				links: z
-					.array(
-						z
-							.object({
-								link_index: z.number().refine(Number.isInteger).optional(),
-								url: z.string().optional(),
-								clicks: z.number().refine(Number.isInteger).optional(),
-							})
-							.refine(
-								(value) => Object.keys(value).length > 0,
-								'Missing result fields',
-							),
-					)
-					.optional(),
-			})
-			.refine((value) => Object.keys(value).length > 0, 'Missing result fields')
-			.optional(),
-		events: z
-			.array(
-				z
-					.object({
-						id: z.string().optional(),
-						event_type: z.enum(['opened', 'link_clicked']).optional(),
-						timestamp: z.number().refine(Number.isInteger).optional(),
-						is_first: z.boolean().optional(),
-						url: z.string().optional(),
+const outputsendfinding = z.looseObject({
+	rule: z.enum(['concentration', 'spike', 'overall']).optional(),
+	severity: z.enum(['high', 'watch']).optional(),
+	title: z.string().optional(),
+	evidence: z
+		.looseObject({
+			metric: z
+				.enum(['delivery_rate', 'bounce_rate', 'complaint_rate'])
+				.optional(),
+			value: z.number().optional(),
+			threshold: z.number().optional(),
+			dimension: z
+				.enum(['sending_domain', 'agent_account', 'recipient_domain', ''])
+				.optional(),
+			dimension_value: z.string().optional(),
+			share_of_excess: z.number().optional(),
+			day: z.string().optional(),
+			baseline_value: z.number().optional(),
+			totals: outputcounts.optional(),
+			window: outputwindow.optional(),
+		})
+		.optional(),
+	recommendation: z.string().optional(),
+	logs_filter: z.record(z.string(), z.json()).optional(),
+});
+const outputsendsummary = z.looseObject({
+	health: z
+		.looseObject({
+			state: z
+				.enum(['healthy', 'at_risk', 'critical', 'insufficient_data'])
+				.optional(),
+			window: outputwindow.optional(),
+			min_assess_volume: z.number().refine(Number.isInteger).optional(),
+			findings: z.array(outputsendfinding).optional(),
+		})
+		.optional(),
+	totals: outputcounts.optional(),
+	metrics: z
+		.looseObject({
+			delivery_rate: z
+				.looseObject({
+					value: z.number().nullable().optional(),
+					delta_pp: z.number().nullable().optional(),
+					prior_value: z.number().nullable().optional(),
+					status: z.string().nullable().optional(),
+				})
+				.optional(),
+			bounce_rate: z
+				.looseObject({
+					value: z.number().nullable().optional(),
+					delta_pp: z.number().nullable().optional(),
+					prior_value: z.number().nullable().optional(),
+					status: z.string().nullable().optional(),
+				})
+				.optional(),
+			complaint_rate: z
+				.looseObject({
+					value: z.number().nullable().optional(),
+					delta_pp: z.number().nullable().optional(),
+					prior_value: z.number().nullable().optional(),
+					status: z.string().nullable().optional(),
+				})
+				.optional(),
+		})
+		.optional(),
+	prior_period: z.union([outputwindow, z.null()]).optional(),
+});
+const outputsendtimeseries = z.looseObject({
+	granularity: z.enum(['day', 'week', 'month']).optional(),
+	buckets: z
+		.array(
+			z.looseObject({
+				start: z.string().optional(),
+				end: z.string().optional(),
+				sent: z.number().refine(Number.isInteger),
+				delivered: z.number().refine(Number.isInteger),
+				bounced_hard: z.number().refine(Number.isInteger),
+				bounced_soft: z.number().refine(Number.isInteger),
+				bounced_undetermined: z.number().refine(Number.isInteger),
+				rejected: z.number().refine(Number.isInteger),
+				complaints: z.number().refine(Number.isInteger),
+				complaint_eligible: z.number().refine(Number.isInteger),
+				bounce_rate: z.number().nullable().optional(),
+				complaint_rate: z.number().nullable().optional(),
+			}),
+		)
+		.optional(),
+});
+const outputsendbreakdown = z.looseObject({
+	group_by: z
+		.enum(['sending_domain', 'agent_account', 'recipient_domain'])
+		.optional(),
+	window: z.union([outputwindow, z.null()]).optional(),
+	rows: z
+		.array(
+			z.looseObject({
+				key: z.string().optional(),
+				sent: z.number().refine(Number.isInteger).optional(),
+				delivered: z.number().refine(Number.isInteger).optional(),
+				bounced_hard: z.number().refine(Number.isInteger).optional(),
+				complaints: z.number().refine(Number.isInteger).optional(),
+				complaint_eligible: z.number().refine(Number.isInteger).optional(),
+				delivery_rate: z.number().nullable().optional(),
+				bounce_rate: z.number().nullable().optional(),
+				complaint_rate: z.number().nullable().optional(),
+				is_others: z.boolean().optional(),
+			}),
+		)
+		.optional(),
+});
+const outputtrackingevent = z.looseObject({
+	id: z.string().optional(),
+	event_type: z.enum(['opened', 'link_clicked']).optional(),
+	timestamp: z.number().refine(Number.isInteger).optional(),
+	application_id: z.string().optional(),
+	grant_id: z.string().optional(),
+	message_id: z.string().optional(),
+	thread_id: z.string().optional(),
+	from: z.string().optional(),
+	sending_domain: z.string().optional(),
+	label: z.string().optional(),
+	is_first: z.boolean().optional(),
+	url: z.string().optional(),
+	link_index: z.number().refine(Number.isInteger).optional(),
+	ip: z.string().optional(),
+	user_agent: z.string().optional(),
+});
+const outputtrackingmessage = z.looseObject({
+	message_id: z.string().optional(),
+	thread_id: z.string().optional(),
+	grant_id: z.string().optional(),
+	from: z.string().optional(),
+	sending_domain: z.string().optional(),
+	label: z.string().optional(),
+	tracking: z
+		.looseObject({
+			opens: z.boolean().optional(),
+			links: z.boolean().optional(),
+		})
+		.optional(),
+	opens: z
+		.looseObject({
+			total: z.number().refine(Number.isInteger).optional(),
+			first_at: z.number().refine(Number.isInteger).nullable().optional(),
+			last_at: z.number().refine(Number.isInteger).nullable().optional(),
+		})
+		.optional(),
+	clicks: z
+		.looseObject({
+			total: z.number().refine(Number.isInteger).optional(),
+			first_at: z.number().refine(Number.isInteger).nullable().optional(),
+			last_at: z.number().refine(Number.isInteger).nullable().optional(),
+			links: z
+				.array(
+					z.looseObject({
 						link_index: z.number().refine(Number.isInteger).optional(),
-						ip: z.string().optional(),
-						user_agent: z.string().optional(),
-					})
-					.refine(
-						(value) => Object.keys(value).length > 0,
-						'Missing result fields',
-					),
-			)
-			.optional(),
-	})
-	.refine((value) => Object.keys(value).length > 0, 'Missing result fields');
-const outputengagementcounts = z
-	.object({
-		tracked_opens: z.number().refine(Number.isInteger).optional(),
-		tracked_links: z.number().refine(Number.isInteger).optional(),
-		opened: z.number().refine(Number.isInteger).optional(),
-		clicked: z.number().refine(Number.isInteger).optional(),
-		opens_total: z.number().refine(Number.isInteger).optional(),
-		clicks_total: z.number().refine(Number.isInteger).optional(),
-	})
-	.refine((value) => Object.keys(value).length > 0, 'Missing result fields');
-const outputratetile = z
-	.object({
-		value: z.number().nullable().optional(),
-		delta_pp: z.number().nullable().optional(),
-		prior_value: z.number().nullable().optional(),
-	})
-	.refine((value) => Object.keys(value).length > 0, 'Missing result fields');
-const outputtrackingsummary = z
-	.object({
-		totals: outputengagementcounts.optional(),
-		metrics: z
-			.object({
-				open_rate: outputratetile.optional(),
-				click_rate: outputratetile.optional(),
-			})
-			.refine((value) => Object.keys(value).length > 0, 'Missing result fields')
-			.optional(),
-		prior_period: z.union([outputwindow, z.null()]).optional(),
-	})
-	.refine((value) => Object.keys(value).length > 0, 'Missing result fields');
-const outputtrackingtimeseries = z
-	.object({
-		granularity: z.enum(['day', 'week', 'month']).optional(),
-		buckets: z
-			.array(
-				z
-					.object({
-						start: z.string().optional(),
-						end: z.string().optional(),
-						tracked_opens: z.number().refine(Number.isInteger).optional(),
-						tracked_links: z.number().refine(Number.isInteger).optional(),
-						opened: z.number().refine(Number.isInteger).optional(),
-						clicked: z.number().refine(Number.isInteger).optional(),
-						opens_total: z.number().refine(Number.isInteger).optional(),
-						clicks_total: z.number().refine(Number.isInteger).optional(),
-						open_rate: z.number().nullable().optional(),
-						click_rate: z.number().nullable().optional(),
-					})
-					.refine(
-						(value) => Object.keys(value).length > 0,
-						'Missing result fields',
-					),
-			)
-			.optional(),
-	})
-	.refine((value) => Object.keys(value).length > 0, 'Missing result fields');
-const outputtrackingbreakdown = z
-	.object({
-		group_by: z.enum(['sending_domain', 'agent_account']).optional(),
-		window: outputwindow.optional(),
-		rows: z
-			.array(
-				z
-					.object({
-						key: z.string().optional(),
-						tracked_opens: z.number().refine(Number.isInteger).optional(),
-						tracked_links: z.number().refine(Number.isInteger).optional(),
-						opened: z.number().refine(Number.isInteger).optional(),
-						clicked: z.number().refine(Number.isInteger).optional(),
-						opens_total: z.number().refine(Number.isInteger).optional(),
-						clicks_total: z.number().refine(Number.isInteger).optional(),
-						open_rate: z.number().nullable().optional(),
-						click_rate: z.number().nullable().optional(),
-						is_others: z.boolean().optional(),
-					})
-					.refine(
-						(value) => Object.keys(value).length > 0,
-						'Missing result fields',
-					),
-			)
-			.optional(),
-	})
-	.refine((value) => Object.keys(value).length > 0, 'Missing result fields');
-const outputalertrule = z
-	.object({
-		id: z.string().optional(),
-		application_id: z.string().optional(),
-		metric: z
-			.enum(['bounce_rate', 'complaint_rate', 'delivery_rate'])
-			.optional(),
-		direction: z.enum(['above', 'below']).optional(),
-		threshold: z.number().optional(),
-		window_hours: z.number().refine(Number.isInteger).optional(),
-		min_volume: z.number().refine(Number.isInteger).optional(),
-		created_at: z.number().refine(Number.isInteger).optional(),
-		updated_at: z.number().refine(Number.isInteger).optional(),
-	})
-	.refine((value) => Object.keys(value).length > 0, 'Missing result fields');
-const outputsignature = z.object({
+						url: z.string().optional(),
+						clicks: z.number().refine(Number.isInteger).optional(),
+					}),
+				)
+				.optional(),
+		})
+		.optional(),
+	events: z
+		.array(
+			z.looseObject({
+				id: z.string().optional(),
+				event_type: z.enum(['opened', 'link_clicked']).optional(),
+				timestamp: z.number().refine(Number.isInteger).optional(),
+				is_first: z.boolean().optional(),
+				url: z.string().optional(),
+				link_index: z.number().refine(Number.isInteger).optional(),
+				ip: z.string().optional(),
+				user_agent: z.string().optional(),
+			}),
+		)
+		.optional(),
+});
+const outputengagementcounts = z.looseObject({
+	tracked_opens: z.number().refine(Number.isInteger).optional(),
+	tracked_links: z.number().refine(Number.isInteger).optional(),
+	opened: z.number().refine(Number.isInteger).optional(),
+	clicked: z.number().refine(Number.isInteger).optional(),
+	opens_total: z.number().refine(Number.isInteger).optional(),
+	clicks_total: z.number().refine(Number.isInteger).optional(),
+});
+const outputratetile = z.looseObject({
+	value: z.number().nullable().optional(),
+	delta_pp: z.number().nullable().optional(),
+	prior_value: z.number().nullable().optional(),
+});
+const outputtrackingsummary = z.looseObject({
+	totals: outputengagementcounts.optional(),
+	metrics: z
+		.looseObject({
+			open_rate: outputratetile.optional(),
+			click_rate: outputratetile.optional(),
+		})
+		.optional(),
+	prior_period: z.union([outputwindow, z.null()]).optional(),
+});
+const outputtrackingtimeseries = z.looseObject({
+	granularity: z.enum(['day', 'week', 'month']).optional(),
+	buckets: z
+		.array(
+			z.looseObject({
+				start: z.string().optional(),
+				end: z.string().optional(),
+				tracked_opens: z.number().refine(Number.isInteger).optional(),
+				tracked_links: z.number().refine(Number.isInteger).optional(),
+				opened: z.number().refine(Number.isInteger).optional(),
+				clicked: z.number().refine(Number.isInteger).optional(),
+				opens_total: z.number().refine(Number.isInteger).optional(),
+				clicks_total: z.number().refine(Number.isInteger).optional(),
+				open_rate: z.number().nullable().optional(),
+				click_rate: z.number().nullable().optional(),
+			}),
+		)
+		.optional(),
+});
+const outputtrackingbreakdown = z.looseObject({
+	group_by: z.enum(['sending_domain', 'agent_account']).optional(),
+	window: outputwindow.optional(),
+	rows: z
+		.array(
+			z.looseObject({
+				key: z.string().optional(),
+				tracked_opens: z.number().refine(Number.isInteger).optional(),
+				tracked_links: z.number().refine(Number.isInteger).optional(),
+				opened: z.number().refine(Number.isInteger).optional(),
+				clicked: z.number().refine(Number.isInteger).optional(),
+				opens_total: z.number().refine(Number.isInteger).optional(),
+				clicks_total: z.number().refine(Number.isInteger).optional(),
+				open_rate: z.number().nullable().optional(),
+				click_rate: z.number().nullable().optional(),
+				is_others: z.boolean().optional(),
+			}),
+		)
+		.optional(),
+});
+const outputalertrule = z.looseObject({
+	id: z.string().optional(),
+	application_id: z.string().optional(),
+	metric: z.enum(['bounce_rate', 'complaint_rate', 'delivery_rate']).optional(),
+	direction: z.enum(['above', 'below']).optional(),
+	threshold: z.number().optional(),
+	window_hours: z.number().refine(Number.isInteger).optional(),
+	min_volume: z.number().refine(Number.isInteger).optional(),
+	created_at: z.number().refine(Number.isInteger).optional(),
+	updated_at: z.number().refine(Number.isInteger).optional(),
+});
+const outputsignature = z.looseObject({
 	id: z.string(),
 	name: z.string(),
 	body: z.string(),
 	created_at: z.number().refine(Number.isInteger),
 	updated_at: z.number().refine(Number.isInteger),
 });
-const outputdraft = z
-	.object({
-		bcc: z.array(outputmessageparticipant).optional(),
-		body: z.string().optional(),
-		cc: z.array(outputmessageparticipant).optional(),
-		created_at: z.number().refine(Number.isInteger).optional(),
-		date: z.number().refine(Number.isInteger).optional(),
-		attachments: z.array(outputattachment).optional(),
-		folders: z.array(z.string()).optional(),
-		from: z.array(outputmessageparticipantresponse).optional(),
-		grant_id: outputgrantid.optional(),
-		id: outputid.optional(),
-		metadata: outputmetadata.optional(),
-		object: z.string().optional(),
-		reply_to_message_id: z.string().optional(),
-		reply_to: z.array(outputmessageparticipant).optional(),
-		snippet: z.string().optional(),
-		starred: z.boolean().optional(),
-		subject: z.string().optional(),
-		thread_id: z.string().optional(),
-		to: z.array(outputmessageparticipant).optional(),
-		tracking_options: z
-			.object({
-				opens: z.boolean().optional(),
-				links: z.boolean().optional(),
-				thread_replies: z.boolean().optional(),
-				label: z.string().optional(),
-			})
-			.refine((value) => Object.keys(value).length > 0, 'Missing result fields')
-			.optional(),
-		unread: z.boolean().optional(),
-		updated_at: z.number().refine(Number.isInteger).optional(),
-	})
-	.refine((value) => Object.keys(value).length > 0, 'Missing result fields');
+const outputdraft = z.looseObject({
+	bcc: z.array(outputmessageparticipant).optional(),
+	body: z.string().optional(),
+	cc: z.array(outputmessageparticipant).optional(),
+	created_at: z.number().refine(Number.isInteger).optional(),
+	date: z.number().refine(Number.isInteger).optional(),
+	attachments: z.array(outputattachment).optional(),
+	folders: z.array(z.string()).optional(),
+	from: z.array(outputmessageparticipantresponse).optional(),
+	grant_id: outputgrantid.optional(),
+	id: outputid.optional(),
+	metadata: outputmetadata.optional(),
+	object: z.string().optional(),
+	reply_to_message_id: z.string().optional(),
+	reply_to: z.array(outputmessageparticipant).optional(),
+	snippet: z.string().optional(),
+	starred: z.boolean().optional(),
+	subject: z.string().optional(),
+	thread_id: z.string().optional(),
+	to: z.array(outputmessageparticipant).optional(),
+	tracking_options: z
+		.looseObject({
+			opens: z.boolean().optional(),
+			links: z.boolean().optional(),
+			thread_replies: z.boolean().optional(),
+			label: z.string().optional(),
+		})
+		.optional(),
+	unread: z.boolean().optional(),
+	updated_at: z.number().refine(Number.isInteger).optional(),
+});
 const inputmessageparticipant = z.strictObject({
 	name: z.string().optional(),
 	email: z.email(),
 });
-const outputthread = z
-	.object({
-		grant_id: outputgrantid.optional(),
-		id: outputid.optional(),
-		object: z.string().optional(),
-		latest_draft_or_message: outputmessage.optional(),
-		has_attachments: z.boolean().optional(),
-		has_drafts: z.boolean().optional(),
-		earliest_message_date: z.number().refine(Number.isInteger).optional(),
-		latest_message_date: z.number().refine(Number.isInteger).optional(),
-		latest_message_received_date: z
-			.number()
-			.refine(Number.isInteger)
-			.optional(),
-		latest_message_sent_date: z.number().refine(Number.isInteger).optional(),
-		participants: z
-			.array(
-				z
-					.object({ email: z.string().optional(), name: z.string().optional() })
-					.refine(
-						(value) => Object.keys(value).length > 0,
-						'Missing result fields',
-					),
-			)
-			.optional(),
-		snippet: z.string().optional(),
-		starred: z.boolean().optional(),
-		subject: z.string().optional(),
-		unread: z.boolean().optional(),
-		message_ids: z.array(z.string()).optional(),
-		draft_ids: z.array(z.string()).nullable().optional(),
-		folders: z.array(z.string()).optional(),
-	})
-	.refine((value) => Object.keys(value).length > 0, 'Missing result fields');
+const outputthread = z.looseObject({
+	grant_id: outputgrantid.optional(),
+	id: outputid.optional(),
+	object: z.string().optional(),
+	latest_draft_or_message: outputmessage.optional(),
+	has_attachments: z.boolean().optional(),
+	has_drafts: z.boolean().optional(),
+	earliest_message_date: z.number().refine(Number.isInteger).optional(),
+	latest_message_date: z.number().refine(Number.isInteger).optional(),
+	latest_message_received_date: z.number().refine(Number.isInteger).optional(),
+	latest_message_sent_date: z.number().refine(Number.isInteger).optional(),
+	participants: z
+		.array(
+			z.looseObject({
+				email: z.string().optional(),
+				name: z.string().optional(),
+			}),
+		)
+		.optional(),
+	snippet: z.string().optional(),
+	starred: z.boolean().optional(),
+	subject: z.string().optional(),
+	unread: z.boolean().optional(),
+	message_ids: z.array(z.string()).optional(),
+	draft_ids: z.array(z.string()).nullable().optional(),
+	folders: z.array(z.string()).optional(),
+});
 const outputobject = z.string();
-const outputfolder = z
-	.object({
-		background_color: z.string().optional(),
-		child_count: z.number().refine(Number.isInteger).optional(),
-		grant_id: outputgrantid.optional(),
-		id: outputid.optional(),
-		name: z.string().optional(),
-		object: outputobject.optional(),
-		parent_id: z.string().optional(),
-		system_folder: z.boolean().optional(),
-		text_color: z.string().optional(),
-		total_count: z.number().refine(Number.isInteger).optional(),
-		unread_count: z.number().refine(Number.isInteger).optional(),
-		attributes: z.array(z.string()).optional(),
-	})
-	.refine((value) => Object.keys(value).length > 0, 'Missing result fields');
+const outputfolder = z.looseObject({
+	background_color: z.string().optional(),
+	child_count: z.number().refine(Number.isInteger).optional(),
+	grant_id: outputgrantid.optional(),
+	id: outputid.optional(),
+	name: z.string().optional(),
+	object: outputobject.optional(),
+	parent_id: z.string().optional(),
+	system_folder: z.boolean().optional(),
+	text_color: z.string().optional(),
+	total_count: z.number().refine(Number.isInteger).optional(),
+	unread_count: z.number().refine(Number.isInteger).optional(),
+	attributes: z.array(z.string()).optional(),
+});
 const inputcreatefolder = z.strictObject({
 	name: z.string().min(1).max(1024),
 	parent_id: z.string().optional(),
@@ -1095,18 +932,16 @@ const inputupdatefolder = z.strictObject({
 	text_color: z.string().optional(),
 	background_color: z.string().optional(),
 });
-const outputattachmentmetadata = z
-	.object({
-		id: outputid.optional(),
-		content_type: z.string().optional(),
-		filename: z.string().optional(),
-		grant_id: outputgrantid.optional(),
-		content_id: z.string().optional(),
-		content_disposition: z.string().optional(),
-		is_inline: z.boolean().optional(),
-		size: z.number().refine(Number.isInteger).optional(),
-	})
-	.refine((value) => Object.keys(value).length > 0, 'Missing result fields');
+const outputattachmentmetadata = z.looseObject({
+	id: outputid.optional(),
+	content_type: z.string().optional(),
+	filename: z.string().optional(),
+	grant_id: outputgrantid.optional(),
+	content_id: z.string().optional(),
+	content_disposition: z.string().optional(),
+	is_inline: z.boolean().optional(),
+	size: z.number().refine(Number.isInteger).optional(),
+});
 const outputcalendardescription = z.string();
 const outputcalendarhexcolor = z.string();
 const outputcalendarhexforegroundcolor = z.string();
@@ -1116,24 +951,22 @@ const outputcalendarname = z.string();
 const outputcalendarowneremail = z.string();
 const outputcalendarreadonly = z.boolean();
 const outputcalendartimezone = z.string();
-const outputcalendarcommon = z
-	.object({
-		description: outputcalendardescription.optional(),
-		grant_id: outputgrantid.optional(),
-		hex_color: outputcalendarhexcolor.optional(),
-		hex_foreground_color: outputcalendarhexforegroundcolor.optional(),
-		id: outputid.optional(),
-		is_owned_by_user: outputisownedbyuser.optional(),
-		is_primary: z.boolean().optional(),
-		location: outputcalendarlocation.optional(),
-		metadata: outputmetadata.optional(),
-		name: outputcalendarname.optional(),
-		object: outputobject.optional(),
-		owner_email: outputcalendarowneremail.optional(),
-		read_only: outputcalendarreadonly.optional(),
-		timezone: outputcalendartimezone.optional(),
-	})
-	.refine((value) => Object.keys(value).length > 0, 'Missing result fields');
+const outputcalendarcommon = z.looseObject({
+	description: outputcalendardescription.optional(),
+	grant_id: outputgrantid.optional(),
+	hex_color: outputcalendarhexcolor.optional(),
+	hex_foreground_color: outputcalendarhexforegroundcolor.optional(),
+	id: outputid.optional(),
+	is_owned_by_user: outputisownedbyuser.optional(),
+	is_primary: z.boolean().optional(),
+	location: outputcalendarlocation.optional(),
+	metadata: outputmetadata.optional(),
+	name: outputcalendarname.optional(),
+	object: outputobject.optional(),
+	owner_email: outputcalendarowneremail.optional(),
+	read_only: outputcalendarreadonly.optional(),
+	timezone: outputcalendartimezone.optional(),
+});
 const inputcalendardescription = z.string().max(200);
 const inputcalendarlocation = z.string().max(200);
 const inputcalendarname = z.string().max(254);
@@ -1252,110 +1085,100 @@ const inputcalendarsync = z.strictObject({
 		.optional(),
 });
 const inputcalendartimezone = z.string();
-const outputonjoinmessage = z.object({
+const outputonjoinmessage = z.looseObject({
 	type: z.enum(['text']),
 	content: z.string(),
 	send_after_ms: z.number().refine(Number.isInteger),
 });
-const outputonparticipantjoinmessage = z.object({
+const outputonparticipantjoinmessage = z.looseObject({
 	type: z.enum(['text']),
 	content: z.string(),
 	debounce_ms: z.number().refine(Number.isInteger),
 });
-const outputmessages = z
-	.object({
-		on_join: z.array(outputonjoinmessage).nullable().optional(),
-		on_participant_join: z
-			.array(outputonparticipantjoinmessage)
-			.nullable()
-			.optional(),
-	})
-	.refine((value) => Object.keys(value).length > 0, 'Missing result fields');
-const outputvideooutput = z
-	.object({
-		media_type: z.enum(['image/png', 'image/jpeg', 'image/webp']).optional(),
-		size: z.number().refine(Number.isInteger).optional(),
-		preview_url: z.string().optional(),
-		preview_url_expires_at: z.number().refine(Number.isInteger).optional(),
-	})
-	.refine((value) => Object.keys(value).length > 0, 'Missing result fields');
-const outputnotetakersettings = z
-	.object({
-		name: z.string().optional(),
-		recording_type: z.enum(['audio_video', 'audio']).optional(),
-		transcription: z.boolean().optional(),
-		transcription_settings: z
-			.object({
-				expected_languages: z.array(z.string()).min(1).optional(),
-				fallback_language: z.string().optional(),
-				keywords: z.array(z.string()).optional(),
-				use_speaker_names_as_keywords: z.boolean().optional(),
-			})
-			.refine((value) => Object.keys(value).length > 0, 'Missing result fields')
-			.nullable()
-			.optional(),
-		summary: z.boolean().optional(),
-		summary_settings: z
-			.object({ custom_instructions: z.string().optional() })
-			.refine((value) => Object.keys(value).length > 0, 'Missing result fields')
-			.optional(),
-		action_items: z.boolean().optional(),
-		action_items_settings: z
-			.object({ custom_instructions: z.string().optional() })
-			.refine((value) => Object.keys(value).length > 0, 'Missing result fields')
-			.optional(),
-		leave_after_silence_seconds: z.number().refine(Number.isInteger).optional(),
-		leave_detection_delay_seconds: z
-			.number()
-			.refine(Number.isInteger)
-			.optional(),
-		messages: outputmessages.optional(),
-		video_output: outputvideooutput.optional(),
-		retention_time: z.number().refine(Number.isInteger).optional(),
-	})
-	.refine((value) => Object.keys(value).length > 0, 'Missing result fields');
-const outputmeetingsettings = z
-	.object({
-		action_items: z.boolean().optional(),
-		action_items_settings: z
-			.object({ custom_instructions: z.string().optional() })
-			.refine((value) => Object.keys(value).length > 0, 'Missing result fields')
-			.optional(),
-		audio_recording: z.boolean().optional(),
-		leave_after_silence_seconds: z.number().refine(Number.isInteger).optional(),
-		summary: z.boolean().optional(),
-		summary_settings: z
-			.object({ custom_instructions: z.string().optional() })
-			.refine((value) => Object.keys(value).length > 0, 'Missing result fields')
-			.optional(),
-		transcription: z.boolean().optional(),
-		video_recording: z.boolean().optional(),
-		transcription_settings: z
-			.object({
-				expected_languages: z.array(z.string()).min(1).optional(),
-				fallback_language: z.string().optional(),
-				keywords: z.array(z.string()).optional(),
-				use_speaker_names_as_keywords: z.boolean().optional(),
-			})
-			.refine((value) => Object.keys(value).length > 0, 'Missing result fields')
-			.nullable()
-			.optional(),
-		messages: outputmessages.optional(),
-	})
-	.refine((value) => Object.keys(value).length > 0, 'Missing result fields');
-const outputcalendarsync = z
-	.object({
-		notetaker_settings: outputnotetakersettings.optional(),
-		config_id: z.string().optional(),
-		autocreate: z.boolean().optional(),
-		deduplication_policy: z.enum(['inherit', 'disable']).optional(),
-		meeting_settings: outputmeetingsettings.optional(),
-		name: z.string().optional(),
-		rules: z
-			.object({
-				event_selection: z
-					.array(
-						z.union([
+const outputmessages = z.looseObject({
+	on_join: z.array(outputonjoinmessage).nullable().optional(),
+	on_participant_join: z
+		.array(outputonparticipantjoinmessage)
+		.nullable()
+		.optional(),
+});
+const outputvideooutput = z.looseObject({
+	media_type: z.enum(['image/png', 'image/jpeg', 'image/webp']).optional(),
+	size: z.number().refine(Number.isInteger).optional(),
+	preview_url: z.string().optional(),
+	preview_url_expires_at: z.number().refine(Number.isInteger).optional(),
+});
+const outputnotetakersettings = z.looseObject({
+	name: z.string().optional(),
+	recording_type: z.enum(['audio_video', 'audio']).optional(),
+	transcription: z.boolean().optional(),
+	transcription_settings: z
+		.looseObject({
+			expected_languages: z.array(z.string()).min(1).optional(),
+			fallback_language: z.string().optional(),
+			keywords: z.array(z.string()).optional(),
+			use_speaker_names_as_keywords: z.boolean().optional(),
+		})
+		.nullable()
+		.optional(),
+	summary: z.boolean().optional(),
+	summary_settings: z
+		.looseObject({ custom_instructions: z.string().optional() })
+		.optional(),
+	action_items: z.boolean().optional(),
+	action_items_settings: z
+		.looseObject({ custom_instructions: z.string().optional() })
+		.optional(),
+	leave_after_silence_seconds: z.number().refine(Number.isInteger).optional(),
+	leave_detection_delay_seconds: z.number().refine(Number.isInteger).optional(),
+	messages: outputmessages.optional(),
+	video_output: outputvideooutput.optional(),
+	retention_time: z.number().refine(Number.isInteger).optional(),
+});
+const outputmeetingsettings = z.looseObject({
+	action_items: z.boolean().optional(),
+	action_items_settings: z
+		.looseObject({ custom_instructions: z.string().optional() })
+		.optional(),
+	audio_recording: z.boolean().optional(),
+	leave_after_silence_seconds: z.number().refine(Number.isInteger).optional(),
+	summary: z.boolean().optional(),
+	summary_settings: z
+		.looseObject({ custom_instructions: z.string().optional() })
+		.optional(),
+	transcription: z.boolean().optional(),
+	video_recording: z.boolean().optional(),
+	transcription_settings: z
+		.looseObject({
+			expected_languages: z.array(z.string()).min(1).optional(),
+			fallback_language: z.string().optional(),
+			keywords: z.array(z.string()).optional(),
+			use_speaker_names_as_keywords: z.boolean().optional(),
+		})
+		.nullable()
+		.optional(),
+	messages: outputmessages.optional(),
+});
+const outputcalendarsync = z.looseObject({
+	notetaker_settings: outputnotetakersettings.optional(),
+	config_id: z.string().optional(),
+	autocreate: z.boolean().optional(),
+	deduplication_policy: z.enum(['inherit', 'disable']).optional(),
+	meeting_settings: outputmeetingsettings.optional(),
+	name: z.string().optional(),
+	rules: z
+		.looseObject({
+			event_selection: z
+				.array(
+					z.union([
+						z.enum([
+							'all',
+							'external',
+							'internal',
+							'own_events',
+							'participant_only',
+						]),
+						z.array(
 							z.enum([
 								'all',
 								'external',
@@ -1363,52 +1186,36 @@ const outputcalendarsync = z
 								'own_events',
 								'participant_only',
 							]),
-							z.array(
-								z.enum([
-									'all',
-									'external',
-									'internal',
-									'own_events',
-									'participant_only',
-								]),
-							),
-						]),
-					)
-					.optional(),
-				participant_filter: z
-					.object({
-						participants_gte: z.number().refine(Number.isInteger).optional(),
-						participants_lte: z.number().refine(Number.isInteger).optional(),
-					})
-					.refine(
-						(value) => Object.keys(value).length > 0,
-						'Missing result fields',
-					)
-					.optional(),
-			})
-			.refine((value) => Object.keys(value).length > 0, 'Missing result fields')
-			.optional(),
-	})
-	.refine((value) => Object.keys(value).length > 0, 'Missing result fields');
-const outputcalendar = z
-	.object({
-		description: outputcalendardescription.optional(),
-		grant_id: outputgrantid.optional(),
-		hex_color: outputcalendarhexcolor.optional(),
-		hex_foreground_color: outputcalendarhexforegroundcolor.optional(),
-		id: outputid.optional(),
-		is_owned_by_user: outputisownedbyuser.optional(),
-		is_primary: z.boolean().optional(),
-		location: outputcalendarlocation.optional(),
-		metadata: outputmetadata.optional(),
-		name: outputcalendarname.optional(),
-		object: outputobject.optional(),
-		owner_email: outputcalendarowneremail.optional(),
-		read_only: outputcalendarreadonly.optional(),
-		timezone: outputcalendartimezone.optional(),
-		notetaker: outputcalendarsync.optional(),
-	})
-	.refine((value) => Object.keys(value).length > 0, 'Missing result fields');
+						),
+					]),
+				)
+				.optional(),
+			participant_filter: z
+				.looseObject({
+					participants_gte: z.number().refine(Number.isInteger).optional(),
+					participants_lte: z.number().refine(Number.isInteger).optional(),
+				})
+				.optional(),
+		})
+		.optional(),
+});
+const outputcalendar = z.looseObject({
+	description: outputcalendardescription.optional(),
+	grant_id: outputgrantid.optional(),
+	hex_color: outputcalendarhexcolor.optional(),
+	hex_foreground_color: outputcalendarhexforegroundcolor.optional(),
+	id: outputid.optional(),
+	is_owned_by_user: outputisownedbyuser.optional(),
+	is_primary: z.boolean().optional(),
+	location: outputcalendarlocation.optional(),
+	metadata: outputmetadata.optional(),
+	name: outputcalendarname.optional(),
+	object: outputobject.optional(),
+	owner_email: outputcalendarowneremail.optional(),
+	read_only: outputcalendarreadonly.optional(),
+	timezone: outputcalendartimezone.optional(),
+	notetaker: outputcalendarsync.optional(),
+});
 const inputcalendarhexcolor = z.string();
 const inputcalendarhexforegroundcolor = z.string();
 const inputavailabilitybuffer = z.strictObject({
@@ -1444,83 +1251,67 @@ const inputfreebusyrequest = z.strictObject({
 	tentative_as_busy: z.boolean().optional(),
 });
 const outputeventcalendarid = z.string().nullable();
-const outputeventconferencingresponse = z
-	.object({
-		provider: z
-			.enum([
-				'Google Meet',
-				'GoToMeeting',
-				'Microsoft Teams',
-				'Teams for Business',
-				'Skype for Business',
-				'Skype for Consumer',
-				'WebEx',
-				'Zoom Meeting',
-				'unknown',
-			])
-			.optional(),
-		details: z
-			.object({
-				url: z.string().optional(),
-				meeting_code: z.string().optional(),
-				pin: z.string().optional(),
-				phone: z.array(z.string()).optional(),
-			})
-			.refine((value) => Object.keys(value).length > 0, 'Missing result fields')
-			.optional(),
-		autocreate: z.record(z.string(), z.json()).optional(),
-	})
-	.refine((value) => Object.keys(value).length > 0, 'Missing result fields');
+const outputeventconferencingresponse = z.looseObject({
+	provider: z
+		.enum([
+			'Google Meet',
+			'GoToMeeting',
+			'Microsoft Teams',
+			'Teams for Business',
+			'Skype for Business',
+			'Skype for Consumer',
+			'WebEx',
+			'Zoom Meeting',
+			'unknown',
+		])
+		.optional(),
+	details: z
+		.object({
+			url: z.string().optional(),
+			meeting_code: z.string().optional(),
+			pin: z.string().optional(),
+			phone: z.array(z.string()).optional(),
+		})
+		.optional(),
+	autocreate: z.record(z.string(), z.json()).optional(),
+});
 const outputeventcreatedat = z.number().refine(Number.isInteger).nullable();
 const outputeventhtmllink = z.string();
 const outputeventicaluid = z.string().nullable();
 const outputeventid = z.string();
 const outputeventisowner = z.boolean();
-const outputorganizer = z
-	.object({ name: z.string().optional(), email: z.string().optional() })
-	.refine((value) => Object.keys(value).length > 0, 'Missing result fields');
-const outputeventparticipants = z
-	.array(
-		z
-			.object({
-				comment: z.string().optional(),
-				email: z.string().optional(),
-				name: z.string().optional(),
-				phone_number: z.string().optional(),
-				status: z.enum(['yes', 'no', 'maybe', 'noreply']).optional(),
-			})
-			.refine(
-				(value) => Object.keys(value).length > 0,
-				'Missing result fields',
-			),
-	)
-	.min(1);
-const outputeventresources = z.object({
+const outputorganizer = z.looseObject({
+	name: z.string().optional(),
+	email: z.string().optional(),
+});
+const outputeventparticipants = z.array(
+	z.looseObject({
+		comment: z.string().optional(),
+		email: z.string().optional(),
+		name: z.string().optional(),
+		phone_number: z.string().optional(),
+		status: z.enum(['yes', 'no', 'maybe', 'noreply']).optional(),
+	}),
+);
+const outputeventresources = z.looseObject({
 	email: z.string(),
 	name: z.string().optional(),
 });
 const outputeventreadonly = z.boolean();
-const outputeventreminders = z
-	.object({
-		use_default: z.boolean().nullable().optional(),
-		overrides: z
-			.array(
-				z
-					.object({
-						reminder_minutes: z.number().refine(Number.isInteger).optional(),
-						reminder_method: z
-							.enum(['popup', 'email', 'display', 'sound'])
-							.optional(),
-					})
-					.refine(
-						(value) => Object.keys(value).length > 0,
-						'Missing result fields',
-					),
-			)
-			.nullable()
-			.optional(),
-	})
-	.refine((value) => Object.keys(value).length > 0, 'Missing result fields');
+const outputeventreminders = z.looseObject({
+	use_default: z.boolean().nullable().optional(),
+	overrides: z
+		.array(
+			z.looseObject({
+				reminder_minutes: z.number().refine(Number.isInteger).optional(),
+				reminder_method: z
+					.enum(['popup', 'email', 'display', 'sound'])
+					.optional(),
+			}),
+		)
+		.nullable()
+		.optional(),
+});
 const outputeventrecurrence = z.array(z.string());
 const outputeventstatus = z.enum(['confirmed', 'cancelled', 'maybe']);
 const outputeventupdatedat = z.number().refine(Number.isInteger).nullable();
@@ -1529,84 +1320,64 @@ const outputeventvisibility = z
 	.nullable();
 const outputeventwhenresponse = z
 	.union([
-		z
-			.object({
-				start_time: z.number().refine(Number.isInteger).optional(),
-				end_time: z.number().refine(Number.isInteger).optional(),
-				start_timezone: z.string().nullable().optional(),
-				end_timezone: z.string().nullable().optional(),
-				object: z.enum(['timespan']).optional(),
-			})
-			.refine(
-				(value) => Object.keys(value).length > 0,
-				'Missing result fields',
-			),
-		z
-			.object({
-				date: z.string().optional(),
-				object: z.enum(['date']).optional(),
-			})
-			.refine(
-				(value) => Object.keys(value).length > 0,
-				'Missing result fields',
-			),
-		z
-			.object({
-				start_date: z.string().optional(),
-				end_date: z.string().optional(),
-				object: z.enum(['datespan']).optional(),
-			})
-			.refine(
-				(value) => Object.keys(value).length > 0,
-				'Missing result fields',
-			),
+		z.looseObject({
+			start_time: z.number().refine(Number.isInteger).optional(),
+			end_time: z.number().refine(Number.isInteger).optional(),
+			start_timezone: z.string().nullable().optional(),
+			end_timezone: z.string().nullable().optional(),
+			object: z.enum(['timespan']).optional(),
+		}),
+		z.looseObject({
+			date: z.string().optional(),
+			object: z.enum(['date']).optional(),
+		}),
+		z.looseObject({
+			start_date: z.string().optional(),
+			end_date: z.string().optional(),
+			object: z.enum(['datespan']).optional(),
+		}),
 	])
 	.nullable();
-const outputeventsync = z
-	.object({
-		id: z.string().optional(),
-		meeting_settings: outputmeetingsettings.optional(),
-		name: z.string().optional(),
-	})
-	.refine((value) => Object.keys(value).length > 0, 'Missing result fields');
-const outputeventcommon = z
-	.object({
-		busy: z.boolean().optional(),
-		calendar_id: outputeventcalendarid.optional(),
-		conferencing: outputeventconferencingresponse.optional(),
-		created_at: outputeventcreatedat.optional(),
-		creator: z
-			.object({ name: z.string().optional(), email: z.string().optional() })
-			.refine((value) => Object.keys(value).length > 0, 'Missing result fields')
-			.optional(),
-		description: z.string().nullable().optional(),
-		text_description: z.string().nullable().optional(),
-		hide_participants: z.boolean().optional(),
-		grant_id: outputgrantid.optional(),
-		html_link: outputeventhtmllink.optional(),
-		ical_uid: outputeventicaluid.optional(),
-		id: outputeventid.optional(),
-		is_owner: outputeventisowner.optional(),
-		location: z.string().nullable().optional(),
-		master_event_id: z.string().nullable().optional(),
-		metadata: outputmetadata.optional(),
-		object: outputobject.optional(),
-		organizer: outputorganizer.optional(),
-		participants: outputeventparticipants.optional(),
-		resources: z.array(outputeventresources).optional(),
-		read_only: outputeventreadonly.optional(),
-		reminders: outputeventreminders.optional(),
-		recurrence: outputeventrecurrence.optional(),
-		sequence: z.number().refine(Number.isInteger).optional(),
-		status: outputeventstatus.optional(),
-		title: z.string().optional(),
-		updated_at: outputeventupdatedat.optional(),
-		visibility: outputeventvisibility.optional(),
-		when: outputeventwhenresponse.optional(),
-		original_start_time: z.number().refine(Number.isInteger).optional(),
-		notetaker: outputeventsync.optional(),
-	})
-	.refine((value) => Object.keys(value).length > 0, 'Missing result fields');
+const outputeventsync = z.looseObject({
+	id: z.string().optional(),
+	meeting_settings: outputmeetingsettings.optional(),
+	name: z.string().optional(),
+});
+const outputeventcommon = z.looseObject({
+	busy: z.boolean().optional(),
+	calendar_id: outputeventcalendarid.optional(),
+	conferencing: outputeventconferencingresponse.optional(),
+	created_at: outputeventcreatedat.optional(),
+	creator: z
+		.looseObject({ name: z.string().optional(), email: z.string().optional() })
+		.optional(),
+	description: z.string().nullable().optional(),
+	text_description: z.string().nullable().optional(),
+	hide_participants: z.boolean().optional(),
+	grant_id: outputgrantid.optional(),
+	html_link: outputeventhtmllink.optional(),
+	ical_uid: outputeventicaluid.optional(),
+	id: outputeventid.optional(),
+	is_owner: outputeventisowner.optional(),
+	location: z.string().nullable().optional(),
+	master_event_id: z.string().nullable().optional(),
+	metadata: outputmetadata.optional(),
+	object: outputobject.optional(),
+	organizer: outputorganizer.optional(),
+	participants: outputeventparticipants.optional(),
+	resources: z.array(outputeventresources).optional(),
+	read_only: outputeventreadonly.optional(),
+	reminders: outputeventreminders.optional(),
+	recurrence: outputeventrecurrence.optional(),
+	sequence: z.number().refine(Number.isInteger).optional(),
+	status: outputeventstatus.optional(),
+	title: z.string().optional(),
+	updated_at: outputeventupdatedat.optional(),
+	visibility: outputeventvisibility.optional(),
+	when: outputeventwhenresponse.optional(),
+	original_start_time: z.number().refine(Number.isInteger).optional(),
+	notetaker: outputeventsync.optional(),
+});
 const inputeventbusy = z.boolean().nullable();
 const inputeventcapacity = z.int();
 const inputeventconferencingrequest = z.union([
@@ -1759,20 +1530,19 @@ const inputeventbatchrequest = z.strictObject({
 		.min(1)
 		.max(50),
 });
-const outputeventbatchresult = z.object({
+const outputeventbatchresult = z.looseObject({
 	status: z.number().refine(Number.isInteger),
 	data: z
-		.object({
+		.looseObject({
 			busy: z.boolean().optional(),
 			calendar_id: outputeventcalendarid.optional(),
 			conferencing: outputeventconferencingresponse.optional(),
 			created_at: outputeventcreatedat.optional(),
 			creator: z
-				.object({ name: z.string().optional(), email: z.string().optional() })
-				.refine(
-					(value) => Object.keys(value).length > 0,
-					'Missing result fields',
-				)
+				.looseObject({
+					name: z.string().optional(),
+					email: z.string().optional(),
+				})
 				.optional(),
 			description: z.string().nullable().optional(),
 			text_description: z.string().nullable().optional(),
@@ -1801,15 +1571,13 @@ const outputeventbatchresult = z.object({
 			original_start_time: z.number().refine(Number.isInteger).optional(),
 			notetaker: outputeventsync.optional(),
 		})
-		.refine((value) => Object.keys(value).length > 0, 'Missing result fields')
 		.optional(),
 	error: z
-		.object({
+		.looseObject({
 			type: z.string().optional(),
 			message: z.string().optional(),
 			provider_error: z.record(z.string(), z.json()).optional(),
 		})
-		.refine((value) => Object.keys(value).length > 0, 'Missing result fields')
 		.optional(),
 	retry_after: z.number().optional(),
 	provider_event_created: z.boolean().optional(),
@@ -1855,7 +1623,7 @@ const outputresourcefloorname = z.string();
 const outputresourcefloornumber = z.number().refine(Number.isInteger);
 const outputresourcefloorsection = z.string();
 const outputresourcename = z.string();
-const outputresource = z.object({
+const outputresource = z.looseObject({
 	building: outputresourcebuilding.optional(),
 	capacity: outputresourcecapacity,
 	email: outputresourceemail,
@@ -1904,13 +1672,13 @@ const inputcontactwebpage = z.strictObject({
 });
 const outputcontactbirthday = z.string();
 const outputcontactcompanyname = z.string();
-const outputcontactemail = z.object({
+const outputcontactemail = z.looseObject({
 	email: z.string(),
 	type: z.string().optional(),
 });
 const outputcontactgivenname = z.string();
-const outputcontactgroupid = z.object({ id: outputid });
-const outputcontactimaddress = z.object({
+const outputcontactgroupid = z.looseObject({ id: outputid });
+const outputcontactimaddress = z.looseObject({
 	im_address: z.string(),
 	type: z.string().optional(),
 });
@@ -1920,11 +1688,11 @@ const outputcontactmiddlename = z.string();
 const outputcontactnickname = z.string();
 const outputcontactnotes = z.string();
 const outputcontactofficelocation = z.string();
-const outputcontactphonenumber = z.object({
+const outputcontactphonenumber = z.looseObject({
 	number: z.string(),
 	type: z.enum(['work', 'home', 'mobile', 'other']).optional(),
 });
-const outputcontactphysicaladdress = z.object({
+const outputcontactphysicaladdress = z.looseObject({
 	city: z.string().optional(),
 	country: z.string().optional(),
 	postal_code: z.string().optional(),
@@ -1936,201 +1704,173 @@ const outputcontactpictureurl = z.string();
 const outputcontactsource = z.enum(['address_book', 'domain', 'inbox']);
 const outputcontactsuffix = z.string();
 const outputcontactsurname = z.string();
-const outputcontactwebpage = z.object({
+const outputcontactwebpage = z.looseObject({
 	url: z.string(),
 	type: z.enum(['work', 'home', 'other']).optional(),
 });
-const outputcontact = z
-	.object({
-		birthday: outputcontactbirthday.optional(),
-		company_name: outputcontactcompanyname.optional(),
-		created_at: z.number().refine(Number.isInteger).optional(),
-		emails: z.array(outputcontactemail).nullable().optional(),
-		given_name: outputcontactgivenname.optional(),
-		grant_id: outputgrantid.optional(),
-		groups: z.array(outputcontactgroupid).nullable().optional(),
-		id: outputid.optional(),
-		im_addresses: z.array(outputcontactimaddress).nullable().optional(),
-		job_title: outputcontactjobtitle.optional(),
-		manager_name: outputcontactmanagername.optional(),
-		metadata: outputmetadata.optional(),
-		middle_name: outputcontactmiddlename.optional(),
-		nickname: outputcontactnickname.optional(),
-		notes: outputcontactnotes.optional(),
-		object: z.string().optional(),
-		office_location: outputcontactofficelocation.optional(),
-		phone_numbers: z.array(outputcontactphonenumber).nullable().optional(),
-		physical_addresses: z
-			.array(outputcontactphysicaladdress)
-			.nullable()
-			.optional(),
-		picture_url: outputcontactpictureurl.optional(),
-		source: outputcontactsource.optional(),
-		suffix: outputcontactsuffix.optional(),
-		surname: outputcontactsurname.optional(),
-		updated_at: z.number().refine(Number.isInteger).optional(),
-		web_pages: z.array(outputcontactwebpage).nullable().optional(),
-	})
-	.refine((value) => Object.keys(value).length > 0, 'Missing result fields');
+const outputcontact = z.looseObject({
+	birthday: outputcontactbirthday.optional(),
+	company_name: outputcontactcompanyname.optional(),
+	created_at: z.number().refine(Number.isInteger).optional(),
+	emails: z.array(outputcontactemail).nullable().optional(),
+	given_name: outputcontactgivenname.optional(),
+	grant_id: outputgrantid.optional(),
+	groups: z.array(outputcontactgroupid).nullable().optional(),
+	id: outputid.optional(),
+	im_addresses: z.array(outputcontactimaddress).nullable().optional(),
+	job_title: outputcontactjobtitle.optional(),
+	manager_name: outputcontactmanagername.optional(),
+	metadata: outputmetadata.optional(),
+	middle_name: outputcontactmiddlename.optional(),
+	nickname: outputcontactnickname.optional(),
+	notes: outputcontactnotes.optional(),
+	object: z.string().optional(),
+	office_location: outputcontactofficelocation.optional(),
+	phone_numbers: z.array(outputcontactphonenumber).nullable().optional(),
+	physical_addresses: z
+		.array(outputcontactphysicaladdress)
+		.nullable()
+		.optional(),
+	picture_url: outputcontactpictureurl.optional(),
+	source: outputcontactsource.optional(),
+	suffix: outputcontactsuffix.optional(),
+	surname: outputcontactsurname.optional(),
+	updated_at: z.number().refine(Number.isInteger).optional(),
+	web_pages: z.array(outputcontactwebpage).nullable().optional(),
+});
 const outputcontactpicture = z.string();
-const outputcontactwithpicture = z
-	.object({
-		birthday: outputcontactbirthday.optional(),
-		company_name: outputcontactcompanyname.optional(),
-		created_at: z.number().refine(Number.isInteger).optional(),
-		emails: z.array(outputcontactemail).nullable().optional(),
-		given_name: outputcontactgivenname.optional(),
-		grant_id: outputgrantid.optional(),
-		groups: z.array(outputcontactgroupid).nullable().optional(),
-		id: outputid.optional(),
-		im_addresses: z.array(outputcontactimaddress).nullable().optional(),
-		job_title: outputcontactjobtitle.optional(),
-		manager_name: outputcontactmanagername.optional(),
-		metadata: outputmetadata.optional(),
-		middle_name: outputcontactmiddlename.optional(),
-		nickname: outputcontactnickname.optional(),
-		notes: outputcontactnotes.optional(),
-		object: z.string().optional(),
-		office_location: outputcontactofficelocation.optional(),
-		phone_numbers: z.array(outputcontactphonenumber).nullable().optional(),
-		physical_addresses: z
-			.array(outputcontactphysicaladdress)
-			.nullable()
-			.optional(),
-		picture_url: outputcontactpictureurl.optional(),
-		source: outputcontactsource.optional(),
-		suffix: outputcontactsuffix.optional(),
-		surname: outputcontactsurname.optional(),
-		updated_at: z.number().refine(Number.isInteger).optional(),
-		web_pages: z.array(outputcontactwebpage).nullable().optional(),
-		picture: outputcontactpicture.optional(),
-	})
-	.refine((value) => Object.keys(value).length > 0, 'Missing result fields');
-const outputcontactgroup = z
-	.object({
-		grant_id: outputgrantid.optional(),
-		group_type: z.enum(['system', 'user', 'other']).optional(),
-		id: outputid.optional(),
-		name: z.string().optional(),
-		object: z.string().optional(),
-		path: z.string().optional(),
-	})
-	.refine((value) => Object.keys(value).length > 0, 'Missing result fields');
-const outputconfigresolution = z
-	.object({
-		fields: z
-			.record(
-				z.string(),
-				z
-					.object({
-						source: z.string().optional(),
-						normalization: z
-							.object({
-								configured_value: z.json().optional(),
-								normalized_value: z.json().optional(),
-								dependency: z
-									.object({
-										field: z.string().optional(),
-										source: z.string().optional(),
-									})
-									.refine(
-										(value) => Object.keys(value).length > 0,
-										'Missing result fields',
-									)
-									.optional(),
+const outputcontactwithpicture = z.looseObject({
+	birthday: outputcontactbirthday.optional(),
+	company_name: outputcontactcompanyname.optional(),
+	created_at: z.number().refine(Number.isInteger).optional(),
+	emails: z.array(outputcontactemail).nullable().optional(),
+	given_name: outputcontactgivenname.optional(),
+	grant_id: outputgrantid.optional(),
+	groups: z.array(outputcontactgroupid).nullable().optional(),
+	id: outputid.optional(),
+	im_addresses: z.array(outputcontactimaddress).nullable().optional(),
+	job_title: outputcontactjobtitle.optional(),
+	manager_name: outputcontactmanagername.optional(),
+	metadata: outputmetadata.optional(),
+	middle_name: outputcontactmiddlename.optional(),
+	nickname: outputcontactnickname.optional(),
+	notes: outputcontactnotes.optional(),
+	object: z.string().optional(),
+	office_location: outputcontactofficelocation.optional(),
+	phone_numbers: z.array(outputcontactphonenumber).nullable().optional(),
+	physical_addresses: z
+		.array(outputcontactphysicaladdress)
+		.nullable()
+		.optional(),
+	picture_url: outputcontactpictureurl.optional(),
+	source: outputcontactsource.optional(),
+	suffix: outputcontactsuffix.optional(),
+	surname: outputcontactsurname.optional(),
+	updated_at: z.number().refine(Number.isInteger).optional(),
+	web_pages: z.array(outputcontactwebpage).nullable().optional(),
+	picture: outputcontactpicture.optional(),
+});
+const outputcontactgroup = z.looseObject({
+	grant_id: outputgrantid.optional(),
+	group_type: z.enum(['system', 'user', 'other']).optional(),
+	id: outputid.optional(),
+	name: z.string().optional(),
+	object: z.string().optional(),
+	path: z.string().optional(),
+});
+const outputconfigresolution = z.looseObject({
+	fields: z
+		.record(
+			z.string(),
+			z.looseObject({
+				source: z.string().optional(),
+				normalization: z
+					.looseObject({
+						configured_value: z.json().optional(),
+						normalized_value: z.json().optional(),
+						dependency: z
+							.looseObject({
+								field: z.string().optional(),
+								source: z.string().optional(),
 							})
-							.refine(
-								(value) => Object.keys(value).length > 0,
-								'Missing result fields',
-							)
 							.optional(),
 					})
-					.refine(
-						(value) => Object.keys(value).length > 0,
-						'Missing result fields',
-					),
-			)
-			.optional(),
-		layers: z
-			.array(
-				z
-					.object({
-						config_id: z.string().optional(),
-						scope: z.string().optional(),
-						notetaker_settings: z.record(z.string(), z.json()).optional(),
-					})
-					.refine(
-						(value) => Object.keys(value).length > 0,
-						'Missing result fields',
-					),
-			)
-			.optional(),
-	})
-	.refine((value) => Object.keys(value).length > 0, 'Missing result fields');
-const outputnotetaker = z
-	.object({
-		grant_id: z.string().optional(),
-		id: z.string().optional(),
-		join_time: z.number().refine(Number.isInteger).optional(),
-		meeting_link: z.string().optional(),
-		meeting_provider: z
-			.enum(['Google Meet', 'Zoom Meeting', 'Microsoft Teams'])
-			.optional(),
-		calendar_id: z.string().optional(),
-		event_id: z.string().optional(),
-		master_event_id: z.string().optional(),
-		notetaker_settings: outputnotetakersettings.optional(),
-		meeting_settings: outputmeetingsettings.optional(),
-		name: z.string().optional(),
-		state: z
-			.enum([
-				'scheduled',
-				'connecting',
-				'waiting_for_entry',
-				'attending',
-				'disconnected',
-				'worker_finished',
-				'media_processing',
-				'media_available',
-				'no_media',
-				'media_error',
-				'media_deleted',
-				'failed_entry',
-			])
-			.optional(),
-		meeting_state: z
-			.enum([
-				'dispatched',
-				'waiting_for_entry',
-				'recording_active',
-				'meeting_ended',
-				'kicked',
-				'no_activity',
-				'no_participants',
-				'api_request',
-				'webinar_not_supported',
-				'cancelled',
-				'error',
-				'internal_error',
-				'bad_meeting_code',
-				'bad_meeting_link',
-				'invalid_token',
-				'meeting_passcode_required',
-				'meeting_email_required',
-				'meeting_registration_required',
-				'host_sign_in_required',
-				'host_meeting_in_progress',
-				'entry_denied',
-				'no_response',
-				'meeting_capacity_reached',
-				'meeting_in_past',
-			])
-			.optional(),
-		source: z.string().optional(),
-		created_at: z.number().refine(Number.isInteger).optional(),
-		config_resolution: outputconfigresolution.optional(),
-	})
-	.refine((value) => Object.keys(value).length > 0, 'Missing result fields');
+					.optional(),
+			}),
+		)
+		.optional(),
+	layers: z
+		.array(
+			z.looseObject({
+				config_id: z.string().optional(),
+				scope: z.string().optional(),
+				notetaker_settings: z.record(z.string(), z.json()).optional(),
+			}),
+		)
+		.optional(),
+});
+const outputnotetaker = z.looseObject({
+	grant_id: z.string().optional(),
+	id: z.string().optional(),
+	join_time: z.number().refine(Number.isInteger).optional(),
+	meeting_link: z.string().optional(),
+	meeting_provider: z
+		.enum(['Google Meet', 'Zoom Meeting', 'Microsoft Teams'])
+		.optional(),
+	calendar_id: z.string().optional(),
+	event_id: z.string().optional(),
+	master_event_id: z.string().optional(),
+	notetaker_settings: outputnotetakersettings.optional(),
+	meeting_settings: outputmeetingsettings.optional(),
+	name: z.string().optional(),
+	state: z
+		.enum([
+			'scheduled',
+			'connecting',
+			'waiting_for_entry',
+			'attending',
+			'disconnected',
+			'worker_finished',
+			'media_processing',
+			'media_available',
+			'no_media',
+			'media_error',
+			'media_deleted',
+			'failed_entry',
+		])
+		.optional(),
+	meeting_state: z
+		.enum([
+			'dispatched',
+			'waiting_for_entry',
+			'recording_active',
+			'meeting_ended',
+			'kicked',
+			'no_activity',
+			'no_participants',
+			'api_request',
+			'webinar_not_supported',
+			'cancelled',
+			'error',
+			'internal_error',
+			'bad_meeting_code',
+			'bad_meeting_link',
+			'invalid_token',
+			'meeting_passcode_required',
+			'meeting_email_required',
+			'meeting_registration_required',
+			'host_sign_in_required',
+			'host_meeting_in_progress',
+			'entry_denied',
+			'no_response',
+			'meeting_capacity_reached',
+			'meeting_in_past',
+		])
+		.optional(),
+	source: z.string().optional(),
+	created_at: z.number().refine(Number.isInteger).optional(),
+	config_resolution: outputconfigresolution.optional(),
+});
 const inputnotetakers = z.strictObject({
 	join_time: z.int().optional(),
 	meeting_link: z.string(),
@@ -2139,347 +1879,312 @@ const inputnotetakers = z.strictObject({
 	meeting_settings: inputmeetingsettings.optional(),
 	name: z.string().optional(),
 });
-const outputnotetakerhistoryevent = z
-	.object({
-		created_at: z.number().refine(Number.isInteger).optional(),
-		event_type: z
-			.enum([
-				'notetaker.created',
-				'notetaker.updated',
-				'notetaker.meeting_state',
-				'notetaker.media',
-				'notetaker.deleted',
-			])
-			.optional(),
-		data: z
-			.object({
-				grant_id: z.string().optional(),
-				id: z.string().optional(),
-				join_time: z.number().refine(Number.isInteger).optional(),
-				meeting_link: z.string().optional(),
-				meeting_provider: z
-					.enum(['Google Meet', 'Zoom Meeting', 'Microsoft Teams'])
-					.optional(),
-				meeting_settings: outputmeetingsettings.optional(),
-				object: z.string().optional(),
-				state: z
-					.enum([
-						'scheduled',
-						'connecting',
-						'waiting_for_entry',
-						'attending',
-						'disconnected',
-						'worker_finished',
-						'processing',
-						'available',
-						'none',
-						'media_error',
-						'media_deleted',
-						'failed_entry',
-					])
-					.optional(),
-				status: z.string().optional(),
-				meeting_state: z
-					.enum([
-						'dispatched',
-						'waiting_for_entry',
-						'recording_active',
-						'meeting_ended',
-						'kicked',
-						'no_activity',
-						'no_participants',
-						'api_request',
-						'webinar_not_supported',
-						'cancelled',
-						'error',
-						'internal_error',
-						'bad_meeting_code',
-						'bad_meeting_link',
-						'invalid_token',
-						'meeting_passcode_required',
-						'meeting_email_required',
-						'meeting_registration_required',
-						'host_sign_in_required',
-						'host_meeting_in_progress',
-						'entry_denied',
-						'no_response',
-						'meeting_capacity_reached',
-						'meeting_in_past',
-					])
-					.optional(),
-				media: z
-					.object({
-						recording: z.string().optional(),
-						recording_duration: z.string().optional(),
-						transcript: z.string().optional(),
-						thumbnail: z.string().optional(),
-						summary: z.string().optional(),
-						action_items: z.string().optional(),
-						retained_until: z.number().refine(Number.isInteger).optional(),
-					})
-					.refine(
-						(value) => Object.keys(value).length > 0,
-						'Missing result fields',
-					)
-					.optional(),
-				event: z
-					.object({
-						event_id: z.string().optional(),
-						ical_uid: z.string().optional(),
-						master_event_id: z.string().optional(),
-					})
-					.refine(
-						(value) => Object.keys(value).length > 0,
-						'Missing result fields',
-					)
-					.optional(),
-			})
-			.refine((value) => Object.keys(value).length > 0, 'Missing result fields')
-			.optional(),
-	})
-	.refine((value) => Object.keys(value).length > 0, 'Missing result fields');
-const outputnotetakermedia = z
-	.object({
-		action_items: z
-			.object({
-				created_at: z.number().optional(),
-				expires_at: z.number().optional(),
-				name: z.string().optional(),
-				size: z.number().refine(Number.isInteger).optional(),
-				ttl: z.number().optional(),
-				type: z.string().optional(),
-				url: z.string().optional(),
-			})
-			.refine((value) => Object.keys(value).length > 0, 'Missing result fields')
-			.optional(),
-		recording: z
-			.object({
-				created_at: z.number().optional(),
-				duration: z.number().refine(Number.isInteger).optional(),
-				expires_at: z.number().optional(),
-				name: z.string().optional(),
-				size: z.number().refine(Number.isInteger).optional(),
-				ttl: z.number().optional(),
-				type: z.string().optional(),
-				url: z.string().optional(),
-			})
-			.refine((value) => Object.keys(value).length > 0, 'Missing result fields')
-			.optional(),
-		summary: z
-			.object({
-				created_at: z.number().optional(),
-				expires_at: z.number().optional(),
-				name: z.string().optional(),
-				size: z.number().refine(Number.isInteger).optional(),
-				ttl: z.number().optional(),
-				type: z.string().optional(),
-				url: z.string().optional(),
-			})
-			.refine((value) => Object.keys(value).length > 0, 'Missing result fields')
-			.optional(),
-		thumbnail: z
-			.object({
-				created_at: z.number().optional(),
-				expires_at: z.number().optional(),
-				name: z.string().optional(),
-				size: z.number().refine(Number.isInteger).optional(),
-				ttl: z.number().optional(),
-				type: z.string().optional(),
-				url: z.string().optional(),
-			})
-			.refine((value) => Object.keys(value).length > 0, 'Missing result fields')
-			.optional(),
-		transcript: z
-			.object({
-				created_at: z.number().optional(),
-				expires_at: z.number().optional(),
-				name: z.string().optional(),
-				size: z.number().refine(Number.isInteger).optional(),
-				ttl: z.number().optional(),
-				type: z.string().optional(),
-				url: z.string().optional(),
-			})
-			.refine((value) => Object.keys(value).length > 0, 'Missing result fields')
-			.optional(),
-	})
-	.refine((value) => Object.keys(value).length > 0, 'Missing result fields');
-const outputstandalonenotetaker = z
-	.object({
-		id: z.string().optional(),
-		join_time: z.number().refine(Number.isInteger).optional(),
-		meeting_link: z.string().optional(),
-		meeting_provider: z
-			.enum(['Google Meet', 'Zoom Meeting', 'Microsoft Teams'])
-			.optional(),
-		notetaker_settings: outputnotetakersettings.optional(),
-		meeting_settings: outputmeetingsettings.optional(),
-		name: z.string().optional(),
-		state: z
-			.enum([
-				'scheduled',
-				'connecting',
-				'waiting_for_entry',
-				'attending',
-				'disconnected',
-				'worker_finished',
-				'media_processing',
-				'media_available',
-				'no_media',
-				'media_error',
-				'media_deleted',
-				'failed_entry',
-			])
-			.optional(),
-		meeting_state: z
-			.enum([
-				'dispatched',
-				'waiting_for_entry',
-				'recording_active',
-				'meeting_ended',
-				'kicked',
-				'no_activity',
-				'no_participants',
-				'api_request',
-				'webinar_not_supported',
-				'cancelled',
-				'error',
-				'internal_error',
-				'bad_meeting_code',
-				'bad_meeting_link',
-				'invalid_token',
-				'meeting_passcode_required',
-				'meeting_email_required',
-				'meeting_registration_required',
-				'host_sign_in_required',
-				'host_meeting_in_progress',
-				'entry_denied',
-				'no_response',
-				'meeting_capacity_reached',
-				'meeting_in_past',
-			])
-			.optional(),
-		source: z.string().optional(),
-		created_at: z.number().refine(Number.isInteger).optional(),
-		config_resolution: outputconfigresolution.optional(),
-	})
-	.refine((value) => Object.keys(value).length > 0, 'Missing result fields');
-const outputstandalonenotetakerhistoryevent = z
-	.object({
-		created_at: z.number().refine(Number.isInteger).optional(),
-		event_type: z
-			.enum([
-				'notetaker.created',
-				'notetaker.updated',
-				'notetaker.meeting_state',
-				'notetaker.media',
-				'notetaker.deleted',
-			])
-			.optional(),
-		data: z
-			.object({
-				id: z.string().optional(),
-				join_time: z.number().refine(Number.isInteger).optional(),
-				meeting_link: z.string().optional(),
-				meeting_provider: z
-					.enum(['Google Meet', 'Zoom Meeting', 'Microsoft Teams'])
-					.optional(),
-				meeting_settings: outputmeetingsettings.optional(),
-				object: z.string().optional(),
-				state: z
-					.enum([
-						'scheduled',
-						'connecting',
-						'waiting_for_entry',
-						'attending',
-						'disconnected',
-						'worker_finished',
-						'processing',
-						'available',
-						'none',
-						'media_error',
-						'media_deleted',
-						'failed_entry',
-					])
-					.optional(),
-				status: z.string().optional(),
-				meeting_state: z
-					.enum([
-						'dispatched',
-						'waiting_for_entry',
-						'recording_active',
-						'meeting_ended',
-						'kicked',
-						'no_activity',
-						'no_participants',
-						'api_request',
-						'webinar_not_supported',
-						'cancelled',
-						'error',
-						'internal_error',
-						'bad_meeting_code',
-						'bad_meeting_link',
-						'invalid_token',
-						'meeting_passcode_required',
-						'meeting_email_required',
-						'meeting_registration_required',
-						'host_sign_in_required',
-						'host_meeting_in_progress',
-						'entry_denied',
-						'no_response',
-						'meeting_capacity_reached',
-						'meeting_in_past',
-					])
-					.optional(),
-				media: z
-					.object({
-						recording: z.string().optional(),
-						recording_duration: z.string().optional(),
-						transcript: z.string().optional(),
-						thumbnail: z.string().optional(),
-						summary: z.string().optional(),
-						action_items: z.string().optional(),
-						retained_until: z.number().refine(Number.isInteger).optional(),
-					})
-					.refine(
-						(value) => Object.keys(value).length > 0,
-						'Missing result fields',
-					)
-					.optional(),
-				event: z
-					.object({
-						event_id: z.string().optional(),
-						ical_uid: z.string().optional(),
-						master_event_id: z.string().optional(),
-					})
-					.refine(
-						(value) => Object.keys(value).length > 0,
-						'Missing result fields',
-					)
-					.optional(),
-			})
-			.refine((value) => Object.keys(value).length > 0, 'Missing result fields')
-			.optional(),
-	})
-	.refine((value) => Object.keys(value).length > 0, 'Missing result fields');
-const outputconfiguration = z
-	.object({
-		config_id: z.string().optional(),
-		application_id: z.string().optional(),
-		scope: z
-			.enum(['application', 'workspace', 'grant', 'custom_key'])
-			.optional(),
-		display_name: z.string().optional(),
-		notetaker_settings: outputnotetakersettings.optional(),
-		deduplication_policy: z
-			.enum(['active', 'inactive', 'inherit', 'disable'])
-			.optional(),
-		dispatch_disabled_until: z.string().nullable().optional(),
-		version: z.number().refine(Number.isInteger).optional(),
-		created_at: z.number().refine(Number.isInteger).optional(),
-		updated_at: z.number().refine(Number.isInteger).optional(),
-	})
-	.refine((value) => Object.keys(value).length > 0, 'Missing result fields');
-const outputtemplate = z.object({
+const outputnotetakerhistoryevent = z.looseObject({
+	created_at: z.number().refine(Number.isInteger).optional(),
+	event_type: z
+		.enum([
+			'notetaker.created',
+			'notetaker.updated',
+			'notetaker.meeting_state',
+			'notetaker.media',
+			'notetaker.deleted',
+		])
+		.optional(),
+	data: z
+		.looseObject({
+			grant_id: z.string().optional(),
+			id: z.string().optional(),
+			join_time: z.number().refine(Number.isInteger).optional(),
+			meeting_link: z.string().optional(),
+			meeting_provider: z
+				.enum(['Google Meet', 'Zoom Meeting', 'Microsoft Teams'])
+				.optional(),
+			meeting_settings: outputmeetingsettings.optional(),
+			object: z.string().optional(),
+			state: z
+				.enum([
+					'scheduled',
+					'connecting',
+					'waiting_for_entry',
+					'attending',
+					'disconnected',
+					'worker_finished',
+					'processing',
+					'available',
+					'none',
+					'media_error',
+					'media_deleted',
+					'failed_entry',
+				])
+				.optional(),
+			status: z.string().optional(),
+			meeting_state: z
+				.enum([
+					'dispatched',
+					'waiting_for_entry',
+					'recording_active',
+					'meeting_ended',
+					'kicked',
+					'no_activity',
+					'no_participants',
+					'api_request',
+					'webinar_not_supported',
+					'cancelled',
+					'error',
+					'internal_error',
+					'bad_meeting_code',
+					'bad_meeting_link',
+					'invalid_token',
+					'meeting_passcode_required',
+					'meeting_email_required',
+					'meeting_registration_required',
+					'host_sign_in_required',
+					'host_meeting_in_progress',
+					'entry_denied',
+					'no_response',
+					'meeting_capacity_reached',
+					'meeting_in_past',
+				])
+				.optional(),
+			media: z
+				.looseObject({
+					recording: z.string().optional(),
+					recording_duration: z.string().optional(),
+					transcript: z.string().optional(),
+					thumbnail: z.string().optional(),
+					summary: z.string().optional(),
+					action_items: z.string().optional(),
+					retained_until: z.number().refine(Number.isInteger).optional(),
+				})
+				.optional(),
+			event: z
+				.looseObject({
+					event_id: z.string().optional(),
+					ical_uid: z.string().optional(),
+					master_event_id: z.string().optional(),
+				})
+				.optional(),
+		})
+		.optional(),
+});
+const outputnotetakermedia = z.looseObject({
+	action_items: z
+		.looseObject({
+			created_at: z.number().optional(),
+			expires_at: z.number().optional(),
+			name: z.string().optional(),
+			size: z.number().refine(Number.isInteger).optional(),
+			ttl: z.number().optional(),
+			type: z.string().optional(),
+			url: z.string().optional(),
+		})
+		.optional(),
+	recording: z
+		.looseObject({
+			created_at: z.number().optional(),
+			duration: z.number().refine(Number.isInteger).optional(),
+			expires_at: z.number().optional(),
+			name: z.string().optional(),
+			size: z.number().refine(Number.isInteger).optional(),
+			ttl: z.number().optional(),
+			type: z.string().optional(),
+			url: z.string().optional(),
+		})
+		.optional(),
+	summary: z
+		.looseObject({
+			created_at: z.number().optional(),
+			expires_at: z.number().optional(),
+			name: z.string().optional(),
+			size: z.number().refine(Number.isInteger).optional(),
+			ttl: z.number().optional(),
+			type: z.string().optional(),
+			url: z.string().optional(),
+		})
+		.optional(),
+	thumbnail: z
+		.looseObject({
+			created_at: z.number().optional(),
+			expires_at: z.number().optional(),
+			name: z.string().optional(),
+			size: z.number().refine(Number.isInteger).optional(),
+			ttl: z.number().optional(),
+			type: z.string().optional(),
+			url: z.string().optional(),
+		})
+		.optional(),
+	transcript: z
+		.looseObject({
+			created_at: z.number().optional(),
+			expires_at: z.number().optional(),
+			name: z.string().optional(),
+			size: z.number().refine(Number.isInteger).optional(),
+			ttl: z.number().optional(),
+			type: z.string().optional(),
+			url: z.string().optional(),
+		})
+		.optional(),
+});
+const outputstandalonenotetaker = z.looseObject({
+	id: z.string().optional(),
+	join_time: z.number().refine(Number.isInteger).optional(),
+	meeting_link: z.string().optional(),
+	meeting_provider: z
+		.enum(['Google Meet', 'Zoom Meeting', 'Microsoft Teams'])
+		.optional(),
+	notetaker_settings: outputnotetakersettings.optional(),
+	meeting_settings: outputmeetingsettings.optional(),
+	name: z.string().optional(),
+	state: z
+		.enum([
+			'scheduled',
+			'connecting',
+			'waiting_for_entry',
+			'attending',
+			'disconnected',
+			'worker_finished',
+			'media_processing',
+			'media_available',
+			'no_media',
+			'media_error',
+			'media_deleted',
+			'failed_entry',
+		])
+		.optional(),
+	meeting_state: z
+		.enum([
+			'dispatched',
+			'waiting_for_entry',
+			'recording_active',
+			'meeting_ended',
+			'kicked',
+			'no_activity',
+			'no_participants',
+			'api_request',
+			'webinar_not_supported',
+			'cancelled',
+			'error',
+			'internal_error',
+			'bad_meeting_code',
+			'bad_meeting_link',
+			'invalid_token',
+			'meeting_passcode_required',
+			'meeting_email_required',
+			'meeting_registration_required',
+			'host_sign_in_required',
+			'host_meeting_in_progress',
+			'entry_denied',
+			'no_response',
+			'meeting_capacity_reached',
+			'meeting_in_past',
+		])
+		.optional(),
+	source: z.string().optional(),
+	created_at: z.number().refine(Number.isInteger).optional(),
+	config_resolution: outputconfigresolution.optional(),
+});
+const outputstandalonenotetakerhistoryevent = z.looseObject({
+	created_at: z.number().refine(Number.isInteger).optional(),
+	event_type: z
+		.enum([
+			'notetaker.created',
+			'notetaker.updated',
+			'notetaker.meeting_state',
+			'notetaker.media',
+			'notetaker.deleted',
+		])
+		.optional(),
+	data: z
+		.looseObject({
+			id: z.string().optional(),
+			join_time: z.number().refine(Number.isInteger).optional(),
+			meeting_link: z.string().optional(),
+			meeting_provider: z
+				.enum(['Google Meet', 'Zoom Meeting', 'Microsoft Teams'])
+				.optional(),
+			meeting_settings: outputmeetingsettings.optional(),
+			object: z.string().optional(),
+			state: z
+				.enum([
+					'scheduled',
+					'connecting',
+					'waiting_for_entry',
+					'attending',
+					'disconnected',
+					'worker_finished',
+					'processing',
+					'available',
+					'none',
+					'media_error',
+					'media_deleted',
+					'failed_entry',
+				])
+				.optional(),
+			status: z.string().optional(),
+			meeting_state: z
+				.enum([
+					'dispatched',
+					'waiting_for_entry',
+					'recording_active',
+					'meeting_ended',
+					'kicked',
+					'no_activity',
+					'no_participants',
+					'api_request',
+					'webinar_not_supported',
+					'cancelled',
+					'error',
+					'internal_error',
+					'bad_meeting_code',
+					'bad_meeting_link',
+					'invalid_token',
+					'meeting_passcode_required',
+					'meeting_email_required',
+					'meeting_registration_required',
+					'host_sign_in_required',
+					'host_meeting_in_progress',
+					'entry_denied',
+					'no_response',
+					'meeting_capacity_reached',
+					'meeting_in_past',
+				])
+				.optional(),
+			media: z
+				.looseObject({
+					recording: z.string().optional(),
+					recording_duration: z.string().optional(),
+					transcript: z.string().optional(),
+					thumbnail: z.string().optional(),
+					summary: z.string().optional(),
+					action_items: z.string().optional(),
+					retained_until: z.number().refine(Number.isInteger).optional(),
+				})
+				.optional(),
+			event: z
+				.looseObject({
+					event_id: z.string().optional(),
+					ical_uid: z.string().optional(),
+					master_event_id: z.string().optional(),
+				})
+				.optional(),
+		})
+		.optional(),
+});
+const outputconfiguration = z.looseObject({
+	config_id: z.string().optional(),
+	application_id: z.string().optional(),
+	scope: z.enum(['application', 'workspace', 'grant', 'custom_key']).optional(),
+	display_name: z.string().optional(),
+	notetaker_settings: outputnotetakersettings.optional(),
+	deduplication_policy: z
+		.enum(['active', 'inactive', 'inherit', 'disable'])
+		.optional(),
+	dispatch_disabled_until: z.string().nullable().optional(),
+	version: z.number().refine(Number.isInteger).optional(),
+	created_at: z.number().refine(Number.isInteger).optional(),
+	updated_at: z.number().refine(Number.isInteger).optional(),
+});
+const outputtemplate = z.looseObject({
 	app_id: z.string().nullable().optional(),
 	body: z.string(),
 	created_at: z.number().refine(Number.isInteger),
@@ -2491,7 +2196,7 @@ const outputtemplate = z.object({
 	subject: z.string(),
 	updated_at: z.number().refine(Number.isInteger),
 });
-const outputworkflow = z.object({
+const outputworkflow = z.looseObject({
 	app_id: z.string().nullable().optional(),
 	date_created: z.number().refine(Number.isInteger),
 	delay: z.number().refine(Number.isInteger),
@@ -2537,11 +2242,10 @@ const outputworkflow = z.object({
 		'thread.replied',
 	]),
 	from: z
-		.object({
+		.looseObject({
 			email: z.string().nullable().optional(),
 			name: z.string().optional(),
 		})
-		.refine((value) => Object.keys(value).length > 0, 'Missing result fields')
 		.nullable()
 		.optional(),
 });
@@ -2722,15 +2426,10 @@ const outputeventconferencingrequest = z.union([
 			'Microsoft Teams',
 			'Teams for Business',
 		]),
-		autocreate: z
-			.object({
-				conf_grant_id: z.string().optional(),
-				conf_settings: z.record(z.string(), z.json()).optional(),
-			})
-			.refine(
-				(value) => Object.keys(value).length > 0,
-				'Missing result fields',
-			),
+		autocreate: z.object({
+			conf_grant_id: z.string().optional(),
+			conf_settings: z.record(z.string(), z.json()).optional(),
+		}),
 	}),
 	z.object({
 		provider: z.enum(['Google Meet']).optional(),
@@ -2791,14 +2490,12 @@ const outputconfirmationredirecturl = z.string();
 const outputhidereschedulingoptions = z.boolean();
 const outputhidecancellationoptions = z.boolean();
 const outputhideadditionalguests = z.boolean();
-const outputpropertiesnotetakersettings = z
-	.object({
-		enabled: z.boolean().optional(),
-		show_ui_consent_message: z.boolean().optional(),
-		notetaker_name: z.string().optional(),
-		meeting_settings: outputmeetingsettings.optional(),
-	})
-	.refine((value) => Object.keys(value).length > 0, 'Missing result fields');
+const outputpropertiesnotetakersettings = z.looseObject({
+	enabled: z.boolean().optional(),
+	show_ui_consent_message: z.boolean().optional(),
+	notetaker_name: z.string().optional(),
+	meeting_settings: outputmeetingsettings.optional(),
+});
 const inputappearance = z.union([inputconfigurationappearance, z.null()]);
 const inputname = z.string();
 const inputparticipants = z.array(inputconfigurationparticipants);
@@ -2842,78 +2539,60 @@ const inputgroupconfigurationupdate = z.strictObject({
 	slug: inputslug.optional(),
 	type: inputtype.optional(),
 });
-const outputgroupeventinfo = z
-	.object({
-		event_id: z.string().optional(),
-		calendar_id: z.string().optional(),
-		master_id: z.string().nullable().optional(),
-		config_id: z.string().optional(),
-		capacity: z.number().refine(Number.isInteger).optional(),
-		type: z
-			.enum(['master_event', 'single_event', 'updated_event', 'removed_event'])
-			.optional(),
-		booked: z.boolean().optional(),
-		finished: z.boolean().optional(),
-		participants: z
-			.array(
-				z
-					.object({
-						email: z.string().optional(),
-						is_organizer: z.boolean().optional(),
-						name: z.string().optional(),
-					})
-					.refine(
-						(value) => Object.keys(value).length > 0,
-						'Missing result fields',
-					),
-			)
-			.optional(),
-		snapshot: z.record(z.string(), z.json()).nullable().optional(),
-		snapshot_expires_at: z
-			.number()
-			.refine(Number.isInteger)
-			.nullable()
-			.optional(),
-		rrule: z.array(z.string()).nullable().optional(),
-		exceptions: z.array(z.record(z.string(), z.json())).optional(),
-	})
-	.refine((value) => Object.keys(value).length > 0, 'Missing result fields');
+const outputgroupeventinfo = z.looseObject({
+	event_id: z.string().optional(),
+	calendar_id: z.string().optional(),
+	master_id: z.string().nullable().optional(),
+	config_id: z.string().optional(),
+	capacity: z.number().refine(Number.isInteger).optional(),
+	type: z
+		.enum(['master_event', 'single_event', 'updated_event', 'removed_event'])
+		.optional(),
+	booked: z.boolean().optional(),
+	finished: z.boolean().optional(),
+	participants: z
+		.array(
+			z.looseObject({
+				email: z.string().optional(),
+				is_organizer: z.boolean().optional(),
+				name: z.string().optional(),
+			}),
+		)
+		.optional(),
+	snapshot: z.record(z.string(), z.json()).nullable().optional(),
+	snapshot_expires_at: z
+		.number()
+		.refine(Number.isInteger)
+		.nullable()
+		.optional(),
+	rrule: z.array(z.string()).nullable().optional(),
+	exceptions: z.array(z.record(z.string(), z.json())).optional(),
+});
 const inputgroupeventrecurrence = z.array(z.string());
-const outputimportgroupeventresponse = z
-	.object({
-		imported_events: z.array(z.string()).nullable().optional(),
-		import_failed: z
-			.array(
-				z
-					.object({
-						event_id: z.string().optional(),
-						reason: z.string().optional(),
-					})
-					.refine(
-						(value) => Object.keys(value).length > 0,
-						'Missing result fields',
-					),
-			)
-			.optional(),
-	})
-	.refine((value) => Object.keys(value).length > 0, 'Missing result fields');
-const outputavailabilitytimeslot = z
-	.object({
-		emails: z.array(z.string()).nullable().optional(),
-		start_time: z.number().refine(Number.isInteger).optional(),
-		end_time: z.number().refine(Number.isInteger).optional(),
-		event_id: z.string().optional(),
-		master_id: z.string().optional(),
-		calendar_id: z.string().optional(),
-		capacity: z.number().refine(Number.isInteger).optional(),
-	})
-	.refine((value) => Object.keys(value).length > 0, 'Missing result fields');
-const outputavailabilityresponse = z
-	.object({
-		order: z.array(z.string()).optional(),
-		time_slots: z.array(outputavailabilitytimeslot).nullable().optional(),
-	})
-	.refine((value) => Object.keys(value).length > 0, 'Missing result fields');
+const outputimportgroupeventresponse = z.looseObject({
+	imported_events: z.array(z.string()).nullable().optional(),
+	import_failed: z
+		.array(
+			z.looseObject({
+				event_id: z.string().optional(),
+				reason: z.string().optional(),
+			}),
+		)
+		.optional(),
+});
+const outputavailabilitytimeslot = z.looseObject({
+	emails: z.array(z.string()).nullable().optional(),
+	start_time: z.number().refine(Number.isInteger).optional(),
+	end_time: z.number().refine(Number.isInteger).optional(),
+	event_id: z.string().optional(),
+	master_id: z.string().optional(),
+	calendar_id: z.string().optional(),
+	capacity: z.number().refine(Number.isInteger).optional(),
+});
+const outputavailabilityresponse = z.looseObject({
+	order: z.array(z.string()).optional(),
+	time_slots: z.array(outputavailabilitytimeslot).nullable().optional(),
+});
 const inputbookingcreate = z.strictObject({
 	start_time: z.int(),
 	end_time: z.int(),
@@ -2941,16 +2620,17 @@ const inputbookingcreate = z.strictObject({
 		.optional(),
 	additional_fields: z.record(z.string(), z.string()).optional(),
 });
-const outputbooking = z.object({
+const outputbooking = z.looseObject({
 	booking_id: z.string(),
 	event_id: z.string(),
 	calendar_id: z.string().optional(),
 	title: z.string(),
 	location: z.string().optional(),
 	booking_ref: z.string().optional(),
-	organizer: z
-		.object({ email: z.string().optional(), name: z.string().optional() })
-		.refine((value) => Object.keys(value).length > 0, 'Missing result fields'),
+	organizer: z.looseObject({
+		email: z.string().optional(),
+		name: z.string().optional(),
+	}),
 	status: z.enum(['booked', 'pending', 'cancelled']),
 	description: z.string().optional(),
 	notetaker_id: z.string().optional(),
@@ -2990,14 +2670,12 @@ const inputbookingconfirm = z.strictObject({
 });
 const outputAdditionalFields = z.record(
 	z.string(),
-	z
-		.object({
-			label: z.string().optional(),
-			order: z.number().refine(Number.isInteger).optional(),
-			required: z.boolean().optional(),
-			type: z.string().optional(),
-		})
-		.refine((value) => Object.keys(value).length > 0, 'Missing field settings'),
+	z.looseObject({
+		label: z.string().optional(),
+		order: z.number().refine(Number.isInteger).optional(),
+		required: z.boolean().optional(),
+		type: z.string().optional(),
+	}),
 );
 const operations = {
 	'activity.getMessageSendEvents': operation(
@@ -3015,7 +2693,10 @@ const operations = {
 					'Use a resource ID',
 				),
 		}),
-		z.object({ request_id: z.string().optional(), data: outputsendmessage }),
+		z.looseObject({
+			request_id: z.string().optional(),
+			data: outputsendmessage,
+		}),
 		"Return a message's delivery status",
 		'read',
 	),
@@ -3034,7 +2715,7 @@ const operations = {
 					'Use a resource ID',
 				),
 		}),
-		z.object({
+		z.looseObject({
 			request_id: z.string().optional(),
 			data: outputtrackingmessage,
 		}),
@@ -3055,7 +2736,7 @@ const operations = {
 					'Use a resource ID',
 				),
 		}),
-		z.object({ request_id: z.string().optional(), data: outputsendevent }),
+		z.looseObject({ request_id: z.string().optional(), data: outputsendevent }),
 		'Return a send event',
 		'read',
 	),
@@ -3073,7 +2754,10 @@ const operations = {
 					'Use a resource ID',
 				),
 		}),
-		z.object({ request_id: z.string().optional(), data: outputtrackingevent }),
+		z.looseObject({
+			request_id: z.string().optional(),
+			data: outputtrackingevent,
+		}),
 		'Return a tracking event',
 		'read',
 	),
@@ -3101,7 +2785,7 @@ const operations = {
 			limit: z.int().max(200).optional(),
 			page_token: z.string().optional(),
 		}),
-		z.object({
+		z.looseObject({
 			request_id: z.string().optional(),
 			data: z.array(outputsendevent),
 			next_cursor: z.string().optional(),
@@ -3127,7 +2811,7 @@ const operations = {
 			limit: z.int().max(200).optional(),
 			page_token: z.string().optional(),
 		}),
-		z.object({
+		z.looseObject({
 			request_id: z.string().optional(),
 			data: z.array(outputtrackingevent),
 			next_cursor: z.string().optional(),
@@ -3147,7 +2831,7 @@ const operations = {
 				min_volume: z.int().min(0).max(1000000000).optional(),
 			}),
 		}),
-		z.object({ request_id: z.string().optional(), data: outputalertrule }),
+		z.looseObject({ request_id: z.string().optional(), data: outputalertrule }),
 		'Create an alert rule',
 		'destructive',
 	),
@@ -3165,7 +2849,7 @@ const operations = {
 					'Use a resource ID',
 				),
 		}),
-		z.object({ request_id: z.string() }),
+		z.looseObject({ request_id: z.string() }),
 		'Delete an alert rule',
 		'destructive',
 	),
@@ -3183,7 +2867,7 @@ const operations = {
 					'Use a resource ID',
 				),
 		}),
-		z.object({ request_id: z.string().optional(), data: outputalertrule }),
+		z.looseObject({ request_id: z.string().optional(), data: outputalertrule }),
 		'Return an alert rule',
 		'read',
 	),
@@ -3192,7 +2876,7 @@ const operations = {
 		'GET',
 		'/v3/alerts/send',
 		z.strictObject({}),
-		z.object({
+		z.looseObject({
 			request_id: z.string().optional(),
 			data: z.array(outputalertrule),
 		}),
@@ -3221,7 +2905,7 @@ const operations = {
 				min_volume: z.int().min(0).max(1000000000).optional(),
 			}),
 		}),
-		z.object({ request_id: z.string().optional(), data: outputalertrule }),
+		z.looseObject({ request_id: z.string().optional(), data: outputalertrule }),
 		'Update an alert rule',
 		'destructive',
 	),
@@ -3239,12 +2923,7 @@ const operations = {
 					'Use a resource ID',
 				),
 		}),
-		z
-			.object({ request_id: z.string().optional() })
-			.refine(
-				(value) => Object.keys(value).length > 0,
-				'Missing result fields',
-			),
+		z.looseObject({ request_id: z.string().optional() }),
 		'Cancel standalone Notetaker before it joins',
 		'destructive',
 	),
@@ -3295,7 +2974,10 @@ const operations = {
 				dispatch_disabled_until: z.string().nullable().optional(),
 			}),
 		}),
-		z.object({ request_id: z.string().optional(), data: outputconfiguration }),
+		z.looseObject({
+			request_id: z.string().optional(),
+			data: outputconfiguration,
+		}),
 		'Create a Notetaker Configuration',
 		'destructive',
 	),
@@ -3313,14 +2995,9 @@ const operations = {
 					'Use a resource ID',
 				),
 		}),
-		z.object({
+		z.looseObject({
 			request_id: z.string().optional(),
-			data: z
-				.object({ message: z.string().optional() })
-				.refine(
-					(value) => Object.keys(value).length > 0,
-					'Missing result fields',
-				),
+			data: z.looseObject({ message: z.string().optional() }),
 		}),
 		'Delete a Notetaker Configuration',
 		'destructive',
@@ -3339,12 +3016,7 @@ const operations = {
 					'Use a resource ID',
 				),
 		}),
-		z
-			.object({ request_id: z.string().optional() })
-			.refine(
-				(value) => Object.keys(value).length > 0,
-				'Missing result fields',
-			),
+		z.looseObject({ request_id: z.string().optional() }),
 		'Delete a standalone Notetaker',
 		'destructive',
 	),
@@ -3356,7 +3028,7 @@ const operations = {
 			limit: z.int().min(1).max(200).optional(),
 			offset: z.int().min(0).optional(),
 		}),
-		z.object({
+		z.looseObject({
 			request_id: z.string().optional(),
 			data: z.array(outputconfiguration),
 		}),
@@ -3392,7 +3064,7 @@ const operations = {
 			page_token: z.string().optional(),
 			prev_page_token: z.string().optional(),
 		}),
-		z.object({
+		z.looseObject({
 			request_id: z.string().optional(),
 			data: z.array(outputstandalonenotetaker),
 			next_cursor: z.string().nullable().optional(),
@@ -3416,46 +3088,36 @@ const operations = {
 				),
 			include: z.enum(['history']).optional(),
 		}),
-		z.object({
+		z.looseObject({
 			request_id: z.string().optional(),
-			data: z
-				.object({
-					config_id: z.string().optional(),
-					application_id: z.string().optional(),
-					scope: z
-						.enum(['application', 'workspace', 'grant', 'custom_key'])
-						.optional(),
-					display_name: z.string().optional(),
-					notetaker_settings: outputnotetakersettings.optional(),
-					deduplication_policy: z
-						.enum(['active', 'inactive', 'inherit', 'disable'])
-						.optional(),
-					dispatch_disabled_until: z.string().nullable().optional(),
-					version: z.number().refine(Number.isInteger).optional(),
-					created_at: z.number().refine(Number.isInteger).optional(),
-					updated_at: z.number().refine(Number.isInteger).optional(),
-					history: z
-						.array(
-							z
-								.object({
-									version: z.number().refine(Number.isInteger).optional(),
-									notetaker_settings: z.record(z.string(), z.json()).optional(),
-									deduplication_policy: z.string().optional(),
-									display_name: z.string().optional(),
-									dispatch_disabled_until: z.string().nullable().optional(),
-									created_at: z.number().refine(Number.isInteger).optional(),
-								})
-								.refine(
-									(value) => Object.keys(value).length > 0,
-									'Missing result fields',
-								),
-						)
-						.optional(),
-				})
-				.refine(
-					(value) => Object.keys(value).length > 0,
-					'Missing result fields',
-				),
+			data: z.looseObject({
+				config_id: z.string().optional(),
+				application_id: z.string().optional(),
+				scope: z
+					.enum(['application', 'workspace', 'grant', 'custom_key'])
+					.optional(),
+				display_name: z.string().optional(),
+				notetaker_settings: outputnotetakersettings.optional(),
+				deduplication_policy: z
+					.enum(['active', 'inactive', 'inherit', 'disable'])
+					.optional(),
+				dispatch_disabled_until: z.string().nullable().optional(),
+				version: z.number().refine(Number.isInteger).optional(),
+				created_at: z.number().refine(Number.isInteger).optional(),
+				updated_at: z.number().refine(Number.isInteger).optional(),
+				history: z
+					.array(
+						z.looseObject({
+							version: z.number().refine(Number.isInteger).optional(),
+							notetaker_settings: z.record(z.string(), z.json()).optional(),
+							deduplication_policy: z.string().optional(),
+							display_name: z.string().optional(),
+							dispatch_disabled_until: z.string().nullable().optional(),
+							created_at: z.number().refine(Number.isInteger).optional(),
+						}),
+					)
+					.optional(),
+			}),
 		}),
 		'Return a Notetaker Configuration',
 		'read',
@@ -3475,7 +3137,7 @@ const operations = {
 				),
 			config_details: z.boolean().optional(),
 		}),
-		z.object({
+		z.looseObject({
 			request_id: z.string().optional(),
 			data: outputstandalonenotetaker,
 		}),
@@ -3496,16 +3158,11 @@ const operations = {
 					'Use a resource ID',
 				),
 		}),
-		z.object({
+		z.looseObject({
 			request_id: z.string().optional(),
-			data: z
-				.object({
-					events: z.array(outputstandalonenotetakerhistoryevent).optional(),
-				})
-				.refine(
-					(value) => Object.keys(value).length > 0,
-					'Missing result fields',
-				),
+			data: z.looseObject({
+				events: z.array(outputstandalonenotetakerhistoryevent).optional(),
+			}),
 		}),
 		'Return standalone Notetaker history',
 		'read',
@@ -3524,7 +3181,10 @@ const operations = {
 					'Use a resource ID',
 				),
 		}),
-		z.object({ request_id: z.string().optional(), data: outputnotetakermedia }),
+		z.looseObject({
+			request_id: z.string().optional(),
+			data: outputnotetakermedia,
+		}),
 		'Return standalone Notetaker media links',
 		'read',
 	),
@@ -3533,7 +3193,7 @@ const operations = {
 		'POST',
 		'/v3/notetakers',
 		z.strictObject({ body: inputnotetakers }),
-		z.object({
+		z.looseObject({
 			request_id: z.string().optional(),
 			data: outputstandalonenotetaker,
 		}),
@@ -3554,14 +3214,12 @@ const operations = {
 					'Use a resource ID',
 				),
 		}),
-		z.object({
+		z.looseObject({
 			request_id: z.string().optional(),
-			data: z
-				.object({ id: z.string().optional(), message: z.string().optional() })
-				.refine(
-					(value) => Object.keys(value).length > 0,
-					'Missing result fields',
-				),
+			data: z.looseObject({
+				id: z.string().optional(),
+				message: z.string().optional(),
+			}),
 		}),
 		'Remove standalone Notetaker from meeting',
 		'destructive',
@@ -3588,46 +3246,36 @@ const operations = {
 				dispatch_disabled_until: z.string().nullable().optional(),
 			}),
 		}),
-		z.object({
+		z.looseObject({
 			request_id: z.string().optional(),
-			data: z
-				.object({
-					config_id: z.string().optional(),
-					application_id: z.string().optional(),
-					scope: z
-						.enum(['application', 'workspace', 'grant', 'custom_key'])
-						.optional(),
-					display_name: z.string().optional(),
-					notetaker_settings: outputnotetakersettings.optional(),
-					deduplication_policy: z
-						.enum(['active', 'inactive', 'inherit', 'disable'])
-						.optional(),
-					dispatch_disabled_until: z.string().nullable().optional(),
-					version: z.number().refine(Number.isInteger).optional(),
-					created_at: z.number().refine(Number.isInteger).optional(),
-					updated_at: z.number().refine(Number.isInteger).optional(),
-					history: z
-						.array(
-							z
-								.object({
-									version: z.number().refine(Number.isInteger).optional(),
-									notetaker_settings: z.record(z.string(), z.json()).optional(),
-									deduplication_policy: z.string().optional(),
-									display_name: z.string().optional(),
-									dispatch_disabled_until: z.string().nullable().optional(),
-									created_at: z.number().refine(Number.isInteger).optional(),
-								})
-								.refine(
-									(value) => Object.keys(value).length > 0,
-									'Missing result fields',
-								),
-						)
-						.optional(),
-				})
-				.refine(
-					(value) => Object.keys(value).length > 0,
-					'Missing result fields',
-				),
+			data: z.looseObject({
+				config_id: z.string().optional(),
+				application_id: z.string().optional(),
+				scope: z
+					.enum(['application', 'workspace', 'grant', 'custom_key'])
+					.optional(),
+				display_name: z.string().optional(),
+				notetaker_settings: outputnotetakersettings.optional(),
+				deduplication_policy: z
+					.enum(['active', 'inactive', 'inherit', 'disable'])
+					.optional(),
+				dispatch_disabled_until: z.string().nullable().optional(),
+				version: z.number().refine(Number.isInteger).optional(),
+				created_at: z.number().refine(Number.isInteger).optional(),
+				updated_at: z.number().refine(Number.isInteger).optional(),
+				history: z
+					.array(
+						z.looseObject({
+							version: z.number().refine(Number.isInteger).optional(),
+							notetaker_settings: z.record(z.string(), z.json()).optional(),
+							deduplication_policy: z.string().optional(),
+							display_name: z.string().optional(),
+							dispatch_disabled_until: z.string().nullable().optional(),
+							created_at: z.number().refine(Number.isInteger).optional(),
+						}),
+					)
+					.optional(),
+			}),
 		}),
 		'Update a Notetaker Configuration',
 		'destructive',
@@ -3653,7 +3301,7 @@ const operations = {
 				name: z.string().optional(),
 			}),
 		}),
-		z.object({
+		z.looseObject({
 			request_id: z.string().optional(),
 			data: outputstandalonenotetaker,
 		}),
@@ -3672,7 +3320,7 @@ const operations = {
 				subject: z.string(),
 			}),
 		}),
-		z.object({ request_id: z.string(), data: outputtemplate }),
+		z.looseObject({ request_id: z.string(), data: outputtemplate }),
 		'Create a template',
 		'write',
 	),
@@ -3690,7 +3338,7 @@ const operations = {
 					'Use a resource ID',
 				),
 		}),
-		z.object({ request_id: z.string() }),
+		z.looseObject({ request_id: z.string() }),
 		'Delete a template',
 		'destructive',
 	),
@@ -3708,7 +3356,7 @@ const operations = {
 					'Use a resource ID',
 				),
 		}),
-		z.object({ request_id: z.string(), data: outputtemplate }),
+		z.looseObject({ request_id: z.string(), data: outputtemplate }),
 		'Return a template',
 		'read',
 	),
@@ -3720,7 +3368,7 @@ const operations = {
 			limit: z.int().max(200).optional(),
 			page_token: z.string().optional(),
 		}),
-		z.object({
+		z.looseObject({
 			request_id: z.string(),
 			data: z.array(outputtemplate),
 			next_cursor: z.string(),
@@ -3746,9 +3394,9 @@ const operations = {
 				variables: z.record(z.string(), z.json()),
 			}),
 		}),
-		z.object({
+		z.looseObject({
 			request_id: z.string(),
-			data: z.object({ body: z.string(), subject: z.string() }),
+			data: z.looseObject({ body: z.string(), subject: z.string() }),
 		}),
 		'Render a template',
 		'read',
@@ -3765,7 +3413,10 @@ const operations = {
 				variables: z.record(z.string(), z.json()).optional(),
 			}),
 		}),
-		z.object({ request_id: z.string(), data: z.object({ body: z.string() }) }),
+		z.looseObject({
+			request_id: z.string(),
+			data: z.looseObject({ body: z.string() }),
+		}),
 		'Render template as HTML',
 		'read',
 	),
@@ -3789,7 +3440,7 @@ const operations = {
 				subject: z.string().optional(),
 			}),
 		}),
-		z.object({ request_id: z.string(), data: outputtemplate }),
+		z.looseObject({ request_id: z.string(), data: outputtemplate }),
 		'Update a template',
 		'write',
 	),
@@ -3848,7 +3499,7 @@ const operations = {
 					.optional(),
 			}),
 		}),
-		z.object({ request_id: z.string(), data: outputworkflow }),
+		z.looseObject({ request_id: z.string(), data: outputworkflow }),
 		'Create a workflow',
 		'destructive',
 	),
@@ -3866,7 +3517,7 @@ const operations = {
 					'Use a resource ID',
 				),
 		}),
-		z.object({ request_id: z.string() }),
+		z.looseObject({ request_id: z.string() }),
 		'Delete a workflow',
 		'destructive',
 	),
@@ -3884,7 +3535,7 @@ const operations = {
 					'Use a resource ID',
 				),
 		}),
-		z.object({ request_id: z.string(), data: outputworkflow }),
+		z.looseObject({ request_id: z.string(), data: outputworkflow }),
 		'Return a workflow',
 		'read',
 	),
@@ -3896,7 +3547,7 @@ const operations = {
 			limit: z.int().max(200).optional(),
 			page_token: z.string().optional(),
 		}),
-		z.object({
+		z.looseObject({
 			request_id: z.string(),
 			data: z.array(outputworkflow),
 			next_cursor: z.string(),
@@ -3969,7 +3620,7 @@ const operations = {
 					.optional(),
 			}),
 		}),
-		z.object({ request_id: z.string(), data: outputworkflow }),
+		z.looseObject({ request_id: z.string(), data: outputworkflow }),
 		'Update a workflow',
 		'destructive',
 	),
@@ -3998,7 +3649,7 @@ const operations = {
 			select: z.string().optional(),
 			query_imap: z.boolean().optional(),
 		}),
-		z.object({
+		z.looseObject({
 			request_id: z.string().optional(),
 			data: outputattachmentmetadata,
 		}),
@@ -4028,7 +3679,7 @@ const operations = {
 				timezone: inputcalendartimezone.optional(),
 			}),
 		}),
-		z.object({ request_id: z.string().optional(), data: outputcalendar }),
+		z.looseObject({ request_id: z.string().optional(), data: outputcalendar }),
 		'Create a calendar',
 		'write',
 	),
@@ -4054,7 +3705,7 @@ const operations = {
 					'Use a resource ID',
 				),
 		}),
-		z.object({ request_id: z.string() }),
+		z.looseObject({ request_id: z.string() }),
 		'Delete a calendar',
 		'destructive',
 	),
@@ -4081,7 +3732,7 @@ const operations = {
 				),
 			select: z.string().optional(),
 		}),
-		z.object({ request_id: z.string().optional(), data: outputcalendar }),
+		z.looseObject({ request_id: z.string().optional(), data: outputcalendar }),
 		'Return a calendar',
 		'read',
 	),
@@ -4103,7 +3754,7 @@ const operations = {
 			metadata_pair: z.string().optional(),
 			page_token: z.string().optional(),
 		}),
-		z.object({
+		z.looseObject({
 			request_id: z.string().optional(),
 			data: z.array(outputcalendarcommon),
 			next_cursor: z.string().nullable().optional(),
@@ -4140,31 +3791,21 @@ const operations = {
 				start_time: z.int(),
 			}),
 		}),
-		z.object({
+		z.looseObject({
 			request_id: z.string().optional(),
-			data: z
-				.object({
-					order: z.array(z.string()).optional(),
-					time_slots: z
-						.array(
-							z
-								.object({
-									emails: z.array(z.string()).nullable().optional(),
-									start_time: z.number().refine(Number.isInteger).optional(),
-									end_time: z.number().refine(Number.isInteger).optional(),
-								})
-								.refine(
-									(value) => Object.keys(value).length > 0,
-									'Missing result fields',
-								),
-						)
-						.nullable()
-						.optional(),
-				})
-				.refine(
-					(value) => Object.keys(value).length > 0,
-					'Missing result fields',
-				),
+			data: z.looseObject({
+				order: z.array(z.string()).optional(),
+				time_slots: z
+					.array(
+						z.looseObject({
+							emails: z.array(z.string()).nullable().optional(),
+							start_time: z.number().refine(Number.isInteger).optional(),
+							end_time: z.number().refine(Number.isInteger).optional(),
+						}),
+					)
+					.nullable()
+					.optional(),
+			}),
 		}),
 		'Get availability',
 		'read',
@@ -4184,35 +3825,25 @@ const operations = {
 				),
 			body: inputfreebusyrequest,
 		}),
-		z.object({
+		z.looseObject({
 			request_id: z.string().optional(),
 			data: z.array(
-				z
-					.object({
-						email: z.string().optional(),
-						time_slots: z
-							.array(
-								z
-									.object({
-										start_time: z.number().refine(Number.isInteger).optional(),
-										end_time: z.number().refine(Number.isInteger).optional(),
-										status: z.string().optional(),
-										object: z.string().optional(),
-									})
-									.refine(
-										(value) => Object.keys(value).length > 0,
-										'Missing result fields',
-									),
-							)
-							.nullable()
-							.optional(),
-						error: z.string().optional(),
-						object: z.enum(['free_busy', 'error']).optional(),
-					})
-					.refine(
-						(value) => Object.keys(value).length > 0,
-						'Missing result fields',
-					),
+				z.looseObject({
+					email: z.string().optional(),
+					time_slots: z
+						.array(
+							z.looseObject({
+								start_time: z.number().refine(Number.isInteger).optional(),
+								end_time: z.number().refine(Number.isInteger).optional(),
+								status: z.string().optional(),
+								object: z.string().optional(),
+							}),
+						)
+						.nullable()
+						.optional(),
+					error: z.string().optional(),
+					object: z.enum(['free_busy', 'error']).optional(),
+				}),
 			),
 		}),
 		'Get free/busy schedule',
@@ -4251,7 +3882,7 @@ const operations = {
 				notetaker: inputcalendarsync.optional(),
 			}),
 		}),
-		z.object({ request_id: z.string().optional(), data: outputcalendar }),
+		z.looseObject({ request_id: z.string().optional(), data: outputcalendar }),
 		'Update a calendar',
 		'write',
 	),
@@ -4291,7 +3922,7 @@ const operations = {
 				web_pages: z.array(inputcontactwebpage).optional(),
 			}),
 		}),
-		z.object({ request_id: z.string().optional(), data: outputcontact }),
+		z.looseObject({ request_id: z.string().optional(), data: outputcontact }),
 		'Create contact',
 		'write',
 	),
@@ -4317,7 +3948,7 @@ const operations = {
 					'Use a resource ID',
 				),
 		}),
-		z.object({ request_id: z.string() }),
+		z.looseObject({ request_id: z.string() }),
 		'Delete a contact',
 		'destructive',
 	),
@@ -4345,7 +3976,7 @@ const operations = {
 			select: z.string().optional(),
 			profile_picture: z.boolean().optional(),
 		}),
-		z.object({
+		z.looseObject({
 			request_id: z.string().optional(),
 			data: outputcontactwithpicture,
 		}),
@@ -4375,7 +4006,7 @@ const operations = {
 			group: z.string().optional(),
 			recurse: z.string().optional(),
 		}),
-		z.object({
+		z.looseObject({
 			request_id: z.string().optional(),
 			data: z.array(outputcontact),
 			next_cursor: z.string().nullable().optional(),
@@ -4400,7 +4031,7 @@ const operations = {
 			page_token: z.string().optional(),
 			select: z.string().optional(),
 		}),
-		z.object({
+		z.looseObject({
 			request_id: z.string().optional(),
 			data: z.array(outputcontactgroup),
 			next_cursor: z.string().nullable().optional(),
@@ -4451,7 +4082,7 @@ const operations = {
 				web_pages: z.array(inputcontactwebpage).optional(),
 			}),
 		}),
-		z.object({ request_id: z.string().optional(), data: outputcontact }),
+		z.looseObject({ request_id: z.string().optional(), data: outputcontact }),
 		'Update a contact',
 		'write',
 	),
@@ -4465,7 +4096,10 @@ const operations = {
 				domain_address: z.string().min(3).max(512),
 			}),
 		}),
-		z.object({ request_id: z.string().optional(), data: outputDomainObject }),
+		z.looseObject({
+			request_id: z.string().optional(),
+			data: outputDomainObject,
+		}),
 		'Create domain',
 		'destructive',
 	),
@@ -4483,12 +4117,7 @@ const operations = {
 					'Use a resource ID',
 				),
 		}),
-		z
-			.object({ request_id: z.string().optional() })
-			.refine(
-				(value) => Object.keys(value).length > 0,
-				'Missing result fields',
-			),
+		z.looseObject({ request_id: z.string().optional() }),
 		'Delete domain',
 		'destructive',
 	),
@@ -4506,7 +4135,10 @@ const operations = {
 					'Use a resource ID',
 				),
 		}),
-		z.object({ request_id: z.string().optional(), data: outputDomainObject }),
+		z.looseObject({
+			request_id: z.string().optional(),
+			data: outputDomainObject,
+		}),
 		'Get domain',
 		'read',
 	),
@@ -4525,7 +4157,7 @@ const operations = {
 				),
 			body: inputDomainVerificationRequest,
 		}),
-		z.object({
+		z.looseObject({
 			request_id: z.string().optional(),
 			data: outputDomainVerificationResponse,
 		}),
@@ -4542,7 +4174,7 @@ const operations = {
 			domain: z.string().optional(),
 			region: z.string().optional(),
 		}),
-		z.object({
+		z.looseObject({
 			request_id: z.string().optional(),
 			data: z.array(outputDomainObject).nullable(),
 			next_cursor: z.string().optional(),
@@ -4643,7 +4275,7 @@ const operations = {
 					.optional(),
 			}),
 		}),
-		z.object({
+		z.looseObject({
 			data: outputtransactionalsendmessage,
 			request_id: z.string().optional(),
 		}),
@@ -4665,17 +4297,12 @@ const operations = {
 				),
 			body: z.strictObject({ name: z.string().min(1).max(256).optional() }),
 		}),
-		z.object({
+		z.looseObject({
 			request_id: z.string().optional(),
-			data: z
-				.object({
-					name: z.string().optional(),
-					updated_at: z.number().optional(),
-				})
-				.refine(
-					(value) => Object.keys(value).length > 0,
-					'Missing result fields',
-				),
+			data: z.looseObject({
+				name: z.string().optional(),
+				updated_at: z.number().optional(),
+			}),
 		}),
 		'Update domain',
 		'destructive',
@@ -4695,7 +4322,7 @@ const operations = {
 				),
 			body: inputDomainVerificationRequest,
 		}),
-		z.object({
+		z.looseObject({
 			request_id: z.string().optional(),
 			data: outputDomainVerificationResponse,
 		}),
@@ -4765,7 +4392,7 @@ const operations = {
 				signature_id: z.string().optional(),
 			}),
 		}),
-		z.object({ request_id: z.string().optional(), data: outputdraft }),
+		z.looseObject({ request_id: z.string().optional(), data: outputdraft }),
 		'Create a Draft',
 		'write',
 	),
@@ -4791,7 +4418,7 @@ const operations = {
 					'Use a resource ID',
 				),
 		}),
-		z.object({ request_id: z.string() }),
+		z.looseObject({ request_id: z.string() }),
 		'Delete a Draft',
 		'destructive',
 	),
@@ -4819,7 +4446,7 @@ const operations = {
 			select: z.string().optional(),
 			query_imap: z.boolean().optional(),
 		}),
-		z.object({ request_id: z.string().optional(), data: outputdraft }),
+		z.looseObject({ request_id: z.string().optional(), data: outputdraft }),
 		'Return a Draft',
 		'read',
 	),
@@ -4850,7 +4477,7 @@ const operations = {
 			has_attachment: z.boolean().optional(),
 			query_imap: z.boolean().optional(),
 		}),
-		z.object({
+		z.looseObject({
 			request_id: z.string().optional(),
 			data: z.array(outputdraft),
 			next_cursor: z.string().nullable().optional(),
@@ -4919,7 +4546,7 @@ const operations = {
 				signature_id: z.string().optional(),
 			}),
 		}),
-		z.object({ request_id: z.string().optional(), data: outputdraft }),
+		z.looseObject({ request_id: z.string().optional(), data: outputdraft }),
 		'Update a draft',
 		'write',
 	),
@@ -4946,7 +4573,7 @@ const operations = {
 				),
 			select: z.string().optional(),
 		}),
-		z.object({ request_id: z.string().optional(), data: outputmessage }),
+		z.looseObject({ request_id: z.string().optional(), data: outputmessage }),
 		'Send a Draft',
 		'destructive',
 	),
@@ -4969,7 +4596,7 @@ const operations = {
 			tentative_as_busy: z.boolean().optional(),
 			body: inputeventbatchrequest,
 		}),
-		z.object({
+		z.looseObject({
 			request_id: z.string().optional(),
 			data: z.array(outputeventbatchresult),
 		}),
@@ -4995,7 +4622,10 @@ const operations = {
 			tentative_as_busy: z.boolean().optional(),
 			body: inputeventcreate,
 		}),
-		z.object({ request_id: z.string().optional(), data: outputeventcommon }),
+		z.looseObject({
+			request_id: z.string().optional(),
+			data: outputeventcommon,
+		}),
 		'Create an event',
 		'destructive',
 	),
@@ -5023,7 +4653,7 @@ const operations = {
 			calendar_id: z.string(),
 			notify_participants: z.boolean().optional(),
 		}),
-		z.object({ request_id: z.string() }),
+		z.looseObject({ request_id: z.string() }),
 		'Delete an event',
 		'destructive',
 	),
@@ -5052,7 +4682,10 @@ const operations = {
 			select: z.string().optional(),
 			tentative_as_busy: z.boolean().optional(),
 		}),
-		z.object({ request_id: z.string().optional(), data: outputeventcommon }),
+		z.looseObject({
+			request_id: z.string().optional(),
+			data: outputeventcommon,
+		}),
 		'Return an event',
 		'read',
 	),
@@ -5077,7 +4710,7 @@ const operations = {
 			select: z.string().optional(),
 			recurrence_mode: z.enum(['expanded', 'series']).optional(),
 		}),
-		z.object({
+		z.looseObject({
 			request_id: z.string().optional(),
 			data: z.array(outputeventcommon),
 			next_cursor: z.string().nullable().optional(),
@@ -5121,7 +4754,7 @@ const operations = {
 			updated_after: z.int().optional(),
 			updated_before: z.int().optional(),
 		}),
-		z.object({
+		z.looseObject({
 			request_id: z.string().optional(),
 			data: z.array(outputeventcommon),
 			next_cursor: z.string().nullable().optional(),
@@ -5156,7 +4789,10 @@ const operations = {
 			tentative_as_busy: z.boolean().optional(),
 			body: inputeventupdate,
 		}),
-		z.object({ request_id: z.string().optional(), data: outputeventcommon }),
+		z.looseObject({
+			request_id: z.string().optional(),
+			data: outputeventcommon,
+		}),
 		'Update an event',
 		'destructive',
 	),
@@ -5186,27 +4822,18 @@ const operations = {
 			body: inputeventsendrsvp,
 		}),
 		z
-			.object({
+			.looseObject({
 				request_id: z.string().optional(),
 				data: z
 					.union([
-						z
-							.object({
-								send_ics_error: z
-									.object({
-										type: z.string().optional(),
-										message: z.string().optional(),
-									})
-									.refine(
-										(value) => Object.keys(value).length > 0,
-										'Missing result fields',
-									)
-									.optional(),
-							})
-							.refine(
-								(value) => Object.keys(value).length > 0,
-								'Missing result fields',
-							),
+						z.looseObject({
+							send_ics_error: z
+								.looseObject({
+									type: z.string().optional(),
+									message: z.string().optional(),
+								})
+								.optional(),
+						}),
 						outputeventcommon,
 					])
 					.optional(),
@@ -5235,7 +4862,7 @@ const operations = {
 			shared_from: z.string().optional(),
 			body: inputcreatefolder,
 		}),
-		z.object({ request_id: z.string().optional(), data: outputfolder }),
+		z.looseObject({ request_id: z.string().optional(), data: outputfolder }),
 		'Create a Folder',
 		'write',
 	),
@@ -5262,7 +4889,7 @@ const operations = {
 				),
 			shared_from: z.string().optional(),
 		}),
-		z.object({ request_id: z.string() }),
+		z.looseObject({ request_id: z.string() }),
 		'Delete a Folder',
 		'destructive',
 	),
@@ -5291,7 +4918,7 @@ const operations = {
 			include_hidden_folders: z.boolean().optional(),
 			shared_from: z.string().optional(),
 		}),
-		z.object({ request_id: z.string().optional(), data: outputfolder }),
+		z.looseObject({ request_id: z.string().optional(), data: outputfolder }),
 		'Return a Folder',
 		'read',
 	),
@@ -5316,7 +4943,7 @@ const operations = {
 			shared_from: z.string().optional(),
 			single_level: z.boolean().optional(),
 		}),
-		z.object({
+		z.looseObject({
 			request_id: z.string().optional(),
 			data: z.array(outputfolder),
 			next_cursor: z.string().nullable().optional(),
@@ -5350,7 +4977,7 @@ const operations = {
 			shared_from: z.string().optional(),
 			body: inputupdatefolder,
 		}),
-		z.object({ request_id: z.string().optional(), data: outputfolder }),
+		z.looseObject({ request_id: z.string().optional(), data: outputfolder }),
 		'Update a folder',
 		'write',
 	),
@@ -5368,7 +4995,7 @@ const operations = {
 					'Use a resource ID',
 				),
 		}),
-		z.object({ request_id: z.string() }),
+		z.looseObject({ request_id: z.string() }),
 		'Delete a grant',
 		'destructive',
 	),
@@ -5387,7 +5014,10 @@ const operations = {
 					'Use a resource ID',
 				),
 		}),
-		z.object({ request_id: z.string().optional(), data: outputGrantObject }),
+		z.looseObject({
+			request_id: z.string().optional(),
+			data: outputGrantObject,
+		}),
 		'Get a grant',
 		'read',
 	),
@@ -5410,7 +5040,7 @@ const operations = {
 			sort_by: z.enum(['created_at', 'updated_at']).optional(),
 			workspace_id: z.string().optional(),
 		}),
-		z.object({
+		z.looseObject({
 			request_id: z.string().optional(),
 			data: z.array(outputGrantObject),
 		}),
@@ -5437,7 +5067,10 @@ const operations = {
 				workspace_id: z.string().optional(),
 			}),
 		}),
-		z.object({ request_id: z.string().optional(), data: outputGrantObject }),
+		z.looseObject({
+			request_id: z.string().optional(),
+			data: outputGrantObject,
+		}),
 		'Update a grant',
 		'destructive',
 	),
@@ -5456,7 +5089,10 @@ const operations = {
 				),
 			body: z.strictObject({ items: z.array(z.string().max(500)).max(1000) }),
 		}),
-		z.object({ request_id: z.string().optional(), data: outputListObject }),
+		z.looseObject({
+			request_id: z.string().optional(),
+			data: outputListObject,
+		}),
 		'Add items to a list',
 		'write',
 	),
@@ -5471,7 +5107,10 @@ const operations = {
 				type: z.enum(['domain', 'tld', 'address']),
 			}),
 		}),
-		z.object({ request_id: z.string().optional(), data: outputListObject }),
+		z.looseObject({
+			request_id: z.string().optional(),
+			data: outputListObject,
+		}),
 		'Create a list',
 		'write',
 	),
@@ -5489,12 +5128,7 @@ const operations = {
 					'Use a resource ID',
 				),
 		}),
-		z
-			.object({ request_id: z.string().optional() })
-			.refine(
-				(value) => Object.keys(value).length > 0,
-				'Missing result fields',
-			),
+		z.looseObject({ request_id: z.string().optional() }),
 		'Delete a list',
 		'destructive',
 	),
@@ -5512,7 +5146,10 @@ const operations = {
 					'Use a resource ID',
 				),
 		}),
-		z.object({ request_id: z.string().optional(), data: outputListObject }),
+		z.looseObject({
+			request_id: z.string().optional(),
+			data: outputListObject,
+		}),
 		'Get a list',
 		'read',
 	),
@@ -5532,7 +5169,7 @@ const operations = {
 			limit: z.int().min(1).max(200).optional(),
 			page_token: z.string().optional(),
 		}),
-		z.object({
+		z.looseObject({
 			request_id: z.string().optional(),
 			data: z.array(outputListItemObject),
 			next_cursor: z.string().optional(),
@@ -5548,7 +5185,7 @@ const operations = {
 			limit: z.int().min(1).max(200).optional(),
 			page_token: z.string().optional(),
 		}),
-		z.object({
+		z.looseObject({
 			request_id: z.string().optional(),
 			data: z.array(outputListObject),
 			next_cursor: z.string().optional(),
@@ -5571,7 +5208,10 @@ const operations = {
 				),
 			body: z.strictObject({ items: z.array(z.string()).max(1000) }),
 		}),
-		z.object({ request_id: z.string().optional(), data: outputListObject }),
+		z.looseObject({
+			request_id: z.string().optional(),
+			data: outputListObject,
+		}),
 		'Remove items from a list',
 		'destructive',
 	),
@@ -5593,7 +5233,10 @@ const operations = {
 				description: z.string().optional(),
 			}),
 		}),
-		z.object({ request_id: z.string().optional(), data: outputListObject }),
+		z.looseObject({
+			request_id: z.string().optional(),
+			data: outputListObject,
+		}),
 		'Update a list',
 		'write',
 	),
@@ -5622,87 +5265,65 @@ const operations = {
 				html_as_markdown: z.boolean().optional(),
 			}),
 		}),
-		z.object({
+		z.looseObject({
 			request_id: z.string().optional(),
 			data: z.array(
-				z
-					.object({
-						attachments: z.array(outputattachment).optional(),
-						bcc: z.array(outputmessageparticipant).optional(),
-						body: z.string().optional(),
-						cc: z.array(outputmessageparticipant).optional(),
-						created_at: z.number().refine(Number.isInteger).optional(),
-						date: z.number().refine(Number.isInteger).optional(),
-						folders: z.array(z.string()).optional(),
-						from: z.array(outputmessageparticipantresponse).optional(),
-						grant_id: outputgrantid.optional(),
-						headers: z.array(outputmessageheader).optional(),
-						id: outputid.optional(),
-						in_reply_to: z.string().optional(),
-						junk_reason: z
-							.object({
-								source: z.enum(['rule', 'spamd']).optional(),
-								matched_rule_ids: z.array(z.string()).optional(),
-								spam_detection: z
-									.object({
-										is_spam: z.boolean().optional(),
-										score: z.number().optional(),
-										threshold: z.number().optional(),
-										symbols: z
-											.array(
-												z
-													.object({
-														name: z.string().optional(),
-														score: z.number().optional(),
-														description: z.string().optional(),
-													})
-													.refine(
-														(value) => Object.keys(value).length > 0,
-														'Missing result fields',
-													),
-											)
-											.optional(),
-									})
-									.refine(
-										(value) => Object.keys(value).length > 0,
-										'Missing result fields',
-									)
-									.optional(),
-							})
-							.refine(
-								(value) => Object.keys(value).length > 0,
-								'Missing result fields',
-							)
-							.optional(),
-						metadata: outputmetadata.optional(),
-						object: z.string().optional(),
-						raw_mime: z.string().optional(),
-						reply_to: z.array(outputmessageparticipant).optional(),
-						snippet: z.string().optional(),
-						starred: z.boolean().optional(),
-						subject: z.string().optional(),
-						thread_id: z.string().optional(),
-						to: z.array(outputmessageparticipant).optional(),
-						tracking_options: z
-							.object({
-								opens: z.boolean().optional(),
-								thread_replies: z.boolean().optional(),
-								links: z.boolean().optional(),
-								label: z.string().optional(),
-							})
-							.refine(
-								(value) => Object.keys(value).length > 0,
-								'Missing result fields',
-							)
-							.optional(),
-						unread: z.boolean().optional(),
-						conversation: z.string().optional(),
-						email_as_markdown: z.string().optional(),
-					})
-					.refine(
-						(value) => Object.keys(value).length > 0,
-						'Missing result fields',
-					),
+				z.looseObject({
+					attachments: z.array(outputattachment).optional(),
+					bcc: z.array(outputmessageparticipant).optional(),
+					body: z.string().optional(),
+					cc: z.array(outputmessageparticipant).optional(),
+					created_at: z.number().refine(Number.isInteger).optional(),
+					date: z.number().refine(Number.isInteger).optional(),
+					folders: z.array(z.string()).optional(),
+					from: z.array(outputmessageparticipantresponse).optional(),
+					grant_id: outputgrantid.optional(),
+					headers: z.array(outputmessageheader).optional(),
+					id: outputid.optional(),
+					in_reply_to: z.string().optional(),
+					junk_reason: z
+						.looseObject({
+							source: z.enum(['rule', 'spamd']).optional(),
+							matched_rule_ids: z.array(z.string()).optional(),
+							spam_detection: z
+								.looseObject({
+									is_spam: z.boolean().optional(),
+									score: z.number().optional(),
+									threshold: z.number().optional(),
+									symbols: z
+										.array(
+											z.looseObject({
+												name: z.string().optional(),
+												score: z.number().optional(),
+												description: z.string().optional(),
+											}),
+										)
+										.optional(),
+								})
+								.optional(),
+						})
+						.optional(),
+					metadata: outputmetadata.optional(),
+					object: z.string().optional(),
+					raw_mime: z.string().optional(),
+					reply_to: z.array(outputmessageparticipant).optional(),
+					snippet: z.string().optional(),
+					starred: z.boolean().optional(),
+					subject: z.string().optional(),
+					thread_id: z.string().optional(),
+					to: z.array(outputmessageparticipant).optional(),
+					tracking_options: z
+						.looseObject({
+							opens: z.boolean().optional(),
+							thread_replies: z.boolean().optional(),
+							links: z.boolean().optional(),
+							label: z.string().optional(),
+						})
+						.optional(),
+					unread: z.boolean().optional(),
+					conversation: z.string().optional(),
+					email_as_markdown: z.string().optional(),
+				}),
 			),
 		}),
 		'Clean messages',
@@ -5730,14 +5351,9 @@ const operations = {
 					'Use a resource ID',
 				),
 		}),
-		z.object({
+		z.looseObject({
 			request_id: z.string(),
-			data: z
-				.object({ message: z.string().optional() })
-				.refine(
-					(value) => Object.keys(value).length > 0,
-					'Missing result fields',
-				),
+			data: z.looseObject({ message: z.string().optional() }),
 		}),
 		'Cancel a scheduled message',
 		'destructive',
@@ -5766,7 +5382,7 @@ const operations = {
 			hard_delete: z.boolean().optional(),
 			shared_from: z.string().optional(),
 		}),
-		z.object({ request_id: z.string() }),
+		z.looseObject({ request_id: z.string() }),
 		'Delete a message',
 		'destructive',
 	),
@@ -5805,7 +5421,7 @@ const operations = {
 			query_imap: z.boolean().optional(),
 			shared_from: z.string().optional(),
 		}),
-		z.object({ request_id: z.string().optional(), data: outputmessage }),
+		z.looseObject({ request_id: z.string().optional(), data: outputmessage }),
 		'Return a Message',
 		'read',
 	),
@@ -5831,7 +5447,7 @@ const operations = {
 					'Use a resource ID',
 				),
 		}),
-		z.object({ request_id: z.string(), data: outputSchedules }),
+		z.looseObject({ request_id: z.string(), data: outputSchedules }),
 		'Return a scheduled message',
 		'read',
 	),
@@ -5849,7 +5465,7 @@ const operations = {
 					'Use a resource ID',
 				),
 		}),
-		z.object({ request_id: z.string(), data: z.array(outputSchedules) }),
+		z.looseObject({ request_id: z.string(), data: z.array(outputSchedules) }),
 		'Return scheduled messages',
 		'read',
 	),
@@ -5900,7 +5516,7 @@ const operations = {
 			to: z.string().optional(),
 			unread: z.boolean().optional(),
 		}),
-		z.object({
+		z.looseObject({
 			request_id: z.string().optional(),
 			data: z.array(outputmessage),
 			next_cursor: z.string().nullable().optional(),
@@ -5923,7 +5539,7 @@ const operations = {
 				),
 			body: z.strictObject({ prompt: z.string().min(1).max(1000) }),
 		}),
-		z.object({
+		z.looseObject({
 			request_id: z.string().optional(),
 			data: outputsmartcomposesuggestion,
 		}),
@@ -5953,7 +5569,7 @@ const operations = {
 				),
 			body: z.strictObject({ prompt: z.string().min(1).max(1000) }),
 		}),
-		z.object({
+		z.looseObject({
 			request_id: z.string().optional(),
 			data: outputsmartcomposesuggestion,
 		}),
@@ -5991,7 +5607,7 @@ const operations = {
 				metadata: inputmetadata.optional(),
 			}),
 		}),
-		z.object({ request_id: z.string().optional(), data: outputmessage }),
+		z.looseObject({ request_id: z.string().optional(), data: outputmessage }),
 		'Update message attributes',
 		'write',
 	),
@@ -6093,7 +5709,7 @@ const operations = {
 				signature_id: z.string().optional(),
 			}),
 		}),
-		z.object({ request_id: z.string(), data: outputmessagesendresponse }),
+		z.looseObject({ request_id: z.string(), data: outputmessagesendresponse }),
 		'Send a Message',
 		'destructive',
 	),
@@ -6111,7 +5727,10 @@ const operations = {
 			end: z.string().optional(),
 			sending_domain: z.string().max(255).optional(),
 		}),
-		z.object({ request_id: z.string().optional(), data: outputsendbreakdown }),
+		z.looseObject({
+			request_id: z.string().optional(),
+			data: outputsendbreakdown,
+		}),
 		'Return send metrics by domain or sender',
 		'read',
 	),
@@ -6124,7 +5743,10 @@ const operations = {
 			end: z.string().optional(),
 			sending_domain: z.string().max(255).optional(),
 		}),
-		z.object({ request_id: z.string().optional(), data: outputsendsummary }),
+		z.looseObject({
+			request_id: z.string().optional(),
+			data: outputsendsummary,
+		}),
 		'Return a sending health summary',
 		'read',
 	),
@@ -6138,7 +5760,10 @@ const operations = {
 			sending_domain: z.string().max(255).optional(),
 			granularity: z.enum(['auto', 'day', 'week', 'month']).optional(),
 		}),
-		z.object({ request_id: z.string().optional(), data: outputsendtimeseries }),
+		z.looseObject({
+			request_id: z.string().optional(),
+			data: outputsendtimeseries,
+		}),
 		'Return send metrics over time',
 		'read',
 	),
@@ -6154,7 +5779,7 @@ const operations = {
 			end: z.string().optional(),
 			sending_domain: z.string().max(255).optional(),
 		}),
-		z.object({
+		z.looseObject({
 			request_id: z.string().optional(),
 			data: outputtrackingbreakdown,
 		}),
@@ -6170,7 +5795,7 @@ const operations = {
 			end: z.string().optional(),
 			sending_domain: z.string().max(255).optional(),
 		}),
-		z.object({
+		z.looseObject({
 			request_id: z.string().optional(),
 			data: outputtrackingsummary,
 		}),
@@ -6187,7 +5812,7 @@ const operations = {
 			sending_domain: z.string().max(255).optional(),
 			granularity: z.enum(['auto', 'day', 'week', 'month']).optional(),
 		}),
-		z.object({
+		z.looseObject({
 			request_id: z.string().optional(),
 			data: outputtrackingtimeseries,
 		}),
@@ -6216,12 +5841,7 @@ const operations = {
 					'Use a resource ID',
 				),
 		}),
-		z
-			.object({ request_id: z.string().optional() })
-			.refine(
-				(value) => Object.keys(value).length > 0,
-				'Missing result fields',
-			),
+		z.looseObject({ request_id: z.string().optional() }),
 		'Cancel Notetaker before it joins',
 		'destructive',
 	),
@@ -6247,12 +5867,7 @@ const operations = {
 					'Use a resource ID',
 				),
 		}),
-		z
-			.object({ request_id: z.string().optional() })
-			.refine(
-				(value) => Object.keys(value).length > 0,
-				'Missing result fields',
-			),
+		z.looseObject({ request_id: z.string().optional() }),
 		'Delete a Notetaker',
 		'destructive',
 	),
@@ -6293,7 +5908,7 @@ const operations = {
 			page_token: z.string().optional(),
 			prev_page_token: z.string().optional(),
 		}),
-		z.object({
+		z.looseObject({
 			request_id: z.string().optional(),
 			data: z.array(outputnotetaker),
 			next_cursor: z.string().nullable().optional(),
@@ -6325,7 +5940,7 @@ const operations = {
 				),
 			config_details: z.boolean().optional(),
 		}),
-		z.object({ request_id: z.string().optional(), data: outputnotetaker }),
+		z.looseObject({ request_id: z.string().optional(), data: outputnotetaker }),
 		'Return a Notetaker',
 		'read',
 	),
@@ -6351,14 +5966,11 @@ const operations = {
 					'Use a resource ID',
 				),
 		}),
-		z.object({
+		z.looseObject({
 			request_id: z.string().optional(),
-			data: z
-				.object({ events: z.array(outputnotetakerhistoryevent).optional() })
-				.refine(
-					(value) => Object.keys(value).length > 0,
-					'Missing result fields',
-				),
+			data: z.looseObject({
+				events: z.array(outputnotetakerhistoryevent).optional(),
+			}),
 		}),
 		'Return Notetaker history',
 		'read',
@@ -6385,7 +5997,10 @@ const operations = {
 					'Use a resource ID',
 				),
 		}),
-		z.object({ request_id: z.string().optional(), data: outputnotetakermedia }),
+		z.looseObject({
+			request_id: z.string().optional(),
+			data: outputnotetakermedia,
+		}),
 		'Return Notetaker media links',
 		'read',
 	),
@@ -6404,7 +6019,7 @@ const operations = {
 				),
 			body: inputnotetakers,
 		}),
-		z.object({ request_id: z.string().optional(), data: outputnotetaker }),
+		z.looseObject({ request_id: z.string().optional(), data: outputnotetaker }),
 		'Invite Notetaker to meeting',
 		'destructive',
 	),
@@ -6430,14 +6045,12 @@ const operations = {
 					'Use a resource ID',
 				),
 		}),
-		z.object({
+		z.looseObject({
 			request_id: z.string().optional(),
-			data: z
-				.object({ id: z.string().optional(), message: z.string().optional() })
-				.refine(
-					(value) => Object.keys(value).length > 0,
-					'Missing result fields',
-				),
+			data: z.looseObject({
+				id: z.string().optional(),
+				message: z.string().optional(),
+			}),
 		}),
 		'Remove Notetaker from meeting',
 		'destructive',
@@ -6471,7 +6084,7 @@ const operations = {
 				name: z.string().optional(),
 			}),
 		}),
-		z.object({ request_id: z.string().optional(), data: outputnotetaker }),
+		z.looseObject({ request_id: z.string().optional(), data: outputnotetaker }),
 		'Update scheduled Notetaker',
 		'destructive',
 	),
@@ -6517,7 +6130,10 @@ const operations = {
 					.optional(),
 			}),
 		}),
-		z.object({ request_id: z.string().optional(), data: outputPolicyObject }),
+		z.looseObject({
+			request_id: z.string().optional(),
+			data: outputPolicyObject,
+		}),
 		'Create a policy',
 		'destructive',
 	),
@@ -6535,12 +6151,7 @@ const operations = {
 					'Use a resource ID',
 				),
 		}),
-		z
-			.object({ request_id: z.string().optional() })
-			.refine(
-				(value) => Object.keys(value).length > 0,
-				'Missing result fields',
-			),
+		z.looseObject({ request_id: z.string().optional() }),
 		'Delete a policy',
 		'destructive',
 	),
@@ -6558,7 +6169,10 @@ const operations = {
 					'Use a resource ID',
 				),
 		}),
-		z.object({ request_id: z.string().optional(), data: outputPolicyObject }),
+		z.looseObject({
+			request_id: z.string().optional(),
+			data: outputPolicyObject,
+		}),
 		'Get a policy',
 		'read',
 	),
@@ -6570,7 +6184,7 @@ const operations = {
 			limit: z.int().optional(),
 			page_token: z.string().optional(),
 		}),
-		z.object({
+		z.looseObject({
 			request_id: z.string().optional(),
 			data: z.array(outputPolicyObject),
 			next_cursor: z.string().optional(),
@@ -6628,7 +6242,10 @@ const operations = {
 					.optional(),
 			}),
 		}),
-		z.object({ request_id: z.string().optional(), data: outputPolicyObject }),
+		z.looseObject({
+			request_id: z.string().optional(),
+			data: outputPolicyObject,
+		}),
 		'Update a policy',
 		'destructive',
 	),
@@ -6641,7 +6258,7 @@ const operations = {
 			all_provider_types: z.boolean().optional(),
 			client_id: z.string().optional(),
 		}),
-		z.object({
+		z.looseObject({
 			request_id: z.string().optional(),
 			data: outputAutodetectObject,
 		}),
@@ -6665,7 +6282,7 @@ const operations = {
 			limit: z.int().max(200).optional(),
 			page_token: z.string().optional(),
 		}),
-		z.object({
+		z.looseObject({
 			request_id: z.string().optional(),
 			data: z.array(outputresource),
 			next_cursor: z.string().nullable().optional(),
@@ -6688,7 +6305,7 @@ const operations = {
 				),
 			limit: z.int().optional(),
 		}),
-		z.object({
+		z.looseObject({
 			request_id: z.string().optional(),
 			data: z.array(outputGrantRuleEvaluationObject),
 		}),
@@ -6749,7 +6366,10 @@ const operations = {
 					.max(20),
 			}),
 		}),
-		z.object({ request_id: z.string().optional(), data: outputRuleObject }),
+		z.looseObject({
+			request_id: z.string().optional(),
+			data: outputRuleObject,
+		}),
 		'Create a rule',
 		'destructive',
 	),
@@ -6767,12 +6387,7 @@ const operations = {
 					'Use a resource ID',
 				),
 		}),
-		z
-			.object({ request_id: z.string().optional() })
-			.refine(
-				(value) => Object.keys(value).length > 0,
-				'Missing result fields',
-			),
+		z.looseObject({ request_id: z.string().optional() }),
 		'Delete a rule',
 		'destructive',
 	),
@@ -6790,7 +6405,10 @@ const operations = {
 					'Use a resource ID',
 				),
 		}),
-		z.object({ request_id: z.string().optional(), data: outputRuleObject }),
+		z.looseObject({
+			request_id: z.string().optional(),
+			data: outputRuleObject,
+		}),
 		'Get a rule',
 		'read',
 	),
@@ -6802,17 +6420,12 @@ const operations = {
 			limit: z.int().min(1).max(200).optional(),
 			page_token: z.string().optional(),
 		}),
-		z.object({
+		z.looseObject({
 			request_id: z.string().optional(),
-			data: z
-				.object({
-					items: z.array(outputRuleObject).optional(),
-					next_cursor: z.string().optional(),
-				})
-				.refine(
-					(value) => Object.keys(value).length > 0,
-					'Missing result fields',
-				),
+			data: z.looseObject({
+				items: z.array(outputRuleObject).optional(),
+				next_cursor: z.string().optional(),
+			}),
 		}),
 		'List rules',
 		'read',
@@ -6891,7 +6504,10 @@ const operations = {
 					.optional(),
 			}),
 		}),
-		z.object({ request_id: z.string().optional(), data: outputRuleObject }),
+		z.looseObject({
+			request_id: z.string().optional(),
+			data: outputRuleObject,
+		}),
 		'Update a rule',
 		'destructive',
 	),
@@ -6943,56 +6559,47 @@ const operations = {
 				when: z.union([inputeventtimespan, z.record(z.string(), z.json())]),
 			}),
 		}),
-		z.object({
+		z.looseObject({
 			request_id: z.string().optional(),
-			data: z
-				.object({
-					busy: z.boolean().optional(),
-					calendar_id: outputeventcalendarid.optional(),
-					conferencing: outputeventconferencingresponse.optional(),
-					created_at: outputeventcreatedat.optional(),
-					creator: z
-						.object({
-							name: z.string().optional(),
-							email: z.string().optional(),
-						})
-						.refine(
-							(value) => Object.keys(value).length > 0,
-							'Missing result fields',
-						)
-						.optional(),
-					description: z.string().nullable().optional(),
-					text_description: z.string().nullable().optional(),
-					hide_participants: z.boolean().optional(),
-					grant_id: outputgrantid.optional(),
-					html_link: outputeventhtmllink.optional(),
-					ical_uid: outputeventicaluid.optional(),
-					id: outputeventid.optional(),
-					is_owner: outputeventisowner.optional(),
-					location: z.string().nullable().optional(),
-					master_event_id: z.string().nullable().optional(),
-					metadata: outputmetadata.optional(),
-					object: outputobject.optional(),
-					organizer: outputorganizer.optional(),
-					participants: outputeventparticipants.optional(),
-					resources: z.array(outputeventresources).optional(),
-					read_only: outputeventreadonly.optional(),
-					reminders: outputeventreminders.optional(),
-					recurrence: outputeventrecurrence.optional(),
-					sequence: z.number().refine(Number.isInteger).optional(),
-					status: outputeventstatus.optional(),
-					title: z.string().optional(),
-					updated_at: outputeventupdatedat.optional(),
-					visibility: outputeventvisibility.optional(),
-					when: outputeventwhenresponse.optional(),
-					original_start_time: z.number().refine(Number.isInteger).optional(),
-					notetaker: outputeventsync.optional(),
-					capacity: z.number().refine(Number.isInteger).optional(),
-				})
-				.refine(
-					(value) => Object.keys(value).length > 0,
-					'Missing result fields',
-				),
+			data: z.looseObject({
+				busy: z.boolean().optional(),
+				calendar_id: outputeventcalendarid.optional(),
+				conferencing: outputeventconferencingresponse.optional(),
+				created_at: outputeventcreatedat.optional(),
+				creator: z
+					.looseObject({
+						name: z.string().optional(),
+						email: z.string().optional(),
+					})
+					.optional(),
+				description: z.string().nullable().optional(),
+				text_description: z.string().nullable().optional(),
+				hide_participants: z.boolean().optional(),
+				grant_id: outputgrantid.optional(),
+				html_link: outputeventhtmllink.optional(),
+				ical_uid: outputeventicaluid.optional(),
+				id: outputeventid.optional(),
+				is_owner: outputeventisowner.optional(),
+				location: z.string().nullable().optional(),
+				master_event_id: z.string().nullable().optional(),
+				metadata: outputmetadata.optional(),
+				object: outputobject.optional(),
+				organizer: outputorganizer.optional(),
+				participants: outputeventparticipants.optional(),
+				resources: z.array(outputeventresources).optional(),
+				read_only: outputeventreadonly.optional(),
+				reminders: outputeventreminders.optional(),
+				recurrence: outputeventrecurrence.optional(),
+				sequence: z.number().refine(Number.isInteger).optional(),
+				status: outputeventstatus.optional(),
+				title: z.string().optional(),
+				updated_at: outputeventupdatedat.optional(),
+				visibility: outputeventvisibility.optional(),
+				when: outputeventwhenresponse.optional(),
+				original_start_time: z.number().refine(Number.isInteger).optional(),
+				notetaker: outputeventsync.optional(),
+				capacity: z.number().refine(Number.isInteger).optional(),
+			}),
 		}),
 		'Create group event',
 		'destructive',
@@ -7015,7 +6622,7 @@ const operations = {
 			client_id: z.string().optional(),
 			body: z.strictObject({ cancellation_reason: z.string().optional() }),
 		}),
-		z.object({ request_id: z.string() }),
+		z.looseObject({ request_id: z.string() }),
 		'Delete a booking',
 		'destructive',
 	),
@@ -7041,7 +6648,7 @@ const operations = {
 					'Use a resource ID',
 				),
 		}),
-		z.object({ request_id: z.string() }),
+		z.looseObject({ request_id: z.string() }),
 		'Delete a Configuration',
 		'destructive',
 	),
@@ -7076,7 +6683,7 @@ const operations = {
 				),
 			calendar_id: z.string(),
 		}),
-		z.object({ request_id: z.string() }),
+		z.looseObject({ request_id: z.string() }),
 		'Delete a group event',
 		'destructive',
 	),
@@ -7092,7 +6699,7 @@ const operations = {
 			client_id: z.string().optional(),
 			booking_id: z.string().optional(),
 		}),
-		z.object({
+		z.looseObject({
 			request_id: z.string().optional(),
 			data: outputavailabilityresponse,
 		}),
@@ -7116,7 +6723,7 @@ const operations = {
 			slug: z.string().optional(),
 			client_id: z.string().optional(),
 		}),
-		z.object({ request_id: z.string().optional(), data: outputbooking }),
+		z.looseObject({ request_id: z.string().optional(), data: outputbooking }),
 		'Return a booking',
 		'read',
 	),
@@ -7139,133 +6746,86 @@ const operations = {
 			created_at_from: z.number().refine(Number.isInteger).optional(),
 			created_at_to: z.number().refine(Number.isInteger).optional(),
 		}),
-		z.object({
+		z.looseObject({
 			request_id: z.string().optional(),
 			data: z.array(
 				z.union([
-					z.object({
+					z.looseObject({
 						appearance: z.record(z.string(), z.json()).nullable().optional(),
-						availability: z
-							.object({
-								availability_rules: z
-									.object({
-										availability_method: z.string().optional(),
-										buffer: z
-											.object({
-												after: z.number().refine(Number.isInteger).optional(),
-												before: z.number().refine(Number.isInteger).optional(),
-											})
-											.refine(
-												(value) => Object.keys(value).length > 0,
-												'Missing result fields',
-											)
+						availability: z.looseObject({
+							availability_rules: z
+								.looseObject({
+									availability_method: z.string().optional(),
+									buffer: z
+										.looseObject({
+											after: z.number().refine(Number.isInteger).optional(),
+											before: z.number().refine(Number.isInteger).optional(),
+										})
+										.optional(),
+								})
+								.optional(),
+							duration_minutes: z.number().refine(Number.isInteger).optional(),
+							interval_minutes: z.number().refine(Number.isInteger).optional(),
+							round_to: z.number().refine(Number.isInteger).optional(),
+						}),
+						event_booking: z.looseObject({
+							booking_type: z.string().optional(),
+							disable_emails: z.boolean().nullable().optional(),
+							conferencing: outputeventconferencingrequest.optional(),
+							description: outputdescription.optional(),
+							hide_participants: z.boolean().nullable().optional(),
+							location: z.string().optional(),
+							notify_participants: z.boolean().nullable().optional(),
+							reminders: z
+								.array(
+									z.looseObject({
+										minutes_before_event: z
+											.number()
+											.refine(Number.isInteger)
 											.optional(),
-									})
-									.refine(
-										(value) => Object.keys(value).length > 0,
-										'Missing result fields',
-									)
-									.optional(),
-								duration_minutes: z
-									.number()
-									.refine(Number.isInteger)
-									.optional(),
-								interval_minutes: z
-									.number()
-									.refine(Number.isInteger)
-									.optional(),
-								round_to: z.number().refine(Number.isInteger).optional(),
-							})
-							.refine(
-								(value) => Object.keys(value).length > 0,
-								'Missing result fields',
-							),
-						event_booking: z
-							.object({
-								booking_type: z.string().optional(),
-								disable_emails: z.boolean().nullable().optional(),
-								conferencing: outputeventconferencingrequest.optional(),
-								description: outputdescription.optional(),
-								hide_participants: z.boolean().nullable().optional(),
-								location: z.string().optional(),
-								notify_participants: z.boolean().nullable().optional(),
-								reminders: z
-									.array(
-										z
-											.object({
-												minutes_before_event: z
-													.number()
-													.refine(Number.isInteger)
-													.optional(),
-												recipient: z.string().optional(),
-												type: z.string().optional(),
-											})
-											.refine(
-												(value) => Object.keys(value).length > 0,
-												'Missing result fields',
-											),
-									)
-									.optional(),
-								timezone: z.string().optional(),
-								title: z.string().optional(),
-							})
-							.refine(
-								(value) => Object.keys(value).length > 0,
-								'Missing result fields',
-							),
+										recipient: z.string().optional(),
+										type: z.string().optional(),
+									}),
+								)
+								.optional(),
+							timezone: z.string().optional(),
+							title: z.string().optional(),
+						}),
 						booking_url: z.string().optional(),
 						id: z.string().optional(),
 						name: z.string().optional(),
 						participants: z.array(
-							z
-								.object({
-									availability: z
-										.object({
-											calendar_ids: z.array(z.string()).optional(),
-											open_hours: z
-												.array(
-													z
-														.object({
-															days: z
-																.array(z.number().refine(Number.isInteger))
-																.optional(),
-															end: z.string().optional(),
-															exdates: z.array(z.string()).optional(),
-															start: z.string().optional(),
-															timezone: z.string().optional(),
-														})
-														.refine(
-															(value) => Object.keys(value).length > 0,
-															'Missing result fields',
-														),
-												)
-												.optional(),
-										})
-										.refine(
-											(value) => Object.keys(value).length > 0,
-											'Missing result fields',
-										)
-										.optional(),
-									booking: z
-										.object({ calendar_id: z.string().optional() })
-										.refine(
-											(value) => Object.keys(value).length > 0,
-											'Missing result fields',
-										)
-										.optional(),
-									grant_id: outputpropertiesgrantid.optional(),
-									email: z.string().optional(),
-									name: z.string().optional(),
-									is_organizer: z.boolean().optional(),
-								})
-								.refine(
-									(value) => Object.keys(value).length > 0,
-									'Missing result fields',
-								),
+							z.looseObject({
+								availability: z
+									.looseObject({
+										calendar_ids: z.array(z.string()).optional(),
+										open_hours: z
+											.array(
+												z.looseObject({
+													days: z
+														.array(z.number().refine(Number.isInteger))
+														.optional(),
+													end: z.string().optional(),
+													exdates: z.array(z.string()).optional(),
+													start: z.string().optional(),
+													timezone: z.string().optional(),
+												}),
+											)
+											.optional(),
+									})
+									.optional(),
+								booking: z
+									.looseObject({ calendar_id: z.string().optional() })
+									.optional(),
+								grant_id: outputpropertiesgrantid.optional(),
+								email: z.string().optional(),
+								name: z.string().optional(),
+								is_organizer: z.boolean().optional(),
+							}),
 						),
 						requires_session_auth: z.boolean().nullable().optional(),
 						scheduler: z
-							.object({
+							.looseObject({
 								additional_fields: outputAdditionalFields.optional(),
 								available_days_in_future: z
 									.number()
@@ -7286,23 +6846,15 @@ const operations = {
 								notetaker_settings:
 									outputpropertiesnotetakersettings.optional(),
 								email_template: z
-									.object({
+									.looseObject({
 										booking_confirmed: z
-											.object({
+											.looseObject({
 												body: z.string().optional(),
 												title: z.string().optional(),
 											})
-											.refine(
-												(value) => Object.keys(value).length > 0,
-												'Missing result fields',
-											)
 											.optional(),
 										organizer_locale: z.string().optional(),
 									})
-									.refine(
-										(value) => Object.keys(value).length > 0,
-										'Missing result fields',
-									)
 									.optional(),
 								min_booking_notice: z
 									.number()
@@ -7314,52 +6866,35 @@ const operations = {
 									.refine(Number.isInteger)
 									.optional(),
 							})
-							.refine(
-								(value) => Object.keys(value).length > 0,
-								'Missing result fields',
-							)
 							.optional(),
 						slug: z.string().nullable().optional(),
 					}),
-					z.object({
+					z.looseObject({
 						appearance: z.record(z.string(), z.json()).nullable().optional(),
-						group_booking: z
-							.object({
-								booking_type: z.string().optional(),
-								calendar_id: z.string().optional(),
-								default_capacity: z
-									.number()
-									.refine(Number.isInteger)
-									.optional(),
-								disable_emails: z.boolean().nullable().optional(),
-								reminders: z
-									.array(
-										z
-											.object({
-												minutes_before_event: z
-													.number()
-													.refine(Number.isInteger)
-													.optional(),
-												recipient: z.string().optional(),
-												type: z.string().optional(),
-											})
-											.refine(
-												(value) => Object.keys(value).length > 0,
-												'Missing result fields',
-											),
-									)
-									.optional(),
-							})
-							.refine(
-								(value) => Object.keys(value).length > 0,
-								'Missing result fields',
-							),
+						group_booking: z.looseObject({
+							booking_type: z.string().optional(),
+							calendar_id: z.string().optional(),
+							default_capacity: z.number().refine(Number.isInteger).optional(),
+							disable_emails: z.boolean().nullable().optional(),
+							reminders: z
+								.array(
+									z.looseObject({
+										minutes_before_event: z
+											.number()
+											.refine(Number.isInteger)
+											.optional(),
+										recipient: z.string().optional(),
+										type: z.string().optional(),
+									}),
+								)
+								.optional(),
+						}),
 						booking_url: z.string().optional(),
 						id: z.string().optional(),
 						name: z.string().optional(),
 						requires_session_auth: z.boolean().nullable().optional(),
 						scheduler: z
-							.object({
+							.looseObject({
 								available_days_in_future: z
 									.number()
 									.refine(Number.isInteger)
@@ -7379,22 +6914,14 @@ const operations = {
 								notetaker_settings:
 									outputpropertiesnotetakersettings.optional(),
 								email_template: z
-									.object({
+									.looseObject({
 										booking_confirmed: z
-											.object({
+											.looseObject({
 												body: z.string().optional(),
 												title: z.string().optional(),
 											})
-											.refine(
-												(value) => Object.keys(value).length > 0,
-												'Missing result fields',
-											)
 											.optional(),
 									})
-									.refine(
-										(value) => Object.keys(value).length > 0,
-										'Missing result fields',
-									)
 									.optional(),
 								min_booking_notice: z
 									.number()
@@ -7406,10 +6933,6 @@ const operations = {
 									.refine(Number.isInteger)
 									.optional(),
 							})
-							.refine(
-								(value) => Object.keys(value).length > 0,
-								'Missing result fields',
-							)
 							.optional(),
 						slug: z.string().nullable().optional(),
 						type: z.enum(['group']),
@@ -7444,313 +6967,220 @@ const operations = {
 				),
 		}),
 		z.union([
-			z
-				.object({
-					request_id: z.string().optional(),
-					data: z
-						.object({
-							appearance: z.record(z.string(), z.json()).nullable().optional(),
-							availability: z
-								.object({
-									availability_rules: z
-										.object({
-											availability_method: z.string().optional(),
-											buffer: z
-												.object({
-													after: z.number().refine(Number.isInteger).optional(),
-													before: z
-														.number()
-														.refine(Number.isInteger)
-														.optional(),
-												})
-												.refine(
-													(value) => Object.keys(value).length > 0,
-													'Missing result fields',
+			z.looseObject({
+				request_id: z.string().optional(),
+				data: z
+					.looseObject({
+						appearance: z.record(z.string(), z.json()).nullable().optional(),
+						availability: z
+							.looseObject({
+								availability_rules: z
+									.looseObject({
+										availability_method: z.string().optional(),
+										buffer: z
+											.looseObject({
+												after: z.number().refine(Number.isInteger).optional(),
+												before: z.number().refine(Number.isInteger).optional(),
+											})
+											.optional(),
+									})
+									.optional(),
+								duration_minutes: z
+									.number()
+									.refine(Number.isInteger)
+									.optional(),
+								interval_minutes: z
+									.number()
+									.refine(Number.isInteger)
+									.optional(),
+								round_to: z.number().refine(Number.isInteger).optional(),
+							})
+							.optional(),
+						event_booking: z
+							.looseObject({
+								booking_type: z.string().optional(),
+								disable_emails: z.boolean().nullable().optional(),
+								conferencing: outputeventconferencingrequest.optional(),
+								description: outputdescription.optional(),
+								hide_participants: z.boolean().nullable().optional(),
+								location: z.string().optional(),
+								notify_participants: z.boolean().nullable().optional(),
+								reminders: z
+									.array(
+										z.looseObject({
+											minutes_before_event: z
+												.number()
+												.refine(Number.isInteger)
+												.optional(),
+											recipient: z.string().optional(),
+											type: z.string().optional(),
+										}),
+									)
+									.optional(),
+								timezone: z.string().optional(),
+								title: z.string().optional(),
+							})
+							.optional(),
+						booking_url: z.string().optional(),
+						id: z.string().optional(),
+						name: z.string().optional(),
+						participants: z
+							.array(
+								z.looseObject({
+									availability: z
+										.looseObject({
+											calendar_ids: z.array(z.string()).optional(),
+											open_hours: z
+												.array(
+													z.looseObject({
+														days: z
+															.array(z.number().refine(Number.isInteger))
+															.optional(),
+														end: z.string().optional(),
+														exdates: z.array(z.string()).optional(),
+														start: z.string().optional(),
+														timezone: z.string().optional(),
+													}),
 												)
 												.optional(),
 										})
-										.refine(
-											(value) => Object.keys(value).length > 0,
-											'Missing result fields',
-										)
 										.optional(),
-									duration_minutes: z
-										.number()
-										.refine(Number.isInteger)
+									booking: z
+										.looseObject({ calendar_id: z.string().optional() })
 										.optional(),
-									interval_minutes: z
-										.number()
-										.refine(Number.isInteger)
-										.optional(),
-									round_to: z.number().refine(Number.isInteger).optional(),
-								})
-								.refine(
-									(value) => Object.keys(value).length > 0,
-									'Missing result fields',
-								)
-								.optional(),
-							event_booking: z
-								.object({
-									booking_type: z.string().optional(),
-									disable_emails: z.boolean().nullable().optional(),
-									conferencing: outputeventconferencingrequest.optional(),
-									description: outputdescription.optional(),
-									hide_participants: z.boolean().nullable().optional(),
-									location: z.string().optional(),
-									notify_participants: z.boolean().nullable().optional(),
-									reminders: z
-										.array(
-											z
-												.object({
-													minutes_before_event: z
-														.number()
-														.refine(Number.isInteger)
-														.optional(),
-													recipient: z.string().optional(),
-													type: z.string().optional(),
-												})
-												.refine(
-													(value) => Object.keys(value).length > 0,
-													'Missing result fields',
-												),
-										)
-										.optional(),
-									timezone: z.string().optional(),
-									title: z.string().optional(),
-								})
-								.refine(
-									(value) => Object.keys(value).length > 0,
-									'Missing result fields',
-								)
-								.optional(),
-							booking_url: z.string().optional(),
-							id: z.string().optional(),
-							name: z.string().optional(),
-							participants: z
-								.array(
-									z
-										.object({
-											availability: z
-												.object({
-													calendar_ids: z.array(z.string()).optional(),
-													open_hours: z
-														.array(
-															z
-																.object({
-																	days: z
-																		.array(z.number().refine(Number.isInteger))
-																		.optional(),
-																	end: z.string().optional(),
-																	exdates: z.array(z.string()).optional(),
-																	start: z.string().optional(),
-																	timezone: z.string().optional(),
-																})
-																.refine(
-																	(value) => Object.keys(value).length > 0,
-																	'Missing result fields',
-																),
-														)
-														.optional(),
-												})
-												.refine(
-													(value) => Object.keys(value).length > 0,
-													'Missing result fields',
-												)
+									grant_id: outputpropertiesgrantid.optional(),
+									email: z.string().optional(),
+									name: z.string().optional(),
+									is_organizer: z.boolean().optional(),
+								}),
+							)
+							.optional(),
+						requires_session_auth: z.boolean().nullable().optional(),
+						scheduler: z
+							.looseObject({
+								additional_fields: outputAdditionalFields.optional(),
+								available_days_in_future: z
+									.number()
+									.refine(Number.isInteger)
+									.optional(),
+								cancellation_policy: outputcancellationpolicy.optional(),
+								rescheduling_url: outputreschedulingurl.optional(),
+								cancellation_url: outputcancellationurl.optional(),
+								organizer_confirmation_url:
+									outputorganizerconfirmationurl.optional(),
+								confirmation_redirect_url:
+									outputconfirmationredirecturl.optional(),
+								hide_rescheduling_options:
+									outputhidereschedulingoptions.optional(),
+								hide_cancellation_options:
+									outputhidecancellationoptions.optional(),
+								hide_additional_guests: outputhideadditionalguests.optional(),
+								notetaker_settings:
+									outputpropertiesnotetakersettings.optional(),
+								email_template: z
+									.looseObject({
+										booking_confirmed: z
+											.looseObject({
+												body: z.string().optional(),
+												title: z.string().optional(),
+											})
+											.optional(),
+										organizer_locale: z.string().optional(),
+									})
+									.optional(),
+								min_booking_notice: z
+									.number()
+									.refine(Number.isInteger)
+									.nullable()
+									.optional(),
+								min_cancellation_notice: z
+									.number()
+									.refine(Number.isInteger)
+									.optional(),
+							})
+							.optional(),
+						slug: z.string().nullable().optional(),
+					})
+					.optional(),
+			}),
+			z.looseObject({
+				request_id: z.string().optional(),
+				data: z
+					.looseObject({
+						appearance: z.record(z.string(), z.json()).nullable().optional(),
+						group_booking: z
+							.looseObject({
+								booking_type: z.string().optional(),
+								calendar_id: z.string().optional(),
+								default_capacity: z
+									.number()
+									.refine(Number.isInteger)
+									.optional(),
+								disable_emails: z.boolean().nullable().optional(),
+								reminders: z
+									.array(
+										z.looseObject({
+											minutes_before_event: z
+												.number()
+												.refine(Number.isInteger)
 												.optional(),
-											booking: z
-												.object({ calendar_id: z.string().optional() })
-												.refine(
-													(value) => Object.keys(value).length > 0,
-													'Missing result fields',
-												)
-												.optional(),
-											grant_id: outputpropertiesgrantid.optional(),
-											email: z.string().optional(),
-											name: z.string().optional(),
-											is_organizer: z.boolean().optional(),
-										})
-										.refine(
-											(value) => Object.keys(value).length > 0,
-											'Missing result fields',
-										),
-								)
-								.optional(),
-							requires_session_auth: z.boolean().nullable().optional(),
-							scheduler: z
-								.object({
-									additional_fields: outputAdditionalFields.optional(),
-									available_days_in_future: z
-										.number()
-										.refine(Number.isInteger)
-										.optional(),
-									cancellation_policy: outputcancellationpolicy.optional(),
-									rescheduling_url: outputreschedulingurl.optional(),
-									cancellation_url: outputcancellationurl.optional(),
-									organizer_confirmation_url:
-										outputorganizerconfirmationurl.optional(),
-									confirmation_redirect_url:
-										outputconfirmationredirecturl.optional(),
-									hide_rescheduling_options:
-										outputhidereschedulingoptions.optional(),
-									hide_cancellation_options:
-										outputhidecancellationoptions.optional(),
-									hide_additional_guests: outputhideadditionalguests.optional(),
-									notetaker_settings:
-										outputpropertiesnotetakersettings.optional(),
-									email_template: z
-										.object({
-											booking_confirmed: z
-												.object({
-													body: z.string().optional(),
-													title: z.string().optional(),
-												})
-												.refine(
-													(value) => Object.keys(value).length > 0,
-													'Missing result fields',
-												)
-												.optional(),
-											organizer_locale: z.string().optional(),
-										})
-										.refine(
-											(value) => Object.keys(value).length > 0,
-											'Missing result fields',
-										)
-										.optional(),
-									min_booking_notice: z
-										.number()
-										.refine(Number.isInteger)
-										.nullable()
-										.optional(),
-									min_cancellation_notice: z
-										.number()
-										.refine(Number.isInteger)
-										.optional(),
-								})
-								.refine(
-									(value) => Object.keys(value).length > 0,
-									'Missing result fields',
-								)
-								.optional(),
-							slug: z.string().nullable().optional(),
-						})
-						.refine(
-							(value) => Object.keys(value).length > 0,
-							'Missing result fields',
-						)
-						.optional(),
-				})
-				.refine(
-					(value) => Object.keys(value).length > 0,
-					'Missing result fields',
-				),
-			z
-				.object({
-					request_id: z.string().optional(),
-					data: z
-						.object({
-							appearance: z.record(z.string(), z.json()).nullable().optional(),
-							group_booking: z
-								.object({
-									booking_type: z.string().optional(),
-									calendar_id: z.string().optional(),
-									default_capacity: z
-										.number()
-										.refine(Number.isInteger)
-										.optional(),
-									disable_emails: z.boolean().nullable().optional(),
-									reminders: z
-										.array(
-											z
-												.object({
-													minutes_before_event: z
-														.number()
-														.refine(Number.isInteger)
-														.optional(),
-													recipient: z.string().optional(),
-													type: z.string().optional(),
-												})
-												.refine(
-													(value) => Object.keys(value).length > 0,
-													'Missing result fields',
-												),
-										)
-										.optional(),
-								})
-								.refine(
-									(value) => Object.keys(value).length > 0,
-									'Missing result fields',
-								)
-								.optional(),
-							booking_url: z.string().optional(),
-							id: z.string().optional(),
-							name: z.string().optional(),
-							requires_session_auth: z.boolean().nullable().optional(),
-							scheduler: z
-								.object({
-									available_days_in_future: z
-										.number()
-										.refine(Number.isInteger)
-										.optional(),
-									cancellation_policy: outputcancellationpolicy.optional(),
-									rescheduling_url: outputreschedulingurl.optional(),
-									cancellation_url: outputcancellationurl.optional(),
-									organizer_confirmation_url:
-										outputorganizerconfirmationurl.optional(),
-									confirmation_redirect_url:
-										outputconfirmationredirecturl.optional(),
-									hide_rescheduling_options:
-										outputhidereschedulingoptions.optional(),
-									hide_cancellation_options:
-										outputhidecancellationoptions.optional(),
-									hide_additional_guests: outputhideadditionalguests.optional(),
-									notetaker_settings:
-										outputpropertiesnotetakersettings.optional(),
-									email_template: z
-										.object({
-											booking_confirmed: z
-												.object({
-													body: z.string().optional(),
-													title: z.string().optional(),
-												})
-												.refine(
-													(value) => Object.keys(value).length > 0,
-													'Missing result fields',
-												)
-												.optional(),
-										})
-										.refine(
-											(value) => Object.keys(value).length > 0,
-											'Missing result fields',
-										)
-										.optional(),
-									min_booking_notice: z
-										.number()
-										.refine(Number.isInteger)
-										.nullable()
-										.optional(),
-									min_cancellation_notice: z
-										.number()
-										.refine(Number.isInteger)
-										.optional(),
-								})
-								.refine(
-									(value) => Object.keys(value).length > 0,
-									'Missing result fields',
-								)
-								.optional(),
-							slug: z.string().nullable().optional(),
-							type: z.string().optional(),
-						})
-						.refine(
-							(value) => Object.keys(value).length > 0,
-							'Missing result fields',
-						)
-						.optional(),
-				})
-				.refine(
-					(value) => Object.keys(value).length > 0,
-					'Missing result fields',
-				),
+											recipient: z.string().optional(),
+											type: z.string().optional(),
+										}),
+									)
+									.optional(),
+							})
+							.optional(),
+						booking_url: z.string().optional(),
+						id: z.string().optional(),
+						name: z.string().optional(),
+						requires_session_auth: z.boolean().nullable().optional(),
+						scheduler: z
+							.looseObject({
+								available_days_in_future: z
+									.number()
+									.refine(Number.isInteger)
+									.optional(),
+								cancellation_policy: outputcancellationpolicy.optional(),
+								rescheduling_url: outputreschedulingurl.optional(),
+								cancellation_url: outputcancellationurl.optional(),
+								organizer_confirmation_url:
+									outputorganizerconfirmationurl.optional(),
+								confirmation_redirect_url:
+									outputconfirmationredirecturl.optional(),
+								hide_rescheduling_options:
+									outputhidereschedulingoptions.optional(),
+								hide_cancellation_options:
+									outputhidecancellationoptions.optional(),
+								hide_additional_guests: outputhideadditionalguests.optional(),
+								notetaker_settings:
+									outputpropertiesnotetakersettings.optional(),
+								email_template: z
+									.looseObject({
+										booking_confirmed: z
+											.looseObject({
+												body: z.string().optional(),
+												title: z.string().optional(),
+											})
+											.optional(),
+									})
+									.optional(),
+								min_booking_notice: z
+									.number()
+									.refine(Number.isInteger)
+									.nullable()
+									.optional(),
+								min_cancellation_notice: z
+									.number()
+									.refine(Number.isInteger)
+									.optional(),
+							})
+							.optional(),
+						slug: z.string().nullable().optional(),
+						type: z.string().optional(),
+					})
+					.optional(),
+			}),
 		]),
 		'Return a Configuration',
 		'read',
@@ -7781,69 +7211,56 @@ const operations = {
 			end_time: z.int(),
 			show_all: z.boolean().optional(),
 		}),
-		z.object({
+		z.looseObject({
 			request_id: z.string().optional(),
 			data: z.array(
-				z
-					.object({
-						event: z
-							.object({
-								busy: z.boolean().optional(),
-								calendar_id: outputeventcalendarid.optional(),
-								conferencing: outputeventconferencingresponse.optional(),
-								created_at: outputeventcreatedat.optional(),
-								creator: z
-									.object({
-										name: z.string().optional(),
-										email: z.string().optional(),
-									})
-									.refine(
-										(value) => Object.keys(value).length > 0,
-										'Missing result fields',
-									)
-									.optional(),
-								description: z.string().nullable().optional(),
-								text_description: z.string().nullable().optional(),
-								hide_participants: z.boolean().optional(),
-								grant_id: outputgrantid.optional(),
-								html_link: outputeventhtmllink.optional(),
-								ical_uid: outputeventicaluid.optional(),
-								id: outputeventid.optional(),
-								is_owner: outputeventisowner.optional(),
-								location: z.string().nullable().optional(),
-								master_event_id: z.string().nullable().optional(),
-								metadata: outputmetadata.optional(),
-								object: outputobject.optional(),
-								organizer: outputorganizer.optional(),
-								participants: outputeventparticipants.optional(),
-								resources: z.array(outputeventresources).optional(),
-								read_only: outputeventreadonly.optional(),
-								reminders: outputeventreminders.optional(),
-								recurrence: outputeventrecurrence.optional(),
-								sequence: z.number().refine(Number.isInteger).optional(),
-								status: outputeventstatus.optional(),
-								title: z.string().optional(),
-								updated_at: outputeventupdatedat.optional(),
-								visibility: outputeventvisibility.optional(),
-								when: outputeventwhenresponse.optional(),
-								original_start_time: z
-									.number()
-									.refine(Number.isInteger)
-									.optional(),
-								notetaker: outputeventsync.optional(),
-								capacity: z.number().refine(Number.isInteger).optional(),
-							})
-							.refine(
-								(value) => Object.keys(value).length > 0,
-								'Missing result fields',
-							)
-							.optional(),
-						group_event_info: outputgroupeventinfo.optional(),
-					})
-					.refine(
-						(value) => Object.keys(value).length > 0,
-						'Missing result fields',
-					),
+				z.looseObject({
+					event: z
+						.looseObject({
+							busy: z.boolean().optional(),
+							calendar_id: outputeventcalendarid.optional(),
+							conferencing: outputeventconferencingresponse.optional(),
+							created_at: outputeventcreatedat.optional(),
+							creator: z
+								.looseObject({
+									name: z.string().optional(),
+									email: z.string().optional(),
+								})
+								.optional(),
+							description: z.string().nullable().optional(),
+							text_description: z.string().nullable().optional(),
+							hide_participants: z.boolean().optional(),
+							grant_id: outputgrantid.optional(),
+							html_link: outputeventhtmllink.optional(),
+							ical_uid: outputeventicaluid.optional(),
+							id: outputeventid.optional(),
+							is_owner: outputeventisowner.optional(),
+							location: z.string().nullable().optional(),
+							master_event_id: z.string().nullable().optional(),
+							metadata: outputmetadata.optional(),
+							object: outputobject.optional(),
+							organizer: outputorganizer.optional(),
+							participants: outputeventparticipants.optional(),
+							resources: z.array(outputeventresources).optional(),
+							read_only: outputeventreadonly.optional(),
+							reminders: outputeventreminders.optional(),
+							recurrence: outputeventrecurrence.optional(),
+							sequence: z.number().refine(Number.isInteger).optional(),
+							status: outputeventstatus.optional(),
+							title: z.string().optional(),
+							updated_at: outputeventupdatedat.optional(),
+							visibility: outputeventvisibility.optional(),
+							when: outputeventwhenresponse.optional(),
+							original_start_time: z
+								.number()
+								.refine(Number.isInteger)
+								.optional(),
+							notetaker: outputeventsync.optional(),
+							capacity: z.number().refine(Number.isInteger).optional(),
+						})
+						.optional(),
+					group_event_info: outputgroupeventinfo.optional(),
+				}),
 			),
 		}),
 		'Get all group events',
@@ -7902,7 +7319,7 @@ const operations = {
 				}),
 			),
 		}),
-		z.object({
+		z.looseObject({
 			request_id: z.string().optional(),
 			data: outputimportgroupeventresponse,
 		}),
@@ -7927,7 +7344,7 @@ const operations = {
 			client_id: z.string().optional(),
 			body: z.union([inputbookingupdate, inputbookingupdategroup]),
 		}),
-		z.object({ request_id: z.string().optional(), data: outputbooking }),
+		z.looseObject({ request_id: z.string().optional(), data: outputbooking }),
 		'Reschedule a booking',
 		'destructive',
 	),
@@ -7942,7 +7359,7 @@ const operations = {
 			client_id: z.string().optional(),
 			body: inputbookingcreate,
 		}),
-		z.object({ request_id: z.string().optional(), data: outputbooking }),
+		z.looseObject({ request_id: z.string().optional(), data: outputbooking }),
 		'Book an event',
 		'destructive',
 	),
@@ -7962,313 +7379,220 @@ const operations = {
 			body: z.union([inputconfiguration2, inputgroupconfiguration]),
 		}),
 		z.union([
-			z
-				.object({
-					request_id: z.string().optional(),
-					data: z
-						.object({
-							appearance: z.record(z.string(), z.json()).nullable().optional(),
-							availability: z
-								.object({
-									availability_rules: z
-										.object({
-											availability_method: z.string().optional(),
-											buffer: z
-												.object({
-													after: z.number().refine(Number.isInteger).optional(),
-													before: z
-														.number()
-														.refine(Number.isInteger)
-														.optional(),
-												})
-												.refine(
-													(value) => Object.keys(value).length > 0,
-													'Missing result fields',
+			z.looseObject({
+				request_id: z.string().optional(),
+				data: z
+					.looseObject({
+						appearance: z.record(z.string(), z.json()).nullable().optional(),
+						availability: z
+							.looseObject({
+								availability_rules: z
+									.looseObject({
+										availability_method: z.string().optional(),
+										buffer: z
+											.looseObject({
+												after: z.number().refine(Number.isInteger).optional(),
+												before: z.number().refine(Number.isInteger).optional(),
+											})
+											.optional(),
+									})
+									.optional(),
+								duration_minutes: z
+									.number()
+									.refine(Number.isInteger)
+									.optional(),
+								interval_minutes: z
+									.number()
+									.refine(Number.isInteger)
+									.optional(),
+								round_to: z.number().refine(Number.isInteger).optional(),
+							})
+							.optional(),
+						event_booking: z
+							.looseObject({
+								booking_type: z.string().optional(),
+								disable_emails: z.boolean().nullable().optional(),
+								conferencing: outputeventconferencingrequest.optional(),
+								description: outputdescription.optional(),
+								hide_participants: z.boolean().nullable().optional(),
+								location: z.string().optional(),
+								notify_participants: z.boolean().nullable().optional(),
+								reminders: z
+									.array(
+										z.looseObject({
+											minutes_before_event: z
+												.number()
+												.refine(Number.isInteger)
+												.optional(),
+											recipient: z.string().optional(),
+											type: z.string().optional(),
+										}),
+									)
+									.optional(),
+								timezone: z.string().optional(),
+								title: z.string().optional(),
+							})
+							.optional(),
+						booking_url: z.string().optional(),
+						id: z.string().optional(),
+						name: z.string().optional(),
+						participants: z
+							.array(
+								z.looseObject({
+									availability: z
+										.looseObject({
+											calendar_ids: z.array(z.string()).optional(),
+											open_hours: z
+												.array(
+													z.looseObject({
+														days: z
+															.array(z.number().refine(Number.isInteger))
+															.optional(),
+														end: z.string().optional(),
+														exdates: z.array(z.string()).optional(),
+														start: z.string().optional(),
+														timezone: z.string().optional(),
+													}),
 												)
 												.optional(),
 										})
-										.refine(
-											(value) => Object.keys(value).length > 0,
-											'Missing result fields',
-										)
 										.optional(),
-									duration_minutes: z
-										.number()
-										.refine(Number.isInteger)
+									booking: z
+										.looseObject({ calendar_id: z.string().optional() })
 										.optional(),
-									interval_minutes: z
-										.number()
-										.refine(Number.isInteger)
-										.optional(),
-									round_to: z.number().refine(Number.isInteger).optional(),
-								})
-								.refine(
-									(value) => Object.keys(value).length > 0,
-									'Missing result fields',
-								)
-								.optional(),
-							event_booking: z
-								.object({
-									booking_type: z.string().optional(),
-									disable_emails: z.boolean().nullable().optional(),
-									conferencing: outputeventconferencingrequest.optional(),
-									description: outputdescription.optional(),
-									hide_participants: z.boolean().nullable().optional(),
-									location: z.string().optional(),
-									notify_participants: z.boolean().nullable().optional(),
-									reminders: z
-										.array(
-											z
-												.object({
-													minutes_before_event: z
-														.number()
-														.refine(Number.isInteger)
-														.optional(),
-													recipient: z.string().optional(),
-													type: z.string().optional(),
-												})
-												.refine(
-													(value) => Object.keys(value).length > 0,
-													'Missing result fields',
-												),
-										)
-										.optional(),
-									timezone: z.string().optional(),
-									title: z.string().optional(),
-								})
-								.refine(
-									(value) => Object.keys(value).length > 0,
-									'Missing result fields',
-								)
-								.optional(),
-							booking_url: z.string().optional(),
-							id: z.string().optional(),
-							name: z.string().optional(),
-							participants: z
-								.array(
-									z
-										.object({
-											availability: z
-												.object({
-													calendar_ids: z.array(z.string()).optional(),
-													open_hours: z
-														.array(
-															z
-																.object({
-																	days: z
-																		.array(z.number().refine(Number.isInteger))
-																		.optional(),
-																	end: z.string().optional(),
-																	exdates: z.array(z.string()).optional(),
-																	start: z.string().optional(),
-																	timezone: z.string().optional(),
-																})
-																.refine(
-																	(value) => Object.keys(value).length > 0,
-																	'Missing result fields',
-																),
-														)
-														.optional(),
-												})
-												.refine(
-													(value) => Object.keys(value).length > 0,
-													'Missing result fields',
-												)
+									grant_id: outputpropertiesgrantid.optional(),
+									email: z.string().optional(),
+									name: z.string().optional(),
+									is_organizer: z.boolean().optional(),
+								}),
+							)
+							.optional(),
+						requires_session_auth: z.boolean().nullable().optional(),
+						scheduler: z
+							.looseObject({
+								additional_fields: outputAdditionalFields.optional(),
+								available_days_in_future: z
+									.number()
+									.refine(Number.isInteger)
+									.optional(),
+								cancellation_policy: outputcancellationpolicy.optional(),
+								rescheduling_url: outputreschedulingurl.optional(),
+								cancellation_url: outputcancellationurl.optional(),
+								organizer_confirmation_url:
+									outputorganizerconfirmationurl.optional(),
+								confirmation_redirect_url:
+									outputconfirmationredirecturl.optional(),
+								hide_rescheduling_options:
+									outputhidereschedulingoptions.optional(),
+								hide_cancellation_options:
+									outputhidecancellationoptions.optional(),
+								hide_additional_guests: outputhideadditionalguests.optional(),
+								notetaker_settings:
+									outputpropertiesnotetakersettings.optional(),
+								email_template: z
+									.looseObject({
+										booking_confirmed: z
+											.looseObject({
+												body: z.string().optional(),
+												title: z.string().optional(),
+											})
+											.optional(),
+										organizer_locale: z.string().optional(),
+									})
+									.optional(),
+								min_booking_notice: z
+									.number()
+									.refine(Number.isInteger)
+									.nullable()
+									.optional(),
+								min_cancellation_notice: z
+									.number()
+									.refine(Number.isInteger)
+									.optional(),
+							})
+							.optional(),
+						slug: z.string().nullable().optional(),
+					})
+					.optional(),
+			}),
+			z.looseObject({
+				request_id: z.string().optional(),
+				data: z
+					.looseObject({
+						appearance: z.record(z.string(), z.json()).nullable().optional(),
+						group_booking: z
+							.looseObject({
+								booking_type: z.string().optional(),
+								calendar_id: z.string().optional(),
+								default_capacity: z
+									.number()
+									.refine(Number.isInteger)
+									.optional(),
+								disable_emails: z.boolean().nullable().optional(),
+								reminders: z
+									.array(
+										z.looseObject({
+											minutes_before_event: z
+												.number()
+												.refine(Number.isInteger)
 												.optional(),
-											booking: z
-												.object({ calendar_id: z.string().optional() })
-												.refine(
-													(value) => Object.keys(value).length > 0,
-													'Missing result fields',
-												)
-												.optional(),
-											grant_id: outputpropertiesgrantid.optional(),
-											email: z.string().optional(),
-											name: z.string().optional(),
-											is_organizer: z.boolean().optional(),
-										})
-										.refine(
-											(value) => Object.keys(value).length > 0,
-											'Missing result fields',
-										),
-								)
-								.optional(),
-							requires_session_auth: z.boolean().nullable().optional(),
-							scheduler: z
-								.object({
-									additional_fields: outputAdditionalFields.optional(),
-									available_days_in_future: z
-										.number()
-										.refine(Number.isInteger)
-										.optional(),
-									cancellation_policy: outputcancellationpolicy.optional(),
-									rescheduling_url: outputreschedulingurl.optional(),
-									cancellation_url: outputcancellationurl.optional(),
-									organizer_confirmation_url:
-										outputorganizerconfirmationurl.optional(),
-									confirmation_redirect_url:
-										outputconfirmationredirecturl.optional(),
-									hide_rescheduling_options:
-										outputhidereschedulingoptions.optional(),
-									hide_cancellation_options:
-										outputhidecancellationoptions.optional(),
-									hide_additional_guests: outputhideadditionalguests.optional(),
-									notetaker_settings:
-										outputpropertiesnotetakersettings.optional(),
-									email_template: z
-										.object({
-											booking_confirmed: z
-												.object({
-													body: z.string().optional(),
-													title: z.string().optional(),
-												})
-												.refine(
-													(value) => Object.keys(value).length > 0,
-													'Missing result fields',
-												)
-												.optional(),
-											organizer_locale: z.string().optional(),
-										})
-										.refine(
-											(value) => Object.keys(value).length > 0,
-											'Missing result fields',
-										)
-										.optional(),
-									min_booking_notice: z
-										.number()
-										.refine(Number.isInteger)
-										.nullable()
-										.optional(),
-									min_cancellation_notice: z
-										.number()
-										.refine(Number.isInteger)
-										.optional(),
-								})
-								.refine(
-									(value) => Object.keys(value).length > 0,
-									'Missing result fields',
-								)
-								.optional(),
-							slug: z.string().nullable().optional(),
-						})
-						.refine(
-							(value) => Object.keys(value).length > 0,
-							'Missing result fields',
-						)
-						.optional(),
-				})
-				.refine(
-					(value) => Object.keys(value).length > 0,
-					'Missing result fields',
-				),
-			z
-				.object({
-					request_id: z.string().optional(),
-					data: z
-						.object({
-							appearance: z.record(z.string(), z.json()).nullable().optional(),
-							group_booking: z
-								.object({
-									booking_type: z.string().optional(),
-									calendar_id: z.string().optional(),
-									default_capacity: z
-										.number()
-										.refine(Number.isInteger)
-										.optional(),
-									disable_emails: z.boolean().nullable().optional(),
-									reminders: z
-										.array(
-											z
-												.object({
-													minutes_before_event: z
-														.number()
-														.refine(Number.isInteger)
-														.optional(),
-													recipient: z.string().optional(),
-													type: z.string().optional(),
-												})
-												.refine(
-													(value) => Object.keys(value).length > 0,
-													'Missing result fields',
-												),
-										)
-										.optional(),
-								})
-								.refine(
-									(value) => Object.keys(value).length > 0,
-									'Missing result fields',
-								)
-								.optional(),
-							booking_url: z.string().optional(),
-							id: z.string().optional(),
-							name: z.string().optional(),
-							requires_session_auth: z.boolean().nullable().optional(),
-							scheduler: z
-								.object({
-									available_days_in_future: z
-										.number()
-										.refine(Number.isInteger)
-										.optional(),
-									cancellation_policy: outputcancellationpolicy.optional(),
-									rescheduling_url: outputreschedulingurl.optional(),
-									cancellation_url: outputcancellationurl.optional(),
-									organizer_confirmation_url:
-										outputorganizerconfirmationurl.optional(),
-									confirmation_redirect_url:
-										outputconfirmationredirecturl.optional(),
-									hide_rescheduling_options:
-										outputhidereschedulingoptions.optional(),
-									hide_cancellation_options:
-										outputhidecancellationoptions.optional(),
-									hide_additional_guests: outputhideadditionalguests.optional(),
-									notetaker_settings:
-										outputpropertiesnotetakersettings.optional(),
-									email_template: z
-										.object({
-											booking_confirmed: z
-												.object({
-													body: z.string().optional(),
-													title: z.string().optional(),
-												})
-												.refine(
-													(value) => Object.keys(value).length > 0,
-													'Missing result fields',
-												)
-												.optional(),
-										})
-										.refine(
-											(value) => Object.keys(value).length > 0,
-											'Missing result fields',
-										)
-										.optional(),
-									min_booking_notice: z
-										.number()
-										.refine(Number.isInteger)
-										.nullable()
-										.optional(),
-									min_cancellation_notice: z
-										.number()
-										.refine(Number.isInteger)
-										.optional(),
-								})
-								.refine(
-									(value) => Object.keys(value).length > 0,
-									'Missing result fields',
-								)
-								.optional(),
-							slug: z.string().nullable().optional(),
-							type: z.string().optional(),
-						})
-						.refine(
-							(value) => Object.keys(value).length > 0,
-							'Missing result fields',
-						)
-						.optional(),
-				})
-				.refine(
-					(value) => Object.keys(value).length > 0,
-					'Missing result fields',
-				),
+											recipient: z.string().optional(),
+											type: z.string().optional(),
+										}),
+									)
+									.optional(),
+							})
+							.optional(),
+						booking_url: z.string().optional(),
+						id: z.string().optional(),
+						name: z.string().optional(),
+						requires_session_auth: z.boolean().nullable().optional(),
+						scheduler: z
+							.looseObject({
+								available_days_in_future: z
+									.number()
+									.refine(Number.isInteger)
+									.optional(),
+								cancellation_policy: outputcancellationpolicy.optional(),
+								rescheduling_url: outputreschedulingurl.optional(),
+								cancellation_url: outputcancellationurl.optional(),
+								organizer_confirmation_url:
+									outputorganizerconfirmationurl.optional(),
+								confirmation_redirect_url:
+									outputconfirmationredirecturl.optional(),
+								hide_rescheduling_options:
+									outputhidereschedulingoptions.optional(),
+								hide_cancellation_options:
+									outputhidecancellationoptions.optional(),
+								hide_additional_guests: outputhideadditionalguests.optional(),
+								notetaker_settings:
+									outputpropertiesnotetakersettings.optional(),
+								email_template: z
+									.looseObject({
+										booking_confirmed: z
+											.looseObject({
+												body: z.string().optional(),
+												title: z.string().optional(),
+											})
+											.optional(),
+									})
+									.optional(),
+								min_booking_notice: z
+									.number()
+									.refine(Number.isInteger)
+									.nullable()
+									.optional(),
+								min_cancellation_notice: z
+									.number()
+									.refine(Number.isInteger)
+									.optional(),
+							})
+							.optional(),
+						slug: z.string().nullable().optional(),
+						type: z.string().optional(),
+					})
+					.optional(),
+			}),
 		]),
 		'Create Configuration',
 		'write',
@@ -8292,37 +7616,28 @@ const operations = {
 			body: inputbookingconfirm,
 		}),
 		z.union([
-			z.object({
+			z.looseObject({
 				request_id: z.string(),
-				data: z
-					.object({
-						booking_id: z.string().optional(),
-						booking_ref: z.string().optional(),
-						calendar_id: z.string().optional(),
-						conferencing: outputeventconferencingresponse.optional(),
-						description: z.string().optional(),
-						event_id: z.string().optional(),
-						location: z.string().optional(),
-						notetaker_id: z.string().optional(),
-						organizer: z
-							.object({
-								email: z.string().optional(),
-								name: z.string().optional(),
-							})
-							.refine(
-								(value) => Object.keys(value).length > 0,
-								'Missing result fields',
-							)
-							.optional(),
-						status: z.enum(['booked', 'cancelled', 'pending']).optional(),
-						title: z.string().optional(),
-					})
-					.refine(
-						(value) => Object.keys(value).length > 0,
-						'Missing result fields',
-					),
+				data: z.looseObject({
+					booking_id: z.string().optional(),
+					booking_ref: z.string().optional(),
+					calendar_id: z.string().optional(),
+					conferencing: outputeventconferencingresponse.optional(),
+					description: z.string().optional(),
+					event_id: z.string().optional(),
+					location: z.string().optional(),
+					notetaker_id: z.string().optional(),
+					organizer: z
+						.looseObject({
+							email: z.string().optional(),
+							name: z.string().optional(),
+						})
+						.optional(),
+					status: z.enum(['booked', 'cancelled', 'pending']).optional(),
+					title: z.string().optional(),
+				}),
 			}),
-			z.object({ request_id: z.string() }),
+			z.looseObject({ request_id: z.string() }),
 		]),
 		'Confirm a booking',
 		'destructive',
@@ -8351,313 +7666,220 @@ const operations = {
 			body: z.union([inputconfigurationupdate, inputgroupconfigurationupdate]),
 		}),
 		z.union([
-			z
-				.object({
-					request_id: z.string().optional(),
-					data: z
-						.object({
-							appearance: z.record(z.string(), z.json()).nullable().optional(),
-							availability: z
-								.object({
-									availability_rules: z
-										.object({
-											availability_method: z.string().optional(),
-											buffer: z
-												.object({
-													after: z.number().refine(Number.isInteger).optional(),
-													before: z
-														.number()
-														.refine(Number.isInteger)
-														.optional(),
-												})
-												.refine(
-													(value) => Object.keys(value).length > 0,
-													'Missing result fields',
+			z.looseObject({
+				request_id: z.string().optional(),
+				data: z
+					.looseObject({
+						appearance: z.record(z.string(), z.json()).nullable().optional(),
+						availability: z
+							.looseObject({
+								availability_rules: z
+									.looseObject({
+										availability_method: z.string().optional(),
+										buffer: z
+											.looseObject({
+												after: z.number().refine(Number.isInteger).optional(),
+												before: z.number().refine(Number.isInteger).optional(),
+											})
+											.optional(),
+									})
+									.optional(),
+								duration_minutes: z
+									.number()
+									.refine(Number.isInteger)
+									.optional(),
+								interval_minutes: z
+									.number()
+									.refine(Number.isInteger)
+									.optional(),
+								round_to: z.number().refine(Number.isInteger).optional(),
+							})
+							.optional(),
+						event_booking: z
+							.looseObject({
+								booking_type: z.string().optional(),
+								disable_emails: z.boolean().nullable().optional(),
+								conferencing: outputeventconferencingrequest.optional(),
+								description: outputdescription.optional(),
+								hide_participants: z.boolean().nullable().optional(),
+								location: z.string().optional(),
+								notify_participants: z.boolean().nullable().optional(),
+								reminders: z
+									.array(
+										z.looseObject({
+											minutes_before_event: z
+												.number()
+												.refine(Number.isInteger)
+												.optional(),
+											recipient: z.string().optional(),
+											type: z.string().optional(),
+										}),
+									)
+									.optional(),
+								timezone: z.string().optional(),
+								title: z.string().optional(),
+							})
+							.optional(),
+						booking_url: z.string().optional(),
+						id: z.string().optional(),
+						name: z.string().optional(),
+						participants: z
+							.array(
+								z.looseObject({
+									availability: z
+										.looseObject({
+											calendar_ids: z.array(z.string()).optional(),
+											open_hours: z
+												.array(
+													z.looseObject({
+														days: z
+															.array(z.number().refine(Number.isInteger))
+															.optional(),
+														end: z.string().optional(),
+														exdates: z.array(z.string()).optional(),
+														start: z.string().optional(),
+														timezone: z.string().optional(),
+													}),
 												)
 												.optional(),
 										})
-										.refine(
-											(value) => Object.keys(value).length > 0,
-											'Missing result fields',
-										)
 										.optional(),
-									duration_minutes: z
-										.number()
-										.refine(Number.isInteger)
+									booking: z
+										.looseObject({ calendar_id: z.string().optional() })
 										.optional(),
-									interval_minutes: z
-										.number()
-										.refine(Number.isInteger)
-										.optional(),
-									round_to: z.number().refine(Number.isInteger).optional(),
-								})
-								.refine(
-									(value) => Object.keys(value).length > 0,
-									'Missing result fields',
-								)
-								.optional(),
-							event_booking: z
-								.object({
-									booking_type: z.string().optional(),
-									disable_emails: z.boolean().nullable().optional(),
-									conferencing: outputeventconferencingrequest.optional(),
-									description: outputdescription.optional(),
-									hide_participants: z.boolean().nullable().optional(),
-									location: z.string().optional(),
-									notify_participants: z.boolean().nullable().optional(),
-									reminders: z
-										.array(
-											z
-												.object({
-													minutes_before_event: z
-														.number()
-														.refine(Number.isInteger)
-														.optional(),
-													recipient: z.string().optional(),
-													type: z.string().optional(),
-												})
-												.refine(
-													(value) => Object.keys(value).length > 0,
-													'Missing result fields',
-												),
-										)
-										.optional(),
-									timezone: z.string().optional(),
-									title: z.string().optional(),
-								})
-								.refine(
-									(value) => Object.keys(value).length > 0,
-									'Missing result fields',
-								)
-								.optional(),
-							booking_url: z.string().optional(),
-							id: z.string().optional(),
-							name: z.string().optional(),
-							participants: z
-								.array(
-									z
-										.object({
-											availability: z
-												.object({
-													calendar_ids: z.array(z.string()).optional(),
-													open_hours: z
-														.array(
-															z
-																.object({
-																	days: z
-																		.array(z.number().refine(Number.isInteger))
-																		.optional(),
-																	end: z.string().optional(),
-																	exdates: z.array(z.string()).optional(),
-																	start: z.string().optional(),
-																	timezone: z.string().optional(),
-																})
-																.refine(
-																	(value) => Object.keys(value).length > 0,
-																	'Missing result fields',
-																),
-														)
-														.optional(),
-												})
-												.refine(
-													(value) => Object.keys(value).length > 0,
-													'Missing result fields',
-												)
+									grant_id: outputpropertiesgrantid.optional(),
+									email: z.string().optional(),
+									name: z.string().optional(),
+									is_organizer: z.boolean().optional(),
+								}),
+							)
+							.optional(),
+						requires_session_auth: z.boolean().nullable().optional(),
+						scheduler: z
+							.looseObject({
+								additional_fields: outputAdditionalFields.optional(),
+								available_days_in_future: z
+									.number()
+									.refine(Number.isInteger)
+									.optional(),
+								cancellation_policy: outputcancellationpolicy.optional(),
+								rescheduling_url: outputreschedulingurl.optional(),
+								cancellation_url: outputcancellationurl.optional(),
+								organizer_confirmation_url:
+									outputorganizerconfirmationurl.optional(),
+								confirmation_redirect_url:
+									outputconfirmationredirecturl.optional(),
+								hide_rescheduling_options:
+									outputhidereschedulingoptions.optional(),
+								hide_cancellation_options:
+									outputhidecancellationoptions.optional(),
+								hide_additional_guests: outputhideadditionalguests.optional(),
+								notetaker_settings:
+									outputpropertiesnotetakersettings.optional(),
+								email_template: z
+									.looseObject({
+										booking_confirmed: z
+											.looseObject({
+												body: z.string().optional(),
+												title: z.string().optional(),
+											})
+											.optional(),
+										organizer_locale: z.string().optional(),
+									})
+									.optional(),
+								min_booking_notice: z
+									.number()
+									.refine(Number.isInteger)
+									.nullable()
+									.optional(),
+								min_cancellation_notice: z
+									.number()
+									.refine(Number.isInteger)
+									.optional(),
+							})
+							.optional(),
+						slug: z.string().nullable().optional(),
+					})
+					.optional(),
+			}),
+			z.looseObject({
+				request_id: z.string().optional(),
+				data: z
+					.looseObject({
+						appearance: z.record(z.string(), z.json()).nullable().optional(),
+						group_booking: z
+							.looseObject({
+								booking_type: z.string().optional(),
+								calendar_id: z.string().optional(),
+								default_capacity: z
+									.number()
+									.refine(Number.isInteger)
+									.optional(),
+								disable_emails: z.boolean().nullable().optional(),
+								reminders: z
+									.array(
+										z.looseObject({
+											minutes_before_event: z
+												.number()
+												.refine(Number.isInteger)
 												.optional(),
-											booking: z
-												.object({ calendar_id: z.string().optional() })
-												.refine(
-													(value) => Object.keys(value).length > 0,
-													'Missing result fields',
-												)
-												.optional(),
-											grant_id: outputpropertiesgrantid.optional(),
-											email: z.string().optional(),
-											name: z.string().optional(),
-											is_organizer: z.boolean().optional(),
-										})
-										.refine(
-											(value) => Object.keys(value).length > 0,
-											'Missing result fields',
-										),
-								)
-								.optional(),
-							requires_session_auth: z.boolean().nullable().optional(),
-							scheduler: z
-								.object({
-									additional_fields: outputAdditionalFields.optional(),
-									available_days_in_future: z
-										.number()
-										.refine(Number.isInteger)
-										.optional(),
-									cancellation_policy: outputcancellationpolicy.optional(),
-									rescheduling_url: outputreschedulingurl.optional(),
-									cancellation_url: outputcancellationurl.optional(),
-									organizer_confirmation_url:
-										outputorganizerconfirmationurl.optional(),
-									confirmation_redirect_url:
-										outputconfirmationredirecturl.optional(),
-									hide_rescheduling_options:
-										outputhidereschedulingoptions.optional(),
-									hide_cancellation_options:
-										outputhidecancellationoptions.optional(),
-									hide_additional_guests: outputhideadditionalguests.optional(),
-									notetaker_settings:
-										outputpropertiesnotetakersettings.optional(),
-									email_template: z
-										.object({
-											booking_confirmed: z
-												.object({
-													body: z.string().optional(),
-													title: z.string().optional(),
-												})
-												.refine(
-													(value) => Object.keys(value).length > 0,
-													'Missing result fields',
-												)
-												.optional(),
-											organizer_locale: z.string().optional(),
-										})
-										.refine(
-											(value) => Object.keys(value).length > 0,
-											'Missing result fields',
-										)
-										.optional(),
-									min_booking_notice: z
-										.number()
-										.refine(Number.isInteger)
-										.nullable()
-										.optional(),
-									min_cancellation_notice: z
-										.number()
-										.refine(Number.isInteger)
-										.optional(),
-								})
-								.refine(
-									(value) => Object.keys(value).length > 0,
-									'Missing result fields',
-								)
-								.optional(),
-							slug: z.string().nullable().optional(),
-						})
-						.refine(
-							(value) => Object.keys(value).length > 0,
-							'Missing result fields',
-						)
-						.optional(),
-				})
-				.refine(
-					(value) => Object.keys(value).length > 0,
-					'Missing result fields',
-				),
-			z
-				.object({
-					request_id: z.string().optional(),
-					data: z
-						.object({
-							appearance: z.record(z.string(), z.json()).nullable().optional(),
-							group_booking: z
-								.object({
-									booking_type: z.string().optional(),
-									calendar_id: z.string().optional(),
-									default_capacity: z
-										.number()
-										.refine(Number.isInteger)
-										.optional(),
-									disable_emails: z.boolean().nullable().optional(),
-									reminders: z
-										.array(
-											z
-												.object({
-													minutes_before_event: z
-														.number()
-														.refine(Number.isInteger)
-														.optional(),
-													recipient: z.string().optional(),
-													type: z.string().optional(),
-												})
-												.refine(
-													(value) => Object.keys(value).length > 0,
-													'Missing result fields',
-												),
-										)
-										.optional(),
-								})
-								.refine(
-									(value) => Object.keys(value).length > 0,
-									'Missing result fields',
-								)
-								.optional(),
-							booking_url: z.string().optional(),
-							id: z.string().optional(),
-							name: z.string().optional(),
-							requires_session_auth: z.boolean().nullable().optional(),
-							scheduler: z
-								.object({
-									available_days_in_future: z
-										.number()
-										.refine(Number.isInteger)
-										.optional(),
-									cancellation_policy: outputcancellationpolicy.optional(),
-									rescheduling_url: outputreschedulingurl.optional(),
-									cancellation_url: outputcancellationurl.optional(),
-									organizer_confirmation_url:
-										outputorganizerconfirmationurl.optional(),
-									confirmation_redirect_url:
-										outputconfirmationredirecturl.optional(),
-									hide_rescheduling_options:
-										outputhidereschedulingoptions.optional(),
-									hide_cancellation_options:
-										outputhidecancellationoptions.optional(),
-									hide_additional_guests: outputhideadditionalguests.optional(),
-									notetaker_settings:
-										outputpropertiesnotetakersettings.optional(),
-									email_template: z
-										.object({
-											booking_confirmed: z
-												.object({
-													body: z.string().optional(),
-													title: z.string().optional(),
-												})
-												.refine(
-													(value) => Object.keys(value).length > 0,
-													'Missing result fields',
-												)
-												.optional(),
-										})
-										.refine(
-											(value) => Object.keys(value).length > 0,
-											'Missing result fields',
-										)
-										.optional(),
-									min_booking_notice: z
-										.number()
-										.refine(Number.isInteger)
-										.nullable()
-										.optional(),
-									min_cancellation_notice: z
-										.number()
-										.refine(Number.isInteger)
-										.optional(),
-								})
-								.refine(
-									(value) => Object.keys(value).length > 0,
-									'Missing result fields',
-								)
-								.optional(),
-							slug: z.string().nullable().optional(),
-							type: z.string().optional(),
-						})
-						.refine(
-							(value) => Object.keys(value).length > 0,
-							'Missing result fields',
-						)
-						.optional(),
-				})
-				.refine(
-					(value) => Object.keys(value).length > 0,
-					'Missing result fields',
-				),
+											recipient: z.string().optional(),
+											type: z.string().optional(),
+										}),
+									)
+									.optional(),
+							})
+							.optional(),
+						booking_url: z.string().optional(),
+						id: z.string().optional(),
+						name: z.string().optional(),
+						requires_session_auth: z.boolean().nullable().optional(),
+						scheduler: z
+							.looseObject({
+								available_days_in_future: z
+									.number()
+									.refine(Number.isInteger)
+									.optional(),
+								cancellation_policy: outputcancellationpolicy.optional(),
+								rescheduling_url: outputreschedulingurl.optional(),
+								cancellation_url: outputcancellationurl.optional(),
+								organizer_confirmation_url:
+									outputorganizerconfirmationurl.optional(),
+								confirmation_redirect_url:
+									outputconfirmationredirecturl.optional(),
+								hide_rescheduling_options:
+									outputhidereschedulingoptions.optional(),
+								hide_cancellation_options:
+									outputhidecancellationoptions.optional(),
+								hide_additional_guests: outputhideadditionalguests.optional(),
+								notetaker_settings:
+									outputpropertiesnotetakersettings.optional(),
+								email_template: z
+									.looseObject({
+										booking_confirmed: z
+											.looseObject({
+												body: z.string().optional(),
+												title: z.string().optional(),
+											})
+											.optional(),
+									})
+									.optional(),
+								min_booking_notice: z
+									.number()
+									.refine(Number.isInteger)
+									.nullable()
+									.optional(),
+								min_cancellation_notice: z
+									.number()
+									.refine(Number.isInteger)
+									.optional(),
+							})
+							.optional(),
+						slug: z.string().nullable().optional(),
+						type: z.string().optional(),
+					})
+					.optional(),
+			}),
 		]),
 		'Update Configuration',
 		'write',
@@ -8720,56 +7942,47 @@ const operations = {
 					.optional(),
 			}),
 		}),
-		z.object({
+		z.looseObject({
 			request_id: z.string().optional(),
-			data: z
-				.object({
-					busy: z.boolean().optional(),
-					calendar_id: outputeventcalendarid.optional(),
-					conferencing: outputeventconferencingresponse.optional(),
-					created_at: outputeventcreatedat.optional(),
-					creator: z
-						.object({
-							name: z.string().optional(),
-							email: z.string().optional(),
-						})
-						.refine(
-							(value) => Object.keys(value).length > 0,
-							'Missing result fields',
-						)
-						.optional(),
-					description: z.string().nullable().optional(),
-					text_description: z.string().nullable().optional(),
-					hide_participants: z.boolean().optional(),
-					grant_id: outputgrantid.optional(),
-					html_link: outputeventhtmllink.optional(),
-					ical_uid: outputeventicaluid.optional(),
-					id: outputeventid.optional(),
-					is_owner: outputeventisowner.optional(),
-					location: z.string().nullable().optional(),
-					master_event_id: z.string().nullable().optional(),
-					metadata: outputmetadata.optional(),
-					object: outputobject.optional(),
-					organizer: outputorganizer.optional(),
-					participants: outputeventparticipants.optional(),
-					resources: z.array(outputeventresources).optional(),
-					read_only: outputeventreadonly.optional(),
-					reminders: outputeventreminders.optional(),
-					recurrence: outputeventrecurrence.optional(),
-					sequence: z.number().refine(Number.isInteger).optional(),
-					status: outputeventstatus.optional(),
-					title: z.string().optional(),
-					updated_at: outputeventupdatedat.optional(),
-					visibility: outputeventvisibility.optional(),
-					when: outputeventwhenresponse.optional(),
-					original_start_time: z.number().refine(Number.isInteger).optional(),
-					notetaker: outputeventsync.optional(),
-					capacity: z.number().refine(Number.isInteger).optional(),
-				})
-				.refine(
-					(value) => Object.keys(value).length > 0,
-					'Missing result fields',
-				),
+			data: z.looseObject({
+				busy: z.boolean().optional(),
+				calendar_id: outputeventcalendarid.optional(),
+				conferencing: outputeventconferencingresponse.optional(),
+				created_at: outputeventcreatedat.optional(),
+				creator: z
+					.looseObject({
+						name: z.string().optional(),
+						email: z.string().optional(),
+					})
+					.optional(),
+				description: z.string().nullable().optional(),
+				text_description: z.string().nullable().optional(),
+				hide_participants: z.boolean().optional(),
+				grant_id: outputgrantid.optional(),
+				html_link: outputeventhtmllink.optional(),
+				ical_uid: outputeventicaluid.optional(),
+				id: outputeventid.optional(),
+				is_owner: outputeventisowner.optional(),
+				location: z.string().nullable().optional(),
+				master_event_id: z.string().nullable().optional(),
+				metadata: outputmetadata.optional(),
+				object: outputobject.optional(),
+				organizer: outputorganizer.optional(),
+				participants: outputeventparticipants.optional(),
+				resources: z.array(outputeventresources).optional(),
+				read_only: outputeventreadonly.optional(),
+				reminders: outputeventreminders.optional(),
+				recurrence: outputeventrecurrence.optional(),
+				sequence: z.number().refine(Number.isInteger).optional(),
+				status: outputeventstatus.optional(),
+				title: z.string().optional(),
+				updated_at: outputeventupdatedat.optional(),
+				visibility: outputeventvisibility.optional(),
+				when: outputeventwhenresponse.optional(),
+				original_start_time: z.number().refine(Number.isInteger).optional(),
+				notetaker: outputeventsync.optional(),
+				capacity: z.number().refine(Number.isInteger).optional(),
+			}),
 		}),
 		'Update a group event',
 		'destructive',
@@ -8795,12 +8008,7 @@ const operations = {
 				start_time: z.number().refine(Number.isInteger),
 			}),
 		}),
-		z
-			.object({ request_id: z.string().optional() })
-			.refine(
-				(value) => Object.keys(value).length > 0,
-				'Missing result fields',
-			),
+		z.looseObject({ request_id: z.string().optional() }),
 		'Validate time slot',
 		'read',
 	),
@@ -8826,7 +8034,7 @@ const operations = {
 					'Use a resource ID',
 				),
 		}),
-		z.object({ request_id: z.string() }),
+		z.looseObject({ request_id: z.string() }),
 		'Delete a grant setting',
 		'destructive',
 	),
@@ -8852,7 +8060,7 @@ const operations = {
 					'Use a resource ID',
 				),
 		}),
-		z.object({
+		z.looseObject({
 			request_id: z.string().optional(),
 			data: outputGrantSettingsObject,
 		}),
@@ -8873,7 +8081,7 @@ const operations = {
 					'Use a resource ID',
 				),
 		}),
-		z.object({
+		z.looseObject({
 			request_id: z.string().optional(),
 			data: outputGrantSettingsObject,
 		}),
@@ -8905,7 +8113,7 @@ const operations = {
 				'synced-calendars': z.array(z.string()).min(1).max(50),
 			}),
 		}),
-		z.object({
+		z.looseObject({
 			request_id: z.string().optional(),
 			data: outputGrantSettingsObject,
 		}),
@@ -8934,14 +8142,12 @@ const operations = {
 					'Use a resource ID',
 				),
 		}),
-		z.object({
+		z.looseObject({
 			request_id: z.string(),
-			data: z
-				.object({ id: z.string().optional(), deleted: z.boolean().optional() })
-				.refine(
-					(value) => Object.keys(value).length > 0,
-					'Missing result fields',
-				),
+			data: z.looseObject({
+				id: z.string().optional(),
+				deleted: z.boolean().optional(),
+			}),
 		}),
 		'Delete a signature',
 		'destructive',
@@ -8968,7 +8174,7 @@ const operations = {
 					'Use a resource ID',
 				),
 		}),
-		z.object({ request_id: z.string().optional(), data: outputsignature }),
+		z.looseObject({ request_id: z.string().optional(), data: outputsignature }),
 		'Return a signature',
 		'read',
 	),
@@ -8988,7 +8194,7 @@ const operations = {
 			limit: z.int().max(200).optional(),
 			page_token: z.string().optional(),
 		}),
-		z.object({
+		z.looseObject({
 			request_id: z.string().optional(),
 			data: z.array(outputsignature),
 			next_cursor: z.string().nullable().optional(),
@@ -9014,7 +8220,7 @@ const operations = {
 				body: z.string().min(1),
 			}),
 		}),
-		z.object({ request_id: z.string().optional(), data: outputsignature }),
+		z.looseObject({ request_id: z.string().optional(), data: outputsignature }),
 		'Create a signature',
 		'write',
 	),
@@ -9041,7 +8247,7 @@ const operations = {
 				),
 			body: z.json(),
 		}),
-		z.object({ request_id: z.string().optional(), data: outputsignature }),
+		z.looseObject({ request_id: z.string().optional(), data: outputsignature }),
 		'Update a signature',
 		'write',
 	),
@@ -9065,7 +8271,7 @@ const operations = {
 				subject: z.string(),
 			}),
 		}),
-		z.object({ request_id: z.string(), data: outputtemplate }),
+		z.looseObject({ request_id: z.string(), data: outputtemplate }),
 		'Create a template',
 		'destructive',
 	),
@@ -9091,7 +8297,7 @@ const operations = {
 					'Use a resource ID',
 				),
 		}),
-		z.object({ request_id: z.string() }),
+		z.looseObject({ request_id: z.string() }),
 		'Delete a template',
 		'destructive',
 	),
@@ -9117,7 +8323,7 @@ const operations = {
 					'Use a resource ID',
 				),
 		}),
-		z.object({ request_id: z.string(), data: outputtemplate }),
+		z.looseObject({ request_id: z.string(), data: outputtemplate }),
 		'Return a template',
 		'read',
 	),
@@ -9137,7 +8343,7 @@ const operations = {
 			limit: z.int().max(200).optional(),
 			page_token: z.string().optional(),
 		}),
-		z.object({
+		z.looseObject({
 			request_id: z.string(),
 			data: z.array(outputtemplate),
 			next_cursor: z.string(),
@@ -9171,9 +8377,9 @@ const operations = {
 				variables: z.record(z.string(), z.json()),
 			}),
 		}),
-		z.object({
+		z.looseObject({
 			request_id: z.string(),
-			data: z.object({ body: z.string(), subject: z.string() }),
+			data: z.looseObject({ body: z.string(), subject: z.string() }),
 		}),
 		'Render a template',
 		'read',
@@ -9198,7 +8404,10 @@ const operations = {
 				variables: z.record(z.string(), z.json()).optional(),
 			}),
 		}),
-		z.object({ request_id: z.string(), data: z.object({ body: z.string() }) }),
+		z.looseObject({
+			request_id: z.string(),
+			data: z.looseObject({ body: z.string() }),
+		}),
 		'Render template as HTML',
 		'read',
 	),
@@ -9230,7 +8439,7 @@ const operations = {
 				subject: z.string().optional(),
 			}),
 		}),
-		z.object({ request_id: z.string(), data: outputtemplate }),
+		z.looseObject({ request_id: z.string(), data: outputtemplate }),
 		'Update a template',
 		'destructive',
 	),
@@ -9258,7 +8467,7 @@ const operations = {
 			shared_folder_id: z.string().optional(),
 			shared_from: z.string().optional(),
 		}),
-		z.object({ request_id: z.string() }),
+		z.looseObject({ request_id: z.string() }),
 		'Delete a thread',
 		'destructive',
 	),
@@ -9287,7 +8496,7 @@ const operations = {
 			shared_folder_id: z.string().optional(),
 			shared_from: z.string().optional(),
 		}),
-		z.object({ request_id: z.string().optional(), data: outputthread }),
+		z.looseObject({ request_id: z.string().optional(), data: outputthread }),
 		'Return a thread',
 		'read',
 	),
@@ -9323,7 +8532,7 @@ const operations = {
 			to: z.string().optional(),
 			unread: z.boolean().optional(),
 		}),
-		z.object({
+		z.looseObject({
 			request_id: z.string().optional(),
 			data: z.array(outputthread),
 			next_cursor: z.string().nullable().optional(),
@@ -9361,7 +8570,7 @@ const operations = {
 				folders: z.array(z.string()).optional(),
 			}),
 		}),
-		z.object({ request_id: z.string().optional(), data: outputthread }),
+		z.looseObject({ request_id: z.string().optional(), data: outputthread }),
 		'Update a thread',
 		'write',
 	),
@@ -9428,7 +8637,7 @@ const operations = {
 					.optional(),
 			}),
 		}),
-		z.object({ request_id: z.string(), data: outputworkflow }),
+		z.looseObject({ request_id: z.string(), data: outputworkflow }),
 		'Create a workflow',
 		'destructive',
 	),
@@ -9454,7 +8663,7 @@ const operations = {
 					'Use a resource ID',
 				),
 		}),
-		z.object({ request_id: z.string() }),
+		z.looseObject({ request_id: z.string() }),
 		'Delete a workflow',
 		'destructive',
 	),
@@ -9480,7 +8689,7 @@ const operations = {
 					'Use a resource ID',
 				),
 		}),
-		z.object({ request_id: z.string(), data: outputworkflow }),
+		z.looseObject({ request_id: z.string(), data: outputworkflow }),
 		'Get a workflow',
 		'read',
 	),
@@ -9500,7 +8709,7 @@ const operations = {
 			limit: z.int().max(200).optional(),
 			page_token: z.string().optional(),
 		}),
-		z.object({
+		z.looseObject({
 			request_id: z.string(),
 			data: z.array(outputworkflow),
 			next_cursor: z.string(),
@@ -9581,7 +8790,7 @@ const operations = {
 					.optional(),
 			}),
 		}),
-		z.object({ request_id: z.string(), data: outputworkflow }),
+		z.looseObject({ request_id: z.string(), data: outputworkflow }),
 		'Update a workflow',
 		'destructive',
 	),
@@ -9596,17 +8805,12 @@ const operations = {
 				specific_domain: z.string().optional(),
 			}),
 		}),
-		z.object({
+		z.looseObject({
 			request_id: z.string().optional(),
-			data: z
-				.object({
-					job_id: z.string().optional(),
-					message: z.string().optional(),
-				})
-				.refine(
-					(value) => Object.keys(value).length > 0,
-					'Missing result fields',
-				),
+			data: z.looseObject({
+				job_id: z.string().optional(),
+				message: z.string().optional(),
+			}),
 		}),
 		'Auto-group grants',
 		'destructive',
@@ -9624,7 +8828,7 @@ const operations = {
 				rule_ids: z.array(z.string()).optional(),
 			}),
 		}),
-		z.object({
+		z.looseObject({
 			request_id: z.string().optional(),
 			data: outputWorkspaceObject,
 		}),
@@ -9645,7 +8849,7 @@ const operations = {
 					'Use a resource ID',
 				),
 		}),
-		z.object({ request_id: z.string() }),
+		z.looseObject({ request_id: z.string() }),
 		'Delete a workspace',
 		'destructive',
 	),
@@ -9654,7 +8858,7 @@ const operations = {
 		'GET',
 		'/v3/workspaces',
 		z.strictObject({}),
-		z.object({
+		z.looseObject({
 			request_id: z.string().optional(),
 			data: z.array(outputWorkspaceObject),
 		}),
@@ -9675,7 +8879,7 @@ const operations = {
 					'Use a resource ID',
 				),
 		}),
-		z.object({
+		z.looseObject({
 			request_id: z.string().optional(),
 			data: outputWorkspaceObject,
 		}),
@@ -9700,20 +8904,15 @@ const operations = {
 				remove_grants: z.array(z.string()).optional(),
 			}),
 		}),
-		z.object({
+		z.looseObject({
 			request_id: z.string().optional(),
-			data: z
-				.object({
-					application_id: z.string().optional(),
-					domain: z.string().optional(),
-					grants_assigned: z.array(z.string()).nullable().optional(),
-					grants_removed: z.array(z.string()).nullable().optional(),
-					workspace_id: z.string().optional(),
-				})
-				.refine(
-					(value) => Object.keys(value).length > 0,
-					'Missing result fields',
-				),
+			data: z.looseObject({
+				application_id: z.string().optional(),
+				domain: z.string().optional(),
+				grants_assigned: z.array(z.string()).nullable().optional(),
+				grants_removed: z.array(z.string()).nullable().optional(),
+				workspace_id: z.string().optional(),
+			}),
 		}),
 		'Update workspace assignments',
 		'destructive',
@@ -9738,7 +8937,7 @@ const operations = {
 				rule_ids: z.array(z.string()).nullable().optional(),
 			}),
 		}),
-		z.object({
+		z.looseObject({
 			request_id: z.string().optional(),
 			data: outputWorkspaceObject,
 		}),
