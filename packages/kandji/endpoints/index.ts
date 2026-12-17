@@ -48,6 +48,7 @@ const paging = z.strictObject({
 });
 const deviceId = z.uuid();
 const byId = z.strictObject({ deviceId });
+// Keep device, user, and blueprint records projected to exclude PINs and enrollment codes.
 const device = z.object({
 	device_id: text,
 	device_name: z.string().nullish(),
@@ -58,13 +59,13 @@ const device = z.object({
 	last_check_in: z.string().nullish(),
 });
 const blueprint = z.object({ id: text, name: text });
-const item = z.object({
+const item = z.looseObject({
 	name: z.string().nullish(),
 	status: text,
 	reported_at: z.string().nullish(),
 });
 const cve = text.regex(/^CVE-\d{4}-\d{4,}$/);
-const cveDetails = z.object({
+const cveDetails = z.looseObject({
 	cve_id: cve,
 	severity: z.string().nullish(),
 	cvss_score: z.number().nullish(),
@@ -79,7 +80,7 @@ const reportPage = z.strictObject({
 	filter: text.optional(),
 });
 function report<T extends z.ZodType>(row: T) {
-	return z.object({
+	return z.looseObject({
 		results: z.array(row),
 		count: z.number().nullish(),
 		total: z.number().nullish(),
@@ -95,7 +96,7 @@ const base = z.object({
 	last_collected_at: z.string().nullish(),
 });
 function inventory<T extends z.ZodType>(row: T) {
-	return z.object({
+	return z.looseObject({
 		data: z.array(row),
 		cursor: z.string().nullish(),
 		limit: z.number().nullish(),
@@ -148,19 +149,17 @@ const operations = {
 		'List installed applications',
 		'read',
 		byId,
-		z.object({
+		z.looseObject({
 			device_id: text,
 			apps: z.array(
-				z
-					.object({
-						display_name: z.string().nullish(),
-						package_name: z.string().nullish(),
-						version_name: z.string().nullish(),
-						name: z.string().nullish(),
-						version: z.string().nullish(),
-						bundle_id: z.string().nullish(),
-					})
-					.refine((app) => Object.keys(app).length > 0),
+				z.looseObject({
+					display_name: z.string().nullish(),
+					package_name: z.string().nullish(),
+					version_name: z.string().nullish(),
+					name: z.string().nullish(),
+					version: z.string().nullish(),
+					bundle_id: z.string().nullish(),
+				}),
 			),
 		}),
 		(a) => ({ path: '/api/v1/devices/' + a.deviceId + '/apps' }),
@@ -169,7 +168,7 @@ const operations = {
 		'Review device compliance',
 		'read',
 		byId,
-		z.object({
+		z.looseObject({
 			device_id: text,
 			library_items: z.array(item),
 			parameters: z.array(item),
@@ -180,14 +179,14 @@ const operations = {
 		'List library item status',
 		'read',
 		byId,
-		z.object({ device_id: text, library_items: z.array(item) }),
+		z.looseObject({ device_id: text, library_items: z.array(item) }),
 		(a) => ({ path: '/api/v1/devices/' + a.deviceId + '/library-items' }),
 	),
 	'devices.parameters': operation(
 		'List device parameter status',
 		'read',
 		byId,
-		z.object({ device_id: text, parameters: z.array(item) }),
+		z.looseObject({ device_id: text, parameters: z.array(item) }),
 		(a) => ({ path: '/api/v1/devices/' + a.deviceId + '/parameters' }),
 	),
 	'blueprints.list': operation(
@@ -373,12 +372,16 @@ const operations = {
 		'read',
 		reportPage.extend({ cve }),
 		report(
-			z.object({
-				name: text,
-				bundle_id: z.string().nullish(),
-				num_devices: z.number().nullish(),
-				num_versions: z.number().nullish(),
-			}),
+			// Iru also returns CVE rows in the software report.
+			z.union([
+				z.looseObject({
+					name: text,
+					bundle_id: z.string().nullish(),
+					num_devices: z.number().nullish(),
+					num_versions: z.number().nullish(),
+				}),
+				cveDetails,
+			]),
 		),
 		(a) => ({
 			path:

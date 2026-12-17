@@ -274,3 +274,55 @@ it('sends an optional erase PIN as a string and returns only the receipt', async
 	).rejects.toThrow();
 	expect(fetcher).toHaveBeenCalledTimes(1);
 });
+
+// Source URLs are recorded with the fixtures. Sensitive values are masked.
+// "fields" assembles vendor property examples following the referenced response schema.
+// Decode JSON strings, omit documentation ellipses and inline comments, and use the client to handle PINs and bodyless receipts.
+const examples: Array<{
+	id: keyof typeof kandjiEndpointSchemas;
+	kind: 'response' | 'fields';
+	status: number;
+	// Treat vendor JSON as untrusted until the matching schema validates it.
+	body: unknown;
+}> = require('./fixtures/responses.json');
+
+it.each(examples)(
+	'$id $status $kind example $#',
+	async ({ id, body, status }) => {
+		const op = cases.find((x) => x.id === id);
+		if (!op) throw new Error('Unknown fixture operation');
+		if (op.risk === 'destructive') {
+			jest
+				.spyOn(globalThis, 'fetch')
+				.mockResolvedValueOnce(
+					body === ''
+						? new Response(null, { status })
+						: Response.json(body, { status }),
+				);
+			await expect(invoke(op)).resolves.toEqual({ httpStatus: status });
+			return;
+		}
+		const parsed = kandjiEndpointSchemas[id].output.parse(body);
+		expect(parsed).toBeDefined();
+		if (id.startsWith('prism.'))
+			expect(parsed).toMatchObject({
+				data: expect.arrayContaining([
+					expect.objectContaining({ device_id: expect.any(String) }),
+				]),
+			});
+		if (
+			id.startsWith('threats.') ||
+			[
+				'findings.detections',
+				'findings.list',
+				'findings.devices',
+				'findings.software',
+			].includes(id)
+		)
+			expect(parsed).toMatchObject({
+				results: expect.arrayContaining([expect.any(Object)]),
+			});
+		if (id === 'blueprints.get')
+			expect(parsed).not.toHaveProperty('enrollment_code');
+	},
+);
