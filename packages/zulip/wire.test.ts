@@ -482,7 +482,7 @@ it('channels.deleteTopic sends POST with destructive permissions', async () => {
 });
 it('channels.getChannelFolders sends GET with read permissions', async () => {
 	const args: Parameters<typeof api.channels.getChannelFolders>[0] = {
-		body: { include_archived: false },
+		include_archived: false,
 	};
 	const expected = { result: 'result_1', msg: 'msg_1' } as const;
 	const wire = jest
@@ -504,16 +504,11 @@ it('channels.getChannelFolders sends GET with read permissions', async () => {
 		Object.fromEntries(
 			[...url.searchParams.keys()].map((k) => [k, url.searchParams.getAll(k)]),
 		),
-	).toEqual({});
+	).toEqual({ include_archived: ['false'] });
 	expect(new Headers(init?.headers).get('Authorization')).toBe(
 		'Basic Zml4dHVyZTpzZWNvbmQ=',
 	);
-	expect(new Headers(init?.headers).get('content-type')).toBe(
-		'application/x-www-form-urlencoded',
-	);
-	expect(Object.fromEntries(new URLSearchParams(String(init?.body)))).toEqual({
-		include_archived: 'false',
-	});
+	expect(init?.body).toBeUndefined();
 });
 it('channels.getStreamById sends GET with read permissions', async () => {
 	const args: Parameters<typeof api.channels.getStreamById>[0] = {
@@ -4066,7 +4061,7 @@ it('users.getUserGroupSubgroups sends GET with read permissions', async () => {
 });
 it('users.getUserGroups sends GET with read permissions', async () => {
 	const args: Parameters<typeof api.users.getUserGroups>[0] = {
-		body: { include_deactivated_groups: false },
+		include_deactivated_groups: false,
 	};
 	const expected = { result: 'result_1', msg: 'msg_1' } as const;
 	const wire = jest
@@ -4086,16 +4081,11 @@ it('users.getUserGroups sends GET with read permissions', async () => {
 		Object.fromEntries(
 			[...url.searchParams.keys()].map((k) => [k, url.searchParams.getAll(k)]),
 		),
-	).toEqual({});
+	).toEqual({ include_deactivated_groups: ['false'] });
 	expect(new Headers(init?.headers).get('Authorization')).toBe(
 		'Basic Zml4dHVyZTpzZWNvbmQ=',
 	);
-	expect(new Headers(init?.headers).get('content-type')).toBe(
-		'application/x-www-form-urlencoded',
-	);
-	expect(Object.fromEntries(new URLSearchParams(String(init?.body)))).toEqual({
-		include_deactivated_groups: 'false',
-	});
+	expect(init?.body).toBeUndefined();
 });
 it('users.getUserPresence sends GET with read permissions', async () => {
 	const args: Parameters<typeof api.users.getUserPresence>[0] = {
@@ -4516,7 +4506,7 @@ it('users.updateProfileData sends PATCH with write permissions', async () => {
 		data: '[{"id":1,"value":"value_1"}]',
 	});
 });
-it('users.updateSettings sends PATCH with write permissions', async () => {
+it('users.updateSettings sends PATCH with destructive permissions', async () => {
 	const args: Parameters<typeof api.users.updateSettings>[0] = {
 		body: { target_users: { user_ids: [1] } },
 	};
@@ -4524,7 +4514,9 @@ it('users.updateSettings sends PATCH with write permissions', async () => {
 	const wire = jest
 		.spyOn(globalThis, 'fetch')
 		.mockResolvedValueOnce(Response.json(expected, { status: 200 }));
-	expect(zulipEndpointMeta['users.updateSettings'].riskLevel).toBe('write');
+	expect(zulipEndpointMeta['users.updateSettings'].riskLevel).toBe(
+		'destructive',
+	);
 	await expect(readonly.users.updateSettings(args)).rejects.toThrow();
 	expect(wire).not.toHaveBeenCalled();
 	expect(await api.users.updateSettings(args)).toEqual(expected);
@@ -4843,4 +4835,39 @@ it('removes bot tokens and configuration from queue registration and bot events'
 			dont_block: true,
 		}),
 	).toEqual({ ...result, events: events.map((event) => ({ ...event, bot })) });
+});
+
+it('accepts message IDs without links', async () => {
+	const sent = { result: 'success', msg: '', id: 42 };
+	jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(Response.json(sent));
+	expect(
+		await api.messages.sendMessage({
+			body: { type: 'direct', to: [1], content: 'Hello' },
+		}),
+	).toEqual(sent);
+});
+
+it('accepts legacy settings updates on existing queues', async () => {
+	const page = {
+		result: 'success',
+		msg: '',
+		events: [
+			{
+				id: 1,
+				type: 'update_display_settings',
+				setting: 'timezone',
+				value: 'UTC',
+			},
+			{
+				id: 2,
+				type: 'update_global_notifications',
+				setting: 'enable_sounds',
+				value: true,
+			},
+		],
+	};
+	jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(Response.json(page));
+	expect(
+		await api.realTimeEvents.getEvents({ queue_id: 'queue', dont_block: true }),
+	).toEqual(page);
 });

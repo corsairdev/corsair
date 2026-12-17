@@ -902,7 +902,7 @@ const operations = {
 		'GET',
 		'/api/v1/channel_folders',
 		z.strictObject({
-			body: z.strictObject({ include_archived: z.boolean().optional() }),
+			include_archived: z.boolean().optional(),
 		}),
 		z.looseObject({
 			result: z.json(),
@@ -2241,8 +2241,8 @@ const operations = {
 			msg: z.json(),
 			ignored_parameters_unsupported: z.json().optional(),
 			id: z.number().refine(Number.isInteger),
-			message_url: z.string(),
-			message_link: z.string(),
+			message_url: z.string().optional(),
+			message_link: z.string().optional(),
 			automatic_new_visibility_policy: z
 				.number()
 				.refine(Number.isInteger)
@@ -2456,7 +2456,13 @@ const operations = {
 						}),
 						z.looseObject({
 							id: outputEventIdSchema.optional(),
-							type: z.enum(['user_settings']).optional(),
+							type: z
+								.enum([
+									'user_settings',
+									'update_display_settings',
+									'update_global_notifications',
+								])
+								.optional(),
 							op: z.enum(['update']).optional(),
 							property: z.string().optional(),
 							value: z
@@ -6073,9 +6079,7 @@ const operations = {
 		'GET',
 		'/api/v1/user_groups',
 		z.strictObject({
-			body: z.strictObject({
-				include_deactivated_groups: z.boolean().optional(),
-			}),
+			include_deactivated_groups: z.boolean().optional(),
 		}),
 		z.looseObject({
 			result: z.json(),
@@ -6546,7 +6550,7 @@ const operations = {
 			ignored_parameters_unsupported: z.json().optional(),
 		}),
 		'Update settings',
-		'write',
+		'destructive',
 	),
 	'users.updateStatus': operation(
 		'users.updateStatus',
