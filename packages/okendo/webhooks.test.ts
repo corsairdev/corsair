@@ -10,9 +10,9 @@ const raw = JSON.stringify({
 });
 const secret = Buffer.alloc(24, 4);
 const now = String(Math.floor(Date.now() / 1000));
-function run(body = raw, owner = 'merchant', time = now) {
+function run(body = raw, owner = 'merchant', time = now, signedBody = raw) {
 	const sig = createHmac('sha256', secret)
-		.update('msg_id.' + time + '.' + raw)
+		.update('msg_id.' + time + '.' + signedBody)
 		.digest('base64');
 	return webhooks.events.receive.handler(
 		{ key: owner + '\nwhsec_' + secret.toString('base64') } as OkendoContext,
@@ -47,3 +47,22 @@ it.each([
 		success: false,
 	});
 });
+
+it.each(['create', 'update', 'delete'])(
+	'accepts a signed loyalty_customer %s without subscriberId',
+	async (topic) => {
+		const event = {
+			resourceType: 'loyalty_customer',
+			topic,
+			sequenceNumber: '43',
+		};
+		const body = JSON.stringify({
+			...event,
+			resource: { loyaltyCustomerId: 'private' },
+		});
+		await expect(run(body, 'merchant', now, body)).resolves.toEqual({
+			success: true,
+			data: { ...event, messageId: 'msg_id' },
+		});
+	},
+);

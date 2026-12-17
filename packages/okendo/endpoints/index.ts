@@ -72,30 +72,28 @@ const operations = {
 		}),
 		z.looseObject({
 			reviews: z.array(
-				z
-					.looseObject({
-						subscriberId: z.string().nullish(),
-						reviewId: z.string().nullish(),
-						productId: z.string().nullish(),
-						body: z.string().nullish(),
-						containsProfanity: z.boolean().nullish(),
-						dateCreated: z.string().nullish(),
-						helpfulCount: z.int().nullish(),
-						isIncentivized: z.boolean().nullish(),
-						isRecommended: z.boolean().nullish(),
-						productName: z.string().nullish(),
-						rating: z.int().nullish(),
-						reward: z.json().nullish(),
-						source: z.string().nullish(),
-						sentiment: z.string().nullish(),
-						status: z.string().nullish(),
-						syndicatedFromSubscriberId: z.string().nullish(),
-						title: z.string().nullish(),
-						unhelpfulCount: z.int().nullish(),
-						variantId: z.string().nullish(),
-						variantName: z.string().nullish(),
-					})
-					.refine((v) => Object.keys(v).length > 0),
+				z.looseObject({
+					subscriberId: z.string().nullish(),
+					reviewId: z.string().nullish(),
+					productId: z.string().nullish(),
+					body: z.string().nullish(),
+					containsProfanity: z.boolean().nullish(),
+					dateCreated: z.string().nullish(),
+					helpfulCount: z.int().nullish(),
+					isIncentivized: z.boolean().nullish(),
+					isRecommended: z.boolean().nullish(),
+					productName: z.string().nullish(),
+					rating: z.int().nullish(),
+					reward: z.json().nullish(),
+					source: z.string().nullish(),
+					sentiment: z.string().nullish(),
+					status: z.string().nullish(),
+					syndicatedFromSubscriberId: z.string().nullish(),
+					title: z.string().nullish(),
+					unhelpfulCount: z.int().nullish(),
+					variantId: z.string().nullish(),
+					variantName: z.string().nullish(),
+				}),
 			),
 			nextUrl: z.string().nullish(),
 		}),
@@ -136,7 +134,6 @@ const operations = {
 					country: z.json().nullish(),
 					zoneCode: z.json().nullish(),
 				})
-				.refine((v) => Object.keys(v).length > 0)
 				.nullish(),
 		}),
 		(a) => ({ path: `/customers/${encodeURIComponent(a['customerId'])}` }),
@@ -152,14 +149,12 @@ const operations = {
 		}),
 		z.looseObject({
 			activities: z.array(
-				z
-					.looseObject({
-						activityId: z.string().nullish(),
-						namespace: z.string().nullish(),
-						date: z.string().nullish(),
-						title: z.string().nullish(),
-					})
-					.refine((v) => Object.keys(v).length > 0),
+				z.looseObject({
+					activityId: z.string().nullish(),
+					namespace: z.string().nullish(),
+					date: z.string().nullish(),
+					title: z.string().nullish(),
+				}),
 			),
 			nextUrl: z.string().nullish(),
 		}),
@@ -182,11 +177,7 @@ const operations = {
 			namespace: z.string().optional(),
 		}),
 		z.looseObject({
-			profiles: z.array(
-				z
-					.looseObject({ namespace: z.string().nullish() })
-					.refine((v) => Object.keys(v).length > 0),
-			),
+			profiles: z.array(z.looseObject({ namespace: z.string().nullish() })),
 			nextUrl: z.string().nullish(),
 		}),
 		(a) => ({
@@ -250,15 +241,13 @@ const operations = {
 			})
 			.refine((v) => Boolean(v.email) !== Boolean(v.loyaltyCustomerId)),
 		z.looseObject({
-			loyaltyCustomer: z
-				.looseObject({
-					loyaltyCustomerId: z.string().nullish(),
-					minimumVipTierName: z.string().nullish(),
-					dateMinimumVipTierExpires: z.string().nullish(),
-					status: z.string().nullish(),
-					vipTierName: z.string().nullish(),
-				})
-				.refine((v) => Object.keys(v).length > 0),
+			loyaltyCustomer: z.looseObject({
+				loyaltyCustomerId: z.string().nullish(),
+				minimumVipTierName: z.string().nullish(),
+				dateMinimumVipTierExpires: z.string().nullish(),
+				status: z.string().nullish(),
+				vipTierName: z.string().nullish(),
+			}),
 		}),
 		(a) => ({
 			path: `/loyalty/customers`,
@@ -276,20 +265,18 @@ const operations = {
 		}),
 		z.looseObject({
 			coupons: z.array(
-				z
-					.looseObject({
-						code: z.string().nullish(),
-						description: z.string().nullish(),
-						displayType: z.string().nullish(),
-						expiryDate: z.string().nullish(),
-						maximumShipping: z.number().nullish(),
-						minimumPurchase: z.number().nullish(),
-						purchaseType: z.string().nullish(),
-						recurringCycleLimit: z.number().nullish(),
-						value: z.number().nullish(),
-						valueType: z.string().nullish(),
-					})
-					.refine((v) => Object.keys(v).length > 0),
+				z.looseObject({
+					code: z.string().nullish(),
+					description: z.string().nullish(),
+					displayType: z.string().nullish(),
+					expiryDate: z.string().nullish(),
+					maximumShipping: z.number().nullish(),
+					minimumPurchase: z.number().nullish(),
+					purchaseType: z.string().nullish(),
+					recurringCycleLimit: z.number().nullish(),
+					value: z.number().nullish(),
+					valueType: z.string().nullish(),
+				}),
 			),
 			nextUrl: z.string().nullish(),
 		}),
@@ -359,24 +346,22 @@ const operations = {
 		'read',
 		z.strictObject({ questionId: segment }),
 		z.looseObject({
-			question: z
-				.looseObject({
-					questionId: z.string().nullish(),
-					subscriberId: z.string().nullish(),
-					productId: z.string().nullish(),
-					productName: z.string().nullish(),
-					productImageUrl: z.string().nullish(),
-					productUrl: z.string().nullish(),
-					customerId: z.string().nullish(),
-					body: z.string().nullish(),
-					status: z.string().nullish(),
-					dateCreated: z.string().nullish(),
-					dateUpdated: z.string().nullish(),
-					helpfulCount: z.int().nullish(),
-					unhelpfulCount: z.int().nullish(),
-					author: z.json().nullish(),
-				})
-				.refine((v) => Object.keys(v).length > 0),
+			question: z.looseObject({
+				questionId: z.string().nullish(),
+				subscriberId: z.string().nullish(),
+				productId: z.string().nullish(),
+				productName: z.string().nullish(),
+				productImageUrl: z.string().nullish(),
+				productUrl: z.string().nullish(),
+				customerId: z.string().nullish(),
+				body: z.string().nullish(),
+				status: z.string().nullish(),
+				dateCreated: z.string().nullish(),
+				dateUpdated: z.string().nullish(),
+				helpfulCount: z.int().nullish(),
+				unhelpfulCount: z.int().nullish(),
+				author: z.json().nullish(),
+			}),
 		}),
 		(a) => ({ path: `/questions/${encodeURIComponent(a['questionId'])}` }),
 	),
@@ -392,24 +377,22 @@ const operations = {
 		}),
 		z.looseObject({
 			questions: z.array(
-				z
-					.looseObject({
-						questionId: z.string().nullish(),
-						subscriberId: z.string().nullish(),
-						productId: z.string().nullish(),
-						productName: z.string().nullish(),
-						productImageUrl: z.string().nullish(),
-						productUrl: z.string().nullish(),
-						customerId: z.string().nullish(),
-						body: z.string().nullish(),
-						status: z.string().nullish(),
-						dateCreated: z.string().nullish(),
-						dateUpdated: z.string().nullish(),
-						helpfulCount: z.int().nullish(),
-						unhelpfulCount: z.int().nullish(),
-						author: z.json().nullish(),
-					})
-					.refine((v) => Object.keys(v).length > 0),
+				z.looseObject({
+					questionId: z.string().nullish(),
+					subscriberId: z.string().nullish(),
+					productId: z.string().nullish(),
+					productName: z.string().nullish(),
+					productImageUrl: z.string().nullish(),
+					productUrl: z.string().nullish(),
+					customerId: z.string().nullish(),
+					body: z.string().nullish(),
+					status: z.string().nullish(),
+					dateCreated: z.string().nullish(),
+					dateUpdated: z.string().nullish(),
+					helpfulCount: z.int().nullish(),
+					unhelpfulCount: z.int().nullish(),
+					author: z.json().nullish(),
+				}),
 			),
 			nextUrl: z.string().nullish(),
 		}),
@@ -434,16 +417,14 @@ const operations = {
 		}),
 		z.looseObject({
 			quizzes: z.array(
-				z
-					.looseObject({
-						quizId: z.string().nullish(),
-						name: z.string().nullish(),
-						status: z.string().nullish(),
-						responseCount: z.int().nullish(),
-						dateCreated: z.string().nullish(),
-						dateUpdated: z.string().nullish(),
-					})
-					.refine((v) => Object.keys(v).length > 0),
+				z.looseObject({
+					quizId: z.string().nullish(),
+					name: z.string().nullish(),
+					status: z.string().nullish(),
+					responseCount: z.int().nullish(),
+					dateCreated: z.string().nullish(),
+					dateUpdated: z.string().nullish(),
+				}),
 			),
 			nextUrl: z.string().nullish(),
 		}),
@@ -467,18 +448,16 @@ const operations = {
 		}),
 		z.looseObject({
 			quizResponses: z.array(
-				z
-					.looseObject({
-						subscriberId: z.string().nullish(),
-						quizResponseId: z.string().nullish(),
-						quizId: z.string().nullish(),
-						quizName: z.string().nullish(),
-						channel: z.string().nullish(),
-						dateCreated: z.string().nullish(),
-						emailMarketingOptIn: z.boolean().nullish(),
-						recommendation: z.json().nullish(),
-					})
-					.refine((v) => Object.keys(v).length > 0),
+				z.looseObject({
+					subscriberId: z.string().nullish(),
+					quizResponseId: z.string().nullish(),
+					quizId: z.string().nullish(),
+					quizName: z.string().nullish(),
+					channel: z.string().nullish(),
+					dateCreated: z.string().nullish(),
+					emailMarketingOptIn: z.boolean().nullish(),
+					recommendation: z.json().nullish(),
+				}),
 			),
 			nextUrl: z.string().nullish(),
 		}),
@@ -496,30 +475,28 @@ const operations = {
 		'read',
 		z.strictObject({ reviewId: segment }),
 		z.looseObject({
-			review: z
-				.looseObject({
-					subscriberId: z.string().nullish(),
-					reviewId: z.string().nullish(),
-					productId: z.string().nullish(),
-					body: z.string().nullish(),
-					containsProfanity: z.boolean().nullish(),
-					dateCreated: z.string().nullish(),
-					helpfulCount: z.int().nullish(),
-					isIncentivized: z.boolean().nullish(),
-					isRecommended: z.boolean().nullish(),
-					productName: z.string().nullish(),
-					rating: z.int().nullish(),
-					reward: z.json().nullish(),
-					source: z.string().nullish(),
-					sentiment: z.string().nullish(),
-					status: z.string().nullish(),
-					syndicatedFromSubscriberId: z.string().nullish(),
-					title: z.string().nullish(),
-					unhelpfulCount: z.int().nullish(),
-					variantId: z.string().nullish(),
-					variantName: z.string().nullish(),
-				})
-				.refine((v) => Object.keys(v).length > 0),
+			review: z.looseObject({
+				subscriberId: z.string().nullish(),
+				reviewId: z.string().nullish(),
+				productId: z.string().nullish(),
+				body: z.string().nullish(),
+				containsProfanity: z.boolean().nullish(),
+				dateCreated: z.string().nullish(),
+				helpfulCount: z.int().nullish(),
+				isIncentivized: z.boolean().nullish(),
+				isRecommended: z.boolean().nullish(),
+				productName: z.string().nullish(),
+				rating: z.int().nullish(),
+				reward: z.json().nullish(),
+				source: z.string().nullish(),
+				sentiment: z.string().nullish(),
+				status: z.string().nullish(),
+				syndicatedFromSubscriberId: z.string().nullish(),
+				title: z.string().nullish(),
+				unhelpfulCount: z.int().nullish(),
+				variantId: z.string().nullish(),
+				variantName: z.string().nullish(),
+			}),
 		}),
 		(a) => ({ path: `/reviews/${encodeURIComponent(a['reviewId'])}` }),
 	),
@@ -531,30 +508,28 @@ const operations = {
 			body: z.strictObject({ status: z.string() }),
 		}),
 		z.looseObject({
-			review: z
-				.looseObject({
-					subscriberId: z.string().nullish(),
-					reviewId: z.string().nullish(),
-					productId: z.string().nullish(),
-					body: z.string().nullish(),
-					containsProfanity: z.boolean().nullish(),
-					dateCreated: z.string().nullish(),
-					helpfulCount: z.int().nullish(),
-					isIncentivized: z.boolean().nullish(),
-					isRecommended: z.boolean().nullish(),
-					productName: z.string().nullish(),
-					rating: z.int().nullish(),
-					reward: z.json().nullish(),
-					source: z.string().nullish(),
-					sentiment: z.string().nullish(),
-					status: z.string().nullish(),
-					syndicatedFromSubscriberId: z.string().nullish(),
-					title: z.string().nullish(),
-					unhelpfulCount: z.int().nullish(),
-					variantId: z.string().nullish(),
-					variantName: z.string().nullish(),
-				})
-				.refine((v) => Object.keys(v).length > 0),
+			review: z.looseObject({
+				subscriberId: z.string().nullish(),
+				reviewId: z.string().nullish(),
+				productId: z.string().nullish(),
+				body: z.string().nullish(),
+				containsProfanity: z.boolean().nullish(),
+				dateCreated: z.string().nullish(),
+				helpfulCount: z.int().nullish(),
+				isIncentivized: z.boolean().nullish(),
+				isRecommended: z.boolean().nullish(),
+				productName: z.string().nullish(),
+				rating: z.int().nullish(),
+				reward: z.json().nullish(),
+				source: z.string().nullish(),
+				sentiment: z.string().nullish(),
+				status: z.string().nullish(),
+				syndicatedFromSubscriberId: z.string().nullish(),
+				title: z.string().nullish(),
+				unhelpfulCount: z.int().nullish(),
+				variantId: z.string().nullish(),
+				variantName: z.string().nullish(),
+			}),
 		}),
 		(a) => ({
 			path: `/reviews/${encodeURIComponent(a['reviewId'])}`,
@@ -594,17 +569,15 @@ const operations = {
 		}),
 		z.looseObject({
 			surveys: z.array(
-				z
-					.looseObject({
-						surveyId: z.string().nullish(),
-						name: z.string().nullish(),
-						isArchived: z.boolean().nullish(),
-						responseCount: z.int().nullish(),
-						dateCreated: z.string().nullish(),
-						dateUpdated: z.string().nullish(),
-						dateLastResponse: z.string().nullish(),
-					})
-					.refine((v) => Object.keys(v).length > 0),
+				z.looseObject({
+					surveyId: z.string().nullish(),
+					name: z.string().nullish(),
+					isArchived: z.boolean().nullish(),
+					responseCount: z.int().nullish(),
+					dateCreated: z.string().nullish(),
+					dateUpdated: z.string().nullish(),
+					dateLastResponse: z.string().nullish(),
+				}),
 			),
 			nextUrl: z.string().nullish(),
 		}),
@@ -628,20 +601,18 @@ const operations = {
 		}),
 		z.looseObject({
 			surveyResponses: z.array(
-				z
-					.looseObject({
-						subscriberId: z.string().nullish(),
-						surveyResponseId: z.string().nullish(),
-						surveyId: z.string().nullish(),
-						surveyName: z.string().nullish(),
-						channelSurveyId: z.string().nullish(),
-						channelSurveyDescription: z.string().nullish(),
-						channel: z.string().nullish(),
-						dateCreated: z.string().nullish(),
-						emailMarketingOptIn: z.boolean().nullish(),
-						isArchived: z.boolean().nullish(),
-					})
-					.refine((v) => Object.keys(v).length > 0),
+				z.looseObject({
+					subscriberId: z.string().nullish(),
+					surveyResponseId: z.string().nullish(),
+					surveyId: z.string().nullish(),
+					surveyName: z.string().nullish(),
+					channelSurveyId: z.string().nullish(),
+					channelSurveyDescription: z.string().nullish(),
+					channel: z.string().nullish(),
+					dateCreated: z.string().nullish(),
+					emailMarketingOptIn: z.boolean().nullish(),
+					isArchived: z.boolean().nullish(),
+				}),
 			),
 			nextUrl: z.string().nullish(),
 		}),
@@ -746,14 +717,12 @@ const operations = {
 			}),
 		}),
 		z.looseObject({
-			loyaltyCustomer: z
-				.looseObject({
-					loyaltyCustomerId: z.string().nullish(),
-					dateEnrolled: z.string().nullish(),
-					status: z.string().nullish(),
-					vipTierId: z.string().nullish(),
-				})
-				.refine((v) => Object.keys(v).length > 0),
+			loyaltyCustomer: z.looseObject({
+				loyaltyCustomerId: z.string().nullish(),
+				dateEnrolled: z.string().nullish(),
+				status: z.string().nullish(),
+				vipTierId: z.string().nullish(),
+			}),
 		}),
 		(a) => ({
 			path: `/loyalty/customer_activation`,
@@ -776,9 +745,7 @@ const operations = {
 			}),
 		}),
 		z.looseObject({
-			loyaltyCustomer: z
-				.looseObject({})
-				.refine((v) => Object.keys(v).length > 0),
+			loyaltyCustomer: z.looseObject({}),
 		}),
 		(a) => ({
 			path: `/loyalty/adjustment_transactions`,
@@ -802,12 +769,8 @@ const operations = {
 			}),
 		}),
 		z.looseObject({
-			loyaltyCustomer: z
-				.looseObject({})
-				.refine((v) => Object.keys(v).length > 0),
-			transactionDetails: z
-				.looseObject({ amount: z.number().nullish() })
-				.refine((v) => Object.keys(v).length > 0),
+			loyaltyCustomer: z.looseObject({}),
+			transactionDetails: z.looseObject({ amount: z.number().nullish() }),
 			reward: z.json().nullish(),
 		}),
 		(a) => ({
@@ -881,7 +844,6 @@ const operations = {
 			pointsEarned: z.int(),
 			loyaltyCustomer: z
 				.looseObject({ loyaltyCustomerId: z.string().nullish() })
-				.refine((v) => Object.keys(v).length > 0)
 				.nullish(),
 		}),
 		(a) => ({
@@ -931,30 +893,28 @@ const operations = {
 			}),
 		}),
 		z.looseObject({
-			review: z
-				.looseObject({
-					subscriberId: z.string().nullish(),
-					reviewId: z.string().nullish(),
-					productId: z.string().nullish(),
-					body: z.string().nullish(),
-					containsProfanity: z.boolean().nullish(),
-					dateCreated: z.string().nullish(),
-					helpfulCount: z.int().nullish(),
-					isIncentivized: z.boolean().nullish(),
-					isRecommended: z.boolean().nullish(),
-					productName: z.string().nullish(),
-					rating: z.int().nullish(),
-					reward: z.json().nullish(),
-					source: z.string().nullish(),
-					sentiment: z.string().nullish(),
-					status: z.string().nullish(),
-					syndicatedFromSubscriberId: z.string().nullish(),
-					title: z.string().nullish(),
-					unhelpfulCount: z.int().nullish(),
-					variantId: z.string().nullish(),
-					variantName: z.string().nullish(),
-				})
-				.refine((v) => Object.keys(v).length > 0),
+			review: z.looseObject({
+				subscriberId: z.string().nullish(),
+				reviewId: z.string().nullish(),
+				productId: z.string().nullish(),
+				body: z.string().nullish(),
+				containsProfanity: z.boolean().nullish(),
+				dateCreated: z.string().nullish(),
+				helpfulCount: z.int().nullish(),
+				isIncentivized: z.boolean().nullish(),
+				isRecommended: z.boolean().nullish(),
+				productName: z.string().nullish(),
+				rating: z.int().nullish(),
+				reward: z.json().nullish(),
+				source: z.string().nullish(),
+				sentiment: z.string().nullish(),
+				status: z.string().nullish(),
+				syndicatedFromSubscriberId: z.string().nullish(),
+				title: z.string().nullish(),
+				unhelpfulCount: z.int().nullish(),
+				variantId: z.string().nullish(),
+				variantName: z.string().nullish(),
+			}),
 		}),
 		(a) => ({
 			path: `/reviews/${encodeURIComponent(a['reviewId'])}/reply`,

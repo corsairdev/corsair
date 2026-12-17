@@ -18,7 +18,7 @@ const event = z.object({
 	messageId: z.string().regex(/^msg_[a-zA-Z0-9]+$/),
 });
 const envelope = event.extend({
-	resource: z.object({ subscriberId: z.string().min(1) }),
+	resource: z.object({ subscriberId: z.string().min(1).optional() }),
 });
 function header(headers: RawWebhookRequest['headers'], name: string) {
 	const values = Object.entries(headers).filter(
@@ -78,7 +78,11 @@ const receive: CorsairWebhook<
 				...JSON.parse(req.rawBody),
 				messageId: id,
 			});
-			if (!body.success || body.data.resource.subscriberId !== user)
+			if (
+				!body.success ||
+				(body.data.resource.subscriberId !== undefined &&
+					body.data.resource.subscriberId !== user)
+			)
 				return invalid;
 			return { success: true, data: event.parse(body.data) };
 		} catch {
