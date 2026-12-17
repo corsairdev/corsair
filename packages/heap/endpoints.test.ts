@@ -292,3 +292,31 @@ it('uses the shared deletion service for EU authentication, requests and status'
 		base + 'deletion_status/' + id,
 	]);
 });
+
+it('sends array properties on individual and bulk events', async () => {
+	const event = {
+		identity: 'buyer',
+		event: 'Order',
+		properties: { flavors: ['vanilla', 'chocolate'] },
+	};
+	const wire = jest
+		.spyOn(globalThis, 'fetch')
+		.mockImplementation(async () => Response.json({}));
+	await api.events.track(event);
+	await api.events.trackBulk({ events: [event] });
+	expect(
+		wire.mock.calls.map(([, init]) => JSON.parse(String(init?.body))),
+	).toEqual([
+		{ ...event, app_id: values.key },
+		{ events: [event], app_id: values.key },
+	]);
+});
+it('accepts the text acknowledgment shown in the account API reference', async () => {
+	jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(new Response('OK%'));
+	await expect(
+		api.accounts.setProperties({
+			account_id: 'shop',
+			properties: { plan: 'trial' },
+		}),
+	).resolves.toBe('OK%');
+});

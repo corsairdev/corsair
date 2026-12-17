@@ -49,18 +49,31 @@ const event = z
 			.optional(),
 		event: z.string().min(1).max(1024),
 		session_id: z.string().optional(),
-		properties: properties.optional(),
+		properties: z
+			.record(
+				z.string().min(1).max(1023),
+				z.union([
+					z.string().max(1023),
+					z.number(),
+					z.array(z.union([z.string(), z.number()])),
+				]),
+			)
+			.optional(),
 		timestamp: z.iso.datetime({ offset: true }).optional(),
 		idempotency_key: z.string().min(1).optional(),
 	})
 	.refine((a) => Boolean(a.identity) !== Boolean(a.user_id));
 const user = z.strictObject({ identity, properties });
 const account = z.strictObject({ account_id: z.string().min(1), properties });
-const status = z.object({
+const status = z.looseObject({
 	deletion_request_id: z.string().regex(/^[A-Za-z0-9_-]+$/),
 	status: z.enum(['pending', 'complete']),
 });
 
+const acknowledgment = z.looseObject({
+	error: z.never().optional(),
+	err: z.never().optional(),
+});
 export const operations = {
 	'privacy.status': operation(
 		'Check a deletion request',
@@ -73,42 +86,42 @@ export const operations = {
 		'Track an event',
 		'destructive',
 		event,
-		z.strictObject({}),
+		acknowledgment,
 		(a) => ({ method: 'POST', path: '/api/track', body: a }),
 	),
 	'events.trackBulk': operation(
 		'Track a batch of events',
 		'destructive',
 		z.strictObject({ events: z.array(event).min(1).max(1000) }),
-		z.strictObject({}),
+		acknowledgment,
 		(a) => ({ method: 'POST', path: '/api/track', body: a }),
 	),
 	'users.setProperties': operation(
 		'Set user properties',
 		'write',
 		user,
-		z.strictObject({}),
+		acknowledgment,
 		(a) => ({ method: 'POST', path: '/api/add_user_properties', body: a }),
 	),
 	'users.setPropertiesBulk': operation(
 		'Set properties for multiple users',
 		'write',
 		z.strictObject({ users: z.array(user).min(1).max(1000) }),
-		z.strictObject({}),
+		acknowledgment,
 		(a) => ({ method: 'POST', path: '/api/add_user_properties', body: a }),
 	),
 	'accounts.setProperties': operation(
 		'Set account properties',
 		'write',
 		account,
-		z.union([z.strictObject({}), z.literal('OK')]),
+		z.union([acknowledgment, z.literal(['OK', 'OK%'])]),
 		(a) => ({ method: 'POST', path: '/api/add_account_properties', body: a }),
 	),
 	'accounts.setPropertiesBulk': operation(
 		'Set properties for multiple accounts',
 		'write',
 		z.strictObject({ accounts: z.array(account).min(1).max(1000) }),
-		z.union([z.strictObject({}), z.literal('OK')]),
+		z.union([acknowledgment, z.literal(['OK', 'OK%'])]),
 		(a) => ({ method: 'POST', path: '/api/add_account_properties', body: a }),
 	),
 	'privacy.deleteUsers': operation(

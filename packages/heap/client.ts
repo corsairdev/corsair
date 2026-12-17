@@ -88,8 +88,11 @@ async function exchange(
 			return { status: response.status };
 		if (download && content.trim() && !/^\s*[\[{<]/.test(content))
 			return { content };
-		if (url.endsWith('/api/add_account_properties') && content.trim() === 'OK')
-			return 'OK';
+		if (
+			url.endsWith('/api/add_account_properties') &&
+			['OK', 'OK%'].includes(content.trim())
+		)
+			return content.trim();
 		return JSON.parse(content) as unknown;
 	} catch (error) {
 		if (error instanceof ApiError) throw error;
