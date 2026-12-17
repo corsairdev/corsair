@@ -284,3 +284,19 @@ it('keeps extension fields while removing nested credentials', async () => {
 		extra: { region: 'west' },
 	});
 });
+
+it('strips JWT and OAuth client secrets from access profiles', async () => {
+	const profile = { id: 1, name: 'service', active: true };
+	jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+		Response.json([
+			{
+				...profile,
+				jwt_secret: 'signing-secret',
+				oauth_client_secret: 'oauth-secret',
+			},
+		]),
+	);
+	await expect(api.apiPlatform.listAccessProfiles({})).resolves.toEqual([
+		profile,
+	]);
+});

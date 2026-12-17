@@ -126,7 +126,7 @@ export async function send(pair: string, request: Request): Promise<unknown> {
 				)
 			)
 				return undefined;
-			return /^(secret|clientsecret|signingsecret|webhooksecret|token|authtoken|accesstoken|refreshtoken|idtoken|sessiontoken|password|privatekey|signingkey|apikey|credentials|authorization|headers|authheaders|apikeys|apisecret|secretkey|accesskeysecret|signingprivatekey|samlencryptionprivatekey|webhookurl|invitationurl|authlink|mcpurl)$/i.test(
+			return /^(secret|clientsecret|jwtsecret|oauthclientsecret|signingsecret|webhooksecret|token|authtoken|accesstoken|refreshtoken|idtoken|sessiontoken|password|privatekey|signingkey|apikey|credentials|authorization|headers|authheaders|apikeys|apisecret|secretkey|accesskeysecret|signingprivatekey|samlencryptionprivatekey|webhookurl|invitationurl|authlink|mcpurl)$/i.test(
 				field.replace(/[^a-z]/gi, ''),
 			)
 				? undefined
