@@ -178,9 +178,14 @@ const inputSubscriberQueryRequest = z.strictObject({
 	query: z.string().optional(),
 	ids: z.array(z.int()).optional(),
 	action: z.enum(['add', 'remove', 'unsubscribe']).optional(),
-	target_list_ids: z.int().optional(),
+	target_list_ids: z.array(z.int().positive()).min(1).optional(),
 	status: z.enum(['confirmed', 'unconfirmed', 'unsubscribed']).optional(),
 });
+const listChange = inputSubscriberQueryRequest.required({
+	action: true,
+	target_list_ids: true,
+});
+const queryBody = z.strictObject({ query: z.string().trim().min(1) });
 const outputSubscriberProfile = z
 	.object({
 		id: z.number().refine(Number.isInteger).optional(),
@@ -212,39 +217,25 @@ const outputSubscriberData = z
 	.refine((value) => Object.keys(value).length > 0, 'Missing result fields');
 const outputBounce = z
 	.object({
-		results: z
-			.array(
-				z
-					.object({
-						id: z.number().refine(Number.isInteger).optional(),
-						type: z.string().optional(),
-						source: z.string().optional(),
-						meta: z.record(z.string(), z.json()).optional(),
-						created_at: z.string().optional(),
-						email: z.string().optional(),
-						subscriber_uuid: z.string().optional(),
-						subscriber_id: z.number().refine(Number.isInteger).optional(),
-						campaign: z
-							.object({
-								id: z.number().refine(Number.isInteger).optional(),
-								name: z.string().optional(),
-							})
-							.refine(
-								(value) => Object.keys(value).length > 0,
-								'Missing result fields',
-							)
-							.optional(),
-						campaign_uuid: z.string().optional(),
-						total: z.number().refine(Number.isInteger).optional(),
-					})
-					.refine(
-						(value) => Object.keys(value).length > 0,
-						'Missing result fields',
-					),
-			)
+		id: z.number().refine(Number.isInteger).optional(),
+		type: z.string().optional(),
+		source: z.string().optional(),
+		meta: z.record(z.string(), z.json()).optional(),
+		created_at: z.string().optional(),
+		email: z.string().optional(),
+		subscriber_uuid: z.string().optional(),
+		subscriber_id: z.number().refine(Number.isInteger).optional(),
+		campaign: z
+			.object({
+				id: z.number().refine(Number.isInteger).optional(),
+				name: z.string().optional(),
+			})
+			.refine((value) => Object.keys(value).length > 0, 'Missing result fields')
 			.optional(),
+		campaign_uuid: z.string().optional(),
+		total: z.int().optional(),
 	})
-	.refine((value) => Object.keys(value).length > 0, 'Missing result fields');
+	.refine((v) => Object.keys(v).length > 0, 'Missing bounce fields');
 const outputList = z
 	.object({
 		id: z.number().refine(Number.isInteger).optional(),
@@ -280,17 +271,12 @@ const inputList = z.strictObject({
 });
 const outputImportStatus = z
 	.object({
-		data: z
-			.object({
-				name: z.string().optional(),
-				total: z.number().refine(Number.isInteger).optional(),
-				imported: z.number().refine(Number.isInteger).optional(),
-				status: z.string().optional(),
-			})
-			.refine((value) => Object.keys(value).length > 0, 'Missing result fields')
-			.optional(),
+		name: z.string().optional(),
+		total: z.number().refine(Number.isInteger).optional(),
+		imported: z.number().refine(Number.isInteger).optional(),
+		status: z.string().optional(),
 	})
-	.refine((value) => Object.keys(value).length > 0, 'Missing result fields');
+	.refine((v) => Object.keys(v).length > 0, 'Missing import status');
 const outputCampaign = z
 	.object({
 		id: z.number().refine(Number.isInteger).optional(),
@@ -324,7 +310,9 @@ const outputCampaign = z
 		body: z.string().optional(),
 		send_at: z.string().nullable().optional(),
 		status: z.string().optional(),
-		content_type: z.enum(['richtext', 'html', 'markdown', 'plain']).optional(),
+		content_type: z
+			.enum(['richtext', 'html', 'markdown', 'plain', 'visual'])
+			.optional(),
 		tags: z.array(z.string()).nullable().optional(),
 		template_id: z.number().refine(Number.isInteger).nullable().optional(),
 		messenger: z.string().optional(),
@@ -340,13 +328,8 @@ const inputCampaignRequest = z.strictObject({
 	type: z.string().optional(),
 	tags: z.array(z.string()).nullable().optional(),
 	send_later: z.boolean().optional(),
-	send_at: z
-		.strictObject({
-			headers: z.array(z.record(z.string(), z.json())).optional(),
-			template_id: z.number().optional(),
-		})
-		.nullable()
-		.optional(),
+	send_at: z.iso.datetime({ offset: true }).nullish(),
+	headers: z.array(z.record(z.string(), z.json())).optional(),
 	body: z.string(),
 	template_id: z.int().optional(),
 	altbody: z.string().optional(),
@@ -361,7 +344,7 @@ const outputCampaignUpdate = z
 		type: z.string().optional(),
 		tags: z.array(z.string()).nullable().optional(),
 		send_later: z.boolean().optional(),
-		send_at: z.record(z.string(), z.json()).nullable().optional(),
+		send_at: z.string().nullish(),
 		headers: z.array(z.record(z.string(), z.json())).nullable().optional(),
 		template_id: z.number().refine(Number.isInteger).nullable().optional(),
 		content_type: z.string().optional(),
@@ -386,6 +369,7 @@ const outputCampaignStats = z
 	.refine((value) => Object.keys(value).length > 0, 'Missing result fields');
 const outputCampaignAnalyticsCount = z
 	.object({
+		url: z.string().optional(),
 		campaign_id: z.number().refine(Number.isInteger).nullable().optional(),
 		count: z.number().refine(Number.isInteger).optional(),
 		timestamp: z.string().optional(),
@@ -415,7 +399,9 @@ const inputCampaignContentRequest = z.strictObject({
 	body: z.string().optional(),
 	send_at: z.string().nullable().optional(),
 	status: z.string().optional(),
-	content_type: z.enum(['richtext', 'html', 'markdown', 'plain']).optional(),
+	content_type: z
+		.enum(['richtext', 'html', 'markdown', 'plain', 'visual'])
+		.optional(),
 	tags: z.array(z.string()).nullable().optional(),
 	template_id: z.int().nullable().optional(),
 	messenger: z.string().optional(),
@@ -474,6 +460,10 @@ const inputTransactionalMessage = z.strictObject({
 	messenger: z.string().optional(),
 	content_type: z.string().optional(),
 });
+const queryIds = z.union([
+	z.string().regex(/^\d+$/),
+	z.array(z.int().positive()).min(1),
+]);
 const operations = {
 	'bounces.delete': operation(
 		'bounces.delete',
@@ -498,7 +488,7 @@ const operations = {
 		'DELETE',
 		'/api/bounces',
 		z
-			.strictObject({ all: z.boolean().optional(), id: z.string().optional() })
+			.strictObject({ all: z.boolean().optional(), id: queryIds.optional() })
 			.refine(
 				(v) => v.id || v.all === true,
 				'Choose bounce IDs or explicitly select all',
@@ -636,7 +626,7 @@ const operations = {
 				),
 			from: z.string(),
 			to: z.string(),
-			id: z.string(),
+			id: queryIds,
 		}),
 		z.object({ data: z.array(outputCampaignAnalyticsCount) }),
 		'retrieves view counts for a campaign.',
@@ -699,7 +689,9 @@ const operations = {
 						!['.', '..'].includes(String(v).trim()),
 					'Use a resource ID',
 				),
-			body: z.strictObject({ template_id: z.int().optional() }),
+			body: inputCampaignRequest.extend({
+				subscribers: z.array(z.email()).min(1),
+			}),
 		}),
 		z.object({ data: z.boolean() }),
 		'handles sending of campaign message to arbitrary subscribers for testing',
@@ -743,7 +735,13 @@ const operations = {
 				archive_meta: z.record(z.string(), z.json()).optional(),
 			}),
 		}),
-		z.object({ data: z.boolean() }),
+		z.object({
+			data: z.object({
+				archive: z.boolean(),
+				archive_template_id: z.int().nullish(),
+				archive_meta: z.record(z.string(), z.json()).nullish(),
+			}),
+		}),
 		'handles campaign status modification',
 		'destructive',
 	),
@@ -870,21 +868,26 @@ const operations = {
 				.enum(['name', 'status', 'created_at', 'updated_at'])
 				.optional(),
 			order: z.enum(['ASC', 'DESC']).optional(),
+			type: z.enum(['public', 'private']).optional(),
+			optin: z.enum(['single', 'double']).optional(),
 			minimal: z.boolean().optional(),
 			tag: z.array(z.string()).optional(),
 		}),
 		z.object({
-			data: z
-				.object({
-					results: z.array(outputList).optional(),
-					total: z.number().refine(Number.isInteger).optional(),
-					per_page: z.number().refine(Number.isInteger).optional(),
-					page: z.number().refine(Number.isInteger).optional(),
-				})
-				.refine(
-					(value) => Object.keys(value).length > 0,
-					'Missing result fields',
-				),
+			data: z.union([
+				z.tuple([]),
+				z
+					.object({
+						results: z.array(outputList).optional(),
+						total: z.number().refine(Number.isInteger).optional(),
+						per_page: z.number().refine(Number.isInteger).optional(),
+						page: z.number().refine(Number.isInteger).optional(),
+					})
+					.refine(
+						(value) => Object.keys(value).length > 0,
+						'Missing result fields',
+					),
+			]),
 		}),
 		'retrieves lists with additional metadata like subscriber counts. This may be slow.',
 		'read',
@@ -993,7 +996,7 @@ const operations = {
 		'subscribers.blocklistSubscribersQuery',
 		'PUT',
 		'/api/subscribers/query/blocklist',
-		z.strictObject({ body: z.string() }),
+		z.strictObject({ body: queryBody }),
 		z.object({ data: z.boolean() }),
 		'bulk blocklists subscribers based on an arbitrary SQL expression.',
 		'destructive',
@@ -1029,7 +1032,7 @@ const operations = {
 		'subscribers.deleteMany',
 		'DELETE',
 		'/api/subscribers',
-		z.strictObject({ id: z.string() }),
+		z.strictObject({ id: queryIds }),
 		z.object({ data: z.boolean() }),
 		'handles subscribers deletion',
 		'destructive',
@@ -1056,7 +1059,7 @@ const operations = {
 		'subscribers.deleteSubscriberByQuery',
 		'POST',
 		'/api/subscribers/query/delete',
-		z.strictObject({ body: z.string() }),
+		z.strictObject({ body: queryBody }),
 		z.object({ data: z.boolean() }),
 		'bulk deletes based on an arbitrary SQL expression.',
 		'destructive',
@@ -1188,7 +1191,7 @@ const operations = {
 						!['.', '..'].includes(String(v).trim()),
 					'Use a resource ID',
 				),
-			body: inputSubscriberQueryRequest,
+			body: listChange,
 		}),
 		z.object({ data: z.boolean() }),
 		'handles bulk addition or removal of subscribers for a specified list id',
@@ -1198,7 +1201,7 @@ const operations = {
 		'subscribers.manageSubscriberLists',
 		'PUT',
 		'/api/subscribers/lists',
-		z.strictObject({ body: inputSubscriberQueryRequest }),
+		z.strictObject({ body: listChange.required({ ids: true }) }),
 		z.object({ data: z.boolean() }),
 		'handles bulk addition or removal of subscribers',
 		'destructive',
@@ -1207,7 +1210,7 @@ const operations = {
 		'subscribers.manageSubscriberListsByQuery',
 		'PUT',
 		'/api/subscribers/query/lists',
-		z.strictObject({ body: z.string() }),
+		z.strictObject({ body: listChange.extend(queryBody.shape) }),
 		z.object({ data: z.boolean() }),
 		'bulk adds/removes/unsubscribes subscribers from one or more lists based on an arbitrary SQL expression.',
 		'destructive',
@@ -1318,7 +1321,7 @@ const operations = {
 					'Use a resource ID',
 				),
 		}),
-		outputTemplate,
+		z.object({ data: z.array(outputTemplate) }),
 		'handles template modification.',
 		'write',
 	),

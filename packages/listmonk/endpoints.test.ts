@@ -346,3 +346,21 @@ it('fills each missing default field without overriding stored values', async ()
 		cleanup();
 	}
 });
+
+it('does not forward configured credentials to a different stored installation', async () => {
+	await expect(
+		resolveApiKey(
+			{
+				tenantId: 'default',
+				hasExplicitAccount: false,
+				keys: {
+					get_api_key: async () => null,
+					get_base_url: async () => 'https://other.example.org',
+				},
+			},
+			key,
+			'second',
+			'https://realm.example.org',
+		),
+	).rejects.toThrow();
+});

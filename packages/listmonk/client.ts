@@ -84,6 +84,16 @@ export async function resolveApiKey(
 	)
 		throw new AuthMissingError('listmonk', 'api_key');
 	const baseUrl = installation(base ?? (fallback ? configuredUrl : undefined));
+	// Never forward configured credentials to a different stored installation.
+	if (
+		fallback &&
+		base &&
+		configuredUrl &&
+		(saved == null || secret == null) &&
+		baseUrl !== installation(configuredUrl)
+	) {
+		throw new AuthMissingError('listmonk', 'api_key');
+	}
 	return JSON.stringify({
 		baseUrl,
 		auth: Buffer.from(user + ':' + password).toString('base64'),
@@ -118,7 +128,7 @@ export async function send(
 			continue;
 
 		if (Array.isArray(value)) {
-			url.searchParams.set(field, value.join(','));
+			for (const item of value) url.searchParams.append(field, String(item));
 		} else url.searchParams.set(field, String(value));
 	}
 	const payload = args.body;

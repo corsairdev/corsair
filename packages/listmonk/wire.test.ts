@@ -52,7 +52,7 @@ it('bounces.delete sends DELETE with destructive permissions', async () => {
 	expect(init?.body).toBeUndefined();
 });
 it('bounces.deleteMany sends DELETE with destructive permissions', async () => {
-	const args: Parameters<typeof api.bounces.deleteMany>[0] = { id: '1' };
+	const args: Parameters<typeof api.bounces.deleteMany>[0] = { id: [4, 9] };
 	const expected = { data: false } as const;
 	const wire = jest
 		.spyOn(globalThis, 'fetch')
@@ -75,7 +75,7 @@ it('bounces.deleteMany sends DELETE with destructive permissions', async () => {
 		Object.fromEntries(
 			[...url.searchParams.keys()].map((k) => [k, url.searchParams.getAll(k)]),
 		),
-	).toEqual({ id: ['1'] });
+	).toEqual({ id: ['4', '9'] });
 	expect(new Headers(init?.headers).get('Authorization')).toBe(
 		'Basic Zml4dHVyZTpzZWNvbmQ=',
 	);
@@ -83,7 +83,7 @@ it('bounces.deleteMany sends DELETE with destructive permissions', async () => {
 });
 it('bounces.get sends GET with read permissions', async () => {
 	const args: Parameters<typeof api.bounces.get>[0] = { id: 1 };
-	const expected = { data: { results: [] } } as const;
+	const expected = { data: { id: 1, source: 'api' } } as const;
 	const wire = jest
 		.spyOn(globalThis, 'fetch')
 		.mockResolvedValueOnce(Response.json(expected, { status: 200 }));
@@ -138,6 +138,7 @@ it('campaigns.create sends POST with destructive permissions', async () => {
 		body: {
 			name: 'Example',
 			subject: 'subject_1',
+			send_at: '2030-01-02T10:00:00Z',
 			lists: [1],
 			body: 'Example',
 		},
@@ -266,9 +267,11 @@ it('campaigns.getCampaignAnalytics sends GET with read permissions', async () =>
 		type: 'links',
 		from: '+12025550123',
 		to: '+12025550123',
-		id: 'example_1',
+		id: [4, 9],
 	};
-	const expected = { data: [] } as const;
+	const expected = {
+		data: [{ url: 'https://example.org', count: 2 }],
+	} as const;
 	const wire = jest
 		.spyOn(globalThis, 'fetch')
 		.mockResolvedValueOnce(Response.json(expected, { status: 200 }));
@@ -291,7 +294,7 @@ it('campaigns.getCampaignAnalytics sends GET with read permissions', async () =>
 	).toEqual({
 		from: ['+12025550123'],
 		to: ['+12025550123'],
-		id: ['example_1'],
+		id: ['4', '9'],
 	});
 	expect(new Headers(init?.headers).get('Authorization')).toBe(
 		'Basic Zml4dHVyZTpzZWNvbmQ=',
@@ -329,8 +332,16 @@ it('campaigns.getRunningCampaignStats sends GET with read permissions', async ()
 	expect(init?.body).toBeUndefined();
 });
 it('campaigns.list sends GET with read permissions', async () => {
-	const args: Parameters<typeof api.campaigns.list>[0] = { per_page: 1 };
-	const expected = { data: { results: [] } } as const;
+	const args: Parameters<typeof api.campaigns.list>[0] = {
+		status: ['running', 'paused'],
+		tags: ['one', 'two'],
+		per_page: 1,
+	};
+	const expected = {
+		data: {
+			results: [{ content_type: 'visual', send_at: '2030-01-02T10:00:00Z' }],
+		},
+	} as const;
 	const wire = jest
 		.spyOn(globalThis, 'fetch')
 		.mockResolvedValueOnce(Response.json(expected, { status: 200 }));
@@ -348,7 +359,11 @@ it('campaigns.list sends GET with read permissions', async () => {
 		Object.fromEntries(
 			[...url.searchParams.keys()].map((k) => [k, url.searchParams.getAll(k)]),
 		),
-	).toEqual({ per_page: ['1'] });
+	).toEqual({
+		status: ['running', 'paused'],
+		tags: ['one', 'two'],
+		per_page: ['1'],
+	});
 	expect(new Headers(init?.headers).get('Authorization')).toBe(
 		'Basic Zml4dHVyZTpzZWNvbmQ=',
 	);
@@ -357,7 +372,13 @@ it('campaigns.list sends GET with read permissions', async () => {
 it('campaigns.testCampaignById sends POST with destructive permissions', async () => {
 	const args: Parameters<typeof api.campaigns.testCampaignById>[0] = {
 		id: 1,
-		body: { template_id: 1 },
+		body: {
+			name: 'Test',
+			subject: 'Test',
+			body: 'Hello',
+			lists: [1],
+			subscribers: ['reader@example.org'],
+		},
 	};
 	const expected = { data: false } as const;
 	const wire = jest
@@ -430,7 +451,7 @@ it('campaigns.updateCampaignArchiveById sends PUT with destructive permissions',
 		id: 1,
 		body: { archive: false },
 	};
-	const expected = { data: false } as const;
+	const expected = { data: { archive: false } } as const;
 	const wire = jest
 		.spyOn(globalThis, 'fetch')
 		.mockResolvedValueOnce(Response.json(expected, { status: 200 }));
@@ -579,7 +600,9 @@ it('health.getHealthCheck sends GET with read permissions', async () => {
 });
 it('imports.getImportSubscribers sends GET with read permissions', async () => {
 	const args: Parameters<typeof api.imports.getImportSubscribers>[0] = {};
-	const expected = { data: { data: { name: 'Example' } } } as const;
+	const expected = {
+		data: { name: 'Example', status: 'running', imported: 1, total: 2 },
+	} as const;
 	const wire = jest
 		.spyOn(globalThis, 'fetch')
 		.mockResolvedValueOnce(Response.json(expected, { status: 200 }));
@@ -607,7 +630,9 @@ it('imports.getImportSubscribers sends GET with read permissions', async () => {
 });
 it('imports.stopImportSubscribers sends DELETE with destructive permissions', async () => {
 	const args: Parameters<typeof api.imports.stopImportSubscribers>[0] = {};
-	const expected = { data: { data: { name: 'Example' } } } as const;
+	const expected = {
+		data: { name: 'Example', status: 'running', imported: 1, total: 2 },
+	} as const;
 	const wire = jest
 		.spyOn(globalThis, 'fetch')
 		.mockResolvedValueOnce(Response.json(expected, { status: 200 }));
@@ -718,7 +743,12 @@ it('lists.get sends GET with read permissions', async () => {
 	expect(init?.body).toBeUndefined();
 });
 it('lists.list sends GET with read permissions', async () => {
-	const args: Parameters<typeof api.lists.list>[0] = { per_page: 1 };
+	const args: Parameters<typeof api.lists.list>[0] = {
+		tag: ['one', 'two'],
+		type: 'public',
+		optin: 'double',
+		per_page: 1,
+	};
 	const expected = { data: { results: [] } } as const;
 	const wire = jest
 		.spyOn(globalThis, 'fetch')
@@ -735,7 +765,12 @@ it('lists.list sends GET with read permissions', async () => {
 		Object.fromEntries(
 			[...url.searchParams.keys()].map((k) => [k, url.searchParams.getAll(k)]),
 		),
-	).toEqual({ per_page: ['1'] });
+	).toEqual({
+		tag: ['one', 'two'],
+		type: ['public'],
+		optin: ['double'],
+		per_page: ['1'],
+	});
 	expect(new Headers(init?.headers).get('Authorization')).toBe(
 		'Basic Zml4dHVyZTpzZWNvbmQ=',
 	);
@@ -912,7 +947,7 @@ it('public.handlePublicSubscription sends POST with destructive permissions', as
 });
 it('subscribers.blocklistSubscribersQuery sends PUT with destructive permissions', async () => {
 	const args: Parameters<typeof api.subscribers.blocklistSubscribersQuery>[0] =
-		{ body: '_1' };
+		{ body: { query: 'subscribers.id = 1' } };
 	const expected = { data: false } as const;
 	const wire = jest
 		.spyOn(globalThis, 'fetch')
@@ -1009,7 +1044,7 @@ it('subscribers.delete sends DELETE with destructive permissions', async () => {
 });
 it('subscribers.deleteMany sends DELETE with destructive permissions', async () => {
 	const args: Parameters<typeof api.subscribers.deleteMany>[0] = {
-		id: 'example_1',
+		id: [4, 9],
 	};
 	const expected = { data: false } as const;
 	const wire = jest
@@ -1033,7 +1068,7 @@ it('subscribers.deleteMany sends DELETE with destructive permissions', async () 
 		Object.fromEntries(
 			[...url.searchParams.keys()].map((k) => [k, url.searchParams.getAll(k)]),
 		),
-	).toEqual({ id: ['example_1'] });
+	).toEqual({ id: ['4', '9'] });
 	expect(new Headers(init?.headers).get('Authorization')).toBe(
 		'Basic Zml4dHVyZTpzZWNvbmQ=',
 	);
@@ -1077,7 +1112,7 @@ it('subscribers.deleteSubscriberBouncesById sends DELETE with destructive permis
 });
 it('subscribers.deleteSubscriberByQuery sends POST with destructive permissions', async () => {
 	const args: Parameters<typeof api.subscribers.deleteSubscriberByQuery>[0] = {
-		body: '_1',
+		body: { query: 'subscribers.id = 1' },
 	};
 	const expected = { data: false } as const;
 	const wire = jest
@@ -1200,7 +1235,10 @@ it('subscribers.getSubscriberBouncesById sends GET with read permissions', async
 	expect(init?.body).toBeUndefined();
 });
 it('subscribers.list sends GET with read permissions', async () => {
-	const args: Parameters<typeof api.subscribers.list>[0] = { per_page: 1 };
+	const args: Parameters<typeof api.subscribers.list>[0] = {
+		list_id: [4, 9],
+		per_page: 1,
+	};
 	const expected = { data: { results: [] } } as const;
 	const wire = jest
 		.spyOn(globalThis, 'fetch')
@@ -1219,7 +1257,7 @@ it('subscribers.list sends GET with read permissions', async () => {
 		Object.fromEntries(
 			[...url.searchParams.keys()].map((k) => [k, url.searchParams.getAll(k)]),
 		),
-	).toEqual({ per_page: ['1'] });
+	).toEqual({ list_id: ['4', '9'], per_page: ['1'] });
 	expect(new Headers(init?.headers).get('Authorization')).toBe(
 		'Basic Zml4dHVyZTpzZWNvbmQ=',
 	);
@@ -1302,7 +1340,7 @@ it('subscribers.manageBlocklistSubscribersById sends PUT with destructive permis
 it('subscribers.manageSubscriberListById sends PUT with destructive permissions', async () => {
 	const args: Parameters<typeof api.subscribers.manageSubscriberListById>[0] = {
 		id: 1,
-		body: { status: 'confirmed' },
+		body: { action: 'add', target_list_ids: [4, 9] },
 	};
 	const expected = { data: false } as const;
 	const wire = jest
@@ -1338,7 +1376,7 @@ it('subscribers.manageSubscriberListById sends PUT with destructive permissions'
 });
 it('subscribers.manageSubscriberLists sends PUT with destructive permissions', async () => {
 	const args: Parameters<typeof api.subscribers.manageSubscriberLists>[0] = {
-		body: { status: 'confirmed' },
+		body: { action: 'add', ids: [1], target_list_ids: [4, 9] },
 	};
 	const expected = { data: false } as const;
 	const wire = jest
@@ -1373,7 +1411,13 @@ it('subscribers.manageSubscriberLists sends PUT with destructive permissions', a
 it('subscribers.manageSubscriberListsByQuery sends PUT with destructive permissions', async () => {
 	const args: Parameters<
 		typeof api.subscribers.manageSubscriberListsByQuery
-	>[0] = { body: '_1' };
+	>[0] = {
+		body: {
+			query: 'subscribers.id = 1',
+			action: 'add',
+			target_list_ids: [4, 9],
+		},
+	};
 	const expected = { data: false } as const;
 	const wire = jest
 		.spyOn(globalThis, 'fetch')
@@ -1589,7 +1633,7 @@ it('templates.setDefaultTemplateById sends PUT with write permissions', async ()
 	const args: Parameters<typeof api.templates.setDefaultTemplateById>[0] = {
 		id: 1,
 	};
-	const expected = { id: 1 } as const;
+	const expected = { data: [{ id: 1 }] } as const;
 	const wire = jest
 		.spyOn(globalThis, 'fetch')
 		.mockResolvedValueOnce(Response.json(expected, { status: 200 }));
@@ -1679,4 +1723,11 @@ it('transactional.send sends POST with destructive permissions', async () => {
 		'Basic Zml4dHVyZTpzZWNvbmQ=',
 	);
 	expect(JSON.parse(String(init?.body))).toEqual(args.body);
+});
+
+it('accepts an empty minimal list', async () => {
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(Response.json({ data: [] }));
+	expect(await api.lists.list({ minimal: true })).toEqual({ data: [] });
 });
