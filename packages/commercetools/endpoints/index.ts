@@ -47,6 +47,17 @@ const webhookMetadata = z.object({
 	lastModifiedAt: z.string().nullish(),
 	status: z.string().nullish(),
 });
+function queryFields(
+	prefix: 'var' | 'text',
+	fields?: Record<string, string | string[]>,
+) {
+	return Object.fromEntries(
+		Object.entries(fields ?? {}).map(([key, value]) => [
+			prefix + '.' + key,
+			value,
+		]),
+	);
+}
 const operations = {
 	'project.get': operation(
 		'Get project',
@@ -71,7 +82,12 @@ const operations = {
 			offset: z.number().optional(),
 			withTotal: z.boolean().optional(),
 			where: z.array(z.string()).optional(),
-			'/^var[.][a-zA-Z0-9]+$/': z.array(z.string()).optional(),
+			variables: z
+				.record(
+					z.string().regex(/^[a-zA-Z0-9]+$/),
+					z.union([z.string(), z.array(z.string())]),
+				)
+				.optional(),
 		}),
 		z.looseObject({
 			results: z.array(z.record(z.string(), z.json())),
@@ -89,7 +105,7 @@ const operations = {
 				offset: a['offset'],
 				withTotal: a['withTotal'],
 				where: a['where'],
-				'/^var[.][a-zA-Z0-9]+$/': a['/^var[.][a-zA-Z0-9]+$/'],
+				...queryFields('var', a.variables),
 			},
 		}),
 	),
@@ -148,7 +164,12 @@ const operations = {
 				offset: z.number().optional(),
 				withTotal: z.boolean().optional(),
 				where: z.array(z.string()).optional(),
-				'/^var[.][a-zA-Z0-9]+$/': z.array(z.string()).optional(),
+				variables: z
+					.record(
+						z.string().regex(/^[a-zA-Z0-9]+$/),
+						z.union([z.string(), z.array(z.string())]),
+					)
+					.optional(),
 			}),
 			z.looseObject({
 				results: z.array(z.record(z.string(), z.json())),
@@ -166,7 +187,7 @@ const operations = {
 					offset: a['offset'],
 					withTotal: a['withTotal'],
 					where: a['where'],
-					'/^var[.][a-zA-Z0-9]+$/': a['/^var[.][a-zA-Z0-9]+$/'],
+					...queryFields('var', a.variables),
 				},
 			}),
 		),
@@ -204,7 +225,12 @@ const operations = {
 				offset: z.number().optional(),
 				withTotal: z.boolean().optional(),
 				where: z.array(z.string()).optional(),
-				'/^var[.][a-zA-Z0-9]+$/': z.array(z.string()).optional(),
+				variables: z
+					.record(
+						z.string().regex(/^[a-zA-Z0-9]+$/),
+						z.union([z.string(), z.array(z.string())]),
+					)
+					.optional(),
 			}),
 			z.looseObject({
 				results: z.array(z.record(z.string(), z.json())),
@@ -222,7 +248,7 @@ const operations = {
 					offset: a['offset'],
 					withTotal: a['withTotal'],
 					where: a['where'],
-					'/^var[.][a-zA-Z0-9]+$/': a['/^var[.][a-zA-Z0-9]+$/'],
+					...queryFields('var', a.variables),
 				},
 			}),
 		),
@@ -285,7 +311,12 @@ const operations = {
 				offset: z.number().optional(),
 				withTotal: z.boolean().optional(),
 				where: z.array(z.string()).optional(),
-				'/^var[.][a-zA-Z0-9]+$/': z.array(z.string()).optional(),
+				variables: z
+					.record(
+						z.string().regex(/^[a-zA-Z0-9]+$/),
+						z.union([z.string(), z.array(z.string())]),
+					)
+					.optional(),
 			}),
 			z.looseObject({
 				results: z.array(z.record(z.string(), z.json())),
@@ -303,7 +334,7 @@ const operations = {
 					offset: a['offset'],
 					withTotal: a['withTotal'],
 					where: a['where'],
-					'/^var[.][a-zA-Z0-9]+$/': a['/^var[.][a-zA-Z0-9]+$/'],
+					...queryFields('var', a.variables),
 				},
 			}),
 		),
@@ -370,7 +401,12 @@ const operations = {
 				offset: z.number().optional(),
 				withTotal: z.boolean().optional(),
 				where: z.array(z.string()).optional(),
-				'/^var[.][a-zA-Z0-9]+$/': z.array(z.string()).optional(),
+				variables: z
+					.record(
+						z.string().regex(/^[a-zA-Z0-9]+$/),
+						z.union([z.string(), z.array(z.string())]),
+					)
+					.optional(),
 			}),
 			z.looseObject({
 				results: z.array(z.record(z.string(), z.json())),
@@ -388,7 +424,7 @@ const operations = {
 					offset: a['offset'],
 					withTotal: a['withTotal'],
 					where: a['where'],
-					'/^var[.][a-zA-Z0-9]+$/': a['/^var[.][a-zA-Z0-9]+$/'],
+					...queryFields('var', a.variables),
 				},
 			}),
 		),
@@ -465,7 +501,12 @@ const operations = {
 				offset: z.number().optional(),
 				withTotal: z.boolean().optional(),
 				where: z.array(z.string()).optional(),
-				'/^var[.][a-zA-Z0-9]+$/': z.array(z.string()).optional(),
+				variables: z
+					.record(
+						z.string().regex(/^[a-zA-Z0-9]+$/),
+						z.union([z.string(), z.array(z.string())]),
+					)
+					.optional(),
 			}),
 			z.looseObject({
 				results: z.array(z.record(z.string(), z.json())),
@@ -483,7 +524,7 @@ const operations = {
 					offset: a['offset'],
 					withTotal: a['withTotal'],
 					where: a['where'],
-					'/^var[.][a-zA-Z0-9]+$/': a['/^var[.][a-zA-Z0-9]+$/'],
+					...queryFields('var', a.variables),
 				},
 			}),
 		),
@@ -546,7 +587,12 @@ const operations = {
 				offset: z.number().optional(),
 				withTotal: z.boolean().optional(),
 				where: z.array(z.string()).optional(),
-				'/^var[.][a-zA-Z0-9]+$/': z.array(z.string()).optional(),
+				variables: z
+					.record(
+						z.string().regex(/^[a-zA-Z0-9]+$/),
+						z.union([z.string(), z.array(z.string())]),
+					)
+					.optional(),
 			}),
 			z.looseObject({
 				results: z.array(z.record(z.string(), z.json())),
@@ -564,7 +610,7 @@ const operations = {
 					offset: a['offset'],
 					withTotal: a['withTotal'],
 					where: a['where'],
-					'/^var[.][a-zA-Z0-9]+$/': a['/^var[.][a-zA-Z0-9]+$/'],
+					...queryFields('var', a.variables),
 				},
 			}),
 		),
@@ -627,7 +673,12 @@ const operations = {
 				offset: z.number().optional(),
 				withTotal: z.boolean().optional(),
 				where: z.array(z.string()).optional(),
-				'/^var[.][a-zA-Z0-9]+$/': z.array(z.string()).optional(),
+				variables: z
+					.record(
+						z.string().regex(/^[a-zA-Z0-9]+$/),
+						z.union([z.string(), z.array(z.string())]),
+					)
+					.optional(),
 			}),
 			z.looseObject({
 				results: z.array(z.record(z.string(), z.json())),
@@ -645,7 +696,7 @@ const operations = {
 					offset: a['offset'],
 					withTotal: a['withTotal'],
 					where: a['where'],
-					'/^var[.][a-zA-Z0-9]+$/': a['/^var[.][a-zA-Z0-9]+$/'],
+					...queryFields('var', a.variables),
 				},
 			}),
 		),
@@ -739,7 +790,12 @@ const operations = {
 			offset: z.number().optional(),
 			withTotal: z.boolean().optional(),
 			where: z.array(z.string()).optional(),
-			'/^var[.][a-zA-Z0-9]+$/': z.array(z.string()).optional(),
+			variables: z
+				.record(
+					z.string().regex(/^[a-zA-Z0-9]+$/),
+					z.union([z.string(), z.array(z.string())]),
+				)
+				.optional(),
 		}),
 		z.looseObject({
 			results: z.array(z.record(z.string(), z.json())),
@@ -757,7 +813,7 @@ const operations = {
 				offset: a['offset'],
 				withTotal: a['withTotal'],
 				where: a['where'],
-				'/^var[.][a-zA-Z0-9]+$/': a['/^var[.][a-zA-Z0-9]+$/'],
+				...queryFields('var', a.variables),
 			},
 		}),
 	),
@@ -832,7 +888,12 @@ const operations = {
 			offset: z.number().optional(),
 			withTotal: z.boolean().optional(),
 			where: z.array(z.string()).optional(),
-			'/^var[.][a-zA-Z0-9]+$/': z.array(z.string()).optional(),
+			variables: z
+				.record(
+					z.string().regex(/^[a-zA-Z0-9]+$/),
+					z.union([z.string(), z.array(z.string())]),
+				)
+				.optional(),
 		}),
 		z.looseObject({
 			results: z.array(z.record(z.string(), z.json())),
@@ -850,7 +911,7 @@ const operations = {
 				offset: a['offset'],
 				withTotal: a['withTotal'],
 				where: a['where'],
-				'/^var[.][a-zA-Z0-9]+$/': a['/^var[.][a-zA-Z0-9]+$/'],
+				...queryFields('var', a.variables),
 			},
 		}),
 	),
@@ -916,7 +977,12 @@ const operations = {
 			offset: z.number().optional(),
 			withTotal: z.boolean().optional(),
 			where: z.array(z.string()).optional(),
-			'/^var[.][a-zA-Z0-9]+$/': z.array(z.string()).optional(),
+			variables: z
+				.record(
+					z.string().regex(/^[a-zA-Z0-9]+$/),
+					z.union([z.string(), z.array(z.string())]),
+				)
+				.optional(),
 		}),
 		z.looseObject({
 			results: z.array(z.record(z.string(), z.json())),
@@ -934,7 +1000,7 @@ const operations = {
 				offset: a['offset'],
 				withTotal: a['withTotal'],
 				where: a['where'],
-				'/^var[.][a-zA-Z0-9]+$/': a['/^var[.][a-zA-Z0-9]+$/'],
+				...queryFields('var', a.variables),
 			},
 		}),
 	),
@@ -1013,7 +1079,12 @@ const operations = {
 			offset: z.number().optional(),
 			withTotal: z.boolean().optional(),
 			where: z.array(z.string()).optional(),
-			'/^var[.][a-zA-Z0-9]+$/': z.array(z.string()).optional(),
+			variables: z
+				.record(
+					z.string().regex(/^[a-zA-Z0-9]+$/),
+					z.union([z.string(), z.array(z.string())]),
+				)
+				.optional(),
 		}),
 		z.looseObject({
 			results: z.array(z.record(z.string(), z.json())),
@@ -1031,7 +1102,7 @@ const operations = {
 				offset: a['offset'],
 				withTotal: a['withTotal'],
 				where: a['where'],
-				'/^var[.][a-zA-Z0-9]+$/': a['/^var[.][a-zA-Z0-9]+$/'],
+				...queryFields('var', a.variables),
 			},
 		}),
 	),
@@ -1105,7 +1176,12 @@ const operations = {
 			offset: z.number().optional(),
 			withTotal: z.boolean().optional(),
 			where: z.array(z.string()).optional(),
-			'/^var[.][a-zA-Z0-9]+$/': z.array(z.string()).optional(),
+			variables: z
+				.record(
+					z.string().regex(/^[a-zA-Z0-9]+$/),
+					z.union([z.string(), z.array(z.string())]),
+				)
+				.optional(),
 		}),
 		z.looseObject({
 			results: z.array(z.record(z.string(), z.json())),
@@ -1123,7 +1199,7 @@ const operations = {
 				offset: a['offset'],
 				withTotal: a['withTotal'],
 				where: a['where'],
-				'/^var[.][a-zA-Z0-9]+$/': a['/^var[.][a-zA-Z0-9]+$/'],
+				...queryFields('var', a.variables),
 			},
 		}),
 	),
@@ -1207,7 +1283,12 @@ const operations = {
 			offset: z.number().optional(),
 			withTotal: z.boolean().optional(),
 			where: z.array(z.string()).optional(),
-			'/^var[.][a-zA-Z0-9]+$/': z.array(z.string()).optional(),
+			variables: z
+				.record(
+					z.string().regex(/^[a-zA-Z0-9]+$/),
+					z.union([z.string(), z.array(z.string())]),
+				)
+				.optional(),
 		}),
 		z.looseObject({
 			results: z.array(z.record(z.string(), z.json())),
@@ -1225,7 +1306,7 @@ const operations = {
 				offset: a['offset'],
 				withTotal: a['withTotal'],
 				where: a['where'],
-				'/^var[.][a-zA-Z0-9]+$/': a['/^var[.][a-zA-Z0-9]+$/'],
+				...queryFields('var', a.variables),
 			},
 		}),
 	),
@@ -1313,7 +1394,12 @@ const operations = {
 			offset: z.number().optional(),
 			withTotal: z.boolean().optional(),
 			where: z.array(z.string()).optional(),
-			'/^var[.][a-zA-Z0-9]+$/': z.array(z.string()).optional(),
+			variables: z
+				.record(
+					z.string().regex(/^[a-zA-Z0-9]+$/),
+					z.union([z.string(), z.array(z.string())]),
+				)
+				.optional(),
 		}),
 		z.looseObject({
 			results: z.array(z.record(z.string(), z.json())),
@@ -1331,7 +1417,7 @@ const operations = {
 				offset: a['offset'],
 				withTotal: a['withTotal'],
 				where: a['where'],
-				'/^var[.][a-zA-Z0-9]+$/': a['/^var[.][a-zA-Z0-9]+$/'],
+				...queryFields('var', a.variables),
 			},
 		}),
 	),
@@ -1369,7 +1455,12 @@ const operations = {
 			sort: z.array(z.string()).optional(),
 			where: z.array(z.string()).optional(),
 			expand: z.array(z.string()).optional(),
-			'/^var[.][a-zA-Z0-9]+$/': z.array(z.string()).optional(),
+			variables: z
+				.record(
+					z.string().regex(/^[a-zA-Z0-9]+$/),
+					z.union([z.string(), z.array(z.string())]),
+				)
+				.optional(),
 			limit: z.number().optional(),
 			offset: z.number().optional(),
 			withTotal: z.boolean().optional(),
@@ -1387,7 +1478,7 @@ const operations = {
 				sort: a['sort'],
 				where: a['where'],
 				expand: a['expand'],
-				'/^var[.][a-zA-Z0-9]+$/': a['/^var[.][a-zA-Z0-9]+$/'],
+				...queryFields('var', a.variables),
 				limit: a['limit'],
 				offset: a['offset'],
 				withTotal: a['withTotal'],
@@ -1424,7 +1515,12 @@ const operations = {
 			offset: z.number().optional(),
 			withTotal: z.boolean().optional(),
 			where: z.array(z.string()).optional(),
-			'/^var[.][a-zA-Z0-9]+$/': z.array(z.string()).optional(),
+			variables: z
+				.record(
+					z.string().regex(/^[a-zA-Z0-9]+$/),
+					z.union([z.string(), z.array(z.string())]),
+				)
+				.optional(),
 		}),
 		z.looseObject({
 			results: z.array(z.record(z.string(), z.json())),
@@ -1442,7 +1538,7 @@ const operations = {
 				offset: a['offset'],
 				withTotal: a['withTotal'],
 				where: a['where'],
-				'/^var[.][a-zA-Z0-9]+$/': a['/^var[.][a-zA-Z0-9]+$/'],
+				...queryFields('var', a.variables),
 			},
 		}),
 	),
@@ -1490,7 +1586,12 @@ const operations = {
 			limit: z.number().optional(),
 			offset: z.number().optional(),
 			withTotal: z.boolean().optional(),
-			'/^var[.][a-zA-Z0-9]+$/': z.array(z.string()).optional(),
+			variables: z
+				.record(
+					z.string().regex(/^[a-zA-Z0-9]+$/),
+					z.union([z.string(), z.array(z.string())]),
+				)
+				.optional(),
 		}),
 		z.looseObject({
 			results: z.array(z.record(z.string(), z.json())),
@@ -1508,7 +1609,7 @@ const operations = {
 				limit: a['limit'],
 				offset: a['offset'],
 				withTotal: a['withTotal'],
-				'/^var[.][a-zA-Z0-9]+$/': a['/^var[.][a-zA-Z0-9]+$/'],
+				...queryFields('var', a.variables),
 			},
 		}),
 	),
@@ -1556,7 +1657,12 @@ const operations = {
 			offset: z.number().optional(),
 			withTotal: z.boolean().optional(),
 			where: z.array(z.string()).optional(),
-			'/^var[.][a-zA-Z0-9]+$/': z.array(z.string()).optional(),
+			variables: z
+				.record(
+					z.string().regex(/^[a-zA-Z0-9]+$/),
+					z.union([z.string(), z.array(z.string())]),
+				)
+				.optional(),
 		}),
 		z.looseObject({
 			results: z.array(z.record(z.string(), z.json())),
@@ -1574,7 +1680,7 @@ const operations = {
 				offset: a['offset'],
 				withTotal: a['withTotal'],
 				where: a['where'],
-				'/^var[.][a-zA-Z0-9]+$/': a['/^var[.][a-zA-Z0-9]+$/'],
+				...queryFields('var', a.variables),
 			},
 		}),
 	),
@@ -1653,7 +1759,12 @@ const operations = {
 			offset: z.number().optional(),
 			withTotal: z.boolean().optional(),
 			where: z.array(z.string()).optional(),
-			'/^var[.][a-zA-Z0-9]+$/': z.array(z.string()).optional(),
+			variables: z
+				.record(
+					z.string().regex(/^[a-zA-Z0-9]+$/),
+					z.union([z.string(), z.array(z.string())]),
+				)
+				.optional(),
 		}),
 		z.looseObject({
 			results: z.array(z.record(z.string(), z.json())),
@@ -1671,7 +1782,7 @@ const operations = {
 				offset: a['offset'],
 				withTotal: a['withTotal'],
 				where: a['where'],
-				'/^var[.][a-zA-Z0-9]+$/': a['/^var[.][a-zA-Z0-9]+$/'],
+				...queryFields('var', a.variables),
 			},
 		}),
 	),
@@ -1721,7 +1832,12 @@ const operations = {
 			offset: z.number().optional(),
 			withTotal: z.boolean().optional(),
 			where: z.array(z.string()).optional(),
-			'/^var[.][a-zA-Z0-9]+$/': z.array(z.string()).optional(),
+			variables: z
+				.record(
+					z.string().regex(/^[a-zA-Z0-9]+$/),
+					z.union([z.string(), z.array(z.string())]),
+				)
+				.optional(),
 		}),
 		z.looseObject({
 			results: z.array(z.record(z.string(), z.json())),
@@ -1739,7 +1855,7 @@ const operations = {
 				offset: a['offset'],
 				withTotal: a['withTotal'],
 				where: a['where'],
-				'/^var[.][a-zA-Z0-9]+$/': a['/^var[.][a-zA-Z0-9]+$/'],
+				...queryFields('var', a.variables),
 			},
 		}),
 	),
@@ -1754,7 +1870,12 @@ const operations = {
 			offset: z.number().optional(),
 			withTotal: z.boolean().optional(),
 			where: z.array(z.string()).optional(),
-			'/^var[.][a-zA-Z0-9]+$/': z.array(z.string()).optional(),
+			variables: z
+				.record(
+					z.string().regex(/^[a-zA-Z0-9]+$/),
+					z.union([z.string(), z.array(z.string())]),
+				)
+				.optional(),
 		}),
 		z.looseObject({
 			results: z.array(z.record(z.string(), z.json())),
@@ -1772,7 +1893,7 @@ const operations = {
 				offset: a['offset'],
 				withTotal: a['withTotal'],
 				where: a['where'],
-				'/^var[.][a-zA-Z0-9]+$/': a['/^var[.][a-zA-Z0-9]+$/'],
+				...queryFields('var', a.variables),
 			},
 		}),
 	),
@@ -1853,7 +1974,12 @@ const operations = {
 			offset: z.number().optional(),
 			withTotal: z.boolean().optional(),
 			where: z.array(z.string()).optional(),
-			'/^var[.][a-zA-Z0-9]+$/': z.array(z.string()).optional(),
+			variables: z
+				.record(
+					z.string().regex(/^[a-zA-Z0-9]+$/),
+					z.union([z.string(), z.array(z.string())]),
+				)
+				.optional(),
 		}),
 		z.looseObject({
 			results: z.array(z.record(z.string(), z.json())),
@@ -1871,7 +1997,7 @@ const operations = {
 				offset: a['offset'],
 				withTotal: a['withTotal'],
 				where: a['where'],
-				'/^var[.][a-zA-Z0-9]+$/': a['/^var[.][a-zA-Z0-9]+$/'],
+				...queryFields('var', a.variables),
 			},
 		}),
 	),
@@ -1930,7 +2056,12 @@ const operations = {
 			offset: z.number().optional(),
 			withTotal: z.boolean().optional(),
 			where: z.array(z.string()).optional(),
-			'/^var[.][a-zA-Z0-9]+$/': z.array(z.string()).optional(),
+			variables: z
+				.record(
+					z.string().regex(/^[a-zA-Z0-9]+$/),
+					z.union([z.string(), z.array(z.string())]),
+				)
+				.optional(),
 		}),
 		z.looseObject({
 			results: z.array(z.record(z.string(), z.json())),
@@ -1948,7 +2079,7 @@ const operations = {
 				offset: a['offset'],
 				withTotal: a['withTotal'],
 				where: a['where'],
-				'/^var[.][a-zA-Z0-9]+$/': a['/^var[.][a-zA-Z0-9]+$/'],
+				...queryFields('var', a.variables),
 			},
 		}),
 	),
@@ -2032,7 +2163,12 @@ const operations = {
 			offset: z.number().optional(),
 			withTotal: z.boolean().optional(),
 			where: z.array(z.string()).optional(),
-			'/^var[.][a-zA-Z0-9]+$/': z.array(z.string()).optional(),
+			variables: z
+				.record(
+					z.string().regex(/^[a-zA-Z0-9]+$/),
+					z.union([z.string(), z.array(z.string())]),
+				)
+				.optional(),
 		}),
 		z.looseObject({
 			results: z.array(z.record(z.string(), z.json())),
@@ -2050,7 +2186,7 @@ const operations = {
 				offset: a['offset'],
 				withTotal: a['withTotal'],
 				where: a['where'],
-				'/^var[.][a-zA-Z0-9]+$/': a['/^var[.][a-zA-Z0-9]+$/'],
+				...queryFields('var', a.variables),
 			},
 		}),
 	),
@@ -2107,7 +2243,12 @@ const operations = {
 			offset: z.number().optional(),
 			withTotal: z.boolean().optional(),
 			where: z.array(z.string()).optional(),
-			'/^var[.][a-zA-Z0-9]+$/': z.array(z.string()).optional(),
+			variables: z
+				.record(
+					z.string().regex(/^[a-zA-Z0-9]+$/),
+					z.union([z.string(), z.array(z.string())]),
+				)
+				.optional(),
 		}),
 		z.looseObject({
 			results: z.array(z.record(z.string(), z.json())),
@@ -2125,7 +2266,7 @@ const operations = {
 				offset: a['offset'],
 				withTotal: a['withTotal'],
 				where: a['where'],
-				'/^var[.][a-zA-Z0-9]+$/': a['/^var[.][a-zA-Z0-9]+$/'],
+				...queryFields('var', a.variables),
 			},
 		}),
 	),
@@ -2182,7 +2323,12 @@ const operations = {
 			offset: z.number().optional(),
 			withTotal: z.boolean().optional(),
 			where: z.array(z.string()).optional(),
-			'/^var[.][a-zA-Z0-9]+$/': z.array(z.string()).optional(),
+			variables: z
+				.record(
+					z.string().regex(/^[a-zA-Z0-9]+$/),
+					z.union([z.string(), z.array(z.string())]),
+				)
+				.optional(),
 		}),
 		z.looseObject({
 			results: z.array(z.record(z.string(), z.json())),
@@ -2200,7 +2346,7 @@ const operations = {
 				offset: a['offset'],
 				withTotal: a['withTotal'],
 				where: a['where'],
-				'/^var[.][a-zA-Z0-9]+$/': a['/^var[.][a-zA-Z0-9]+$/'],
+				...queryFields('var', a.variables),
 			},
 		}),
 	),
@@ -2259,7 +2405,12 @@ const operations = {
 			offset: z.number().optional(),
 			withTotal: z.boolean().optional(),
 			where: z.array(z.string()).optional(),
-			'/^var[.][a-zA-Z0-9]+$/': z.array(z.string()).optional(),
+			variables: z
+				.record(
+					z.string().regex(/^[a-zA-Z0-9]+$/),
+					z.union([z.string(), z.array(z.string())]),
+				)
+				.optional(),
 		}),
 		z.looseObject({
 			results: z.array(z.record(z.string(), z.json())),
@@ -2277,7 +2428,7 @@ const operations = {
 				offset: a['offset'],
 				withTotal: a['withTotal'],
 				where: a['where'],
-				'/^var[.][a-zA-Z0-9]+$/': a['/^var[.][a-zA-Z0-9]+$/'],
+				...queryFields('var', a.variables),
 			},
 		}),
 	),
@@ -2476,7 +2627,12 @@ const operations = {
 			withTotal: z.boolean().optional(),
 			expand: z.array(z.string()).optional(),
 			where: z.array(z.string()).optional(),
-			'/^var[.][a-zA-Z0-9]+$/': z.array(z.string()).optional(),
+			variables: z
+				.record(
+					z.string().regex(/^[a-zA-Z0-9]+$/),
+					z.union([z.string(), z.array(z.string())]),
+				)
+				.optional(),
 		}),
 		z.looseObject({
 			results: z.array(z.record(z.string(), z.json())),
@@ -2493,7 +2649,7 @@ const operations = {
 				withTotal: a['withTotal'],
 				expand: a['expand'],
 				where: a['where'],
-				'/^var[.][a-zA-Z0-9]+$/': a['/^var[.][a-zA-Z0-9]+$/'],
+				...queryFields('var', a.variables),
 			},
 		}),
 	),
@@ -2507,7 +2663,12 @@ const operations = {
 			withTotal: z.boolean().optional(),
 			expand: z.array(z.string()).optional(),
 			where: z.array(z.string()).optional(),
-			'/^var[.][a-zA-Z0-9]+$/': z.array(z.string()).optional(),
+			variables: z
+				.record(
+					z.string().regex(/^[a-zA-Z0-9]+$/),
+					z.union([z.string(), z.array(z.string())]),
+				)
+				.optional(),
 			sort: z.array(z.string()).optional(),
 		}),
 		z.looseObject({
@@ -2525,7 +2686,7 @@ const operations = {
 				withTotal: a['withTotal'],
 				expand: a['expand'],
 				where: a['where'],
-				'/^var[.][a-zA-Z0-9]+$/': a['/^var[.][a-zA-Z0-9]+$/'],
+				...queryFields('var', a.variables),
 				sort: a['sort'],
 			},
 		}),
@@ -2583,7 +2744,12 @@ const operations = {
 			offset: z.number().optional(),
 			withTotal: z.boolean().optional(),
 			where: z.array(z.string()).optional(),
-			'/^var[.][a-zA-Z0-9]+$/': z.array(z.string()).optional(),
+			variables: z
+				.record(
+					z.string().regex(/^[a-zA-Z0-9]+$/),
+					z.union([z.string(), z.array(z.string())]),
+				)
+				.optional(),
 		}),
 		z.looseObject({
 			results: z.array(z.record(z.string(), z.json())),
@@ -2601,7 +2767,7 @@ const operations = {
 				offset: a['offset'],
 				withTotal: a['withTotal'],
 				where: a['where'],
-				'/^var[.][a-zA-Z0-9]+$/': a['/^var[.][a-zA-Z0-9]+$/'],
+				...queryFields('var', a.variables),
 			},
 		}),
 	),
@@ -2658,7 +2824,12 @@ const operations = {
 			offset: z.number().optional(),
 			withTotal: z.boolean().optional(),
 			where: z.array(z.string()).optional(),
-			'/^var[.][a-zA-Z0-9]+$/': z.array(z.string()).optional(),
+			variables: z
+				.record(
+					z.string().regex(/^[a-zA-Z0-9]+$/),
+					z.union([z.string(), z.array(z.string())]),
+				)
+				.optional(),
 		}),
 		z.looseObject({
 			results: z.array(z.record(z.string(), z.json())),
@@ -2676,7 +2847,7 @@ const operations = {
 				offset: a['offset'],
 				withTotal: a['withTotal'],
 				where: a['where'],
-				'/^var[.][a-zA-Z0-9]+$/': a['/^var[.][a-zA-Z0-9]+$/'],
+				...queryFields('var', a.variables),
 			},
 		}),
 	),
@@ -2753,7 +2924,12 @@ const operations = {
 			offset: z.number().optional(),
 			withTotal: z.boolean().optional(),
 			where: z.array(z.string()).optional(),
-			'/^var[.][a-zA-Z0-9]+$/': z.array(z.string()).optional(),
+			variables: z
+				.record(
+					z.string().regex(/^[a-zA-Z0-9]+$/),
+					z.union([z.string(), z.array(z.string())]),
+				)
+				.optional(),
 		}),
 		z.looseObject({
 			results: z.array(z.record(z.string(), z.json())),
@@ -2771,7 +2947,7 @@ const operations = {
 				offset: a['offset'],
 				withTotal: a['withTotal'],
 				where: a['where'],
-				'/^var[.][a-zA-Z0-9]+$/': a['/^var[.][a-zA-Z0-9]+$/'],
+				...queryFields('var', a.variables),
 			},
 		}),
 	),
@@ -2828,7 +3004,12 @@ const operations = {
 			offset: z.number().optional(),
 			withTotal: z.boolean().optional(),
 			where: z.array(z.string()).optional(),
-			'/^var[.][a-zA-Z0-9]+$/': z.array(z.string()).optional(),
+			variables: z
+				.record(
+					z.string().regex(/^[a-zA-Z0-9]+$/),
+					z.union([z.string(), z.array(z.string())]),
+				)
+				.optional(),
 		}),
 		z.looseObject({
 			results: z.array(z.record(z.string(), z.json())),
@@ -2846,7 +3027,7 @@ const operations = {
 				offset: a['offset'],
 				withTotal: a['withTotal'],
 				where: a['where'],
-				'/^var[.][a-zA-Z0-9]+$/': a['/^var[.][a-zA-Z0-9]+$/'],
+				...queryFields('var', a.variables),
 			},
 		}),
 	),
@@ -2910,7 +3091,12 @@ const operations = {
 			offset: z.number().optional(),
 			withTotal: z.boolean().optional(),
 			where: z.array(z.string()).optional(),
-			'/^var[.][a-zA-Z0-9]+$/': z.array(z.string()).optional(),
+			variables: z
+				.record(
+					z.string().regex(/^[a-zA-Z0-9]+$/),
+					z.union([z.string(), z.array(z.string())]),
+				)
+				.optional(),
 		}),
 		z.looseObject({
 			results: z.array(z.record(z.string(), z.json())),
@@ -2937,7 +3123,7 @@ const operations = {
 				offset: a['offset'],
 				withTotal: a['withTotal'],
 				where: a['where'],
-				'/^var[.][a-zA-Z0-9]+$/': a['/^var[.][a-zA-Z0-9]+$/'],
+				...queryFields('var', a.variables),
 			},
 		}),
 	),
@@ -3104,7 +3290,12 @@ const operations = {
 			offset: z.number().optional(),
 			withTotal: z.boolean().optional(),
 			where: z.array(z.string()).optional(),
-			'/^var[.][a-zA-Z0-9]+$/': z.array(z.string()).optional(),
+			variables: z
+				.record(
+					z.string().regex(/^[a-zA-Z0-9]+$/),
+					z.union([z.string(), z.array(z.string())]),
+				)
+				.optional(),
 		}),
 		z.looseObject({
 			results: z.array(z.record(z.string(), z.json())),
@@ -3122,7 +3313,7 @@ const operations = {
 				offset: a['offset'],
 				withTotal: a['withTotal'],
 				where: a['where'],
-				'/^var[.][a-zA-Z0-9]+$/': a['/^var[.][a-zA-Z0-9]+$/'],
+				...queryFields('var', a.variables),
 			},
 		}),
 	),
@@ -3151,7 +3342,12 @@ const operations = {
 			offset: z.number().optional(),
 			withTotal: z.boolean().optional(),
 			where: z.array(z.string()).optional(),
-			'/^var[.][a-zA-Z0-9]+$/': z.array(z.string()).optional(),
+			variables: z
+				.record(
+					z.string().regex(/^[a-zA-Z0-9]+$/),
+					z.union([z.string(), z.array(z.string())]),
+				)
+				.optional(),
 		}),
 		z.looseObject({
 			results: z.array(z.record(z.string(), z.json())),
@@ -3169,7 +3365,7 @@ const operations = {
 				offset: a['offset'],
 				withTotal: a['withTotal'],
 				where: a['where'],
-				'/^var[.][a-zA-Z0-9]+$/': a['/^var[.][a-zA-Z0-9]+$/'],
+				...queryFields('var', a.variables),
 			},
 		}),
 	),
@@ -3266,7 +3462,12 @@ const operations = {
 			offset: z.number().optional(),
 			withTotal: z.boolean().optional(),
 			where: z.array(z.string()).optional(),
-			'/^var[.][a-zA-Z0-9]+$/': z.array(z.string()).optional(),
+			variables: z
+				.record(
+					z.string().regex(/^[a-zA-Z0-9]+$/),
+					z.union([z.string(), z.array(z.string())]),
+				)
+				.optional(),
 		}),
 		z.looseObject({
 			results: z.array(z.record(z.string(), z.json())),
@@ -3284,7 +3485,7 @@ const operations = {
 				offset: a['offset'],
 				withTotal: a['withTotal'],
 				where: a['where'],
-				'/^var[.][a-zA-Z0-9]+$/': a['/^var[.][a-zA-Z0-9]+$/'],
+				...queryFields('var', a.variables),
 			},
 		}),
 	),
@@ -3298,7 +3499,12 @@ const operations = {
 			offset: z.number().optional(),
 			withTotal: z.boolean().optional(),
 			where: z.array(z.string()).optional(),
-			'/^var[.][a-zA-Z0-9]+$/': z.array(z.string()).optional(),
+			variables: z
+				.record(
+					z.string().regex(/^[a-zA-Z0-9]+$/),
+					z.union([z.string(), z.array(z.string())]),
+				)
+				.optional(),
 		}),
 		z.looseObject({
 			results: z.array(z.record(z.string(), z.json())),
@@ -3316,7 +3522,7 @@ const operations = {
 				offset: a['offset'],
 				withTotal: a['withTotal'],
 				where: a['where'],
-				'/^var[.][a-zA-Z0-9]+$/': a['/^var[.][a-zA-Z0-9]+$/'],
+				...queryFields('var', a.variables),
 			},
 		}),
 	),
@@ -3382,7 +3588,12 @@ const operations = {
 			offset: z.number().optional(),
 			withTotal: z.boolean().optional(),
 			where: z.array(z.string()).optional(),
-			'/^var[.][a-zA-Z0-9]+$/': z.array(z.string()).optional(),
+			variables: z
+				.record(
+					z.string().regex(/^[a-zA-Z0-9]+$/),
+					z.union([z.string(), z.array(z.string())]),
+				)
+				.optional(),
 		}),
 		z.looseObject({
 			results: z.array(z.record(z.string(), z.json())),
@@ -3400,7 +3611,7 @@ const operations = {
 				offset: a['offset'],
 				withTotal: a['withTotal'],
 				where: a['where'],
-				'/^var[.][a-zA-Z0-9]+$/': a['/^var[.][a-zA-Z0-9]+$/'],
+				...queryFields('var', a.variables),
 			},
 		}),
 	),
@@ -3446,7 +3657,12 @@ const operations = {
 			offset: z.number().optional(),
 			withTotal: z.boolean().optional(),
 			where: z.array(z.string()).optional(),
-			'/^var[.][a-zA-Z0-9]+$/': z.array(z.string()).optional(),
+			variables: z
+				.record(
+					z.string().regex(/^[a-zA-Z0-9]+$/),
+					z.union([z.string(), z.array(z.string())]),
+				)
+				.optional(),
 		}),
 		z.looseObject({
 			results: z.array(z.record(z.string(), z.json())),
@@ -3464,7 +3680,7 @@ const operations = {
 				offset: a['offset'],
 				withTotal: a['withTotal'],
 				where: a['where'],
-				'/^var[.][a-zA-Z0-9]+$/': a['/^var[.][a-zA-Z0-9]+$/'],
+				...queryFields('var', a.variables),
 			},
 		}),
 	),
@@ -3514,7 +3730,12 @@ const operations = {
 			offset: z.number().optional(),
 			withTotal: z.boolean().optional(),
 			where: z.array(z.string()).optional(),
-			'/^var[.][a-zA-Z0-9]+$/': z.array(z.string()).optional(),
+			variables: z
+				.record(
+					z.string().regex(/^[a-zA-Z0-9]+$/),
+					z.union([z.string(), z.array(z.string())]),
+				)
+				.optional(),
 		}),
 		z.looseObject({
 			results: z.array(z.record(z.string(), z.json())),
@@ -3532,7 +3753,7 @@ const operations = {
 				offset: a['offset'],
 				withTotal: a['withTotal'],
 				where: a['where'],
-				'/^var[.][a-zA-Z0-9]+$/': a['/^var[.][a-zA-Z0-9]+$/'],
+				...queryFields('var', a.variables),
 			},
 		}),
 	),
@@ -3684,7 +3905,12 @@ const operations = {
 			offset: z.number().optional(),
 			withTotal: z.boolean().optional(),
 			where: z.array(z.string()).optional(),
-			'/^var[.][a-zA-Z0-9]+$/': z.array(z.string()).optional(),
+			variables: z
+				.record(
+					z.string().regex(/^[a-zA-Z0-9]+$/),
+					z.union([z.string(), z.array(z.string())]),
+				)
+				.optional(),
 		}),
 		z.looseObject({
 			results: z.array(z.record(z.string(), z.json())),
@@ -3712,7 +3938,7 @@ const operations = {
 				offset: a['offset'],
 				withTotal: a['withTotal'],
 				where: a['where'],
-				'/^var[.][a-zA-Z0-9]+$/': a['/^var[.][a-zA-Z0-9]+$/'],
+				...queryFields('var', a.variables),
 			},
 		}),
 	),
@@ -3721,7 +3947,12 @@ const operations = {
 		'read',
 		z.strictObject({
 			markMatchingVariants: z.boolean().optional(),
-			'/text.[a-z]{2}(-[A-Z]{2})?/': z.array(z.string()).optional(),
+			text: z
+				.record(
+					z.string().regex(/^[a-z]{2}(-[A-Z]{2})?$/),
+					z.union([z.string(), z.array(z.string())]),
+				)
+				.optional(),
 			fuzzy: z.boolean().optional(),
 			fuzzyLevel: z.number().optional(),
 			'filter.query': z.array(z.string()).optional(),
@@ -3753,7 +3984,7 @@ const operations = {
 			path: `/product-projections/search`,
 			query: {
 				markMatchingVariants: a['markMatchingVariants'],
-				'/text.[a-z]{2}(-[A-Z]{2})?/': a['/text.[a-z]{2}(-[A-Z]{2})?/'],
+				...queryFields('text', a.text),
 				fuzzy: a['fuzzy'],
 				fuzzyLevel: a['fuzzyLevel'],
 				'filter.query': a['filter.query'],
@@ -3910,7 +4141,12 @@ const operations = {
 			offset: z.number().optional(),
 			withTotal: z.boolean().optional(),
 			where: z.array(z.string()).optional(),
-			'/^var[.][a-zA-Z0-9]+$/': z.array(z.string()).optional(),
+			variables: z
+				.record(
+					z.string().regex(/^[a-zA-Z0-9]+$/),
+					z.union([z.string(), z.array(z.string())]),
+				)
+				.optional(),
 		}),
 		z.looseObject({
 			results: z.array(z.record(z.string(), z.json())),
@@ -3928,7 +4164,7 @@ const operations = {
 				offset: a['offset'],
 				withTotal: a['withTotal'],
 				where: a['where'],
-				'/^var[.][a-zA-Z0-9]+$/': a['/^var[.][a-zA-Z0-9]+$/'],
+				...queryFields('var', a.variables),
 			},
 		}),
 	),
@@ -4011,7 +4247,12 @@ const operations = {
 			limit: z.number().optional(),
 			offset: z.number().optional(),
 			where: z.array(z.string()).optional(),
-			'/^var[.][a-zA-Z0-9]+$/': z.array(z.string()).optional(),
+			variables: z
+				.record(
+					z.string().regex(/^[a-zA-Z0-9]+$/),
+					z.union([z.string(), z.array(z.string())]),
+				)
+				.optional(),
 		}),
 		z.looseObject({
 			results: z.array(z.record(z.string(), z.json())),
@@ -4029,7 +4270,7 @@ const operations = {
 				limit: a['limit'],
 				offset: a['offset'],
 				where: a['where'],
-				'/^var[.][a-zA-Z0-9]+$/': a['/^var[.][a-zA-Z0-9]+$/'],
+				...queryFields('var', a.variables),
 			},
 		}),
 	),
@@ -4104,7 +4345,12 @@ const operations = {
 			offset: z.number().optional(),
 			withTotal: z.boolean().optional(),
 			where: z.array(z.string()).optional(),
-			'/^var[.][a-zA-Z0-9]+$/': z.array(z.string()).optional(),
+			variables: z
+				.record(
+					z.string().regex(/^[a-zA-Z0-9]+$/),
+					z.union([z.string(), z.array(z.string())]),
+				)
+				.optional(),
 		}),
 		z.looseObject({
 			results: z.array(z.record(z.string(), z.json())),
@@ -4122,7 +4368,7 @@ const operations = {
 				offset: a['offset'],
 				withTotal: a['withTotal'],
 				where: a['where'],
-				'/^var[.][a-zA-Z0-9]+$/': a['/^var[.][a-zA-Z0-9]+$/'],
+				...queryFields('var', a.variables),
 			},
 		}),
 	),
@@ -4225,7 +4471,12 @@ const operations = {
 			limit: z.number().optional(),
 			offset: z.number().optional(),
 			where: z.array(z.string()).optional(),
-			'/^var[.][a-zA-Z0-9]+$/': z.array(z.string()).optional(),
+			variables: z
+				.record(
+					z.string().regex(/^[a-zA-Z0-9]+$/),
+					z.union([z.string(), z.array(z.string())]),
+				)
+				.optional(),
 		}),
 		z.looseObject({
 			results: z.array(z.record(z.string(), z.json())),
@@ -4243,7 +4494,7 @@ const operations = {
 				limit: a['limit'],
 				offset: a['offset'],
 				where: a['where'],
-				'/^var[.][a-zA-Z0-9]+$/': a['/^var[.][a-zA-Z0-9]+$/'],
+				...queryFields('var', a.variables),
 			},
 		}),
 	),
@@ -4291,7 +4542,12 @@ const operations = {
 			limit: z.number().optional(),
 			offset: z.number().optional(),
 			where: z.array(z.string()).optional(),
-			'/^var[.][a-zA-Z0-9]+$/': z.array(z.string()).optional(),
+			variables: z
+				.record(
+					z.string().regex(/^[a-zA-Z0-9]+$/),
+					z.union([z.string(), z.array(z.string())]),
+				)
+				.optional(),
 		}),
 		z.looseObject({
 			results: z.array(z.record(z.string(), z.json())),
@@ -4309,7 +4565,7 @@ const operations = {
 				limit: a['limit'],
 				offset: a['offset'],
 				where: a['where'],
-				'/^var[.][a-zA-Z0-9]+$/': a['/^var[.][a-zA-Z0-9]+$/'],
+				...queryFields('var', a.variables),
 			},
 		}),
 	),
@@ -4329,7 +4585,12 @@ const operations = {
 			limit: z.number().optional(),
 			offset: z.number().optional(),
 			withTotal: z.boolean().optional(),
-			'/^var[.][a-zA-Z0-9]+$/': z.array(z.string()).optional(),
+			variables: z
+				.record(
+					z.string().regex(/^[a-zA-Z0-9]+$/),
+					z.union([z.string(), z.array(z.string())]),
+				)
+				.optional(),
 		}),
 		z.looseObject({
 			results: z.array(z.record(z.string(), z.json())),
@@ -4353,7 +4614,7 @@ const operations = {
 				limit: a['limit'],
 				offset: a['offset'],
 				withTotal: a['withTotal'],
-				'/^var[.][a-zA-Z0-9]+$/': a['/^var[.][a-zA-Z0-9]+$/'],
+				...queryFields('var', a.variables),
 			},
 		}),
 	),
@@ -4455,7 +4716,12 @@ const operations = {
 			offset: z.number().optional(),
 			withTotal: z.boolean().optional(),
 			where: z.array(z.string()).optional(),
-			'/^var[.][a-zA-Z0-9]+$/': z.array(z.string()).optional(),
+			variables: z
+				.record(
+					z.string().regex(/^[a-zA-Z0-9]+$/),
+					z.union([z.string(), z.array(z.string())]),
+				)
+				.optional(),
 		}),
 		z.looseObject({
 			results: z.array(z.record(z.string(), z.json())),
@@ -4473,7 +4739,7 @@ const operations = {
 				offset: a['offset'],
 				withTotal: a['withTotal'],
 				where: a['where'],
-				'/^var[.][a-zA-Z0-9]+$/': a['/^var[.][a-zA-Z0-9]+$/'],
+				...queryFields('var', a.variables),
 			},
 		}),
 	),
@@ -4521,7 +4787,12 @@ const operations = {
 			offset: z.number().optional(),
 			withTotal: z.boolean().optional(),
 			where: z.array(z.string()).optional(),
-			'/^var[.][a-zA-Z0-9]+$/': z.array(z.string()).optional(),
+			variables: z
+				.record(
+					z.string().regex(/^[a-zA-Z0-9]+$/),
+					z.union([z.string(), z.array(z.string())]),
+				)
+				.optional(),
 		}),
 		z.looseObject({
 			results: z.array(z.record(z.string(), z.json())),
@@ -4539,7 +4810,7 @@ const operations = {
 				offset: a['offset'],
 				withTotal: a['withTotal'],
 				where: a['where'],
-				'/^var[.][a-zA-Z0-9]+$/': a['/^var[.][a-zA-Z0-9]+$/'],
+				...queryFields('var', a.variables),
 			},
 		}),
 	),
@@ -4587,7 +4858,12 @@ const operations = {
 			offset: z.number().optional(),
 			withTotal: z.boolean().optional(),
 			where: z.array(z.string()).optional(),
-			'/^var[.][a-zA-Z0-9]+$/': z.array(z.string()).optional(),
+			variables: z
+				.record(
+					z.string().regex(/^[a-zA-Z0-9]+$/),
+					z.union([z.string(), z.array(z.string())]),
+				)
+				.optional(),
 		}),
 		z.looseObject({
 			results: z.array(z.record(z.string(), z.json())),
@@ -4605,7 +4881,7 @@ const operations = {
 				offset: a['offset'],
 				withTotal: a['withTotal'],
 				where: a['where'],
-				'/^var[.][a-zA-Z0-9]+$/': a['/^var[.][a-zA-Z0-9]+$/'],
+				...queryFields('var', a.variables),
 			},
 		}),
 	),
@@ -4651,7 +4927,12 @@ const operations = {
 			offset: z.number().optional(),
 			withTotal: z.boolean().optional(),
 			where: z.array(z.string()).optional(),
-			'/^var[.][a-zA-Z0-9]+$/': z.array(z.string()).optional(),
+			variables: z
+				.record(
+					z.string().regex(/^[a-zA-Z0-9]+$/),
+					z.union([z.string(), z.array(z.string())]),
+				)
+				.optional(),
 		}),
 		z.looseObject({
 			results: z.array(z.record(z.string(), z.json())),
@@ -4669,7 +4950,7 @@ const operations = {
 				offset: a['offset'],
 				withTotal: a['withTotal'],
 				where: a['where'],
-				'/^var[.][a-zA-Z0-9]+$/': a['/^var[.][a-zA-Z0-9]+$/'],
+				...queryFields('var', a.variables),
 			},
 		}),
 	),
@@ -4748,7 +5029,12 @@ const operations = {
 			offset: z.number().optional(),
 			withTotal: z.boolean().optional(),
 			where: z.array(z.string()).optional(),
-			'/^var[.][a-zA-Z0-9]+$/': z.array(z.string()).optional(),
+			variables: z
+				.record(
+					z.string().regex(/^[a-zA-Z0-9]+$/),
+					z.union([z.string(), z.array(z.string())]),
+				)
+				.optional(),
 		}),
 		z.looseObject({
 			results: z.array(z.record(z.string(), z.json())),
@@ -4766,7 +5052,7 @@ const operations = {
 				offset: a['offset'],
 				withTotal: a['withTotal'],
 				where: a['where'],
-				'/^var[.][a-zA-Z0-9]+$/': a['/^var[.][a-zA-Z0-9]+$/'],
+				...queryFields('var', a.variables),
 			},
 		}),
 	),
@@ -4850,7 +5136,12 @@ const operations = {
 			offset: z.number().optional(),
 			withTotal: z.boolean().optional(),
 			where: z.array(z.string()).optional(),
-			'/^var[.][a-zA-Z0-9]+$/': z.array(z.string()).optional(),
+			variables: z
+				.record(
+					z.string().regex(/^[a-zA-Z0-9]+$/),
+					z.union([z.string(), z.array(z.string())]),
+				)
+				.optional(),
 		}),
 		z.looseObject({
 			results: z.array(z.record(z.string(), z.json())),
@@ -4868,7 +5159,7 @@ const operations = {
 				offset: a['offset'],
 				withTotal: a['withTotal'],
 				where: a['where'],
-				'/^var[.][a-zA-Z0-9]+$/': a['/^var[.][a-zA-Z0-9]+$/'],
+				...queryFields('var', a.variables),
 			},
 		}),
 	),
@@ -5048,7 +5339,12 @@ const operations = {
 			offset: z.number().optional(),
 			withTotal: z.boolean().optional(),
 			where: z.array(z.string()).optional(),
-			'/^var[.][a-zA-Z0-9]+$/': z.array(z.string()).optional(),
+			variables: z
+				.record(
+					z.string().regex(/^[a-zA-Z0-9]+$/),
+					z.union([z.string(), z.array(z.string())]),
+				)
+				.optional(),
 		}),
 		z.looseObject({
 			results: z.array(z.record(z.string(), z.json())),
@@ -5066,7 +5362,7 @@ const operations = {
 				offset: a['offset'],
 				withTotal: a['withTotal'],
 				where: a['where'],
-				'/^var[.][a-zA-Z0-9]+$/': a['/^var[.][a-zA-Z0-9]+$/'],
+				...queryFields('var', a.variables),
 			},
 		}),
 	),
@@ -5112,7 +5408,12 @@ const operations = {
 			offset: z.number().optional(),
 			withTotal: z.boolean().optional(),
 			where: z.array(z.string()).optional(),
-			'/^var[.][a-zA-Z0-9]+$/': z.array(z.string()).optional(),
+			variables: z
+				.record(
+					z.string().regex(/^[a-zA-Z0-9]+$/),
+					z.union([z.string(), z.array(z.string())]),
+				)
+				.optional(),
 		}),
 		z.looseObject({
 			results: z.array(z.record(z.string(), z.json())),
@@ -5130,7 +5431,7 @@ const operations = {
 				offset: a['offset'],
 				withTotal: a['withTotal'],
 				where: a['where'],
-				'/^var[.][a-zA-Z0-9]+$/': a['/^var[.][a-zA-Z0-9]+$/'],
+				...queryFields('var', a.variables),
 			},
 		}),
 	),
@@ -5212,7 +5513,12 @@ const operations = {
 			offset: z.number().optional(),
 			withTotal: z.boolean().optional(),
 			where: z.array(z.string()).optional(),
-			'/^var[.][a-zA-Z0-9]+$/': z.array(z.string()).optional(),
+			variables: z
+				.record(
+					z.string().regex(/^[a-zA-Z0-9]+$/),
+					z.union([z.string(), z.array(z.string())]),
+				)
+				.optional(),
 		}),
 		z.looseObject({
 			results: z.array(z.record(z.string(), z.json())),
@@ -5230,7 +5536,7 @@ const operations = {
 				offset: a['offset'],
 				withTotal: a['withTotal'],
 				where: a['where'],
-				'/^var[.][a-zA-Z0-9]+$/': a['/^var[.][a-zA-Z0-9]+$/'],
+				...queryFields('var', a.variables),
 			},
 		}),
 	),
@@ -5320,7 +5626,12 @@ const operations = {
 			offset: z.number().optional(),
 			withTotal: z.boolean().optional(),
 			where: z.array(z.string()).optional(),
-			'/^var[.][a-zA-Z0-9]+$/': z.array(z.string()).optional(),
+			variables: z
+				.record(
+					z.string().regex(/^[a-zA-Z0-9]+$/),
+					z.union([z.string(), z.array(z.string())]),
+				)
+				.optional(),
 		}),
 		z.looseObject({
 			results: z.array(z.record(z.string(), z.json())),
@@ -5338,7 +5649,7 @@ const operations = {
 				offset: a['offset'],
 				withTotal: a['withTotal'],
 				where: a['where'],
-				'/^var[.][a-zA-Z0-9]+$/': a['/^var[.][a-zA-Z0-9]+$/'],
+				...queryFields('var', a.variables),
 			},
 		}),
 	),
@@ -5420,7 +5731,12 @@ const operations = {
 			offset: z.number().optional(),
 			withTotal: z.boolean().optional(),
 			where: z.array(z.string()).optional(),
-			'/^var[.][a-zA-Z0-9]+$/': z.array(z.string()).optional(),
+			variables: z
+				.record(
+					z.string().regex(/^[a-zA-Z0-9]+$/),
+					z.union([z.string(), z.array(z.string())]),
+				)
+				.optional(),
 		}),
 		z.looseObject({
 			results: z.array(z.record(z.string(), z.json())),
@@ -5438,7 +5754,7 @@ const operations = {
 				offset: a['offset'],
 				withTotal: a['withTotal'],
 				where: a['where'],
-				'/^var[.][a-zA-Z0-9]+$/': a['/^var[.][a-zA-Z0-9]+$/'],
+				...queryFields('var', a.variables),
 			},
 		}),
 	),
@@ -5465,7 +5781,12 @@ const operations = {
 			offset: z.number().optional(),
 			withTotal: z.boolean().optional(),
 			where: z.array(z.string()).optional(),
-			'/^var[.][a-zA-Z0-9]+$/': z.array(z.string()).optional(),
+			variables: z
+				.record(
+					z.string().regex(/^[a-zA-Z0-9]+$/),
+					z.union([z.string(), z.array(z.string())]),
+				)
+				.optional(),
 		}),
 		z.object({
 			results: z.array(webhookMetadata),
@@ -5482,7 +5803,7 @@ const operations = {
 				offset: a['offset'],
 				withTotal: a['withTotal'],
 				where: a['where'],
-				'/^var[.][a-zA-Z0-9]+$/': a['/^var[.][a-zA-Z0-9]+$/'],
+				...queryFields('var', a.variables),
 			},
 		}),
 	),
@@ -5559,7 +5880,12 @@ const operations = {
 			offset: z.number().optional(),
 			withTotal: z.boolean().optional(),
 			where: z.array(z.string()).optional(),
-			'/^var[.][a-zA-Z0-9]+$/': z.array(z.string()).optional(),
+			variables: z
+				.record(
+					z.string().regex(/^[a-zA-Z0-9]+$/),
+					z.union([z.string(), z.array(z.string())]),
+				)
+				.optional(),
 		}),
 		z.looseObject({
 			results: z.array(z.record(z.string(), z.json())),
@@ -5577,7 +5903,7 @@ const operations = {
 				offset: a['offset'],
 				withTotal: a['withTotal'],
 				where: a['where'],
-				'/^var[.][a-zA-Z0-9]+$/': a['/^var[.][a-zA-Z0-9]+$/'],
+				...queryFields('var', a.variables),
 			},
 		}),
 	),
@@ -5693,7 +6019,12 @@ const operations = {
 			offset: z.number().optional(),
 			withTotal: z.boolean().optional(),
 			where: z.array(z.string()).optional(),
-			'/^var[.][a-zA-Z0-9]+$/': z.array(z.string()).optional(),
+			variables: z
+				.record(
+					z.string().regex(/^[a-zA-Z0-9]+$/),
+					z.union([z.string(), z.array(z.string())]),
+				)
+				.optional(),
 		}),
 		z.looseObject({
 			results: z.array(z.record(z.string(), z.json())),
@@ -5711,7 +6042,7 @@ const operations = {
 				offset: a['offset'],
 				withTotal: a['withTotal'],
 				where: a['where'],
-				'/^var[.][a-zA-Z0-9]+$/': a['/^var[.][a-zA-Z0-9]+$/'],
+				...queryFields('var', a.variables),
 			},
 		}),
 	),
@@ -5814,7 +6145,12 @@ const operations = {
 			offset: z.number().optional(),
 			withTotal: z.boolean().optional(),
 			where: z.array(z.string()).optional(),
-			'/^var[.][a-zA-Z0-9]+$/': z.array(z.string()).optional(),
+			variables: z
+				.record(
+					z.string().regex(/^[a-zA-Z0-9]+$/),
+					z.union([z.string(), z.array(z.string())]),
+				)
+				.optional(),
 		}),
 		z.looseObject({
 			results: z.array(z.record(z.string(), z.json())),
@@ -5841,7 +6177,7 @@ const operations = {
 				offset: a['offset'],
 				withTotal: a['withTotal'],
 				where: a['where'],
-				'/^var[.][a-zA-Z0-9]+$/': a['/^var[.][a-zA-Z0-9]+$/'],
+				...queryFields('var', a.variables),
 			},
 		}),
 	),
@@ -5938,7 +6274,12 @@ const operations = {
 			limit: z.number().optional(),
 			offset: z.number().optional(),
 			withTotal: z.boolean().optional(),
-			'/^var[.][a-zA-Z0-9]+$/': z.array(z.string()).optional(),
+			variables: z
+				.record(
+					z.string().regex(/^[a-zA-Z0-9]+$/),
+					z.union([z.string(), z.array(z.string())]),
+				)
+				.optional(),
 		}),
 		z.looseObject({
 			results: z.array(z.record(z.string(), z.json())),
@@ -5956,7 +6297,7 @@ const operations = {
 				limit: a['limit'],
 				offset: a['offset'],
 				withTotal: a['withTotal'],
-				'/^var[.][a-zA-Z0-9]+$/': a['/^var[.][a-zA-Z0-9]+$/'],
+				...queryFields('var', a.variables),
 			},
 		}),
 	),
@@ -6031,7 +6372,12 @@ const operations = {
 			offset: z.number().optional(),
 			withTotal: z.boolean().optional(),
 			where: z.array(z.string()).optional(),
-			'/^var[.][a-zA-Z0-9]+$/': z.array(z.string()).optional(),
+			variables: z
+				.record(
+					z.string().regex(/^[a-zA-Z0-9]+$/),
+					z.union([z.string(), z.array(z.string())]),
+				)
+				.optional(),
 		}),
 		z.looseObject({
 			results: z.array(z.record(z.string(), z.json())),
@@ -6049,7 +6395,7 @@ const operations = {
 				offset: a['offset'],
 				withTotal: a['withTotal'],
 				where: a['where'],
-				'/^var[.][a-zA-Z0-9]+$/': a['/^var[.][a-zA-Z0-9]+$/'],
+				...queryFields('var', a.variables),
 			},
 		}),
 	),
@@ -6189,6 +6535,13 @@ const operations = {
 				stores: z.array(z.record(z.string(), z.json())).optional(),
 				storeMode: z.enum(['Explicit', 'FromParent']).optional(),
 				unitType: z.enum(['Company', 'Division']),
+				parentUnit: z
+					.strictObject({
+						typeId: z.literal('business-unit'),
+						id: z.string().optional(),
+						key: z.string().optional(),
+					})
+					.optional(),
 				name: z.string(),
 				contactEmail: z.string().optional(),
 				associateMode: z.enum(['Explicit', 'ExplicitAndFromParent']).optional(),
@@ -7272,6 +7625,13 @@ const operations = {
 				stores: z.array(z.record(z.string(), z.json())).optional(),
 				storeMode: z.enum(['Explicit', 'FromParent']).optional(),
 				unitType: z.enum(['Company', 'Division']),
+				parentUnit: z
+					.strictObject({
+						typeId: z.literal('business-unit'),
+						id: z.string().optional(),
+						key: z.string().optional(),
+					})
+					.optional(),
 				name: z.string(),
 				contactEmail: z.string().optional(),
 				associateMode: z.enum(['Explicit', 'ExplicitAndFromParent']).optional(),
@@ -9177,6 +9537,13 @@ const operations = {
 				stores: z.array(z.record(z.string(), z.json())).optional(),
 				storeMode: z.enum(['Explicit', 'FromParent']).optional(),
 				unitType: z.enum(['Company', 'Division']),
+				parentUnit: z
+					.strictObject({
+						typeId: z.literal('business-unit'),
+						id: z.string().optional(),
+						key: z.string().optional(),
+					})
+					.optional(),
 				name: z.string(),
 				contactEmail: z.string().optional(),
 				associateMode: z.enum(['Explicit', 'ExplicitAndFromParent']).optional(),
