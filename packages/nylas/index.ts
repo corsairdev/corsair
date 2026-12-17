@@ -9,7 +9,7 @@ import type {
 	PluginPermissionsConfig,
 	RequiredPluginEndpointMeta,
 } from 'corsair/core';
-import { AuthMissingError } from 'corsair/core';
+import { AuthMissingError, getOAuthAccessToken } from 'corsair/core';
 import { resolveApiKey } from './client';
 import {
 	nylasEndpointMeta,
@@ -28,10 +28,11 @@ import {
 
 export const nylasAuthConfig = {
 	api_key: {},
+	oauth_2: {},
 } as const satisfies PluginAuthConfig;
 
 export type NylasPluginOptions = {
-	authType?: PickAuth<'api_key'>;
+	authType?: PickAuth<'api_key' | 'oauth_2'>;
 	region?: 'us' | 'eu';
 	key?: string;
 	webhookHooks?: NylasPlugin<NylasPluginOptions>['webhookHooks'];
@@ -64,12 +65,29 @@ export function nylas<const T extends NylasPluginOptions>(
 	// All options are optional. TypeScript cannot infer the caller's generic T from {}.
 	incoming: NylasPluginOptions & T = {} as NylasPluginOptions & T,
 ): NylasPlugin<T> {
-	const options = { ...incoming, authType: 'api_key' as const };
+	const options = {
+		...incoming,
+		authType: incoming.authType ?? ('api_key' as const),
+	};
+	const base =
+		options.region === 'eu'
+			? 'https://api.eu.nylas.com'
+			: 'https://api.us.nylas.com';
+	const tokenUrl = base + '/v3/connect/token';
 	const { DEFAULT, ...specific } = errorHandlers;
 	const { DEFAULT: callerDefault, ...caller } = options.errorHandlers ?? {};
 	return {
 		id: 'nylas',
 		authConfig: nylasAuthConfig,
+		oauthConfig: {
+			providerName: 'Nylas',
+			authUrl: base + '/v3/connect/auth',
+			tokenUrl,
+			scopes: [],
+			requiresRegisteredRedirect: true,
+			tokenAuthMethod: 'body',
+			authParams: { access_type: 'offline' },
+		},
 		schema: NylasSchema,
 		options,
 		hooks: options.hooks,
@@ -103,6 +121,28 @@ export function nylas<const T extends NylasPluginOptions>(
 				return secret;
 			}
 			if (source !== 'endpoint') return '';
+			if (options.authType === 'oauth_2' && ctx.authType !== 'oauth_2')
+				throw new AuthMissingError('nylas', 'oauth_2');
+			if (ctx.authType === 'oauth_2') {
+				if (!ctx.keys) throw new AuthMissingError('nylas', 'oauth_2');
+				const access = await getOAuthAccessToken(ctx, {
+					plugin: 'nylas',
+					tokenUrl,
+					tokenAuthMethod: 'body',
+					bodyFormat: 'json',
+				});
+
+				// Core retries reads with the return value of _refreshAuth as the entire key.
+				const encode = (access: string) =>
+					JSON.stringify({ apiKey: access, region: options.region ?? 'us' });
+				const refreshable: typeof ctx & {
+					_refreshAuth?: () => Promise<string>;
+				} = ctx;
+				const refresh = refreshable._refreshAuth;
+				if (refresh)
+					refreshable._refreshAuth = async () => encode(await refresh());
+				return encode(access);
+			}
 			const apiKey = await resolveApiKey(ctx, options.key);
 			return JSON.stringify({ apiKey, region: options.region ?? 'us' });
 		},
