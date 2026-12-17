@@ -9,6 +9,7 @@ import type {
 	PluginAuthConfig,
 	PluginPermissionsConfig,
 	RequiredPluginEndpointMeta,
+	RevokeAccountContext,
 } from 'corsair/core';
 import { AuthMissingError, getHeader, getOAuthAccessToken } from 'corsair/core';
 import { resolveManagedAccessToken } from 'corsair/hub';
@@ -330,7 +331,7 @@ export function highlevel<const T extends HighLevelPluginOptions>(
 		// agency or sub-account (Marketplace review requires it). `ctx.key` is
 		// the keyBuilder's, so a managed or OAuth token is fresh. A Private
 		// Integration Token is no app install: nothing to end.
-		revokeAccount: async (ctx: { key?: string }, { signal }) =>
+		revokeAccount: async (ctx: RevokeAccountContext, { signal }) =>
 			uninstallHighLevelApp(ctx.key, signal),
 	} satisfies InternalHighLevelPlugin;
 }
