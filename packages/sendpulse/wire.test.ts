@@ -15906,7 +15906,7 @@ it('facebook.openContactChat sends POST with write permissions', async () => {
 	expect(new Headers(init?.headers).get('Authorization')).toBe('Bearer mock');
 	expect(JSON.parse(String(init?.body))).toEqual(args.body);
 });
-it('facebook.reactToMessage sends POST with write permissions', async () => {
+it('facebook.reactToMessage sends POST with destructive permissions', async () => {
 	const args: Parameters<typeof api.facebook.reactToMessage>[0] = {
 		body: { contact_id: 'contact_1', message_id: 'message_1' },
 	};
@@ -15915,7 +15915,7 @@ it('facebook.reactToMessage sends POST with write permissions', async () => {
 		.spyOn(globalThis, 'fetch')
 		.mockResolvedValueOnce(Response.json(expected, { status: 200 }));
 	expect(sendpulseEndpointMeta['facebook.reactToMessage'].riskLevel).toBe(
-		'write',
+		'destructive',
 	);
 	await expect(readonly.facebook.reactToMessage(args)).rejects.toThrow();
 	expect(wire).not.toHaveBeenCalled();
@@ -17407,7 +17407,7 @@ it('instagram.openContactChat sends POST with write permissions', async () => {
 	expect(new Headers(init?.headers).get('Authorization')).toBe('Bearer mock');
 	expect(JSON.parse(String(init?.body))).toEqual(args.body);
 });
-it('instagram.reactToMessage sends POST with write permissions', async () => {
+it('instagram.reactToMessage sends POST with destructive permissions', async () => {
 	const args: Parameters<typeof api.instagram.reactToMessage>[0] = {
 		body: { contact_id: 'contact_1', message_id: 'message_1' },
 	};
@@ -17416,7 +17416,7 @@ it('instagram.reactToMessage sends POST with write permissions', async () => {
 		.spyOn(globalThis, 'fetch')
 		.mockResolvedValueOnce(Response.json(expected, { status: 200 }));
 	expect(sendpulseEndpointMeta['instagram.reactToMessage'].riskLevel).toBe(
-		'write',
+		'destructive',
 	);
 	await expect(readonly.instagram.reactToMessage(args)).rejects.toThrow();
 	expect(wire).not.toHaveBeenCalled();
@@ -21134,7 +21134,7 @@ it('telegram.openContactChat sends POST with write permissions', async () => {
 	expect(new Headers(init?.headers).get('Authorization')).toBe('Bearer mock');
 	expect(JSON.parse(String(init?.body))).toEqual(args.body);
 });
-it('telegram.reactToMessage sends POST with write permissions', async () => {
+it('telegram.reactToMessage sends POST with destructive permissions', async () => {
 	const args: Parameters<typeof api.telegram.reactToMessage>[0] = {
 		body: { contact_id: 'contact_1', message_id: 'message_1' },
 	};
@@ -21143,7 +21143,7 @@ it('telegram.reactToMessage sends POST with write permissions', async () => {
 		.spyOn(globalThis, 'fetch')
 		.mockResolvedValueOnce(Response.json(expected, { status: 200 }));
 	expect(sendpulseEndpointMeta['telegram.reactToMessage'].riskLevel).toBe(
-		'write',
+		'destructive',
 	);
 	await expect(readonly.telegram.reactToMessage(args)).rejects.toThrow();
 	expect(wire).not.toHaveBeenCalled();
@@ -25653,7 +25653,7 @@ it('whatsapp.openContactChat sends POST with write permissions', async () => {
 	expect(new Headers(init?.headers).get('Authorization')).toBe('Bearer mock');
 	expect(JSON.parse(String(init?.body))).toEqual(args.body);
 });
-it('whatsapp.reactToMessage sends POST with write permissions', async () => {
+it('whatsapp.reactToMessage sends POST with destructive permissions', async () => {
 	const args: Parameters<typeof api.whatsapp.reactToMessage>[0] = {
 		body: { contact_id: 'contact_1', message_id: 'message_1' },
 	};
@@ -25662,7 +25662,7 @@ it('whatsapp.reactToMessage sends POST with write permissions', async () => {
 		.spyOn(globalThis, 'fetch')
 		.mockResolvedValueOnce(Response.json(expected, { status: 200 }));
 	expect(sendpulseEndpointMeta['whatsapp.reactToMessage'].riskLevel).toBe(
-		'write',
+		'destructive',
 	);
 	await expect(readonly.whatsapp.reactToMessage(args)).rejects.toThrow();
 	expect(wire).not.toHaveBeenCalled();

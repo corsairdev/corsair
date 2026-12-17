@@ -494,7 +494,7 @@ pnpm add @corsair-dev/sendpulse
 | `facebook.markContactMessagesRead` | `sendpulse.api.facebook.markContactMessagesRead` | `write` | Mark messages as read |
 | `facebook.markContactMessagesUnread` | `sendpulse.api.facebook.markContactMessagesUnread` | `write` | Mark a chat with the contact as unread |
 | `facebook.openContactChat` | `sendpulse.api.facebook.openContactChat` | `write` | Open chat for a contact |
-| `facebook.reactToMessage` | `sendpulse.api.facebook.reactToMessage` | `write` | React to a message |
+| `facebook.reactToMessage` | `sendpulse.api.facebook.reactToMessage` | `destructive` | React to a message |
 | `facebook.runFlow` | `sendpulse.api.facebook.runFlow` | `destructive` | Run a flow by its ID |
 | `facebook.runFlowByTrigger` | `sendpulse.api.facebook.runFlowByTrigger` | `destructive` | Run a flow by trigger keywords |
 | `facebook.sendCampaign` | `sendpulse.api.facebook.sendCampaign` | `destructive` | Send campaign |
@@ -544,7 +544,7 @@ pnpm add @corsair-dev/sendpulse
 | `instagram.markContactMessagesRead` | `sendpulse.api.instagram.markContactMessagesRead` | `write` | Mark messages as read |
 | `instagram.markContactMessagesUnread` | `sendpulse.api.instagram.markContactMessagesUnread` | `write` | Mark a chat with the contact as unread |
 | `instagram.openContactChat` | `sendpulse.api.instagram.openContactChat` | `write` | Open chat for a contact |
-| `instagram.reactToMessage` | `sendpulse.api.instagram.reactToMessage` | `write` | React to a message |
+| `instagram.reactToMessage` | `sendpulse.api.instagram.reactToMessage` | `destructive` | React to a message |
 | `instagram.runFlow` | `sendpulse.api.instagram.runFlow` | `destructive` | Run a flow by its ID |
 | `instagram.runFlowByTrigger` | `sendpulse.api.instagram.runFlowByTrigger` | `destructive` | Run a flow by trigger keywords |
 | `instagram.sendCampaign` | `sendpulse.api.instagram.sendCampaign` | `destructive` | Send campaign |
@@ -672,7 +672,7 @@ pnpm add @corsair-dev/sendpulse
 | `telegram.markContactMessagesRead` | `sendpulse.api.telegram.markContactMessagesRead` | `write` | Mark messages as read |
 | `telegram.markContactMessagesUnread` | `sendpulse.api.telegram.markContactMessagesUnread` | `write` | Mark a chat with the contact as unread |
 | `telegram.openContactChat` | `sendpulse.api.telegram.openContactChat` | `write` | Open chat for a contact |
-| `telegram.reactToMessage` | `sendpulse.api.telegram.reactToMessage` | `write` | React to a message |
+| `telegram.reactToMessage` | `sendpulse.api.telegram.reactToMessage` | `destructive` | React to a message |
 | `telegram.runFlow` | `sendpulse.api.telegram.runFlow` | `destructive` | Run a flow by its ID |
 | `telegram.runFlowByTrigger` | `sendpulse.api.telegram.runFlowByTrigger` | `destructive` | Run a flow by trigger keywords |
 | `telegram.sendCampaign` | `sendpulse.api.telegram.sendCampaign` | `destructive` | Send campaign |
@@ -825,7 +825,7 @@ pnpm add @corsair-dev/sendpulse
 | `whatsapp.markContactMessagesRead` | `sendpulse.api.whatsapp.markContactMessagesRead` | `write` | Mark messages as read |
 | `whatsapp.markContactMessagesUnread` | `sendpulse.api.whatsapp.markContactMessagesUnread` | `write` | Mark a chat with the contact as unread |
 | `whatsapp.openContactChat` | `sendpulse.api.whatsapp.openContactChat` | `write` | Open chat for a contact |
-| `whatsapp.reactToMessage` | `sendpulse.api.whatsapp.reactToMessage` | `write` | React to a message |
+| `whatsapp.reactToMessage` | `sendpulse.api.whatsapp.reactToMessage` | `destructive` | React to a message |
 | `whatsapp.runFlow` | `sendpulse.api.whatsapp.runFlow` | `destructive` | Run a flow by its ID |
 | `whatsapp.runFlowByTrigger` | `sendpulse.api.whatsapp.runFlowByTrigger` | `destructive` | Run a flow by trigger keywords |
 | `whatsapp.sendCampaign` | `sendpulse.api.whatsapp.sendCampaign` | `destructive` | Send campaign |

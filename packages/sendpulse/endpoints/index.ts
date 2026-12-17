@@ -21361,7 +21361,7 @@ const batch480 = {
 		}),
 		outputFacebookBooleanResponse,
 		'React to a message',
-		'write',
+		'destructive',
 	),
 	'facebook.runFlow': operation(
 		'facebook.runFlow',
@@ -22005,7 +22005,7 @@ const batch520 = {
 		}),
 		outputInstagramBooleanResponse,
 		'React to a message',
-		'write',
+		'destructive',
 	),
 	'instagram.runFlow': operation(
 		'instagram.runFlow',
@@ -24090,7 +24090,7 @@ const batch640 = {
 		}),
 		outputTelegramBooleanResponse,
 		'React to a message',
-		'write',
+		'destructive',
 	),
 	'telegram.runFlow': operation(
 		'telegram.runFlow',
@@ -26242,7 +26242,7 @@ const batch800 = {
 		}),
 		outputWhatsappBooleanResponse,
 		'React to a message',
-		'write',
+		'destructive',
 	),
 	'whatsapp.runFlow': operation(
 		'whatsapp.runFlow',
