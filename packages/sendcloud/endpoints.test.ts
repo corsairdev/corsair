@@ -222,3 +222,26 @@ it('does not fill missing fields on a selected account', async () => {
 		),
 	).rejects.toBeInstanceOf(AuthMissingError);
 });
+
+it.each([
+	['dedicated', 'stored', true, 'dedicated'],
+	['', 'stored', true, 'stored'],
+	['', '', true, ''],
+	['', '', false, key],
+] as const)(
+	'uses the account signing secret or its API key (%s, %s, explicit=%s)',
+	async (secret, apiKey, hasExplicitAccount, expected) => {
+		const build = plugin.keyBuilder!;
+		const ctx = {
+			tenantId: 'default',
+			hasExplicitAccount,
+			keys: {
+				get_webhook_signing_secret: async () => secret,
+				get_api_key: async () => apiKey,
+			},
+		};
+		await expect(
+			build(ctx as unknown as Parameters<typeof build>[0], 'webhook'),
+		).resolves.toBe(expected);
+	},
+);

@@ -44,13 +44,11 @@ const operations = {
 		'read',
 		z.strictObject({}),
 		z.looseObject({
-			data: z
-				.looseObject({
-					id: z.int(),
-					name: z.string().nullish(),
-					registered: z.string().nullish(),
-				})
-				.refine((v) => Object.keys(v).length > 0),
+			data: z.looseObject({
+				id: z.int(),
+				name: z.string().nullish(),
+				registered: z.string().nullish(),
+			}),
 		}),
 		(a) => ({ path: `/organization` }),
 	),
@@ -66,18 +64,16 @@ const operations = {
 		}),
 		z.looseObject({
 			transit_times: z.array(
-				z
-					.looseObject({
-						carrier_code: z.string(),
-						from_country_code: z.string().nullish(),
-						to_country_code: z.string().nullish(),
-						start_date: z.string().nullish(),
-						end_date: z.string().nullish(),
-						total_parcels: z.int().nullish(),
-						transit_time_hours: z.number().nullish(),
-						transit_time_days: z.int().nullish(),
-					})
-					.refine((v) => Object.keys(v).length > 0),
+				z.looseObject({
+					carrier_code: z.string(),
+					from_country_code: z.string().nullish(),
+					to_country_code: z.string().nullish(),
+					start_date: z.string().nullish(),
+					end_date: z.string().nullish(),
+					total_parcels: z.int().nullish(),
+					transit_time_hours: z.number().nullish(),
+					transit_time_days: z.int().nullish(),
+				}),
 			),
 		}),
 		(a) => ({
@@ -103,18 +99,16 @@ const operations = {
 		}),
 		z.looseObject({
 			transit_times: z.array(
-				z
-					.looseObject({
-						shipping_option_code: z.string(),
-						from_country_code: z.string().nullish(),
-						to_country_code: z.string().nullish(),
-						start_date: z.string().nullish(),
-						end_date: z.string().nullish(),
-						total_parcels: z.int().nullish(),
-						transit_time_hours: z.number().nullish(),
-						transit_time_days: z.int().nullish(),
-					})
-					.refine((v) => Object.keys(v).length > 0),
+				z.looseObject({
+					shipping_option_code: z.string(),
+					from_country_code: z.string().nullish(),
+					to_country_code: z.string().nullish(),
+					start_date: z.string().nullish(),
+					end_date: z.string().nullish(),
+					total_parcels: z.int().nullish(),
+					transit_time_hours: z.number().nullish(),
+					transit_time_days: z.int().nullish(),
+				}),
 			),
 		}),
 		(a) => ({
@@ -137,37 +131,7 @@ const operations = {
 		}),
 		z.looseObject({
 			data: z.array(
-				z
-					.looseObject({
-						id: z.int(),
-						name: z.string().nullish(),
-						domain: z.string().nullish(),
-						color: z.string().nullish(),
-						website: z.string().nullish(),
-						screen_logo: z.string().nullish(),
-						print_logo: z.string().nullish(),
-						screen_thumb: z.string().nullish(),
-						print_thumb: z.string().nullish(),
-						notify_reply_to_email: z.string().nullish(),
-						notify_bcc_email: z.string().nullish(),
-						hide_powered_by: z.boolean().nullish(),
-						google_analytics_id: z.string().nullish(),
-					})
-					.refine((v) => Object.keys(v).length > 0),
-			),
-		}),
-		(a) => ({
-			path: `/brands`,
-			query: { cursor: a['cursor'], page_size: a['page_size'] },
-		}),
-	),
-	'brands.brandById': operation(
-		'Retrieve a brand',
-		'read',
-		z.strictObject({ id: segment }),
-		z.looseObject({
-			data: z
-				.looseObject({
+				z.looseObject({
 					id: z.int(),
 					name: z.string().nullish(),
 					domain: z.string().nullish(),
@@ -181,8 +145,34 @@ const operations = {
 					notify_bcc_email: z.string().nullish(),
 					hide_powered_by: z.boolean().nullish(),
 					google_analytics_id: z.string().nullish(),
-				})
-				.refine((v) => Object.keys(v).length > 0),
+				}),
+			),
+		}),
+		(a) => ({
+			path: `/brands`,
+			query: { cursor: a['cursor'], page_size: a['page_size'] },
+		}),
+	),
+	'brands.brandById': operation(
+		'Retrieve a brand',
+		'read',
+		z.strictObject({ id: segment }),
+		z.looseObject({
+			data: z.looseObject({
+				id: z.int(),
+				name: z.string().nullish(),
+				domain: z.string().nullish(),
+				color: z.string().nullish(),
+				website: z.string().nullish(),
+				screen_logo: z.string().nullish(),
+				print_logo: z.string().nullish(),
+				screen_thumb: z.string().nullish(),
+				print_thumb: z.string().nullish(),
+				notify_reply_to_email: z.string().nullish(),
+				notify_bcc_email: z.string().nullish(),
+				hide_powered_by: z.boolean().nullish(),
+				google_analytics_id: z.string().nullish(),
+			}),
 		}),
 		(a) => ({ path: `/brands/${encodeURIComponent(a['id'])}` }),
 	),
@@ -209,18 +199,16 @@ const operations = {
 		}),
 		z.looseObject({
 			data: z.array(
-				z
-					.looseObject({
-						id: z.int(),
-						client_id: z.string().nullish(),
-						name: z.string().nullish(),
-						country_code: z.string().nullish(),
-						is_default_per_carrier: z.boolean().nullish(),
-						state: z.string().nullish(),
-						type: z.string().nullish(),
-						error: z.string().nullish(),
-					})
-					.refine((v) => Object.keys(v).length > 0),
+				z.looseObject({
+					id: z.int(),
+					client_id: z.string().nullish(),
+					name: z.string().nullish(),
+					country_code: z.string().nullish(),
+					is_default_per_carrier: z.boolean().nullish(),
+					state: z.string().nullish(),
+					type: z.string().nullish(),
+					error: z.string().nullish(),
+				}),
 			),
 		}),
 		(a) => ({
@@ -241,11 +229,7 @@ const operations = {
 		'read',
 		z.strictObject({ carrier_code: z.string().optional() }),
 		z.looseObject({
-			data: z.array(
-				z
-					.looseObject({ carrier_code: z.string() })
-					.refine((v) => Object.keys(v).length > 0),
-			),
+			data: z.array(z.looseObject({ carrier_code: z.string() })),
 		}),
 		(a) => ({
 			path: `/contracts/schemas`,
@@ -257,18 +241,16 @@ const operations = {
 		'read',
 		z.strictObject({ id: segment }),
 		z.looseObject({
-			data: z
-				.looseObject({
-					id: z.int(),
-					client_id: z.string().nullish(),
-					name: z.string().nullish(),
-					country_code: z.string().nullish(),
-					is_default_per_carrier: z.boolean().nullish(),
-					state: z.string().nullish(),
-					type: z.string().nullish(),
-					error: z.string().nullish(),
-				})
-				.refine((v) => Object.keys(v).length > 0),
+			data: z.looseObject({
+				id: z.int(),
+				client_id: z.string().nullish(),
+				name: z.string().nullish(),
+				country_code: z.string().nullish(),
+				is_default_per_carrier: z.boolean().nullish(),
+				state: z.string().nullish(),
+				type: z.string().nullish(),
+				error: z.string().nullish(),
+			}),
 		}),
 		(a) => ({ path: `/contracts/${encodeURIComponent(a['id'])}` }),
 	),
@@ -290,25 +272,23 @@ const operations = {
 			}),
 		}),
 		z.looseObject({
-			data: z
-				.looseObject({
-					id: z.int(),
-					shipping_option_id: z.int().nullish(),
-					warehouse_id: z.int().nullish(),
-					active_from: z.string().nullish(),
-					active_to: z.string().nullish(),
-					monday: z.string().nullish(),
-					tuesday: z.string().nullish(),
-					wednesday: z.string().nullish(),
-					thursday: z.string().nullish(),
-					friday: z.string().nullish(),
-					saturday: z.string().nullish(),
-					sunday: z.string().nullish(),
-					created_at: z.string().nullish(),
-					updated_at: z.string().nullish(),
-					deleted_at: z.string().nullish(),
-				})
-				.refine((v) => Object.keys(v).length > 0),
+			data: z.looseObject({
+				id: z.int(),
+				shipping_option_id: z.int().nullish(),
+				warehouse_id: z.int().nullish(),
+				active_from: z.string().nullish(),
+				active_to: z.string().nullish(),
+				monday: z.string().nullish(),
+				tuesday: z.string().nullish(),
+				wednesday: z.string().nullish(),
+				thursday: z.string().nullish(),
+				friday: z.string().nullish(),
+				saturday: z.string().nullish(),
+				sunday: z.string().nullish(),
+				created_at: z.string().nullish(),
+				updated_at: z.string().nullish(),
+				deleted_at: z.string().nullish(),
+			}),
 		}),
 		(a) => ({
 			path: `/operational-settings/cut-off-times`,
@@ -321,25 +301,23 @@ const operations = {
 		'read',
 		z.strictObject({ cut_off_time_id: segment }),
 		z.looseObject({
-			data: z
-				.looseObject({
-					id: z.int(),
-					shipping_option_id: z.int().nullish(),
-					warehouse_id: z.int().nullish(),
-					active_from: z.string().nullish(),
-					active_to: z.string().nullish(),
-					monday: z.string().nullish(),
-					tuesday: z.string().nullish(),
-					wednesday: z.string().nullish(),
-					thursday: z.string().nullish(),
-					friday: z.string().nullish(),
-					saturday: z.string().nullish(),
-					sunday: z.string().nullish(),
-					created_at: z.string().nullish(),
-					updated_at: z.string().nullish(),
-					deleted_at: z.string().nullish(),
-				})
-				.refine((v) => Object.keys(v).length > 0),
+			data: z.looseObject({
+				id: z.int(),
+				shipping_option_id: z.int().nullish(),
+				warehouse_id: z.int().nullish(),
+				active_from: z.string().nullish(),
+				active_to: z.string().nullish(),
+				monday: z.string().nullish(),
+				tuesday: z.string().nullish(),
+				wednesday: z.string().nullish(),
+				thursday: z.string().nullish(),
+				friday: z.string().nullish(),
+				saturday: z.string().nullish(),
+				sunday: z.string().nullish(),
+				created_at: z.string().nullish(),
+				updated_at: z.string().nullish(),
+				deleted_at: z.string().nullish(),
+			}),
 		}),
 		(a) => ({
 			path: `/operational-settings/cut-off-times/${encodeURIComponent(a['cut_off_time_id'])}`,
@@ -354,25 +332,23 @@ const operations = {
 		}),
 		z.looseObject({
 			data: z.array(
-				z
-					.looseObject({
-						id: z.int(),
-						shipping_option_id: z.int().nullish(),
-						warehouse_id: z.int().nullish(),
-						active_from: z.string().nullish(),
-						active_to: z.string().nullish(),
-						monday: z.string().nullish(),
-						tuesday: z.string().nullish(),
-						wednesday: z.string().nullish(),
-						thursday: z.string().nullish(),
-						friday: z.string().nullish(),
-						saturday: z.string().nullish(),
-						sunday: z.string().nullish(),
-						created_at: z.string().nullish(),
-						updated_at: z.string().nullish(),
-						deleted_at: z.string().nullish(),
-					})
-					.refine((v) => Object.keys(v).length > 0),
+				z.looseObject({
+					id: z.int(),
+					shipping_option_id: z.int().nullish(),
+					warehouse_id: z.int().nullish(),
+					active_from: z.string().nullish(),
+					active_to: z.string().nullish(),
+					monday: z.string().nullish(),
+					tuesday: z.string().nullish(),
+					wednesday: z.string().nullish(),
+					thursday: z.string().nullish(),
+					friday: z.string().nullish(),
+					saturday: z.string().nullish(),
+					sunday: z.string().nullish(),
+					created_at: z.string().nullish(),
+					updated_at: z.string().nullish(),
+					deleted_at: z.string().nullish(),
+				}),
 			),
 		}),
 		(a) => ({
@@ -401,25 +377,23 @@ const operations = {
 			}),
 		}),
 		z.looseObject({
-			data: z
-				.looseObject({
-					id: z.int(),
-					shipping_option_id: z.int().nullish(),
-					warehouse_id: z.int().nullish(),
-					active_from: z.string().nullish(),
-					active_to: z.string().nullish(),
-					monday: z.string().nullish(),
-					tuesday: z.string().nullish(),
-					wednesday: z.string().nullish(),
-					thursday: z.string().nullish(),
-					friday: z.string().nullish(),
-					saturday: z.string().nullish(),
-					sunday: z.string().nullish(),
-					created_at: z.string().nullish(),
-					updated_at: z.string().nullish(),
-					deleted_at: z.string().nullish(),
-				})
-				.refine((v) => Object.keys(v).length > 0),
+			data: z.looseObject({
+				id: z.int(),
+				shipping_option_id: z.int().nullish(),
+				warehouse_id: z.int().nullish(),
+				active_from: z.string().nullish(),
+				active_to: z.string().nullish(),
+				monday: z.string().nullish(),
+				tuesday: z.string().nullish(),
+				wednesday: z.string().nullish(),
+				thursday: z.string().nullish(),
+				friday: z.string().nullish(),
+				saturday: z.string().nullish(),
+				sunday: z.string().nullish(),
+				created_at: z.string().nullish(),
+				updated_at: z.string().nullish(),
+				deleted_at: z.string().nullish(),
+			}),
 		}),
 		(a) => ({
 			path: `/operational-settings/cut-off-times/${encodeURIComponent(a['cut_off_time_id'])}`,
@@ -482,9 +456,7 @@ const operations = {
 			}),
 		}),
 		z.looseObject({
-			data: z
-				.looseObject({ calculated_at: z.string() })
-				.refine((v) => Object.keys(v).length > 0),
+			data: z.looseObject({ calculated_at: z.string() }),
 		}),
 		(a) => ({
 			path: `/shipping/duties-and-taxes`,
@@ -528,25 +500,22 @@ const operations = {
 			configuration_id: z.string(),
 			delivery_options: z
 				.array(
-					z
-						.looseObject({
-							id: z.string(),
-							title: z.string().nullish(),
-							internal_title: z.string().nullish(),
-							description: z.string().nullish(),
-							delivery_method_type: z.string().nullish(),
-							cut_off_time: z.string().nullish(),
-							carrier: z
-								.looseObject({
-									code: z.json(),
-									name: z.json().nullish(),
-									logo_url: z.json().nullish(),
-								})
-								.refine((v) => Object.keys(v).length > 0)
-								.nullish(),
-							sustainability_rating: z.string().nullish(),
-						})
-						.refine((v) => Object.keys(v).length > 0),
+					z.looseObject({
+						id: z.string(),
+						title: z.string().nullish(),
+						internal_title: z.string().nullish(),
+						description: z.string().nullish(),
+						delivery_method_type: z.string().nullish(),
+						cut_off_time: z.string().nullish(),
+						carrier: z
+							.looseObject({
+								code: z.json(),
+								name: z.json().nullish(),
+								logo_url: z.json().nullish(),
+							})
+							.nullish(),
+						sustainability_rating: z.string().nullish(),
+					}),
 				)
 				.nullish(),
 		}),
@@ -570,17 +539,15 @@ const operations = {
 		}),
 		z.looseObject({
 			data: z.array(
-				z
-					.looseObject({
-						user_id: z.int(),
-						actor_id: z.int().nullish(),
-						organization_id: z.int().nullish(),
-						resource_type: z.string().nullish(),
-						operation: z.string().nullish(),
-						resource_id: z.string().nullish(),
-						timestamp: z.string().nullish(),
-					})
-					.refine((v) => Object.keys(v).length > 0),
+				z.looseObject({
+					user_id: z.int(),
+					actor_id: z.int().nullish(),
+					organization_id: z.int().nullish(),
+					resource_type: z.string().nullish(),
+					operation: z.string().nullish(),
+					resource_id: z.string().nullish(),
+					timestamp: z.string().nullish(),
+				}),
 			),
 		}),
 		(a) => ({
@@ -609,16 +576,14 @@ const operations = {
 		}),
 		z.looseObject({
 			data: z.array(
-				z
-					.looseObject({
-						from_currency: z.string(),
-						to_currency: z.string().nullish(),
-						date: z.string().nullish(),
-						rate: z.string().nullish(),
-						reference_rate: z.string().nullish(),
-						currency_conversion_fee_rate: z.string().nullish(),
-					})
-					.refine((v) => Object.keys(v).length > 0),
+				z.looseObject({
+					from_currency: z.string(),
+					to_currency: z.string().nullish(),
+					date: z.string().nullish(),
+					rate: z.string().nullish(),
+					reference_rate: z.string().nullish(),
+					currency_conversion_fee_rate: z.string().nullish(),
+				}),
 			),
 		}),
 		(a) => ({
@@ -645,22 +610,20 @@ const operations = {
 		'read',
 		z.strictObject({ id: segment }),
 		z.looseObject({
-			data: z
-				.looseObject({
-					shop_name: z.string(),
-					shop_url: z.string().nullish(),
-					service_point_enabled: z.boolean().nullish(),
-					webhook_active: z.boolean().nullish(),
-					webhook_url: z.string().nullish(),
-					feedback_type: z.string().nullish(),
-					id: z.int().nullish(),
-					type: z.string().nullish(),
-					started_failing_at: z.string().nullish(),
-					last_fetched_at: z.string().nullish(),
-					created_at: z.string().nullish(),
-					updated_at: z.string().nullish(),
-				})
-				.refine((v) => Object.keys(v).length > 0),
+			data: z.looseObject({
+				shop_name: z.string(),
+				shop_url: z.string().nullish(),
+				service_point_enabled: z.boolean().nullish(),
+				webhook_active: z.boolean().nullish(),
+				webhook_url: z.string().nullish(),
+				feedback_type: z.string().nullish(),
+				id: z.int().nullish(),
+				type: z.string().nullish(),
+				started_failing_at: z.string().nullish(),
+				last_fetched_at: z.string().nullish(),
+				created_at: z.string().nullish(),
+				updated_at: z.string().nullish(),
+			}),
 		}),
 		(a) => ({ path: `/integrations/${encodeURIComponent(a['id'])}` }),
 	),
@@ -674,20 +637,18 @@ const operations = {
 		}),
 		z.looseObject({
 			data: z.array(
-				z
-					.looseObject({
-						id: z.int(),
-						integration_id: z.int().nullish(),
-						base_url: z.string().nullish(),
-						full_url: z.string().nullish(),
-						method: z.string().nullish(),
-						response_code: z.int().nullish(),
-						created_at: z.string().nullish(),
-						exception_type: z.string().nullish(),
-						exception: z.string().nullish(),
-						protected: z.boolean().nullish(),
-					})
-					.refine((v) => Object.keys(v).length > 0),
+				z.looseObject({
+					id: z.int(),
+					integration_id: z.int().nullish(),
+					base_url: z.string().nullish(),
+					full_url: z.string().nullish(),
+					method: z.string().nullish(),
+					response_code: z.int().nullish(),
+					created_at: z.string().nullish(),
+					exception_type: z.string().nullish(),
+					exception: z.string().nullish(),
+					protected: z.boolean().nullish(),
+				}),
 			),
 		}),
 		(a) => ({
@@ -704,20 +665,18 @@ const operations = {
 		}),
 		z.looseObject({
 			data: z.array(
-				z
-					.looseObject({
-						id: z.int(),
-						integration_id: z.int().nullish(),
-						base_url: z.string().nullish(),
-						full_url: z.string().nullish(),
-						method: z.string().nullish(),
-						response_code: z.int().nullish(),
-						created_at: z.string().nullish(),
-						exception_type: z.string().nullish(),
-						exception: z.string().nullish(),
-						protected: z.boolean().nullish(),
-					})
-					.refine((v) => Object.keys(v).length > 0),
+				z.looseObject({
+					id: z.int(),
+					integration_id: z.int().nullish(),
+					base_url: z.string().nullish(),
+					full_url: z.string().nullish(),
+					method: z.string().nullish(),
+					response_code: z.int().nullish(),
+					created_at: z.string().nullish(),
+					exception_type: z.string().nullish(),
+					exception: z.string().nullish(),
+					protected: z.boolean().nullish(),
+				}),
 			),
 		}),
 		(a) => ({
@@ -748,13 +707,11 @@ const operations = {
 		}),
 		z.looseObject({
 			data: z.array(
-				z
-					.looseObject({
-						external_id: z.string(),
-						status: z.string().nullish(),
-						deleted_at: z.string().nullish(),
-					})
-					.refine((v) => Object.keys(v).length > 0),
+				z.looseObject({
+					external_id: z.string(),
+					status: z.string().nullish(),
+					deleted_at: z.string().nullish(),
+				}),
 			),
 		}),
 		(a) => ({
@@ -771,9 +728,7 @@ const operations = {
 		'read',
 		z.strictObject({ integration_id: z.int() }),
 		z.looseObject({
-			data: z
-				.looseObject({ integration_id: z.int() })
-				.refine((v) => Object.keys(v).length > 0),
+			data: z.looseObject({ integration_id: z.int() }),
 		}),
 		(a) => ({
 			path: `/shop-order-statuses/mapping`,
@@ -785,28 +740,26 @@ const operations = {
 		'read',
 		z.strictObject({ invoice_item_id: segment }),
 		z.looseObject({
-			data: z
-				.looseObject({
-					id: z.int(),
-					type: z.string().nullish(),
-					subtype: z.string().nullish(),
-					description: z.string().nullish(),
-					created_at: z.string().nullish(),
-					updated_at: z.string().nullish(),
-					conversion: z.json().nullish(),
-					tax: z.json().nullish(),
-					tax_rate: z.string().nullish(),
-					vat_code: z.string().nullish(),
-					reference: z.string().nullish(),
-					parcel_id: z.int().nullish(),
-					brand: z.json().nullish(),
-					integration: z.json().nullish(),
-					pickup_id: z.int().nullish(),
-					carrier_id: z.int().nullish(),
-					from_country: z.string().nullish(),
-					invoice_id: z.int().nullish(),
-				})
-				.refine((v) => Object.keys(v).length > 0),
+			data: z.looseObject({
+				id: z.int(),
+				type: z.string().nullish(),
+				subtype: z.string().nullish(),
+				description: z.string().nullish(),
+				created_at: z.string().nullish(),
+				updated_at: z.string().nullish(),
+				conversion: z.json().nullish(),
+				tax: z.json().nullish(),
+				tax_rate: z.string().nullish(),
+				vat_code: z.string().nullish(),
+				reference: z.string().nullish(),
+				parcel_id: z.int().nullish(),
+				brand: z.json().nullish(),
+				integration: z.json().nullish(),
+				pickup_id: z.int().nullish(),
+				carrier_id: z.int().nullish(),
+				from_country: z.string().nullish(),
+				invoice_id: z.int().nullish(),
+			}),
 		}),
 		(a) => ({
 			path: `/invoice-items/${encodeURIComponent(a['invoice_item_id'])}`,
@@ -862,28 +815,26 @@ const operations = {
 		}),
 		z.looseObject({
 			data: z.array(
-				z
-					.looseObject({
-						id: z.int(),
-						type: z.string().nullish(),
-						subtype: z.string().nullish(),
-						description: z.string().nullish(),
-						created_at: z.string().nullish(),
-						updated_at: z.string().nullish(),
-						conversion: z.json().nullish(),
-						tax: z.json().nullish(),
-						tax_rate: z.string().nullish(),
-						vat_code: z.string().nullish(),
-						reference: z.string().nullish(),
-						parcel_id: z.int().nullish(),
-						brand: z.json().nullish(),
-						integration: z.json().nullish(),
-						pickup_id: z.int().nullish(),
-						carrier_id: z.int().nullish(),
-						from_country: z.string().nullish(),
-						invoice_id: z.int().nullish(),
-					})
-					.refine((v) => Object.keys(v).length > 0),
+				z.looseObject({
+					id: z.int(),
+					type: z.string().nullish(),
+					subtype: z.string().nullish(),
+					description: z.string().nullish(),
+					created_at: z.string().nullish(),
+					updated_at: z.string().nullish(),
+					conversion: z.json().nullish(),
+					tax: z.json().nullish(),
+					tax_rate: z.string().nullish(),
+					vat_code: z.string().nullish(),
+					reference: z.string().nullish(),
+					parcel_id: z.int().nullish(),
+					brand: z.json().nullish(),
+					integration: z.json().nullish(),
+					pickup_id: z.int().nullish(),
+					carrier_id: z.int().nullish(),
+					from_country: z.string().nullish(),
+					invoice_id: z.int().nullish(),
+				}),
 			),
 		}),
 		(a) => ({
@@ -904,19 +855,17 @@ const operations = {
 		'read',
 		z.strictObject({ invoice_id: segment }),
 		z.looseObject({
-			data: z
-				.looseObject({
-					id: z.int(),
-					reference: z.string().nullish(),
-					created_at: z.string().nullish(),
-					due_date: z.string().nullish(),
-					price_taxable: z.json().nullish(),
-					price_non_taxable: z.json().nullish(),
-					description: z.string().nullish(),
-					category: z.string().nullish(),
-					issuer: z.json().nullish(),
-				})
-				.refine((v) => Object.keys(v).length > 0),
+			data: z.looseObject({
+				id: z.int(),
+				reference: z.string().nullish(),
+				created_at: z.string().nullish(),
+				due_date: z.string().nullish(),
+				price_taxable: z.json().nullish(),
+				price_non_taxable: z.json().nullish(),
+				description: z.string().nullish(),
+				category: z.string().nullish(),
+				issuer: z.json().nullish(),
+			}),
 		}),
 		(a) => ({ path: `/invoices/${encodeURIComponent(a['invoice_id'])}` }),
 	),
@@ -929,19 +878,17 @@ const operations = {
 		}),
 		z.looseObject({
 			data: z.array(
-				z
-					.looseObject({
-						id: z.int(),
-						reference: z.string().nullish(),
-						created_at: z.string().nullish(),
-						due_date: z.string().nullish(),
-						price_taxable: z.json().nullish(),
-						price_non_taxable: z.json().nullish(),
-						description: z.string().nullish(),
-						category: z.string().nullish(),
-						issuer: z.json().nullish(),
-					})
-					.refine((v) => Object.keys(v).length > 0),
+				z.looseObject({
+					id: z.int(),
+					reference: z.string().nullish(),
+					created_at: z.string().nullish(),
+					due_date: z.string().nullish(),
+					price_taxable: z.json().nullish(),
+					price_non_taxable: z.json().nullish(),
+					description: z.string().nullish(),
+					category: z.string().nullish(),
+					issuer: z.json().nullish(),
+				}),
 			),
 		}),
 		(a) => ({
@@ -969,17 +916,15 @@ const operations = {
 		}),
 		z.looseObject({
 			data: z.array(
-				z
-					.looseObject({
-						id: z.string(),
-						order_id: z.string().nullish(),
-						order_number: z.string().nullish(),
-						created_at: z.string().nullish(),
-						modified_at: z.string().nullish(),
-						billing_address: z.json().nullish(),
-						shipping_address: z.json().nullish(),
-					})
-					.refine((v) => Object.keys(v).length > 0),
+				z.looseObject({
+					id: z.string(),
+					order_id: z.string().nullish(),
+					order_number: z.string().nullish(),
+					created_at: z.string().nullish(),
+					modified_at: z.string().nullish(),
+					billing_address: z.json().nullish(),
+					shipping_address: z.json().nullish(),
+				}),
 			),
 		}),
 		(a) => ({
@@ -1006,17 +951,15 @@ const operations = {
 		'read',
 		z.strictObject({ id: segment }),
 		z.looseObject({
-			data: z
-				.looseObject({
-					id: z.string(),
-					order_id: z.string().nullish(),
-					order_number: z.string().nullish(),
-					created_at: z.string().nullish(),
-					modified_at: z.string().nullish(),
-					billing_address: z.json().nullish(),
-					shipping_address: z.json().nullish(),
-				})
-				.refine((v) => Object.keys(v).length > 0),
+			data: z.looseObject({
+				id: z.string(),
+				order_id: z.string().nullish(),
+				order_number: z.string().nullish(),
+				created_at: z.string().nullish(),
+				modified_at: z.string().nullish(),
+				billing_address: z.json().nullish(),
+				shipping_address: z.json().nullish(),
+			}),
 		}),
 		(a) => ({ path: `/orders/${encodeURIComponent(a['id'])}` }),
 	),
@@ -1026,9 +969,7 @@ const operations = {
 		z.strictObject({}),
 		z.looseObject({
 			data: z.array(
-				z
-					.looseObject({ code: z.string(), message: z.string().nullish() })
-					.refine((v) => Object.keys(v).length > 0),
+				z.looseObject({ code: z.string(), message: z.string().nullish() }),
 			),
 		}),
 		(a) => ({ path: `/parcels/statuses` }),
@@ -1045,28 +986,25 @@ const operations = {
 			created_at: z.string().nullish(),
 			details: z
 				.looseObject({
-					brand_id: z.int(),
+					brand_id: z.int().nullish(),
 					expected_delivery_date: z.string().nullish(),
 					integration_id: z.int().nullish(),
 					is_mail_box: z.boolean().nullish(),
 					is_return: z.boolean().nullish(),
 					is_to_service_point: z.boolean().nullish(),
 				})
-				.refine((v) => Object.keys(v).length > 0)
 				.nullish(),
 			events: z
 				.array(
-					z
-						.looseObject({
-							event_at: z.string(),
-							event_type: z.string().nullish(),
-							phase: z.string().nullish(),
-							exception: z.string().nullish(),
-							sub_status: z.string().nullish(),
-							description: z.string().nullish(),
-							status_type: z.string().nullish(),
-						})
-						.refine((v) => Object.keys(v).length > 0),
+					z.looseObject({
+						event_at: z.string(),
+						event_type: z.string().nullish(),
+						phase: z.string().nullish(),
+						exception: z.string().nullish(),
+						sub_status: z.string().nullish(),
+						description: z.string().nullish(),
+						status_type: z.string().nullish(),
+					}),
 				)
 				.nullish(),
 			from_address: z
@@ -1084,35 +1022,31 @@ const operations = {
 					postal_code: z.string().nullish(),
 					state_province_code: z.string().nullish(),
 				})
-				.refine((v) => Object.keys(v).length > 0)
 				.nullish(),
 			parcel_items: z
 				.array(
-					z
-						.looseObject({
-							item_id: z.string(),
-							description: z.string().nullish(),
-							quantity: z.int().nullish(),
-							weight: z.json().nullish(),
-							price: z
-								.looseObject({ value: z.json(), currency: z.json().nullish() })
-								.refine((v) => Object.keys(v).length > 0)
-								.nullish(),
-							hs_code: z.string().nullish(),
-							origin_country: z.string().nullish(),
-							sku: z.string().nullish(),
-							product_id: z.string().nullish(),
-							mid_code: z.string().nullish(),
-							material_content: z.string().nullish(),
-							intended_use: z.string().nullish(),
-							cpsc: z.json().nullish(),
-							dds_reference: z.string().nullish(),
-							taric_doc_code: z.string().nullish(),
-							manufacturer_product_id: z.string().nullish(),
-							manufacturer_product_id_std: z.string().nullish(),
-							source_id: z.string().nullish(),
-						})
-						.refine((v) => Object.keys(v).length > 0),
+					z.looseObject({
+						item_id: z.string(),
+						description: z.string().nullish(),
+						quantity: z.int().nullish(),
+						weight: z.json().nullish(),
+						price: z
+							.looseObject({ value: z.json(), currency: z.json().nullish() })
+							.nullish(),
+						hs_code: z.string().nullish(),
+						origin_country: z.string().nullish(),
+						sku: z.string().nullish(),
+						product_id: z.string().nullish(),
+						mid_code: z.string().nullish(),
+						material_content: z.string().nullish(),
+						intended_use: z.string().nullish(),
+						cpsc: z.json().nullish(),
+						dds_reference: z.string().nullish(),
+						taric_doc_code: z.string().nullish(),
+						manufacturer_product_id: z.string().nullish(),
+						manufacturer_product_id_std: z.string().nullish(),
+						source_id: z.string().nullish(),
+					}),
 				)
 				.nullish(),
 			ship_with: z.json().nullish(),
@@ -1132,18 +1066,15 @@ const operations = {
 					postal_code: z.string().nullish(),
 					state_province_code: z.string().nullish(),
 				})
-				.refine((v) => Object.keys(v).length > 0)
 				.nullish(),
 			tracking_numbers: z
 				.array(
-					z
-						.looseObject({
-							carrier_code: z.string(),
-							tracking_identifier: z.string().nullish(),
-							tracking_number: z.string().nullish(),
-							tracking_url: z.string().nullish(),
-						})
-						.refine((v) => Object.keys(v).length > 0),
+					z.looseObject({
+						carrier_code: z.string(),
+						tracking_identifier: z.string().nullish(),
+						tracking_number: z.string().nullish(),
+						tracking_url: z.string().nullish(),
+					}),
 				)
 				.nullish(),
 			updated_at: z.string().nullish(),
@@ -1158,20 +1089,21 @@ const operations = {
 		'read',
 		z.strictObject({ page_size: z.int().optional() }),
 		z.looseObject({
-			data: z.array(
-				z
-					.looseObject({
+			data: z.union([
+				z.looseObject({ id: z.int() }),
+				z.array(
+					z.looseObject({
 						id: z.int(),
 						carrier_code: z.string().nullish(),
 						country: z.string().nullish(),
-						tracking_number: z.string().nullish(),
+						tracking_number: z.union([z.string(), z.number()]).nullish(),
 						status: z.string().nullish(),
 						created_at: z.string().nullish(),
 						cancelled_at: z.string().nullish(),
 						contract_id: z.int().nullish(),
-					})
-					.refine((v) => Object.keys(v).length > 0),
-			),
+					}),
+				),
+			]),
 		}),
 		(a) => ({ path: `/pickups`, query: { page_size: a['page_size'] } }),
 	),
@@ -1250,7 +1182,6 @@ const operations = {
 					updated_after: z.string().nullish(),
 					updated_before: z.string().nullish(),
 				})
-				.refine((v) => Object.keys(v).length > 0)
 				.nullish(),
 			url: z.string().nullish(),
 			expires_at: z.string().nullish(),
@@ -1280,7 +1211,6 @@ const operations = {
 					updated_after: z.string().nullish(),
 					updated_before: z.string().nullish(),
 				})
-				.refine((v) => Object.keys(v).length > 0)
 				.nullish(),
 			url: z.string().nullish(),
 			expires_at: z.string().nullish(),
@@ -1298,14 +1228,8 @@ const operations = {
 		z.looseObject({
 			from_address: z.json().nullish(),
 			to_address: z.json().nullish(),
-			shipping_product: z
-				.looseObject({ code: z.string() })
-				.refine((v) => Object.keys(v).length > 0)
-				.nullish(),
-			shipping_option: z
-				.looseObject({ code: z.string() })
-				.refine((v) => Object.keys(v).length > 0)
-				.nullish(),
+			shipping_product: z.looseObject({ code: z.string() }).nullish(),
+			shipping_option: z.looseObject({ code: z.string() }).nullish(),
 			dimensions: z
 				.looseObject({
 					length: z.number(),
@@ -1313,49 +1237,41 @@ const operations = {
 					height: z.number().nullish(),
 					unit: z.string().nullish(),
 				})
-				.refine((v) => Object.keys(v).length > 0)
 				.nullish(),
 			weight: z
 				.looseObject({ value: z.number(), unit: z.string().nullish() })
-				.refine((v) => Object.keys(v).length > 0)
 				.nullish(),
 			collo_count: z.int().nullish(),
 			parcel_items: z
 				.array(
-					z
-						.looseObject({
-							item_id: z.string(),
-							description: z.string().nullish(),
-							quantity: z.int().nullish(),
-							hs_code: z.string().nullish(),
-							origin_country: z.string().nullish(),
-							sku: z.string().nullish(),
-							product_id: z.string().nullish(),
-							return_reason_id: z.string().nullish(),
-							return_message: z.string().nullish(),
-							mid_code: z.string().nullish(),
-							material_content: z.string().nullish(),
-							intended_use: z.string().nullish(),
-							dds_reference: z.string().nullish(),
-							taric_doc_code: z.string().nullish(),
-							manufacturer_product_id: z.string().nullish(),
-							manufacturer_product_id_std: z.string().nullish(),
-							cpsc: z.json().nullish(),
-							variant_id: z.string().nullish(),
-						})
-						.refine((v) => Object.keys(v).length > 0),
+					z.looseObject({
+						item_id: z.string(),
+						description: z.string().nullish(),
+						quantity: z.int().nullish(),
+						hs_code: z.string().nullish(),
+						origin_country: z.string().nullish(),
+						sku: z.string().nullish(),
+						product_id: z.string().nullish(),
+						return_reason_id: z.string().nullish(),
+						return_message: z.string().nullish(),
+						mid_code: z.string().nullish(),
+						material_content: z.string().nullish(),
+						intended_use: z.string().nullish(),
+						dds_reference: z.string().nullish(),
+						taric_doc_code: z.string().nullish(),
+						manufacturer_product_id: z.string().nullish(),
+						manufacturer_product_id_std: z.string().nullish(),
+						cpsc: z.json().nullish(),
+						variant_id: z.string().nullish(),
+					}),
 				)
 				.nullish(),
 			send_tracking_emails: z.boolean().nullish(),
 			brand_id: z.int().nullish(),
 			label_url: z.string().nullish(),
-			label: z
-				.looseObject({ label_printer: z.string() })
-				.refine((v) => Object.keys(v).length > 0)
-				.nullish(),
+			label: z.looseObject({ label_printer: z.string() }).nullish(),
 			label_cost: z
 				.looseObject({ value: z.number(), currency: z.string().nullish() })
-				.refine((v) => Object.keys(v).length > 0)
 				.nullish(),
 			converted_label_cost: z
 				.looseObject({
@@ -1365,30 +1281,23 @@ const operations = {
 					rate_date: z.string().nullish(),
 					reference_rate: z.string().nullish(),
 				})
-				.refine((v) => Object.keys(v).length > 0)
 				.nullish(),
 			insurance: z.boolean().nullish(),
 			tracking_number: z.string(),
 			tracking_numbers: z
-				.array(
-					z
-						.looseObject({ tracking_number: z.string() })
-						.refine((v) => Object.keys(v).length > 0),
-				)
+				.array(z.looseObject({ tracking_number: z.string() }))
 				.nullish(),
 			tracking_url: z.string().nullish(),
 			is_cancellable: z.boolean().nullish(),
 			status_history: z
 				.array(
-					z
-						.looseObject({
-							carrier_update_timestamp: z.string(),
-							parcel_status_history_id: z.string().nullish(),
-							parent_status: z.string().nullish(),
-							carrier_code: z.string().nullish(),
-							carrier_message: z.string().nullish(),
-						})
-						.refine((v) => Object.keys(v).length > 0),
+					z.looseObject({
+						carrier_update_timestamp: z.string(),
+						parcel_status_history_id: z.string().nullish(),
+						parent_status: z.string().nullish(),
+						carrier_code: z.string().nullish(),
+						carrier_message: z.string().nullish(),
+					}),
 				)
 				.nullish(),
 			created_at: z.string().nullish(),
@@ -1396,15 +1305,12 @@ const operations = {
 			delivered_at_iso: z.string().nullish(),
 			reason: z
 				.looseObject({ id: z.int(), description: z.string().nullish() })
-				.refine((v) => Object.keys(v).length > 0)
 				.nullish(),
 			refund: z
 				.looseObject({ refund_type: z.string(), message: z.string().nullish() })
-				.refine((v) => Object.keys(v).length > 0)
 				.nullish(),
 			return_fee: z
 				.looseObject({ value: z.number(), currency: z.string().nullish() })
-				.refine((v) => Object.keys(v).length > 0)
 				.nullish(),
 			order_number: z.string().nullish(),
 			contract: z.int().nullish(),
@@ -1413,14 +1319,12 @@ const operations = {
 			delivery_option: z.string().nullish(),
 			images: z
 				.array(
-					z
-						.looseObject({
-							product_id: z.string(),
-							uploaded_image: z.string().nullish(),
-							thumbnail_image: z.string().nullish(),
-							description: z.string().nullish(),
-						})
-						.refine((v) => Object.keys(v).length > 0),
+					z.looseObject({
+						product_id: z.string(),
+						uploaded_image: z.string().nullish(),
+						thumbnail_image: z.string().nullish(),
+						description: z.string().nullish(),
+					}),
 				)
 				.nullish(),
 			status: z.string().nullish(),
@@ -1437,19 +1341,16 @@ const operations = {
 					general_notes: z.string().nullish(),
 					mrn: z.string().nullish(),
 				})
-				.refine((v) => Object.keys(v).length > 0)
 				.nullish(),
 			errors: z
 				.array(
-					z
-						.looseObject({
-							id: z.string(),
-							status: z.string().nullish(),
-							code: z.string().nullish(),
-							title: z.string().nullish(),
-							detail: z.string().nullish(),
-						})
-						.refine((v) => Object.keys(v).length > 0),
+					z.looseObject({
+						id: z.string(),
+						status: z.string().nullish(),
+						code: z.string().nullish(),
+						title: z.string().nullish(),
+						detail: z.string().nullish(),
+					}),
 				)
 				.nullish(),
 		}),
@@ -1508,27 +1409,25 @@ const operations = {
 			next: z.string().nullish(),
 			previous: z.string().nullish(),
 			data: z.array(
-				z
-					.looseObject({
-						collo_count: z.int(),
-						send_tracking_emails: z.boolean().nullish(),
-						brand_id: z.int().nullish(),
-						label_url: z.string().nullish(),
-						insurance: z.boolean().nullish(),
-						tracking_number: z.string().nullish(),
-						tracking_url: z.string().nullish(),
-						is_cancellable: z.boolean().nullish(),
-						created_at: z.string().nullish(),
-						delivered_at: z.number().nullish(),
-						delivered_at_iso: z.string().nullish(),
-						order_number: z.string().nullish(),
-						contract: z.int().nullish(),
-						customs_invoice_nr: z.string().nullish(),
-						customs_shipment_type: z.int().nullish(),
-						delivery_option: z.string().nullish(),
-						status: z.string().nullish(),
-					})
-					.refine((v) => Object.keys(v).length > 0),
+				z.looseObject({
+					collo_count: z.int(),
+					send_tracking_emails: z.boolean().nullish(),
+					brand_id: z.int().nullish(),
+					label_url: z.string().nullish(),
+					insurance: z.boolean().nullish(),
+					tracking_number: z.string().nullish(),
+					tracking_url: z.string().nullish(),
+					is_cancellable: z.boolean().nullish(),
+					created_at: z.string().nullish(),
+					delivered_at: z.number().nullish(),
+					delivered_at_iso: z.string().nullish(),
+					order_number: z.string().nullish(),
+					contract: z.int().nullish(),
+					customs_invoice_nr: z.string().nullish(),
+					customs_shipment_type: z.int().nullish(),
+					delivery_option: z.string().nullish(),
+					status: z.string().nullish(),
+				}),
 			),
 		}),
 		(a) => ({
@@ -1966,7 +1865,6 @@ const operations = {
 					shipping_product_code: z.string().nullish(),
 					contract: z.int().nullish(),
 				})
-				.refine((v) => Object.keys(v).length > 0)
 				.nullish(),
 			dimensions: z
 				.looseObject({
@@ -1974,46 +1872,41 @@ const operations = {
 					width: z.number().nullish(),
 					length: z.number().nullish(),
 				})
-				.refine((v) => Object.keys(v).length > 0)
 				.nullish(),
 			weight: z.number().nullish(),
 			collo_count: z.int().nullish(),
 			parcel_items: z
 				.array(
-					z
-						.looseObject({
-							item_id: z.string(),
-							description: z.string().nullish(),
-							quantity: z.int().nullish(),
-							hs_code: z.string().nullish(),
-							origin_country: z.string().nullish(),
-							sku: z.string().nullish(),
-							product_id: z.string().nullish(),
-							return_reason_id: z.string().nullish(),
-							return_message: z.string().nullish(),
-							mid_code: z.string().nullish(),
-							material_content: z.string().nullish(),
-							intended_use: z.string().nullish(),
-							dds_reference: z.string().nullish(),
-							taric_doc_code: z.string().nullish(),
-							manufacturer_product_id: z.string().nullish(),
-							manufacturer_product_id_std: z.string().nullish(),
-							cpsc: z.json().nullish(),
-							variant_id: z.string().nullish(),
-						})
-						.refine((v) => Object.keys(v).length > 0),
+					z.looseObject({
+						item_id: z.string(),
+						description: z.string().nullish(),
+						quantity: z.int().nullish(),
+						hs_code: z.string().nullish(),
+						origin_country: z.string().nullish(),
+						sku: z.string().nullish(),
+						product_id: z.string().nullish(),
+						return_reason_id: z.string().nullish(),
+						return_message: z.string().nullish(),
+						mid_code: z.string().nullish(),
+						material_content: z.string().nullish(),
+						intended_use: z.string().nullish(),
+						dds_reference: z.string().nullish(),
+						taric_doc_code: z.string().nullish(),
+						manufacturer_product_id: z.string().nullish(),
+						manufacturer_product_id_std: z.string().nullish(),
+						cpsc: z.json().nullish(),
+						variant_id: z.string().nullish(),
+					}),
 				)
 				.nullish(),
 			send_tracking_emails: z.boolean().nullish(),
 			brand_id: z.int().nullish(),
 			total_insured_value: z
 				.looseObject({ value: z.number(), currency: z.string().nullish() })
-				.refine((v) => Object.keys(v).length > 0)
 				.nullish(),
 			order_number: z.string().nullish(),
 			total_order_value: z
 				.looseObject({ value: z.number(), currency: z.string().nullish() })
-				.refine((v) => Object.keys(v).length > 0)
 				.nullish(),
 			external_reference: z.string().nullish(),
 			customs_shipment_type: z.int().nullish(),
@@ -2040,22 +1933,20 @@ const operations = {
 			}),
 		}),
 		z.looseObject({
-			data: z
-				.looseObject({
-					id: z.int(),
-					name: z.string().nullish(),
-					company_name: z.string().nullish(),
-					email: z.string().nullish(),
-					phone_number: z.string().nullish(),
-					address_line_1: z.string().nullish(),
-					house_number: z.string().nullish(),
-					address_line_2: z.string().nullish(),
-					postal_code: z.string().nullish(),
-					city: z.string().nullish(),
-					country_code: z.string().nullish(),
-					state_province_code: z.string().nullish(),
-				})
-				.refine((v) => Object.keys(v).length > 0),
+			data: z.looseObject({
+				id: z.int(),
+				name: z.string().nullish(),
+				company_name: z.string().nullish(),
+				email: z.string().nullish(),
+				phone_number: z.string().nullish(),
+				address_line_1: z.string().nullish(),
+				house_number: z.string().nullish(),
+				address_line_2: z.string().nullish(),
+				postal_code: z.string().nullish(),
+				city: z.string().nullish(),
+				country_code: z.string().nullish(),
+				state_province_code: z.string().nullish(),
+			}),
 		}),
 		(a) => ({
 			path: `/addresses/saved-contacts`,
@@ -2068,22 +1959,20 @@ const operations = {
 		'read',
 		z.strictObject({ id: segment }),
 		z.looseObject({
-			data: z
-				.looseObject({
-					id: z.int(),
-					name: z.string().nullish(),
-					company_name: z.string().nullish(),
-					email: z.string().nullish(),
-					phone_number: z.string().nullish(),
-					address_line_1: z.string().nullish(),
-					house_number: z.string().nullish(),
-					address_line_2: z.string().nullish(),
-					postal_code: z.string().nullish(),
-					city: z.string().nullish(),
-					country_code: z.string().nullish(),
-					state_province_code: z.string().nullish(),
-				})
-				.refine((v) => Object.keys(v).length > 0),
+			data: z.looseObject({
+				id: z.int(),
+				name: z.string().nullish(),
+				company_name: z.string().nullish(),
+				email: z.string().nullish(),
+				phone_number: z.string().nullish(),
+				address_line_1: z.string().nullish(),
+				house_number: z.string().nullish(),
+				address_line_2: z.string().nullish(),
+				postal_code: z.string().nullish(),
+				city: z.string().nullish(),
+				country_code: z.string().nullish(),
+				state_province_code: z.string().nullish(),
+			}),
 		}),
 		(a) => ({
 			path: `/addresses/saved-contacts/${encodeURIComponent(a['id'])}`,
@@ -2109,22 +1998,20 @@ const operations = {
 			}),
 		}),
 		z.looseObject({
-			data: z
-				.looseObject({
-					id: z.int(),
-					name: z.string().nullish(),
-					company_name: z.string().nullish(),
-					email: z.string().nullish(),
-					phone_number: z.string().nullish(),
-					address_line_1: z.string().nullish(),
-					house_number: z.string().nullish(),
-					address_line_2: z.string().nullish(),
-					postal_code: z.string().nullish(),
-					city: z.string().nullish(),
-					country_code: z.string().nullish(),
-					state_province_code: z.string().nullish(),
-				})
-				.refine((v) => Object.keys(v).length > 0),
+			data: z.looseObject({
+				id: z.int(),
+				name: z.string().nullish(),
+				company_name: z.string().nullish(),
+				email: z.string().nullish(),
+				phone_number: z.string().nullish(),
+				address_line_1: z.string().nullish(),
+				house_number: z.string().nullish(),
+				address_line_2: z.string().nullish(),
+				postal_code: z.string().nullish(),
+				city: z.string().nullish(),
+				country_code: z.string().nullish(),
+				state_province_code: z.string().nullish(),
+			}),
 		}),
 		(a) => ({
 			path: `/addresses/saved-contacts/${encodeURIComponent(a['id'])}`,
@@ -2142,22 +2029,20 @@ const operations = {
 		}),
 		z.looseObject({
 			data: z.array(
-				z
-					.looseObject({
-						id: z.int(),
-						name: z.string().nullish(),
-						company_name: z.string().nullish(),
-						email: z.string().nullish(),
-						phone_number: z.string().nullish(),
-						address_line_1: z.string().nullish(),
-						house_number: z.string().nullish(),
-						address_line_2: z.string().nullish(),
-						postal_code: z.string().nullish(),
-						city: z.string().nullish(),
-						country_code: z.string().nullish(),
-						state_province_code: z.string().nullish(),
-					})
-					.refine((v) => Object.keys(v).length > 0),
+				z.looseObject({
+					id: z.int(),
+					name: z.string().nullish(),
+					company_name: z.string().nullish(),
+					email: z.string().nullish(),
+					phone_number: z.string().nullish(),
+					address_line_1: z.string().nullish(),
+					house_number: z.string().nullish(),
+					address_line_2: z.string().nullish(),
+					postal_code: z.string().nullish(),
+					city: z.string().nullish(),
+					country_code: z.string().nullish(),
+					state_province_code: z.string().nullish(),
+				}),
 			),
 		}),
 		(a) => ({
@@ -2178,37 +2063,7 @@ const operations = {
 		}),
 		z.looseObject({
 			data: z.array(
-				z
-					.looseObject({
-						name: z.string(),
-						company_name: z.string().nullish(),
-						address_line_1: z.string().nullish(),
-						house_number: z.string().nullish(),
-						address_line_2: z.string().nullish(),
-						postal_code: z.string().nullish(),
-						city: z.string().nullish(),
-						po_box: z.string().nullish(),
-						state_province_code: z.string().nullish(),
-						country_code: z.string().nullish(),
-						email: z.string().nullish(),
-						phone_number: z.string().nullish(),
-						id: z.int().nullish(),
-					})
-					.refine((v) => Object.keys(v).length > 0),
-			),
-		}),
-		(a) => ({
-			path: `/addresses/sender-addresses`,
-			query: { cursor: a['cursor'], page_size: a['page_size'] },
-		}),
-	),
-	'senderAddresses.senderAddressById': operation(
-		'Retrieve a sender address',
-		'read',
-		z.strictObject({ id: segment }),
-		z.looseObject({
-			data: z
-				.looseObject({
+				z.looseObject({
 					name: z.string(),
 					company_name: z.string().nullish(),
 					address_line_1: z.string().nullish(),
@@ -2222,8 +2077,34 @@ const operations = {
 					email: z.string().nullish(),
 					phone_number: z.string().nullish(),
 					id: z.int().nullish(),
-				})
-				.refine((v) => Object.keys(v).length > 0),
+				}),
+			),
+		}),
+		(a) => ({
+			path: `/addresses/sender-addresses`,
+			query: { cursor: a['cursor'], page_size: a['page_size'] },
+		}),
+	),
+	'senderAddresses.senderAddressById': operation(
+		'Retrieve a sender address',
+		'read',
+		z.strictObject({ id: segment }),
+		z.looseObject({
+			data: z.looseObject({
+				name: z.string(),
+				company_name: z.string().nullish(),
+				address_line_1: z.string().nullish(),
+				house_number: z.string().nullish(),
+				address_line_2: z.string().nullish(),
+				postal_code: z.string().nullish(),
+				city: z.string().nullish(),
+				po_box: z.string().nullish(),
+				state_province_code: z.string().nullish(),
+				country_code: z.string().nullish(),
+				email: z.string().nullish(),
+				phone_number: z.string().nullish(),
+				id: z.int().nullish(),
+			}),
 		}),
 		(a) => ({
 			path: `/addresses/sender-addresses/${encodeURIComponent(a['id'])}`,
@@ -2234,9 +2115,7 @@ const operations = {
 		'read',
 		z.strictObject({ service_point_id: segment }),
 		z.looseObject({
-			data: z
-				.looseObject({ is_available: z.boolean() })
-				.refine((v) => Object.keys(v).length > 0),
+			data: z.looseObject({ is_available: z.boolean() }),
 		}),
 		(a) => ({
 			path: `/service-points/${encodeURIComponent(a['service_point_id'])}/check-availability`,
@@ -2272,9 +2151,7 @@ const operations = {
 			limit: z.int().optional(),
 		}),
 		z.looseObject({
-			data: z
-				.looseObject({ geocoding: z.json() })
-				.refine((v) => Object.keys(v).length > 0),
+			data: z.looseObject({ geocoding: z.json() }),
 		}),
 		(a) => ({
 			path: `/service-points`,
@@ -2306,18 +2183,16 @@ const operations = {
 		'read',
 		z.strictObject({ service_point_id: segment }),
 		z.looseObject({
-			data: z
-				.looseObject({
-					id: z.int(),
-					name: z.string().nullish(),
-					carrier_service_point_id: z.string().nullish(),
-					carrier_shop_type: z.string().nullish(),
-					general_shop_type: z.string().nullish(),
-					is_open_tomorrow: z.boolean().nullish(),
-					next_open_at: z.string().nullish(),
-					is_expired: z.boolean().nullish(),
-				})
-				.refine((v) => Object.keys(v).length > 0),
+			data: z.looseObject({
+				id: z.int(),
+				name: z.string().nullish(),
+				carrier_service_point_id: z.string().nullish(),
+				carrier_shop_type: z.string().nullish(),
+				general_shop_type: z.string().nullish(),
+				is_open_tomorrow: z.boolean().nullish(),
+				next_open_at: z.string().nullish(),
+				is_expired: z.boolean().nullish(),
+			}),
 		}),
 		(a) => ({
 			path: `/service-points/${encodeURIComponent(a['service_point_id'])}`,
@@ -2343,20 +2218,15 @@ const operations = {
 		}),
 		z.looseObject({
 			data: z.array(
-				z
-					.looseObject({
-						brand_id: z.int(),
-						order_number: z.string().nullish(),
-						total_order_price: z.json().nullish(),
-						reference: z.string().nullish(),
-						external_reference_id: z.string().nullish(),
-						customs_information: z
-							.looseObject({})
-							.refine((v) => Object.keys(v).length > 0)
-							.nullish(),
-						id: z.string().nullish(),
-					})
-					.refine((v) => Object.keys(v).length > 0),
+				z.looseObject({
+					brand_id: z.int().nullish(),
+					order_number: z.string().nullish(),
+					total_order_price: z.json().nullish(),
+					reference: z.string().nullish(),
+					external_reference_id: z.string().nullish(),
+					customs_information: z.looseObject({}).nullish(),
+					id: z.string().nullish(),
+				}),
 			),
 		}),
 		(a) => ({
@@ -2383,9 +2253,7 @@ const operations = {
 		'read',
 		z.strictObject({ id: segment }),
 		z.looseObject({
-			data: z
-				.looseObject({ url: z.string() })
-				.refine((v) => Object.keys(v).length > 0),
+			data: z.looseObject({ url: z.string() }),
 		}),
 		(a) => ({
 			path: `/shipments/${encodeURIComponent(a['id'])}/return-portal-url`,
@@ -2396,20 +2264,15 @@ const operations = {
 		'read',
 		z.strictObject({ id: segment }),
 		z.looseObject({
-			data: z
-				.looseObject({
-					brand_id: z.int(),
-					order_number: z.string().nullish(),
-					total_order_price: z.json().nullish(),
-					reference: z.string().nullish(),
-					external_reference_id: z.string().nullish(),
-					customs_information: z
-						.looseObject({})
-						.refine((v) => Object.keys(v).length > 0)
-						.nullish(),
-					id: z.string().nullish(),
-				})
-				.refine((v) => Object.keys(v).length > 0),
+			data: z.looseObject({
+				brand_id: z.int().nullish(),
+				order_number: z.string().nullish(),
+				total_order_price: z.json().nullish(),
+				reference: z.string().nullish(),
+				external_reference_id: z.string().nullish(),
+				customs_information: z.looseObject({}).nullish(),
+				id: z.string().nullish(),
+			}),
 		}),
 		(a) => ({ path: `/shipments/${encodeURIComponent(a['id'])}` }),
 	),
@@ -2435,14 +2298,12 @@ const operations = {
 		z.looseObject({
 			input_address_is_valid: z.json().nullish(),
 			results: z.array(
-				z
-					.looseObject({
-						address: z.json(),
-						validation_method: z.json().nullish(),
-						recommended: z.boolean().nullish(),
-						analysis: z.json().nullish(),
-					})
-					.refine((v) => Object.keys(v).length > 0),
+				z.looseObject({
+					address: z.json(),
+					validation_method: z.json().nullish(),
+					recommended: z.boolean().nullish(),
+					analysis: z.json().nullish(),
+				}),
 			),
 		}),
 		(a) => ({ path: `/addresses/validate`, method: 'POST', body: a.body }),
@@ -2452,9 +2313,10 @@ const operations = {
 		'read',
 		z.strictObject({}),
 		z.looseObject({
-			data: z
-				.looseObject({ ship_with: z.json(), insurance: z.json().nullish() })
-				.refine((v) => Object.keys(v).length > 0),
+			data: z.looseObject({
+				ship_with: z.json(),
+				insurance: z.json().nullish(),
+			}),
 		}),
 		(a) => ({ path: `/shipping-defaults` }),
 	),
@@ -2521,9 +2383,10 @@ const operations = {
 			}),
 		}),
 		z.looseObject({
-			data: z
-				.looseObject({ ship_with: z.json(), insurance: z.json().nullish() })
-				.refine((v) => Object.keys(v).length > 0),
+			data: z.looseObject({
+				ship_with: z.json(),
+				insurance: z.json().nullish(),
+			}),
 		}),
 		(a) => ({ path: `/shipping-defaults`, method: 'PATCH', body: a.body }),
 	),
@@ -2661,16 +2524,14 @@ const operations = {
 		}),
 		z.looseObject({
 			data: z.array(
-				z
-					.looseObject({
-						code: z.string(),
-						name: z.string().nullish(),
-						charging_type: z.string().nullish(),
-						quote_source: z.string().nullish(),
-						quote_error: z.json().nullish(),
-						usage_counter: z.int().nullish(),
-					})
-					.refine((v) => Object.keys(v).length > 0),
+				z.looseObject({
+					code: z.string(),
+					name: z.string().nullish(),
+					charging_type: z.string().nullish(),
+					quote_source: z.string().nullish(),
+					quote_error: z.json().nullish(),
+					usage_counter: z.int().nullish(),
+				}),
 			),
 			message: z.string().nullish(),
 		}),
@@ -2701,15 +2562,13 @@ const operations = {
 			name: z.string().nullish(),
 			operators: z
 				.array(
-					z
-						.looseObject({
-							identifier: z.string(),
-							name: z.string().nullish(),
-							multiple: z.boolean().nullish(),
-							unary: z.boolean().nullish(),
-							help_text: z.string().nullish(),
-						})
-						.refine((v) => Object.keys(v).length > 0),
+					z.looseObject({
+						identifier: z.string(),
+						name: z.string().nullish(),
+						multiple: z.boolean().nullish(),
+						unary: z.boolean().nullish(),
+						help_text: z.string().nullish(),
+					}),
 				)
 				.nullish(),
 			type: z.string().nullish(),
@@ -2729,15 +2588,13 @@ const operations = {
 		z.strictObject({}),
 		z.looseObject({
 			actions: z.array(
-				z
-					.looseObject({
-						identifier: z.string(),
-						name: z.string().nullish(),
-						type: z.string().nullish(),
-						help_text: z.string().nullish(),
-						trigger_update: z.boolean().nullish(),
-					})
-					.refine((v) => Object.keys(v).length > 0),
+				z.looseObject({
+					identifier: z.string(),
+					name: z.string().nullish(),
+					type: z.string().nullish(),
+					help_text: z.string().nullish(),
+					trigger_update: z.boolean().nullish(),
+				}),
 			),
 		}),
 		(a) => ({ path: `/shipping-rules/actions` }),
@@ -2748,29 +2605,25 @@ const operations = {
 		z.strictObject({}),
 		z.looseObject({
 			properties: z.array(
-				z
-					.looseObject({
-						identifier: z.string(),
-						name: z.string().nullish(),
-						type: z.string().nullish(),
-						help_text: z.string().nullish(),
-						multiple: z.boolean().nullish(),
-						delimiter: z.string().nullish(),
-						trigger_update: z.boolean().nullish(),
-					})
-					.refine((v) => Object.keys(v).length > 0),
+				z.looseObject({
+					identifier: z.string(),
+					name: z.string().nullish(),
+					type: z.string().nullish(),
+					help_text: z.string().nullish(),
+					multiple: z.boolean().nullish(),
+					delimiter: z.string().nullish(),
+					trigger_update: z.boolean().nullish(),
+				}),
 			),
 			operators: z
 				.array(
-					z
-						.looseObject({
-							identifier: z.string(),
-							name: z.string().nullish(),
-							multiple: z.boolean().nullish(),
-							unary: z.boolean().nullish(),
-							help_text: z.string().nullish(),
-						})
-						.refine((v) => Object.keys(v).length > 0),
+					z.looseObject({
+						identifier: z.string(),
+						name: z.string().nullish(),
+						multiple: z.boolean().nullish(),
+						unary: z.boolean().nullish(),
+						help_text: z.string().nullish(),
+					}),
 				)
 				.nullish(),
 		}),
@@ -2782,15 +2635,13 @@ const operations = {
 		z.strictObject({}),
 		z.looseObject({
 			operators: z.array(
-				z
-					.looseObject({
-						identifier: z.string(),
-						name: z.string().nullish(),
-						multiple: z.boolean().nullish(),
-						unary: z.boolean().nullish(),
-						help_text: z.string().nullish(),
-					})
-					.refine((v) => Object.keys(v).length > 0),
+				z.looseObject({
+					identifier: z.string(),
+					name: z.string().nullish(),
+					multiple: z.boolean().nullish(),
+					unary: z.boolean().nullish(),
+					help_text: z.string().nullish(),
+				}),
 			),
 		}),
 		(a) => ({ path: `/shipping-rules/operators` }),
@@ -2805,17 +2656,15 @@ const operations = {
 		}),
 		z.looseObject({
 			data: z.array(
-				z
-					.looseObject({
-						id: z.int(),
-						name: z.string().nullish(),
-						is_active: z.boolean().nullish(),
-						is_invalid: z.boolean().nullish(),
-						order: z.int().nullish(),
-						updated_at: z.string().nullish(),
-						criteria: z.json().nullish(),
-					})
-					.refine((v) => Object.keys(v).length > 0),
+				z.looseObject({
+					id: z.int(),
+					name: z.string().nullish(),
+					is_active: z.boolean().nullish(),
+					is_invalid: z.boolean().nullish(),
+					order: z.int().nullish(),
+					updated_at: z.string().nullish(),
+					criteria: z.json().nullish(),
+				}),
 			),
 		}),
 		(a) => ({
@@ -2841,12 +2690,10 @@ const operations = {
 			criteria: z.json().nullish(),
 			actions: z
 				.array(
-					z
-						.looseObject({
-							identifier: z.string(),
-							value: z.string().nullish(),
-						})
-						.refine((v) => Object.keys(v).length > 0),
+					z.looseObject({
+						identifier: z.string(),
+						value: z.string().nullish(),
+					}),
 				)
 				.nullish(),
 		}),
@@ -2870,24 +2717,25 @@ const operations = {
 		'Retrieve requested data for open tickets',
 		'read',
 		z.strictObject({ page: z.int().optional(), size: z.int().optional() }),
-		z.looseObject({
-			total: z.int().nullish(),
-			page: z.int().nullish(),
-			pages: z.int().nullish(),
-			size: z.int().nullish(),
-			items: z.array(
-				z
-					.looseObject({
+		z.union([
+			z.looseObject({ data: z.array(z.looseObject({})) }),
+			z.looseObject({
+				total: z.int().nullish(),
+				page: z.int().nullish(),
+				pages: z.int().nullish(),
+				size: z.int().nullish(),
+				items: z.array(
+					z.looseObject({
 						created_at: z.string(),
 						request_id: z.int().nullish(),
 						title: z.string().nullish(),
 						tracking_number: z.string().nullish(),
 						order_number: z.string().nullish(),
 						data_type: z.string().nullish(),
-					})
-					.refine((v) => Object.keys(v).length > 0),
-			),
-		}),
+					}),
+				),
+			}),
+		]),
 		(a) => ({
 			path: `/dsf/tickets/requested-data`,
 			query: { page: a['page'], size: a['size'] },
@@ -2943,22 +2791,20 @@ const operations = {
 			pages: z.int().nullish(),
 			size: z.int().nullish(),
 			items: z.array(
-				z
-					.looseObject({
-						id: z.int(),
-						status: z.string().nullish(),
-						stage: z.string().nullish(),
-						type: z.string().nullish(),
-						parcel_id: z.int().nullish(),
-						carrier: z.string().nullish(),
-						tracking_number: z.string().nullish(),
-						order_number: z.string().nullish(),
-						brand_id: z.int().nullish(),
-						created_at: z.string().nullish(),
-						updated_at: z.string().nullish(),
-						resolution: z.json().nullish(),
-					})
-					.refine((v) => Object.keys(v).length > 0),
+				z.looseObject({
+					id: z.int(),
+					status: z.string().nullish(),
+					stage: z.string().nullish(),
+					type: z.string().nullish(),
+					parcel_id: z.int().nullish(),
+					carrier: z.string().nullish(),
+					tracking_number: z.string().nullish(),
+					order_number: z.string().nullish(),
+					brand_id: z.int().nullish(),
+					created_at: z.string().nullish(),
+					updated_at: z.string().nullish(),
+					resolution: z.json().nullish(),
+				}),
 			),
 		}),
 		(a) => ({
@@ -2993,13 +2839,11 @@ const operations = {
 			updated_at: z.string().nullish(),
 			requested_actions: z
 				.array(
-					z
-						.looseObject({
-							id: z.int(),
-							data_type: z.string().nullish(),
-							created_at: z.string().nullish(),
-						})
-						.refine((v) => Object.keys(v).length > 0),
+					z.looseObject({
+						id: z.int(),
+						data_type: z.string().nullish(),
+						created_at: z.string().nullish(),
+					}),
 				)
 				.nullish(),
 			resolution: z.json().nullish(),
@@ -3011,9 +2855,10 @@ const operations = {
 		'read',
 		z.strictObject({}),
 		z.looseObject({
-			data: z
-				.looseObject({ user_id: z.int(), integration_id: z.int().nullish() })
-				.refine((v) => Object.keys(v).length > 0),
+			data: z.looseObject({
+				user_id: z.int(),
+				integration_id: z.int().nullish(),
+			}),
 		}),
 		(a) => ({ path: `/user/auth/metadata` }),
 	),
@@ -3024,13 +2869,11 @@ const operations = {
 			body: z.strictObject({ copy_count: z.int().optional() }),
 		}),
 		z.looseObject({
-			data: z
-				.looseObject({
-					copy_count: z.int(),
-					awb_document_url: z.string().nullish(),
-					next_order_id: z.string().nullish(),
-				})
-				.refine((v) => Object.keys(v).length > 0),
+			data: z.looseObject({
+				copy_count: z.int(),
+				awb_document_url: z.string().nullish(),
+				next_order_id: z.string().nullish(),
+			}),
 		}),
 		(a) => ({
 			path: `/carriers/dp/finalize-order`,
@@ -3051,18 +2894,16 @@ const operations = {
 			}),
 		}),
 		z.looseObject({
-			data: z
-				.looseObject({
-					id: z.int(),
-					client_id: z.string().nullish(),
-					name: z.string().nullish(),
-					country_code: z.string().nullish(),
-					is_default_per_carrier: z.boolean().nullish(),
-					state: z.string().nullish(),
-					type: z.string().nullish(),
-					error: z.string().nullish(),
-				})
-				.refine((v) => Object.keys(v).length > 0),
+			data: z.looseObject({
+				id: z.int(),
+				client_id: z.string().nullish(),
+				name: z.string().nullish(),
+				country_code: z.string().nullish(),
+				is_default_per_carrier: z.boolean().nullish(),
+				state: z.string().nullish(),
+				type: z.string().nullish(),
+				error: z.string().nullish(),
+			}),
 		}),
 		(a) => ({
 			path: `/contracts/${encodeURIComponent(a['id'])}`,
@@ -3093,18 +2934,16 @@ const operations = {
 			}),
 		}),
 		z.looseObject({
-			data: z
-				.looseObject({
-					id: z.int(),
-					client_id: z.string().nullish(),
-					name: z.string().nullish(),
-					country_code: z.string().nullish(),
-					is_default_per_carrier: z.boolean().nullish(),
-					state: z.string().nullish(),
-					type: z.string().nullish(),
-					error: z.string().nullish(),
-				})
-				.refine((v) => Object.keys(v).length > 0),
+			data: z.looseObject({
+				id: z.int(),
+				client_id: z.string().nullish(),
+				name: z.string().nullish(),
+				country_code: z.string().nullish(),
+				is_default_per_carrier: z.boolean().nullish(),
+				state: z.string().nullish(),
+				type: z.string().nullish(),
+				error: z.string().nullish(),
+			}),
 		}),
 		(a) => ({ path: `/contracts`, method: 'POST', body: a.body }),
 	),
@@ -3136,20 +2975,18 @@ const operations = {
 			}),
 		}),
 		z.looseObject({
-			data: z
-				.looseObject({
-					id: z.int(),
-					integration_id: z.int().nullish(),
-					base_url: z.string().nullish(),
-					full_url: z.string().nullish(),
-					method: z.string().nullish(),
-					response_code: z.int().nullish(),
-					created_at: z.string().nullish(),
-					exception_type: z.string().nullish(),
-					exception: z.string().nullish(),
-					protected: z.boolean().nullish(),
-				})
-				.refine((v) => Object.keys(v).length > 0),
+			data: z.looseObject({
+				id: z.int(),
+				integration_id: z.int().nullish(),
+				base_url: z.string().nullish(),
+				full_url: z.string().nullish(),
+				method: z.string().nullish(),
+				response_code: z.int().nullish(),
+				created_at: z.string().nullish(),
+				exception_type: z.string().nullish(),
+				exception: z.string().nullish(),
+				protected: z.boolean().nullish(),
+			}),
 		}),
 		(a) => ({
 			path: `/integrations/${encodeURIComponent(a['id'])}/logs`,
@@ -3491,13 +3328,11 @@ const operations = {
 		}),
 		z.looseObject({
 			data: z.array(
-				z
-					.looseObject({
-						id: z.int(),
-						order_id: z.string().nullish(),
-						order_number: z.string().nullish(),
-					})
-					.refine((v) => Object.keys(v).length > 0),
+				z.looseObject({
+					id: z.int(),
+					order_id: z.string().nullish(),
+					order_number: z.string().nullish(),
+				}),
 			),
 		}),
 		(a) => ({ path: `/orders`, method: 'POST', body: a.body }),
@@ -3840,13 +3675,11 @@ const operations = {
 			}),
 		}),
 		z.looseObject({
-			data: z
-				.looseObject({
-					id: z.int(),
-					order_id: z.string().nullish(),
-					order_number: z.string().nullish(),
-				})
-				.refine((v) => Object.keys(v).length > 0),
+			data: z.looseObject({
+				id: z.int(),
+				order_id: z.string().nullish(),
+				order_number: z.string().nullish(),
+			}),
 		}),
 		(a) => ({
 			path: `/orders/${encodeURIComponent(a['id'])}`,
@@ -4044,14 +3877,13 @@ const operations = {
 			created_at: z.string().nullish(),
 			details: z
 				.looseObject({
-					brand_id: z.int(),
+					brand_id: z.int().nullish(),
 					expected_delivery_date: z.string().nullish(),
 					integration_id: z.int().nullish(),
 					is_mail_box: z.boolean().nullish(),
 					is_return: z.boolean().nullish(),
 					is_to_service_point: z.boolean().nullish(),
 				})
-				.refine((v) => Object.keys(v).length > 0)
 				.nullish(),
 			from_address: z
 				.looseObject({
@@ -4068,35 +3900,31 @@ const operations = {
 					postal_code: z.string().nullish(),
 					state_province_code: z.string().nullish(),
 				})
-				.refine((v) => Object.keys(v).length > 0)
 				.nullish(),
 			parcel_items: z
 				.array(
-					z
-						.looseObject({
-							item_id: z.string(),
-							description: z.string().nullish(),
-							quantity: z.int().nullish(),
-							weight: z.json().nullish(),
-							price: z
-								.looseObject({ value: z.json(), currency: z.json().nullish() })
-								.refine((v) => Object.keys(v).length > 0)
-								.nullish(),
-							hs_code: z.string().nullish(),
-							origin_country: z.string().nullish(),
-							sku: z.string().nullish(),
-							product_id: z.string().nullish(),
-							mid_code: z.string().nullish(),
-							material_content: z.string().nullish(),
-							intended_use: z.string().nullish(),
-							cpsc: z.json().nullish(),
-							dds_reference: z.string().nullish(),
-							taric_doc_code: z.string().nullish(),
-							manufacturer_product_id: z.string().nullish(),
-							manufacturer_product_id_std: z.string().nullish(),
-							source_id: z.string().nullish(),
-						})
-						.refine((v) => Object.keys(v).length > 0),
+					z.looseObject({
+						item_id: z.string(),
+						description: z.string().nullish(),
+						quantity: z.int().nullish(),
+						weight: z.json().nullish(),
+						price: z
+							.looseObject({ value: z.json(), currency: z.json().nullish() })
+							.nullish(),
+						hs_code: z.string().nullish(),
+						origin_country: z.string().nullish(),
+						sku: z.string().nullish(),
+						product_id: z.string().nullish(),
+						mid_code: z.string().nullish(),
+						material_content: z.string().nullish(),
+						intended_use: z.string().nullish(),
+						cpsc: z.json().nullish(),
+						dds_reference: z.string().nullish(),
+						taric_doc_code: z.string().nullish(),
+						manufacturer_product_id: z.string().nullish(),
+						manufacturer_product_id_std: z.string().nullish(),
+						source_id: z.string().nullish(),
+					}),
 				)
 				.nullish(),
 			ship_with: z.json().nullish(),
@@ -4116,18 +3944,15 @@ const operations = {
 					postal_code: z.string().nullish(),
 					state_province_code: z.string().nullish(),
 				})
-				.refine((v) => Object.keys(v).length > 0)
 				.nullish(),
 			tracking_numbers: z
 				.array(
-					z
-						.looseObject({
-							carrier_code: z.string(),
-							tracking_identifier: z.string().nullish(),
-							tracking_number: z.string().nullish(),
-							tracking_url: z.string().nullish(),
-						})
-						.refine((v) => Object.keys(v).length > 0),
+					z.looseObject({
+						carrier_code: z.string(),
+						tracking_identifier: z.string().nullish(),
+						tracking_number: z.string().nullish(),
+						tracking_url: z.string().nullish(),
+					}),
 				)
 				.nullish(),
 		}),
@@ -5839,24 +5664,20 @@ const operations = {
 		}),
 		z.looseObject({
 			data: z.array(
-				z
-					.looseObject({
-						shipment_id: z.string(),
-						order_id: z.string().nullish(),
-						order_number: z.string().nullish(),
-						parcel_id: z.int().nullish(),
-					})
-					.refine((v) => Object.keys(v).length > 0),
+				z.looseObject({
+					shipment_id: z.string(),
+					order_id: z.string().nullish(),
+					order_number: z.string().nullish(),
+					parcel_id: z.int().nullish(),
+				}),
 			),
 			errors: z
 				.array(
-					z
-						.looseObject({
-							status: z.string(),
-							code: z.string().nullish(),
-							detail: z.string().nullish(),
-						})
-						.refine((v) => Object.keys(v).length > 0),
+					z.looseObject({
+						status: z.string(),
+						code: z.string().nullish(),
+						detail: z.string().nullish(),
+					}),
 				)
 				.nullish(),
 		}),
@@ -5909,16 +5730,14 @@ const operations = {
 		}),
 		z.looseObject({
 			data: z.array(
-				z
-					.looseObject({
-						shipment_id: z.string(),
-						order_id: z.string().nullish(),
-						order_number: z.string().nullish(),
-						parcel_id: z.int().nullish(),
-						tracking_number: z.string().nullish(),
-						tracking_url: z.string().nullish(),
-					})
-					.refine((v) => Object.keys(v).length > 0),
+				z.looseObject({
+					shipment_id: z.string(),
+					order_id: z.string().nullish(),
+					order_number: z.string().nullish(),
+					parcel_id: z.int().nullish(),
+					tracking_number: z.string().nullish(),
+					tracking_url: z.string().nullish(),
+				}),
 			),
 		}),
 		(a) => ({
@@ -6102,20 +5921,15 @@ const operations = {
 			}),
 		}),
 		z.looseObject({
-			data: z
-				.looseObject({
-					brand_id: z.int(),
-					order_number: z.string().nullish(),
-					total_order_price: z.json().nullish(),
-					reference: z.string().nullish(),
-					external_reference_id: z.string().nullish(),
-					customs_information: z
-						.looseObject({})
-						.refine((v) => Object.keys(v).length > 0)
-						.nullish(),
-					id: z.string().nullish(),
-				})
-				.refine((v) => Object.keys(v).length > 0),
+			data: z.looseObject({
+				brand_id: z.int().nullish(),
+				order_number: z.string().nullish(),
+				total_order_price: z.json().nullish(),
+				reference: z.string().nullish(),
+				external_reference_id: z.string().nullish(),
+				customs_information: z.looseObject({}).nullish(),
+				id: z.string().nullish(),
+			}),
 		}),
 		(a) => ({ path: `/shipments/announce`, method: 'POST', body: a.body }),
 	),
@@ -6219,20 +6033,15 @@ const operations = {
 			}),
 		}),
 		z.looseObject({
-			data: z
-				.looseObject({
-					brand_id: z.int(),
-					order_number: z.string().nullish(),
-					total_order_price: z.json().nullish(),
-					reference: z.string().nullish(),
-					external_reference_id: z.string().nullish(),
-					customs_information: z
-						.looseObject({})
-						.refine((v) => Object.keys(v).length > 0)
-						.nullish(),
-					id: z.string().nullish(),
-				})
-				.refine((v) => Object.keys(v).length > 0),
+			data: z.looseObject({
+				brand_id: z.int().nullish(),
+				order_number: z.string().nullish(),
+				total_order_price: z.json().nullish(),
+				reference: z.string().nullish(),
+				external_reference_id: z.string().nullish(),
+				customs_information: z.looseObject({}).nullish(),
+				id: z.string().nullish(),
+			}),
 		}),
 		(a) => ({
 			path: `/shipments/announce-with-shipping-rules`,
@@ -6245,9 +6054,10 @@ const operations = {
 		'destructive',
 		z.strictObject({ id: segment }),
 		z.looseObject({
-			data: z
-				.looseObject({ status: z.string(), message: z.string().nullish() })
-				.refine((v) => Object.keys(v).length > 0),
+			data: z.looseObject({
+				status: z.string(),
+				message: z.string().nullish(),
+			}),
 		}),
 		(a) => ({
 			path: `/shipments/${encodeURIComponent(a['id'])}/cancel`,
@@ -6429,20 +6239,15 @@ const operations = {
 			}),
 		}),
 		z.looseObject({
-			data: z
-				.looseObject({
-					brand_id: z.int(),
-					order_number: z.string().nullish(),
-					total_order_price: z.json().nullish(),
-					reference: z.string().nullish(),
-					external_reference_id: z.string().nullish(),
-					customs_information: z
-						.looseObject({})
-						.refine((v) => Object.keys(v).length > 0)
-						.nullish(),
-					id: z.string().nullish(),
-				})
-				.refine((v) => Object.keys(v).length > 0),
+			data: z.looseObject({
+				brand_id: z.int().nullish(),
+				order_number: z.string().nullish(),
+				total_order_price: z.json().nullish(),
+				reference: z.string().nullish(),
+				external_reference_id: z.string().nullish(),
+				customs_information: z.looseObject({}).nullish(),
+				id: z.string().nullish(),
+			}),
 		}),
 		(a) => ({ path: `/shipments`, method: 'POST', body: a.body }),
 	),
@@ -6624,20 +6429,15 @@ const operations = {
 			}),
 		}),
 		z.looseObject({
-			data: z
-				.looseObject({
-					brand_id: z.int(),
-					order_number: z.string().nullish(),
-					total_order_price: z.json().nullish(),
-					reference: z.string().nullish(),
-					external_reference_id: z.string().nullish(),
-					customs_information: z
-						.looseObject({})
-						.refine((v) => Object.keys(v).length > 0)
-						.nullish(),
-					id: z.string().nullish(),
-				})
-				.refine((v) => Object.keys(v).length > 0),
+			data: z.looseObject({
+				brand_id: z.int().nullish(),
+				order_number: z.string().nullish(),
+				total_order_price: z.json().nullish(),
+				reference: z.string().nullish(),
+				external_reference_id: z.string().nullish(),
+				customs_information: z.looseObject({}).nullish(),
+				id: z.string().nullish(),
+			}),
 		}),
 		(a) => ({
 			path: `/shipments/create-with-shipping-rules`,
@@ -6682,12 +6482,10 @@ const operations = {
 			criteria: z.json().nullish(),
 			actions: z
 				.array(
-					z
-						.looseObject({
-							identifier: z.string(),
-							value: z.string().nullish(),
-						})
-						.refine((v) => Object.keys(v).length > 0),
+					z.looseObject({
+						identifier: z.string(),
+						value: z.string().nullish(),
+					}),
 				)
 				.nullish(),
 		}),
@@ -6747,12 +6545,10 @@ const operations = {
 			criteria: z.json().nullish(),
 			actions: z
 				.array(
-					z
-						.looseObject({
-							identifier: z.string(),
-							value: z.string().nullish(),
-						})
-						.refine((v) => Object.keys(v).length > 0),
+					z.looseObject({
+						identifier: z.string(),
+						value: z.string().nullish(),
+					}),
 				)
 				.nullish(),
 		}),

@@ -92,9 +92,15 @@ export function sendcloud<const T extends SendcloudPluginOptions>(
 			>,
 			source,
 		) => {
+			const fallback =
+				ctx.tenantId === 'default' &&
+				'hasExplicitAccount' in ctx &&
+				ctx.hasExplicitAccount === false;
 			if (source === 'webhook') {
 				return (
 					(await storedValue(() => ctx.keys?.get_webhook_signing_secret?.())) ??
+					(await storedValue(() => ctx.keys?.get_api_key?.())) ??
+					(fallback ? options.key : undefined) ??
 					''
 				);
 			}
@@ -104,10 +110,6 @@ export function sendcloud<const T extends SendcloudPluginOptions>(
 				storedValue(() => ctx.keys?.get_api_key?.()),
 				storedValue(() => ctx.keys?.get_public_key?.()),
 			]);
-			const fallback =
-				ctx.tenantId === 'default' &&
-				'hasExplicitAccount' in ctx &&
-				ctx.hasExplicitAccount === false;
 			const optionValues = [options.key, options.publicKey];
 			const parsed = credentials.safeParse(
 				stored.map(
