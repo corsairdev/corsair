@@ -237,3 +237,22 @@ it.each([
 		expect(fetcher).toHaveBeenCalledTimes(1);
 	},
 );
+
+it('rejects a malformed checkout payment before sending the import', async () => {
+	const test = cases.find((c) => c.id === 'checkouts.import')!;
+	const fetcher = jest.spyOn(globalThis, 'fetch');
+	await expect(
+		invoke({
+			...test,
+			args: {
+				body: {
+					line_items: [
+						{ external_variant_id: { ecommerce: '42' }, quantity: 1 },
+					],
+					payment_data: ['stripe'],
+				},
+			},
+		}),
+	).rejects.toThrow('Invalid Recharge input');
+	expect(fetcher).not.toHaveBeenCalled();
+});
