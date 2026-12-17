@@ -1,0 +1,160 @@
+---
+title: "JFrog API: Pruning Unreferenced Data"
+sidebarTitle: "Pruning Unreferenced Data"
+description: "JFrog API reference for Pruning Unreferenced Data: 3 `jfrog.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [JFrog API reference](/plugins/jfrog/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getPudProcessStatus
+
+`pruningUnreferencedData.getPudProcessStatus`
+
+Get Status of the PUD Process
+
+**Risk:** `read`
+
+```ts
+await corsair.jfrog.api.pruningUnreferencedData.getPudProcessStatus({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `running \| stopped \| finished \| error \| null` | No | — |
+| `dryRun` | `boolean \| null` | No | — |
+| `timing` | `object \| null` | No | — |
+| `progress` | `string \| null` | No | — |
+| `report` | `object \| null` | No | — |
+| `lastHandledDirectory` | `object \| null` | No | — |
+| `error` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="timing full type">
+
+```text
+{
+  startedAtMillis?: number | null,
+  startedAt?: string | null,
+  durationMillis?: number | null,
+  duration?: string | null,
+  lastUpdatedMillis?: number | null,
+  lastUpdated?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="report full type">
+
+```text
+{
+  totalBinariesProcessed?: number | null,
+  totalBinariesCleaned?: number | null,
+  totalBytesCleaned?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="lastHandledDirectory full type">
+
+```text
+{
+  name?: string | null,
+  status?: running | stopped | finished | error | null,
+  binariesProcessed?: number | null,
+  binariesCleaned?: number | null,
+  bytesCleaned?: number | null,
+  timing?: {
+    startedAtMillis?: number | null,
+    startedAt?: string | null,
+    durationMillis?: number | null,
+    duration?: string | null,
+    lastUpdatedMillis?: number | null,
+    lastUpdated?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## startPudProcess
+
+`pruningUnreferencedData.startPudProcess`
+
+Start PUD Process
+
+**Risk:** `destructive`
+
+```ts
+await corsair.jfrog.api.pruningUnreferencedData.startPudProcess({
+	body: { dryRun: true },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  dryRun?: boolean,
+  startFromDirectory?: string,
+  startFromBinary?: number,
+  binaryOlderThanDays?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `info` | `string \| null` | No | — |
+
+
+
+---
+
+## stopPudProcess
+
+`pruningUnreferencedData.stopPudProcess`
+
+Stop PUD Process
+
+**Risk:** `destructive`
+
+```ts
+await corsair.jfrog.api.pruningUnreferencedData.stopPudProcess({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `info` | `string \| null` | No | — |
+
+
+
+---

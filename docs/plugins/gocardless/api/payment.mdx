@@ -1,0 +1,558 @@
+---
+title: "GoCardless API: Payment"
+sidebarTitle: "Payment"
+description: "GoCardless API reference for Payment: 6 `gocardless.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [GoCardless API reference](/plugins/gocardless/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## cancel
+
+`payment.cancel`
+
+Cancel payment
+
+**Risk:** `destructive`
+
+```ts
+await corsair.gocardless.api.payment.cancel({
+	identity: 'sample',
+	'Idempotency-Key': 'sample',
+	body: {
+		data: {},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `identity` | `string` | Yes | — |
+| `Idempotency-Key` | `string` | Yes | — |
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  data: {
+    metadata?: Record<string, string>
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payments` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="payments full type">
+
+```text
+{
+  amount: number,
+  amount_refunded: number,
+  app_fee?: number | null | null,
+  charge_date: string | null,
+  created_at: string,
+  currency: AUD | CAD | DKK | EUR | GBP | NZD | SEK | USD,
+  description: string | null,
+  faster_ach?: boolean | null | null,
+  fx: {
+    estimated_exchange_rate?: string | null | null,
+    exchange_rate?: string | null | null,
+    fx_amount?: number | string | null,
+    fx_currency?: AUD | CAD | DKK | EUR | GBP | NZD | SEK | USD | null
+  },
+  id: string,
+  links: {
+    creditor?: string | null,
+    instalment_schedule?: string | null,
+    mandate?: string | null,
+    payout?: string | null,
+    subscription?: string | null
+  },
+  reference: string | null,
+  retry_if_possible: boolean,
+  scheme: string | null,
+  status: pending_customer_approval | pending_submission | submitted | confirmed | paid_out | cancelled | customer_approval_denied | failed | charged_back
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`payment.create`
+
+Create payment
+
+**Risk:** `destructive`
+
+```ts
+await corsair.gocardless.api.payment.create({
+	'Idempotency-Key': 'sample',
+	body: {
+		payments: {
+			amount: 1,
+			currency: 'AUD',
+			links: { mandate: 'sample' },
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Idempotency-Key` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  payments: {
+    amount: number,
+    app_fee?: number,
+    charge_date?: string,
+    currency: AUD | CAD | DKK | EUR | GBP | NZD | SEK | USD,
+    description?: string,
+    faster_ach?: boolean,
+    links: {
+      mandate: string
+    },
+    metadata?: Record<string, string>,
+    psu_interaction_type?: in_session | off_session,
+    reference?: string,
+    retry_if_possible?: boolean
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payments` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="payments full type">
+
+```text
+{
+  amount: number,
+  amount_refunded: number,
+  app_fee?: number | null | null,
+  charge_date: string | null,
+  created_at: string,
+  currency: AUD | CAD | DKK | EUR | GBP | NZD | SEK | USD,
+  description: string | null,
+  faster_ach?: boolean | null | null,
+  fx: {
+    estimated_exchange_rate?: string | null | null,
+    exchange_rate?: string | null | null,
+    fx_amount?: number | string | null,
+    fx_currency?: AUD | CAD | DKK | EUR | GBP | NZD | SEK | USD | null
+  },
+  id: string,
+  links: {
+    creditor?: string | null,
+    instalment_schedule?: string | null,
+    mandate?: string | null,
+    payout?: string | null,
+    subscription?: string | null
+  },
+  reference: string | null,
+  retry_if_possible: boolean,
+  scheme: string | null,
+  status: pending_customer_approval | pending_submission | submitted | confirmed | paid_out | cancelled | customer_approval_denied | failed | charged_back
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## find
+
+`payment.find`
+
+Find payment
+
+**Risk:** `read`
+
+```ts
+await corsair.gocardless.api.payment.find({ identity: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `identity` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payments` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="payments full type">
+
+```text
+{
+  amount: number,
+  amount_refunded: number,
+  app_fee?: number | null | null,
+  charge_date: string | null,
+  created_at: string,
+  currency: AUD | CAD | DKK | EUR | GBP | NZD | SEK | USD,
+  description: string | null,
+  faster_ach?: boolean | null | null,
+  fx: {
+    estimated_exchange_rate?: string | null | null,
+    exchange_rate?: string | null | null,
+    fx_amount?: number | string | null,
+    fx_currency?: AUD | CAD | DKK | EUR | GBP | NZD | SEK | USD | null
+  },
+  id: string,
+  links: {
+    creditor?: string | null,
+    instalment_schedule?: string | null,
+    mandate?: string | null,
+    payout?: string | null,
+    subscription?: string | null
+  },
+  reference: string | null,
+  retry_if_possible: boolean,
+  scheme: string | null,
+  status: pending_customer_approval | pending_submission | submitted | confirmed | paid_out | cancelled | customer_approval_denied | failed | charged_back
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`payment.list`
+
+List payment
+
+**Risk:** `read`
+
+```ts
+await corsair.gocardless.api.payment.list({ limit: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `after` | `string` | No | — |
+| `before` | `string` | No | — |
+| `charge_date` | `object` | No | — |
+| `created_at` | `object` | No | — |
+| `creditor` | `string` | No | — |
+| `currency` | `AUD \| CAD \| DKK \| EUR \| GBP \| NZD \| SEK \| USD` | No | — |
+| `customer` | `string` | No | — |
+| `include` | `(customer \| mandate)[]` | No | — |
+| `limit` | `number` | No | — |
+| `mandate` | `string` | No | — |
+| `scheme` | `string` | No | — |
+| `sort_direction` | `asc \| desc` | No | — |
+| `sort_field` | `charge_date \| amount` | No | — |
+| `status` | `pending_customer_approval \| pending_submission \| submitted \| confirmed \| paid_out \| cancelled \| customer_approval_denied \| failed \| charged_back` | No | — |
+| `subscription` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="charge_date full type">
+
+```text
+{
+  gt?: string,
+  gte?: string,
+  lt?: string,
+  lte?: string
+}
+```
+</Accordion>
+
+<Accordion title="created_at full type">
+
+```text
+{
+  gt?: string,
+  gte?: string,
+  lt?: string,
+  lte?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payments` | `object[]` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="payments full type">
+
+```text
+{
+  amount: number,
+  amount_refunded: number,
+  app_fee?: number | null | null,
+  charge_date: string | null,
+  created_at: string,
+  currency: AUD | CAD | DKK | EUR | GBP | NZD | SEK | USD,
+  description: string | null,
+  faster_ach?: boolean | null | null,
+  fx: {
+    estimated_exchange_rate?: string | null | null,
+    exchange_rate?: string | null | null,
+    fx_amount?: number | string | null,
+    fx_currency?: AUD | CAD | DKK | EUR | GBP | NZD | SEK | USD | null
+  },
+  id: string,
+  links: {
+    creditor?: string | null,
+    instalment_schedule?: string | null,
+    mandate?: string | null,
+    payout?: string | null,
+    subscription?: string | null
+  },
+  reference: string | null,
+  retry_if_possible: boolean,
+  scheme: string | null,
+  status: pending_customer_approval | pending_submission | submitted | confirmed | paid_out | cancelled | customer_approval_denied | failed | charged_back
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  limit: number,
+  cursors: {
+    before: string | null,
+    after: string | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## retry
+
+`payment.retry`
+
+Retry payment
+
+**Risk:** `destructive`
+
+```ts
+await corsair.gocardless.api.payment.retry({
+	identity: 'sample',
+	'Idempotency-Key': 'sample',
+	body: {
+		data: { charge_date: 'sample' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `identity` | `string` | Yes | — |
+| `Idempotency-Key` | `string` | Yes | — |
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  data: {
+    charge_date?: string,
+    metadata?: Record<string, string>
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payments` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="payments full type">
+
+```text
+{
+  amount: number,
+  amount_refunded: number,
+  app_fee?: number | null | null,
+  charge_date: string | null,
+  created_at: string,
+  currency: AUD | CAD | DKK | EUR | GBP | NZD | SEK | USD,
+  description: string | null,
+  faster_ach?: boolean | null | null,
+  fx: {
+    estimated_exchange_rate?: string | null | null,
+    exchange_rate?: string | null | null,
+    fx_amount?: number | string | null,
+    fx_currency?: AUD | CAD | DKK | EUR | GBP | NZD | SEK | USD | null
+  },
+  id: string,
+  links: {
+    creditor?: string | null,
+    instalment_schedule?: string | null,
+    mandate?: string | null,
+    payout?: string | null,
+    subscription?: string | null
+  },
+  reference: string | null,
+  retry_if_possible: boolean,
+  scheme: string | null,
+  status: pending_customer_approval | pending_submission | submitted | confirmed | paid_out | cancelled | customer_approval_denied | failed | charged_back
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`payment.update`
+
+Update payment
+
+**Risk:** `destructive`
+
+```ts
+await corsair.gocardless.api.payment.update({
+	identity: 'sample',
+	body: {
+		payments: { retry_if_possible: true },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `identity` | `string` | Yes | — |
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  payments: {
+    metadata?: Record<string, string>,
+    retry_if_possible?: boolean
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payments` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="payments full type">
+
+```text
+{
+  amount: number,
+  amount_refunded: number,
+  app_fee?: number | null | null,
+  charge_date: string | null,
+  created_at: string,
+  currency: AUD | CAD | DKK | EUR | GBP | NZD | SEK | USD,
+  description: string | null,
+  faster_ach?: boolean | null | null,
+  fx: {
+    estimated_exchange_rate?: string | null | null,
+    exchange_rate?: string | null | null,
+    fx_amount?: number | string | null,
+    fx_currency?: AUD | CAD | DKK | EUR | GBP | NZD | SEK | USD | null
+  },
+  id: string,
+  links: {
+    creditor?: string | null,
+    instalment_schedule?: string | null,
+    mandate?: string | null,
+    payout?: string | null,
+    subscription?: string | null
+  },
+  reference: string | null,
+  retry_if_possible: boolean,
+  scheme: string | null,
+  status: pending_customer_approval | pending_submission | submitted | confirmed | paid_out | cancelled | customer_approval_denied | failed | charged_back
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

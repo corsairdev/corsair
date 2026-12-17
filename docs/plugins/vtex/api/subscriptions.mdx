@@ -1,0 +1,1375 @@
+---
+title: "VTEX API: Subscriptions"
+sidebarTitle: "Subscriptions"
+description: "VTEX API reference for Subscriptions: 19 `vtex.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [VTEX API reference](/plugins/vtex/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addItemToSubscription
+
+`subscriptions.addItemToSubscription`
+
+Add item to subscription
+
+**Risk:** `destructive`
+
+```ts
+await corsair.vtex.api.subscriptions.addItemToSubscription({
+	id: 'sample 42',
+	body: { skuId: 'sample', quantity: 1 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  skuId: string,
+  quantity: number,
+  manualPrice?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `customerId` | `string \| null` | No | — |
+| `customerEmail` | `string \| null` | No | — |
+| `title` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `isSkipped` | `boolean \| null` | No | — |
+| `nextPurchaseDate` | `string \| null` | No | — |
+| `lastPurchaseDate` | `string \| null` | No | — |
+| `plan` | `object \| null` | No | — |
+| `shippingAddress` | `object \| null` | No | — |
+| `purchaseSettings` | `object \| null` | No | — |
+| `cycleCount` | `number \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `lastUpdate` | `string \| null` | No | — |
+| `items` | `JsonValue[] \| null` | No | — |
+| `lastCycleId` | `string \| null` | No | — |
+| `customData` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="plan full type">
+
+```text
+{
+  id: string,
+  purchaseDay?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="shippingAddress full type">
+
+```text
+{
+  addressId: string,
+  addressType?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="purchaseSettings full type">
+
+```text
+{
+  currencyCode: string,
+  selectedSla?: string | null,
+  salesChannel?: string | null,
+  seller?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="customData full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## calculateTheCurrentPricesForASubscription
+
+`subscriptions.calculateTheCurrentPricesForASubscription`
+
+Calculate the current prices for a subscription
+
+**Risk:** `read`
+
+```ts
+await corsair.vtex.api.subscriptions.calculateTheCurrentPricesForASubscription({ id: 'sample 42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `simulation` | `object` | Yes | — |
+| `shippingEstimate` | `object \| null` | No | — |
+| `totalsBySimulationItems` | `JsonValue[] \| null` | No | — |
+| `totals` | `JsonValue[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="simulation full type">
+
+```text
+{
+  country: string | null,
+  postalCode?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="shippingEstimate full type">
+
+```text
+{
+  name: string,
+  estimate?: string | null,
+  estimateDeliveryDate?: string | null,
+  nextPurchaseDate?: string | null,
+  matched?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## calculateTheCurrentPricesForTheProvidedSubscriptionTemplate
+
+`subscriptions.calculateTheCurrentPricesForTheProvidedSubscriptionTemplate`
+
+Calculate the current prices for the provided subscription template
+
+**Risk:** `read`
+
+```ts
+await corsair.vtex.api.subscriptions.calculateTheCurrentPricesForTheProvidedSubscriptionTemplate({
+	body: {
+		customerEmail: 'sample',
+		plan: {
+			id: '42',
+			frequency: {},
+		},
+		shippingAddress: { addressId: 'sample', addressType: 'residential' },
+		purchaseSettings: {
+			paymentMethod: {},
+			salesChannel: 'sample',
+		},
+		items: [{}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  customerEmail: string,
+  title?: string,
+  status?: ACTIVE | PAUSED | CANCELED | EXPIRED | MISSING,
+  nextPurchaseDate?: string,
+  catalogAttachment?: string,
+  plan: {
+    id: string,
+    frequency: Record<string, JsonValue>,
+    validity?: Record<string, JsonValue>,
+    purchaseDay?: string
+  },
+  shippingAddress: {
+    addressId: string,
+    addressType: residential | pickup
+  },
+  purchaseSettings: {
+    paymentMethod: Record<string, JsonValue>,
+    currencyCode?: string,
+    selectedSla?: string,
+    salesChannel: string,
+    seller?: string
+  },
+  items: Record<string, JsonValue>[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `simulation` | `object` | Yes | — |
+| `shippingEstimate` | `object \| null` | No | — |
+| `totalsBySimulationItems` | `JsonValue[] \| null` | No | — |
+| `totals` | `JsonValue[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="simulation full type">
+
+```text
+{
+  country: string | null,
+  postalCode?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="shippingEstimate full type">
+
+```text
+{
+  name: string,
+  estimate?: string | null,
+  estimateDeliveryDate?: string | null,
+  nextPurchaseDate?: string | null,
+  matched?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createSubscription
+
+`subscriptions.createSubscription`
+
+Create subscription
+
+**Risk:** `destructive`
+
+```ts
+await corsair.vtex.api.subscriptions.createSubscription({
+	body: {
+		customerEmail: 'sample',
+		plan: {
+			id: '42',
+			frequency: {},
+		},
+		shippingAddress: { addressId: 'sample', addressType: 'residential' },
+		purchaseSettings: {
+			paymentMethod: {},
+			salesChannel: 'sample',
+		},
+		items: [{}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  customerEmail: string,
+  title?: string,
+  status?: ACTIVE | PAUSED | CANCELED | EXPIRED | MISSING,
+  nextPurchaseDate?: string,
+  catalogAttachment?: string,
+  plan: {
+    id: string,
+    frequency: Record<string, JsonValue>,
+    validity?: Record<string, JsonValue>,
+    purchaseDay?: string
+  },
+  shippingAddress: {
+    addressId: string,
+    addressType: residential | pickup
+  },
+  purchaseSettings: {
+    paymentMethod: Record<string, JsonValue>,
+    currencyCode?: string,
+    selectedSla?: string,
+    salesChannel: string,
+    seller?: string
+  },
+  items: Record<string, JsonValue>[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `customerId` | `string \| null` | No | — |
+| `customerEmail` | `string \| null` | No | — |
+| `title` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `isSkipped` | `boolean \| null` | No | — |
+| `nextPurchaseDate` | `string \| null` | No | — |
+| `lastPurchaseDate` | `string \| null` | No | — |
+| `plan` | `object \| null` | No | — |
+| `shippingAddress` | `object \| null` | No | — |
+| `purchaseSettings` | `object \| null` | No | — |
+| `cycleCount` | `number \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `lastUpdate` | `string \| null` | No | — |
+| `items` | `JsonValue[] \| null` | No | — |
+| `lastCycleId` | `string \| null` | No | — |
+| `customData` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="plan full type">
+
+```text
+{
+  id: string,
+  purchaseDay?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="shippingAddress full type">
+
+```text
+{
+  addressId: string,
+  addressType?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="purchaseSettings full type">
+
+```text
+{
+  currencyCode: string,
+  selectedSla?: string | null,
+  salesChannel?: string | null,
+  seller?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="customData full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## editItemFromSubscription
+
+`subscriptions.editItemFromSubscription`
+
+Edit item from subscription
+
+**Risk:** `destructive`
+
+```ts
+await corsair.vtex.api.subscriptions.editItemFromSubscription({
+	id: 'sample 42',
+	itemId: 'sample 42',
+	body: { status: 'ACTIVE' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `itemId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  status?: ACTIVE | PAUSED | CANCELED | EXPIRED | MISSING,
+  isSkipped?: boolean,
+  quantity?: number,
+  manualPrice?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `customerId` | `string \| null` | No | — |
+| `customerEmail` | `string \| null` | No | — |
+| `title` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `isSkipped` | `boolean \| null` | No | — |
+| `nextPurchaseDate` | `string \| null` | No | — |
+| `lastPurchaseDate` | `string \| null` | No | — |
+| `plan` | `object \| null` | No | — |
+| `shippingAddress` | `object \| null` | No | — |
+| `purchaseSettings` | `object \| null` | No | — |
+| `cycleCount` | `number \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `lastUpdate` | `string \| null` | No | — |
+| `items` | `JsonValue[] \| null` | No | — |
+| `lastCycleId` | `string \| null` | No | — |
+| `customData` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="plan full type">
+
+```text
+{
+  id: string,
+  purchaseDay?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="shippingAddress full type">
+
+```text
+{
+  addressId: string,
+  addressType?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="purchaseSettings full type">
+
+```text
+{
+  currencyCode: string,
+  selectedSla?: string | null,
+  salesChannel?: string | null,
+  seller?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="customData full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## editSubscriptionsSettings
+
+`subscriptions.editSubscriptionsSettings`
+
+Edit subscriptions settings
+
+**Risk:** `destructive`
+
+```ts
+await corsair.vtex.api.subscriptions.editSubscriptionsSettings({
+	body: {
+		slaOption: 'NONE',
+		defaultSla: 'sample',
+		isUsingV3: true,
+		onMigrationProcess: true,
+		executionHourInUtc: 1,
+		workflowVersion: 'sample',
+		deliveryChannels: ['delivery'],
+		randomIdGeneration: true,
+		isMultipleInstallmentsEnabledOnCreation: true,
+		isMultipleInstallmentsEnabledOnUpdate: true,
+		orderCustomDataAppId: 'sample',
+		postponeExpiration: true,
+		manualPriceAllowed: true,
+		useItemPriceFromOriginalOrder: true,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  slaOption: NONE | CHEAPEST | CUSTOMER_CHOICE | STORE_CHOICE,
+  defaultSla: string,
+  isUsingV3: boolean,
+  onMigrationProcess: boolean,
+  executionHourInUtc: number,
+  workflowVersion: string,
+  deliveryChannels: (delivery | pickupInPoint)[],
+  randomIdGeneration: boolean,
+  isMultipleInstallmentsEnabledOnCreation: boolean,
+  isMultipleInstallmentsEnabledOnUpdate: boolean,
+  attachmentPreferences?: {
+    enableAttachments?: boolean,
+    splitSameSkuWithDifferentAttachments?: boolean
+  },
+  orderCustomDataAppId: string,
+  postponeExpiration: boolean,
+  manualPriceAllowed: boolean,
+  useItemPriceFromOriginalOrder: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `slaOption` | `string` | Yes | — |
+| `defaultSla` | `string \| null` | No | — |
+| `isUsingV3` | `boolean \| null` | No | — |
+| `onMigrationProcess` | `boolean \| null` | No | — |
+| `executionHourInUtc` | `number \| null` | No | — |
+| `workflowVersion` | `string \| null` | No | — |
+| `deliveryChannels` | `string[] \| null` | No | — |
+| `randomIdGeneration` | `boolean \| null` | No | — |
+| `isMultipleInstallmentsEnabledOnCreation` | `boolean \| null` | No | — |
+| `isMultipleInstallmentsEnabledOnUpdate` | `boolean \| null` | No | — |
+| `attachmentPreferences` | `object \| null` | No | — |
+| `orderCustomDataAppId` | `string \| null` | No | — |
+| `postponeExpiration` | `boolean \| null` | No | — |
+| `manualPriceAllowed` | `boolean \| null` | No | — |
+| `useItemPriceFromOriginalOrder` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="attachmentPreferences full type">
+
+```text
+{
+  enableAttachments: boolean,
+  splitSameSkuWithDifferentAttachments?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## generateReport
+
+`subscriptions.generateReport`
+
+Generate report
+
+**Risk:** `destructive`
+
+```ts
+await corsair.vtex.api.subscriptions.generateReport({ reportName: 'sample 42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | No | — |
+| `status` | `string` | No | — |
+| `beginDate` | `string` | No | — |
+| `endDate` | `string` | No | — |
+| `reportName` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `finished` | `boolean \| null` | No | — |
+| `recordsProcessed` | `number \| null` | No | — |
+| `recordsSum` | `number \| null` | No | — |
+| `startDate` | `string \| null` | No | — |
+| `lastUpdateTime` | `string \| null` | No | — |
+| `completedDate` | `string \| null` | No | — |
+| `errorCount` | `number \| null` | No | — |
+| `percentageProcessed` | `number \| null` | No | — |
+| `enqueueDate` | `string \| null` | No | — |
+| `email` | `string \| null` | No | — |
+| `canceled` | `boolean \| null` | No | — |
+| `outputType` | `string \| null` | No | — |
+| `zipped` | `boolean \| null` | No | — |
+| `linkToDownload` | `string \| null` | No | — |
+| `lastErrorMessage` | `string \| null` | No | — |
+| `statusMessage` | `string \| null` | No | — |
+
+
+
+---
+
+## getConversationMessages
+
+`subscriptions.getConversationMessages`
+
+Get conversation messages
+
+**Risk:** `read`
+
+```ts
+await corsair.vtex.api.subscriptions.getConversationMessages({ subscriptionId: 'sample 42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscriptionId` | `string` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: string,
+  subject?: string | null,
+  firstWords?: string | null,
+  body?: string | null,
+  hasAttachment?: boolean | null,
+  date?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getCycleDetails
+
+`subscriptions.getCycleDetails`
+
+Get cycle details
+
+**Risk:** `read`
+
+```ts
+await corsair.vtex.api.subscriptions.getCycleDetails({ cycleId: 'sample 42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cycleId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `subscriptionId` | `string \| null` | No | — |
+| `workflowId` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `customerEmail` | `string \| null` | No | — |
+| `customerId` | `string \| null` | No | — |
+| `date` | `string \| null` | No | — |
+| `lastUpdate` | `string \| null` | No | — |
+| `cycleCount` | `number \| null` | No | — |
+| `isInRetry` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `friendlyMessage` | `string \| null` | No | — |
+| `plan` | `object \| null` | No | — |
+| `orderInfo` | `object \| null` | No | — |
+| `context` | `object \| null` | No | — |
+| `simulationItems` | `JsonValue[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="plan full type">
+
+```text
+{
+  id: string,
+  purchaseDay?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="orderInfo full type">
+
+```text
+{
+  orderId: string,
+  orderGroup?: string | null,
+  paymentURL?: string | null,
+  value?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="context full type">
+
+```text
+{
+  paymentSystem: string,
+  paymentSystemName?: string | null,
+  paymentSystemGroup?: string | null,
+  paymentAccountId?: string | null,
+  addressId?: string | null,
+  addressType?: string | null,
+  catalogAttachment?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getPlanDetails
+
+`subscriptions.getPlanDetails`
+
+Get plan details
+
+**Risk:** `read`
+
+```ts
+await corsair.vtex.api.subscriptions.getPlanDetails({ id: 'sample 42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `frequencies` | `JsonValue[] \| null` | No | — |
+| `isActive` | `boolean \| null` | No | — |
+| `importInProgress` | `boolean \| null` | No | — |
+| `attachmentId` | `number \| null` | No | — |
+| `isValid` | `boolean \| null` | No | — |
+| `validationMessages` | `string[] \| null` | No | — |
+| `validity` | `object \| null` | No | — |
+| `purchaseDays` | `string[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="validity full type">
+
+```text
+{
+  begin: string,
+  end?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getReportDocumentDetails
+
+`subscriptions.getReportDocumentDetails`
+
+Get report document details
+
+**Risk:** `read`
+
+```ts
+await corsair.vtex.api.subscriptions.getReportDocumentDetails({ reportName: 'sample 42', documentId: 'sample 42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reportName` | `string` | Yes | — |
+| `documentId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `finished` | `boolean \| null` | No | — |
+| `recordsProcessed` | `number \| null` | No | — |
+| `recordsSum` | `number \| null` | No | — |
+| `startDate` | `string \| null` | No | — |
+| `lastUpdateTime` | `string \| null` | No | — |
+| `completedDate` | `string \| null` | No | — |
+| `errorCount` | `number \| null` | No | — |
+| `percentageProcessed` | `number \| null` | No | — |
+| `enqueueDate` | `string \| null` | No | — |
+| `email` | `string \| null` | No | — |
+| `canceled` | `boolean \| null` | No | — |
+| `outputType` | `string \| null` | No | — |
+| `zipped` | `boolean \| null` | No | — |
+| `linkToDownload` | `string \| null` | No | — |
+| `lastErrorMessage` | `string \| null` | No | — |
+| `statusMessage` | `string \| null` | No | — |
+
+
+
+---
+
+## getSubscriptionDetailsByID
+
+`subscriptions.getSubscriptionDetailsByID`
+
+Get subscription details by ID
+
+**Risk:** `read`
+
+```ts
+await corsair.vtex.api.subscriptions.getSubscriptionDetailsByID({ id: 'sample 42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `customerId` | `string \| null` | No | — |
+| `customerEmail` | `string \| null` | No | — |
+| `title` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `isSkipped` | `boolean \| null` | No | — |
+| `nextPurchaseDate` | `string \| null` | No | — |
+| `lastPurchaseDate` | `string \| null` | No | — |
+| `plan` | `object \| null` | No | — |
+| `shippingAddress` | `object \| null` | No | — |
+| `purchaseSettings` | `object \| null` | No | — |
+| `cycleCount` | `number \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `lastUpdate` | `string \| null` | No | — |
+| `items` | `JsonValue[] \| null` | No | — |
+| `lastCycleId` | `string \| null` | No | — |
+| `customData` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="plan full type">
+
+```text
+{
+  id: string,
+  purchaseDay?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="shippingAddress full type">
+
+```text
+{
+  addressId: string,
+  addressType?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="purchaseSettings full type">
+
+```text
+{
+  currencyCode: string,
+  selectedSla?: string | null,
+  salesChannel?: string | null,
+  seller?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="customData full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getSubscriptionsSettings
+
+`subscriptions.getSubscriptionsSettings`
+
+Get subscriptions settings
+
+**Risk:** `read`
+
+```ts
+await corsair.vtex.api.subscriptions.getSubscriptionsSettings({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `slaOption` | `string` | Yes | — |
+| `defaultSla` | `string \| null` | No | — |
+| `isUsingV3` | `boolean \| null` | No | — |
+| `onMigrationProcess` | `boolean \| null` | No | — |
+| `executionHourInUtc` | `number \| null` | No | — |
+| `workflowVersion` | `string \| null` | No | — |
+| `deliveryChannels` | `string[] \| null` | No | — |
+| `randomIdGeneration` | `boolean \| null` | No | — |
+| `isMultipleInstallmentsEnabledOnCreation` | `boolean \| null` | No | — |
+| `isMultipleInstallmentsEnabledOnUpdate` | `boolean \| null` | No | — |
+| `attachmentPreferences` | `object \| null` | No | — |
+| `orderCustomDataAppId` | `string \| null` | No | — |
+| `postponeExpiration` | `boolean \| null` | No | — |
+| `manualPriceAllowed` | `boolean \| null` | No | — |
+| `useItemPriceFromOriginalOrder` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="attachmentPreferences full type">
+
+```text
+{
+  enableAttachments: boolean,
+  splitSameSkuWithDifferentAttachments?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listCycles
+
+`subscriptions.listCycles`
+
+List cycles
+
+**Risk:** `read`
+
+```ts
+await corsair.vtex.api.subscriptions.listCycles({ page: 1, size: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `beginDate` | `string` | No | — |
+| `endDate` | `string` | No | — |
+| `subscriptionId` | `string` | No | — |
+| `customerEmail` | `string` | No | — |
+| `status` | `string` | No | — |
+| `page` | `number` | No | — |
+| `size` | `number` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: string,
+  subscriptionId?: string | null,
+  workflowId?: string | null,
+  status?: string | null,
+  customerEmail?: string | null,
+  customerId?: string | null,
+  date?: string | null,
+  lastUpdate?: string | null,
+  cycleCount?: number | null,
+  isInRetry?: boolean | null,
+  message?: string | null,
+  friendlyMessage?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listPlans
+
+`subscriptions.listPlans`
+
+List plans
+
+**Risk:** `read`
+
+```ts
+await corsair.vtex.api.subscriptions.listPlans({ page: 1, size: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `periodicity` | `string` | No | — |
+| `interval` | `string` | No | — |
+| `page` | `number` | No | — |
+| `size` | `number` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: string,
+  isActive?: boolean | null,
+  importInProgress?: boolean | null,
+  attachmentId?: number | null,
+  isValid?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listReportTemplates
+
+`subscriptions.listReportTemplates`
+
+List report templates
+
+**Risk:** `read`
+
+```ts
+await corsair.vtex.api.subscriptions.listReportTemplates({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  account: string,
+  name?: string | null,
+  description?: string | null,
+  reason?: string | null,
+  behalfOf?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listSubscriptions
+
+`subscriptions.listSubscriptions`
+
+List subscriptions
+
+**Risk:** `read`
+
+```ts
+await corsair.vtex.api.subscriptions.listSubscriptions({ page: 1, size: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customerEmail` | `string` | No | — |
+| `status` | `string` | No | — |
+| `addressId` | `string` | No | — |
+| `paymentId` | `string` | No | — |
+| `planId` | `string` | No | — |
+| `nextPurchaseDate` | `string` | No | — |
+| `originalOrderId` | `string` | No | — |
+| `page` | `number` | No | — |
+| `size` | `number` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: string,
+  customerId?: string | null,
+  customerEmail?: string | null,
+  title?: string | null,
+  status?: string | null,
+  isSkipped?: boolean | null,
+  nextPurchaseDate?: string | null,
+  lastPurchaseDate?: string | null,
+  cycleCount?: number | null,
+  createdAt?: string | null,
+  lastUpdate?: string | null,
+  lastCycleId?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## removeItemFromSubscription
+
+`subscriptions.removeItemFromSubscription`
+
+Remove item from subscription
+
+**Risk:** `destructive`
+
+```ts
+await corsair.vtex.api.subscriptions.removeItemFromSubscription({ id: 'sample 42', itemId: 'sample 42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `itemId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `204` | Yes | — |
+
+
+
+---
+
+## updateSubscriptionByID
+
+`subscriptions.updateSubscriptionByID`
+
+Update subscription by ID
+
+**Risk:** `destructive`
+
+```ts
+await corsair.vtex.api.subscriptions.updateSubscriptionByID({
+	id: 'sample 42',
+	body: { customerEmail: 'sample' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  customerEmail: string,
+  title?: string,
+  status?: ACTIVE | PAUSED | CANCELED | EXPIRED | MISSING,
+  nextPurchaseDate?: string,
+  isSkipped?: boolean,
+  plan?: {
+    id: string,
+    frequency: Record<string, JsonValue>,
+    validity?: Record<string, JsonValue>,
+    purchaseDay?: string
+  },
+  shippingAddress?: {
+    addressId: string,
+    addressType: residential | pickup
+  },
+  purchaseSettings?: {
+    paymentMethod: Record<string, JsonValue>,
+    currencyCode?: string,
+    selectedSla?: string,
+    salesChannel: string,
+    seller?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `customerId` | `string \| null` | No | — |
+| `customerEmail` | `string \| null` | No | — |
+| `title` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `isSkipped` | `boolean \| null` | No | — |
+| `nextPurchaseDate` | `string \| null` | No | — |
+| `lastPurchaseDate` | `string \| null` | No | — |
+| `plan` | `object \| null` | No | — |
+| `shippingAddress` | `object \| null` | No | — |
+| `purchaseSettings` | `object \| null` | No | — |
+| `cycleCount` | `number \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `lastUpdate` | `string \| null` | No | — |
+| `items` | `JsonValue[] \| null` | No | — |
+| `lastCycleId` | `string \| null` | No | — |
+| `customData` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="plan full type">
+
+```text
+{
+  id: string,
+  purchaseDay?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="shippingAddress full type">
+
+```text
+{
+  addressId: string,
+  addressType?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="purchaseSettings full type">
+
+```text
+{
+  currencyCode: string,
+  selectedSla?: string | null,
+  salesChannel?: string | null,
+  seller?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="customData full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

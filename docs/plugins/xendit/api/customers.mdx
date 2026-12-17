@@ -1,0 +1,546 @@
+---
+title: "Xendit API: Customers"
+sidebarTitle: "Customers"
+description: "Xendit API reference for Customers: 4 `xendit.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Xendit API reference](/plugins/xendit/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createCustomer
+
+`customers.createCustomer`
+
+Create customer request
+
+**Risk:** `write`
+
+```ts
+await corsair.xendit.api.customers.createCustomer({
+	'api-version': '2020-10-31',
+	body: { reference_id: 'sample', type: 'INDIVIDUAL' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotency-key` | `string` | No | — |
+| `api-version` | `2020-10-31 \| 2020-05-19` | Yes | — |
+| `for-user-id` | `string` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  reference_id: string,
+  type: INDIVIDUAL | BUSINESS,
+  individual_detail?: {
+    given_names: string,
+    surname?: string | null,
+    nationality?: string | null,
+    place_of_birth?: string | null,
+    date_of_birth?: string | null,
+    gender?: MALE | FEMALE | OTHER | null,
+    employment?: {
+      employer_name?: string,
+      nature_of_business?: string,
+      role_description?: string
+    } | null
+  },
+  business_detail?: {
+    business_name: string,
+    trading_name?: string | null,
+    business_type?: SOLE_PROPRIETOR | PARTNERSHIP | COOPERATIVE | TRUST | NON_PROFIT | GOVERNMENT | CORPORATION,
+    nature_of_business?: string | null,
+    business_domicile?: string | null,
+    date_of_registration?: string | null
+  },
+  mobile_number?: string | null,
+  phone_number?: string | null,
+  email?: string | null,
+  addresses?: {
+    country: string,
+    street_line1?: string,
+    street_line2?: string,
+    city?: string,
+    province_state?: string,
+    postal_code?: string,
+    category?: HOME | WORK | PROVINCIAL,
+    is_primary?: boolean
+  },
+  kyc_documents?: {
+    country: string,
+    type?: BIRTH_CERTIFICATE | BANK_STATEMENT | DRIVING_LICENSE | IDENTITY_CARD | PASSPORT | VISA | BUSINESS_REGISTRATION | BUSINESS_LICENSE,
+    sub_type?: NATIONAL_ID | CONSULAR_ID | VOTER_ID | POSTAL_ID | RESIDENCE_PERMIT | TAX_ID | STUDENT_ID | MILITARY_ID | MEDICAL_ID | OTHERS,
+    document_name?: string,
+    document_number?: string,
+    expires_at?: string | null,
+    holder_name?: string,
+    document_images?: string[]
+  }[],
+  description?: string | null,
+  date_of_registration?: string,
+  domicile_of_registration?: string,
+  metadata?: Record<string, JsonValue>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `reference_id` | `string` | Yes | — |
+| `type` | `INDIVIDUAL \| BUSINESS \| null` | No | — |
+| `individual_detail` | `object \| null` | No | — |
+| `business_detail` | `object \| null` | No | — |
+| `hashed_phone_number` | `string \| null \| null` | No | — |
+| `identity_accounts` | `object[] \| null` | No | — |
+| `kyc_documents` | `object[] \| null` | No | — |
+| `description` | `string \| null \| null` | No | — |
+| `date_of_registration` | `string \| null` | No | — |
+| `domicile_of_registration` | `string \| null` | No | — |
+| `created` | `string \| null` | No | — |
+| `updated` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="individual_detail full type">
+
+```text
+{
+  nationality?: string | null | null,
+  place_of_birth?: string | null | null,
+  date_of_birth?: string | null | null,
+  gender?: MALE | FEMALE | OTHER | null | null,
+  employment?: {
+    employer_name?: string | null,
+    nature_of_business?: string | null,
+    role_description?: string | null
+  } | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="business_detail full type">
+
+```text
+{
+  business_name: string,
+  trading_name?: string | null | null,
+  business_type?: SOLE_PROPRIETOR | PARTNERSHIP | COOPERATIVE | TRUST | NON_PROFIT | GOVERNMENT | CORPORATION | null,
+  nature_of_business?: string | null | null,
+  business_domicile?: string | null | null,
+  date_of_registration?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="identity_accounts full type">
+
+```text
+{
+  type?: CREDIT_CARD | DEBIT_CARD | BANK_ACCOUNT | null,
+  company?: string | null,
+  description?: string | null,
+  country?: string | null,
+  properties?: Record<string, JsonValue> | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="kyc_documents full type">
+
+```text
+{
+  country: string,
+  type?: BIRTH_CERTIFICATE | BANK_STATEMENT | DRIVING_LICENSE | IDENTITY_CARD | PASSPORT | VISA | BUSINESS_REGISTRATION | BUSINESS_LICENSE | null,
+  sub_type?: NATIONAL_ID | CONSULAR_ID | VOTER_ID | POSTAL_ID | RESIDENCE_PERMIT | TAX_ID | STUDENT_ID | MILITARY_ID | MEDICAL_ID | OTHERS | null,
+  document_name?: string | null,
+  document_number?: string | null,
+  expires_at?: string | null | null,
+  holder_name?: string | null,
+  document_images?: string[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getCustomerById
+
+`customers.getCustomerById`
+
+Get customer by id
+
+**Risk:** `read`
+
+```ts
+await corsair.xendit.api.customers.getCustomerById({ 'api-version': '2020-10-31', customer_id: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `api-version` | `2020-10-31 \| 2020-05-19` | Yes | — |
+| `for-user-id` | `string` | No | — |
+| `customer_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `reference_id` | `string` | Yes | — |
+| `type` | `INDIVIDUAL \| BUSINESS \| null` | No | — |
+| `individual_detail` | `object \| null` | No | — |
+| `business_detail` | `object \| null` | No | — |
+| `hashed_phone_number` | `string \| null \| null` | No | — |
+| `identity_accounts` | `object[] \| null` | No | — |
+| `kyc_documents` | `object[] \| null` | No | — |
+| `description` | `string \| null \| null` | No | — |
+| `date_of_registration` | `string \| null` | No | — |
+| `domicile_of_registration` | `string \| null` | No | — |
+| `created` | `string \| null` | No | — |
+| `updated` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="individual_detail full type">
+
+```text
+{
+  nationality?: string | null | null,
+  place_of_birth?: string | null | null,
+  date_of_birth?: string | null | null,
+  gender?: MALE | FEMALE | OTHER | null | null,
+  employment?: {
+    employer_name?: string | null,
+    nature_of_business?: string | null,
+    role_description?: string | null
+  } | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="business_detail full type">
+
+```text
+{
+  business_name: string,
+  trading_name?: string | null | null,
+  business_type?: SOLE_PROPRIETOR | PARTNERSHIP | COOPERATIVE | TRUST | NON_PROFIT | GOVERNMENT | CORPORATION | null,
+  nature_of_business?: string | null | null,
+  business_domicile?: string | null | null,
+  date_of_registration?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="identity_accounts full type">
+
+```text
+{
+  type?: CREDIT_CARD | DEBIT_CARD | BANK_ACCOUNT | null,
+  company?: string | null,
+  description?: string | null,
+  country?: string | null,
+  properties?: Record<string, JsonValue> | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="kyc_documents full type">
+
+```text
+{
+  country: string,
+  type?: BIRTH_CERTIFICATE | BANK_STATEMENT | DRIVING_LICENSE | IDENTITY_CARD | PASSPORT | VISA | BUSINESS_REGISTRATION | BUSINESS_LICENSE | null,
+  sub_type?: NATIONAL_ID | CONSULAR_ID | VOTER_ID | POSTAL_ID | RESIDENCE_PERMIT | TAX_ID | STUDENT_ID | MILITARY_ID | MEDICAL_ID | OTHERS | null,
+  document_name?: string | null,
+  document_number?: string | null,
+  expires_at?: string | null | null,
+  holder_name?: string | null,
+  document_images?: string[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getCustomers
+
+`customers.getCustomers`
+
+Get customers list
+
+**Risk:** `read`
+
+```ts
+await corsair.xendit.api.customers.getCustomers({ 'api-version': '2020-10-31', reference_id: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `api-version` | `2020-10-31 \| 2020-05-19` | Yes | — |
+| `for-user-id` | `string` | No | — |
+| `reference_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `has_more` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  reference_id: string,
+  type?: INDIVIDUAL | BUSINESS | null,
+  individual_detail?: {
+    nationality?: string | null | null,
+    place_of_birth?: string | null | null,
+    date_of_birth?: string | null | null,
+    gender?: MALE | FEMALE | OTHER | null | null,
+    employment?: {
+      employer_name?: string | null,
+      nature_of_business?: string | null,
+      role_description?: string | null
+    } | null | null
+  } | null | null,
+  business_detail?: {
+    business_name: string,
+    trading_name?: string | null | null,
+    business_type?: SOLE_PROPRIETOR | PARTNERSHIP | COOPERATIVE | TRUST | NON_PROFIT | GOVERNMENT | CORPORATION | null,
+    nature_of_business?: string | null | null,
+    business_domicile?: string | null | null,
+    date_of_registration?: string | null | null
+  } | null | null,
+  hashed_phone_number?: string | null | null,
+  identity_accounts?: {
+    type?: CREDIT_CARD | DEBIT_CARD | BANK_ACCOUNT | null,
+    company?: string | null,
+    description?: string | null,
+    country?: string | null,
+    properties?: Record<string, JsonValue> | null
+  }[] | null,
+  kyc_documents?: {
+    country: string,
+    type?: BIRTH_CERTIFICATE | BANK_STATEMENT | DRIVING_LICENSE | IDENTITY_CARD | PASSPORT | VISA | BUSINESS_REGISTRATION | BUSINESS_LICENSE | null,
+    sub_type?: NATIONAL_ID | CONSULAR_ID | VOTER_ID | POSTAL_ID | RESIDENCE_PERMIT | TAX_ID | STUDENT_ID | MILITARY_ID | MEDICAL_ID | OTHERS | null,
+    document_name?: string | null,
+    document_number?: string | null,
+    expires_at?: string | null | null,
+    holder_name?: string | null,
+    document_images?: string[] | null
+  }[] | null,
+  description?: string | null | null,
+  date_of_registration?: string | null,
+  domicile_of_registration?: string | null,
+  created?: string | null,
+  updated?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateCustomer
+
+`customers.updateCustomer`
+
+Update Customer
+
+**Risk:** `write`
+
+```ts
+await corsair.xendit.api.customers.updateCustomer({
+	'api-version': '2020-10-31',
+	customer_id: 'sample',
+	body: {
+		individual_detail: { given_names: 'sample' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `api-version` | `2020-10-31 \| 2020-05-19` | Yes | — |
+| `for-user-id` | `string` | No | — |
+| `customer_id` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  individual_detail?: {
+    given_names: string,
+    surname?: string | null,
+    nationality?: string | null,
+    place_of_birth?: string | null,
+    date_of_birth?: string | null,
+    gender?: MALE | FEMALE | OTHER | null,
+    employment?: {
+      employer_name?: string,
+      nature_of_business?: string,
+      role_description?: string
+    } | null
+  },
+  business_detail?: {
+    business_name: string,
+    trading_name?: string | null,
+    business_type?: SOLE_PROPRIETOR | PARTNERSHIP | COOPERATIVE | TRUST | NON_PROFIT | GOVERNMENT | CORPORATION,
+    nature_of_business?: string | null,
+    business_domicile?: string | null,
+    date_of_registration?: string | null
+  },
+  mobile_number?: string | null,
+  phone_number?: string | null,
+  email?: string | null,
+  addresses?: {
+    country: string,
+    street_line1?: string,
+    street_line2?: string,
+    city?: string,
+    province_state?: string,
+    postal_code?: string,
+    category?: HOME | WORK | PROVINCIAL,
+    is_primary?: boolean
+  },
+  kyc_documents?: {
+    country: string,
+    type?: BIRTH_CERTIFICATE | BANK_STATEMENT | DRIVING_LICENSE | IDENTITY_CARD | PASSPORT | VISA | BUSINESS_REGISTRATION | BUSINESS_LICENSE,
+    sub_type?: NATIONAL_ID | CONSULAR_ID | VOTER_ID | POSTAL_ID | RESIDENCE_PERMIT | TAX_ID | STUDENT_ID | MILITARY_ID | MEDICAL_ID | OTHERS,
+    document_name?: string,
+    document_number?: string,
+    expires_at?: string | null,
+    holder_name?: string,
+    document_images?: string[]
+  }[],
+  description?: string | null,
+  date_of_registration?: string,
+  domicile_of_registration?: string,
+  metadata?: Record<string, JsonValue>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `reference_id` | `string` | Yes | — |
+| `type` | `INDIVIDUAL \| BUSINESS \| null` | No | — |
+| `individual_detail` | `object \| null` | No | — |
+| `business_detail` | `object \| null` | No | — |
+| `hashed_phone_number` | `string \| null \| null` | No | — |
+| `identity_accounts` | `object[] \| null` | No | — |
+| `kyc_documents` | `object[] \| null` | No | — |
+| `description` | `string \| null \| null` | No | — |
+| `date_of_registration` | `string \| null` | No | — |
+| `domicile_of_registration` | `string \| null` | No | — |
+| `created` | `string \| null` | No | — |
+| `updated` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="individual_detail full type">
+
+```text
+{
+  nationality?: string | null | null,
+  place_of_birth?: string | null | null,
+  date_of_birth?: string | null | null,
+  gender?: MALE | FEMALE | OTHER | null | null,
+  employment?: {
+    employer_name?: string | null,
+    nature_of_business?: string | null,
+    role_description?: string | null
+  } | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="business_detail full type">
+
+```text
+{
+  business_name: string,
+  trading_name?: string | null | null,
+  business_type?: SOLE_PROPRIETOR | PARTNERSHIP | COOPERATIVE | TRUST | NON_PROFIT | GOVERNMENT | CORPORATION | null,
+  nature_of_business?: string | null | null,
+  business_domicile?: string | null | null,
+  date_of_registration?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="identity_accounts full type">
+
+```text
+{
+  type?: CREDIT_CARD | DEBIT_CARD | BANK_ACCOUNT | null,
+  company?: string | null,
+  description?: string | null,
+  country?: string | null,
+  properties?: Record<string, JsonValue> | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="kyc_documents full type">
+
+```text
+{
+  country: string,
+  type?: BIRTH_CERTIFICATE | BANK_STATEMENT | DRIVING_LICENSE | IDENTITY_CARD | PASSPORT | VISA | BUSINESS_REGISTRATION | BUSINESS_LICENSE | null,
+  sub_type?: NATIONAL_ID | CONSULAR_ID | VOTER_ID | POSTAL_ID | RESIDENCE_PERMIT | TAX_ID | STUDENT_ID | MILITARY_ID | MEDICAL_ID | OTHERS | null,
+  document_name?: string | null,
+  document_number?: string | null,
+  expires_at?: string | null | null,
+  holder_name?: string | null,
+  document_images?: string[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

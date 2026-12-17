@@ -1,0 +1,789 @@
+displayName: GitBook
+domain: gitbook.com
+category: docs
+description: "Search GitBook documentation, edit spaces through change requests, and manage sites, organizations and permissions."
+recommendedAuth: api_key
+overviewNote: |
+  For authorization code OAuth use oauth_2 with a registered GitBook client and PKCE. The default scopes cover user, organization, space and site reads and space writes. Other actions need additional scopes. For self-hosted webhooks store installation_id and hook_secret and link the installation ID. Verify X-GitBook-Signature over timestamp, a dot and the raw body using HMAC-SHA256. The receiver accepts five minutes of clock skew and returns identifiers only. Use a GitBook personal access token as api_key. Pass path parameters directly and filters in query. For paginated results pass the next cursor as query.page. A 204 or 205 receipt preserves the HTTP status so callers can distinguish an absent resource from a completed deletion. Factory options apply only to the default tenant when the SDK confirms that no account was selected. Store a complete set on each account.
+examples:
+  read:
+    path: users.getAuthenticatedUser
+    title: "Get profile of authenticated user"
+    args: {}
+  write:
+    path: users.updateUserById
+    title: "Update a user by its ID"
+    args: {"userId": "sample", "body": {"displayName": "sample"}}
+apiExamples:
+  users.getAuthenticatedUser:
+    args: {}
+  system.getApiInformation:
+    args: {}
+  users.getUserById:
+    args: {"userId": "sample"}
+  users.updateUserById:
+    args: {"userId": "sample", "body": {"displayName": "sample"}}
+  spaces.getSpaceById:
+    args: {"spaceId": "sample", "query": {"shareKey": "sample"}}
+  spaces.updateSpaceById:
+    args: {"spaceId": "sample", "body": {"editMode": "live"}}
+  spaces.deleteSpaceById:
+    args: {"spaceId": "sample"}
+  spaces.duplicateSpace:
+    args: {"spaceId": "sample"}
+  spaces.restoreSpace:
+    args: {"spaceId": "sample"}
+  spaces.moveSpace:
+    args: {"spaceId": "sample", "body": {"parent": "sample"}}
+  spaceEmbeds.getEmbedByUrlInSpace:
+    args: {"spaceId": "sample", "query": {"url": "sample"}}
+  spaceContent.searchSpaceContent:
+    args: {"spaceId": "sample", "query": {"query": "sample", "page": "sample", "limit": 1}}
+  spaceGit.importGitRepository:
+    args: {"spaceId": "sample", "body": {"url": "sample", "ref": "sample"}}
+  spaceGit.exportToGitRepository:
+    args: {"spaceId": "sample", "body": {"url": "sample", "ref": "sample", "commitMessage": "sample"}}
+  spaceGit.getSpaceGitInfo:
+    args: {"spaceId": "sample"}
+  spacePermissions.inviteToSpace:
+    args: {"spaceId": "sample", "body": {"role": "sample"}}
+  spacePermissions.updateTeamPermissionInSpace:
+    args: {"spaceId": "sample", "teamId": "sample", "body": {"role": "sample"}}
+  spacePermissions.removeTeamFromSpace:
+    args: {"spaceId": "sample", "teamId": "sample"}
+  spacePermissions.listUserPermissionsInSpace:
+    args: {"spaceId": "sample", "query": {"page": "sample", "limit": 1}}
+  spacePermissions.updateUserPermissionInSpace:
+    args: {"spaceId": "sample", "userId": "sample", "body": {"role": "sample"}}
+  spacePermissions.removeUserFromSpace:
+    args: {"spaceId": "sample", "userId": "sample"}
+  spacePermissions.listTeamPermissionsInSpace:
+    args: {"spaceId": "sample", "query": {"page": "sample", "limit": 1}}
+  storage.createSpaceStorageUpload:
+    args: {"spaceId": "sample", "body": {"file": {"name": "sample", "type": "sample", "size": 1}}}
+  spaceContent.getCurrentRevision:
+    args: {"spaceId": "sample", "query": {"metadata": true, "computed": true}}
+  spaceContent.applyTemplateToSpace:
+    args: {"spaceId": "sample", "body": {"id": "sample"}}
+  spaceContent.listPages:
+    args: {"spaceId": "sample", "query": {"metadata": true, "computed": true, "tag": ["sample"]}}
+  spaceContent.listTags:
+    args: {"spaceId": "sample"}
+  spaceContent.listFiles:
+    args: {"spaceId": "sample", "query": {"page": "sample", "limit": 1, "metadata": true, "computed": true}}
+  spaceContent.getFileById:
+    args: {"spaceId": "sample", "fileId": "sample", "query": {"metadata": true, "computed": true}}
+  spaceContent.getPageById:
+    args: {"spaceId": "sample", "pageId": "sample", "query": {"format": "document", "format.markdown.refs": "relative", "format.markdown.anchors": "custom", "evaluated": "sample", "dereferenced": "sample", "metadata": true, "computed": true}}
+  spaceContent.listSpacePageMetaLinks:
+    args: {"spaceId": "sample", "pageId": "sample"}
+  spaceContent.getPageByPath:
+    args: {"spaceId": "sample", "pagePath": "sample", "query": {"format": "document", "format.markdown.refs": "relative", "format.markdown.anchors": "custom", "evaluated": "sample", "dereferenced": "sample", "metadata": true, "cachedMetadata": true, "computed": true}}
+  spaceContent.getReusableContentById:
+    args: {"spaceId": "sample", "reusableContentId": "sample", "query": {"metadata": true, "computed": true}}
+  spaceContent.getComputedDocument:
+    args: {"spaceId": "sample", "query": {"schema": "current"}, "body": {"source": "sample", "seed": "sample"}}
+  spaceContent.getComputedRevision:
+    args: {"spaceId": "sample", "body": {"source": "sample", "seed": "sample"}}
+  spaceContent.getDocumentById:
+    args: {"spaceId": "sample", "documentId": "sample", "query": {"schema": "current"}}
+  changeRequests.createChangeRequest:
+    args: {"spaceId": "sample", "body": {"subject": "sample"}}
+  changeRequests.listChangeRequestsForSpace:
+    args: {"spaceId": "sample", "query": {"page": "sample", "limit": 1, "status": "draft", "creator": "sample", "contributor": "sample", "requestedReviewer": "sample", "topic": "sample", "orderBy": "updatedAt"}}
+  changeRequests.getChangeRequestById:
+    args: {"spaceId": "sample", "changeRequestId": "sample"}
+  changeRequests.updateChangeRequestById:
+    args: {"spaceId": "sample", "changeRequestId": "sample", "body": {"subject": "sample"}}
+  changeRequests.getChangeRequestAutoMerge:
+    args: {"spaceId": "sample", "changeRequestId": "sample"}
+  changeRequests.enableChangeRequestAutoMerge:
+    args: {"spaceId": "sample", "changeRequestId": "sample"}
+  changeRequests.disableChangeRequestAutoMerge:
+    args: {"spaceId": "sample", "changeRequestId": "sample"}
+  changeRequests.mergeChangeRequest:
+    args: {"spaceId": "sample", "changeRequestId": "sample"}
+  changeRequests.getChangeRequestRevert:
+    args: {"spaceId": "sample", "changeRequestId": "sample"}
+  changeRequests.revertChangeRequest:
+    args: {"spaceId": "sample", "changeRequestId": "sample"}
+  changeRequests.updateChangeRequest:
+    args: {"spaceId": "sample", "changeRequestId": "sample"}
+  changeRequestsReviews.getReviewsByChangeRequestId:
+    args: {"spaceId": "sample", "changeRequestId": "sample", "query": {"format": "document", "outdated": true, "page": "sample", "limit": 1}}
+  changeRequestsReviews.submitChangeRequestReview:
+    args: {"spaceId": "sample", "changeRequestId": "sample", "body": {"status": "changes-requested"}}
+  changeRequestsReviews.getReviewStatsByChangeRequestId:
+    args: {"spaceId": "sample", "changeRequestId": "sample", "query": {"outdated": true}}
+  changeRequestsReviews.getChangeRequestReviewById:
+    args: {"spaceId": "sample", "changeRequestId": "sample", "reviewId": "sample", "query": {"format": "document"}}
+  changeRequestReviewers.getRequestedReviewersByChangeRequestId:
+    args: {"spaceId": "sample", "changeRequestId": "sample", "query": {"page": "sample", "limit": 1}}
+  changeRequestReviewers.requestReviewersForChangeRequest:
+    args: {"spaceId": "sample", "changeRequestId": "sample", "body": {"users": ["sample"]}}
+  changeRequestReviewers.removeRequestedReviewerFromChangeRequest:
+    args: {"spaceId": "sample", "changeRequestId": "sample", "userId": "sample"}
+  changeRequestReviewers.listSuggestedReviewersForChangeRequest:
+    args: {"spaceId": "sample", "changeRequestId": "sample"}
+  changeRequestConversations.listChangeRequestConversations:
+    args: {"spaceId": "sample", "changeRequestId": "sample", "query": {"page": "sample", "limit": 1}}
+  changeRequestConversations.updateChangeRequestConversation:
+    args: {"spaceId": "sample", "changeRequestId": "sample", "conversationId": "sample", "body": {"title": "sample"}}
+  changeRequestConversations.deleteChangeRequestConversation:
+    args: {"spaceId": "sample", "changeRequestId": "sample", "conversationId": "sample"}
+  changeRequestComments.listCommentsInChangeRequest:
+    args: {"spaceId": "sample", "changeRequestId": "sample", "query": {"page": "sample", "limit": 1, "order": "asc", "format": "document", "status": "all", "targetPage": "sample", "authors": ["sample"]}}
+  changeRequestComments.postCommentInChangeRequest:
+    args: {"spaceId": "sample", "changeRequestId": "sample", "body": {"body": "sample"}}
+  changeRequestComments.getCommentInChangeRequest:
+    args: {"spaceId": "sample", "changeRequestId": "sample", "commentId": "sample", "query": {"format": "document"}}
+  changeRequestComments.deleteCommentInChangeRequest:
+    args: {"spaceId": "sample", "changeRequestId": "sample", "commentId": "sample"}
+  changeRequestComments.updateCommentInChangeRequest:
+    args: {"spaceId": "sample", "changeRequestId": "sample", "commentId": "sample", "body": {"resolved": true}}
+  changeRequestComments.listCommentRepliesInChangeRequest:
+    args: {"spaceId": "sample", "changeRequestId": "sample", "commentId": "sample", "query": {"page": "sample", "limit": 1, "format": "document"}}
+  changeRequestComments.postCommentReplyInChangeRequest:
+    args: {"spaceId": "sample", "changeRequestId": "sample", "commentId": "sample", "query": {"format": "document"}, "body": {"body": "sample"}}
+  changeRequestComments.getCommentReplyInChangeRequest:
+    args: {"spaceId": "sample", "changeRequestId": "sample", "commentId": "sample", "commentReplyId": "sample", "query": {"format": "document"}}
+  changeRequestComments.updateCommentReplyInChangeRequest:
+    args: {"spaceId": "sample", "changeRequestId": "sample", "commentId": "sample", "commentReplyId": "sample", "body": {"resolved": true}}
+  changeRequestComments.deleteCommentReplyInChangeRequest:
+    args: {"spaceId": "sample", "changeRequestId": "sample", "commentId": "sample", "commentReplyId": "sample"}
+  changeRequestContributors.getContributorsByChangeRequestId:
+    args: {"spaceId": "sample", "changeRequestId": "sample"}
+  changeRequestContent.getRevisionOfChangeRequestById:
+    args: {"spaceId": "sample", "changeRequestId": "sample", "query": {"metadata": true, "computed": true}}
+  changeRequestContent.updateChangeRequestContent:
+    args: {"spaceId": "sample", "changeRequestId": "sample", "query": {"compat": true}, "body": {"changes": ["sample"]}}
+  changeRequestContent.listPagesInChangeRequest:
+    args: {"spaceId": "sample", "changeRequestId": "sample", "query": {"metadata": true, "computed": true, "tag": ["sample"]}}
+  changeRequestContent.listFilesInChangeRequestById:
+    args: {"spaceId": "sample", "changeRequestId": "sample", "query": {"page": "sample", "limit": 1, "metadata": true, "computed": true}}
+  changeRequestContent.getFileInChangeRequestById:
+    args: {"spaceId": "sample", "changeRequestId": "sample", "fileId": "sample", "query": {"metadata": true, "computed": true}}
+  changeRequestContent.getPageInChangeRequestById:
+    args: {"spaceId": "sample", "changeRequestId": "sample", "pageId": "sample", "query": {"format": "document", "format.markdown.refs": "relative", "format.markdown.anchors": "custom", "evaluated": "sample", "dereferenced": "sample", "metadata": true, "computed": true}}
+  changeRequestContent.listChangeRequestPageMetaLinks:
+    args: {"spaceId": "sample", "changeRequestId": "sample", "pageId": "sample"}
+  changeRequestContent.getReusableContentInChangeRequestById:
+    args: {"spaceId": "sample", "changeRequestId": "sample", "reusableContentId": "sample", "query": {"metadata": true, "computed": true}}
+  changeRequestContent.getChangeRequestChanges:
+    args: {"spaceId": "sample", "changeRequestId": "sample", "query": {"limit": 1}}
+  changeRequests.getChangeRequestPDF:
+    args: {"spaceId": "sample", "changeRequestId": "sample", "query": {"only": true, "page": "sample"}}
+  spaceContent.getRevisionById:
+    args: {"spaceId": "sample", "revisionId": "sample", "query": {"metadata": true, "computed": true}}
+  spaceContent.getRevisionSemanticChanges:
+    args: {"spaceId": "sample", "revisionId": "sample", "query": {"metadata": true, "computed": true, "limit": 1}}
+  spaceContent.listPagesInRevisionById:
+    args: {"spaceId": "sample", "revisionId": "sample", "query": {"metadata": true, "computed": true, "tag": ["sample"]}}
+  spaceContent.listFilesInRevisionById:
+    args: {"spaceId": "sample", "revisionId": "sample", "query": {"page": "sample", "limit": 1, "metadata": true, "computed": true}}
+  spaceContent.getFileInRevisionById:
+    args: {"spaceId": "sample", "revisionId": "sample", "fileId": "sample", "query": {"metadata": true, "computed": true}}
+  spaceContent.getPageInRevisionById:
+    args: {"spaceId": "sample", "revisionId": "sample", "pageId": "sample", "query": {"format": "document", "format.markdown.refs": "relative", "format.markdown.anchors": "custom", "evaluated": "sample", "dereferenced": "sample", "metadata": true, "computed": true}}
+  spaceContent.getPageDocumentInRevisionById:
+    args: {"spaceId": "sample", "revisionId": "sample", "pageId": "sample", "query": {"evaluated": "sample", "dereferenced": "sample"}}
+  spaceContent.getPageInRevisionByPath:
+    args: {"spaceId": "sample", "revisionId": "sample", "pagePath": "sample", "query": {"format": "document", "format.markdown.refs": "relative", "format.markdown.anchors": "custom", "evaluated": "sample", "dereferenced": "sample", "metadata": true, "cachedMetadata": true, "computed": true}}
+  spaceContent.listRevisionPageMetaLinks:
+    args: {"spaceId": "sample", "revisionId": "sample", "pageId": "sample"}
+  changeRequestContent.getPageInChangeRequestByPath:
+    args: {"spaceId": "sample", "changeRequestId": "sample", "pagePath": "sample", "query": {"format": "document", "format.markdown.refs": "relative", "format.markdown.anchors": "custom", "evaluated": "sample", "dereferenced": "sample", "metadata": true, "cachedMetadata": true, "computed": true}}
+  spaceContent.getReusableContentInRevisionById:
+    args: {"spaceId": "sample", "revisionId": "sample", "reusableContentId": "sample", "query": {"metadata": true, "computed": true}}
+  spaceContent.getReusableContentDocumentInRevisionById:
+    args: {"spaceId": "sample", "revisionId": "sample", "reusableContentId": "sample", "query": {"evaluated": "sample", "dereferenced": "sample"}}
+  spaceComments.listCommentsInSpace:
+    args: {"spaceId": "sample", "query": {"page": "sample", "limit": 1, "order": "asc", "status": "all", "format": "document", "targetPage": "sample", "authors": ["sample"]}}
+  spaceComments.postCommentInSpace:
+    args: {"spaceId": "sample", "body": {"body": "sample"}}
+  spaceComments.getCommentInSpace:
+    args: {"spaceId": "sample", "commentId": "sample", "query": {"format": "document"}}
+  spaceComments.deleteCommentInSpace:
+    args: {"spaceId": "sample", "commentId": "sample"}
+  spaceComments.updateCommentInSpace:
+    args: {"spaceId": "sample", "commentId": "sample", "body": {"resolved": true}}
+  spaceComment.listCommentRepliesInSpace:
+    args: {"spaceId": "sample", "commentId": "sample", "query": {"page": "sample", "limit": 1, "format": "document"}}
+  spaceComments.postCommentReplyInSpace:
+    args: {"spaceId": "sample", "commentId": "sample", "body": {"body": "sample"}}
+  spaceComments.getCommentReplyInSpace:
+    args: {"spaceId": "sample", "commentId": "sample", "commentReplyId": "sample", "query": {"format": "document"}}
+  spaceComments.updateCommentReplyInSpace:
+    args: {"spaceId": "sample", "commentId": "sample", "commentReplyId": "sample", "body": {"body": "sample"}}
+  spaceComments.deleteCommentReplyInSpace:
+    args: {"spaceId": "sample", "commentId": "sample", "commentReplyId": "sample"}
+  spaceComments.listCommentersInSpace:
+    args: {"spaceId": "sample", "query": {"page": "sample", "limit": 1}}
+  changeRequestComments.listCommentersInChangeRequest:
+    args: {"spaceId": "sample", "changeRequestId": "sample", "query": {"page": "sample", "limit": 1}}
+  spacePermissions.listMembersInSpace:
+    args: {"spaceId": "sample", "query": {"page": "sample", "limit": 1, "search": "sample", "capability": "review"}}
+  spacePermissions.listPermissionsAggregateInSpace:
+    args: {"spaceId": "sample", "query": {"page": "sample", "limit": 1, "includeOrigin": true, "role": "admin"}}
+  spaceIntegrations.listSpaceIntegrations:
+    args: {"spaceId": "sample", "query": {"search": "sample"}}
+  spaceIntegrations.listSpaceIntegrationsBlocks:
+    args: {"spaceId": "sample"}
+  spaceContent.getSpacePDF:
+    args: {"spaceId": "sample", "query": {"only": true, "page": "sample"}}
+  collections.getCollectionById:
+    args: {"collectionId": "sample"}
+  collections.updateCollectionById:
+    args: {"collectionId": "sample", "body": {"title": "sample"}}
+  collections.deleteCollectionById:
+    args: {"collectionId": "sample"}
+  collections.listSpacesInCollectionById:
+    args: {"collectionId": "sample", "query": {"page": "sample", "limit": 1}}
+  collections.moveCollection:
+    args: {"collectionId": "sample", "body": {"parent": "sample"}}
+  collections.transferCollection:
+    args: {"collectionId": "sample", "body": {"organization": "sample"}}
+  collectionPermissions.inviteToCollection:
+    args: {"collectionId": "sample", "body": {"role": "sample"}}
+  collectionPermissions.listTeamPermissionsInCollection:
+    args: {"collectionId": "sample", "query": {"page": "sample", "limit": 1}}
+  collectionPermissions.updateTeamPermissionInCollection:
+    args: {"collectionId": "sample", "teamId": "sample", "body": {"role": "sample"}}
+  collectionPermissions.removeTeamFromCollection:
+    args: {"collectionId": "sample", "teamId": "sample"}
+  collectionPermissions.listUserPermissionsInCollection:
+    args: {"collectionId": "sample", "query": {"page": "sample", "limit": 1}}
+  collectionPermissions.updateUserPermissionInCollection:
+    args: {"collectionId": "sample", "userId": "sample", "body": {"role": "sample"}}
+  collectionPermissions.removeUserFromCollection:
+    args: {"collectionId": "sample", "userId": "sample"}
+  spacePermissions.listPermissionsAggregateInCollection:
+    args: {"collectionId": "sample", "query": {"page": "sample", "limit": 1, "includeOrigin": true, "role": "admin"}}
+  integrations.listIntegrations:
+    args: {"query": {"page": "sample", "limit": 1, "search": "sample", "category": "analytics", "blockDomain": "sample", "blocks": true, "contentSources": true, "owner": "sample", "scope": "space:content:read", "target": "all"}}
+  integrations.getIntegrationByName:
+    args: {"integrationName": "sample"}
+  integrations.publishIntegration:
+    args: {"integrationName": "sample", "body": {"title": "sample", "description": "sample", "scopes": ["space:content:read"], "script": "sample", "organization": "sample"}}
+  integrations.unpublishIntegration:
+    args: {"integrationName": "sample"}
+  integrations.installIntegration:
+    args: {"integrationName": "sample", "body": {"organization": "sample"}}
+  integrations.listIntegrationEvents:
+    args: {"integrationName": "sample", "query": {"page": "sample", "limit": 1}}
+  integrations.getIntegrationEvent:
+    args: {"integrationName": "sample", "eventId": "sample"}
+  integrations.setIntegrationDevelopmentMode:
+    args: {"integrationName": "sample", "body": {"tunnelUrl": "sample"}}
+  integrations.disableIntegrationDevelopmentMode:
+    args: {"integrationName": "sample"}
+  integrations.renderIntegrationUIWithGet:
+    args: {"integrationName": "sample", "query": {"request": "sample"}}
+  integrations.renderIntegrationUIWithPost:
+    args: {"integrationName": "sample", "body": {"componentId": "sample", "props": {"id": 1}, "context": "sample"}}
+  integrations.getIntegrationInstallationById:
+    args: {"integrationName": "sample", "installationId": "sample"}
+  integrations.updateIntegrationInstallation:
+    args: {"integrationName": "sample", "installationId": "sample", "body": {"externalIds": ["sample"]}}
+  integrations.uninstallIntegration:
+    args: {"integrationName": "sample", "installationId": "sample"}
+  integrations.listIntegrationInstallationSpaces:
+    args: {"integrationName": "sample", "installationId": "sample", "query": {"page": "sample", "limit": 1, "extended": true}}
+  organization.installIntegrationOnSpace:
+    args: {"integrationName": "sample", "installationId": "sample", "query": {"extended": true}, "body": {"space": "sample"}}
+  integrations.getIntegrationSpaceInstallation:
+    args: {"integrationName": "sample", "installationId": "sample", "spaceId": "sample", "query": {"extended": true}}
+  integrations.updateIntegrationSpaceInstallation:
+    args: {"integrationName": "sample", "installationId": "sample", "spaceId": "sample", "query": {"extended": true}, "body": {"externalIds": ["sample"]}}
+  integrations.uninstallIntegrationFromSpace:
+    args: {"integrationName": "sample", "installationId": "sample", "spaceId": "sample"}
+  integrations.listIntegrationInstallationSites:
+    args: {"integrationName": "sample", "installationId": "sample", "query": {"page": "sample", "limit": 1, "extended": true}}
+  integrations.installIntegrationOnSite:
+    args: {"integrationName": "sample", "installationId": "sample", "query": {"extended": true}, "body": {"siteId": "sample"}}
+  integrations.getIntegrationSiteInstallation:
+    args: {"integrationName": "sample", "installationId": "sample", "siteId": "sample", "query": {"extended": true}}
+  integrations.updateIntegrationSiteInstallation:
+    args: {"integrationName": "sample", "installationId": "sample", "siteId": "sample", "query": {"extended": true}, "body": {"externalIds": ["sample"]}}
+  integrations.uninstallIntegrationFromSite:
+    args: {"integrationName": "sample", "installationId": "sample", "siteId": "sample"}
+  organizations.listOrganizationsForAuthenticatedUser:
+    args: {"query": {"page": "sample", "limit": 1, "sort": "lastSeenAt"}}
+  organizations.createOrganization:
+    args: {"query": {"withDefaultSite": true, "openapiUrl": "sample"}, "body": {"title": "sample"}}
+  organizations.getOrganizationById:
+    args: {"organizationId": "sample"}
+  organizations.updateOrganizationById:
+    args: {"organizationId": "sample", "body": {"title": "sample"}}
+  organizations.listOrganizationAuditEventActions:
+    args: {"organizationId": "sample"}
+  organizations.listOrganizationAuditEvents:
+    args: {"organizationId": "sample", "query": {"page": "sample", "limit": 1, "from": "sample", "to": "sample", "action": "sample", "actor": "sample", "target": "sample", "includeFacets": true, "actions": ["sample"], "actors": ["sample"]}}
+  organizations.getOrganizationAuditEvent:
+    args: {"organizationId": "sample", "auditEventId": "sample"}
+  organizations.listOrganizationStyleguides:
+    args: {"organizationId": "sample"}
+  organizations.listStyleguideTemplates:
+    args: {"organizationId": "sample"}
+  organizationMembers.listMembersInOrganizationById:
+    args: {"organizationId": "sample", "query": {"page": "sample", "limit": 1, "order": "asc", "role": "sample", "search": "sample", "sort": "joinedAt", "hideServiceAccounts": true, "hideDisabled": ["billing"]}}
+  organizationMembers.getMemberInOrganizationById:
+    args: {"organizationId": "sample", "userId": "sample"}
+  organizationMembers.updateMemberInOrganizationById:
+    args: {"organizationId": "sample", "userId": "sample", "body": {"role": "sample"}}
+  organizationMembers.removeMemberFromOrganizationById:
+    args: {"organizationId": "sample", "userId": "sample"}
+  organizationMembers.updateOrganizationMemberLastSeenAt:
+    args: {"organizationId": "sample"}
+  organizations.getOrganizationSubscription:
+    args: {"organizationId": "sample"}
+  organizationMembers.setUserAsSSOMemberForOrganization:
+    args: {"organizationId": "sample", "userId": "sample"}
+  spacePermissions.listContentOverridesForMember:
+    args: {"organizationId": "sample", "userId": "sample", "query": {"page": "sample", "limit": 1, "site": "sample", "search": "sample"}}
+  spacePermissions.getUserPermissionInContent:
+    args: {"organizationId": "sample", "userId": "sample", "query": {"space": "sample", "collection": "sample"}}
+  organizationMembers.listSpacesForOrganizationMember:
+    args: {"organizationId": "sample", "userId": "sample", "query": {"page": "sample", "limit": 1, "order": "asc"}}
+  organizationMembers.listTeamsForOrganizationMember:
+    args: {"organizationId": "sample", "userId": "sample", "query": {"page": "sample", "limit": 1, "title": "sample"}}
+  teams.listTeamsInOrganizationById:
+    args: {"organizationId": "sample", "query": {"page": "sample", "limit": 1, "owner": "sample", "title": "sample"}}
+  teams.createOrganizationTeam:
+    args: {"organizationId": "sample", "body": {"title": "sample"}}
+  teams.getTeamInOrganizationById:
+    args: {"organizationId": "sample", "teamId": "sample"}
+  teams.updateTeamInOrganizationById:
+    args: {"organizationId": "sample", "teamId": "sample", "body": {"title": "sample"}}
+  teams.removeTeamFromOrganizationById:
+    args: {"organizationId": "sample", "teamId": "sample"}
+  teamMembers.updateMembersInOrganizationTeam:
+    args: {"organizationId": "sample", "teamId": "sample", "body": {"add": ["sample"]}}
+  teamMembers.listTeamMembersInOrganizationById:
+    args: {"organizationId": "sample", "teamId": "sample", "query": {"page": "sample", "limit": 1}}
+  teamMembers.addMemberToOrganizationTeamById:
+    args: {"organizationId": "sample", "teamId": "sample", "userId": "sample", "body": {"role": "owner"}}
+  teamMembers.deleteMemberFromOrganizationTeamById:
+    args: {"organizationId": "sample", "teamId": "sample", "userId": "sample"}
+  organizationInvites.listOrganizationEmailInvites:
+    args: {"organizationId": "sample", "query": {"page": "sample", "limit": 1}}
+  organizationInvites.inviteUsersToOrganization:
+    args: {"organizationId": "sample", "body": {"emails": ["sample"]}}
+  organizationInvites.resendOrganizationEmailInvite:
+    args: {"organizationId": "sample", "inviteId": "sample"}
+  organizationInvites.listOrganizationInviteLinks:
+    args: {"organizationId": "sample", "query": {"page": "sample", "limit": 1}}
+  organizationInvites.createOrganizationInvite:
+    args: {"organizationId": "sample", "body": "sample"}
+  organizationInvites.getOrganizationInviteLink:
+    args: {"organizationId": "sample", "inviteId": "sample"}
+  organizationInvites.updateOrganizationInviteById:
+    args: {"organizationId": "sample", "inviteId": "sample", "body": "sample"}
+  organizations.deleteOrganizationInviteById:
+    args: {"organizationId": "sample", "inviteId": "sample"}
+  organizations.joinOrganization:
+    args: {"organizationId": "sample"}
+  billing.getOrganizationAIUsage:
+    args: {"organizationId": "sample", "query": {"from": "sample", "to": "sample", "interval": "day"}}
+  organizations.searchOrganizationContent:
+    args: {"organizationId": "sample", "query": {"query": "sample", "page": "sample", "limit": 1}}
+  changeRequests.listChangeRequestsForOrganization:
+    args: {"organizationId": "sample", "query": {"page": "sample", "limit": 1, "status": ["draft"], "creator": "sample", "contributor": "sample", "requestedReviewer": "sample", "site": "sample", "space": "sample", "topic": "sample", "styleguideRun": "sample", "finding": "none", "orderBy": "updatedAt", "linkType": "any", "includeFacets": true}}
+  spaces.listSpacesInOrganizationById:
+    args: {"organizationId": "sample", "query": {"page": "sample", "limit": 1}}
+  spaces.createSpace:
+    args: {"organizationId": "sample", "body": {"title": "sample"}}
+  collections.listCollectionsInOrganizationById:
+    args: {"organizationId": "sample", "query": {"page": "sample", "limit": 1, "nested": true}}
+  collections.createCollection:
+    args: {"organizationId": "sample", "body": {"title": "sample"}}
+  integrations.listOrganizationIntegrations:
+    args: {"organizationId": "sample", "query": {"page": "sample", "limit": 1, "search": "sample", "category": "analytics", "blockDomain": "sample", "blocks": true, "contentSources": true, "owner": "sample", "scope": "space:content:read", "target": "all"}}
+  integrations.getOrganizationIntegrationStatus:
+    args: {"organizationId": "sample", "integrationName": "sample"}
+  integrations.listOrganizationInstallations:
+    args: {"organizationId": "sample", "query": {"page": "sample", "limit": 1, "search": "sample"}}
+  integrations.listOrganizationIntegrationsStatus:
+    args: {"organizationId": "sample", "query": {"page": "sample", "limit": 1, "target": "organization", "site": "sample", "space": "sample"}}
+  sso.listSAMLProvidersInOrganizationById:
+    args: {"organizationId": "sample", "query": {"page": "sample", "limit": 1}}
+  sso.createOrganizationSAMLProvider:
+    args: {"organizationId": "sample", "body": {"label": "sample"}}
+  sso.getOrganizationSAMLProviderById:
+    args: {"organizationId": "sample", "samlProviderId": "sample"}
+  sso.updateOrganizationSAMLProvider:
+    args: {"organizationId": "sample", "samlProviderId": "sample", "body": {"label": "sample"}}
+  sso.deleteOrganizationSAMLProvider:
+    args: {"organizationId": "sample", "samlProviderId": "sample"}
+  sso.listSSOProviderLoginsInOrganization:
+    args: {"organizationId": "sample"}
+  organizationAsk.askInOrganization:
+    args: {"organizationId": "sample", "query": {"format": "document", "details": true}, "body": {"query": "sample"}}
+  organizationAsk.getRecommendedQuestionsInOrganization:
+    args: {"organizationId": "sample"}
+  openapi.listOpenAPISpecs:
+    args: {"organizationId": "sample", "query": {"page": "sample", "limit": 1, "site": "sample", "search": "sample"}}
+  openapi.createOpenAPISpec:
+    args: {"organizationId": "sample", "body": {"slug": "sample", "source": "sample"}}
+  openapi.getOpenAPISpecBySlug:
+    args: {"organizationId": "sample", "specSlug": "sample"}
+  openapi.createOrUpdateOpenAPISpecBySlug:
+    args: {"organizationId": "sample", "specSlug": "sample", "body": {"source": "sample"}}
+  openapi.updateOpenAPISpecBySlug:
+    args: {"organizationId": "sample", "specSlug": "sample", "body": {"visibility": "private"}}
+  openapi.deleteOpenAPISpecBySlug:
+    args: {"organizationId": "sample", "specSlug": "sample"}
+  openapiVersions.listOpenAPISpecVersions:
+    args: {"organizationId": "sample", "specSlug": "sample", "query": {"page": "sample", "limit": 1}}
+  openapiVersions.getLatestOpenAPISpecVersion:
+    args: {"organizationId": "sample", "specSlug": "sample"}
+  openapiVersions.getLatestOpenAPISpecVersionContent:
+    args: {"organizationId": "sample", "specSlug": "sample"}
+  openapiVersions.getLatestOpenAPISpecVersionContentRaw:
+    args: {"organizationId": "sample", "specSlug": "sample"}
+  openapiVersions.getOpenAPISpecVersionById:
+    args: {"organizationId": "sample", "specSlug": "sample", "versionId": "sample"}
+  openapiVersions.getOpenAPISpecVersionContentById:
+    args: {"organizationId": "sample", "specSlug": "sample", "versionId": "sample"}
+  organizations.getOrganizationAgentInstructions:
+    args: {"organizationId": "sample"}
+  organizations.updateOrganizationAgentInstructions:
+    args: {"organizationId": "sample", "body": {"instructions": {"object": "document", "data": {"schemaVersion": 1}, "nodes": ["sample"]}}}
+  organizations.listOrganizationAgentConversations:
+    args: {"organizationId": "sample", "query": {"page": "sample", "limit": 1}}
+  organizations.provisionOrganizationAgentConversation:
+    args: {"organizationId": "sample", "conversationId": "sample"}
+  organizations.updateOrganizationAgentConversation:
+    args: {"organizationId": "sample", "conversationId": "sample", "body": {"title": "sample"}}
+  organizations.deleteOrganizationAgentConversation:
+    args: {"organizationId": "sample", "conversationId": "sample"}
+  translations.listTranslations:
+    args: {"organizationId": "sample", "query": {"page": "sample", "limit": 1}}
+  translations.createTranslation:
+    args: {"organizationId": "sample", "body": {"source": {"space": "sample", "language": "en"}, "language": "en"}}
+  translations.getTranslation:
+    args: {"organizationId": "sample", "translationId": "sample"}
+  translations.updateTranslation:
+    args: {"organizationId": "sample", "translationId": "sample", "body": {"instructions": {"object": "document", "data": {"schemaVersion": 1}, "nodes": ["sample"]}}}
+  translations.deleteTranslation:
+    args: {"organizationId": "sample", "translationId": "sample"}
+  translations.runTranslation:
+    args: {"organizationId": "sample", "translationId": "sample"}
+  glossary.listGlossaryEntries:
+    args: {"organizationId": "sample", "query": {"page": "sample", "limit": 1, "orderBy": "en"}}
+  glossary.updateGlossaryEntries:
+    args: {"organizationId": "sample", "body": {"operations": ["sample"]}}
+  glossary.getGlossaryEntry:
+    args: {"organizationId": "sample", "glossaryEntryId": "sample"}
+  imports.listImportRuns:
+    args: {"organizationId": "sample", "query": {"space": "sample", "changeRequest": "sample", "site": "sample", "status": "active", "page": "sample", "limit": 1}}
+  imports.startImportRun:
+    args: {"organizationId": "sample", "body": {"source": "sample", "target": {"space": "sample"}}}
+  imports.getImportRun:
+    args: {"organizationId": "sample", "importRunId": "sample"}
+  imports.cancelImportRun:
+    args: {"organizationId": "sample", "importRunId": "sample"}
+  sites.listSites:
+    args: {"organizationId": "sample", "query": {"page": "sample", "limit": 1, "space": "sample", "title": "sample", "published": true, "type": ["basic"]}}
+  sites.createSite:
+    args: {"organizationId": "sample", "body": {"type": "basic"}}
+  sites.getSiteById:
+    args: {"organizationId": "sample", "siteId": "sample"}
+  sites.updateSiteById:
+    args: {"organizationId": "sample", "siteId": "sample", "body": {"title": "sample"}}
+  sites.deleteSiteById:
+    args: {"organizationId": "sample", "siteId": "sample"}
+  git.listSiteGitSyncInstallations:
+    args: {"organizationId": "sample", "siteId": "sample"}
+  sites.getSiteAdaptiveSchema:
+    args: {"organizationId": "sample", "siteId": "sample"}
+  sites.updateSiteAdaptiveSchema:
+    args: {"organizationId": "sample", "siteId": "sample", "body": {"jsonSchema": {"type": "object", "properties": {"unsigned": {"type": "object", "description": "Unsigned claims of the site visitor.", "properties": {"id": 1}, "additionalProperties": true}}, "additionalProperties": true}}}
+  sites.listSiteAdaptiveTemplateConditions:
+    args: {"organizationId": "sample", "siteId": "sample"}
+  sites.getPublishedContentSite:
+    args: {"organizationId": "sample", "siteId": "sample", "query": {"shareKey": "sample"}}
+  sites.publishSite:
+    args: {"organizationId": "sample", "siteId": "sample"}
+  sites.getSiteSetup:
+    args: {"organizationId": "sample", "siteId": "sample"}
+  sites.unpublishSite:
+    args: {"organizationId": "sample", "siteId": "sample"}
+  siteChangeRequests.updateSiteSpaceChangeRequestContent:
+    args: {"organizationId": "sample", "siteId": "sample", "changeRequestId": "sample", "spaceId": "sample", "body": {"changes": ["sample"]}}
+  siteShareLinks.listSiteShareLinks:
+    args: {"organizationId": "sample", "siteId": "sample", "query": {"page": "sample", "limit": 1, "search": "sample"}}
+  siteShareLinks.createSiteShareLink:
+    args: {"organizationId": "sample", "siteId": "sample", "body": {"name": "sample"}}
+  siteShareLinks.updateSiteShareLinkById:
+    args: {"organizationId": "sample", "siteId": "sample", "shareLinkId": "sample", "body": {"active": true}}
+  siteShareLinks.deleteSiteShareLinkById:
+    args: {"organizationId": "sample", "siteId": "sample", "shareLinkId": "sample"}
+  siteStructure.getSiteStructure:
+    args: {"organizationId": "sample", "siteId": "sample", "query": {"shareKey": "sample"}}
+  sites.sortSiteStructure:
+    args: {"organizationId": "sample", "siteId": "sample", "body": {"item": {"type": "site-space", "id": "sample"}}}
+  sitePublishingAuth.getSitePublishingAuthById:
+    args: {"organizationId": "sample", "siteId": "sample"}
+  sitePublishingAuth.updateSitePublishingAuthById:
+    args: {"organizationId": "sample", "siteId": "sample", "body": {"fallbackURL": "sample"}}
+  sitePublishingAuth.regenerateSitePublishingAuthById:
+    args: {"organizationId": "sample", "siteId": "sample"}
+  sitePreview.getSitePublishingPreviewById:
+    args: {"organizationId": "sample", "siteId": "sample", "query": {"siteSpace": "sample", "claims": "sample", "country": "sample", "visitorAuthenticated": true, "draft": true, "target": "sample"}}
+  siteCustomization.getSiteCustomizationById:
+    args: {"organizationId": "sample", "siteId": "sample", "query": {"unmasked": true}}
+  siteCustomization.updateSiteCustomizationById:
+    args: {"organizationId": "sample", "siteId": "sample", "body": {"styling": {"theme": "clean", "primaryColor": {"light": "sample", "dark": "sample"}, "infoColor": {"light": "sample", "dark": "sample"}, "successColor": {"light": "sample", "dark": "sample"}, "warningColor": {"light": "sample", "dark": "sample"}, "dangerColor": {"light": "sample", "dark": "sample"}, "corners": "straight", "depth": "subtle", "links": "default", "font": "sample", "monospaceFont": "sample", "background": "plain", "icons": "regular", "codeTheme": {"default": {"light": {"id": 1}, "dark": {"id": 1}}, "openapi": {"light": {"id": 1}, "dark": {"id": 1}}}, "sidebar": {"background": "default", "list": "default"}, "search": "prominent"}, "internationalization": {"locale": "en"}, "favicon": "sample", "header": {"preset": "default", "links": [{"title": "sample", "to": "sample", "links": [{"id": 1}]}]}, "footer": {"groups": [{"title": "sample", "links": [{"id": 1}]}]}, "themes": {"default": "light", "toggeable": true}, "feedback": {"enabled": true}, "ai": {"mode": "none"}, "advancedCustomization": {"enabled": true}, "pageActions": {"items": ["assistant"]}, "externalLinks": {"target": "self"}, "pagination": {"enabled": true}, "trademark": {"enabled": true}, "privacyPolicy": {"url": "sample"}, "socialPreview": {"url": "sample"}, "socialAccounts": [{"platform": "twitter", "handle": "sample", "display": {"footer": true, "header": true}}], "insights": {"trackingCookie": true}}}
+  siteCustomization.updateSiteCustomizationMcpById:
+    args: {"organizationId": "sample", "siteId": "sample", "body": {"enabled": true}}
+  integrations.listSiteIntegrationScripts:
+    args: {"organizationId": "sample", "siteId": "sample"}
+  integrations.listSiteIntegrations:
+    args: {"organizationId": "sample", "siteId": "sample", "query": {"search": "sample"}}
+  siteSpaces.addSpaceToSite:
+    args: {"organizationId": "sample", "siteId": "sample", "body": {"spaceId": "sample"}}
+  siteSpaces.listSiteSpaces:
+    args: {"organizationId": "sample", "siteId": "sample", "query": {"shareKey": "sample", "page": "sample", "limit": 1, "default": true}}
+  siteSectionGroups.listSiteSectionGroups:
+    args: {"organizationId": "sample", "siteId": "sample", "query": {"page": "sample", "limit": 1}}
+  siteSectionGroups.addSectionGroupToSite:
+    args: {"organizationId": "sample", "siteId": "sample", "body": {"title": "sample"}}
+  siteSectionGroups.updateSiteSectionGroupById:
+    args: {"organizationId": "sample", "siteId": "sample", "siteSectionGroupId": "sample", "body": {"title": "sample"}}
+  siteSectionGroups.deleteSiteSectionGroupById:
+    args: {"organizationId": "sample", "siteId": "sample", "siteSectionGroupId": "sample"}
+  siteSections.addSectionToSite:
+    args: {"organizationId": "sample", "siteId": "sample", "body": {"spaceId": "sample"}}
+  siteSections.listSiteSections:
+    args: {"organizationId": "sample", "siteId": "sample", "query": {"shareKey": "sample", "page": "sample", "limit": 1}}
+  siteSections.updateSiteSectionById:
+    args: {"organizationId": "sample", "siteId": "sample", "siteSectionId": "sample", "body": {"title": "sample"}}
+  siteSections.deleteSiteSectionById:
+    args: {"organizationId": "sample", "siteId": "sample", "siteSectionId": "sample"}
+  siteExternalLinks.addExternalLinkToSite:
+    args: {"organizationId": "sample", "siteId": "sample", "body": {"title": "sample", "url": "sample"}}
+  siteExternalLinks.updateSiteExternalLinkById:
+    args: {"organizationId": "sample", "siteId": "sample", "siteExternalLinkId": "sample", "body": {"title": "sample"}}
+  siteExternalLinks.deleteSiteExternalLinkById:
+    args: {"organizationId": "sample", "siteId": "sample", "siteExternalLinkId": "sample"}
+  sites.searchSiteContent:
+    args: {"organizationId": "sample", "siteId": "sample", "query": {"page": "sample", "limit": 1}, "body": {"query": "sample"}}
+  sites.prewarmSiteSearch:
+    args: {"organizationId": "sample", "siteId": "sample"}
+  siteContext.listSiteContextRecords:
+    args: {"organizationId": "sample", "siteId": "sample", "query": {"page": "sample", "limit": 1, "type": "ticket", "connector": "sample", "connection": "sample", "topic": "sample"}}
+  siteContext.upsertSiteContextRecords:
+    args: {"organizationId": "sample", "siteId": "sample", "body": [{"id": "sample", "type": "ticket", "title": "sample", "body": "sample"}]}
+  siteContext.getSiteContextRecordById:
+    args: {"organizationId": "sample", "siteId": "sample", "siteContextRecordId": "sample"}
+  siteContext.listSiteScans:
+    args: {"organizationId": "sample", "siteId": "sample", "query": {"page": "sample", "limit": 1, "topic": "sample", "status": "pending"}}
+  siteContext.getSiteScanById:
+    args: {"organizationId": "sample", "siteId": "sample", "siteScanId": "sample"}
+  siteContext.listSiteFindings:
+    args: {"organizationId": "sample", "siteId": "sample", "query": {"page": "sample", "limit": 1, "topic": "sample", "question": "sample", "status": "candidate", "type": ["content-outdated"], "url": "sample", "severity": "low", "autoResolution": "drafted", "resolvedBy": "agent", "autoResolvedAfter": "sample", "hasChangeRequests": true, "state": "open", "source": ["sample"], "minSources": 1, "updatedAfter": "2026-01-01T00:00:00Z", "updatedBefore": "2026-01-01T00:00:00Z", "orderBy": "updatedAt"}}
+  siteContext.getSiteFindingById:
+    args: {"organizationId": "sample", "siteId": "sample", "siteFindingId": "sample"}
+  siteContext.listChangeRequestsForSiteFinding:
+    args: {"organizationId": "sample", "siteId": "sample", "siteFindingId": "sample", "query": {"page": "sample", "limit": 1}}
+  siteContext.triggerChangeRequestsForSiteFinding:
+    args: {"organizationId": "sample", "siteId": "sample", "siteFindingId": "sample"}
+  siteContext.listPagesForSiteFinding:
+    args: {"organizationId": "sample", "siteId": "sample", "siteFindingId": "sample", "query": {"page": "sample", "limit": 1}}
+  siteContext.listQuestionsForSiteFinding:
+    args: {"organizationId": "sample", "siteId": "sample", "siteFindingId": "sample", "query": {"page": "sample", "limit": 1}}
+  siteContext.listRecordsForSiteFinding:
+    args: {"organizationId": "sample", "siteId": "sample", "siteFindingId": "sample", "query": {"page": "sample", "limit": 1}}
+  siteContext.applySiteFindingAction:
+    args: {"organizationId": "sample", "siteId": "sample", "siteFindingId": "sample", "body": {"action": "approve"}}
+  siteContext.getSiteFindingStats:
+    args: {"organizationId": "sample", "siteId": "sample", "query": {"topic": "sample", "status": "candidate", "type": ["content-outdated"], "severity": "low", "autoResolution": "drafted", "resolvedBy": "agent", "autoResolvedAfter": "sample", "hasChangeRequests": true, "source": ["sample"]}}
+  siteContext.listSiteContextConnections:
+    args: {"organizationId": "sample", "siteId": "sample", "query": {"page": "sample", "limit": 1}}
+  siteContext.createSiteContextConnection:
+    args: {"organizationId": "sample", "siteId": "sample", "body": {"usageSettings": {"changeRequests": true, "search": true, "searchBoost": "x0.8"}}}
+  siteContext.getSiteContextConnectionById:
+    args: {"organizationId": "sample", "siteId": "sample", "siteContextConnectionId": "sample"}
+  siteContext.updateSiteContextConnectionById:
+    args: {"organizationId": "sample", "siteId": "sample", "siteContextConnectionId": "sample", "body": "sample"}
+  siteContext.deleteSiteContextConnectionById:
+    args: {"organizationId": "sample", "siteId": "sample", "siteContextConnectionId": "sample"}
+  siteContext.syncSiteContextConnection:
+    args: {"organizationId": "sample", "siteId": "sample", "siteContextConnectionId": "sample"}
+  siteContext.testSiteContextConnection:
+    args: {"organizationId": "sample", "siteId": "sample", "siteContextConnectionId": "sample"}
+  siteContext.listSiteTopics:
+    args: {"organizationId": "sample", "siteId": "sample", "query": {"from": "sample", "to": "sample", "relevance": ["relevant"], "channelType": ["sample"], "visitorType": ["human"], "visitorBot": ["sample"], "intent": ["can-it"], "siteSaid": ["covered"], "escalation": ["docs"], "visitorAuthentication": ["authenticated"], "citedPage": ["sample"], "citedSiteSpace": ["sample"], "citedSiteSection": ["sample"], "answered": ["no"]}}
+  siteContext.getSiteTopicById:
+    args: {"organizationId": "sample", "siteId": "sample", "siteTopicId": "sample"}
+  siteContext.updateSiteTopicById:
+    args: {"organizationId": "sample", "siteId": "sample", "siteTopicId": "sample", "body": {"usageSettings": {"changeRequests": true}}}
+  siteContext.deleteSiteTopicFindings:
+    args: {"organizationId": "sample", "siteId": "sample", "siteTopicId": "sample"}
+  siteQuestions.listSiteQuestions:
+    args: {"organizationId": "sample", "siteId": "sample", "query": {"from": "sample", "to": "sample", "type": "exploring", "relevance": ["relevant"], "channelType": ["sample"], "visitorType": ["human"], "visitorBot": ["sample"], "intent": ["can-it"], "siteSaid": ["covered"], "escalation": ["docs"], "visitorAuthentication": ["authenticated"], "citedPage": ["sample"], "citedSiteSpace": ["sample"], "citedSiteSection": ["sample"], "search": "sample", "answered": ["no"], "topic": ["sample"], "order": "asc", "sort": "askedAt", "page": "sample", "limit": 1}}
+  siteQuestions.getSiteQuestionById:
+    args: {"organizationId": "sample", "siteId": "sample", "siteQuestionId": "sample", "query": {"from": "sample", "to": "sample", "relevance": ["relevant"], "channelType": ["sample"], "visitorType": ["human"], "visitorAuthentication": ["authenticated"], "answered": ["no"]}}
+  siteQuestions.deleteSiteQuestionById:
+    args: {"organizationId": "sample", "siteId": "sample", "siteQuestionId": "sample"}
+  siteQuestions.listSiteQuestionSources:
+    args: {"organizationId": "sample", "siteId": "sample", "siteQuestionId": "sample", "query": {"page": "sample", "limit": 1, "from": "sample", "to": "sample", "relevance": ["relevant"], "channelType": ["sample"], "visitorType": ["human"], "visitorAuthentication": ["authenticated"], "answered": ["no"]}}
+  siteQuestions.getSiteQuestionStats:
+    args: {"organizationId": "sample", "siteId": "sample", "query": {"from": "sample", "to": "sample", "topic": ["sample"], "relevance": ["relevant"], "channelType": ["sample"], "visitorType": ["human"], "visitorBot": ["sample"], "intent": ["can-it"], "siteSaid": ["covered"], "escalation": ["docs"], "visitorAuthentication": ["authenticated"], "citedPage": ["sample"], "citedSiteSpace": ["sample"], "citedSiteSection": ["sample"], "answered": ["no"]}}
+  siteQuestions.getSiteQuestionTimeline:
+    args: {"organizationId": "sample", "siteId": "sample", "query": {"from": "sample", "to": "sample", "interval": "hour", "topic": ["sample"], "relevance": ["relevant"], "channelType": ["sample"], "visitorType": ["human"], "visitorBot": ["sample"], "intent": ["can-it"], "siteSaid": ["covered"], "escalation": ["docs"], "visitorAuthentication": ["authenticated"], "citedPage": ["sample"], "citedSiteSpace": ["sample"], "citedSiteSection": ["sample"], "answered": ["no"]}}
+  siteQuestions.listSiteQuestionAnswers:
+    args: {"organizationId": "sample", "siteId": "sample", "query": {"question": "sample", "from": "sample", "to": "sample", "language": "sample", "answered": ["no"], "helpfulness": "low", "relevance": ["relevant"], "channelType": ["sample"], "visitorType": ["human"], "visitorAuthentication": ["authenticated"], "question.type": "exploring", "topic": "sample", "thread": "sample", "page": "sample", "limit": 1}}
+  siteQuestions.getSiteQuestionAnswerById:
+    args: {"organizationId": "sample", "siteId": "sample", "siteQuestionAnswerId": "sample"}
+  siteQuestions.getSiteQuestionAnswerThreadById:
+    args: {"organizationId": "sample", "siteId": "sample", "siteQuestionAnswerId": "sample"}
+  siteQuestions.listSiteQuestionAnswerSources:
+    args: {"organizationId": "sample", "siteId": "sample", "siteQuestionAnswerId": "sample", "query": {"page": "sample", "limit": 1}}
+  siteSpaces.updateSiteSpaceById:
+    args: {"organizationId": "sample", "siteId": "sample", "siteSpaceId": "sample", "body": {"path": "sample"}}
+  siteSpaces.deleteSiteSpaceById:
+    args: {"organizationId": "sample", "siteId": "sample", "siteSpaceId": "sample"}
+  siteSpaces.duplicateSiteSpace:
+    args: {"organizationId": "sample", "siteId": "sample", "siteSpaceId": "sample", "body": {"draft": true}}
+  siteCustomization.getSiteSpaceCustomizationById:
+    args: {"organizationId": "sample", "siteId": "sample", "siteSpaceId": "sample", "query": {"unmasked": true}}
+  siteCustomization.overrideSiteSpaceCustomizationById:
+    args: {"organizationId": "sample", "siteId": "sample", "siteSpaceId": "sample", "body": {"title": "sample"}}
+  siteCustomization.deleteSiteSpaceCustomizationById:
+    args: {"organizationId": "sample", "siteId": "sample", "siteSpaceId": "sample"}
+  sites.createSiteRevision:
+    args: {"organizationId": "sample", "siteId": "sample", "body": {"openapi": {"id": 1}}}
+  sites.getSiteRevisionById:
+    args: {"organizationId": "sample", "siteId": "sample", "siteRevisionId": "sample"}
+  sites.getSiteRevisionChanges:
+    args: {"organizationId": "sample", "siteId": "sample", "siteRevisionId": "sample", "query": {"base": "sample"}}
+  sites.getRevisionInSiteRevision:
+    args: {"organizationId": "sample", "siteId": "sample", "siteRevisionId": "sample", "spaceId": "sample", "query": {"metadata": true, "computed": true}}
+  sites.getPageInSiteRevision:
+    args: {"organizationId": "sample", "siteId": "sample", "siteRevisionId": "sample", "spaceId": "sample", "pageId": "sample", "query": {"format": "document", "format.markdown.refs": "relative", "evaluated": "sample", "dereferenced": "sample", "metadata": true, "computed": true}}
+  sites.listPageMetaLinksInSiteRevision:
+    args: {"organizationId": "sample", "siteId": "sample", "siteRevisionId": "sample", "spaceId": "sample", "pageId": "sample"}
+  sites.getPageByPathInSiteRevision:
+    args: {"organizationId": "sample", "siteId": "sample", "siteRevisionId": "sample", "spaceId": "sample", "pagePath": "sample", "query": {"format": "document", "format.markdown.refs": "relative", "evaluated": "sample", "dereferenced": "sample", "metadata": true, "cachedMetadata": true, "computed": true}}
+  sites.getReusableContentDocumentInSiteRevision:
+    args: {"organizationId": "sample", "siteId": "sample", "siteRevisionId": "sample", "spaceId": "sample", "reusableContentId": "sample", "query": {"evaluated": "sample", "dereferenced": "sample"}}
+  sites.getPageDocumentInSiteRevision:
+    args: {"organizationId": "sample", "siteId": "sample", "siteRevisionId": "sample", "spaceId": "sample", "pageId": "sample", "query": {"evaluated": "sample", "dereferenced": "sample"}}
+  sites.getOpenAPISpecContentInSiteRevision:
+    args: {"organizationId": "sample", "siteId": "sample", "siteRevisionId": "sample", "specSlug": "sample"}
+  sites.getOpenAPISpecChangesInSiteRevision:
+    args: {"organizationId": "sample", "siteId": "sample", "siteRevisionId": "sample", "specSlug": "sample", "query": {"base": "sample"}}
+  openapiVersions.createOpenAPISpecVersion:
+    args: {"organizationId": "sample", "siteId": "sample", "specSlug": "sample", "body": {"source": {"text": "sample"}}}
+  sitePermissions.inviteToSite:
+    args: {"organizationId": "sample", "siteId": "sample", "body": {"role": "sample"}}
+  siteUsers.listPermissionsAggregateInSite:
+    args: {"organizationId": "sample", "siteId": "sample", "query": {"page": "sample", "limit": 1, "order": "asc", "role": "sample", "search": "sample", "sort": "joinedAt", "team": "sample", "includeContentOverrides": true}}
+  siteUsers.listUserPermissionsInSite:
+    args: {"organizationId": "sample", "siteId": "sample", "query": {"page": "sample", "limit": 1}}
+  siteUsers.updateUserPermissionInSite:
+    args: {"organizationId": "sample", "siteId": "sample", "userId": "sample", "body": {"role": "admin"}}
+  siteUsers.removeUserFromSite:
+    args: {"organizationId": "sample", "siteId": "sample", "userId": "sample"}
+  sitePermissions.listTeamPermissionsInSite:
+    args: {"organizationId": "sample", "siteId": "sample", "query": {"page": "sample", "limit": 1}}
+  sitePermissions.updateTeamPermissionInSite:
+    args: {"organizationId": "sample", "siteId": "sample", "teamId": "sample", "body": {"role": "admin"}}
+  sitePermissions.removeTeamFromSite:
+    args: {"organizationId": "sample", "siteId": "sample", "teamId": "sample"}
+  sitePermissions.listTeamMembersInSite:
+    args: {"organizationId": "sample", "siteId": "sample", "teamId": "sample", "query": {"page": "sample", "limit": 1}}
+  sites.applyTemplateToSite:
+    args: {"organizationId": "sample", "siteId": "sample"}
+  siteAgentSettings.getSiteAgentSettingsById:
+    args: {"organizationId": "sample", "siteId": "sample"}
+  siteAgentSettings.updateSiteAgentSettingsById:
+    args: {"organizationId": "sample", "siteId": "sample", "body": {"scans": {"topics": "auto"}}}
+  sites.createSiteStyleguideById:
+    args: {"organizationId": "sample", "siteId": "sample", "body": {"template": "sample"}}
+  sites.createSiteStyleguideRun:
+    args: {"organizationId": "sample", "siteId": "sample", "body": {"spaces": ["sample"]}}
+  sites.listSiteStyleguideRuns:
+    args: {"organizationId": "sample", "siteId": "sample", "query": {"page": "sample", "limit": 1}}
+  siteInsights.trackEventsInSiteById:
+    args: {"organizationId": "sample", "siteId": "sample", "body": {"events": ["sample"]}}
+  siteInsights.aggregateSiteEvents:
+    args: {"organizationId": "sample", "siteId": "sample", "body": {"range": "sample"}}
+  siteInsights.listSiteVisitorSegments:
+    args: {"organizationId": "sample", "siteId": "sample"}
+  siteAds.updateSiteAdsById:
+    args: {"organizationId": "sample", "siteId": "sample", "body": {"status": "in-review"}}
+  siteRedirects.createSiteRedirect:
+    args: {"organizationId": "sample", "siteId": "sample", "body": {"source": "sample", "destination": "sample"}}
+  siteRedirects.bulkUpsertSiteRedirects:
+    args: {"organizationId": "sample", "siteId": "sample", "body": {"redirects": ["sample"]}}
+  siteRedirects.listSiteRedirects:
+    args: {"organizationId": "sample", "siteId": "sample", "query": {"page": "sample", "limit": 1, "search": "sample", "draft": true, "orderBy": "createdAt"}}
+  siteRedirects.updateSiteRedirectById:
+    args: {"organizationId": "sample", "siteId": "sample", "siteRedirectId": "sample", "body": {"source": "sample"}}
+  siteRedirects.deleteSiteRedirectById:
+    args: {"organizationId": "sample", "siteId": "sample", "siteRedirectId": "sample"}
+  siteRedirects.getSiteRedirectBySource:
+    args: {"organizationId": "sample", "siteId": "sample", "query": {"shareKey": "sample", "source": "sample"}}
+  siteMcpServers.listSiteMcpServers:
+    args: {"organizationId": "sample", "siteId": "sample", "query": {"page": "sample", "limit": 1}}
+  siteMcpServers.createSiteMcpServer:
+    args: {"organizationId": "sample", "siteId": "sample", "body": {"name": "sample", "url": "sample", "headers": {"id": 1}}}
+  siteMcpServers.getSiteMcpServerById:
+    args: {"organizationId": "sample", "siteId": "sample", "siteMcpServerId": "sample"}
+  siteMcpServers.updateSiteMcpServerById:
+    args: {"organizationId": "sample", "siteId": "sample", "siteMcpServerId": "sample", "body": {"name": "sample"}}
+  siteMcpServers.deleteSiteMcpServerById:
+    args: {"organizationId": "sample", "siteId": "sample", "siteMcpServerId": "sample"}
+  siteChannels.listSiteChannels:
+    args: {"organizationId": "sample", "siteId": "sample", "query": {"page": "sample", "limit": 1}}
+  siteChannels.createSiteChannel:
+    args: {"organizationId": "sample", "siteId": "sample", "body": {"role": "collaborator"}}
+  siteChannels.listSiteChannelScopes:
+    args: {"organizationId": "sample", "siteId": "sample", "query": {"page": "sample"}, "body": "sample"}
+  siteChannels.getSiteChannelById:
+    args: {"organizationId": "sample", "siteId": "sample", "siteChannelId": "sample"}
+  siteChannels.updateSiteChannelById:
+    args: {"organizationId": "sample", "siteId": "sample", "siteChannelId": "sample", "body": "sample"}
+  siteChannels.deleteSiteChannelById:
+    args: {"organizationId": "sample", "siteId": "sample", "siteChannelId": "sample"}
+  subdomains.getSubdomain:
+    args: {"subdomain": "sample"}
+  urls.getContentByUrl:
+    args: {"query": {"url": "sample"}}
+  urls.getEmbedByUrl:
+    args: {"query": {"url": "sample"}}
+  urls.resolvePublishedContentByUrl:
+    args: {"body": {"url": "sample"}}
+  git.installGitSyncProviderOnTarget:
+    args: {"body": {"provider": "github", "target": "sample"}}
+  git.getGitSyncInstallationById:
+    args: {"installationId": "sample"}
+  git.updateGitSyncInstallationById:
+    args: {"installationId": "sample", "body": {"childInstallationProjectDirectories": {"id": 1}}}
+  git.uninstallGitSyncInstallation:
+    args: {"installationId": "sample"}
+  git.listGitHubRepositoriesForGitSyncInstallation:
+    args: {"installationId": "sample"}
+  git.listGitHubRepoBranchesForGitSyncInstallation:
+    args: {"installationId": "sample", "accountName": "sample", "repositoryName": "sample"}
+  git.getGitHubRepoFileForGitSyncInstallation:
+    args: {"installationId": "sample", "accountName": "sample", "repositoryName": "sample", "query": {"path": "sample", "ref": "sample"}}
+  git.listGitLabProjectsForGitSyncInstallation:
+    args: {"installationId": "sample"}
+  git.listGitLabProjectBranchesForGitSyncInstallation:
+    args: {"installationId": "sample", "projectId": 1}
+  git.getGitLabProjectFileForGitSyncInstallation:
+    args: {"installationId": "sample", "projectId": 1, "query": {"path": "sample", "ref": "sample"}}
+  sitePermissions.listSiteTeamInvites:
+    args: {"organizationId": "sample", "siteId": "sample", "query": {"page": "sample", "limit": 1}}
+  sitePermissions.listTeamSiteInvites:
+    args: {"organizationId": "sample", "teamId": "sample", "query": {"page": "sample", "limit": 1}}
+  sitePermissions.deleteSiteTeamInvite:
+    args: {"organizationId": "sample", "siteId": "sample", "inviteId": "sample"}
+  sitePermissions.acceptSiteTeamInvite:
+    args: {"organizationId": "sample", "siteId": "sample", "inviteId": "sample"}
+  sitePermissions.resendSiteTeamInvite:
+    args: {"organizationId": "sample", "siteId": "sample", "inviteId": "sample"}

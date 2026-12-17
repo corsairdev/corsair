@@ -1,0 +1,377 @@
+---
+title: "Zuora API: Operations"
+sidebarTitle: "Operations"
+description: "Zuora API reference for Operations: 5 `zuora.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Zuora API reference](/plugins/zuora/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createBulkPdftoZipgeneration
+
+`operations.createBulkPdftoZipgeneration`
+
+Export bulk PDF files
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zuora.api.operations.createBulkPdftoZipgeneration({
+	'Idempotency-Key': 'sample',
+	body: {
+		documents: [{ docType: 'Invoice' }],
+		fileName: 'sample',
+		indexFileFormat: 'JSON',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Idempotency-Key` | `string` | No | — |
+| `Zuora-Track-Id` | `string` | No | — |
+| `Zuora-Entity-Ids` | `string` | No | — |
+| `Zuora-Version` | `string` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  documents: {
+    docType?: Invoice | CreditMemo | DebitMemo,
+    objectIds?: string[]
+  }[],
+  fileName: string,
+  name?: string,
+  indexFileFormat: JSON | CSV,
+  generateMissingPDF?: boolean,
+  ignoreArchivedFiles?: boolean,
+  persistIndexFile?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `processId` | `string \| null` | No | — |
+| `requestId` | `string \| null` | No | — |
+| `success` | `boolean` | Yes | — |
+| `jobId` | `string \| null` | No | — |
+| `invalidIds` | `JsonValue \| null` | No | — |
+| `skippedDocuments` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="skippedDocuments full type">
+
+```text
+{
+  docType?: Invoice | CreditMemo | DebitMemo | null,
+  objectIds?: string[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getBulkPdftoZipgeneration
+
+`operations.getBulkPdftoZipgeneration`
+
+Retrieve information of a bulk PDF file generation job
+
+**Risk:** `read`
+
+```ts
+await corsair.zuora.api.operations.getBulkPdftoZipgeneration({ jobId: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Zuora-Track-Id` | `string` | No | — |
+| `Zuora-Entity-Ids` | `string` | No | — |
+| `jobId` | `string` | Yes | — |
+| `Zuora-Version` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobId` | `string \| null` | No | — |
+| `jobName` | `string \| null` | No | — |
+| `status` | `Submitted \| Executing \| Completed \| Error \| Aborted \| Cancelled \| null` | No | — |
+| `stepStatus` | `JobCreated \| TasksCreated \| GenerateMissPDF \| PdfToZip \| PostProcessing \| null` | No | — |
+| `fileUrls` | `string[] \| null` | No | — |
+| `failedDocuments` | `object[] \| null` | No | — |
+| `createdOn` | `string \| null` | No | — |
+| `createdBy` | `string \| null` | No | — |
+| `success` | `boolean` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="failedDocuments full type">
+
+```text
+{
+  docType?: Invoice | CreditMemo | DebitMemo | null,
+  objectIds?: string[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getOperationJob
+
+`operations.getOperationJob`
+
+Retrieve an operation job
+
+**Risk:** `read`
+
+```ts
+await corsair.zuora.api.operations.getOperationJob({ jobId: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Zuora-Track-Id` | `string` | No | — |
+| `Zuora-Entity-Ids` | `string` | No | — |
+| `Zuora-Org-Ids` | `string` | No | — |
+| `jobId` | `string` | Yes | — |
+| `Zuora-Version` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `objectId` | `string \| null` | No | — |
+| `objectType` | `Invoice \| CreditMemo \| DebitMemo \| SummaryStatementRun \| null` | No | — |
+| `operationType` | `Delete \| Reverse \| null` | No | — |
+| `status` | `Pending \| Processing \| Failed \| Completed \| null` | No | — |
+| `success` | `boolean` | Yes | — |
+
+
+
+---
+
+## postBillingPreview
+
+`operations.postBillingPreview`
+
+Generate a billing preview
+
+**Risk:** `read`
+
+```ts
+await corsair.zuora.api.operations.postBillingPreview({
+	'Idempotency-Key': 'sample',
+	body: { targetDate: '2026-01-01' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Idempotency-Key` | `string` | No | — |
+| `Zuora-Track-Id` | `string` | No | — |
+| `Zuora-Entity-Ids` | `string` | No | — |
+| `Zuora-Org-Ids` | `string` | No | — |
+| `Zuora-Version` | `string` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  accountId?: string,
+  accountNumber?: string,
+  assumeRenewal?: string,
+  chargeTypeToExclude?: string,
+  includingDraftItems?: boolean,
+  includingEvergreenSubscription?: boolean,
+  targetDate: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string \| null` | No | — |
+| `creditMemoItems` | `object[] \| null` | No | — |
+| `invoiceItems` | `object[] \| null` | No | — |
+| `success` | `boolean` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="creditMemoItems full type">
+
+```text
+{
+  amount?: number | null,
+  amountWithoutTax?: number | null,
+  appliedToItemId?: string | null | null,
+  chargeDate?: string | null,
+  chargeNumber?: string | null,
+  chargeType?: string | null,
+  comment?: string | null,
+  id: string,
+  numberOfDeliveries?: number | null,
+  processingType?: string | null,
+  quantity?: string | null,
+  ratePlanChargeId?: string | null,
+  serviceEndDate?: string | null,
+  serviceStartDate?: string | null,
+  sku?: string | null,
+  skuName?: string | null,
+  subscriptionId?: string | null,
+  subscriptionNumber?: string | null,
+  unitOfMeasure?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="invoiceItems full type">
+
+```text
+{
+  appliedToItemId?: string | null | null,
+  chargeAmount?: number | string | null,
+  chargeDate?: string | null,
+  chargeDescription?: string | null,
+  chargeId?: string | null,
+  chargeName?: string | null,
+  chargeNumber?: string | null,
+  chargeType?: string | null,
+  id: string,
+  numberOfDeliveries?: number | null,
+  processingType?: string | null,
+  productName?: string | null,
+  quantity?: number | string | null,
+  serviceEndDate?: string | null,
+  serviceStartDate?: string | null,
+  subscriptionId?: string | null,
+  subscriptionName?: string | null,
+  subscriptionNumber?: string | null,
+  taxAmount?: number | string | null,
+  unitOfMeasure?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## postTransactionInvoicePayment
+
+`operations.postTransactionInvoicePayment`
+
+Invoice and collect
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zuora.api.operations.postTransactionInvoicePayment({
+	'Idempotency-Key': 'sample',
+	body: { accountKey: 'sample' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Idempotency-Key` | `string` | No | — |
+| `Zuora-Track-Id` | `string` | No | — |
+| `Zuora-Entity-Ids` | `string` | No | — |
+| `Zuora-Org-Ids` | `string` | No | — |
+| `Zuora-Version` | `string` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  accountKey: string,
+  documentDate?: string,
+  invoiceId?: string,
+  paymentGateway?: string,
+  targetDate?: string,
+  paymentMethodId?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `amountCollected` | `number \| null` | No | — |
+| `creditMemos` | `object[] \| null` | No | — |
+| `invoices` | `object[] \| null` | No | — |
+| `paymentId` | `string \| null` | No | — |
+| `success` | `boolean` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="creditMemos full type">
+
+```text
+{
+  id: string,
+  totalAmount?: number | null,
+  memoNumber?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="invoices full type">
+
+```text
+{
+  invoiceAmount?: number | string | null,
+  invoiceId?: string | null,
+  invoiceNumber?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

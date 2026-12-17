@@ -1,0 +1,2700 @@
+---
+title: "GitBook API: Space Content"
+sidebarTitle: "Space Content"
+description: "GitBook API reference for Space Content: 26 `gitbook.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [GitBook API reference](/plugins/gitbook/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## applyTemplateToSpace
+
+`spaceContent.applyTemplateToSpace`
+
+Apply a content template to populate a space with initial pages
+
+**Risk:** `destructive`
+
+```ts
+await corsair.gitbook.api.spaceContent.applyTemplateToSpace({
+	spaceId: 'sample',
+	body: { id: 'sample' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spaceId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  id: string,
+  params?: {
+    contentRefs?: JsonValue
+  },
+  changeRequestId?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `201` | Yes | — |
+
+
+
+---
+
+## getComputedDocument
+
+`spaceContent.getComputedDocument`
+
+Compute and render a document from a structured content source
+
+**Risk:** `read`
+
+```ts
+await corsair.gitbook.api.spaceContent.getComputedDocument({
+	spaceId: 'sample',
+	query: { schema: 'current' },
+	body: { source: 'sample', seed: 'sample' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spaceId` | `string` | Yes | — |
+| `query` | `object` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="query full type">
+
+```text
+{
+  schema?: current | next
+}
+```
+</Accordion>
+
+<Accordion title="body full type">
+
+```text
+{
+  source: JsonValue,
+  seed: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `nodes` | `JsonValue[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  schemaVersion?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  token?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getComputedRevision
+
+`spaceContent.getComputedRevision`
+
+Compute and render a full revision from a structured content source
+
+**Risk:** `read`
+
+```ts
+await corsair.gitbook.api.spaceContent.getComputedRevision({
+	spaceId: 'sample',
+	body: { source: 'sample', seed: 'sample' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spaceId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  source: JsonValue,
+  seed: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pages` | `JsonValue[] \| null` | No | — |
+| `files` | `object[] \| null` | No | — |
+| `reusableContents` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="files full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  contentType?: string | null,
+  downloadURL?: string | null,
+  size?: number | null,
+  dimensions?: {
+    width?: number | null,
+    height?: number | null
+  } | null,
+  git?: {
+    oid?: string | null,
+    path?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="reusableContents full type">
+
+```text
+{
+  id?: string | null,
+  title?: string | null,
+  git?: {
+    oid?: string | null,
+    path?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getCurrentRevision
+
+`spaceContent.getCurrentRevision`
+
+Get the current published content revision of a space
+
+**Risk:** `read`
+
+```ts
+await corsair.gitbook.api.spaceContent.getCurrentRevision({
+	spaceId: 'sample',
+	query: { metadata: true, computed: true },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spaceId` | `string` | Yes | — |
+| `query` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="query full type">
+
+```text
+{
+  metadata?: boolean,
+  computed?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  object?: string | null,
+  id?: string | null,
+  parents?: string[] | null,
+  pages?: JsonValue[] | null,
+  files?: {
+    id?: string | null,
+    name?: string | null,
+    contentType?: string | null,
+    downloadURL?: string | null,
+    size?: number | null,
+    dimensions?: {
+      width?: number | null,
+      height?: number | null
+    } | null,
+    git?: {
+      oid?: string | null,
+      path?: string | null
+    } | null
+  }[] | null,
+  reusableContents?: {
+    id?: string | null,
+    title?: string | null,
+    git?: {
+      oid?: string | null,
+      path?: string | null
+    } | null
+  }[] | null,
+  tags?: {
+    slug?: string | null,
+    label?: string | null,
+    kind?: string | null,
+    parent?: string | null,
+    color?: string | null,
+    emoji?: string | null,
+    icon?: string | null
+  }[] | null,
+  variables?: JsonValue | null,
+  createdAt?: string | null,
+  git?: {
+    oid?: string | null,
+    message?: string | null,
+    createdByGitBook?: boolean | null,
+    url?: string | null,
+    ref?: string | null
+  } | null,
+  urls?: {
+    app?: string | null,
+    published?: string | null,
+    public?: string | null
+  } | null,
+  type?: string | null
+} | {
+  object?: string | null,
+  id?: string | null,
+  parents?: string[] | null,
+  pages?: JsonValue[] | null,
+  files?: {
+    id?: string | null,
+    name?: string | null,
+    contentType?: string | null,
+    downloadURL?: string | null,
+    size?: number | null,
+    dimensions?: {
+      width?: number | null,
+      height?: number | null
+    } | null,
+    git?: {
+      oid?: string | null,
+      path?: string | null
+    } | null
+  }[] | null,
+  reusableContents?: {
+    id?: string | null,
+    title?: string | null,
+    git?: {
+      oid?: string | null,
+      path?: string | null
+    } | null
+  }[] | null,
+  tags?: {
+    slug?: string | null,
+    label?: string | null,
+    kind?: string | null,
+    parent?: string | null,
+    color?: string | null,
+    emoji?: string | null,
+    icon?: string | null
+  }[] | null,
+  variables?: JsonValue | null,
+  createdAt?: string | null,
+  git?: {
+    oid?: string | null,
+    message?: string | null,
+    createdByGitBook?: boolean | null,
+    url?: string | null,
+    ref?: string | null
+  } | null,
+  urls?: {
+    app?: string | null,
+    published?: string | null,
+    public?: string | null
+  } | null,
+  type?: string | null,
+  mergedFrom?: JsonValue | null
+} | {
+  object?: string | null,
+  id?: string | null,
+  parents?: string[] | null,
+  pages?: JsonValue[] | null,
+  files?: {
+    id?: string | null,
+    name?: string | null,
+    contentType?: string | null,
+    downloadURL?: string | null,
+    size?: number | null,
+    dimensions?: {
+      width?: number | null,
+      height?: number | null
+    } | null,
+    git?: {
+      oid?: string | null,
+      path?: string | null
+    } | null
+  }[] | null,
+  reusableContents?: {
+    id?: string | null,
+    title?: string | null,
+    git?: {
+      oid?: string | null,
+      path?: string | null
+    } | null
+  }[] | null,
+  tags?: {
+    slug?: string | null,
+    label?: string | null,
+    kind?: string | null,
+    parent?: string | null,
+    color?: string | null,
+    emoji?: string | null,
+    icon?: string | null
+  }[] | null,
+  variables?: JsonValue | null,
+  createdAt?: string | null,
+  git?: {
+    oid?: string | null,
+    message?: string | null,
+    createdByGitBook?: boolean | null,
+    url?: string | null,
+    ref?: string | null
+  } | null,
+  urls?: {
+    app?: string | null,
+    published?: string | null,
+    public?: string | null
+  } | null,
+  type?: string | null
+} | {
+  object?: string | null,
+  id?: string | null,
+  parents?: string[] | null,
+  pages?: JsonValue[] | null,
+  files?: {
+    id?: string | null,
+    name?: string | null,
+    contentType?: string | null,
+    downloadURL?: string | null,
+    size?: number | null,
+    dimensions?: {
+      width?: number | null,
+      height?: number | null
+    } | null,
+    git?: {
+      oid?: string | null,
+      path?: string | null
+    } | null
+  }[] | null,
+  reusableContents?: {
+    id?: string | null,
+    title?: string | null,
+    git?: {
+      oid?: string | null,
+      path?: string | null
+    } | null
+  }[] | null,
+  tags?: {
+    slug?: string | null,
+    label?: string | null,
+    kind?: string | null,
+    parent?: string | null,
+    color?: string | null,
+    emoji?: string | null,
+    icon?: string | null
+  }[] | null,
+  variables?: JsonValue | null,
+  createdAt?: string | null,
+  git?: {
+    oid?: string | null,
+    message?: string | null,
+    createdByGitBook?: boolean | null,
+    url?: string | null,
+    ref?: string | null
+  } | null,
+  urls?: {
+    app?: string | null,
+    published?: string | null,
+    public?: string | null
+  } | null,
+  type?: string | null
+} | {
+  object?: string | null,
+  id?: string | null,
+  parents?: string[] | null,
+  pages?: JsonValue[] | null,
+  files?: {
+    id?: string | null,
+    name?: string | null,
+    contentType?: string | null,
+    downloadURL?: string | null,
+    size?: number | null,
+    dimensions?: {
+      width?: number | null,
+      height?: number | null
+    } | null,
+    git?: {
+      oid?: string | null,
+      path?: string | null
+    } | null
+  }[] | null,
+  reusableContents?: {
+    id?: string | null,
+    title?: string | null,
+    git?: {
+      oid?: string | null,
+      path?: string | null
+    } | null
+  }[] | null,
+  tags?: {
+    slug?: string | null,
+    label?: string | null,
+    kind?: string | null,
+    parent?: string | null,
+    color?: string | null,
+    emoji?: string | null,
+    icon?: string | null
+  }[] | null,
+  variables?: JsonValue | null,
+  createdAt?: string | null,
+  git?: {
+    oid?: string | null,
+    message?: string | null,
+    createdByGitBook?: boolean | null,
+    url?: string | null,
+    ref?: string | null
+  } | null,
+  urls?: {
+    app?: string | null,
+    published?: string | null,
+    public?: string | null
+  } | null,
+  type?: string | null,
+  sourceRevision?: string | null,
+  mergedFrom?: JsonValue | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getDocumentById
+
+`spaceContent.getDocumentById`
+
+Get a raw document from a space by its document ID
+
+**Risk:** `read`
+
+```ts
+await corsair.gitbook.api.spaceContent.getDocumentById({
+	spaceId: 'sample',
+	documentId: 'sample',
+	query: { schema: 'current' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spaceId` | `string` | Yes | — |
+| `documentId` | `string` | Yes | — |
+| `query` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="query full type">
+
+```text
+{
+  schema?: current | next
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `nodes` | `JsonValue[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  schemaVersion?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  token?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getFileById
+
+`spaceContent.getFileById`
+
+Get a specific uploaded file from a space by its ID
+
+**Risk:** `read`
+
+```ts
+await corsair.gitbook.api.spaceContent.getFileById({
+	spaceId: 'sample',
+	fileId: 'sample',
+	query: { metadata: true, computed: true },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spaceId` | `string` | Yes | — |
+| `fileId` | `string` | Yes | — |
+| `query` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="query full type">
+
+```text
+{
+  metadata?: boolean,
+  computed?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `contentType` | `string \| null` | No | — |
+| `downloadURL` | `string \| null` | No | — |
+| `size` | `number \| null` | No | — |
+| `dimensions` | `object \| null` | No | — |
+| `git` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="dimensions full type">
+
+```text
+{
+  width?: number | null,
+  height?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="git full type">
+
+```text
+{
+  oid?: string | null,
+  path?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getFileInRevisionById
+
+`spaceContent.getFileInRevisionById`
+
+Get a specific file from a space revision by its file ID
+
+**Risk:** `read`
+
+```ts
+await corsair.gitbook.api.spaceContent.getFileInRevisionById({
+	spaceId: 'sample',
+	revisionId: 'sample',
+	fileId: 'sample',
+	query: { metadata: true, computed: true },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spaceId` | `string` | Yes | — |
+| `revisionId` | `string` | Yes | — |
+| `fileId` | `string` | Yes | — |
+| `query` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="query full type">
+
+```text
+{
+  metadata?: boolean,
+  computed?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `contentType` | `string \| null` | No | — |
+| `downloadURL` | `string \| null` | No | — |
+| `size` | `number \| null` | No | — |
+| `dimensions` | `object \| null` | No | — |
+| `git` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="dimensions full type">
+
+```text
+{
+  width?: number | null,
+  height?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="git full type">
+
+```text
+{
+  oid?: string | null,
+  path?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getPageById
+
+`spaceContent.getPageById`
+
+Get a single page from a space by its ID
+
+**Risk:** `read`
+
+```ts
+await corsair.gitbook.api.spaceContent.getPageById({
+	spaceId: 'sample',
+	pageId: 'sample',
+	query: {
+		format: 'document',
+		'format.markdown.refs': 'relative',
+		'format.markdown.anchors': 'custom',
+		evaluated: 'sample',
+		dereferenced: 'sample',
+		metadata: true,
+		computed: true,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spaceId` | `string` | Yes | — |
+| `pageId` | `string` | Yes | — |
+| `query` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="query full type">
+
+```text
+{
+  format?: document | markdown,
+  format.markdown.refs?: relative | stable,
+  format.markdown.anchors?: custom | all,
+  evaluated?: JsonValue,
+  dereferenced?: JsonValue,
+  metadata?: boolean,
+  computed?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  title?: string | null,
+  linkTitle?: string | null,
+  emoji?: string | null,
+  icon?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  condition?: string | null,
+  kind?: string | null,
+  type?: string | null,
+  urls?: {
+    app?: string | null
+  } | null,
+  slug?: string | null,
+  path?: string | null,
+  description?: string | null,
+  keywords?: string[] | null,
+  tagTitle?: string | null,
+  pages?: JsonValue[] | null,
+  git?: {
+    oid?: string | null,
+    path?: string | null
+  } | null,
+  layout?: {
+    width?: string | null,
+    cover?: boolean | null,
+    coverSize?: string | null,
+    coverMask?: string | null,
+    title?: boolean | null,
+    description?: boolean | null,
+    tableOfContents?: boolean | null,
+    outline?: boolean | null,
+    pagination?: boolean | null,
+    metadata?: boolean | null,
+    tags?: boolean | null,
+    actions?: boolean | null,
+    anchors?: boolean | null
+  } | null,
+  cover?: {
+    ref?: JsonValue | null,
+    refDark?: JsonValue | null,
+    textColor?: string | null,
+    textColorDark?: string | null,
+    yPos?: number | null,
+    height?: number | null
+  } | null,
+  variables?: JsonValue | null,
+  hidden?: boolean | null,
+  expanded?: boolean | null,
+  noIndex?: boolean | null,
+  noRobotsIndex?: boolean | null,
+  metaLinks?: {
+    canonical?: JsonValue | null,
+    alternates?: JsonValue[] | null
+  } | null,
+  tags?: {
+    tag?: {
+      kind?: string | null,
+      tag?: string | null,
+      space?: string | null
+    } | null,
+    primary?: boolean | null
+  }[] | null
+} | {
+  id?: string | null,
+  title?: string | null,
+  linkTitle?: string | null,
+  emoji?: string | null,
+  icon?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  condition?: string | null,
+  kind?: string | null,
+  type?: string | null,
+  slug?: string | null,
+  path?: string | null,
+  hidden?: boolean | null,
+  collapsed?: boolean | null,
+  noIndex?: boolean | null,
+  noRobotsIndex?: boolean | null,
+  pages?: JsonValue[] | null
+} | {
+  id?: string | null,
+  title?: string | null,
+  linkTitle?: string | null,
+  emoji?: string | null,
+  icon?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  condition?: string | null,
+  kind?: string | null,
+  type?: string | null,
+  target?: JsonValue | null,
+  href?: string | null,
+  hidden?: boolean | null
+} | {
+  id?: string | null,
+  title?: string | null,
+  linkTitle?: string | null,
+  emoji?: string | null,
+  icon?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  condition?: string | null,
+  type?: string | null,
+  computed?: JsonValue | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getPageByPath
+
+`spaceContent.getPageByPath`
+
+Get a page from a space by its URL path
+
+**Risk:** `read`
+
+```ts
+await corsair.gitbook.api.spaceContent.getPageByPath({
+	spaceId: 'sample',
+	pagePath: 'sample',
+	query: {
+		format: 'document',
+		'format.markdown.refs': 'relative',
+		'format.markdown.anchors': 'custom',
+		evaluated: 'sample',
+		dereferenced: 'sample',
+		metadata: true,
+		cachedMetadata: true,
+		computed: true,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spaceId` | `string` | Yes | — |
+| `pagePath` | `string` | Yes | — |
+| `query` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="query full type">
+
+```text
+{
+  format?: document | markdown,
+  format.markdown.refs?: relative | stable,
+  format.markdown.anchors?: custom | all,
+  evaluated?: JsonValue,
+  dereferenced?: JsonValue,
+  metadata?: boolean,
+  cachedMetadata?: boolean,
+  computed?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  title?: string | null,
+  linkTitle?: string | null,
+  emoji?: string | null,
+  icon?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  condition?: string | null,
+  kind?: string | null,
+  type?: string | null,
+  urls?: {
+    app?: string | null
+  } | null,
+  slug?: string | null,
+  path?: string | null,
+  description?: string | null,
+  keywords?: string[] | null,
+  tagTitle?: string | null,
+  pages?: JsonValue[] | null,
+  git?: {
+    oid?: string | null,
+    path?: string | null
+  } | null,
+  layout?: {
+    width?: string | null,
+    cover?: boolean | null,
+    coverSize?: string | null,
+    coverMask?: string | null,
+    title?: boolean | null,
+    description?: boolean | null,
+    tableOfContents?: boolean | null,
+    outline?: boolean | null,
+    pagination?: boolean | null,
+    metadata?: boolean | null,
+    tags?: boolean | null,
+    actions?: boolean | null,
+    anchors?: boolean | null
+  } | null,
+  cover?: {
+    ref?: JsonValue | null,
+    refDark?: JsonValue | null,
+    textColor?: string | null,
+    textColorDark?: string | null,
+    yPos?: number | null,
+    height?: number | null
+  } | null,
+  variables?: JsonValue | null,
+  hidden?: boolean | null,
+  expanded?: boolean | null,
+  noIndex?: boolean | null,
+  noRobotsIndex?: boolean | null,
+  metaLinks?: {
+    canonical?: JsonValue | null,
+    alternates?: JsonValue[] | null
+  } | null,
+  tags?: {
+    tag?: {
+      kind?: string | null,
+      tag?: string | null,
+      space?: string | null
+    } | null,
+    primary?: boolean | null
+  }[] | null
+} | {
+  id?: string | null,
+  title?: string | null,
+  linkTitle?: string | null,
+  emoji?: string | null,
+  icon?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  condition?: string | null,
+  kind?: string | null,
+  type?: string | null,
+  slug?: string | null,
+  path?: string | null,
+  hidden?: boolean | null,
+  collapsed?: boolean | null,
+  noIndex?: boolean | null,
+  noRobotsIndex?: boolean | null,
+  pages?: JsonValue[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getPageDocumentInRevisionById
+
+`spaceContent.getPageDocumentInRevisionById`
+
+Get the raw document body of a page in a historical revision
+
+**Risk:** `read`
+
+```ts
+await corsair.gitbook.api.spaceContent.getPageDocumentInRevisionById({
+	spaceId: 'sample',
+	revisionId: 'sample',
+	pageId: 'sample',
+	query: { evaluated: 'sample', dereferenced: 'sample' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spaceId` | `string` | Yes | — |
+| `revisionId` | `string` | Yes | — |
+| `pageId` | `string` | Yes | — |
+| `query` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="query full type">
+
+```text
+{
+  evaluated?: JsonValue,
+  dereferenced?: JsonValue
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `nodes` | `JsonValue[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  schemaVersion?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  token?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getPageInRevisionById
+
+`spaceContent.getPageInRevisionById`
+
+Get a page from a specific historical revision by its page ID
+
+**Risk:** `read`
+
+```ts
+await corsair.gitbook.api.spaceContent.getPageInRevisionById({
+	spaceId: 'sample',
+	revisionId: 'sample',
+	pageId: 'sample',
+	query: {
+		format: 'document',
+		'format.markdown.refs': 'relative',
+		'format.markdown.anchors': 'custom',
+		evaluated: 'sample',
+		dereferenced: 'sample',
+		metadata: true,
+		computed: true,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spaceId` | `string` | Yes | — |
+| `revisionId` | `string` | Yes | — |
+| `pageId` | `string` | Yes | — |
+| `query` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="query full type">
+
+```text
+{
+  format?: document | markdown,
+  format.markdown.refs?: relative | stable,
+  format.markdown.anchors?: custom | all,
+  evaluated?: JsonValue,
+  dereferenced?: JsonValue,
+  metadata?: boolean,
+  computed?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  title?: string | null,
+  linkTitle?: string | null,
+  emoji?: string | null,
+  icon?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  condition?: string | null,
+  kind?: string | null,
+  type?: string | null,
+  urls?: {
+    app?: string | null
+  } | null,
+  slug?: string | null,
+  path?: string | null,
+  description?: string | null,
+  keywords?: string[] | null,
+  tagTitle?: string | null,
+  pages?: JsonValue[] | null,
+  git?: {
+    oid?: string | null,
+    path?: string | null
+  } | null,
+  layout?: {
+    width?: string | null,
+    cover?: boolean | null,
+    coverSize?: string | null,
+    coverMask?: string | null,
+    title?: boolean | null,
+    description?: boolean | null,
+    tableOfContents?: boolean | null,
+    outline?: boolean | null,
+    pagination?: boolean | null,
+    metadata?: boolean | null,
+    tags?: boolean | null,
+    actions?: boolean | null,
+    anchors?: boolean | null
+  } | null,
+  cover?: {
+    ref?: JsonValue | null,
+    refDark?: JsonValue | null,
+    textColor?: string | null,
+    textColorDark?: string | null,
+    yPos?: number | null,
+    height?: number | null
+  } | null,
+  variables?: JsonValue | null,
+  hidden?: boolean | null,
+  expanded?: boolean | null,
+  noIndex?: boolean | null,
+  noRobotsIndex?: boolean | null,
+  metaLinks?: {
+    canonical?: JsonValue | null,
+    alternates?: JsonValue[] | null
+  } | null,
+  tags?: {
+    tag?: {
+      kind?: string | null,
+      tag?: string | null,
+      space?: string | null
+    } | null,
+    primary?: boolean | null
+  }[] | null
+} | {
+  id?: string | null,
+  title?: string | null,
+  linkTitle?: string | null,
+  emoji?: string | null,
+  icon?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  condition?: string | null,
+  kind?: string | null,
+  type?: string | null,
+  slug?: string | null,
+  path?: string | null,
+  hidden?: boolean | null,
+  collapsed?: boolean | null,
+  noIndex?: boolean | null,
+  noRobotsIndex?: boolean | null,
+  pages?: JsonValue[] | null
+} | {
+  id?: string | null,
+  title?: string | null,
+  linkTitle?: string | null,
+  emoji?: string | null,
+  icon?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  condition?: string | null,
+  kind?: string | null,
+  type?: string | null,
+  target?: JsonValue | null,
+  href?: string | null,
+  hidden?: boolean | null
+} | {
+  id?: string | null,
+  title?: string | null,
+  linkTitle?: string | null,
+  emoji?: string | null,
+  icon?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  condition?: string | null,
+  type?: string | null,
+  computed?: JsonValue | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getPageInRevisionByPath
+
+`spaceContent.getPageInRevisionByPath`
+
+Get a page from a specific historical revision by its URL path
+
+**Risk:** `read`
+
+```ts
+await corsair.gitbook.api.spaceContent.getPageInRevisionByPath({
+	spaceId: 'sample',
+	revisionId: 'sample',
+	pagePath: 'sample',
+	query: {
+		format: 'document',
+		'format.markdown.refs': 'relative',
+		'format.markdown.anchors': 'custom',
+		evaluated: 'sample',
+		dereferenced: 'sample',
+		metadata: true,
+		cachedMetadata: true,
+		computed: true,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spaceId` | `string` | Yes | — |
+| `revisionId` | `string` | Yes | — |
+| `pagePath` | `string` | Yes | — |
+| `query` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="query full type">
+
+```text
+{
+  format?: document | markdown,
+  format.markdown.refs?: relative | stable,
+  format.markdown.anchors?: custom | all,
+  evaluated?: JsonValue,
+  dereferenced?: JsonValue,
+  metadata?: boolean,
+  cachedMetadata?: boolean,
+  computed?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  title?: string | null,
+  linkTitle?: string | null,
+  emoji?: string | null,
+  icon?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  condition?: string | null,
+  kind?: string | null,
+  type?: string | null,
+  urls?: {
+    app?: string | null
+  } | null,
+  slug?: string | null,
+  path?: string | null,
+  description?: string | null,
+  keywords?: string[] | null,
+  tagTitle?: string | null,
+  pages?: JsonValue[] | null,
+  git?: {
+    oid?: string | null,
+    path?: string | null
+  } | null,
+  layout?: {
+    width?: string | null,
+    cover?: boolean | null,
+    coverSize?: string | null,
+    coverMask?: string | null,
+    title?: boolean | null,
+    description?: boolean | null,
+    tableOfContents?: boolean | null,
+    outline?: boolean | null,
+    pagination?: boolean | null,
+    metadata?: boolean | null,
+    tags?: boolean | null,
+    actions?: boolean | null,
+    anchors?: boolean | null
+  } | null,
+  cover?: {
+    ref?: JsonValue | null,
+    refDark?: JsonValue | null,
+    textColor?: string | null,
+    textColorDark?: string | null,
+    yPos?: number | null,
+    height?: number | null
+  } | null,
+  variables?: JsonValue | null,
+  hidden?: boolean | null,
+  expanded?: boolean | null,
+  noIndex?: boolean | null,
+  noRobotsIndex?: boolean | null,
+  metaLinks?: {
+    canonical?: JsonValue | null,
+    alternates?: JsonValue[] | null
+  } | null,
+  tags?: {
+    tag?: {
+      kind?: string | null,
+      tag?: string | null,
+      space?: string | null
+    } | null,
+    primary?: boolean | null
+  }[] | null
+} | {
+  id?: string | null,
+  title?: string | null,
+  linkTitle?: string | null,
+  emoji?: string | null,
+  icon?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  condition?: string | null,
+  kind?: string | null,
+  type?: string | null,
+  slug?: string | null,
+  path?: string | null,
+  hidden?: boolean | null,
+  collapsed?: boolean | null,
+  noIndex?: boolean | null,
+  noRobotsIndex?: boolean | null,
+  pages?: JsonValue[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getReusableContentById
+
+`spaceContent.getReusableContentById`
+
+Get a reusable content block from a space by its ID
+
+**Risk:** `read`
+
+```ts
+await corsair.gitbook.api.spaceContent.getReusableContentById({
+	spaceId: 'sample',
+	reusableContentId: 'sample',
+	query: { metadata: true, computed: true },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spaceId` | `string` | Yes | — |
+| `reusableContentId` | `string` | Yes | — |
+| `query` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="query full type">
+
+```text
+{
+  metadata?: boolean,
+  computed?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `title` | `string \| null` | No | — |
+| `git` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="git full type">
+
+```text
+{
+  oid?: string | null,
+  path?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getReusableContentDocumentInRevisionById
+
+`spaceContent.getReusableContentDocumentInRevisionById`
+
+Get the document body of a reusable content block in a historical revision
+
+**Risk:** `read`
+
+```ts
+await corsair.gitbook.api.spaceContent.getReusableContentDocumentInRevisionById({
+	spaceId: 'sample',
+	revisionId: 'sample',
+	reusableContentId: 'sample',
+	query: { evaluated: 'sample', dereferenced: 'sample' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spaceId` | `string` | Yes | — |
+| `revisionId` | `string` | Yes | — |
+| `reusableContentId` | `string` | Yes | — |
+| `query` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="query full type">
+
+```text
+{
+  evaluated?: JsonValue,
+  dereferenced?: JsonValue
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `nodes` | `JsonValue[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  schemaVersion?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  token?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getReusableContentInRevisionById
+
+`spaceContent.getReusableContentInRevisionById`
+
+Get a reusable content block from a historical revision by its ID
+
+**Risk:** `read`
+
+```ts
+await corsair.gitbook.api.spaceContent.getReusableContentInRevisionById({
+	spaceId: 'sample',
+	revisionId: 'sample',
+	reusableContentId: 'sample',
+	query: { metadata: true, computed: true },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spaceId` | `string` | Yes | — |
+| `revisionId` | `string` | Yes | — |
+| `reusableContentId` | `string` | Yes | — |
+| `query` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="query full type">
+
+```text
+{
+  metadata?: boolean,
+  computed?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `title` | `string \| null` | No | — |
+| `git` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="git full type">
+
+```text
+{
+  oid?: string | null,
+  path?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getRevisionById
+
+`spaceContent.getRevisionById`
+
+Get a specific historical revision of a space
+
+**Risk:** `read`
+
+```ts
+await corsair.gitbook.api.spaceContent.getRevisionById({
+	spaceId: 'sample',
+	revisionId: 'sample',
+	query: { metadata: true, computed: true },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spaceId` | `string` | Yes | — |
+| `revisionId` | `string` | Yes | — |
+| `query` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="query full type">
+
+```text
+{
+  metadata?: boolean,
+  computed?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  object?: string | null,
+  id?: string | null,
+  parents?: string[] | null,
+  pages?: JsonValue[] | null,
+  files?: {
+    id?: string | null,
+    name?: string | null,
+    contentType?: string | null,
+    downloadURL?: string | null,
+    size?: number | null,
+    dimensions?: {
+      width?: number | null,
+      height?: number | null
+    } | null,
+    git?: {
+      oid?: string | null,
+      path?: string | null
+    } | null
+  }[] | null,
+  reusableContents?: {
+    id?: string | null,
+    title?: string | null,
+    git?: {
+      oid?: string | null,
+      path?: string | null
+    } | null
+  }[] | null,
+  tags?: {
+    slug?: string | null,
+    label?: string | null,
+    kind?: string | null,
+    parent?: string | null,
+    color?: string | null,
+    emoji?: string | null,
+    icon?: string | null
+  }[] | null,
+  variables?: JsonValue | null,
+  createdAt?: string | null,
+  git?: {
+    oid?: string | null,
+    message?: string | null,
+    createdByGitBook?: boolean | null,
+    url?: string | null,
+    ref?: string | null
+  } | null,
+  urls?: {
+    app?: string | null,
+    published?: string | null,
+    public?: string | null
+  } | null,
+  type?: string | null
+} | {
+  object?: string | null,
+  id?: string | null,
+  parents?: string[] | null,
+  pages?: JsonValue[] | null,
+  files?: {
+    id?: string | null,
+    name?: string | null,
+    contentType?: string | null,
+    downloadURL?: string | null,
+    size?: number | null,
+    dimensions?: {
+      width?: number | null,
+      height?: number | null
+    } | null,
+    git?: {
+      oid?: string | null,
+      path?: string | null
+    } | null
+  }[] | null,
+  reusableContents?: {
+    id?: string | null,
+    title?: string | null,
+    git?: {
+      oid?: string | null,
+      path?: string | null
+    } | null
+  }[] | null,
+  tags?: {
+    slug?: string | null,
+    label?: string | null,
+    kind?: string | null,
+    parent?: string | null,
+    color?: string | null,
+    emoji?: string | null,
+    icon?: string | null
+  }[] | null,
+  variables?: JsonValue | null,
+  createdAt?: string | null,
+  git?: {
+    oid?: string | null,
+    message?: string | null,
+    createdByGitBook?: boolean | null,
+    url?: string | null,
+    ref?: string | null
+  } | null,
+  urls?: {
+    app?: string | null,
+    published?: string | null,
+    public?: string | null
+  } | null,
+  type?: string | null,
+  mergedFrom?: JsonValue | null
+} | {
+  object?: string | null,
+  id?: string | null,
+  parents?: string[] | null,
+  pages?: JsonValue[] | null,
+  files?: {
+    id?: string | null,
+    name?: string | null,
+    contentType?: string | null,
+    downloadURL?: string | null,
+    size?: number | null,
+    dimensions?: {
+      width?: number | null,
+      height?: number | null
+    } | null,
+    git?: {
+      oid?: string | null,
+      path?: string | null
+    } | null
+  }[] | null,
+  reusableContents?: {
+    id?: string | null,
+    title?: string | null,
+    git?: {
+      oid?: string | null,
+      path?: string | null
+    } | null
+  }[] | null,
+  tags?: {
+    slug?: string | null,
+    label?: string | null,
+    kind?: string | null,
+    parent?: string | null,
+    color?: string | null,
+    emoji?: string | null,
+    icon?: string | null
+  }[] | null,
+  variables?: JsonValue | null,
+  createdAt?: string | null,
+  git?: {
+    oid?: string | null,
+    message?: string | null,
+    createdByGitBook?: boolean | null,
+    url?: string | null,
+    ref?: string | null
+  } | null,
+  urls?: {
+    app?: string | null,
+    published?: string | null,
+    public?: string | null
+  } | null,
+  type?: string | null
+} | {
+  object?: string | null,
+  id?: string | null,
+  parents?: string[] | null,
+  pages?: JsonValue[] | null,
+  files?: {
+    id?: string | null,
+    name?: string | null,
+    contentType?: string | null,
+    downloadURL?: string | null,
+    size?: number | null,
+    dimensions?: {
+      width?: number | null,
+      height?: number | null
+    } | null,
+    git?: {
+      oid?: string | null,
+      path?: string | null
+    } | null
+  }[] | null,
+  reusableContents?: {
+    id?: string | null,
+    title?: string | null,
+    git?: {
+      oid?: string | null,
+      path?: string | null
+    } | null
+  }[] | null,
+  tags?: {
+    slug?: string | null,
+    label?: string | null,
+    kind?: string | null,
+    parent?: string | null,
+    color?: string | null,
+    emoji?: string | null,
+    icon?: string | null
+  }[] | null,
+  variables?: JsonValue | null,
+  createdAt?: string | null,
+  git?: {
+    oid?: string | null,
+    message?: string | null,
+    createdByGitBook?: boolean | null,
+    url?: string | null,
+    ref?: string | null
+  } | null,
+  urls?: {
+    app?: string | null,
+    published?: string | null,
+    public?: string | null
+  } | null,
+  type?: string | null
+} | {
+  object?: string | null,
+  id?: string | null,
+  parents?: string[] | null,
+  pages?: JsonValue[] | null,
+  files?: {
+    id?: string | null,
+    name?: string | null,
+    contentType?: string | null,
+    downloadURL?: string | null,
+    size?: number | null,
+    dimensions?: {
+      width?: number | null,
+      height?: number | null
+    } | null,
+    git?: {
+      oid?: string | null,
+      path?: string | null
+    } | null
+  }[] | null,
+  reusableContents?: {
+    id?: string | null,
+    title?: string | null,
+    git?: {
+      oid?: string | null,
+      path?: string | null
+    } | null
+  }[] | null,
+  tags?: {
+    slug?: string | null,
+    label?: string | null,
+    kind?: string | null,
+    parent?: string | null,
+    color?: string | null,
+    emoji?: string | null,
+    icon?: string | null
+  }[] | null,
+  variables?: JsonValue | null,
+  createdAt?: string | null,
+  git?: {
+    oid?: string | null,
+    message?: string | null,
+    createdByGitBook?: boolean | null,
+    url?: string | null,
+    ref?: string | null
+  } | null,
+  urls?: {
+    app?: string | null,
+    published?: string | null,
+    public?: string | null
+  } | null,
+  type?: string | null,
+  sourceRevision?: string | null,
+  mergedFrom?: JsonValue | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getRevisionSemanticChanges
+
+`spaceContent.getRevisionSemanticChanges`
+
+Get semantic content changes introduced by a revision
+
+**Risk:** `read`
+
+```ts
+await corsair.gitbook.api.spaceContent.getRevisionSemanticChanges({
+	spaceId: 'sample',
+	revisionId: 'sample',
+	query: { metadata: true, computed: true, limit: 1 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spaceId` | `string` | Yes | — |
+| `revisionId` | `string` | Yes | — |
+| `query` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="query full type">
+
+```text
+{
+  metadata?: boolean,
+  computed?: boolean,
+  limit?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mergedFrom` | `object \| null` | No | — |
+| `changes` | `JsonValue[] \| null` | No | — |
+| `more` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="mergedFrom full type">
+
+```text
+{
+  object?: string | null,
+  id?: string | null,
+  number?: number | null,
+  reverts?: {
+    id?: string | null,
+    number?: number | null
+  } | null,
+  revertedBy?: {
+    id?: string | null,
+    number?: number | null
+  } | null,
+  status?: string | null,
+  subject?: string | null,
+  description?: {
+    object?: string | null,
+    data?: {
+      schemaVersion?: number | null
+    } | null,
+    nodes?: JsonValue[] | null,
+    meta?: {
+      token?: string | null
+    } | null
+  } | null,
+  createdBy?: {
+    object?: string | null,
+    id?: string | null,
+    displayName?: string | null,
+    email?: string | null,
+    photoURL?: string | null,
+    urls?: {
+      location?: string | null
+    } | null
+  } | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  mergedBy?: {
+    object?: string | null,
+    id?: string | null,
+    displayName?: string | null,
+    email?: string | null,
+    photoURL?: string | null,
+    urls?: {
+      location?: string | null
+    } | null
+  } | null,
+  mergedAt?: string | null,
+  space?: string | null,
+  revision?: string | null,
+  revisionInitial?: string | null,
+  revisionMergedAncestor?: string | null,
+  revisionMerged?: string | null,
+  comments?: number | null,
+  changeCounts?: {
+    pages?: {
+      added?: number | null,
+      modified?: number | null,
+      deleted?: number | null
+    } | null,
+    library?: {
+      added?: number | null,
+      modified?: number | null,
+      deleted?: number | null
+    } | null,
+    blocks?: {
+      added?: number | null,
+      modified?: number | null,
+      deleted?: number | null
+    } | null,
+    blocksOmittedReason?: string | null
+  } | null,
+  siteTopic?: {
+    site?: string | null,
+    topic?: string | null,
+    finding?: string | null
+  } | null,
+  siteFinding?: {
+    site?: string | null,
+    finding?: string | null
+  } | null,
+  siteFindings?: {
+    site?: string | null,
+    finding?: string | null
+  }[] | null,
+  styleguide?: {
+    site?: string | null,
+    run?: string | null,
+    changedPages?: number | null,
+    checkedAt?: string | null
+  } | null,
+  outdated?: boolean | null,
+  imports?: {
+    object?: string | null,
+    id?: string | null,
+    startedAt?: JsonValue | null,
+    completedAt?: JsonValue | null,
+    createdAt?: JsonValue | null,
+    updatedAt?: JsonValue | null,
+    status?: string | null,
+    reason?: string | null,
+    source?: JsonValue | null,
+    target?: JsonValue | null,
+    site?: string | null,
+    createdBy?: string | null,
+    urls?: {
+      location?: string | null
+    } | null,
+    pages?: {
+      id?: string | null,
+      sourceURL?: string | null,
+      type?: string | null,
+      status?: string | null
+    }[] | null
+  }[] | null,
+  links?: {
+    id?: string | null,
+    ref?: JsonValue | null,
+    title?: JsonValue | null,
+    isSyncing?: boolean | null,
+    expanded?: JsonValue | null
+  }[] | null,
+  urls?: {
+    app?: string | null,
+    location?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getSpacePDF
+
+`spaceContent.getSpacePDF`
+
+Get a temporary URL to download a space or page as PDF
+
+**Risk:** `read`
+
+```ts
+await corsair.gitbook.api.spaceContent.getSpacePDF({
+	spaceId: 'sample',
+	query: { only: true, page: 'sample' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spaceId` | `string` | Yes | — |
+| `query` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="query full type">
+
+```text
+{
+  only?: boolean,
+  page?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string \| null` | No | — |
+
+
+
+---
+
+## listFiles
+
+`spaceContent.listFiles`
+
+List all uploaded files and assets in a space
+
+**Risk:** `read`
+
+```ts
+await corsair.gitbook.api.spaceContent.listFiles({
+	spaceId: 'sample',
+	query: {
+		page: 'sample',
+		limit: 1,
+		metadata: true,
+		computed: true,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spaceId` | `string` | Yes | — |
+| `query` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="query full type">
+
+```text
+{
+  page?: string,
+  limit?: number,
+  metadata?: boolean,
+  computed?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `next` | `object \| null` | No | — |
+| `count` | `number \| null` | No | — |
+| `items` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="next full type">
+
+```text
+{
+  page?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  contentType?: string | null,
+  downloadURL?: string | null,
+  size?: number | null,
+  dimensions?: {
+    width?: number | null,
+    height?: number | null
+  } | null,
+  git?: {
+    oid?: string | null,
+    path?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listFilesInRevisionById
+
+`spaceContent.listFilesInRevisionById`
+
+List all files (images, assets) in a specific space revision
+
+**Risk:** `read`
+
+```ts
+await corsair.gitbook.api.spaceContent.listFilesInRevisionById({
+	spaceId: 'sample',
+	revisionId: 'sample',
+	query: {
+		page: 'sample',
+		limit: 1,
+		metadata: true,
+		computed: true,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spaceId` | `string` | Yes | — |
+| `revisionId` | `string` | Yes | — |
+| `query` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="query full type">
+
+```text
+{
+  page?: string,
+  limit?: number,
+  metadata?: boolean,
+  computed?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `next` | `object \| null` | No | — |
+| `count` | `number \| null` | No | — |
+| `items` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="next full type">
+
+```text
+{
+  page?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  contentType?: string | null,
+  downloadURL?: string | null,
+  size?: number | null,
+  dimensions?: {
+    width?: number | null,
+    height?: number | null
+  } | null,
+  git?: {
+    oid?: string | null,
+    path?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listPages
+
+`spaceContent.listPages`
+
+List all pages in a space with their hierarchy and metadata
+
+**Risk:** `read`
+
+```ts
+await corsair.gitbook.api.spaceContent.listPages({
+	spaceId: 'sample',
+	query: {
+		metadata: true,
+		computed: true,
+		tag: ['sample'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spaceId` | `string` | Yes | — |
+| `query` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="query full type">
+
+```text
+{
+  metadata?: boolean,
+  computed?: boolean,
+  tag?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pages` | `JsonValue[] \| null` | No | — |
+
+
+
+---
+
+## listPagesInRevisionById
+
+`spaceContent.listPagesInRevisionById`
+
+List all pages in a specific historical revision of a space
+
+**Risk:** `read`
+
+```ts
+await corsair.gitbook.api.spaceContent.listPagesInRevisionById({
+	spaceId: 'sample',
+	revisionId: 'sample',
+	query: {
+		metadata: true,
+		computed: true,
+		tag: ['sample'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spaceId` | `string` | Yes | — |
+| `revisionId` | `string` | Yes | — |
+| `query` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="query full type">
+
+```text
+{
+  metadata?: boolean,
+  computed?: boolean,
+  tag?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pages` | `JsonValue[] \| null` | No | — |
+
+
+
+---
+
+## listRevisionPageMetaLinks
+
+`spaceContent.listRevisionPageMetaLinks`
+
+List all meta links (prev/next navigation) for a page in a revision
+
+**Risk:** `read`
+
+```ts
+await corsair.gitbook.api.spaceContent.listRevisionPageMetaLinks({ spaceId: 'sample', revisionId: 'sample', pageId: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spaceId` | `string` | Yes | — |
+| `revisionId` | `string` | Yes | — |
+| `pageId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `canonical` | `JsonValue \| null` | No | — |
+| `alternates` | `JsonValue[] \| null` | No | — |
+
+
+
+---
+
+## listSpacePageMetaLinks
+
+`spaceContent.listSpacePageMetaLinks`
+
+Get navigation metadata links for a page (previous, next, parent)
+
+**Risk:** `read`
+
+```ts
+await corsair.gitbook.api.spaceContent.listSpacePageMetaLinks({ spaceId: 'sample', pageId: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spaceId` | `string` | Yes | — |
+| `pageId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `canonical` | `JsonValue \| null` | No | — |
+| `alternates` | `JsonValue[] \| null` | No | — |
+
+
+
+---
+
+## listTags
+
+`spaceContent.listTags`
+
+List the tags of a space's published content
+
+**Risk:** `read`
+
+```ts
+await corsair.gitbook.api.spaceContent.listTags({ spaceId: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spaceId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tags` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="tags full type">
+
+```text
+{
+  slug?: string | null,
+  label?: string | null,
+  kind?: string | null,
+  parent?: string | null,
+  color?: string | null,
+  emoji?: string | null,
+  icon?: string | null,
+  pageCount?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## searchSpaceContent
+
+`spaceContent.searchSpaceContent`
+
+Full-text search across all pages in a space
+
+**Risk:** `read`
+
+```ts
+await corsair.gitbook.api.spaceContent.searchSpaceContent({
+	spaceId: 'sample',
+	query: { query: 'sample', page: 'sample', limit: 1 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spaceId` | `string` | Yes | — |
+| `query` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="query full type">
+
+```text
+{
+  query: string,
+  page?: string,
+  limit?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `next` | `object \| null` | No | — |
+| `count` | `number \| null` | No | — |
+| `items` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="next full type">
+
+```text
+{
+  page?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | null,
+  title?: string | null,
+  description?: string | null,
+  path?: string | null,
+  score?: number | null,
+  rank?: number | null,
+  resultType?: string | null,
+  sections?: JsonValue[] | null,
+  ancestors?: {
+    title?: string | null
+  }[] | null,
+  urls?: {
+    app?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

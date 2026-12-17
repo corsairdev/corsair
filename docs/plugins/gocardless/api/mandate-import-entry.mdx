@@ -1,0 +1,192 @@
+---
+title: "GoCardless API: Mandate Import Entry"
+sidebarTitle: "Mandate Import Entry"
+description: "GoCardless API reference for Mandate Import Entry: 2 `gocardless.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [GoCardless API reference](/plugins/gocardless/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`mandateImportEntry.create`
+
+Create mandate import entry
+
+**Risk:** `destructive`
+
+```ts
+await corsair.gocardless.api.mandateImportEntry.create({
+	'Idempotency-Key': 'sample',
+	body: {
+		mandate_import_entries: {
+			bank_account: { account_holder_name: 'sample' },
+			customer: { address_line1: 'sample' },
+			links: { mandate_import: 'sample' },
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Idempotency-Key` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  mandate_import_entries: {
+    amendment?: {
+      original_creditor_id: string,
+      original_creditor_name: string,
+      original_mandate_reference: string
+    },
+    bank_account: {
+      account_holder_name: string,
+      account_number?: string | null,
+      account_type?: savings | checking,
+      bank_code?: string | null,
+      branch_code?: string | null,
+      country_code?: string | null,
+      iban?: string | null,
+      metadata?: Record<string, string>
+    },
+    customer: {
+      address_line1?: string,
+      address_line2?: string | null,
+      address_line3?: string | null,
+      city?: string | null,
+      company_name?: string | null,
+      country_code?: string | null,
+      danish_identity_number?: string | null,
+      email?: string | null,
+      family_name?: string | null,
+      given_name?: string | null,
+      language?: string | null,
+      metadata?: Record<string, string>,
+      phone_number?: string | null,
+      postal_code?: string,
+      region?: string | null,
+      swedish_identity_number?: string | null
+    },
+    links: {
+      mandate_import: string
+    },
+    mandate?: {
+      authorisation_source?: web | telephone | paper,
+      metadata?: Record<string, string>,
+      reference?: string | null
+    },
+    record_identifier?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mandate_import_entries` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="mandate_import_entries full type">
+
+```text
+{
+  created_at: string,
+  links: {
+    customer?: string | null,
+    customer_bank_account?: string | null,
+    mandate?: string | null,
+    mandate_import: string
+  },
+  mandate_reference: string | null,
+  processing_errors: Record<string, string | string[]> | null,
+  record_identifier: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`mandateImportEntry.list`
+
+List mandate import entry
+
+**Risk:** `read`
+
+```ts
+await corsair.gocardless.api.mandateImportEntry.list({ limit: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `after` | `string` | No | — |
+| `before` | `string` | No | — |
+| `limit` | `number` | No | — |
+| `mandate_import` | `string` | No | — |
+| `status` | `successfully_processed \| unsuccessfully_processed` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mandate_import_entries` | `object[]` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="mandate_import_entries full type">
+
+```text
+{
+  created_at: string,
+  links: {
+    customer?: string | null,
+    customer_bank_account?: string | null,
+    mandate?: string | null,
+    mandate_import: string
+  },
+  mandate_reference: string | null,
+  processing_errors: Record<string, string | string[]> | null,
+  record_identifier: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  limit: number,
+  cursors: {
+    before: string | null,
+    after: string | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

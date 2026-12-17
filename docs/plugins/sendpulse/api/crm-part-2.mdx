@@ -1,0 +1,7052 @@
+---
+title: "SendPulse API: Crm, part 2 of 3"
+sidebarTitle: "Crm (2/3)"
+description: "SendPulse API reference for Crm, part 2 of 3: 92 `sendpulse.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+This part has `crm.getProduct` to `crm.updateProduct`. Part of the [SendPulse API reference](/plugins/sendpulse/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getProduct
+
+`crm.getProduct`
+
+Get a product by ID
+
+**Risk:** `read`
+
+```ts
+await corsair.sendpulse.api.crm.getProduct({ productId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `productId` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `success` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: number,
+  name: string,
+  description: string | null,
+  shortDescription: string | null,
+  images: string[],
+  vendorCode: string | null,
+  type: number,
+  categoryId: number,
+  categoryName: string,
+  balance: {
+    type: number | null,
+    value: number | null
+  },
+  availability: number,
+  visible: boolean,
+  userId: number,
+  authorId?: number | null,
+  editAuthorId?: number | null,
+  seo: {
+    name: string | null,
+    description: string | null,
+    keys: string | null
+  },
+  prices: {
+    id: number,
+    currency: string,
+    value: number,
+    oldValue: number | null,
+    isDefault: boolean,
+    productId: number,
+    discountType: string | null,
+    discountValue: number | null,
+    discountStartAt: string | null,
+    discountEndAt: string | null,
+    discountTimezone: string | null,
+    discountedPrice?: number | null,
+    isDiscountActive?: boolean
+  }[],
+  sections: {
+    id: number,
+    name: string | null,
+    productId: number,
+    order: number,
+    status: number,
+    values: {
+      id: number,
+      sectionId: number,
+      key: string | null,
+      value: string | null,
+      status: number
+    }[]
+  }[],
+  categorySections: {
+    id: number,
+    name: string | null,
+    categoryId: number,
+    order: number,
+    status: number,
+    values: {
+      id: number,
+      sectionId: number,
+      key: string | null,
+      value: string | null,
+      status: number
+    }[]
+  }[],
+  productType: number,
+  digitalInfo: {
+    productLink: string | null,
+    productLinkPreview: string | null,
+    isProductLinkExternal: boolean,
+    isProductLinkPreviewExternal: boolean
+  },
+  dimensions: {
+    weight?: {
+      value?: string | null,
+      unit?: string | null
+    } | null,
+    length?: string | null,
+    width?: string | null,
+    height?: string | null
+  } | null,
+  hasVariants?: boolean,
+  variantAttributes?: {
+    id: number,
+    sectionValueId: number,
+    name: string | null,
+    isVisual: boolean,
+    order: number,
+    values: {
+      id: number,
+      value: string,
+      images: string[] | null,
+      order: number
+    }[]
+  }[],
+  variants?: {
+    id: number,
+    name: string,
+    vendorCode: string | null,
+    balanceValue: number | null,
+    weightValue: string | null,
+    length: string | null,
+    width: string | null,
+    height: string | null,
+    visible: boolean,
+    prices: {
+      id: number,
+      currency: string,
+      value: number,
+      oldValue: number | null,
+      isDefault: boolean,
+      variantId: number,
+      discountType: string | null,
+      discountValue: number | null,
+      discountStartAt: string | null,
+      discountEndAt: string | null,
+      discountTimezone: string | null,
+      discountedPrice?: number | null,
+      isDiscountActive?: boolean
+    }[],
+    attributeValueIds: number[]
+  }[],
+  attributes: {
+    id: number,
+    name: string,
+    type: number,
+    mandatory: boolean,
+    options: (string | null)[] | null,
+    status: number | null,
+    order: number,
+    values: {
+      id: number,
+      value: string | null
+    }[]
+  }[],
+  createdAt: string,
+  updatedAt: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getTask
+
+`crm.getTask`
+
+Get a task by ID
+
+**Risk:** `read`
+
+```ts
+await corsair.sendpulse.api.crm.getTask({ taskId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `taskId` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: number,
+  name: string,
+  responsibleId: number | null,
+  parentId: number | null,
+  boardId: number,
+  stepId: number,
+  priority: number,
+  sourceType: {
+    id: number,
+    name: string
+  } | null,
+  order: number,
+  description?: string | null,
+  alert: string,
+  type: number,
+  startAt: string | null,
+  finishAt: string | null,
+  repeat: number,
+  observers: number[] | null,
+  checklists: {
+    option: string | null,
+    data: {
+      id: number,
+      name: string | null,
+      taskId: number,
+      order: number,
+      isDone: boolean,
+      items: {
+        id: number,
+        responsibleId: number | null,
+        name: string,
+        order: number,
+        isDone: boolean
+      }[]
+    }[]
+  },
+  attachments: {
+    id: number,
+    link: string,
+    entityId: number,
+    entityType: task | deal | contact | company | comment,
+    createdAt: string,
+    updatedAt: string
+  }[],
+  attributes?: {
+    id: number,
+    name: string,
+    type: number,
+    mandatory: boolean,
+    options: (string | null)[] | null,
+    status: number | null,
+    order: number,
+    values: {
+      id: number,
+      value: string | null
+    }[]
+  }[],
+  repeatSetting?: {
+    id: number,
+    taskId: number,
+    type: number,
+    startDate: string,
+    endSetting: Record<string, JsonValue> | null,
+    setting: Record<string, JsonValue> | null
+  } | null,
+  tags: {
+    id: number,
+    name: string,
+    colorText: string | null,
+    colorBackground: string | null
+  }[],
+  deals: number[],
+  tasks: number[],
+  subTasks: number[],
+  contacts: number[],
+  createdAt: string,
+  updatedAt: string,
+  endedAt: string | null,
+  createdDaysAt?: number,
+  updatedDaysAt?: number,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getTaskHistory
+
+`crm.getTaskHistory`
+
+Get task history
+
+**Risk:** `read`
+
+```ts
+await corsair.sendpulse.api.crm.getTaskHistory({ taskId: 1, fromDate: 'fromdate_1', toDate: 'todate_1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `taskId` | `number` | Yes | — |
+| `fromDate` | `string` | Yes | — |
+| `toDate` | `string` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: number,
+  userId: number | null,
+  taskId: number,
+  eventType: string,
+  eventData: Record<string, JsonValue>,
+  eventTime: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listBoardAttributes
+
+`crm.listBoardAttributes`
+
+Get task attributes of a board
+
+**Risk:** `read`
+
+```ts
+await corsair.sendpulse.api.crm.listBoardAttributes({ boardId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `boardId` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: number,
+  name: string,
+  type: number,
+  mandatory: boolean,
+  options: (string | null)[] | null,
+  status: number | null,
+  order: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listBoards
+
+`crm.listBoards`
+
+Get a list of boards
+
+**Risk:** `read`
+
+```ts
+await corsair.sendpulse.api.crm.listBoards({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  data: {
+    id: number,
+    name: string,
+    userId: number,
+    order: number,
+    steps: {
+      id: number,
+      name: string,
+      color: string,
+      order: number,
+      boardId: number,
+      addEndHours: number | null,
+      notifyIn: string | null,
+      description: string | null
+    }[],
+    attributes: {
+      id: number,
+      name: string,
+      type: number,
+      mandatory: boolean,
+      options: (string | null)[] | null,
+      status: number | null,
+      order: number
+    }[],
+    settings: {
+      id: number,
+      name: responsibleUser | color,
+      value: number,
+      boardId: number
+    }[]
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listCalls
+
+`crm.listCalls`
+
+Search calls
+
+**Risk:** `read`
+
+```ts
+await corsair.sendpulse.api.crm.listCalls({
+	body: { from: '+12025550123' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  from?: string | null,
+  to?: string | null,
+  responsibleIds?: number[],
+  callType?: number,
+  state?: number,
+  integrationGroupId?: number,
+  contactFirstName?: string,
+  contactLastName?: string,
+  contactEmail?: string,
+  contactPhone?: string,
+  limit?: number,
+  offset?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  total: number,
+  list: {
+    id: number,
+    integrationId: number,
+    integrationGroupId: number,
+    responsibleId: number,
+    externalCallId: string | null,
+    phone: string,
+    callDuration: number | null,
+    callType: number,
+    state: number,
+    callRecordLink: string | null,
+    createdAt: string,
+    contact: {
+      id: number,
+      firstName: string,
+      lastName: string
+    } | null,
+    deal: {
+      id: number,
+      name: string,
+      sourceType: {
+        id: number,
+        name: string
+      }
+    } | null
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listCompanyAttributes
+
+`crm.listCompanyAttributes`
+
+Get company attributes
+
+**Risk:** `read`
+
+```ts
+await corsair.sendpulse.api.crm.listCompanyAttributes({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: number,
+  pipelineId?: number,
+  name: string,
+  status: number,
+  type: number,
+  order: number,
+  options: (string | null)[] | null,
+  mandatory: boolean,
+  default: boolean,
+  contactCardShow: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listCompanyAttributeValues
+
+`crm.listCompanyAttributeValues`
+
+Get company attribute values
+
+**Risk:** `read`
+
+```ts
+await corsair.sendpulse.api.crm.listCompanyAttributeValues({ companyId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: number,
+  pipelineId?: number,
+  name: string,
+  status: number,
+  type: number,
+  order: number,
+  options: (string | null)[] | null,
+  mandatory: boolean,
+  default: boolean,
+  contactCardShow: boolean,
+  value: {
+    value: string | null
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listCompanyComments
+
+`crm.listCompanyComments`
+
+Get company comments
+
+**Risk:** `read`
+
+```ts
+await corsair.sendpulse.api.crm.listCompanyComments({ companyId: 1, limit: 1, offset: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `number` | Yes | — |
+| `message` | `string` | No | — |
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: number,
+  userId: number,
+  eventData: {
+    text: string | null
+  },
+  eventTime: string,
+  createdAt: string,
+  updatedAt: string,
+  attachments: {
+    id: number,
+    link: string,
+    entityId: number,
+    entityType: task | deal | contact | company | comment,
+    createdAt: string,
+    updatedAt: string
+  }[],
+  parentId: number | null,
+  childCount: number,
+  childUsers: number[]
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  total: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listCompanyEmails
+
+`crm.listCompanyEmails`
+
+Get company emails
+
+**Risk:** `read`
+
+```ts
+await corsair.sendpulse.api.crm.listCompanyEmails({ companyId: 1, limit: 1, offset: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `number` | Yes | — |
+| `email` | `string` | No | — |
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: number,
+  email: string,
+  isMain: boolean
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  total: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listCompanyMessengers
+
+`crm.listCompanyMessengers`
+
+Get company messengers
+
+**Risk:** `read`
+
+```ts
+await corsair.sendpulse.api.crm.listCompanyMessengers({ companyId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: number,
+  typeId: number,
+  login: string,
+  botId: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  total: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listCompanyPhones
+
+`crm.listCompanyPhones`
+
+Get company phones
+
+**Risk:** `read`
+
+```ts
+await corsair.sendpulse.api.crm.listCompanyPhones({ companyId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: number,
+  phone: number,
+  isMain: boolean
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  total: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listContactAttributes
+
+`crm.listContactAttributes`
+
+Get contact attributes
+
+**Risk:** `read`
+
+```ts
+await corsair.sendpulse.api.crm.listContactAttributes({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: number,
+  pipelineId?: number,
+  name: string,
+  status: number,
+  type: number,
+  order: number,
+  options: (string | null)[] | null,
+  mandatory: boolean,
+  default: boolean,
+  contactCardShow: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listContactAttributeValues
+
+`crm.listContactAttributeValues`
+
+Get contact attribute values
+
+**Risk:** `read`
+
+```ts
+await corsair.sendpulse.api.crm.listContactAttributeValues({ contactId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contactId` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: number,
+  pipelineId?: number,
+  name: string,
+  status: number,
+  type: number,
+  order: number,
+  options: (string | null)[] | null,
+  mandatory: boolean,
+  default: boolean,
+  contactCardShow: boolean,
+  value: {
+    value: string | null
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listContactCalls
+
+`crm.listContactCalls`
+
+Get contact calls
+
+**Risk:** `read`
+
+```ts
+await corsair.sendpulse.api.crm.listContactCalls({
+	contactId: 1,
+	body: { from: '+12025550123' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contactId` | `number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  from?: string | null,
+  to?: string | null,
+  responsibleIds?: number[],
+  callType?: number,
+  state?: number,
+  integrationGroupId?: number,
+  contactFirstName?: string,
+  contactLastName?: string,
+  contactEmail?: string,
+  contactPhone?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  date: string,
+  calls: {
+    id: number,
+    integrationId: number,
+    integrationGroupId: number,
+    responsibleId: number,
+    externalCallId: string | null,
+    phone: string,
+    callDuration: number | null,
+    callType: number,
+    state: number,
+    callRecordLink: string | null,
+    createdAt: string,
+    contact: {
+      id: number,
+      firstName: string,
+      lastName: string
+    } | null,
+    deal: {
+      id: number,
+      name: string,
+      sourceType: {
+        id: number,
+        name: string
+      }
+    } | null
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listContactComments
+
+`crm.listContactComments`
+
+Get contact comments
+
+**Risk:** `read`
+
+```ts
+await corsair.sendpulse.api.crm.listContactComments({ contactId: 1, limit: 1, offset: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contactId` | `number` | Yes | — |
+| `message` | `string` | No | — |
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: number,
+  userId: number,
+  eventData: {
+    text: string | null
+  },
+  eventTime: string,
+  createdAt: string,
+  updatedAt: string,
+  attachments: {
+    id: number,
+    link: string,
+    entityId: number,
+    entityType: task | deal | contact | company | comment,
+    createdAt: string,
+    updatedAt: string
+  }[],
+  parentId: number | null,
+  childCount: number,
+  childUsers: number[]
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  total: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listContactDealProducts
+
+`crm.listContactDealProducts`
+
+Get products of contact deals
+
+**Risk:** `read`
+
+```ts
+await corsair.sendpulse.api.crm.listContactDealProducts({ contactId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contactId` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `success` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+Record<string, {
+  id: number,
+  name: string,
+  totalAmount: number,
+  totalDiscountAmount: number | null,
+  currency: string | null,
+  items: {
+    id: number,
+    name: string | null,
+    variantId?: number | null,
+    variantName?: string | null,
+    description?: string | null,
+    shortDescription?: string | null,
+    images: string[],
+    vendorCode?: string | null,
+    productType?: number | null,
+    extra: {
+      quantity: number | null,
+      amount: string | null,
+      currency: string | null,
+      totalAmount: number | null,
+      discount: {
+        type?: string | null,
+        value?: number | null,
+        amount?: number | null,
+        startAt?: string | null,
+        endAt?: string | null,
+        discountTimezone?: string | null
+      },
+      hasDiscount: boolean,
+      outOfStock: boolean
+    }
+  }[]
+}>
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listContactDeals
+
+`crm.listContactDeals`
+
+Get contact deals
+
+**Risk:** `read`
+
+```ts
+await corsair.sendpulse.api.crm.listContactDeals({ contactId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contactId` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: number,
+  pipelineId: number,
+  status: number,
+  stepId: number,
+  name: string,
+  responsibleId: number | null,
+  number: number,
+  price: number | null,
+  currency: string | null,
+  sourceType: {
+    id: number,
+    name: string
+  } | null,
+  sourceId: number | null,
+  order: number,
+  createdAt: string,
+  updatedAt: string,
+  commentsCount: number | null,
+  attributes?: {
+    id: number,
+    pipelineId?: number,
+    name: string,
+    status: number,
+    type: number,
+    order: number,
+    options: (string | null)[] | null,
+    mandatory: boolean,
+    default: boolean,
+    contactCardShow: boolean,
+    value: {
+      value: string | null
+    }
+  }[],
+  integration: {
+    id: number,
+    name: string,
+    status: number,
+    groupKey: string
+  } | null,
+  expiration?: {
+    dateTime: string,
+    notificationEnabled: boolean,
+    notifyIn: 0 | 15min | 30min | 1h | 2h | 3h | 6h | 12h | 24h | 2d | 3d | 4d | 5d | 6d | 7d,
+    expired: boolean,
+    expires_within_day: boolean
+  } | null,
+  tasks?: number[],
+  attachments?: {
+    id: number,
+    link: string,
+    entityId: number,
+    entityType: task | deal | contact | company | comment,
+    createdAt: string,
+    updatedAt: string
+  }[],
+  isAutoUpdatePrice: boolean,
+  hasExpense: boolean,
+  profit: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listContactEduPayments
+
+`crm.listContactEduPayments`
+
+Get contact payments in Education
+
+**Risk:** `read`
+
+```ts
+await corsair.sendpulse.api.crm.listContactEduPayments({ contactId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contactId` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  list: {
+    courseId: number,
+    courseTariffId: number | null,
+    name: string,
+    price: {
+      currency: string,
+      amount: string
+    },
+    status: new | succeed | failed,
+    paymentMethod: YooMoney | PayPal | Fondy | YooKassa | ROBOKASSA | Stripe | MERCADOPAGO | LiqPay | Wayforpay | Flutterwave | Monobank | Cryptomus | Whitepay | TELEGRAM | Klarna | StripeConnect | RozetkaPay | Novapay,
+    merchantUuid: string | null,
+    merchantName: string | null,
+    orderId: string,
+    createdAt: string,
+    promoCode: string | null,
+    promoCodeDiscount: {
+      value?: string | null,
+      type?: string,
+      currency?: string | null
+    } | null
+  }[],
+  total: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listContactPayments
+
+`crm.listContactPayments`
+
+Get contact payments
+
+**Risk:** `read`
+
+```ts
+await corsair.sendpulse.api.crm.listContactPayments({ contactId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contactId` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  list: {
+    id: number,
+    name: string | null,
+    price: {
+      amount: number,
+      currency: string
+    },
+    status: number,
+    paymentMethod: YooMoney | PayPal | Fondy | YooKassa | ROBOKASSA | Stripe | MERCADOPAGO | LiqPay | Wayforpay | Flutterwave | Monobank | Cryptomus | Whitepay | TELEGRAM | Klarna | StripeConnect | RozetkaPay | Novapay | ManualPayment | null,
+    merchantUuid: string | null,
+    merchantName: string | null,
+    paymentDescription: string | null,
+    orderId: string | null,
+    createdAt: string,
+    promoCode: string | null,
+    promoCodeDiscount: number | null,
+    promoCodeType: string | null,
+    additionalData: Record<string, JsonValue> | null,
+    originalService: string | null,
+    items: {
+      id: number,
+      paymentId: number,
+      name: string | null,
+      type: number,
+      productId: number | null,
+      quantity: number | null,
+      amount: number | null,
+      balanceType: number | null,
+      internalProductType: number | null
+    }[],
+    contactId: number | null,
+    dealId: number | null,
+    userId: number
+  }[],
+  total: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listContactTags
+
+`crm.listContactTags`
+
+Get contact tags
+
+**Risk:** `read`
+
+```ts
+await corsair.sendpulse.api.crm.listContactTags({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | No | — |
+| `search` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: number,
+  name: string,
+  colorBackground: string | null,
+  colorText: string | null,
+  contactCount: number,
+  taskCount: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listCustomTabs
+
+`crm.listCustomTabs`
+
+Get custom tabs
+
+**Risk:** `read`
+
+```ts
+await corsair.sendpulse.api.crm.listCustomTabs({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contact` | `object[]` | Yes | — |
+| `pipeline` | `object[]` | Yes | — |
+| `board` | `object[]` | Yes | — |
+| `company` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="contact full type">
+
+```text
+{
+  id: number,
+  name: string,
+  userId: number,
+  order: number | null,
+  isVisible: boolean,
+  isDefault: boolean,
+  isProtected: boolean,
+  type: number,
+  entityType: number,
+  entityId: number | null,
+  options: Record<string, JsonValue> | null,
+  attributes: {
+    attributeId: number,
+    attributeType: number
+  }[],
+  responsibleIds: number[]
+}[]
+```
+</Accordion>
+
+<Accordion title="pipeline full type">
+
+```text
+{
+  id: number,
+  name: string,
+  userId: number,
+  order: number | null,
+  isVisible: boolean,
+  isDefault: boolean,
+  isProtected: boolean,
+  type: number,
+  entityType: number,
+  entityId: number | null,
+  options: Record<string, JsonValue> | null,
+  attributes: {
+    attributeId: number,
+    attributeType: number
+  }[],
+  responsibleIds: number[]
+}[]
+```
+</Accordion>
+
+<Accordion title="board full type">
+
+```text
+{
+  id: number,
+  name: string,
+  userId: number,
+  order: number | null,
+  isVisible: boolean,
+  isDefault: boolean,
+  isProtected: boolean,
+  type: number,
+  entityType: number,
+  entityId: number | null,
+  options: Record<string, JsonValue> | null,
+  attributes: {
+    attributeId: number,
+    attributeType: number
+  }[],
+  responsibleIds: number[]
+}[]
+```
+</Accordion>
+
+<Accordion title="company full type">
+
+```text
+{
+  id: number,
+  name: string,
+  userId: number,
+  order: number | null,
+  isVisible: boolean,
+  isDefault: boolean,
+  isProtected: boolean,
+  type: number,
+  entityType: number,
+  entityId: number | null,
+  options: Record<string, JsonValue> | null,
+  attributes: {
+    attributeId: number,
+    attributeType: number
+  }[],
+  responsibleIds: number[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listDealAttributes
+
+`crm.listDealAttributes`
+
+Get deal attributes of a pipeline
+
+**Risk:** `read`
+
+```ts
+await corsair.sendpulse.api.crm.listDealAttributes({ pipelineId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pipelineId` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: number,
+  pipelineId?: number,
+  name: string,
+  status: number,
+  type: number,
+  order: number,
+  options: (string | null)[] | null,
+  mandatory: boolean,
+  default: boolean,
+  contactCardShow: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listDealAttributesByPipeline
+
+`crm.listDealAttributesByPipeline`
+
+Get deal attributes of a pipeline (alternative)
+
+**Risk:** `read`
+
+```ts
+await corsair.sendpulse.api.crm.listDealAttributesByPipeline({ pipelineId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pipelineId` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: number,
+  pipelineId?: number,
+  name: string,
+  status: number,
+  type: number,
+  order: number,
+  options: (string | null)[] | null,
+  mandatory: boolean,
+  default: boolean,
+  contactCardShow: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listDealAttributeValues
+
+`crm.listDealAttributeValues`
+
+Get deal attribute values
+
+**Risk:** `read`
+
+```ts
+await corsair.sendpulse.api.crm.listDealAttributeValues({ dealId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dealId` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: number,
+  pipelineId?: number,
+  name: string,
+  status: number,
+  type: number,
+  order: number,
+  options: (string | null)[] | null,
+  mandatory: boolean,
+  default: boolean,
+  contactCardShow: boolean,
+  value: {
+    value: string | null
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listDealCalls
+
+`crm.listDealCalls`
+
+Get deal calls
+
+**Risk:** `read`
+
+```ts
+await corsair.sendpulse.api.crm.listDealCalls({
+	dealId: 1,
+	body: { from: '+12025550123' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dealId` | `number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  from?: string | null,
+  to?: string | null,
+  responsibleIds?: number[],
+  callType?: number,
+  state?: number,
+  integrationGroupId?: number,
+  contactFirstName?: string,
+  contactLastName?: string,
+  contactEmail?: string,
+  contactPhone?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  date: string,
+  calls: {
+    id: number,
+    integrationId: number,
+    integrationGroupId: number,
+    responsibleId: number,
+    externalCallId: string | null,
+    phone: string,
+    callDuration: number | null,
+    callType: number,
+    state: number,
+    callRecordLink: string | null,
+    createdAt: string,
+    contact: {
+      id: number,
+      firstName: string,
+      lastName: string
+    } | null,
+    deal: {
+      id: number,
+      name: string,
+      sourceType: {
+        id: number,
+        name: string
+      }
+    } | null
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listDealComments
+
+`crm.listDealComments`
+
+Get deal comments
+
+**Risk:** `read`
+
+```ts
+await corsair.sendpulse.api.crm.listDealComments({ dealId: 1, limit: 1, offset: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dealId` | `number` | Yes | — |
+| `message` | `string` | No | — |
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: number,
+  userId: number,
+  eventData: {
+    text: string | null
+  },
+  eventTime: string,
+  createdAt: string,
+  updatedAt: string,
+  attachments: {
+    id: number,
+    link: string,
+    entityId: number,
+    entityType: task | deal | contact | company | comment,
+    createdAt: string,
+    updatedAt: string
+  }[],
+  parentId: number | null,
+  childCount: number,
+  childUsers: number[]
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  total: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listDealContacts
+
+`crm.listDealContacts`
+
+Get deal contacts
+
+**Risk:** `read`
+
+```ts
+await corsair.sendpulse.api.crm.listDealContacts({ dealId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dealId` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: number,
+  userId: number,
+  responsibleId: number,
+  firstName: string,
+  lastName: string,
+  tags: {
+    id: number,
+    name: string,
+    colorBackground: string | null,
+    colorText: string | null,
+    contactCount: number,
+    taskCount: number
+  }[],
+  phones: {
+    id: number,
+    phone: string,
+    isMain: boolean
+  }[],
+  emails: {
+    id: number,
+    email: string,
+    isMain: boolean
+  }[],
+  messengers: {
+    id: number,
+    typeId: number,
+    login: string | null,
+    botId: string | null,
+    contactId: string | null,
+    chatbotUrl: string | null,
+    isMainChatbot: boolean
+  }[],
+  attributes: {
+    id: number,
+    name: string,
+    status: number,
+    order: number,
+    options: (string | null)[] | null,
+    type: number,
+    mandatory: boolean,
+    default: boolean,
+    value?: {
+      value: string | null
+    }
+  }[],
+  contactSource: {
+    sourceType: {
+      id: number,
+      name: string
+    },
+    externalContactId: string | null
+  }[],
+  dealsQty: number,
+  createdAt: string,
+  updatedAt: string,
+  integration: {
+    id: number,
+    name: string,
+    status: number,
+    groupKey: string
+  } | null,
+  contactPopupSettings: {
+    id?: number,
+    contact_id?: number,
+    user_id?: number,
+    widget_id?: string | null,
+    popup_id?: string | null,
+    type?: number,
+    client_id?: string | null,
+    avatar?: string | null,
+    city?: string | null,
+    gender?: number | null,
+    popups_were_closed?: Record<string, JsonValue>,
+    created_at?: string,
+    updated_at?: string
+  }[],
+  attachments: {
+    id: number,
+    link: string,
+    entityId: number,
+    entityType: task | deal | contact | company | comment,
+    createdAt: string,
+    updatedAt: string
+  }[],
+  tasks: number[],
+  nps: {
+    id: number,
+    contactId: number,
+    externalId: string,
+    externalParentId: string | null,
+    sourceType: number,
+    value: string,
+    comment: string | null,
+    label: string | null,
+    createdAt: string,
+    updatedAt: string
+  }[],
+  location: {
+    organization?: string | null,
+    region?: string | null,
+    asn?: string | null,
+    ip?: string | null,
+    timezone?: string | null,
+    longitude?: string | null,
+    latitude?: string | null,
+    postalCode?: string | null,
+    continentCode?: string | null,
+    country?: string | null,
+    regionCode?: string | null,
+    countryCode?: string | null,
+    city?: string | null,
+    googleMapsUrl?: string | null
+  }[] | null,
+  companies: {
+    id: number,
+    name: string
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listDealExpenses
+
+`crm.listDealExpenses`
+
+Get deal expenses
+
+**Risk:** `read`
+
+```ts
+await corsair.sendpulse.api.crm.listDealExpenses({ dealId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dealId` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: number,
+  deal_id: number,
+  dealExpenseTypeId: number | null,
+  name: string,
+  amount: number,
+  currency: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listDealFailReasonEntries
+
+`crm.listDealFailReasonEntries`
+
+Get fail reason entries of a deal
+
+**Risk:** `read`
+
+```ts
+await corsair.sendpulse.api.crm.listDealFailReasonEntries({
+	pipelineId: 1,
+	dealId: 1,
+	limit: 1,
+	offset: 1,
+	fromDate: 'fromdate_1',
+	toDate: 'todate_1',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pipelineId` | `number` | Yes | — |
+| `dealId` | `number` | Yes | — |
+| `limit` | `number` | Yes | — |
+| `offset` | `number` | Yes | — |
+| `fromDate` | `string` | Yes | — |
+| `toDate` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: number,
+  dealId: number,
+  userId: number,
+  failReasonId: number,
+  failReasonName: string | null,
+  comment: string | null,
+  eventTime: string
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  total: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listDealPayments
+
+`crm.listDealPayments`
+
+Get deal payments
+
+**Risk:** `read`
+
+```ts
+await corsair.sendpulse.api.crm.listDealPayments({ dealId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dealId` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  list: {
+    id: number,
+    name: string | null,
+    price: {
+      amount: number,
+      currency: string
+    },
+    status: number,
+    paymentMethod: YooMoney | PayPal | Fondy | YooKassa | ROBOKASSA | Stripe | MERCADOPAGO | LiqPay | Wayforpay | Flutterwave | Monobank | Cryptomus | Whitepay | TELEGRAM | Klarna | StripeConnect | RozetkaPay | Novapay | ManualPayment | null,
+    merchantUuid: string | null,
+    merchantName: string | null,
+    paymentDescription: string | null,
+    orderId: string | null,
+    createdAt: string,
+    promoCode: string | null,
+    promoCodeDiscount: number | null,
+    promoCodeType: string | null,
+    additionalData: Record<string, JsonValue> | null,
+    originalService: string | null,
+    items: {
+      id: number,
+      paymentId: number,
+      name: string | null,
+      type: number,
+      productId: number | null,
+      quantity: number | null,
+      amount: number | null,
+      balanceType: number | null,
+      internalProductType: number | null
+    }[],
+    contactId: number | null,
+    dealId: number | null,
+    userId: number
+  }[],
+  total: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listDealProducts
+
+`crm.listDealProducts`
+
+Get deal products
+
+**Risk:** `read`
+
+```ts
+await corsair.sendpulse.api.crm.listDealProducts({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `success` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  totalAmount: number,
+  totalDiscountAmount: number,
+  currency: string | null,
+  items: {
+    headId: number,
+    id: number,
+    name: string | null,
+    variantId?: number | null,
+    variantName?: string | null,
+    description?: string | null,
+    shortDescription?: string | null,
+    images: string[],
+    vendorCode?: string | null,
+    categoryId?: number | null,
+    productType: number | null,
+    balance?: {
+      type?: number | null,
+      value?: number | null
+    },
+    extra: {
+      quantity: number | null,
+      amount: string | null,
+      currency: string | null,
+      totalAmount: number | null,
+      discount: {
+        type?: string | null,
+        value?: number | null,
+        amount?: number | null,
+        startAt?: string | null,
+        endAt?: string | null,
+        discountTimezone?: string | null
+      },
+      hasDiscount: boolean,
+      outOfStock: boolean
+    }
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listFailReasons
+
+`crm.listFailReasons`
+
+Get fail reasons of a pipeline
+
+**Risk:** `read`
+
+```ts
+await corsair.sendpulse.api.crm.listFailReasons({ pipelineId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pipelineId` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: number,
+  pipelineId: number,
+  name: string,
+  isEnabled: boolean,
+  order: number,
+  createdAt: string,
+  updatedAt: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listManagerSettings
+
+`crm.listManagerSettings`
+
+Get all manager settings
+
+**Risk:** `read`
+
+```ts
+await corsair.sendpulse.api.crm.listManagerSettings({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: number,
+  responsibleIds: number[],
+  sectionId: number,
+  userId: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listManagerSettingSections
+
+`crm.listManagerSettingSections`
+
+Get manager setting sections
+
+**Risk:** `read`
+
+```ts
+await corsair.sendpulse.api.crm.listManagerSettingSections({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mainSettings` | `1` | Yes | — |
+| `contactImport` | `2` | Yes | — |
+| `contactExport` | `3` | Yes | — |
+| `contactDuplicates` | `4` | Yes | — |
+| `dealExport` | `5` | Yes | — |
+| `dealDuplicates` | `6` | Yes | — |
+| `taskExport` | `7` | Yes | — |
+| `paymentExport` | `8` | Yes | — |
+| `productExport` | `9` | Yes | — |
+| `contactSettings` | `12` | Yes | — |
+| `boardSettings` | `13` | Yes | — |
+| `companySettings` | `14` | Yes | — |
+| `pipelineSettings` | `15` | Yes | — |
+| `productSettings` | `16` | Yes | — |
+| `subscriptionExport` | `17` | Yes | — |
+
+
+
+---
+
+## listMessengerTypes
+
+`crm.listMessengerTypes`
+
+Get a list of messenger types
+
+**Risk:** `read`
+
+```ts
+await corsair.sendpulse.api.crm.listMessengerTypes({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: number,
+  name: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listPaymentMethods
+
+`crm.listPaymentMethods`
+
+Get payment methods
+
+**Risk:** `read`
+
+```ts
+await corsair.sendpulse.api.crm.listPaymentMethods({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  paymentId: number,
+  paymentType: YooMoney | PayPal | Fondy | YooKassa | ROBOKASSA | Stripe | MERCADOPAGO | LiqPay | Wayforpay | Flutterwave | Monobank | Cryptomus | Whitepay | TELEGRAM | Klarna | StripeConnect | RozetkaPay | Novapay | ManualPayment | null,
+  paymentMethodType: number | null,
+  currency: string,
+  name: string,
+  merchantId: string | null,
+  status: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listPayments
+
+`crm.listPayments`
+
+Get all payments
+
+**Risk:** `read`
+
+```ts
+await corsair.sendpulse.api.crm.listPayments({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+| `data` | `object[]` | Yes | — |
+| `total` | `number` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: number,
+  orderId: string | null,
+  userId: number,
+  contactId: number | null,
+  dealId: number | null,
+  dealName: string | null,
+  dealResponsibleId: number | null,
+  dealPipelineId: number | null,
+  dealStepId: number | null,
+  dealStatus: number | null,
+  status: number,
+  firstName: string | null,
+  lastName: string | null,
+  price: {
+    amount: number,
+    currency: string
+  },
+  description: string | null,
+  merchantName: string | null,
+  paymentMethod: YooMoney | PayPal | Fondy | YooKassa | ROBOKASSA | Stripe | MERCADOPAGO | LiqPay | Wayforpay | Flutterwave | Monobank | Cryptomus | Whitepay | TELEGRAM | Klarna | StripeConnect | RozetkaPay | Novapay | ManualPayment | null,
+  promoCode: string | null,
+  promoCodeDiscount: number | null,
+  promoCodeType: string | null,
+  createdAt: string,
+  additionalData: Record<string, JsonValue> | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listPipelines
+
+`crm.listPipelines`
+
+Get a list of pipelines
+
+**Risk:** `read`
+
+```ts
+await corsair.sendpulse.api.crm.listPipelines({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: number,
+  userId: number,
+  name: string,
+  order: number,
+  steps: {
+    id: number,
+    pipelineId: number,
+    name: string,
+    order: number,
+    color: string,
+    addEndHours: number | null,
+    notifyIn: string | null,
+    description: string | null,
+    productRequired: boolean,
+    productSumMatchesDealSum: boolean
+  }[],
+  settings: {
+    name: currency | color | responsible | stepForNewPaymentDeal | stepForSuccessfulPaymentDeal | stepForFailedPaymentDeal | stepsForDisableAutomation | paymentAutomation | expenses | timeToFail | singleDealPerPaymentLink,
+    value: string | null
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listPipelineSteps
+
+`crm.listPipelineSteps`
+
+Get pipeline steps
+
+**Risk:** `read`
+
+```ts
+await corsair.sendpulse.api.crm.listPipelineSteps({ pipelineId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pipelineId` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: number,
+  pipelineId: number,
+  name: string,
+  order: number,
+  color: string,
+  addEndHours: number | null,
+  notifyIn: string | null,
+  description: string | null,
+  productRequired: boolean,
+  productSumMatchesDealSum: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listProductCategories
+
+`crm.listProductCategories`
+
+Get product categories
+
+**Risk:** `read`
+
+```ts
+await corsair.sendpulse.api.crm.listProductCategories({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  tree: {
+    id: number,
+    name: string,
+    parent_id: number | null,
+    depth: number,
+    path: string,
+    children: JsonValue[]
+  }[],
+  count: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTaskChecklists
+
+`crm.listTaskChecklists`
+
+Get task checklists
+
+**Risk:** `read`
+
+```ts
+await corsair.sendpulse.api.crm.listTaskChecklists({ taskId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `taskId` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: number,
+  name: string | null,
+  taskId: number,
+  order: number,
+  isDone: boolean,
+  items: {
+    id: number,
+    responsibleId: number | null,
+    name: string,
+    order: number,
+    isDone: boolean
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTaskComments
+
+`crm.listTaskComments`
+
+Get task comments
+
+**Risk:** `read`
+
+```ts
+await corsair.sendpulse.api.crm.listTaskComments({ taskId: 1, limit: 1, offset: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `taskId` | `number` | Yes | — |
+| `message` | `string` | No | — |
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: number,
+  userId: number,
+  eventData: {
+    text: string | null
+  },
+  eventTime: string,
+  createdAt: string,
+  updatedAt: string,
+  attachments: {
+    id: number,
+    link: string,
+    entityId: number,
+    entityType: task | deal | contact | company | comment,
+    createdAt: string,
+    updatedAt: string
+  }[],
+  parentId: number | null,
+  childCount: number,
+  childUsers: number[]
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  total: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTaskTags
+
+`crm.listTaskTags`
+
+Get task tags
+
+**Risk:** `read`
+
+```ts
+await corsair.sendpulse.api.crm.listTaskTags({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | No | — |
+| `search` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: number,
+  name: string,
+  colorBackground: string | null,
+  colorText: string | null,
+  contactCount: number,
+  taskCount: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listUsers
+
+`crm.listUsers`
+
+Get a list of team members
+
+**Risk:** `read`
+
+```ts
+await corsair.sendpulse.api.crm.listUsers({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: number,
+  firstname: string,
+  lastname: string,
+  email: string,
+  phone: string,
+  avatar: string,
+  lang: string,
+  locale: string | null,
+  currency: string | null,
+  country: string | null,
+  status: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removeCustomTabAttributes
+
+`crm.removeCustomTabAttributes`
+
+Remove attributes from a custom tab
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sendpulse.api.crm.removeCustomTabAttributes({
+	customTabId: 1,
+	body: {
+		entityType: 0,
+		entityIds: [1],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customTabId` | `number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  entityType: number,
+  entityId?: number | null,
+  entityIds: number[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `number[]`
+
+
+---
+
+## removeProductFromDeal
+
+`crm.removeProductFromDeal`
+
+Remove a product from a deal
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sendpulse.api.crm.removeProductFromDeal({ categoryId: 1, productId: 1, headId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `categoryId` | `number` | Yes | — |
+| `productId` | `number` | Yes | — |
+| `headId` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `204` | Yes | — |
+
+
+
+---
+
+## searchCompanies
+
+`crm.searchCompanies`
+
+Search companies
+
+**Risk:** `read`
+
+```ts
+await corsair.sendpulse.api.crm.searchCompanies({
+	body: { companyName: 'companyname_1' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  companyName?: string | null,
+  companyIds?: number[] | null,
+  dateFrom?: string | null,
+  dateTo?: string | null,
+  email?: string | null,
+  phone?: string | null,
+  messengerLogin?: string | null,
+  messengerTypeIds?: number[] | null,
+  responsibleIds?: number[] | null,
+  withoutContacts?: boolean | null,
+  attributes?: {
+    id: number,
+    expression: eq | neq | gt | gte | lt | lte | like | in | between | empty | notEmpty,
+    value?: string,
+    from?: number,
+    to?: number
+  }[],
+  sortBy?: {
+    fieldName?: string | null,
+    attributeId?: number | null,
+    direction?: string | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `metadata` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: number,
+  companyName: string,
+  responsibleId: number,
+  address: string | null,
+  annualBusinessVolume: number | null,
+  currency: string | null,
+  messengers: {
+    id: number,
+    typeId: number,
+    login: string,
+    botId: string | null
+  }[],
+  phones: {
+    id: number,
+    phone: number,
+    isMain: boolean
+  }[],
+  emails: {
+    id: number,
+    email: string,
+    isMain: boolean
+  }[],
+  attributes: {
+    id: number,
+    name: string,
+    status: number,
+    order: number,
+    options: (string | null)[] | null,
+    type: number,
+    mandatory: boolean,
+    default: boolean,
+    value?: {
+      value: string | null
+    }
+  }[],
+  contacts: number[],
+  attachments: {
+    id: number,
+    link: string,
+    entityId: number,
+    entityType: task | deal | contact | company | comment,
+    createdAt: string,
+    updatedAt: string
+  }[],
+  createdAt: string,
+  updatedAt: string
+}[]
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  total: number,
+  searchRequest: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## searchCompaniesShort
+
+`crm.searchCompaniesShort`
+
+Search companies (short data)
+
+**Risk:** `read`
+
+```ts
+await corsair.sendpulse.api.crm.searchCompaniesShort({
+	body: { companyName: 'companyname_1' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  companyName?: string | null,
+  companyIds?: number[] | null,
+  dateFrom?: string | null,
+  dateTo?: string | null,
+  email?: string | null,
+  phone?: string | null,
+  messengerLogin?: string | null,
+  messengerTypeIds?: number[] | null,
+  responsibleIds?: number[] | null,
+  withoutContacts?: boolean | null,
+  attributes?: {
+    id: number,
+    expression: eq | neq | gt | gte | lt | lte | like | in | between | empty | notEmpty,
+    value?: string,
+    from?: number,
+    to?: number
+  }[],
+  sortBy?: {
+    fieldName?: string | null,
+    attributeId?: number | null,
+    direction?: string | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `metadata` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: number,
+  companyName: string,
+  responsibleId: number,
+  address: string | null,
+  annualBusinessVolume: number | null,
+  currency: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  total: number,
+  searchRequest: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## searchContacts
+
+`crm.searchContacts`
+
+Search contacts
+
+**Risk:** `read`
+
+```ts
+await corsair.sendpulse.api.crm.searchContacts({
+	body: { limit: 1 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  limit?: number,
+  offset?: number | null,
+  ids?: number[],
+  firstName?: string | null,
+  lastName?: string | null,
+  email?: string | null,
+  isEmailFullSearch?: boolean,
+  phone?: string | null,
+  messengerLogin?: string | null,
+  messengerTypeIds?: number[] | null,
+  responsibleIds?: number[] | null,
+  tagIds?: number[] | null,
+  tagMatch?: string | null,
+  sourceTypes?: number[] | null,
+  from?: string | null,
+  to?: string | null,
+  updateFrom?: string | null,
+  updateTo?: string | null,
+  contactMergeHistoryId?: number | null,
+  pipelineIds?: number[] | null,
+  withoutDeals?: boolean,
+  attributes?: {
+    id: number,
+    expression: eq | neq | gt | gte | lt | lte | like | in | between | empty | notEmpty,
+    value?: string,
+    from?: number,
+    to?: number
+  }[],
+  attributeIds?: number[],
+  fieldValueConditions?: {
+    field: attributes | lastName | phones | emails | messengers | contactSource | location | tags,
+    expression: withoutData | anyData,
+    value?: number | null
+  }[],
+  contactPopupSettings?: {
+    widgetId?: string,
+    popupId?: string,
+    type?: number,
+    clientId?: string,
+    city?: string,
+    gender?: number
+  },
+  location?: string,
+  nps?: {
+    externalId?: string,
+    externalParentId?: string,
+    value?: string,
+    label?: string
+  },
+  products?: {
+    name?: string,
+    vendorCode?: string,
+    quantity?: {
+      operator?: eq | neq | gt | gte | lt | lte | between,
+      value?: number | null,
+      from?: number | null,
+      to?: number | null
+    },
+    price?: {
+      operator?: eq | neq | gt | gte | lt | lte | between,
+      value?: number | null,
+      from?: number | null,
+      to?: number | null,
+      currency?: string | null
+    },
+    sumPrice?: {
+      operator?: eq | neq | gt | gte | lt | lte | between,
+      value?: number | null,
+      from?: number | null,
+      to?: number | null,
+      currency?: string | null
+    }
+  },
+  sortBy?: {
+    fieldName?: string | null,
+    attributeId?: number | null,
+    direction?: asc | desc
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  list: {
+    id: number,
+    userId: number,
+    responsibleId: number,
+    firstName: string,
+    lastName: string,
+    tags: {
+      id: number,
+      name: string,
+      colorBackground: string | null,
+      colorText: string | null,
+      contactCount: number,
+      taskCount: number
+    }[],
+    phones: {
+      id: number,
+      phone: string,
+      isMain: boolean
+    }[],
+    emails: {
+      id: number,
+      email: string,
+      isMain: boolean
+    }[],
+    messengers: {
+      id: number,
+      typeId: number,
+      login: string | null,
+      botId: string | null,
+      contactId: string | null,
+      chatbotUrl: string | null,
+      isMainChatbot: boolean
+    }[],
+    attributes: {
+      id: number,
+      name: string,
+      status: number,
+      order: number,
+      options: (string | null)[] | null,
+      type: number,
+      mandatory: boolean,
+      default: boolean,
+      value?: {
+        value: string | null
+      }
+    }[],
+    contactSource: {
+      sourceType: {
+        id: number,
+        name: string
+      },
+      externalContactId: string | null
+    }[],
+    dealsQty: number,
+    createdAt: string,
+    updatedAt: string,
+    integration: {
+      id: number,
+      name: string,
+      status: number,
+      groupKey: string
+    } | null,
+    contactPopupSettings: {
+      id?: number,
+      contact_id?: number,
+      user_id?: number,
+      widget_id?: string | null,
+      popup_id?: string | null,
+      type?: number,
+      client_id?: string | null,
+      avatar?: string | null,
+      city?: string | null,
+      gender?: number | null,
+      popups_were_closed?: Record<string, JsonValue>,
+      created_at?: string,
+      updated_at?: string
+    }[],
+    attachments: {
+      id: number,
+      link: string,
+      entityId: number,
+      entityType: task | deal | contact | company | comment,
+      createdAt: string,
+      updatedAt: string
+    }[],
+    tasks: number[],
+    nps: {
+      id: number,
+      contactId: number,
+      externalId: string,
+      externalParentId: string | null,
+      sourceType: number,
+      value: string,
+      comment: string | null,
+      label: string | null,
+      createdAt: string,
+      updatedAt: string
+    }[],
+    location: {
+      organization?: string | null,
+      region?: string | null,
+      asn?: string | null,
+      ip?: string | null,
+      timezone?: string | null,
+      longitude?: string | null,
+      latitude?: string | null,
+      postalCode?: string | null,
+      continentCode?: string | null,
+      country?: string | null,
+      regionCode?: string | null,
+      countryCode?: string | null,
+      city?: string | null,
+      googleMapsUrl?: string | null
+    }[] | null,
+    companies: {
+      id: number,
+      name: string
+    }[] | null
+  }[],
+  total: number,
+  searchRequest: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## searchContactsByEmail
+
+`crm.searchContactsByEmail`
+
+Search contacts by email
+
+**Risk:** `read`
+
+```ts
+await corsair.sendpulse.api.crm.searchContactsByEmail({
+	body: { email: 'member@example.com' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  email: string,
+  isEmailFullSearch?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  list: {
+    id: number,
+    userId: number,
+    responsibleId: number,
+    firstName: string,
+    lastName: string,
+    tags: {
+      id: number,
+      name: string,
+      colorBackground: string | null,
+      colorText: string | null,
+      contactCount: number,
+      taskCount: number
+    }[],
+    phones: {
+      id: number,
+      phone: string,
+      isMain: boolean
+    }[],
+    emails: {
+      id: number,
+      email: string,
+      isMain: boolean
+    }[],
+    messengers: {
+      id: number,
+      typeId: number,
+      login: string | null,
+      botId: string | null,
+      contactId: string | null,
+      chatbotUrl: string | null,
+      isMainChatbot: boolean
+    }[],
+    attributes: {
+      id: number,
+      name: string,
+      status: number,
+      order: number,
+      options: (string | null)[] | null,
+      type: number,
+      mandatory: boolean,
+      default: boolean,
+      value?: {
+        value: string | null
+      }
+    }[],
+    contactSource: {
+      sourceType: {
+        id: number,
+        name: string
+      },
+      externalContactId: string | null
+    }[],
+    dealsQty: number,
+    createdAt: string,
+    updatedAt: string,
+    integration: {
+      id: number,
+      name: string,
+      status: number,
+      groupKey: string
+    } | null,
+    contactPopupSettings: {
+      id?: number,
+      contact_id?: number,
+      user_id?: number,
+      widget_id?: string | null,
+      popup_id?: string | null,
+      type?: number,
+      client_id?: string | null,
+      avatar?: string | null,
+      city?: string | null,
+      gender?: number | null,
+      popups_were_closed?: Record<string, JsonValue>,
+      created_at?: string,
+      updated_at?: string
+    }[],
+    attachments: {
+      id: number,
+      link: string,
+      entityId: number,
+      entityType: task | deal | contact | company | comment,
+      createdAt: string,
+      updatedAt: string
+    }[],
+    tasks: number[],
+    nps: {
+      id: number,
+      contactId: number,
+      externalId: string,
+      externalParentId: string | null,
+      sourceType: number,
+      value: string,
+      comment: string | null,
+      label: string | null,
+      createdAt: string,
+      updatedAt: string
+    }[],
+    location: {
+      organization?: string | null,
+      region?: string | null,
+      asn?: string | null,
+      ip?: string | null,
+      timezone?: string | null,
+      longitude?: string | null,
+      latitude?: string | null,
+      postalCode?: string | null,
+      continentCode?: string | null,
+      country?: string | null,
+      regionCode?: string | null,
+      countryCode?: string | null,
+      city?: string | null,
+      googleMapsUrl?: string | null
+    }[] | null,
+    companies: {
+      id: number,
+      name: string
+    }[] | null
+  }[],
+  total: number,
+  searchRequest: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## searchDeals
+
+`crm.searchDeals`
+
+Search deals
+
+**Risk:** `read`
+
+```ts
+await corsair.sendpulse.api.crm.searchDeals({
+	body: { name: 'Example' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  limit?: number,
+  offset?: number | null,
+  pipelineIds?: number[],
+  filter?: {
+    name: id | pipelineId | status | stepId | name | responsibleId | number | price | currency | sourceType | sourceId | order | createdAt | updatedAt,
+    expression: eq | neq | gt | gte | lt | lte | like,
+    value: string
+  }[],
+  attributes?: {
+    id: number,
+    expression: eq | neq | gt | gte | lt | lte | like | in | between | empty | notEmpty,
+    value?: string,
+    from?: number,
+    to?: number
+  }[],
+  sortBy?: {
+    fieldName?: string | null,
+    attributeId?: number | null,
+    direction?: asc | desc
+  } | null,
+  name?: string,
+  email?: string,
+  phone?: string,
+  firstName?: string,
+  lastName?: string,
+  messengerExternalContactId?: string,
+  failReasonIds?: number[],
+  completionDateFrom?: string,
+  completionDateTo?: string,
+  from?: string,
+  to?: string,
+  expiration?: number,
+  productName?: string,
+  productVendorCode?: string,
+  productQuantity?: {
+    operator?: eq | neq | gt | gte | lt | lte | between,
+    value?: number | null,
+    from?: number | null,
+    to?: number | null
+  },
+  productPrice?: {
+    operator?: eq | neq | gt | gte | lt | lte | between,
+    value?: number | null,
+    from?: number | null,
+    to?: number | null,
+    currency?: string | null
+  },
+  productSumPrice?: {
+    operator?: eq | neq | gt | gte | lt | lte | between,
+    value?: number | null,
+    from?: number | null,
+    to?: number | null,
+    currency?: string | null
+  },
+  price?: {
+    operator?: eq | neq | gt | gte | lt | lte | between | empty | notEmpty,
+    value?: number | null,
+    from?: number | null,
+    to?: number | null,
+    currency?: string | null
+  },
+  profit?: {
+    operator?: eq | neq | gt | gte | lt | lte | between | empty | notEmpty,
+    value?: number | null,
+    from?: number | null,
+    to?: number | null,
+    currency?: string | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+| `data` | `object[]` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: number,
+  pipelineId: number,
+  status: number,
+  stepId: number,
+  name: string,
+  responsibleId: number | null,
+  number: number,
+  price: number | null,
+  currency: string | null,
+  sourceType: {
+    id: number,
+    name: string
+  } | null,
+  sourceId: number | null,
+  order: number,
+  createdAt: string,
+  updatedAt: string,
+  commentsCount: number | null,
+  attributes?: {
+    id: number,
+    pipelineId?: number,
+    name: string,
+    status: number,
+    type: number,
+    order: number,
+    options: (string | null)[] | null,
+    mandatory: boolean,
+    default: boolean,
+    contactCardShow: boolean,
+    value: {
+      value: string | null
+    }
+  }[],
+  integration: {
+    id: number,
+    name: string,
+    status: number,
+    groupKey: string
+  } | null,
+  expiration?: {
+    dateTime: string,
+    notificationEnabled: boolean,
+    notifyIn: 0 | 15min | 30min | 1h | 2h | 3h | 6h | 12h | 24h | 2d | 3d | 4d | 5d | 6d | 7d,
+    expired: boolean,
+    expires_within_day: boolean
+  } | null,
+  tasks?: number[],
+  attachments?: {
+    id: number,
+    link: string,
+    entityId: number,
+    entityType: task | deal | contact | company | comment,
+    createdAt: string,
+    updatedAt: string
+  }[],
+  isAutoUpdatePrice: boolean,
+  hasExpense: boolean,
+  profit: number | null
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  total: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## searchProducts
+
+`crm.searchProducts`
+
+Search products
+
+**Risk:** `read`
+
+```ts
+await corsair.sendpulse.api.crm.searchProducts({
+	body: {
+		limit: 1,
+		offset: 1,
+		orderBy: { fieldName: 'id' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  limit: number,
+  offset: number,
+  orderBy: {
+    fieldName?: id | name | balance | price | createdAt,
+    direction?: asc | desc
+  },
+  search?: string | null,
+  categoryId?: number | null,
+  categoryIds?: number[] | null,
+  ids?: number[] | null,
+  type?: number | null,
+  typeProduct?: number | null,
+  visible?: number | null,
+  dateFrom?: string | null,
+  dateTo?: string | null,
+  fromUpdatedAt?: string | null,
+  balance?: {
+    operator?: eq | neq | gt | gte | lt | lte | between | empty | notEmpty,
+    expression?: = |
+  >= | <=, type: number, value?: number | null, from?: number | null, to?: number | null} | null,
+  purchases?: {
+    operator?: eq | neq | gt | gte | lt | lte | between | empty | notEmpty,
+    expression?: = |
+  >= | <=, value?: number | null, from?: number | null, to?: number | null} | null,
+  price?: {
+    operator?: eq | neq | gt | gte | lt | lte | between,
+    expression?: = |
+  >= | <=, currency?: string | null, value?: number | null, from?: number | null, to?: number | null} | null,
+  priceFrom?: number | null,
+  priceTo?: number | null,
+  sections?: {
+    key: string,
+    value: string
+  }[] | null,
+  subscriptions?: {
+    type: number,
+    recurringMode?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+| `data` | `object[]` | Yes | — |
+| `total` | `number` | Yes | — |
+| `totalSubscription` | `number` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: number,
+  name: string,
+  slug?: string | null,
+  images: string[],
+  vendorCode?: string | null,
+  type: number,
+  categoryId: number,
+  visible: boolean,
+  balance: {
+    type?: number | null,
+    value?: number | null
+  },
+  description?: string | null,
+  userId: number,
+  price: {
+    id?: number | null,
+    currency?: string | null,
+    value?: number | null,
+    oldValue?: number | null,
+    discount?: {
+      type?: string | null,
+      value?: number | null,
+      discountedPrice?: number | null,
+      startAt?: string | null,
+      endAt?: string | null,
+      isActive?: boolean
+    }
+  },
+  countSales: number,
+  createdAt: string,
+  typeProduct: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## searchTasks
+
+`crm.searchTasks`
+
+Search tasks
+
+**Risk:** `read`
+
+```ts
+await corsair.sendpulse.api.crm.searchTasks({
+	body: { boardId: 1 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  boardId: number,
+  limit?: number,
+  offset?: number,
+  name?: string,
+  stepId?: number[],
+  parentId?: number[],
+  responsibleId?: number[],
+  observers?: number[],
+  priority?: number[],
+  type?: number,
+  status?: number | null,
+  tags?: number[],
+  tagMatch?: string | null,
+  dealName?: string,
+  contacts?: string,
+  startAtFrom?: string,
+  startAtTo?: string,
+  finishAtFrom?: string,
+  finishAtTo?: string,
+  createdAtFrom?: string,
+  createdAtTo?: string,
+  updatedAtFrom?: string,
+  updatedAtTo?: string,
+  endedAtFrom?: string,
+  endedAtTo?: string,
+  from?: string,
+  to?: string,
+  startOrEndRange?: string[],
+  attributes?: {
+    id: number,
+    expression?: string | null,
+    type?: number,
+    value?: string,
+    from?: number,
+    to?: number
+  }[],
+  sort?: {
+    field?: boardName | name | priority | startAt | stepName | createdAt | order | endedAt | taskId,
+    direction?: asc | desc
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: number,
+  name: string,
+  responsibleId: number | null,
+  boardId: number,
+  stepId: number,
+  priority: number,
+  order: number,
+  hasDescription: boolean,
+  createdAt: string,
+  updatedAt: string,
+  endedAt: string | null,
+  startAt: string | null,
+  finishAt: string | null,
+  observers: number[] | null,
+  tags: {
+    id: number,
+    name: string,
+    colorText: string | null,
+    colorBackground: string | null
+  }[],
+  subTasks: number[],
+  sourceType: {
+    id: number,
+    name: string
+  } | null,
+  status: number,
+  attributeValues: {
+    attributeableType: string,
+    attributeableId: number,
+    value: string | null,
+    attributeId: number
+  }[]
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  total: number,
+  searchRequest: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setCompanyAttributeValue
+
+`crm.setCompanyAttributeValue`
+
+Set a company attribute value
+
+**Risk:** `write`
+
+```ts
+await corsair.sendpulse.api.crm.setCompanyAttributeValue({
+	companyId: 1,
+	body: { attributeId: 1, value: 'value_1' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  attributeId: number,
+  value: string,
+  initCreation?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  value: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setContactAttributeValue
+
+`crm.setContactAttributeValue`
+
+Set a contact attribute value
+
+**Risk:** `write`
+
+```ts
+await corsair.sendpulse.api.crm.setContactAttributeValue({
+	contactId: 1,
+	body: { attributeId: 1, value: 'value_1' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contactId` | `number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  attributeId: number,
+  value: string,
+  initCreation?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  value: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setDealAttributeValue
+
+`crm.setDealAttributeValue`
+
+Set a deal attribute value
+
+**Risk:** `write`
+
+```ts
+await corsair.sendpulse.api.crm.setDealAttributeValue({
+	dealId: 1,
+	body: { attributeId: 1, value: 'value_1' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dealId` | `number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  attributeId: number,
+  value: string,
+  initCreation?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  value: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setDealExpiration
+
+`crm.setDealExpiration`
+
+Set a deal expiration date
+
+**Risk:** `write`
+
+```ts
+await corsair.sendpulse.api.crm.setDealExpiration({
+	dealId: 1,
+	body: { date: 'date_1' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dealId` | `number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  date: string,
+  notifyIn?: string | null,
+  dealAction?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  dateTime: string,
+  notificationEnabled: boolean,
+  notifyIn: 0 | 15min | 30min | 1h | 2h | 3h | 6h | 12h | 24h | 2d | 3d | 4d | 5d | 6d | 7d,
+  expired: boolean,
+  expires_within_day: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setTaskAttributeValue
+
+`crm.setTaskAttributeValue`
+
+Set a task attribute value
+
+**Risk:** `write`
+
+```ts
+await corsair.sendpulse.api.crm.setTaskAttributeValue({
+	taskId: 1,
+	body: { attributeId: 1, value: 'value_1' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `taskId` | `number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  attributeId: number,
+  value: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: number,
+  attributeable_type: string,
+  attributeable_id: number,
+  attribute_id: number,
+  value: string | null,
+  user_id: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setTaskParent
+
+`crm.setTaskParent`
+
+Set a parent task
+
+**Risk:** `write`
+
+```ts
+await corsair.sendpulse.api.crm.setTaskParent({
+	taskId: 1,
+	body: { parentId: 1 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `taskId` | `number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  parentId: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+| `data` | `null` | Yes | — |
+
+
+
+---
+
+## updateAttachment
+
+`crm.updateAttachment`
+
+Update an attachment
+
+**Risk:** `write`
+
+```ts
+await corsair.sendpulse.api.crm.updateAttachment({
+	attachmentId: 1,
+	body: { link: 'link_1' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `attachmentId` | `number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  link: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: number,
+  link: string,
+  entityId: number,
+  entityType: task | deal | contact | company | comment,
+  createdAt: string,
+  updatedAt: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateBoard
+
+`crm.updateBoard`
+
+Update a board
+
+**Risk:** `write`
+
+```ts
+await corsair.sendpulse.api.crm.updateBoard({
+	boardId: 1,
+	body: { name: 'Example' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `boardId` | `number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string,
+  settings?: {
+    name: responsibleUser | color,
+    value: number
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: number,
+  name: string,
+  userId: number,
+  order: number,
+  steps: {
+    id: number,
+    name: string,
+    color: string,
+    order: number,
+    boardId: number,
+    addEndHours: number | null,
+    notifyIn: string | null,
+    description: string | null
+  }[],
+  attributes: {
+    id: number,
+    name: string,
+    type: number,
+    mandatory: boolean,
+    options: (string | null)[] | null,
+    status: number | null,
+    order: number
+  }[],
+  settings: {
+    id: number,
+    name: responsibleUser | color,
+    value: number,
+    boardId: number
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateBoardAttribute
+
+`crm.updateBoardAttribute`
+
+Update a task attribute
+
+**Risk:** `write`
+
+```ts
+await corsair.sendpulse.api.crm.updateBoardAttribute({
+	boardId: 1,
+	attributeId: 1,
+	body: { name: 'Example' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `boardId` | `number` | Yes | — |
+| `attributeId` | `number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string,
+  type?: number,
+  mandatory?: boolean,
+  options?: string[],
+  order?: number,
+  status?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: number,
+  name: string,
+  type: number,
+  mandatory: boolean,
+  options: (string | null)[] | null,
+  status: number | null,
+  order: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateBoardStep
+
+`crm.updateBoardStep`
+
+Update a board step
+
+**Risk:** `write`
+
+```ts
+await corsair.sendpulse.api.crm.updateBoardStep({
+	boardId: 1,
+	stepId: 1,
+	body: { name: 'Example' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `boardId` | `number` | Yes | — |
+| `stepId` | `number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string,
+  color?: string,
+  order?: number,
+  addEndHours?: number | null,
+  description?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: number,
+  name: string,
+  color: string,
+  order: number,
+  boardId: number,
+  addEndHours: number | null,
+  notifyIn: string | null,
+  description: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateChecklistItem
+
+`crm.updateChecklistItem`
+
+Update a checklist item
+
+**Risk:** `write`
+
+```ts
+await corsair.sendpulse.api.crm.updateChecklistItem({
+	checklistId: 1,
+	itemId: 1,
+	body: { name: 'Example' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `checklistId` | `number` | Yes | — |
+| `itemId` | `number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string,
+  isDone?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: number,
+  responsibleId: number | null,
+  name: string,
+  order: number,
+  isDone: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateCompany
+
+`crm.updateCompany`
+
+Update a company
+
+**Risk:** `write`
+
+```ts
+await corsair.sendpulse.api.crm.updateCompany({
+	companyId: 1,
+	body: { companyName: 'companyname_1', responsibleId: 1 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  companyName: string,
+  responsibleId: number,
+  address?: string | null,
+  annualBusinessVolume?: number | null,
+  currency?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `companyName` | `string` | Yes | — |
+| `responsibleId` | `number` | Yes | — |
+| `address` | `string \| null` | Yes | — |
+| `annualBusinessVolume` | `number \| null` | Yes | — |
+| `currency` | `string \| null` | Yes | — |
+
+
+
+---
+
+## updateCompanyAttribute
+
+`crm.updateCompanyAttribute`
+
+Update a company attribute
+
+**Risk:** `write`
+
+```ts
+await corsair.sendpulse.api.crm.updateCompanyAttribute({
+	attributeId: 1,
+	body: {
+		name: 'Example',
+		type: 0,
+		status: 1,
+		order: 1,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `attributeId` | `number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  type: number,
+  status: number,
+  order: number,
+  options?: (string | null)[] | null,
+  mandatory?: boolean,
+  contactCardShow?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: number,
+  pipelineId?: number,
+  name: string,
+  status: number,
+  type: number,
+  order: number,
+  options: (string | null)[] | null,
+  mandatory: boolean,
+  default: boolean,
+  contactCardShow: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateCompanyAttributeValue
+
+`crm.updateCompanyAttributeValue`
+
+Update a company attribute value
+
+**Risk:** `write`
+
+```ts
+await corsair.sendpulse.api.crm.updateCompanyAttributeValue({
+	companyId: 1,
+	attributeId: 1,
+	body: { value: 'value_1' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `number` | Yes | — |
+| `attributeId` | `number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  value: string,
+  initCreation?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  value: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateCompanyComment
+
+`crm.updateCompanyComment`
+
+Update a company comment
+
+**Risk:** `write`
+
+```ts
+await corsair.sendpulse.api.crm.updateCompanyComment({
+	companyId: 1,
+	commentId: 1,
+	body: { message: 'message_1' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `number` | Yes | — |
+| `commentId` | `number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  message?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `userId` | `number` | Yes | — |
+| `eventData` | `object` | Yes | — |
+| `eventTime` | `string` | Yes | — |
+| `createdAt` | `string` | Yes | — |
+| `updatedAt` | `string` | Yes | — |
+| `attachments` | `object[]` | Yes | — |
+| `parentId` | `number \| null` | Yes | — |
+| `childCount` | `number` | Yes | — |
+| `childUsers` | `number[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="eventData full type">
+
+```text
+{
+  text: string | null
+}
+```
+</Accordion>
+
+<Accordion title="attachments full type">
+
+```text
+{
+  id: number,
+  link: string,
+  entityId: number,
+  entityType: task | deal | contact | company | comment,
+  createdAt: string,
+  updatedAt: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateCompanyEmail
+
+`crm.updateCompanyEmail`
+
+Update a company email
+
+**Risk:** `write`
+
+```ts
+await corsair.sendpulse.api.crm.updateCompanyEmail({
+	companyId: 1,
+	emailId: 1,
+	body: { email: 'member@example.com', isMain: false },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `number` | Yes | — |
+| `emailId` | `number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  email: string,
+  isMain: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `email` | `string` | Yes | — |
+| `isMain` | `boolean` | Yes | — |
+
+
+
+---
+
+## updateCompanyMessenger
+
+`crm.updateCompanyMessenger`
+
+Update a company messenger
+
+**Risk:** `write`
+
+```ts
+await corsair.sendpulse.api.crm.updateCompanyMessenger({
+	companyId: 1,
+	messengerId: 1,
+	body: { login: 'login_1' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `number` | Yes | — |
+| `messengerId` | `number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  login: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `204` | Yes | — |
+
+
+
+---
+
+## updateCompanyPhone
+
+`crm.updateCompanyPhone`
+
+Update a company phone
+
+**Risk:** `write`
+
+```ts
+await corsair.sendpulse.api.crm.updateCompanyPhone({
+	companyId: 1,
+	phoneId: 1,
+	body: { phone: '+12025550123', isMain: false },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `number` | Yes | — |
+| `phoneId` | `number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  phone: string,
+  isMain: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `phone` | `number` | Yes | — |
+| `isMain` | `boolean` | Yes | — |
+
+
+
+---
+
+## updateContact
+
+`crm.updateContact`
+
+Update a contact
+
+**Risk:** `write`
+
+```ts
+await corsair.sendpulse.api.crm.updateContact({
+	contactId: 1,
+	body: { firstName: 'firstname_1' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contactId` | `number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  firstName?: string | null,
+  lastName?: string | null,
+  responsibleId?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: number,
+  userId: number,
+  responsibleId: number,
+  firstName: string,
+  lastName: string,
+  tags: {
+    id: number,
+    name: string,
+    colorBackground: string | null,
+    colorText: string | null,
+    contactCount: number,
+    taskCount: number
+  }[],
+  phones: {
+    id: number,
+    phone: string,
+    isMain: boolean
+  }[],
+  emails: {
+    id: number,
+    email: string,
+    isMain: boolean
+  }[],
+  messengers: {
+    id: number,
+    typeId: number,
+    login: string | null,
+    botId: string | null,
+    contactId: string | null,
+    chatbotUrl: string | null,
+    isMainChatbot: boolean
+  }[],
+  attributes: {
+    id: number,
+    name: string,
+    status: number,
+    order: number,
+    options: (string | null)[] | null,
+    type: number,
+    mandatory: boolean,
+    default: boolean,
+    value?: {
+      value: string | null
+    }
+  }[],
+  contactSource: {
+    sourceType: {
+      id: number,
+      name: string
+    },
+    externalContactId: string | null
+  }[],
+  dealsQty: number,
+  createdAt: string,
+  updatedAt: string,
+  integration: {
+    id: number,
+    name: string,
+    status: number,
+    groupKey: string
+  } | null,
+  contactPopupSettings: {
+    id?: number,
+    contact_id?: number,
+    user_id?: number,
+    widget_id?: string | null,
+    popup_id?: string | null,
+    type?: number,
+    client_id?: string | null,
+    avatar?: string | null,
+    city?: string | null,
+    gender?: number | null,
+    popups_were_closed?: Record<string, JsonValue>,
+    created_at?: string,
+    updated_at?: string
+  }[],
+  attachments: {
+    id: number,
+    link: string,
+    entityId: number,
+    entityType: task | deal | contact | company | comment,
+    createdAt: string,
+    updatedAt: string
+  }[],
+  tasks: number[],
+  nps: {
+    id: number,
+    contactId: number,
+    externalId: string,
+    externalParentId: string | null,
+    sourceType: number,
+    value: string,
+    comment: string | null,
+    label: string | null,
+    createdAt: string,
+    updatedAt: string
+  }[],
+  location: {
+    organization?: string | null,
+    region?: string | null,
+    asn?: string | null,
+    ip?: string | null,
+    timezone?: string | null,
+    longitude?: string | null,
+    latitude?: string | null,
+    postalCode?: string | null,
+    continentCode?: string | null,
+    country?: string | null,
+    regionCode?: string | null,
+    countryCode?: string | null,
+    city?: string | null,
+    googleMapsUrl?: string | null
+  }[] | null,
+  companies: {
+    id: number,
+    name: string
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateContactAttribute
+
+`crm.updateContactAttribute`
+
+Update a contact attribute
+
+**Risk:** `write`
+
+```ts
+await corsair.sendpulse.api.crm.updateContactAttribute({
+	attributeId: 1,
+	body: {
+		name: 'Example',
+		type: 0,
+		status: 1,
+		order: 1,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `attributeId` | `number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  type: number,
+  status: number,
+  order: number,
+  options?: (string | null)[] | null,
+  mandatory?: boolean,
+  contactCardShow?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: number,
+  pipelineId?: number,
+  name: string,
+  status: number,
+  type: number,
+  order: number,
+  options: (string | null)[] | null,
+  mandatory: boolean,
+  default: boolean,
+  contactCardShow: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateContactAttributeValue
+
+`crm.updateContactAttributeValue`
+
+Update a contact attribute value
+
+**Risk:** `write`
+
+```ts
+await corsair.sendpulse.api.crm.updateContactAttributeValue({
+	contactId: 1,
+	attributeId: 1,
+	body: { value: 'value_1' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contactId` | `number` | Yes | — |
+| `attributeId` | `number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  value: string,
+  initCreation?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  value: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateContactComment
+
+`crm.updateContactComment`
+
+Update a contact comment
+
+**Risk:** `write`
+
+```ts
+await corsair.sendpulse.api.crm.updateContactComment({
+	contactId: 1,
+	commentId: 1,
+	body: { message: 'message_1' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contactId` | `number` | Yes | — |
+| `commentId` | `number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  message?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `userId` | `number` | Yes | — |
+| `eventData` | `object` | Yes | — |
+| `eventTime` | `string` | Yes | — |
+| `createdAt` | `string` | Yes | — |
+| `updatedAt` | `string` | Yes | — |
+| `attachments` | `object[]` | Yes | — |
+| `parentId` | `number \| null` | Yes | — |
+| `childCount` | `number` | Yes | — |
+| `childUsers` | `number[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="eventData full type">
+
+```text
+{
+  text: string | null
+}
+```
+</Accordion>
+
+<Accordion title="attachments full type">
+
+```text
+{
+  id: number,
+  link: string,
+  entityId: number,
+  entityType: task | deal | contact | company | comment,
+  createdAt: string,
+  updatedAt: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateContactEmail
+
+`crm.updateContactEmail`
+
+Update a contact email
+
+**Risk:** `write`
+
+```ts
+await corsair.sendpulse.api.crm.updateContactEmail({
+	contactId: 1,
+	emailId: 1,
+	body: { email: 'member@example.com' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contactId` | `number` | Yes | — |
+| `emailId` | `number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  email: string,
+  isMain?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: number,
+  email: string,
+  isMain: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateContactMessenger
+
+`crm.updateContactMessenger`
+
+Update a contact messenger
+
+**Risk:** `write`
+
+```ts
+await corsair.sendpulse.api.crm.updateContactMessenger({
+	contactId: 1,
+	messengerId: 1,
+	body: { typeId: 1, login: 'login_1' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contactId` | `number` | Yes | — |
+| `messengerId` | `number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  typeId: number,
+  login: string,
+  botId?: string | null,
+  contactId?: string | null,
+  isMainChatbot?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: number,
+  typeId: number,
+  login: string | null,
+  botId: string | null,
+  contactId: string | null,
+  chatbotUrl: string | null,
+  isMainChatbot: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateContactPhone
+
+`crm.updateContactPhone`
+
+Update a contact phone
+
+**Risk:** `write`
+
+```ts
+await corsair.sendpulse.api.crm.updateContactPhone({
+	contactId: 1,
+	phoneId: 1,
+	body: { phone: '+12025550123' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contactId` | `number` | Yes | — |
+| `phoneId` | `number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  phone: string,
+  isMain?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: number,
+  phone: string,
+  isMain: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateContactTag
+
+`crm.updateContactTag`
+
+Update a contact tag
+
+**Risk:** `write`
+
+```ts
+await corsair.sendpulse.api.crm.updateContactTag({
+	tagId: 1,
+	body: { name: 'Example' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tagId` | `number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string,
+  colorBackground?: string | null,
+  colorText?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: number,
+  name: string,
+  colorBackground: string | null,
+  colorText: string | null,
+  contactCount: number,
+  taskCount: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateCustomTab
+
+`crm.updateCustomTab`
+
+Update a custom tab
+
+**Risk:** `write`
+
+```ts
+await corsair.sendpulse.api.crm.updateCustomTab({
+	customTabId: 1,
+	body: { entityType: 0 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customTabId` | `number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  entityType: number,
+  entityId?: number | null,
+  name?: string,
+  order?: number,
+  isVisible?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `userId` | `number` | Yes | — |
+| `name` | `string` | Yes | — |
+| `order` | `number \| null` | Yes | — |
+| `isVisible` | `boolean` | Yes | — |
+| `isDefault` | `boolean` | Yes | — |
+| `type` | `number` | Yes | — |
+| `entityType` | `number` | Yes | — |
+| `entityId` | `number \| null` | Yes | — |
+| `options` | `Record<string, JsonValue> \| null` | No | — |
+| `responsibleIds` | `number[] \| null` | No | — |
+
+
+
+---
+
+## updateDeal
+
+`crm.updateDeal`
+
+Update a deal
+
+**Risk:** `write`
+
+```ts
+await corsair.sendpulse.api.crm.updateDeal({
+	dealId: 1,
+	body: {
+		pipelineId: 1,
+		stepId: 1,
+		status: 1,
+		name: 'Example',
+		price: 1,
+		currency: 'USD',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dealId` | `number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  pipelineId: number,
+  stepId: number,
+  status: number,
+  name: string,
+  responsibleId?: number | null,
+  price: number,
+  currency: string,
+  sourceId?: number | null,
+  order?: number | null,
+  tasks?: number[] | null,
+  failReasonId?: number | null,
+  failReasonComment?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: number,
+  pipelineId: number,
+  status: number,
+  stepId: number,
+  name: string,
+  responsibleId: number | null,
+  number: number,
+  price: number | null,
+  currency: string | null,
+  sourceType: {
+    id: number,
+    name: string
+  } | null,
+  sourceId: number | null,
+  order: number,
+  createdAt: string,
+  updatedAt: string,
+  commentsCount: number | null,
+  attributes?: {
+    id: number,
+    pipelineId?: number,
+    name: string,
+    status: number,
+    type: number,
+    order: number,
+    options: (string | null)[] | null,
+    mandatory: boolean,
+    default: boolean,
+    contactCardShow: boolean,
+    value: {
+      value: string | null
+    }
+  }[],
+  integration: {
+    id: number,
+    name: string,
+    status: number,
+    groupKey: string
+  } | null,
+  expiration?: {
+    dateTime: string,
+    notificationEnabled: boolean,
+    notifyIn: 0 | 15min | 30min | 1h | 2h | 3h | 6h | 12h | 24h | 2d | 3d | 4d | 5d | 6d | 7d,
+    expired: boolean,
+    expires_within_day: boolean
+  } | null,
+  tasks?: number[],
+  attachments?: {
+    id: number,
+    link: string,
+    entityId: number,
+    entityType: task | deal | contact | company | comment,
+    createdAt: string,
+    updatedAt: string
+  }[],
+  isAutoUpdatePrice: boolean,
+  hasExpense: boolean,
+  profit: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateDealAttribute
+
+`crm.updateDealAttribute`
+
+Update a deal attribute
+
+**Risk:** `write`
+
+```ts
+await corsair.sendpulse.api.crm.updateDealAttribute({
+	pipelineId: 1,
+	attributeId: 1,
+	body: {
+		name: 'Example',
+		type: 0,
+		status: 1,
+		order: 1,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pipelineId` | `number` | Yes | — |
+| `attributeId` | `number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  type: number,
+  status: number,
+  order: number,
+  options?: (string | null)[] | null,
+  mandatory?: boolean,
+  contactCardShow?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: number,
+  pipelineId?: number,
+  name: string,
+  status: number,
+  type: number,
+  order: number,
+  options: (string | null)[] | null,
+  mandatory: boolean,
+  default: boolean,
+  contactCardShow: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateDealAttributeValue
+
+`crm.updateDealAttributeValue`
+
+Update a deal attribute value
+
+**Risk:** `write`
+
+```ts
+await corsair.sendpulse.api.crm.updateDealAttributeValue({
+	dealId: 1,
+	attributeId: 1,
+	body: { value: 'value_1' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dealId` | `number` | Yes | — |
+| `attributeId` | `number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  value: string,
+  initCreation?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  value: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateDealComment
+
+`crm.updateDealComment`
+
+Update a deal comment
+
+**Risk:** `write`
+
+```ts
+await corsair.sendpulse.api.crm.updateDealComment({
+	dealId: 1,
+	commentId: 1,
+	body: { message: 'message_1' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dealId` | `number` | Yes | — |
+| `commentId` | `number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  message?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `userId` | `number` | Yes | — |
+| `eventData` | `object` | Yes | — |
+| `eventTime` | `string` | Yes | — |
+| `createdAt` | `string` | Yes | — |
+| `updatedAt` | `string` | Yes | — |
+| `attachments` | `object[]` | Yes | — |
+| `parentId` | `number \| null` | Yes | — |
+| `childCount` | `number` | Yes | — |
+| `childUsers` | `number[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="eventData full type">
+
+```text
+{
+  text: string | null
+}
+```
+</Accordion>
+
+<Accordion title="attachments full type">
+
+```text
+{
+  id: number,
+  link: string,
+  entityId: number,
+  entityType: task | deal | contact | company | comment,
+  createdAt: string,
+  updatedAt: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateDealExpense
+
+`crm.updateDealExpense`
+
+Update a deal expense
+
+**Risk:** `write`
+
+```ts
+await corsair.sendpulse.api.crm.updateDealExpense({
+	id: 1,
+	body: { name: 'Example' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  dealExpenseTypeId?: number | null,
+  name?: string,
+  amount?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: number,
+  deal_id: number,
+  dealExpenseTypeId: number | null,
+  name: string,
+  amount: number,
+  currency: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateDealProduct
+
+`crm.updateDealProduct`
+
+Update a product in a deal
+
+**Risk:** `write`
+
+```ts
+await corsair.sendpulse.api.crm.updateDealProduct({
+	id: 1,
+	body: { quantity: 1 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  quantity?: number | null,
+  amount?: number | null,
+  taxName?: string | null,
+  taxValue?: number | null,
+  isTaxAddedToAmount?: boolean | null,
+  discountType?: string | null,
+  discountValue?: number | null,
+  discountStartAt?: string | null,
+  discountEndAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+| `data` | `null` | Yes | — |
+
+
+
+---
+
+## updateFailReason
+
+`crm.updateFailReason`
+
+Update a fail reason
+
+**Risk:** `write`
+
+```ts
+await corsair.sendpulse.api.crm.updateFailReason({
+	pipelineId: 1,
+	reasonId: 1,
+	body: { name: 'Example' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pipelineId` | `number` | Yes | — |
+| `reasonId` | `number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string,
+  isEnabled?: boolean,
+  order?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: number,
+  pipelineId: number,
+  name: string,
+  isEnabled: boolean,
+  order: number,
+  createdAt: string,
+  updatedAt: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateManagerSettings
+
+`crm.updateManagerSettings`
+
+Update manager settings
+
+**Risk:** `write`
+
+```ts
+await corsair.sendpulse.api.crm.updateManagerSettings({
+	id: 1,
+	body: {
+		responsibleIds: [1],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  responsibleIds?: number[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `responsibleIds` | `number[]` | Yes | — |
+| `sectionId` | `number` | Yes | — |
+| `userId` | `number` | Yes | — |
+
+
+
+---
+
+## updatePipeline
+
+`crm.updatePipeline`
+
+Update a pipeline
+
+**Risk:** `write`
+
+```ts
+await corsair.sendpulse.api.crm.updatePipeline({
+	pipelineId: 1,
+	body: { name: 'Example', order: 1 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pipelineId` | `number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  order: number,
+  settings?: {
+    name: currency | color | responsible | stepForNewPaymentDeal | stepForSuccessfulPaymentDeal | stepForFailedPaymentDeal | stepsForDisableAutomation | paymentAutomation | expenses | timeToFail | singleDealPerPaymentLink,
+    value: string | null
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: number,
+  userId: number,
+  name: string,
+  order: number,
+  steps: {
+    id: number,
+    pipelineId: number,
+    name: string,
+    order: number,
+    color: string,
+    addEndHours: number | null,
+    notifyIn: string | null,
+    description: string | null,
+    productRequired: boolean,
+    productSumMatchesDealSum: boolean
+  }[],
+  settings: {
+    name: currency | color | responsible | stepForNewPaymentDeal | stepForSuccessfulPaymentDeal | stepForFailedPaymentDeal | stepsForDisableAutomation | paymentAutomation | expenses | timeToFail | singleDealPerPaymentLink,
+    value: string | null
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updatePipelineStep
+
+`crm.updatePipelineStep`
+
+Update a pipeline step
+
+**Risk:** `write`
+
+```ts
+await corsair.sendpulse.api.crm.updatePipelineStep({
+	pipelineId: 1,
+	stepId: 1,
+	body: { name: 'Example', order: 1, color: 'color_1' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pipelineId` | `number` | Yes | — |
+| `stepId` | `number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  order: number,
+  color: string,
+  addEndHours?: number | null,
+  notifyIn?: string | null,
+  description?: string | null,
+  productRequired?: boolean | null,
+  productSumMatchesDealSum?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: number,
+  pipelineId: number,
+  name: string,
+  order: number,
+  color: string,
+  addEndHours: number | null,
+  notifyIn: string | null,
+  description: string | null,
+  productRequired: boolean,
+  productSumMatchesDealSum: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateProduct
+
+`crm.updateProduct`
+
+Update a product
+
+**Risk:** `write`
+
+```ts
+await corsair.sendpulse.api.crm.updateProduct({
+	productId: 1,
+	body: { name: 'Example' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `productId` | `number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string | null,
+  slug?: string | null,
+  categoryId?: number | null,
+  availability?: number | null,
+  visible?: number | null,
+  description?: string | null,
+  shortDescription?: string | null,
+  images?: string[] | null,
+  vendorCode?: string | null,
+  balance?: {
+    type?: number | null,
+    value?: number | null
+  } | null,
+  seo?: {
+    name?: string | null,
+    description?: string | null,
+    keys?: string | null
+  } | null,
+  digitalInfo?: {
+    productLink?: string | null,
+    productLinkPreview?: string | null,
+    isProductLinkExternal?: boolean | null,
+    isProductLinkPreviewExternal?: boolean | null
+  } | null,
+  taxes?: {
+    id: number,
+    isAddedToAmount: boolean,
+    isDelete?: boolean | null
+  }[] | null,
+  dimensions?: {
+    weight?: {
+      value?: number | null,
+      unit?: string | null
+    } | null,
+    length?: number | null,
+    width?: number | null,
+    height?: number | null
+  } | null,
+  digitalType?: number | null,
+  digitalOptions?: {
+    courseId: number,
+    courseTariffId: number
+  } | null,
+  hasVariants?: boolean | null,
+  variantAttributes?: {
+    id?: number | null,
+    sectionValueId?: number | null,
+    sectionValueKey?: string | null,
+    isVisual?: boolean,
+    values: {
+      id?: number | null,
+      value: string,
+      images?: string[] | null
+    }[]
+  }[],
+  variants?: {
+    id?: number | null,
+    values: string[],
+    prices: {
+      currency: string,
+      value: number,
+      oldValue?: number | null,
+      isDefault?: boolean,
+      discountType?: string | null,
+      discountValue?: number | null,
+      discountStartAt?: string | null,
+      discountEndAt?: string | null,
+      discountTimezone?: string | null
+    }[],
+    vendorCode?: string | null,
+    images?: string[] | null,
+    balanceValue?: number | null,
+    weightValue?: number | null,
+    length?: number | null,
+    width?: number | null,
+    height?: number | null,
+    visible?: boolean
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `success` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: number,
+  name: string,
+  description: string | null,
+  shortDescription: string | null,
+  images: string[],
+  vendorCode: string | null,
+  type: number,
+  categoryId: number,
+  categoryName: string,
+  balance: {
+    type: number | null,
+    value: number | null
+  },
+  availability: number,
+  visible: boolean,
+  userId: number,
+  authorId?: number | null,
+  editAuthorId?: number | null,
+  seo: {
+    name: string | null,
+    description: string | null,
+    keys: string | null
+  },
+  prices: {
+    id: number,
+    currency: string,
+    value: number,
+    oldValue: number | null,
+    isDefault: boolean,
+    productId: number,
+    discountType: string | null,
+    discountValue: number | null,
+    discountStartAt: string | null,
+    discountEndAt: string | null,
+    discountTimezone: string | null,
+    discountedPrice?: number | null,
+    isDiscountActive?: boolean
+  }[],
+  sections: {
+    id: number,
+    name: string | null,
+    productId: number,
+    order: number,
+    status: number,
+    values: {
+      id: number,
+      sectionId: number,
+      key: string | null,
+      value: string | null,
+      status: number
+    }[]
+  }[],
+  categorySections: {
+    id: number,
+    name: string | null,
+    categoryId: number,
+    order: number,
+    status: number,
+    values: {
+      id: number,
+      sectionId: number,
+      key: string | null,
+      value: string | null,
+      status: number
+    }[]
+  }[],
+  productType: number,
+  digitalInfo: {
+    productLink: string | null,
+    productLinkPreview: string | null,
+    isProductLinkExternal: boolean,
+    isProductLinkPreviewExternal: boolean
+  },
+  dimensions: {
+    weight?: {
+      value?: string | null,
+      unit?: string | null
+    } | null,
+    length?: string | null,
+    width?: string | null,
+    height?: string | null
+  } | null,
+  hasVariants?: boolean,
+  variantAttributes?: {
+    id: number,
+    sectionValueId: number,
+    name: string | null,
+    isVisual: boolean,
+    order: number,
+    values: {
+      id: number,
+      value: string,
+      images: string[] | null,
+      order: number
+    }[]
+  }[],
+  variants?: {
+    id: number,
+    name: string,
+    vendorCode: string | null,
+    balanceValue: number | null,
+    weightValue: string | null,
+    length: string | null,
+    width: string | null,
+    height: string | null,
+    visible: boolean,
+    prices: {
+      id: number,
+      currency: string,
+      value: number,
+      oldValue: number | null,
+      isDefault: boolean,
+      variantId: number,
+      discountType: string | null,
+      discountValue: number | null,
+      discountStartAt: string | null,
+      discountEndAt: string | null,
+      discountTimezone: string | null,
+      discountedPrice?: number | null,
+      isDiscountActive?: boolean
+    }[],
+    attributeValueIds: number[]
+  }[],
+  attributes: {
+    id: number,
+    name: string,
+    type: number,
+    mandatory: boolean,
+    options: (string | null)[] | null,
+    status: number | null,
+    order: number,
+    values: {
+      id: number,
+      value: string | null
+    }[]
+  }[],
+  createdAt: string,
+  updatedAt: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

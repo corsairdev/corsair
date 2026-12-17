@@ -1,0 +1,300 @@
+---
+title: "Airwallex API: Entitlements"
+sidebarTitle: "Entitlements"
+description: "Airwallex API reference for Entitlements: 4 `airwallex.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Airwallex API reference](/plugins/airwallex/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createEntitlement
+
+`entitlements.createEntitlement`
+
+Create an Entitlement
+
+**Risk:** `destructive`
+
+```ts
+await corsair.airwallex.api.entitlements.createEntitlement({
+	body: {
+		request_id: 'sample',
+		name: 'sample',
+		type: 'PREPAID_CREDIT',
+		grant: {
+			amount: 1,
+			credit_unit_id: 'sample',
+			validity_mode: 'VALID_UNTIL_NEXT_GRANT_STARTS',
+			frequency: { type: 'ONE_TIME' },
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  request_id: string,
+  name: string,
+  active?: boolean,
+  type: PREPAID_CREDIT | PROMO_CREDIT,
+  grant: {
+    amount: number,
+    credit_unit_id: string,
+    validity_mode: VALID_UNTIL_NEXT_GRANT_STARTS | CUSTOM_EXPIRATION | NEVER,
+    validity_duration?: {
+      period: number,
+      period_unit: DAY | WEEK | MONTH | YEAR
+    } | null,
+    frequency: {
+      type: ONE_TIME | RECURRING
+    }
+  },
+  metadata?: Record<string, string>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `active` | `boolean` | Yes | — |
+| `type` | `PREPAID_CREDIT \| PROMO_CREDIT` | Yes | — |
+| `grant` | `object` | Yes | — |
+| `created_at` | `string` | Yes | — |
+| `updated_at` | `string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="grant full type">
+
+```text
+{
+  amount: number,
+  credit_unit_id: string,
+  validity_mode: VALID_UNTIL_NEXT_GRANT_STARTS | CUSTOM_EXPIRATION | NEVER,
+  validity_duration?: {
+    period: number,
+    period_unit: DAY | WEEK | MONTH | YEAR
+  } | null | null,
+  frequency: {
+    type?: ONE_TIME | RECURRING | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listEntitlements
+
+`entitlements.listEntitlements`
+
+List all Entitlements
+
+**Risk:** `read`
+
+```ts
+await corsair.airwallex.api.entitlements.listEntitlements({ page_size: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | No | — |
+| `active` | `boolean` | No | — |
+| `credit_unit_id` | `string` | No | — |
+| `type` | `PREPAID_CREDIT \| PROMO_CREDIT` | No | — |
+| `page_size` | `number` | No | — |
+| `page_after` | `string` | No | — |
+| `page_before` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `page_after` | `string \| null` | No | — |
+| `page_before` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id: string,
+  name: string,
+  active: boolean,
+  type: PREPAID_CREDIT | PROMO_CREDIT,
+  grant: {
+    amount: number,
+    credit_unit_id: string,
+    validity_mode: VALID_UNTIL_NEXT_GRANT_STARTS | CUSTOM_EXPIRATION | NEVER,
+    validity_duration?: {
+      period: number,
+      period_unit: DAY | WEEK | MONTH | YEAR
+    } | null | null,
+    frequency: {
+      type?: ONE_TIME | RECURRING | null
+    }
+  },
+  created_at: string,
+  updated_at: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## retrieveEntitlement
+
+`entitlements.retrieveEntitlement`
+
+Retrieve an Entitlement
+
+**Risk:** `read`
+
+```ts
+await corsair.airwallex.api.entitlements.retrieveEntitlement({ id: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `active` | `boolean` | Yes | — |
+| `type` | `PREPAID_CREDIT \| PROMO_CREDIT` | Yes | — |
+| `grant` | `object` | Yes | — |
+| `created_at` | `string` | Yes | — |
+| `updated_at` | `string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="grant full type">
+
+```text
+{
+  amount: number,
+  credit_unit_id: string,
+  validity_mode: VALID_UNTIL_NEXT_GRANT_STARTS | CUSTOM_EXPIRATION | NEVER,
+  validity_duration?: {
+    period: number,
+    period_unit: DAY | WEEK | MONTH | YEAR
+  } | null | null,
+  frequency: {
+    type?: ONE_TIME | RECURRING | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateEntitlement
+
+`entitlements.updateEntitlement`
+
+Update an Entitlement
+
+**Risk:** `destructive`
+
+```ts
+await corsair.airwallex.api.entitlements.updateEntitlement({
+	id: 'sample',
+	body: { name: 'sample' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string,
+  active?: boolean,
+  metadata?: Record<string, string> | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `active` | `boolean` | Yes | — |
+| `type` | `PREPAID_CREDIT \| PROMO_CREDIT` | Yes | — |
+| `grant` | `object` | Yes | — |
+| `created_at` | `string` | Yes | — |
+| `updated_at` | `string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="grant full type">
+
+```text
+{
+  amount: number,
+  credit_unit_id: string,
+  validity_mode: VALID_UNTIL_NEXT_GRANT_STARTS | CUSTOM_EXPIRATION | NEVER,
+  validity_duration?: {
+    period: number,
+    period_unit: DAY | WEEK | MONTH | YEAR
+  } | null | null,
+  frequency: {
+    type?: ONE_TIME | RECURRING | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

@@ -1,0 +1,256 @@
+---
+title: "GitBook API: Change Request Reviewers"
+sidebarTitle: "Change Request Reviewers"
+description: "GitBook API reference for Change Request Reviewers: 4 `gitbook.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [GitBook API reference](/plugins/gitbook/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getRequestedReviewersByChangeRequestId
+
+`changeRequestReviewers.getRequestedReviewersByChangeRequestId`
+
+List all users requested to review a change request
+
+**Risk:** `read`
+
+```ts
+await corsair.gitbook.api.changeRequestReviewers.getRequestedReviewersByChangeRequestId({
+	spaceId: 'sample',
+	changeRequestId: 'sample',
+	query: { page: 'sample', limit: 1 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spaceId` | `string` | Yes | — |
+| `changeRequestId` | `string` | Yes | — |
+| `query` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="query full type">
+
+```text
+{
+  page?: string,
+  limit?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `next` | `object \| null` | No | — |
+| `count` | `number \| null` | No | — |
+| `items` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="next full type">
+
+```text
+{
+  page?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="items full type">
+
+```text
+{
+  object?: string | null,
+  revision?: string | null,
+  requestedBy?: {
+    object?: string | null,
+    id?: string | null,
+    displayName?: string | null,
+    email?: string | null,
+    photoURL?: string | null,
+    urls?: {
+      location?: string | null
+    } | null
+  } | null,
+  createdAt?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listSuggestedReviewersForChangeRequest
+
+`changeRequestReviewers.listSuggestedReviewersForChangeRequest`
+
+List the users suggested to review a change request
+
+**Risk:** `read`
+
+```ts
+await corsair.gitbook.api.changeRequestReviewers.listSuggestedReviewersForChangeRequest({ spaceId: 'sample', changeRequestId: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spaceId` | `string` | Yes | — |
+| `changeRequestId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  object?: string | null,
+  id?: string | null,
+  displayName?: string | null,
+  email?: string | null,
+  photoURL?: string | null,
+  urls?: {
+    location?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removeRequestedReviewerFromChangeRequest
+
+`changeRequestReviewers.removeRequestedReviewerFromChangeRequest`
+
+Remove a reviewer from a change request
+
+**Risk:** `destructive`
+
+```ts
+await corsair.gitbook.api.changeRequestReviewers.removeRequestedReviewerFromChangeRequest({ spaceId: 'sample', changeRequestId: 'sample', userId: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spaceId` | `string` | Yes | — |
+| `changeRequestId` | `string` | Yes | — |
+| `userId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `204 \| 205` | Yes | — |
+
+
+
+---
+
+## requestReviewersForChangeRequest
+
+`changeRequestReviewers.requestReviewersForChangeRequest`
+
+Send review requests to users for a change request
+
+**Risk:** `destructive`
+
+```ts
+await corsair.gitbook.api.changeRequestReviewers.requestReviewersForChangeRequest({
+	spaceId: 'sample',
+	changeRequestId: 'sample',
+	body: {
+		users: ['sample'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spaceId` | `string` | Yes | — |
+| `changeRequestId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  users: string[],
+  subject?: string,
+  description?: {
+    object: document,
+    data: {
+      schemaVersion?: number
+    },
+    nodes: JsonValue[],
+    meta?: {
+      token?: string
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `users` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="users full type">
+
+```text
+{
+  object?: string | null,
+  revision?: string | null,
+  requestedBy?: {
+    object?: string | null,
+    id?: string | null,
+    displayName?: string | null,
+    email?: string | null,
+    photoURL?: string | null,
+    urls?: {
+      location?: string | null
+    } | null
+  } | null,
+  createdAt?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

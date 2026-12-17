@@ -1,0 +1,505 @@
+---
+title: "Airwallex API: Payers"
+sidebarTitle: "Payers"
+description: "Airwallex API reference for Payers: 7 `airwallex.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Airwallex API reference](/plugins/airwallex/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createPayer
+
+`payers.createPayer`
+
+Create a Payer
+
+**Risk:** `destructive`
+
+```ts
+await corsair.airwallex.api.payers.createPayer({
+	body: {
+		payer: {
+			address: { country_code: 'sample' },
+			entity_type: 'sample',
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  nickname?: string,
+  payer: {
+    additional_info?: {
+      business_registration_number?: string,
+      business_registration_type?: string,
+      external_id?: string,
+      personal_email?: string,
+      personal_id_number?: string
+    },
+    address: {
+      city?: string,
+      country_code: string,
+      postcode?: string,
+      state?: string,
+      street_address?: string
+    },
+    company_name?: string,
+    date_of_birth?: string,
+    entity_type: string,
+    first_name?: string,
+    last_name?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `nickname` | `string \| null` | No | — |
+| `payer` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="payer full type">
+
+```text
+{
+  additional_info?: {
+    business_registration_type?: string | null,
+    external_id?: string | null,
+    personal_email?: string | null
+  } | null,
+  company_name?: string | null,
+  entity_type: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deletePayer
+
+`payers.deletePayer`
+
+Delete an Existing Payer
+
+**Risk:** `destructive`
+
+```ts
+await corsair.airwallex.api.payers.deletePayer({ id: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output:** `boolean`
+
+
+---
+
+## listPayers
+
+`payers.listPayers`
+
+List all Payers
+
+**Risk:** `read`
+
+```ts
+await corsair.airwallex.api.payers.listPayers({ page_size: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entity_type` | `string` | No | — |
+| `from_date` | `string` | No | — |
+| `name` | `string` | No | — |
+| `nick_name` | `string` | No | — |
+| `page_num` | `number` | No | — |
+| `page_size` | `number` | No | — |
+| `to_date` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `has_more` | `boolean \| null` | No | — |
+| `items` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id: string,
+  nickname?: string | null,
+  payer?: {
+    additional_info?: {
+      business_registration_type?: string | null,
+      external_id?: string | null,
+      personal_email?: string | null
+    } | null,
+    company_name?: string | null,
+    entity_type: string
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## payersSchema
+
+`payers.payersSchema`
+
+Retrieve the Payer Schema
+
+**Risk:** `destructive`
+
+```ts
+await corsair.airwallex.api.payers.payersSchema({
+	body: {
+		create_payer_request: {
+			payer: {
+				address: { country_code: 'sample' },
+				entity_type: 'sample',
+			},
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  create_payer_request?: {
+    nickname?: string,
+    payer: {
+      additional_info?: {
+        business_registration_number?: string,
+        business_registration_type?: string,
+        external_id?: string,
+        personal_email?: string,
+        personal_id_number?: string
+      },
+      address: {
+        city?: string,
+        country_code: string,
+        postcode?: string,
+        state?: string,
+        street_address?: string
+      },
+      company_name?: string,
+      date_of_birth?: string,
+      entity_type: string,
+      first_name?: string,
+      last_name?: string
+    }
+  },
+  relaxed_validation?: string,
+  use_payer_full_address?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errors` | `object \| null` | No | — |
+| `schema` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="errors full type">
+
+```text
+Record<string, {
+  code?: INTERNAL_ERROR | INVALID_TYPE | IRRELEVANT_VALUE | MISSING_DECISION_VALUE | MISSING_REQUIRED_VALUE | SCHEMA_UNKNOWN | FAILED_VALIDATION_FUNCTIONS | ERROR_VALIDATION_FAILED | PROVIDER_VERIFICATION_FAILED | null,
+  description?: string | null,
+  error_details?: {
+    code?: string | null,
+    message?: string | null
+  }[] | null,
+  expected_type?: array | boolean | number | object | string | date | enum | null,
+  schema_depends_on?: string | null,
+  schema_unknown_reason?: DEPENDENCY_NOT_PROVIDED | DEPENDENCY_INVALID | INTERNAL_ERROR | null,
+  validation_functions?: {
+    name?: AccountCurrencyMatchesPaymentCurrency | Alphanumeric | AlphanumericIncludingPunctuation | AlphanumericIncludingSpaces | LengthOneOf | Boolean | BPayAlphanumeric | ChineseCharacters | ChineseCharactersIncludingPunctuation | CNAccountNameMatchesFirstLastNameInChinese | CNAccountNameNotFI | Date | DateTime | DigitsOnly | NotDigitsOnly | Email | Equal | IbanCountryOneOf | IbanOrAccountNumberIsMandatory | Length | MayNotSpecifyPayer | MaxLength | MinItems | MinLength | MinMaxLength | NumberOfDecimalPlaces | OneOf | PaymentAmountOrSourceAmountIsSpecified | PositiveNumber | SwiftCodeMatchesCountry | NoPOBoxAddress | EmojisIsNotSupported | ShouldNotTransferToSameAccountWithFXForward | ShouldNotFXForwardWithInvalidReason | AccountNumberIsNotVaild | PEPersonalNumberIsVaild | BOPersonalNumberIsVaild | AlphanumericIncludingDotHyphen | ValidPostCode | ShouldNotContainSpace | BRBranchNameIsVaildForBancodoBrasilSA | BRBranchNameIsVaildForBancoSantanderBrasilSAORItauUnibancoSA | BRBranchNameIsVaildForCaixaCEFORBancoBradescoSA | BRBranchNameIsVaild | BRCheckingsAccountNumberIsValidForCaixaCEF | BRSavingsAccountNumberIdValidForCaixaCEF | BRAccountNumberIsValidForBancodoBrasilSA | BRAccountNumberIsValidForBancoSantanderBrasilSA | BRAccountNumberIsValidForBancoBradescoSA | BRAccountNumberIsValidForItauUnibancoSA | BRAccountNumberIsValidForHSBCBankBrasilSA | PhoneNumberFormat | PhoneNumberCountryCode | PhoneNumberLength | BankAccountNumberIsValid | AccountRoutingValue1IsReal | MAMXNZAccountPrefixIsReal | HKAccountPrefixIsReal | BeneficiaryContactExists | BeneficiaryContactIsValid | BeneficiaryContactStreetAddressIsValid | BeneficiaryContactSupportsPaymentMethod | BillerIdIsReal | CNAreaCodeIsReal | CNBankCodeIsReal | NepaleseBankCodeIsReal | GteToday | IbanIsValid | IbanBankIsValid | LocalClearingSystemIrrelevant | MaxAmount | MinAmount | MinMaxAge | PayerContactExists | PayerContactIsValid | PayerFromAccountIsValid | PaymentChannelNotSupported | PaymentOrderInfo_ItemTotalCorrect | PaymentOrderInfo_OrdersAllSameCurrency | PaymentOrderInfo_TotalEqualsPaymentAmount | PaymentOrderInfo_TotalEqualsSourceAmount | ScenarioIsNotSubmit | SwiftCodeIsReal | SwiftCodeIsSupported | WhitespaceTrimmed | MinCNPersonalIdAge | PersonalIdAgeRange | CNPersonalIdIsValid | CNBankNumberIsQualify | MetadataSizeIsValid | PaperCheckEnabled | CNBeneficiaryIsValid | CNBeneficiaryCompanyIsValid | JPBranchCodeIsReal | RecipientIsAccountUBO | MyBankDateSharingIsEnabled | MyBankPaymentCollectionIsEnabled | CABranchCodeIsReal | SecurityQuestionAnswerRequired | StablecoinWalletNetworkIsValid | null,
+    parameters?: Record<string, JsonValue> | null,
+    server_side_only?: boolean | null
+  }[] | null,
+  value?: Record<string, JsonValue> | null
+}> | null
+```
+</Accordion>
+
+<Accordion title="schema full type">
+
+```text
+Record<string, {
+  depends_on?: string | null,
+  relevant?: boolean | null,
+  required?: boolean | null,
+  rules_known?: boolean | null,
+  schema_input_only?: boolean | null,
+  schema_unknown_reason?: DEPENDENCY_NOT_PROVIDED | DEPENDENCY_INVALID | INTERNAL_ERROR | null,
+  type?: array | boolean | number | object | string | date | enum | null,
+  validation_functions?: {
+    name?: AccountCurrencyMatchesPaymentCurrency | Alphanumeric | AlphanumericIncludingPunctuation | AlphanumericIncludingSpaces | LengthOneOf | Boolean | BPayAlphanumeric | ChineseCharacters | ChineseCharactersIncludingPunctuation | CNAccountNameMatchesFirstLastNameInChinese | CNAccountNameNotFI | Date | DateTime | DigitsOnly | NotDigitsOnly | Email | Equal | IbanCountryOneOf | IbanOrAccountNumberIsMandatory | Length | MayNotSpecifyPayer | MaxLength | MinItems | MinLength | MinMaxLength | NumberOfDecimalPlaces | OneOf | PaymentAmountOrSourceAmountIsSpecified | PositiveNumber | SwiftCodeMatchesCountry | NoPOBoxAddress | EmojisIsNotSupported | ShouldNotTransferToSameAccountWithFXForward | ShouldNotFXForwardWithInvalidReason | AccountNumberIsNotVaild | PEPersonalNumberIsVaild | BOPersonalNumberIsVaild | AlphanumericIncludingDotHyphen | ValidPostCode | ShouldNotContainSpace | BRBranchNameIsVaildForBancodoBrasilSA | BRBranchNameIsVaildForBancoSantanderBrasilSAORItauUnibancoSA | BRBranchNameIsVaildForCaixaCEFORBancoBradescoSA | BRBranchNameIsVaild | BRCheckingsAccountNumberIsValidForCaixaCEF | BRSavingsAccountNumberIdValidForCaixaCEF | BRAccountNumberIsValidForBancodoBrasilSA | BRAccountNumberIsValidForBancoSantanderBrasilSA | BRAccountNumberIsValidForBancoBradescoSA | BRAccountNumberIsValidForItauUnibancoSA | BRAccountNumberIsValidForHSBCBankBrasilSA | PhoneNumberFormat | PhoneNumberCountryCode | PhoneNumberLength | BankAccountNumberIsValid | AccountRoutingValue1IsReal | MAMXNZAccountPrefixIsReal | HKAccountPrefixIsReal | BeneficiaryContactExists | BeneficiaryContactIsValid | BeneficiaryContactStreetAddressIsValid | BeneficiaryContactSupportsPaymentMethod | BillerIdIsReal | CNAreaCodeIsReal | CNBankCodeIsReal | NepaleseBankCodeIsReal | GteToday | IbanIsValid | IbanBankIsValid | LocalClearingSystemIrrelevant | MaxAmount | MinAmount | MinMaxAge | PayerContactExists | PayerContactIsValid | PayerFromAccountIsValid | PaymentChannelNotSupported | PaymentOrderInfo_ItemTotalCorrect | PaymentOrderInfo_OrdersAllSameCurrency | PaymentOrderInfo_TotalEqualsPaymentAmount | PaymentOrderInfo_TotalEqualsSourceAmount | ScenarioIsNotSubmit | SwiftCodeIsReal | SwiftCodeIsSupported | WhitespaceTrimmed | MinCNPersonalIdAge | PersonalIdAgeRange | CNPersonalIdIsValid | CNBankNumberIsQualify | MetadataSizeIsValid | PaperCheckEnabled | CNBeneficiaryIsValid | CNBeneficiaryCompanyIsValid | JPBranchCodeIsReal | RecipientIsAccountUBO | MyBankDateSharingIsEnabled | MyBankPaymentCollectionIsEnabled | CABranchCodeIsReal | SecurityQuestionAnswerRequired | StablecoinWalletNetworkIsValid | null,
+    parameters?: Record<string, JsonValue> | null,
+    server_side_only?: boolean | null
+  }[] | null
+}> | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## payersValidate
+
+`payers.payersValidate`
+
+Validate a Payer
+
+**Risk:** `destructive`
+
+```ts
+await corsair.airwallex.api.payers.payersValidate({
+	body: {
+		payer: {
+			address: { country_code: 'sample' },
+			entity_type: 'sample',
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  nickname?: string,
+  payer: {
+    additional_info?: {
+      business_registration_number?: string,
+      business_registration_type?: string,
+      external_id?: string,
+      personal_email?: string,
+      personal_id_number?: string
+    },
+    address: {
+      city?: string,
+      country_code: string,
+      postcode?: string,
+      state?: string,
+      street_address?: string
+    },
+    company_name?: string,
+    date_of_birth?: string,
+    entity_type: string,
+    first_name?: string,
+    last_name?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `Record<string, JsonValue>`
+
+
+---
+
+## retrievePayer
+
+`payers.retrievePayer`
+
+Retrieve a Payer
+
+**Risk:** `read`
+
+```ts
+await corsair.airwallex.api.payers.retrievePayer({ id: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `nickname` | `string \| null` | No | — |
+| `payer` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="payer full type">
+
+```text
+{
+  additional_info?: {
+    business_registration_type?: string | null,
+    external_id?: string | null,
+    personal_email?: string | null
+  } | null,
+  company_name?: string | null,
+  entity_type: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updatePayer
+
+`payers.updatePayer`
+
+Update an Existing Payer
+
+**Risk:** `destructive`
+
+```ts
+await corsair.airwallex.api.payers.updatePayer({
+	id: 'sample',
+	body: {
+		payer: {
+			address: { country_code: 'sample' },
+			entity_type: 'sample',
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  nickname?: string,
+  payer: {
+    additional_info?: {
+      business_registration_number?: string,
+      business_registration_type?: string,
+      external_id?: string,
+      personal_email?: string,
+      personal_id_number?: string
+    },
+    address: {
+      city?: string,
+      country_code: string,
+      postcode?: string,
+      state?: string,
+      street_address?: string
+    },
+    company_name?: string,
+    date_of_birth?: string,
+    entity_type: string,
+    first_name?: string,
+    last_name?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `nickname` | `string \| null` | No | — |
+| `payer` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="payer full type">
+
+```text
+{
+  additional_info?: {
+    business_registration_type?: string | null,
+    external_id?: string | null,
+    personal_email?: string | null
+  } | null,
+  company_name?: string | null,
+  entity_type: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
