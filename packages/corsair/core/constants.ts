@@ -422,6 +422,7 @@ export const BaseProviders = [
 	'docsumo',
 	'docugenerate',
 	'documenso',
+	'document360',
 	'documentero',
 	'documint',
 	'docupipe',
@@ -2016,6 +2017,7 @@ export const ProviderDisplayNames = {
 	docsumo: 'Docsumo',
 	docugenerate: 'DocuGenerate',
 	documenso: 'Documenso',
+	document360: 'Document360',
 	documentero: 'Documentero',
 	documint: 'Documint',
 	docupipe: 'DocuPipe',
@@ -3617,6 +3619,7 @@ export type AllProviders =
 	| 'docsumo'
 	| 'docugenerate'
 	| 'documenso'
+	| 'document360'
 	| 'documentero'
 	| 'documint'
 	| 'docupipe'
