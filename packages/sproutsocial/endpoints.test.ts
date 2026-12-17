@@ -211,18 +211,27 @@ it('uses an account API token directly', async () => {
 	);
 });
 
-it('fails closed on partial storage', async () => {
+it('allows only discovery with a stored token and no customer on a selected account', async () => {
 	const build = plugin.keyBuilder!;
-	await expect(
-		build(
-			{
-				tenantId: 'default',
-				hasExplicitAccount: true,
-				keys: { get_api_key: async () => 'stored' },
-			} as unknown as Parameters<typeof build>[0],
-			'endpoint',
-		),
-	).rejects.toBeInstanceOf(AuthMissingError);
+	const key = await build(
+		{
+			tenantId: 'default',
+			hasExplicitAccount: true,
+			keys: { get_api_key: async () => 'stored' },
+		} as unknown as Parameters<typeof build>[0],
+		'endpoint',
+	);
+	const { customers, profiles } = plugin.endpoints!.metadata;
+	const ctx = { key } as Parameters<typeof customers>[0];
+	const spy = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(Response.json({ data: [] }));
+	await customers(ctx, {});
+	await expect(profiles(ctx, {})).rejects.toBeInstanceOf(AuthMissingError);
+	expect(spy).toHaveBeenCalledTimes(1);
+	expect(spy.mock.calls[0]?.[0]).toBe(
+		'https://api.sproutsocial.com/v1/metadata/client',
+	);
 });
 
 it('uses saved credentials and fills missing default fields from options on the wire', async () => {

@@ -1,3 +1,4 @@
+import { AuthMissingError } from 'corsair/core';
 import { ApiError } from 'corsair/http';
 import { z } from 'zod';
 
@@ -118,8 +119,12 @@ function fields(value: object, repeat = false, form = false) {
 }
 export const connection = z.object({
 	key: z.string().regex(/^[!-~]+$/),
-	customerId: z.string().regex(/^[1-9]\d*$/),
+	customerId: z
+		.string()
+		.regex(/^[1-9]\d*$/)
+		.optional(),
 	clientId: z.string().min(1).optional(),
+	oauth: z.boolean().optional(),
 });
 
 import { createHash } from 'node:crypto';
@@ -160,10 +165,16 @@ async function access(id: string, credentials: z.output<typeof connection>) {
 export async function send(resolved: string, request: Request) {
 	const credentials = connection.parse(JSON.parse(resolved));
 	const { method, path, query, encoding } = request;
+	const discovery = path === 'metadata/client';
+	if (!discovery && !credentials.customerId)
+		throw new AuthMissingError(
+			'sproutsocial',
+			credentials.oauth ? 'oauth_2' : 'api_key',
+		);
 	const url = new URL(
 		'https://api.sproutsocial.com' +
 			'/v1/' +
-			(path === 'metadata/client' ? '' : credentials.customerId + '/') +
+			(discovery ? '' : credentials.customerId + '/') +
 			path,
 	);
 	if (query) url.search = fields(query, request.repeat).toString();

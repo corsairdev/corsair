@@ -109,9 +109,15 @@ export function sproutsocial<const T extends SproutSocialPluginOptions>(
 			if (source !== 'endpoint') return '';
 			if (options.authType === 'oauth_2' && ctx.authType !== 'oauth_2')
 				throw new AuthMissingError('sproutsocial', 'oauth_2');
+			const useDefaults =
+				ctx.tenantId === 'default' &&
+				'hasExplicitAccount' in ctx &&
+				ctx.hasExplicitAccount === false;
 			if (ctx.authType === 'oauth_2') {
 				if (!ctx.keys) throw new AuthMissingError('sproutsocial', 'oauth_2');
-				const customerId = await ctx.keys.get_customer_id();
+				const stored = await storedValue(() => ctx.keys?.get_customer_id());
+				const customerId =
+					stored ?? (useDefaults ? options.customerId : undefined);
 				if (!connection.shape.customerId.safeParse(customerId).success)
 					throw new AuthMissingError('sproutsocial', 'oauth_2');
 				const key = await getOAuthAccessToken(ctx, {
@@ -120,17 +126,13 @@ export function sproutsocial<const T extends SproutSocialPluginOptions>(
 						'https://identity.sproutsocial.com/oauth2/84e39c75-d770-45d9-90a9-7b79e3037d2c/v1/token',
 					tokenAuthMethod: 'body',
 				});
-				return JSON.stringify({ key, customerId });
+				return JSON.stringify({ key, customerId, oauth: true });
 			}
 			const [key, customerId, clientId] = await Promise.all([
 				storedValue(() => ctx.keys?.get_api_key?.()),
 				storedValue(() => ctx.keys?.get_customer_id?.()),
 				storedValue(() => ctx.keys?.get_client_id?.()),
 			]);
-			const useDefaults =
-				ctx.tenantId === 'default' &&
-				'hasExplicitAccount' in ctx &&
-				ctx.hasExplicitAccount === false;
 			const parsed = connection.safeParse({
 				key: key ?? (useDefaults ? options.key : undefined),
 				customerId:

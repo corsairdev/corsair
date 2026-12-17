@@ -71,3 +71,49 @@ it('refreshes the selected tenant after a 401 and retries the read with the new 
 		cleanup();
 	}
 });
+
+it.each([undefined, '456'])(
+	'discovers customers with OAuth and uses a default customer of %s only for scoped paths',
+	async (customerId) => {
+		const { db, cleanup } = createTestDatabase();
+		try {
+			await createIntegrationAndAccount(db, 'sproutsocial');
+			const app = createCorsair({
+				plugins: [sproutsocial({ authType: 'oauth_2', customerId })],
+				database: db,
+				kek: Buffer.alloc(32, 4).toString('base64'),
+			});
+			await app.keys.sproutsocial.issue_new_dek();
+			await app.keys.sproutsocial.set_client_id('test-client');
+			await app.keys.sproutsocial.set_client_secret('test-secret');
+			const account = app.sproutsocial;
+			await account.keys.issue_new_dek();
+			await account.keys.set_access_token('stored');
+			const spy = jest
+				.spyOn(globalThis, 'fetch')
+				.mockImplementation(async () => Response.json({ data: [] }));
+			await account.api.metadata.customers({});
+			expect(spy.mock.calls[0]?.[0]).toBe(
+				'https://api.sproutsocial.com/v1/metadata/client',
+			);
+			if (customerId) {
+				await account.api.metadata.profiles({});
+				expect(spy.mock.calls[1]?.[0]).toBe(
+					'https://api.sproutsocial.com/v1/456/metadata/customer',
+				);
+			} else {
+				await expect(account.api.metadata.profiles({})).rejects.toBeInstanceOf(
+					AuthMissingError,
+				);
+				expect(spy).toHaveBeenCalledTimes(1);
+			}
+			await account.keys.set_customer_id('789');
+			await account.api.metadata.profiles({});
+			expect(spy.mock.calls.at(-1)?.[0]).toBe(
+				'https://api.sproutsocial.com/v1/789/metadata/customer',
+			);
+		} finally {
+			cleanup();
+		}
+	},
+);

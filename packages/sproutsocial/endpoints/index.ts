@@ -27,7 +27,8 @@ function operation<I extends z.ZodType, O extends z.ZodType>(
 					? ctx.key
 					: JSON.stringify({
 							key: ctx.key,
-							customerId: await ctx.keys.get_customer_id(),
+							customerId: (await ctx.keys.get_customer_id()) || undefined,
+							oauth: true,
 						}),
 				wire(parsed.data),
 			),
