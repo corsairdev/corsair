@@ -69,12 +69,9 @@ export async function resolveApiKey(
 		stored(() => ctx.keys?.get_api_secret?.()),
 	]);
 	const fallback =
-		!saved &&
-		!secret &&
-		ctx.tenantId === 'default' &&
-		ctx.hasExplicitAccount === false;
-	const user = fallback ? configured : saved;
-	const password = fallback ? configuredSecret : secret;
+		ctx.tenantId === 'default' && ctx.hasExplicitAccount === false;
+	const user = saved ?? (fallback ? configured : undefined);
+	const password = secret ?? (fallback ? configuredSecret : undefined);
 	if (
 		!user?.trim() ||
 		!password?.trim() ||

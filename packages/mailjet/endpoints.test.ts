@@ -81,7 +81,7 @@ it.each([false, true])(
 		}
 	},
 );
-it.each([undefined, { get_api_key: async () => '' }])(
+it.each([undefined, { get_api_key: async () => null }])(
 	'fails closed on older SDKs and other tenants',
 	async (keys) => {
 		const scope = { tenantId: 'default', keys };
@@ -248,4 +248,29 @@ it('retries a short throttle and stops on an exhausted quota', async () => {
 		api.contacts.list({ Limit: 1, Offset: 1 }),
 	).rejects.toMatchObject({ status: 429 });
 	expect(wire).toHaveBeenCalledTimes(3);
+});
+
+it('fills each missing default field without overriding stored values', async () => {
+	const { db, cleanup } = createTestDatabase();
+	try {
+		await createIntegrationAndAccount(db, 'mailjet');
+		const account = createCorsair({
+			database: db,
+			kek: Buffer.alloc(32, 4).toString('base64'),
+			plugins: [mailjet({ key: 'configured', secret: 'second' })],
+		}).mailjet;
+		await account.keys.issue_new_dek();
+		await account.keys.set_api_key(key);
+		const wire = jest
+			.spyOn(globalThis, 'fetch')
+			.mockResolvedValueOnce(Response.json(fixture));
+		await account.api.contacts.list({ Limit: 1, Offset: 1 });
+		const [target, init] = wire.mock.calls[0]!;
+		expect(new URL(String(target)).protocol).toBe('https:');
+		expect(new Headers(init?.headers).get('Authorization')).toBe(
+			'Basic ' + Buffer.from(key + ':second').toString('base64'),
+		);
+	} finally {
+		cleanup();
+	}
 });
