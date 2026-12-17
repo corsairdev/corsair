@@ -18,7 +18,7 @@ Poll a table’s row-level change feed since a timestamp, which needs history tr
 **Risk:** `read`
 
 ```ts
-await corsair.ninox.api.records.changes({});
+await corsair.ninox.api.records.changes({ workspaceId: 'abcdefghijkl', moduleName: 'crm', tableName: 'contacts', since: '2026-11-16T09:00:00Z' });
 ```
 
 **Input**
@@ -32,6 +32,8 @@ await corsair.ninox.api.records.changes({});
 | `asOf` | `string` | No | The first page's meta.asOf, when paging through one poll so the window stays fixed. |
 | `limit` | `number` | No | Most rows to return, 1 to 100. |
 | `offset` | `number` | No | Rows to skip. Starts at 0. |
+
+Needs history tracking on the table, which otherwise answers 400. Pass result.asOf back as since on the next poll.
 
 
 
@@ -80,7 +82,7 @@ Create rows in one transaction, so a single bad record rolls the whole batch bac
 **Risk:** `write`
 
 ```ts
-await corsair.ninox.api.records.create({});
+await corsair.ninox.api.records.create({ workspaceId: 'abcdefghijkl', moduleName: 'crm', tableName: 'contacts', records: [{ name: 'Dana Okafor', email: 'dana@northwind.example' }] });
 ```
 
 **Input**
@@ -113,7 +115,7 @@ Delete rows in one transaction, rolling the whole set back if any id is wrong; t
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.ninox.api.records.delete({});
+await corsair.ninox.api.records.delete({ workspaceId: 'abcdefghijkl', moduleName: 'crm', tableName: 'contacts', recordIds: [12, 13] });
 ```
 
 **Input**
@@ -146,7 +148,7 @@ Read one row by id, which is the only way to fetch a known record because the id
 **Risk:** `read`
 
 ```ts
-await corsair.ninox.api.records.get({});
+await corsair.ninox.api.records.get({ workspaceId: 'abcdefghijkl', moduleName: 'crm', tableName: 'contacts', recordId: 12 });
 ```
 
 **Input**
@@ -252,7 +254,7 @@ Read rows from a table with a field filter, sort order and offset paging; only c
 **Risk:** `read`
 
 ```ts
-await corsair.ninox.api.records.list({});
+await corsair.ninox.api.records.list({ workspaceId: 'abcdefghijkl', moduleName: 'crm', tableName: 'contacts', filter: '{"email":"dana@northwind.example"}', limit: 10 });
 ```
 
 **Input**
@@ -267,6 +269,8 @@ await corsair.ninox.api.records.list({});
 | `sort` | `string` | No | Comma-separated field names; prefix one with - for descending. |
 | `limit` | `number` | No | Most rows to return, 1 to 100. |
 | `offset` | `number` | No | Rows to skip. Starts at 0. |
+
+filter is a JSON string, and only columns the table marks filterable are accepted.
 
 
 
@@ -313,7 +317,7 @@ Update rows in one transaction, optionally rejecting a write when a field no lon
 **Risk:** `write`
 
 ```ts
-await corsair.ninox.api.records.update({});
+await corsair.ninox.api.records.update({ workspaceId: 'abcdefghijkl', moduleName: 'crm', tableName: 'contacts', records: [{ id: 12, name: 'Dana O.' }] });
 ```
 
 **Input**
@@ -325,6 +329,8 @@ await corsair.ninox.api.records.update({});
 | `tableName` | `string` | Yes | The table name, as it appears in the module. |
 | `override` | `boolean` | No | Write the values even when one no longer matches its _expected entry, instead of answering 409. |
 | `records` | `object[]` | Yes | — |
+
+Put values you read into _expected; a mismatch answers 409 unless override is true.
 
 <AccordionGroup>
 <Accordion title="records full type">
@@ -359,7 +365,7 @@ Create or update rows matched by one unique field, refusing an ambiguous match r
 **Risk:** `write`
 
 ```ts
-await corsair.ninox.api.records.upsert({});
+await corsair.ninox.api.records.upsert({ workspaceId: 'abcdefghijkl', moduleName: 'crm', tableName: 'contacts', matchField: 'email', records: [{ email: 'dana@northwind.example', name: 'Dana Okafor' }] });
 ```
 
 **Input**
@@ -371,6 +377,8 @@ await corsair.ninox.api.records.upsert({});
 | `tableName` | `string` | Yes | The table name, as it appears in the module. |
 | `matchField` | `string` | Yes | The unique field to match on. Ninox refuses a field not marked unique, and a non-unique match answers 409. |
 | `records` | `Record<string, string \| number \| boolean \| null \| (string \| number)[]>[]` | Yes | — |
+
+matchField must be a field marked unique; an ambiguous match answers 409 rather than picking a row.
 
 
 
