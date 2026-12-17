@@ -38,6 +38,14 @@ const segment = z
 	.min(1)
 	.refine((v) => v !== '.' && v !== '..' && !/[\x00-\x1f\x7f]/.test(v));
 
+// Receiver URLs, credentials and custom headers must stay out of responses.
+const webhookMetadata = z.object({
+	id: z.int(),
+	shop_id: z.int().nullish(),
+	topic: z.string().nullish(),
+	trigger: z.string().nullish(),
+	status: z.string().nullish(),
+});
 const operations = {
 	'returns.getDetailedReturnsList': operation(
 		'Detailed Returns List',
@@ -1732,7 +1740,7 @@ const operations = {
 			]),
 			is_zapier: z.boolean().optional(),
 		}),
-		z.looseObject({ topic: z.string(), trigger: z.string() }),
+		z.object({ topic: z.string(), trigger: z.string() }),
 		(a) => ({
 			path: `/api/2026-10/webhooks/sample`,
 			query: {
@@ -1746,20 +1754,7 @@ const operations = {
 		'Get Webhooks',
 		'read',
 		z.strictObject({}),
-		z.looseObject({
-			webhooks: z.array(
-				z
-					.looseObject({
-						id: z.int(),
-						shop_id: z.int().nullish(),
-						topic: z.string().nullish(),
-						trigger: z.string().nullish(),
-						url: z.string().nullish(),
-						status: z.string().nullish(),
-					})
-					.refine((v) => Object.keys(v).length > 0),
-			),
-		}),
+		z.object({ webhooks: z.array(webhookMetadata) }),
 		(a) => ({ path: `/api/2026-10/webhooks` }),
 	),
 	'products.createProduct': operation(
@@ -7561,14 +7556,7 @@ const operations = {
 				status: z.enum(['active', 'inactive']).optional(),
 			}),
 		}),
-		z.looseObject({
-			id: z.int(),
-			shop_id: z.int().nullish(),
-			topic: z.string().nullish(),
-			trigger: z.string().nullish(),
-			url: z.string().nullish(),
-			status: z.string().nullish(),
-		}),
+		webhookMetadata,
 		(a) => ({ path: `/api/2026-10/webhooks`, method: 'POST', body: a.body }),
 	),
 	'outgoingWebhooks.deleteWebhook': operation(
