@@ -33,7 +33,15 @@ function operation<I extends z.ZodType, O extends z.ZodType>(
 			);
 		}
 		const result = output.safeParse(await send(ctx.key, wire(parsed.data)));
-		if (!result.success)
+		// An error-only envelope is not a successful result, even with HTTP 200.
+		if (
+			!result.success ||
+			(result.data &&
+				typeof result.data === 'object' &&
+				'error' in result.data &&
+				Object.keys(result.data).length === 1 &&
+				result.data.error != null)
+		)
 			throw new Error(
 				'Unexpected Weaviate response. ' +
 					(riskLevel === 'read'
@@ -1383,11 +1391,9 @@ const operations = {
 			collection: z.string().optional(),
 			shard: z.string().optional(),
 		}),
-		z
-			.looseObject({
-				shardingState: responseReplicationShardingState.nullish(),
-			})
-			.refine((v) => Object.keys(v).some((k) => ['shardingState'].includes(k))),
+		z.looseObject({
+			shardingState: responseReplicationShardingState.nullish(),
+		}),
 		(a) => ({
 			path: `/v1/replication/sharding-state`,
 			query: { collection: a['collection'], shard: a['shard'] },
@@ -1420,109 +1426,85 @@ const operations = {
 		'Get the rebalance plan',
 		'read',
 		z.strictObject({}),
-		z
-			.looseObject({
-				id: z.string().nullish(),
-				state: z
-					.enum([
-						'PLANNING',
-						'PROPOSED',
-						'EXPIRED',
-						'NOT_NEEDED',
-						'NO_ACCEPTABLE_PLAN',
-						'PLANNING_FAILED',
-						'RUNNING',
-						'STOPPING',
-						'STOPPED',
-						'COMPLETED',
-						'FAILED',
-					])
-					.nullish(),
-				createdAtUnixMs: z.int().nullish(),
-				measuredAtUnixMs: z.int().nullish(),
-				reason: z.string().nullish(),
-				sourceNodes: z.array(z.string()).nullish(),
-				targetNodes: z.array(z.string()).nullish(),
-				collections: z.array(z.string()).nullish(),
-				nodes: z
-					.array(
-						z.looseObject({
-							node: z.string().nullish(),
-							diskTotalBytes: z.int().nullish(),
-							diskAvailableBytes: z.int().nullish(),
-							diskWarningPercentage: z.int().nullish(),
-							memoryLimitBytes: z.int().nullish(),
-							replicationWorkers: z.int().nullish(),
-							error: z.string().nullish(),
-						}),
-					)
-					.nullish(),
-				baseline: z
-					.array(
-						z.looseObject({
-							node: z.string().nullish(),
-							diskUtilisation: z.number().nullish(),
-							replicaCount: z.int().nullish(),
-						}),
-					)
-					.nullish(),
-				goal: z
-					.array(
-						z.looseObject({
-							node: z.string().nullish(),
-							diskUtilisation: z.number().nullish(),
-							replicaCount: z.int().nullish(),
-						}),
-					)
-					.nullish(),
-				moves: z
-					.array(
-						z.looseObject({
-							id: z.string().nullish(),
-							collection: z.string().nullish(),
-							shard: z.string().nullish(),
-							sourceNode: z.string().nullish(),
-							targetNode: z.string().nullish(),
-							estimatedBytes: z.int().nullish(),
-						}),
-					)
-					.nullish(),
-				moveCount: z.int().nullish(),
-				estimatedBytes: z.int().nullish(),
-				planHash: z.string().nullish(),
-				approveBeforeUnixMs: z.int().nullish(),
-				drafting: z
-					.array(
-						z.looseObject({
-							node: z.string().nullish(),
-							status: z.enum(['REPORTED', 'DRAFTING', 'FAILED']).nullish(),
-						}),
-					)
-					.nullish(),
-			})
-			.refine((v) =>
-				Object.keys(v).some((k) =>
-					[
-						'id',
-						'state',
-						'createdAtUnixMs',
-						'measuredAtUnixMs',
-						'reason',
-						'sourceNodes',
-						'targetNodes',
-						'collections',
-						'nodes',
-						'baseline',
-						'goal',
-						'moves',
-						'moveCount',
-						'estimatedBytes',
-						'planHash',
-						'approveBeforeUnixMs',
-						'drafting',
-					].includes(k),
-				),
-			),
+		z.looseObject({
+			id: z.string().nullish(),
+			state: z
+				.enum([
+					'PLANNING',
+					'PROPOSED',
+					'EXPIRED',
+					'NOT_NEEDED',
+					'NO_ACCEPTABLE_PLAN',
+					'PLANNING_FAILED',
+					'RUNNING',
+					'STOPPING',
+					'STOPPED',
+					'COMPLETED',
+					'FAILED',
+				])
+				.nullish(),
+			createdAtUnixMs: z.int().nullish(),
+			measuredAtUnixMs: z.int().nullish(),
+			reason: z.string().nullish(),
+			sourceNodes: z.array(z.string()).nullish(),
+			targetNodes: z.array(z.string()).nullish(),
+			collections: z.array(z.string()).nullish(),
+			nodes: z
+				.array(
+					z.looseObject({
+						node: z.string().nullish(),
+						diskTotalBytes: z.int().nullish(),
+						diskAvailableBytes: z.int().nullish(),
+						diskWarningPercentage: z.int().nullish(),
+						memoryLimitBytes: z.int().nullish(),
+						replicationWorkers: z.int().nullish(),
+						error: z.string().nullish(),
+					}),
+				)
+				.nullish(),
+			baseline: z
+				.array(
+					z.looseObject({
+						node: z.string().nullish(),
+						diskUtilisation: z.number().nullish(),
+						replicaCount: z.int().nullish(),
+					}),
+				)
+				.nullish(),
+			goal: z
+				.array(
+					z.looseObject({
+						node: z.string().nullish(),
+						diskUtilisation: z.number().nullish(),
+						replicaCount: z.int().nullish(),
+					}),
+				)
+				.nullish(),
+			moves: z
+				.array(
+					z.looseObject({
+						id: z.string().nullish(),
+						collection: z.string().nullish(),
+						shard: z.string().nullish(),
+						sourceNode: z.string().nullish(),
+						targetNode: z.string().nullish(),
+						estimatedBytes: z.int().nullish(),
+					}),
+				)
+				.nullish(),
+			moveCount: z.int().nullish(),
+			estimatedBytes: z.int().nullish(),
+			planHash: z.string().nullish(),
+			approveBeforeUnixMs: z.int().nullish(),
+			drafting: z
+				.array(
+					z.looseObject({
+						node: z.string().nullish(),
+						status: z.enum(['REPORTED', 'DRAFTING', 'FAILED']).nullish(),
+					}),
+				)
+				.nullish(),
+		}),
 		(a) => ({ path: `/v1/replication/rebalance` }),
 	),
 	'users.getOwnInfo': operation(
@@ -1704,37 +1686,20 @@ const operations = {
 			node_name: z.string().optional(),
 			tenant: z.string().optional(),
 		}),
-		z
-			.looseObject({
-				class: z.string().nullish(),
-				vectorWeights: z.record(z.string(), z.json()).nullish(),
-				properties: z.record(z.string(), z.json()).nullish(),
-				id: z.string().nullish(),
-				creationTimeUnix: z.int().nullish(),
-				lastUpdateTimeUnix: z.int().nullish(),
-				vector: z.array(z.number()).nullish(),
-				vectors: namedVectors.nullish(),
-				tenant: z.string().nullish(),
-				additional: z
-					.record(z.string(), z.record(z.string(), z.json()))
-					.nullish(),
-			})
-			.refine((v) =>
-				Object.keys(v).some((k) =>
-					[
-						'class',
-						'vectorWeights',
-						'properties',
-						'id',
-						'creationTimeUnix',
-						'lastUpdateTimeUnix',
-						'vector',
-						'vectors',
-						'tenant',
-						'additional',
-					].includes(k),
-				),
-			),
+		z.looseObject({
+			class: z.string().nullish(),
+			vectorWeights: z.record(z.string(), z.json()).nullish(),
+			properties: z.record(z.string(), z.json()).nullish(),
+			id: z.string().nullish(),
+			creationTimeUnix: z.int().nullish(),
+			lastUpdateTimeUnix: z.int().nullish(),
+			vector: z.array(z.number()).nullish(),
+			vectors: namedVectors.nullish(),
+			tenant: z.string().nullish(),
+			additional: z
+				.record(z.string(), z.record(z.string(), z.json()))
+				.nullish(),
+		}),
 		(a) => ({
 			path: `/v1/objects/${encodeURIComponent(a['className'])}/${encodeURIComponent(a['id'])}`,
 			query: {
@@ -1776,14 +1741,10 @@ const operations = {
 		'Tokenize text',
 		'read',
 		z.strictObject({ body: requestTokenizeRequest }),
-		z
-			.looseObject({
-				indexed: z.array(z.string()).nullish(),
-				query: z.array(z.string()).nullish(),
-			})
-			.refine((v) =>
-				Object.keys(v).some((k) => ['indexed', 'query'].includes(k)),
-			),
+		z.looseObject({
+			indexed: z.array(z.string()).nullish(),
+			query: z.array(z.string()).nullish(),
+		}),
 		(a) => ({ path: `/v1/tokenize`, method: 'POST', body: a.body }),
 	),
 	'schema.dump': operation(
@@ -1822,14 +1783,10 @@ const operations = {
 		'Get index status for all properties of a collection',
 		'read',
 		z.strictObject({ className: segment }),
-		z
-			.looseObject({
-				collection: z.string().nullish(),
-				properties: z.array(responsePropertyIndexStatus).nullish(),
-			})
-			.refine((v) =>
-				Object.keys(v).some((k) => ['collection', 'properties'].includes(k)),
-			),
+		z.looseObject({
+			collection: z.string().nullish(),
+			properties: z.array(responsePropertyIndexStatus).nullish(),
+		}),
 		(a) => ({
 			path: `/v1/schema/${encodeURIComponent(a['className'])}/indexes`,
 		}),
@@ -1842,14 +1799,10 @@ const operations = {
 			propertyName: segment,
 			body: z.strictObject({ text: z.string() }),
 		}),
-		z
-			.looseObject({
-				indexed: z.array(z.string()).nullish(),
-				query: z.array(z.string()).nullish(),
-			})
-			.refine((v) =>
-				Object.keys(v).some((k) => ['indexed', 'query'].includes(k)),
-			),
+		z.looseObject({
+			indexed: z.array(z.string()).nullish(),
+			query: z.array(z.string()).nullish(),
+		}),
 		(a) => ({
 			path: `/v1/schema/${encodeURIComponent(a['className'])}/properties/${encodeURIComponent(a['propertyName'])}/tokenize`,
 			method: 'POST',
@@ -1904,20 +1857,14 @@ const operations = {
 		'List aliases',
 		'read',
 		z.strictObject({ class: z.string().optional() }),
-		z
-			.looseObject({ aliases: z.array(responseAlias).nullish() })
-			.refine((v) => Object.keys(v).some((k) => ['aliases'].includes(k))),
+		z.looseObject({ aliases: z.array(responseAlias).nullish() }),
 		(a) => ({ path: `/v1/aliases`, query: { class: a['class'] } }),
 	),
 	'aliases.getAlias': operation(
 		'Get an alias',
 		'read',
 		z.strictObject({ aliasName: segment }),
-		z
-			.looseObject({ alias: z.string().nullish(), class: z.string().nullish() })
-			.refine((v) =>
-				Object.keys(v).some((k) => ['alias', 'class'].includes(k)),
-			),
+		z.looseObject({ alias: z.string().nullish(), class: z.string().nullish() }),
 		(a) => ({ path: `/v1/aliases/${encodeURIComponent(a['aliasName'])}` }),
 	),
 	'namespaces.listNamespaces': operation(
@@ -1931,20 +1878,12 @@ const operations = {
 		'Get a namespace',
 		'read',
 		z.strictObject({ namespace_id: segment }),
-		z
-			.looseObject({
-				name: z.string().nullish(),
-				home_nodes: z.array(z.string()).nullish(),
-				home_node: z.string().nullish(),
-				state: z
-					.enum(['active', 'suspended', 'resuming', 'deleting'])
-					.nullish(),
-			})
-			.refine((v) =>
-				Object.keys(v).some((k) =>
-					['name', 'home_nodes', 'home_node', 'state'].includes(k),
-				),
-			),
+		z.looseObject({
+			name: z.string().nullish(),
+			home_nodes: z.array(z.string()).nullish(),
+			home_node: z.string().nullish(),
+			state: z.enum(['active', 'suspended', 'resuming', 'deleting']).nullish(),
+		}),
 		(a) => ({
 			path: `/v1/namespaces/${encodeURIComponent(a['namespace_id'])}`,
 		}),
@@ -1971,43 +1910,28 @@ const operations = {
 			bucket: z.string().optional(),
 			path: z.string().optional(),
 		}),
-		z
-			.looseObject({
-				id: z.string().nullish(),
-				backend: z.string().nullish(),
-				path: z.string().nullish(),
-				error: z.string().nullish(),
-				status: z
-					.enum([
-						'STARTED',
-						'TRANSFERRING',
-						'TRANSFERRED',
-						'FINALIZING',
-						'SUCCESS',
-						'FAILED',
-						'CANCELLING',
-						'CANCELED',
-					])
-					.nullish(),
-				startedAt: z.string().nullish(),
-				completedAt: z.string().nullish(),
-				size: z.number().nullish(),
-				incremental_base_backup_id: z.string().nullish(),
-			})
-			.refine((v) =>
-				Object.keys(v).some((k) =>
-					[
-						'id',
-						'backend',
-						'path',
-						'status',
-						'startedAt',
-						'completedAt',
-						'size',
-						'incremental_base_backup_id',
-					].includes(k),
-				),
-			),
+		z.looseObject({
+			id: z.string().nullish(),
+			backend: z.string().nullish(),
+			path: z.string().nullish(),
+			error: z.string().nullish(),
+			status: z
+				.enum([
+					'STARTED',
+					'TRANSFERRING',
+					'TRANSFERRED',
+					'FINALIZING',
+					'SUCCESS',
+					'FAILED',
+					'CANCELLING',
+					'CANCELED',
+				])
+				.nullish(),
+			startedAt: z.string().nullish(),
+			completedAt: z.string().nullish(),
+			size: z.number().nullish(),
+			incremental_base_backup_id: z.string().nullish(),
+		}),
 		(a) => ({
 			path: `/v1/backups/${encodeURIComponent(a['backend'])}/${encodeURIComponent(a['id'])}`,
 			query: { bucket: a['bucket'], path: a['path'] },
@@ -2022,30 +1946,24 @@ const operations = {
 			bucket: z.string().optional(),
 			path: z.string().optional(),
 		}),
-		z
-			.looseObject({
-				id: z.string().nullish(),
-				backend: z.string().nullish(),
-				path: z.string().nullish(),
-				error: z.string().nullish(),
-				status: z
-					.enum([
-						'STARTED',
-						'TRANSFERRING',
-						'TRANSFERRED',
-						'FINALIZING',
-						'SUCCESS',
-						'FAILED',
-						'CANCELLING',
-						'CANCELED',
-					])
-					.nullish(),
-			})
-			.refine((v) =>
-				Object.keys(v).some((k) =>
-					['id', 'backend', 'path', 'status'].includes(k),
-				),
-			),
+		z.looseObject({
+			id: z.string().nullish(),
+			backend: z.string().nullish(),
+			path: z.string().nullish(),
+			error: z.string().nullish(),
+			status: z
+				.enum([
+					'STARTED',
+					'TRANSFERRING',
+					'TRANSFERRED',
+					'FINALIZING',
+					'SUCCESS',
+					'FAILED',
+					'CANCELLING',
+					'CANCELED',
+				])
+				.nullish(),
+		}),
 		(a) => ({
 			path: `/v1/backups/${encodeURIComponent(a['backend'])}/${encodeURIComponent(a['id'])}/restore`,
 			query: { bucket: a['bucket'], path: a['path'] },
@@ -2055,38 +1973,22 @@ const operations = {
 		'Get export status',
 		'read',
 		z.strictObject({ backend: segment, id: segment }),
-		z
-			.looseObject({
-				id: z.string().nullish(),
-				backend: z.string().nullish(),
-				path: z.string().nullish(),
-				status: z
-					.enum(['STARTED', 'TRANSFERRING', 'SUCCESS', 'FAILED', 'CANCELED'])
-					.nullish(),
-				startedAt: z.string().nullish(),
-				completedAt: z.string().nullish(),
-				tookInMs: z.int().nullish(),
-				classes: z.array(z.string()).nullish(),
-				shardStatus: z
-					.record(z.string(), z.record(z.string(), responseShardProgress))
-					.nullish(),
-				error: z.string().nullish(),
-			})
-			.refine((v) =>
-				Object.keys(v).some((k) =>
-					[
-						'id',
-						'backend',
-						'path',
-						'status',
-						'startedAt',
-						'completedAt',
-						'tookInMs',
-						'classes',
-						'shardStatus',
-					].includes(k),
-				),
-			),
+		z.looseObject({
+			id: z.string().nullish(),
+			backend: z.string().nullish(),
+			path: z.string().nullish(),
+			status: z
+				.enum(['STARTED', 'TRANSFERRING', 'SUCCESS', 'FAILED', 'CANCELED'])
+				.nullish(),
+			startedAt: z.string().nullish(),
+			completedAt: z.string().nullish(),
+			tookInMs: z.int().nullish(),
+			classes: z.array(z.string()).nullish(),
+			shardStatus: z
+				.record(z.string(), z.record(z.string(), responseShardProgress))
+				.nullish(),
+			error: z.string().nullish(),
+		}),
 		(a) => ({
 			path: `/v1/export/${encodeURIComponent(a['backend'])}/${encodeURIComponent(a['id'])}`,
 		}),
@@ -2095,23 +1997,17 @@ const operations = {
 		'Get cluster statistics',
 		'read',
 		z.strictObject({}),
-		z
-			.looseObject({
-				statistics: z.array(responseStatistics).nullish(),
-				synchronized: z.boolean().nullish(),
-			})
-			.refine((v) =>
-				Object.keys(v).some((k) => ['statistics', 'synchronized'].includes(k)),
-			),
+		z.looseObject({
+			statistics: z.array(responseStatistics).nullish(),
+			synchronized: z.boolean().nullish(),
+		}),
 		(a) => ({ path: `/v1/cluster/statistics` }),
 	),
 	'nodes.get': operation(
 		'Get node status',
 		'read',
 		z.strictObject({ output: z.string().optional() }),
-		z
-			.looseObject({ nodes: z.array(responseNodeStatus).nullish() })
-			.refine((v) => Object.keys(v).some((k) => ['nodes'].includes(k))),
+		z.looseObject({ nodes: z.array(responseNodeStatus).nullish() }),
 		(a) => ({ path: `/v1/nodes`, query: { output: a['output'] } }),
 	),
 	'nodes.getClass': operation(
@@ -2122,9 +2018,7 @@ const operations = {
 			shardName: z.string().optional(),
 			output: z.string().optional(),
 		}),
-		z
-			.looseObject({ nodes: z.array(responseNodeStatus).nullish() })
-			.refine((v) => Object.keys(v).some((k) => ['nodes'].includes(k))),
+		z.looseObject({ nodes: z.array(responseNodeStatus).nullish() }),
 		(a) => ({
 			path: `/v1/nodes/${encodeURIComponent(a['className'])}`,
 			query: { shardName: a['shardName'], output: a['output'] },
@@ -2141,40 +2035,24 @@ const operations = {
 		'Get classification status',
 		'read',
 		z.strictObject({ id: segment }),
-		z
-			.looseObject({
-				id: z.string().nullish(),
-				class: z.string().nullish(),
-				classifyProperties: z.array(z.string()).nullish(),
-				basedOnProperties: z.array(z.string()).nullish(),
-				status: z.enum(['running', 'completed', 'failed']).nullish(),
-				meta: responseClassificationMeta.nullish(),
-				type: z.string().nullish(),
-				settings: z.record(z.string(), z.json()).nullish(),
-				error: z.string().nullish(),
-				filters: z
-					.looseObject({
-						sourceWhere: responseWhereFilter.nullish(),
-						trainingSetWhere: responseWhereFilter.nullish(),
-						targetWhere: responseWhereFilter.nullish(),
-					})
-					.nullish(),
-			})
-			.refine((v) =>
-				Object.keys(v).some((k) =>
-					[
-						'id',
-						'class',
-						'classifyProperties',
-						'basedOnProperties',
-						'status',
-						'meta',
-						'type',
-						'settings',
-						'filters',
-					].includes(k),
-				),
-			),
+		z.looseObject({
+			id: z.string().nullish(),
+			class: z.string().nullish(),
+			classifyProperties: z.array(z.string()).nullish(),
+			basedOnProperties: z.array(z.string()).nullish(),
+			status: z.enum(['running', 'completed', 'failed']).nullish(),
+			meta: responseClassificationMeta.nullish(),
+			type: z.string().nullish(),
+			settings: z.record(z.string(), z.json()).nullish(),
+			error: z.string().nullish(),
+			filters: z
+				.looseObject({
+					sourceWhere: responseWhereFilter.nullish(),
+					trainingSetWhere: responseWhereFilter.nullish(),
+					targetWhere: responseWhereFilter.nullish(),
+				})
+				.nullish(),
+		}),
 		(a) => ({ path: `/v1/classifications/${encodeURIComponent(a['id'])}` }),
 	),
 	'aggregate.aggregate': operation(
@@ -2294,14 +2172,10 @@ const operations = {
 		'Force delete replication operations',
 		'destructive',
 		z.strictObject({ body: requestReplicationReplicateForceDeleteRequest }),
-		z
-			.looseObject({
-				deleted: z.array(z.string()).nullish(),
-				dryRun: z.boolean().nullish(),
-			})
-			.refine((v) =>
-				Object.keys(v).some((k) => ['deleted', 'dryRun'].includes(k)),
-			),
+		z.looseObject({
+			deleted: z.array(z.string()).nullish(),
+			dryRun: z.boolean().nullish(),
+		}),
 		(a) => ({
 			path: `/v1/replication/replicate/force-delete`,
 			method: 'POST',
@@ -2345,9 +2219,7 @@ const operations = {
 		'Create a rebalance plan',
 		'destructive',
 		z.strictObject({ body: requestReplicationRebalanceRequest }),
-		z
-			.looseObject({ id: z.string().nullish() })
-			.refine((v) => Object.keys(v).some((k) => ['id'].includes(k))),
+		z.looseObject({ id: z.string().nullish() }),
 		(a) => ({
 			path: `/v1/replication/rebalance`,
 			method: 'POST',
@@ -2582,37 +2454,20 @@ const operations = {
 			consistency_level: z.string().optional(),
 			body: requestObject,
 		}),
-		z
-			.looseObject({
-				class: z.string().nullish(),
-				vectorWeights: z.record(z.string(), z.json()).nullish(),
-				properties: z.record(z.string(), z.json()).nullish(),
-				id: z.string().nullish(),
-				creationTimeUnix: z.int().nullish(),
-				lastUpdateTimeUnix: z.int().nullish(),
-				vector: z.array(z.number()).nullish(),
-				vectors: namedVectors.nullish(),
-				tenant: z.string().nullish(),
-				additional: z
-					.record(z.string(), z.record(z.string(), z.json()))
-					.nullish(),
-			})
-			.refine((v) =>
-				Object.keys(v).some((k) =>
-					[
-						'class',
-						'vectorWeights',
-						'properties',
-						'id',
-						'creationTimeUnix',
-						'lastUpdateTimeUnix',
-						'vector',
-						'vectors',
-						'tenant',
-						'additional',
-					].includes(k),
-				),
-			),
+		z.looseObject({
+			class: z.string().nullish(),
+			vectorWeights: z.record(z.string(), z.json()).nullish(),
+			properties: z.record(z.string(), z.json()).nullish(),
+			id: z.string().nullish(),
+			creationTimeUnix: z.int().nullish(),
+			lastUpdateTimeUnix: z.int().nullish(),
+			vector: z.array(z.number()).nullish(),
+			vectors: namedVectors.nullish(),
+			tenant: z.string().nullish(),
+			additional: z
+				.record(z.string(), z.record(z.string(), z.json()))
+				.nullish(),
+		}),
 		(a) => ({
 			path: `/v1/objects/${encodeURIComponent(a['className'])}/${encodeURIComponent(a['id'])}`,
 			method: 'PUT',
@@ -2778,14 +2633,10 @@ const operations = {
 		'Perform a GraphQL query',
 		'destructive',
 		z.strictObject({ body: requestGraphQLQuery }),
-		z
-			.looseObject({
-				data: graphData.nullish(),
-				errors: z.array(responseGraphQLError).nullish(),
-			})
-			.refine((v) =>
-				Object.keys(v).some((k) => ['data', 'errors'].includes(k)),
-			),
+		z.looseObject({
+			data: graphData.nullish(),
+			errors: z.array(responseGraphQLError).nullish(),
+		}),
 		(a) => ({ path: `/v1/graphql`, method: 'POST', body: a.body }),
 	),
 	'graphql.batch': operation(
@@ -2905,14 +2756,10 @@ const operations = {
 			tenants: z.array(z.string()).optional(),
 			body: requestIndexUpsertRequest,
 		}),
-		z
-			.looseObject({
-				taskId: z.string().nullish(),
-				status: z.string().nullish(),
-			})
-			.refine((v) =>
-				Object.keys(v).some((k) => ['taskId', 'status'].includes(k)),
-			),
+		z.looseObject({
+			taskId: z.string().nullish(),
+			status: z.string().nullish(),
+		}),
 		(a) => ({
 			path: `/v1/schema/${encodeURIComponent(a['className'])}/properties/${encodeURIComponent(a['propertyName'])}/index/${encodeURIComponent(a['indexName'])}`,
 			method: 'PUT',
@@ -2947,14 +2794,10 @@ const operations = {
 				.min(1)
 				.optional(),
 		}),
-		z
-			.looseObject({
-				taskId: z.string().nullish(),
-				status: z.string().nullish(),
-			})
-			.refine((v) =>
-				Object.keys(v).some((k) => ['taskId', 'status'].includes(k)),
-			),
+		z.looseObject({
+			taskId: z.string().nullish(),
+			status: z.string().nullish(),
+		}),
 		(a) => ({
 			path: `/v1/schema/${encodeURIComponent(a['className'])}/properties/${encodeURIComponent(a['propertyName'])}/index/${encodeURIComponent(a['indexName'])}/rebuild`,
 			method: 'POST',
@@ -2969,14 +2812,10 @@ const operations = {
 			propertyName: segment,
 			indexName: segment,
 		}),
-		z
-			.looseObject({
-				taskId: z.string().nullish(),
-				status: z.string().nullish(),
-			})
-			.refine((v) =>
-				Object.keys(v).some((k) => ['taskId', 'status'].includes(k)),
-			),
+		z.looseObject({
+			taskId: z.string().nullish(),
+			status: z.string().nullish(),
+		}),
 		(a) => ({
 			path: `/v1/schema/${encodeURIComponent(a['className'])}/properties/${encodeURIComponent(a['propertyName'])}/index/${encodeURIComponent(a['indexName'])}/cancel`,
 			method: 'POST',
@@ -3001,9 +2840,7 @@ const operations = {
 			shardName: segment,
 			body: z.strictObject({ status: z.string().optional() }),
 		}),
-		z
-			.looseObject({ status: z.string().nullish() })
-			.refine((v) => Object.keys(v).some((k) => ['status'].includes(k))),
+		z.looseObject({ status: z.string().nullish() }),
 		(a) => ({
 			path: `/v1/schema/${encodeURIComponent(a['className'])}/shards/${encodeURIComponent(a['shardName'])}`,
 			method: 'PUT',
@@ -3048,11 +2885,7 @@ const operations = {
 		'Create a new alias',
 		'write',
 		z.strictObject({ body: requestAlias }),
-		z
-			.looseObject({ alias: z.string().nullish(), class: z.string().nullish() })
-			.refine((v) =>
-				Object.keys(v).some((k) => ['alias', 'class'].includes(k)),
-			),
+		z.looseObject({ alias: z.string().nullish(), class: z.string().nullish() }),
 		(a) => ({ path: `/v1/aliases`, method: 'POST', body: a.body }),
 	),
 	'aliases.update': operation(
@@ -3062,11 +2895,7 @@ const operations = {
 			aliasName: segment,
 			body: z.strictObject({ class: z.string().optional() }),
 		}),
-		z
-			.looseObject({ alias: z.string().nullish(), class: z.string().nullish() })
-			.refine((v) =>
-				Object.keys(v).some((k) => ['alias', 'class'].includes(k)),
-			),
+		z.looseObject({ alias: z.string().nullish(), class: z.string().nullish() }),
 		(a) => ({
 			path: `/v1/aliases/${encodeURIComponent(a['aliasName'])}`,
 			method: 'PUT',
@@ -3091,20 +2920,12 @@ const operations = {
 			namespace_id: segment,
 			body: requestNamespaceCreateRequest,
 		}),
-		z
-			.looseObject({
-				name: z.string().nullish(),
-				home_nodes: z.array(z.string()).nullish(),
-				home_node: z.string().nullish(),
-				state: z
-					.enum(['active', 'suspended', 'resuming', 'deleting'])
-					.nullish(),
-			})
-			.refine((v) =>
-				Object.keys(v).some((k) =>
-					['name', 'home_nodes', 'home_node', 'state'].includes(k),
-				),
-			),
+		z.looseObject({
+			name: z.string().nullish(),
+			home_nodes: z.array(z.string()).nullish(),
+			home_node: z.string().nullish(),
+			state: z.enum(['active', 'suspended', 'resuming', 'deleting']).nullish(),
+		}),
 		(a) => ({
 			path: `/v1/namespaces/${encodeURIComponent(a['namespace_id'])}`,
 			method: 'POST',
@@ -3118,20 +2939,12 @@ const operations = {
 			namespace_id: segment,
 			body: requestNamespaceUpdateRequest,
 		}),
-		z
-			.looseObject({
-				name: z.string().nullish(),
-				home_nodes: z.array(z.string()).nullish(),
-				home_node: z.string().nullish(),
-				state: z
-					.enum(['active', 'suspended', 'resuming', 'deleting'])
-					.nullish(),
-			})
-			.refine((v) =>
-				Object.keys(v).some((k) =>
-					['name', 'home_nodes', 'home_node', 'state'].includes(k),
-				),
-			),
+		z.looseObject({
+			name: z.string().nullish(),
+			home_nodes: z.array(z.string()).nullish(),
+			home_node: z.string().nullish(),
+			state: z.enum(['active', 'suspended', 'resuming', 'deleting']).nullish(),
+		}),
 		(a) => ({
 			path: `/v1/namespaces/${encodeURIComponent(a['namespace_id'])}`,
 			method: 'PUT',
@@ -3175,32 +2988,26 @@ const operations = {
 		'Create a backup',
 		'destructive',
 		z.strictObject({ backend: segment, body: requestBackupCreateRequest }),
-		z
-			.looseObject({
-				id: z.string().nullish(),
-				classes: z.array(z.string()).nullish(),
-				backend: z.string().nullish(),
-				bucket: z.string().nullish(),
-				path: z.string().nullish(),
-				error: z.string().nullish(),
-				status: z
-					.enum([
-						'STARTED',
-						'TRANSFERRING',
-						'TRANSFERRED',
-						'FINALIZING',
-						'SUCCESS',
-						'FAILED',
-						'CANCELLING',
-						'CANCELED',
-					])
-					.nullish(),
-			})
-			.refine((v) =>
-				Object.keys(v).some((k) =>
-					['id', 'classes', 'backend', 'bucket', 'path', 'status'].includes(k),
-				),
-			),
+		z.looseObject({
+			id: z.string().nullish(),
+			classes: z.array(z.string()).nullish(),
+			backend: z.string().nullish(),
+			bucket: z.string().nullish(),
+			path: z.string().nullish(),
+			error: z.string().nullish(),
+			status: z
+				.enum([
+					'STARTED',
+					'TRANSFERRING',
+					'TRANSFERRED',
+					'FINALIZING',
+					'SUCCESS',
+					'FAILED',
+					'CANCELLING',
+					'CANCELED',
+				])
+				.nullish(),
+		}),
 		(a) => ({
 			path: `/v1/backups/${encodeURIComponent(a['backend'])}`,
 			method: 'POST',
@@ -3232,31 +3039,25 @@ const operations = {
 			id: segment,
 			body: requestBackupRestoreRequest,
 		}),
-		z
-			.looseObject({
-				id: z.string().nullish(),
-				classes: z.array(z.string()).nullish(),
-				backend: z.string().nullish(),
-				path: z.string().nullish(),
-				error: z.string().nullish(),
-				status: z
-					.enum([
-						'STARTED',
-						'TRANSFERRING',
-						'TRANSFERRED',
-						'FINALIZING',
-						'SUCCESS',
-						'FAILED',
-						'CANCELLING',
-						'CANCELED',
-					])
-					.nullish(),
-			})
-			.refine((v) =>
-				Object.keys(v).some((k) =>
-					['id', 'classes', 'backend', 'path', 'status'].includes(k),
-				),
-			),
+		z.looseObject({
+			id: z.string().nullish(),
+			classes: z.array(z.string()).nullish(),
+			backend: z.string().nullish(),
+			path: z.string().nullish(),
+			error: z.string().nullish(),
+			status: z
+				.enum([
+					'STARTED',
+					'TRANSFERRING',
+					'TRANSFERRED',
+					'FINALIZING',
+					'SUCCESS',
+					'FAILED',
+					'CANCELLING',
+					'CANCELED',
+				])
+				.nullish(),
+		}),
 		(a) => ({
 			path: `/v1/backups/${encodeURIComponent(a['backend'])}/${encodeURIComponent(a['id'])}/restore`,
 			method: 'POST',
@@ -3284,22 +3085,14 @@ const operations = {
 		'Start a new export',
 		'destructive',
 		z.strictObject({ backend: segment, body: requestExportCreateRequest }),
-		z
-			.looseObject({
-				id: z.string().nullish(),
-				backend: z.string().nullish(),
-				path: z.string().nullish(),
-				status: z.enum(['STARTED']).nullish(),
-				startedAt: z.string().nullish(),
-				classes: z.array(z.string()).nullish(),
-			})
-			.refine((v) =>
-				Object.keys(v).some((k) =>
-					['id', 'backend', 'path', 'status', 'startedAt', 'classes'].includes(
-						k,
-					),
-				),
-			),
+		z.looseObject({
+			id: z.string().nullish(),
+			backend: z.string().nullish(),
+			path: z.string().nullish(),
+			status: z.enum(['STARTED']).nullish(),
+			startedAt: z.string().nullish(),
+			classes: z.array(z.string()).nullish(),
+		}),
 		(a) => ({
 			path: `/v1/export/${encodeURIComponent(a['backend'])}`,
 			method: 'POST',
@@ -3321,40 +3114,24 @@ const operations = {
 		'Start a classification',
 		'destructive',
 		z.strictObject({ body: requestClassification }),
-		z
-			.looseObject({
-				id: z.string().nullish(),
-				class: z.string().nullish(),
-				classifyProperties: z.array(z.string()).nullish(),
-				basedOnProperties: z.array(z.string()).nullish(),
-				status: z.enum(['running', 'completed', 'failed']).nullish(),
-				meta: responseClassificationMeta.nullish(),
-				type: z.string().nullish(),
-				settings: z.record(z.string(), z.json()).nullish(),
-				error: z.string().nullish(),
-				filters: z
-					.looseObject({
-						sourceWhere: responseWhereFilter.nullish(),
-						trainingSetWhere: responseWhereFilter.nullish(),
-						targetWhere: responseWhereFilter.nullish(),
-					})
-					.nullish(),
-			})
-			.refine((v) =>
-				Object.keys(v).some((k) =>
-					[
-						'id',
-						'class',
-						'classifyProperties',
-						'basedOnProperties',
-						'status',
-						'meta',
-						'type',
-						'settings',
-						'filters',
-					].includes(k),
-				),
-			),
+		z.looseObject({
+			id: z.string().nullish(),
+			class: z.string().nullish(),
+			classifyProperties: z.array(z.string()).nullish(),
+			basedOnProperties: z.array(z.string()).nullish(),
+			status: z.enum(['running', 'completed', 'failed']).nullish(),
+			meta: responseClassificationMeta.nullish(),
+			type: z.string().nullish(),
+			settings: z.record(z.string(), z.json()).nullish(),
+			error: z.string().nullish(),
+			filters: z
+				.looseObject({
+					sourceWhere: responseWhereFilter.nullish(),
+					trainingSetWhere: responseWhereFilter.nullish(),
+					targetWhere: responseWhereFilter.nullish(),
+				})
+				.nullish(),
+		}),
 		(a) => ({ path: `/v1/classifications/`, method: 'POST', body: a.body }),
 	),
 	'objects.create': operation(
@@ -3377,37 +3154,20 @@ const operations = {
 					.optional(),
 			}),
 		}),
-		z
-			.looseObject({
-				class: z.string().nullish(),
-				vectorWeights: z.record(z.string(), z.json()).nullish(),
-				properties: z.record(z.string(), z.json()).nullish(),
-				id: z.string().nullish(),
-				creationTimeUnix: z.int().nullish(),
-				lastUpdateTimeUnix: z.int().nullish(),
-				vector: z.array(z.number()).nullish(),
-				vectors: namedVectors.nullish(),
-				tenant: z.string().nullish(),
-				additional: z
-					.record(z.string(), z.record(z.string(), z.json()))
-					.nullish(),
-			})
-			.refine((v) =>
-				Object.keys(v).some((k) =>
-					[
-						'class',
-						'vectorWeights',
-						'properties',
-						'id',
-						'creationTimeUnix',
-						'lastUpdateTimeUnix',
-						'vector',
-						'vectors',
-						'tenant',
-						'additional',
-					].includes(k),
-				),
-			),
+		z.looseObject({
+			class: z.string().nullish(),
+			vectorWeights: z.record(z.string(), z.json()).nullish(),
+			properties: z.record(z.string(), z.json()).nullish(),
+			id: z.string().nullish(),
+			creationTimeUnix: z.int().nullish(),
+			lastUpdateTimeUnix: z.int().nullish(),
+			vector: z.array(z.number()).nullish(),
+			vectors: namedVectors.nullish(),
+			tenant: z.string().nullish(),
+			additional: z
+				.record(z.string(), z.record(z.string(), z.json()))
+				.nullish(),
+		}),
 		(a) => ({
 			path: `/v1/objects`,
 			method: 'POST',
