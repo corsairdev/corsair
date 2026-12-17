@@ -184,60 +184,24 @@ const operations = {
 									name: z.string().optional(),
 									slug: z.string().optional(),
 									subject: z.string().optional(),
-									text_plain: z.string().optional(),
-									body: z.string().optional(),
-									amp_html: z.string().optional(),
-									preview_link: z.string().optional(),
-									variables: z.array(z.string()).optional(),
-									files: z.string().optional(),
-									meta: z
-										.object({
-											score: z.number().refine(Number.isInteger).optional(),
-											matched_keywords: z
-												.object({
-													body: z
-														.object({
-															'1': z
-																.object({
-																	'thanks for': z
-																		.number()
-																		.refine(Number.isInteger)
-																		.optional(),
-																})
-																.refine(
-																	(value) => Object.keys(value).length > 0,
-																	'Missing result fields',
-																)
-																.optional(),
-														})
-														.refine(
-															(value) => Object.keys(value).length > 0,
-															'Missing result fields',
-														)
-														.optional(),
-												})
-												.refine(
-													(value) => Object.keys(value).length > 0,
-													'Missing result fields',
-												)
-												.optional(),
-										})
-										.refine(
-											(value) => Object.keys(value).length > 0,
-											'Missing result fields',
-										)
-										.optional(),
-									mail_type_id: z.number().refine(Number.isInteger).optional(),
-									status_id: z.number().refine(Number.isInteger).optional(),
-									is_active: z.boolean().optional(),
-									is_draft: z.number().refine(Number.isInteger).optional(),
-									editor_id: z.number().refine(Number.isInteger).optional(),
-									template_syntax: z.string().optional(),
-									description: z.string().optional(),
-									created_at: z.string().optional(),
-									updated_at: z.string().optional(),
-									deleted_at: z.string().optional(),
-									reason_id: z.string().optional(),
+									text_plain: z.string().nullish(),
+									body: z.string().nullish(),
+									amp_html: z.string().nullish(),
+									preview_link: z.string().nullish(),
+									variables: z.array(z.string()).nullish(),
+									files: z.string().nullish(),
+									meta: z.record(z.string(), z.json()).nullish(),
+									mail_type_id: z.number().refine(Number.isInteger).nullish(),
+									status_id: z.number().refine(Number.isInteger).nullish(),
+									is_active: z.boolean().nullish(),
+									is_draft: z.number().refine(Number.isInteger).nullish(),
+									editor_id: z.number().refine(Number.isInteger).nullish(),
+									template_syntax: z.string().nullish(),
+									description: z.string().nullish(),
+									created_at: z.string().nullish(),
+									updated_at: z.string().nullish(),
+									deleted_at: z.string().nullish(),
+									reason_id: z.string().nullish(),
 								})
 								.refine(
 									(value) => Object.keys(value).length > 0,
@@ -312,7 +276,7 @@ const operations = {
 			hasError: z.boolean().nullable().optional(),
 		}),
 		'Email Validation',
-		'read',
+		'destructive',
 	),
 	'email.sendEmail': operation(
 		'email.sendEmail',
@@ -331,9 +295,7 @@ const operations = {
 									}),
 								)
 								.min(1),
-							variables: z
-								.strictObject({ name: z.string().optional() })
-								.optional(),
+							variables: z.record(z.string(), z.json()).optional(),
 						}),
 					)
 					.min(1),
@@ -405,20 +367,7 @@ const operations = {
 									}),
 								)
 								.optional(),
-							variables: z
-								.strictObject({
-									Name: z.string().optional(),
-									items: z
-										.array(
-											z.strictObject({
-												label: z.string().optional(),
-												value: z.string().optional(),
-												note: z.string().optional(),
-											}),
-										)
-										.optional(),
-								})
-								.optional(),
+							variables: z.record(z.string(), z.json()).optional(),
 						}),
 					)
 					.min(1),
@@ -1807,8 +1756,15 @@ const operations = {
 	'voice.getCallRecording': operation(
 		'voice.getCallRecording',
 		'GET',
-		'/api/v5/voice/call-recording/UUID',
-		z.strictObject({ expiry: z.string().optional() }),
+		'/api/v5/voice/call-recording/{uuid}',
+		z.strictObject({
+			uuid: z
+				.string()
+				.trim()
+				.min(1)
+				.refine((v) => v !== '.' && v !== '..'),
+			expiry: z.string().trim().min(1),
+		}),
 		z.object({
 			status: z.string(),
 			data: z
@@ -1874,9 +1830,10 @@ const operations = {
 					.optional(),
 			}),
 		}),
-		z.string(),
+		z.union([z.string(), z.object({ status: z.literal(200) })]),
 		'Send Voice SMS',
 		'destructive',
+		200,
 	),
 	'voice.voiceLogs': operation(
 		'voice.voiceLogs',
@@ -2549,7 +2506,7 @@ const operations = {
 				),
 			body: z.strictObject({
 				integrated_number: z.string().min(1),
-				remove_participants: z.array(z.string()).optional(),
+				remove_participants: z.array(z.string().trim().min(1)).min(1),
 			}),
 		}),
 		z.object({

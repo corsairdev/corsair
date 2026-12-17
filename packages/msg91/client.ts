@@ -15,9 +15,10 @@ function diagnosis(status: number) {
 	return reasons[status] ?? 'Unexpected HTTP response';
 }
 // Only the endpoint schema can establish the shape of untrusted vendor JSON.
+const emptyBody = Symbol('empty body');
 async function read(response: Response): Promise<unknown> {
 	const reader = response.body?.getReader();
-	if (!reader) return response.ok ? undefined : '';
+	if (!reader) return response.ok ? emptyBody : '';
 	const chunks: Uint8Array[] = [];
 	let size = 0;
 	const limit = response.ok ? 25 * 1024 * 1024 : 16384;
@@ -27,13 +28,14 @@ async function read(response: Response): Promise<unknown> {
 		size += value.length;
 		if (size > limit) {
 			await reader.cancel();
-			return;
+			return undefined;
 		}
 		chunks.push(value);
 	}
 	const text = Buffer.concat(chunks).toString('utf8');
 	if (!response.ok) return text;
 	try {
+		if (text.length === 0) return emptyBody;
 		return JSON.parse(text);
 	} catch {
 		return undefined;
@@ -121,7 +123,7 @@ export async function send(
 			return undefined;
 		});
 		if (response.ok) {
-			if (emptyStatus !== undefined) {
+			if (emptyStatus !== undefined && body === emptyBody) {
 				if (response.status !== emptyStatus)
 					throw new Error('Unexpected MSG91 response status');
 				return { status: emptyStatus };

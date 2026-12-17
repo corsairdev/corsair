@@ -49,7 +49,23 @@ it('email.createNewTemplate sends POST with write permissions', async () => {
 			body: 'Example',
 		},
 	};
-	const expected = { status: 'status_1' } as const;
+	const expected = {
+		status: 'success',
+		data: {
+			versions: [
+				{
+					id: 1,
+					text_plain: null,
+					amp_html: null,
+					files: null,
+					description: null,
+					deleted_at: null,
+					reason_id: null,
+					meta: { matched_keywords: { body: { '2': { hello: 1 } } } },
+				},
+			],
+		},
+	} as const;
 	const wire = jest
 		.spyOn(globalThis, 'fetch')
 		.mockResolvedValueOnce(Response.json(expected, { status: 200 }));
@@ -73,7 +89,7 @@ it('email.createNewTemplate sends POST with write permissions', async () => {
 	expect(new Headers(init?.headers).get('authkey')).toBe('fixture');
 	expect(JSON.parse(String(init?.body))).toEqual(args.body);
 });
-it('email.emailValidation sends POST with read permissions', async () => {
+it('email.emailValidation sends POST with destructive permissions', async () => {
 	const args: Parameters<typeof api.email.emailValidation>[0] = {
 		body: { email: 'member@example.com' },
 	};
@@ -81,7 +97,11 @@ it('email.emailValidation sends POST with read permissions', async () => {
 	const wire = jest
 		.spyOn(globalThis, 'fetch')
 		.mockResolvedValueOnce(Response.json(expected, { status: 200 }));
-	expect(msg91EndpointMeta['email.emailValidation'].riskLevel).toBe('read');
+	expect(msg91EndpointMeta['email.emailValidation'].riskLevel).toBe(
+		'destructive',
+	);
+	await expect(readonly.email.emailValidation(args)).rejects.toThrow();
+	expect(wire).not.toHaveBeenCalled();
 	expect(await api.email.emailValidation(args)).toEqual(expected);
 	expect(wire).toHaveBeenCalledTimes(1);
 	const [target, init] = wire.mock.calls[0]!;
@@ -102,7 +122,12 @@ it('email.emailValidation sends POST with read permissions', async () => {
 it('email.sendEmail sends POST with destructive permissions', async () => {
 	const args: Parameters<typeof api.email.sendEmail>[0] = {
 		body: {
-			recipients: [{ to: [{ email: 'member@example.com' }] }],
+			recipients: [
+				{
+					variables: { company: 'Acme', lines: [{ count: 2 }] },
+					to: [{ email: 'member@example.com' }],
+				},
+			],
 			from: { email: 'member@example.com' },
 			domain: 'domain_1',
 			template_id: 'template_1',
@@ -135,7 +160,12 @@ it('email.sendEmail sends POST with destructive permissions', async () => {
 it('email.sendEmailWithHandlebars sends POST with destructive permissions', async () => {
 	const args: Parameters<typeof api.email.sendEmailWithHandlebars>[0] = {
 		body: {
-			recipients: [{ to: [{ name: 'Example' }] }],
+			recipients: [
+				{
+					variables: { company: 'Acme', lines: [{ count: 2 }] },
+					to: [{ name: 'Example' }],
+				},
+			],
 			from: { name: 'Example' },
 			domain: 'domain_1',
 			template_id: 'template_1',
@@ -1020,7 +1050,10 @@ it('voice.clickToCall sends POST with destructive permissions', async () => {
 	expect(JSON.parse(String(init?.body))).toEqual(args.body);
 });
 it('voice.getCallRecording sends GET with read permissions', async () => {
-	const args: Parameters<typeof api.voice.getCallRecording>[0] = {};
+	const args: Parameters<typeof api.voice.getCallRecording>[0] = {
+		uuid: 'call-123',
+		expiry: '3600',
+	};
 	const expected = { status: 'status_1' } as const;
 	const wire = jest
 		.spyOn(globalThis, 'fetch')
@@ -1031,7 +1064,7 @@ it('voice.getCallRecording sends GET with read permissions', async () => {
 	const [target, init] = wire.mock.calls[0]!;
 	const url = new URL(String(target));
 	expect(url.origin + url.pathname).toBe(
-		'https://control.msg91.com/api/v5/voice/call-recording/UUID',
+		'https://control.msg91.com/api/v5/voice/call-recording/call-123',
 	);
 	expect(init?.method).toBe('GET');
 	expect(init?.redirect).toBe('manual');
@@ -1039,7 +1072,7 @@ it('voice.getCallRecording sends GET with read permissions', async () => {
 		Object.fromEntries(
 			[...url.searchParams.keys()].map((k) => [k, url.searchParams.getAll(k)]),
 		),
-	).toEqual({});
+	).toEqual({ expiry: ['3600'] });
 	expect(new Headers(init?.headers).get('authkey')).toBe('fixture');
 	expect(init?.body).toBeUndefined();
 });
@@ -1071,10 +1104,10 @@ it('voice.sendVoiceSms sends POST with destructive permissions', async () => {
 	const args: Parameters<typeof api.voice.sendVoiceSms>[0] = {
 		body: { caller_id: 'caller_1', client_number: 'client_number_1' },
 	};
-	const expected = '_1' as const;
+	const expected = { status: 200 } as const;
 	const wire = jest
 		.spyOn(globalThis, 'fetch')
-		.mockResolvedValueOnce(Response.json(expected, { status: 200 }));
+		.mockResolvedValueOnce(new Response(null, { status: 200 }));
 	expect(msg91EndpointMeta['voice.sendVoiceSms'].riskLevel).toBe('destructive');
 	await expect(readonly.voice.sendVoiceSms(args)).rejects.toThrow();
 	expect(wire).not.toHaveBeenCalled();
@@ -1577,7 +1610,10 @@ it('whatsapp.multipleProductCatalog sends POST with destructive permissions', as
 it('whatsapp.removeParticipants sends DELETE with destructive permissions', async () => {
 	const args: Parameters<typeof api.whatsapp.removeParticipants>[0] = {
 		group_id: 'group_1',
-		body: { integrated_number: 'integrated_number_1' },
+		body: {
+			remove_participants: ['12025550123'],
+			integrated_number: 'integrated_number_1',
+		},
 	};
 	const expected = { status: 'status_1' } as const;
 	const wire = jest
@@ -1868,4 +1904,22 @@ it('whatsapp.whatsappVoiceCall sends POST with write permissions', async () => {
 	).toEqual({});
 	expect(new Headers(init?.headers).get('authkey')).toBe('fixture');
 	expect(JSON.parse(String(init?.body))).toEqual(args.body);
+});
+
+it('never turns participant removal into group deletion', async () => {
+	const wire = jest.spyOn(globalThis, 'fetch');
+	for (const participants of [undefined, [], [' ']]) {
+		await expect(
+			Reflect.apply(api.whatsapp.removeParticipants, undefined, [
+				{
+					group_id: 'group_1',
+					body: {
+						integrated_number: '12025550123',
+						remove_participants: participants,
+					},
+				},
+			]),
+		).rejects.toThrow();
+	}
+	expect(wire).not.toHaveBeenCalled();
 });

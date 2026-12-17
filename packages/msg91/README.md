@@ -14,7 +14,7 @@ pnpm add @corsair-dev/msg91
 |-----------|--------------|------|-------------|
 | `campaign.runCampaign` | `msg91.api.campaign.runCampaign` | `destructive` | Launch Campaign |
 | `email.createNewTemplate` | `msg91.api.email.createNewTemplate` | `write` | Create HTML Template |
-| `email.emailValidation` | `msg91.api.email.emailValidation` | `read` | Email Validation |
+| `email.emailValidation` | `msg91.api.email.emailValidation` | `destructive` | Email Validation |
 | `email.sendEmail` | `msg91.api.email.sendEmail` | `destructive` | Send Email |
 | `email.sendEmailWithHandlebars` | `msg91.api.email.sendEmailWithHandlebars` | `destructive` | Sending Emails Using Handlebars |
 | `hello.assignTicket` | `msg91.api.hello.assignTicket` | `write` | Assign Ticket |
