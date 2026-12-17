@@ -84,7 +84,7 @@ export function Hero({
 							</span>
 						))}
 						{ticket && (
-							<a href="/connect" className="as-link">
+							<a href="/lab/home/connect" className="as-link">
 								30+ agents
 							</a>
 						)}
@@ -107,7 +107,7 @@ export function Hero({
 						].map((name) => (
 							<span key={name}>{name}</span>
 						))}
-						<a className="as-link" href="/connect">
+						<a className="as-link" href="/lab/home/connect">
 							30+ agents
 						</a>
 					</div>
@@ -129,7 +129,7 @@ export function Cases({
 		<Section band={band}>
 			<div className="as-heading">
 				<h2>What you can ask.</h2>
-				<Link className="as-link" href="/use-cases">
+				<Link className="as-link" href="/lab/home/use-cases">
 					All use cases
 				</Link>
 			</div>
@@ -137,7 +137,7 @@ export function Cases({
 				className={'as-grid as-cases ' + (jobs.length === 2 ? 'as-two' : '')}
 			>
 				{jobs.map(({ name, slug, summary, apps }) => (
-					<Link key={slug} href={'/use-cases/' + slug}>
+					<Link key={slug} href={'/lab/home/use-cases/' + slug}>
 						<div className="as-icons">
 							{apps.map((id) => (
 								<i
@@ -215,23 +215,26 @@ function Close() {
 const columns = {
 	Product: [
 		...slugs.map((slug) => [products[slug].name, home + '/' + slug]),
-		['Pricing', '/pricing'],
+		['Approvals', home + '/approvals'],
+		['Paid APIs', home + '/paid-apis'],
+		['Connect an agent', home + '/connect'],
+		['Pricing', '/lab/home/pricing'],
 	],
 	Developers: [
-		['Open-source SDK', '/developers'],
+		['Open-source SDK', '/lab/home/developers'],
 		['MCP gateway', '/mcp-gateway'],
 		['Docs', DOCS_URL],
 		['GitHub', GITHUB_URL],
 	],
 	Resources: [
-		['Integrations', '/integrations'],
-		['Use cases', '/use-cases'],
-		['Skills', '/skills'],
-		['Compare', '/compare'],
-		['Blog', '/blog'],
+		['Integrations', '/lab/home/integrations'],
+		['Use cases', '/lab/home/use-cases'],
+		['Skills', '/lab/home/skills'],
+		['Compare', '/lab/home/compare'],
+		['Blog', '/lab/home/blog'],
 	],
 	Company: [
-		['Security', '/security'],
+		['Security', '/lab/home/security'],
 		['Partners', '/partners'],
 		['Built with Corsair', '/built-with'],
 		['Brand', '/brand'],

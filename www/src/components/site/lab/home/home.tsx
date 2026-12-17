@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { formatPostDate, getAllPosts } from '@/lib/blog';
+import { formatPostDate } from '@/lib/blog';
 import { getBuiltWith } from '@/lib/built-with';
 import { GITHUB_URL } from '@/lib/site-links';
 import { getGithubStarCount } from '@/server/github-stars';
@@ -11,6 +11,7 @@ import { Archive, Safe } from './details';
 import { Drawing } from './drawing';
 import type { Questions } from './faq';
 import { Cases, FAQ, Frame, Hero, Section } from './frame';
+import { journal } from './journal';
 import { OnView } from './on-view';
 import { Plate } from './plates';
 import { Arrivals, Prices } from './prices';
@@ -165,12 +166,12 @@ function Products() {
 			<div className="as-also">
 				<strong>Also in Corsair</strong>
 				{[
-					['Approvals', '#modes'],
+					['Approvals', home + '/approvals'],
 					['Managed sign-in', home + '/apps'],
 					['Search across apps', '#faq'],
-					['Skills', '/skills'],
-					['Files', '#security'],
-					['Webhooks for developers', '/developers'],
+					['Skills', '/lab/home/skills'],
+					['Paid APIs', home + '/paid-apis'],
+					['Webhooks for developers', '/lab/home/developers'],
 				].map(([name, url]) => (
 					<a key={name} href={url}>
 						{name}
@@ -187,7 +188,7 @@ function Security() {
 				<h2>Security in Corsair Cloud.</h2>
 			</div>
 			<div className="as-grid as-security">
-				<Link href="/security">
+				<Link href="/lab/home/security">
 					<OnView className="as-sketch">
 						<Safe />
 					</OnView>
@@ -197,7 +198,7 @@ function Security() {
 						API key.
 					</p>
 				</Link>
-				<Link href="/security">
+				<Link href="/lab/home/security">
 					<OnView className="as-sketch">
 						<Barrier state="Ask first" />
 					</OnView>
@@ -207,7 +208,7 @@ function Security() {
 						approval works once.
 					</p>
 				</Link>
-				<Link href="/security">
+				<Link href="/lab/home/security">
 					<OnView className="as-sketch">
 						<Archive />
 					</OnView>
@@ -222,46 +223,19 @@ function Security() {
 	);
 }
 async function Updates() {
-	const published = await getAllPosts().catch(() => []);
-	// Latest published Sanity records on 2026-12-17, for the lab without a project ID.
-	const posts = published.length
-		? published
-		: [
-				{
-					slug: 'best-claude-connectors',
-					title: 'Best Claude connectors in 2026, and what each can change',
-					publishedAt: '2026-12-17T09:42:52.997Z',
-				},
-				{
-					slug: 'mcp-vs-cli',
-					title: 'MCP vs CLI for AI agents: same task, tokens counted',
-					publishedAt: '2026-12-17T09:42:22.997Z',
-				},
-				{
-					slug: 'chatgpt-connectors',
-					title: 'ChatGPT connectors are now plugins: how to add one',
-					publishedAt: '2026-12-17T09:27:39.165Z',
-				},
-			];
+	const posts = await journal();
 	return (
 		<Section className="as-news">
 			<div className="as-heading">
 				<h2>Latest updates.</h2>
-				<Link className="as-link" href="/blog">
+				<Link className="as-link" href="/lab/home/blog">
 					All posts
 				</Link>
 			</div>
 
 			<div className="as-grid">
 				{posts.slice(0, 3).map((post) => (
-					<Link
-						key={post.slug}
-						href={
-							(published.length ? '' : 'https://corsair.dev') +
-							'/blog/' +
-							post.slug
-						}
-					>
+					<Link key={post.slug} href={'/lab/home/blog/' + post.slug}>
 						<time dateTime={post.publishedAt}>
 							{formatPostDate(post.publishedAt)}
 						</time>
@@ -369,8 +343,8 @@ export function Home() {
 						Scrape a page, look up a company or transcribe a call. Corsair uses
 						its own provider keys and charges you in credits.
 					</p>
-					<Link href="/pricing" className="as-link">
-						See plans
+					<Link href="/lab/home/pricing" className="as-link">
+						See plans and credit estimates
 					</Link>
 				</div>
 				<Prices />

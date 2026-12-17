@@ -4,7 +4,7 @@ import { Cases, FAQ, Frame, Hero, Section } from './frame';
 import { Plate } from './plates';
 import { pages } from './product-copy';
 import type { Product } from './products';
-import { products } from './products';
+import { home, products } from './products';
 import './product.css';
 
 export function ProductPage({ product }: { product: Product }) {
@@ -41,6 +41,18 @@ export function ProductPage({ product }: { product: Product }) {
 						<p key={line}>{line}</p>
 					))}
 					<code>{location}</code>
+					<div>
+						{product === 'apps' && (
+							<a className="as-link" href={home + '/integrations'}>
+								Browse integrations
+							</a>
+						)}
+						{product === 'agents' && (
+							<a className="as-link" href={home + '/connect'}>
+								Find your agent
+							</a>
+						)}
+					</div>
 				</div>
 				<dl>
 					{stats.map(([number, label]) => (

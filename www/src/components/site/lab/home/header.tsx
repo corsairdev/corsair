@@ -104,18 +104,20 @@ const links = [
 		home + '/' + slug,
 		products[slug].line,
 	]),
-	['Skills', '/skills', 'Start with a ready-made prompt.'],
-	['MCP gateway', '/mcp-gateway', 'Add Corsair to an MCP client.'],
+	['Skills', '/lab/home/skills', 'Start with a ready-made prompt.'],
+	['Integrations', home + '/integrations', 'Browse apps and operations.'],
+	['Approvals', home + '/approvals', 'Decide when agents should ask.'],
+	['Paid APIs', home + '/paid-apis', 'Check provider rates in credits.'],
 ];
 const build = [
 	['MCP', MCP_DOCS_URL],
-	['SDK', '/developers'],
-	['Skills', '/skills'],
+	['SDK', '/lab/home/developers'],
+	['Skills', '/lab/home/skills'],
 	['Docs', DOCS_URL],
 ];
 const nav = [
-	['Developers', '/developers'],
-	['Pricing', '/pricing'],
+	['Developers', '/lab/home/developers'],
+	['Pricing', '/lab/home/pricing'],
 	['Docs', DOCS_URL],
 ];
 function MenuPanel({ jobs, feature }: { jobs: Job[]; feature: ReactNode }) {
@@ -127,18 +129,18 @@ function MenuPanel({ jobs, feature }: { jobs: Job[]; feature: ReactNode }) {
 					<Link
 						key={entry.slug}
 						data-current={job === entry}
-						href={'/use-cases/' + entry.slug}
+						href={'/lab/home/use-cases/' + entry.slug}
 						onFocus={() => setJob(entry)}
 						onMouseEnter={() => setJob(entry)}
 					>
 						{entry.name}
 					</Link>
 				))}
-				<Link className="as-link" href="/use-cases">
+				<Link className="as-link" href="/lab/home/use-cases">
 					All use cases
 				</Link>
 			</div>
-			<Link href={'/use-cases/' + job.slug} className="as-feature">
+			<Link href={'/lab/home/use-cases/' + job.slug} className="as-feature">
 				{feature}
 				<strong>{job.name}</strong>
 				<p>{job.summary}</p>
@@ -304,11 +306,11 @@ export function Header({
 						<details>
 							<summary>Use cases</summary>
 							{jobs.map((job) => (
-								<a href={'/use-cases/' + job.slug} key={job.slug}>
+								<a href={'/lab/home/use-cases/' + job.slug} key={job.slug}>
 									{job.name}
 								</a>
 							))}
-							<a href="/use-cases">All use cases</a>
+							<a href="/lab/home/use-cases">All use cases</a>
 						</details>
 						{nav.map(([name, url]) => (
 							<a key={name} href={url}>
