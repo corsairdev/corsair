@@ -4556,57 +4556,6 @@ const operations = {
 			body: a.body,
 		}),
 	),
-	'delivery.searchDeliveryZones': operation(
-		'Search delivery zones',
-		'read',
-		z.strictObject({
-			body: z.strictObject({
-				zipCode: z.string(),
-				coordinate: z
-					.strictObject({
-						latitude: z.number().optional(),
-						longitude: z.number().optional(),
-					})
-					.optional(),
-				country: z.string(),
-			}),
-		}),
-		z.looseObject({
-			deliveryZonesIds: z.array(z.string()),
-			deliveryZonesHash: z.string().nullish(),
-			countryCode: z.string().nullish(),
-		}),
-		(a) => ({
-			path: `/api/logistics-shipping/delivery-zones/_search/v2`,
-			method: 'POST',
-			body: a.body,
-		}),
-	),
-	'delivery.searchPickupPoints': operation(
-		'Search pickup points',
-		'read',
-		z.strictObject({
-			maxDistance: z.number().optional(),
-			body: z.strictObject({
-				zipCode: z.string(),
-				coordinate: z.strictObject({
-					latitude: z.number().optional(),
-					longitude: z.number().optional(),
-				}),
-				country: z.string(),
-			}),
-		}),
-		z.looseObject({
-			pickupPointDistances: z.array(z.json()),
-			pickupPointsHash: z.string().nullish(),
-		}),
-		(a) => ({
-			path: `/api/logistics-shipping/pickuppoints/_search`,
-			query: { maxDistance: a['maxDistance'] },
-			method: 'POST',
-			body: a.body,
-		}),
-	),
 	'intelligentSearch.getAttemptOfCorrectionOfAMisspelledTerm': operation(
 		'Get attempt of correction of a misspelled term',
 		'read',
@@ -6546,6 +6495,100 @@ const operations = {
 			path: `/api/checkout/pvt/configuration/window-to-change-seller`,
 		}),
 	),
+	'orders.listOrders': operation(
+		'List orders',
+		'read',
+		z.strictObject({
+			orderBy: z.string().optional(),
+			page: z.int().optional(),
+			per_page: z.int().optional(),
+			f_hasInputInvoice: z.boolean().optional(),
+			q: z.string().optional(),
+			f_shippingEstimate: z.string().optional(),
+			f_invoicedDate: z.string().optional(),
+			f_creationDate: z.string().optional(),
+			f_authorizedDate: z.string().optional(),
+			f_UtmSource: z.string().optional(),
+			f_sellerNames: z.string().optional(),
+			f_callCenterOperatorName: z.string().optional(),
+			f_salesChannel: z.string().optional(),
+			salesChannelId: z.string().optional(),
+			f_affiliateId: z.string().optional(),
+			f_status: z.string().optional(),
+			incompleteOrders: z.boolean().optional(),
+			f_paymentNames: z.string().optional(),
+			f_RnB: z.string().optional(),
+			sequence: z.string().optional(),
+			orderId: z.string().optional(),
+			orderGroup: z.string().optional(),
+			clientEmail: z.string().optional(),
+			clientDoc: z.string().optional(),
+			clientCorporateDoc: z.string().optional(),
+			product_Ids: z.string().optional(),
+			sku_Ids: z.string().optional(),
+			listId: z.string().optional(),
+			tid: z.string().optional(),
+			pci_tid: z.string().optional(),
+			paymentId: z.string().optional(),
+			nsu: z.string().optional(),
+			f_isInstore: z.boolean().optional(),
+		}),
+		z.looseObject({
+			list: z.array(z.json()),
+			facets: z.array(z.string()).nullish(),
+			paging: z
+				.looseObject({
+					total: z.int(),
+					pages: z.int().nullish(),
+					currentPage: z.int().nullish(),
+					perPage: z.int().nullish(),
+				})
+				.refine((v) => Object.keys(v).length > 0)
+				.nullish(),
+			stats: z
+				.looseObject({})
+				.refine((v) => Object.keys(v).length > 0)
+				.nullish(),
+		}),
+		(a) => ({
+			path: `/api/oms/pvt/orders`,
+			query: {
+				orderBy: a['orderBy'],
+				page: a['page'],
+				per_page: a['per_page'],
+				f_hasInputInvoice: a['f_hasInputInvoice'],
+				q: a['q'],
+				f_shippingEstimate: a['f_shippingEstimate'],
+				f_invoicedDate: a['f_invoicedDate'],
+				f_creationDate: a['f_creationDate'],
+				f_authorizedDate: a['f_authorizedDate'],
+				f_UtmSource: a['f_UtmSource'],
+				f_sellerNames: a['f_sellerNames'],
+				f_callCenterOperatorName: a['f_callCenterOperatorName'],
+				f_salesChannel: a['f_salesChannel'],
+				salesChannelId: a['salesChannelId'],
+				f_affiliateId: a['f_affiliateId'],
+				f_status: a['f_status'],
+				incompleteOrders: a['incompleteOrders'],
+				f_paymentNames: a['f_paymentNames'],
+				f_RnB: a['f_RnB'],
+				sequence: a['sequence'],
+				orderId: a['orderId'],
+				orderGroup: a['orderGroup'],
+				clientEmail: a['clientEmail'],
+				clientDoc: a['clientDoc'],
+				clientCorporateDoc: a['clientCorporateDoc'],
+				product_Ids: a['product_Ids'],
+				sku_Ids: a['sku_Ids'],
+				listId: a['listId'],
+				tid: a['tid'],
+				pci_tid: a['pci_tid'],
+				paymentId: a['paymentId'],
+				nsu: a['nsu'],
+				f_isInstore: a['f_isInstore'],
+			},
+		}),
+	),
 	'orders.retrieveFeedItems': operation(
 		'Retrieve feed items',
 		'read',
@@ -6566,6 +6609,26 @@ const operations = {
 		),
 		(a) => ({ path: `/api/orders/feed`, query: { maxlot: a['maxlot'] } }),
 	),
+	'orders.retrieveOrderConversation': operation(
+		'Retrieve order conversation',
+		'read',
+		z.strictObject({ orderId: segment }),
+		z.array(
+			z
+				.looseObject({
+					id: z.string(),
+					subject: z.string().nullish(),
+					firstWords: z.string().nullish(),
+					body: z.string().nullish(),
+					hasAttachment: z.boolean().nullish(),
+					date: z.string().nullish(),
+				})
+				.refine((v) => Object.keys(v).length > 0),
+		),
+		(a) => ({
+			path: `/api/oms/pvt/orders/${encodeURIComponent(a['orderId'])}/conversation-message`,
+		}),
+	),
 	'orders.retrievePaymentTransaction': operation(
 		'Retrieve payment transaction',
 		'read',
@@ -6579,216 +6642,6 @@ const operations = {
 		}),
 		(a) => ({
 			path: `/api/oms/pvt/orders/${encodeURIComponent(a['orderId'])}/payment-transaction`,
-		}),
-	),
-	'orders.retrieveUserOrderDetails': operation(
-		'Retrieve user order details',
-		'read',
-		z.strictObject({
-			clientEmail: z.string().optional(),
-			text: z.string().optional(),
-			status: z.string().optional(),
-			creation_date: z.string().optional(),
-			purchase_agent_id: z.string().optional(),
-			my_pending_approvals: z.boolean().optional(),
-			orderId: segment,
-		}),
-		z.looseObject({
-			orderId: z.string(),
-			sequence: z.string().nullish(),
-			marketplaceOrderId: z.string().nullish(),
-			marketplaceServicesEndpoint: z.string().nullish(),
-			sellerOrderId: z.string().nullish(),
-			origin: z.string().nullish(),
-			affiliateId: z.string().nullish(),
-			salesChannel: z.string().nullish(),
-			merchantName: z.string().nullish(),
-			status: z.string().nullish(),
-			statusDescription: z.string().nullish(),
-			value: z.int().nullish(),
-			creationDate: z.string().nullish(),
-			lastChange: z.string().nullish(),
-			orderGroup: z.string().nullish(),
-			totals: z.array(z.json()).nullish(),
-			items: z.array(z.json()).nullish(),
-			marketplaceItems: z.array(z.string()).nullish(),
-			clientProfileData: z
-				.looseObject({
-					id: z.string(),
-					email: z.string().nullish(),
-					firstName: z.string().nullish(),
-					lastName: z.string().nullish(),
-					documentType: z.string().nullish(),
-					document: z.string().nullish(),
-					phone: z.string().nullish(),
-					corporateName: z.string().nullish(),
-					tradeName: z.string().nullish(),
-					corporateDocument: z.string().nullish(),
-					stateInscription: z.string().nullish(),
-					corporatePhone: z.string().nullish(),
-					isCorporate: z.boolean().nullish(),
-					userProfileId: z.string().nullish(),
-					customerClass: z.string().nullish(),
-				})
-				.refine((v) => Object.keys(v).length > 0)
-				.nullish(),
-			giftRegistryData: z.string().nullish(),
-			marketingData: z
-				.looseObject({
-					id: z.string(),
-					utmSource: z.string().nullish(),
-					utmPartner: z.string().nullish(),
-					utmMedium: z.string().nullish(),
-					utmCampaign: z.string().nullish(),
-					coupon: z.string().nullish(),
-					utmiCampaign: z.string().nullish(),
-					utmipage: z.string().nullish(),
-					utmiPart: z.string().nullish(),
-				})
-				.refine((v) => Object.keys(v).length > 0)
-				.nullish(),
-			ratesAndBenefitsData: z
-				.looseObject({ id: z.string() })
-				.refine((v) => Object.keys(v).length > 0)
-				.nullish(),
-			shippingData: z
-				.looseObject({ id: z.string(), trackingHints: z.string().nullish() })
-				.refine((v) => Object.keys(v).length > 0)
-				.nullish(),
-			paymentData: z
-				.looseObject({})
-				.refine((v) => Object.keys(v).length > 0)
-				.nullish(),
-			packageAttachment: z
-				.looseObject({})
-				.refine((v) => Object.keys(v).length > 0)
-				.nullish(),
-			sellers: z.array(z.json()).nullish(),
-			callCenterOperatorData: z.string().nullish(),
-			followUpEmail: z.string().nullish(),
-			lastMessage: z.string().nullish(),
-			hostname: z.string().nullish(),
-			invoiceData: z.json().nullish(),
-			changesAttachment: z
-				.looseObject({ id: z.string() })
-				.refine((v) => Object.keys(v).length > 0)
-				.nullish(),
-			openTextField: z.string().nullish(),
-			roundingError: z.int().nullish(),
-			orderFormId: z.string().nullish(),
-			commercialConditionData: z.string().nullish(),
-			isCompleted: z.boolean().nullish(),
-			customData: z.string().nullish(),
-			storePreferencesData: z
-				.looseObject({
-					countryCode: z.string(),
-					currencyCode: z.string().nullish(),
-					currencyLocale: z.int().nullish(),
-					currencySymbol: z.string().nullish(),
-					timeZone: z.string().nullish(),
-				})
-				.refine((v) => Object.keys(v).length > 0)
-				.nullish(),
-			allowCancellation: z.boolean().nullish(),
-			allowEdition: z.boolean().nullish(),
-			isCheckedIn: z.boolean().nullish(),
-			marketplace: z
-				.looseObject({
-					baseURL: z.string(),
-					isCertified: z.string().nullish(),
-					name: z.string().nullish(),
-				})
-				.refine((v) => Object.keys(v).length > 0)
-				.nullish(),
-			authorizedDate: z.string().nullish(),
-			invoicedDate: z.string().nullish(),
-			cancelReason: z.string().nullish(),
-			itemMetadata: z
-				.looseObject({})
-				.refine((v) => Object.keys(v).length > 0)
-				.nullish(),
-			subscriptionData: z
-				.looseObject({ SubscriptionGroupId: z.string() })
-				.refine((v) => Object.keys(v).length > 0)
-				.nullish(),
-			taxData: z
-				.looseObject({ areTaxesDesignatedByMarketplace: z.boolean() })
-				.refine((v) => Object.keys(v).length > 0)
-				.nullish(),
-			checkedInPickupPointId: z.string().nullish(),
-			cancellationData: z
-				.looseObject({
-					RequestedByUser: z.boolean(),
-					RequestedBySystem: z.boolean().nullish(),
-					RequestedBySellerNotification: z.boolean().nullish(),
-					RequestedByPaymentNotification: z.boolean().nullish(),
-					Reason: z.string().nullish(),
-					CancellationDate: z.string().nullish(),
-				})
-				.refine((v) => Object.keys(v).length > 0)
-				.nullish(),
-			clientPreferencesData: z
-				.looseObject({
-					locale: z.string(),
-					optinNewsLetter: z.boolean().nullish(),
-				})
-				.refine((v) => Object.keys(v).length > 0)
-				.nullish(),
-		}),
-		(a) => ({
-			path: `/api/oms/user/orders/${encodeURIComponent(a['orderId'])}`,
-			query: {
-				clientEmail: a['clientEmail'],
-				text: a['text'],
-				status: a['status'],
-				creation_date: a['creation_date'],
-				purchase_agent_id: a['purchase_agent_id'],
-				my_pending_approvals: a['my_pending_approvals'],
-			},
-		}),
-	),
-	'orders.retrieveUserSOrders': operation(
-		"Retrieve user's orders",
-		'read',
-		z.strictObject({
-			clientEmail: z.string().optional(),
-			page: z.string().optional(),
-			per_page: z.string().optional(),
-			text: z.string().optional(),
-			status: z.string().optional(),
-			creation_date: z.string().optional(),
-			purchase_agent_id: z.string().optional(),
-			my_pending_approvals: z.boolean().optional(),
-		}),
-		z.looseObject({
-			list: z.array(z.json()),
-			facets: z.array(z.string()).nullish(),
-			paging: z
-				.looseObject({
-					total: z.int(),
-					pages: z.int().nullish(),
-					currentPage: z.int().nullish(),
-					perPage: z.int().nullish(),
-				})
-				.refine((v) => Object.keys(v).length > 0)
-				.nullish(),
-			stats: z
-				.looseObject({})
-				.refine((v) => Object.keys(v).length > 0)
-				.nullish(),
-		}),
-		(a) => ({
-			path: `/api/oms/user/orders`,
-			query: {
-				clientEmail: a['clientEmail'],
-				page: a['page'],
-				per_page: a['per_page'],
-				text: a['text'],
-				status: a['status'],
-				creation_date: a['creation_date'],
-				purchase_agent_id: a['purchase_agent_id'],
-				my_pending_approvals: a['my_pending_approvals'],
-			},
 		}),
 	),
 	'pickPack.getBinLocation': operation(
@@ -6837,6 +6690,103 @@ const operations = {
 		),
 		(a) => ({ path: `/pricing/pipeline/catalog`, globalHost: true }),
 	),
+	'pricing.getComputedPriceByPriceTableOrTradePolicy': operation(
+		'Get computed price by price table or trade policy',
+		'read',
+		z.strictObject({
+			categoryIds: z.int().optional(),
+			brandId: z.int().optional(),
+			quantity: z.int().optional(),
+			itemId: segment,
+			priceTableId: segment,
+		}),
+		z.looseObject({
+			tradePolicyId: z.string(),
+			listPrice: z.int().nullish(),
+			costPrice: z.number().nullish(),
+			sellingPrice: z.number().nullish(),
+			priceValidUntil: z.string().nullish(),
+			priceTable: z.string().nullish(),
+		}),
+		(a) => ({
+			path: `/pricing/prices/${encodeURIComponent(a['itemId'])}/computed/${encodeURIComponent(a['priceTableId'])}`,
+			query: {
+				categoryIds: a['categoryIds'],
+				brandId: a['brandId'],
+				quantity: a['quantity'],
+			},
+			globalHost: true,
+		}),
+	),
+	'pricing.getComputedPricesForAllPriceTables': operation(
+		'Get computed prices for all price tables',
+		'read',
+		z.strictObject({
+			categoryIds: z.int().optional(),
+			brandId: z.int().optional(),
+			quantity: z.int().optional(),
+			itemId: segment,
+		}),
+		z.array(
+			z
+				.looseObject({
+					tradePolicyId: z.string(),
+					listPrice: z.int().nullish(),
+					costPrice: z.number().nullish(),
+					sellingPrice: z.number().nullish(),
+					priceValidUntil: z.string().nullish(),
+					priceTable: z.string().nullish(),
+				})
+				.refine((v) => Object.keys(v).length > 0),
+		),
+		(a) => ({
+			path: `/pricing/prices/${encodeURIComponent(a['itemId'])}/computed`,
+			query: {
+				categoryIds: a['categoryIds'],
+				brandId: a['brandId'],
+				quantity: a['quantity'],
+			},
+			globalHost: true,
+		}),
+	),
+	'pricing.getFixedPrices': operation(
+		'Get fixed prices',
+		'read',
+		z.strictObject({ itemId: segment }),
+		z.array(
+			z
+				.looseObject({
+					tradePolicyId: z.string(),
+					value: z.number().nullish(),
+					listPrice: z.number().nullish(),
+					minQuantity: z.int().nullish(),
+				})
+				.refine((v) => Object.keys(v).length > 0),
+		),
+		(a) => ({
+			path: `/pricing/prices/${encodeURIComponent(a['itemId'])}/fixed`,
+			globalHost: true,
+		}),
+	),
+	'pricing.getFixedPricesOnAPriceTableOrTradePolicy': operation(
+		'Get fixed prices on a price table or trade policy',
+		'read',
+		z.strictObject({ itemId: segment, priceTableId: segment }),
+		z.array(
+			z
+				.looseObject({
+					tradePolicyId: z.string(),
+					value: z.number().nullish(),
+					listPrice: z.number().nullish(),
+					minQuantity: z.int().nullish(),
+				})
+				.refine((v) => Object.keys(v).length > 0),
+		),
+		(a) => ({
+			path: `/pricing/prices/${encodeURIComponent(a['itemId'])}/fixed/${encodeURIComponent(a['priceTableId'])}`,
+			globalHost: true,
+		}),
+	),
 	'pricing.getPriceBySKUID': operation(
 		'Get price by SKU ID',
 		'read',
@@ -6853,6 +6803,41 @@ const operations = {
 			path: `/pricing/prices/${encodeURIComponent(a['itemId'])}`,
 			globalHost: true,
 		}),
+	),
+	'pricing.getPricingConfiguration': operation(
+		'Get pricing configuration',
+		'read',
+		z.strictObject({}),
+		z.looseObject({
+			hasMigrated: z.boolean(),
+			migrationStatus: z.string().nullish(),
+			defaultMarkup: z.int().nullish(),
+			priceVariation: z
+				.looseObject({ upperLimit: z.int(), lowerLimit: z.int().nullish() })
+				.refine((v) => Object.keys(v).length > 0)
+				.nullish(),
+			minimumMarkups: z.json().nullish(),
+			tradePolicyConfigs: z.array(z.json()).nullish(),
+			sellersToOverride: z.array(z.string()).nullish(),
+			hasPriceInheritance: z.boolean().nullish(),
+			priceInheritance: z.string().nullish(),
+			hasOptionalBasePrice: z.boolean().nullish(),
+			blockAccount: z.boolean().nullish(),
+			blockedRoutes: z.array(z.string()).nullish(),
+			priceTableSelectionStrategy: z.string().nullish(),
+			priceTableLimit: z.int().nullish(),
+		}),
+		(a) => ({ path: `/pricing/config`, globalHost: true }),
+	),
+	'pricing.getPricingV2Status': operation(
+		'Get pricing v2 status',
+		'read',
+		z.strictObject({}),
+		z.looseObject({
+			isActive: z.boolean(),
+			hasMigrated: z.boolean().nullish(),
+		}),
+		(a) => ({ path: `/pricing/migration`, globalHost: true }),
 	),
 	'pricing.getRulesForAPriceTable': operation(
 		'Get rules for a price table',
@@ -7523,90 +7508,6 @@ const operations = {
 		(a) => ({
 			path: `/api/catalog_system/pub/facets/category/${encodeURIComponent(a['categoryId'])}`,
 			query: { _from: a['_from'], _to: a['_to'] },
-		}),
-	),
-	'search.getProductSearchOfWhoBoughtAlsoBought': operation(
-		'Get product search of who bought also bought',
-		'read',
-		z.strictObject({ productId: segment }),
-		z.array(
-			z
-				.looseObject({
-					productId: z.string(),
-					productName: z.string().nullish(),
-					brand: z.string().nullish(),
-					brandId: z.int().nullish(),
-					brandImageUrl: z.string().nullish(),
-					linkText: z.string().nullish(),
-					productReference: z.string().nullish(),
-					productReferenceCode: z.int().nullish(),
-					categoryId: z.string().nullish(),
-					productTitle: z.string().nullish(),
-					metaTagDescription: z.string().nullish(),
-					releaseDate: z.string().nullish(),
-					link: z.string().nullish(),
-					description: z.string().nullish(),
-				})
-				.refine((v) => Object.keys(v).length > 0),
-		),
-		(a) => ({
-			path: `/api/catalog_system/pub/products/crossselling/whoboughtalsobought/${encodeURIComponent(a['productId'])}`,
-		}),
-	),
-	'search.getProductSearchOfWhoSawAlsoBought': operation(
-		'Get product search of who saw also bought',
-		'read',
-		z.strictObject({ productId: segment }),
-		z.array(
-			z
-				.looseObject({
-					productId: z.string(),
-					productName: z.string().nullish(),
-					brand: z.string().nullish(),
-					brandId: z.int().nullish(),
-					brandImageUrl: z.string().nullish(),
-					linkText: z.string().nullish(),
-					productReference: z.string().nullish(),
-					productReferenceCode: z.int().nullish(),
-					categoryId: z.string().nullish(),
-					productTitle: z.string().nullish(),
-					metaTagDescription: z.string().nullish(),
-					releaseDate: z.string().nullish(),
-					link: z.string().nullish(),
-					description: z.string().nullish(),
-				})
-				.refine((v) => Object.keys(v).length > 0),
-		),
-		(a) => ({
-			path: `/api/catalog_system/pub/products/crossselling/whosawalsobought/${encodeURIComponent(a['productId'])}`,
-		}),
-	),
-	'search.getProductSearchOfWhoSawAlsoSaw': operation(
-		'Get product search of who saw also saw',
-		'read',
-		z.strictObject({ productId: segment }),
-		z.array(
-			z
-				.looseObject({
-					productId: z.string(),
-					productName: z.string().nullish(),
-					brand: z.string().nullish(),
-					brandId: z.int().nullish(),
-					brandImageUrl: z.string().nullish(),
-					linkText: z.string().nullish(),
-					productReference: z.string().nullish(),
-					productReferenceCode: z.int().nullish(),
-					categoryId: z.string().nullish(),
-					productTitle: z.string().nullish(),
-					metaTagDescription: z.string().nullish(),
-					releaseDate: z.string().nullish(),
-					link: z.string().nullish(),
-					description: z.string().nullish(),
-				})
-				.refine((v) => Object.keys(v).length > 0),
-		),
-		(a) => ({
-			path: `/api/catalog_system/pub/products/crossselling/whosawalsosaw/${encodeURIComponent(a['productId'])}`,
 		}),
 	),
 	'search.productSearchAutocomplete': operation(
@@ -13120,6 +13021,29 @@ const operations = {
 			body: a.body,
 		}),
 	),
+	'orders.updateOrderTrackingStatus': operation(
+		'Update order tracking status',
+		'destructive',
+		z.strictObject({
+			orderId: segment,
+			invoiceNumber: segment,
+			body: z.strictObject({
+				isDelivered: z.boolean(),
+				deliveredDate: z.string(),
+				events: z.array(z.record(z.string(), z.json())),
+			}),
+		}),
+		z.looseObject({
+			date: z.string().nullish(),
+			orderId: z.string(),
+			receipt: z.string().nullish(),
+		}),
+		(a) => ({
+			path: `/api/oms/pvt/orders/${encodeURIComponent(a['orderId'])}/invoice/${encodeURIComponent(a['invoiceNumber'])}/tracking`,
+			method: 'PUT',
+			body: a.body,
+		}),
+	),
 	'pickPack.createBinLocation': operation(
 		'Create bin location',
 		'destructive',
@@ -14963,8 +14887,6 @@ export const vtexEndpoints = {
 			operations['delivery.getDeliveryZonesAndPickupPointsHashes'].endpoint,
 		searchDeliverySuggestions:
 			operations['delivery.searchDeliverySuggestions'].endpoint,
-		searchDeliveryZones: operations['delivery.searchDeliveryZones'].endpoint,
-		searchPickupPoints: operations['delivery.searchPickupPoints'].endpoint,
 	},
 	intelligentSearch: {
 		getAttemptOfCorrectionOfAMisspelledTerm:
@@ -15110,12 +15032,12 @@ export const vtexEndpoints = {
 			operations['orders.getOrdersByOrderGroupID'].endpoint,
 		getWindowToChangeSeller:
 			operations['orders.getWindowToChangeSeller'].endpoint,
+		listOrders: operations['orders.listOrders'].endpoint,
 		retrieveFeedItems: operations['orders.retrieveFeedItems'].endpoint,
+		retrieveOrderConversation:
+			operations['orders.retrieveOrderConversation'].endpoint,
 		retrievePaymentTransaction:
 			operations['orders.retrievePaymentTransaction'].endpoint,
-		retrieveUserOrderDetails:
-			operations['orders.retrieveUserOrderDetails'].endpoint,
-		retrieveUserSOrders: operations['orders.retrieveUserSOrders'].endpoint,
 		cancelOrder: operations['orders.cancelOrder'].endpoint,
 		createOrUpdateHookConfiguration:
 			operations['orders.createOrUpdateHookConfiguration'].endpoint,
@@ -15136,6 +15058,8 @@ export const vtexEndpoints = {
 		updateOrderSPartialInvoiceSendTrackingNumber:
 			operations['orders.updateOrderSPartialInvoiceSendTrackingNumber']
 				.endpoint,
+		updateOrderTrackingStatus:
+			operations['orders.updateOrderTrackingStatus'].endpoint,
 	},
 	pickPack: {
 		getBinLocation: operations['pickPack.getBinLocation'].endpoint,
@@ -15150,7 +15074,17 @@ export const vtexEndpoints = {
 	pricing: {
 		getAllPriceTablesAndTheirRules:
 			operations['pricing.getAllPriceTablesAndTheirRules'].endpoint,
+		getComputedPriceByPriceTableOrTradePolicy:
+			operations['pricing.getComputedPriceByPriceTableOrTradePolicy'].endpoint,
+		getComputedPricesForAllPriceTables:
+			operations['pricing.getComputedPricesForAllPriceTables'].endpoint,
+		getFixedPrices: operations['pricing.getFixedPrices'].endpoint,
+		getFixedPricesOnAPriceTableOrTradePolicy:
+			operations['pricing.getFixedPricesOnAPriceTableOrTradePolicy'].endpoint,
 		getPriceBySKUID: operations['pricing.getPriceBySKUID'].endpoint,
+		getPricingConfiguration:
+			operations['pricing.getPricingConfiguration'].endpoint,
+		getPricingV2Status: operations['pricing.getPricingV2Status'].endpoint,
 		getRulesForAPriceTable:
 			operations['pricing.getRulesForAPriceTable'].endpoint,
 		listPriceTables: operations['pricing.listPriceTables'].endpoint,
@@ -15239,12 +15173,6 @@ export const vtexEndpoints = {
 	},
 	search: {
 		getCategoryFacets: operations['search.getCategoryFacets'].endpoint,
-		getProductSearchOfWhoBoughtAlsoBought:
-			operations['search.getProductSearchOfWhoBoughtAlsoBought'].endpoint,
-		getProductSearchOfWhoSawAlsoBought:
-			operations['search.getProductSearchOfWhoSawAlsoBought'].endpoint,
-		getProductSearchOfWhoSawAlsoSaw:
-			operations['search.getProductSearchOfWhoSawAlsoSaw'].endpoint,
 		productSearchAutocomplete:
 			operations['search.productSearchAutocomplete'].endpoint,
 		searchByStoreFacets: operations['search.searchByStoreFacets'].endpoint,

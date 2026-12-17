@@ -227,8 +227,6 @@ pnpm add @corsair-dev/vtex
 | `delivery.getDeliverySuggestions` | `vtex.api.delivery.getDeliverySuggestions` | `read` | Get delivery suggestions |
 | `delivery.getDeliveryZonesAndPickupPointsHashes` | `vtex.api.delivery.getDeliveryZonesAndPickupPointsHashes` | `read` | Get delivery zones and pickup points hashes |
 | `delivery.searchDeliverySuggestions` | `vtex.api.delivery.searchDeliverySuggestions` | `read` | Search delivery suggestions |
-| `delivery.searchDeliveryZones` | `vtex.api.delivery.searchDeliveryZones` | `read` | Search delivery zones |
-| `delivery.searchPickupPoints` | `vtex.api.delivery.searchPickupPoints` | `read` | Search pickup points |
 | `intelligentSearch.getAttemptOfCorrectionOfAMisspelledTerm` | `vtex.api.intelligentSearch.getAttemptOfCorrectionOfAMisspelledTerm` | `read` | Get attempt of correction of a misspelled term |
 | `intelligentSearch.getListOfBannersRegisteredForQuery` | `vtex.api.intelligentSearch.getListOfBannersRegisteredForQuery` | `read` | Get list of banners registered for query |
 | `intelligentSearch.getListOfProductsForAQuery` | `vtex.api.intelligentSearch.getListOfProductsForAQuery` | `read` | Get list of products for a query |
@@ -313,18 +311,19 @@ pnpm add @corsair-dev/vtex
 | `orders.getOrderModificationsSummary` | `vtex.api.orders.getOrderModificationsSummary` | `read` | Get order modifications summary |
 | `orders.getOrdersByOrderGroupID` | `vtex.api.orders.getOrdersByOrderGroupID` | `read` | Get orders by order group ID |
 | `orders.getWindowToChangeSeller` | `vtex.api.orders.getWindowToChangeSeller` | `read` | Get window to change seller |
+| `orders.listOrders` | `vtex.api.orders.listOrders` | `read` | List orders |
 | `orders.orderInvoiceNotification` | `vtex.api.orders.orderInvoiceNotification` | `destructive` | Order invoice notification |
 | `orders.previewOrderModifications` | `vtex.api.orders.previewOrderModifications` | `destructive` | Preview order modifications |
 | `orders.registerModificationsOnOrder` | `vtex.api.orders.registerModificationsOnOrder` | `destructive` | Register modifications on order |
 | `orders.retrieveFeedItems` | `vtex.api.orders.retrieveFeedItems` | `read` | Retrieve feed items |
+| `orders.retrieveOrderConversation` | `vtex.api.orders.retrieveOrderConversation` | `read` | Retrieve order conversation |
 | `orders.retrievePaymentTransaction` | `vtex.api.orders.retrievePaymentTransaction` | `read` | Retrieve payment transaction |
-| `orders.retrieveUserOrderDetails` | `vtex.api.orders.retrieveUserOrderDetails` | `read` | Retrieve user order details |
-| `orders.retrieveUserSOrders` | `vtex.api.orders.retrieveUserSOrders` | `read` | Retrieve user's orders |
 | `orders.retryOrderModifications` | `vtex.api.orders.retryOrderModifications` | `destructive` | Retry order modifications |
 | `orders.startHandlingOrder` | `vtex.api.orders.startHandlingOrder` | `destructive` | Start handling order |
 | `orders.testJSONataExpression` | `vtex.api.orders.testJSONataExpression` | `destructive` | Test JSONata expression |
 | `orders.updateOrderModificationsSettings` | `vtex.api.orders.updateOrderModificationsSettings` | `destructive` | Update Order modifications settings |
 | `orders.updateOrderSPartialInvoiceSendTrackingNumber` | `vtex.api.orders.updateOrderSPartialInvoiceSendTrackingNumber` | `destructive` | Update order's partial invoice (send tracking number) |
+| `orders.updateOrderTrackingStatus` | `vtex.api.orders.updateOrderTrackingStatus` | `destructive` | Update order tracking status |
 | `pickPack.createBinLocation` | `vtex.api.pickPack.createBinLocation` | `destructive` | Create bin location |
 | `pickPack.deleteAllBinLocations` | `vtex.api.pickPack.deleteAllBinLocations` | `destructive` | Delete all bin locations |
 | `pickPack.deleteBinLocation` | `vtex.api.pickPack.deleteBinLocation` | `destructive` | Delete bin location |
@@ -333,7 +332,13 @@ pnpm add @corsair-dev/vtex
 | `pickPack.updateBinLocation` | `vtex.api.pickPack.updateBinLocation` | `destructive` | Update bin location |
 | `pickPack.updateOrderDeadline` | `vtex.api.pickPack.updateOrderDeadline` | `destructive` | Update order deadline |
 | `pricing.getAllPriceTablesAndTheirRules` | `vtex.api.pricing.getAllPriceTablesAndTheirRules` | `read` | Get all price tables and their rules |
+| `pricing.getComputedPriceByPriceTableOrTradePolicy` | `vtex.api.pricing.getComputedPriceByPriceTableOrTradePolicy` | `read` | Get computed price by price table or trade policy |
+| `pricing.getComputedPricesForAllPriceTables` | `vtex.api.pricing.getComputedPricesForAllPriceTables` | `read` | Get computed prices for all price tables |
+| `pricing.getFixedPrices` | `vtex.api.pricing.getFixedPrices` | `read` | Get fixed prices |
+| `pricing.getFixedPricesOnAPriceTableOrTradePolicy` | `vtex.api.pricing.getFixedPricesOnAPriceTableOrTradePolicy` | `read` | Get fixed prices on a price table or trade policy |
 | `pricing.getPriceBySKUID` | `vtex.api.pricing.getPriceBySKUID` | `read` | Get price by SKU ID |
+| `pricing.getPricingConfiguration` | `vtex.api.pricing.getPricingConfiguration` | `read` | Get pricing configuration |
+| `pricing.getPricingV2Status` | `vtex.api.pricing.getPricingV2Status` | `read` | Get pricing v2 status |
 | `pricing.getRulesForAPriceTable` | `vtex.api.pricing.getRulesForAPriceTable` | `read` | Get rules for a price table |
 | `pricing.listPriceTables` | `vtex.api.pricing.listPriceTables` | `read` | List price tables |
 | `promotions.archiveCouponByCouponCode` | `vtex.api.promotions.archiveCouponByCouponCode` | `destructive` | Archive coupon by coupon code |
@@ -388,9 +393,6 @@ pnpm add @corsair-dev/vtex
 | `quotes.submitQuote` | `vtex.api.quotes.submitQuote` | `destructive` | Submit quote |
 | `quotes.updateQuote` | `vtex.api.quotes.updateQuote` | `destructive` | Update quote |
 | `search.getCategoryFacets` | `vtex.api.search.getCategoryFacets` | `read` | Get category facets |
-| `search.getProductSearchOfWhoBoughtAlsoBought` | `vtex.api.search.getProductSearchOfWhoBoughtAlsoBought` | `read` | Get product search of who bought also bought |
-| `search.getProductSearchOfWhoSawAlsoBought` | `vtex.api.search.getProductSearchOfWhoSawAlsoBought` | `read` | Get product search of who saw also bought |
-| `search.getProductSearchOfWhoSawAlsoSaw` | `vtex.api.search.getProductSearchOfWhoSawAlsoSaw` | `read` | Get product search of who saw also saw |
 | `search.productSearchAutocomplete` | `vtex.api.search.productSearchAutocomplete` | `read` | Product search autocomplete |
 | `search.searchByStoreFacets` | `vtex.api.search.searchByStoreFacets` | `read` | Search by store facets |
 | `search.searchForProducts` | `vtex.api.search.searchForProducts` | `read` | Search for products |

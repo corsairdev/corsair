@@ -95,20 +95,21 @@ export function vtex<const T extends VTEXPluginOptions>(
 				storedValue(() => ctx.keys?.get_account_name?.()),
 				storedValue(() => ctx.keys?.get_environment?.()),
 			]);
-			const useOptions =
+			const fallback =
 				ctx.tenantId === 'default' &&
 				'hasExplicitAccount' in ctx &&
-				ctx.hasExplicitAccount === false &&
-				!stored.some(Boolean);
+				ctx.hasExplicitAccount === false;
+			const optionValues = [
+				options.key,
+				options.appKey,
+				options.accountName,
+				options.environment,
+			];
 			const parsed = credentials.safeParse(
-				useOptions
-					? [
-							options.key,
-							options.appKey,
-							options.accountName,
-							options.environment,
-						]
-					: stored,
+				stored.map(
+					(value, index) =>
+						value ?? (fallback ? optionValues[index] : undefined),
+				),
 			);
 			if (!parsed.success) throw new AuthMissingError('vtex', 'api_key');
 			return JSON.stringify(parsed.data);
