@@ -1,0 +1,198 @@
+---
+title: "Lark API: Mail Contacts"
+sidebarTitle: "Mail Contacts"
+description: "Lark API reference for Mail Contacts: 4 `lark.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Lark API reference](/plugins/lark/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`mailContacts.create`
+
+Create Email Contact. Scopes (any one): `mail:user_mailbox.mail_contact:write`. Rate limit: 20 per minute.
+
+**Risk:** `write`
+
+```ts
+await corsair.lark.api.mailContacts.create({
+	user_mailbox_id: 'sam@acme.com',
+	name: 'Sam',
+	company: 'Lark LLC',
+	phone: '19912341234',
+	mail_address: 'sam@acme.com',
+	tag: 'Friend',
+	remark: 'Met at a music party',
+	position: 'CEO',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_mailbox_id` | `string` | Yes | — |
+| `name` | `string` | Yes | Email Contact's Name |
+| `company` | `string` | No | Email Contact's Company |
+| `phone` | `string` | No | Email Contact's Phone Number |
+| `mail_address` | `string` | No | Email Contact's Mail Address |
+| `tag` | `string` | No | Email Contact's Tag |
+| `remark` | `string` | No | Email Contact's Remark |
+| `position` | `string` | No | Email Contact's Position |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mail_contact` | `object \| null` | No | Email Contact Entity |
+
+<AccordionGroup>
+<Accordion title="mail_contact full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  company?: string | null,
+  phone?: string | null,
+  mail_address?: string | null,
+  tag?: string | null,
+  remark?: string | null,
+  avatar?: string | null,
+  position?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`mailContacts.delete`
+
+Delete Email Contact. Scopes (any one): `mail:user_mailbox.mail_contact:write`. Rate limit: 20 per minute.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.lark.api.mailContacts.delete({ user_mailbox_id: 'sam@acme.com', mail_contact_id: '123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_mailbox_id` | `string` | Yes | User email address or enter "me" to represent the current user making the API call. |
+| `mail_contact_id` | `string` | Yes | Email Contact's ID. For the acquisition method, see List Email Contacts. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## list
+
+`mailContacts.list`
+
+List Email Contacts. Scopes (any one): `mail:user_mailbox.mail_contact:read`, `mail:user_mailbox.mail_contact:write`. Rate limit: 20 per minute.
+
+**Risk:** `read`
+
+```ts
+await corsair.lark.api.mailContacts.list({ page_size: 20, user_mailbox_id: 'sam@acme.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page_size` | `number` | Yes | paging size |
+| `page_token` | `string` | No | Page identifier. It is not filled in the first request, indicating traversal from the beginning; when there will be more groups, the new page_token will be returned at the same time, and the next traversal can use the page_token to get more groups |
+| `user_mailbox_id` | `string` | Yes | User email address, or enter me to represent the current calling interface user |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | Mail contact list |
+| `page_token` | `string \| null` | No | Page identifier, when has_more is true, a new page_token will also be returned. Otherwise, page_token will not be returned |
+| `has_more` | `boolean \| null` | No | Whether the response body has more parameters |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  company?: string | null,
+  phone?: string | null,
+  mail_address?: string | null,
+  tag?: string | null,
+  remark?: string | null,
+  avatar?: string | null,
+  position?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`mailContacts.update`
+
+Modify Email Contact's Info. Scopes (any one): `mail:user_mailbox.mail_contact:write`. Rate limit: 20 per minute.
+
+**Risk:** `write`
+
+```ts
+await corsair.lark.api.mailContacts.update({
+	user_mailbox_id: 'sam@acme.com',
+	mail_contact_id: '123',
+	name: 'Sam',
+	company: 'Lark LLC',
+	phone: '19912341234',
+	mail_address: 'sam@acme.com',
+	tag: 'Friend',
+	remark: 'Met at a music party',
+	position: 'CEO',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_mailbox_id` | `string` | Yes | User email address or enter "me" to represent the current user making the API call. |
+| `mail_contact_id` | `string` | Yes | Email Contact's ID. For the acquisition method, see List Email Contacts. |
+| `name` | `string` | Yes | Email Contact's Name |
+| `company` | `string` | No | Email Contact's Company |
+| `phone` | `string` | No | Email Contact's Phone Number |
+| `mail_address` | `string` | No | Email Contact's Mail Address |
+| `tag` | `string` | No | Email Contact's Tag |
+| `remark` | `string` | No | Email Contact's Remark |
+| `position` | `string` | No | Email Contact's Position |
+
+
+
+**Output:** _empty object_
+
+
+---
+

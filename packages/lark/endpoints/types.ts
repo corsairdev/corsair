@@ -6,7 +6,7 @@ import type {
 } from './operation-types';
 
 // Inputs and outputs of every operation, keyed by its Corsair name
-// (`appFeedCards.create`, `appFeedCards.deleteMany`).
+// (`adminStats.listDepartments`, `adminStats.listUsers`).
 
 export type LarkEndpointInputs = LarkOperationInputs;
 export type LarkEndpointOutputs = LarkOperationOutputs;

@@ -9,10 +9,34 @@ import { larkSchemaEntry } from './openapi-schema';
 import { createLarkOperation as op } from './operations';
 
 export const larkEndpointsNested = {
+	adminStats: {
+		listDepartments: op('adminStats.listDepartments'),
+		listUsers: op('adminStats.listUsers'),
+	},
+	ai: {
+		detectLanguage: op('ai.detectLanguage'),
+		recognizeBusinessCard: op('ai.recognizeBusinessCard'),
+		recognizeInvoice: op('ai.recognizeInvoice'),
+		recognizeJpDrivingLicense: op('ai.recognizeJpDrivingLicense'),
+		recognizeText: op('ai.recognizeText'),
+		transcribeFile: op('ai.transcribeFile'),
+		transcribeStream: op('ai.transcribeStream'),
+		translate: op('ai.translate'),
+	},
 	appFeedCards: {
 		create: op('appFeedCards.create'),
 		deleteMany: op('appFeedCards.deleteMany'),
 		updateMany: op('appFeedCards.updateMany'),
+	},
+	appScopes: {
+		apply: op('appScopes.apply'),
+		list: op('appScopes.list'),
+	},
+	appVersions: {
+		get: op('appVersions.get'),
+		getContactsRangeSuggestion: op('appVersions.getContactsRangeSuggestion'),
+		list: op('appVersions.list'),
+		update: op('appVersions.update'),
 	},
 	approvalComments: {
 		create: op('approvalComments.create'),
@@ -56,6 +80,82 @@ export const larkEndpointsNested = {
 		get: op('approvals.get'),
 		subscribe: op('approvals.subscribe'),
 		unsubscribe: op('approvals.unsubscribe'),
+	},
+	apps: {
+		checkVisibility: op('apps.checkVisibility'),
+		get: op('apps.get'),
+		getContactsRange: op('apps.getContactsRange'),
+		listUnderReview: op('apps.listUnderReview'),
+		setEnabled: op('apps.setEnabled'),
+		update: op('apps.update'),
+		updateContactsRange: op('apps.updateContactsRange'),
+		updateVisibility: op('apps.updateVisibility'),
+	},
+	attendanceApprovals: {
+		create: op('attendanceApprovals.create'),
+		list: op('attendanceApprovals.list'),
+		process: op('attendanceApprovals.process'),
+	},
+	attendanceCorrections: {
+		create: op('attendanceCorrections.create'),
+		list: op('attendanceCorrections.list'),
+		listAllowed: op('attendanceCorrections.listAllowed'),
+	},
+	attendanceFiles: {
+		download: op('attendanceFiles.download'),
+		upload: op('attendanceFiles.upload'),
+	},
+	attendanceGroups: {
+		create: op('attendanceGroups.create'),
+		delete: op('attendanceGroups.delete'),
+		get: op('attendanceGroups.get'),
+		search: op('attendanceGroups.search'),
+	},
+	attendanceRecords: {
+		createMany: op('attendanceRecords.createMany'),
+		get: op('attendanceRecords.get'),
+		list: op('attendanceRecords.list'),
+	},
+	attendanceResults: {
+		list: op('attendanceResults.list'),
+	},
+	attendanceSchedules: {
+		createMany: op('attendanceSchedules.createMany'),
+		list: op('attendanceSchedules.list'),
+	},
+	attendanceShifts: {
+		create: op('attendanceShifts.create'),
+		delete: op('attendanceShifts.delete'),
+		find: op('attendanceShifts.find'),
+		get: op('attendanceShifts.get'),
+	},
+	attendanceStats: {
+		getView: op('attendanceStats.getView'),
+		listFields: op('attendanceStats.listFields'),
+		query: op('attendanceStats.query'),
+		updateView: op('attendanceStats.updateView'),
+	},
+	attendanceUserSettings: {
+		update: op('attendanceUserSettings.update'),
+	},
+	auditLogs: {
+		list: op('auditLogs.list'),
+		listApiCalls: op('auditLogs.listApiCalls'),
+		listDlp: op('auditLogs.listDlp'),
+	},
+	badgeGrants: {
+		create: op('badgeGrants.create'),
+		delete: op('badgeGrants.delete'),
+		get: op('badgeGrants.get'),
+		list: op('badgeGrants.list'),
+		update: op('badgeGrants.update'),
+	},
+	badges: {
+		create: op('badges.create'),
+		get: op('badges.get'),
+		list: op('badges.list'),
+		update: op('badges.update'),
+		uploadImage: op('badges.uploadImage'),
 	},
 	baseDashboards: {
 		copy: op('baseDashboards.copy'),
@@ -151,6 +251,19 @@ export const larkEndpointsNested = {
 		unwatch: op('calendars.unwatch'),
 		update: op('calendars.update'),
 		watch: op('calendars.watch'),
+	},
+	cardElements: {
+		create: op('cardElements.create'),
+		delete: op('cardElements.delete'),
+		replace: op('cardElements.replace'),
+		update: op('cardElements.update'),
+		updateContent: op('cardElements.updateContent'),
+	},
+	cards: {
+		create: op('cards.create'),
+		update: op('cards.update'),
+		updateMany: op('cards.updateMany'),
+		updateSettings: op('cards.updateSettings'),
 	},
 	cellStyles: {
 		set: op('cellStyles.set'),
@@ -252,11 +365,39 @@ export const larkEndpointsNested = {
 		update: op('departments.update'),
 		updateId: op('departments.updateId'),
 	},
+	devices: {
+		create: op('devices.create'),
+		delete: op('devices.delete'),
+		get: op('devices.get'),
+		getMine: op('devices.getMine'),
+		list: op('devices.list'),
+		reviewApplication: op('devices.reviewApplication'),
+		update: op('devices.update'),
+	},
 	dimensions: {
 		add: op('dimensions.add'),
 		delete: op('dimensions.delete'),
 		insert: op('dimensions.insert'),
 		update: op('dimensions.update'),
+	},
+	directoryDepartments: {
+		create: op('directoryDepartments.create'),
+		delete: op('directoryDepartments.delete'),
+		filter: op('directoryDepartments.filter'),
+		getMany: op('directoryDepartments.getMany'),
+		search: op('directoryDepartments.search'),
+		update: op('directoryDepartments.update'),
+	},
+	directoryEmployees: {
+		create: op('directoryEmployees.create'),
+		delete: op('directoryEmployees.delete'),
+		filter: op('directoryEmployees.filter'),
+		getMany: op('directoryEmployees.getMany'),
+		markRegular: op('directoryEmployees.markRegular'),
+		markToBeResigned: op('directoryEmployees.markToBeResigned'),
+		restore: op('directoryEmployees.restore'),
+		search: op('directoryEmployees.search'),
+		update: op('directoryEmployees.update'),
 	},
 	documentBlocks: {
 		createChildren: op('documentBlocks.createChildren'),
@@ -405,6 +546,102 @@ export const larkEndpointsNested = {
 		create: op('importTasks.create'),
 		get: op('importTasks.get'),
 	},
+	mailContacts: {
+		create: op('mailContacts.create'),
+		delete: op('mailContacts.delete'),
+		list: op('mailContacts.list'),
+		update: op('mailContacts.update'),
+	},
+	mailDrafts: {
+		cancelScheduledSend: op('mailDrafts.cancelScheduledSend'),
+		create: op('mailDrafts.create'),
+		get: op('mailDrafts.get'),
+		send: op('mailDrafts.send'),
+		update: op('mailDrafts.update'),
+	},
+	mailEvents: {
+		getSubscription: op('mailEvents.getSubscription'),
+		subscribe: op('mailEvents.subscribe'),
+		unsubscribe: op('mailEvents.unsubscribe'),
+	},
+	mailFolders: {
+		create: op('mailFolders.create'),
+		delete: op('mailFolders.delete'),
+		list: op('mailFolders.list'),
+		update: op('mailFolders.update'),
+	},
+	mailGroupAliases: {
+		create: op('mailGroupAliases.create'),
+		delete: op('mailGroupAliases.delete'),
+		list: op('mailGroupAliases.list'),
+	},
+	mailGroupManagers: {
+		createMany: op('mailGroupManagers.createMany'),
+		deleteMany: op('mailGroupManagers.deleteMany'),
+		list: op('mailGroupManagers.list'),
+	},
+	mailGroupMembers: {
+		create: op('mailGroupMembers.create'),
+		createMany: op('mailGroupMembers.createMany'),
+		delete: op('mailGroupMembers.delete'),
+		deleteMany: op('mailGroupMembers.deleteMany'),
+		get: op('mailGroupMembers.get'),
+		list: op('mailGroupMembers.list'),
+	},
+	mailGroupPermissionMembers: {
+		create: op('mailGroupPermissionMembers.create'),
+		createMany: op('mailGroupPermissionMembers.createMany'),
+		delete: op('mailGroupPermissionMembers.delete'),
+		deleteMany: op('mailGroupPermissionMembers.deleteMany'),
+		get: op('mailGroupPermissionMembers.get'),
+		list: op('mailGroupPermissionMembers.list'),
+	},
+	mailGroups: {
+		create: op('mailGroups.create'),
+		delete: op('mailGroups.delete'),
+		get: op('mailGroups.get'),
+		list: op('mailGroups.list'),
+		replace: op('mailGroups.replace'),
+		update: op('mailGroups.update'),
+	},
+	mailMessages: {
+		get: op('mailMessages.get'),
+		getAttachmentUrls: op('mailMessages.getAttachmentUrls'),
+		getMany: op('mailMessages.getMany'),
+		getSendStatus: op('mailMessages.getSendStatus'),
+		list: op('mailMessages.list'),
+		listByCard: op('mailMessages.listByCard'),
+		listThread: op('mailMessages.listThread'),
+		search: op('mailMessages.search'),
+		send: op('mailMessages.send'),
+		update: op('mailMessages.update'),
+		updateMany: op('mailMessages.updateMany'),
+	},
+	mailRules: {
+		create: op('mailRules.create'),
+		delete: op('mailRules.delete'),
+		list: op('mailRules.list'),
+		reorder: op('mailRules.reorder'),
+		update: op('mailRules.update'),
+	},
+	mailTemplates: {
+		create: op('mailTemplates.create'),
+		get: op('mailTemplates.get'),
+		update: op('mailTemplates.update'),
+	},
+	mailboxAliases: {
+		create: op('mailboxAliases.create'),
+		delete: op('mailboxAliases.delete'),
+		list: op('mailboxAliases.list'),
+	},
+	mailboxes: {
+		deleteFromRecycleBin: op('mailboxes.deleteFromRecycleBin'),
+		getProfile: op('mailboxes.getProfile'),
+		listAccessible: op('mailboxes.listAccessible'),
+		listSignatures: op('mailboxes.listSignatures'),
+		queryAddresses: op('mailboxes.queryAddresses'),
+		searchRecipients: op('mailboxes.searchRecipients'),
+	},
 	media: {
 		download: op('media.download'),
 		getDownloadUrls: op('media.getDownloadUrls'),
@@ -412,6 +649,51 @@ export const larkEndpointsNested = {
 		uploadFinish: op('media.uploadFinish'),
 		uploadPart: op('media.uploadPart'),
 		uploadPrepare: op('media.uploadPrepare'),
+	},
+	meetingBots: {
+		getActiveMeeting: op('meetingBots.getActiveMeeting'),
+		join: op('meetingBots.join'),
+		leave: op('meetingBots.leave'),
+		listEvents: op('meetingBots.listEvents'),
+		sendMessage: op('meetingBots.sendMessage'),
+		setCountdown: op('meetingBots.setCountdown'),
+	},
+	meetingExports: {
+		download: op('meetingExports.download'),
+		exportMeetings: op('meetingExports.exportMeetings'),
+		exportParticipantQuality: op('meetingExports.exportParticipantQuality'),
+		exportParticipants: op('meetingExports.exportParticipants'),
+		exportRoomReservations: op('meetingExports.exportRoomReservations'),
+		get: op('meetingExports.get'),
+	},
+	meetingRecordings: {
+		get: op('meetingRecordings.get'),
+		setPermission: op('meetingRecordings.setPermission'),
+		start: op('meetingRecordings.start'),
+		stop: op('meetingRecordings.stop'),
+	},
+	meetingReports: {
+		getDaily: op('meetingReports.getDaily'),
+		getTopUsers: op('meetingReports.getTopUsers'),
+		listMeetings: op('meetingReports.listMeetings'),
+		listParticipantQuality: op('meetingReports.listParticipantQuality'),
+		listParticipants: op('meetingReports.listParticipants'),
+		listRoomReservations: op('meetingReports.listRoomReservations'),
+	},
+	meetingReservations: {
+		create: op('meetingReservations.create'),
+		delete: op('meetingReservations.delete'),
+		get: op('meetingReservations.get'),
+		getActiveMeeting: op('meetingReservations.getActiveMeeting'),
+		update: op('meetingReservations.update'),
+	},
+	meetings: {
+		end: op('meetings.end'),
+		get: op('meetings.get'),
+		invite: op('meetings.invite'),
+		listByNumber: op('meetings.listByNumber'),
+		removeParticipants: op('meetings.removeParticipants'),
+		setHost: op('meetings.setHost'),
 	},
 	messageFiles: {
 		download: op('messageFiles.download'),
@@ -438,6 +720,32 @@ export const larkEndpointsNested = {
 		reply: op('messages.reply'),
 		updateCard: op('messages.updateCard'),
 	},
+	minutes: {
+		get: op('minutes.get'),
+		getMedia: op('minutes.getMedia'),
+		getStatistics: op('minutes.getStatistics'),
+		getTranscript: op('minutes.getTranscript'),
+	},
+	momentsPosts: {
+		get: op('momentsPosts.get'),
+	},
+	okrPeriods: {
+		list: op('okrPeriods.list'),
+	},
+	okrProgress: {
+		create: op('okrProgress.create'),
+		delete: op('okrProgress.delete'),
+		get: op('okrProgress.get'),
+		update: op('okrProgress.update'),
+		uploadImage: op('okrProgress.uploadImage'),
+	},
+	okrs: {
+		getMany: op('okrs.getMany'),
+		listForUser: op('okrs.listForUser'),
+	},
+	outboundIps: {
+		list: op('outboundIps.list'),
+	},
 	permissions: {
 		addMember: op('permissions.addMember'),
 		removeMember: op('permissions.removeMember'),
@@ -454,6 +762,72 @@ export const larkEndpointsNested = {
 		deleteMany: op('protectedRanges.deleteMany'),
 		getMany: op('protectedRanges.getMany'),
 		updateMany: op('protectedRanges.updateMany'),
+	},
+	publicMailboxAliases: {
+		create: op('publicMailboxAliases.create'),
+		delete: op('publicMailboxAliases.delete'),
+		list: op('publicMailboxAliases.list'),
+	},
+	publicMailboxMembers: {
+		clear: op('publicMailboxMembers.clear'),
+		create: op('publicMailboxMembers.create'),
+		createMany: op('publicMailboxMembers.createMany'),
+		delete: op('publicMailboxMembers.delete'),
+		deleteMany: op('publicMailboxMembers.deleteMany'),
+		get: op('publicMailboxMembers.get'),
+		list: op('publicMailboxMembers.list'),
+	},
+	publicMailboxes: {
+		create: op('publicMailboxes.create'),
+		delete: op('publicMailboxes.delete'),
+		get: op('publicMailboxes.get'),
+		list: op('publicMailboxes.list'),
+		moveToRecycleBin: op('publicMailboxes.moveToRecycleBin'),
+		replace: op('publicMailboxes.replace'),
+		update: op('publicMailboxes.update'),
+	},
+	reservationSettings: {
+		getAdmins: op('reservationSettings.getAdmins'),
+		getForm: op('reservationSettings.getForm'),
+		getScope: op('reservationSettings.getScope'),
+		updateAdmins: op('reservationSettings.updateAdmins'),
+		updateForm: op('reservationSettings.updateForm'),
+		updateScope: op('reservationSettings.updateScope'),
+	},
+	roomAlerts: {
+		list: op('roomAlerts.list'),
+	},
+	roomConfigs: {
+		query: op('roomConfigs.query'),
+		set: op('roomConfigs.set'),
+		setCheckboardAccessCode: op('roomConfigs.setCheckboardAccessCode'),
+		setRoomAccessCode: op('roomConfigs.setRoomAccessCode'),
+	},
+	roomLevels: {
+		create: op('roomLevels.create'),
+		delete: op('roomLevels.delete'),
+		get: op('roomLevels.get'),
+		getMany: op('roomLevels.getMany'),
+		list: op('roomLevels.list'),
+		search: op('roomLevels.search'),
+		update: op('roomLevels.update'),
+	},
+	roomScopeConfigs: {
+		get: op('roomScopeConfigs.get'),
+		set: op('roomScopeConfigs.set'),
+	},
+	rooms: {
+		create: op('rooms.create'),
+		delete: op('rooms.delete'),
+		get: op('rooms.get'),
+		getMany: op('rooms.getMany'),
+		list: op('rooms.list'),
+		search: op('rooms.search'),
+		update: op('rooms.update'),
+	},
+	search: {
+		docs: op('search.docs'),
+		messages: op('search.messages'),
 	},
 	sheetFilters: {
 		create: op('sheetFilters.create'),
@@ -475,6 +849,14 @@ export const larkEndpointsNested = {
 		getMetaInfo: op('spreadsheets.getMetaInfo'),
 		import: op('spreadsheets.import'),
 		updateProperties: op('spreadsheets.updateProperties'),
+	},
+	systemStatuses: {
+		closeMany: op('systemStatuses.closeMany'),
+		create: op('systemStatuses.create'),
+		delete: op('systemStatuses.delete'),
+		list: op('systemStatuses.list'),
+		openMany: op('systemStatuses.openMany'),
+		update: op('systemStatuses.update'),
 	},
 	taskAttachments: {
 		delete: op('taskAttachments.delete'),
@@ -547,6 +929,11 @@ export const larkEndpointsNested = {
 		subscribeEvents: op('tasks.subscribeEvents'),
 		update: op('tasks.update'),
 	},
+	tenants: {
+		get: op('tenants.get'),
+		getDataResidency: op('tenants.getDataResidency'),
+		getProductAssignments: op('tenants.getProductAssignments'),
+	},
 	threads: {
 		forward: op('threads.forward'),
 	},
@@ -565,6 +952,12 @@ export const larkEndpointsNested = {
 		removeMember: op('userGroups.removeMember'),
 		removeMembers: op('userGroups.removeMembers'),
 		update: op('userGroups.update'),
+	},
+	userMigrations: {
+		cancel: op('userMigrations.cancel'),
+		create: op('userMigrations.create'),
+		get: op('userMigrations.get'),
+		search: op('userMigrations.search'),
 	},
 	users: {
 		create: op('users.create'),
@@ -615,12 +1008,37 @@ export const larkEndpointsNested = {
 		removeMember: op('wikiSpaces.removeMember'),
 		updateSettings: op('wikiSpaces.updateSettings'),
 	},
+	workplaceAccess: {
+		search: op('workplaceAccess.search'),
+		searchBlocks: op('workplaceAccess.searchBlocks'),
+		searchCustom: op('workplaceAccess.searchCustom'),
+	},
 } as const;
 
 export const larkEndpointSchemas = {
+	'adminStats.listDepartments': larkSchemaEntry('adminStats.listDepartments'),
+	'adminStats.listUsers': larkSchemaEntry('adminStats.listUsers'),
+	'ai.detectLanguage': larkSchemaEntry('ai.detectLanguage'),
+	'ai.recognizeBusinessCard': larkSchemaEntry('ai.recognizeBusinessCard'),
+	'ai.recognizeInvoice': larkSchemaEntry('ai.recognizeInvoice'),
+	'ai.recognizeJpDrivingLicense': larkSchemaEntry(
+		'ai.recognizeJpDrivingLicense',
+	),
+	'ai.recognizeText': larkSchemaEntry('ai.recognizeText'),
+	'ai.transcribeFile': larkSchemaEntry('ai.transcribeFile'),
+	'ai.transcribeStream': larkSchemaEntry('ai.transcribeStream'),
+	'ai.translate': larkSchemaEntry('ai.translate'),
 	'appFeedCards.create': larkSchemaEntry('appFeedCards.create'),
 	'appFeedCards.deleteMany': larkSchemaEntry('appFeedCards.deleteMany'),
 	'appFeedCards.updateMany': larkSchemaEntry('appFeedCards.updateMany'),
+	'appScopes.apply': larkSchemaEntry('appScopes.apply'),
+	'appScopes.list': larkSchemaEntry('appScopes.list'),
+	'appVersions.get': larkSchemaEntry('appVersions.get'),
+	'appVersions.getContactsRangeSuggestion': larkSchemaEntry(
+		'appVersions.getContactsRangeSuggestion',
+	),
+	'appVersions.list': larkSchemaEntry('appVersions.list'),
+	'appVersions.update': larkSchemaEntry('appVersions.update'),
 	'approvalComments.create': larkSchemaEntry('approvalComments.create'),
 	'approvalComments.delete': larkSchemaEntry('approvalComments.delete'),
 	'approvalComments.list': larkSchemaEntry('approvalComments.list'),
@@ -668,6 +1086,64 @@ export const larkEndpointSchemas = {
 	'approvals.get': larkSchemaEntry('approvals.get'),
 	'approvals.subscribe': larkSchemaEntry('approvals.subscribe'),
 	'approvals.unsubscribe': larkSchemaEntry('approvals.unsubscribe'),
+	'apps.checkVisibility': larkSchemaEntry('apps.checkVisibility'),
+	'apps.get': larkSchemaEntry('apps.get'),
+	'apps.getContactsRange': larkSchemaEntry('apps.getContactsRange'),
+	'apps.listUnderReview': larkSchemaEntry('apps.listUnderReview'),
+	'apps.setEnabled': larkSchemaEntry('apps.setEnabled'),
+	'apps.update': larkSchemaEntry('apps.update'),
+	'apps.updateContactsRange': larkSchemaEntry('apps.updateContactsRange'),
+	'apps.updateVisibility': larkSchemaEntry('apps.updateVisibility'),
+	'attendanceApprovals.create': larkSchemaEntry('attendanceApprovals.create'),
+	'attendanceApprovals.list': larkSchemaEntry('attendanceApprovals.list'),
+	'attendanceApprovals.process': larkSchemaEntry('attendanceApprovals.process'),
+	'attendanceCorrections.create': larkSchemaEntry(
+		'attendanceCorrections.create',
+	),
+	'attendanceCorrections.list': larkSchemaEntry('attendanceCorrections.list'),
+	'attendanceCorrections.listAllowed': larkSchemaEntry(
+		'attendanceCorrections.listAllowed',
+	),
+	'attendanceFiles.download': larkSchemaEntry('attendanceFiles.download'),
+	'attendanceFiles.upload': larkSchemaEntry('attendanceFiles.upload'),
+	'attendanceGroups.create': larkSchemaEntry('attendanceGroups.create'),
+	'attendanceGroups.delete': larkSchemaEntry('attendanceGroups.delete'),
+	'attendanceGroups.get': larkSchemaEntry('attendanceGroups.get'),
+	'attendanceGroups.search': larkSchemaEntry('attendanceGroups.search'),
+	'attendanceRecords.createMany': larkSchemaEntry(
+		'attendanceRecords.createMany',
+	),
+	'attendanceRecords.get': larkSchemaEntry('attendanceRecords.get'),
+	'attendanceRecords.list': larkSchemaEntry('attendanceRecords.list'),
+	'attendanceResults.list': larkSchemaEntry('attendanceResults.list'),
+	'attendanceSchedules.createMany': larkSchemaEntry(
+		'attendanceSchedules.createMany',
+	),
+	'attendanceSchedules.list': larkSchemaEntry('attendanceSchedules.list'),
+	'attendanceShifts.create': larkSchemaEntry('attendanceShifts.create'),
+	'attendanceShifts.delete': larkSchemaEntry('attendanceShifts.delete'),
+	'attendanceShifts.find': larkSchemaEntry('attendanceShifts.find'),
+	'attendanceShifts.get': larkSchemaEntry('attendanceShifts.get'),
+	'attendanceStats.getView': larkSchemaEntry('attendanceStats.getView'),
+	'attendanceStats.listFields': larkSchemaEntry('attendanceStats.listFields'),
+	'attendanceStats.query': larkSchemaEntry('attendanceStats.query'),
+	'attendanceStats.updateView': larkSchemaEntry('attendanceStats.updateView'),
+	'attendanceUserSettings.update': larkSchemaEntry(
+		'attendanceUserSettings.update',
+	),
+	'auditLogs.list': larkSchemaEntry('auditLogs.list'),
+	'auditLogs.listApiCalls': larkSchemaEntry('auditLogs.listApiCalls'),
+	'auditLogs.listDlp': larkSchemaEntry('auditLogs.listDlp'),
+	'badgeGrants.create': larkSchemaEntry('badgeGrants.create'),
+	'badgeGrants.delete': larkSchemaEntry('badgeGrants.delete'),
+	'badgeGrants.get': larkSchemaEntry('badgeGrants.get'),
+	'badgeGrants.list': larkSchemaEntry('badgeGrants.list'),
+	'badgeGrants.update': larkSchemaEntry('badgeGrants.update'),
+	'badges.create': larkSchemaEntry('badges.create'),
+	'badges.get': larkSchemaEntry('badges.get'),
+	'badges.list': larkSchemaEntry('badges.list'),
+	'badges.update': larkSchemaEntry('badges.update'),
+	'badges.uploadImage': larkSchemaEntry('badges.uploadImage'),
 	'baseDashboards.copy': larkSchemaEntry('baseDashboards.copy'),
 	'baseDashboards.list': larkSchemaEntry('baseDashboards.list'),
 	'baseFields.create': larkSchemaEntry('baseFields.create'),
@@ -741,6 +1217,15 @@ export const larkEndpointSchemas = {
 	'calendars.unwatch': larkSchemaEntry('calendars.unwatch'),
 	'calendars.update': larkSchemaEntry('calendars.update'),
 	'calendars.watch': larkSchemaEntry('calendars.watch'),
+	'cardElements.create': larkSchemaEntry('cardElements.create'),
+	'cardElements.delete': larkSchemaEntry('cardElements.delete'),
+	'cardElements.replace': larkSchemaEntry('cardElements.replace'),
+	'cardElements.update': larkSchemaEntry('cardElements.update'),
+	'cardElements.updateContent': larkSchemaEntry('cardElements.updateContent'),
+	'cards.create': larkSchemaEntry('cards.create'),
+	'cards.update': larkSchemaEntry('cards.update'),
+	'cards.updateMany': larkSchemaEntry('cards.updateMany'),
+	'cards.updateSettings': larkSchemaEntry('cards.updateSettings'),
 	'cellStyles.set': larkSchemaEntry('cellStyles.set'),
 	'cellStyles.setMany': larkSchemaEntry('cellStyles.setMany'),
 	'cells.merge': larkSchemaEntry('cells.merge'),
@@ -811,10 +1296,38 @@ export const larkEndpointSchemas = {
 	'departments.unbindChat': larkSchemaEntry('departments.unbindChat'),
 	'departments.update': larkSchemaEntry('departments.update'),
 	'departments.updateId': larkSchemaEntry('departments.updateId'),
+	'devices.create': larkSchemaEntry('devices.create'),
+	'devices.delete': larkSchemaEntry('devices.delete'),
+	'devices.get': larkSchemaEntry('devices.get'),
+	'devices.getMine': larkSchemaEntry('devices.getMine'),
+	'devices.list': larkSchemaEntry('devices.list'),
+	'devices.reviewApplication': larkSchemaEntry('devices.reviewApplication'),
+	'devices.update': larkSchemaEntry('devices.update'),
 	'dimensions.add': larkSchemaEntry('dimensions.add'),
 	'dimensions.delete': larkSchemaEntry('dimensions.delete'),
 	'dimensions.insert': larkSchemaEntry('dimensions.insert'),
 	'dimensions.update': larkSchemaEntry('dimensions.update'),
+	'directoryDepartments.create': larkSchemaEntry('directoryDepartments.create'),
+	'directoryDepartments.delete': larkSchemaEntry('directoryDepartments.delete'),
+	'directoryDepartments.filter': larkSchemaEntry('directoryDepartments.filter'),
+	'directoryDepartments.getMany': larkSchemaEntry(
+		'directoryDepartments.getMany',
+	),
+	'directoryDepartments.search': larkSchemaEntry('directoryDepartments.search'),
+	'directoryDepartments.update': larkSchemaEntry('directoryDepartments.update'),
+	'directoryEmployees.create': larkSchemaEntry('directoryEmployees.create'),
+	'directoryEmployees.delete': larkSchemaEntry('directoryEmployees.delete'),
+	'directoryEmployees.filter': larkSchemaEntry('directoryEmployees.filter'),
+	'directoryEmployees.getMany': larkSchemaEntry('directoryEmployees.getMany'),
+	'directoryEmployees.markRegular': larkSchemaEntry(
+		'directoryEmployees.markRegular',
+	),
+	'directoryEmployees.markToBeResigned': larkSchemaEntry(
+		'directoryEmployees.markToBeResigned',
+	),
+	'directoryEmployees.restore': larkSchemaEntry('directoryEmployees.restore'),
+	'directoryEmployees.search': larkSchemaEntry('directoryEmployees.search'),
+	'directoryEmployees.update': larkSchemaEntry('directoryEmployees.update'),
 	'documentBlocks.createChildren': larkSchemaEntry(
 		'documentBlocks.createChildren',
 	),
@@ -946,12 +1459,155 @@ export const larkEndpointSchemas = {
 	'images.upload': larkSchemaEntry('images.upload'),
 	'importTasks.create': larkSchemaEntry('importTasks.create'),
 	'importTasks.get': larkSchemaEntry('importTasks.get'),
+	'mailContacts.create': larkSchemaEntry('mailContacts.create'),
+	'mailContacts.delete': larkSchemaEntry('mailContacts.delete'),
+	'mailContacts.list': larkSchemaEntry('mailContacts.list'),
+	'mailContacts.update': larkSchemaEntry('mailContacts.update'),
+	'mailDrafts.cancelScheduledSend': larkSchemaEntry(
+		'mailDrafts.cancelScheduledSend',
+	),
+	'mailDrafts.create': larkSchemaEntry('mailDrafts.create'),
+	'mailDrafts.get': larkSchemaEntry('mailDrafts.get'),
+	'mailDrafts.send': larkSchemaEntry('mailDrafts.send'),
+	'mailDrafts.update': larkSchemaEntry('mailDrafts.update'),
+	'mailEvents.getSubscription': larkSchemaEntry('mailEvents.getSubscription'),
+	'mailEvents.subscribe': larkSchemaEntry('mailEvents.subscribe'),
+	'mailEvents.unsubscribe': larkSchemaEntry('mailEvents.unsubscribe'),
+	'mailFolders.create': larkSchemaEntry('mailFolders.create'),
+	'mailFolders.delete': larkSchemaEntry('mailFolders.delete'),
+	'mailFolders.list': larkSchemaEntry('mailFolders.list'),
+	'mailFolders.update': larkSchemaEntry('mailFolders.update'),
+	'mailGroupAliases.create': larkSchemaEntry('mailGroupAliases.create'),
+	'mailGroupAliases.delete': larkSchemaEntry('mailGroupAliases.delete'),
+	'mailGroupAliases.list': larkSchemaEntry('mailGroupAliases.list'),
+	'mailGroupManagers.createMany': larkSchemaEntry(
+		'mailGroupManagers.createMany',
+	),
+	'mailGroupManagers.deleteMany': larkSchemaEntry(
+		'mailGroupManagers.deleteMany',
+	),
+	'mailGroupManagers.list': larkSchemaEntry('mailGroupManagers.list'),
+	'mailGroupMembers.create': larkSchemaEntry('mailGroupMembers.create'),
+	'mailGroupMembers.createMany': larkSchemaEntry('mailGroupMembers.createMany'),
+	'mailGroupMembers.delete': larkSchemaEntry('mailGroupMembers.delete'),
+	'mailGroupMembers.deleteMany': larkSchemaEntry('mailGroupMembers.deleteMany'),
+	'mailGroupMembers.get': larkSchemaEntry('mailGroupMembers.get'),
+	'mailGroupMembers.list': larkSchemaEntry('mailGroupMembers.list'),
+	'mailGroupPermissionMembers.create': larkSchemaEntry(
+		'mailGroupPermissionMembers.create',
+	),
+	'mailGroupPermissionMembers.createMany': larkSchemaEntry(
+		'mailGroupPermissionMembers.createMany',
+	),
+	'mailGroupPermissionMembers.delete': larkSchemaEntry(
+		'mailGroupPermissionMembers.delete',
+	),
+	'mailGroupPermissionMembers.deleteMany': larkSchemaEntry(
+		'mailGroupPermissionMembers.deleteMany',
+	),
+	'mailGroupPermissionMembers.get': larkSchemaEntry(
+		'mailGroupPermissionMembers.get',
+	),
+	'mailGroupPermissionMembers.list': larkSchemaEntry(
+		'mailGroupPermissionMembers.list',
+	),
+	'mailGroups.create': larkSchemaEntry('mailGroups.create'),
+	'mailGroups.delete': larkSchemaEntry('mailGroups.delete'),
+	'mailGroups.get': larkSchemaEntry('mailGroups.get'),
+	'mailGroups.list': larkSchemaEntry('mailGroups.list'),
+	'mailGroups.replace': larkSchemaEntry('mailGroups.replace'),
+	'mailGroups.update': larkSchemaEntry('mailGroups.update'),
+	'mailMessages.get': larkSchemaEntry('mailMessages.get'),
+	'mailMessages.getAttachmentUrls': larkSchemaEntry(
+		'mailMessages.getAttachmentUrls',
+	),
+	'mailMessages.getMany': larkSchemaEntry('mailMessages.getMany'),
+	'mailMessages.getSendStatus': larkSchemaEntry('mailMessages.getSendStatus'),
+	'mailMessages.list': larkSchemaEntry('mailMessages.list'),
+	'mailMessages.listByCard': larkSchemaEntry('mailMessages.listByCard'),
+	'mailMessages.listThread': larkSchemaEntry('mailMessages.listThread'),
+	'mailMessages.search': larkSchemaEntry('mailMessages.search'),
+	'mailMessages.send': larkSchemaEntry('mailMessages.send'),
+	'mailMessages.update': larkSchemaEntry('mailMessages.update'),
+	'mailMessages.updateMany': larkSchemaEntry('mailMessages.updateMany'),
+	'mailRules.create': larkSchemaEntry('mailRules.create'),
+	'mailRules.delete': larkSchemaEntry('mailRules.delete'),
+	'mailRules.list': larkSchemaEntry('mailRules.list'),
+	'mailRules.reorder': larkSchemaEntry('mailRules.reorder'),
+	'mailRules.update': larkSchemaEntry('mailRules.update'),
+	'mailTemplates.create': larkSchemaEntry('mailTemplates.create'),
+	'mailTemplates.get': larkSchemaEntry('mailTemplates.get'),
+	'mailTemplates.update': larkSchemaEntry('mailTemplates.update'),
+	'mailboxAliases.create': larkSchemaEntry('mailboxAliases.create'),
+	'mailboxAliases.delete': larkSchemaEntry('mailboxAliases.delete'),
+	'mailboxAliases.list': larkSchemaEntry('mailboxAliases.list'),
+	'mailboxes.deleteFromRecycleBin': larkSchemaEntry(
+		'mailboxes.deleteFromRecycleBin',
+	),
+	'mailboxes.getProfile': larkSchemaEntry('mailboxes.getProfile'),
+	'mailboxes.listAccessible': larkSchemaEntry('mailboxes.listAccessible'),
+	'mailboxes.listSignatures': larkSchemaEntry('mailboxes.listSignatures'),
+	'mailboxes.queryAddresses': larkSchemaEntry('mailboxes.queryAddresses'),
+	'mailboxes.searchRecipients': larkSchemaEntry('mailboxes.searchRecipients'),
 	'media.download': larkSchemaEntry('media.download'),
 	'media.getDownloadUrls': larkSchemaEntry('media.getDownloadUrls'),
 	'media.upload': larkSchemaEntry('media.upload'),
 	'media.uploadFinish': larkSchemaEntry('media.uploadFinish'),
 	'media.uploadPart': larkSchemaEntry('media.uploadPart'),
 	'media.uploadPrepare': larkSchemaEntry('media.uploadPrepare'),
+	'meetingBots.getActiveMeeting': larkSchemaEntry(
+		'meetingBots.getActiveMeeting',
+	),
+	'meetingBots.join': larkSchemaEntry('meetingBots.join'),
+	'meetingBots.leave': larkSchemaEntry('meetingBots.leave'),
+	'meetingBots.listEvents': larkSchemaEntry('meetingBots.listEvents'),
+	'meetingBots.sendMessage': larkSchemaEntry('meetingBots.sendMessage'),
+	'meetingBots.setCountdown': larkSchemaEntry('meetingBots.setCountdown'),
+	'meetingExports.download': larkSchemaEntry('meetingExports.download'),
+	'meetingExports.exportMeetings': larkSchemaEntry(
+		'meetingExports.exportMeetings',
+	),
+	'meetingExports.exportParticipantQuality': larkSchemaEntry(
+		'meetingExports.exportParticipantQuality',
+	),
+	'meetingExports.exportParticipants': larkSchemaEntry(
+		'meetingExports.exportParticipants',
+	),
+	'meetingExports.exportRoomReservations': larkSchemaEntry(
+		'meetingExports.exportRoomReservations',
+	),
+	'meetingExports.get': larkSchemaEntry('meetingExports.get'),
+	'meetingRecordings.get': larkSchemaEntry('meetingRecordings.get'),
+	'meetingRecordings.setPermission': larkSchemaEntry(
+		'meetingRecordings.setPermission',
+	),
+	'meetingRecordings.start': larkSchemaEntry('meetingRecordings.start'),
+	'meetingRecordings.stop': larkSchemaEntry('meetingRecordings.stop'),
+	'meetingReports.getDaily': larkSchemaEntry('meetingReports.getDaily'),
+	'meetingReports.getTopUsers': larkSchemaEntry('meetingReports.getTopUsers'),
+	'meetingReports.listMeetings': larkSchemaEntry('meetingReports.listMeetings'),
+	'meetingReports.listParticipantQuality': larkSchemaEntry(
+		'meetingReports.listParticipantQuality',
+	),
+	'meetingReports.listParticipants': larkSchemaEntry(
+		'meetingReports.listParticipants',
+	),
+	'meetingReports.listRoomReservations': larkSchemaEntry(
+		'meetingReports.listRoomReservations',
+	),
+	'meetingReservations.create': larkSchemaEntry('meetingReservations.create'),
+	'meetingReservations.delete': larkSchemaEntry('meetingReservations.delete'),
+	'meetingReservations.get': larkSchemaEntry('meetingReservations.get'),
+	'meetingReservations.getActiveMeeting': larkSchemaEntry(
+		'meetingReservations.getActiveMeeting',
+	),
+	'meetingReservations.update': larkSchemaEntry('meetingReservations.update'),
+	'meetings.end': larkSchemaEntry('meetings.end'),
+	'meetings.get': larkSchemaEntry('meetings.get'),
+	'meetings.invite': larkSchemaEntry('meetings.invite'),
+	'meetings.listByNumber': larkSchemaEntry('meetings.listByNumber'),
+	'meetings.removeParticipants': larkSchemaEntry('meetings.removeParticipants'),
+	'meetings.setHost': larkSchemaEntry('meetings.setHost'),
 	'messageFiles.download': larkSchemaEntry('messageFiles.download'),
 	'messageFiles.upload': larkSchemaEntry('messageFiles.upload'),
 	'messageReactions.create': larkSchemaEntry('messageReactions.create'),
@@ -969,6 +1625,20 @@ export const larkEndpointSchemas = {
 	'messages.recall': larkSchemaEntry('messages.recall'),
 	'messages.reply': larkSchemaEntry('messages.reply'),
 	'messages.updateCard': larkSchemaEntry('messages.updateCard'),
+	'minutes.get': larkSchemaEntry('minutes.get'),
+	'minutes.getMedia': larkSchemaEntry('minutes.getMedia'),
+	'minutes.getStatistics': larkSchemaEntry('minutes.getStatistics'),
+	'minutes.getTranscript': larkSchemaEntry('minutes.getTranscript'),
+	'momentsPosts.get': larkSchemaEntry('momentsPosts.get'),
+	'okrPeriods.list': larkSchemaEntry('okrPeriods.list'),
+	'okrProgress.create': larkSchemaEntry('okrProgress.create'),
+	'okrProgress.delete': larkSchemaEntry('okrProgress.delete'),
+	'okrProgress.get': larkSchemaEntry('okrProgress.get'),
+	'okrProgress.update': larkSchemaEntry('okrProgress.update'),
+	'okrProgress.uploadImage': larkSchemaEntry('okrProgress.uploadImage'),
+	'okrs.getMany': larkSchemaEntry('okrs.getMany'),
+	'okrs.listForUser': larkSchemaEntry('okrs.listForUser'),
+	'outboundIps.list': larkSchemaEntry('outboundIps.list'),
 	'permissions.addMember': larkSchemaEntry('permissions.addMember'),
 	'permissions.removeMember': larkSchemaEntry('permissions.removeMember'),
 	'permissions.updateMember': larkSchemaEntry('permissions.updateMember'),
@@ -980,6 +1650,72 @@ export const larkEndpointSchemas = {
 	'protectedRanges.deleteMany': larkSchemaEntry('protectedRanges.deleteMany'),
 	'protectedRanges.getMany': larkSchemaEntry('protectedRanges.getMany'),
 	'protectedRanges.updateMany': larkSchemaEntry('protectedRanges.updateMany'),
+	'publicMailboxAliases.create': larkSchemaEntry('publicMailboxAliases.create'),
+	'publicMailboxAliases.delete': larkSchemaEntry('publicMailboxAliases.delete'),
+	'publicMailboxAliases.list': larkSchemaEntry('publicMailboxAliases.list'),
+	'publicMailboxMembers.clear': larkSchemaEntry('publicMailboxMembers.clear'),
+	'publicMailboxMembers.create': larkSchemaEntry('publicMailboxMembers.create'),
+	'publicMailboxMembers.createMany': larkSchemaEntry(
+		'publicMailboxMembers.createMany',
+	),
+	'publicMailboxMembers.delete': larkSchemaEntry('publicMailboxMembers.delete'),
+	'publicMailboxMembers.deleteMany': larkSchemaEntry(
+		'publicMailboxMembers.deleteMany',
+	),
+	'publicMailboxMembers.get': larkSchemaEntry('publicMailboxMembers.get'),
+	'publicMailboxMembers.list': larkSchemaEntry('publicMailboxMembers.list'),
+	'publicMailboxes.create': larkSchemaEntry('publicMailboxes.create'),
+	'publicMailboxes.delete': larkSchemaEntry('publicMailboxes.delete'),
+	'publicMailboxes.get': larkSchemaEntry('publicMailboxes.get'),
+	'publicMailboxes.list': larkSchemaEntry('publicMailboxes.list'),
+	'publicMailboxes.moveToRecycleBin': larkSchemaEntry(
+		'publicMailboxes.moveToRecycleBin',
+	),
+	'publicMailboxes.replace': larkSchemaEntry('publicMailboxes.replace'),
+	'publicMailboxes.update': larkSchemaEntry('publicMailboxes.update'),
+	'reservationSettings.getAdmins': larkSchemaEntry(
+		'reservationSettings.getAdmins',
+	),
+	'reservationSettings.getForm': larkSchemaEntry('reservationSettings.getForm'),
+	'reservationSettings.getScope': larkSchemaEntry(
+		'reservationSettings.getScope',
+	),
+	'reservationSettings.updateAdmins': larkSchemaEntry(
+		'reservationSettings.updateAdmins',
+	),
+	'reservationSettings.updateForm': larkSchemaEntry(
+		'reservationSettings.updateForm',
+	),
+	'reservationSettings.updateScope': larkSchemaEntry(
+		'reservationSettings.updateScope',
+	),
+	'roomAlerts.list': larkSchemaEntry('roomAlerts.list'),
+	'roomConfigs.query': larkSchemaEntry('roomConfigs.query'),
+	'roomConfigs.set': larkSchemaEntry('roomConfigs.set'),
+	'roomConfigs.setCheckboardAccessCode': larkSchemaEntry(
+		'roomConfigs.setCheckboardAccessCode',
+	),
+	'roomConfigs.setRoomAccessCode': larkSchemaEntry(
+		'roomConfigs.setRoomAccessCode',
+	),
+	'roomLevels.create': larkSchemaEntry('roomLevels.create'),
+	'roomLevels.delete': larkSchemaEntry('roomLevels.delete'),
+	'roomLevels.get': larkSchemaEntry('roomLevels.get'),
+	'roomLevels.getMany': larkSchemaEntry('roomLevels.getMany'),
+	'roomLevels.list': larkSchemaEntry('roomLevels.list'),
+	'roomLevels.search': larkSchemaEntry('roomLevels.search'),
+	'roomLevels.update': larkSchemaEntry('roomLevels.update'),
+	'roomScopeConfigs.get': larkSchemaEntry('roomScopeConfigs.get'),
+	'roomScopeConfigs.set': larkSchemaEntry('roomScopeConfigs.set'),
+	'rooms.create': larkSchemaEntry('rooms.create'),
+	'rooms.delete': larkSchemaEntry('rooms.delete'),
+	'rooms.get': larkSchemaEntry('rooms.get'),
+	'rooms.getMany': larkSchemaEntry('rooms.getMany'),
+	'rooms.list': larkSchemaEntry('rooms.list'),
+	'rooms.search': larkSchemaEntry('rooms.search'),
+	'rooms.update': larkSchemaEntry('rooms.update'),
+	'search.docs': larkSchemaEntry('search.docs'),
+	'search.messages': larkSchemaEntry('search.messages'),
 	'sheetFilters.create': larkSchemaEntry('sheetFilters.create'),
 	'sheetFilters.delete': larkSchemaEntry('sheetFilters.delete'),
 	'sheetFilters.get': larkSchemaEntry('sheetFilters.get'),
@@ -999,6 +1735,12 @@ export const larkEndpointSchemas = {
 	'spreadsheets.updateProperties': larkSchemaEntry(
 		'spreadsheets.updateProperties',
 	),
+	'systemStatuses.closeMany': larkSchemaEntry('systemStatuses.closeMany'),
+	'systemStatuses.create': larkSchemaEntry('systemStatuses.create'),
+	'systemStatuses.delete': larkSchemaEntry('systemStatuses.delete'),
+	'systemStatuses.list': larkSchemaEntry('systemStatuses.list'),
+	'systemStatuses.openMany': larkSchemaEntry('systemStatuses.openMany'),
+	'systemStatuses.update': larkSchemaEntry('systemStatuses.update'),
 	'taskAttachments.delete': larkSchemaEntry('taskAttachments.delete'),
 	'taskAttachments.get': larkSchemaEntry('taskAttachments.get'),
 	'taskAttachments.list': larkSchemaEntry('taskAttachments.list'),
@@ -1070,6 +1812,11 @@ export const larkEndpointSchemas = {
 	'tasks.setParent': larkSchemaEntry('tasks.setParent'),
 	'tasks.subscribeEvents': larkSchemaEntry('tasks.subscribeEvents'),
 	'tasks.update': larkSchemaEntry('tasks.update'),
+	'tenants.get': larkSchemaEntry('tenants.get'),
+	'tenants.getDataResidency': larkSchemaEntry('tenants.getDataResidency'),
+	'tenants.getProductAssignments': larkSchemaEntry(
+		'tenants.getProductAssignments',
+	),
 	'threads.forward': larkSchemaEntry('threads.forward'),
 	'timeoffEvents.create': larkSchemaEntry('timeoffEvents.create'),
 	'timeoffEvents.delete': larkSchemaEntry('timeoffEvents.delete'),
@@ -1083,6 +1830,10 @@ export const larkEndpointSchemas = {
 	'userGroups.removeMember': larkSchemaEntry('userGroups.removeMember'),
 	'userGroups.removeMembers': larkSchemaEntry('userGroups.removeMembers'),
 	'userGroups.update': larkSchemaEntry('userGroups.update'),
+	'userMigrations.cancel': larkSchemaEntry('userMigrations.cancel'),
+	'userMigrations.create': larkSchemaEntry('userMigrations.create'),
+	'userMigrations.get': larkSchemaEntry('userMigrations.get'),
+	'userMigrations.search': larkSchemaEntry('userMigrations.search'),
 	'users.create': larkSchemaEntry('users.create'),
 	'users.delete': larkSchemaEntry('users.delete'),
 	'users.findIds': larkSchemaEntry('users.findIds'),
@@ -1122,9 +1873,66 @@ export const larkEndpointSchemas = {
 	'wikiSpaces.list': larkSchemaEntry('wikiSpaces.list'),
 	'wikiSpaces.removeMember': larkSchemaEntry('wikiSpaces.removeMember'),
 	'wikiSpaces.updateSettings': larkSchemaEntry('wikiSpaces.updateSettings'),
+	'workplaceAccess.search': larkSchemaEntry('workplaceAccess.search'),
+	'workplaceAccess.searchBlocks': larkSchemaEntry(
+		'workplaceAccess.searchBlocks',
+	),
+	'workplaceAccess.searchCustom': larkSchemaEntry(
+		'workplaceAccess.searchCustom',
+	),
 } satisfies RequiredPluginEndpointSchemas<typeof larkEndpointsNested>;
 
 export const larkEndpointMeta = {
+	'adminStats.listDepartments': {
+		riskLevel: 'read',
+		description:
+			'Obtain active users and function usage data in the department dimension. The API is used to obtain active users and function usage data in the department dimension, including the usage data about IM (Instant Messaging), Calendar, Docs, and Audio/Video Conferencing. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `admin:admin_dept_stat:readonly`. Rate limit: 20 per second.',
+	},
+	'adminStats.listUsers': {
+		riskLevel: 'read',
+		description:
+			'Obtain active users and function usage data in the user dimension. This API is used to obtain active users and function usage data in the user dimension. That is, the usage data of IM (Instant messaging), Calendar, Docs, and audio/video conferencing functions. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `admin:admin_user_stat:readonly`. Rate limit: 20 per second.',
+	},
+	'ai.detectLanguage': {
+		riskLevel: 'read',
+		description:
+			'Language Recognition. Machine translation (MT), supporting recognition of over 100 languages. The return value is ISO 639-1 compliant. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `translation:text`.',
+	},
+	'ai.recognizeBusinessCard': {
+		riskLevel: 'read',
+		description:
+			'Recognize business cards in pictures. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `document_ai:business_card:recognize`. Rate limit: 10 per second.',
+	},
+	'ai.recognizeInvoice': {
+		riskLevel: 'read',
+		description:
+			'recognize invoice. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `document_ai:invoice:recognize`. Rate limit: 10 per second.',
+	},
+	'ai.recognizeJpDrivingLicense': {
+		riskLevel: 'read',
+		description:
+			'Identify Japanese driving license in documents. Scopes (any one): `document_ai:jp_driving_license`. Rate limit: 10 per second.',
+	},
+	'ai.recognizeText': {
+		riskLevel: 'read',
+		description:
+			'Basic Recognition. Basic picture recognition interface, recognize the text in the picture, and return the text list by area. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `optical_char_recognition:image`.',
+	},
+	'ai.transcribeFile': {
+		riskLevel: 'read',
+		description:
+			'File Recognition. An audio speech recognition API is provided to recognize the entire audio file (less than 60s) at one time. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `speech_to_text:speech`.',
+	},
+	'ai.transcribeStream': {
+		riskLevel: 'write',
+		description:
+			'Stream Recognition. A streaming speech recognition API is provided to input an audio clip by clip and receive recognition results in real time. Each audio clip is recommended to be within 100 to 200 ms. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `speech_to_text:speech`.',
+	},
+	'ai.translate': {
+		riskLevel: 'read',
+		description:
+			'Text Translation. The following languages are supported for translation: "Zh": Chinese ; "Zh-Hant": Traditional Chinese ; "En": English; " Ja ": Japanese ; " Ru ": Russian ; " de ": German ; " Fr ": French ; "It": Italian ; " pl ": Polish ; " Th ": Thai ; "Hi": Hindi ; "Id": Indonesian ; " es ": Spanish ; " Pt ": Portuguese ; " Ko ": Korean ; " vi ": Vietnamese. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `translation:text`.',
+	},
 	'appFeedCards.create': {
 		riskLevel: 'destructive',
 		description:
@@ -1139,6 +1947,36 @@ export const larkEndpointMeta = {
 		riskLevel: 'destructive',
 		description:
 			"Update app feed card. The change is shown in the users' Lark message list. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `im:app_feed_card:write`. Rate limit: 10 per second.",
+	},
+	'appScopes.apply': {
+		riskLevel: 'write',
+		description:
+			'Apply for scopes from the admin. Needs an app (tenant) token: the `api_key` sign-in.',
+	},
+	'appScopes.list': {
+		riskLevel: 'read',
+		description:
+			'Query tenant authorization status. Needs an app (tenant) token: the `api_key` sign-in.',
+	},
+	'appVersions.get': {
+		riskLevel: 'read',
+		description:
+			'Get App Version Information. Obtains the version information of an app based on app_id and version_id. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `application:application:self_manage`, `application:application.app_version:readonly`, `contact:user.employee_id:readonly`.',
+	},
+	'appVersions.getContactsRangeSuggestion': {
+		riskLevel: 'read',
+		description:
+			"Get the Range of Contacts Data to Access in an App's Version Release Request. Obtains the version contact range suggest information of an app based on app_id and version_id. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `application:application:self_manage`, `application:application.app_version:readonly`. Rate limit: 100 per minute.",
+	},
+	'appVersions.list': {
+		riskLevel: 'read',
+		description:
+			'Obtain App Version List. Obtains the version list of an app based on app_id. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `application:application:self_manage`, `application:application.app_version:readonly`, `contact:user.employee_id:readonly`.',
+	},
+	'appVersions.update': {
+		riskLevel: 'destructive',
+		description:
+			'Update version information. It approves or rejects the app version, which reaches everyone it is visible to. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `application:application.app_version`, `contact:user.employee_id:readonly`.',
 	},
 	'approvalComments.create': {
 		riskLevel: 'destructive',
@@ -1316,6 +2154,249 @@ export const larkEndpointMeta = {
 		riskLevel: 'write',
 		description:
 			'Unsubscribe from approval events. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `approval:approval`.',
+	},
+	'apps.checkVisibility': {
+		riskLevel: 'read',
+		description:
+			'Obtain whether user in app visility white or black list. This api is used to query whether the user, department, or user group is in the white or black list of the application. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `application:application:self_manage`, `admin:app.info:readonly`. Rate limit: 1000 per minute & 50 per second.',
+	},
+	'apps.get': {
+		riskLevel: 'read',
+		description:
+			'Get Application Information. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `application:application:self_manage`, `admin:app.info:readonly`, `contact:user.employee_id:readonly`.',
+	},
+	'apps.getContactsRange': {
+		riskLevel: 'read',
+		description:
+			'Get the Range of Contacts Data an App Can Access. Obtains the contacts range configuration information of an app based on app_id. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `admin:app.info:readonly`. Rate limit: 100 per minute.',
+	},
+	'apps.listUnderReview': {
+		riskLevel: 'read',
+		description:
+			'Get Application Release Request List. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `admin:app.info:readonly`, `contact:user.employee_id:readonly`.',
+	},
+	'apps.setEnabled': {
+		riskLevel: 'destructive',
+		description:
+			'Enable or disable application. It turns the app on or off for the whole organization. Scopes (any one): `admin:app.enable:write`. Rate limit: 10 per minute.',
+	},
+	'apps.update': {
+		riskLevel: 'destructive',
+		description:
+			'Update application information. It changes the app for everyone in the organization. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `application:application`.',
+	},
+	'apps.updateContactsRange': {
+		riskLevel: 'destructive',
+		description:
+			'Update the contacts permission scope an app can access. It changes which people and departments the app can read. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `application:application.contacts_range:write`. Rate limit: 20 per minute.',
+	},
+	'apps.updateVisibility': {
+		riskLevel: 'destructive',
+		description:
+			'Update app availability. It changes who in the organization can use the app. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `admin:app.visibility`. Rate limit: 20 per minute.',
+	},
+	'attendanceApprovals.create': {
+		riskLevel: 'write',
+		description:
+			'Add Approved Data in Lark Attendance. Needs an app (tenant) token: the `api_key` sign-in.',
+	},
+	'attendanceApprovals.list': {
+		riskLevel: 'read',
+		description:
+			'Get User Attendance Data. Needs an app (tenant) token: the `api_key` sign-in.',
+	},
+	'attendanceApprovals.process': {
+		riskLevel: 'destructive',
+		description:
+			"Notify Approval Status Update. It approves or rejects the person's attendance request, and they are notified. Needs an app (tenant) token: the `api_key` sign-in.",
+	},
+	'attendanceCorrections.create': {
+		riskLevel: 'write',
+		description:
+			'Notify of Correction Request Submission / Notify Correction Request Submission. For the companies that only use the Lark attendance system without the Lark approval system, the correction approval data initiated in the tripartite system can be written in the Lark attendance system through this API. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `attendance:task`.',
+	},
+	'attendanceCorrections.list': {
+		riskLevel: 'read',
+		description:
+			'Get Correction Records / Get Users’ Correction Records. Obtains correction records of authorized employees. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `attendance:task:readonly`.',
+	},
+	'attendanceCorrections.listAllowed': {
+		riskLevel: 'read',
+		description:
+			'Get Allowed Correction Time / Get Users’ Allowed Correction Time. Obtains the number of punch in/off the user can correct for a given day. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `attendance:task:readonly`.',
+	},
+	'attendanceFiles.download': {
+		riskLevel: 'read',
+		description:
+			'Download Files. Downloads the specified file by a file ID. Needs an app (tenant) token: the `api_key` sign-in.',
+	},
+	'attendanceFiles.upload': {
+		riskLevel: 'write',
+		description:
+			'Upload Files. Uploads a file and obtains its file ID. This ID can be used as the face_key parameter in the "Modify user settings" API. Needs an app (tenant) token: the `api_key` sign-in.',
+	},
+	'attendanceGroups.create': {
+		riskLevel: 'write',
+		description:
+			'Create or modify an Attendance Group / Create or Modify Attendance Groups. Attendance groups are used to set attendance policy for a department or employee in a specific place and within a specific time period (including clock-in/out, late in, early out, sick leave, marital leave, funeral leave, public holidays, business hours, and overtime). You can use attendance groups to set attendance rules such as attendance methods, attendance time, and attendance locations for departments or specific employees. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `attendance:rule`.',
+	},
+	'attendanceGroups.delete': {
+		riskLevel: 'destructive',
+		irreversible: true,
+		description:
+			'Delete Attendance Group / Delete Attendance Groups. Deletes a shift via shift ID. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `attendance:rule`.',
+	},
+	'attendanceGroups.get': {
+		riskLevel: 'read',
+		description:
+			'Get Attendance Group Details / Get Attendance Group Details. Obtains attendance group details via an attendance group ID. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `attendance:rule`, `attendance:rule:readonly`.',
+	},
+	'attendanceGroups.search': {
+		riskLevel: 'read',
+		description:
+			'Query Attendance Group by Name. Queries attendance group abstract by attendance group name. Available query methods include exact match and fuzzy match. The query results are sorted by attendance group modification time in descending order, and the maximum number of records is 10. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `attendance:rule`, `attendance:rule:readonly`.',
+	},
+	'attendanceRecords.createMany': {
+		riskLevel: 'write',
+		description:
+			"Import Attendance Records / Import Attendance Flow Records. Imports the attendance flow record of authorized employees. After the import, the final attendance status and result can be calculated according to the shift rules of the employee's attendance group. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `attendance:task`.",
+	},
+	'attendanceRecords.get': {
+		riskLevel: 'read',
+		description:
+			'Get Attendance Records / Get Attendance Flow Records. Obtains user attendance flow record via the attendance record ID. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `attendance:task`, `attendance:task:readonly`.',
+	},
+	'attendanceRecords.list': {
+		riskLevel: 'read',
+		description:
+			'Batch Query Attendance Records / Batch Query the Attendance Flow Records. This API is used to batch query the actual attendance flow records of employees within your authorization scope. If the shift set by the company for an employee is clock-in at 9:00 am and clock-out at 6:00 pm and the employee punches in and out several times during this period, this API will return all attendance records. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `attendance:task:readonly`.',
+	},
+	'attendanceResults.list': {
+		riskLevel: 'read',
+		description:
+			'Get Attendance Result / Get Users’ Attendance Results. Obtains the actual attendance results of employees in the Company, including the clock-in/out result. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `attendance:task:readonly`.',
+	},
+	'attendanceSchedules.createMany': {
+		riskLevel: 'write',
+		description:
+			'Create or modify schedule / Create or Modify a Schedule. A schedule describes the shifts that the employees in an attendance group are assigned to work each day. Currently, a schedule can be created for one or more people for a period of one full month. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `attendance:rule`. Rate limit: 50 per second.',
+	},
+	'attendanceSchedules.list': {
+		riskLevel: 'read',
+		description:
+			"Query Schedule Information / Query the Schedule Information. This API is used to query schedule information for multiple users. The query time span can't exceed 30 days. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `attendance:task:readonly`.",
+	},
+	'attendanceShifts.create': {
+		riskLevel: 'write',
+		description:
+			'Create Attendance Shift / Create a Shift. Shift is a general term used to describe the time rules for an attendance task, such as how many attendances are required for a shift, on and off time of each attendance, how long is the attendance delay being considered as late, and how long is the attendance delay being considered as lack. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `attendance:rule`.',
+	},
+	'attendanceShifts.delete': {
+		riskLevel: 'destructive',
+		irreversible: true,
+		description:
+			'Delete Attendance Shift / Delete a Shift. Deletes a shift via shift ID. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `attendance:rule`.',
+	},
+	'attendanceShifts.find': {
+		riskLevel: 'read',
+		description:
+			'Query Attendance Shift by Name / Get the Shift Information by the Shift Name. Searches the shift information by the name of the shift. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `attendance:task:readonly`.',
+	},
+	'attendanceShifts.get': {
+		riskLevel: 'read',
+		description:
+			'Get Attendance Shift Details / Get Shift Details. Obtains shift details via shift ID. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `attendance:rule`, `attendance:rule:readonly`.',
+	},
+	'attendanceStats.getView': {
+		riskLevel: 'read',
+		description:
+			'Query Statistics Settings / Query Statistics Configuration. Queries the header settings of statistical report for daily statistics or monthly statistics customized by developers. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `attendance:task`, `attendance:task:readonly`.',
+	},
+	'attendanceStats.listFields': {
+		riskLevel: 'read',
+		description:
+			'Query Statistics Header / Query the Statistics Table Header. Queries the statistics headers for daily or monthly statistics supported by the attendance statistics. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `attendance:task`, `attendance:task:readonly`.',
+	},
+	'attendanceStats.query': {
+		riskLevel: 'read',
+		description:
+			'Query statistical data / Query Statistics. Queries statistical data for daily or monthly statistics. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `attendance:task`, `attendance:task:readonly`. Rate limit: 50 per second.',
+	},
+	'attendanceStats.updateView': {
+		riskLevel: 'write',
+		description:
+			'Update Statistics Settings / Update Statistics Settings. Updates the header settings of statistical report for daily statistics or monthly statistics customized by developers. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `attendance:task`.',
+	},
+	'attendanceUserSettings.update': {
+		riskLevel: 'write',
+		description:
+			'Modify User Settings. Modifies the user settings of employees in your authorization scope, including face photo file IDs. Needs an app (tenant) token: the `api_key` sign-in.',
+	},
+	'auditLogs.list': {
+		riskLevel: 'read',
+		description:
+			'Get behavior audit log. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `admin:audit_info:readonly`, `contact:user.employee_id:readonly`.',
+	},
+	'auditLogs.listApiCalls': {
+		riskLevel: 'read',
+		description:
+			'Obtain OpenAPI audit log. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `security_and_compliance:audit_log.openapi_log:readonly`. Rate limit: 100 per minute.',
+	},
+	'auditLogs.listDlp': {
+		riskLevel: 'read',
+		description:
+			'export app dlp execute log. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `security_and_compliance:app_dlp_execute_log:read`. Rate limit: 100 per minute.',
+	},
+	'badgeGrants.create': {
+		riskLevel: 'destructive',
+		description:
+			"Create a grant list. Through this API, a list of grants can be created for a specific badge, and up to 1,000 grant lists can be created under one badge. The badge is shown on the people's profiles. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `admin:badge.grant`. Rate limit: 100 per minute.",
+	},
+	'badgeGrants.delete': {
+		riskLevel: 'destructive',
+		irreversible: true,
+		description:
+			'Delete the grant list. This API allows you to delete information for a specific grant. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `admin:badge.grant`. Rate limit: 100 per minute.',
+	},
+	'badgeGrants.get': {
+		riskLevel: 'read',
+		description:
+			'Get the grant list detail. Information on specific grant can be obtained through this API. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `admin:badge.grant`. Rate limit: 100 per minute.',
+	},
+	'badgeGrants.list': {
+		riskLevel: 'read',
+		description:
+			'List of grants to receive badge. Through this API, you can obtain a list of grant lists under a specific badge, and the order of the grant lists is displayed in descending order according to the creation time. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `admin:badge.grant`. Rate limit: 100 per minute.',
+	},
+	'badgeGrants.update': {
+		riskLevel: 'destructive',
+		description:
+			"Modify the grant list. Through this API, information about a specific grant list can be modified. The badge is shown on the people's profiles. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `admin:badge.grant`. Rate limit: 100 per minute.",
+	},
+	'badges.create': {
+		riskLevel: 'write',
+		description:
+			'Create a badge. Use this API to create a complete badge information, up to 1000 badges can be created under a tenant. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `admin:badge`. Rate limit: 100 per minute.',
+	},
+	'badges.get': {
+		riskLevel: 'read',
+		description:
+			'Get the badge detail. You can query the detail of the badge through this API. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `admin:badge`. Rate limit: 100 per minute.',
+	},
+	'badges.list': {
+		riskLevel: 'read',
+		description:
+			'Get a list of badges. All the badges under the tenant can be listed through this API, and the order of the badges is displayed in descending order according to the creation time. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `admin:badge`. Rate limit: 100 per minute.',
+	},
+	'badges.update': {
+		riskLevel: 'write',
+		description:
+			'Modify the badge information. Through this API, the information of the badge can be modified. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `admin:badge`. Rate limit: 100 per minute.',
+	},
+	'badges.uploadImage': {
+		riskLevel: 'write',
+		description:
+			'Upload a badge image. Through this API, you can upload the files of the badge detail image and the decoration, and obtain the corresponding file key. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `admin:badge`. Rate limit: 20 per minute.',
 	},
 	'baseDashboards.copy': {
 		riskLevel: 'write',
@@ -1671,6 +2752,51 @@ export const larkEndpointMeta = {
 		description:
 			"Subscribe Calendar Changes. This API is used to subscribe to all changes in the calendars under the current identity as a user. Lark sends calendar changes to the app's callback address. Needs a user token: the `oauth_2` sign-in. Scopes (any one): `calendar:calendar`, `calendar:calendar:read`, `calendar:calendar:readonly`. Rate limit: 1000 per minute & 50 per second.",
 	},
+	'cardElements.create': {
+		riskLevel: 'destructive',
+		description:
+			'Insert element. The change is shown wherever the card was sent. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `cardkit:card:write`. Rate limit: 1000 per minute & 50 per second.',
+	},
+	'cardElements.delete': {
+		riskLevel: 'destructive',
+		description:
+			'Delete element. The change is shown wherever the card was sent. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `cardkit:card:write`. Rate limit: 1000 per minute & 50 per second.',
+	},
+	'cardElements.replace': {
+		riskLevel: 'destructive',
+		description:
+			'Update element. The change is shown wherever the card was sent. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `cardkit:card:write`. Rate limit: 1000 per minute & 50 per second.',
+	},
+	'cardElements.update': {
+		riskLevel: 'destructive',
+		description:
+			'Patch Update Element. The change is shown wherever the card was sent. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `cardkit:card:write`. Rate limit: 1000 per minute & 50 per second.',
+	},
+	'cardElements.updateContent': {
+		riskLevel: 'destructive',
+		description:
+			'Stream update text. The change is shown wherever the card was sent. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `cardkit:card:write`. Rate limit: 1000 per minute & 50 per second.',
+	},
+	'cards.create': {
+		riskLevel: 'write',
+		description:
+			'Create card entity. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `cardkit:card:write`. Rate limit: 1000 per minute & 50 per second.',
+	},
+	'cards.update': {
+		riskLevel: 'destructive',
+		description:
+			'Update card entity. The change is shown wherever the card was sent. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `cardkit:card:write`. Rate limit: 1000 per minute & 50 per second.',
+	},
+	'cards.updateMany': {
+		riskLevel: 'destructive',
+		description:
+			'Batch update card entity. The change is shown wherever the card was sent. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `cardkit:card:write`. Rate limit: 1000 per minute & 50 per second.',
+	},
+	'cards.updateSettings': {
+		riskLevel: 'destructive',
+		description:
+			'Update card config. The change is shown wherever the card was sent. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `cardkit:card:write`. Rate limit: 1000 per minute & 50 per second.',
+	},
 	'cellStyles.set': {
 		riskLevel: 'write',
 		description:
@@ -1994,6 +3120,42 @@ export const larkEndpointMeta = {
 		description:
 			'Update DepartmentID. Other systems that keep the old department_id stop finding it. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `contact:contact:update_department_id`. Rate limit: 1000 per minute & 50 per second.',
 	},
+	'devices.create': {
+		riskLevel: 'destructive',
+		description:
+			'Create Device. It changes which devices may sign in to the organization. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `security_and_compliance:device_record:write`. Rate limit: 10 per second.',
+	},
+	'devices.delete': {
+		riskLevel: 'destructive',
+		irreversible: true,
+		description:
+			'Delete Device. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `security_and_compliance:device_record:write`. Rate limit: 10 per second.',
+	},
+	'devices.get': {
+		riskLevel: 'read',
+		description:
+			'Get Device. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `security_and_compliance:device_record:read`. Rate limit: 50 per second.',
+	},
+	'devices.getMine': {
+		riskLevel: 'read',
+		description:
+			'Obtain device information via user authorization. Needs a user token: the `oauth_2` sign-in. Scopes (any one): `security_and_compliance:device_record:read`. Rate limit: 50 per second.',
+	},
+	'devices.list': {
+		riskLevel: 'read',
+		description:
+			'Query Device. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `security_and_compliance:device_record:read`. Rate limit: 10 per second.',
+	},
+	'devices.reviewApplication': {
+		riskLevel: 'destructive',
+		description:
+			'Review Device Apply. It allows or refuses a device that asked to sign in. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `security_and_compliance:device_apply_record:write`. Rate limit: 10 per second.',
+	},
+	'devices.update': {
+		riskLevel: 'destructive',
+		description:
+			'Update Device. It changes which devices may sign in to the organization. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `security_and_compliance:device_record:write`. Rate limit: 10 per second.',
+	},
 	'dimensions.add': {
 		riskLevel: 'write',
 		description:
@@ -2014,6 +3176,83 @@ export const larkEndpointMeta = {
 		riskLevel: 'write',
 		description:
 			'Update Rows or Columns. This API is used to update the size of rows/columns and cells based on the spreadsheetToken and the dimension information. Up to 5,000 rows/columns can be updated at once. Scopes (any one): `drive:drive`, `sheets:spreadsheet`.',
+	},
+	'directoryDepartments.create': {
+		riskLevel: 'write',
+		description:
+			'Create department. For creating departments under an enterprise. Scopes (any one): `directory:department.create:write`, `directory:department:write`. Rate limit: 5 per second.',
+	},
+	'directoryDepartments.delete': {
+		riskLevel: 'destructive',
+		irreversible: true,
+		description:
+			'Delete department. For deleting departments. Scopes (any one): `directory:department.delete:write`, `directory:department:write`. Rate limit: 10 per second.',
+	},
+	'directoryDepartments.filter': {
+		riskLevel: 'read',
+		description:
+			'List department. It is used to obtain a list of eligible department details in batches according to the specified conditions. Scopes (any one): `directory:department:list`. Rate limit: 1000 per minute & 50 per second.',
+	},
+	'directoryDepartments.getMany': {
+		riskLevel: 'read',
+		description:
+			'Batch get department info. It is used to query the details of the department according to the ID of the department in batches. Scopes (any one): `directory:department:read`. Rate limit: 1000 per minute & 50 per second.',
+	},
+	'directoryDepartments.search': {
+		riskLevel: 'read',
+		description:
+			'Search department. For searching for department information. Scopes (any one): `directory:department:search`. Rate limit: 1000 per minute & 50 per second.',
+	},
+	'directoryDepartments.update': {
+		riskLevel: 'write',
+		description:
+			'Update department. Used to update department information. Update only the part of the explicitly passed parameter. Scopes (any one): `directory:department.update:write`, `directory:department:write`. Rate limit: 10 per second.',
+	},
+	'directoryEmployees.create': {
+		riskLevel: 'destructive',
+		description:
+			'Create employee. This API is used to create employees under the enterprise, which can be understood as employee onboarding. An employee refers to a member of Lark who is an "Employee", which is equivalent to a "User" in the Contacts OpenAPI. It creates a Lark account for the person, who is invited to sign in. Scopes (any one): `directory:employee.create:write`, `directory:employee:write`. Rate limit: 5 per second.',
+	},
+	'directoryEmployees.delete': {
+		riskLevel: 'destructive',
+		irreversible: true,
+		description:
+			'Delete employee. This API is used to delete an employee. Scopes (any one): `directory:employee.resign:write`, `directory:employee:write`. Rate limit: 10 per second.',
+	},
+	'directoryEmployees.filter': {
+		riskLevel: 'read',
+		description:
+			'Get employee list in batches. This API is used to obtain the detailed list of eligible employees in batches based on specified conditions. An employee is a member of Lark who is an "Employee", which is equivalent to a "User" in the Contacts OpenAPI. Scopes (any one): `directory:employee:list`. Rate limit: 1000 per minute & 50 per second.',
+	},
+	'directoryEmployees.getMany': {
+		riskLevel: 'read',
+		description:
+			'Obtain employee information in batches. This API is used to query the details of employees based on their IDs in batches. An employee is a member of Lark who is an "Employee", which is equivalent to a "User" in the Contacts OpenAPI. Scopes (any one): `directory:employee:read`. Rate limit: 1000 per minute & 50 per second.',
+	},
+	'directoryEmployees.markRegular': {
+		riskLevel: 'destructive',
+		description:
+			'Update pre-resigned members to un-resigned employees. This interface is used to cancel the departure of the pending employee and update it to the "on-the-job" status. When canceling the departure, the departure information will be cleared. It changes the person\'s employment status. Scopes (any one): `directory:employee.to_be_resigned:write`. Rate limit: 10 per minute.',
+	},
+	'directoryEmployees.markToBeResigned': {
+		riskLevel: 'destructive',
+		description:
+			'Update un-resigned employees to be resigned. This interface is used to handle the departure of current employees and update them to the status of "pending departure". "pending departure" employees will not automatically leave, and need to use the "delete employee" API to terminate and transfer resources. It schedules the person\'s departure. Scopes (any one): `directory:employee.to_be_resigned:write`. Rate limit: 10 per minute.',
+	},
+	'directoryEmployees.restore': {
+		riskLevel: 'destructive',
+		description:
+			"Reinstate departed employees. This interface is used to restore a member who has left the company. It brings back a departed person's account. Scopes (any one): `directory:employee.resurrect:write`, `directory:employee:write`. Rate limit: 10 per minute.",
+	},
+	'directoryEmployees.search': {
+		riskLevel: 'read',
+		description:
+			'Search employee. This API is used to search for employee information. An employee is a member of Lark who is an "Employee", which is equivalent to a "User" in the Contacts OpenAPI. Scopes (any one): `directory:employee:search`. Rate limit: 1000 per minute & 50 per second.',
+	},
+	'directoryEmployees.update': {
+		riskLevel: 'destructive',
+		description:
+			'Update employee information. This API is used to update the information of an incumbent or retired employee and freeze or restore an employee. Parameters that are not passed are not updated. An employee is a member of Lark who is an "Employee", which is equivalent to a "User" in the Contacts OpenAPI. It changes the person\'s profile, department, leader or sign-in email and mobile. Scopes (any one): `directory:employee.update:write`, `directory:employee:write`. Rate limit: 10 per second.',
 	},
 	'documentBlocks.createChildren': {
 		riskLevel: 'write',
@@ -2547,6 +3786,357 @@ export const larkEndpointMeta = {
 		description:
 			'Query import task result. Polling the import results based on the `ticket` returned from the creation of the import task. Detailed operation steps can be found in the Import Usage Guide. Scopes (any one): `drive:drive`, `drive:drive:readonly`. Rate limit: 1000 per minute & 50 per second.',
 	},
+	'mailContacts.create': {
+		riskLevel: 'write',
+		description:
+			'Create Email Contact. Scopes (any one): `mail:user_mailbox.mail_contact:write`. Rate limit: 20 per minute.',
+	},
+	'mailContacts.delete': {
+		riskLevel: 'destructive',
+		irreversible: true,
+		description:
+			'Delete Email Contact. Scopes (any one): `mail:user_mailbox.mail_contact:write`. Rate limit: 20 per minute.',
+	},
+	'mailContacts.list': {
+		riskLevel: 'read',
+		description:
+			'List Email Contacts. Scopes (any one): `mail:user_mailbox.mail_contact:read`, `mail:user_mailbox.mail_contact:write`. Rate limit: 20 per minute.',
+	},
+	'mailContacts.update': {
+		riskLevel: 'write',
+		description:
+			"Modify Email Contact's Info. Scopes (any one): `mail:user_mailbox.mail_contact:write`. Rate limit: 20 per minute.",
+	},
+	'mailDrafts.cancelScheduledSend': {
+		riskLevel: 'write',
+		description:
+			'Cancel Scheduled Send. Needs a user token: the `oauth_2` sign-in. Scopes (any one): `mail:user_mailbox.message:send`. Rate limit: 5 per second.',
+	},
+	'mailDrafts.create': {
+		riskLevel: 'write',
+		description:
+			'Create Draft. Needs a user token: the `oauth_2` sign-in. Scopes (any one): `mail:user_mailbox.message:modify`. Rate limit: 5 per second.',
+	},
+	'mailDrafts.get': {
+		riskLevel: 'read',
+		description:
+			'Get Draft Content. Needs a user token: the `oauth_2` sign-in. Scopes (any one): `mail:user_mailbox.message:readonly`. Rate limit: 10 per second.',
+	},
+	'mailDrafts.send': {
+		riskLevel: 'destructive',
+		description:
+			'Send draft. The draft is sent to its recipients, right away or at `send_time`. Needs a user token: the `oauth_2` sign-in. Scopes (any one): `mail:user_mailbox.message:send`. Rate limit: 5 per second.',
+	},
+	'mailDrafts.update': {
+		riskLevel: 'write',
+		description:
+			'Update draft. Needs a user token: the `oauth_2` sign-in. Scopes (any one): `mail:user_mailbox.message:modify`. Rate limit: 5 per second.',
+	},
+	'mailEvents.getSubscription': {
+		riskLevel: 'read',
+		description:
+			'Get Subscription Status. Needs a user token: the `oauth_2` sign-in. Scopes (any one): `mail:event`. Rate limit: 1 per second.',
+	},
+	'mailEvents.subscribe': {
+		riskLevel: 'destructive',
+		description:
+			"Subscribe Event. Lark sends the mailbox's new-mail events to the app's callback address. Needs a user token: the `oauth_2` sign-in. Scopes (any one): `mail:event`. Rate limit: 5 per second.",
+	},
+	'mailEvents.unsubscribe': {
+		riskLevel: 'write',
+		description:
+			'Cancel Subscribe. Needs a user token: the `oauth_2` sign-in. Scopes (any one): `mail:event`. Rate limit: 5 per second.',
+	},
+	'mailFolders.create': {
+		riskLevel: 'write',
+		description:
+			'Create Email Folder. Scopes (any one): `mail:user_mailbox.folder:write`. Rate limit: 1 per second.',
+	},
+	'mailFolders.delete': {
+		riskLevel: 'destructive',
+		irreversible: true,
+		description:
+			'Delete Email Folder. Scopes (any one): `mail:user_mailbox.folder:write`. Rate limit: 1 per second.',
+	},
+	'mailFolders.list': {
+		riskLevel: 'read',
+		description:
+			'List Email Folders. Scopes (any one): `mail:user_mailbox.folder:read`, `mail:user_mailbox.folder:write`. Rate limit: 5 per second.',
+	},
+	'mailFolders.update': {
+		riskLevel: 'write',
+		description:
+			'Update Email Folder. Scopes (any one): `mail:user_mailbox.folder:write`. Rate limit: 1 per second.',
+	},
+	'mailGroupAliases.create': {
+		riskLevel: 'write',
+		description:
+			'Create A Mailing List Alias. Creates a mailing list alias. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `mail:mailgroup`. Rate limit: 1000 per minute & 50 per second.',
+	},
+	'mailGroupAliases.delete': {
+		riskLevel: 'destructive',
+		irreversible: true,
+		description:
+			'Delete A Mailing List Alias. Deletes a mailing list alias. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `mail:mailgroup`. Rate limit: 1000 per minute & 50 per second.',
+	},
+	'mailGroupAliases.list': {
+		riskLevel: 'read',
+		description:
+			'Obtain All Mailing List Aliases. Obtains all mailing list aliases. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `mail:mailgroup`, `mail:mailgroup:readonly`. Rate limit: 1000 per minute & 50 per second.',
+	},
+	'mailGroupManagers.createMany': {
+		riskLevel: 'destructive',
+		description:
+			'Create Mailing List Managers In Batch. Adds managers to a mailing list. The managers can change the group and its members. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `mail:mailgroup`. Rate limit: 50 per second.',
+	},
+	'mailGroupManagers.deleteMany': {
+		riskLevel: 'destructive',
+		description:
+			'Batch Delete Mail Group Managers. The managers lose control of the group and its members. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `mail:mailgroup`. Rate limit: 50 per second.',
+	},
+	'mailGroupManagers.list': {
+		riskLevel: 'read',
+		description:
+			'Obtain Mailing List Managers In Batch. Obtains the list of mailing list managers by pages. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `mail:mailgroup`, `mail:mailgroup:readonly`. Rate limit: 50 per second.',
+	},
+	'mailGroupMembers.create': {
+		riskLevel: 'destructive',
+		description:
+			"Create A Mailing List Member. Adds a member to a mailing list. The member starts receiving the group's email. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `mail:mailgroup`. Rate limit: 50 per second.",
+	},
+	'mailGroupMembers.createMany': {
+		riskLevel: 'destructive',
+		description:
+			"Batch Create Mail Group Members. You can add multiple members to a mail group at a time. The members start receiving the group's email. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `mail:mailgroup`. Rate limit: 20 per second.",
+	},
+	'mailGroupMembers.delete': {
+		riskLevel: 'destructive',
+		irreversible: true,
+		description:
+			'Delete A Mailing List Member. Deletes a mailing list member. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `mail:mailgroup`. Rate limit: 50 per second.',
+	},
+	'mailGroupMembers.deleteMany': {
+		riskLevel: 'destructive',
+		irreversible: true,
+		description:
+			'Batch Delete Mail Group Members. Multiple members of a mail group can be deleted in one request. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `mail:mailgroup`. Rate limit: 20 per second.',
+	},
+	'mailGroupMembers.get': {
+		riskLevel: 'read',
+		description:
+			'Obtain Mailing List Member Information. Obtains the information of a mailing list member. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `mail:mailgroup`, `mail:mailgroup:readonly`.',
+	},
+	'mailGroupMembers.list': {
+		riskLevel: 'read',
+		description:
+			'Obtain Mailing List Members In Batch. Obtains the list of mailing list members by pages. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `mail:mailgroup`, `mail:mailgroup:readonly`.',
+	},
+	'mailGroupPermissionMembers.create': {
+		riskLevel: 'destructive',
+		description:
+			'Create A Mail Group Permission Member. Adds a member with custom permission to the mailing list, who will then be able to send emails to this mailing list. The member may send email to the whole group. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `mail:mailgroup`. Rate limit: 50 per second.',
+	},
+	'mailGroupPermissionMembers.createMany': {
+		riskLevel: 'destructive',
+		description:
+			'Batch Create Mail Group Permission Members. A single request can add multiple permission members to a mail group. The members may send email to the whole group. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `mail:mailgroup`. Rate limit: 20 per second.',
+	},
+	'mailGroupPermissionMembers.delete': {
+		riskLevel: 'destructive',
+		irreversible: true,
+		description:
+			'Delete A Mail Group Permission Member. Deletes a member with custom permission, who will then be unable to send emails to this mailing list. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `mail:mailgroup`. Rate limit: 50 per second.',
+	},
+	'mailGroupPermissionMembers.deleteMany': {
+		riskLevel: 'destructive',
+		irreversible: true,
+		description:
+			'Batch Delete Mail Group Permission Members. A single request can delete multiple permission members in a mail group. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `mail:mailgroup`. Rate limit: 20 per second.',
+	},
+	'mailGroupPermissionMembers.get': {
+		riskLevel: 'read',
+		description:
+			'Get A Mail Group Permission Member. Obtains the information of a member who can send emails to mailing list addresses. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `mail:mailgroup`, `mail:mailgroup:readonly`.',
+	},
+	'mailGroupPermissionMembers.list': {
+		riskLevel: 'read',
+		description:
+			'List Permission Members Of A Mail Group. Obtains the list of members who can send emails to mailing list addresses by pages. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `mail:mailgroup`, `mail:mailgroup:readonly`.',
+	},
+	'mailGroups.create': {
+		riskLevel: 'write',
+		description:
+			'Create Mail Group. Creates a mailing list. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `mail:mailgroup`. Rate limit: 100 per second.',
+	},
+	'mailGroups.delete': {
+		riskLevel: 'destructive',
+		irreversible: true,
+		description:
+			'Delete Mail Group. Deletes a mailing list. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `mail:mailgroup`.',
+	},
+	'mailGroups.get': {
+		riskLevel: 'read',
+		description:
+			'Query The Specified Mail Group. Obtains the information of a mailing list. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `mail:mailgroup`, `mail:mailgroup:readonly`.',
+	},
+	'mailGroups.list': {
+		riskLevel: 'read',
+		description:
+			'Obtain Mailing Lists In Batch. Obtains mailing lists by pages. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `mail:mailgroup`, `mail:mailgroup:readonly`.',
+	},
+	'mailGroups.replace': {
+		riskLevel: 'destructive',
+		description:
+			"Modify All Information Of Mail Group. Updates all information of a mailing list. It can change who may send to the group and the group's address. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `mail:mailgroup`. Rate limit: 100 per second.",
+	},
+	'mailGroups.update': {
+		riskLevel: 'destructive',
+		description:
+			"Modify Some Information Of Mail Group. Updates some fields of a mailing list. The fields not specified are not updated. It can change who may send to the group and the group's address. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `mail:mailgroup`. Rate limit: 100 per second.",
+	},
+	'mailMessages.get': {
+		riskLevel: 'read',
+		description:
+			'Get Email Details. Scopes (any one): `mail:user_mailbox.message:readonly`. Rate limit: 100 per minute.',
+	},
+	'mailMessages.getAttachmentUrls': {
+		riskLevel: 'destructive',
+		description:
+			'Get Attachment Download Links. The result is a temporary link that downloads the attachment without signing in. Scopes (any one): `mail:user_mailbox.message.body:read`. Rate limit: 1 per second.',
+	},
+	'mailMessages.getMany': {
+		riskLevel: 'read',
+		description:
+			'Batch Get Email Detail. Scopes (any one): `mail:user_mailbox.message:readonly`. Rate limit: 10 per second.',
+	},
+	'mailMessages.getSendStatus': {
+		riskLevel: 'read',
+		description:
+			'Send status of user mailbox message. Needs a user token: the `oauth_2` sign-in. Scopes (any one): `mail:user_mailbox.message:readonly`. Rate limit: 10 per second.',
+	},
+	'mailMessages.list': {
+		riskLevel: 'read',
+		description:
+			'List Emails. Scopes (any one): `mail:user_mailbox.message:readonly`. Rate limit: 10 per second.',
+	},
+	'mailMessages.listByCard': {
+		riskLevel: 'read',
+		description:
+			'list mail of card. Scopes (any one): `mail:user_mailbox.message:readonly`. Rate limit: 10 per second.',
+	},
+	'mailMessages.listThread': {
+		riskLevel: 'read',
+		description:
+			'List Thread Message. Scopes (any one): `mail:user_mailbox.message:readonly`. Rate limit: 100 per minute.',
+	},
+	'mailMessages.search': {
+		riskLevel: 'read',
+		description:
+			'Search Mail. Needs a user token: the `oauth_2` sign-in. Scopes (any one): `mail:user_mailbox.message:readonly`. Rate limit: 1000 per minute & 50 per second.',
+	},
+	'mailMessages.send': {
+		riskLevel: 'destructive',
+		description:
+			'Send Message. The email is sent to its recipients right away. Needs a user token: the `oauth_2` sign-in. Scopes (any one): `mail:user_mailbox.message:send`. Rate limit: 100 per minute.',
+	},
+	'mailMessages.update': {
+		riskLevel: 'write',
+		description:
+			'Modify Mail Message. Scopes (any one): `mail:user_mailbox.message:modify`. Rate limit: 5 per second.',
+	},
+	'mailMessages.updateMany': {
+		riskLevel: 'write',
+		description:
+			'Batch Modify Mail Messages. Scopes (any one): `mail:user_mailbox.message:modify`. Rate limit: 5 per second.',
+	},
+	'mailRules.create': {
+		riskLevel: 'write',
+		description:
+			'Create Auto FIlter. Scopes (any one): `mail:user_mailbox.rule:write`. Rate limit: 1 per second.',
+	},
+	'mailRules.delete': {
+		riskLevel: 'destructive',
+		irreversible: true,
+		description:
+			'Delete Auto Filter. Scopes (any one): `mail:user_mailbox.rule:write`. Rate limit: 1 per second.',
+	},
+	'mailRules.list': {
+		riskLevel: 'read',
+		description:
+			'List Auto FIlters. Scopes (any one): `mail:user_mailbox.rule:read`, `mail:user_mailbox.rule:write`. Rate limit: 5 per second.',
+	},
+	'mailRules.reorder': {
+		riskLevel: 'write',
+		description:
+			'Reorder Auto Filters. Scopes (any one): `mail:user_mailbox.rule:write`. Rate limit: 1 per second.',
+	},
+	'mailRules.update': {
+		riskLevel: 'write',
+		description:
+			'Update Auto FIlter. Scopes (any one): `mail:user_mailbox.rule:write`. Rate limit: 5 per second.',
+	},
+	'mailTemplates.create': {
+		riskLevel: 'write',
+		description:
+			'Create user mailbox template. Scopes (any one): `mail:user_mailbox.message:modify`. Rate limit: 5 per second.',
+	},
+	'mailTemplates.get': {
+		riskLevel: 'read',
+		description:
+			'Get user mailbox template. Scopes (any one): `mail:user_mailbox.message:modify`, `mail:user_mailbox.message:readonly`. Rate limit: 5 per second.',
+	},
+	'mailTemplates.update': {
+		riskLevel: 'write',
+		description:
+			'Update user mailbox template. Scopes (any one): `mail:user_mailbox.message:modify`. Rate limit: 5 per second.',
+	},
+	'mailboxAliases.create': {
+		riskLevel: 'write',
+		description:
+			"Create A Member's Email Alias. Creates a member's email alias. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `mail:user_mailbox`. Rate limit: 1000 per minute & 50 per second.",
+	},
+	'mailboxAliases.delete': {
+		riskLevel: 'destructive',
+		irreversible: true,
+		description:
+			"Delete A Member's Email Alias. Deletes a member's email alias. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `mail:user_mailbox`. Rate limit: 1000 per minute & 50 per second.",
+	},
+	'mailboxAliases.list': {
+		riskLevel: 'read',
+		description:
+			"Obtain All Member's Email Aliases. Obtains all member's email aliases. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `mail:user_mailbox`, `mail:user_mailbox:readonly`. Rate limit: 1000 per minute & 50 per second.",
+	},
+	'mailboxes.deleteFromRecycleBin': {
+		riskLevel: 'destructive',
+		irreversible: true,
+		description:
+			"Release Address From Recycle Bin. Deletes a member's email address from the email recycle bin. This deletes a member's email address forever, which means the email address cannot be recovered once deleted. This API also allows you to transfer emails from the mailbox to be released to another mailbox. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `mail:user_mailbox`. Rate limit: 20 per minute.",
+	},
+	'mailboxes.getProfile': {
+		riskLevel: 'read',
+		description:
+			'Get Mail Profile. Needs a user token: the `oauth_2` sign-in. Scopes (any one): `mail:user_mailbox:readonly`. Rate limit: 20 per minute.',
+	},
+	'mailboxes.listAccessible': {
+		riskLevel: 'read',
+		description:
+			'List Accessible Mailboxes. Scopes (any one): `mail:user_mailbox`, `mail:user_mailbox:readonly`. Rate limit: 10 per second.',
+	},
+	'mailboxes.listSignatures': {
+		riskLevel: 'read',
+		description:
+			'List Mail Signatures. Needs a user token: the `oauth_2` sign-in. Scopes (any one): `mail:user_mailbox:readonly`. Rate limit: 5 per second.',
+	},
+	'mailboxes.queryAddresses': {
+		riskLevel: 'read',
+		description:
+			'Email Address Query. Using the query API, you can enter an email address to query the type and status corresponding to the email address. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `mail:user_mailbox`. Rate limit: 20 per second.',
+	},
+	'mailboxes.searchRecipients': {
+		riskLevel: 'read',
+		description:
+			'Multi-entity search. Needs a user token: the `oauth_2` sign-in. Scopes (any one): `mail:user_mailbox:readonly`. Rate limit: 100 per minute.',
+	},
 	'media.download': {
 		riskLevel: 'read',
 		description:
@@ -2576,6 +4166,172 @@ export const larkEndpointMeta = {
 		riskLevel: 'write',
 		description:
 			'Multipart Upload Media (Prepare). Sends an initialization request to obtain an upload transaction ID and a split policy. The current policy is to split a file into 4 MB fixed-length blocks. Scopes (any one): `bitable:app`, `docs:doc`, `drive:drive`, `sheets:spreadsheet` (or 1 more).',
+	},
+	'meetingBots.getActiveMeeting': {
+		riskLevel: 'read',
+		description:
+			'GetUserActiveMeeting. Scopes (any one): `vc:meeting.meetingevent:read`, `vc:meeting.bot.join:write`. Rate limit: 5 per second.',
+	},
+	'meetingBots.join': {
+		riskLevel: 'destructive',
+		description:
+			'JoinMeeting. The bot joins the meeting, where every participant sees it. Scopes (any one): `vc:meeting.bot.join:write`. Rate limit: 5 per second.',
+	},
+	'meetingBots.leave': {
+		riskLevel: 'write',
+		description:
+			'LeaveMeeting. Scopes (any one): `vc:meeting.bot.join:write`. Rate limit: 5 per second.',
+	},
+	'meetingBots.listEvents': {
+		riskLevel: 'read',
+		description:
+			'ListMeetingEvents. Scopes (any one): `vc:meeting.meetingevent:read`, `vc:meeting.bot.join:write`. Rate limit: 100 per minute.',
+	},
+	'meetingBots.sendMessage': {
+		riskLevel: 'destructive',
+		description:
+			'SendMeetingMessage. The message is shown to everyone in the meeting. Scopes (any one): `vc:meeting.message:write`. Rate limit: 100 per minute.',
+	},
+	'meetingBots.setCountdown': {
+		riskLevel: 'destructive',
+		description:
+			'CountDown. The countdown is shown to everyone in the meeting. Scopes (any one): `vc:meeting.interaction:write`. Rate limit: 100 per minute.',
+	},
+	'meetingExports.download': {
+		riskLevel: 'read',
+		description:
+			'Download export file. Scopes (any one): `vc:export`. Rate limit: 100 per minute.',
+	},
+	'meetingExports.exportMeetings': {
+		riskLevel: 'write',
+		description:
+			'Export meeting details. For specific permission requirements, please refer to "Resource introduction". Scopes (any one): `vc:export`. Rate limit: 100 per minute.',
+	},
+	'meetingExports.exportParticipantQuality': {
+		riskLevel: 'write',
+		description:
+			'Export participant meeting quality data. Export audio and video & share quality data of a participant in a conference , please refer to "Resource introduction" for specific permission requirements. Scopes (any one): `vc:export`. Rate limit: 100 per minute.',
+	},
+	'meetingExports.exportParticipants': {
+		riskLevel: 'write',
+		description:
+			'Export participant details. Export a list of participant details for a conference. For specific permission requirements, please refer to "Resource introduction". Scopes (any one): `vc:export`. Rate limit: 100 per minute.',
+	},
+	'meetingExports.exportRoomReservations': {
+		riskLevel: 'write',
+		description:
+			'Export meeting room reservation data. For specific permission requirements, please refer to "Resource introduction". Scopes (any one): `vc:export`. Rate limit: 100 per minute.',
+	},
+	'meetingExports.get': {
+		riskLevel: 'read',
+		description:
+			'Query export task results. View the progress of asynchronous export. Scopes (any one): `vc:export`. Rate limit: 100 per minute.',
+	},
+	'meetingRecordings.get': {
+		riskLevel: 'read',
+		description:
+			'Obtain recording files of a meeting. Scopes (any one): `vc:record:readonly`.',
+	},
+	'meetingRecordings.setPermission': {
+		riskLevel: 'destructive',
+		description:
+			"Authorize recording files. Authorizes a meeting's recording files to an organization/user or makes them public to the public network. It changes who can watch the recording. Needs a user token: the `oauth_2` sign-in. Scopes (any one): `vc:record`, `contact:user.employee_id:readonly`.",
+	},
+	'meetingRecordings.start': {
+		riskLevel: 'destructive',
+		description:
+			'Start recording in a meeting. Lark tells every participant that the meeting is being recorded. Needs a user token: the `oauth_2` sign-in. Scopes (any one): `vc:record`.',
+	},
+	'meetingRecordings.stop': {
+		riskLevel: 'write',
+		description:
+			'Stop recording in the meeting. Needs a user token: the `oauth_2` sign-in. Scopes (any one): `vc:record`.',
+	},
+	'meetingReports.getDaily': {
+		riskLevel: 'read',
+		description:
+			"Obtain meeting reports. Obtains an organizations' daily meeting usage reports for a period of time. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `vc:report:readonly`.",
+	},
+	'meetingReports.getTopUsers': {
+		riskLevel: 'read',
+		description:
+			'Get top user list. Obtains the list of top users who use the Meetings feature most in an organization for a period of time. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `vc:report:readonly`.',
+	},
+	'meetingReports.listMeetings': {
+		riskLevel: 'read',
+		description:
+			'Get meeting details. Scopes (any one): `vc:room:readonly`. Rate limit: 100 per minute.',
+	},
+	'meetingReports.listParticipantQuality': {
+		riskLevel: 'read',
+		description:
+			'Get participant meeting quality data. Scopes (any one): `vc:room:readonly`. Rate limit: 100 per minute.',
+	},
+	'meetingReports.listParticipants': {
+		riskLevel: 'read',
+		description:
+			'Get participant details. Scopes (any one): `vc:room:readonly`. Rate limit: 100 per minute.',
+	},
+	'meetingReports.listRoomReservations': {
+		riskLevel: 'read',
+		description:
+			'Get meeting room reservation data. Scopes (any one): `vc:room:readonly`. Rate limit: 100 per minute.',
+	},
+	'meetingReservations.create': {
+		riskLevel: 'destructive',
+		description:
+			'Schedule a meeting. Creates a meeting scheduling. The answer is a meeting link (and password) that lets anyone with it join. Scopes (any one): `vc:reserve`. Rate limit: 1000 per minute & 50 per second.',
+	},
+	'meetingReservations.delete': {
+		riskLevel: 'destructive',
+		irreversible: true,
+		description:
+			'Delete a schedule. Deletes a schedule. Scopes (any one): `vc:reserve`. Rate limit: 1000 per minute & 50 per second.',
+	},
+	'meetingReservations.get': {
+		riskLevel: 'destructive',
+		description:
+			'Obtain a schedule. Obtains details about a schedule. The answer is a meeting link (and password) that lets anyone with it join. Scopes (any one): `vc:reserve:readonly`. Rate limit: 1000 per minute & 50 per second.',
+	},
+	'meetingReservations.getActiveMeeting': {
+		riskLevel: 'destructive',
+		description:
+			"Obtain an active meeting. Obtains a scheduled meeting that is currently active. The answer is the meeting's link and password. Scopes (any one): `vc:reserve:readonly`. Rate limit: 1000 per minute & 50 per second.",
+	},
+	'meetingReservations.update': {
+		riskLevel: 'destructive',
+		description:
+			'Update a schedule. Updates a schedule. It changes the meeting everyone with the link joins. Scopes (any one): `vc:reserve`. Rate limit: 1000 per minute & 50 per second.',
+	},
+	'meetings.end': {
+		riskLevel: 'destructive',
+		description:
+			'End a meeting. Ends an ongoing meeting. The meeting ends for everyone in it. Needs a user token: the `oauth_2` sign-in. Scopes (any one): `vc:meeting`. Rate limit: 1000 per minute & 50 per second.',
+	},
+	'meetings.get': {
+		riskLevel: 'read',
+		description:
+			'Obtain meeting details. Obtains the detailed data of a meeting. Scopes (any one): `vc:meeting:readonly`. Rate limit: 1000 per minute & 50 per second.',
+	},
+	'meetings.invite': {
+		riskLevel: 'destructive',
+		description:
+			'Invite participants. Invites participants to a meeting. Lark calls the users into the meeting. Needs a user token: the `oauth_2` sign-in. Scopes (any one): `vc:meeting`. Rate limit: 1000 per minute & 50 per second.',
+	},
+	'meetings.listByNumber': {
+		riskLevel: 'read',
+		description:
+			'List meetings of same meeting number. Obtains the meeting brief list associated with the meeting number for a specified time period (within 90 days). Scopes (any one): `vc:meeting:readonly`. Rate limit: 100 per minute.',
+	},
+	'meetings.removeParticipants': {
+		riskLevel: 'destructive',
+		description:
+			'Remove participants. Removes participants from a meeting. The participants are removed from the meeting. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `vc:meeting`. Rate limit: 1000 per minute & 50 per second.',
+	},
+	'meetings.setHost': {
+		riskLevel: 'destructive',
+		description:
+			'Set meeting host. Sets a host for a meeting. It changes who controls the meeting. Scopes (any one): `vc:meeting`. Rate limit: 1000 per minute & 50 per second.',
 	},
 	'messageFiles.download': {
 		riskLevel: 'read',
@@ -2663,6 +4419,76 @@ export const larkEndpointMeta = {
 		description:
 			'Update the message card sent by the app. Updates the content of message cards sent by an app. The updated card is shown to everyone in the chat. Scopes (any one): `im:message`, `im:message:send_as_bot`, `im:message:update`. Rate limit: 1000 per minute & 50 per second.',
 	},
+	'minutes.get': {
+		riskLevel: 'read',
+		description:
+			'Get minutes meta. Through this api, you can get a basic overview of Lark Minutes, including `owner_id`, `create_time`, title, cover picture, duration and URL. Scopes (any one): `minutes:minutes`, `minutes:minutes.basic:read`, `minutes:minutes:readonly`. Rate limit: 5 per second.',
+	},
+	'minutes.getMedia': {
+		riskLevel: 'destructive',
+		description:
+			'Download minutes audio or video file. The result is a temporary link that downloads the recording without signing in. Scopes (any one): `minutes:minute:download`, `minutes:minutes.media:export`. Rate limit: 5 per second.',
+	},
+	'minutes.getStatistics': {
+		riskLevel: 'read',
+		description:
+			'Get minutes statistics. Through this API, you can get access statistics of Lark Minutes, including PV, UV, visited user id, visited user timestamp. Scopes (any one): `minutes:minutes`, `minutes:minutes.statistics:read`, `minutes:minutes:readonly`. Rate limit: 5 per second.',
+	},
+	'minutes.getTranscript': {
+		riskLevel: 'read',
+		description:
+			'Export minutes transcript. Scopes (any one): `minutes:minute:download`, `minutes:minutes.transcript:export`. Rate limit: 5 per second.',
+	},
+	'momentsPosts.get': {
+		riskLevel: 'read',
+		description:
+			'Query post information. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `moments:moments:readonly`, `moments:moments:access_all`. Rate limit: 20 per second.',
+	},
+	'okrPeriods.list': {
+		riskLevel: 'read',
+		description:
+			'Get OKR Period List. Get the OKR cycle list. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `okr:okr:readonly`, `okr:okr`.',
+	},
+	'okrProgress.create': {
+		riskLevel: 'write',
+		description:
+			'Create OKR progress record. Scopes (any one): `okr:okr`, `contact:user.employee_id:readonly`.',
+	},
+	'okrProgress.delete': {
+		riskLevel: 'destructive',
+		irreversible: true,
+		description: 'Delete OKR progress. Scopes (any one): `okr:okr`.',
+	},
+	'okrProgress.get': {
+		riskLevel: 'read',
+		description:
+			'Get OKR progress records. Obtain OKR progress record details according to ID. Scopes (any one): `okr:okr:readonly`, `okr:okr`, `contact:user.employee_id:readonly`.',
+	},
+	'okrProgress.update': {
+		riskLevel: 'write',
+		description:
+			'Update OKR progress. Scopes (any one): `okr:okr`, `contact:user.employee_id:readonly`.',
+	},
+	'okrProgress.uploadImage': {
+		riskLevel: 'write',
+		description:
+			'Upload progress record image. After successfully calling this interface, you can continue to call Create OKR Progress Record or Update OKR Progress Record, and pass the returned `url` parameter and `file_token` parameter into the `imageList` parameter. Scopes (any one): `okr:okr`.',
+	},
+	'okrs.getMany': {
+		riskLevel: 'read',
+		description:
+			'Batch Get OKR. Get OKR in batches based on OKR id. Scopes (any one): `okr:okr:readonly`, `okr:okr`, `contact:user.employee_id:readonly`.',
+	},
+	'okrs.listForUser': {
+		riskLevel: 'read',
+		description:
+			'Get User OKR List. Get OKR list based on user id. Scopes (any one): `okr:okr:readonly`, `okr:okr`, `contact:user.employee_id:readonly`.',
+	},
+	'outboundIps.list': {
+		riskLevel: 'read',
+		description:
+			"Get event's outbound IP. Lark Open Platform sends events to the callback address configured for the app using specific IP addresses. Apps can use this interface to obtain all related IP addresses. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `event:ip_list`.",
+	},
 	'permissions.addMember': {
 		riskLevel: 'destructive',
 		description:
@@ -2718,6 +4544,243 @@ export const larkEndpointMeta = {
 		riskLevel: 'destructive',
 		description:
 			'Modify Protection Scopes. This API modifies protection scopes based on protection scope IDs. Up to 10 IDs can be modified at a time. It adds or removes the editors of protected ranges and can change what they protect. Scopes (any one): `drive:drive`, `sheets:spreadsheet`.',
+	},
+	'publicMailboxAliases.create': {
+		riskLevel: 'write',
+		description:
+			'Create A Public Mailbox Alias. Creates a public mailbox alias. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `mail:public_mailbox`. Rate limit: 1000 per minute & 50 per second.',
+	},
+	'publicMailboxAliases.delete': {
+		riskLevel: 'destructive',
+		irreversible: true,
+		description:
+			'Delete A Public Mailbox Alias. Deletes a public mailbox alias. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `mail:public_mailbox`. Rate limit: 1000 per minute & 50 per second.',
+	},
+	'publicMailboxAliases.list': {
+		riskLevel: 'read',
+		description:
+			'Obtain All Public Mailbox Aliases. Obtains all public mailbox aliases. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `mail:public_mailbox`, `mail:public_mailbox:readonly`. Rate limit: 1000 per minute & 50 per second.',
+	},
+	'publicMailboxMembers.clear': {
+		riskLevel: 'destructive',
+		irreversible: true,
+		description:
+			'Clear Public Mailbox Members. Deletes all members of a public mailbox. Every member loses access to the public mailbox. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `mail:public_mailbox`.',
+	},
+	'publicMailboxMembers.create': {
+		riskLevel: 'destructive',
+		description:
+			"Create A Public Mailbox Member. Adds a member to a public mailbox. The member can read and send the public mailbox's email. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `mail:public_mailbox`. Rate limit: 50 per second.",
+	},
+	'publicMailboxMembers.createMany': {
+		riskLevel: 'destructive',
+		description:
+			"Batch Create Public Mailbox Members. A single request can add multiple members to a public mailbox. The members can read and send the public mailbox's email. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `mail:public_mailbox`. Rate limit: 20 per second.",
+	},
+	'publicMailboxMembers.delete': {
+		riskLevel: 'destructive',
+		irreversible: true,
+		description:
+			'Delete A Public Mailbox Member. Deletes a member of a public mailbox. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `mail:public_mailbox`. Rate limit: 50 per second.',
+	},
+	'publicMailboxMembers.deleteMany': {
+		riskLevel: 'destructive',
+		irreversible: true,
+		description:
+			'Batch Delete Public Mailbox Members. A single request can delete multiple members of a public mailbox. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `mail:public_mailbox`. Rate limit: 20 per second.',
+	},
+	'publicMailboxMembers.get': {
+		riskLevel: 'read',
+		description:
+			'Get A Public Mailbox Member. Obtains the information of a public mailbox member. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `mail:public_mailbox`, `mail:public_mailbox:readonly`.',
+	},
+	'publicMailboxMembers.list': {
+		riskLevel: 'read',
+		description:
+			'List Public Mailbox Members. Obtains the list of public mailbox members by pages. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `mail:public_mailbox`, `mail:public_mailbox:readonly`.',
+	},
+	'publicMailboxes.create': {
+		riskLevel: 'write',
+		description:
+			'Create A Public Mailbox. Creates a public mailbox. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `mail:public_mailbox`. Rate limit: 50 per second.',
+	},
+	'publicMailboxes.delete': {
+		riskLevel: 'destructive',
+		irreversible: true,
+		description:
+			'Permanently Delete Public Mailbox Address. Releases a public mailbox address from the email recycle bin. This deletes a public mailbox address forever, which means the mailbox address cannot be recovered once deleted. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `mail:public_mailbox`. Rate limit: 20 per minute.',
+	},
+	'publicMailboxes.get': {
+		riskLevel: 'read',
+		description:
+			'Query The Specified Public Mailbox. Obtains public mailbox information. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `mail:public_mailbox`, `mail:public_mailbox:readonly`.',
+	},
+	'publicMailboxes.list': {
+		riskLevel: 'read',
+		description:
+			'Check All Public Mailboxes. Obtains the list of public mailboxes by pages. Scopes (any one): `mail:public_mailbox`, `mail:public_mailbox:readonly`.',
+	},
+	'publicMailboxes.moveToRecycleBin': {
+		riskLevel: 'destructive',
+		description:
+			'Move Public Mailbox To The Recycle Bin. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `mail:public_mailbox`. Rate limit: 20 per minute.',
+	},
+	'publicMailboxes.replace': {
+		riskLevel: 'write',
+		description:
+			'Modify All Information Of Public Mailbox. Updates all information of a public mailbox. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `mail:public_mailbox`.',
+	},
+	'publicMailboxes.update': {
+		riskLevel: 'write',
+		description:
+			'Modify Some Information Of Public Mailbox. Updates some fields of a public mailbox. The fields not specified are not updated. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `mail:public_mailbox`.',
+	},
+	'reservationSettings.getAdmins': {
+		riskLevel: 'read',
+		description:
+			'Get reserve admin. Scopes (any one): `vc:room`, `vc:room:readonly`. Rate limit: 100 per minute.',
+	},
+	'reservationSettings.getForm': {
+		riskLevel: 'read',
+		description:
+			'Get reserve form. Scopes (any one): `vc:room`, `vc:room:readonly`. Rate limit: 100 per minute.',
+	},
+	'reservationSettings.getScope': {
+		riskLevel: 'read',
+		description:
+			'Get reserve limitation. Scopes (any one): `vc:room`, `vc:room:readonly`. Rate limit: 100 per minute.',
+	},
+	'reservationSettings.updateAdmins': {
+		riskLevel: 'destructive',
+		description:
+			"Update reserve admin. It changes who manages the room's bookings. Scopes (any one): `vc:room`. Rate limit: 100 per minute.",
+	},
+	'reservationSettings.updateForm': {
+		riskLevel: 'write',
+		description:
+			'Update reserve form. Scopes (any one): `vc:room`. Rate limit: 100 per minute.',
+	},
+	'reservationSettings.updateScope': {
+		riskLevel: 'destructive',
+		description:
+			'Update reserve limitation. It changes who may book the room. Scopes (any one): `vc:room`. Rate limit: 100 per minute.',
+	},
+	'roomAlerts.list': {
+		riskLevel: 'read',
+		description:
+			"Get alert center history. Get tenant's equipment warning record under specific conditions. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `vc:alert:readonly`. Rate limit: 100 per minute.",
+	},
+	'roomConfigs.query': {
+		riskLevel: 'read',
+		description:
+			'Query meeting room configuration. Queries room configurations within a scope. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `vc:room:readonly`.',
+	},
+	'roomConfigs.set': {
+		riskLevel: 'write',
+		description:
+			'Set up meeting room configuration. Sets room configurations within a scope. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `vc:room`.',
+	},
+	'roomConfigs.setCheckboardAccessCode': {
+		riskLevel: 'destructive',
+		description:
+			"set_checkboard_access_code. Create a scoped checkboard access code. The answer is an access code that signs a device in as the room's board. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `vc:room`.",
+	},
+	'roomConfigs.setRoomAccessCode': {
+		riskLevel: 'destructive',
+		description:
+			'set_room_access_code. Create a range of meeting room access codes. The answer is an access code that signs a device in as the room. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `vc:room`.',
+	},
+	'roomLevels.create': {
+		riskLevel: 'write',
+		description:
+			'Create room level. This API is used to create meeting room level. Scopes (any one): `vc:room`. Rate limit: 20 per minute.',
+	},
+	'roomLevels.delete': {
+		riskLevel: 'destructive',
+		irreversible: true,
+		description:
+			'Delete room level. This API is used to delete a specified meeting room level. Scopes (any one): `vc:room`. Rate limit: 20 per minute.',
+	},
+	'roomLevels.get': {
+		riskLevel: 'read',
+		description:
+			'Query room level details. This API is used to query a specified meeting room level details by room level ID. Scopes (any one): `vc:room`, `vc:room:readonly`. Rate limit: 1000 per minute & 50 per second.',
+	},
+	'roomLevels.getMany': {
+		riskLevel: 'read',
+		description:
+			'Batch query room level details. This API is used to query multi specified meeting room level details by room level IDs. Scopes (any one): `vc:room`, `vc:room:readonly`. Rate limit: 1000 per minute & 50 per second.',
+	},
+	'roomLevels.list': {
+		riskLevel: 'read',
+		description:
+			'Query room level list. This API is used to query meeting room level list at a specified meeting room level. Scopes (any one): `vc:room`, `vc:room:readonly`. Rate limit: 1000 per minute & 50 per second.',
+	},
+	'roomLevels.search': {
+		riskLevel: 'read',
+		description:
+			'Search room level. This API is used to search meeting room level. Support custom room level ID to search. Scopes (any one): `vc:room`, `vc:room:readonly`. Rate limit: 1000 per minute & 50 per second.',
+	},
+	'roomLevels.update': {
+		riskLevel: 'write',
+		description:
+			'Update room level. This API is used to update a specified meeting room level details. Scopes (any one): `vc:room`. Rate limit: 20 per minute.',
+	},
+	'roomScopeConfigs.get': {
+		riskLevel: 'read',
+		description:
+			'Query room configuration. This API is used to query a scope of room level or a room configuration. Scopes (any one): `vc:room`, `vc:room:readonly`. Rate limit: 1000 per minute & 50 per second.',
+	},
+	'roomScopeConfigs.set': {
+		riskLevel: 'write',
+		description:
+			'Set room configuration. This API is used to set a scope of room level or a room configuration. Scopes (any one): `vc:room`. Rate limit: 20 per minute.',
+	},
+	'rooms.create': {
+		riskLevel: 'write',
+		description:
+			'Create meeting room. This API is used to create meeting room. Scopes (any one): `vc:room`. Rate limit: 20 per minute.',
+	},
+	'rooms.delete': {
+		riskLevel: 'destructive',
+		irreversible: true,
+		description:
+			'Delete meeting room. This API is used to delete a specified meeting room. Scopes (any one): `vc:room`. Rate limit: 20 per minute.',
+	},
+	'rooms.get': {
+		riskLevel: 'read',
+		description:
+			'Query meeting room details. This API is used to query a specified meeting room details by room ID. Scopes (any one): `vc:room`, `vc:room:readonly`. Rate limit: 1000 per minute & 50 per second.',
+	},
+	'rooms.getMany': {
+		riskLevel: 'read',
+		description:
+			'Batch query meeting room details. This API is used to query multi specified meeting room details by room IDs. Scopes (any one): `vc:room`, `vc:room:readonly`. Rate limit: 1000 per minute & 50 per second.',
+	},
+	'rooms.list': {
+		riskLevel: 'read',
+		description:
+			'Query meeting room list. This API is used to query meeting room list at a specified meeting room level. Scopes (any one): `vc:room`, `vc:room:readonly`. Rate limit: 1000 per minute & 50 per second.',
+	},
+	'rooms.search': {
+		riskLevel: 'read',
+		description:
+			'Search meeting room. This API is used to search meeting room. Support keyword or custom room ID to search. Needs a user token: the `oauth_2` sign-in. Scopes (any one): `vc:room`, `vc:room:readonly`. Rate limit: 1000 per minute & 50 per second.',
+	},
+	'rooms.update': {
+		riskLevel: 'write',
+		description:
+			'Update meeting room. This API is used to update a specified meeting room details. Scopes (any one): `vc:room`. Rate limit: 20 per minute.',
+	},
+	'search.docs': {
+		riskLevel: 'read',
+		description:
+			'search docs. Needs a user token: the `oauth_2` sign-in. Scopes (any one): `search:docs:read`. Rate limit: 100 per minute.',
+	},
+	'search.messages': {
+		riskLevel: 'read',
+		description:
+			'search message. Users can search for visible messages by keyword, and the visibility is consistent with the search in the suite. Needs a user token: the `oauth_2` sign-in. Scopes (any one): `search:message`. Rate limit: 1000 per minute & 50 per second.',
 	},
 	'sheetFilters.create': {
 		riskLevel: 'write',
@@ -2793,6 +4856,37 @@ export const larkEndpointMeta = {
 		riskLevel: 'write',
 		description:
 			'Update Spreadsheet Properties. This API is used to update the properties of a spreadsheet, such as changing the spreadsheet title, based on the spreadsheetToken. Scopes (any one): `drive:drive`, `sheets:spreadsheet`.',
+	},
+	'systemStatuses.closeMany': {
+		riskLevel: 'write',
+		description:
+			'Batch close system status. Batch close user system status available. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `personal_settings:status:system_status_operate`, `contact:user.employee_id:readonly`.',
+	},
+	'systemStatuses.create': {
+		riskLevel: 'write',
+		description:
+			'Create system status. Create a system status with a tenant-wide dimension. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `personal_settings:status:system_status_update`.',
+	},
+	'systemStatuses.delete': {
+		riskLevel: 'destructive',
+		irreversible: true,
+		description:
+			'Delete system status. Delete a system status of the full-tenant dimension. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `personal_settings:status:system_status_update`.',
+	},
+	'systemStatuses.list': {
+		riskLevel: 'read',
+		description:
+			'List system statuses with a tenant-wide dimension. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `personal_settings:status:system_status_update`.',
+	},
+	'systemStatuses.openMany': {
+		riskLevel: 'destructive',
+		description:
+			"Batch open system status. Batch open user system status is available. The status is shown to everyone who sees the people's profiles. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `personal_settings:status:system_status_operate`, `contact:user.employee_id:readonly`.",
+	},
+	'systemStatuses.update': {
+		riskLevel: 'write',
+		description:
+			'Patch system status. Patch a system state with a tenant-wide dimension. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `personal_settings:status:system_status_update`.',
 	},
 	'taskAttachments.delete': {
 		riskLevel: 'destructive',
@@ -3084,6 +5178,21 @@ export const larkEndpointMeta = {
 		description:
 			'Patch Task. Scopes (any one): `task:task:write`. Rate limit: 10 per second.',
 	},
+	'tenants.get': {
+		riskLevel: 'read',
+		description:
+			'Get Tenant Information. Obtains company information such as the company name and the company ID. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `tenant:tenant:readonly`, `tenant:tenant.domain:read`.',
+	},
+	'tenants.getDataResidency': {
+		riskLevel: 'read',
+		description:
+			'Get a list of geographic locations available to your organization. Scopes (any one): `security_and_compliance:multi_geo_entity.tenant:readonly`, `security_and_compliance:user_migration:multi-geo`.',
+	},
+	'tenants.getProductAssignments': {
+		riskLevel: 'read',
+		description:
+			'Obtain company assign information. Obtain the seat list under the tenant, including seat name, subscription ID, quantity and validity period. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `tenant:tenant.product_assign_info:read`. Rate limit: 100 per minute.',
+	},
 	'threads.forward': {
 		riskLevel: 'destructive',
 		description:
@@ -3150,6 +5259,26 @@ export const larkEndpointMeta = {
 		riskLevel: 'write',
 		description:
 			'Update User Group. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `contact:group`.',
+	},
+	'userMigrations.cancel': {
+		riskLevel: 'destructive',
+		description:
+			"Cancel user migration. This operation can only be done for users whose migration has not been started . It stops a pending move of the people's data to another storage region. Scopes (any one): `contact:user.employee_id:readonly`, `security_and_compliance:user_migration`, `security_and_compliance:user_migration:multi-geo`.",
+	},
+	'userMigrations.create': {
+		riskLevel: 'destructive',
+		description:
+			"Migrate users / Migrate users. Migrate users' data to the specified geographic location. It moves the people's data to another storage region. Scopes (any one): `contact:user.employee_id:readonly`, `security_and_compliance:user_migration`, `security_and_compliance:user_migration:multi-geo`.",
+	},
+	'userMigrations.get': {
+		riskLevel: 'read',
+		description:
+			'Get user migration status. Get the current migration status of a single user. Scopes (any one): `security_and_compliance:user_migration`, `security_and_compliance:user_migration:multi-geo`, `security_and_compliance:user_migration:readonly`, `contact:user.employee_id:readonly`.',
+	},
+	'userMigrations.search': {
+		riskLevel: 'read',
+		description:
+			'Get user migration status in batches / Get user migration status in batches. Pass in a list of user IDs to get user migration status in batches. Scopes (any one): `contact:user.employee_id:readonly`, `security_and_compliance:user_migration`, `security_and_compliance:user_migration:multi-geo`, `security_and_compliance:user_migration:readonly`.',
 	},
 	'users.create': {
 		riskLevel: 'destructive',
@@ -3347,5 +5476,20 @@ export const larkEndpointMeta = {
 		riskLevel: 'destructive',
 		description:
 			'Update Wiki space settings. Update the public settings of the Wiki space according to space_id. It decides who may create pages and share the space. Scopes (any one): `wiki:wiki`.',
+	},
+	'workplaceAccess.search': {
+		riskLevel: 'read',
+		description:
+			'Search Workplace Access Data. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `workplace:workplace_using_data:read`. Rate limit: 20 per second.',
+	},
+	'workplaceAccess.searchBlocks': {
+		riskLevel: 'read',
+		description:
+			'Get Block Access Data. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `workplace:workplace_using_data:read`. Rate limit: 20 per second.',
+	},
+	'workplaceAccess.searchCustom': {
+		riskLevel: 'read',
+		description:
+			'Get Custom Workplace Access Data. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `workplace:workplace_using_data:read`. Rate limit: 20 per second.',
 	},
 } as const satisfies RequiredPluginEndpointMeta<typeof larkEndpointsNested>;

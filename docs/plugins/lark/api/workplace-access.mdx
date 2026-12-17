@@ -1,0 +1,173 @@
+---
+title: "Lark API: Workplace Access"
+sidebarTitle: "Workplace Access"
+description: "Lark API reference for Workplace Access: 3 `lark.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Lark API reference](/plugins/lark/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## search
+
+`workplaceAccess.search`
+
+Search Workplace Access Data. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `workplace:workplace_using_data:read`. Rate limit: 20 per second.
+
+**Risk:** `read`
+
+```ts
+await corsair.lark.api.workplaceAccess.search({ from_date: '2023-03-01', to_date: '2023-03-22', page_size: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `from_date` | `string` | Yes | — |
+| `to_date` | `string` | Yes | — |
+| `page_size` | `number` | Yes | — |
+| `page_token` | `string` | No | Page identifier. It is not filled in the first request, indicating traversal from the beginning; when there will be more groups, the new page_token will be returned at the same time, and the next traversal can use the page_token to get more groups |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | workplace access data |
+| `has_more` | `boolean \| null` | No | Whether the response body has more parameters |
+| `page_token` | `string \| null` | No | Page identifier, when has_more is true, a new page_token will also be returned. Otherwise, page_token will not be returned |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  date?: string | null,
+  all_workplace?: {
+    pv?: number | null,
+    uv?: number | null
+  } | null,
+  default_workplace?: {
+    pv?: number | null,
+    uv?: number | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## searchBlocks
+
+`workplaceAccess.searchBlocks`
+
+Get Block Access Data. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `workplace:workplace_using_data:read`. Rate limit: 20 per second.
+
+**Risk:** `read`
+
+```ts
+await corsair.lark.api.workplaceAccess.searchBlocks({ from_date: '2023-02-01', to_date: '2023-03-02', page_size: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `from_date` | `string` | Yes | — |
+| `to_date` | `string` | Yes | — |
+| `page_size` | `number` | Yes | — |
+| `page_token` | `string` | No | Page identifier. It is not filled in the first request, indicating traversal from the beginning; when there will be more groups, the new page_token will be returned at the same time, and the next traversal can use the page_token to get more groups |
+| `block_id` | `string` | No | BlockID. You can go to Lark Admin&gt;Workplace&gt;Custom Workplace, select the specified workplace and enter the Workplace Builder. Click on a block to view the "BlockID" below the block name in the right panel of the page |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | Access data of block. |
+| `has_more` | `boolean \| null` | No | Whether the response body has more parameters |
+| `page_token` | `string \| null` | No | Page identifier, when has_more is true, a new page_token will also be returned. Otherwise, page_token will not be returned |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  date?: string | null,
+  block_id?: string | null,
+  access_data?: {
+    pv?: number | null,
+    uv?: number | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## searchCustom
+
+`workplaceAccess.searchCustom`
+
+Get Custom Workplace Access Data. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `workplace:workplace_using_data:read`. Rate limit: 20 per second.
+
+**Risk:** `read`
+
+```ts
+await corsair.lark.api.workplaceAccess.searchCustom({ from_date: '2023-03-01', to_date: '2023-03-22', page_size: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `from_date` | `string` | Yes | — |
+| `to_date` | `string` | Yes | — |
+| `page_size` | `number` | Yes | — |
+| `page_token` | `string` | No | Page identifier. It is not filled in the first request, indicating traversal from the beginning; when there will be more groups, the new page_token will be returned at the same time, and the next traversal can use the page_token to get more groups |
+| `custom_workplace_id` | `string` | No | Custom workplace ID,which is not mandatory. When empty, all custom workplace data is responsed. How to obtain a custom workplace ID: You can go to Lark Admin&gt;Workplace&gt;Custom Workplace, click on the settings of the specified workplace to enter the settings page; Click the "Settings" button at the top three times with the mouse to display the ID, and then copy the ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | Custom Workplace Access Data |
+| `has_more` | `boolean \| null` | No | Whether the response body has more parameters |
+| `page_token` | `string \| null` | No | Page identifier, when has_more is true, a new page_token will also be returned. Otherwise, page_token will not be returned |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  custom_workplace_id?: string | null,
+  access_data?: {
+    pv?: number | null,
+    uv?: number | null
+  } | null,
+  date?: string | null,
+  custom_workplace_name?: {
+    language?: string | null,
+    name?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

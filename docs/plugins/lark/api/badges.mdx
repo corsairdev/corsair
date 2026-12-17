@@ -1,0 +1,360 @@
+---
+title: "Lark API: Badges"
+sidebarTitle: "Badges"
+description: "Lark API reference for Badges: 5 `lark.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Lark API reference](/plugins/lark/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`badges.create`
+
+Create a badge. Use this API to create a complete badge information, up to 1000 badges can be created under a tenant. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `admin:badge`. Rate limit: 100 per minute.
+
+**Risk:** `write`
+
+```ts
+await corsair.lark.api.badges.create({
+	name: 'Incentive badge.',
+	explanation: 'This badge is awarded to motivate employees.',
+	detail_image: '75a1949f-d9df-4b46-bc88-dacc51e88f3j',
+	show_image: '03daa74a-159f-49e9-963e-b6c4d76103fj',
+	i18n_name: { zh_cn: '激励勋章', en_us: 'Incentive Medal', ja_jp: '奨励メダル' },
+	i18n_explanation: { zh_cn: '激励勋章', en_us: 'Incentive Medal', ja_jp: '奨励メダル' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Unique badge name within the tenant, up to 30 characters. |
+| `explanation` | `string` | No | Description copy of the badge, up to 100 characters. |
+| `detail_image` | `string` | Yes | The details of the enterprise badge Key. 1. Permission verification: The picture key uploaded by the non-tenant cannot be used directly; 2. Time limit verification: When creating a badge or modifying the image key of the badge, you need to use the image key uploaded within 1h. |
+| `show_image` | `string` | Yes | Key of the profile decoration image of the enterprise badge. 1. Permission verification: The picture key uploaded by the non-tenant cannot be used directly; 2. Time limit verification: When creating a badge or modifying the image key of the badge, you need to use the image key uploaded within 1h. |
+| `i18n_name` | `object` | No | The multi-language name of the badge, the same as the name field limit, with a maximum of 30 characters. |
+| `i18n_explanation` | `object` | No | The multi-language description copy of the badge, the same as the explanation field limit, has a maximum of 100 characters. |
+
+<AccordionGroup>
+<Accordion title="i18n_name full type">
+
+```text
+{
+  zh_cn?: string,
+  en_us?: string,
+  ja_jp?: string
+}
+```
+</Accordion>
+
+<Accordion title="i18n_explanation full type">
+
+```text
+{
+  zh_cn?: string,
+  en_us?: string,
+  ja_jp?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `badge` | `object \| null` | No | Badge information |
+
+<AccordionGroup>
+<Accordion title="badge full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  explanation?: string | null,
+  detail_image?: string | null,
+  show_image?: string | null,
+  i18n_name?: {
+    zh_cn?: string | null,
+    en_us?: string | null,
+    ja_jp?: string | null
+  } | null,
+  i18n_explanation?: {
+    zh_cn?: string | null,
+    en_us?: string | null,
+    ja_jp?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`badges.get`
+
+Get the badge detail. You can query the detail of the badge through this API. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `admin:badge`. Rate limit: 100 per minute.
+
+**Risk:** `read`
+
+```ts
+await corsair.lark.api.badges.get({ badge_id: 'm_DjMzaK' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `badge_id` | `string` | Yes | Badge id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `badge` | `object \| null` | No | Badge Information |
+
+<AccordionGroup>
+<Accordion title="badge full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  explanation?: string | null,
+  detail_image?: string | null,
+  show_image?: string | null,
+  i18n_name?: {
+    zh_cn?: string | null,
+    en_us?: string | null,
+    ja_jp?: string | null
+  } | null,
+  i18n_explanation?: {
+    zh_cn?: string | null,
+    en_us?: string | null,
+    ja_jp?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`badges.list`
+
+Get a list of badges. All the badges under the tenant can be listed through this API, and the order of the badges is displayed in descending order according to the creation time. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `admin:badge`. Rate limit: 100 per minute.
+
+**Risk:** `read`
+
+```ts
+await corsair.lark.api.badges.list({ page_size: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page_size` | `number` | Yes | Page size |
+| `page_token` | `string` | No | Page identifier. It is not filled in the first request, indicating traversal from the beginning; when there will be more groups, the new page_token will be returned at the same time, and the next traversal can use the page_token to get more groups |
+| `name` | `string` | No | Unique badge name within the tenant, exact match. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `badges` | `object[] \| null` | No | List of badges |
+| `page_token` | `string \| null` | No | Page identifier, when has_more is true, a new page_token will also be returned. Otherwise, page_token will not be returned |
+| `has_more` | `boolean \| null` | No | Whether the response body has more parameters |
+
+<AccordionGroup>
+<Accordion title="badges full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  explanation?: string | null,
+  detail_image?: string | null,
+  show_image?: string | null,
+  i18n_name?: {
+    zh_cn?: string | null,
+    en_us?: string | null,
+    ja_jp?: string | null
+  } | null,
+  i18n_explanation?: {
+    zh_cn?: string | null,
+    en_us?: string | null,
+    ja_jp?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`badges.update`
+
+Modify the badge information. Through this API, the information of the badge can be modified. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `admin:badge`. Rate limit: 100 per minute.
+
+**Risk:** `write`
+
+```ts
+await corsair.lark.api.badges.update({
+	badge_id: 'm_MzfKDM',
+	name: 'Incentive badge.',
+	explanation: 'This badge is awarded to motivate employees.',
+	detail_image: '75a1949f-d9df-4b46-bc88-dacc51e88f3j',
+	show_image: '03daa74a-159f-49e9-963e-b6c4d76103fj',
+	i18n_name: { zh_cn: '激励勋章', en_us: 'Incentive Medal', ja_jp: '奨励メダル' },
+	i18n_explanation: { zh_cn: '激励勋章', en_us: 'Incentive Medal', ja_jp: '奨励メダル' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `badge_id` | `string` | Yes | Badge ID |
+| `name` | `string` | Yes | Unique badge name within the tenant, up to 30 characters. |
+| `explanation` | `string` | No | Description copy of the badge, up to 100 characters. |
+| `detail_image` | `string` | Yes | The details of the enterprise badge Key. 1. Permission verification: The picture key uploaded by the non-tenant cannot be used directly; 2. Time limit verification: When creating a badge or modifying the image key of the badge, you need to use the image key uploaded within 1h. |
+| `show_image` | `string` | Yes | Key of the profile decoration image of the enterprise badge. 1. Permission verification: The picture key uploaded by the non-tenant cannot be used directly; 2. Time limit verification: When creating a badge or modifying the image key of the badge, you need to use the image key uploaded within 1h. |
+| `i18n_name` | `object` | No | The multi-language name of the badge, the same as the name field limit, with a maximum of 30 characters. |
+| `i18n_explanation` | `object` | No | The multi-language description copy of the badge, the same as the explanation field limit, has a maximum of 100 characters. |
+
+<AccordionGroup>
+<Accordion title="i18n_name full type">
+
+```text
+{
+  zh_cn?: string,
+  en_us?: string,
+  ja_jp?: string
+}
+```
+</Accordion>
+
+<Accordion title="i18n_explanation full type">
+
+```text
+{
+  zh_cn?: string,
+  en_us?: string,
+  ja_jp?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `badge` | `object \| null` | No | Badge Information |
+
+<AccordionGroup>
+<Accordion title="badge full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  explanation?: string | null,
+  detail_image?: string | null,
+  show_image?: string | null,
+  i18n_name?: {
+    zh_cn?: string | null,
+    en_us?: string | null,
+    ja_jp?: string | null
+  } | null,
+  i18n_explanation?: {
+    zh_cn?: string | null,
+    en_us?: string | null,
+    ja_jp?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## uploadImage
+
+`badges.uploadImage`
+
+Upload a badge image. Through this API, you can upload the files of the badge detail image and the decoration, and obtain the corresponding file key. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `admin:badge`. Rate limit: 20 per minute.
+
+**Risk:** `write`
+
+```ts
+await corsair.lark.api.badges.uploadImage({
+	image_file: { base64: 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', filename: 'chart.png', contentType: 'image/png' },
+	image_type: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `image_file` | `string \| object \| custom` | Yes | The file of the badge image, only supports PNG format, 320 x 320 pixels, and the size does not exceed 1024 KB. |
+| `image_type` | `1 \| 2` | Yes | Type of image Values: `1`: Badge detail image; `2`: Badge decoration image |
+
+<AccordionGroup>
+<Accordion title="image_file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `image_key` | `string \| null` | No | Image key |
+
+
+
+---
+

@@ -1,0 +1,265 @@
+---
+title: "Lark API: Mail Groups"
+sidebarTitle: "Mail Groups"
+description: "Lark API reference for Mail Groups: 6 `lark.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Lark API reference](/plugins/lark/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`mailGroups.create`
+
+Create Mail Group. Creates a mailing list. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `mail:mailgroup`. Rate limit: 100 per second.
+
+**Risk:** `write`
+
+```ts
+await corsair.lark.api.mailGroups.create({
+	email: 'lee@acme.com',
+	name: 'test mail group',
+	description: 'mail group for testing',
+	who_can_send_mail: 'ALL_INTERNAL_USERS',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | No | Mailing list address |
+| `name` | `string` | No | Mailing list name |
+| `description` | `string` | No | Mailing list description |
+| `who_can_send_mail` | `ANYONE \| ALL_INTERNAL_USERS \| ALL_GROUP_MEMBERS \| CUSTOM_MEMBERS` | No | Who can send emails to this mailing list Values: `ANYONE`: Anyone; `ALL_INTERNAL_USERS`: Organization members only; `ALL_GROUP_MEMBERS`: Mailing list members only; `CUSTOM_MEMBERS`: Specified members |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mailgroup_id` | `string \| null` | No | Mailing list ID |
+| `email` | `string \| null` | No | Mailing list address |
+| `name` | `string \| null` | No | Mailing list name |
+| `description` | `string \| null` | No | Mailing list description |
+| `direct_members_count` | `string \| null` | No | Number of mailing list members |
+| `include_external_member` | `boolean \| null` | No | Whether it includes external members |
+| `include_all_company_member` | `boolean \| null` | No | Whether it is an all-staff mailing list |
+| `who_can_send_mail` | `string \| null` | No | Who can send emails to this mailing list Values: `ANYONE`: Anyone; `ALL_INTERNAL_USERS`: Organization members only; `ALL_GROUP_MEMBERS`: Mailing list members only; `CUSTOM_MEMBERS`: Specified members |
+
+
+
+---
+
+## delete
+
+`mailGroups.delete`
+
+Delete Mail Group. Deletes a mailing list. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `mail:mailgroup`.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.lark.api.mailGroups.delete({ mailgroup_id: 'sales@acme.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mailgroup_id` | `string` | Yes | Mailing list ID or mailing list address |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## get
+
+`mailGroups.get`
+
+Query The Specified Mail Group. Obtains the information of a mailing list. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `mail:mailgroup`, `mail:mailgroup:readonly`.
+
+**Risk:** `read`
+
+```ts
+await corsair.lark.api.mailGroups.get({ mailgroup_id: 'sales@acme.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mailgroup_id` | `string` | Yes | Mailing list ID or mailing list address |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mailgroup_id` | `string \| null` | No | Mailing list ID |
+| `email` | `string \| null` | No | Mailing list address |
+| `name` | `string \| null` | No | Mailing list name |
+| `description` | `string \| null` | No | Mailing list description |
+| `direct_members_count` | `string \| null` | No | Number of mailing list members |
+| `include_external_member` | `boolean \| null` | No | Whether it includes external members |
+| `include_all_company_member` | `boolean \| null` | No | Whether it is an all-staff mailing list |
+| `who_can_send_mail` | `string \| null` | No | Who can send emails to this mailing list Values: `ANYONE`: Anyone; `ALL_INTERNAL_USERS`: Organization members only; `ALL_GROUP_MEMBERS`: Mailing list members only; `CUSTOM_MEMBERS`: Specified members |
+
+
+
+---
+
+## list
+
+`mailGroups.list`
+
+Obtain Mailing Lists In Batch. Obtains mailing lists by pages. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `mail:mailgroup`, `mail:mailgroup:readonly`.
+
+**Risk:** `read`
+
+```ts
+await corsair.lark.api.mailGroups.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `manager_user_id` | `string` | No | User ID of the mailing list administrator, which is used to obtain the mailing lists for which the user has the management permission. |
+| `user_id_type` | `open_id \| union_id \| user_id` | No | User ID categories Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that acts as a developer. A user has the same Union ID in apps developed by the same developer, and has different Union IDs in app...; `user_id`: Identifies a user to a tenant. The same user has different User IDs in different tenants. |
+| `page_token` | `string` | No | Page identifier. It is not filled in the first request, indicating traversal from the beginning; when there will be more groups, the new page_token will be returned at the same time, and the next traversal can use the page_token to get more groups |
+| `page_size` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `has_more` | `boolean \| null` | No | Whether the response body has more parameters |
+| `page_token` | `string \| null` | No | Page identifier, when has_more is true, a new page_token will also be returned. Otherwise, page_token will not be returned |
+| `items` | `object[] \| null` | No | Mailing lists |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  mailgroup_id?: string | null,
+  email?: string | null,
+  name?: string | null,
+  description?: string | null,
+  direct_members_count?: string | null,
+  include_external_member?: boolean | null,
+  include_all_company_member?: boolean | null,
+  who_can_send_mail?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## replace
+
+`mailGroups.replace`
+
+Modify All Information Of Mail Group. Updates all information of a mailing list. It can change who may send to the group and the group's address. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `mail:mailgroup`. Rate limit: 100 per second.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lark.api.mailGroups.replace({
+	mailgroup_id: 'sales@acme.com',
+	email: 'lee@acme.com',
+	name: 'Sales team',
+	description: 'Sales team list',
+	who_can_send_mail: 'ANYONE',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mailgroup_id` | `string` | Yes | Mailing list ID or mailing list address |
+| `email` | `string` | No | Mailing list address |
+| `name` | `string` | No | Mailing list name |
+| `description` | `string` | No | Mailing list description |
+| `who_can_send_mail` | `ANYONE \| ALL_INTERNAL_USERS \| ALL_GROUP_MEMBERS \| CUSTOM_MEMBERS` | No | Who can send emails to this mailing list Values: `ANYONE`: Anyone; `ALL_INTERNAL_USERS`: Organization members only; `ALL_GROUP_MEMBERS`: Mailing list members only; `CUSTOM_MEMBERS`: Specified members |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mailgroup_id` | `string \| null` | No | Mailing list ID |
+| `email` | `string \| null` | No | Mailing list address |
+| `name` | `string \| null` | No | Mailing list name |
+| `description` | `string \| null` | No | Mailing list description |
+| `direct_members_count` | `string \| null` | No | Number of mailing list members |
+| `include_external_member` | `boolean \| null` | No | Whether it includes external members |
+| `include_all_company_member` | `boolean \| null` | No | Whether it is an all-staff mailing list |
+| `who_can_send_mail` | `string \| null` | No | Who can send emails to this mailing list Values: `ANYONE`: Anyone; `ALL_INTERNAL_USERS`: Organization members only; `ALL_GROUP_MEMBERS`: Mailing list members only; `CUSTOM_MEMBERS`: Specified members |
+
+
+
+---
+
+## update
+
+`mailGroups.update`
+
+Modify Some Information Of Mail Group. Updates some fields of a mailing list. The fields not specified are not updated. It can change who may send to the group and the group's address. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `mail:mailgroup`. Rate limit: 100 per second.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lark.api.mailGroups.update({
+	mailgroup_id: 'sales@acme.com',
+	email: 'lee@acme.com',
+	name: 'Sales team',
+	description: 'Sales team list',
+	who_can_send_mail: 'ANYONE',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mailgroup_id` | `string` | Yes | Mailing list ID or mailing list address |
+| `email` | `string` | No | Mailing list address |
+| `name` | `string` | No | Mailing list name |
+| `description` | `string` | No | Mailing list description |
+| `who_can_send_mail` | `ANYONE \| ALL_INTERNAL_USERS \| ALL_GROUP_MEMBERS \| CUSTOM_MEMBERS` | No | Who can send emails to this mailing list Values: `ANYONE`: Anyone; `ALL_INTERNAL_USERS`: Organization members only; `ALL_GROUP_MEMBERS`: Mailing list members only; `CUSTOM_MEMBERS`: Specified members |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mailgroup_id` | `string \| null` | No | Mailing list ID |
+| `email` | `string \| null` | No | Mailing list address |
+| `name` | `string \| null` | No | Mailing list name |
+| `description` | `string \| null` | No | Mailing list description |
+| `direct_members_count` | `string \| null` | No | Number of mailing list members |
+| `include_external_member` | `boolean \| null` | No | Whether it includes external members |
+| `include_all_company_member` | `boolean \| null` | No | Whether it is an all-staff mailing list |
+| `who_can_send_mail` | `string \| null` | No | Who can send emails to this mailing list Values: `ANYONE`: Anyone; `ALL_INTERNAL_USERS`: Organization members only; `ALL_GROUP_MEMBERS`: Mailing list members only; `CUSTOM_MEMBERS`: Specified members |
+
+
+
+---
+
