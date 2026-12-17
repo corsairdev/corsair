@@ -1,0 +1,210 @@
+---
+title: "Shodan API reference"
+sidebarTitle: "API"
+description: "API reference for the Shodan plugin in Corsair: every `shodan.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Account
+
+### info
+
+`account.info`
+
+Check plan and remaining query credits
+
+**Risk:** `read`
+
+```ts
+await corsair.shodan.api.account.info({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `plan` | `string` | Yes | — |
+| `query_credits` | `number` | Yes | — |
+| `monitored_ips` | `number \| null` | No | — |
+| `usage_limits` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="usage_limits full type">
+
+```text
+{
+  query_credits?: number | null,
+  monitored_ips?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Alerts
+
+### get
+
+`alerts.get`
+
+Read one network alert
+
+**Risk:** `read`
+
+```ts
+await corsair.shodan.api.alerts.get({ id: 'TEST01' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `created` | `string \| null` | No | — |
+| `has_triggers` | `boolean \| null` | No | — |
+| `expires` | `number \| null` | No | — |
+| `expiration` | `string \| null` | No | — |
+| `filters` | `object \| null` | No | — |
+| `size` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  ip?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`alerts.list`
+
+List active network alerts
+
+**Risk:** `read`
+
+```ts
+await corsair.shodan.api.alerts.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: string,
+  name: string,
+  created?: string | null,
+  has_triggers?: boolean | null,
+  expires?: number | null,
+  expiration?: string | null,
+  filters?: {
+    ip?: string[] | null
+  } | null,
+  size?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### triggers
+
+`alerts.triggers`
+
+List available network alert triggers
+
+**Risk:** `read`
+
+```ts
+await corsair.shodan.api.alerts.triggers({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  name: string,
+  description: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Hosts
+
+### attribution
+
+`hosts.attribution`
+
+Read network ownership for an observed IP
+
+**Risk:** `read`
+
+```ts
+await corsair.shodan.api.hosts.attribution({ ip: '192.0.2.1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ip` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ip_str` | `string` | Yes | — |
+| `org` | `string \| null` | No | — |
+| `isp` | `string \| null` | No | — |
+| `asn` | `string \| null` | No | — |
+| `country_code` | `string \| null` | No | — |
+| `last_update` | `string \| null` | No | — |
+
+
+
+---
