@@ -84,19 +84,15 @@ export function shodan<const T extends ShodanPluginOptions>(
 			source,
 		) => {
 			if (source !== 'endpoint') return '';
-			const saved = await Promise.all([
-				storedValue(() => ctx.keys?.get_api_key?.()),
-			]);
-			const values =
+			const fallback =
 				ctx.tenantId === 'default' &&
 				'hasExplicitAccount' in ctx &&
-				ctx.hasExplicitAccount === false &&
-				saved.every((v) => !v)
-					? [options.key]
-					: saved;
-			if (values.some((v) => !v || !/^[!-~]+$/.test(v)))
+				ctx.hasExplicitAccount === false;
+			const saved = await storedValue(() => ctx.keys?.get_api_key?.());
+			const key = saved ?? (fallback ? options.key : undefined);
+			if (!key || !/^[!-~]+$/.test(key))
 				throw new AuthMissingError('shodan', 'api_key');
-			return values.join('\n');
+			return key;
 		},
 	};
 }
