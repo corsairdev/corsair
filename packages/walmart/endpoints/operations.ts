@@ -266,6 +266,9 @@ export function createWalmartOperation<Id extends WalmartOperationId>(
 		>;
 }
 
+// `unknown` in and out on purpose: this one dispatcher serves all 224 operations. The input is
+// parsed with the operation's own input schema on the first line, and the result with its output
+// schema before returning; createWalmartOperation restores the per-operation types for callers.
 async function executeWalmartOperation(
 	id: WalmartOperationId,
 	ctx: WalmartContext,

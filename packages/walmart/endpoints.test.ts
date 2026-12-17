@@ -10,8 +10,10 @@ import type { WalmartContext } from './index';
 import { walmart } from './index';
 
 const docs = require('./plugin-docs.yaml') as {
+	// Example arguments come from the docs JSON and differ per operation, so their values stay unknown.
 	apiExamples: Record<string, { args: Record<string, unknown> }>;
 };
+// Recorded Walmart replies: each operation's shape differs, and the output schema under test is what checks them.
 const examples: Record<string, unknown> = require('./response-examples.json');
 const merchantToken = 'mock-walmart-access-token';
 const reportId = '2ae33c9d-fdf7-40e3-9123-9a73fec09adb';
@@ -21,6 +23,7 @@ const context = {
 } as WalmartContext;
 
 function endpointFor(id: string) {
+	// Walked by a dotted operation id at runtime, so the nesting has no static type until the leaf is reached.
 	let endpoint: unknown = walmartEndpointsNested;
 	for (const part of id.split('.'))
 		endpoint = (endpoint as Record<string, unknown>)[part];
@@ -114,6 +117,7 @@ describe('Walmart Marketplace contract', () => {
 				string,
 				Record<string, string>
 			>;
+			// Body fields vary by operation; the operation's input schema validates them.
 			const body: Record<string, unknown> = {};
 			for (const [key, value] of Object.entries(args)) {
 				const field = properties[key] ?? {};
