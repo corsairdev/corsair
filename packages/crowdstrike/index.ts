@@ -97,13 +97,14 @@ export function crowdstrike<const T extends CrowdStrikePluginOptions>(
 				storedValue(() => ctx.keys?.get_client_id?.()),
 				storedValue(() => ctx.keys?.get_region?.()),
 			]);
-			const values =
+			const fallback =
 				ctx.tenantId === 'default' &&
 				'hasExplicitAccount' in ctx &&
-				ctx.hasExplicitAccount === false &&
-				saved.every((v) => !v)
-					? [options.key, options.clientId, options.region]
-					: saved;
+				ctx.hasExplicitAccount === false;
+			const optionValues = [options.key, options.clientId, options.region];
+			const values = saved.map(
+				(value, index) => value ?? (fallback ? optionValues[index] : undefined),
+			);
 			if (values.some((v) => !v || !/^[!-~]+$/.test(v)))
 				throw new AuthMissingError('crowdstrike', 'api_key');
 			return values.join('\n');

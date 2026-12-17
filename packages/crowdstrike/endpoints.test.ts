@@ -1,4 +1,6 @@
+import { randomBytes } from 'node:crypto';
 import { AuthMissingError, createCorsair } from 'corsair/core';
+import { createIntegrationAndAccount, createTestDatabase } from 'corsair/tests';
 import { crowdstrike, crowdstrikeEndpointSchemas } from './index';
 import { smoke } from './smoke';
 
@@ -211,9 +213,9 @@ it('uses the regional OAuth endpoint, caches the token and rejects arbitrary reg
 	const regional = createCorsair({
 		plugins: [crowdstrike({ key, clientId: 'sample', region: 'eu-1' })],
 	}).crowdstrike.api;
+	await Promise.all([regional.hosts.list({}), regional.hosts.list({})]);
 	await regional.hosts.list({});
-	await regional.hosts.list({});
-	expect(fetcher).toHaveBeenCalledTimes(3);
+	expect(fetcher).toHaveBeenCalledTimes(4);
 	expect(fetcher).toHaveBeenNthCalledWith(
 		1,
 		'https://api.eu-1.crowdstrike.com/oauth2/token',
@@ -233,18 +235,42 @@ it('uses the regional OAuth endpoint, caches the token and rejects arbitrary reg
 			plugins: [crowdstrike({ key, clientId: 'sample', region: 'invalid' })],
 		}).crowdstrike.api.hosts.list({}),
 	).rejects.toThrow();
-	expect(fetcher).toHaveBeenCalledTimes(3);
+	expect(fetcher).toHaveBeenCalledTimes(4);
 });
-it('never fills incomplete saved credentials from options', async () => {
+it('never fills missing fields for an explicitly selected account', async () => {
 	const build = plugin.keyBuilder!;
 	await expect(
 		build(
 			{
 				tenantId: 'default',
-				hasExplicitAccount: false,
+				hasExplicitAccount: true,
 				keys: { get_api_key: async () => 'saved' },
 			} as unknown as Parameters<typeof build>[0],
 			'endpoint',
 		),
 	).rejects.toThrow(AuthMissingError);
+});
+
+it('uses the stored API key and fills missing fields from default account options', async () => {
+	const { db, cleanup } = createTestDatabase();
+	try {
+		await createIntegrationAndAccount(db, 'crowdstrike');
+		const { crowdstrike: account } = createCorsair({
+			plugins: [crowdstrike({ key: 'unused', ...settings })],
+			database: db,
+			kek: randomBytes(32).toString('base64'),
+		});
+		await account.keys.issue_new_dek();
+		await account.keys.set_api_key(key);
+		const fetcher = mockApi().mockResolvedValueOnce(reply(cases[0]!.response));
+		await account.api.hosts.list({ limit: 2 });
+		const [url, init] = fetcher.mock.calls.at(-1)!;
+		expect(url).toBe('https://api.crowdstrike.com' + cases[0]!.path);
+		expect(init?.headers).toMatchObject({ Authorization: 'Bearer mock-token' });
+		expect(fetcher.mock.calls[0]?.[1]?.body).toBe(
+			'client_id=sample&client_secret=fixture',
+		);
+	} finally {
+		cleanup();
+	}
 });

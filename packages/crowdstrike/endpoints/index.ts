@@ -119,20 +119,6 @@ const operations = {
 		result(text),
 		(a) => ({ path: '/alerts/queries/alerts/v2', query: a }),
 	),
-	'incidents.list': operation(
-		'List incidents by ID',
-		'read',
-		page,
-		result(text),
-		(a) => ({ path: '/incidents/queries/incidents/v1', query: a }),
-	),
-	'behaviors.list': operation(
-		'List behaviors by ID',
-		'read',
-		page,
-		result(text),
-		(a) => ({ path: '/incidents/queries/behaviors/v1', query: a }),
-	),
 	'vulnerabilities.list': operation(
 		'List vulnerabilities by ID',
 		'read',
@@ -214,41 +200,6 @@ const operations = {
 			body: { composite_ids: a.ids },
 		}),
 	),
-	'incidents.get': operation(
-		'Read incidents by ID',
-		'read',
-		ids,
-		result(
-			z.object({
-				incident_id: text,
-				name: z.string().nullish(),
-				status: z.number().nullish(),
-				fine_score: z.number().nullish(),
-			}),
-		),
-		(a) => ({
-			path: '/incidents/entities/incidents/GET/v1',
-			method: 'POST',
-			body: { ids: a.ids },
-		}),
-	),
-	'behaviors.get': operation(
-		'Read behaviors by ID',
-		'read',
-		ids,
-		result(
-			z.object({
-				behavior_id: text,
-				tactic: z.string().nullish(),
-				technique: z.string().nullish(),
-			}),
-		),
-		(a) => ({
-			path: '/incidents/entities/behaviors/GET/v1',
-			method: 'POST',
-			body: { ids: a.ids },
-		}),
-	),
 	'hosts.contain': operation(
 		'Contain hosts',
 		'destructive',
@@ -295,14 +246,6 @@ export const crowdstrikeEndpoints = {
 	alerts: {
 		list: operations['alerts.list'].endpoint,
 		get: operations['alerts.get'].endpoint,
-	},
-	incidents: {
-		list: operations['incidents.list'].endpoint,
-		get: operations['incidents.get'].endpoint,
-	},
-	behaviors: {
-		list: operations['behaviors.list'].endpoint,
-		get: operations['behaviors.get'].endpoint,
 	},
 	vulnerabilities: {
 		list: operations['vulnerabilities.list'].endpoint,

@@ -31,11 +31,27 @@ const cache = new Map<string, { token: string; expires: number }>();
 function cacheId(...parts: string[]) {
 	return createHash('sha256').update(JSON.stringify(parts)).digest('hex');
 }
+const pending = new Map<string, Promise<string>>();
 async function getToken(base: string, clientId: string, secret: string) {
 	const id = cacheId(base, clientId, secret);
 	const saved = cache.get(id);
 	const now = Date.now();
 	if (saved && saved.expires > now) return saved.token;
+	const existing = pending.get(id);
+	if (existing) return existing;
+	const exchange = requestToken(id, base, clientId, secret, now).finally(() =>
+		pending.delete(id),
+	);
+	pending.set(id, exchange);
+	return exchange;
+}
+async function requestToken(
+	id: string,
+	base: string,
+	clientId: string,
+	secret: string,
+	now: number,
+) {
 	const url = base + '/oauth2/token';
 	try {
 		const response = await fetch(url, {
