@@ -226,3 +226,61 @@ it('removes echoed MCP credentials from stored responses', async () => {
 	);
 	await expect(invoke(c)).resolves.toEqual({ ...c.response, tools: [tool] });
 });
+
+it.each(['create', 'edit'] as const)(
+	'rejects inline image batches before charging for %s',
+	async (action) => {
+		const fetcher = jest.spyOn(globalThis, 'fetch');
+		await expect(
+			api.images[action]({
+				body: {
+					model: 'grok-imagine-image-2.0',
+					prompt: 'test',
+					n: 4,
+					resolution: '2k',
+					response_format: 'b64_json',
+				},
+			}),
+		).rejects.toThrow('Invalid xAI input');
+		expect(fetcher).not.toHaveBeenCalled();
+	},
+);
+const frame = { url: 'https://example.org/frame.jpg' };
+it.each([
+	{ image: frame },
+	{ last_frame: frame },
+	{ keyframes: [{ image: frame, timestamp_s: 3 }] },
+	{ reference_images: [frame] },
+])('preserves frame-only video input and silent mode', async (input) => {
+	const fetcher = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(Response.json({ request_id: 'job' }));
+	const body = {
+		model: 'grok-imagine-video-1.5',
+		...input,
+		generate_audio: false,
+	};
+	await api.videos.create({ body });
+	expect(JSON.parse(String(fetcher.mock.calls[0]?.[1]?.body))).toEqual(body);
+});
+it.each([{ duration: '8' }, { seconds: 8 }, { seconds: '8' }])(
+	'normalizes duration before submission',
+	async (duration) => {
+		const fetcher = jest
+			.spyOn(globalThis, 'fetch')
+			.mockResolvedValueOnce(Response.json({ request_id: 'job' }));
+		const body = { model: 'grok-imagine-video', prompt: 'A river' };
+		await api.videos.create({ body: { ...body, ...duration } });
+		expect(JSON.parse(String(fetcher.mock.calls[0]?.[1]?.body))).toEqual({
+			...body,
+			duration: 8,
+		});
+	},
+);
+it('requires a prompt without frames', async () => {
+	const fetcher = jest.spyOn(globalThis, 'fetch');
+	await expect(
+		api.videos.create({ body: { model: 'grok-imagine-video' } }),
+	).rejects.toThrow('Invalid xAI input');
+	expect(fetcher).not.toHaveBeenCalled();
+});

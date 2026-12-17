@@ -573,36 +573,49 @@ const requestStorageOptions = z.strictObject({
 		.union([z.null(), z.union([z.boolean(), requestPublicUrlOptions])])
 		.optional(),
 });
-const requestEditImageRequest = z.strictObject({
-	aspect_ratio: z.union([z.null(), requestImageAspectRatio]).optional(),
-	deferred: z.boolean().nullable().optional(),
-	image: z.union([z.null(), requestImageUrl]).optional(),
-	images: z.array(requestImageUrl).optional(),
-	model: z.string().nullable(),
-	n: z.int().nullable().optional(),
-	output: z
-		.union([z.null(), z.strictObject({ upload_urls: z.array(z.string()) })])
-		.optional(),
-	prompt: z.string(),
-	resolution: z.union([z.null(), z.enum(['1k', '2k', '1.5k'])]).optional(),
-	response_format: z.string().nullable().optional(),
-	storage_options: z.union([z.null(), requestStorageOptions]).optional(),
-	user: z.string().nullable().optional(),
-});
-const requestGenerateImageRequest = z.strictObject({
-	aspect_ratio: z.union([z.null(), requestImageAspectRatio]).optional(),
-	deferred: z.boolean().nullable().optional(),
-	model: z.string().nullable(),
-	n: z.int().nullable().optional(),
-	output: z
-		.union([z.null(), z.strictObject({ upload_urls: z.array(z.string()) })])
-		.optional(),
-	prompt: z.string(),
-	resolution: z.union([z.null(), z.enum(['1k', '2k', '1.5k'])]).optional(),
-	response_format: z.string().nullable().optional(),
-	storage_options: z.union([z.null(), requestStorageOptions]).optional(),
-	user: z.string().nullable().optional(),
-});
+// Inline batches can exceed the response limit after the provider has billed the job.
+function fitsInlineLimit(body: {
+	n?: number | null;
+	response_format?: string | null;
+}) {
+	return body.response_format !== 'b64_json' || (body.n ?? 1) <= 1;
+}
+const requestEditImageRequest = z
+	.strictObject({
+		aspect_ratio: z.union([z.null(), requestImageAspectRatio]).optional(),
+		deferred: z.boolean().nullable().optional(),
+		image: z.union([z.null(), requestImageUrl]).optional(),
+		images: z.array(requestImageUrl).optional(),
+		model: z.string().nullable(),
+		n: z.int().nullable().optional(),
+		output: z
+			.union([z.null(), z.strictObject({ upload_urls: z.array(z.string()) })])
+			.optional(),
+		prompt: z.string(),
+		quality: z.enum(['low', 'medium', 'auto']).optional(),
+		resolution: z.union([z.null(), z.enum(['1k', '2k', '1.5k'])]).optional(),
+		response_format: z.string().nullable().optional(),
+		storage_options: z.union([z.null(), requestStorageOptions]).optional(),
+		user: z.string().nullable().optional(),
+	})
+	.refine(fitsInlineLimit);
+const requestGenerateImageRequest = z
+	.strictObject({
+		aspect_ratio: z.union([z.null(), requestImageAspectRatio]).optional(),
+		deferred: z.boolean().nullable().optional(),
+		model: z.string().nullable(),
+		n: z.int().nullable().optional(),
+		output: z
+			.union([z.null(), z.strictObject({ upload_urls: z.array(z.string()) })])
+			.optional(),
+		prompt: z.string(),
+		quality: z.enum(['low', 'medium', 'auto']).optional(),
+		resolution: z.union([z.null(), z.enum(['1k', '2k', '1.5k'])]).optional(),
+		response_format: z.string().nullable().optional(),
+		storage_options: z.union([z.null(), requestStorageOptions]).optional(),
+		user: z.string().nullable().optional(),
+	})
+	.refine(fitsInlineLimit);
 const responseGetDeferredImageResponse = z.looseObject({
 	data: z.array(responseGeneratedImage).nullable().nullish(),
 	error: z
@@ -1280,22 +1293,42 @@ const requestAudioUrl = z.strictObject({
 	url: z.string().nullable().optional(),
 	voice_id: z.string().nullable().optional(),
 });
-const requestGenerateVideoRequest = z.strictObject({
-	aspect_ratio: z.union([z.null(), requestVideoAspectRatio]).optional(),
-	duration: z.int().nullable().optional(),
-	image: z.union([z.null(), requestImageUrl]).optional(),
-	keyframes: z.array(requestVideoKeyframe).optional(),
-	model: z.string().nullable(),
-	output: z
-		.union([z.null(), z.strictObject({ upload_url: z.string() })])
-		.optional(),
-	prompt: z.string(),
-	reference_audios: z.array(requestAudioUrl).optional(),
-	reference_images: z.array(requestImageUrl).optional(),
-	resolution: z.union([z.null(), z.enum(['480p', '720p', '1080p'])]).optional(),
-	storage_options: z.union([z.null(), requestStorageOptions]).optional(),
-	user: z.string().nullable().optional(),
-});
+const videoDuration = z
+	.union([z.int(), z.string().regex(/^\d+$/).transform(Number)])
+	.pipe(z.int().min(1).max(15));
+const requestGenerateVideoRequest = z
+	.strictObject({
+		aspect_ratio: z.union([z.null(), requestVideoAspectRatio]).optional(),
+		duration: videoDuration.nullish(),
+		seconds: videoDuration.optional(),
+		generate_audio: z.boolean().optional(),
+		last_frame: requestImageUrl.optional(),
+		image: z.union([z.null(), requestImageUrl]).optional(),
+		keyframes: z.array(requestVideoKeyframe).optional(),
+		model: z.string().nullable(),
+		output: z
+			.union([z.null(), z.strictObject({ upload_url: z.string() })])
+			.optional(),
+		prompt: z.string().min(1).optional(),
+		reference_audios: z.array(requestAudioUrl).optional(),
+		reference_images: z.array(requestImageUrl).optional(),
+		resolution: z
+			.union([z.null(), z.enum(['480p', '720p', '1080p'])])
+			.optional(),
+		storage_options: z.union([z.null(), requestStorageOptions]).optional(),
+		user: z.string().nullable().optional(),
+	})
+	.refine((v) => v.seconds === undefined || v.duration === undefined)
+	.refine(
+		(v) =>
+			!!(
+				v.prompt?.trim() ||
+				v.image ||
+				v.last_frame ||
+				v.keyframes?.length ||
+				v.reference_images?.length
+			),
+	);
 const responseVideoErrorCode = z.enum([
 	'invalid_argument',
 	'permission_denied',
@@ -1741,7 +1774,11 @@ const operations = {
 		'destructive',
 		z.strictObject({ body: requestGenerateVideoRequest }),
 		z.looseObject({ request_id: z.string() }),
-		(a) => ({ path: `/v1/videos/generations`, method: 'POST', body: a.body }),
+		({ body: { seconds, ...body } }) => ({
+			path: '/v1/videos/generations',
+			method: 'POST',
+			body: seconds === undefined ? body : { ...body, duration: seconds },
+		}),
 	),
 	'batches.cancel': operation(
 		'Cancel batch',

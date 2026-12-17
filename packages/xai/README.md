@@ -76,3 +76,5 @@ Full docs, types, and examples: https://docs.corsair.dev/plugins/xai
 ## License
 
 Apache-2.0
+
+For image batches, use URL output. Inline b64_json output is limited to one image per request to avoid losing a paid batch at the 25 MiB response limit.
