@@ -724,6 +724,7 @@ export const BaseProviders = [
 	'icypeas',
 	'idealpostcodes',
 	'identitycheck',
+	'ideogram',
 	'ignisign',
 	'ilert',
 	'ilovepdf',
@@ -2338,6 +2339,7 @@ export const ProviderDisplayNames = {
 	icypeas: 'Icypeas',
 	idealpostcodes: 'Ideal Postcodes',
 	identitycheck: 'IdentityCheck',
+	ideogram: 'Ideogram',
 	ignisign: 'Ignisign',
 	ilert: 'ilert',
 	ilovepdf: 'iLovePDF',
@@ -3959,6 +3961,7 @@ export type AllProviders =
 	| 'icypeas'
 	| 'idealpostcodes'
 	| 'identitycheck'
+	| 'ideogram'
 	| 'ignisign'
 	| 'ilert'
 	| 'ilovepdf'
