@@ -1,70 +1,89 @@
 'use client';
-
+import type { CSSProperties } from 'react';
 import { useEffect, useRef, useState } from 'react';
+import { arrivals, now } from './arrivals.json';
+import { apps } from './catalog.json';
+import { OnView } from './on-view';
+import { snapshot } from './rates';
+import './flaps.css';
 
-// list_operations, Corsair Cloud, 2026-12-17. Holds are reservations, not rates.
-const prices: [string, string, number][] = [
-	['Firecrawl', 'Per Firecrawl credit', 1],
-	['Apollo', 'People search', 1],
-	['Deepgram', 'Per second of audio', 0.02],
-	['Reducto', 'Parse a page', 1],
-	['Exa', 'Per $1 of cost, minimum 1 credit', 100],
-	['Serper', 'Per Serper credit', 0.1],
-	['Context.dev', 'Per Context.dev credit', 0.3],
-	['Tavily', 'Per Tavily credit', 0.8],
-	['Parallel', 'Search', 2],
-	['Brave Search', 'Per call', 2],
-	['Jina', 'Per million tokens', 5],
-	['TikHub', 'Per call', 1],
-	['LiteScrape', 'Per call', 1],
-	['AnyAPI', 'Per $1 of cost, catalog search free', 100],
-	['DataForSEO', 'Per $1 of cost', 100],
-	['TinyFish', 'Search', 1],
-	['TypeSafe', 'systemOne.ask', 1],
-	['ScrapeCreators', 'Per ScrapeCreators credit', 1],
-	['Apollo', 'Enrichment, organization search or news', 4],
-	['Deepgram', 'Per character of speech synthesis', 0.005],
-	['Reducto', 'Split a page', 2],
-];
-const total = new Set(prices.map(([name]) => name)).size;
-function Rate({ value, animate }: { value: number; animate: boolean }) {
-	const [display, setDisplay] = useState(value);
-	useEffect(() => {
-		if (!animate) {
-			setDisplay(value);
-			return;
-		}
-		const start = performance.now();
-		let frame: number;
-		const step = (now: number) => {
-			const t = Math.min(1, (now - start) / 460);
-			setDisplay(Number((value * (1 - (1 - t) ** 3)).toFixed(3)));
-			if (t < 1) frame = requestAnimationFrame(step);
-		};
-		frame = requestAnimationFrame(step);
-		return () => cancelAnimationFrame(frame);
-	}, [value, animate]);
+const dateFormat = new Intl.DateTimeFormat('en-GB', {
+	day: '2-digit',
+	month: 'short',
+	timeZone: 'UTC',
+});
+const newest = arrivals.map(({ id, date }) => {
+	const app = apps.find((a) => a.id === id);
+	if (!app) throw new Error('Regenerate the catalog and arrivals together');
+	return [
+		app.name,
+		dateFormat.format(new Date(date)),
+		app.count.toLocaleString('en-US'),
+	] as const;
+});
+
+function Tiles({ value, start = 0 }: { value: string; start?: number }) {
 	return (
 		<>
-			<span aria-hidden="true">{display}</span>
 			<span className="sr-only">{value}</span>
+			<span className="as-tiles" aria-hidden="true">
+				{Array.from(value.toUpperCase(), (char, i) => (
+					// Positions, including duplicate letters, are the identity of a flap.
+					<span
+						key={i}
+						style={{ '--turn': (start + i) * 25 + 'ms' } as CSSProperties}
+					>
+						<b data-char={char}>
+							<span>{char}</span>
+						</b>
+					</span>
+				))}
+			</span>
 		</>
 	);
 }
-export function Prices() {
+export function Arrivals() {
+	return <Panel title="App arrivals" date={now.date} rows={newest} size={6} />;
+}
+export function Prices({ data = snapshot }: { data?: typeof snapshot }) {
+	return (
+		<Panel
+			title="API prices"
+			date={data.date}
+			rows={data.rates}
+			size={7}
+			prices
+		/>
+	);
+}
+function Panel({
+	title,
+	date,
+	rows,
+	size,
+	prices = false,
+}: {
+	title: string;
+	date: string;
+	rows: readonly (readonly [string, string, number | string])[];
+	size: number;
+	prices?: boolean;
+}) {
+	const [page, setPage] = useState(0);
+	const [all, setAll] = useState(false);
+	const [paused, setPaused] = useState(false);
+	const [motion, setMotion] = useState(false);
 	const ref = useRef<HTMLDivElement>(null);
 	const [visible, setVisible] = useState(false);
-	const [paused, setPaused] = useState(false);
-	const [all, setAll] = useState(false);
-	const [offset, setOffset] = useState(0);
-	const [motion, setMotion] = useState(false);
+	const pages = Math.ceil(rows.length / size);
 	useEffect(() => {
 		const media = matchMedia('(prefers-reduced-motion: no-preference)');
 		const sync = () => setMotion(media.matches);
 		sync();
 		media.addEventListener('change', sync);
-		const observer = new IntersectionObserver(([e]) =>
-			setVisible(e.isIntersecting),
+		const observer = new IntersectionObserver(
+			([e]) => setVisible(e.isIntersecting),
+			{ threshold: 0.25 },
 		);
 		if (ref.current) observer.observe(ref.current);
 		return () => {
@@ -72,56 +91,88 @@ export function Prices() {
 			media.removeEventListener('change', sync);
 		};
 	}, []);
-	const rotate = motion && visible && !paused && !all;
 	useEffect(() => {
-		if (!rotate) return;
-		const id = setInterval(() => setOffset((n) => n + 1), 3600);
-		return () => clearInterval(id);
-	}, [rotate]);
-	const rows = all
-		? prices
-		: Array.from({ length: 6 }, (_, i) => prices[(offset + i) % prices.length]);
+		if (!prices || !motion || !visible || paused || all) return;
+		const timer = setInterval(() => {
+			if (!document.hidden) setPage((p) => (p + 1) % pages);
+		}, 8500);
+		return () => clearInterval(timer);
+	}, [all, motion, pages, paused, prices, visible]);
+	const slice = all ? rows : rows.slice(page * size, (page + 1) * size);
 	return (
-		<div className="as-prices" ref={ref}>
-			<div className="as-timetable">
+		<div className="as-flap-board" ref={ref}>
+			<OnView
+				className={'as-timetable ' + (prices ? 'as-rates' : 'as-arrivals')}
+			>
+				<div className="as-mount" aria-hidden="true">
+					<i />
+					<i />
+				</div>
 				<table>
 					<caption>
-						Prices on <time dateTime="2026-12-17">2026-12-17</time>
+						<span>{title}</span>
+						<time dateTime={date}>{date}</time>
 					</caption>
 					<thead>
 						<tr>
-							<th>API</th>
-							<th>Unit</th>
-							<th>Credits</th>
+							<th>{prices ? 'API' : 'App'}</th>
+							<th>{prices ? 'Unit' : 'Added'}</th>
+							<th>{prices ? 'Credits' : 'Operations'}</th>
 						</tr>
 					</thead>
-					<tbody>
-						{rows.map(([name, unit, amount], i) => (
+					<tbody key={all ? 'all' : page}>
+						{slice.map(([name, unit, amount], row) => (
 							<tr
 								key={name + unit}
-								className={rotate && offset > 0 && i === 5 ? 'as-incoming' : ''}
+								style={
+									{ '--row': Math.min(row, 6) * 95 + 'ms' } as CSSProperties
+								}
 							>
-								<th scope="row">{name}</th>
-								<td>{unit}</td>
+								<th scope="row">
+									<Tiles value={name} />
+								</th>
+								<td>{prices ? unit : <Tiles value={unit} start={10} />}</td>
 								<td>
-									<Rate
-										value={amount}
-										animate={rotate && offset > 0 && i === 5}
-									/>
+									<Tiles value={String(amount)} start={prices ? 12 : 18} />
 								</td>
 							</tr>
 						))}
 					</tbody>
 				</table>
-			</div>
+			</OnView>
 			<div className="as-board-actions">
-				<button type="button" aria-expanded={all} onClick={() => setAll(!all)}>
-					{all ? 'Show fewer prices' : `See all ${total} APIs`}
-				</button>
-				{motion && !all && (
-					<button type="button" onClick={() => setPaused(!paused)}>
-						{paused ? 'Resume rotation' : 'Pause rotation'}
+				{prices ? (
+					<button
+						type="button"
+						aria-expanded={all}
+						onClick={() => setAll(!all)}
+					>
+						{all ? 'Show fewer prices' : 'All rates'}
 					</button>
+				) : (
+					<a href="/integrations">Browse integrations</a>
+				)}
+				{prices && motion && !all && (
+					<button type="button" onClick={() => setPaused(!paused)}>
+						{paused ? 'Resume' : 'Pause'}
+					</button>
+				)}
+				{!all && (
+					<div>
+						<span>
+							{page + 1} / {pages}
+						</span>
+						<button
+							type="button"
+							onClick={() => {
+								setPaused(true);
+								setPage((page + 1) % pages);
+							}}
+							aria-label={prices ? 'Next prices' : 'Next arrivals'}
+						>
+							Next
+						</button>
+					</div>
 				)}
 			</div>
 		</div>
