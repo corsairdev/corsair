@@ -3,6 +3,7 @@ import { z } from 'zod';
 import type { Route } from '../client';
 import { send } from '../client';
 import type { PaddleContext } from '../index';
+import { responseObject } from './response';
 
 function operation<I extends z.ZodType, O extends z.ZodType>(
 	id: string,
@@ -35,16 +36,16 @@ function operation<I extends z.ZodType, O extends z.ZodType>(
 }
 
 // Generated from https://github.com/PaddleHQ/paddle-openapi/blob/main/v1/openapi.yaml
-const responseData1 = z.object({
+const responseData1 = responseObject({
 	id: z.string().min(1),
 	legacy_id: z.string().nullable(),
 	legal_name: z.string().nullable(),
 	display_name: z.string().nullable(),
 	website: z.string().nullable(),
 });
-const responseGetResult2 = z.object({
+const responseGetResult2 = responseObject({
 	data: responseData1,
-	meta: z.object({ request_id: z.string() }),
+	meta: responseObject({ request_id: z.string() }),
 });
 const args0 = z.strictObject({});
 const args1 = z.strictObject({
@@ -306,11 +307,11 @@ const responseCountryCode4 = z.literal([
 	'YE',
 	'ZW',
 ]);
-const responseImportMeta5 = z.object({
+const responseImportMeta5 = responseObject({
 	external_id: z.string().nullable().optional(),
 	imported_from: z.string(),
 });
-const responseDataItem6 = z.object({
+const responseDataItem6 = responseObject({
 	id: z.string().min(1),
 	customer_id: z.string(),
 	description: z.string().nullable(),
@@ -321,17 +322,17 @@ const responseDataItem6 = z.object({
 	updated_at: z.string(),
 	import_meta: responseImportMeta5.nullable(),
 });
-const responsePagination7 = z.object({
+const responsePagination7 = responseObject({
 	per_page: z.int(),
 	next: z.string(),
 	has_more: z.boolean(),
 	estimated_total: z.int().optional(),
 });
-const responseMeta8 = z.object({
+const responseMeta8 = responseObject({
 	request_id: z.string(),
 	pagination: responsePagination7,
 });
-const responseListResult9 = z.object({
+const responseListResult9 = responseObject({
 	data: z.array(responseDataItem6),
 	meta: responseMeta8,
 });
@@ -368,9 +369,9 @@ const inputCreateBody11 = z.strictObject({
 	custom_data: z.record(z.string(), z.json()).nullable().optional(),
 	import_meta: inputImportMeta10.nullable().optional(),
 });
-const responseCreateResult12 = z.object({
+const responseCreateResult12 = responseObject({
 	data: responseDataItem6,
-	meta: z.object({ request_id: z.string() }),
+	meta: responseObject({ request_id: z.string() }),
 });
 const args3 = z.strictObject({
 	customer_id: z
@@ -468,16 +469,19 @@ const responseCurrencyCode16 = z.literal([
 	'VND',
 	'ZAR',
 ]);
-const responseProration17 = z.object({
+const responseProration17 = responseObject({
 	rate: z.string(),
-	billing_period: z.object({ starts_at: z.string(), ends_at: z.string() }),
+	billing_period: responseObject({
+		starts_at: z.string(),
+		ends_at: z.string(),
+	}),
 });
-const responseTotals18 = z.object({
+const responseTotals18 = responseObject({
 	subtotal: z.string(),
 	tax: z.string(),
 	total: z.string(),
 });
-const responseItemsItem19 = z.object({
+const responseItemsItem19 = responseObject({
 	id: z.string().min(1),
 	item_id: z.string(),
 	type: z.literal(['full', 'partial', 'tax', 'proration']),
@@ -485,7 +489,7 @@ const responseItemsItem19 = z.object({
 	proration: responseProration17.nullable(),
 	totals: responseTotals18,
 });
-const responseTotals20 = z.object({
+const responseTotals20 = responseObject({
 	subtotal: z.string(),
 	tax: z.string(),
 	total: z.string(),
@@ -494,11 +498,11 @@ const responseTotals20 = z.object({
 	earnings: z.string(),
 	currency_code: responseCurrencyCode16,
 });
-const responseOriginal21 = z.object({
+const responseOriginal21 = responseObject({
 	amount: z.string(),
 	currency_code: z.literal(['AUD', 'CAD', 'EUR', 'GBP', 'USD']),
 });
-const responseChargebackFee22 = z.object({
+const responseChargebackFee22 = responseObject({
 	amount: z.string(),
 	original: responseOriginal21.nullable(),
 });
@@ -517,7 +521,7 @@ const responseCurrencyCode23 = z.literal([
 	'USD',
 	'ZAR',
 ]);
-const responsePayoutTotals24 = z.object({
+const responsePayoutTotals24 = responseObject({
 	subtotal: z.string(),
 	tax: z.string(),
 	total: z.string(),
@@ -528,9 +532,9 @@ const responsePayoutTotals24 = z.object({
 	currency_code: responseCurrencyCode23,
 });
 const responseTaxRatesUsed25 = z.array(
-	z.object({ tax_rate: z.string(), totals: responseTotals18 }),
+	responseObject({ tax_rate: z.string(), totals: responseTotals18 }),
 );
-const responseDataItem26 = z.object({
+const responseDataItem26 = responseObject({
 	id: z.string().min(1),
 	action: inputActionItem14,
 	type: z.literal(['full', 'partial']),
@@ -548,7 +552,7 @@ const responseDataItem26 = z.object({
 	created_at: z.string(),
 	updated_at: z.string(),
 });
-const responseListResult27 = z.object({
+const responseListResult27 = responseObject({
 	data: z.array(responseDataItem26),
 	meta: responseMeta8,
 });
@@ -580,25 +584,25 @@ const inputCreateBody29 = z.strictObject({
 	reason: z.string(),
 	items: z.array(inputItemsItem28).nullable().optional(),
 });
-const responseCreateResult30 = z.object({
+const responseCreateResult30 = responseObject({
 	data: responseDataItem26,
-	meta: z.object({ request_id: z.string() }),
+	meta: responseObject({ request_id: z.string() }),
 });
 const args7 = z.strictObject({ body: inputCreateBody29 });
-const responseData31 = z.object({
+const responseData31 = responseObject({
 	primary: z.literal(['AUD', 'CAD', 'EUR', 'GBP', 'USD']),
 	preferred: z.literal(['AUD', 'CAD', 'EUR', 'GBP', 'USD']),
 	enabled: z.array(z.literal(['AUD', 'CAD', 'EUR', 'GBP', 'USD'])),
 });
-const responseGetBalanceCurrencyResult32 = z.object({
+const responseGetBalanceCurrencyResult32 = responseObject({
 	data: responseData31,
-	meta: z.object({ request_id: z.string() }),
+	meta: responseObject({ request_id: z.string() }),
 });
 const inputUpdateBalanceCurrencyBody33 = z.strictObject({
 	preferred: z.literal(['AUD', 'CAD', 'EUR', 'GBP', 'USD']).optional(),
 });
 const args9 = z.strictObject({ body: inputUpdateBalanceCurrencyBody33 });
-const responseDataItem34 = z.object({
+const responseDataItem34 = responseObject({
 	id: z.string().min(1),
 	customer_id: z.string(),
 	name: z.string(),
@@ -608,7 +612,7 @@ const responseDataItem34 = z.object({
 	updated_at: z.string(),
 	import_meta: responseImportMeta5.nullable(),
 });
-const responseListResult35 = z.object({
+const responseListResult35 = responseObject({
 	data: z.array(responseDataItem34),
 	meta: responseMeta8,
 });
@@ -624,9 +628,9 @@ const inputCreateBusinessBody37 = z.strictObject({
 	custom_data: z.record(z.string(), z.json()).nullable().optional(),
 	import_meta: inputImportMeta10.nullable().optional(),
 });
-const responseCreateBusinessResult38 = z.object({
+const responseCreateBusinessResult38 = responseObject({
 	data: responseDataItem34,
-	meta: z.object({ request_id: z.string() }),
+	meta: responseObject({ request_id: z.string() }),
 });
 const args11 = z.strictObject({
 	customer_id: z
@@ -679,10 +683,10 @@ const inputStatusItem40 = z.literal([
 	'in_review',
 	'action_required',
 ]);
-const responsePaymentMethodVerification41 = z.object({
-	apple_pay: z.object({ status: z.literal(['verified', 'unverified']) }),
+const responsePaymentMethodVerification41 = responseObject({
+	apple_pay: responseObject({ status: z.literal(['verified', 'unverified']) }),
 });
-const responseDataItem42 = z.object({
+const responseDataItem42 = responseObject({
 	id: z.string().min(1),
 	domain: z.string(),
 	status: inputStatusItem40,
@@ -690,7 +694,7 @@ const responseDataItem42 = z.object({
 	created_at: z.string(),
 	updated_at: z.string(),
 });
-const responseListResult43 = z.object({
+const responseListResult43 = responseObject({
 	data: z.array(responseDataItem42),
 	meta: responseMeta8,
 });
@@ -706,9 +710,9 @@ const args14 = z.strictObject({
 		.refine((value) => /^[ -~]+$/.test(String(value)))
 		.optional(),
 });
-const responseGetResult44 = z.object({
+const responseGetResult44 = responseObject({
 	data: responseDataItem42,
-	meta: z.object({ request_id: z.string() }),
+	meta: responseObject({ request_id: z.string() }),
 });
 const args15 = z.strictObject({
 	domain_id: z
@@ -717,7 +721,7 @@ const args15 = z.strictObject({
 			/^[a-zA-Z0-9_~:@+-][a-zA-Z0-9._~:@+-]*$/.test(String(value)),
 		),
 });
-const result16 = z.object({ status: z.literal(204) });
+const result16 = responseObject({ status: z.literal(204) });
 const args17 = z.strictObject({
 	domain_id: z
 		.string()
@@ -726,14 +730,14 @@ const args17 = z.strictObject({
 		),
 	body: z.strictObject({ payment_method: z.literal(['apple_pay']) }),
 });
-const responseData45 = z.object({
+const responseData45 = responseObject({
 	discounts_enabled: z.boolean(),
 	audience_opt_in: z.literal(['never', 'choice']),
 	saved_payment_methods_enabled: z.boolean(),
 });
-const responseGetCheckoutFeaturesResult46 = z.object({
+const responseGetCheckoutFeaturesResult46 = responseObject({
 	data: responseData45,
-	meta: z.object({ request_id: z.string() }),
+	meta: responseObject({ request_id: z.string() }),
 });
 const inputUpdateCheckoutFeaturesBody47 = z.strictObject({
 	discounts_enabled: z.boolean().optional(),
@@ -741,30 +745,30 @@ const inputUpdateCheckoutFeaturesBody47 = z.strictObject({
 	saved_payment_methods_enabled: z.boolean().optional(),
 });
 const args19 = z.strictObject({ body: inputUpdateCheckoutFeaturesBody47 });
-const responsePaymentMethods48 = z.object({
-	alipay: z.object({ enabled: z.boolean(), available: z.boolean() }),
-	apple_pay: z.object({ enabled: z.boolean(), available: z.boolean() }),
-	bancontact: z.object({ enabled: z.boolean(), available: z.boolean() }),
-	blik: z.object({ enabled: z.boolean(), available: z.boolean() }),
-	google_pay: z.object({ enabled: z.boolean(), available: z.boolean() }),
-	ideal: z.object({ enabled: z.boolean(), available: z.boolean() }),
-	kakao_pay: z.object({ enabled: z.boolean(), available: z.boolean() }),
-	mb_way: z.object({ enabled: z.boolean(), available: z.boolean() }),
-	naver_pay: z.object({ enabled: z.boolean(), available: z.boolean() }),
-	payco: z.object({ enabled: z.boolean(), available: z.boolean() }),
-	paypal: z.object({ enabled: z.boolean(), available: z.boolean() }),
-	pix: z.object({ enabled: z.boolean(), available: z.boolean() }),
-	samsung_pay: z.object({ enabled: z.boolean(), available: z.boolean() }),
-	south_korea_local_card: z.object({
+const responsePaymentMethods48 = responseObject({
+	alipay: responseObject({ enabled: z.boolean(), available: z.boolean() }),
+	apple_pay: responseObject({ enabled: z.boolean(), available: z.boolean() }),
+	bancontact: responseObject({ enabled: z.boolean(), available: z.boolean() }),
+	blik: responseObject({ enabled: z.boolean(), available: z.boolean() }),
+	google_pay: responseObject({ enabled: z.boolean(), available: z.boolean() }),
+	ideal: responseObject({ enabled: z.boolean(), available: z.boolean() }),
+	kakao_pay: responseObject({ enabled: z.boolean(), available: z.boolean() }),
+	mb_way: responseObject({ enabled: z.boolean(), available: z.boolean() }),
+	naver_pay: responseObject({ enabled: z.boolean(), available: z.boolean() }),
+	payco: responseObject({ enabled: z.boolean(), available: z.boolean() }),
+	paypal: responseObject({ enabled: z.boolean(), available: z.boolean() }),
+	pix: responseObject({ enabled: z.boolean(), available: z.boolean() }),
+	samsung_pay: responseObject({ enabled: z.boolean(), available: z.boolean() }),
+	south_korea_local_card: responseObject({
 		enabled: z.boolean(),
 		available: z.boolean(),
 	}),
-	upi: z.object({ enabled: z.boolean(), available: z.boolean() }),
-	wechat_pay: z.object({ enabled: z.boolean(), available: z.boolean() }),
+	upi: responseObject({ enabled: z.boolean(), available: z.boolean() }),
+	wechat_pay: responseObject({ enabled: z.boolean(), available: z.boolean() }),
 });
-const responseGetCheckoutPaymentMethodResult49 = z.object({
-	data: z.object({ payment_methods: responsePaymentMethods48 }),
-	meta: z.object({ request_id: z.string() }),
+const responseGetCheckoutPaymentMethodResult49 = responseObject({
+	data: responseObject({ payment_methods: responsePaymentMethods48 }),
+	meta: responseObject({ request_id: z.string() }),
 });
 const inputPaymentMethods50 = z.strictObject({
 	alipay: z.strictObject({ enabled: z.boolean() }).optional(),
@@ -788,12 +792,13 @@ const inputPaymentMethods50 = z.strictObject({
 const args21 = z.strictObject({
 	body: z.strictObject({ payment_methods: inputPaymentMethods50 }),
 });
-const responseDiscount51 = z
-	.object({ type: z.literal(['percentage']), amount: z.string() })
-	.nullable();
-const responseGetCheckoutRecoveryResult52 = z.object({
-	data: z.object({ enabled: z.boolean(), discount: responseDiscount51 }),
-	meta: z.object({ request_id: z.string() }),
+const responseDiscount51 = responseObject({
+	type: z.literal(['percentage']),
+	amount: z.string(),
+}).nullable();
+const responseGetCheckoutRecoveryResult52 = responseObject({
+	data: responseObject({ enabled: z.boolean(), discount: responseDiscount51 }),
+	meta: responseObject({ request_id: z.string() }),
 });
 const inputDiscount53 = z.strictObject({
 	type: z.literal(['percentage']),
@@ -804,17 +809,17 @@ const inputUpdateCheckoutRecoveryBody54 = z.strictObject({
 	discount: inputDiscount53.nullable().optional(),
 });
 const args23 = z.strictObject({ body: inputUpdateCheckoutRecoveryBody54 });
-const responseGetCheckoutStylesOverlayResult55 = z.object({
-	data: z.object({ primary_checkout_color: z.string().nullable() }),
-	meta: z.object({ request_id: z.string() }),
+const responseGetCheckoutStylesOverlayResult55 = responseObject({
+	data: responseObject({ primary_checkout_color: z.string().nullable() }),
+	meta: responseObject({ request_id: z.string() }),
 });
 const inputUpdateCheckoutStylesOverlayBody56 = z.strictObject({
 	primary_checkout_color: z.string().nullable().optional(),
 });
 const args25 = z.strictObject({ body: inputUpdateCheckoutStylesOverlayBody56 });
-const responseGetCheckoutUrlResult57 = z.object({
-	data: z.object({ default_url: z.string().nullable() }),
-	meta: z.object({ request_id: z.string() }),
+const responseGetCheckoutUrlResult57 = responseObject({
+	data: responseObject({ default_url: z.string().nullable() }),
+	meta: responseObject({ request_id: z.string() }),
 });
 const args27 = z.strictObject({
 	body: z.strictObject({ default_url: z.string().nullable().optional() }),
@@ -1075,7 +1080,7 @@ const responseIso359 = z.literal([
 	'YEM',
 	'ZWE',
 ]);
-const responseDataItem60 = z.object({
+const responseDataItem60 = responseObject({
 	iso: z.union([responseCountryCode3, responseCountryCode4]),
 	iso3: z.union([responseIso358, responseIso359]),
 	name: z.string(),
@@ -1087,11 +1092,11 @@ const responseDataItem60 = z.object({
 	has_regions: z.boolean(),
 	tax_mode: z.literal(['internal', 'external']),
 });
-const responseListResult61 = z.object({
+const responseListResult61 = responseObject({
 	data: z.array(responseDataItem60),
-	meta: z.object({ request_id: z.string() }),
+	meta: responseObject({ request_id: z.string() }),
 });
-const responseDataItem62 = z.object({
+const responseDataItem62 = responseObject({
 	code: responseCurrencyCode16,
 	name: z.string(),
 	decimal_places: z.int(),
@@ -1099,18 +1104,18 @@ const responseDataItem62 = z.object({
 	applicable_countries: z.array(responseCountryCode3),
 	minimum_payment_amount: z.string(),
 });
-const responseListResult63 = z.object({
+const responseListResult63 = responseObject({
 	data: z.array(responseDataItem62),
-	meta: z.object({ request_id: z.string() }),
+	meta: responseObject({ request_id: z.string() }),
 });
-const responseGetCurrencyConversionsResult64 = z.object({
-	data: z.record(z.string(), z.object({ enabled: z.boolean() })),
-	meta: z.object({ request_id: z.string() }),
+const responseGetCurrencyConversionsResult64 = responseObject({
+	data: z.record(z.string(), responseObject({ enabled: z.boolean() })),
+	meta: responseObject({ request_id: z.string() }),
 });
 const args31 = z.strictObject({
 	body: z.record(z.string(), z.strictObject({ enabled: z.boolean() })),
 });
-const responseDataItem65 = z.object({
+const responseDataItem65 = responseObject({
 	id: z.string().min(1),
 	name: z.string().nullable(),
 	marketing_consent: z.boolean(),
@@ -1120,7 +1125,7 @@ const responseDataItem65 = z.object({
 	updated_at: z.string(),
 	import_meta: responseImportMeta5.nullable(),
 });
-const responseListResult66 = z.object({
+const responseListResult66 = responseObject({
 	data: z.array(responseDataItem65),
 	meta: responseMeta8,
 });
@@ -1145,9 +1150,9 @@ const inputCreateBody67 = z.strictObject({
 	locale: z.string().optional(),
 	import_meta: inputImportMeta10.nullable().optional(),
 });
-const responseCreateResult68 = z.object({
+const responseCreateResult68 = responseObject({
 	data: responseDataItem65,
-	meta: z.object({ request_id: z.string() }),
+	meta: responseObject({ request_id: z.string() }),
 });
 const args33 = z.strictObject({ body: inputCreateBody67 });
 const args34 = z.strictObject({
@@ -1176,19 +1181,19 @@ const args35 = z.strictObject({
 		),
 	body: inputUpdateBody69,
 });
-const responseBalance70 = z.object({
+const responseBalance70 = responseObject({
 	available: z.string(),
 	reserved: z.string(),
 	used: z.string(),
 });
-const responseDataItem71 = z.object({
+const responseDataItem71 = responseObject({
 	customer_id: z.string(),
 	currency_code: responseCurrencyCode16,
 	balance: responseBalance70,
 });
-const responseListCreditBalancesResult72 = z.object({
+const responseListCreditBalancesResult72 = responseObject({
 	data: z.array(responseDataItem71),
-	meta: z.object({ request_id: z.string() }),
+	meta: responseObject({ request_id: z.string() }),
 });
 const args36 = z.strictObject({
 	customer_id: z
@@ -1199,7 +1204,7 @@ const args36 = z.strictObject({
 		),
 	currency_code: z.array(z.string()).optional(),
 });
-const responseDataItem73 = z.object({
+const responseDataItem73 = responseObject({
 	id: z.string().min(1),
 	name: z.string(),
 	status: z.literal(['active', 'archived']),
@@ -1207,7 +1212,7 @@ const responseDataItem73 = z.object({
 	updated_at: z.string(),
 	import_meta: responseImportMeta5.nullable(),
 });
-const responseListResult74 = z.object({
+const responseListResult74 = responseObject({
 	data: z.array(responseDataItem73),
 	meta: responseMeta8,
 });
@@ -1221,9 +1226,9 @@ const args37 = z.strictObject({
 		.refine((value) => /^[ -~]+$/.test(String(value)))
 		.optional(),
 });
-const responseCreateResult75 = z.object({
+const responseCreateResult75 = responseObject({
 	data: responseDataItem73,
-	meta: z.object({ request_id: z.string() }),
+	meta: responseObject({ request_id: z.string() }),
 });
 const args38 = z.strictObject({
 	body: z.strictObject({ name: z.string().min(1).max(500) }),
@@ -1249,7 +1254,7 @@ const args40 = z.strictObject({
 		),
 	body: inputUpdateBody76,
 });
-const responseDataItem77 = z.object({
+const responseDataItem77 = responseObject({
 	id: z.string().min(1),
 	status: z.literal(['active', 'archived']),
 	description: z.string(),
@@ -1271,7 +1276,7 @@ const responseDataItem77 = z.object({
 	import_meta: responseImportMeta5.nullable(),
 	discount_group: responseDataItem73.optional(),
 });
-const responseListResult78 = z.object({
+const responseListResult78 = responseObject({
 	data: z.array(responseDataItem77),
 	meta: responseMeta8,
 });
@@ -1311,7 +1316,7 @@ const inputCreateBody79 = z.strictObject({
 		.optional(),
 	import_meta: inputImportMeta10.nullable().optional(),
 });
-const responseData80 = z.object({
+const responseData80 = responseObject({
 	id: z.string().min(1),
 	status: z.literal(['active', 'archived']),
 	description: z.string(),
@@ -1332,14 +1337,14 @@ const responseData80 = z.object({
 	updated_at: z.string(),
 	import_meta: responseImportMeta5.nullable(),
 });
-const responseCreateResult81 = z.object({
+const responseCreateResult81 = responseObject({
 	data: responseData80,
-	meta: z.object({ request_id: z.string() }),
+	meta: responseObject({ request_id: z.string() }),
 });
 const args42 = z.strictObject({ body: inputCreateBody79 });
-const responseGetResult82 = z.object({
+const responseGetResult82 = responseObject({
 	data: responseDataItem77,
-	meta: z.object({ request_id: z.string() }),
+	meta: responseObject({ request_id: z.string() }),
 });
 const args43 = z.strictObject({
 	include: z.array(z.literal(['discount_group'])).optional(),
@@ -1439,23 +1444,23 @@ const responseName84 = z.literal([
 	'transaction.revised',
 	'transaction.updated',
 ]);
-const responseDataItem85 = z.object({
+const responseDataItem85 = responseObject({
 	name: responseName84,
 	description: z.string(),
 	group: z.string(),
 	available_versions: z.array(z.int()),
 });
-const responseListResult86 = z.object({
+const responseListResult86 = responseObject({
 	data: z.array(responseDataItem85),
-	meta: z.object({ request_id: z.string() }),
+	meta: responseObject({ request_id: z.string() }),
 });
-const responseDataItem87 = z.object({
+const responseDataItem87 = responseObject({
 	event_id: z.string(),
 	event_type: responseName84,
 	occurred_at: z.string(),
 	data: z.record(z.string(), z.json()),
 });
-const responseListResult88 = z.object({
+const responseListResult88 = responseObject({
 	data: z.array(responseDataItem87),
 	meta: responseMeta8,
 });
@@ -1472,9 +1477,9 @@ const args46 = z.strictObject({
 		.refine((value) => /^[ -~]+$/.test(String(value)))
 		.optional(),
 });
-const responseGetResult89 = z.object({
-	data: z.object({ ipv4_cidrs: z.array(z.string()) }),
-	meta: z.object({ request_id: z.string() }),
+const responseGetResult89 = responseObject({
+	data: responseObject({ ipv4_cidrs: z.array(z.string()) }),
+	meta: responseObject({ request_id: z.string() }),
 });
 const inputEntity90 = z.literal([
 	'transactions.completed',
@@ -1483,30 +1488,30 @@ const inputEntity90 = z.literal([
 	'checkouts',
 	'subscriptions',
 ]);
-const responseTimeDimension91 = z.object({
+const responseTimeDimension91 = responseObject({
 	intervals: z.array(z.literal(['day', 'week', 'month'])),
 	max_lookback_days: z.int(),
 });
-const responseDimensionsItem92 = z.object({
+const responseDimensionsItem92 = responseObject({
 	name: z.string(),
 	type: z.literal(['string', 'integer', 'decimal', 'currency']),
 	filter_ops: z.array(z.literal(['in'])),
 	multi_valued: z.boolean().optional(),
 });
-const responseMeasuresItem93 = z.object({
+const responseMeasuresItem93 = responseObject({
 	name: z.string(),
 	type: z.literal(['string', 'integer', 'decimal', 'currency']),
 	aggs: z.array(z.literal(['count', 'count_distinct', 'sum'])).nullable(),
 });
-const responseDataItem94 = z.object({
+const responseDataItem94 = responseObject({
 	entity: inputEntity90,
 	time_dimension: responseTimeDimension91,
 	dimensions: z.array(responseDimensionsItem92),
 	measures: z.array(responseMeasuresItem93),
 });
-const responseListExploreMetricEntitiesResult95 = z.object({
+const responseListExploreMetricEntitiesResult95 = responseObject({
 	data: z.array(responseDataItem94),
-	meta: z.object({ request_id: z.string() }),
+	meta: responseObject({ request_id: z.string() }),
 });
 const args48 = z.strictObject({ entity: inputEntity90.optional() });
 const inputMeasuresItem96 = z.strictObject({
@@ -1533,29 +1538,29 @@ const inputRunExploreMetricsQueryBody99 = z.strictObject({
 	order_by: z.array(inputOrderByItem98).optional(),
 	per_page: z.int().min(1).max(50).optional(),
 });
-const responseDimensionsItem100 = z.object({
+const responseDimensionsItem100 = responseObject({
 	name: z.string(),
 	type: z.literal(['string', 'integer', 'decimal', 'currency']),
 });
-const responseMeasuresItem101 = z.object({
+const responseMeasuresItem101 = responseObject({
 	name: z.string(),
 	type: z.literal(['string', 'integer', 'decimal', 'currency']),
 	field: z.string().optional(),
 	agg: z.literal(['count', 'count_distinct', 'sum']).optional(),
 });
-const responseFields102 = z.object({
+const responseFields102 = responseObject({
 	dimensions: z.array(responseDimensionsItem100),
 	measures: z.array(responseMeasuresItem101),
 });
-const responseTimeseriesItem103 = z.object({
+const responseTimeseriesItem103 = responseObject({
 	timestamp: z.string(),
 	measures: z.record(z.string(), z.json()),
 });
-const responseSeriesItem104 = z.object({
+const responseSeriesItem104 = responseObject({
 	dimensions: z.record(z.string(), z.json()),
 	timeseries: z.array(responseTimeseriesItem103),
 });
-const responseData105 = z.object({
+const responseData105 = responseObject({
 	entity: inputEntity90,
 	interval: z.literal(['day', 'week', 'month']),
 	currency_code: responseCurrencyCode16.optional(),
@@ -1565,13 +1570,13 @@ const responseData105 = z.object({
 	fields: responseFields102,
 	series: z.array(responseSeriesItem104),
 });
-const responsePagination106 = z.object({
+const responsePagination106 = responseObject({
 	per_page: z.int(),
 	next: z.string(),
 	has_more: z.boolean(),
 	estimated_total: z.int(),
 });
-const responseMeta107 = z.object({
+const responseMeta107 = responseObject({
 	request_id: z.string(),
 	pagination: responsePagination106,
 });
@@ -1579,37 +1584,44 @@ const args49 = z.strictObject({
 	after: z.string().optional(),
 	body: inputRunExploreMetricsQueryBody99,
 });
-const result49 = z.object({ data: responseData105, meta: responseMeta107 });
-const responseData108 = z.object({
+const result49 = responseObject({
+	data: responseData105,
+	meta: responseMeta107,
+});
+const responseData108 = responseObject({
 	currency_code: responseCurrencyCode16,
-	timeseries: z.array(z.object({ timestamp: z.string(), amount: z.string() })),
+	timeseries: z.array(
+		responseObject({ timestamp: z.string(), amount: z.string() }),
+	),
 	starts_at: z.string(),
 	ends_at: z.string(),
 	interval: z.literal(['day']),
 	updated_at: z.string(),
 });
-const responseGetMetricsMonthlyRecurringRevenueResult109 = z.object({
+const responseGetMetricsMonthlyRecurringRevenueResult109 = responseObject({
 	data: responseData108,
-	meta: z.object({ request_id: z.string() }),
+	meta: responseObject({ request_id: z.string() }),
 });
 const args50 = z.strictObject({ from: z.iso.date(), to: z.iso.date() });
-const responseData110 = z.object({
-	timeseries: z.array(z.object({ timestamp: z.string(), count: z.int() })),
+const responseData110 = responseObject({
+	timeseries: z.array(
+		responseObject({ timestamp: z.string(), count: z.int() }),
+	),
 	starts_at: z.string(),
 	ends_at: z.string(),
 	interval: z.literal(['day']),
 	updated_at: z.string(),
 });
-const responseGetMetricsActiveSubscribersResult111 = z.object({
+const responseGetMetricsActiveSubscribersResult111 = responseObject({
 	data: responseData110,
-	meta: z.object({ request_id: z.string() }),
+	meta: responseObject({ request_id: z.string() }),
 });
-const responseTimeseriesItem112 = z.object({
+const responseTimeseriesItem112 = responseObject({
 	timestamp: z.string(),
 	amount: z.string(),
 	count: z.int(),
 });
-const responseData113 = z.object({
+const responseData113 = responseObject({
 	currency_code: responseCurrencyCode16,
 	timeseries: z.array(responseTimeseriesItem112),
 	starts_at: z.string(),
@@ -1617,28 +1629,28 @@ const responseData113 = z.object({
 	interval: z.literal(['day']),
 	updated_at: z.string(),
 });
-const responseGetMetricsRevenueResult114 = z.object({
+const responseGetMetricsRevenueResult114 = responseObject({
 	data: responseData113,
-	meta: z.object({ request_id: z.string() }),
+	meta: responseObject({ request_id: z.string() }),
 });
-const responseTimeseriesItem115 = z.object({
+const responseTimeseriesItem115 = responseObject({
 	timestamp: z.string(),
 	count: z.int(),
 	completed_count: z.int(),
 	rate: z.string(),
 });
-const responseData116 = z.object({
+const responseData116 = responseObject({
 	timeseries: z.array(responseTimeseriesItem115),
 	starts_at: z.string(),
 	ends_at: z.string(),
 	interval: z.literal(['day']),
 	updated_at: z.string(),
 });
-const responseGetMetricsCheckoutConversionResult117 = z.object({
+const responseGetMetricsCheckoutConversionResult117 = responseObject({
 	data: responseData116,
-	meta: z.object({ request_id: z.string() }),
+	meta: responseObject({ request_id: z.string() }),
 });
-const responseDataItem118 = z.object({
+const responseDataItem118 = responseObject({
 	id: z.string().min(1),
 	description: z.string(),
 	type: z.literal(['email', 'url']),
@@ -1648,7 +1660,7 @@ const responseDataItem118 = z.object({
 	subscribed_events: z.array(responseDataItem85),
 	traffic_source: z.literal(['platform', 'simulation', 'all']),
 });
-const responseListResult119 = z.object({
+const responseListResult119 = responseObject({
 	data: z.array(responseDataItem118),
 	meta: responseMeta8,
 });
@@ -1672,12 +1684,14 @@ const inputCreateBody120 = z.strictObject({
 	subscribed_events: z.array(responseName84),
 	traffic_source: z.literal(['platform', 'simulation', 'all']).optional(),
 });
-const responseCreateResult121 = z.object({
+const responseCreateResult121 = responseObject({
 	data: responseDataItem118,
-	meta: z.object({ request_id: z.string() }),
+	meta: responseObject({ request_id: z.string() }),
 });
-const createdNotificationSetting = responseCreateResult121.extend({
-	data: responseDataItem118.extend({
+const createdNotificationSetting = responseObject({
+	...responseCreateResult121.shape,
+	data: responseObject({
+		...responseDataItem118.shape,
 		endpoint_secret_key: z.string().min(1).nullish(),
 	}),
 });
@@ -1709,7 +1723,7 @@ const args60 = z.strictObject({
 const inputStatus123 = z.array(
 	z.literal(['delivered', 'failed', 'needs_retry', 'not_attempted']),
 );
-const responseDataItem124 = z.object({
+const responseDataItem124 = responseObject({
 	id: z.string().min(1),
 	type: responseName84,
 	status: z.literal(['not_attempted', 'needs_retry', 'delivered', 'failed']),
@@ -1722,7 +1736,7 @@ const responseDataItem124 = z.object({
 	times_attempted: z.int(),
 	notification_setting_id: z.string(),
 });
-const responseListResult125 = z.object({
+const responseListResult125 = responseObject({
 	data: z.array(responseDataItem124),
 	meta: responseMeta8,
 });
@@ -1741,9 +1755,9 @@ const args62 = z.strictObject({
 		.refine((value) => /^[ -~]+$/.test(String(value)))
 		.optional(),
 });
-const responseGetResult126 = z.object({
+const responseGetResult126 = responseObject({
 	data: responseDataItem124,
-	meta: z.object({ request_id: z.string() }),
+	meta: responseObject({ request_id: z.string() }),
 });
 const args63 = z.strictObject({
 	notification_id: z
@@ -1752,12 +1766,12 @@ const args63 = z.strictObject({
 			/^[a-zA-Z0-9_~:@+-][a-zA-Z0-9._~:@+-]*$/.test(String(value)),
 		),
 });
-const responseDataItem127 = z.object({
+const responseDataItem127 = responseObject({
 	id: z.string().min(1),
 	response_content_type: z.string().nullable(),
 	attempted_at: z.string(),
 });
-const responseListResult128 = z.object({
+const responseListResult128 = responseObject({
 	data: z.array(responseDataItem127),
 	meta: responseMeta8,
 });
@@ -1774,9 +1788,9 @@ const args64 = z.strictObject({
 		.refine((value) => /^[ -~]+$/.test(String(value)))
 		.optional(),
 });
-const responseReplayResult129 = z.object({
-	data: z.object({ notification_id: z.string() }),
-	meta: z.object({ request_id: z.string() }),
+const responseReplayResult129 = responseObject({
+	data: responseObject({ notification_id: z.string() }),
+	meta: responseObject({ request_id: z.string() }),
 });
 const responseType130 = z.literal([
 	'alipay',
@@ -1826,8 +1840,8 @@ const responseType131 = z.literal([
 	'unknown',
 	'woori',
 ]);
-const responseUnderlyingDetails132 = z.object({
-	korea_local: z.object({ type: responseType131 }).nullable(),
+const responseUnderlyingDetails132 = responseObject({
+	korea_local: responseObject({ type: responseType131 }).nullable(),
 });
 const responseType133 = z.literal([
 	'bc',
@@ -1854,27 +1868,27 @@ const responseType133 = z.literal([
 	'unknown',
 	'woori',
 ]);
-const responseSouthKoreaLocalCard134 = z
-	.object({ type: responseType133.optional() })
-	.refine((value) => Object.keys(value).length > 0);
+const responseSouthKoreaLocalCard134 = responseObject({
+	type: responseType133.optional(),
+});
 const responseOrigin135 = z.literal([
 	'saved_during_purchase',
 	'subscription',
 	'subscription_saved_during_purchase',
 ]);
-const responseDataItem136 = z.object({
+const responseDataItem136 = responseObject({
 	id: z.string().min(1),
 	customer_id: z.string(),
 	address_id: z.string(),
 	type: responseType130,
-	paypal: z.object({ reference: z.string() }).nullable(),
+	paypal: responseObject({ reference: z.string() }).nullable(),
 	underlying_details: responseUnderlyingDetails132.nullable().optional(),
 	south_korea_local_card: responseSouthKoreaLocalCard134.nullable(),
 	origin: responseOrigin135,
 	saved_at: z.string(),
 	updated_at: z.string(),
 });
-const responseListCustomerResult137 = z.object({
+const responseListCustomerResult137 = responseObject({
 	data: z.array(responseDataItem136),
 	meta: responseMeta8,
 });
@@ -1895,9 +1909,9 @@ const args66 = z.strictObject({
 		.refine((value) => /^[ -~]+$/.test(String(value)))
 		.optional(),
 });
-const responseGetCustomerResult138 = z.object({
+const responseGetCustomerResult138 = responseObject({
 	data: responseDataItem136,
-	meta: z.object({ request_id: z.string() }),
+	meta: responseObject({ request_id: z.string() }),
 });
 const args67 = z.strictObject({
 	customer_id: z
@@ -1912,30 +1926,30 @@ const args67 = z.strictObject({
 			/^[a-zA-Z0-9_~:@+-][a-zA-Z0-9._~:@+-]*$/.test(String(value)),
 		),
 });
-const responseBillingCycle139 = z.object({
+const responseBillingCycle139 = responseObject({
 	interval: z.literal(['day', 'week', 'month', 'year']),
 	frequency: z.int(),
 });
-const responseUnitPrice140 = z.object({
+const responseUnitPrice140 = responseObject({
 	amount: z.string(),
 	currency_code: responseCurrencyCode16.optional(),
 });
-const responseUnitPriceOverridesItem141 = z.object({
+const responseUnitPriceOverridesItem141 = responseObject({
 	country_codes: z.array(z.union([responseCountryCode3, responseCountryCode4])),
 	unit_price: responseUnitPrice140,
 });
-const responseTrialPeriod142 = z.object({
+const responseTrialPeriod142 = responseObject({
 	interval: z.literal(['day', 'week', 'month', 'year']),
 	frequency: z.int(),
 	requires_payment_method: z.boolean(),
 	unit_price: responseUnitPrice140.nullable().optional(),
 	unit_price_overrides: z.array(responseUnitPriceOverridesItem141).optional(),
 });
-const responseUnitPrice143 = z.object({
+const responseUnitPrice143 = responseObject({
 	amount: z.string(),
 	currency_code: responseCurrencyCode16,
 });
-const responseUnitPriceOverridesItem144 = z.object({
+const responseUnitPriceOverridesItem144 = responseObject({
 	country_codes: z.array(z.union([responseCountryCode3, responseCountryCode4])),
 	unit_price: responseUnitPrice143,
 });
@@ -1950,7 +1964,7 @@ const responseTaxCategory145 = z.literal([
 	'training-services',
 	'website-hosting',
 ]);
-const responseProduct146 = z.object({
+const responseProduct146 = responseObject({
 	id: z.string().min(1),
 	name: z.string(),
 	description: z.string().nullable(),
@@ -1962,7 +1976,7 @@ const responseProduct146 = z.object({
 	created_at: z.string(),
 	updated_at: z.string(),
 });
-const responseDataItem147 = z.object({
+const responseDataItem147 = responseObject({
 	id: z.string().min(1),
 	product_id: z.string(),
 	description: z.string(),
@@ -1973,14 +1987,14 @@ const responseDataItem147 = z.object({
 	tax_mode: z.literal(['account_setting', 'external', 'internal', 'location']),
 	unit_price: responseUnitPrice143,
 	unit_price_overrides: z.array(responseUnitPriceOverridesItem144),
-	quantity: z.object({ minimum: z.int(), maximum: z.int() }),
+	quantity: responseObject({ minimum: z.int(), maximum: z.int() }),
 	status: z.literal(['active', 'archived']),
 	import_meta: responseImportMeta5.nullable(),
 	created_at: z.string(),
 	updated_at: z.string(),
 	product: responseProduct146.optional(),
 });
-const responseListResult148 = z.object({
+const responseListResult148 = responseObject({
 	data: z.array(responseDataItem147),
 	meta: responseMeta8,
 });
@@ -2060,7 +2074,7 @@ const inputCreateBody157 = z.strictObject({
 	custom_data: z.record(z.string(), z.json()).nullable().optional(),
 	import_meta: inputImportMeta10.nullable().optional(),
 });
-const responseData158 = z.object({
+const responseData158 = responseObject({
 	id: z.string().min(1),
 	product_id: z.string(),
 	description: z.string(),
@@ -2071,20 +2085,20 @@ const responseData158 = z.object({
 	tax_mode: z.literal(['account_setting', 'external', 'internal', 'location']),
 	unit_price: responseUnitPrice143,
 	unit_price_overrides: z.array(responseUnitPriceOverridesItem144),
-	quantity: z.object({ minimum: z.int(), maximum: z.int() }),
+	quantity: responseObject({ minimum: z.int(), maximum: z.int() }),
 	status: z.literal(['active', 'archived']),
 	import_meta: responseImportMeta5.nullable(),
 	created_at: z.string(),
 	updated_at: z.string(),
 });
-const responseCreateResult159 = z.object({
+const responseCreateResult159 = responseObject({
 	data: responseData158,
-	meta: z.object({ request_id: z.string() }),
+	meta: responseObject({ request_id: z.string() }),
 });
 const args70 = z.strictObject({ body: inputCreateBody157 });
-const responseGetResult160 = z.object({
+const responseGetResult160 = responseObject({
 	data: responseDataItem147,
-	meta: z.object({ request_id: z.string() }),
+	meta: responseObject({ request_id: z.string() }),
 });
 const args71 = z.strictObject({
 	include: z.array(z.literal(['product'])).optional(),
@@ -2164,21 +2178,21 @@ const inputPreviewPricesBody165 = z.strictObject({
 	customer_ip_address: z.string().nullable().optional(),
 	items: z.array(inputItemsItem164).min(1).max(100),
 });
-const responseAddress166 = z.object({
+const responseAddress166 = responseObject({
 	country_code: z.union([responseCountryCode3, responseCountryCode4]),
 });
-const responseUnitTotals167 = z.object({
+const responseUnitTotals167 = responseObject({
 	subtotal: z.string(),
 	discount: z.string(),
 	tax: z.string(),
 	total: z.string(),
 });
-const responseDiscountsItem168 = z.object({
+const responseDiscountsItem168 = responseObject({
 	discount: responseData80,
 	total: z.string(),
 	formatted_total: z.string(),
 });
-const responseLineItemsItem169 = z.object({
+const responseLineItemsItem169 = responseObject({
 	price: responseData158,
 	quantity: z.int(),
 	tax_rate: z.string(),
@@ -2209,7 +2223,7 @@ const responseAvailablePaymentMethodsItem170 = z.literal([
 	'upi',
 	'wechat_pay',
 ]);
-const responseData171 = z.object({
+const responseData171 = responseObject({
 	customer_id: z.string().nullable(),
 	address_id: z.string().nullable(),
 	business_id: z.string().nullable(),
@@ -2217,15 +2231,15 @@ const responseData171 = z.object({
 	discount_id: z.string().nullable(),
 	address: responseAddress166.nullable(),
 	customer_ip_address: z.string().nullable(),
-	details: z.object({ line_items: z.array(responseLineItemsItem169) }),
+	details: responseObject({ line_items: z.array(responseLineItemsItem169) }),
 	available_payment_methods: z.array(responseAvailablePaymentMethodsItem170),
 });
-const responsePreviewPricesResult172 = z.object({
+const responsePreviewPricesResult172 = responseObject({
 	data: responseData171,
-	meta: z.object({ request_id: z.string() }),
+	meta: responseObject({ request_id: z.string() }),
 });
 const args73 = z.strictObject({ body: inputPreviewPricesBody165 });
-const responseDataItem173 = z.object({
+const responseDataItem173 = responseObject({
 	id: z.string().min(1),
 	name: z.string(),
 	description: z.string().nullable(),
@@ -2238,7 +2252,7 @@ const responseDataItem173 = z.object({
 	updated_at: z.string(),
 	prices: z.array(responseData158).optional(),
 });
-const responseListResult174 = z.object({
+const responseListResult174 = responseObject({
 	data: z.array(responseDataItem173),
 	meta: responseMeta8,
 });
@@ -2269,14 +2283,14 @@ const inputCreateBody175 = z.strictObject({
 	custom_data: z.record(z.string(), z.json()).nullable().optional(),
 	import_meta: inputImportMeta10.nullable().optional(),
 });
-const responseCreateResult176 = z.object({
+const responseCreateResult176 = responseObject({
 	data: responseProduct146,
-	meta: z.object({ request_id: z.string() }),
+	meta: responseObject({ request_id: z.string() }),
 });
 const args75 = z.strictObject({ body: inputCreateBody175 });
-const responseGetResult177 = z.object({
+const responseGetResult177 = responseObject({
 	data: responseDataItem173,
-	meta: z.object({ request_id: z.string() }),
+	meta: responseObject({ request_id: z.string() }),
 });
 const args76 = z.strictObject({
 	include: z.array(z.literal(['prices'])).optional(),
@@ -2312,12 +2326,12 @@ const responseValue179 = z.union([
 	z.string(),
 	z.array(z.string()),
 ]);
-const responseFiltersItem180 = z.object({
+const responseFiltersItem180 = responseObject({
 	name: z.literal(['action', 'currency_code', 'status', 'updated_at']),
 	operator: z.literal(['lt', 'gte']).nullable(),
 	value: responseValue179,
 });
-const responseDataItem181 = z.object({
+const responseDataItem181 = responseObject({
 	id: z.string().min(1),
 	status: z.literal(['pending', 'ready', 'failed', 'expired']),
 	rows: z.int().nullable(),
@@ -2334,12 +2348,12 @@ const responseName182 = z.literal([
 	'status',
 	'updated_at',
 ]);
-const responseFiltersItem183 = z.object({
+const responseFiltersItem183 = responseObject({
 	name: responseName182,
 	operator: z.literal(['lt', 'gte']).nullable(),
 	value: z.union([z.array(z.string()), z.string()]),
 });
-const responseDataItem184 = z.object({
+const responseDataItem184 = responseObject({
 	id: z.string().min(1),
 	status: z.literal(['pending', 'ready', 'failed', 'expired']),
 	rows: z.int().nullable(),
@@ -2357,12 +2371,12 @@ const responseName185 = z.literal([
 	'product_updated_at',
 	'price_updated_at',
 ]);
-const responseFiltersItem186 = z.object({
+const responseFiltersItem186 = responseObject({
 	name: responseName185,
 	operator: z.literal(['lt', 'gte']).nullable(),
 	value: z.union([z.array(z.string()), z.string()]),
 });
-const responseDataItem187 = z.object({
+const responseDataItem187 = responseObject({
 	id: z.string().min(1),
 	status: z.literal(['pending', 'ready', 'failed', 'expired']),
 	rows: z.int().nullable(),
@@ -2372,12 +2386,12 @@ const responseDataItem187 = z.object({
 	type: z.literal(['products_prices']),
 	filters: z.array(responseFiltersItem186),
 });
-const responseFiltersItem188 = z.object({
+const responseFiltersItem188 = responseObject({
 	name: z.literal(['type', 'status', 'updated_at']),
 	operator: z.literal(['lt', 'gte']).nullable(),
 	value: z.union([z.array(z.string()), z.string()]),
 });
-const responseDataItem189 = z.object({
+const responseDataItem189 = responseObject({
 	id: z.string().min(1),
 	status: z.literal(['pending', 'ready', 'failed', 'expired']),
 	rows: z.int().nullable(),
@@ -2387,12 +2401,12 @@ const responseDataItem189 = z.object({
 	type: z.literal(['discounts']),
 	filters: z.array(responseFiltersItem188),
 });
-const responseFiltersItem190 = z.object({
+const responseFiltersItem190 = responseObject({
 	name: z.literal(['updated_at']),
 	operator: z.literal(['lt', 'gte']).nullable(),
 	value: z.union([z.array(z.string()), z.string()]),
 });
-const responseDataItem191 = z.object({
+const responseDataItem191 = responseObject({
 	id: z.string().min(1),
 	status: z.literal(['pending', 'ready', 'failed', 'expired']),
 	rows: z.int().nullable(),
@@ -2424,12 +2438,12 @@ const responseValue194 = z.union([
 	z.string(),
 	z.array(responseValueItem193),
 ]);
-const responseFiltersItem195 = z.object({
+const responseFiltersItem195 = responseObject({
 	name: responseName192,
 	operator: z.literal(['lt', 'gte']).nullable(),
 	value: responseValue194,
 });
-const responseDataItem196 = z.object({
+const responseDataItem196 = responseObject({
 	id: z.string().min(1),
 	status: z.literal(['pending', 'ready', 'failed', 'expired']),
 	rows: z.int().nullable(),
@@ -2439,12 +2453,12 @@ const responseDataItem196 = z.object({
 	type: z.literal(['payout_reconciliation']),
 	filters: z.array(responseFiltersItem195),
 });
-const responseFiltersItem197 = z.object({
+const responseFiltersItem197 = responseObject({
 	name: z.literal(['checkout_created_at', 'customer_country_code']),
 	operator: z.literal(['lt', 'gte']).nullable(),
 	value: z.union([z.array(z.string()), z.string()]),
 });
-const responseDataItem198 = z.object({
+const responseDataItem198 = responseObject({
 	id: z.string().min(1),
 	status: z.literal(['pending', 'ready', 'failed', 'expired']),
 	rows: z.int().nullable(),
@@ -2469,12 +2483,12 @@ const responseValue201 = z.union([
 	responseValue200,
 	z.array(z.literal(['cancel', 'pause', 'resume', 'none'])),
 ]);
-const responseFiltersItem202 = z.object({
+const responseFiltersItem202 = responseObject({
 	name: responseName199,
 	operator: z.literal(['lt', 'gte']).nullable(),
 	value: responseValue201,
 });
-const responseDataItem203 = z.object({
+const responseDataItem203 = responseObject({
 	id: z.string().min(1),
 	status: z.literal(['pending', 'ready', 'failed', 'expired']),
 	rows: z.int().nullable(),
@@ -2494,7 +2508,7 @@ const responseDataItem204 = z.union([
 	responseDataItem198,
 	responseDataItem203,
 ]);
-const responseListResult205 = z.object({
+const responseListResult205 = responseObject({
 	data: z.array(responseDataItem204),
 	meta: responseMeta8,
 });
@@ -2602,9 +2616,9 @@ const inputCreateBody223 = z.union([
 	inputCreateBody220,
 	inputCreateBody222,
 ]);
-const responseCreateResult224 = z.object({
+const responseCreateResult224 = responseObject({
 	data: responseDataItem204,
-	meta: z.object({ request_id: z.string() }),
+	meta: responseObject({ request_id: z.string() }),
 });
 const args79 = z.strictObject({ body: inputCreateBody223 });
 const args80 = z.strictObject({
@@ -2614,7 +2628,7 @@ const args80 = z.strictObject({
 			/^[a-zA-Z0-9_~:@+-][a-zA-Z0-9._~:@+-]*$/.test(String(value)),
 		),
 });
-const responseApi225 = z.object({
+const responseApi225 = responseObject({
 	name: z.string(),
 	version: z.string(),
 	environment: z.literal(['production', 'sandbox']),
@@ -2623,27 +2637,30 @@ const responseApi225 = z.object({
 const responseAuthType226 = z
 	.literal(['api_key', 'oauth', 'client_token', 'session'])
 	.nullable();
-const responseCaller227 = z.object({
+const responseCaller227 = responseObject({
 	auth_type: responseAuthType226,
-	account: z.object({ id: z.string().min(1), name: z.string() }).nullable(),
+	account: responseObject({
+		id: z.string().min(1),
+		name: z.string(),
+	}).nullable(),
 	permissions: z.array(z.string()),
 });
-const responseGetResult228 = z.object({
-	data: z.object({ api: responseApi225, caller: responseCaller227 }),
-	meta: z.object({ request_id: z.string() }),
+const responseGetResult228 = responseObject({
+	data: responseObject({ api: responseApi225, caller: responseCaller227 }),
+	meta: responseObject({ request_id: z.string() }),
 });
-const responseData229 = z.object({
+const responseData229 = responseObject({
 	name: z.string(),
-	preview: z.object({ default: z.string(), paypal: z.string() }),
+	preview: responseObject({ default: z.string(), paypal: z.string() }),
 });
-const responseGetStatementDescriptorResult230 = z.object({
+const responseGetStatementDescriptorResult230 = responseObject({
 	data: responseData229,
-	meta: z.object({ request_id: z.string() }),
+	meta: responseObject({ request_id: z.string() }),
 });
 const args83 = z.strictObject({
 	body: z.strictObject({ name: z.string().min(2).max(10).optional() }),
 });
-const responseDataItem231 = z.object({
+const responseDataItem231 = responseObject({
 	name: z.string(),
 	label: z.string(),
 	description: z.string(),
@@ -2651,11 +2668,11 @@ const responseDataItem231 = z.object({
 	type: z.literal(['single_event', 'scenario']),
 	events: z.array(responseName84),
 });
-const responseListResult232 = z.object({
+const responseListResult232 = responseObject({
 	data: z.array(responseDataItem231),
-	meta: z.object({ request_id: z.string() }),
+	meta: responseObject({ request_id: z.string() }),
 });
-const responseDataItem233 = z.object({
+const responseDataItem233 = responseObject({
 	id: z.string().min(1),
 	status: z.literal(['active', 'archived']),
 	notification_setting_id: z.string(),
@@ -2673,18 +2690,18 @@ const responseType234 = z.literal([
 	'subscription_resume',
 	'subscription_cancellation',
 ]);
-const responseOptions235 = z.object({
+const responseOptions235 = responseObject({
 	effective_from: z.literal(['next_billing_period', 'immediately']),
 	has_past_due_transaction: z.boolean(),
 });
-const responseSubscriptionCancellation236 = z.object({
-	entities: z.object({ subscription_id: z.string().nullable() }),
+const responseSubscriptionCancellation236 = responseObject({
+	entities: responseObject({ subscription_id: z.string().nullable() }),
 	options: responseOptions235,
 });
 const responseItems237 = z
-	.array(z.object({ quantity: z.int(), price_id: z.string() }))
+	.array(responseObject({ quantity: z.int(), price_id: z.string() }))
 	.nullable();
-const responseEntities238 = z.object({
+const responseEntities238 = responseObject({
 	customer_id: z.string().nullable(),
 	address_id: z.string().nullable(),
 	business_id: z.string().nullable(),
@@ -2698,7 +2715,7 @@ const responseCustomerSimulatedAs239 = z.literal([
 	'existing_email_matched',
 	'existing_details_prefilled',
 ]);
-const responseOptions240 = z.object({
+const responseOptions240 = responseObject({
 	customer_simulated_as: responseCustomerSimulatedAs239,
 	business_simulated_as: z.literal([
 		'not_provided',
@@ -2711,7 +2728,7 @@ const responseOptions240 = z.object({
 		'entered_by_customer',
 	]),
 });
-const responseSubscriptionCreation241 = z.object({
+const responseSubscriptionCreation241 = responseObject({
 	entities: responseEntities238,
 	options: responseOptions240,
 });
@@ -2724,22 +2741,22 @@ const responsePaymentOutcome242 = z.literal([
 const responseDunningExhaustedAction243 = z
 	.literal(['subscription_paused', 'subscription_canceled'])
 	.nullable();
-const responseOptions244 = z.object({
+const responseOptions244 = responseObject({
 	payment_outcome: responsePaymentOutcome242,
 	dunning_exhausted_action: responseDunningExhaustedAction243,
 });
-const responseSubscriptionRenewal245 = z.object({
-	entities: z.object({ subscription_id: z.string().nullable() }),
+const responseSubscriptionRenewal245 = responseObject({
+	entities: responseObject({ subscription_id: z.string().nullable() }),
 	options: responseOptions244,
 });
-const responseConfig246 = z.object({
+const responseConfig246 = responseObject({
 	subscription_cancellation: responseSubscriptionCancellation236.nullable(),
 	subscription_creation: responseSubscriptionCreation241.nullable(),
 	subscription_pause: responseSubscriptionCancellation236.nullable(),
 	subscription_renewal: responseSubscriptionRenewal245.nullable(),
 	subscription_resume: responseSubscriptionRenewal245.nullable(),
 });
-const responseDataItem247 = z.object({
+const responseDataItem247 = responseObject({
 	id: z.string().min(1),
 	status: z.literal(['active', 'archived']),
 	notification_setting_id: z.string(),
@@ -2750,7 +2767,7 @@ const responseDataItem247 = z.object({
 	created_at: z.string(),
 	updated_at: z.string(),
 });
-const responseListResult248 = z.object({
+const responseListResult248 = responseObject({
 	data: z.array(z.union([responseDataItem233, responseDataItem247])),
 	meta: responseMeta8,
 });
@@ -2953,9 +2970,9 @@ const inputCreateBody271 = z.strictObject({
 	type: responseType234,
 	config: inputConfig270.optional(),
 });
-const responseCreateResult272 = z.object({
+const responseCreateResult272 = responseObject({
 	data: z.union([responseDataItem233, responseDataItem247]),
-	meta: z.object({ request_id: z.string() }),
+	meta: responseObject({ request_id: z.string() }),
 });
 const args86 = z.strictObject({
 	body: z.union([inputCreateBody249, inputCreateBody271]),
@@ -2995,14 +3012,14 @@ const args88 = z.strictObject({
 		),
 	body: z.union([inputUpdateBody273, inputUpdateBody274]),
 });
-const responseEventsItem275 = z.object({
+const responseEventsItem275 = responseObject({
 	id: z.string().min(1),
 	status: z.literal(['pending', 'success', 'failed', 'aborted']),
 	event_type: responseName84,
 	created_at: z.string(),
 	updated_at: z.string(),
 });
-const responseDataItem276 = z.object({
+const responseDataItem276 = responseObject({
 	id: z.string().min(1),
 	status: z.literal(['pending', 'completed', 'canceled']),
 	created_at: z.string(),
@@ -3010,7 +3027,7 @@ const responseDataItem276 = z.object({
 	type: responseName84,
 	events: z.array(responseEventsItem275).optional(),
 });
-const responseDataItem277 = z.object({
+const responseDataItem277 = responseObject({
 	id: z.string().min(1),
 	status: z.literal(['pending', 'completed', 'canceled']),
 	created_at: z.string(),
@@ -3018,7 +3035,7 @@ const responseDataItem277 = z.object({
 	type: responseType234,
 	events: z.array(responseEventsItem275).optional(),
 });
-const responseListResult278 = z.object({
+const responseListResult278 = responseObject({
 	data: z.array(z.union([responseDataItem276, responseDataItem277])),
 	meta: responseMeta8,
 });
@@ -3038,27 +3055,27 @@ const args89 = z.strictObject({
 		.refine((value) => /^[ -~]+$/.test(String(value)))
 		.optional(),
 });
-const responseData279 = z.object({
+const responseData279 = responseObject({
 	id: z.string().min(1),
 	status: z.literal(['pending', 'completed', 'canceled']),
 	created_at: z.string(),
 	updated_at: z.string(),
 	type: responseName84,
 });
-const responseData280 = z.object({
+const responseData280 = responseObject({
 	id: z.string().min(1),
 	status: z.literal(['pending', 'completed', 'canceled']),
 	created_at: z.string(),
 	updated_at: z.string(),
 	type: responseType234,
 });
-const responseCreateResult281 = z.object({
+const responseCreateResult281 = responseObject({
 	data: z.union([responseData279, responseData280]),
-	meta: z.object({ request_id: z.string() }),
+	meta: responseObject({ request_id: z.string() }),
 });
-const responseGetResult282 = z.object({
+const responseGetResult282 = responseObject({
 	data: z.union([responseDataItem276, responseDataItem277]),
-	meta: z.object({ request_id: z.string() }),
+	meta: responseObject({ request_id: z.string() }),
 });
 const args91 = z.strictObject({
 	simulation_id: z
@@ -3073,7 +3090,7 @@ const args91 = z.strictObject({
 		),
 	include: z.array(z.literal(['events'])).optional(),
 });
-const responseListSimulationsEventsResult283 = z.object({
+const responseListSimulationsEventsResult283 = responseObject({
 	data: z.array(responseEventsItem275),
 	meta: responseMeta8,
 });
@@ -3097,9 +3114,9 @@ const args92 = z.strictObject({
 		.refine((value) => /^[ -~]+$/.test(String(value)))
 		.optional(),
 });
-const responseGetSimulationEventResult284 = z.object({
+const responseGetSimulationEventResult284 = responseObject({
 	data: responseEventsItem275,
-	meta: z.object({ request_id: z.string() }),
+	meta: responseObject({ request_id: z.string() }),
 });
 const args93 = z.strictObject({
 	simulation_id: z
@@ -3182,29 +3199,29 @@ const inputReasonItem288 = z.literal([
 	'chargeback',
 	'eu_withdrawal',
 ]);
-const responseActor289 = z.object({
+const responseActor289 = responseObject({
 	type: inputActorTypeItem287,
 	id: z.string().min(1).nullable(),
 });
-const responseDetail290 = z.object({
+const responseDetail290 = responseObject({
 	action: z.literal(['subscription_activated']),
 	status: z.literal(['active', 'canceled', 'past_due', 'paused', 'trialing']),
 	first_billed_at: z.string().nullable(),
 	next_billed_at: z.string().nullable(),
-	current_billing_period: z.object({
+	current_billing_period: responseObject({
 		starts_at: z.string(),
 		ends_at: z.string(),
 	}),
 	transaction_id: z.string(),
 });
-const responseDetail291 = z.object({
+const responseDetail291 = responseObject({
 	action: z.literal(['subscription_address_updated']),
 	address: responseDataItem6,
 });
-const responseDetail292 = z.object({
+const responseDetail292 = responseObject({
 	action: z.literal(['subscription_billing_cycle_updated']),
 	billing_cycle: responseBillingCycle139,
-	current_billing_period: z.object({
+	current_billing_period: responseObject({
 		starts_at: z.string(),
 		ends_at: z.string(),
 	}),
@@ -3217,50 +3234,51 @@ const responseProrationBillingMode293 = z.literal([
 	'full_next_billing_period',
 	'do_not_bill',
 ]);
-const responseDetail294 = z.object({
+const responseDetail294 = responseObject({
 	action: z.literal(['subscription_billing_date_updated']),
 	next_billed_at: z.string().nullable(),
-	current_billing_period: z.object({
+	current_billing_period: responseObject({
 		starts_at: z.string(),
 		ends_at: z.string(),
 	}),
 	transaction_id: z.string().nullable(),
 	proration_billing_mode: responseProrationBillingMode293,
 });
-const responseBillingDetails295 = z.object({
+const responseBillingDetails295 = responseObject({
 	enable_checkout: z.boolean(),
 	purchase_order_number: z.string(),
 	additional_information: z.string().nullable(),
 	payment_terms: responseBillingCycle139,
 });
-const responseDetail296 = z.object({
+const responseDetail296 = responseObject({
 	action: z.literal(['subscription_billing_details_updated']),
 	billing_details: responseBillingDetails295,
 });
-const responseDetail297 = z.object({
+const responseDetail297 = responseObject({
 	action: z.literal(['subscription_business_added']),
 	business: responseDataItem34,
 });
-const responseDetail298 = z.object({
+const responseDetail298 = responseObject({
 	action: z.literal(['subscription_business_removed']),
 	business: responseDataItem34,
 });
-const responseDetail299 = z.object({
+const responseDetail299 = responseObject({
 	action: z.literal(['subscription_business_updated']),
 	business: responseDataItem34,
 });
-const responseDetail300 = z.object({
+const responseDetail300 = responseObject({
 	action: z.literal(['subscription_canceled']),
 	effective_from: z.literal(['immediately', 'next_billing_period']).nullable(),
 });
-const responseDetail301 = z.object({
+const responseDetail301 = responseObject({
 	action: z.literal(['subscription_collection_mode_updated']),
 	collection_mode: z.literal(['automatic', 'manual']),
 });
-const responseConsentPeriod302 = z
-	.object({ starts_at: z.string(), ends_at: z.string() })
-	.nullable();
-const responseConsentRequirement303 = z.object({
+const responseConsentPeriod302 = responseObject({
+	starts_at: z.string(),
+	ends_at: z.string(),
+}).nullable();
+const responseConsentRequirement303 = responseObject({
 	id: z.string().min(1),
 	requirement: z.literal(['trial_ending', 'introductory_discount_ending']),
 	status: z.literal(['pending', 'granted', 'voided']),
@@ -3269,7 +3287,7 @@ const responseConsentRequirement303 = z.object({
 	granted_at: z.string().nullable(),
 	voided_at: z.string().nullable(),
 });
-const responseDetail304 = z.object({
+const responseDetail304 = responseObject({
 	action: z.literal(['subscription_consent_requirement_granted']),
 	consent_requirement: responseConsentRequirement303,
 });
@@ -3277,15 +3295,15 @@ const responseStatus305 = z
 	.literal(['active', 'canceled', 'past_due', 'paused', 'trialing'])
 	.nullable();
 const responseItems306 = z
-	.array(z.object({ price: responseData158, quantity: z.int() }))
+	.array(responseObject({ price: responseData158, quantity: z.int() }))
 	.nullable();
-const responseDiscount307 = z.object({
+const responseDiscount307 = responseObject({
 	discount: responseData80,
 	type: z.literal(['recurring', 'one-off']),
 	starts_at: z.string(),
 	ends_at: z.string().nullable(),
 });
-const responseDetail308 = z.object({
+const responseDetail308 = responseObject({
 	action: z.literal(['subscription_created']),
 	status: responseStatus305,
 	collection_mode: z.literal(['automatic', 'manual']).nullable(),
@@ -3300,69 +3318,69 @@ const responseDetail308 = z.object({
 	discount: responseDiscount307.nullable(),
 	has_payment_method: z.boolean().nullable(),
 });
-const responseDetail309 = z.object({
+const responseDetail309 = responseObject({
 	action: z.literal(['subscription_currency_updated']),
 	currency_code: responseCurrencyCode16,
 });
-const responseDetail310 = z.object({
+const responseDetail310 = responseObject({
 	action: z.literal(['subscription_custom_data_updated']),
 });
-const responseDetail311 = z.object({
+const responseDetail311 = responseObject({
 	action: z.literal(['subscription_customer_updated']),
 	customer: responseDataItem65,
 });
-const responseDetail312 = z.object({
+const responseDetail312 = responseObject({
 	action: z.literal(['subscription_discount_added']),
 	discount: responseDiscount307,
 });
-const responseDetail313 = z.object({
+const responseDetail313 = responseObject({
 	action: z.literal(['subscription_discount_expired']),
 	discount: responseDiscount307,
 });
-const responseDetail314 = z.object({
+const responseDetail314 = responseObject({
 	action: z.literal(['subscription_discount_removed']),
 	discount: responseDiscount307,
 });
-const responseDetail315 = z.object({
+const responseDetail315 = responseObject({
 	action: z.literal(['subscription_item_added']),
 	price: responseData158,
 	quantity: z.int(),
-	update_summary: z.object({ quantity_delta: z.int() }),
+	update_summary: responseObject({ quantity_delta: z.int() }),
 	proration_billing_mode: responseProrationBillingMode293,
 	on_payment_failure: z.literal(['prevent_change', 'apply_change']),
 	transaction_id: z.string().nullable(),
 });
-const responseDetail316 = z.object({
+const responseDetail316 = responseObject({
 	action: z.literal(['subscription_item_quantity_updated']),
 	price: responseData158,
 	quantity: z.int(),
-	update_summary: z.object({ quantity_delta: z.int() }),
+	update_summary: responseObject({ quantity_delta: z.int() }),
 	proration_billing_mode: responseProrationBillingMode293,
 	on_payment_failure: z.literal(['prevent_change', 'apply_change']),
 	transaction_id: z.string().nullable(),
 });
-const responseDetail317 = z.object({
+const responseDetail317 = responseObject({
 	action: z.literal(['subscription_item_removed']),
 	price: responseData158,
 	quantity: z.int(),
-	update_summary: z.object({ quantity_delta: z.int() }),
+	update_summary: responseObject({ quantity_delta: z.int() }),
 	proration_billing_mode: responseProrationBillingMode293,
 	on_payment_failure: z.literal(['prevent_change', 'apply_change']),
 	transaction_id: z.string().nullable(),
 });
-const responseDetail318 = z.object({
+const responseDetail318 = responseObject({
 	action: z.literal(['subscription_one_off_charge_applied']),
 	effective_from: z.literal(['immediately', 'next_billing_period']),
-	items: z.array(z.object({ price: responseData158, quantity: z.int() })),
+	items: z.array(responseObject({ price: responseData158, quantity: z.int() })),
 	on_payment_failure: z.literal(['prevent_change', 'apply_change']),
 	transaction_id: z.string().nullable(),
 });
-const responseDetail319 = z.object({
+const responseDetail319 = responseObject({
 	action: z.literal(['subscription_past_due']),
 	status: z.literal(['active', 'canceled', 'past_due', 'paused', 'trialing']),
 	transaction_id: z.string(),
 });
-const responseDetail320 = z.object({
+const responseDetail320 = responseObject({
 	action: z.literal(['subscription_paused']),
 	effective_from: z.literal(['immediately', 'next_billing_period']),
 	status: z.literal(['active', 'canceled', 'past_due', 'paused', 'trialing']),
@@ -3372,24 +3390,24 @@ const responseOperation321 = z.literal([
 	'subscription_one_off_charge',
 	'subscription_activate',
 ]);
-const responseDetail322 = z.object({
+const responseDetail322 = responseObject({
 	action: z.literal(['subscription_payment_attempted']),
 	operation: responseOperation321,
 	transaction_id: z.string(),
 });
-const responseDetail323 = z.object({
+const responseDetail323 = responseObject({
 	action: z.literal(['subscription_payment_method_added']),
 });
-const responseDetail324 = z.object({
+const responseDetail324 = responseObject({
 	action: z.literal(['subscription_payment_method_removed']),
 });
-const responseDetail325 = z.object({
+const responseDetail325 = responseObject({
 	action: z.literal(['subscription_payment_method_updated']),
 });
-const responseDetail326 = z.object({
+const responseDetail326 = responseObject({
 	action: z.literal(['subscription_renewed']),
 	next_billed_at: z.string(),
-	current_billing_period: z.object({
+	current_billing_period: responseObject({
 		starts_at: z.string(),
 		ends_at: z.string(),
 	}),
@@ -3399,25 +3417,25 @@ const responseOnResume327 = z.literal([
 	'continue_existing_billing_period',
 	'start_new_billing_period',
 ]);
-const responseDetail328 = z.object({
+const responseDetail328 = responseObject({
 	action: z.literal(['subscription_resumed']),
 	status: z.literal(['active', 'canceled', 'past_due', 'paused', 'trialing']),
 	on_resume: responseOnResume327,
 });
-const responseScheduledChange329 = z.object({
+const responseScheduledChange329 = responseObject({
 	action: z.literal(['cancel', 'pause', 'resume']),
 	effective_at: z.string(),
 	resume_at: z.string().nullable(),
 });
-const responseDetail330 = z.object({
+const responseDetail330 = responseObject({
 	action: z.literal(['subscription_scheduled_change_added']),
 	scheduled_change: responseScheduledChange329,
 });
-const responseDetail331 = z.object({
+const responseDetail331 = responseObject({
 	action: z.literal(['subscription_scheduled_change_removed']),
 	scheduled_change: responseScheduledChange329,
 });
-const responseDetail332 = z.object({
+const responseDetail332 = responseObject({
 	action: z.literal(['subscription_scheduled_change_updated']),
 	scheduled_change: responseScheduledChange329,
 });
@@ -3456,7 +3474,7 @@ const responseDetail333 = z.union([
 	responseDetail331,
 	responseDetail332,
 ]);
-const responseDataItem334 = z.object({
+const responseDataItem334 = responseObject({
 	id: z.string().min(1),
 	group_id: z.string(),
 	subscription_id: z.string(),
@@ -3466,7 +3484,7 @@ const responseDataItem334 = z.object({
 	reason: inputReasonItem288.nullable(),
 	detail: responseDetail333,
 });
-const responseListResult335 = z.object({
+const responseListResult335 = responseObject({
 	data: z.array(responseDataItem334),
 	meta: responseMeta8,
 });
@@ -3491,13 +3509,13 @@ const args95 = z.strictObject({
 		.refine((value) => /^[ -~]+$/.test(String(value)))
 		.optional(),
 });
-const responseDiscount336 = z.object({
+const responseDiscount336 = responseObject({
 	id: z.string().min(1),
 	starts_at: z.string().nullable(),
 	ends_at: z.string().nullable(),
 	type: z.literal(['recurring', 'one-off']),
 });
-const responseItemsItem337 = z.object({
+const responseItemsItem337 = responseObject({
 	status: z.literal(['active', 'inactive', 'trialing']),
 	quantity: z.number(),
 	recurring: z.boolean(),
@@ -3509,7 +3527,7 @@ const responseItemsItem337 = z.object({
 	price: responseData158,
 	product: responseProduct146,
 });
-const responseDataItem338 = z.object({
+const responseDataItem338 = responseObject({
 	id: z.string().min(1),
 	status: z.literal(['active', 'canceled', 'past_due', 'paused', 'trialing']),
 	customer_id: z.string(),
@@ -3533,7 +3551,7 @@ const responseDataItem338 = z.object({
 	import_meta: responseImportMeta5.nullable(),
 	consent_requirements: z.array(responseConsentRequirement303),
 });
-const responseListResult339 = z.object({
+const responseListResult339 = responseObject({
 	data: z.array(responseDataItem338),
 	meta: responseMeta8,
 });
@@ -3560,9 +3578,9 @@ const inputInclude340 = z.array(
 	z.literal(['next_transaction', 'recurring_transaction_details']),
 );
 const responseTaxRatesUsed341 = z.array(
-	z.object({ tax_rate: z.string(), totals: responseUnitTotals167 }),
+	responseObject({ tax_rate: z.string(), totals: responseUnitTotals167 }),
 );
-const responseTotals342 = z.object({
+const responseTotals342 = responseObject({
 	subtotal: z.string(),
 	discount: z.string(),
 	tax: z.string(),
@@ -3576,7 +3594,7 @@ const responseTotals342 = z.object({
 	earnings: z.string().nullable(),
 	currency_code: responseCurrencyCode16,
 });
-const responseProduct343 = z.object({
+const responseProduct343 = responseObject({
 	id: z.string().min(1).nullable(),
 	name: z.string(),
 	description: z.string().nullable(),
@@ -3588,7 +3606,7 @@ const responseProduct343 = z.object({
 	created_at: z.string(),
 	updated_at: z.string(),
 });
-const responseLineItemsItem344 = z.object({
+const responseLineItemsItem344 = responseObject({
 	price_id: z.string().nullable(),
 	quantity: z.int(),
 	tax_rate: z.string(),
@@ -3597,29 +3615,32 @@ const responseLineItemsItem344 = z.object({
 	product: responseProduct343,
 	proration: responseProration17.nullable(),
 });
-const responseDetails345 = z.object({
+const responseDetails345 = responseObject({
 	tax_rates_used: responseTaxRatesUsed341,
 	totals: responseTotals342,
 	line_items: z.array(responseLineItemsItem344),
 });
-const responseItemsItem346 = z.object({
+const responseItemsItem346 = responseObject({
 	item_id: z.string(),
 	type: z.literal(['full', 'partial', 'tax', 'proration']),
 	amount: z.string().nullable(),
 	proration: responseProration17.nullable(),
 	totals: responseTotals18,
 });
-const responseAdjustmentsItem347 = z.object({
+const responseAdjustmentsItem347 = responseObject({
 	transaction_id: z.string(),
 	items: z.array(responseItemsItem346),
 	totals: responseTotals20,
 });
-const responseNextTransaction348 = z.object({
-	billing_period: z.object({ starts_at: z.string(), ends_at: z.string() }),
+const responseNextTransaction348 = responseObject({
+	billing_period: responseObject({
+		starts_at: z.string(),
+		ends_at: z.string(),
+	}),
 	details: responseDetails345,
 	adjustments: z.array(responseAdjustmentsItem347),
 });
-const responseData349 = z.object({
+const responseData349 = responseObject({
 	id: z.string().min(1),
 	status: z.literal(['active', 'canceled', 'past_due', 'paused', 'trialing']),
 	customer_id: z.string(),
@@ -3645,9 +3666,9 @@ const responseData349 = z.object({
 	next_transaction: responseNextTransaction348.nullable().optional(),
 	recurring_transaction_details: responseDetails345.optional(),
 });
-const responseGetResult350 = z.object({
+const responseGetResult350 = responseObject({
 	data: responseData349,
-	meta: z.object({ request_id: z.string() }),
+	meta: responseObject({ request_id: z.string() }),
 });
 const args97 = z.strictObject({
 	include: inputInclude340.optional(),
@@ -3746,9 +3767,9 @@ const inputUpdateBody360 = z.strictObject({
 	proration_billing_mode: responseProrationBillingMode293.optional(),
 	on_payment_failure: z.literal(['prevent_change', 'apply_change']).optional(),
 });
-const responseUpdateResult361 = z.object({
+const responseUpdateResult361 = responseObject({
 	data: responseDataItem338,
-	meta: z.object({ request_id: z.string() }),
+	meta: responseObject({ request_id: z.string() }),
 });
 const args98 = z.strictObject({
 	subscription_id: z
@@ -3835,12 +3856,12 @@ const responseOrigin368 = z.literal([
 	'subscription_update',
 	'web',
 ]);
-const responseItemsItem369 = z.object({
+const responseItemsItem369 = responseObject({
 	price: responseData158,
 	quantity: z.int(),
 	proration: responseProration17.nullable(),
 });
-const responseAdjustedTotals370 = z.object({
+const responseAdjustedTotals370 = responseObject({
 	subtotal: z.string(),
 	tax: z.string(),
 	total: z.string(),
@@ -3851,7 +3872,7 @@ const responseAdjustedTotals370 = z.object({
 	earnings: z.string().nullable(),
 	currency_code: responseCurrencyCode16,
 });
-const responsePayoutTotals371 = z.object({
+const responsePayoutTotals371 = responseObject({
 	subtotal: z.string(),
 	discount: z.string(),
 	tax: z.string(),
@@ -3867,7 +3888,7 @@ const responsePayoutTotals371 = z.object({
 	exchange_rate: z.string(),
 	fee_rate: z.string(),
 });
-const responseAdjustedPayoutTotals372 = z.object({
+const responseAdjustedPayoutTotals372 = responseObject({
 	subtotal: z.string(),
 	tax: z.string(),
 	total: z.string(),
@@ -3878,7 +3899,7 @@ const responseAdjustedPayoutTotals372 = z.object({
 	currency_code: responseCurrencyCode23,
 	exchange_rate: z.string(),
 });
-const responseLineItemsItem373 = z.object({
+const responseLineItemsItem373 = responseObject({
 	price_id: z.string(),
 	quantity: z.int(),
 	proration: responseProration17.nullable(),
@@ -3888,7 +3909,7 @@ const responseLineItemsItem373 = z.object({
 	product: responseProduct146,
 	id: z.string().min(1),
 });
-const responseDetails374 = z.object({
+const responseDetails374 = responseObject({
 	tax_rates_used: responseTaxRatesUsed341,
 	totals: responseTotals342,
 	adjusted_totals: responseAdjustedTotals370,
@@ -3954,13 +3975,13 @@ const responseType377 = z.literal([
 	'wechat_pay',
 	'wire_transfer',
 ]);
-const responseMethodDetails378 = z.object({
+const responseMethodDetails378 = responseObject({
 	type: responseType377,
 	underlying_details: responseUnderlyingDetails132.nullable(),
 	south_korea_local_card: responseSouthKoreaLocalCard134.nullable(),
-	paypal: z.object({ reference: z.string().nullable() }).nullable(),
+	paypal: responseObject({ reference: z.string().nullable() }).nullable(),
 });
-const responsePaymentsItem379 = z.object({
+const responsePaymentsItem379 = responseObject({
 	payment_attempt_id: z.string(),
 	stored_payment_method_id: z.string(),
 	payment_method_id: z.string().nullable(),
@@ -3971,12 +3992,12 @@ const responsePaymentsItem379 = z.object({
 	created_at: z.string(),
 	captured_at: z.string().nullable(),
 });
-const responseBreakdown380 = z.object({
+const responseBreakdown380 = responseObject({
 	credit: z.string(),
 	refund: z.string(),
 	chargeback: z.string(),
 });
-const responseAdjustmentsTotals381 = z.object({
+const responseAdjustmentsTotals381 = responseObject({
 	subtotal: z.string(),
 	tax: z.string(),
 	total: z.string(),
@@ -3986,7 +4007,7 @@ const responseAdjustmentsTotals381 = z.object({
 	breakdown: responseBreakdown380,
 	currency_code: responseCurrencyCode16,
 });
-const responseData382 = z.object({
+const responseData382 = responseObject({
 	id: z.string().min(1),
 	status: responseStatus367,
 	customer_id: z.string().nullable(),
@@ -4004,7 +4025,7 @@ const responseData382 = z.object({
 	items: z.array(responseItemsItem369),
 	details: responseDetails374,
 	payments: z.array(responsePaymentsItem379),
-	checkout: z.object({ url: z.string().nullable() }).nullable(),
+	checkout: responseObject({ url: z.string().nullable() }).nullable(),
 	created_at: z.string(),
 	updated_at: z.string(),
 	billed_at: z.string().nullable(),
@@ -4017,20 +4038,22 @@ const responseData382 = z.object({
 	adjustments_totals: responseAdjustmentsTotals381.optional(),
 	available_payment_methods: z.array(responseAvailablePaymentMethodsItem170),
 });
-const responseGetSubscriptionUpdatePaymentMethodTransactionResult383 = z.object(
-	{ data: responseData382, meta: z.object({ request_id: z.string() }) },
-);
-const responseResult384 = z.object({
+const responseGetSubscriptionUpdatePaymentMethodTransactionResult383 =
+	responseObject({
+		data: responseData382,
+		meta: responseObject({ request_id: z.string() }),
+	});
+const responseResult384 = responseObject({
 	action: z.literal(['credit', 'charge']),
 	amount: z.string(),
 	currency_code: responseCurrencyCode16,
 });
-const responseUpdateSummary385 = z.object({
+const responseUpdateSummary385 = responseObject({
 	credit: responseUnitPrice143,
 	charge: responseUnitPrice143,
 	result: responseResult384,
 });
-const responseData386 = z.object({
+const responseData386 = responseObject({
 	status: z.literal(['active', 'canceled', 'past_due', 'paused', 'trialing']),
 	customer_id: z.string(),
 	address_id: z.string(),
@@ -4057,9 +4080,9 @@ const responseData386 = z.object({
 	import_meta: responseImportMeta5.nullable(),
 	consent_requirements: z.array(responseConsentRequirement303),
 });
-const responsePreviewSubscriptionUpdateResult387 = z.object({
+const responsePreviewSubscriptionUpdateResult387 = responseObject({
 	data: responseData386,
-	meta: z.object({ request_id: z.string() }),
+	meta: responseObject({ request_id: z.string() }),
 });
 const inputPrice388 = z.strictObject({
 	product_id: z.string().regex(new RegExp('^pro_[a-z\\d]{26}$')),
@@ -4110,12 +4133,12 @@ const args105 = z.strictObject({
 		),
 	body: inputCreateSubscriptionChargeBody393,
 });
-const responseData394 = z.object({
+const responseData394 = responseObject({
 	default_tax_mode: z.literal(['exclusive', 'inclusive', 'location']),
 });
-const responseGetTaxResult395 = z.object({
+const responseGetTaxResult395 = responseObject({
 	data: responseData394,
-	meta: z.object({ request_id: z.string() }),
+	meta: responseObject({ request_id: z.string() }),
 });
 const inputUpdateTaxBody396 = z.strictObject({
 	default_tax_mode: z
@@ -4141,7 +4164,7 @@ const inputOriginItem398 = z.literal([
 	'subscription_import',
 	'web',
 ]);
-const responseDataItem399 = z.object({
+const responseDataItem399 = responseObject({
 	id: z.string().min(1),
 	status: responseStatus367,
 	customer_id: z.string().nullable(),
@@ -4159,7 +4182,7 @@ const responseDataItem399 = z.object({
 	items: z.array(responseItemsItem369),
 	details: responseDetails374,
 	payments: z.array(responsePaymentsItem379),
-	checkout: z.object({ url: z.string().nullable() }).nullable(),
+	checkout: responseObject({ url: z.string().nullable() }).nullable(),
 	created_at: z.string(),
 	updated_at: z.string(),
 	billed_at: z.string().nullable(),
@@ -4174,7 +4197,7 @@ const responseDataItem399 = z.object({
 		.array(responseAvailablePaymentMethodsItem170)
 		.optional(),
 });
-const responseListResult400 = z.object({
+const responseListResult400 = responseObject({
 	data: z.array(responseDataItem399),
 	meta: responseMeta8,
 });
@@ -4261,9 +4284,9 @@ const inputCreateBody406 = z.strictObject({
 	items: inputItems404,
 	checkout: inputCheckout405.optional(),
 });
-const responseCreateResult407 = z.object({
+const responseCreateResult407 = responseObject({
 	data: responseDataItem399,
-	meta: z.object({ request_id: z.string() }),
+	meta: responseObject({ request_id: z.string() }),
 });
 const args110 = z.strictObject({
 	include: z.array(inputIncludeItem397).optional(),
@@ -4415,7 +4438,7 @@ const inputPreviewTransactionCreateBody417 = z.union([
 	inputPreviewTransactionCreateBody415,
 	inputPreviewTransactionCreateBody416,
 ]);
-const responsePrice418 = z.object({
+const responsePrice418 = responseObject({
 	id: z.string().min(1).nullable(),
 	product_id: z.string().nullable(),
 	description: z.string(),
@@ -4426,19 +4449,19 @@ const responsePrice418 = z.object({
 	tax_mode: z.literal(['account_setting', 'external', 'internal', 'location']),
 	unit_price: responseUnitPrice143,
 	unit_price_overrides: z.array(responseUnitPriceOverridesItem144),
-	quantity: z.object({ minimum: z.int(), maximum: z.int() }),
+	quantity: responseObject({ minimum: z.int(), maximum: z.int() }),
 	status: z.literal(['active', 'archived']),
 	import_meta: responseImportMeta5.nullable(),
 	created_at: z.string(),
 	updated_at: z.string(),
 });
-const responseItemsItem419 = z.object({
+const responseItemsItem419 = responseObject({
 	quantity: z.int(),
 	include_in_totals: z.boolean(),
 	proration: responseProration17.nullable(),
 	price: responsePrice418,
 });
-const responseData420 = z.object({
+const responseData420 = responseObject({
 	customer_id: z.string().nullable(),
 	address_id: z.string().nullable(),
 	business_id: z.string().nullable(),
@@ -4451,9 +4474,9 @@ const responseData420 = z.object({
 	details: responseDetails345,
 	available_payment_methods: z.array(responseAvailablePaymentMethodsItem170),
 });
-const responsePreviewTransactionCreateResult421 = z.object({
+const responsePreviewTransactionCreateResult421 = responseObject({
 	data: responseData420,
-	meta: z.object({ request_id: z.string() }),
+	meta: responseObject({ request_id: z.string() }),
 });
 const args113 = z.strictObject({ body: inputPreviewTransactionCreateBody417 });
 const inputBusiness422 = z.strictObject({
@@ -4473,7 +4496,7 @@ const inputReviseBody424 = z.strictObject({
 	business: inputBusiness422.optional(),
 	address: inputAddress423.optional(),
 });
-const responseData425 = z.object({
+const responseData425 = responseObject({
 	id: z.string().min(1),
 	status: responseStatus367,
 	customer_id: z.string().nullable(),
@@ -4491,15 +4514,15 @@ const responseData425 = z.object({
 	items: z.array(responseItemsItem369),
 	details: responseDetails374,
 	payments: z.array(responsePaymentsItem379),
-	checkout: z.object({ url: z.string().nullable() }).nullable(),
+	checkout: responseObject({ url: z.string().nullable() }).nullable(),
 	created_at: z.string(),
 	updated_at: z.string(),
 	billed_at: z.string().nullable(),
 	revised_at: z.string().nullable(),
 });
-const responseReviseResult426 = z.object({
+const responseReviseResult426 = responseObject({
 	data: responseData425,
-	meta: z.object({ request_id: z.string() }),
+	meta: responseObject({ request_id: z.string() }),
 });
 const args114 = z.strictObject({
 	transaction_id: z
@@ -4535,7 +4558,7 @@ const responseStatus429 = z.literal([
 	'completed',
 	'canceled',
 ]);
-const responseStepsItem430 = z.object({
+const responseStepsItem430 = responseObject({
 	id: z.string().min(1),
 	key: responseKey428,
 	status: responseStatus429,
@@ -4543,7 +4566,7 @@ const responseStepsItem430 = z.object({
 	created_at: z.string(),
 	updated_at: z.string(),
 });
-const responseDataItem431 = z.object({
+const responseDataItem431 = responseObject({
 	id: z.string().min(1),
 	status: responseStatus427,
 	verification_type: z.literal(['onboarding', 'domain']),
@@ -4551,7 +4574,7 @@ const responseDataItem431 = z.object({
 	updated_at: z.string(),
 	steps: z.array(responseStepsItem430),
 });
-const responseListResult432 = z.object({
+const responseListResult432 = responseObject({
 	data: z.array(responseDataItem431),
 	meta: responseMeta8,
 });
@@ -4566,9 +4589,9 @@ const args115 = z.strictObject({
 		.refine((value) => /^[ -~]+$/.test(String(value)))
 		.optional(),
 });
-const responseGetResult433 = z.object({
+const responseGetResult433 = responseObject({
 	data: responseDataItem431,
-	meta: z.object({ request_id: z.string() }),
+	meta: responseObject({ request_id: z.string() }),
 });
 const args116 = z.strictObject({
 	verification_id: z
