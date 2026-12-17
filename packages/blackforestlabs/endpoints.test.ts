@@ -224,3 +224,20 @@ it('submits once and follows the regional receipt until ready', async () => {
 		[polling_url, 'GET'],
 	]);
 });
+
+it('omits echoed webhook secrets from receipts', async () => {
+	const receipt = {
+		id: 'job',
+		polling_url: 'https://api.bfl.ai/v1/get_result?id=job',
+	};
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(
+			Response.json({ ...receipt, webhook_secret: 'private' }),
+		);
+	await expect(
+		api.generate.fluxPro11({
+			body: { prompt: 'mountain', webhook_secret: 'private' },
+		}),
+	).resolves.toEqual(receipt);
+});

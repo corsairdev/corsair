@@ -76,7 +76,7 @@ const responseAsyncWebhookResponse = z.looseObject({
 });
 const requestFluxPro11Inputs = z.strictObject({
 	user: z.union([z.string(), z.null()]).optional(),
-	prompt: z.union([z.string(), z.null()]),
+	prompt: z.union([z.string(), z.null()]).optional(),
 	image_prompt: z.union([z.string(), z.null()]).optional(),
 	width: z.int().optional(),
 	height: z.int().optional(),
@@ -91,7 +91,7 @@ const requestFluxPro11Inputs = z.strictObject({
 });
 const requestFluxDevInputs = z.strictObject({
 	user: z.union([z.string(), z.null()]).optional(),
-	prompt: z.string(),
+	prompt: z.string().optional(),
 	image_prompt: z.union([z.string(), z.null()]).optional(),
 	width: z.int().optional(),
 	height: z.int().optional(),
@@ -108,7 +108,7 @@ const requestFluxDevInputs = z.strictObject({
 });
 const requestFluxUltraInput = z.strictObject({
 	user: z.union([z.string(), z.null()]).optional(),
-	prompt: z.union([z.string(), z.null()]),
+	prompt: z.union([z.string(), z.null()]).optional(),
 	prompt_upsampling: z.boolean().optional(),
 	seed: z.union([z.int(), z.null()]).optional(),
 	aspect_ratio: z.string().optional(),
@@ -605,7 +605,7 @@ const operations = {
 				cost: z.number().nullish(),
 				progress: z.number().nullish(),
 				details: z.json().optional(),
-				preview: z.string().nullish(),
+				preview: z.record(z.string(), z.json()).nullish(),
 			})
 			.refine((r) => r.status !== 'Ready' || r.result != null),
 		(a) => ({ path: a.polling_url }),

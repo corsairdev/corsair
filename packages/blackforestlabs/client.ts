@@ -116,7 +116,10 @@ export async function send(key: string, request: Request): Promise<unknown> {
 			if (!text.trim() || /^[\s]*[<{[]/.test(text)) throw new Error();
 			return { text };
 		}
-		return JSON.parse(bytes.toString('utf8'));
+		// Some submission receipts echo the caller's callback credential.
+		return JSON.parse(bytes.toString('utf8'), (field, value) =>
+			field === 'webhook_secret' ? undefined : value,
+		);
 	} catch (error) {
 		if (error instanceof ApiError) throw error;
 		throw new Error(
