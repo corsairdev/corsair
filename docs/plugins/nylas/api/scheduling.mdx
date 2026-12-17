@@ -1,0 +1,3112 @@
+---
+title: "Nylas API: Scheduling"
+sidebarTitle: "Scheduling"
+description: "Nylas API reference for Scheduling: 17 `nylas.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Nylas API reference](/plugins/nylas/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createGroupEvent
+
+`scheduling.createGroupEvent`
+
+Create group event
+
+**Risk:** `destructive`
+
+```ts
+await corsair.nylas.api.scheduling.createGroupEvent({
+	grant_id: 'grant_1',
+	configuration_id: 'configuration_1',
+	body: {
+		calendar_id: 'calendar_1',
+		participants: [{ email: 'member@example.com' }],
+		title: 'title_1',
+		when: { start_time: 1 },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `grant_id` | `string` | Yes | — |
+| `configuration_id` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  calendar_id: string,
+  capacity?: number,
+  conferencing?: {
+    provider: Google Meet | Zoom Meeting | Microsoft Teams | Teams for Business,
+    autocreate: {
+      conf_grant_id?: string,
+      conf_settings?: Record<string, JsonValue>
+    }
+  } | {
+    provider?: Google Meet,
+    details: {
+      url: string,
+      phone?: string[],
+      pin?: string
+    }
+  } | {
+    provider?: Zoom Meeting,
+    details: {
+      url: string,
+      meeting_code?: string | null,
+      password?: string | null
+    }
+  } | {
+    provider?: Microsoft Teams,
+    details: {
+      url: string
+    }
+  } | {
+    provider?: Teams for Business,
+    details: {
+      url: string
+    }
+  } | {
+    provider?: Skype for Consumer,
+    details: {
+      url: string
+    }
+  } | {
+    provider?: Skype for Business,
+    details: {
+      url: string
+    }
+  } | {
+    provider?: WebEx,
+    details: {
+      url: string,
+      password?: string,
+      pin?: string,
+      phone?: string[]
+    }
+  } | {
+    provider?: GoToMeeting,
+    details: {
+      url: string,
+      meeting_code?: string,
+      password?: string,
+      phone?: string[]
+    }
+  } | Record<string, JsonValue> | Record<string, JsonValue>,
+  description?: string,
+  location?: string,
+  hide_participants?: boolean,
+  notify_participants?: boolean,
+  participants: {
+    name?: string,
+    email: string,
+    is_organizer?: boolean
+  }[],
+  recurrence?: string[],
+  title: string,
+  when: {
+    start_time?: number,
+    end_time?: number,
+    start_timezone?: string | null,
+    end_timezone?: string | null
+  } | Record<string, JsonValue>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  busy?: boolean,
+  calendar_id?: string | null,
+  conferencing?: {
+    provider?: Google Meet | GoToMeeting | Microsoft Teams | Teams for Business | Skype for Business | Skype for Consumer | WebEx | Zoom Meeting | unknown,
+    details?: {
+      url?: string,
+      meeting_code?: string,
+      pin?: string,
+      phone?: string[]
+    },
+    autocreate?: Record<string, JsonValue>
+  },
+  created_at?: number | null,
+  creator?: {
+    name?: string,
+    email?: string
+  },
+  description?: string | null,
+  text_description?: string | null,
+  hide_participants?: boolean,
+  grant_id?: string,
+  html_link?: string,
+  ical_uid?: string | null,
+  id?: string,
+  is_owner?: boolean,
+  location?: string | null,
+  master_event_id?: string | null,
+  metadata?: Record<string, string>,
+  object?: string,
+  organizer?: {
+    name?: string,
+    email?: string
+  },
+  participants?: {
+    comment?: string,
+    email?: string,
+    name?: string,
+    phone_number?: string,
+    status?: yes | no | maybe | noreply
+  }[],
+  resources?: {
+    email: string,
+    name?: string
+  }[],
+  read_only?: boolean,
+  reminders?: {
+    use_default?: boolean | null,
+    overrides?: {
+      reminder_minutes?: number,
+      reminder_method?: popup | email | display | sound
+    }[] | null
+  },
+  recurrence?: string[],
+  sequence?: number,
+  status?: confirmed | cancelled | maybe,
+  title?: string,
+  updated_at?: number | null,
+  visibility?: default | private | public | null,
+  when?: {
+    start_time?: number,
+    end_time?: number,
+    start_timezone?: string | null,
+    end_timezone?: string | null,
+    object?: timespan
+  } | {
+    date?: string,
+    object?: date
+  } | {
+    start_date?: string,
+    end_date?: string,
+    object?: datespan
+  } | null,
+  original_start_time?: number,
+  notetaker?: {
+    id?: string,
+    meeting_settings?: {
+      action_items?: boolean,
+      action_items_settings?: {
+        custom_instructions?: string
+      },
+      audio_recording?: boolean,
+      leave_after_silence_seconds?: number,
+      summary?: boolean,
+      summary_settings?: {
+        custom_instructions?: string
+      },
+      transcription?: boolean,
+      video_recording?: boolean,
+      transcription_settings?: {
+        expected_languages?: string[],
+        fallback_language?: string,
+        keywords?: string[],
+        use_speaker_names_as_keywords?: boolean
+      } | null,
+      messages?: {
+        on_join?: {
+          type: text,
+          content: string,
+          send_after_ms: number
+        }[] | null,
+        on_participant_join?: {
+          type: text,
+          content: string,
+          debounce_ms: number
+        }[] | null
+      }
+    },
+    name?: string
+  },
+  capacity?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteBookingsId
+
+`scheduling.deleteBookingsId`
+
+Delete a booking
+
+**Risk:** `destructive`
+
+```ts
+await corsair.nylas.api.scheduling.deleteBookingsId({
+	booking_id: 'booking_1',
+	body: { cancellation_reason: 'cancellation_reason_1' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `booking_id` | `string` | Yes | — |
+| `configuration_id` | `string` | No | — |
+| `slug` | `string` | No | — |
+| `client_id` | `string` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  cancellation_reason?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string` | Yes | — |
+
+
+
+---
+
+## deleteConfigurationsId
+
+`scheduling.deleteConfigurationsId`
+
+Delete a Configuration
+
+**Risk:** `destructive`
+
+```ts
+await corsair.nylas.api.scheduling.deleteConfigurationsId({ grant_id: 'grant_1', configuration_id: 'configuration_1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `grant_id` | `string` | Yes | — |
+| `configuration_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string` | Yes | — |
+
+
+
+---
+
+## deleteGroupEvent
+
+`scheduling.deleteGroupEvent`
+
+Delete a group event
+
+**Risk:** `destructive`
+
+```ts
+await corsair.nylas.api.scheduling.deleteGroupEvent({
+	grant_id: 'grant_1',
+	configuration_id: 'configuration_1',
+	event_id: 'event_1',
+	calendar_id: 'calendar_1',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `grant_id` | `string` | Yes | — |
+| `configuration_id` | `string` | Yes | — |
+| `event_id` | `string` | Yes | — |
+| `calendar_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string` | Yes | — |
+
+
+
+---
+
+## getAvailability
+
+`scheduling.getAvailability`
+
+Get availability
+
+**Risk:** `read`
+
+```ts
+await corsair.nylas.api.scheduling.getAvailability({ start_time: 1, end_time: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start_time` | `number` | Yes | — |
+| `end_time` | `number` | Yes | — |
+| `configuration_id` | `string` | No | — |
+| `slug` | `string` | No | — |
+| `client_id` | `string` | No | — |
+| `booking_id` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  order?: string[],
+  time_slots?: {
+    emails?: string[] | null,
+    start_time?: number,
+    end_time?: number,
+    event_id?: string,
+    master_id?: string,
+    calendar_id?: string,
+    capacity?: number
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getBookingsId
+
+`scheduling.getBookingsId`
+
+Return a booking
+
+**Risk:** `read`
+
+```ts
+await corsair.nylas.api.scheduling.getBookingsId({ booking_id: 'booking_1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `booking_id` | `string` | Yes | — |
+| `configuration_id` | `string` | No | — |
+| `slug` | `string` | No | — |
+| `client_id` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  booking_id: string,
+  event_id: string,
+  calendar_id?: string,
+  title: string,
+  location?: string,
+  booking_ref?: string,
+  organizer: {
+    email?: string,
+    name?: string
+  },
+  status: booked | pending | cancelled,
+  description?: string,
+  notetaker_id?: string,
+  conferencing?: {
+    provider?: Google Meet | GoToMeeting | Microsoft Teams | Teams for Business | Skype for Business | Skype for Consumer | WebEx | Zoom Meeting | unknown,
+    details?: {
+      url?: string,
+      meeting_code?: string,
+      pin?: string,
+      phone?: string[]
+    },
+    autocreate?: Record<string, JsonValue>
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getConfigurations
+
+`scheduling.getConfigurations`
+
+Return all Configuration objects
+
+**Risk:** `read`
+
+```ts
+await corsair.nylas.api.scheduling.getConfigurations({ grant_id: 'grant_1', limit: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `grant_id` | `string` | Yes | — |
+| `limit` | `number` | No | — |
+| `page_token` | `string` | No | — |
+| `order_direction` | `ASC \| DESC` | No | — |
+| `created_at_from` | `number` | No | — |
+| `created_at_to` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string` | No | — |
+| `data` | `object[]` | Yes | — |
+| `next_cursor` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+(
+  {
+    appearance?: Record<string, JsonValue> | null,
+    availability: {
+      availability_rules?: {
+        availability_method?: string,
+        buffer?: {
+          after?: number,
+          before?: number
+        }
+      },
+      duration_minutes?: number,
+      interval_minutes?: number,
+      round_to?: number
+    },
+    event_booking: {
+      booking_type?: string,
+      disable_emails?: boolean | null,
+      conferencing?: {
+        provider: Google Meet | Zoom Meeting | Microsoft Teams | Teams for Business,
+        autocreate: {
+          conf_grant_id?: string,
+          conf_settings?: Record<string, JsonValue>
+        }
+      } | {
+        provider?: Google Meet,
+        details: {
+          url: string,
+          phone?: string[],
+          pin?: string
+        }
+      } | {
+        provider?: Zoom Meeting,
+        details: {
+          url: string,
+          meeting_code?: string | null
+        }
+      } | {
+        provider?: Microsoft Teams,
+        details: {
+          url: string
+        }
+      } | {
+        provider?: Teams for Business,
+        details: {
+          url: string
+        }
+      } | {
+        provider?: Skype for Consumer,
+        details: {
+          url: string
+        }
+      } | {
+        provider?: Skype for Business,
+        details: {
+          url: string
+        }
+      } | {
+        provider?: WebEx,
+        details: {
+          url: string,
+          pin?: string,
+          phone?: string[]
+        }
+      } | {
+        provider?: GoToMeeting,
+        details: {
+          url: string,
+          meeting_code?: string,
+          phone?: string[]
+        }
+      } | Record<string, JsonValue>,
+      description?: string,
+      hide_participants?: boolean | null,
+      location?: string,
+      notify_participants?: boolean | null,
+      reminders?: {
+        minutes_before_event?: number,
+        recipient?: string,
+        type?: string
+      }[],
+      timezone?: string,
+      title?: string
+    },
+    booking_url?: string,
+    id?: string,
+    name?: string,
+    participants: {
+      availability?: {
+        calendar_ids?: string[],
+        open_hours?: {
+          days?: number[],
+          end?: string,
+          exdates?: string[],
+          start?: string,
+          timezone?: string
+        }[]
+      },
+      booking?: {
+        calendar_id?: string
+      },
+      grant_id?: string,
+      email?: string,
+      name?: string,
+      is_organizer?: boolean
+    }[],
+    requires_session_auth?: boolean | null,
+    scheduler?: {
+      additional_fields?: {
+        example_field?: {
+          label?: string,
+          order?: number,
+          required?: boolean,
+          type?: string
+        }
+      },
+      available_days_in_future?: number,
+      cancellation_policy?: string,
+      rescheduling_url?: string,
+      cancellation_url?: string,
+      organizer_confirmation_url?: string,
+      confirmation_redirect_url?: string,
+      hide_rescheduling_options?: boolean,
+      hide_cancellation_options?: boolean,
+      hide_additional_guests?: boolean,
+      notetaker_settings?: {
+        enabled?: boolean,
+        show_ui_consent_message?: boolean,
+        notetaker_name?: string,
+        meeting_settings?: {
+          action_items?: boolean,
+          action_items_settings?: {
+            custom_instructions?: string
+          },
+          audio_recording?: boolean,
+          leave_after_silence_seconds?: number,
+          summary?: boolean,
+          summary_settings?: {
+            custom_instructions?: string
+          },
+          transcription?: boolean,
+          video_recording?: boolean,
+          transcription_settings?: {
+            expected_languages?: string[],
+            fallback_language?: string,
+            keywords?: string[],
+            use_speaker_names_as_keywords?: boolean
+          } | null,
+          messages?: {
+            on_join?: {
+              type: text,
+              content: string,
+              send_after_ms: number
+            }[] | null,
+            on_participant_join?: {
+              type: text,
+              content: string,
+              debounce_ms: number
+            }[] | null
+          }
+        }
+      },
+      email_template?: {
+        booking_confirmed?: {
+          body?: string,
+          title?: string
+        },
+        organizer_locale?: string
+      },
+      min_booking_notice?: number | null,
+      min_cancellation_notice?: number
+    },
+    slug?: string | null
+  } | {
+    appearance?: Record<string, JsonValue> | null,
+    group_booking: {
+      booking_type?: string,
+      calendar_id?: string,
+      default_capacity?: number,
+      disable_emails?: boolean | null,
+      reminders?: {
+        minutes_before_event?: number,
+        recipient?: string,
+        type?: string
+      }[]
+    },
+    booking_url?: string,
+    id?: string,
+    name?: string,
+    requires_session_auth?: boolean | null,
+    scheduler?: {
+      available_days_in_future?: number,
+      cancellation_policy?: string,
+      rescheduling_url?: string,
+      cancellation_url?: string,
+      organizer_confirmation_url?: string,
+      confirmation_redirect_url?: string,
+      hide_rescheduling_options?: boolean,
+      hide_cancellation_options?: boolean,
+      hide_additional_guests?: boolean,
+      notetaker_settings?: {
+        enabled?: boolean,
+        show_ui_consent_message?: boolean,
+        notetaker_name?: string,
+        meeting_settings?: {
+          action_items?: boolean,
+          action_items_settings?: {
+            custom_instructions?: string
+          },
+          audio_recording?: boolean,
+          leave_after_silence_seconds?: number,
+          summary?: boolean,
+          summary_settings?: {
+            custom_instructions?: string
+          },
+          transcription?: boolean,
+          video_recording?: boolean,
+          transcription_settings?: {
+            expected_languages?: string[],
+            fallback_language?: string,
+            keywords?: string[],
+            use_speaker_names_as_keywords?: boolean
+          } | null,
+          messages?: {
+            on_join?: {
+              type: text,
+              content: string,
+              send_after_ms: number
+            }[] | null,
+            on_participant_join?: {
+              type: text,
+              content: string,
+              debounce_ms: number
+            }[] | null
+          }
+        }
+      },
+      email_template?: {
+        booking_confirmed?: {
+          body?: string,
+          title?: string
+        }
+      },
+      min_booking_notice?: number | null,
+      min_cancellation_notice?: number
+    },
+    slug?: string | null,
+    type: group
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getConfigurationsId
+
+`scheduling.getConfigurationsId`
+
+Return a Configuration
+
+**Risk:** `read`
+
+```ts
+await corsair.nylas.api.scheduling.getConfigurationsId({ grant_id: 'grant_1', configuration_id: 'configuration_1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `grant_id` | `string` | Yes | — |
+| `configuration_id` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  request_id?: string,
+  data?: {
+    appearance?: Record<string, JsonValue> | null,
+    availability?: {
+      availability_rules?: {
+        availability_method?: string,
+        buffer?: {
+          after?: number,
+          before?: number
+        }
+      },
+      duration_minutes?: number,
+      interval_minutes?: number,
+      round_to?: number
+    },
+    event_booking?: {
+      booking_type?: string,
+      disable_emails?: boolean | null,
+      conferencing?: {
+        provider: Google Meet | Zoom Meeting | Microsoft Teams | Teams for Business,
+        autocreate: {
+          conf_grant_id?: string,
+          conf_settings?: Record<string, JsonValue>
+        }
+      } | {
+        provider?: Google Meet,
+        details: {
+          url: string,
+          phone?: string[],
+          pin?: string
+        }
+      } | {
+        provider?: Zoom Meeting,
+        details: {
+          url: string,
+          meeting_code?: string | null
+        }
+      } | {
+        provider?: Microsoft Teams,
+        details: {
+          url: string
+        }
+      } | {
+        provider?: Teams for Business,
+        details: {
+          url: string
+        }
+      } | {
+        provider?: Skype for Consumer,
+        details: {
+          url: string
+        }
+      } | {
+        provider?: Skype for Business,
+        details: {
+          url: string
+        }
+      } | {
+        provider?: WebEx,
+        details: {
+          url: string,
+          pin?: string,
+          phone?: string[]
+        }
+      } | {
+        provider?: GoToMeeting,
+        details: {
+          url: string,
+          meeting_code?: string,
+          phone?: string[]
+        }
+      } | Record<string, JsonValue>,
+      description?: string,
+      hide_participants?: boolean | null,
+      location?: string,
+      notify_participants?: boolean | null,
+      reminders?: {
+        minutes_before_event?: number,
+        recipient?: string,
+        type?: string
+      }[],
+      timezone?: string,
+      title?: string
+    },
+    booking_url?: string,
+    id?: string,
+    name?: string,
+    participants?: {
+      availability?: {
+        calendar_ids?: string[],
+        open_hours?: {
+          days?: number[],
+          end?: string,
+          exdates?: string[],
+          start?: string,
+          timezone?: string
+        }[]
+      },
+      booking?: {
+        calendar_id?: string
+      },
+      grant_id?: string,
+      email?: string,
+      name?: string,
+      is_organizer?: boolean
+    }[],
+    requires_session_auth?: boolean | null,
+    scheduler?: {
+      additional_fields?: {
+        example_field?: {
+          label?: string,
+          order?: number,
+          required?: boolean,
+          type?: string
+        }
+      },
+      available_days_in_future?: number,
+      cancellation_policy?: string,
+      rescheduling_url?: string,
+      cancellation_url?: string,
+      organizer_confirmation_url?: string,
+      confirmation_redirect_url?: string,
+      hide_rescheduling_options?: boolean,
+      hide_cancellation_options?: boolean,
+      hide_additional_guests?: boolean,
+      notetaker_settings?: {
+        enabled?: boolean,
+        show_ui_consent_message?: boolean,
+        notetaker_name?: string,
+        meeting_settings?: {
+          action_items?: boolean,
+          action_items_settings?: {
+            custom_instructions?: string
+          },
+          audio_recording?: boolean,
+          leave_after_silence_seconds?: number,
+          summary?: boolean,
+          summary_settings?: {
+            custom_instructions?: string
+          },
+          transcription?: boolean,
+          video_recording?: boolean,
+          transcription_settings?: {
+            expected_languages?: string[],
+            fallback_language?: string,
+            keywords?: string[],
+            use_speaker_names_as_keywords?: boolean
+          } | null,
+          messages?: {
+            on_join?: {
+              type: text,
+              content: string,
+              send_after_ms: number
+            }[] | null,
+            on_participant_join?: {
+              type: text,
+              content: string,
+              debounce_ms: number
+            }[] | null
+          }
+        }
+      },
+      email_template?: {
+        booking_confirmed?: {
+          body?: string,
+          title?: string
+        },
+        organizer_locale?: string
+      },
+      min_booking_notice?: number | null,
+      min_cancellation_notice?: number
+    },
+    slug?: string | null
+  }
+} | {
+  request_id?: string,
+  data?: {
+    appearance?: Record<string, JsonValue> | null,
+    group_booking?: {
+      booking_type?: string,
+      calendar_id?: string,
+      default_capacity?: number,
+      disable_emails?: boolean | null,
+      reminders?: {
+        minutes_before_event?: number,
+        recipient?: string,
+        type?: string
+      }[]
+    },
+    booking_url?: string,
+    id?: string,
+    name?: string,
+    requires_session_auth?: boolean | null,
+    scheduler?: {
+      available_days_in_future?: number,
+      cancellation_policy?: string,
+      rescheduling_url?: string,
+      cancellation_url?: string,
+      organizer_confirmation_url?: string,
+      confirmation_redirect_url?: string,
+      hide_rescheduling_options?: boolean,
+      hide_cancellation_options?: boolean,
+      hide_additional_guests?: boolean,
+      notetaker_settings?: {
+        enabled?: boolean,
+        show_ui_consent_message?: boolean,
+        notetaker_name?: string,
+        meeting_settings?: {
+          action_items?: boolean,
+          action_items_settings?: {
+            custom_instructions?: string
+          },
+          audio_recording?: boolean,
+          leave_after_silence_seconds?: number,
+          summary?: boolean,
+          summary_settings?: {
+            custom_instructions?: string
+          },
+          transcription?: boolean,
+          video_recording?: boolean,
+          transcription_settings?: {
+            expected_languages?: string[],
+            fallback_language?: string,
+            keywords?: string[],
+            use_speaker_names_as_keywords?: boolean
+          } | null,
+          messages?: {
+            on_join?: {
+              type: text,
+              content: string,
+              send_after_ms: number
+            }[] | null,
+            on_participant_join?: {
+              type: text,
+              content: string,
+              debounce_ms: number
+            }[] | null
+          }
+        }
+      },
+      email_template?: {
+        booking_confirmed?: {
+          body?: string,
+          title?: string
+        }
+      },
+      min_booking_notice?: number | null,
+      min_cancellation_notice?: number
+    },
+    slug?: string | null,
+    type?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getGroupEvents
+
+`scheduling.getGroupEvents`
+
+Get all group events
+
+**Risk:** `read`
+
+```ts
+await corsair.nylas.api.scheduling.getGroupEvents({
+	grant_id: 'grant_1',
+	configuration_id: 'configuration_1',
+	calendar_id: 'calendar_1',
+	start_time: 1,
+	end_time: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `grant_id` | `string` | Yes | — |
+| `configuration_id` | `string` | Yes | — |
+| `calendar_id` | `string` | Yes | — |
+| `start_time` | `number` | Yes | — |
+| `end_time` | `number` | Yes | — |
+| `show_all` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  event?: {
+    busy?: boolean,
+    calendar_id?: string | null,
+    conferencing?: {
+      provider?: Google Meet | GoToMeeting | Microsoft Teams | Teams for Business | Skype for Business | Skype for Consumer | WebEx | Zoom Meeting | unknown,
+      details?: {
+        url?: string,
+        meeting_code?: string,
+        pin?: string,
+        phone?: string[]
+      },
+      autocreate?: Record<string, JsonValue>
+    },
+    created_at?: number | null,
+    creator?: {
+      name?: string,
+      email?: string
+    },
+    description?: string | null,
+    text_description?: string | null,
+    hide_participants?: boolean,
+    grant_id?: string,
+    html_link?: string,
+    ical_uid?: string | null,
+    id?: string,
+    is_owner?: boolean,
+    location?: string | null,
+    master_event_id?: string | null,
+    metadata?: Record<string, string>,
+    object?: string,
+    organizer?: {
+      name?: string,
+      email?: string
+    },
+    participants?: {
+      comment?: string,
+      email?: string,
+      name?: string,
+      phone_number?: string,
+      status?: yes | no | maybe | noreply
+    }[],
+    resources?: {
+      email: string,
+      name?: string
+    }[],
+    read_only?: boolean,
+    reminders?: {
+      use_default?: boolean | null,
+      overrides?: {
+        reminder_minutes?: number,
+        reminder_method?: popup | email | display | sound
+      }[] | null
+    },
+    recurrence?: string[],
+    sequence?: number,
+    status?: confirmed | cancelled | maybe,
+    title?: string,
+    updated_at?: number | null,
+    visibility?: default | private | public | null,
+    when?: {
+      start_time?: number,
+      end_time?: number,
+      start_timezone?: string | null,
+      end_timezone?: string | null,
+      object?: timespan
+    } | {
+      date?: string,
+      object?: date
+    } | {
+      start_date?: string,
+      end_date?: string,
+      object?: datespan
+    } | null,
+    original_start_time?: number,
+    notetaker?: {
+      id?: string,
+      meeting_settings?: {
+        action_items?: boolean,
+        action_items_settings?: {
+          custom_instructions?: string
+        },
+        audio_recording?: boolean,
+        leave_after_silence_seconds?: number,
+        summary?: boolean,
+        summary_settings?: {
+          custom_instructions?: string
+        },
+        transcription?: boolean,
+        video_recording?: boolean,
+        transcription_settings?: {
+          expected_languages?: string[],
+          fallback_language?: string,
+          keywords?: string[],
+          use_speaker_names_as_keywords?: boolean
+        } | null,
+        messages?: {
+          on_join?: {
+            type: text,
+            content: string,
+            send_after_ms: number
+          }[] | null,
+          on_participant_join?: {
+            type: text,
+            content: string,
+            debounce_ms: number
+          }[] | null
+        }
+      },
+      name?: string
+    },
+    capacity?: number
+  },
+  group_event_info?: {
+    event_id?: string,
+    calendar_id?: string,
+    master_id?: string | null,
+    config_id?: string,
+    capacity?: number,
+    type?: master_event | single_event | updated_event | removed_event,
+    booked?: boolean,
+    finished?: boolean,
+    participants?: {
+      email?: string,
+      is_organizer?: boolean,
+      name?: string
+    }[],
+    snapshot?: Record<string, JsonValue> | null,
+    snapshot_expires_at?: number | null,
+    rrule?: string[] | null,
+    exceptions?: Record<string, JsonValue>[]
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## importGroupEvents
+
+`scheduling.importGroupEvents`
+
+Import group events
+
+**Risk:** `destructive`
+
+```ts
+await corsair.nylas.api.scheduling.importGroupEvents({
+	grant_id: 'grant_1',
+	configuration_id: 'configuration_1',
+	body: [{ calendar_id: 'calendar_1', capacity: 5, event_id: 'event_1' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `grant_id` | `string` | Yes | — |
+| `configuration_id` | `string` | Yes | — |
+| `body` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  calendar_id: string,
+  capacity: number,
+  event_id: string,
+  exceptions?: {
+    capacity: number,
+    event_id: string,
+    participants?: {
+      name?: string,
+      email?: string
+    }[]
+  }[],
+  participants?: {
+    name?: string,
+    email?: string
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  imported_events?: string[] | null,
+  import_failed?: {
+    event_id?: string,
+    reason?: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## patchBookingsId
+
+`scheduling.patchBookingsId`
+
+Reschedule a booking
+
+**Risk:** `destructive`
+
+```ts
+await corsair.nylas.api.scheduling.patchBookingsId({
+	booking_id: 'booking_1',
+	body: { start_time: 1, end_time: 1 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `booking_id` | `string` | Yes | — |
+| `configuration_id` | `string` | No | — |
+| `slug` | `string` | No | — |
+| `client_id` | `string` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  start_time: number,
+  end_time: number,
+  guest?: {
+    email?: string,
+    name?: string
+  },
+  timezone?: string,
+  email_language?: en | fr | de | es | nl | sv | ja | zh | ko,
+  additional_guests?: {
+    email?: string,
+    name?: string
+  }[],
+  additional_fields?: Record<string, string>
+} | {
+  calendar_id: string,
+  end_time: number,
+  event_id: string,
+  master_id?: string,
+  start_time: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  booking_id: string,
+  event_id: string,
+  calendar_id?: string,
+  title: string,
+  location?: string,
+  booking_ref?: string,
+  organizer: {
+    email?: string,
+    name?: string
+  },
+  status: booked | pending | cancelled,
+  description?: string,
+  notetaker_id?: string,
+  conferencing?: {
+    provider?: Google Meet | GoToMeeting | Microsoft Teams | Teams for Business | Skype for Business | Skype for Consumer | WebEx | Zoom Meeting | unknown,
+    details?: {
+      url?: string,
+      meeting_code?: string,
+      pin?: string,
+      phone?: string[]
+    },
+    autocreate?: Record<string, JsonValue>
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## postBookings
+
+`scheduling.postBookings`
+
+Book an event
+
+**Risk:** `destructive`
+
+```ts
+await corsair.nylas.api.scheduling.postBookings({
+	body: {
+		start_time: 1,
+		end_time: 1,
+		guest: { name: 'Example' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `timezone` | `string` | No | — |
+| `configuration_id` | `string` | No | — |
+| `slug` | `string` | No | — |
+| `client_id` | `string` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  start_time: number,
+  end_time: number,
+  event_id?: string,
+  master_id?: string,
+  calendar_id?: string,
+  participants?: {
+    email?: string
+  }[],
+  guest: {
+    email?: string,
+    name?: string
+  },
+  timezone?: string,
+  email_language?: en | fr | de | es | nl | sv | ja | zh | ko,
+  additional_guests?: {
+    email?: string,
+    name?: string
+  }[],
+  additional_fields?: Record<string, string>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  booking_id: string,
+  event_id: string,
+  calendar_id?: string,
+  title: string,
+  location?: string,
+  booking_ref?: string,
+  organizer: {
+    email?: string,
+    name?: string
+  },
+  status: booked | pending | cancelled,
+  description?: string,
+  notetaker_id?: string,
+  conferencing?: {
+    provider?: Google Meet | GoToMeeting | Microsoft Teams | Teams for Business | Skype for Business | Skype for Consumer | WebEx | Zoom Meeting | unknown,
+    details?: {
+      url?: string,
+      meeting_code?: string,
+      pin?: string,
+      phone?: string[]
+    },
+    autocreate?: Record<string, JsonValue>
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## postConfigurations
+
+`scheduling.postConfigurations`
+
+Create Configuration
+
+**Risk:** `write`
+
+```ts
+await corsair.nylas.api.scheduling.postConfigurations({
+	grant_id: 'grant_1',
+	body: {
+		availability: { duration_minutes: 1 },
+		event_booking: { title: 'title_1' },
+		participants: [{
+			availability: {
+				calendar_ids: ['calendars_1'],
+			},
+			booking: { calendar_id: 'calendar_1' },
+			email: 'member@example.com',
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `grant_id` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  appearance?: {
+    your-key?: string
+  } | null,
+  availability: {
+    duration_minutes: number,
+    interval_minutes?: number,
+    round_to?: number,
+    availability_rules?: {
+      availability_method?: collective | max-fairness | max-availability,
+      buffer?: {
+        before?: number,
+        after?: number
+      },
+      default_open_hours?: {
+        days?: number[],
+        start?: string,
+        end?: string,
+        timezone?: string,
+        exdates?: string[]
+      }[],
+      default_specific_time_availability?: {
+        date: string,
+        start: string,
+        end: string,
+        timezone?: string
+      }[],
+      only_specific_time_availability?: boolean
+    }
+  },
+  event_booking: {
+    booking_type?: booking | organizer-confirmation,
+    conferencing?: {
+      provider: Google Meet | Zoom Meeting | Microsoft Teams | Teams for Business,
+      autocreate: {
+        conf_grant_id?: string,
+        conf_settings?: Record<string, JsonValue>
+      }
+    } | {
+      provider?: Google Meet,
+      details: {
+        url: string,
+        phone?: string[],
+        pin?: string
+      }
+    } | {
+      provider?: Zoom Meeting,
+      details: {
+        url: string,
+        meeting_code?: string | null,
+        password?: string | null
+      }
+    } | {
+      provider?: Microsoft Teams,
+      details: {
+        url: string
+      }
+    } | {
+      provider?: Teams for Business,
+      details: {
+        url: string
+      }
+    } | {
+      provider?: Skype for Consumer,
+      details: {
+        url: string
+      }
+    } | {
+      provider?: Skype for Business,
+      details: {
+        url: string
+      }
+    } | {
+      provider?: WebEx,
+      details: {
+        url: string,
+        password?: string,
+        pin?: string,
+        phone?: string[]
+      }
+    } | {
+      provider?: GoToMeeting,
+      details: {
+        url: string,
+        meeting_code?: string,
+        password?: string,
+        phone?: string[]
+      }
+    } | Record<string, JsonValue>,
+    description?: string,
+    disable_emails?: boolean | null,
+    hide_participants?: boolean | null,
+    location?: string,
+    notify_participants?: boolean | null,
+    reminders?: {
+      email_subject?: string,
+      minutes_before_event: number,
+      recipient?: all | host | guest,
+      type: email | webhook
+    }[],
+    timezone?: string,
+    title: string
+  },
+  name?: string,
+  participants: {
+    availability: {
+      calendar_ids: string[],
+      open_hours?: {
+        days?: number[],
+        start?: string,
+        end?: string,
+        timezone?: string,
+        exdates?: string[]
+      }[]
+    },
+    booking: {
+      calendar_id: string
+    },
+    email: string,
+    grant_id?: string,
+    is_organizer?: boolean,
+    name?: string,
+    specific_time_availability?: {
+      date: string,
+      start: string,
+      end: string,
+      timezone?: string
+    }[],
+    only_specific_time_availability?: boolean,
+    timezone?: string
+  }[],
+  requires_session_auth?: boolean | null,
+  scheduler?: {
+    additional_fields?: Record<string, {
+      label: string,
+      type: text | multi_line_text | email | phone_number | dropdown | date | checkbox | radio_button | metadata,
+      required: boolean,
+      default?: string,
+      pattern?: string,
+      order?: number,
+      options?: string[]
+    }>,
+    available_days_in_future?: number,
+    min_booking_notice?: number | null,
+    min_cancellation_notice?: number,
+    cancellation_policy?: string,
+    rescheduling_url?: string,
+    cancellation_url?: string,
+    organizer_confirmation_url?: string,
+    confirmation_redirect_url?: string,
+    hide_rescheduling_options?: boolean,
+    hide_cancellation_options?: boolean,
+    hide_additional_guests?: boolean,
+    notetaker_settings?: {
+      enabled?: boolean,
+      show_ui_consent_message?: boolean,
+      notetaker_name?: string,
+      meeting_settings?: {
+        action_items?: boolean,
+        action_items_settings?: {
+          custom_instructions?: string
+        },
+        audio_recording?: boolean,
+        leave_after_silence_seconds?: number,
+        summary?: boolean,
+        summary_settings?: {
+          custom_instructions?: string
+        },
+        transcription?: boolean,
+        video_recording?: boolean,
+        transcription_settings?: {
+          expected_languages?: string[],
+          fallback_language?: string,
+          keywords?: string[],
+          use_speaker_names_as_keywords?: boolean
+        } | null,
+        messages?: {
+          on_join?: {
+            type: text,
+            content: string,
+            send_after_ms: number
+          }[] | null,
+          on_participant_join?: {
+            type: text,
+            content: string,
+            debounce_ms: number
+          }[] | null
+        }
+      }
+    },
+    email_template?: {
+      booking_confirmed?: {
+        title?: string,
+        body?: string
+      },
+      logo?: string,
+      show_nylas_branding?: boolean
+    }
+  },
+  slug?: string | null
+} | {
+  appearance?: {
+    your-key?: string
+  },
+  group_booking: {
+    booking_type?: string,
+    calendar_id: string,
+    default_capacity?: number,
+    disable_emails?: boolean | null,
+    reminders?: {
+      email_subject?: string,
+      minutes_before_event: number,
+      recipient?: host | guest,
+      type: email | webhook
+    }[]
+  },
+  name: string,
+  requires_session_auth?: boolean | null,
+  scheduler?: {
+    additional_fields?: Record<string, {
+      label: string,
+      type: text | multi_line_text | email | phone_number | dropdown | date | checkbox | radio_button | metadata,
+      required: boolean,
+      default?: string,
+      pattern?: string,
+      order?: number,
+      options?: string[]
+    }>,
+    available_days_in_future?: number,
+    min_booking_notice?: number | null,
+    min_cancellation_notice?: number,
+    cancellation_policy?: string,
+    rescheduling_url?: string,
+    cancellation_url?: string,
+    organizer_confirmation_url?: string,
+    confirmation_redirect_url?: string,
+    hide_rescheduling_options?: boolean,
+    hide_cancellation_options?: boolean,
+    hide_additional_guests?: boolean,
+    notetaker_settings?: {
+      enabled?: boolean,
+      show_ui_consent_message?: boolean,
+      notetaker_name?: string,
+      meeting_settings?: {
+        action_items?: boolean,
+        action_items_settings?: {
+          custom_instructions?: string
+        },
+        audio_recording?: boolean,
+        leave_after_silence_seconds?: number,
+        summary?: boolean,
+        summary_settings?: {
+          custom_instructions?: string
+        },
+        transcription?: boolean,
+        video_recording?: boolean,
+        transcription_settings?: {
+          expected_languages?: string[],
+          fallback_language?: string,
+          keywords?: string[],
+          use_speaker_names_as_keywords?: boolean
+        } | null,
+        messages?: {
+          on_join?: {
+            type: text,
+            content: string,
+            send_after_ms: number
+          }[] | null,
+          on_participant_join?: {
+            type: text,
+            content: string,
+            debounce_ms: number
+          }[] | null
+        }
+      }
+    },
+    email_template?: {
+      booking_confirmed?: {
+        title?: string,
+        body?: string
+      },
+      logo?: string,
+      show_nylas_branding?: boolean
+    }
+  },
+  slug?: string | null,
+  type: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  request_id?: string,
+  data?: {
+    appearance?: Record<string, JsonValue> | null,
+    availability?: {
+      availability_rules?: {
+        availability_method?: string,
+        buffer?: {
+          after?: number,
+          before?: number
+        }
+      },
+      duration_minutes?: number,
+      interval_minutes?: number,
+      round_to?: number
+    },
+    event_booking?: {
+      booking_type?: string,
+      disable_emails?: boolean | null,
+      conferencing?: {
+        provider: Google Meet | Zoom Meeting | Microsoft Teams | Teams for Business,
+        autocreate: {
+          conf_grant_id?: string,
+          conf_settings?: Record<string, JsonValue>
+        }
+      } | {
+        provider?: Google Meet,
+        details: {
+          url: string,
+          phone?: string[],
+          pin?: string
+        }
+      } | {
+        provider?: Zoom Meeting,
+        details: {
+          url: string,
+          meeting_code?: string | null
+        }
+      } | {
+        provider?: Microsoft Teams,
+        details: {
+          url: string
+        }
+      } | {
+        provider?: Teams for Business,
+        details: {
+          url: string
+        }
+      } | {
+        provider?: Skype for Consumer,
+        details: {
+          url: string
+        }
+      } | {
+        provider?: Skype for Business,
+        details: {
+          url: string
+        }
+      } | {
+        provider?: WebEx,
+        details: {
+          url: string,
+          pin?: string,
+          phone?: string[]
+        }
+      } | {
+        provider?: GoToMeeting,
+        details: {
+          url: string,
+          meeting_code?: string,
+          phone?: string[]
+        }
+      } | Record<string, JsonValue>,
+      description?: string,
+      hide_participants?: boolean | null,
+      location?: string,
+      notify_participants?: boolean | null,
+      reminders?: {
+        minutes_before_event?: number,
+        recipient?: string,
+        type?: string
+      }[],
+      timezone?: string,
+      title?: string
+    },
+    booking_url?: string,
+    id?: string,
+    name?: string,
+    participants?: {
+      availability?: {
+        calendar_ids?: string[],
+        open_hours?: {
+          days?: number[],
+          end?: string,
+          exdates?: string[],
+          start?: string,
+          timezone?: string
+        }[]
+      },
+      booking?: {
+        calendar_id?: string
+      },
+      grant_id?: string,
+      email?: string,
+      name?: string,
+      is_organizer?: boolean
+    }[],
+    requires_session_auth?: boolean | null,
+    scheduler?: {
+      additional_fields?: {
+        example_field?: {
+          label?: string,
+          order?: number,
+          required?: boolean,
+          type?: string
+        }
+      },
+      available_days_in_future?: number,
+      cancellation_policy?: string,
+      rescheduling_url?: string,
+      cancellation_url?: string,
+      organizer_confirmation_url?: string,
+      confirmation_redirect_url?: string,
+      hide_rescheduling_options?: boolean,
+      hide_cancellation_options?: boolean,
+      hide_additional_guests?: boolean,
+      notetaker_settings?: {
+        enabled?: boolean,
+        show_ui_consent_message?: boolean,
+        notetaker_name?: string,
+        meeting_settings?: {
+          action_items?: boolean,
+          action_items_settings?: {
+            custom_instructions?: string
+          },
+          audio_recording?: boolean,
+          leave_after_silence_seconds?: number,
+          summary?: boolean,
+          summary_settings?: {
+            custom_instructions?: string
+          },
+          transcription?: boolean,
+          video_recording?: boolean,
+          transcription_settings?: {
+            expected_languages?: string[],
+            fallback_language?: string,
+            keywords?: string[],
+            use_speaker_names_as_keywords?: boolean
+          } | null,
+          messages?: {
+            on_join?: {
+              type: text,
+              content: string,
+              send_after_ms: number
+            }[] | null,
+            on_participant_join?: {
+              type: text,
+              content: string,
+              debounce_ms: number
+            }[] | null
+          }
+        }
+      },
+      email_template?: {
+        booking_confirmed?: {
+          body?: string,
+          title?: string
+        },
+        organizer_locale?: string
+      },
+      min_booking_notice?: number | null,
+      min_cancellation_notice?: number
+    },
+    slug?: string | null
+  }
+} | {
+  request_id?: string,
+  data?: {
+    appearance?: Record<string, JsonValue> | null,
+    group_booking?: {
+      booking_type?: string,
+      calendar_id?: string,
+      default_capacity?: number,
+      disable_emails?: boolean | null,
+      reminders?: {
+        minutes_before_event?: number,
+        recipient?: string,
+        type?: string
+      }[]
+    },
+    booking_url?: string,
+    id?: string,
+    name?: string,
+    requires_session_auth?: boolean | null,
+    scheduler?: {
+      available_days_in_future?: number,
+      cancellation_policy?: string,
+      rescheduling_url?: string,
+      cancellation_url?: string,
+      organizer_confirmation_url?: string,
+      confirmation_redirect_url?: string,
+      hide_rescheduling_options?: boolean,
+      hide_cancellation_options?: boolean,
+      hide_additional_guests?: boolean,
+      notetaker_settings?: {
+        enabled?: boolean,
+        show_ui_consent_message?: boolean,
+        notetaker_name?: string,
+        meeting_settings?: {
+          action_items?: boolean,
+          action_items_settings?: {
+            custom_instructions?: string
+          },
+          audio_recording?: boolean,
+          leave_after_silence_seconds?: number,
+          summary?: boolean,
+          summary_settings?: {
+            custom_instructions?: string
+          },
+          transcription?: boolean,
+          video_recording?: boolean,
+          transcription_settings?: {
+            expected_languages?: string[],
+            fallback_language?: string,
+            keywords?: string[],
+            use_speaker_names_as_keywords?: boolean
+          } | null,
+          messages?: {
+            on_join?: {
+              type: text,
+              content: string,
+              send_after_ms: number
+            }[] | null,
+            on_participant_join?: {
+              type: text,
+              content: string,
+              debounce_ms: number
+            }[] | null
+          }
+        }
+      },
+      email_template?: {
+        booking_confirmed?: {
+          body?: string,
+          title?: string
+        }
+      },
+      min_booking_notice?: number | null,
+      min_cancellation_notice?: number
+    },
+    slug?: string | null,
+    type?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## putBookingsId
+
+`scheduling.putBookingsId`
+
+Confirm a booking
+
+**Risk:** `destructive`
+
+```ts
+await corsair.nylas.api.scheduling.putBookingsId({
+	booking_id: 'booking_1',
+	body: { salt: 'salt_1', status: 'confirmed' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `booking_id` | `string` | Yes | — |
+| `configuration_id` | `string` | No | — |
+| `slug` | `string` | No | — |
+| `client_id` | `string` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  salt: string,
+  status: confirmed | cancelled,
+  cancellation_reason?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  request_id: string,
+  data: {
+    booking_id?: string,
+    booking_ref?: string,
+    calendar_id?: string,
+    conferencing?: {
+      provider?: Google Meet | GoToMeeting | Microsoft Teams | Teams for Business | Skype for Business | Skype for Consumer | WebEx | Zoom Meeting | unknown,
+      details?: {
+        url?: string,
+        meeting_code?: string,
+        pin?: string,
+        phone?: string[]
+      },
+      autocreate?: Record<string, JsonValue>
+    },
+    description?: string,
+    event_id?: string,
+    location?: string,
+    notetaker_id?: string,
+    organizer?: {
+      email?: string,
+      name?: string
+    },
+    status?: booked | cancelled | pending,
+    title?: string
+  }
+} | {
+  request_id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## putConfigurationsId
+
+`scheduling.putConfigurationsId`
+
+Update Configuration
+
+**Risk:** `write`
+
+```ts
+await corsair.nylas.api.scheduling.putConfigurationsId({
+	grant_id: 'grant_1',
+	configuration_id: 'configuration_1',
+	body: { name: 'Example' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `grant_id` | `string` | Yes | — |
+| `configuration_id` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  appearance?: {
+    your-key?: string
+  } | null,
+  availability?: {
+    duration_minutes: number,
+    interval_minutes?: number,
+    round_to?: number,
+    availability_rules?: {
+      availability_method?: collective | max-fairness | max-availability,
+      buffer?: {
+        before?: number,
+        after?: number
+      },
+      default_open_hours?: {
+        days?: number[],
+        start?: string,
+        end?: string,
+        timezone?: string,
+        exdates?: string[]
+      }[],
+      default_specific_time_availability?: {
+        date: string,
+        start: string,
+        end: string,
+        timezone?: string
+      }[],
+      only_specific_time_availability?: boolean
+    }
+  },
+  event_booking?: {
+    booking_type?: booking | organizer-confirmation,
+    conferencing?: {
+      provider: Google Meet | Zoom Meeting | Microsoft Teams | Teams for Business,
+      autocreate: {
+        conf_grant_id?: string,
+        conf_settings?: Record<string, JsonValue>
+      }
+    } | {
+      provider?: Google Meet,
+      details: {
+        url: string,
+        phone?: string[],
+        pin?: string
+      }
+    } | {
+      provider?: Zoom Meeting,
+      details: {
+        url: string,
+        meeting_code?: string | null,
+        password?: string | null
+      }
+    } | {
+      provider?: Microsoft Teams,
+      details: {
+        url: string
+      }
+    } | {
+      provider?: Teams for Business,
+      details: {
+        url: string
+      }
+    } | {
+      provider?: Skype for Consumer,
+      details: {
+        url: string
+      }
+    } | {
+      provider?: Skype for Business,
+      details: {
+        url: string
+      }
+    } | {
+      provider?: WebEx,
+      details: {
+        url: string,
+        password?: string,
+        pin?: string,
+        phone?: string[]
+      }
+    } | {
+      provider?: GoToMeeting,
+      details: {
+        url: string,
+        meeting_code?: string,
+        password?: string,
+        phone?: string[]
+      }
+    } | Record<string, JsonValue>,
+    description?: string,
+    disable_emails?: boolean | null,
+    hide_participants?: boolean | null,
+    location?: string,
+    notify_participants?: boolean | null,
+    reminders?: {
+      email_subject?: string,
+      minutes_before_event: number,
+      recipient?: all | host | guest,
+      type: email | webhook
+    }[],
+    timezone?: string,
+    title: string
+  },
+  name?: string,
+  participants?: {
+    availability: {
+      calendar_ids: string[],
+      open_hours?: {
+        days?: number[],
+        start?: string,
+        end?: string,
+        timezone?: string,
+        exdates?: string[]
+      }[]
+    },
+    booking: {
+      calendar_id: string
+    },
+    email: string,
+    grant_id?: string,
+    is_organizer?: boolean,
+    name?: string,
+    specific_time_availability?: {
+      date: string,
+      start: string,
+      end: string,
+      timezone?: string
+    }[],
+    only_specific_time_availability?: boolean,
+    timezone?: string
+  }[],
+  requires_session_auth?: boolean | null,
+  scheduler?: {
+    additional_fields?: Record<string, {
+      label: string,
+      type: text | multi_line_text | email | phone_number | dropdown | date | checkbox | radio_button | metadata,
+      required: boolean,
+      default?: string,
+      pattern?: string,
+      order?: number,
+      options?: string[]
+    }>,
+    available_days_in_future?: number,
+    min_booking_notice?: number | null,
+    min_cancellation_notice?: number,
+    cancellation_policy?: string,
+    rescheduling_url?: string,
+    cancellation_url?: string,
+    organizer_confirmation_url?: string,
+    confirmation_redirect_url?: string,
+    hide_rescheduling_options?: boolean,
+    hide_cancellation_options?: boolean,
+    hide_additional_guests?: boolean,
+    notetaker_settings?: {
+      enabled?: boolean,
+      show_ui_consent_message?: boolean,
+      notetaker_name?: string,
+      meeting_settings?: {
+        action_items?: boolean,
+        action_items_settings?: {
+          custom_instructions?: string
+        },
+        audio_recording?: boolean,
+        leave_after_silence_seconds?: number,
+        summary?: boolean,
+        summary_settings?: {
+          custom_instructions?: string
+        },
+        transcription?: boolean,
+        video_recording?: boolean,
+        transcription_settings?: {
+          expected_languages?: string[],
+          fallback_language?: string,
+          keywords?: string[],
+          use_speaker_names_as_keywords?: boolean
+        } | null,
+        messages?: {
+          on_join?: {
+            type: text,
+            content: string,
+            send_after_ms: number
+          }[] | null,
+          on_participant_join?: {
+            type: text,
+            content: string,
+            debounce_ms: number
+          }[] | null
+        }
+      }
+    },
+    email_template?: {
+      booking_confirmed?: {
+        title?: string,
+        body?: string
+      },
+      logo?: string,
+      show_nylas_branding?: boolean
+    }
+  },
+  slug?: string | null
+} | {
+  appearance?: {
+    your-key?: string
+  },
+  group_booking?: {
+    booking_type?: string,
+    calendar_id: string,
+    default_capacity?: number,
+    disable_emails?: boolean | null,
+    reminders?: {
+      email_subject?: string,
+      minutes_before_event: number,
+      recipient?: host | guest,
+      type: email | webhook
+    }[]
+  },
+  name?: string,
+  requires_session_auth?: boolean | null,
+  scheduler?: {
+    additional_fields?: Record<string, {
+      label: string,
+      type: text | multi_line_text | email | phone_number | dropdown | date | checkbox | radio_button | metadata,
+      required: boolean,
+      default?: string,
+      pattern?: string,
+      order?: number,
+      options?: string[]
+    }>,
+    available_days_in_future?: number,
+    min_booking_notice?: number | null,
+    min_cancellation_notice?: number,
+    cancellation_policy?: string,
+    rescheduling_url?: string,
+    cancellation_url?: string,
+    organizer_confirmation_url?: string,
+    confirmation_redirect_url?: string,
+    hide_rescheduling_options?: boolean,
+    hide_cancellation_options?: boolean,
+    hide_additional_guests?: boolean,
+    notetaker_settings?: {
+      enabled?: boolean,
+      show_ui_consent_message?: boolean,
+      notetaker_name?: string,
+      meeting_settings?: {
+        action_items?: boolean,
+        action_items_settings?: {
+          custom_instructions?: string
+        },
+        audio_recording?: boolean,
+        leave_after_silence_seconds?: number,
+        summary?: boolean,
+        summary_settings?: {
+          custom_instructions?: string
+        },
+        transcription?: boolean,
+        video_recording?: boolean,
+        transcription_settings?: {
+          expected_languages?: string[],
+          fallback_language?: string,
+          keywords?: string[],
+          use_speaker_names_as_keywords?: boolean
+        } | null,
+        messages?: {
+          on_join?: {
+            type: text,
+            content: string,
+            send_after_ms: number
+          }[] | null,
+          on_participant_join?: {
+            type: text,
+            content: string,
+            debounce_ms: number
+          }[] | null
+        }
+      }
+    },
+    email_template?: {
+      booking_confirmed?: {
+        title?: string,
+        body?: string
+      },
+      logo?: string,
+      show_nylas_branding?: boolean
+    }
+  },
+  slug?: string | null,
+  type?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  request_id?: string,
+  data?: {
+    appearance?: Record<string, JsonValue> | null,
+    availability?: {
+      availability_rules?: {
+        availability_method?: string,
+        buffer?: {
+          after?: number,
+          before?: number
+        }
+      },
+      duration_minutes?: number,
+      interval_minutes?: number,
+      round_to?: number
+    },
+    event_booking?: {
+      booking_type?: string,
+      disable_emails?: boolean | null,
+      conferencing?: {
+        provider: Google Meet | Zoom Meeting | Microsoft Teams | Teams for Business,
+        autocreate: {
+          conf_grant_id?: string,
+          conf_settings?: Record<string, JsonValue>
+        }
+      } | {
+        provider?: Google Meet,
+        details: {
+          url: string,
+          phone?: string[],
+          pin?: string
+        }
+      } | {
+        provider?: Zoom Meeting,
+        details: {
+          url: string,
+          meeting_code?: string | null
+        }
+      } | {
+        provider?: Microsoft Teams,
+        details: {
+          url: string
+        }
+      } | {
+        provider?: Teams for Business,
+        details: {
+          url: string
+        }
+      } | {
+        provider?: Skype for Consumer,
+        details: {
+          url: string
+        }
+      } | {
+        provider?: Skype for Business,
+        details: {
+          url: string
+        }
+      } | {
+        provider?: WebEx,
+        details: {
+          url: string,
+          pin?: string,
+          phone?: string[]
+        }
+      } | {
+        provider?: GoToMeeting,
+        details: {
+          url: string,
+          meeting_code?: string,
+          phone?: string[]
+        }
+      } | Record<string, JsonValue>,
+      description?: string,
+      hide_participants?: boolean | null,
+      location?: string,
+      notify_participants?: boolean | null,
+      reminders?: {
+        minutes_before_event?: number,
+        recipient?: string,
+        type?: string
+      }[],
+      timezone?: string,
+      title?: string
+    },
+    booking_url?: string,
+    id?: string,
+    name?: string,
+    participants?: {
+      availability?: {
+        calendar_ids?: string[],
+        open_hours?: {
+          days?: number[],
+          end?: string,
+          exdates?: string[],
+          start?: string,
+          timezone?: string
+        }[]
+      },
+      booking?: {
+        calendar_id?: string
+      },
+      grant_id?: string,
+      email?: string,
+      name?: string,
+      is_organizer?: boolean
+    }[],
+    requires_session_auth?: boolean | null,
+    scheduler?: {
+      additional_fields?: {
+        example_field?: {
+          label?: string,
+          order?: number,
+          required?: boolean,
+          type?: string
+        }
+      },
+      available_days_in_future?: number,
+      cancellation_policy?: string,
+      rescheduling_url?: string,
+      cancellation_url?: string,
+      organizer_confirmation_url?: string,
+      confirmation_redirect_url?: string,
+      hide_rescheduling_options?: boolean,
+      hide_cancellation_options?: boolean,
+      hide_additional_guests?: boolean,
+      notetaker_settings?: {
+        enabled?: boolean,
+        show_ui_consent_message?: boolean,
+        notetaker_name?: string,
+        meeting_settings?: {
+          action_items?: boolean,
+          action_items_settings?: {
+            custom_instructions?: string
+          },
+          audio_recording?: boolean,
+          leave_after_silence_seconds?: number,
+          summary?: boolean,
+          summary_settings?: {
+            custom_instructions?: string
+          },
+          transcription?: boolean,
+          video_recording?: boolean,
+          transcription_settings?: {
+            expected_languages?: string[],
+            fallback_language?: string,
+            keywords?: string[],
+            use_speaker_names_as_keywords?: boolean
+          } | null,
+          messages?: {
+            on_join?: {
+              type: text,
+              content: string,
+              send_after_ms: number
+            }[] | null,
+            on_participant_join?: {
+              type: text,
+              content: string,
+              debounce_ms: number
+            }[] | null
+          }
+        }
+      },
+      email_template?: {
+        booking_confirmed?: {
+          body?: string,
+          title?: string
+        },
+        organizer_locale?: string
+      },
+      min_booking_notice?: number | null,
+      min_cancellation_notice?: number
+    },
+    slug?: string | null
+  }
+} | {
+  request_id?: string,
+  data?: {
+    appearance?: Record<string, JsonValue> | null,
+    group_booking?: {
+      booking_type?: string,
+      calendar_id?: string,
+      default_capacity?: number,
+      disable_emails?: boolean | null,
+      reminders?: {
+        minutes_before_event?: number,
+        recipient?: string,
+        type?: string
+      }[]
+    },
+    booking_url?: string,
+    id?: string,
+    name?: string,
+    requires_session_auth?: boolean | null,
+    scheduler?: {
+      available_days_in_future?: number,
+      cancellation_policy?: string,
+      rescheduling_url?: string,
+      cancellation_url?: string,
+      organizer_confirmation_url?: string,
+      confirmation_redirect_url?: string,
+      hide_rescheduling_options?: boolean,
+      hide_cancellation_options?: boolean,
+      hide_additional_guests?: boolean,
+      notetaker_settings?: {
+        enabled?: boolean,
+        show_ui_consent_message?: boolean,
+        notetaker_name?: string,
+        meeting_settings?: {
+          action_items?: boolean,
+          action_items_settings?: {
+            custom_instructions?: string
+          },
+          audio_recording?: boolean,
+          leave_after_silence_seconds?: number,
+          summary?: boolean,
+          summary_settings?: {
+            custom_instructions?: string
+          },
+          transcription?: boolean,
+          video_recording?: boolean,
+          transcription_settings?: {
+            expected_languages?: string[],
+            fallback_language?: string,
+            keywords?: string[],
+            use_speaker_names_as_keywords?: boolean
+          } | null,
+          messages?: {
+            on_join?: {
+              type: text,
+              content: string,
+              send_after_ms: number
+            }[] | null,
+            on_participant_join?: {
+              type: text,
+              content: string,
+              debounce_ms: number
+            }[] | null
+          }
+        }
+      },
+      email_template?: {
+        booking_confirmed?: {
+          body?: string,
+          title?: string
+        }
+      },
+      min_booking_notice?: number | null,
+      min_cancellation_notice?: number
+    },
+    slug?: string | null,
+    type?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## putGroupEvent
+
+`scheduling.putGroupEvent`
+
+Update a group event
+
+**Risk:** `destructive`
+
+```ts
+await corsair.nylas.api.scheduling.putGroupEvent({
+	grant_id: 'grant_1',
+	configuration_id: 'configuration_1',
+	event_id: 'event_1',
+	body: { calendar_id: 'calendar_1' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `grant_id` | `string` | Yes | — |
+| `configuration_id` | `string` | Yes | — |
+| `event_id` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  calendar_id: string,
+  capacity?: number,
+  conferencing?: {
+    provider: Google Meet | Zoom Meeting | Microsoft Teams | Teams for Business,
+    autocreate: {
+      conf_grant_id?: string,
+      conf_settings?: Record<string, JsonValue>
+    }
+  } | {
+    provider?: Google Meet,
+    details: {
+      url: string,
+      phone?: string[],
+      pin?: string
+    }
+  } | {
+    provider?: Zoom Meeting,
+    details: {
+      url: string,
+      meeting_code?: string | null,
+      password?: string | null
+    }
+  } | {
+    provider?: Microsoft Teams,
+    details: {
+      url: string
+    }
+  } | {
+    provider?: Teams for Business,
+    details: {
+      url: string
+    }
+  } | {
+    provider?: Skype for Consumer,
+    details: {
+      url: string
+    }
+  } | {
+    provider?: Skype for Business,
+    details: {
+      url: string
+    }
+  } | {
+    provider?: WebEx,
+    details: {
+      url: string,
+      password?: string,
+      pin?: string,
+      phone?: string[]
+    }
+  } | {
+    provider?: GoToMeeting,
+    details: {
+      url: string,
+      meeting_code?: string,
+      password?: string,
+      phone?: string[]
+    }
+  } | Record<string, JsonValue> | Record<string, JsonValue>,
+  description?: string,
+  location?: string,
+  hide_participants?: boolean,
+  notify_participants?: boolean,
+  participants?: {
+    name?: string,
+    email: string,
+    is_organizer?: boolean
+  }[],
+  recurrence?: string[],
+  title?: string,
+  when?: {
+    start_time?: number,
+    end_time?: number,
+    start_timezone?: string | null,
+    end_timezone?: string | null
+  } | Record<string, JsonValue>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  busy?: boolean,
+  calendar_id?: string | null,
+  conferencing?: {
+    provider?: Google Meet | GoToMeeting | Microsoft Teams | Teams for Business | Skype for Business | Skype for Consumer | WebEx | Zoom Meeting | unknown,
+    details?: {
+      url?: string,
+      meeting_code?: string,
+      pin?: string,
+      phone?: string[]
+    },
+    autocreate?: Record<string, JsonValue>
+  },
+  created_at?: number | null,
+  creator?: {
+    name?: string,
+    email?: string
+  },
+  description?: string | null,
+  text_description?: string | null,
+  hide_participants?: boolean,
+  grant_id?: string,
+  html_link?: string,
+  ical_uid?: string | null,
+  id?: string,
+  is_owner?: boolean,
+  location?: string | null,
+  master_event_id?: string | null,
+  metadata?: Record<string, string>,
+  object?: string,
+  organizer?: {
+    name?: string,
+    email?: string
+  },
+  participants?: {
+    comment?: string,
+    email?: string,
+    name?: string,
+    phone_number?: string,
+    status?: yes | no | maybe | noreply
+  }[],
+  resources?: {
+    email: string,
+    name?: string
+  }[],
+  read_only?: boolean,
+  reminders?: {
+    use_default?: boolean | null,
+    overrides?: {
+      reminder_minutes?: number,
+      reminder_method?: popup | email | display | sound
+    }[] | null
+  },
+  recurrence?: string[],
+  sequence?: number,
+  status?: confirmed | cancelled | maybe,
+  title?: string,
+  updated_at?: number | null,
+  visibility?: default | private | public | null,
+  when?: {
+    start_time?: number,
+    end_time?: number,
+    start_timezone?: string | null,
+    end_timezone?: string | null,
+    object?: timespan
+  } | {
+    date?: string,
+    object?: date
+  } | {
+    start_date?: string,
+    end_date?: string,
+    object?: datespan
+  } | null,
+  original_start_time?: number,
+  notetaker?: {
+    id?: string,
+    meeting_settings?: {
+      action_items?: boolean,
+      action_items_settings?: {
+        custom_instructions?: string
+      },
+      audio_recording?: boolean,
+      leave_after_silence_seconds?: number,
+      summary?: boolean,
+      summary_settings?: {
+        custom_instructions?: string
+      },
+      transcription?: boolean,
+      video_recording?: boolean,
+      transcription_settings?: {
+        expected_languages?: string[],
+        fallback_language?: string,
+        keywords?: string[],
+        use_speaker_names_as_keywords?: boolean
+      } | null,
+      messages?: {
+        on_join?: {
+          type: text,
+          content: string,
+          send_after_ms: number
+        }[] | null,
+        on_participant_join?: {
+          type: text,
+          content: string,
+          debounce_ms: number
+        }[] | null
+      }
+    },
+    name?: string
+  },
+  capacity?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## validateTimeSlot
+
+`scheduling.validateTimeSlot`
+
+Validate time slot
+
+**Risk:** `read`
+
+```ts
+await corsair.nylas.api.scheduling.validateTimeSlot({
+	configuration_id: 'configuration_1',
+	body: {
+		calendar_id: 'calendar_1',
+		end_time: 1,
+		event_id: 'event_1',
+		start_time: 1,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `configuration_id` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  calendar_id: string,
+  end_time: number,
+  event_id: string,
+  master_id?: string,
+  start_time: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string` | No | — |
+
+
+
+---

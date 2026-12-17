@@ -1,0 +1,1074 @@
+---
+title: "Nylas API: Notetakers"
+sidebarTitle: "Notetakers"
+description: "Nylas API reference for Notetakers: 9 `nylas.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Nylas API reference](/plugins/nylas/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## cancelNotetaker
+
+`notetakers.cancelNotetaker`
+
+Cancel Notetaker before it joins
+
+**Risk:** `destructive`
+
+```ts
+await corsair.nylas.api.notetakers.cancelNotetaker({ grant_id: 'grant_1', notetaker_id: 'notetaker_1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `grant_id` | `string` | Yes | — |
+| `notetaker_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string` | No | — |
+
+
+
+---
+
+## deleteNotetaker
+
+`notetakers.deleteNotetaker`
+
+Delete a Notetaker
+
+**Risk:** `destructive`
+
+```ts
+await corsair.nylas.api.notetakers.deleteNotetaker({ grant_id: 'grant_1', notetaker_id: 'notetaker_1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `grant_id` | `string` | Yes | — |
+| `notetaker_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string` | No | — |
+
+
+
+---
+
+## getAllNotetakers
+
+`notetakers.getAllNotetakers`
+
+Return all Notetakers
+
+**Risk:** `read`
+
+```ts
+await corsair.nylas.api.notetakers.getAllNotetakers({ grant_id: 'grant_1', limit: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `grant_id` | `string` | Yes | — |
+| `join_time_start` | `number` | No | — |
+| `join_time_end` | `number` | No | — |
+| `limit` | `number` | No | — |
+| `order_by` | `name \| join_time \| created_at` | No | — |
+| `order_direction` | `asc \| desc` | No | — |
+| `state` | `scheduled \| connecting \| waiting_for_entry \| failed_entry \| attending \| disconnected \| worker_finished \| media_processing \| media_available \| no_media \| media_error \| media_deleted` | No | — |
+| `page_token` | `string` | No | — |
+| `prev_page_token` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string` | No | — |
+| `data` | `object[]` | Yes | — |
+| `next_cursor` | `string \| null` | No | — |
+| `prev_cursor` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  grant_id?: string,
+  id?: string,
+  join_time?: number,
+  meeting_link?: string,
+  meeting_provider?: Google Meet | Zoom Meeting | Microsoft Teams,
+  calendar_id?: string,
+  event_id?: string,
+  master_event_id?: string,
+  notetaker_settings?: {
+    name?: string,
+    recording_type?: audio_video | audio,
+    transcription?: boolean,
+    transcription_settings?: {
+      expected_languages?: string[],
+      fallback_language?: string,
+      keywords?: string[],
+      use_speaker_names_as_keywords?: boolean
+    } | null,
+    summary?: boolean,
+    summary_settings?: {
+      custom_instructions?: string
+    },
+    action_items?: boolean,
+    action_items_settings?: {
+      custom_instructions?: string
+    },
+    leave_after_silence_seconds?: number,
+    leave_detection_delay_seconds?: number,
+    messages?: {
+      on_join?: {
+        type: text,
+        content: string,
+        send_after_ms: number
+      }[] | null,
+      on_participant_join?: {
+        type: text,
+        content: string,
+        debounce_ms: number
+      }[] | null
+    },
+    video_output?: {
+      media_type?: image/png | image/jpeg | image/webp,
+      size?: number,
+      preview_url?: string,
+      preview_url_expires_at?: number
+    },
+    retention_time?: number
+  },
+  meeting_settings?: {
+    action_items?: boolean,
+    action_items_settings?: {
+      custom_instructions?: string
+    },
+    audio_recording?: boolean,
+    leave_after_silence_seconds?: number,
+    summary?: boolean,
+    summary_settings?: {
+      custom_instructions?: string
+    },
+    transcription?: boolean,
+    video_recording?: boolean,
+    transcription_settings?: {
+      expected_languages?: string[],
+      fallback_language?: string,
+      keywords?: string[],
+      use_speaker_names_as_keywords?: boolean
+    } | null,
+    messages?: {
+      on_join?: {
+        type: text,
+        content: string,
+        send_after_ms: number
+      }[] | null,
+      on_participant_join?: {
+        type: text,
+        content: string,
+        debounce_ms: number
+      }[] | null
+    }
+  },
+  name?: string,
+  state?: scheduled | connecting | waiting_for_entry | attending | disconnected | worker_finished | media_processing | media_available | no_media | media_error | media_deleted | failed_entry,
+  meeting_state?: dispatched | waiting_for_entry | recording_active | meeting_ended | kicked | no_activity | no_participants | api_request | webinar_not_supported | cancelled | error | internal_error | bad_meeting_code | bad_meeting_link | invalid_token | meeting_passcode_required | meeting_email_required | meeting_registration_required | host_sign_in_required | host_meeting_in_progress | entry_denied | no_response | meeting_capacity_reached | meeting_in_past,
+  source?: string,
+  created_at?: number,
+  config_resolution?: {
+    fields?: Record<string, {
+      source?: string,
+      normalization?: {
+        configured_value?: JsonValue,
+        normalized_value?: JsonValue,
+        dependency?: {
+          field?: string,
+          source?: string
+        }
+      }
+    }>,
+    layers?: {
+      config_id?: string,
+      scope?: string,
+      notetaker_settings?: Record<string, JsonValue>
+    }[]
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getNotetaker
+
+`notetakers.getNotetaker`
+
+Return a Notetaker
+
+**Risk:** `read`
+
+```ts
+await corsair.nylas.api.notetakers.getNotetaker({ grant_id: 'grant_1', notetaker_id: 'notetaker_1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `grant_id` | `string` | Yes | — |
+| `notetaker_id` | `string` | Yes | — |
+| `config_details` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  grant_id?: string,
+  id?: string,
+  join_time?: number,
+  meeting_link?: string,
+  meeting_provider?: Google Meet | Zoom Meeting | Microsoft Teams,
+  calendar_id?: string,
+  event_id?: string,
+  master_event_id?: string,
+  notetaker_settings?: {
+    name?: string,
+    recording_type?: audio_video | audio,
+    transcription?: boolean,
+    transcription_settings?: {
+      expected_languages?: string[],
+      fallback_language?: string,
+      keywords?: string[],
+      use_speaker_names_as_keywords?: boolean
+    } | null,
+    summary?: boolean,
+    summary_settings?: {
+      custom_instructions?: string
+    },
+    action_items?: boolean,
+    action_items_settings?: {
+      custom_instructions?: string
+    },
+    leave_after_silence_seconds?: number,
+    leave_detection_delay_seconds?: number,
+    messages?: {
+      on_join?: {
+        type: text,
+        content: string,
+        send_after_ms: number
+      }[] | null,
+      on_participant_join?: {
+        type: text,
+        content: string,
+        debounce_ms: number
+      }[] | null
+    },
+    video_output?: {
+      media_type?: image/png | image/jpeg | image/webp,
+      size?: number,
+      preview_url?: string,
+      preview_url_expires_at?: number
+    },
+    retention_time?: number
+  },
+  meeting_settings?: {
+    action_items?: boolean,
+    action_items_settings?: {
+      custom_instructions?: string
+    },
+    audio_recording?: boolean,
+    leave_after_silence_seconds?: number,
+    summary?: boolean,
+    summary_settings?: {
+      custom_instructions?: string
+    },
+    transcription?: boolean,
+    video_recording?: boolean,
+    transcription_settings?: {
+      expected_languages?: string[],
+      fallback_language?: string,
+      keywords?: string[],
+      use_speaker_names_as_keywords?: boolean
+    } | null,
+    messages?: {
+      on_join?: {
+        type: text,
+        content: string,
+        send_after_ms: number
+      }[] | null,
+      on_participant_join?: {
+        type: text,
+        content: string,
+        debounce_ms: number
+      }[] | null
+    }
+  },
+  name?: string,
+  state?: scheduled | connecting | waiting_for_entry | attending | disconnected | worker_finished | media_processing | media_available | no_media | media_error | media_deleted | failed_entry,
+  meeting_state?: dispatched | waiting_for_entry | recording_active | meeting_ended | kicked | no_activity | no_participants | api_request | webinar_not_supported | cancelled | error | internal_error | bad_meeting_code | bad_meeting_link | invalid_token | meeting_passcode_required | meeting_email_required | meeting_registration_required | host_sign_in_required | host_meeting_in_progress | entry_denied | no_response | meeting_capacity_reached | meeting_in_past,
+  source?: string,
+  created_at?: number,
+  config_resolution?: {
+    fields?: Record<string, {
+      source?: string,
+      normalization?: {
+        configured_value?: JsonValue,
+        normalized_value?: JsonValue,
+        dependency?: {
+          field?: string,
+          source?: string
+        }
+      }
+    }>,
+    layers?: {
+      config_id?: string,
+      scope?: string,
+      notetaker_settings?: Record<string, JsonValue>
+    }[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getNotetakerHistory
+
+`notetakers.getNotetakerHistory`
+
+Return Notetaker history
+
+**Risk:** `read`
+
+```ts
+await corsair.nylas.api.notetakers.getNotetakerHistory({ grant_id: 'grant_1', notetaker_id: 'notetaker_1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `grant_id` | `string` | Yes | — |
+| `notetaker_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  events?: {
+    created_at?: number,
+    event_type?: notetaker.created | notetaker.updated | notetaker.meeting_state | notetaker.media | notetaker.deleted,
+    data?: {
+      grant_id?: string,
+      id?: string,
+      join_time?: number,
+      meeting_link?: string,
+      meeting_provider?: Google Meet | Zoom Meeting | Microsoft Teams,
+      meeting_settings?: {
+        action_items?: boolean,
+        action_items_settings?: {
+          custom_instructions?: string
+        },
+        audio_recording?: boolean,
+        leave_after_silence_seconds?: number,
+        summary?: boolean,
+        summary_settings?: {
+          custom_instructions?: string
+        },
+        transcription?: boolean,
+        video_recording?: boolean,
+        transcription_settings?: {
+          expected_languages?: string[],
+          fallback_language?: string,
+          keywords?: string[],
+          use_speaker_names_as_keywords?: boolean
+        } | null,
+        messages?: {
+          on_join?: {
+            type: text,
+            content: string,
+            send_after_ms: number
+          }[] | null,
+          on_participant_join?: {
+            type: text,
+            content: string,
+            debounce_ms: number
+          }[] | null
+        }
+      },
+      object?: string,
+      state?: scheduled | connecting | waiting_for_entry | attending | disconnected | worker_finished | processing | available | none | media_error | media_deleted | failed_entry,
+      status?: string,
+      meeting_state?: dispatched | waiting_for_entry | recording_active | meeting_ended | kicked | no_activity | no_participants | api_request | webinar_not_supported | cancelled | error | internal_error | bad_meeting_code | bad_meeting_link | invalid_token | meeting_passcode_required | meeting_email_required | meeting_registration_required | host_sign_in_required | host_meeting_in_progress | entry_denied | no_response | meeting_capacity_reached | meeting_in_past,
+      media?: {
+        recording?: string,
+        recording_duration?: string,
+        transcript?: string,
+        thumbnail?: string,
+        summary?: string,
+        action_items?: string,
+        retained_until?: number
+      },
+      event?: {
+        event_id?: string,
+        ical_uid?: string,
+        master_event_id?: string
+      }
+    }
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getNotetakerMedia
+
+`notetakers.getNotetakerMedia`
+
+Return Notetaker media links
+
+**Risk:** `read`
+
+```ts
+await corsair.nylas.api.notetakers.getNotetakerMedia({ grant_id: 'grant_1', notetaker_id: 'notetaker_1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `grant_id` | `string` | Yes | — |
+| `notetaker_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  action_items?: {
+    created_at?: number,
+    expires_at?: number,
+    name?: string,
+    size?: number,
+    ttl?: number,
+    type?: string,
+    url?: string
+  },
+  recording?: {
+    created_at?: number,
+    duration?: number,
+    expires_at?: number,
+    name?: string,
+    size?: number,
+    ttl?: number,
+    type?: string,
+    url?: string
+  },
+  summary?: {
+    created_at?: number,
+    expires_at?: number,
+    name?: string,
+    size?: number,
+    ttl?: number,
+    type?: string,
+    url?: string
+  },
+  thumbnail?: {
+    created_at?: number,
+    expires_at?: number,
+    name?: string,
+    size?: number,
+    ttl?: number,
+    type?: string,
+    url?: string
+  },
+  transcript?: {
+    created_at?: number,
+    expires_at?: number,
+    name?: string,
+    size?: number,
+    ttl?: number,
+    type?: string,
+    url?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## inviteNotetaker
+
+`notetakers.inviteNotetaker`
+
+Invite Notetaker to meeting
+
+**Risk:** `destructive`
+
+```ts
+await corsair.nylas.api.notetakers.inviteNotetaker({
+	grant_id: 'grant_1',
+	body: { meeting_link: 'meeting_link_1' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `grant_id` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  join_time?: number,
+  meeting_link: string,
+  config_id?: string,
+  notetaker_settings?: {
+    name?: string,
+    recording_type?: audio_video | audio,
+    transcription?: boolean,
+    transcription_settings?: {
+      expected_languages?: string[],
+      fallback_language?: string,
+      keywords?: string[],
+      use_speaker_names_as_keywords?: boolean
+    } | null,
+    summary?: boolean,
+    summary_settings?: {
+      custom_instructions?: string
+    },
+    action_items?: boolean,
+    action_items_settings?: {
+      custom_instructions?: string
+    },
+    leave_after_silence_seconds?: number,
+    leave_detection_delay_seconds?: number,
+    messages?: {
+      on_join?: {
+        type: text,
+        content: string,
+        send_after_ms: number
+      }[] | null,
+      on_participant_join?: {
+        type: text,
+        content: string,
+        debounce_ms: number
+      }[] | null
+    },
+    video_output?: {
+      file_key?: string,
+      media_type?: image/png | image/jpeg | image/webp,
+      data?: string
+    },
+    retention_time?: number
+  },
+  meeting_settings?: {
+    action_items?: boolean,
+    action_items_settings?: {
+      custom_instructions?: string
+    },
+    audio_recording?: boolean,
+    leave_after_silence_seconds?: number,
+    summary?: boolean,
+    summary_settings?: {
+      custom_instructions?: string
+    },
+    transcription?: boolean,
+    video_recording?: boolean,
+    transcription_settings?: {
+      expected_languages?: string[],
+      fallback_language?: string,
+      keywords?: string[],
+      use_speaker_names_as_keywords?: boolean
+    } | null,
+    messages?: {
+      on_join?: {
+        type: text,
+        content: string,
+        send_after_ms: number
+      }[] | null,
+      on_participant_join?: {
+        type: text,
+        content: string,
+        debounce_ms: number
+      }[] | null
+    }
+  },
+  name?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  grant_id?: string,
+  id?: string,
+  join_time?: number,
+  meeting_link?: string,
+  meeting_provider?: Google Meet | Zoom Meeting | Microsoft Teams,
+  calendar_id?: string,
+  event_id?: string,
+  master_event_id?: string,
+  notetaker_settings?: {
+    name?: string,
+    recording_type?: audio_video | audio,
+    transcription?: boolean,
+    transcription_settings?: {
+      expected_languages?: string[],
+      fallback_language?: string,
+      keywords?: string[],
+      use_speaker_names_as_keywords?: boolean
+    } | null,
+    summary?: boolean,
+    summary_settings?: {
+      custom_instructions?: string
+    },
+    action_items?: boolean,
+    action_items_settings?: {
+      custom_instructions?: string
+    },
+    leave_after_silence_seconds?: number,
+    leave_detection_delay_seconds?: number,
+    messages?: {
+      on_join?: {
+        type: text,
+        content: string,
+        send_after_ms: number
+      }[] | null,
+      on_participant_join?: {
+        type: text,
+        content: string,
+        debounce_ms: number
+      }[] | null
+    },
+    video_output?: {
+      media_type?: image/png | image/jpeg | image/webp,
+      size?: number,
+      preview_url?: string,
+      preview_url_expires_at?: number
+    },
+    retention_time?: number
+  },
+  meeting_settings?: {
+    action_items?: boolean,
+    action_items_settings?: {
+      custom_instructions?: string
+    },
+    audio_recording?: boolean,
+    leave_after_silence_seconds?: number,
+    summary?: boolean,
+    summary_settings?: {
+      custom_instructions?: string
+    },
+    transcription?: boolean,
+    video_recording?: boolean,
+    transcription_settings?: {
+      expected_languages?: string[],
+      fallback_language?: string,
+      keywords?: string[],
+      use_speaker_names_as_keywords?: boolean
+    } | null,
+    messages?: {
+      on_join?: {
+        type: text,
+        content: string,
+        send_after_ms: number
+      }[] | null,
+      on_participant_join?: {
+        type: text,
+        content: string,
+        debounce_ms: number
+      }[] | null
+    }
+  },
+  name?: string,
+  state?: scheduled | connecting | waiting_for_entry | attending | disconnected | worker_finished | media_processing | media_available | no_media | media_error | media_deleted | failed_entry,
+  meeting_state?: dispatched | waiting_for_entry | recording_active | meeting_ended | kicked | no_activity | no_participants | api_request | webinar_not_supported | cancelled | error | internal_error | bad_meeting_code | bad_meeting_link | invalid_token | meeting_passcode_required | meeting_email_required | meeting_registration_required | host_sign_in_required | host_meeting_in_progress | entry_denied | no_response | meeting_capacity_reached | meeting_in_past,
+  source?: string,
+  created_at?: number,
+  config_resolution?: {
+    fields?: Record<string, {
+      source?: string,
+      normalization?: {
+        configured_value?: JsonValue,
+        normalized_value?: JsonValue,
+        dependency?: {
+          field?: string,
+          source?: string
+        }
+      }
+    }>,
+    layers?: {
+      config_id?: string,
+      scope?: string,
+      notetaker_settings?: Record<string, JsonValue>
+    }[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## postNotetakerLeave
+
+`notetakers.postNotetakerLeave`
+
+Remove Notetaker from meeting
+
+**Risk:** `destructive`
+
+```ts
+await corsair.nylas.api.notetakers.postNotetakerLeave({ grant_id: 'grant_1', notetaker_id: 'notetaker_1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `grant_id` | `string` | Yes | — |
+| `notetaker_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string,
+  message?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateNotetaker
+
+`notetakers.updateNotetaker`
+
+Update scheduled Notetaker
+
+**Risk:** `destructive`
+
+```ts
+await corsair.nylas.api.notetakers.updateNotetaker({
+	grant_id: 'grant_1',
+	notetaker_id: 'notetaker_1',
+	body: { name: 'Example' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `grant_id` | `string` | Yes | — |
+| `notetaker_id` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  join_time?: number,
+  meeting_link?: string,
+  notetaker_settings?: {
+    name?: string,
+    recording_type?: audio_video | audio,
+    transcription?: boolean,
+    transcription_settings?: {
+      expected_languages?: string[],
+      fallback_language?: string,
+      keywords?: string[],
+      use_speaker_names_as_keywords?: boolean
+    } | null,
+    summary?: boolean,
+    summary_settings?: {
+      custom_instructions?: string
+    },
+    action_items?: boolean,
+    action_items_settings?: {
+      custom_instructions?: string
+    },
+    leave_after_silence_seconds?: number,
+    leave_detection_delay_seconds?: number,
+    messages?: {
+      on_join?: {
+        type: text,
+        content: string,
+        send_after_ms: number
+      }[] | null,
+      on_participant_join?: {
+        type: text,
+        content: string,
+        debounce_ms: number
+      }[] | null
+    },
+    video_output?: {
+      file_key?: string,
+      media_type?: image/png | image/jpeg | image/webp,
+      data?: string
+    },
+    retention_time?: number
+  },
+  meeting_settings?: {
+    action_items?: boolean,
+    action_items_settings?: {
+      custom_instructions?: string
+    },
+    audio_recording?: boolean,
+    leave_after_silence_seconds?: number,
+    summary?: boolean,
+    summary_settings?: {
+      custom_instructions?: string
+    },
+    transcription?: boolean,
+    video_recording?: boolean,
+    transcription_settings?: {
+      expected_languages?: string[],
+      fallback_language?: string,
+      keywords?: string[],
+      use_speaker_names_as_keywords?: boolean
+    } | null,
+    messages?: {
+      on_join?: {
+        type: text,
+        content: string,
+        send_after_ms: number
+      }[] | null,
+      on_participant_join?: {
+        type: text,
+        content: string,
+        debounce_ms: number
+      }[] | null
+    }
+  },
+  name?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  grant_id?: string,
+  id?: string,
+  join_time?: number,
+  meeting_link?: string,
+  meeting_provider?: Google Meet | Zoom Meeting | Microsoft Teams,
+  calendar_id?: string,
+  event_id?: string,
+  master_event_id?: string,
+  notetaker_settings?: {
+    name?: string,
+    recording_type?: audio_video | audio,
+    transcription?: boolean,
+    transcription_settings?: {
+      expected_languages?: string[],
+      fallback_language?: string,
+      keywords?: string[],
+      use_speaker_names_as_keywords?: boolean
+    } | null,
+    summary?: boolean,
+    summary_settings?: {
+      custom_instructions?: string
+    },
+    action_items?: boolean,
+    action_items_settings?: {
+      custom_instructions?: string
+    },
+    leave_after_silence_seconds?: number,
+    leave_detection_delay_seconds?: number,
+    messages?: {
+      on_join?: {
+        type: text,
+        content: string,
+        send_after_ms: number
+      }[] | null,
+      on_participant_join?: {
+        type: text,
+        content: string,
+        debounce_ms: number
+      }[] | null
+    },
+    video_output?: {
+      media_type?: image/png | image/jpeg | image/webp,
+      size?: number,
+      preview_url?: string,
+      preview_url_expires_at?: number
+    },
+    retention_time?: number
+  },
+  meeting_settings?: {
+    action_items?: boolean,
+    action_items_settings?: {
+      custom_instructions?: string
+    },
+    audio_recording?: boolean,
+    leave_after_silence_seconds?: number,
+    summary?: boolean,
+    summary_settings?: {
+      custom_instructions?: string
+    },
+    transcription?: boolean,
+    video_recording?: boolean,
+    transcription_settings?: {
+      expected_languages?: string[],
+      fallback_language?: string,
+      keywords?: string[],
+      use_speaker_names_as_keywords?: boolean
+    } | null,
+    messages?: {
+      on_join?: {
+        type: text,
+        content: string,
+        send_after_ms: number
+      }[] | null,
+      on_participant_join?: {
+        type: text,
+        content: string,
+        debounce_ms: number
+      }[] | null
+    }
+  },
+  name?: string,
+  state?: scheduled | connecting | waiting_for_entry | attending | disconnected | worker_finished | media_processing | media_available | no_media | media_error | media_deleted | failed_entry,
+  meeting_state?: dispatched | waiting_for_entry | recording_active | meeting_ended | kicked | no_activity | no_participants | api_request | webinar_not_supported | cancelled | error | internal_error | bad_meeting_code | bad_meeting_link | invalid_token | meeting_passcode_required | meeting_email_required | meeting_registration_required | host_sign_in_required | host_meeting_in_progress | entry_denied | no_response | meeting_capacity_reached | meeting_in_past,
+  source?: string,
+  created_at?: number,
+  config_resolution?: {
+    fields?: Record<string, {
+      source?: string,
+      normalization?: {
+        configured_value?: JsonValue,
+        normalized_value?: JsonValue,
+        dependency?: {
+          field?: string,
+          source?: string
+        }
+      }
+    }>,
+    layers?: {
+      config_id?: string,
+      scope?: string,
+      notetaker_settings?: Record<string, JsonValue>
+    }[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
