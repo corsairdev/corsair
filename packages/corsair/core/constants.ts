@@ -1493,6 +1493,7 @@ export const BaseProviders = [
 	'voiceflow',
 	'voyage',
 	'vpndetection',
+	'vtex',
 	'waboxapp',
 	'wachete',
 	'waiverfile',
@@ -3066,6 +3067,7 @@ export const ProviderDisplayNames = {
 	voiceflow: 'Voiceflow',
 	voyage: 'Voyage',
 	vpndetection: 'VPNDetection',
+	vtex: 'VTEX',
 	waboxapp: 'Waboxapp',
 	wachete: 'Wachete',
 	waiverfile: 'WaiverFile',
@@ -4646,6 +4648,7 @@ export type AllProviders =
 	| 'voiceflow'
 	| 'voyage'
 	| 'vpndetection'
+	| 'vtex'
 	| 'waboxapp'
 	| 'wachete'
 	| 'waiverfile'
