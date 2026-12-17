@@ -579,7 +579,6 @@ const responseLinks55 = z
 const responseCustomerBankAccount56 = z
 	.object({
 		account_type: z.literal(['savings', 'checking']).nullish(),
-		bank_account_token: z.string().nullable().nullish(),
 		bank_name: z.string().nullable().nullish(),
 		country_code: z.string().nullable().nullish(),
 		created_at: z.string().nullish(),
@@ -1291,7 +1290,6 @@ const inputCreateBody117 = z.strictObject({
 });
 const responseCustomerBankAccounts118 = z.object({
 	account_type: z.literal(['savings', 'checking']).nullish(),
-	bank_account_token: z.string().nullable().nullish(),
 	bank_name: z.string().nullable().nullish(),
 	country_code: z.string().nullable().nullish(),
 	created_at: z.string().nullish(),

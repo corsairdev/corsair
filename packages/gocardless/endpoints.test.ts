@@ -203,3 +203,33 @@ it('uses the stored key and option-only connection fields for implicit default c
 	expect(new URL(String(url)).hostname).toBe('api-sandbox.gocardless.com');
 	expect(new Headers(init?.headers).get('Authorization')).toBe('Bearer stored');
 });
+
+it.each([
+	'webhook.list',
+	'webhook.find',
+	'customerBankAccount.list',
+	'customerBankAccount.find',
+])('drops request headers and banking tokens from %s', async (id) => {
+	const route = cases.find((c) => c.id === id)!;
+	const field = id.startsWith('webhook.')
+		? 'webhooks'
+		: 'customer_bank_accounts';
+	const response = (item: object) => ({
+		...(route.response as object),
+		[field]: id.endsWith('.list') ? [item] : item,
+	});
+	const clean = { id: 'sample' };
+	mock.mockResolvedValueOnce(
+		reply({
+			...route,
+			response: response({
+				...clean,
+				request_headers: { Authorization: credential },
+				response_headers: { Authorization: credential },
+				bank_account_token: credential,
+				secret: credential,
+			}),
+		}),
+	);
+	expect(await request(route, await resolve())).toEqual(response(clean));
+});
