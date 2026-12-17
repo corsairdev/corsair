@@ -27,7 +27,7 @@ import {
 } from './webhooks';
 
 export const nylasAuthConfig = {
-	api_key: {},
+	api_key: { account: ['region'] as const },
 	oauth_2: {},
 } as const satisfies PluginAuthConfig;
 
@@ -144,7 +144,14 @@ export function nylas<const T extends NylasPluginOptions>(
 				return encode(access);
 			}
 			const apiKey = await resolveApiKey(ctx, options.key);
-			return JSON.stringify({ apiKey, region: options.region ?? 'us' });
+			const savedRegion = await ctx.keys?.get_region?.();
+			const region =
+				savedRegion ??
+				(ctx.tenantId === 'default' && ctx.hasExplicitAccount === false
+					? options.region
+					: undefined) ??
+				'us';
+			return JSON.stringify({ apiKey, region });
 		},
 	};
 }

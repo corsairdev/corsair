@@ -100,6 +100,36 @@ it('routes a stored API key to the configured EU region and uses the same region
 		expect(
 			new Headers(wire.mock.calls[0]?.[1]?.headers).get('authorization'),
 		).toBe('Bearer stored');
+		await app.keys.set_region('us');
+		wire.mockResolvedValueOnce(Response.json({ data: [] }));
+		await app.api.messages.list({ grant_id: 'grant_1' });
+		expect(String(wire.mock.calls[1]?.[0])).toBe(
+			'https://api.us.nylas.com/v3/grants/grant_1/messages',
+		);
+	} finally {
+		cleanup();
+	}
+});
+
+it('does not route another tenant through the default API key region', async () => {
+	const { db, cleanup } = createTestDatabase();
+	try {
+		await createIntegrationAndAccount(db, 'nylas', 'north');
+		const app = createCorsair({
+			database: db,
+			kek: Buffer.alloc(32, 7).toString('base64'),
+			multiTenancy: true,
+			plugins: [nylas({ region: 'eu', key: 'fallback' })],
+		}).withTenant('north').nylas;
+		await app.keys.issue_new_dek();
+		await app.keys.set_api_key('stored');
+		const wire = jest
+			.spyOn(globalThis, 'fetch')
+			.mockResolvedValueOnce(Response.json({ data: [] }));
+		await app.api.messages.list({ grant_id: 'grant_2' });
+		expect(String(wire.mock.calls[0]?.[0])).toBe(
+			'https://api.us.nylas.com/v3/grants/grant_2/messages',
+		);
 	} finally {
 		cleanup();
 	}
