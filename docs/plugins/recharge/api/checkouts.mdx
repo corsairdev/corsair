@@ -1,0 +1,788 @@
+---
+title: "Recharge API: Checkouts"
+sidebarTitle: "Checkouts"
+description: "Recharge API reference for Checkouts: 6 `recharge.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Recharge API reference](/plugins/recharge/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`checkouts.create`
+
+Create a checkout
+
+**Risk:** `write`
+
+```ts
+await corsair.recharge.api.checkouts.create({
+	body: {
+		line_items: [{
+			external_variant_id: { ecommerce: 'sample' },
+			quantity: 1,
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `get_shipping_rates` | `boolean` | No | — |
+| `partial_shipping` | `boolean` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  analytics_data?: {
+    utm_params?: {
+      utm_campaign?: string,
+      utm_content?: string,
+      utm_data_source: string,
+      utm_source?: string,
+      utm_medium?: string,
+      utm_term?: string,
+      utm_timestamp: string
+    }[]
+  },
+  applied_discounts?: {
+    discount_code?: string
+  }[],
+  applied_shipping_rate?: {
+    handle?: string
+  },
+  custom_shipping_rate_options?: {
+    code: string,
+    price: string,
+    title: string,
+    handle: string
+  }[],
+  billing_address?: {
+    address1: string,
+    address2?: string,
+    city: string,
+    company?: string,
+    country_code: string,
+    first_name?: string,
+    last_name: string,
+    phone?: string,
+    province?: string,
+    zip?: string
+  },
+  currency?: string,
+  email?: string,
+  external_checkout_id?: string,
+  external_checkout_source?: big_commerce | headless | magento | shopify,
+  line_items: {
+    external_line_item_id?: {
+      ecommerce?: string
+    },
+    external_product_id?: {
+      ecommerce: string
+    },
+    external_variant_id: {
+      ecommerce: string
+    },
+    handle?: string,
+    images?: {
+      large?: string,
+      medium?: string,
+      small?: string,
+      original?: string
+    },
+    properties?: {
+      name?: string,
+      value?: string
+    }[],
+    quantity: number,
+    recurring_unit_price?: string,
+    requires_shipping?: boolean,
+    sku?: string,
+    subscription_preferences?: {
+      charge_interval_frequency?: number,
+      cutoff_day_of_month?: number,
+      cutoff_day_of_week?: number,
+      expire_after_specific_number_of_charges?: number,
+      order_day_of_month?: number,
+      order_day_of_week?: number,
+      order_interval_frequency?: number,
+      interval_unit?: day | week | month
+    },
+    taxable?: boolean,
+    title?: string,
+    unit_price?: string,
+    variant_title?: string,
+    weight?: number
+  }[],
+  note?: string,
+  order_attributes?: {
+    name?: string,
+    value?: string
+  }[],
+  payments?: {
+    payment_type: string,
+    payment_processor: string,
+    payment_token: string,
+    authorization_token?: string
+  }[],
+  shipping_address?: {
+    address1: string,
+    address2?: string,
+    city: string,
+    company?: string,
+    country_code: string,
+    first_name?: string,
+    last_name: string,
+    phone?: string,
+    province?: string,
+    shipping_lines_override?: string[],
+    zip?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `checkout` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="checkout full type">
+
+```text
+{
+  charge_id?: JsonValue | null,
+  completed_at?: JsonValue | null,
+  created_at?: string | null,
+  currency?: string | null,
+  email?: string | null,
+  external_checkout_id?: string | null,
+  external_checkout_source?: string | null,
+  note?: string | null,
+  payment_processor?: JsonValue | null,
+  requires_shipping?: boolean | null,
+  subtotal_price?: string | null,
+  taxable?: boolean | null,
+  taxes_included?: boolean | null,
+  token: string,
+  total_price?: string | null,
+  total_tax?: string | null,
+  updated_at?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`checkouts.get`
+
+Retrieve a checkout
+
+**Risk:** `read`
+
+```ts
+await corsair.recharge.api.checkouts.get({ token: 'sample 42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `token` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `checkout` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="checkout full type">
+
+```text
+{
+  charge_id?: JsonValue | null,
+  completed_at?: JsonValue | null,
+  created_at?: string | null,
+  currency?: string | null,
+  email?: string | null,
+  external_checkout_id?: string | null,
+  external_checkout_source?: string | null,
+  note?: string | null,
+  payment_processor?: JsonValue | null,
+  requires_shipping?: boolean | null,
+  subtotal_price?: string | null,
+  taxable?: boolean | null,
+  taxes_included?: boolean | null,
+  token: string,
+  total_price?: string | null,
+  total_tax?: string | null,
+  updated_at?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getShippingAddress
+
+`checkouts.getShippingAddress`
+
+Retrieve shipping rates
+
+**Risk:** `read`
+
+```ts
+await corsair.recharge.api.checkouts.getShippingAddress({ token: 'sample 42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `token` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  available_shipping_rates: {
+    checkout?: {
+      subtotal_price?: string | null
+    } | null
+  }[]
+} | {
+  shipping_rates: {
+    checkout?: {
+      subtotal_price?: string | null
+    } | null
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## import
+
+`checkouts.import`
+
+Import a checkout
+
+**Risk:** `destructive`
+
+```ts
+await corsair.recharge.api.checkouts.import({
+	body: {
+		line_items: [{
+			external_variant_id: { ecommerce: '42' },
+			quantity: 1,
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  analytics_data?: {
+    utm_params?: {
+      utm_campaign?: string,
+      utm_content?: string,
+      utm_data_source: string,
+      utm_source?: string,
+      utm_medium?: string,
+      utm_term?: string,
+      utm_timestamp: string
+    }[]
+  },
+  applied_discounts?: {
+    discount_code?: string
+  }[],
+  applied_shipping_rate?: {
+    handle?: string
+  },
+  custom_shipping_rate_options?: {
+    code: string,
+    price: string,
+    title: string,
+    handle: string
+  }[],
+  billing_address?: {
+    address1: string,
+    address2?: string,
+    city: string,
+    company?: string,
+    country_code: string,
+    first_name?: string,
+    last_name: string,
+    phone?: string,
+    province?: string,
+    zip?: string
+  },
+  currency?: string,
+  email?: string,
+  external_checkout_id?: string,
+  external_checkout_source?: big_commerce | headless | magento | shopify,
+  line_items: {
+    external_line_item_id?: {
+      ecommerce?: string
+    },
+    external_product_id?: {
+      ecommerce: string
+    },
+    external_variant_id: {
+      ecommerce: string
+    },
+    handle?: string,
+    images?: {
+      large?: string,
+      medium?: string,
+      small?: string,
+      original?: string
+    },
+    properties?: {
+      name?: string,
+      value?: string
+    }[],
+    quantity: number,
+    recurring_unit_price?: string,
+    requires_shipping?: boolean,
+    sku?: string,
+    subscription_preferences?: {
+      charge_interval_frequency?: number,
+      cutoff_day_of_month?: number,
+      cutoff_day_of_week?: number,
+      expire_after_specific_number_of_charges?: number,
+      order_day_of_month?: number,
+      order_day_of_week?: number,
+      order_interval_frequency?: number,
+      interval_unit?: day | week | month
+    },
+    taxable?: boolean,
+    title?: string,
+    unit_price?: string,
+    variant_title?: string,
+    weight?: number,
+    tax_lines?: {
+      price?: string,
+      rate?: string | number,
+      title?: string
+    }[]
+  }[],
+  note?: string,
+  order_attributes?: {
+    name?: string,
+    value?: string
+  }[],
+  payments?: {
+    payment_processor?: string,
+    payment_type?: string,
+    processor_payment_method_token?: string,
+    authorization_token?: string,
+    payment_token?: string
+  }[],
+  shipping_address?: {
+    address1: string,
+    address2?: string,
+    city: string,
+    company?: string,
+    country_code: string,
+    first_name?: string,
+    last_name: string,
+    phone?: string,
+    province?: string,
+    shipping_lines_override?: string[],
+    zip?: string
+  },
+  payment_data?: {
+    authorization_token?: string,
+    enable_upsell_opportunity?: boolean,
+    free?: boolean,
+    mandate_data?: {
+      customer_acceptance?: {
+        type?: string,
+        accepted_at?: number,
+        online?: {
+          ip_address?: string,
+          user_agent?: string
+        }
+      }
+    },
+    payment_processor: authorize | braintree | stripe | mollie,
+    payment_processor_return_url?: string,
+    payment_type?: CREDIT_CARD | PAYPAL | APPLE_PAY | GOOGLE_PAY | SEPA_DEBIT | IDEAL | SHOP_PAY | PAYPAL_EXPRESS | SOFORT | GIROPAY | STORED_VALUE | AMAZON_PAY | INVOICE | AFTERPAY_CLEARPAY | KLARNA,
+    processor_customer_token?: string,
+    processor_payment_method_token?: string
+  }[],
+  shipping_lines?: {
+    code?: string,
+    price?: string,
+    title?: string,
+    source?: string,
+    handle?: string,
+    taxable?: boolean,
+    tax_lines?: {
+      price?: string,
+      rate?: string | number,
+      title?: string
+    }[]
+  }[],
+  tax_lines?: {
+    price?: string,
+    rate?: string | number,
+    title?: string
+  }[],
+  total_price?: string,
+  send_avalara_invoice?: boolean,
+  send_taxjar_invoice?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `checkout` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="checkout full type">
+
+```text
+{
+  token: string,
+  charge_id?: number | null,
+  email?: string | null,
+  currency?: string | null,
+  requires_shipping?: boolean | null,
+  taxes_included?: boolean | null,
+  subtotal_price?: string | null,
+  total_tax?: string | null,
+  total_price?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## process
+
+`checkouts.process`
+
+Process a checkout
+
+**Risk:** `destructive`
+
+```ts
+await corsair.recharge.api.checkouts.process({
+	token: 'sample 42',
+	body: { payment_processor: 'authorize' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `token` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  authorization_token?: string,
+  enable_upsell_opportunity?: boolean,
+  free?: boolean,
+  mandate_data?: {
+    customer_acceptance?: {
+      type?: string,
+      accepted_at?: number,
+      online?: {
+        ip_address?: string,
+        user_agent?: string
+      }
+    }
+  },
+  payment_processor: authorize | braintree | stripe | mollie,
+  payment_processor_return_url?: string,
+  payment_type?: CREDIT_CARD | PAYPAL | APPLE_PAY | GOOGLE_PAY | SEPA_DEBIT | IDEAL | SHOP_PAY | PAYPAL_EXPRESS | SOFORT | GIROPAY | STORED_VALUE | AMAZON_PAY | INVOICE | AFTERPAY_CLEARPAY | KLARNA,
+  processor_customer_token?: string,
+  processor_payment_method_token?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `checkout_charge` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="checkout_charge full type">
+
+```text
+{
+  authorization_token: JsonValue,
+  charge_id?: number | null,
+  free?: boolean | null,
+  payment_processor?: string | null,
+  processor_customer_token?: string | null,
+  processor_payment_method_token?: string | null,
+  payment_processor_transaction_id?: string | null,
+  payment_token?: string | null,
+  payment_type?: string | null,
+  status?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`checkouts.update`
+
+Update a checkout
+
+**Risk:** `write`
+
+```ts
+await corsair.recharge.api.checkouts.update({
+	token: 'sample 42',
+	body: {
+		analytics_data: {},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `token` | `string` | Yes | — |
+| `get_shipping_rates` | `boolean` | No | — |
+| `partial_shipping` | `boolean` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  analytics_data?: {
+    utm_params?: {
+      utm_campaign?: string,
+      utm_content?: string,
+      utm_data_source: string,
+      utm_source?: string,
+      utm_medium?: string,
+      utm_term?: string,
+      utm_timestamp: string
+    }[]
+  },
+  applied_discounts?: {
+    discount_code?: string
+  }[],
+  applied_shipping_rate?: {
+    code?: string,
+    delivery_range?: string,
+    description?: string,
+    handle?: string,
+    name?: string,
+    phone_required?: string,
+    price?: string,
+    title?: string
+  },
+  billing_address?: {
+    address1: string,
+    address2?: string,
+    city: string,
+    company?: string,
+    country_code: string,
+    first_name?: string,
+    last_name: string,
+    phone?: string,
+    province?: string,
+    zip?: string
+  },
+  custom_shipping_rate_options?: {
+    code: string,
+    price: string,
+    title: string,
+    handle: string
+  }[],
+  currency?: string,
+  email?: string,
+  external_checkout_id?: string,
+  external_checkout_source?: big_commerce | headless | magento | shopify,
+  line_items?: {
+    external_line_item_id?: {
+      ecommerce?: string
+    },
+    external_product_id?: {
+      ecommerce: string
+    },
+    external_variant_id: {
+      ecommerce: string
+    },
+    handle?: string,
+    images?: {
+      large?: string,
+      medium?: string,
+      small?: string,
+      original?: string
+    },
+    properties?: {
+      name?: string,
+      value?: string
+    }[],
+    quantity: number,
+    recurring_unit_price?: string,
+    requires_shipping?: boolean,
+    sku?: string,
+    subscription_preferences?: {
+      charge_interval_frequency?: number,
+      cutoff_day_of_month?: number,
+      cutoff_day_of_week?: number,
+      expire_after_specific_number_of_charges?: number,
+      order_day_of_month?: number,
+      order_day_of_week?: number,
+      order_interval_frequency?: number,
+      interval_unit?: day | week | month
+    },
+    taxable?: boolean,
+    title?: string,
+    unit_price?: string,
+    variant_title?: string,
+    weight?: number
+  }[],
+  note?: string,
+  order_attributes?: {
+    name?: string,
+    value?: string
+  }[],
+  payments?: {
+    payment_type: string,
+    payment_processor: string,
+    payment_token: string,
+    authorization_token?: string
+  }[],
+  shipping_address?: {
+    address1: string,
+    address2?: string,
+    city: string,
+    company?: string,
+    country_code: string,
+    first_name?: string,
+    last_name: string,
+    phone?: string,
+    province?: string,
+    shipping_lines_override?: string[],
+    zip?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `checkout` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="checkout full type">
+
+```text
+{
+  billing_address?: JsonValue | null,
+  buyer_accepts_marketing?: boolean | null,
+  charge_id?: JsonValue | null,
+  completed_at?: JsonValue | null,
+  created_at?: string | null,
+  currency?: string | null,
+  discount_code?: string | null,
+  email?: string | null,
+  external_checkout_id?: string | null,
+  external_checkout_source?: string | null,
+  note?: JsonValue | null,
+  order_attributes?: JsonValue | null,
+  payment_processor?: JsonValue | null,
+  payment_processor_customer_id?: JsonValue | null,
+  payment_processor_transaction_id?: JsonValue | null,
+  phone?: JsonValue | null,
+  requires_shipping?: boolean | null,
+  shipping_line?: JsonValue | null,
+  shipping_rate?: JsonValue | null,
+  subtotal_price?: string | null,
+  taxes_included?: boolean | null,
+  token: string,
+  total_price?: string | null,
+  total_tax?: string | null,
+  updated_at?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

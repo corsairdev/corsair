@@ -1,0 +1,269 @@
+---
+title: "Loop Returns API: Outgoing Webhooks"
+sidebarTitle: "Outgoing Webhooks"
+description: "Loop Returns API reference for Outgoing Webhooks: 6 `loopreturns.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Loop Returns API reference](/plugins/loopreturns/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createWebhook
+
+`outgoingWebhooks.createWebhook`
+
+Create Webhook
+
+**Risk:** `destructive`
+
+```ts
+await corsair.loopreturns.api.outgoingWebhooks.createWebhook({
+	body: { topic: 'return', trigger: 'return.created', url: 'sample' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  topic: return | return.processing | label | restock | label.request | giftcard | happy.returns.shipment | ship-by-loop.shipment,
+  trigger: return.created | return.updated | return.closed | return.processing.failed | label.created | label.updated | restock.requested | label.request.issued | label.request.cancelled | giftcard.requested | shipment.processed | ship-by-loop.services.requested | ship-by-loop.purchase.requested | ship-by-loop.cancellation.requested,
+  url: string,
+  status?: active | inactive
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `shop_id` | `number \| null` | No | — |
+| `topic` | `string \| null` | No | — |
+| `trigger` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+
+
+
+---
+
+## deleteWebhook
+
+`outgoingWebhooks.deleteWebhook`
+
+Delete Webhook
+
+**Risk:** `destructive`
+
+```ts
+await corsair.loopreturns.api.outgoingWebhooks.deleteWebhook({ id: 'sample 42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `204` | Yes | — |
+
+
+
+---
+
+## getSampleWebhook
+
+`outgoingWebhooks.getSampleWebhook`
+
+Get Sample Webhook
+
+**Risk:** `read`
+
+```ts
+await corsair.loopreturns.api.outgoingWebhooks.getSampleWebhook({ topic: 'return', trigger: 'return.created' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `topic` | `return \| return.processing \| label \| restock \| label.request \| giftcard \| happy.returns.shipment \| ship-by-loop.shipment` | Yes | — |
+| `trigger` | `return.created \| return.updated \| return.closed \| return.processing.failed \| label.created \| label.updated \| restock.requested \| label.request.issued \| label.request.cancelled \| giftcard.requested \| shipment.processed \| ship-by-loop.services.requested \| ship-by-loop.purchase.requested \| ship-by-loop.cancellation.requested` | Yes | — |
+| `is_zapier` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `topic` | `string` | Yes | — |
+| `trigger` | `string` | Yes | — |
+
+
+
+---
+
+## getWebhooks
+
+`outgoingWebhooks.getWebhooks`
+
+Get Webhooks
+
+**Risk:** `read`
+
+```ts
+await corsair.loopreturns.api.outgoingWebhooks.getWebhooks({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhooks` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="webhooks full type">
+
+```text
+{
+  id: number,
+  shop_id?: number | null,
+  topic?: string | null,
+  trigger?: string | null,
+  status?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## patchWebhook
+
+`outgoingWebhooks.patchWebhook`
+
+Update Webhook
+
+**Risk:** `destructive`
+
+```ts
+await corsair.loopreturns.api.outgoingWebhooks.patchWebhook({
+	id: 'sample 42',
+	body: {
+		topic: 'return',
+		trigger: 'return.created',
+		url: 'sample',
+		status: 'active',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  topic: return | return.processing | label | restock | label.request | giftcard | happy.returns.shipment | ship-by-loop.shipment,
+  trigger: return.created | return.updated | return.closed | return.processing.failed | label.created | label.updated | restock.requested | label.request.issued | label.request.cancelled | giftcard.requested | shipment.processed | ship-by-loop.services.requested | ship-by-loop.purchase.requested | ship-by-loop.cancellation.requested,
+  url: string,
+  status: active | inactive
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `204` | Yes | — |
+
+
+
+---
+
+## updateWebhook
+
+`outgoingWebhooks.updateWebhook`
+
+Update Webhook
+
+**Risk:** `destructive`
+
+```ts
+await corsair.loopreturns.api.outgoingWebhooks.updateWebhook({
+	id: 'sample 42',
+	body: {
+		topic: 'return',
+		trigger: 'return.created',
+		url: 'sample',
+		status: 'active',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  topic: return | return.processing | label | restock | label.request | giftcard | happy.returns.shipment | ship-by-loop.shipment,
+  trigger: return.created | return.updated | return.closed | return.processing.failed | label.created | label.updated | restock.requested | label.request.issued | label.request.cancelled | giftcard.requested | shipment.processed | ship-by-loop.services.requested | ship-by-loop.purchase.requested | ship-by-loop.cancellation.requested,
+  url: string,
+  status: active | inactive
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `204` | Yes | — |
+
+
+
+---

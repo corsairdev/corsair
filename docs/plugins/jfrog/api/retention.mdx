@@ -1,0 +1,180 @@
+---
+title: "JFrog API: Retention"
+sidebarTitle: "Retention"
+description: "JFrog API reference for Retention: 4 `jfrog.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [JFrog API reference](/plugins/jfrog/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getConfiguredRetentionPoliciesList
+
+`retention.getConfiguredRetentionPoliciesList`
+
+Get the Configured Retention Policies List
+
+**Risk:** `read`
+
+```ts
+await corsair.jfrog.api.retention.getConfiguredRetentionPoliciesList({
+	offset: 1,
+	limit: 1,
+	body: { type: 'MAX_VERSIONS_PER_RELEASE_BUNDLE' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `offset` | `number` | No | — |
+| `limit` | `number` | No | — |
+| `order_by` | `bundle_name \| bundle_version \| distribution_time \| keep` | No | — |
+| `direction` | `asc \| desc` | No | — |
+| `pattern` | `string` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  include_keep?: boolean,
+  type: MAX_VERSIONS_PER_RELEASE_BUNDLE | MAX_DAYS_TO_KEEP
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total` | `number \| null` | No | — |
+| `items` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  bundle_name?: string | null,
+  bundle_version?: string | null,
+  creation_time?: number | null,
+  distribution_time?: number | null,
+  keep?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getRetentionOperationsHistory
+
+`retention.getRetentionOperationsHistory`
+
+Get the Retention Operations History
+
+**Risk:** `read`
+
+```ts
+await corsair.jfrog.api.retention.getRetentionOperationsHistory({ offset: 1, limit: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `offset` | `number` | No | — |
+| `limit` | `number` | No | — |
+| `order_by` | `bundle_name \| bundle_version \| operation \| created \| created_by` | No | — |
+| `direction` | `asc \| desc` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total` | `number \| null` | No | — |
+| `items` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  bundle_name?: string | null,
+  bundle_version?: string | null,
+  operation?: DELETE | KEEP | UNKEEP | null,
+  created?: string | null,
+  created_by?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getRetentionPolicyConfiguration
+
+`retention.getRetentionPolicyConfiguration`
+
+Get Retention Policy Configuration
+
+**Risk:** `read`
+
+```ts
+await corsair.jfrog.api.retention.getRetentionPolicyConfiguration({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `automatic` | `boolean \| null` | No | — |
+| `num_of_versions_to_keep_per_release_bundle` | `number \| null` | No | — |
+| `max_days_to_keep` | `number \| null` | No | — |
+| `cron_pattern` | `string \| null` | No | — |
+| `max_deletions_per_background_run` | `number \| null` | No | — |
+
+
+
+---
+
+## queryStatusOfRetentionService
+
+`retention.queryStatusOfRetentionService`
+
+Query the Status of the Retention Service
+
+**Risk:** `read`
+
+```ts
+await corsair.jfrog.api.retention.queryStatusOfRetentionService({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `enable` | `boolean \| null` | No | — |
+
+
+
+---

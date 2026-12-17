@@ -1,0 +1,318 @@
+---
+title: "Recharge API: Payment Methods"
+sidebarTitle: "Payment Methods"
+description: "Recharge API reference for Payment Methods: 5 `recharge.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Recharge API reference](/plugins/recharge/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`paymentMethods.create`
+
+Create a payment method
+
+**Risk:** `destructive`
+
+```ts
+await corsair.recharge.api.paymentMethods.create({
+	body: {
+		customer_id: 1,
+		default: true,
+		payment_type: 'CREDIT_CARD',
+		processor_name: 'stripe',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  address_ids?: string[],
+  apply_to_all_subscription_addresses?: boolean,
+  customer_id: number,
+  default: boolean,
+  payment_details?: Record<string, JsonValue>,
+  payment_type: CREDIT_CARD | PAYPAL | APPLE_PAY | GOOGLE_PAY | SEPA_DEBIT | IDEAL | SHOP_PAY | PAYPAL_EXPRESS | SOFORT | GIROPAY | AMAZON_PAY | INVOICE | AFTERPAY_CLEARPAY | KLARNA,
+  processor_customer_token?: string,
+  processor_name: stripe | braintree | authorize | shopify_payments | mollie | custom_gateway,
+  processor_payment_method_token?: string,
+  billing_address?: {
+    address1: string,
+    address2?: string,
+    city: string,
+    company?: string,
+    country?: string,
+    country_code?: string,
+    first_name?: string,
+    last_name?: string,
+    phone?: string,
+    province?: string,
+    zip?: string
+  },
+  retry_charges?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payment_method` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="payment_method full type">
+
+```text
+{
+  id: number,
+  customer_id?: number | null,
+  created_at?: string | null,
+  default?: boolean | null,
+  payment_type?: string | null,
+  processor_customer_token?: string | null,
+  processor_name?: string | null,
+  processor_payment_method_token?: string | null,
+  status?: JsonValue | null,
+  status_reason?: JsonValue | null,
+  updated_at?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`paymentMethods.delete`
+
+Delete a payment method
+
+**Risk:** `destructive`
+
+```ts
+await corsair.recharge.api.paymentMethods.delete({ id: 'sample 42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `204` | Yes | — |
+
+
+
+---
+
+## get
+
+`paymentMethods.get`
+
+Retrieve a payment method
+
+**Risk:** `read`
+
+```ts
+await corsair.recharge.api.paymentMethods.get({ id: 'sample 42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `include` | `addresses \| customer` | No | — |
+| `include_deleted` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payment_method` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="payment_method full type">
+
+```text
+{
+  id: number,
+  customer_id?: number | null,
+  created_at?: string | null,
+  default?: boolean | null,
+  payment_type?: string | null,
+  processor_customer_token?: string | null,
+  processor_name?: string | null,
+  processor_payment_method_token?: string | null,
+  status?: JsonValue | null,
+  status_reason?: JsonValue | null,
+  updated_at?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`paymentMethods.list`
+
+List payment methods
+
+**Risk:** `read`
+
+```ts
+await corsair.recharge.api.paymentMethods.list({ limit: 1, page: 1, cursor: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customer_id` | `string` | No | — |
+| `address_id` | `number` | No | — |
+| `ids` | `string` | No | — |
+| `include` | `addresses \| customer` | No | — |
+| `include_deleted` | `boolean` | No | — |
+| `processor_name` | `stripe \| braintree \| authorize \| shopify_payments \| mollie \| custom_gateway` | No | — |
+| `processor_payment_method_token` | `string` | No | — |
+| `limit` | `number` | No | — |
+| `page` | `number` | No | — |
+| `cursor` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payment_methods` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="payment_methods full type">
+
+```text
+{
+  id: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`paymentMethods.update`
+
+Update a payment method
+
+**Risk:** `destructive`
+
+```ts
+await corsair.recharge.api.paymentMethods.update({
+	id: 'sample 42',
+	body: { default: true },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  default?: boolean,
+  billing_address?: {
+    address1?: string,
+    address2?: string,
+    city?: string,
+    company?: string,
+    country?: string,
+    country_code?: string,
+    first_name?: string,
+    last_name?: string,
+    phone?: string,
+    province?: string,
+    zip?: string
+  },
+  payment_details?: Record<string, JsonValue>,
+  payment_type?: CREDIT_CARD | PAYPAL | APPLE_PAY | GOOGLE_PAY | SEPA_DEBIT | IDEAL | SHOP_PAY | PAYPAL_EXPRESS | SOFORT | GIROPAY | AMAZON_PAY | INVOICE | AFTERPAY_CLEARPAY | KLARNA,
+  processor_customer_token?: string,
+  processor_payment_method_token?: string,
+  retry_charges?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payment_method` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="payment_method full type">
+
+```text
+{
+  id: number,
+  customer_id?: number | null,
+  created_at?: string | null,
+  default?: boolean | null,
+  payment_type?: string | null,
+  processor_customer_token?: string | null,
+  processor_name?: string | null,
+  processor_payment_method_token?: string | null,
+  status?: JsonValue | null,
+  status_reason?: JsonValue | null,
+  updated_at?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
