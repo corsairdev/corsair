@@ -1,0 +1,363 @@
+---
+title: "Zuora API: Bulk Data"
+sidebarTitle: "Bulk Data"
+description: "Zuora API reference for Bulk Data: 7 `zuora.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Zuora API reference](/plugins/zuora/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## cancelBulkJob
+
+`bulkData.cancelBulkJob`
+
+Cancel a bulk job
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zuora.api.bulkData.cancelBulkJob({ id: 'sampleaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Zuora-Entity-Ids` | `string` | No | — |
+| `Zuora-Org-Ids` | `string` | No | — |
+| `Zuora-Track-Id` | `string` | No | — |
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `status` | `Created \| Submitted \| In Progress \| Aborting \| Completed \| Failed \| Aborted \| Cancelled \| Downloading \| null` | No | — |
+
+
+
+---
+
+## createBulkJob
+
+`bulkData.createBulkJob`
+
+Create a bulk job
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zuora.api.bulkData.createBulkJob({
+	body: { name: 'sample', objectType: 'account' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Zuora-Entity-Ids` | `string` | No | — |
+| `Zuora-Org-Ids` | `string` | No | — |
+| `Zuora-Track-Id` | `string` | No | — |
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  objectType: account | accountingcode | accountingperiod | account-legacy | advanced-accounts-and-contact | amendment | bill-run | bill-run-batches | bill-run-filters | contact | credit-memo | credit-memo-from-charge | credit-memo-from-invoice | debit-memo | debit-memo-from-charge | debit-memo-from-invoice | invoice | journal-entry | journal-run | omni-channel-subscription | order | order-create-order-line-item | order-create-subscription-existing-account | order-create-subscription-existing-account-with-volume-charge | order-create-subscription-with-new-account | order-remove-product | order-update-subscription-add-product | order-update-subscription-change-plan | order-update-subscription-price-quantity-change | payment | payment-profile | payment-schedule | payment-schedule-item | payments-simple | payments-unapply | product | product-charge-definition | product-rate-plan | product-rate-plan-charge | product-rate-plan-charge-tier | product-rate-plan-definition | refund | refund-legacy | revenue-accounting-code | subscription | subscription-add-rate-plan | subscription-change-rate-plan | subscription-remove-rate-plan | subscription-update-rate-plan | taxation-item | unitofmeasure | usage,
+  mappings?: {
+    source: string,
+    target: string,
+    type?: array | string | number | boolean,
+    arrayType?: string | number | boolean
+  }[],
+  headers?: string[],
+  rowIdHeader?: string,
+  delimiter?: string,
+  hasHeaders?: boolean,
+  fileType?: csv | jsonl,
+  jobType?: Import | Delete | Update | Cancel,
+  isCustomObject?: boolean,
+  customObjectNamespace?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `uploadUrl` | `string \| null` | No | — |
+| `uploadRequest` | `object \| null` | No | — |
+| `status` | `Created \| Submitted \| In Progress \| Aborting \| Completed \| Failed \| Aborted \| Cancelled \| Downloading \| null` | No | — |
+| `jobType` | `Import \| Delete \| Update \| Cancel \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="uploadRequest full type">
+
+```text
+{
+  uri?: string | null,
+  fields?: Record<string, string> | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteAbortJob
+
+`bulkData.deleteAbortJob`
+
+Abort a bulk job
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zuora.api.bulkData.deleteAbortJob({ id: 'sampleaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Zuora-Entity-Ids` | `string` | No | — |
+| `Zuora-Org-Ids` | `string` | No | — |
+| `Zuora-Track-Id` | `string` | No | — |
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `status` | `Created \| Submitted \| In Progress \| Aborting \| Completed \| Failed \| Aborted \| Cancelled \| Downloading \| null` | No | — |
+
+
+
+---
+
+## getBulkJobSummaries
+
+`bulkData.getBulkJobSummaries`
+
+List job summaries for bulk jobs
+
+**Risk:** `read`
+
+```ts
+await corsair.zuora.api.bulkData.getBulkJobSummaries({ limit: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Zuora-Entity-Ids` | `string` | No | — |
+| `Zuora-Org-Ids` | `string` | No | — |
+| `Zuora-Track-Id` | `string` | No | — |
+| `limit` | `number` | No | — |
+| `cursor` | `string` | No | — |
+| `status` | `Created \| Submitted \| In Progress \| Aborting \| Completed \| Failed \| Aborted \| Cancelled \| Downloading` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `nextPageCursor` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  name?: string | null,
+  status?: Created | Submitted | In Progress | Aborting | Completed | Failed | Aborted | Cancelled | Downloading | null,
+  createdAt?: number | null,
+  createdBy?: string | null,
+  submittedAt?: number | null,
+  submittedBy?: string | null,
+  rowCount?: number | null,
+  rowsSucceeded?: number | null,
+  rowsFailed?: number | null,
+  lastUpdatedAt?: number | null,
+  failureReason?: string | null,
+  objectType?: string | null,
+  jobType?: Import | Delete | Update | Cancel | null,
+  isCustomObject?: boolean | null,
+  customObjectNamespace?: string | null,
+  dataSourceType?: UserUpload | Salesforce | Chargebee | Stripe | null,
+  systemType?: BILLING | null,
+  fileType?: csv | jsonl | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getBulkJobSummary
+
+`bulkData.getBulkJobSummary`
+
+Retrieve the summary of a bulk job
+
+**Risk:** `read`
+
+```ts
+await corsair.zuora.api.bulkData.getBulkJobSummary({ id: 'sampleaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Zuora-Entity-Ids` | `string` | No | — |
+| `Zuora-Org-Ids` | `string` | No | — |
+| `Zuora-Track-Id` | `string` | No | — |
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `createdBy` | `string \| null` | No | — |
+| `status` | `Created \| Submitted \| In Progress \| Aborting \| Completed \| Failed \| Aborted \| Cancelled \| Downloading \| null` | No | — |
+| `rowCount` | `number \| null` | No | — |
+| `rowsSucceeded` | `number \| null` | No | — |
+| `rowsFailed` | `number \| null` | No | — |
+| `lastUpdatedAt` | `string \| null` | No | — |
+| `failureReason` | `string \| null` | No | — |
+| `objectType` | `string \| null` | No | — |
+| `jobType` | `Import \| Delete \| Update \| Cancel \| null` | No | — |
+| `isCustomObject` | `boolean \| null` | No | — |
+| `customObjectNamespace` | `string \| null` | No | — |
+| `dataSourceType` | `UserUpload \| Salesforce \| Chargebee \| Stripe \| null` | No | — |
+| `systemType` | `BILLING \| null` | No | — |
+| `fileType` | `csv \| jsonl \| null` | No | — |
+
+
+
+---
+
+## getMappingsForJob
+
+`bulkData.getMappingsForJob`
+
+List mappings for a bulk job
+
+**Risk:** `read`
+
+```ts
+await corsair.zuora.api.bulkData.getMappingsForJob({ id: 'sampleaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Zuora-Entity-Ids` | `string` | No | — |
+| `Zuora-Org-Ids` | `string` | No | — |
+| `Zuora-Track-Id` | `string` | No | — |
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mappings` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="mappings full type">
+
+```text
+{
+  field?: string | null,
+  column?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## submitBulkJob
+
+`bulkData.submitBulkJob`
+
+Submit a bulk job
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zuora.api.bulkData.submitBulkJob({ id: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Zuora-Entity-Ids` | `string` | No | — |
+| `Zuora-Org-Ids` | `string` | No | — |
+| `Zuora-Track-Id` | `string` | No | — |
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `uploadUrl` | `string \| null` | No | — |
+| `uploadRequest` | `object \| null` | No | — |
+| `status` | `Created \| Submitted \| In Progress \| Aborting \| Completed \| Failed \| Aborted \| Cancelled \| Downloading \| null` | No | — |
+| `jobType` | `Import \| Delete \| Update \| Cancel \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="uploadRequest full type">
+
+```text
+{
+  uri?: string | null,
+  fields?: Record<string, string> | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
