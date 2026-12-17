@@ -6261,7 +6261,22 @@ const operations = {
 				DriveFolderId: z.string().min(1),
 				UserId: z.string().min(1),
 			}),
-			body: z.looseObject({ files: z.array(z.base64().min(1)).min(1) }),
+			body: z.looseObject({
+				files: z
+					.array(
+						z.union([
+							z.base64().min(1),
+							z.strictObject({
+								filename: z
+									.string()
+									.min(1)
+									.regex(/^[^/\\\r\n"]+$/),
+								base64: z.base64().min(1),
+							}),
+						]),
+					)
+					.min(1),
+			}),
 		}),
 		z.looseObject({
 			data: z
@@ -8119,7 +8134,7 @@ const operations = {
 			body: z.looseObject({
 				first_name: z.string().min(1).optional(),
 				last_name: z.string().min(1).optional(),
-				associated_reader_groups: z.array(z.string()).min(1),
+				associated_reader_groups: z.array(z.string()),
 				access_scope: z.looseObject({
 					access_level: z.enum([
 						'none',
@@ -8712,7 +8727,7 @@ const operations = {
 				.min(1)
 				.regex(/^(?!\.{1,2}$)[^/\\?#%]+$/),
 			body: z.looseObject({
-				associated_groups: z.array(z.string()).min(1),
+				associated_groups: z.array(z.string()),
 				is_invitation_id: z.boolean().optional(),
 			}),
 		}),

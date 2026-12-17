@@ -247,3 +247,34 @@ it.each([
 		'https://' + host + '/v2/Teams?skip=1&take=1',
 	);
 });
+
+it.each([
+	['readers.updateReader', 'associated_reader_groups'],
+	['teams.editUserGroups', 'associated_groups'],
+] as const)('allows %s to clear the last group', async (id, field) => {
+	const c = cases.find((item) => item.id === id)!;
+	const body = { ...(c.args as { body: object }).body, [field]: [] };
+	const wire = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(Response.json(c.response));
+	await expect(invoke({ ...c, args: { ...c.args, body } })).resolves.toEqual(
+		c.response,
+	);
+	expect(JSON.parse(String(wire.mock.calls[0]?.[1]?.body))).toEqual(body);
+});
+it('preserves Drive filenames and accepts unnamed base64 files in the same upload', async () => {
+	const wire = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(Response.json({ success: true, data: [] }));
+	await api.drive.addFiles({
+		query: { DriveFolderId: 'folder', UserId: 'user' },
+		body: { files: [{ filename: 'report.csv', base64: 'dGVzdA==' }, 'YQ=='] },
+	});
+	const form = wire.mock.calls[0]?.[1]?.body as FormData;
+	const files = form.getAll('files') as File[];
+	expect(files.map((file) => file.name)).toEqual(['report.csv', 'file-1']);
+	expect(await Promise.all(files.map((file) => file.text()))).toEqual([
+		'test',
+		'a',
+	]);
+});

@@ -143,11 +143,16 @@ export async function send(resolved: string, request: Request) {
 			for (const [k, v] of Object.entries(request.body as object)) {
 				if (v === undefined) continue;
 				if (k === 'files' && Array.isArray(v)) {
-					for (const [i, b64] of v.entries())
+					for (const [i, file] of v.entries())
 						body.append(
 							k,
-							new Blob([Buffer.from(String(b64), 'base64')]),
-							'file-' + i,
+							new Blob([
+								Buffer.from(
+									typeof file === 'string' ? file : file.base64,
+									'base64',
+								),
+							]),
+							typeof file === 'string' ? 'file-' + i : file.filename,
 						);
 				} else if (k === 'File')
 					body.set(k, new Blob([String(v)]), 'openapi.json');
