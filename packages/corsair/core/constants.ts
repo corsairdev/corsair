@@ -805,6 +805,7 @@ export const BaseProviders = [
 	'krakenio',
 	'krea',
 	'kroger',
+	'kustomer',
 	'labs64netlicensing',
 	'lagrowthmachine',
 	'landbot',
@@ -2395,6 +2396,7 @@ export const ProviderDisplayNames = {
 	krakenio: 'Kraken.io',
 	krea: 'Krea',
 	kroger: 'Kroger',
+	kustomer: 'Kustomer',
 	labs64netlicensing: 'Labs64 NetLicensing',
 	lagrowthmachine: 'La Growth Machine',
 	landbot: 'Landbot',
@@ -3992,6 +3994,7 @@ export type AllProviders =
 	| 'krakenio'
 	| 'krea'
 	| 'kroger'
+	| 'kustomer'
 	| 'labs64netlicensing'
 	| 'lagrowthmachine'
 	| 'landbot'
