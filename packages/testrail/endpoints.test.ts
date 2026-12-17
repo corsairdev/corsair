@@ -24,6 +24,7 @@ type Case = {
 const cases = require('./wire-cases.json') as Case[];
 function invoke(test: Case) {
 	const [group = '', action = ''] = test.id.split('.');
+	// Dynamic fixture IDs cannot express a single endpoint argument or result type.
 	const fn = (
 		api as unknown as Record<
 			string,
@@ -109,6 +110,7 @@ for (const storage of [true, false]) {
 	] as const)(
 		'isolates %s explicit=%s with storage ' + storage,
 		async (tenantId, hasExplicitAccount) => {
+			// The mock only provides the account fields read by the builder, not a full context.
 			const build = plugin.keyBuilder!;
 			const ctx = {
 				tenantId,
@@ -128,6 +130,7 @@ for (const storage of [true, false]) {
 it.each([true, false])(
 	'prefers stored credentials with explicit=%s',
 	async (hasExplicitAccount) => {
+		// The mock only provides the account fields read by the builder, not a full context.
 		const build = plugin.keyBuilder!;
 		await expect(
 			build(
@@ -164,6 +167,7 @@ it.each(['7234', '!@!!'])(
 		);
 		const error = await client.projects
 			.getProjects({ limit: 1, offset: 1 })
+			// Rejections can be any value. Assert their shape below.
 			.catch((e: unknown) => e);
 		expect(error).toMatchObject({ status: 429, retryAfter: 7000 });
 		expect(JSON.stringify(error) + String(error)).not.toContain(value);
@@ -198,6 +202,7 @@ it.each([
 	{ get_api_key: async () => 'stored' },
 	{ get_base_url: async () => second },
 ])('isolates partial selected accounts', async (keys) => {
+	// The mock only provides the account fields read by the builder, not a full context.
 	const build = plugin.keyBuilder!;
 	await expect(
 		build(
@@ -278,3 +283,36 @@ it('rejects invalid status and plan entry identifiers before transport', () => {
 		}).success,
 	).toBe(false);
 });
+
+it.each([
+	[
+		'cases.getCasesCount',
+		{ suite_id: 2, priority_id: [1, 2] },
+		'suite_id=2&priority_id=1%2C2',
+	],
+	['bDDs.getBddsCount', { refs: 'APP-7' }, 'refs=APP-7'],
+] as const)(
+	'%s forwards filters and accepts zero',
+	async (id, filters, query) => {
+		const test = cases.find((t) => t.id === id)!;
+		const fetcher = jest
+			.spyOn(globalThis, 'fetch')
+			.mockResolvedValueOnce(Response.json({ count: 0 }));
+		await expect(
+			invoke({ ...test, args: { ...test.args, ...filters } }),
+		).resolves.toEqual({ count: 0 });
+		expect(fetcher.mock.calls[0]?.[0]).toBe(second + test.path + '&' + query);
+	},
+);
+it.each(['cases.getCasesCount', 'bDDs.getBddsCount', 'results.updateResults'])(
+	'%s rejects error envelopes with details',
+	async (id) => {
+		const test = cases.find((t) => t.id === id)!;
+		jest
+			.spyOn(globalThis, 'fetch')
+			.mockResolvedValueOnce(
+				Response.json({ error: 'failure', detail: 'other' }),
+			);
+		await expect(invoke(test)).rejects.toThrow('Unexpected TestRail response');
+	},
+);

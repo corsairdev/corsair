@@ -11,6 +11,7 @@ export async function storedValue(
 		throw new Error('Could not read stored TestRail credentials');
 	}
 }
+// Routes have different query and body types, validated by their own input schemas.
 export type Request = {
 	path: string;
 	method?: 'POST' | 'DELETE' | 'PATCH' | 'PUT';
@@ -21,6 +22,7 @@ export type Request = {
 	plain?: boolean;
 };
 
+// The caller selects the schema that validates the decoded, untrusted response.
 export async function send(pair: string, request: Request): Promise<unknown> {
 	const [second, key, email] = pair.split('\n');
 	if (!email || !second || !key || !/^[!-~]+$/.test(key))

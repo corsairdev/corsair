@@ -28,13 +28,12 @@ function operation<I extends z.ZodType, O extends z.ZodType>(
 			);
 		}
 		const result = output.safeParse(await send(ctx.key, wire(parsed.data)));
-		// An error-only envelope is not a successful result, even with HTTP 200.
+		// A top-level error can include details even when the HTTP status is 200.
 		if (
 			!result.success ||
 			(result.data &&
 				typeof result.data === 'object' &&
 				'error' in result.data &&
-				Object.keys(result.data).length === 1 &&
 				result.data.error != null)
 		)
 			throw new Error(
@@ -52,6 +51,27 @@ const segment = z
 	.min(1)
 	.refine((v) => !['.', '..'].includes(v) && !/[\/\\\x00-\x1f]/.test(v));
 
+// TestRail count endpoints use list filters without paging or field selection.
+const countFilters = z.strictObject({
+	project_id: z.int().positive(),
+	suite_id: z.int().optional(),
+	created_after: z.int().optional(),
+	created_before: z.int().optional(),
+	created_by: z.json().optional(),
+	filter: z.string().optional(),
+	milestone_id: z.json().optional(),
+	priority_id: z.json().optional(),
+	refs: z.string().optional(),
+	section_id: z.int().optional(),
+	status_id: z.json().optional(),
+	template_id: z.json().optional(),
+	type_id: z.json().optional(),
+	updated_after: z.int().optional(),
+	updated_before: z.int().optional(),
+	updated_by: z.int().optional(),
+	label_id: z.json().optional(),
+	assignedto_id: z.json().optional(),
+});
 const attachmentId = z.union([z.number(), z.string()]);
 const labels = z.array(z.union([z.int(), z.string()]));
 const planEntry = z.looseObject({
@@ -261,14 +281,15 @@ const operations = {
 	'bDDs.getBddsCount': operation(
 		'Get bdds count',
 		'read',
-		z.strictObject({ project_id: z.int().positive() }),
+		countFilters,
 		z.looseObject({
-			count: z.number().nullish(),
+			count: z.number(),
 			pages: z.number().nullish(),
 			requests: z.number().nullish(),
 		}),
-		(a) => ({
-			path: `/index.php?/api/v2/get_bdds_count/${encodeURIComponent(a['project_id'])}`,
+		({ project_id, ...query }) => ({
+			path: `/index.php?/api/v2/get_bdds_count/${encodeURIComponent(project_id)}`,
+			query,
 		}),
 	),
 	'caseFields.getCaseFields': operation(
@@ -328,6 +349,13 @@ const operations = {
 		z.strictObject({ case_id: z.int().positive() }),
 		z.looseObject({
 			id: z.number(),
+			title: z.string().nullish(),
+			section_id: z.number().nullish(),
+			suite_id: z.number().nullish(),
+			priority_id: z.number().nullish(),
+			type_id: z.number().nullish(),
+			template_id: z.number().nullish(),
+			milestone_id: z.number().nullish(),
 			name: z.string().nullish(),
 			description: z.string().nullish(),
 		}),
@@ -401,14 +429,15 @@ const operations = {
 	'cases.getCasesCount': operation(
 		'Get cases count',
 		'read',
-		z.strictObject({ project_id: z.int().positive() }),
+		countFilters,
 		z.looseObject({
-			count: z.number().nullish(),
+			count: z.number(),
 			pages: z.number().nullish(),
 			requests: z.number().nullish(),
 		}),
-		(a) => ({
-			path: `/index.php?/api/v2/get_cases_count/${encodeURIComponent(a['project_id'])}`,
+		({ project_id, ...query }) => ({
+			path: `/index.php?/api/v2/get_cases_count/${encodeURIComponent(project_id)}`,
+			query,
 		}),
 	),
 	'cases.getHistoryForCase': operation(
@@ -3284,7 +3313,8 @@ export const testrailEndpoints = {
 		updateVariable: operations['variables.updateVariable'].endpoint,
 	},
 };
-type OperationId = keyof typeof operations;
+type Operations = typeof operations;
+type OperationId = keyof Operations;
 function selectOperations<T>(
 	select: (entry: (typeof operations)[OperationId]) => T,
 ): Record<OperationId, T> {
@@ -3292,12 +3322,13 @@ function selectOperations<T>(
 		Object.entries(operations).map(([name, op]) => [name, select(op)]),
 	) as Record<OperationId, T>;
 }
+// Each entry is projected without changing its key, preserving the per-route schema.
 export const testrailEndpointSchemas = selectOperations(
 	({ input, output }) => ({
 		input,
 		output,
 	}),
-);
+) as { [K in OperationId]: Pick<Operations[K], 'input' | 'output'> };
 export const testrailEndpointMeta = selectOperations(
 	({ riskLevel, description }) => ({
 		riskLevel,
@@ -3307,7 +3338,7 @@ export const testrailEndpointMeta = selectOperations(
 
 export const testrailEndpointInputSchemas = selectOperations(
 	({ input }) => input,
-);
+) as { [K in OperationId]: Operations[K]['input'] };
 export const testrailEndpointOutputSchemas = selectOperations(
 	({ output }) => output,
-);
+) as { [K in OperationId]: Operations[K]['output'] };

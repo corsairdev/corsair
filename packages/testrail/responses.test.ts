@@ -5,6 +5,7 @@ import { testrailEndpointOutputSchemas as outputs } from './endpoints';
 const examples = require('./fixtures/responses.json') as {
 	id: keyof typeof outputs;
 	source: string;
+	// The operation ID determines which schema can narrow the raw fixture.
 	response: unknown;
 }[];
 
