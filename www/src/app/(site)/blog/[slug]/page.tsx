@@ -9,6 +9,7 @@ import {
 	ReadingFrame,
 	ReadingSection,
 } from '@/components/site/reading/reading-frame';
+import { TrackedLink } from '@/components/site/tracked-link';
 import type { BlogPost } from '@/lib/blog';
 import {
 	formatPostDate,
@@ -16,6 +17,7 @@ import {
 	getPostBySlug,
 	getRelatedPosts,
 } from '@/lib/blog';
+import { appOfPostSlug } from '@/lib/blog-app';
 import { blogMarkdownPath } from '@/lib/blog-markdown';
 import { blockText, blogOutline, readingMinutes } from '@/lib/blog-outline';
 import {
@@ -25,7 +27,13 @@ import {
 } from '@/lib/blog-seo';
 import { clampMetaDescription } from '@/lib/page-seo';
 import { urlForImage } from '@/lib/sanity/client';
-import { CHATGPT_LISTING_URL, CLAIM_HREF, MCP_URL } from '@/lib/site-links';
+import {
+	CHATGPT_LISTING_URL,
+	CLAIM_HREF,
+	hubMcpConnectUrl,
+	MCP_URL,
+} from '@/lib/site-links';
+import { getCatalogIntegrationsList } from '@/server/catalog-integration-cache';
 
 type PageProps = {
 	params: Promise<{ slug: string }>;
@@ -129,7 +137,11 @@ export default async function BlogArticlePage({ params }: PageProps) {
 		formatPostDate(post.updatedAt) !== formatPostDate(post.publishedAt)
 			? post.updatedAt
 			: undefined;
-	const more = await getRelatedPosts(post.slug);
+	const [more, apps] = await Promise.all([
+		getRelatedPosts(post.slug),
+		getCatalogIntegrationsList().catch(() => []),
+	]);
+	const app = appOfPostSlug(post.slug, apps);
 
 	return (
 		<main>
@@ -161,6 +173,45 @@ export default async function BlogArticlePage({ params }: PageProps) {
 							) : null}
 							<span>{minutes} min read</span>
 						</p>
+						{/* Readers scroll about a third of a post (PostHog, Dec 2026), so the end-of-post card alone
+						    was seen by almost nobody: 1,011 readers in two weeks, 8 reached Hub. */}
+						<p className="reading-note mt-4">
+							{app ? (
+								<>
+									<span>Want</span>{' '}
+									<span translate="no">{app.displayName}</span>{' '}
+									<span>
+										in Claude, ChatGPT or Cursor without running a server?
+										Corsair is one MCP address for 1,000+ apps.
+									</span>{' '}
+									<TrackedLink
+										cta={{
+											surface: 'blog_top',
+											post: post.slug,
+											plugin: app.id,
+										}}
+										href={hubMcpConnectUrl(app.id)}
+										target="_blank"
+										rel="noopener noreferrer"
+									>
+										<span>Connect</span>{' '}
+										<span translate="no">{app.displayName}</span>{' '}
+										<span>free →</span>
+									</TrackedLink>
+								</>
+							) : (
+								<>
+									Corsair is one MCP address for 1,000+ apps in Claude, ChatGPT
+									and Cursor: connect each app once, approve risky actions.{' '}
+									<TrackedLink
+										cta={{ surface: 'blog_top', post: post.slug }}
+										href={CLAIM_HREF}
+									>
+										Try it free →
+									</TrackedLink>
+								</>
+							)}
+						</p>
 					</>
 				}
 			>
@@ -186,13 +237,18 @@ export default async function BlogArticlePage({ params }: PageProps) {
 					</p>
 					<CodeLine code={MCP_URL} />
 					<div className="mt-5">
-						<Link
-							href={CLAIM_HREF}
+						<TrackedLink
+							cta={{
+								surface: 'blog_end',
+								post: post.slug,
+								...(app ? { plugin: app.id } : {}),
+							}}
+							href={app ? hubMcpConnectUrl(app.id) : CLAIM_HREF}
 							className="reading-button"
 							data-variant="primary"
 						>
-							Get started
-						</Link>
+							{app ? `Connect ${app.displayName}` : 'Get started'}
+						</TrackedLink>
 					</div>
 				</aside>
 				{more.length ? (
