@@ -2,10 +2,8 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 
 import { IntegrationDetailPage } from '@/components/integrations/detail/integration-detail-page';
-import {
-	integrationMetaDescription,
-	integrationMetaTitle,
-} from '@/lib/integration-seo';
+import { integrationMetaDescription } from '@/lib/integration-seo';
+import { integrationPageTitle } from '@/lib/integration-title-test';
 import { getCatalogIntegrationById } from '@/server/catalog-integration-cache';
 
 type PageProps = {
@@ -29,7 +27,7 @@ export async function generateMetadata({
 		return { title: 'Integration not found' };
 	}
 
-	const title = integrationMetaTitle(integration.displayName);
+	const title = integrationPageTitle(integration.displayName, slug);
 	const description = integrationMetaDescription(
 		integration.displayName,
 		integration.counts.api,
