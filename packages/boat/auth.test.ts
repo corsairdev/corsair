@@ -1,4 +1,5 @@
 import { AuthMissingError } from 'corsair/core';
+import { makeBoatRequest } from './client';
 import { BOAT_OAUTH_TOKEN_URL, boat, boatAuthConfig } from './index';
 
 type Stored = {
@@ -287,5 +288,74 @@ describe('Boat OAuth 2.0 (own app)', () => {
 		await expect(plugin.keyBuilder?.(ctx, 'endpoint')).rejects.toBeInstanceOf(
 			AuthMissingError,
 		);
+	});
+});
+
+describe('Boat requests with a refused OAuth token', () => {
+	afterEach(() => jest.restoreAllMocks());
+
+	/** Answers each request with the next status in `statuses`. */
+	function answer(statuses: number[]): { authorization?: string }[] {
+		const seen: { authorization?: string }[] = [];
+		jest.spyOn(globalThis, 'fetch').mockImplementation(async (_input, init) => {
+			const headers = new Headers(init?.headers);
+			seen.push({ authorization: headers.get('authorization') ?? undefined });
+			const status = statuses[seen.length - 1] ?? 200;
+			return new Response(
+				JSON.stringify(
+					status === 200 ? { ok: true } : { ok: false, code: 'unauthorized' },
+				),
+				{ status, headers: { 'content-type': 'application/json' } },
+			);
+		});
+		return seen;
+	}
+
+	it('renews the token once after a 401 and sends that one request again', async () => {
+		const seen = answer([401, 200]);
+		const refresh = jest.fn(async () => 'boat_renewed');
+		await expect(
+			makeBoatRequest(
+				{ key: 'boat_replaced', options: {}, _refreshAuth: refresh },
+				{ method: 'POST', path: '/sandboxes', body: { name: 'x' } },
+			),
+		).resolves.toEqual({ ok: true });
+		expect(refresh).toHaveBeenCalledTimes(1);
+		expect(seen.map((s) => s.authorization)).toEqual([
+			'Bearer boat_replaced',
+			'Bearer boat_renewed',
+		]);
+	});
+
+	it('gives up after the second 401', async () => {
+		const seen = answer([401, 401]);
+		const refresh = jest.fn(async () => 'boat_renewed');
+		await expect(
+			makeBoatRequest(
+				{ key: 'boat_replaced', options: {}, _refreshAuth: refresh },
+				{ method: 'POST', path: '/sandboxes', body: { name: 'x' } },
+			),
+		).rejects.toMatchObject({ status: 401 });
+		expect(refresh).toHaveBeenCalledTimes(1);
+		expect(seen).toHaveLength(2);
+	});
+
+	it('does not retry an API key, nor a 403', async () => {
+		const seen = answer([401, 403]);
+		await expect(
+			makeBoatRequest(
+				{ key: 'boat_key', options: {} },
+				{ method: 'POST', path: '/sandboxes', body: { name: 'x' } },
+			),
+		).rejects.toMatchObject({ status: 401 });
+		const refresh = jest.fn(async () => 'boat_renewed');
+		await expect(
+			makeBoatRequest(
+				{ key: 'boat_token', options: {}, _refreshAuth: refresh },
+				{ method: 'POST', path: '/sandboxes', body: { name: 'x' } },
+			),
+		).rejects.toMatchObject({ status: 403 });
+		expect(refresh).not.toHaveBeenCalled();
+		expect(seen).toHaveLength(2);
 	});
 });
