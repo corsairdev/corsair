@@ -31,7 +31,7 @@ function box(opts: {
 	content?: { status: number; location?: string };
 	link?: { status: number };
 }) {
-	global.fetch = (async (url: unknown, init?: RequestInit) => {
+	global.fetch = (async (url: string | URL | Request, init?: RequestInit) => {
 		const address = url instanceof Request ? url.url : String(url);
 		asked.push(address);
 		const headers = new Headers(
@@ -64,7 +64,7 @@ function box(opts: {
 			status: 200,
 			headers: { 'Content-Type': 'application/json' },
 		});
-	}) as unknown as typeof fetch;
+	}) as typeof fetch;
 }
 
 // Box answering the content request with the bytes themselves, as a test double for "no link".
