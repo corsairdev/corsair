@@ -208,6 +208,9 @@ const operations = {
 						mitigationStatus: z.string().nullish(),
 					})
 					.nullish(),
+				agentRealtimeInfo: z
+					.object({ agentId: z.string().nullish() })
+					.nullish(),
 				agentDetectionInfo: z
 					.object({ agentId: z.string().nullish() })
 					.nullish(),

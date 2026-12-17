@@ -95,13 +95,14 @@ export function sentinelone<const T extends SentinelOnePluginOptions>(
 				storedValue(() => ctx.keys?.get_api_key?.()),
 				storedValue(() => ctx.keys?.get_base_url?.()),
 			]);
-			const values =
+			const fallback =
 				ctx.tenantId === 'default' &&
 				'hasExplicitAccount' in ctx &&
-				ctx.hasExplicitAccount === false &&
-				saved.every((v) => !v)
-					? [options.key, options.baseUrl]
-					: saved;
+				ctx.hasExplicitAccount === false;
+			const optionValues = [options.key, options.baseUrl];
+			const values = saved.map(
+				(value, index) => value ?? (fallback ? optionValues[index] : undefined),
+			);
 			if (values.some((v) => !v || !/^[!-~]+$/.test(v)))
 				throw new AuthMissingError('sentinelone', 'api_key');
 			return values.join('\n');
