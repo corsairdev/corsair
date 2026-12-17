@@ -208,3 +208,31 @@ it('uses the stored key and option-only connection fields for implicit default c
 	expect(new URL(String(url)).hostname).toBe('sandbox-api.paddle.com');
 	expect(new Headers(init?.headers).get('Authorization')).toBe('Bearer stored');
 });
+
+it.each(['create', 'get', 'list', 'update'])(
+	'keeps the signing key only on creation of a notification setting (%s)',
+	async (name) => {
+		const route = cases.find((c) => c.id === 'notificationSettings.' + name)!;
+		const { data } = cases.find((c) => c.id === 'notificationSettings.get')!
+			.response as { data: object };
+		const response = (item: object) => ({
+			...(route.response as object),
+			data: name === 'list' ? [item] : item,
+		});
+		const secret = { endpoint_secret_key: credential };
+		mock.mockResolvedValueOnce(
+			reply({
+				...route,
+				response: response({
+					...data,
+					...secret,
+					headers: { Authorization: 'hidden' },
+					destination: 'hidden',
+				}),
+			}),
+		);
+		expect(await request(route, await resolve())).toEqual(
+			response(name === 'create' ? { ...data, ...secret } : data),
+		);
+	},
+);

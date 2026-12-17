@@ -77,7 +77,7 @@ pnpm add @corsair-dev/paddle
 | `products.get` | `paddle.api.products.get` | `read` | Get a product |
 | `products.list` | `paddle.api.products.list` | `read` | List products |
 | `products.update` | `paddle.api.products.update` | `destructive` | Update a product |
-| `reports.create` | `paddle.api.reports.create` | `write` | Create a report |
+| `reports.create` | `paddle.api.reports.create` | `destructive` | Create a report |
 | `reports.get` | `paddle.api.reports.get` | `read` | Get a report |
 | `reports.list` | `paddle.api.reports.list` | `read` | List reports |
 | `settings.getBalanceCurrency` | `paddle.api.settings.getBalanceCurrency` | `read` | Get balance currency settings |

@@ -1676,6 +1676,11 @@ const responseCreateResult121 = z.object({
 	data: responseDataItem118,
 	meta: z.object({ request_id: z.string() }),
 });
+const createdNotificationSetting = responseCreateResult121.extend({
+	data: responseDataItem118.extend({
+		endpoint_secret_key: z.string().min(1).nullish(),
+	}),
+});
 const args58 = z.strictObject({ body: inputCreateBody120 });
 const args59 = z.strictObject({
 	notification_setting_id: z
@@ -4788,7 +4793,7 @@ const operations: {
 		typeof operation<typeof args57, typeof responseListResult119>
 	>;
 	'notificationSettings.create': ReturnType<
-		typeof operation<typeof args58, typeof responseCreateResult121>
+		typeof operation<typeof args58, typeof createdNotificationSetting>
 	>;
 	'notificationSettings.get': ReturnType<
 		typeof operation<typeof args59, typeof responseCreateResult121>
@@ -5689,7 +5694,7 @@ const operations: {
 		'destructive',
 		'Create a notification setting',
 		args58,
-		responseCreateResult121,
+		createdNotificationSetting,
 		{ path: '/notification-settings', method: 'POST', fields: {} },
 	),
 	'notificationSettings.get': operation(
@@ -5986,7 +5991,7 @@ const operations: {
 	),
 	'reports.create': operation(
 		'reports.create',
-		'write',
+		'destructive',
 		'Create a report',
 		args79,
 		responseCreateResult224,
