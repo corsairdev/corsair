@@ -35,13 +35,13 @@ function verify(
 	const time = Date.parse(/Z|[+-]\d\d:\d\d$/.test(ts) ? ts : ts + 'Z');
 	if (!Number.isFinite(time) || Math.abs(Date.now() - time) > 300000)
 		return false;
-	return equal(
-		signature,
+	const expected =
 		'v1=' +
-			createHmac('sha256', secret)
-				.update('v1:' + ts + ':' + raw)
-				.digest('hex'),
-	);
+		createHmac('sha256', secret)
+			.update('v1:' + ts + ':' + raw)
+			.digest('hex');
+	// Orb signs with both secrets while a webhook secret is being rotated.
+	return signature.split(' ').some((candidate) => equal(candidate, expected));
 }
 const receive: CorsairWebhook<OrbContext, unknown, z.output<typeof event>> = {
 	match,

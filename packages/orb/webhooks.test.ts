@@ -39,3 +39,24 @@ it('verifies raw deliveries, strips content and rejects substitution', async () 
 	});
 	expect(await run(sign('{}', key), '{}')).toMatchObject({ success: false });
 });
+
+it('accepts either signing key during an Orb secret rotation', async () => {
+	const time = Date.now();
+	const headers = sign(raw, key, time);
+	const valid = headers['X-Orb-Signature'];
+	const other = sign(raw, 'other', time)['X-Orb-Signature'];
+	for (const pair of [
+		[valid, other],
+		[other, valid],
+	]) {
+		expect(
+			await run({ ...headers, 'X-Orb-Signature': pair.join(' ') }),
+		).toMatchObject({ success: true });
+	}
+	expect(
+		await run({
+			...headers,
+			'X-Orb-Signature': other + ' ' + valid.replace('v1=', 'v2='),
+		}),
+	).toMatchObject({ success: false });
+});
