@@ -6,13 +6,26 @@ description: "InstaBox gives each agent a Linux machine in the cloud: machines (
 
 Use **InstaBox** through Corsair: one client, typed API calls, and incoming webhooks.
 
-The account stores one credential: an InstaBox API key (`ibk_...`, from
-the dashboard's API keys page or `instabox keys create`), sent as
-`Authorization: Bearer`. Its scopes decide which operations work. A key
-belongs to one workspace and sees only that workspace's machines and
-snapshots. Member, invite and workspace-secret changes need a workspace
-key with `workspace:admin`; a personal org's key gets `403 missing_scope`
-there.
+Three ways to connect, all sent as `Authorization: Bearer`:
+
+- **Managed** (one-click through Corsair Hub): the person approves
+Corsair's InstaBox app, picks one workspace and the permissions. Hub keeps
+the access token (`iboa_...`, 1 hour) renewed; its refresh token works
+once and is replaced each time.
+- **`oauth_2`**: your own InstaBox OAuth app (dashboard Settings &gt; OAuth
+apps, confidential, authorization code with PKCE `S256`). Store its client
+ID (`ibapp_...`) and secret (`ibsec_...`) as the integration credentials.
+- **`api_key`**: an InstaBox API key (`ibk_...`, from the dashboard's API
+keys page or `instabox keys create`).
+
+An OAuth token carries at most six scopes (`machines:read`,
+`machines:write`, `machines:delete`, `images:read`, `images:write`,
+`images:delete`) and works wherever an API key does, except routes that
+need `workspace:admin`: workspace members, invites, workspace secrets and
+webhooks answer `403` to it. Use a workspace API key with
+`workspace:admin` for those. A key or token belongs to one workspace and
+sees only that workspace's machines and snapshots; a personal org's API
+key gets `403 missing_scope` on the admin routes too.
 
 - **Lifecycle calls** (create, start, stop, suspend, resume, fork,
 snapshot, delete) take an `Idempotency-Key`; the plugin sends a fresh one
@@ -38,10 +51,11 @@ retries it; a 429 `quota_exceeded` is a plan limit and is not retried.
 - Not wrapped: routes that answer `403 permission_denied` to every API
 key and take only a dashboard or CLI sign-in (billing, API key
 management, Vault, sessions, support tickets, Discord, creating,
-deleting and moving workspaces, GitHub App installations), sign-in and
-OAuth flows, the WebSocket terminal, VNC and Orca tunnels, the desktop
-watch stream, the GitHub and Stripe webhook receivers, and deprecated
-`/v1/images` routes (use `snapshots.*`).
+deleting and moving workspaces, GitHub App installations, OAuth app
+registration and grants), sign-in and OAuth flows, the WebSocket
+terminal, VNC and Orca tunnels, the desktop watch stream, the GitHub
+and Stripe webhook receivers, and deprecated `/v1/images` routes (use
+`snapshots.*`).
 
 **What you get:**
 
@@ -82,7 +96,9 @@ import { instabox } from '@corsair-dev/instabox';
 
 export const corsair = createCorsair({
 	plugins: [
-		instabox(),
+		instabox({
+			authType: 'managed',
+		}),
 	],
 	database: new Database('corsair.db'),
 	kek: process.env.CORSAIR_KEK!,
@@ -100,7 +116,20 @@ With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick
 
 <Step title="Choose authentication">
 <Tabs>
-<Tab title="API Key (Recommended)">
+<Tab title="Managed OAuth (Recommended)">
+
+No setup required. Corsair hosts the OAuth app for **InstaBox** — your tenants connect through Hub when they sign in.
+
+```ts
+instabox({
+	authType: 'managed',
+})
+```
+
+More: [Managed OAuth](/concepts/auth#managed)
+
+</Tab>
+<Tab title="API Key">
 
 Store the InstaBox API key before the first call: `pnpm corsair setup --plugin=instabox --tenant=acme api_key=<your-key>` (leave out `--tenant` without `multiTenancy`), or pass it as `key` in the plugin options. With Hub, each tenant enters their own key on the connect page. See [API key auth](/concepts/api-key).
 
@@ -109,6 +138,19 @@ instabox()
 ```
 
 More: [API Key](/concepts/api-key)
+
+</Tab>
+<Tab title="OAuth 2.0">
+
+Open [hub.corsair.dev](https://hub.corsair.dev/dashboard), navigate to your project, and enter the **client ID** and **client secret** from your InstaBox OAuth app.
+
+```ts
+instabox({
+	authType: 'oauth_2',
+})
+```
+
+More: [OAuth 2.0](/concepts/oauth)
 
 </Tab>
 </Tabs>
