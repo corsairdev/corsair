@@ -3,6 +3,7 @@ import { z } from 'zod';
 import type { Route } from '../client';
 import { send } from '../client';
 import type { CashfreeContext } from '../index';
+import { responseObject } from './response';
 
 function operation<I extends z.ZodType, O extends z.ZodType>(
 	id: string,
@@ -40,12 +41,10 @@ const inputPgcreateCustomerBody1 = z.strictObject({
 	customer_email: z.string().optional(),
 	customer_name: z.string().optional(),
 });
-const responsePgcreateCustomerResult2 = z
-	.object({
-		customer_uid: z.string().nullish(),
-		customer_name: z.string().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
+const responsePgcreateCustomerResult2 = responseObject({
+	customer_uid: z.string().nullish(),
+	customer_name: z.string().nullish(),
+});
 const args0 = z.strictObject({
 	'x-api-version': z
 		.literal(['2026-01-01'])
@@ -60,36 +59,34 @@ const args0 = z.strictObject({
 		.optional(),
 	body: inputPgcreateCustomerBody1,
 });
-const responseCardTokenDetails3 = z
-	.object({
-		par: z.string().nullish(),
-		expiry_month: z.string().nullish(),
-		expiry_year: z.string().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseInstrumentMeta4 = z
-	.object({
-		card_network: z.string().nullish(),
-		card_bank_name: z.string().nullish(),
-		card_country: z.string().nullish(),
-		card_type: z.string().nullish(),
-		card_sub_type: z.string().nullish(),
-		card_token_details: responseCardTokenDetails3.nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responsePgcustomerFetchInstrumentResult5 = z
-	.object({
-		customer_id: z.string().nullish(),
-		afa_reference: z.string().nullish(),
-		instrument_id: z.string().nullish(),
-		instrument_type: z.string().nullish(),
-		instrument_uid: z.string().nullish(),
-		instrument_display: z.string().nullish(),
-		instrument_status: z.string().nullish(),
-		created_at: z.string().nullish(),
-		instrument_meta: responseInstrumentMeta4.nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
+const responseCardTokenDetails3 = responseObject({
+	par: z.string().nullish(),
+	expiry_month: z.union([z.number(), z.string()]).nullish(),
+	expiry_year: z.string().nullish(),
+});
+const responseInstrumentMeta4 = responseObject({
+	card_network: z.string().nullish(),
+	card_bank_name: z.string().nullish(),
+	card_country: z.string().nullish(),
+	card_type: z.string().nullish(),
+	card_sub_type: z.string().nullish(),
+	card_token_details: responseCardTokenDetails3.nullish(),
+});
+const savedInstrument = responseObject({
+	customer_id: z.string().nullish(),
+	afa_reference: z.string().nullish(),
+	instrument_id: z.string().nullish(),
+	instrument_type: z.string().nullish(),
+	instrument_uid: z.string().nullish(),
+	instrument_display: z.string().nullish(),
+	instrument_status: z.string().nullish(),
+	created_at: z.string().nullish(),
+	instrument_meta: responseInstrumentMeta4.nullish(),
+});
+const responsePgcustomerFetchInstrumentResult5 = z.union([
+	savedInstrument,
+	z.array(savedInstrument),
+]);
 const args1 = z.strictObject({
 	'x-api-version': z
 		.literal(['2026-01-01'])
@@ -113,45 +110,39 @@ const args1 = z.strictObject({
 			/^[a-zA-Z0-9_~:@+-][a-zA-Z0-9._~:@+-]*$/.test(String(value)),
 		),
 });
-const responsePgcustomerDeleteInstrumentResult6 = z
-	.object({
-		customer_id: z.string().nullish(),
-		afa_reference: z.string().nullish(),
-		instrument_id: z.string().nullish(),
-		instrument_type: z.literal(['card']).nullish(),
-		instrument_uid: z.string().nullish(),
-		instrument_display: z.string().nullish(),
-		instrument_status: z.literal(['INACTIVE']).nullish(),
-		created_at: z.string().nullish(),
-		instrument_meta: responseInstrumentMeta4.nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
+const responsePgcustomerDeleteInstrumentResult6 = responseObject({
+	customer_id: z.string().nullish(),
+	afa_reference: z.string().nullish(),
+	instrument_id: z.string().nullish(),
+	instrument_type: z.literal(['card']).nullish(),
+	instrument_uid: z.string().nullish(),
+	instrument_display: z.string().nullish(),
+	instrument_status: z.literal(['INACTIVE']).nullish(),
+	created_at: z.string().nullish(),
+	instrument_meta: responseInstrumentMeta4.nullish(),
+});
 const inputQueries7 = z.strictObject({
 	order_id: z.string().min(3).max(50).optional(),
 	amount: z.number().min(1).optional(),
 	customer_details: z.strictObject({ customer_phone: z.string() }).optional(),
 });
-const responseEmiPlansItem8 = z
-	.object({
-		tenure: z.int().nullish(),
-		interest_rate: z.number().nullish(),
-		currency: z.string().nullish(),
-		emi: z.int().nullish(),
-		total_interest: z.int().nullish(),
-		total_amount: z.int().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseEntityDetails9 = z
-	.object({ emi_plans: z.array(responseEmiPlansItem8).nullish() })
-	.refine((value: object) => Object.keys(value).length > 0);
-const responsePgeligibilityFetchCardlessEmiResultItem10 = z
-	.object({
-		eligibility: z.boolean().nullish(),
-		entity_type: z.string().nullish(),
-		entity_value: z.string().nullish(),
-		entity_details: responseEntityDetails9.nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
+const responseEmiPlansItem8 = responseObject({
+	tenure: z.int().nullish(),
+	interest_rate: z.number().nullish(),
+	currency: z.string().nullish(),
+	emi: z.int().nullish(),
+	total_interest: z.int().nullish(),
+	total_amount: z.int().nullish(),
+});
+const responseEntityDetails9 = responseObject({
+	emi_plans: z.array(responseEmiPlansItem8).nullish(),
+});
+const responsePgeligibilityFetchCardlessEmiResultItem10 = responseObject({
+	eligibility: z.boolean().nullish(),
+	entity_type: z.string().nullish(),
+	entity_value: z.string().nullish(),
+	entity_details: responseEntityDetails9.nullish(),
+});
 const args3 = z.strictObject({
 	'x-api-version': z
 		.literal(['2026-01-01'])
@@ -184,66 +175,54 @@ const inputPgeligibilityFetchOffersBody14 = z.strictObject({
 	queries: inputQueries11,
 	filters: inputFilters13.optional(),
 });
-const responseOfferMeta15 = z
-	.object({
-		offer_code: z.string().nullish(),
-		offer_description: z.string().nullish(),
-		offer_end_time: z.string().nullish(),
-		offer_start_time: z.string().nullish(),
-		offer_title: z.string().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseOfferTnc16 = z
-	.object({
-		offer_tnc_type: z.literal(['text', 'link']).nullish(),
-		offer_tnc_value: z.string().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseCashbackDetails17 = z.object({
+const responseOfferMeta15 = responseObject({
+	offer_code: z.string().nullish(),
+	offer_description: z.string().nullish(),
+	offer_end_time: z.string().nullish(),
+	offer_start_time: z.string().nullish(),
+	offer_title: z.string().nullish(),
+});
+const responseOfferTnc16 = responseObject({
+	offer_tnc_type: z.literal(['text', 'link']).nullish(),
+	offer_tnc_value: z.string().nullish(),
+});
+const responseCashbackDetails17 = responseObject({
 	cashback_type: z.literal(['flat', 'percentage']),
 	cashback_value: z.number(),
 	max_cashback_amount: z.number(),
 });
-const responseDiscountDetails18 = z.object({
+const responseDiscountDetails18 = responseObject({
 	discount_type: z.literal(['flat', 'percentage']),
 	discount_value: z.number(),
 	max_discount_amount: z.number(),
 });
-const responseOfferDetails19 = z
-	.object({
-		cashback_details: responseCashbackDetails17.nullish(),
-		discount_details: responseDiscountDetails18.nullish(),
-		offer_type: inputOfferTypeItem12.nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseOfferValidations20 = z
-	.object({
-		max_allowed: z.number().nullish(),
-		min_amount: z.number().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseEntityDetails21 = z
-	.object({
-		offer_id: z.string().nullish(),
-		offer_status: z.string().nullish(),
-		order_amount: z.number().nullish(),
-		payable_amount: z.number().nullish(),
-		offer_meta: responseOfferMeta15.nullish(),
-		offer_tnc: responseOfferTnc16.nullish(),
-		offer_details: responseOfferDetails19.nullish(),
-		offer_validations: responseOfferValidations20.nullish(),
-		redemption_amount: z.number().nullish(),
-		platform: z.string().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responsePgeligibilityFetchOffersResultItem22 = z
-	.object({
-		eligibility: z.boolean().nullish(),
-		entity_type: z.string().nullish(),
-		entity_value: z.string().nullish(),
-		entity_details: responseEntityDetails21.nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
+const responseOfferDetails19 = responseObject({
+	cashback_details: responseCashbackDetails17.nullish(),
+	discount_details: responseDiscountDetails18.nullish(),
+	offer_type: inputOfferTypeItem12.nullish(),
+});
+const responseOfferValidations20 = responseObject({
+	max_allowed: z.number().nullish(),
+	min_amount: z.number().nullish(),
+});
+const responseEntityDetails21 = responseObject({
+	offer_id: z.string().nullish(),
+	offer_status: z.string().nullish(),
+	order_amount: z.number().nullish(),
+	payable_amount: z.number().nullish(),
+	offer_meta: responseOfferMeta15.nullish(),
+	offer_tnc: responseOfferTnc16.nullish(),
+	offer_details: responseOfferDetails19.nullish(),
+	offer_validations: responseOfferValidations20.nullish(),
+	redemption_amount: z.number().nullish(),
+	platform: z.string().nullish(),
+});
+const responsePgeligibilityFetchOffersResultItem22 = responseObject({
+	eligibility: z.boolean().nullish(),
+	entity_type: z.string().nullish(),
+	entity_value: z.string().nullish(),
+	entity_details: responseEntityDetails21.nullish(),
+});
 const args4 = z.strictObject({
 	'x-api-version': z
 		.literal(['2026-01-01'])
@@ -259,14 +238,12 @@ const args4 = z.strictObject({
 	body: inputPgeligibilityFetchOffersBody14,
 });
 const result4 = z.array(responsePgeligibilityFetchOffersResultItem22);
-const responsePgeligibilityFetchPaylaterResultItem23 = z
-	.object({
-		eligibility: z.boolean().nullish(),
-		entity_type: z.string().nullish(),
-		entity_value: z.string().nullish(),
-		entity_details: z.object({}).nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
+const responsePgeligibilityFetchPaylaterResultItem23 = responseObject({
+	eligibility: z.boolean().nullish(),
+	entity_type: z.string().nullish(),
+	entity_value: z.string().nullish(),
+	entity_details: responseObject({}).nullish(),
+});
 const result5 = z.array(responsePgeligibilityFetchPaylaterResultItem23);
 const inputQueries24 = z.strictObject({
 	amount: z.number().min(1).optional(),
@@ -279,29 +256,21 @@ const inputPgeligibilityFetchPaymentMethodsBody26 = z.strictObject({
 	queries: inputQueries24,
 	filters: inputFilters25.optional(),
 });
-const responsePaymentMethodDetailsItem27 = z
-	.object({
-		nick: z.string().nullish(),
-		display: z.string().nullish(),
-		eligibility: z.boolean().nullish(),
-		code: z.number().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseEntityDetails28 = z
-	.object({
-		payment_method_details: z
-			.array(responsePaymentMethodDetailsItem27)
-			.nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responsePgeligibilityFetchPaymentMethodsResultItem29 = z
-	.object({
-		eligibility: z.boolean().nullish(),
-		entity_type: z.string().nullish(),
-		entity_value: z.string().nullish(),
-		entity_details: responseEntityDetails28.nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
+const responsePaymentMethodDetailsItem27 = responseObject({
+	nick: z.string().nullish(),
+	display: z.string().nullish(),
+	eligibility: z.boolean().nullish(),
+	code: z.number().nullish(),
+});
+const responseEntityDetails28 = responseObject({
+	payment_method_details: z.array(responsePaymentMethodDetailsItem27).nullish(),
+});
+const responsePgeligibilityFetchPaymentMethodsResultItem29 = responseObject({
+	eligibility: z.boolean().nullish(),
+	entity_type: z.string().nullish(),
+	entity_value: z.string().nullish(),
+	entity_details: responseEntityDetails28.nullish(),
+});
 const args6 = z.strictObject({
 	'x-api-version': z
 		.literal(['2026-01-01'])
@@ -399,71 +368,59 @@ const inputPgcreateLinkBody37 = z.strictObject({
 	enable_invoice: z.boolean().optional(),
 	subscription: inputSubscription36.optional(),
 });
-const responseLinkMeta38 = z
-	.object({
-		notify_url: z.string().nullish(),
-		upi_intent: z.string().nullish(),
-		return_url: z.string().nullish(),
-		payment_methods: z.string().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseLinkNotify39 = z
-	.object({
-		send_sms: z.boolean().nullish(),
-		send_email: z.boolean().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseOrderSplitsItem40 = z
-	.object({
-		vendor_id: z.string().nullish(),
-		amount: z.number().nullish(),
-		percentage: z.number().nullish(),
-		tags: z.record(z.string(), z.record(z.string(), z.json())).nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responsePlanDetails41 = z
-	.object({
-		plan_id: z.string().nullish(),
-		plan_name: z.string().nullish(),
-		plan_type: z.string().nullish(),
-		plan_currency: z.string().nullish(),
-		plan_amount: z.number().nullish(),
-		plan_max_amount: z.number().nullish(),
-		plan_max_cycles: z.int().nullish(),
-		plan_intervals: z.int().nullish(),
-		plan_interval_type: z.string().nullish(),
-		plan_note: z.string().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseSubscription42 = z
-	.object({
-		plan_details: responsePlanDetails41.nullish(),
-		authorization_amount_refund: z.boolean().nullish(),
-		subscription_expiry_time: z.string().nullish(),
-		subscription_first_charge_time: z.string().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responsePgcreateLinkResult43 = z
-	.object({
-		cf_link_id: z.string().nullish(),
-		link_id: z.string().nullish(),
-		link_status: z.string().nullish(),
-		link_currency: z.string().nullish(),
-		link_amount: z.number().nullish(),
-		link_amount_paid: z.number().nullish(),
-		link_partial_payments: z.boolean().nullish(),
-		link_minimum_partial_amount: z.number().nullish(),
-		link_purpose: z.string().nullish(),
-		link_created_at: z.string().nullish(),
-		link_meta: responseLinkMeta38.nullish(),
-		link_expiry_time: z.string().nullish(),
-		link_notes: z.record(z.string(), z.string()).nullish(),
-		link_auto_reminders: z.boolean().nullish(),
-		link_notify: responseLinkNotify39.nullish(),
-		order_splits: z.array(responseOrderSplitsItem40).nullish(),
-		subscription: responseSubscription42.nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
+const responseLinkMeta38 = responseObject({
+	notify_url: z.string().nullish(),
+	upi_intent: z.union([z.boolean(), z.string()]).nullish(),
+	return_url: z.string().nullish(),
+	payment_methods: z.string().nullish(),
+});
+const responseLinkNotify39 = responseObject({
+	send_sms: z.boolean().nullish(),
+	send_email: z.boolean().nullish(),
+});
+const responseOrderSplitsItem40 = responseObject({
+	vendor_id: z.string().nullish(),
+	amount: z.number().nullish(),
+	percentage: z.number().nullish(),
+	tags: z.record(z.string(), z.json()).nullish(),
+});
+const responsePlanDetails41 = responseObject({
+	plan_id: z.string().nullish(),
+	plan_name: z.string().nullish(),
+	plan_type: z.string().nullish(),
+	plan_currency: z.string().nullish(),
+	plan_amount: z.number().nullish(),
+	plan_max_amount: z.number().nullish(),
+	plan_max_cycles: z.int().nullish(),
+	plan_intervals: z.int().nullish(),
+	plan_interval_type: z.string().nullish(),
+	plan_note: z.string().nullish(),
+});
+const responseSubscription42 = responseObject({
+	plan_details: responsePlanDetails41.nullish(),
+	authorization_amount_refund: z.boolean().nullish(),
+	subscription_expiry_time: z.string().nullish(),
+	subscription_first_charge_time: z.string().nullish(),
+});
+const responsePgcreateLinkResult43 = responseObject({
+	cf_link_id: z.string().nullish(),
+	link_id: z.string().nullish(),
+	link_status: z.string().nullish(),
+	link_currency: z.string().nullish(),
+	link_amount: z.number().nullish(),
+	link_amount_paid: z.number().nullish(),
+	link_partial_payments: z.boolean().nullish(),
+	link_minimum_partial_amount: z.number().nullish(),
+	link_purpose: z.string().nullish(),
+	link_created_at: z.string().nullish(),
+	link_meta: responseLinkMeta38.nullish(),
+	link_expiry_time: z.string().nullish(),
+	link_notes: z.record(z.string(), z.string()).nullish(),
+	link_auto_reminders: z.boolean().nullish(),
+	link_notify: responseLinkNotify39.nullish(),
+	order_splits: z.array(responseOrderSplitsItem40).nullish(),
+	subscription: responseSubscription42.nullish(),
+});
 const args7 = z.strictObject({
 	'x-api-version': z
 		.literal(['2026-01-01'])
@@ -514,64 +471,82 @@ const args9 = z.strictObject({
 			/^[a-zA-Z0-9_~:@+-][a-zA-Z0-9._~:@+-]*$/.test(String(value)),
 		),
 });
-const responseMethods44 = z
-	.object({
-		action: z.string().nullish(),
-		values: z.array(z.string()).nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseFilters45 = z
-	.object({
-		card_emi_tenure: z.int().nullish(),
-		card_emi_bins: z.array(z.int()).nullish(),
-		card_emi_schemes: z.array(z.string()).nullish(),
-		card_emi_suffix: z.array(z.int()).nullish(),
-		card_emi_issuing_bank: z.array(z.string()).nullish(),
-		card_bins: z.array(z.int()).nullish(),
-		card_schemes: z.array(z.string()).nullish(),
-		card_suffix: z.array(z.int()).nullish(),
-		card_issuing_bank: z.array(z.string()).nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responsePaymentMethodsFilters46 = z
-	.object({
-		methods: responseMethods44.nullish(),
-		filters: responseFilters45.nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseOfferFilters47 = z
-	.object({
-		action: z.literal(['ALLOW', 'DENY']).nullish(),
-		values: z.array(z.string()).nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseOrderMeta48 = z
-	.object({
-		return_url: z.string().nullish(),
-		notify_url: z.string().nullish(),
-		payment_methods: z.json().nullish(),
-		payment_methods_filters: responsePaymentMethodsFilters46.nullish(),
-		offer_filters: responseOfferFilters47.nullish(),
-		upi_app_priority: z.json().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responsePglinkFetchOrdersResultItem49 = z
-	.object({
-		cf_order_id: z.string().nullish(),
-		link_id: z.string().nullish(),
-		order_id: z.string().nullish(),
-		entity: z.string().nullish(),
-		order_currency: z.string().nullish(),
-		order_amount: z.number().nullish(),
-		order_status: z.string().nullish(),
-		order_expiry_time: z.string().nullish(),
-		order_note: z.string().nullish(),
-		created_at: z.string().nullish(),
-		order_splits: z.array(responseOrderSplitsItem40).nullish(),
-		order_meta: responseOrderMeta48.nullish(),
-		order_tags: z.record(z.string(), z.string()).nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
+const responseMethods44 = responseObject({
+	action: z.string().nullish(),
+	values: z.array(z.string()).nullish(),
+});
+const responseFilters45 = responseObject({
+	card_emi_tenure: z.int().nullish(),
+	card_emi_bins: z
+		.union([
+			z.array(z.int()),
+			responseObject({ action: z.string(), values: z.array(z.int()) }),
+		])
+		.nullish(),
+	card_emi_schemes: z
+		.union([
+			z.array(z.string()),
+			responseObject({ action: z.string(), values: z.array(z.string()) }),
+		])
+		.nullish(),
+	card_emi_suffix: z
+		.union([
+			z.array(z.int()),
+			responseObject({ action: z.string(), values: z.array(z.int()) }),
+		])
+		.nullish(),
+	card_emi_issuing_bank: z.array(z.string()).nullish(),
+	card_bins: z
+		.union([
+			z.array(z.int()),
+			responseObject({ action: z.string(), values: z.array(z.int()) }),
+		])
+		.nullish(),
+	card_schemes: z
+		.union([
+			z.array(z.string()),
+			responseObject({ action: z.string(), values: z.array(z.string()) }),
+		])
+		.nullish(),
+	card_suffix: z
+		.union([
+			z.array(z.int()),
+			responseObject({ action: z.string(), values: z.array(z.int()) }),
+		])
+		.nullish(),
+	card_issuing_bank: z.array(z.string()).nullish(),
+});
+const responsePaymentMethodsFilters46 = responseObject({
+	methods: responseMethods44.nullish(),
+	filters: responseFilters45.nullish(),
+});
+const responseOfferFilters47 = responseObject({
+	action: z.literal(['ALLOW', 'DENY']).nullish(),
+	values: z.array(z.string()).nullish(),
+});
+const responseOrderMeta48 = responseObject({
+	return_url: z.string().nullish(),
+	notify_url: z.string().nullish(),
+	payment_methods: z.json().nullish(),
+	payment_methods_filters: responsePaymentMethodsFilters46.nullish(),
+	offer_filters: responseOfferFilters47.nullish(),
+	upi_app_priority: z.json().nullish(),
+});
+const responsePglinkFetchOrdersResultItem49 = responseObject({
+	cf_order_id: z.string().nullish(),
+	link_id: z.string().nullish(),
+	order_id: z.string().nullish(),
+	entity: z.string().nullish(),
+	order_currency: z.string().nullish(),
+	order_amount: z.number().nullish(),
+	order_status: z.string().nullish(),
+	order_expiry_time: z.string().nullish(),
+	order_note: z.string().nullish(),
+	created_at: z.string().nullish(),
+	order_splits: z.array(responseOrderSplitsItem40).nullish(),
+	order_meta: responseOrderMeta48.nullish(),
+	order_tags: z.record(z.string(), z.string()).nullish(),
+});
 const args10 = z.strictObject({
 	'x-api-version': z
 		.literal(['2026-01-01'])
@@ -831,55 +806,43 @@ const inputPgcreateOrderBody81 = z.strictObject({
 	bbps: inputBbps78.optional(),
 	recharge: inputRecharge80.optional(),
 });
-const responseCartDetails82 = z
-	.object({ cart_id: z.string().nullish() })
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseTerminalData83 = z
-	.object({
-		agent_mobile_number: z.string().nullish(),
-		cf_terminal_id: z.int().nullish(),
-		merchant_terminal_id: z.string().nullish(),
-		terminal_type: z.string().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseConditionsItem84 = z
-	.object({
-		action: z.string().nullish(),
-		key: z.string().nullish(),
-		values: z.array(z.string()).nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseOneClickCheckout85 = z
-	.object({
-		enabled: z.boolean().nullish(),
-		conditions: z.array(responseConditionsItem84).nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseProducts86 = z
-	.object({
-		one_click_checkout: responseOneClickCheckout85.nullish(),
-		verify_pay: responseOneClickCheckout85.nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responsePgcreateOrderResult87 = z
-	.object({
-		cf_order_id: z.string().nullish(),
-		order_id: z.string().nullish(),
-		entity: z.string().nullish(),
-		order_currency: z.string().nullish(),
-		order_amount: z.number().nullish(),
-		order_status: z.string().nullish(),
-		order_expiry_time: z.string().nullish(),
-		order_note: z.string().nullish(),
-		created_at: z.string().nullish(),
-		order_splits: z.array(responseOrderSplitsItem40).nullish(),
-		order_meta: responseOrderMeta48.nullish(),
-		order_tags: z.record(z.string(), z.string()).nullish(),
-		cart_details: responseCartDetails82.nullish(),
-		terminal_data: responseTerminalData83.nullish(),
-		products: responseProducts86.nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
+const responseCartDetails82 = responseObject({ cart_id: z.string().nullish() });
+const responseTerminalData83 = responseObject({
+	agent_mobile_number: z.string().nullish(),
+	cf_terminal_id: z.int().nullish(),
+	merchant_terminal_id: z.string().nullish(),
+	terminal_type: z.string().nullish(),
+});
+const responseConditionsItem84 = responseObject({
+	action: z.string().nullish(),
+	key: z.string().nullish(),
+	values: z.array(z.string()).nullish(),
+});
+const responseOneClickCheckout85 = responseObject({
+	enabled: z.boolean().nullish(),
+	conditions: z.array(responseConditionsItem84).nullish(),
+});
+const responseProducts86 = responseObject({
+	one_click_checkout: responseOneClickCheckout85.nullish(),
+	verify_pay: responseOneClickCheckout85.nullish(),
+});
+const responsePgcreateOrderResult87 = responseObject({
+	cf_order_id: z.string().nullish(),
+	order_id: z.string().nullish(),
+	entity: z.string().nullish(),
+	order_currency: z.string().nullish(),
+	order_amount: z.number().nullish(),
+	order_status: z.string().nullish(),
+	order_expiry_time: z.string().nullish(),
+	order_note: z.string().nullish(),
+	created_at: z.string().nullish(),
+	order_splits: z.array(responseOrderSplitsItem40).nullish(),
+	order_meta: responseOrderMeta48.nullish(),
+	order_tags: z.record(z.string(), z.string()).nullish(),
+	cart_details: responseCartDetails82.nullish(),
+	terminal_data: responseTerminalData83.nullish(),
+	products: responseProducts86.nullish(),
+});
 const args13 = z.strictObject({
 	'x-api-version': z
 		.literal(['2026-01-01'])
@@ -898,14 +861,12 @@ const inputPgorderAuthenticatePaymentBody88 = z.strictObject({
 	otp: z.string().optional(),
 	action: z.literal(['SUBMIT_OTP', 'RESEND_OTP']),
 });
-const responsePgorderAuthenticatePaymentResult89 = z
-	.object({
-		cf_payment_id: z.string().nullish(),
-		action: z.literal(['SUBMIT_OTP', 'RESEND_OTP']).nullish(),
-		authenticate_status: z.literal(['FAILED', 'SUCCESS']).nullish(),
-		payment_message: z.string().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
+const responsePgorderAuthenticatePaymentResult89 = responseObject({
+	cf_payment_id: z.string().nullish(),
+	action: z.literal(['SUBMIT_OTP', 'RESEND_OTP']).nullish(),
+	authenticate_status: z.literal(['FAILED', 'SUCCESS']).nullish(),
+	payment_message: z.string().nullish(),
+});
 const args14 = z.strictObject({
 	'x-api-version': z
 		.literal(['2026-01-01'])
@@ -1064,25 +1025,21 @@ const inputPgpayOrderBody104 = z.strictObject({
 	offer_id: z.string().optional(),
 	transaction_expiry_time: z.string().optional(),
 });
-const responseData105 = z
-	.object({
-		payload: z.record(z.string(), z.json()).nullish(),
-		content_type: z.string().nullish(),
-		method: z.string().nullish(),
-		redirect_to_bank: z.string().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responsePgpayOrderResult106 = z
-	.object({
-		payment_amount: z.number().nullish(),
-		cf_payment_id: z.string().nullish(),
-		channel: z
-			.literal(['link', 'post', 'collect', 'qrcode', 'podQrCode'])
-			.nullish(),
-		action: z.literal(['link', 'post', 'custom', 'form']).nullish(),
-		data: responseData105.nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
+const responseData105 = responseObject({
+	payload: z.record(z.string(), z.json()).nullish(),
+	content_type: z.string().nullish(),
+	method: z.string().nullish(),
+	redirect_to_bank: z.string().nullish(),
+});
+const responsePgpayOrderResult106 = responseObject({
+	payment_amount: z.number().nullish(),
+	cf_payment_id: z.string().nullish(),
+	channel: z
+		.literal(['link', 'post', 'collect', 'qrcode', 'podQrCode'])
+		.nullish(),
+	action: z.literal(['link', 'post', 'custom', 'form']).nullish(),
+	data: responseData105.nullish(),
+});
 const args15 = z.strictObject({
 	'x-api-version': z
 		.literal(['2026-01-01'])
@@ -1150,90 +1107,78 @@ const args17 = z.strictObject({
 		.optional(),
 	body: z.strictObject({ order_status: z.string().optional() }),
 });
-const responseCharges107 = z
-	.object({
-		shipping_charges: z.number().nullish(),
-		cod_handling_charges: z.number().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseShippingAddress108 = z
-	.object({
-		name: z.string().nullish(),
-		address_line_one: z.string().nullish(),
-		address_line_two: z.string().nullish(),
-		country: z.string().nullish(),
-		country_code: z.string().nullish(),
-		state: z.string().nullish(),
-		state_code: z.string().nullish(),
-		city: z.string().nullish(),
-		pin_code: z.string().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseItemsItem109 = z
-	.object({
-		item_id: z.string().nullish(),
-		item_name: z.string().nullish(),
-		item_description: z.string().nullish(),
-		item_tags: z.array(z.string()).nullish(),
-		item_details_url: z.string().nullish(),
-		item_image_url: z.string().nullish(),
-		item_original_unit_price: z.number().nullish(),
-		item_discounted_unit_price: z.number().nullish(),
-		item_currency: z.string().nullish(),
-		item_quantity: z.number().nullish(),
-		item_variant_id: z.string().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseCart110 = z
-	.object({
-		name: z.string().nullish(),
-		items: z.array(responseItemsItem109).nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseOfferMeta111 = z.object({
+const responseCharges107 = responseObject({
+	shipping_charges: z.number().nullish(),
+	cod_handling_charges: z.number().nullish(),
+});
+const responseShippingAddress108 = responseObject({
+	name: z.string().nullish(),
+	address_line_one: z.string().nullish(),
+	address_line_two: z.string().nullish(),
+	country: z.string().nullish(),
+	country_code: z.string().nullish(),
+	state: z.string().nullish(),
+	state_code: z.string().nullish(),
+	city: z.string().nullish(),
+	pin_code: z.string().nullish(),
+});
+const responseItemsItem109 = responseObject({
+	item_id: z.string().nullish(),
+	item_name: z.string().nullish(),
+	item_description: z.string().nullish(),
+	item_tags: z.array(z.string()).nullish(),
+	item_details_url: z.string().nullish(),
+	item_image_url: z.string().nullish(),
+	item_original_unit_price: z.union([z.number(), z.string()]).nullish(),
+	item_discounted_unit_price: z.union([z.number(), z.string()]).nullish(),
+	item_currency: z.string().nullish(),
+	item_quantity: z.number().nullish(),
+	item_variant_id: z.string().nullish(),
+});
+const responseCart110 = responseObject({
+	name: z.string().nullish(),
+	items: z.array(responseItemsItem109).nullish(),
+});
+const responseOfferMeta111 = responseObject({
 	offer_title: z.string(),
 	offer_description: z.string(),
 	offer_code: z.string(),
 	offer_start_time: z.string(),
 	offer_end_time: z.string(),
 });
-const responseOfferTnc112 = z.object({
+const responseOfferTnc112 = responseObject({
 	offer_tnc_type: z.literal(['text', 'link']),
 	offer_tnc_value: z.string(),
 });
-const responseOfferDetails113 = z.object({
+const responseOfferDetails113 = responseObject({
 	offer_type: inputOfferTypeItem12,
 	discount_details: responseDiscountDetails18.nullish(),
 	cashback_details: responseCashbackDetails17.nullish(),
 });
-const responseOfferValidations114 = z.object({
+const responseOfferValidations114 = responseObject({
 	min_amount: z.number().nullish(),
 	max_allowed: z.number(),
 });
-const responseOffersItem115 = z
-	.object({
-		offer_id: z.string().nullish(),
-		offer_status: z.string().nullish(),
-		offer_meta: responseOfferMeta111.nullish(),
-		offer_tnc: responseOfferTnc112.nullish(),
-		offer_details: responseOfferDetails113.nullish(),
-		offer_validations: responseOfferValidations114.nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responsePgfetchOrderExtendedDataResult116 = z
-	.object({
-		cf_order_id: z.string().nullish(),
-		order_id: z.string().nullish(),
-		order_amount: z.number().nullish(),
-		order_currency: z.string().nullish(),
-		created_at: z.string().nullish(),
-		charges: responseCharges107.nullish(),
-		shipping_address: responseShippingAddress108.nullish(),
-		billing_address: responseShippingAddress108.nullish(),
-		cart: responseCart110.nullish(),
-		offers: z.array(responseOffersItem115).nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
+const responseOffersItem115 = responseObject({
+	offer_id: z.string().nullish(),
+	offer_status: z.string().nullish(),
+	offer_meta: responseOfferMeta111.nullish(),
+	offer_tnc: responseOfferTnc112.nullish(),
+	offer_details: responseOfferDetails113.nullish(),
+	offer_validations: responseOfferValidations114.nullish(),
+});
+const responsePgfetchOrderExtendedDataResult116 = responseObject({
+	cf_order_id: z.string().nullish(),
+	order_id: z.string().nullish(),
+	order_amount: z.number().nullish(),
+	order_currency: z.string().nullish(),
+	created_at: z.string().nullish(),
+	charges: responseCharges107.nullish(),
+	shipping_address: responseShippingAddress108.nullish(),
+	billing_address: responseShippingAddress108.nullish(),
+	cart: responseCart110.nullish(),
+	offers: z.array(responseOffersItem115).nullish(),
+});
 const inputShipmentDetailsItem117 = z.strictObject({
 	tracking_company: z.string(),
 	tracking_urls: z.array(z.string()),
@@ -1269,22 +1214,21 @@ const inputPgupdateOrderExtendedDataBody120 = z.strictObject({
 	shipment_details: z.array(inputShipmentDetailsItem117).optional(),
 	order_delivery_status: inputOrderDeliveryStatus119.optional(),
 });
-const responseShipmentDetailsItem121 = z.object({
+const responseShipmentDetailsItem121 = responseObject({
 	tracking_company: z.string(),
 	tracking_urls: z.array(z.string()),
 	tracking_numbers: z.array(z.string()).nullish(),
 });
-const responseOrderDeliveryStatus122 = z
-	.object({ status: inputStatus118.nullish(), reason: z.string().nullish() })
-	.refine((value: object) => Object.keys(value).length > 0);
-const responsePgupdateOrderExtendedDataResult123 = z
-	.object({
-		cf_order_id: z.string().nullish(),
-		order_id: z.string().nullish(),
-		shipment_details: z.array(responseShipmentDetailsItem121).nullish(),
-		order_delivery_status: responseOrderDeliveryStatus122.nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
+const responseOrderDeliveryStatus122 = responseObject({
+	status: inputStatus118.nullish(),
+	reason: z.string().nullish(),
+});
+const responsePgupdateOrderExtendedDataResult123 = responseObject({
+	cf_order_id: z.string().nullish(),
+	order_id: z.string().nullish(),
+	shipment_details: z.array(responseShipmentDetailsItem121).nullish(),
+	order_delivery_status: responseOrderDeliveryStatus122.nullish(),
+});
 const args19 = z.strictObject({
 	'x-api-version': z
 		.literal(['2026-01-01'])
@@ -1308,17 +1252,15 @@ const inputPgauthorizeOrderBody124 = z.strictObject({
 	action: z.string(),
 	amount: z.number().optional(),
 });
-const responseErrorDetails125 = z
-	.object({
-		error_code: z.string().nullish(),
-		error_description: z.string().nullish(),
-		error_reason: z.string().nullish(),
-		error_source: z.string().nullish(),
-		error_code_raw: z.string().nullish(),
-		error_description_raw: z.string().nullish(),
-		error_subcode_raw: z.string().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
+const responseErrorDetails125 = responseObject({
+	error_code: z.string().nullish(),
+	error_description: z.string().nullish(),
+	error_reason: z.string().nullish(),
+	error_source: z.string().nullish(),
+	error_code_raw: z.string().nullish(),
+	error_description_raw: z.string().nullish(),
+	error_subcode_raw: z.string().nullish(),
+});
 const responsePaymentStatus126 = z.literal([
 	'SUCCESS',
 	'NOT_ATTEMPTED',
@@ -1328,48 +1270,42 @@ const responsePaymentStatus126 = z.literal([
 	'CANCELLED',
 	'PENDING',
 ]);
-const responseInternationalPayment127 = z
-	.object({ international: z.boolean().nullish() })
-	.refine((value: object) => Object.keys(value).length > 0);
-const responsePaymentGatewayDetails128 = z
-	.object({
-		gateway_name: z.string().nullish(),
-		gateway_order_id: z.string().nullish(),
-		gateway_payment_id: z.string().nullish(),
-		gateway_order_reference_id: z.string().nullish(),
-		gateway_status_code: z.string().nullish(),
-		gateway_settlement: z.string().nullish(),
-		gateway_reference_name: z.string().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responsePaymentSurcharge129 = z
-	.object({
-		payment_surcharge_service_charge: z.number().nullish(),
-		payment_surcharge_service_tax: z.number().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responsePgauthorizeOrderResult130 = z
-	.object({
-		cf_payment_id: z.string().nullish(),
-		order_id: z.string().nullish(),
-		entity: z.string().nullish(),
-		error_details: responseErrorDetails125.nullish(),
-		is_captured: z.boolean().nullish(),
-		order_amount: z.number().nullish(),
-		payment_group: z.string().nullish(),
-		payment_currency: z.string().nullish(),
-		payment_amount: z.number().nullish(),
-		payment_time: z.string().nullish(),
-		payment_completion_time: z.string().nullish(),
-		payment_status: responsePaymentStatus126.nullish(),
-		payment_message: z.string().nullish(),
-		auth_id: z.string().nullish(),
-		order_currency: z.string().nullish(),
-		international_payment: responseInternationalPayment127.nullish(),
-		payment_gateway_details: responsePaymentGatewayDetails128.nullish(),
-		payment_surcharge: responsePaymentSurcharge129.nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
+const responseInternationalPayment127 = responseObject({
+	international: z.boolean().nullish(),
+});
+const responsePaymentGatewayDetails128 = responseObject({
+	gateway_name: z.string().nullish(),
+	gateway_order_id: z.string().nullish(),
+	gateway_payment_id: z.string().nullish(),
+	gateway_order_reference_id: z.string().nullish(),
+	gateway_status_code: z.string().nullish(),
+	gateway_settlement: z.string().nullish(),
+	gateway_reference_name: z.string().nullish(),
+});
+const responsePaymentSurcharge129 = responseObject({
+	payment_surcharge_service_charge: z.number().nullish(),
+	payment_surcharge_service_tax: z.number().nullish(),
+});
+const responsePgauthorizeOrderResult130 = responseObject({
+	cf_payment_id: z.string().nullish(),
+	order_id: z.string().nullish(),
+	entity: z.string().nullish(),
+	error_details: responseErrorDetails125.nullish(),
+	is_captured: z.boolean().nullish(),
+	order_amount: z.number().nullish(),
+	payment_group: z.string().nullish(),
+	payment_currency: z.string().nullish(),
+	payment_amount: z.number().nullish(),
+	payment_time: z.string().nullish(),
+	payment_completion_time: z.string().nullish(),
+	payment_status: responsePaymentStatus126.nullish(),
+	payment_message: z.string().nullish(),
+	auth_id: z.union([z.number(), z.string()]).nullish(),
+	order_currency: z.string().nullish(),
+	international_payment: responseInternationalPayment127.nullish(),
+	payment_gateway_details: responsePaymentGatewayDetails128.nullish(),
+	payment_surcharge: responsePaymentSurcharge129.nullish(),
+});
 const args20 = z.strictObject({
 	'x-api-version': z
 		.literal(['2026-01-01'])
@@ -1438,41 +1374,41 @@ const responseRefundType134 = z.literal([
 	'MERCHANT_INITIATED',
 	'UNRECONCILED_AUTO_REFUND',
 ]);
-const responseRefundSpeed135 = z
-	.object({
-		requested: z.string().nullish(),
-		accepted: z.string().nullish(),
-		processed: z.string().nullish(),
-		message: z.string().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responsePgorderCreateRefundResult136 = z
-	.object({
-		cf_payment_id: z.string().nullish(),
-		cf_refund_id: z.string().nullish(),
-		order_id: z.string().nullish(),
-		refund_id: z.string().nullish(),
-		entity: z.literal(['refund']).nullish(),
-		refund_amount: z.number().nullish(),
-		refund_currency: z.string().nullish(),
-		refund_note: z.string().nullish(),
-		refund_status: responseRefundStatus133.nullish(),
-		refund_arn: z.string().nullish(),
-		refund_charge: z.number().nullish(),
-		status_description: z.string().nullish(),
-		metadata: z.record(z.string(), z.json()).nullish(),
-		refund_splits: z.array(responseOrderSplitsItem40).nullish(),
-		refund_type: responseRefundType134.nullish(),
-		refund_mode: z.string().nullish(),
-		created_at: z.string().nullish(),
-		processed_at: z.string().nullish(),
-		refund_speed: responseRefundSpeed135.nullish(),
-		forex_conversion_handling_charge: z.number().nullish(),
-		forex_conversion_handling_tax: z.number().nullish(),
-		forex_conversion_rate: z.number().nullish(),
-		charges_currency: z.string().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
+const responseRefundSpeed135 = responseObject({
+	requested: z.string().nullish(),
+	accepted: z.string().nullish(),
+	processed: z.string().nullish(),
+	message: z.string().nullish(),
+});
+const orderRefund = responseObject({
+	cf_payment_id: z.string().nullish(),
+	cf_refund_id: z.string().nullish(),
+	order_id: z.string().nullish(),
+	refund_id: z.string().nullish(),
+	entity: z.literal(['refund']).nullish(),
+	refund_amount: z.number().nullish(),
+	refund_currency: z.string().nullish(),
+	refund_note: z.string().nullish(),
+	refund_status: responseRefundStatus133.nullish(),
+	refund_arn: z.string().nullish(),
+	refund_charge: z.number().nullish(),
+	status_description: z.string().nullish(),
+	metadata: z.record(z.string(), z.json()).nullish(),
+	refund_splits: z.array(responseOrderSplitsItem40).nullish(),
+	refund_type: responseRefundType134.nullish(),
+	refund_mode: z.string().nullish(),
+	created_at: z.string().nullish(),
+	processed_at: z.string().nullish(),
+	refund_speed: responseRefundSpeed135.nullish(),
+	forex_conversion_handling_charge: z.number().nullish(),
+	forex_conversion_handling_tax: z.number().nullish(),
+	forex_conversion_rate: z.number().nullish(),
+	charges_currency: z.string().nullish(),
+});
+const responsePgorderCreateRefundResult136 = z.union([
+	orderRefund,
+	z.array(orderRefund),
+]);
 const args23 = z.strictObject({
 	'x-api-version': z
 		.literal(['2026-01-01'])
@@ -1544,14 +1480,12 @@ const args26 = z.strictObject({
 		),
 	body: inputPgorderUpdateRefundBody137,
 });
-const responseOrderDetails138 = z
-	.object({
-		order_id: z.string().nullish(),
-		order_amount: z.number().nullish(),
-		order_currency: z.string().nullish(),
-		order_tags: z.record(z.string(), z.json()).nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
+const responseOrderDetails138 = responseObject({
+	order_id: z.string().nullish(),
+	order_amount: z.number().nullish(),
+	order_currency: z.string().nullish(),
+	order_tags: z.record(z.string(), z.json()).nullish(),
+});
 const responseChargeType139 = z.literal([
 	'PREPAID',
 	'POSTPAID',
@@ -1565,28 +1499,26 @@ const responseChargedTo140 = z.literal([
 	'MERCHANT_AND_CUSTOMER',
 	'VENDOR',
 ]);
-const responsePaymentDetails141 = z
-	.object({
-		cf_payment_id: z.string().nullish(),
-		payment_time: z.string().nullish(),
-		payment_currency: z.string().nullish(),
-		payment_amount: z.number().nullish(),
-		pg_service_charge: z.number().nullish(),
-		pg_service_tax: z.number().nullish(),
-		split_service_charge: z.number().nullish(),
-		split_service_tax: z.number().nullish(),
-		surcharge: z.number().nullish(),
-		tax_on_surcharge: z.number().nullish(),
-		charges_currency: z.string().nullish(),
-		forex_conversion_handling_charge: z.number().nullish(),
-		forex_conversion_handling_tax: z.number().nullish(),
-		forex_conversion_rate: z.number().nullish(),
-		vendor_commission: z.number().nullish(),
-		settlement_amount: z.number().nullish(),
-		charge_type: responseChargeType139.nullish(),
-		charged_to: responseChargedTo140.nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
+const responsePaymentDetails141 = responseObject({
+	cf_payment_id: z.string().nullish(),
+	payment_time: z.string().nullish(),
+	payment_currency: z.string().nullish(),
+	payment_amount: z.number().nullish(),
+	pg_service_charge: z.number().nullish(),
+	pg_service_tax: z.number().nullish(),
+	split_service_charge: z.number().nullish(),
+	split_service_tax: z.number().nullish(),
+	surcharge: z.number().nullish(),
+	tax_on_surcharge: z.number().nullish(),
+	charges_currency: z.string().nullish(),
+	forex_conversion_handling_charge: z.number().nullish(),
+	forex_conversion_handling_tax: z.number().nullish(),
+	forex_conversion_rate: z.number().nullish(),
+	vendor_commission: z.number().nullish(),
+	settlement_amount: z.number().nullish(),
+	charge_type: responseChargeType139.nullish(),
+	charged_to: responseChargedTo140.nullish(),
+});
 const responseStatus142 = z.literal([
 	'SUCCESS',
 	'PENDING',
@@ -1594,25 +1526,21 @@ const responseStatus142 = z.literal([
 	'PENDING_WITH_BANK',
 	'FAILED',
 ]);
-const responseSettlementDetails143 = z
-	.object({
-		cf_settlement_id: z.string().nullish(),
-		status: responseStatus142.nullish(),
-		status_description: z.string().nullish(),
-		settlement_utr: z.string().nullish(),
-		settlement_initiated_on: z.string().nullish(),
-		settlement_processed_on: z.string().nullish(),
-		settlement_currency: z.string().nullish(),
-		settlement_type: z.string().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responsePgorderFetchSettlementResult144 = z
-	.object({
-		order_details: responseOrderDetails138.nullish(),
-		payment_details: responsePaymentDetails141.nullish(),
-		settlement_details: responseSettlementDetails143.nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
+const responseSettlementDetails143 = responseObject({
+	cf_settlement_id: z.string().nullish(),
+	status: responseStatus142.nullish(),
+	status_description: z.string().nullish(),
+	settlement_utr: z.string().nullish(),
+	settlement_initiated_on: z.string().nullish(),
+	settlement_processed_on: z.string().nullish(),
+	settlement_currency: z.string().nullish(),
+	settlement_type: z.string().nullish(),
+});
+const responsePgorderFetchSettlementResult144 = responseObject({
+	order_details: responseOrderDetails138.nullish(),
+	payment_details: responsePaymentDetails141.nullish(),
+	settlement_details: responseSettlementDetails143.nullish(),
+});
 const inputMetaData145 = z.strictObject({
 	cbriks_id: z.string().optional(),
 	settlement_date: z.iso.date().optional(),
@@ -1621,18 +1549,14 @@ const inputMarkForSettlementBody146 = z.strictObject({
 	order_id: z.string(),
 	meta_data: inputMetaData145,
 });
-const responseMetaData147 = z
-	.object({
-		cbriks_id: z.string().nullish(),
-		settlement_date: z.string().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseMarkForSettlementResult148 = z
-	.object({
-		order_id: z.string().nullish(),
-		meta_data: responseMetaData147.nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
+const responseMetaData147 = responseObject({
+	cbriks_id: z.string().nullish(),
+	settlement_date: z.string().nullish(),
+});
+const responseMarkForSettlementResult148 = responseObject({
+	order_id: z.string().nullish(),
+	meta_data: responseMetaData147.nullish(),
+});
 const args28 = z.strictObject({
 	'x-api-version': z
 		.literal(['2026-01-01'])
@@ -1647,42 +1571,47 @@ const args28 = z.strictObject({
 		.optional(),
 	body: inputMarkForSettlementBody146.optional(),
 });
-const responseBank149 = z
-	.object({ account_holder: z.string().nullish(), ifsc: z.string().nullish() })
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseScheduleOption150 = z
-	.object({
-		settlement_schedule_message: z.string().nullish(),
-		schedule_id: z.number().nullish(),
-		merchant_default: z.boolean().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseRelatedDocsItem151 = z
-	.object({
-		vendor_id: z.string().nullish(),
-		doc_type: z.string().nullish(),
-		doc_value: z.string().nullish(),
-		status: z.string().nullish(),
-		remarks: z.string().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responsePgesfetchVendorsResult152 = z
-	.object({
-		status: z.string().nullish(),
-		name: z.string().nullish(),
-		vendor_id: z.string().nullish(),
-		added_on: z.string().nullish(),
-		updated_on: z.string().nullish(),
-		bank: responseBank149.nullish(),
-		upi: z.string().nullish(),
-		schedule_option: responseScheduleOption150.nullish(),
-		vendor_type: z.string().nullish(),
-		account_type: z.string().nullish(),
-		business_type: z.string().nullish(),
-		remarks: z.string().nullish(),
-		related_docs: z.array(responseRelatedDocsItem151).nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
+const responseBank149 = responseObject({
+	account_holder: z.string().nullish(),
+	ifsc: z.string().nullish(),
+});
+const responseScheduleOption150 = responseObject({
+	settlement_schedule_message: z.string().nullish(),
+	schedule_id: z.number().nullish(),
+	merchant_default: z.boolean().nullish(),
+});
+const responseRelatedDocsItem151 = responseObject({
+	vendor_id: z.string().nullish(),
+	doc_type: z.string().nullish(),
+	doc_value: z.union([z.number(), z.string()]).nullish(),
+	status: z.string().nullish(),
+	remarks: z.string().nullish(),
+});
+const vendorUpi = z
+	.union([
+		z.string(),
+		responseObject({
+			vpa: z.string().nullish(),
+			account_holder: z.string().nullish(),
+		}),
+		z.tuple([]),
+	])
+	.nullish();
+const responsePgesfetchVendorsResult152 = responseObject({
+	status: z.string().nullish(),
+	name: z.string().nullish(),
+	vendor_id: z.string().nullish(),
+	added_on: z.string().nullish(),
+	updated_on: z.string().nullish(),
+	bank: responseBank149.nullish(),
+	upi: vendorUpi,
+	schedule_option: responseScheduleOption150.nullish(),
+	vendor_type: z.string().nullish(),
+	account_type: z.string().nullish(),
+	business_type: z.string().nullish(),
+	remarks: z.string().nullish(),
+	related_docs: z.array(responseRelatedDocsItem151).nullish(),
+});
 const args29 = z.strictObject({
 	'x-api-version': z
 		.literal(['2026-01-01'])
@@ -1733,36 +1662,32 @@ const inputPgesupdateVendorsBody156 = z.strictObject({
 	upi: z.array(inputUpiItem154).optional(),
 	kyc_details: z.array(inputKycDetailsItem155).optional(),
 });
-const responseKycDetails157 = z
-	.object({
-		account_type: z.string().nullish(),
-		business_type: z.string().nullish(),
-		uidai: z.number().nullish(),
-		gst: z.string().nullish(),
-		cin: z.string().nullish(),
-		passport_number: z.string().nullish(),
-		driving_license: z.string().nullish(),
-		voter_id: z.string().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responsePgesupdateVendorsResult158 = z
-	.object({
-		status: z.string().nullish(),
-		bank: responseBank149.nullish(),
-		upi: z.string().nullish(),
-		added_on: z.string().nullish(),
-		updated_on: z.string().nullish(),
-		vendor_type: z.string().nullish(),
-		account_type: z.string().nullish(),
-		business_type: z.string().nullish(),
-		name: z.string().nullish(),
-		vendor_id: z.string().nullish(),
-		schedule_option: responseScheduleOption150.nullish(),
-		kyc_details: responseKycDetails157.nullish(),
-		dashboard_access: z.boolean().nullish(),
-		related_docs: z.array(responseRelatedDocsItem151).nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
+const responseKycDetails157 = responseObject({
+	account_type: z.string().nullish(),
+	business_type: z.string().nullish(),
+	uidai: z.number().nullish(),
+	gst: z.string().nullish(),
+	cin: z.string().nullish(),
+	passport_number: z.string().nullish(),
+	driving_license: z.string().nullish(),
+	voter_id: z.string().nullish(),
+});
+const responsePgesupdateVendorsResult158 = responseObject({
+	status: z.string().nullish(),
+	bank: responseBank149.nullish(),
+	upi: vendorUpi,
+	added_on: z.string().nullish(),
+	updated_on: z.string().nullish(),
+	vendor_type: z.string().nullish(),
+	account_type: z.string().nullish(),
+	business_type: z.string().nullish(),
+	name: z.string().nullish(),
+	vendor_id: z.string().nullish(),
+	schedule_option: responseScheduleOption150.nullish(),
+	kyc_details: responseKycDetails157.nullish(),
+	dashboard_access: z.boolean().nullish(),
+	related_docs: z.array(responseRelatedDocsItem151).nullish(),
+});
 const args30 = z.strictObject({
 	'x-api-version': z
 		.literal(['2026-01-01'])
@@ -1795,18 +1720,16 @@ const inputPgescreateVendorsBody159 = z.strictObject({
 	upi: inputUpiItem154.optional(),
 	kyc_details: inputKycDetailsItem155,
 });
-const responsePgescreateVendorsResult160 = z
-	.object({
-		status: z.string().nullish(),
-		bank: responseBank149.nullish(),
-		upi: z.string().nullish(),
-		name: z.string().nullish(),
-		vendor_id: z.string().nullish(),
-		schedule_option: responseScheduleOption150.nullish(),
-		kyc_details: responseKycDetails157.nullish(),
-		dashboard_access: z.boolean().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
+const responsePgescreateVendorsResult160 = responseObject({
+	status: z.string().nullish(),
+	bank: responseBank149.nullish(),
+	upi: vendorUpi,
+	name: z.string().nullish(),
+	vendor_id: z.string().nullish(),
+	schedule_option: responseScheduleOption150.nullish(),
+	kyc_details: responseKycDetails157.nullish(),
+	dashboard_access: z.boolean().nullish(),
+});
 const args31 = z.strictObject({
 	'x-api-version': z
 		.literal(['2026-01-01'])
@@ -1821,26 +1744,22 @@ const args31 = z.strictObject({
 		.optional(),
 	body: inputPgescreateVendorsBody159.optional(),
 });
-const responsePgesgetVendorsDocsResult161 = z
-	.object({ documents: z.array(responseRelatedDocsItem151).nullish() })
-	.refine((value: object) => Object.keys(value).length > 0);
-const responsePgesgetVendorBalanceResult162 = z
-	.object({
-		merchant_id: z.number().nullish(),
-		vendor_id: z.string().nullish(),
-		merchant_unsettled: z.number().nullish(),
-		vendor_unsettled: z.number().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responsePgesgetVendorBalanceTransferChargesResult163 = z
-	.object({
-		service_charges: z.number().nullish(),
-		service_tax: z.number().nullish(),
-		amount: z.number().nullish(),
-		billed_to: z.string().nullish(),
-		is_postpaid: z.boolean().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
+const responsePgesgetVendorsDocsResult161 = responseObject({
+	documents: z.array(responseRelatedDocsItem151).nullish(),
+});
+const responsePgesgetVendorBalanceResult162 = responseObject({
+	merchant_id: z.number().nullish(),
+	vendor_id: z.string().nullish(),
+	merchant_unsettled: z.number().nullish(),
+	vendor_unsettled: z.number().nullish(),
+});
+const responsePgesgetVendorBalanceTransferChargesResult163 = responseObject({
+	service_charges: z.number().nullish(),
+	service_tax: z.number().nullish(),
+	amount: z.number().nullish(),
+	billed_to: z.string().nullish(),
+	is_postpaid: z.boolean().nullish(),
+});
 const args34 = z.strictObject({
 	'x-api-version': z
 		.literal(['2026-01-01'])
@@ -1867,27 +1786,26 @@ const inputPgescreateOnDemandTransferBody164 = z.strictObject({
 	remark: z.string().optional(),
 	tags: z.record(z.string(), z.json()).optional(),
 });
-const responseTagsItem165 = z
-	.object({ product: z.string().nullish(), size: z.number().nullish() })
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseTransferDetails166 = z
-	.object({
-		vendor_id: z.string().nullish(),
-		transfer_from: z.string().nullish(),
-		transfer_type: z.string().nullish(),
-		transfer_amount: z.number().nullish(),
-		remark: z.string().nullish(),
-		tags: z.array(responseTagsItem165).nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responsePgescreateOnDemandTransferResult167 = z
-	.object({
-		settlement_id: z.number().nullish(),
-		transfer_details: responseTransferDetails166.nullish(),
-		balances: responsePgesgetVendorBalanceResult162.nullish(),
-		charges: responsePgesgetVendorBalanceTransferChargesResult163.nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
+const responseTagsItem165 = responseObject({
+	product: z.string().nullish(),
+	size: z.number().nullish(),
+});
+const responseTransferDetails166 = responseObject({
+	vendor_id: z.string().nullish(),
+	transfer_from: z.string().nullish(),
+	transfer_type: z.string().nullish(),
+	transfer_amount: z.number().nullish(),
+	remark: z.string().nullish(),
+	tags: z
+		.union([z.array(responseTagsItem165), z.record(z.string(), z.string())])
+		.nullish(),
+});
+const responsePgescreateOnDemandTransferResult167 = responseObject({
+	settlement_id: z.number().nullish(),
+	transfer_details: responseTransferDetails166.nullish(),
+	balances: responsePgesgetVendorBalanceResult162.nullish(),
+	charges: responsePgesgetVendorBalanceTransferChargesResult163.nullish(),
+});
 const args35 = z.strictObject({
 	'x-api-version': z
 		.literal(['2026-01-01'])
@@ -1917,9 +1835,10 @@ const inputPgorderSplitAfterPaymentBody169 = z.strictObject({
 	split: z.array(inputSplitItem168).optional(),
 	disable_split: z.boolean().optional(),
 });
-const responsePgorderSplitAfterPaymentResult170 = z
-	.object({ status: z.string().nullish(), message: z.string().nullish() })
-	.refine((value: object) => Object.keys(value).length > 0);
+const responsePgorderSplitAfterPaymentResult170 = responseObject({
+	status: z.string().nullish(),
+	message: z.string().nullish(),
+});
 const args36 = z.strictObject({
 	'x-api-version': z
 		.literal(['2026-01-01'])
@@ -1950,22 +1869,18 @@ const inputPgorderStaticSplitBody172 = z.strictObject({
 	product_type: z.string(),
 	scheme: z.array(inputSchemeItem171),
 });
-const responseSchemeItem173 = z
-	.object({
-		merchantVendorId: z.string().nullish(),
-		percentage: z.string().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responsePgorderStaticSplitResult174 = z
-	.object({
-		active: z.boolean().nullish(),
-		terminal_id: z.string().nullish(),
-		terminal_reference_id: z.number().nullish(),
-		product_type: z.string().nullish(),
-		scheme: z.array(responseSchemeItem173).nullish(),
-		added_on: z.string().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
+const responseSchemeItem173 = responseObject({
+	merchantVendorId: z.string().nullish(),
+	percentage: z.union([z.number(), z.string()]).nullish(),
+});
+const responsePgorderStaticSplitResult174 = responseObject({
+	active: z.boolean().nullish(),
+	terminal_id: z.union([z.number(), z.string()]).nullish(),
+	terminal_reference_id: z.number().nullish(),
+	product_type: z.string().nullish(),
+	scheme: z.array(responseSchemeItem173).nullish(),
+	added_on: z.string().nullish(),
+});
 const args37 = z.strictObject({
 	'x-api-version': z
 		.literal(['2026-01-01'])
@@ -1987,9 +1902,10 @@ const inputPgescreateAdjustmentBody175 = z.strictObject({
 	type: z.string(),
 	remarks: z.string().optional(),
 });
-const responsePgescreateAdjustmentResult176 = z
-	.object({ message: z.string().nullish(), status: z.string().nullish() })
-	.refine((value: object) => Object.keys(value).length > 0);
+const responsePgescreateAdjustmentResult176 = responseObject({
+	message: z.string().nullish(),
+	status: z.string().nullish(),
+});
 const args38 = z.strictObject({
 	'x-api-version': z
 		.literal(['2026-01-01'])
@@ -2009,39 +1925,33 @@ const args38 = z.strictObject({
 		.optional(),
 	body: inputPgescreateAdjustmentBody175.optional(),
 });
-const responseSettlement177 = z
-	.object({
-		entity: z.string().nullish(),
-		cf_settlement_id: z.int().nullish(),
-		cf_payment_id: z.int().nullish(),
-		order_id: z.string().nullish(),
-		order_currency: z.string().nullish(),
-		transfer_id: z.string().nullable().nullish(),
-		order_amount: z.number().nullish(),
-		service_charge: z.number().nullish(),
-		service_tax: z.number().nullish(),
-		settlement_amount: z.number().nullish(),
-		settlement_currency: z.string().nullish(),
-		transfer_utr: z.string().nullable().nullish(),
-		transfer_time: z.string().nullable().nullish(),
-		payment_time: z.string().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseVendorsItem178 = z
-	.object({
-		vendor_id: z.string().nullish(),
-		settlement_id: z.int().nullish(),
-		settlement_amount: z.number().nullish(),
-		settlement_eligibility_date: z.string().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responsePgsplitOrderReconResult179 = z
-	.object({
-		settlement: responseSettlement177.nullish(),
-		refunds: z.array(z.record(z.string(), z.json())).nullish(),
-		vendors: z.array(responseVendorsItem178).nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
+const responseSettlement177 = responseObject({
+	entity: z.string().nullish(),
+	cf_settlement_id: z.int().nullish(),
+	cf_payment_id: z.int().nullish(),
+	order_id: z.string().nullish(),
+	order_currency: z.string().nullish(),
+	transfer_id: z.string().nullable().nullish(),
+	order_amount: z.number().nullish(),
+	service_charge: z.number().nullish(),
+	service_tax: z.number().nullish(),
+	settlement_amount: z.number().nullish(),
+	settlement_currency: z.string().nullish(),
+	transfer_utr: z.string().nullable().nullish(),
+	transfer_time: z.string().nullable().nullish(),
+	payment_time: z.string().nullish(),
+});
+const responseVendorsItem178 = responseObject({
+	vendor_id: z.string().nullish(),
+	settlement_id: z.int().nullish(),
+	settlement_amount: z.number().nullish(),
+	settlement_eligibility_date: z.string().nullish(),
+});
+const responsePgsplitOrderReconResult179 = responseObject({
+	settlement: responseSettlement177.nullish(),
+	refunds: z.array(z.record(z.string(), z.json())).nullish(),
+	vendors: z.array(responseVendorsItem178).nullish(),
+});
 const args39 = z.strictObject({
 	'x-api-version': z
 		.literal(['2026-01-01'])
@@ -2073,55 +1983,47 @@ const inputPgesorderReconBody182 = z.strictObject({
 	filters: inputFilters180,
 	pagination: inputPagination181,
 });
-const responseSplitItem183 = z
-	.object({
-		merchant_vendor_id: z.string().nullish(),
-		percentage: z.number().nullish(),
-		tags: z.record(z.string(), z.json()).nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseOrderSplitsItem184 = z
-	.object({
-		split: z.array(responseSplitItem183).nullish(),
-		created_at: z.string().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseDataItem185 = z
-	.object({
-		amount: z.number().nullish(),
-		settlement_eligibility_time: z.string().nullish(),
-		status: z.string().nullish(),
-		merchant_order_id: z.string().nullish(),
-		tx_time: z.string().nullish(),
-		settled: z.string().nullish(),
-		entity_id: z.string().nullish(),
-		merchant_settlement_utr: z.string().nullish(),
-		currency: z.string().nullish(),
-		sale_type: z.string().nullish(),
-		customer_name: z.string().nullish(),
-		merchant_vendor_commission: z.string().nullish(),
-		split_service_charge: z.string().nullish(),
-		split_service_tax: z.string().nullish(),
-		pg_service_tax: z.string().nullish(),
-		pg_service_charge: z.string().nullish(),
-		pg_charge_postpaid: z.string().nullish(),
-		merchant_settlement_id: z.string().nullish(),
-		added_on: z.string().nullish(),
-		tags: z.string().nullish(),
-		entity_type: z.string().nullish(),
-		settlement_initiated_on: z.string().nullish(),
-		settlement_time: z.string().nullish(),
-		order_splits: z.array(responseOrderSplitsItem184).nullish(),
-		eligible_split_balance: z.string().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responsePgesorderReconResult186 = z
-	.object({
-		cursor: z.string().nullish(),
-		data: z.array(responseDataItem185).nullish(),
-		limit: z.int().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
+const responseSplitItem183 = responseObject({
+	merchant_vendor_id: z.string().nullish(),
+	percentage: z.number().nullish(),
+	tags: z.record(z.string(), z.json()).nullish(),
+});
+const responseOrderSplitsItem184 = responseObject({
+	split: z.array(responseSplitItem183).nullish(),
+	created_at: z.string().nullish(),
+});
+const responseDataItem185 = responseObject({
+	amount: z.number().nullish(),
+	settlement_eligibility_time: z.string().nullish(),
+	status: z.string().nullish(),
+	merchant_order_id: z.string().nullish(),
+	tx_time: z.string().nullish(),
+	settled: z.string().nullish(),
+	entity_id: z.string().nullish(),
+	merchant_settlement_utr: z.string().nullish(),
+	currency: z.string().nullish(),
+	sale_type: z.string().nullish(),
+	customer_name: z.string().nullish(),
+	merchant_vendor_commission: z.string().nullish(),
+	split_service_charge: z.string().nullish(),
+	split_service_tax: z.string().nullish(),
+	pg_service_tax: z.string().nullish(),
+	pg_service_charge: z.string().nullish(),
+	pg_charge_postpaid: z.string().nullish(),
+	merchant_settlement_id: z.string().nullish(),
+	added_on: z.string().nullish(),
+	tags: z.string().nullish(),
+	entity_type: z.string().nullish(),
+	settlement_initiated_on: z.string().nullish(),
+	settlement_time: z.string().nullish(),
+	order_splits: z.array(responseOrderSplitsItem184).nullish(),
+	eligible_split_balance: z.string().nullish(),
+});
+const responsePgesorderReconResult186 = responseObject({
+	cursor: z.string().nullish(),
+	data: z.array(responseDataItem185).nullish(),
+	limit: z.int().nullish(),
+});
 const args40 = z.strictObject({
 	'x-api-version': z
 		.literal(['2026-01-01'])
@@ -2142,90 +2044,76 @@ const inputPgfetchReconBody187 = z.strictObject({
 		.strictObject({ start_date: z.string(), end_date: z.string() })
 		.optional(),
 });
-const responseEventDetails188 = z
-	.object({
-		event_id: z.string().nullish(),
-		event_type: z.string().nullish(),
-		event_settlement_amount: z.number().nullish(),
-		event_amount: z.number().nullish(),
-		sale_type: z.string().nullish(),
-		event_status: z.string().nullish(),
-		entity: z.string().nullish(),
-		event_time: z.string().nullish(),
-		event_currency: z.string().nullish(),
-		event_service_charge: z.number().nullish(),
-		event_service_tax: z.number().nullish(),
-		event_remarks: z.number().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responsePaymentDetails189 = z
-	.object({
-		payment_amount: z.number().nullish(),
-		payment_currency: z.string().nullish(),
-		payment_time: z.string().nullish(),
-		payment_group: z.string().nullish(),
-		payment_service_charge: z.number().nullish(),
-		payment_service_tax: z.number().nullish(),
-		cf_payment_id: z.string().nullish(),
-		status: z.string().nullish(),
-		forex_conversion_handling_charge: z.string().nullish(),
-		forex_conversion_handling_tax: z.string().nullish(),
-		charges_currency: z.string().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseSettlementDetails190 = z
-	.object({
-		cf_settlement_id: z.string().nullish(),
-		settlement_date: z.string().nullish(),
-		utr: z.string().nullish(),
-		split_service_charge: z.number().nullish(),
-		split_service_tax: z.number().nullish(),
-		vendor_commission: z.number().nullish(),
-		payment_from: z.string().nullish(),
-		payment_till: z.string().nullish(),
-		reason: z.string().nullish(),
-		remarks: z.string().nullish(),
-		service_charge: z.number().nullish(),
-		service_tax: z.number().nullish(),
-		settlement_charge: z.number().nullish(),
-		settlement_initiated_on: z.string().nullish(),
-		settlement_tax: z.number().nullish(),
-		settlement_type: z.string().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseDisputeDetails191 = z
-	.object({
-		closed_in_favor_of: z.string().nullish(),
-		dispute_resolved_on: z.string().nullish(),
-		dispute_category: z.string().nullish(),
-		dispute_note: z.string().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseRefundDetails192 = z
-	.object({
-		refund_processed_at: z.string().nullish(),
-		refund_arn: z.string().nullish(),
-		refund_note: z.string().nullish(),
-		refund_id: z.string().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseDataItem193 = z
-	.object({
-		event_details: responseEventDetails188.nullish(),
-		order_details: responseOrderDetails138.nullish(),
-		payment_details: responsePaymentDetails189.nullish(),
-		settlement_details: responseSettlementDetails190.nullish(),
-		dispute_details: responseDisputeDetails191.nullish(),
-		refund_details: responseRefundDetails192.nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responsePgfetchReconResult194 = z
-	.object({
-		cursor: z.string().nullish(),
-		limit: z.int().nullish(),
-		data: z.array(responseDataItem193).nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
+const responseEventDetails188 = responseObject({
+	event_id: z.string().nullish(),
+	event_type: z.string().nullish(),
+	event_settlement_amount: z.number().nullish(),
+	event_amount: z.number().nullish(),
+	sale_type: z.string().nullish(),
+	event_status: z.string().nullish(),
+	entity: z.string().nullish(),
+	event_time: z.string().nullish(),
+	event_currency: z.string().nullish(),
+	event_service_charge: z.number().nullish(),
+	event_service_tax: z.number().nullish(),
+	event_remarks: z.union([z.number(), z.string()]).nullish(),
+});
+const responsePaymentDetails189 = responseObject({
+	payment_amount: z.number().nullish(),
+	payment_currency: z.string().nullish(),
+	payment_time: z.string().nullish(),
+	payment_group: z.string().nullish(),
+	payment_service_charge: z.number().nullish(),
+	payment_service_tax: z.number().nullish(),
+	cf_payment_id: z.string().nullish(),
+	status: z.string().nullish(),
+	forex_conversion_handling_charge: z.union([z.number(), z.string()]).nullish(),
+	forex_conversion_handling_tax: z.union([z.number(), z.string()]).nullish(),
+	charges_currency: z.string().nullish(),
+});
+const responseSettlementDetails190 = responseObject({
+	cf_settlement_id: z.string().nullish(),
+	settlement_date: z.string().nullish(),
+	utr: z.string().nullish(),
+	split_service_charge: z.number().nullish(),
+	split_service_tax: z.number().nullish(),
+	vendor_commission: z.number().nullish(),
+	payment_from: z.string().nullish(),
+	payment_till: z.string().nullish(),
+	reason: z.string().nullish(),
+	remarks: z.string().nullish(),
+	service_charge: z.number().nullish(),
+	service_tax: z.number().nullish(),
+	settlement_charge: z.number().nullish(),
+	settlement_initiated_on: z.string().nullish(),
+	settlement_tax: z.number().nullish(),
+	settlement_type: z.string().nullish(),
+});
+const responseDisputeDetails191 = responseObject({
+	closed_in_favor_of: z.string().nullish(),
+	dispute_resolved_on: z.string().nullish(),
+	dispute_category: z.string().nullish(),
+	dispute_note: z.string().nullish(),
+});
+const responseRefundDetails192 = responseObject({
+	refund_processed_at: z.string().nullish(),
+	refund_arn: z.string().nullish(),
+	refund_note: z.string().nullish(),
+	refund_id: z.string().nullish(),
+});
+const responseDataItem193 = responseObject({
+	event_details: responseEventDetails188.nullish(),
+	order_details: responseOrderDetails138.nullish(),
+	payment_details: responsePaymentDetails189.nullish(),
+	settlement_details: responseSettlementDetails190.nullish(),
+	dispute_details: responseDisputeDetails191.nullish(),
+	refund_details: responseRefundDetails192.nullish(),
+});
+const responsePgfetchReconResult194 = responseObject({
+	cursor: z.string().nullish(),
+	limit: z.int().nullish(),
+	data: z.array(responseDataItem193).nullish(),
+});
 const args41 = z.strictObject({
 	'Content-Type': z
 		.string()
@@ -2293,48 +2181,40 @@ const responseDisputeStatus196 = z.literal([
 	'ARBITRATION_MERCHANT_ACCEPTED',
 	'ARBITRATION_INSUFFICIENT_EVIDENCE',
 ]);
-const responsePreferredEvidenceItem197 = z
-	.object({
-		document_type: z.string().nullish(),
-		document_description: z.string().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseDisputeEvidenceItem198 = z
-	.object({
-		document_id: z.int().nullish(),
-		document_name: z.string().nullish(),
-		document_type: z.string().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseOrderDetails199 = z
-	.object({
-		order_id: z.string().nullish(),
-		order_currency: z.string().nullish(),
-		order_amount: z.number().nullish(),
-		cf_payment_id: z.string().nullish(),
-		payment_currency: z.string().nullish(),
-		payment_amount: z.number().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responsePgfetchOrderDisputesResultItem200 = z
-	.object({
-		dispute_id: z.int().nullish(),
-		dispute_type: responseDisputeType195.nullish(),
-		reason_code: z.string().nullish(),
-		reason_description: z.string().nullish(),
-		dispute_amount: z.number().nullish(),
-		dispute_amount_currency: z.string().nullish(),
-		created_at: z.string().nullish(),
-		respond_by: z.string().nullish(),
-		updated_at: z.string().nullish(),
-		resolved_at: z.string().nullish(),
-		dispute_status: responseDisputeStatus196.nullish(),
-		cf_dispute_remarks: z.string().nullish(),
-		preferred_evidence: z.array(responsePreferredEvidenceItem197).nullish(),
-		dispute_evidence: z.array(responseDisputeEvidenceItem198).nullish(),
-		order_details: responseOrderDetails199.nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
+const responsePreferredEvidenceItem197 = responseObject({
+	document_type: z.string().nullish(),
+	document_description: z.string().nullish(),
+});
+const responseDisputeEvidenceItem198 = responseObject({
+	document_id: z.int().nullish(),
+	document_name: z.string().nullish(),
+	document_type: z.string().nullish(),
+});
+const responseOrderDetails199 = responseObject({
+	order_id: z.string().nullish(),
+	order_currency: z.string().nullish(),
+	order_amount: z.number().nullish(),
+	cf_payment_id: z.union([z.number(), z.string()]).nullish(),
+	payment_currency: z.string().nullish(),
+	payment_amount: z.number().nullish(),
+});
+const responsePgfetchOrderDisputesResultItem200 = responseObject({
+	dispute_id: z.int().nullish(),
+	dispute_type: responseDisputeType195.nullish(),
+	reason_code: z.union([z.number(), z.string()]).nullish(),
+	reason_description: z.string().nullish(),
+	dispute_amount: z.number().nullish(),
+	dispute_amount_currency: z.string().nullish(),
+	created_at: z.string().nullish(),
+	respond_by: z.string().nullish(),
+	updated_at: z.string().nullish(),
+	resolved_at: z.string().nullish(),
+	dispute_status: responseDisputeStatus196.nullish(),
+	cf_dispute_remarks: z.string().nullish(),
+	preferred_evidence: z.array(responsePreferredEvidenceItem197).nullish(),
+	dispute_evidence: z.array(responseDisputeEvidenceItem198).nullish(),
+	order_details: responseOrderDetails199.nullish(),
+});
 const args42 = z.strictObject({
 	'x-api-version': z
 		.literal(['2026-01-01'])
@@ -2390,24 +2270,22 @@ const args44 = z.strictObject({
 			/^[a-zA-Z0-9_~:@+-][a-zA-Z0-9._~:@+-]*$/.test(String(value)),
 		),
 });
-const responsePgacceptDisputeByIdResult201 = z
-	.object({
-		dispute_id: z.int().nullish(),
-		dispute_type: responseDisputeType195.nullish(),
-		reason_code: z.string().nullish(),
-		reason_description: z.string().nullish(),
-		dispute_amount: z.number().nullish(),
-		created_at: z.string().nullish(),
-		respond_by: z.string().nullish(),
-		updated_at: z.string().nullish(),
-		resolved_at: z.string().nullish(),
-		dispute_status: responseDisputeStatus196.nullish(),
-		cf_dispute_remarks: z.string().nullish(),
-		preferred_evidence: z.array(responsePreferredEvidenceItem197).nullish(),
-		dispute_evidence: z.array(responseDisputeEvidenceItem198).nullish(),
-		order_details: responseOrderDetails199.nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
+const responsePgacceptDisputeByIdResult201 = responseObject({
+	dispute_id: z.int().nullish(),
+	dispute_type: responseDisputeType195.nullish(),
+	reason_code: z.union([z.number(), z.string()]).nullish(),
+	reason_description: z.string().nullish(),
+	dispute_amount: z.number().nullish(),
+	created_at: z.string().nullish(),
+	respond_by: z.string().nullish(),
+	updated_at: z.string().nullish(),
+	resolved_at: z.string().nullish(),
+	dispute_status: responseDisputeStatus196.nullish(),
+	cf_dispute_remarks: z.string().nullish(),
+	preferred_evidence: z.array(responsePreferredEvidenceItem197).nullish(),
+	dispute_evidence: z.array(responseDisputeEvidenceItem198).nullish(),
+	order_details: responseOrderDetails199.nullish(),
+});
 const args46 = z.strictObject({
 	'x-api-version': z
 		.literal(['2026-01-01'])
@@ -2441,83 +2319,71 @@ const inputPgsettlementFetchReconBody203 = z.strictObject({
 	pagination: z.strictObject({ limit: z.int(), cursor: z.string().optional() }),
 	filters: inputFilters202,
 });
-const responseEventDetails204 = z
-	.object({
-		event_id: z.string().nullish(),
-		event_type: z.string().nullish(),
-		event_settlement_amount: z.number().nullish(),
-		event_amount: z.number().nullish(),
-		sale_type: z.string().nullish(),
-		event_status: z.string().nullish(),
-		entity: z.string().nullish(),
-		event_time: z.string().nullish(),
-		event_currency: z.string().nullish(),
-		event_service_charge: z.number().nullish(),
-		event_service_tax: z.number().nullish(),
-		event_remarks: z.string().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responsePaymentDetails205 = z
-	.object({
-		payment_amount: z.number().nullish(),
-		payment_currency: z.string().nullish(),
-		payment_time: z.string().nullish(),
-		payment_group: z.string().nullish(),
-		payment_service_charge: z.number().nullish(),
-		payment_service_tax: z.number().nullish(),
-		cf_payment_id: z.string().nullish(),
-		status: z.string().nullish(),
-		forex_conversion_handling_charge: z.number().nullish(),
-		forex_conversion_handling_tax: z.number().nullish(),
-		charges_currency: z.string().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseSettlementDetails206 = z
-	.object({
-		cf_settlement_id: z.string().nullish(),
-		settlement_date: z.string().nullish(),
-		settlement_utr: z.string().nullish(),
-		split_service_charge: z.number().nullish(),
-		split_service_tax: z.number().nullish(),
-		vendor_commission: z.number().nullish(),
-		payment_from: z.string().nullish(),
-		payment_till: z.string().nullish(),
-		reason: z.string().nullish(),
-		remarks: z.string().nullish(),
-		service_charge: z.number().nullish(),
-		service_tax: z.number().nullish(),
-		settlement_charge: z.number().nullish(),
-		settlement_initiated_on: z.string().nullish(),
-		settlement_tax: z.number().nullish(),
-		settlement_type: z.string().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseDisputeDetailsItem207 = z
-	.object({
-		closed_in_favor_of: z.string().nullish(),
-		dispute_resolved_on: z.string().nullish(),
-		dispute_category: z.string().nullish(),
-		dispute_note: z.string().nullish(),
-		resolved_on: z.string().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseDataItem208 = z
-	.object({
-		event_details: responseEventDetails204.nullish(),
-		order_details: responseOrderDetails138.nullish(),
-		payment_details: responsePaymentDetails205.nullish(),
-		settlement_details: responseSettlementDetails206.nullish(),
-		dispute_details: z.array(responseDisputeDetailsItem207).nullish(),
-		refund_details: z.array(responseRefundDetails192).nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responsePgsettlementFetchReconResult209 = z
-	.object({
-		cursor: z.string().nullish(),
-		limit: z.int().nullish(),
-		data: z.array(responseDataItem208).nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
+const responseEventDetails204 = responseObject({
+	event_id: z.string().nullish(),
+	event_type: z.string().nullish(),
+	event_settlement_amount: z.number().nullish(),
+	event_amount: z.number().nullish(),
+	sale_type: z.string().nullish(),
+	event_status: z.string().nullish(),
+	entity: z.string().nullish(),
+	event_time: z.string().nullish(),
+	event_currency: z.string().nullish(),
+	event_service_charge: z.number().nullish(),
+	event_service_tax: z.number().nullish(),
+	event_remarks: z.string().nullish(),
+});
+const responsePaymentDetails205 = responseObject({
+	payment_amount: z.number().nullish(),
+	payment_currency: z.string().nullish(),
+	payment_time: z.string().nullish(),
+	payment_group: z.string().nullish(),
+	payment_service_charge: z.number().nullish(),
+	payment_service_tax: z.number().nullish(),
+	cf_payment_id: z.string().nullish(),
+	status: z.string().nullish(),
+	forex_conversion_handling_charge: z.number().nullish(),
+	forex_conversion_handling_tax: z.number().nullish(),
+	charges_currency: z.string().nullish(),
+});
+const responseSettlementDetails206 = responseObject({
+	cf_settlement_id: z.string().nullish(),
+	settlement_date: z.string().nullish(),
+	settlement_utr: z.string().nullish(),
+	split_service_charge: z.number().nullish(),
+	split_service_tax: z.number().nullish(),
+	vendor_commission: z.number().nullish(),
+	payment_from: z.string().nullish(),
+	payment_till: z.string().nullish(),
+	reason: z.string().nullish(),
+	remarks: z.string().nullish(),
+	service_charge: z.number().nullish(),
+	service_tax: z.number().nullish(),
+	settlement_charge: z.number().nullish(),
+	settlement_initiated_on: z.string().nullish(),
+	settlement_tax: z.number().nullish(),
+	settlement_type: z.string().nullish(),
+});
+const responseDisputeDetailsItem207 = responseObject({
+	closed_in_favor_of: z.string().nullish(),
+	dispute_resolved_on: z.string().nullish(),
+	dispute_category: z.string().nullish(),
+	dispute_note: z.string().nullish(),
+	resolved_on: z.string().nullish(),
+});
+const responseDataItem208 = responseObject({
+	event_details: responseEventDetails204.nullish(),
+	order_details: responseOrderDetails138.nullish(),
+	payment_details: responsePaymentDetails205.nullish(),
+	settlement_details: responseSettlementDetails206.nullish(),
+	dispute_details: z.array(responseDisputeDetailsItem207).nullish(),
+	refund_details: z.array(responseRefundDetails192).nullish(),
+});
+const responsePgsettlementFetchReconResult209 = responseObject({
+	cursor: z.string().nullish(),
+	limit: z.int().nullish(),
+	data: z.array(responseDataItem208).nullish(),
+});
 const args47 = z.strictObject({
 	'Content-Type': z
 		.string()
@@ -2551,37 +2417,33 @@ const inputPgfetchSettlementsBody211 = z.strictObject({
 	pagination: z.strictObject({ limit: z.int(), cursor: z.string().optional() }),
 	filters: inputFilters210,
 });
-const responseDataItem212 = z
-	.object({
-		cf_settlement_id: z.string().nullish(),
-		status: responseStatus142.nullish(),
-		status_description: z.string().nullish(),
-		settlement_utr: z.string().nullish(),
-		payment_from: z.string().nullish(),
-		payment_till: z.string().nullish(),
-		settlement_initiated_on: z.string().nullish(),
-		settlement_processed_on: z.string().nullish(),
-		payment_amount: z.number().nullish(),
-		pg_service_charge: z.number().nullish(),
-		pg_service_tax: z.number().nullish(),
-		adjustment: z.number().nullish(),
-		settlement_charge: z.number().nullish(),
-		settlement_tax: z.number().nullish(),
-		split_service_charge: z.number().nullish(),
-		split_service_tax: z.number().nullish(),
-		vendor_commission: z.number().nullish(),
-		amount_settled: z.number().nullish(),
-		charge_type: responseChargeType139.nullish(),
-		settlement_type: z.string().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responsePgfetchSettlementsResult213 = z
-	.object({
-		cursor: z.string().nullable().nullish(),
-		data: z.array(responseDataItem212).nullish(),
-		limit: z.int().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
+const responseDataItem212 = responseObject({
+	cf_settlement_id: z.string().nullish(),
+	status: responseStatus142.nullish(),
+	status_description: z.string().nullish(),
+	settlement_utr: z.string().nullish(),
+	payment_from: z.string().nullish(),
+	payment_till: z.string().nullish(),
+	settlement_initiated_on: z.string().nullish(),
+	settlement_processed_on: z.string().nullish(),
+	payment_amount: z.number().nullish(),
+	pg_service_charge: z.number().nullish(),
+	pg_service_tax: z.number().nullish(),
+	adjustment: z.number().nullish(),
+	settlement_charge: z.number().nullish(),
+	settlement_tax: z.number().nullish(),
+	split_service_charge: z.number().nullish(),
+	split_service_tax: z.number().nullish(),
+	vendor_commission: z.number().nullish(),
+	amount_settled: z.number().nullish(),
+	charge_type: responseChargeType139.nullish(),
+	settlement_type: z.string().nullish(),
+});
+const responsePgfetchSettlementsResult213 = responseObject({
+	cursor: z.string().nullable().nullish(),
+	data: z.array(responseDataItem212).nullish(),
+	limit: z.int().nullish(),
+});
 const args48 = z.strictObject({
 	'Content-Type': z
 		.string()
@@ -2614,35 +2476,31 @@ const inputPgesreconVendorBody215 = z.strictObject({
 	pagination: z.strictObject({ limit: z.int(), cursor: z.string().optional() }),
 	filters: inputFilters214,
 });
-const responseDataItem216 = z
-	.object({
-		amount: z.number().nullish(),
-		settlement_eligibility_time: z.string().nullish(),
-		merchant_order_id: z.string().nullish(),
-		tx_time: z.string().nullish(),
-		settlement_id: z.int().nullish(),
-		settled: z.boolean().nullish(),
-		fee: z.string().nullish(),
-		tax: z.string().nullish(),
-		entity_id: z.string().nullish(),
-		type: z.string().nullish(),
-		merchant_vendor_id: z.string().nullish(),
-		added_on_time: z.string().nullish(),
-		settlement_time: z.string().nullish(),
-		settlement_utr: z.string().nullish(),
-		currency: z.string().nullish(),
-		debit: z.string().nullish(),
-		credit: z.string().nullish(),
-		refund_arn: z.string().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responsePgesreconVendorResult217 = z
-	.object({
-		cursor: z.string().nullish(),
-		data: z.array(responseDataItem216).nullish(),
-		limit: z.int().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
+const responseDataItem216 = responseObject({
+	amount: z.number().nullish(),
+	settlement_eligibility_time: z.string().nullish(),
+	merchant_order_id: z.string().nullish(),
+	tx_time: z.string().nullish(),
+	settlement_id: z.int().nullish(),
+	settled: z.boolean().nullish(),
+	fee: z.string().nullish(),
+	tax: z.string().nullish(),
+	entity_id: z.string().nullish(),
+	type: z.string().nullish(),
+	merchant_vendor_id: z.string().nullish(),
+	added_on_time: z.string().nullish(),
+	settlement_time: z.string().nullish(),
+	settlement_utr: z.string().nullish(),
+	currency: z.string().nullish(),
+	debit: z.string().nullish(),
+	credit: z.string().nullish(),
+	refund_arn: z.string().nullish(),
+});
+const responsePgesreconVendorResult217 = responseObject({
+	cursor: z.string().nullish(),
+	data: z.array(responseDataItem216).nullish(),
+	limit: z.int().nullish(),
+});
 const args49 = z.strictObject({
 	'x-api-version': z
 		.literal(['2026-01-01'])
@@ -2674,26 +2532,24 @@ const inputSposCreateTerminalBody218 = z.strictObject({
 		.optional(),
 	terminal_vpa_prefix: z.string().min(1).max(45).optional(),
 });
-const responseTerminalMeta219 = z
-	.object({ terminal_operator: z.string().nullish() })
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseSposCreateTerminalResult220 = z
-	.object({
-		added_on: z.string().nullish(),
-		cf_terminal_id: z.int().nullish(),
-		last_updated_on: z.string().nullish(),
-		terminal_address: z.string().nullish(),
-		terminal_email: z.string().nullish(),
-		terminal_type: z.string().nullish(),
-		teminal_id: z.string().nullish(),
-		terminal_name: z.string().nullish(),
-		terminal_note: z.string().nullish(),
-		terminal_phone_no: z.string().nullish(),
-		terminal_status: z.string().nullish(),
-		terminal_meta: responseTerminalMeta219.nullish(),
-		terminal_vpas: z.string().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
+const responseTerminalMeta219 = responseObject({
+	terminal_operator: z.string().nullish(),
+});
+const responseSposCreateTerminalResult220 = responseObject({
+	added_on: z.string().nullish(),
+	cf_terminal_id: z.int().nullish(),
+	last_updated_on: z.string().nullish(),
+	terminal_address: z.string().nullish(),
+	terminal_email: z.string().nullish(),
+	terminal_type: z.string().nullish(),
+	teminal_id: z.string().nullish(),
+	terminal_name: z.string().nullish(),
+	terminal_note: z.string().nullish(),
+	terminal_phone_no: z.union([z.number(), z.string()]).nullish(),
+	terminal_status: z.string().nullish(),
+	terminal_meta: responseTerminalMeta219.nullish(),
+	terminal_vpas: z.string().nullish(),
+});
 const args50 = z.strictObject({
 	'x-api-version': z
 		.literal(['2026-01-01'])
@@ -2727,19 +2583,17 @@ const inputSposFetchTerminalTransactionsBody223 = z.strictObject({
 	filter: inputFilter221.optional(),
 	pagination: inputPagination222.optional(),
 });
-const responseSposFetchTerminalTransactionsResultItem224 = z
-	.object({
-		cf_terminal_id: z.int().nullish(),
-		terminal_id: z.string().nullish(),
-		terminal_vpa: z.string().nullish(),
-		cf_payment_id: z.int().nullish(),
-		payment_amount: z.number().nullish(),
-		payment_mode: z.string().nullish(),
-		payment_status: z.string().nullish(),
-		payment_time: z.string().nullish(),
-		error_details: responseErrorDetails125.nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
+const responseSposFetchTerminalTransactionsResultItem224 = responseObject({
+	cf_terminal_id: z.int().nullish(),
+	terminal_id: z.string().nullish(),
+	terminal_vpa: z.string().nullish(),
+	cf_payment_id: z.int().nullish(),
+	payment_amount: z.number().nullish(),
+	payment_mode: z.string().nullish(),
+	payment_status: z.string().nullish(),
+	payment_time: z.string().nullish(),
+	error_details: responseErrorDetails125.nullish(),
+});
 const args51 = z.strictObject({
 	'x-api-version': z
 		.literal(['2026-01-01'])
@@ -2755,14 +2609,12 @@ const args51 = z.strictObject({
 	body: inputSposFetchTerminalTransactionsBody223.optional(),
 });
 const result51 = z.array(responseSposFetchTerminalTransactionsResultItem224);
-const responseSposFetchTerminalQrcodesResultItem225 = z
-	.object({
-		bank_name: z.string().nullish(),
-		qrcode: z.string().nullish(),
-		qrcode_content: z.string().nullish(),
-		qrcode_status: z.string().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
+const responseSposFetchTerminalQrcodesResultItem225 = responseObject({
+	bank_name: z.string().nullish(),
+	qrcode: z.string().nullish(),
+	qrcode_content: z.string().nullish(),
+	qrcode_status: z.string().nullish(),
+});
 const args52 = z.strictObject({
 	'x-api-version': z
 		.literal(['2026-01-01'])
@@ -2786,15 +2638,13 @@ const inputSposCreateTerminalTransactionBody226 = z.strictObject({
 	terminal_phone_no: z.string().min(10).max(10).optional(),
 	add_invoice: z.boolean().optional(),
 });
-const responseSposCreateTerminalTransactionResult227 = z
-	.object({
-		cf_payment_id: z.int().nullish(),
-		payment_amount: z.int().nullish(),
-		payment_url: z.string().nullish(),
-		qrcode: z.string().nullish(),
-		timeout: z.string().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
+const responseSposCreateTerminalTransactionResult227 = responseObject({
+	cf_payment_id: z.int().nullish(),
+	payment_amount: z.int().nullish(),
+	payment_url: z.string().nullish(),
+	qrcode: z.string().nullish(),
+	timeout: z.string().nullish(),
+});
 const args53 = z.strictObject({
 	'x-api-version': z
 		.literal(['2026-01-01'])
@@ -2816,14 +2666,12 @@ const inputSposOnboardSoundboxVpaBody228 = z.strictObject({
 	merchant_name: z.string().optional(),
 	language: z.string().optional(),
 });
-const responseSposOnboardSoundboxVpaResult229 = z
-	.object({
-		cf_terminal_id: z.int().nullish(),
-		device_serial_no: z.string().nullish(),
-		merchant_name: z.string().nullish(),
-		language: z.string().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
+const responseSposOnboardSoundboxVpaResult229 = responseObject({
+	cf_terminal_id: z.int().nullish(),
+	device_serial_no: z.string().nullish(),
+	merchant_name: z.string().nullish(),
+	language: z.string().nullish(),
+});
 const args54 = z.strictObject({
 	'x-api-version': z
 		.literal(['2026-01-01'])
@@ -2897,25 +2745,23 @@ const args57 = z.strictObject({
 	device_serial_no: z.string(),
 	cf_terminal_id: z.int(),
 });
-const responseSposFetchTerminalTransactionResult232 = z
-	.object({
-		cf_payment_id: z.int().nullish(),
-		order_id: z.string().nullish(),
-		entity: z.string().nullish(),
-		error_details: responseErrorDetails125.nullish(),
-		is_captured: z.boolean().nullish(),
-		order_amount: z.number().nullish(),
-		payment_group: z.string().nullish(),
-		payment_currency: z.string().nullish(),
-		payment_amount: z.number().nullish(),
-		payment_time: z.string().nullish(),
-		payment_completion_time: z.string().nullish(),
-		payment_status: responsePaymentStatus126.nullish(),
-		payment_message: z.string().nullish(),
-		auth_id: z.string().nullish(),
-		payment_gateway_details: responsePaymentGatewayDetails128.nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
+const responseSposFetchTerminalTransactionResult232 = responseObject({
+	cf_payment_id: z.union([z.number(), z.string()]).nullish(),
+	order_id: z.string().nullish(),
+	entity: z.string().nullish(),
+	error_details: responseErrorDetails125.nullish(),
+	is_captured: z.boolean().nullish(),
+	order_amount: z.number().nullish(),
+	payment_group: z.string().nullish(),
+	payment_currency: z.string().nullish(),
+	payment_amount: z.number().nullish(),
+	payment_time: z.string().nullish(),
+	payment_completion_time: z.string().nullish(),
+	payment_status: responsePaymentStatus126.nullish(),
+	payment_message: z.string().nullish(),
+	auth_id: z.string().nullish(),
+	payment_gateway_details: responsePaymentGatewayDetails128.nullish(),
+});
 const args58 = z.strictObject({
 	'x-api-version': z
 		.literal(['2026-01-01'])
@@ -2943,22 +2789,20 @@ const inputSposUpdateTerminalBody233 = z.strictObject({
 		.optional(),
 	terminal_type: z.string(),
 });
-const responseSposUpdateTerminalResultItem234 = z
-	.object({
-		added_on: z.string().nullish(),
-		cf_terminal_id: z.int().nullish(),
-		last_updated_on: z.string().nullish(),
-		terminal_address: z.string().nullish(),
-		terminal_email: z.string().nullish(),
-		terminal_type: z.string().nullish(),
-		teminal_id: z.string().nullish(),
-		terminal_name: z.string().nullish(),
-		terminal_note: z.string().nullish(),
-		terminal_phone_no: z.string().nullish(),
-		terminal_status: z.string().nullish(),
-		terminal_meta: responseTerminalMeta219.nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
+const responseSposUpdateTerminalResultItem234 = responseObject({
+	added_on: z.string().nullish(),
+	cf_terminal_id: z.int().nullish(),
+	last_updated_on: z.string().nullish(),
+	terminal_address: z.string().nullish(),
+	terminal_email: z.string().nullish(),
+	terminal_type: z.string().nullish(),
+	teminal_id: z.string().nullish(),
+	terminal_name: z.string().nullish(),
+	terminal_note: z.string().nullish(),
+	terminal_phone_no: z.string().nullish(),
+	terminal_status: z.string().nullish(),
+	terminal_meta: responseTerminalMeta219.nullish(),
+});
 const args59 = z.strictObject({
 	'x-api-version': z
 		.literal(['2026-01-01'])
@@ -3035,18 +2879,16 @@ const inputPgsimulatePaymentBody237 = z.strictObject({
 	entity_simulation: inputEntitySimulation235.optional(),
 	vba_simulation: inputVbaSimulation236.optional(),
 });
-const responseEntitySimulation238 = z.object({
+const responseEntitySimulation238 = responseObject({
 	payment_status: z.string(),
 	payment_error_code: z.string().nullish(),
 });
-const responsePgsimulatePaymentResult239 = z
-	.object({
-		simulation_id: z.string().nullish(),
-		entity: z.string().nullish(),
-		entity_id: z.string().nullish(),
-		entity_simulation: responseEntitySimulation238.nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
+const responsePgsimulatePaymentResult239 = responseObject({
+	simulation_id: z.string().nullish(),
+	entity: z.string().nullish(),
+	entity_id: z.string().nullish(),
+	entity_simulation: responseEntitySimulation238.nullish(),
+});
 const args62 = z.strictObject({
 	'x-api-version': z
 		.literal(['2026-01-01'])
@@ -3094,14 +2936,12 @@ const inputPgsimulateSettlementBody241 = z.strictObject({
 	status: z.literal(['SUCCESS', 'FAILED', 'PENDING']).optional(),
 	errorReason: inputErrorReason240.optional(),
 });
-const responsePgsimulateSettlementResult242 = z
-	.object({
-		simulation_id: z.string().nullish(),
-		entity: z.string().nullish(),
-		settlement_ids: z.array(z.number()).nullish(),
-		simulation_status: z.string().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
+const responsePgsimulateSettlementResult242 = responseObject({
+	simulation_id: z.string().nullish(),
+	entity: z.string().nullish(),
+	settlement_ids: z.array(z.union([z.number(), z.string()])).nullish(),
+	simulation_status: z.string().nullish(),
+});
 const args64 = z.strictObject({
 	'x-api-version': z
 		.literal(['2026-01-01'])
@@ -3123,14 +2963,12 @@ const inputPgsimulateVendorSettlementBody243 = z.strictObject({
 	status: z.literal(['INITIATED', 'SUCCESS', 'FAILED']),
 	error_reason: z.string().optional(),
 });
-const responsePgsimulateVendorSettlementResult244 = z
-	.object({
-		simulation_id: z.string().nullish(),
-		entity: z.string().nullish(),
-		payout_ids: z.array(z.number()).nullish(),
-		simulation_status: z.string().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
+const responsePgsimulateVendorSettlementResult244 = responseObject({
+	simulation_id: z.string().nullish(),
+	entity: z.string().nullish(),
+	payout_ids: z.array(z.number()).nullish(),
+	simulation_status: z.string().nullish(),
+});
 const args66 = z.strictObject({
 	'x-api-version': z
 		.literal(['2026-01-01'])
@@ -3148,15 +2986,13 @@ const responseStatus245 = z.literal([
 	'RISK_APPROVAL_PENDING',
 	'RISK_REJECTED',
 ]);
-const responsePgfetchEasySplitSandboxStatusResult246 = z
-	.object({
-		status: responseStatus245.nullish(),
-		on_demand_enabled: z.boolean().nullish(),
-		static_split_enabled: z.boolean().nullish(),
-		vpa_enabled: z.boolean().nullish(),
-		vendor_dashboard_enabled: z.boolean().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
+const responsePgfetchEasySplitSandboxStatusResult246 = responseObject({
+	status: responseStatus245.nullish(),
+	on_demand_enabled: z.boolean().nullish(),
+	static_split_enabled: z.boolean().nullish(),
+	vpa_enabled: z.boolean().nullish(),
+	vendor_dashboard_enabled: z.boolean().nullish(),
+});
 const args67 = z.strictObject({
 	'x-api-version': z
 		.literal(['2026-01-01'])
@@ -3166,56 +3002,51 @@ const args67 = z.strictObject({
 		.refine((value) => /^[ -~]+$/.test(String(value)))
 		.optional(),
 });
-const responseAuthorizationDetails247 = z
-	.object({
-		authorization_amount: z.number().nullish(),
-		authorization_amount_refund: z.boolean().nullish(),
-		authorization_reference: z.string().nullish(),
-		authorization_time: z.string().nullish(),
-		authorization_status: z.string().nullish(),
-		payment_id: z.string().nullish(),
-		payment_group: z.string().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responsePlanDetails248 = z
-	.object({
-		plan_currency: z.string().nullish(),
-		plan_id: z.string().nullish(),
-		plan_interval_type: z.string().nullish(),
-		plan_intervals: z.int().nullish(),
-		plan_max_amount: z.number().nullish(),
-		plan_max_cycles: z.int().nullish(),
-		plan_name: z.string().nullish(),
-		plan_note: z.string().nullish(),
-		plan_recurring_amount: z.number().nullish(),
-		plan_status: z.string().nullish(),
-		plan_type: z.string().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseSubscriptionMeta249 = z
-	.object({ return_url: z.string().nullish() })
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseSubscriptionPaymentSplitsItem250 = z
-	.object({ vendor_id: z.string().nullish(), percentage: z.number().nullish() })
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseSubsFetchSubscriptionResult251 = z
-	.object({
-		authorization_details: responseAuthorizationDetails247.nullish(),
-		cf_subscription_id: z.string().nullish(),
-		plan_details: responsePlanDetails248.nullish(),
-		subscription_expiry_time: z.string().nullish(),
-		subscription_first_charge_time: z.string().nullish(),
-		subscription_id: z.string().nullish(),
-		subscription_meta: responseSubscriptionMeta249.nullish(),
-		subscription_note: z.string().nullish(),
-		subscription_payment_splits: z
-			.array(responseSubscriptionPaymentSplitsItem250)
-			.nullish(),
-		subscription_status: z.string().nullish(),
-		subscription_tags: z.record(z.string(), z.json()).nullish(),
-		next_schedule_date: z.string().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
+const responseAuthorizationDetails247 = responseObject({
+	authorization_amount: z.number().nullish(),
+	authorization_amount_refund: z.boolean().nullish(),
+	authorization_reference: z.string().nullish(),
+	authorization_time: z.string().nullish(),
+	authorization_status: z.string().nullish(),
+	payment_id: z.string().nullish(),
+	payment_group: z.string().nullish(),
+});
+const responsePlanDetails248 = responseObject({
+	plan_currency: z.string().nullish(),
+	plan_id: z.string().nullish(),
+	plan_interval_type: z.string().nullish(),
+	plan_intervals: z.int().nullish(),
+	plan_max_amount: z.number().nullish(),
+	plan_max_cycles: z.int().nullish(),
+	plan_name: z.string().nullish(),
+	plan_note: z.string().nullish(),
+	plan_recurring_amount: z.number().nullish(),
+	plan_status: z.string().nullish(),
+	plan_type: z.string().nullish(),
+});
+const responseSubscriptionMeta249 = responseObject({
+	return_url: z.string().nullish(),
+});
+const responseSubscriptionPaymentSplitsItem250 = responseObject({
+	vendor_id: z.string().nullish(),
+	percentage: z.number().nullish(),
+});
+const responseSubsFetchSubscriptionResult251 = responseObject({
+	authorization_details: responseAuthorizationDetails247.nullish(),
+	cf_subscription_id: z.string().nullish(),
+	plan_details: responsePlanDetails248.nullish(),
+	subscription_expiry_time: z.string().nullish(),
+	subscription_first_charge_time: z.string().nullish(),
+	subscription_id: z.string().nullish(),
+	subscription_meta: responseSubscriptionMeta249.nullish(),
+	subscription_note: z.string().nullish(),
+	subscription_payment_splits: z
+		.array(responseSubscriptionPaymentSplitsItem250)
+		.nullish(),
+	subscription_status: z.string().nullish(),
+	subscription_tags: z.record(z.string(), z.json()).nullish(),
+	next_schedule_date: z.string().nullish(),
+});
 const args68 = z.strictObject({
 	'x-api-version': z
 		.literal(['2026-01-01'])
@@ -3369,28 +3200,26 @@ const args72 = z.strictObject({
 		.optional(),
 	body: inputSubsCreatePlanBody260,
 });
-const responseFailureDetails261 = z
-	.object({ failure_reason: z.string().nullish() })
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseSubsFetchSubscriptionPaymentsResultItem262 = z
-	.object({
-		authorization_details: responseAuthorizationDetails247.nullish(),
-		cf_payment_id: z.string().nullish(),
-		cf_subscription_id: z.string().nullish(),
-		cf_txn_id: z.string().nullish(),
-		cf_order_id: z.string().nullish(),
-		failure_details: responseFailureDetails261.nullish(),
-		payment_amount: z.number().nullish(),
-		payment_id: z.string().nullish(),
-		payment_initiated_date: z.string().nullish(),
-		payment_remarks: z.string().nullish(),
-		payment_schedule_date: z.string().nullish(),
-		payment_status: z.string().nullish(),
-		payment_type: z.string().nullish(),
-		retry_attempts: z.int().nullish(),
-		subscription_id: z.string().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
+const responseFailureDetails261 = responseObject({
+	failure_reason: z.string().nullish(),
+});
+const responseSubsFetchSubscriptionPaymentsResultItem262 = responseObject({
+	authorization_details: responseAuthorizationDetails247.nullish(),
+	cf_payment_id: z.string().nullish(),
+	cf_subscription_id: z.string().nullish(),
+	cf_txn_id: z.string().nullish(),
+	cf_order_id: z.string().nullish(),
+	failure_details: responseFailureDetails261.nullish(),
+	payment_amount: z.number().nullish(),
+	payment_id: z.string().nullish(),
+	payment_initiated_date: z.string().nullish(),
+	payment_remarks: z.string().nullish(),
+	payment_schedule_date: z.string().nullish(),
+	payment_status: z.string().nullish(),
+	payment_type: z.string().nullish(),
+	retry_attempts: z.int().nullish(),
+	subscription_id: z.string().nullish(),
+});
 const result73 = z.array(responseSubsFetchSubscriptionPaymentsResultItem262);
 const args74 = z.strictObject({
 	'x-api-version': z
@@ -3447,18 +3276,16 @@ const args75 = z.strictObject({
 		),
 	body: inputSubsManageSubscriptionPaymentBody263,
 });
-const responseSubsFetchSubscriptionRefundResult264 = z
-	.object({
-		payment_id: z.string().nullish(),
-		cf_payment_id: z.string().nullish(),
-		refund_id: z.string().nullish(),
-		cf_refund_id: z.string().nullish(),
-		refund_amount: z.number().nullish(),
-		refund_note: z.string().nullish(),
-		refund_speed: z.string().nullish(),
-		refund_status: z.string().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
+const responseSubsFetchSubscriptionRefundResult264 = responseObject({
+	payment_id: z.string().nullish(),
+	cf_payment_id: z.string().nullish(),
+	refund_id: z.string().nullish(),
+	cf_refund_id: z.string().nullish(),
+	refund_amount: z.number().nullish(),
+	refund_note: z.string().nullish(),
+	refund_speed: z.string().nullish(),
+	refund_status: z.string().nullish(),
+});
 const args76 = z.strictObject({
 	'x-api-version': z
 		.literal(['2026-01-01'])
@@ -3560,20 +3387,18 @@ const inputSubsCreatePaymentBody271 = z.strictObject({
 	payment_method: inputPaymentMethod270.optional(),
 	payment_tags: z.record(z.string(), z.string()).optional(),
 });
-const responseSubsCreatePaymentResult272 = z
-	.object({
-		cf_payment_id: z.string().nullish(),
-		failure_details: responseFailureDetails261.nullish(),
-		payment_amount: z.number().nullish(),
-		payment_id: z.string().nullish(),
-		payment_initiated_date: z.string().nullish(),
-		payment_status: z.string().nullish(),
-		payment_type: z.string().nullish(),
-		subscription_id: z.string().nullish(),
-		data: z.record(z.string(), z.json()).nullish(),
-		payment_tags: z.record(z.string(), z.string()).nullable().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
+const responseSubsCreatePaymentResult272 = responseObject({
+	cf_payment_id: z.string().nullish(),
+	failure_details: responseFailureDetails261.nullish(),
+	payment_amount: z.number().nullish(),
+	payment_id: z.string().nullish(),
+	payment_initiated_date: z.string().nullish(),
+	payment_status: z.string().nullish(),
+	payment_type: z.string().nullish(),
+	subscription_id: z.string().nullish(),
+	data: z.record(z.string(), z.json()).nullish(),
+	payment_tags: z.record(z.string(), z.string()).nullable().nullish(),
+});
 const args78 = z.strictObject({
 	'x-api-version': z
 		.literal(['2026-01-01'])
@@ -3612,19 +3437,17 @@ const inputSubsCreateControlledNotificationBody273 = z.strictObject({
 	payment_schedule_date: z.string().optional(),
 	subscription_id: z.string(),
 });
-const responseSubsCreateControlledNotificationResult274 = z
-	.object({
-		cf_notification_id: z.string().nullish(),
-		cf_payment_id: z.string().nullish(),
-		notification_id: z.string().nullish(),
-		notification_initiated_time: z.string().nullish(),
-		notification_status: z.string().nullish(),
-		payment_amount: z.number().nullish(),
-		payment_id: z.string().nullish(),
-		payment_status: z.string().nullish(),
-		subscription_id: z.string().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
+const responseSubsCreateControlledNotificationResult274 = responseObject({
+	cf_notification_id: z.string().nullish(),
+	cf_payment_id: z.string().nullish(),
+	notification_id: z.string().nullish(),
+	notification_initiated_time: z.string().nullish(),
+	notification_status: z.string().nullish(),
+	payment_amount: z.number().nullish(),
+	payment_id: z.string().nullish(),
+	payment_status: z.string().nullish(),
+	subscription_id: z.string().nullish(),
+});
 const args79 = z.strictObject({
 	'x-api-version': z
 		.literal(['2026-01-01'])
@@ -3639,34 +3462,29 @@ const args79 = z.strictObject({
 		.optional(),
 	body: inputSubsCreateControlledNotificationBody273,
 });
-const responseNotificationFailureDetails275 = z
-	.object({
-		failure_reason: z.string().nullish(),
-		failure_error_code: z.string().nullish(),
-		failure_sub_error_code: z.string().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseSubsFetchControlledNotificationResult276 = z
-	.object({
-		cf_notification_id: z.string().nullish(),
-		cf_order_id: z.string().nullish(),
-		cf_payment_id: z.string().nullish(),
-		cf_subscription_id: z.string().nullish(),
-		cf_txn_id: z.string().nullish(),
-		notification_attempted_time: z.string().nullish(),
-		notification_completed_time: z.string().nullish(),
-		notification_failure_details:
-			responseNotificationFailureDetails275.nullish(),
-		notification_id: z.string().nullish(),
-		notification_initiated_time: z.string().nullish(),
-		notification_status: z.string().nullish(),
-		payment_amount: z.number().nullish(),
-		payment_id: z.string().nullish(),
-		payment_remarks: z.string().nullish(),
-		payment_status: z.string().nullish(),
-		subscription_id: z.string().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
+const responseNotificationFailureDetails275 = responseObject({
+	failure_reason: z.string().nullish(),
+	failure_error_code: z.string().nullish(),
+	failure_sub_error_code: z.string().nullish(),
+});
+const responseSubsFetchControlledNotificationResult276 = responseObject({
+	cf_notification_id: z.string().nullish(),
+	cf_order_id: z.string().nullish(),
+	cf_payment_id: z.string().nullish(),
+	cf_subscription_id: z.string().nullish(),
+	cf_txn_id: z.string().nullish(),
+	notification_attempted_time: z.string().nullish(),
+	notification_completed_time: z.string().nullish(),
+	notification_failure_details: responseNotificationFailureDetails275.nullish(),
+	notification_id: z.string().nullish(),
+	notification_initiated_time: z.string().nullish(),
+	notification_status: z.string().nullish(),
+	payment_amount: z.number().nullish(),
+	payment_id: z.string().nullish(),
+	payment_remarks: z.string().nullish(),
+	payment_status: z.string().nullish(),
+	subscription_id: z.string().nullish(),
+});
 const args80 = z.strictObject({
 	'x-api-version': z
 		.literal(['2026-01-01'])
@@ -3713,19 +3531,17 @@ const inputSubsCreateControlledExecutionBody277 = z.strictObject({
 	execution_id: z.string(),
 	payment_id: z.string(),
 });
-const responseSubsCreateControlledExecutionResult278 = z
-	.object({
-		cf_execution_id: z.string().nullish(),
-		cf_payment_id: z.string().nullish(),
-		execution_id: z.string().nullish(),
-		execution_initiated_time: z.string().nullish(),
-		execution_status: z.string().nullish(),
-		payment_amount: z.number().nullish(),
-		payment_id: z.string().nullish(),
-		payment_status: z.string().nullish(),
-		subscription_id: z.string().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
+const responseSubsCreateControlledExecutionResult278 = responseObject({
+	cf_execution_id: z.string().nullish(),
+	cf_payment_id: z.string().nullish(),
+	execution_id: z.string().nullish(),
+	execution_initiated_time: z.string().nullish(),
+	execution_status: z.string().nullish(),
+	payment_amount: z.number().nullish(),
+	payment_id: z.string().nullish(),
+	payment_status: z.string().nullish(),
+	subscription_id: z.string().nullish(),
+});
 const args82 = z.strictObject({
 	'x-api-version': z
 		.literal(['2026-01-01'])
@@ -3740,26 +3556,24 @@ const args82 = z.strictObject({
 		.optional(),
 	body: inputSubsCreateControlledExecutionBody277,
 });
-const responseSubsFetchControlledExecutionResult279 = z
-	.object({
-		cf_execution_id: z.string().nullish(),
-		cf_order_id: z.string().nullish(),
-		cf_payment_id: z.string().nullish(),
-		cf_subscription_id: z.string().nullish(),
-		cf_txn_id: z.string().nullish(),
-		execution_attempted_time: z.string().nullish(),
-		execution_completed_time: z.string().nullish(),
-		execution_id: z.string().nullish(),
-		execution_initiated_time: z.string().nullish(),
-		execution_status: z.string().nullish(),
-		failure_details: responseNotificationFailureDetails275.nullish(),
-		payment_amount: z.number().nullish(),
-		payment_id: z.string().nullish(),
-		payment_remarks: z.string().nullish(),
-		payment_status: z.string().nullish(),
-		subscription_id: z.string().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
+const responseSubsFetchControlledExecutionResult279 = responseObject({
+	cf_execution_id: z.string().nullish(),
+	cf_order_id: z.string().nullish(),
+	cf_payment_id: z.string().nullish(),
+	cf_subscription_id: z.string().nullish(),
+	cf_txn_id: z.string().nullish(),
+	execution_attempted_time: z.string().nullish(),
+	execution_completed_time: z.string().nullish(),
+	execution_id: z.string().nullish(),
+	execution_initiated_time: z.string().nullish(),
+	execution_status: z.string().nullish(),
+	failure_details: responseNotificationFailureDetails275.nullish(),
+	payment_amount: z.number().nullish(),
+	payment_id: z.string().nullish(),
+	payment_remarks: z.string().nullish(),
+	payment_status: z.string().nullish(),
+	subscription_id: z.string().nullish(),
+});
 const args83 = z.strictObject({
 	'x-api-version': z
 		.literal(['2026-01-01'])
@@ -3788,38 +3602,35 @@ const inputSubscriptionEligibilityBody280 = z.strictObject({
 	queries: z.strictObject({ subscription_id: z.string() }),
 	filters: inputFilters25.optional(),
 });
-const responseFrequentBankDetailsItem281 = z
-	.object({
-		bank_id: z.string().nullish(),
-		bank_name: z.string().nullish(),
-		account_auth_modes: z.array(z.string()).nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseAvailableHandlesItem282 = z
-	.object({ handle: z.string().nullish(), application: z.string().nullish() })
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseEntityDetails283 = z
-	.object({
-		account_types: z.array(z.string()).nullish(),
-		frequent_bank_details: z
-			.array(responseFrequentBankDetailsItem281)
-			.nullish(),
-		all_bank_details: z.array(responseFrequentBankDetailsItem281).nullish(),
-		available_handles: z.array(responseAvailableHandlesItem282).nullish(),
-		allowed_card_types: z.array(z.string()).nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseTypeItem284 = z
-	.object({
-		eligibility: z.boolean().nullish(),
-		entity_type: z.string().nullish(),
-		entity_value: z.string().nullish(),
-		entity_details: responseEntityDetails283.nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseSubscriptionEligibilityResult285 = z
-	.object({ type: z.array(responseTypeItem284).nullish() })
-	.refine((value: object) => Object.keys(value).length > 0);
+const responseFrequentBankDetailsItem281 = responseObject({
+	bank_id: z.string().nullish(),
+	bank_name: z.string().nullish(),
+	account_auth_modes: z.array(z.string()).nullish(),
+});
+const responseAvailableHandlesItem282 = responseObject({
+	handle: z.string().nullish(),
+	application: z.string().nullish(),
+});
+const responseEntityDetails283 = responseObject({
+	account_types: z.array(z.string()).nullish(),
+	frequent_bank_details: z.array(responseFrequentBankDetailsItem281).nullish(),
+	all_bank_details: z.array(responseFrequentBankDetailsItem281).nullish(),
+	available_handles: z.array(responseAvailableHandlesItem282).nullish(),
+	allowed_card_types: z.array(z.string()).nullish(),
+});
+const responseTypeItem284 = responseObject({
+	eligibility: z.boolean().nullish(),
+	entity_type: z.string().nullish(),
+	entity_value: z.string().nullish(),
+	entity_details: responseEntityDetails283.nullish(),
+});
+const subscriptionEligibility = responseObject({
+	type: z.array(responseTypeItem284).nullish(),
+});
+const responseSubscriptionEligibilityResult285 = z.union([
+	subscriptionEligibility,
+	z.array(subscriptionEligibility),
+]);
 const args85 = z.strictObject({
 	'x-api-version': z
 		.literal(['2026-01-01'])
@@ -3834,29 +3645,23 @@ const args85 = z.strictObject({
 		.optional(),
 	body: inputSubscriptionEligibilityBody280,
 });
-const responseData286 = z
-	.object({
-		paymentId: z.int().nullish(),
-		status: z.string().nullish(),
-		link: z.string().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseGenerateTransactionReturnSummaryResult287 = z
-	.object({
-		data: responseData286.nullish(),
-		message: z.string().nullish(),
-		status: z.int().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responsePggetCardBinResult288 = z
-	.object({
-		bank_name: z.string().nullish(),
-		country_code: z.string().nullish(),
-		scheme: z.string().nullish(),
-		sub_type: z.string().nullish(),
-		type: z.string().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
+const responseData286 = responseObject({
+	paymentId: z.int().nullish(),
+	status: z.string().nullish(),
+	link: z.string().nullish(),
+});
+const responseGenerateTransactionReturnSummaryResult287 = responseObject({
+	data: responseData286.nullish(),
+	message: z.string().nullish(),
+	status: z.int().nullish(),
+});
+const responsePggetCardBinResult288 = responseObject({
+	bank_name: z.string().nullish(),
+	country_code: z.string().nullish(),
+	scheme: z.string().nullish(),
+	sub_type: z.string().nullish(),
+	type: z.string().nullish(),
+});
 const args87 = z.strictObject({
 	'x-api-version': z
 		.literal(['2026-01-01'])
@@ -3878,9 +3683,9 @@ const inputPgcreateParBody289 = z.strictObject({
 	card_expiry_yy: z.string(),
 	card_type: z.literal(['PLAIN_CARD']).optional(),
 });
-const responsePgcreateParResult290 = z
-	.object({ par: z.string().nullish() })
-	.refine((value: object) => Object.keys(value).length > 0);
+const responsePgcreateParResult290 = responseObject({
+	par: z.string().nullish(),
+});
 const args88 = z.strictObject({
 	'x-api-version': z
 		.literal(['2026-01-01'])
@@ -3895,23 +3700,19 @@ const args88 = z.strictObject({
 		.optional(),
 	body: inputPgcreateParBody289,
 });
-const responseIncidentsItem291 = z
-	.object({
-		incident_id: z.string().nullish(),
-		incident_impact: z.literal(['HIGH', 'MEDIUM', 'LOW']).nullish(),
-		incident_message: z.string().nullish(),
-		incident_start_time: z.string().nullish(),
-		incident_end_time: z.string().nullable().nullish(),
-		incident_status: z.literal(['ACTIVE', 'UPCOMING', 'RESOLVED']).nullish(),
-		incident_type: z.literal(['SCHEDULED', 'UNSCHEDULED']).nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseFetchActiveEcosystemDowntimesResult292 = z
-	.object({
-		count: z.int().nullish(),
-		incidents: z.array(responseIncidentsItem291).nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
+const responseIncidentsItem291 = responseObject({
+	incident_id: z.string().nullish(),
+	incident_impact: z.literal(['HIGH', 'MEDIUM', 'LOW']).nullish(),
+	incident_message: z.string().nullish(),
+	incident_start_time: z.string().nullish(),
+	incident_end_time: z.string().nullable().nullish(),
+	incident_status: z.string().nullish(),
+	incident_type: z.literal(['SCHEDULED', 'UNSCHEDULED']).nullish(),
+});
+const responseFetchActiveEcosystemDowntimesResult292 = responseObject({
+	count: z.int(),
+	incidents: z.array(responseIncidentsItem291).nullish(),
+});
 const args89 = z.strictObject({
 	'x-api-version': z
 		.literal(['2026-01-01'])
@@ -3936,17 +3737,15 @@ const args89 = z.strictObject({
 		.array(z.literal(['UPI', 'CARD', 'NET_BANKING', 'WALLET']))
 		.optional(),
 });
-const responseFetchDowntimeByIdResult293 = z
-	.object({
-		incident_id: z.string().nullish(),
-		incident_impact: z.literal(['HIGH', 'MEDIUM', 'LOW']).nullish(),
-		incident_message: z.string().nullish(),
-		incident_start_time: z.string().nullish(),
-		incident_end_time: z.string().nullable().nullish(),
-		incident_status: z.literal(['ACTIVE', 'UPCOMING', 'RESOLVED']).nullish(),
-		incident_type: z.string().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
+const responseFetchDowntimeByIdResult293 = responseObject({
+	incident_id: z.string().nullish(),
+	incident_impact: z.literal(['HIGH', 'MEDIUM', 'LOW']).nullish(),
+	incident_message: z.string().nullish(),
+	incident_start_time: z.string().nullish(),
+	incident_end_time: z.string().nullable().nullish(),
+	incident_status: z.string().nullish(),
+	incident_type: z.string().nullish(),
+});
 const args90 = z.strictObject({
 	id: z
 		.string()
@@ -4039,13 +3838,11 @@ const inputPayoutInitiateBatchTransferBody301 = z.strictObject({
 	batch_transfer_id: z.string().max(60),
 	transfers: z.array(inputTransfersItem300).optional(),
 });
-const responsePayoutInitiateBatchTransferResult302 = z
-	.object({
-		batch_transfer_id: z.string().nullish(),
-		cf_batch_transfer_id: z.string().nullish(),
-		status: z.string().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
+const responsePayoutInitiateBatchTransferResult302 = responseObject({
+	batch_transfer_id: z.string().nullish(),
+	cf_batch_transfer_id: z.string().nullish(),
+	status: z.string().nullish(),
+});
 const args92 = z.strictObject({
 	'x-api-version': z
 		.literal(['2024-01-01'])
@@ -4060,33 +3857,29 @@ const args92 = z.strictObject({
 		.optional(),
 	body: inputPayoutInitiateBatchTransferBody301.optional(),
 });
-const responseBeneficiaryDetails303 = z
-	.object({ beneficiary_id: z.string().nullish() })
-	.refine((value: object) => Object.keys(value).length > 0);
-const responseTransfersItem304 = z
-	.object({
-		transfer_id: z.string().nullish(),
-		cf_transfer_id: z.string().nullish(),
-		status: z.string().nullish(),
-		beneficiary_details: responseBeneficiaryDetails303.nullish(),
-		transfer_amount: z.number().nullish(),
-		transfer_service_charge: z.number().nullish(),
-		transfer_service_tax: z.number().nullish(),
-		transfer_mode: z.string().nullish(),
-		transfer_utr: z.string().nullish(),
-		fundsource_id: z.string().nullish(),
-		added_on: z.string().nullish(),
-		updated_on: z.string().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
-const responsePayoutFetchBatchTransferResult305 = z
-	.object({
-		batch_transfer_id: z.string().nullish(),
-		cf_batch_transfer_id: z.string().nullish(),
-		status: z.string().nullish(),
-		transfers: z.array(responseTransfersItem304).nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
+const responseBeneficiaryDetails303 = responseObject({
+	beneficiary_id: z.string().nullish(),
+});
+const responseTransfersItem304 = responseObject({
+	transfer_id: z.string().nullish(),
+	cf_transfer_id: z.string().nullish(),
+	status: z.string().nullish(),
+	beneficiary_details: responseBeneficiaryDetails303.nullish(),
+	transfer_amount: z.number().nullish(),
+	transfer_service_charge: z.number().nullish(),
+	transfer_service_tax: z.number().nullish(),
+	transfer_mode: z.string().nullish(),
+	transfer_utr: z.string().nullish(),
+	fundsource_id: z.string().nullish(),
+	added_on: z.string().nullish(),
+	updated_on: z.string().nullish(),
+});
+const responsePayoutFetchBatchTransferResult305 = responseObject({
+	batch_transfer_id: z.string().nullish(),
+	cf_batch_transfer_id: z.string().nullish(),
+	status: z.string().nullish(),
+	transfers: z.array(responseTransfersItem304).nullish(),
+});
 const args93 = z.strictObject({
 	'x-api-version': z
 		.literal(['2024-01-01'])
@@ -4132,14 +3925,12 @@ const responseBeneficiaryStatus309 = z.literal([
 	'FAILED',
 	'DELETED',
 ]);
-const responsePayoutCreateBeneficiaryResult310 = z
-	.object({
-		beneficiary_id: z.string().nullish(),
-		beneficiary_name: z.string().nullish(),
-		beneficiary_status: responseBeneficiaryStatus309.nullish(),
-		added_on: z.string().nullish(),
-	})
-	.refine((value: object) => Object.keys(value).length > 0);
+const responsePayoutCreateBeneficiaryResult310 = responseObject({
+	beneficiary_id: z.string().nullish(),
+	beneficiary_name: z.string().nullish(),
+	beneficiary_status: responseBeneficiaryStatus309.nullish(),
+	added_on: z.string().nullish(),
+});
 const args94 = z.strictObject({
 	'x-api-version': z
 		.literal(['2024-01-01'])
