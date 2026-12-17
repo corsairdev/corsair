@@ -57,7 +57,7 @@ const event = z
 const user = z.strictObject({ identity, properties });
 const account = z.strictObject({ account_id: z.string().min(1), properties });
 const status = z.object({
-	deletion_request_id: z.uuid(),
+	deletion_request_id: z.string().regex(/^[A-Za-z0-9_-]+$/),
 	status: z.enum(['pending', 'complete']),
 });
 
@@ -65,7 +65,7 @@ export const operations = {
 	'privacy.status': operation(
 		'Check a deletion request',
 		'read',
-		z.strictObject({ id: z.uuid() }),
+		z.strictObject({ id: z.string().regex(/^[A-Za-z0-9_-]+$/) }),
 		status,
 		(a) => ({ method: 'GET', path: '/api/public/v0/deletion_status/' + a.id }),
 	),

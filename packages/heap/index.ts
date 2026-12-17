@@ -93,11 +93,13 @@ export function heap<const T extends HeapPluginOptions>(
 			const useDefaults =
 				ctx.tenantId === 'default' &&
 				'hasExplicitAccount' in ctx &&
-				ctx.hasExplicitAccount === false &&
-				!(key || region || deletionKey);
-			const parsed = connection.safeParse(
-				useDefaults ? options : { key, region, deletionKey },
-			);
+				ctx.hasExplicitAccount === false;
+			const parsed = connection.safeParse({
+				key: key ?? (useDefaults ? options.key : undefined),
+				region: region ?? (useDefaults ? options.region : undefined),
+				deletionKey:
+					deletionKey ?? (useDefaults ? options.deletionKey : undefined),
+			});
 			if (!parsed.success) throw new AuthMissingError('heap', 'api_key');
 			return JSON.stringify(parsed.data);
 		},
