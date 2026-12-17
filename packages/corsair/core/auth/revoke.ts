@@ -11,6 +11,11 @@
 // Calendar out for the same Google account. So a revoke is skipped while any
 // account left on this instance, under any plugin with the same revocation
 // endpoint, is still signed in as the same login. The last one to go revokes.
+//
+// A provider whose sign-out is not RFC 7009 (HighLevel's app uninstall, say)
+// gives its plugin a `revokeAccount` hook instead. Core runs it per account
+// before the row is deleted, with a key from the plugin's own keyBuilder, so a
+// managed or OAuth token is refreshed first like on any endpoint call.
 
 import type { Kysely } from 'kysely';
 import type { CorsairKyselyDatabase } from '../../db/kysely/database';
@@ -19,6 +24,8 @@ import type { CorsairPlugin, OAuthConfig } from '../plugins';
 import { decryptConfig, decryptDEK } from './encryption';
 
 const REVOKE_TIMEOUT_MS = 10_000;
+/** Covers the key (which may refresh through Hub) and the provider's answer. */
+const ACCOUNT_REVOKE_TIMEOUT_MS = 15_000;
 
 /** A row about to be deleted, read inside the disconnect's transaction. */
 export type RevokableAccount = {
@@ -241,3 +248,74 @@ async function revokeOne(
 		return 'revoked';
 	return 'failed';
 }
+
+/** What a plugin's `revokeAccount` hook made of one account. */
+export type AccountRevokeResult = keyof RevokeOutcome;
+
+/**
+ * Runs a plugin's `revokeAccount` for the account its client is held to:
+ * builds the key the way an endpoint call does, then calls the hook.
+ */
+export type AccountRevokeHandle = (
+	signal: AbortSignal,
+) => Promise<AccountRevokeResult>;
+
+/**
+ * Kept beside a plugin's client object, not on it, as webhook subscriptions
+ * are: nothing a script can enumerate reaches it, and signing out at the
+ * provider is the disconnect's call alone.
+ */
+const accountRevokes = new WeakMap<object, AccountRevokeHandle>();
+
+export function setAccountRevoke(
+	pluginApi: object,
+	handle: AccountRevokeHandle,
+): void {
+	accountRevokes.set(pluginApi, handle);
+}
+
+export function getAccountRevoke(
+	pluginApi: object | undefined,
+): AccountRevokeHandle | undefined {
+	return pluginApi ? accountRevokes.get(pluginApi) : undefined;
+}
+
+/**
+ * Runs one account's hook, best effort: a throw, an answer that isn't one of
+ * the outcomes, or no answer within the timeout counts as `failed`.
+ */
+export async function runAccountRevoke(
+	handle: AccountRevokeHandle,
+	timeoutMs = ACCOUNT_REVOKE_TIMEOUT_MS,
+): Promise<AccountRevokeResult> {
+	const controller = new AbortController();
+	let timer: ReturnType<typeof setTimeout> | undefined;
+	const timedOut = new Promise<'failed'>((resolve) => {
+		timer = setTimeout(() => {
+			controller.abort();
+			resolve('failed');
+		}, timeoutMs);
+		timer.unref?.();
+	});
+	try {
+		const result = await Promise.race([
+			handle(controller.signal).catch(() => 'failed' as const),
+			timedOut,
+		]);
+		// A plugin is typed to answer an outcome, but one built against an older
+		// core, or plain JS, could answer anything.
+		return typeof result === 'string' &&
+			Object.prototype.hasOwnProperty.call(OUTCOME_KEYS, result)
+			? result
+			: 'failed';
+	} finally {
+		clearTimeout(timer);
+	}
+}
+
+const OUTCOME_KEYS: Record<AccountRevokeResult, true> = {
+	revoked: true,
+	shared: true,
+	failed: true,
+	noToken: true,
+};

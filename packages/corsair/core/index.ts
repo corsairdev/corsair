@@ -468,6 +468,7 @@ export type {
 	CorsairKeyBuilderBase,
 	CorsairPlugin,
 	CorsairPluginContext,
+	CorsairPluginRevokeAccount,
 	CorsairPluginSubscribe,
 	CorsairPluginSubscribeResult,
 	EndpointHooks,
@@ -483,6 +484,7 @@ export type {
 	RequiredPluginEndpointMeta,
 	RequiredPluginEndpointSchemas,
 	RequiredPluginWebhookSchemas,
+	RevokeAccountContext,
 	WebhookHooks,
 } from './plugins';
 // Workflow runs namespace
