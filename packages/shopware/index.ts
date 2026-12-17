@@ -106,13 +106,16 @@ export function shopware<const T extends ShopwarePluginOptions>(
 				storedValue(() => ctx.keys?.get_client_id?.()),
 				storedValue(() => ctx.keys?.get_shop_url?.()),
 			]);
-			const useOptions =
+			const fallback =
 				ctx.tenantId === 'default' &&
 				'hasExplicitAccount' in ctx &&
-				ctx.hasExplicitAccount === false &&
-				!stored.some(Boolean);
+				ctx.hasExplicitAccount === false;
+			const optionValues = [options.key, options.clientId, options.shopUrl];
 			const parsed = credentials.safeParse(
-				useOptions ? [options.key, options.clientId, options.shopUrl] : stored,
+				stored.map(
+					(value, index) =>
+						value ?? (fallback ? optionValues[index] : undefined),
+				),
 			);
 			if (!parsed.success) throw new AuthMissingError('shopware', 'api_key');
 			return JSON.stringify(parsed.data);
