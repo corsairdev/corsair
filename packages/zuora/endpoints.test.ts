@@ -246,3 +246,33 @@ it('uses the stored key and option-only connection fields for implicit default c
 	);
 	expect(mock.mock.calls[1]?.[0]).toContain('https://rest.test.zuora.com/');
 });
+
+it.each([
+	[
+		'paymentMethods.getBankAccountBalance',
+		'payment-method-id',
+		'8ad080ef846732d10184677e15a32c35',
+	],
+	[
+		'dataQueries.getDataQueryJob',
+		'job-id',
+		'8ad080ef846732d10184677e15a32c35'.repeat(2),
+	],
+])(
+	'allows compact IDs for %s but rejects path traversal',
+	async (operation, field, id) => {
+		const fixture = cases.find((c) => c.id === operation)!;
+		const withId = (value: string) => ({
+			...fixture,
+			args: { ...fixture.args, [field]: value },
+		});
+		const key = await resolve();
+		mock.mockResolvedValueOnce(reply(fixture));
+		expect(await request(withId(id), key)).toEqual(fixture.response);
+		expect(
+			new URL(String(mock.mock.calls[0]?.[0])).pathname.split('/'),
+		).toContain(id);
+		await expect(request(withId('../other'), key)).rejects.toThrow();
+		expect(mock).toHaveBeenCalledTimes(1);
+	},
+);

@@ -1410,7 +1410,7 @@ export const args347 = z.strictObject({
 		.refine((value) => /^[ -~]+$/.test(String(value)))
 		.optional(),
 	'payment-method-id': z
-		.uuid()
+		.string()
 		.refine((value) =>
 			/^[a-zA-Z0-9_~:@+-][a-zA-Z0-9._~:@+-]*$/.test(String(value)),
 		),

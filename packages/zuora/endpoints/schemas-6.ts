@@ -1187,9 +1187,7 @@ export const args509 = z.strictObject({
 			/^[a-zA-Z0-9_~:@+-][a-zA-Z0-9._~:@+-]*$/.test(String(value)),
 		),
 	id: z
-		.uuid()
-		.min(36)
-		.max(36)
+		.string()
 		.refine((value) =>
 			/^[a-zA-Z0-9_~:@+-][a-zA-Z0-9._~:@+-]*$/.test(String(value)),
 		),
@@ -1222,9 +1220,7 @@ export const args510 = z.strictObject({
 			/^[a-zA-Z0-9_~:@+-][a-zA-Z0-9._~:@+-]*$/.test(String(value)),
 		),
 	id: z
-		.uuid()
-		.min(36)
-		.max(36)
+		.string()
 		.refine((value) =>
 			/^[a-zA-Z0-9_~:@+-][a-zA-Z0-9._~:@+-]*$/.test(String(value)),
 		),
@@ -1378,7 +1374,7 @@ export const args514 = z.strictObject({
 		.refine((value) => /^[ -~]+$/.test(String(value)))
 		.optional(),
 	id: z
-		.uuid()
+		.string()
 		.refine((value) =>
 			/^[a-zA-Z0-9_~:@+-][a-zA-Z0-9._~:@+-]*$/.test(String(value)),
 		),

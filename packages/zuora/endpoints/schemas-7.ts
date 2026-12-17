@@ -592,9 +592,7 @@ export const args642 = z.strictObject({
 		.refine((value) => /^[ -~]+$/.test(String(value)))
 		.optional(),
 	'job-id': z
-		.uuid()
-		.min(36)
-		.max(36)
+		.string()
 		.refine((value) =>
 			/^[a-zA-Z0-9_~:@+-][a-zA-Z0-9._~:@+-]*$/.test(String(value)),
 		),
