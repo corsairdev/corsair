@@ -26,6 +26,7 @@ function header(req: Pick<Delivery, 'headers'>, key: string) {
 	const value = entries[0]?.[1];
 	return entries.length === 1 && typeof value === 'string' ? value : undefined;
 }
+// The webhook body is untrusted until the event array has been validated.
 function parse(body: unknown) {
 	try {
 		return event.safeParse(typeof body === 'string' ? JSON.parse(body) : body)

@@ -22,6 +22,7 @@ type Case = {
 	risk: string;
 };
 const cases = require('./wire-cases.json') as Case[];
+// Dynamic fixture IDs erase the method signature. Each endpoint validates its fixture.
 function invoke(test: Case) {
 	const [group = '', action = ''] = test.id.split('.');
 	const fn = (
@@ -111,6 +112,7 @@ for (const storage of [true, false]) {
 	] as const)(
 		'isolates %s explicit=%s with storage ' + storage,
 		async (tenantId, hasExplicitAccount) => {
+			// The credential tests supply only the context fields used by the key builder.
 			const build = plugin.keyBuilder!;
 			const ctx = {
 				tenantId,
@@ -130,6 +132,7 @@ for (const storage of [true, false]) {
 it.each([true, false])(
 	'prefers stored credentials with explicit=%s',
 	async (hasExplicitAccount) => {
+		// The credential tests supply only the context fields used by the key builder.
 		const build = plugin.keyBuilder!;
 		await expect(
 			build(
@@ -161,6 +164,7 @@ it.each(['7234', '!@!!'])(
 				headers: { 'Retry-After': '7' },
 			}),
 		);
+		// A rejected request can throw a non-Error value.
 		const error = await client.role.loadAllRoles({}).catch((e: unknown) => e);
 		expect(error).toMatchObject({ status: 429, retryAfter: 7000 });
 		expect(JSON.stringify(error) + String(error)).not.toContain(value);
@@ -218,6 +222,7 @@ it.each([
 	{ get_api_key: async () => 'stored' },
 	{ get_project_id: async () => second },
 ])('isolates partial selected accounts', async (keys) => {
+	// The credential tests supply only the context fields used by the key builder.
 	const build = plugin.keyBuilder!;
 	await expect(
 		build(
@@ -279,4 +284,16 @@ it.each([
 	await expect(invoke(fixture)).resolves.toEqual(
 		list ? { connectors: [connector] } : connector,
 	);
+});
+
+it('excludes password import fields from user creation', () => {
+	const input = descopeEndpointSchemas['user.createUser'].input;
+	for (const field of [
+		{ password: 'fixture' },
+		{ hashedPassword: { bcrypt: { hash: 'fixture' } } },
+	]) {
+		expect(
+			input.safeParse({ body: { loginId: 'sample', ...field } }).success,
+		).toBe(false);
+	}
 });

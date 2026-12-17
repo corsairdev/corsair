@@ -11,6 +11,7 @@ export async function storedValue(
 		throw new Error('Could not read stored Descope credentials');
 	}
 }
+// Endpoint schemas validate the operation-specific query and body before transport.
 export type Request = {
 	path: string;
 	method?: 'POST' | 'DELETE' | 'PATCH' | 'PUT';
@@ -21,6 +22,7 @@ export type Request = {
 	plain?: boolean;
 };
 
+// The caller validates untrusted provider data with its own output schema.
 export async function send(pair: string, request: Request): Promise<unknown> {
 	const [second, key] = pair.split('\n');
 	if (!second || !key || !/^[!-~]+$/.test(key))
@@ -116,7 +118,7 @@ export async function send(pair: string, request: Request): Promise<unknown> {
 			return { text };
 		}
 		return JSON.parse(bytes.toString('utf8'), (field, value: unknown) =>
-			/cleartext|secret|token|password|privatekey|signingkey|apikey|credentials|recoverycodes|accesskeyvalue|pemfile/i.test(
+			/^(cleartext|secret|clientsecret|signingsecret|webhooksecret|token|accesstoken|refreshtoken|idtoken|sessiontoken|password|hashedpassword|privatekey|signingkey|apikey|credentials|recoverycodes|accesskeyvalue|pemfile)$/i.test(
 				field.replace(/[^a-z]/gi, ''),
 			)
 				? undefined

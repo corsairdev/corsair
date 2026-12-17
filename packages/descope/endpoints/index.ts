@@ -549,52 +549,6 @@ const responsePatchUserBatchFailureResponse = z.object({
 	failure: z.string().nullish(),
 	user: responseResponseUser.nullish(),
 });
-const requestPasswordImportFirebase = z.strictObject({
-	hash: z.string(),
-	salt: z.string(),
-	saltSeparator: z.string(),
-	signerKey: z.string(),
-	memory: z.int(),
-	rounds: z.int(),
-});
-const requestPasswordImportPbkdf2 = z.strictObject({
-	hash: z.string(),
-	salt: z.string(),
-	iterations: z.int(),
-	type: z.enum(['sha1', 'sha256', 'sha512']),
-});
-const requestPasswordImportPhpass = z.strictObject({
-	hash: z.string(),
-	salt: z.string(),
-	iterations: z.int(),
-	type: z.enum(['md5', 'sha512']),
-});
-const requestPasswordImportArgon2 = z.strictObject({
-	hash: z.string(),
-	salt: z.string(),
-	iterations: z.int(),
-	memory: z.int(),
-	threads: z.int(),
-	type: z.enum(['argon2id', 'argon2i', '']).optional(),
-});
-const requestPasswordImportSha = z.strictObject({
-	hash: z.string(),
-	type: z.enum(['sha1', 'sha256', 'sha512']),
-	salt: z.string().optional(),
-	saltPosition: z.enum(['prefix', 'suffix', '']).optional(),
-});
-const requestPasswordImport = z.strictObject({
-	bcrypt: z.strictObject({ hash: z.string() }).optional(),
-	django: z.strictObject({ hash: z.string() }).optional(),
-	firebase: requestPasswordImportFirebase.optional(),
-	pbkdf2: requestPasswordImportPbkdf2.optional(),
-	phpass: requestPasswordImportPhpass.optional(),
-	md5: z.strictObject({ hash: z.string() }).optional(),
-	bach: z.strictObject({ hash: z.string(), key: z.string() }).optional(),
-	argon2: requestPasswordImportArgon2.optional(),
-	sha: requestPasswordImportSha.optional(),
-	buddyauth: z.strictObject({ hash: z.string() }).optional(),
-});
 const requestCreateUserRequest = z.strictObject({
 	loginId: z.string(),
 	email: z.string().optional(),
@@ -612,8 +566,6 @@ const requestCreateUserRequest = z.strictObject({
 	sendSMS: z.boolean().optional(),
 	additionalIdentifiers: z.array(z.string()).optional(),
 	inviteUrl: z.string().optional(),
-	password: z.string().optional(),
-	hashedPassword: requestPasswordImport.optional(),
 	givenName: z.string().optional(),
 	middleName: z.string().optional(),
 	familyName: z.string().optional(),
@@ -7123,20 +7075,17 @@ function selectOperations<T>(
 		Object.entries(operations).map(([name, op]) => [name, select(op)]),
 	) as Record<OperationId, T>;
 }
+type Operations = typeof operations;
 export const descopeEndpointSchemas = selectOperations(({ input, output }) => ({
 	input,
 	output,
-}));
+})) as { [K in OperationId]: Pick<Operations[K], 'input' | 'output'> };
 export const descopeEndpointMeta = selectOperations(
-	({ riskLevel, description }) => ({
-		riskLevel,
-		description,
-	}),
+	({ riskLevel, description }) => ({ riskLevel, description }),
 );
-
 export const descopeEndpointInputSchemas = selectOperations(
 	({ input }) => input,
-);
+) as { [K in OperationId]: Operations[K]['input'] };
 export const descopeEndpointOutputSchemas = selectOperations(
 	({ output }) => output,
-);
+) as { [K in OperationId]: Operations[K]['output'] };
