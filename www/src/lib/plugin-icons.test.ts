@@ -58,6 +58,24 @@ describe('pickIconFile', () => {
 		);
 	});
 
+	it('prefers a dark SVG unless the client needs PNG', () => {
+		const icons = files(
+			'huntress.svg',
+			'huntress.png',
+			'huntress.dark.svg',
+			'huntress.dark.png',
+		);
+		assert.deepEqual(pickIconFile('huntress', dark, icons), {
+			file: 'huntress.dark.svg',
+			type: 'image/svg+xml',
+		});
+		assert.equal(pickIconFile('huntress', light, icons)?.file, 'huntress.svg');
+		assert.equal(
+			pickIconFile('huntress', { ...dark, format: 'png' }, icons)?.file,
+			'huntress.dark.png',
+		);
+	});
+
 	it('serves PNG when asked for it', () => {
 		assert.equal(
 			pickIconFile(
