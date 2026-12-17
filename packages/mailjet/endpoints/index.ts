@@ -3927,7 +3927,7 @@ const operations = {
 			IsDeleted: z.boolean().optional(),
 			IsNewsletterTool: z.boolean().optional(),
 			IsStarred: z.boolean().optional(),
-			Message: z.int().optional(),
+			Message: exactId.optional(),
 			Period: z.string().optional(),
 			ToTS: z.string().optional(),
 			Limit: z.int().min(1).max(1000).optional(),

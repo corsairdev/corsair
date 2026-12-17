@@ -3748,6 +3748,7 @@ it('templates.updateContents sends PUT with write permissions', async () => {
 });
 it('toplinkclicked.list sends GET with read permissions', async () => {
 	const args: Parameters<typeof api.toplinkclicked.list>[0] = {
+		Message: '576460762915860601',
 		Limit: 1,
 		Offset: 1,
 	};
@@ -3769,7 +3770,7 @@ it('toplinkclicked.list sends GET with read permissions', async () => {
 		Object.fromEntries(
 			[...url.searchParams.keys()].map((k) => [k, url.searchParams.getAll(k)]),
 		),
-	).toEqual({ Limit: ['1'], Offset: ['1'] });
+	).toEqual({ Message: ['576460762915860601'], Limit: ['1'], Offset: ['1'] });
 	expect(new Headers(init?.headers).get('Authorization')).toBe(
 		'Basic Zml4dHVyZTpzZWNvbmQ=',
 	);
@@ -3868,11 +3869,11 @@ it('round trips a numeric Mailjet message ID without rounding', async () => {
 		.spyOn(globalThis, 'fetch')
 		.mockResolvedValueOnce(
 			new Response(
-				'{"Messages":[{"Status":"success","To":[{"MessageID":576460762915860600}]}]}',
+				'{"Messages":[{"Status":"success","To":[{"MessageID":576460762915860601}]}]}',
 			),
 		)
 		.mockResolvedValueOnce(
-			new Response('{"Data":[{"ID":576460762915860600}]}'),
+			new Response('{"Data":[{"ID":576460762915860601}]}'),
 		);
 	const sent = await api.email.send({
 		body: {
@@ -3888,11 +3889,11 @@ it('round trips a numeric Mailjet message ID without rounding', async () => {
 		},
 	});
 	const id = sent.Messages[0]!.To![0]!.MessageID!;
-	expect(id).toBe('576460762915860600');
+	expect(id).toBe('576460762915860601');
 	expect(await api.messages.get({ message_ID: id })).toEqual({
 		Data: [{ ID: id }],
 	});
 	expect(String(wire.mock.calls[1]![0])).toMatch(
-		/message\/576460762915860600$/,
+		/message\/576460762915860601$/,
 	);
 });
