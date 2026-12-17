@@ -1,0 +1,454 @@
+---
+title: "Orb API: Metric"
+sidebarTitle: "Metric"
+description: "Orb API reference for Metric: 7 `orb.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Orb API reference](/plugins/orb/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## archiveMetric
+
+`metric.archiveMetric`
+
+Archive metric
+
+**Risk:** `destructive`
+
+```ts
+await corsair.orb.api.metric.archiveMetric({ metric_id: 'sample', 'Idempotency-Key': 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metric_id` | `string` | Yes | — |
+| `Idempotency-Key` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `description` | `string \| null` | Yes | — |
+| `status` | `active \| draft \| archived` | Yes | — |
+| `item` | `object` | Yes | — |
+| `parameter_definitions` | `Record<string, JsonValue>[] \| null \| null` | No | — |
+| `sql` | `string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="item full type">
+
+```text
+{
+  id: string,
+  name: string,
+  created_at: string,
+  external_connections: {
+    external_connection_name: stripe | quickbooks | bill.com | netsuite | taxjar | avalara | anrok | numeral | stripe_tax,
+    external_entity_id: string
+  }[],
+  archived_at?: string | null | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createMetric
+
+`metric.createMetric`
+
+Create metric
+
+**Risk:** `write`
+
+```ts
+await corsair.orb.api.metric.createMetric({
+	'Idempotency-Key': 'sample',
+	body: {
+		sql: 'sample',
+		name: 'sample',
+		item_id: 'sample',
+		description: 'sample',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Idempotency-Key` | `string` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  metadata?: Record<string, string | null> | null,
+  sql: string,
+  name: string,
+  item_id: string,
+  description: string | null,
+  status?: active | draft
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `description` | `string \| null` | Yes | — |
+| `status` | `active \| draft \| archived` | Yes | — |
+| `item` | `object` | Yes | — |
+| `parameter_definitions` | `Record<string, JsonValue>[] \| null \| null` | No | — |
+| `sql` | `string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="item full type">
+
+```text
+{
+  id: string,
+  name: string,
+  created_at: string,
+  external_connections: {
+    external_connection_name: stripe | quickbooks | bill.com | netsuite | taxjar | avalara | anrok | numeral | stripe_tax,
+    external_entity_id: string
+  }[],
+  archived_at?: string | null | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## fetchMetric
+
+`metric.fetchMetric`
+
+Get metric
+
+**Risk:** `read`
+
+```ts
+await corsair.orb.api.metric.fetchMetric({ metric_id: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metric_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `description` | `string \| null` | Yes | — |
+| `status` | `active \| draft \| archived` | Yes | — |
+| `item` | `object` | Yes | — |
+| `parameter_definitions` | `Record<string, JsonValue>[] \| null \| null` | No | — |
+| `sql` | `string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="item full type">
+
+```text
+{
+  id: string,
+  name: string,
+  created_at: string,
+  external_connections: {
+    external_connection_name: stripe | quickbooks | bill.com | netsuite | taxjar | avalara | anrok | numeral | stripe_tax,
+    external_entity_id: string
+  }[],
+  archived_at?: string | null | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listMetrics
+
+`metric.listMetrics`
+
+List metrics
+
+**Risk:** `read`
+
+```ts
+await corsair.orb.api.metric.listMetrics({ limit: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | — |
+| `cursor` | `string \| null` | No | — |
+| `status` | `active \| draft \| archived \| null` | No | — |
+| `created_at[gte]` | `string \| null` | No | — |
+| `created_at[gt]` | `string \| null` | No | — |
+| `created_at[lt]` | `string \| null` | No | — |
+| `created_at[lte]` | `string \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `pagination_metadata` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  name: string,
+  description: string | null,
+  status: active | draft | archived,
+  item: {
+    id: string,
+    name: string,
+    created_at: string,
+    external_connections: {
+      external_connection_name: stripe | quickbooks | bill.com | netsuite | taxjar | avalara | anrok | numeral | stripe_tax,
+      external_entity_id: string
+    }[],
+    archived_at?: string | null | null
+  },
+  parameter_definitions?: Record<string, JsonValue>[] | null | null,
+  sql: string
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination_metadata full type">
+
+```text
+{
+  has_more: boolean,
+  next_cursor: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## publishMetric
+
+`metric.publishMetric`
+
+Publish metric
+
+**Risk:** `destructive`
+
+```ts
+await corsair.orb.api.metric.publishMetric({ metric_id: 'sample', 'Idempotency-Key': 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metric_id` | `string` | Yes | — |
+| `Idempotency-Key` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `description` | `string \| null` | Yes | — |
+| `status` | `active \| draft \| archived` | Yes | — |
+| `item` | `object` | Yes | — |
+| `parameter_definitions` | `Record<string, JsonValue>[] \| null \| null` | No | — |
+| `sql` | `string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="item full type">
+
+```text
+{
+  id: string,
+  name: string,
+  created_at: string,
+  external_connections: {
+    external_connection_name: stripe | quickbooks | bill.com | netsuite | taxjar | avalara | anrok | numeral | stripe_tax,
+    external_entity_id: string
+  }[],
+  archived_at?: string | null | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## unarchiveMetric
+
+`metric.unarchiveMetric`
+
+Unarchive metric
+
+**Risk:** `destructive`
+
+```ts
+await corsair.orb.api.metric.unarchiveMetric({ metric_id: 'sample', 'Idempotency-Key': 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metric_id` | `string` | Yes | — |
+| `Idempotency-Key` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `description` | `string \| null` | Yes | — |
+| `status` | `active \| draft \| archived` | Yes | — |
+| `item` | `object` | Yes | — |
+| `parameter_definitions` | `Record<string, JsonValue>[] \| null \| null` | No | — |
+| `sql` | `string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="item full type">
+
+```text
+{
+  id: string,
+  name: string,
+  created_at: string,
+  external_connections: {
+    external_connection_name: stripe | quickbooks | bill.com | netsuite | taxjar | avalara | anrok | numeral | stripe_tax,
+    external_entity_id: string
+  }[],
+  archived_at?: string | null | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateMetric
+
+`metric.updateMetric`
+
+Update metric
+
+**Risk:** `destructive`
+
+```ts
+await corsair.orb.api.metric.updateMetric({
+	metric_id: 'sample',
+	body: { name: 'sample' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metric_id` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  metadata?: Record<string, string | null> | null,
+  name?: string | null,
+  description?: string | null,
+  sql?: string | null,
+  item_id?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `description` | `string \| null` | Yes | — |
+| `status` | `active \| draft \| archived` | Yes | — |
+| `item` | `object` | Yes | — |
+| `parameter_definitions` | `Record<string, JsonValue>[] \| null \| null` | No | — |
+| `sql` | `string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="item full type">
+
+```text
+{
+  id: string,
+  name: string,
+  created_at: string,
+  external_connections: {
+    external_connection_name: stripe | quickbooks | bill.com | netsuite | taxjar | avalara | anrok | numeral | stripe_tax,
+    external_entity_id: string
+  }[],
+  archived_at?: string | null | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
