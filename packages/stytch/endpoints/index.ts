@@ -1794,11 +1794,13 @@ const operations = {
 	'members.get': operation(
 		'Get members',
 		'read',
-		z.strictObject({
-			organization_id: segment,
-			member_id: z.string().optional(),
-			email_address: z.string().optional(),
-		}),
+		z
+			.strictObject({
+				organization_id: segment,
+				member_id: z.string().trim().min(1).optional(),
+				email_address: z.string().trim().min(1).optional(),
+			})
+			.refine((v) => !!(v.member_id || v.email_address)),
 		responseapiorganizationv1organizationsmembersGetResponse,
 		(a) => ({
 			path: `/v1/b2b/organizations/${encodeURIComponent(a['organization_id'])}/member`,
@@ -1952,7 +1954,7 @@ const operations = {
 	),
 	'organization.create': operation(
 		'Create organization',
-		'write',
+		'destructive',
 		z.strictObject({ body: requestapiorganizationv1CreateRequest }),
 		responseapiorganizationv1CreateResponse,
 		(a) => ({ path: `/v1/b2b/organizations`, method: 'POST', body: a.body }),
@@ -2103,7 +2105,7 @@ const operations = {
 	),
 	'members.create': operation(
 		'Create members',
-		'write',
+		'destructive',
 		z.strictObject({
 			organization_id: segment,
 			body: requestapiorganizationv1organizationsmembersCreateRequest,
@@ -2499,7 +2501,7 @@ const operations = {
 	),
 	'user.create': operation(
 		'Create user',
-		'write',
+		'destructive',
 		z.strictObject({ body: requestapiuserv1CreateRequest }),
 		responseapiuserv1CreateResponse,
 		(a) => ({ path: `/v1/users`, method: 'POST', body: a.body }),

@@ -35,7 +35,7 @@ pnpm add @corsair-dev/stytch
 | `m2m.update` | `stytch.api.m2m.update` | `destructive` | Update m2m |
 | `magic.invite` | `stytch.api.magic.invite` | `destructive` | Invite magic |
 | `magic.revokeInvite` | `stytch.api.magic.revokeInvite` | `destructive` | Revoke Invite magic |
-| `members.create` | `stytch.api.members.create` | `write` | Create members |
+| `members.create` | `stytch.api.members.create` | `destructive` | Create members |
 | `members.delete` | `stytch.api.members.delete` | `destructive` | Delete members |
 | `members.deleteExternalId` | `stytch.api.members.deleteExternalId` | `destructive` | Delete External Id members |
 | `members.deleteMFAPhoneNumber` | `stytch.api.members.deleteMFAPhoneNumber` | `destructive` | Delete MFAPhone Number members |
@@ -50,7 +50,7 @@ pnpm add @corsair-dev/stytch
 | `members.unlinkRetiredEmail` | `stytch.api.members.unlinkRetiredEmail` | `destructive` | Unlink Retired Email members |
 | `members.update` | `stytch.api.members.update` | `destructive` | Update members |
 | `organization.connectedApps` | `stytch.api.organization.connectedApps` | `read` | Connected Apps organization |
-| `organization.create` | `stytch.api.organization.create` | `write` | Create organization |
+| `organization.create` | `stytch.api.organization.create` | `destructive` | Create organization |
 | `organization.delete` | `stytch.api.organization.delete` | `destructive` | Delete organization |
 | `organization.deleteExternalId` | `stytch.api.organization.deleteExternalId` | `destructive` | Delete External Id organization |
 | `organization.get` | `stytch.api.organization.get` | `read` | Get organization |
@@ -73,7 +73,7 @@ pnpm add @corsair-dev/stytch
 | `ssoSaml.updateByURL` | `stytch.api.ssoSaml.updateByURL` | `destructive` | Update By URL sso saml |
 | `ssoSaml.updateConnection` | `stytch.api.ssoSaml.updateConnection` | `destructive` | Update Connection sso saml |
 | `user.connectedApps` | `stytch.api.user.connectedApps` | `read` | Connected Apps user |
-| `user.create` | `stytch.api.user.create` | `write` | Create user |
+| `user.create` | `stytch.api.user.create` | `destructive` | Create user |
 | `user.delete` | `stytch.api.user.delete` | `destructive` | Delete user |
 | `user.deleteBiometricRegistration` | `stytch.api.user.deleteBiometricRegistration` | `destructive` | Delete Biometric Registration user |
 | `user.deleteCryptoWallet` | `stytch.api.user.deleteCryptoWallet` | `destructive` | Delete Crypto Wallet user |

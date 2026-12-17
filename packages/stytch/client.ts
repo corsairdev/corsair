@@ -83,9 +83,9 @@ export async function send(pair: string, request: Request): Promise<unknown> {
 				)[status] ?? 'Request failed';
 			// Never include paths, response text or status text that can echo caller data.
 			throw new ApiError(
-				{ url: 'https://test.stytch.com', method },
+				{ url: url.origin, method },
 				{
-					url: 'https://test.stytch.com',
+					url: url.origin,
 					status,
 					statusText: reason,
 					body: { error: reason },

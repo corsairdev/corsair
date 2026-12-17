@@ -253,3 +253,22 @@ it('keeps a stored key and resolves only missing default account fields from opt
 		cleanup();
 	}
 });
+
+it('requires a member selector and encodes an email lookup', async () => {
+	const fetcher = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(
+			reply(cases.find((t) => t.id === 'members.get')!.response),
+		);
+	await expect(api.members.get({ organization_id: 'org' })).rejects.toThrow(
+		'Invalid Stytch input',
+	);
+	await api.members.get({
+		organization_id: 'org',
+		email_address: 'user@example.org',
+	});
+	expect(fetcher).toHaveBeenCalledTimes(1);
+	expect(fetcher.mock.calls[0]?.[0]).toBe(
+		'https://test.stytch.com/v1/b2b/organizations/org/member?email_address=user%40example.org',
+	);
+});

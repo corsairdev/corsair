@@ -6,9 +6,10 @@ import { stytch } from './index';
 import { match, webhookContract } from './webhooks';
 
 const expected = {
+	id: 'member-test-12',
 	event_id: 'event-test-12',
 	object_type: 'member',
-	action: 'UPDATE',
+	action: 'UPDATE' as const,
 	source: 'DIRECT',
 	timestamp: '2026-12-10T20:03:14.123456789Z',
 };
@@ -103,3 +104,39 @@ it.each([-301, 301])(
 		).toBe(false);
 	},
 );
+
+it('keeps a refused preflight when the signature enters the time window', async () => {
+	const { db, cleanup } = createTestDatabase();
+	const before = jest.fn((ctx, args) => ({ ctx, args })),
+		after = jest.fn();
+	try {
+		await createIntegrationAndAccount(db, 'stytch');
+		const app = createCorsair({
+			plugins: [
+				stytch({ webhookHooks: { events: { receive: { before, after } } } }),
+			],
+			database: db,
+			kek: randomBytes(32).toString('base64'),
+		});
+		await app.stytch.keys.issue_new_dek();
+		await app.stytch.keys.set_webhook_signature(secret);
+		const ts = Math.floor(Date.now() / 1000) + 301;
+		const sig = signed(String(ts));
+		const now = jest
+			.spyOn(Date, 'now')
+			.mockReturnValueOnce(ts * 1000 - 300001)
+			.mockReturnValue(ts * 1000 - 300000);
+		const result = await app.stytch.webhooks.events.receive.handler({
+			rawBody,
+			headers: sig,
+			payload: expected,
+		});
+		now.mockRestore();
+		expect(result).toMatchObject({ success: false, statusCode: 401 });
+		expect(before).not.toHaveBeenCalled();
+		expect(after).not.toHaveBeenCalled();
+	} finally {
+		jest.restoreAllMocks();
+		cleanup();
+	}
+});
