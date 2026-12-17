@@ -1,0 +1,325 @@
+{
+  "id": "greynoise",
+  "displayName": "GreyNoise",
+  "description": "Triage observed IP addresses using GreyNoise classifications, business service matches, callback history, tags and sensor profiles.",
+  "npmPackageName": "@corsair-dev/greynoise",
+  "authTypes": ["api_key"],
+  "counts": {
+    "api": 8,
+    "webhooks": 0,
+    "db": 0
+  },
+  "category": "security",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature"]
+    }
+  ],
+  "api": [
+    {
+      "path": "greynoise.api.account.ping",
+      "shortPath": "account.ping",
+      "description": "Verify API access",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "message",
+            "optional": false,
+            "type": "pong"
+          },
+          {
+            "key": "plan",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "expiration",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "greynoise.api.ips.callback",
+      "shortPath": "ips.callback",
+      "description": "Check whether an IP was observed in callback activity",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ip",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ip",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "attack_stage",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "first_seen",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "last_seen",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "file_count",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "scanner_count",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "greynoise.api.ips.community",
+      "shortPath": "ips.community",
+      "description": "Check community reputation",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ip",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ip",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "noise",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "riot",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "classification",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "last_seen",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "greynoise.api.ips.lookup",
+      "shortPath": "ips.lookup",
+      "description": "Check IP classification and business trust",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ip",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "quick",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ip",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "internet_scanner_intelligence",
+            "optional": true,
+            "type": "{ found?: boolean | null, classification?: string | null, first_seen?: string | null, last_seen?: string | null, actor?: string | null } | null"
+          },
+          {
+            "key": "business_service_intelligence",
+            "optional": true,
+            "type": "{ found?: boolean | null, name?: string | null, category?: string | null, trust_level?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "greynoise.api.ips.services",
+      "shortPath": "ips.services",
+      "description": "Match an IP to business service providers",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ip",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ip",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "matches",
+            "optional": false,
+            "type": "{ name: string, category?: string | null, trust_level?: string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "greynoise.api.ips.timeline",
+      "shortPath": "ips.timeline",
+      "description": "Read daily classification history",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ip",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "days",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "results",
+            "optional": false,
+            "type": "{ timestamp: string, label: string, data: number }[]"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "{ field: string, ip: string }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "greynoise.api.profiles.list",
+      "shortPath": "profiles.list",
+      "description": "List workspace sensor profiles",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "profiles",
+            "optional": false,
+            "type": "{ id?: string | null, name: string, series_id?: string | null, version?: number | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "greynoise.api.tags.list",
+      "shortPath": "tags.list",
+      "description": "Read tag descriptions and blocking recommendations",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "slug",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "cve",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "tags",
+            "optional": false,
+            "type": "{ id: string, name: string, category?: string | null, description?: string | null, recommend_block?: boolean | null }[]"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}

@@ -1,0 +1,2131 @@
+{
+  "id": "sevenio",
+  "displayName": "seven.io",
+  "description": "Send seven.io SMS, RCS, WhatsApp and voice messages, manage contacts and numbers, and inspect delivery and cost reports.",
+  "npmPackageName": "@corsair-dev/sevenio",
+  "authTypes": ["api_key", "oauth_2"],
+  "counts": {
+    "api": 52,
+    "webhooks": 1,
+    "db": 0
+  },
+  "category": "chat",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature"]
+    },
+    {
+      "authType": "oauth_2",
+      "integrationFields": ["client_id", "client_secret", "redirect_url"],
+      "accountFields": [
+        "access_token",
+        "refresh_token",
+        "expires_at",
+        "scope",
+        "webhook_signature"
+      ]
+    }
+  ],
+  "api": [
+    {
+      "path": "sevenio.api.account.balance",
+      "shortPath": "account.balance",
+      "description": "Get Balance",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "amount",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "currency",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sevenio.api.account.pricing",
+      "shortPath": "account.pricing",
+      "description": "Get Pricing",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "country",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "countCountries",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "countNetworks",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "countries",
+            "optional": true,
+            "type": "{ countryCode?: string, countryName?: string, countryPrefix?: string, networks?: { comment?: string, features?: string[], networkName?: string, mcc?: string, mncs?: string[], price?: number }[] }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sevenio.api.account.status",
+      "shortPath": "account.status",
+      "description": "Get SMS Status",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "msg_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string, status?: DELIVERED | NOTDELIVERED | BUFFERED | TRANSMITTED | ACCEPTED | EXPIRED | REJECTED | FAILED | UNKNOWN, status_time?: string }[]"
+      }
+    },
+    {
+      "path": "sevenio.api.analytics.byCountry",
+      "shortPath": "analytics.byCountry",
+      "description": "Get Analytics By Country",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "end",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "label",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "start",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "subaccounts",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ sms?: number, rcs?: number, voice?: number, hlr?: number, mnp?: number, inbound?: number, usage_eur?: number, country?: string }[]"
+      }
+    },
+    {
+      "path": "sevenio.api.analytics.byDate",
+      "shortPath": "analytics.byDate",
+      "description": "Get Analytics By Date",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "end",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "label",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "start",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "subaccounts",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ sms?: number, rcs?: number, voice?: number, hlr?: number, mnp?: number, inbound?: number, usage_eur?: number, date?: string }[]"
+      }
+    },
+    {
+      "path": "sevenio.api.analytics.byLabel",
+      "shortPath": "analytics.byLabel",
+      "description": "Get Analytics By Label",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "end",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "label",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "start",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "subaccounts",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ sms?: number, rcs?: number, voice?: number, hlr?: number, mnp?: number, inbound?: number, usage_eur?: number, label?: string | null }[]"
+      }
+    },
+    {
+      "path": "sevenio.api.analytics.bySubaccount",
+      "shortPath": "analytics.bySubaccount",
+      "description": "Get Analytics By Label",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "end",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "label",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "start",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "subaccounts",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ sms?: number, rcs?: number, voice?: number, hlr?: number, mnp?: number, inbound?: number, usage_eur?: number, account?: string }[]"
+      }
+    },
+    {
+      "path": "sevenio.api.contacts.create",
+      "shortPath": "contacts.create",
+      "description": "Create Contact",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ address?: string, avatar?: string, birthday?: string, city?: string, email?: string, firstname?: string, home_number?: string, lastname?: string, mobile_number?: string, notes?: string, postal_code?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "avatar",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "validation",
+            "optional": true,
+            "type": "{ state?: string | null, timestamp?: string | null }"
+          },
+          {
+            "key": "initials",
+            "optional": true,
+            "type": "{ initials?: string, color?: string }"
+          },
+          {
+            "key": "properties",
+            "optional": true,
+            "type": "{ firstname?: string, lastname?: string, mobile_number?: number | string, home_number?: string | null, email?: string | null, address?: string | null, postal_code?: string | null, city?: string | null, birthday?: string | null, notes?: string | null }"
+          },
+          {
+            "key": "groups",
+            "optional": true,
+            "type": "number[]"
+          },
+          {
+            "key": "created",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sevenio.api.contacts.delete",
+      "shortPath": "contacts.delete",
+      "description": "Delete Contact",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "error",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sevenio.api.contacts.get",
+      "shortPath": "contacts.get",
+      "description": "Get Contact",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "avatar",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "validation",
+            "optional": true,
+            "type": "{ state?: string | null, timestamp?: string | null }"
+          },
+          {
+            "key": "initials",
+            "optional": true,
+            "type": "{ initials?: string, color?: string }"
+          },
+          {
+            "key": "properties",
+            "optional": true,
+            "type": "{ firstname?: string, lastname?: string, mobile_number?: number | string, home_number?: string | null, email?: string | null, address?: string | null, postal_code?: string | null, city?: string | null, birthday?: string | null, notes?: string | null }"
+          },
+          {
+            "key": "groups",
+            "optional": true,
+            "type": "number[]"
+          },
+          {
+            "key": "created",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sevenio.api.contacts.list",
+      "shortPath": "contacts.list",
+      "description": "List Contacts",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "order_by",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "order_direction",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "search",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "group_id",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ id?: number, avatar?: string, validation?: { state?: string | null, timestamp?: string | null }, initials?: { initials?: string, color?: string }, properties?: { firstname?: string, lastname?: string, mobile_number?: number | string, home_number?: string | null, email?: string | null, address?: string | null, postal_code?: string | null, city?: string | null, birthday?: string | null, notes?: string | null }, groups?: number[], created?: string }[]"
+          },
+          {
+            "key": "pagingMetadata",
+            "optional": true,
+            "type": "{ offset?: number, count?: number, total?: number, limit?: number, has_more?: boolean }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sevenio.api.contacts.update",
+      "shortPath": "contacts.update",
+      "description": "Update Contact",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ address?: string, avatar?: string, birthday?: string, city?: string, email?: string, firstname?: string, home_number?: string, lastname?: string, mobile_number?: string, notes?: string, postal_code?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "avatar",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "validation",
+            "optional": true,
+            "type": "{ state?: string | null, timestamp?: string | null }"
+          },
+          {
+            "key": "initials",
+            "optional": true,
+            "type": "{ initials?: string, color?: string }"
+          },
+          {
+            "key": "properties",
+            "optional": true,
+            "type": "{ firstname?: string, lastname?: string, mobile_number?: number | string, home_number?: string | null, email?: string | null, address?: string | null, postal_code?: string | null, city?: string | null, birthday?: string | null, notes?: string | null }"
+          },
+          {
+            "key": "groups",
+            "optional": true,
+            "type": "number[]"
+          },
+          {
+            "key": "created",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sevenio.api.groups.create",
+      "shortPath": "groups.create",
+      "description": "Create Group",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "nonoptional"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "members_count",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "has_more",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sevenio.api.groups.delete",
+      "shortPath": "groups.delete",
+      "description": "Delete Group",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ delete_contacts?: boolean }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sevenio.api.groups.get",
+      "shortPath": "groups.get",
+      "description": "Get Group",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "members_count",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "has_more",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sevenio.api.groups.list",
+      "shortPath": "groups.list",
+      "description": "List Groups",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ id?: number, name?: string, members_count?: number, has_more?: boolean }[]"
+          },
+          {
+            "key": "pagingMetadata",
+            "optional": true,
+            "type": "{ offset?: number, count?: number, total?: number, limit?: number, has_more?: boolean }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sevenio.api.groups.update",
+      "shortPath": "groups.update",
+      "description": "Update Group",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "members_count",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "has_more",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sevenio.api.hooks.create",
+      "shortPath": "hooks.create",
+      "description": "Create Hook",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ target_url: string, headers?: string, event_type: all | rcs | sms_mo | wa_mo | hlr | dlr | voice_call | voice_status | voice_dtmf | tracking, event_filter?: string, request_method?: GET | JSON | POST }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "code",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "error_message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sevenio.api.hooks.delete",
+      "shortPath": "hooks.delete",
+      "description": "Delete Hook",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ id: number }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "code",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "error_message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sevenio.api.hooks.list",
+      "shortPath": "hooks.list",
+      "description": "List Hooks",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "code",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "hooks",
+            "optional": false,
+            "type": "{ id?: string | number, event_type?: all | rcs | sms_mo | wa_mo | hlr | dlr | voice_call | voice_status | voice_dtmf | tracking, event_filter?: string | null, request_method?: GET | JSON | POST, enabled?: boolean, created?: string }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sevenio.api.journal.inbound",
+      "shortPath": "journal.inbound",
+      "description": "Get inbound messages",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "date_from",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "date_to",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "to",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "state",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ to?: string, from?: string, text?: string, timestamp?: string | null, price?: number | string, id?: string }[]"
+      }
+    },
+    {
+      "path": "sevenio.api.journal.outbound",
+      "shortPath": "journal.outbound",
+      "description": "Get outbound messages",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "date_from",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "date_to",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "to",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "state",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ channel?: string, dlr?: string, dlr_timestamp?: string, mccmnc?: string, latency?: string, type?: string, connection?: string, label?: string | null, foreign_id?: string | null, to?: string, from?: string, text?: string, timestamp?: string | null, price?: number | string, id?: string }[]"
+      }
+    },
+    {
+      "path": "sevenio.api.journal.replies",
+      "shortPath": "journal.replies",
+      "description": "Get message replies",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "date_from",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "date_to",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "to",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "state",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ to?: string, from?: string, text?: string, timestamp?: string | null, price?: number | string, id?: string }[]"
+      }
+    },
+    {
+      "path": "sevenio.api.journal.voice",
+      "shortPath": "journal.voice",
+      "description": "Get voice journal",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "date_from",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "date_to",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "to",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "state",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ to?: string, from?: string, text?: string, timestamp?: string | null, price?: number | string, id?: string, xml?: boolean, duration?: string, status?: string, error?: string | null }[]"
+      }
+    },
+    {
+      "path": "sevenio.api.lookup.cnam",
+      "shortPath": "lookup.cnam",
+      "description": "Lookup Caller Name",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "number",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "code",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "success",
+            "optional": true,
+            "type": "true | false"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "number",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sevenio.api.lookup.format",
+      "shortPath": "lookup.format",
+      "description": "Lookup Format",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "number",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "international",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "international_formatted",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "national",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "country_iso",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "country_name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "country_code",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sevenio.api.lookup.hlr",
+      "shortPath": "lookup.hlr",
+      "description": "Lookup HLR",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "number",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "international_formatted",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "country_name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "country_code",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "international_format_number",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "national_format_number",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "country_prefix",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "current_carrier",
+            "optional": true,
+            "type": "{ network_code?: string, name?: string, country?: string, network_type?: fixed_line | fixed_line_or_mobile | mobile | pager | personal_number | premium_rate | shared_cost | toll_free | uan | unknown | voicemail | voip }"
+          },
+          {
+            "key": "original_carrier",
+            "optional": true,
+            "type": "{ network_code?: string, name?: string, country?: string, network_type?: fixed_line | fixed_line_or_mobile | mobile | pager | personal_number | premium_rate | shared_cost | toll_free | uan | unknown | voicemail | voip }"
+          },
+          {
+            "key": "lookup_outcome",
+            "optional": true,
+            "type": "string | boolean"
+          },
+          {
+            "key": "lookup_outcome_message",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "valid_number",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "reachable",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "roaming",
+            "optional": true,
+            "type": "{ status?: unknown | roaming | not_roaming, roaming_country_code?: string, roaming_network_code?: string, roaming_network_name?: string } | string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sevenio.api.lookup.mnp",
+      "shortPath": "lookup.mnp",
+      "description": "Lookup MNP",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "number",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "code",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "price",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "mnp",
+            "optional": true,
+            "type": "{ country?: string, number?: string, national_format?: string, international_formatted?: string, network?: string, mccmnc?: string, isPorted?: boolean, network_type?: string }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sevenio.api.numbers.delete",
+      "shortPath": "numbers.delete",
+      "description": "Delete Number",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "number",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ delete_immediately?: boolean }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sevenio.api.numbers.get",
+      "shortPath": "numbers.get",
+      "description": "Get Number",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "number",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "country",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "number",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "friendly_name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "billing",
+            "optional": true,
+            "type": "{ fees?: { setup?: number, basic_charge?: number, sms_mo?: number, voice_mo?: number }, payment_interval?: string }"
+          },
+          {
+            "key": "features",
+            "optional": true,
+            "type": "{ sms?: boolean, a2p_sms?: boolean, voice?: boolean }"
+          },
+          {
+            "key": "forward_sms_mo",
+            "optional": true,
+            "type": "{ sms?: { number?: string[] | string, enabled?: boolean }, email?: { address?: string[], enabled?: boolean }, slack?: { uri?: string, enabled?: boolean } }"
+          },
+          {
+            "key": "expires",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "created",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sevenio.api.numbers.listActive",
+      "shortPath": "numbers.listActive",
+      "description": "List Active Numbers",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "activeNumbers",
+            "optional": true,
+            "type": "{ country?: string, number?: string, friendly_name?: string, billing?: { fees?: { setup?: number, basic_charge?: number, sms_mo?: number, voice_mo?: number }, payment_interval?: string }, features?: { sms?: boolean, a2p_sms?: boolean, voice?: boolean }, forward_sms_mo?: { sms?: { number?: string[] | string, enabled?: boolean }, email?: { address?: string[], enabled?: boolean }, slack?: { uri?: string, enabled?: boolean } }, expires?: string | null, created?: string }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sevenio.api.numbers.listAvailable",
+      "shortPath": "numbers.listAvailable",
+      "description": "Get Available Numbers",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "country",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "features_sms",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "features_a2p_sms",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "features_voice",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "availableNumbers",
+            "optional": true,
+            "type": "{ country?: string, number?: string, number_parsed?: string, fees?: { monthly?: { basic_charge?: number, setup?: number }, annually?: { basic_charge?: number, setup?: number }, sms_mo?: number, voice_mo?: number }, features?: { sms?: boolean, a2p_sms?: boolean, voice?: boolean } }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sevenio.api.numbers.order",
+      "shortPath": "numbers.order",
+      "description": "Order Number",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ number: string, payment_interval?: annually | monthly }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "error",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sevenio.api.numbers.reactivate",
+      "shortPath": "numbers.reactivate",
+      "description": "Reactivate Number",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ number: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "error",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "invoice",
+            "optional": true,
+            "type": "{ id?: string, status?: string, amount_net?: number, amount_gross?: number, currency?: string }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sevenio.api.numbers.update",
+      "shortPath": "numbers.update",
+      "description": "Update Number",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "number",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ friendly_name?: string, sms_forward?: string[], email_forward?: string[], slack_forward?: string[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "country",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "number",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "friendly_name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "billing",
+            "optional": true,
+            "type": "{ fees?: { setup?: number, basic_charge?: number, sms_mo?: number, voice_mo?: number }, payment_interval?: string }"
+          },
+          {
+            "key": "features",
+            "optional": true,
+            "type": "{ sms?: boolean, a2p_sms?: boolean, voice?: boolean }"
+          },
+          {
+            "key": "forward_sms_mo",
+            "optional": true,
+            "type": "{ sms?: { number?: string[] | string, enabled?: boolean }, email?: { address?: string[], enabled?: boolean }, slack?: { uri?: string, enabled?: boolean } }"
+          },
+          {
+            "key": "expires",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "created",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sevenio.api.rcs.agents",
+      "shortPath": "rcs.agents",
+      "description": "List RCS Agents",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "agents",
+            "optional": true,
+            "type": "{ id?: string, display_name?: string, status?: pending | test | launched | wait | approved | denied, logo_url?: string | null, created?: string, is_generic?: boolean }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sevenio.api.rcs.delete",
+      "shortPath": "rcs.delete",
+      "description": "Delete RCS",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sevenio.api.rcs.dispatch",
+      "shortPath": "rcs.dispatch",
+      "description": "Send RCS",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ text: string, to: string, from?: string, foreign_id?: string, label?: string, delay?: string, performance_tracking?: boolean, fallback?: sms | webview }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "balance",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "debug",
+            "optional": true,
+            "type": "boolean | string"
+          },
+          {
+            "key": "messages",
+            "optional": true,
+            "type": "{ encoding?: string, error?: string | null, error_text?: string | null, id?: number | string | null, parts?: number, price?: number, recipient?: string | null, sender?: string | null, success?: boolean, text?: string }[]"
+          },
+          {
+            "key": "sms_type",
+            "optional": true,
+            "type": "direct"
+          },
+          {
+            "key": "success",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "total_price",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sevenio.api.rcs.event",
+      "shortPath": "rcs.event",
+      "description": "Trigger RCS Event",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ event: IS_TYPING | READ, msg_id?: string, to?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sevenio.api.sms.delete",
+      "shortPath": "sms.delete",
+      "description": "Delete Sms",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ ids: number[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "deleted",
+            "optional": true,
+            "type": "(number | string)[]"
+          },
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sevenio.api.sms.dispatch",
+      "shortPath": "sms.dispatch",
+      "description": "Send Sms",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ text: string, to: string, from?: string, foreign_id?: string, label?: string, udh?: string, delay?: string, flash?: boolean, performance_tracking?: boolean }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "balance",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "debug",
+            "optional": true,
+            "type": "boolean | string"
+          },
+          {
+            "key": "messages",
+            "optional": true,
+            "type": "{ encoding?: string, error?: string | null, error_text?: string | null, id?: number | string | null, parts?: number, price?: number, recipient?: string | null, sender?: string | null, success?: boolean, text?: string }[]"
+          },
+          {
+            "key": "sms_type",
+            "optional": true,
+            "type": "direct"
+          },
+          {
+            "key": "success",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "total_price",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sevenio.api.subaccounts.automaticBalanceTransfer",
+      "shortPath": "subaccounts.automaticBalanceTransfer",
+      "description": "Automatic Balance Transfer",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ id: string, threshold: number, amount: number }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "error",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sevenio.api.subaccounts.create",
+      "shortPath": "subaccounts.create",
+      "description": "Create Subaccount",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name: string, email: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "error",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "subaccount",
+            "optional": true,
+            "type": "{ id?: string | number, username?: string | null, company?: string | null, balance?: string | number, total_usage?: string | number, auto_topup?: { amount?: string | number | null, threshold?: string | number | null }, contact?: { email?: string | null, name?: string } }"
+          },
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sevenio.api.subaccounts.deleteSubaccount",
+      "shortPath": "subaccounts.deleteSubaccount",
+      "description": "Delete Subaccount",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ id: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "error",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sevenio.api.subaccounts.list",
+      "shortPath": "subaccounts.list",
+      "description": "List Subaccounts",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | number, username?: string | null, company?: string | null, balance?: string | number, total_usage?: string | number, auto_topup?: { amount?: string | number | null, threshold?: string | number | null }, contact?: { email?: string | null, name?: string } }[]"
+      }
+    },
+    {
+      "path": "sevenio.api.subaccounts.manualBalanceTransfer",
+      "shortPath": "subaccounts.manualBalanceTransfer",
+      "description": "Manual Credit Transfer",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ id: string, amount: number }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "error",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sevenio.api.voice.callEnd",
+      "shortPath": "voice.callEnd",
+      "description": "End Voice Call",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "call_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "error",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sevenio.api.voice.dispatch",
+      "shortPath": "voice.dispatch",
+      "description": "Send text-to-speech Voice Call",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ to: string, text: string, ringtime?: number, from?: string, foreign_id?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "balance",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "debug",
+            "optional": true,
+            "type": "boolean | string"
+          },
+          {
+            "key": "messages",
+            "optional": true,
+            "type": "{ encoding?: string, error?: string | null, error_text?: string | null, id?: number | string | null, parts?: number, price?: number, recipient?: string | null, sender?: string | null, success?: boolean, text?: string }[]"
+          },
+          {
+            "key": "sms_type",
+            "optional": true,
+            "type": "direct"
+          },
+          {
+            "key": "success",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "total_price",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sevenio.api.waba.delete",
+      "shortPath": "waba.delete",
+      "description": "Delete WhatsApp Message",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sevenio.api.waba.dispatch",
+      "shortPath": "waba.dispatch",
+      "description": "Send WhatsApp Message",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ from: string, to: string, type?: template | text | image | video | audio | document | sticker | location | contacts | interactive, template?: string, language?: string, text?: string, delay?: string, label?: string, foreign_id?: string, ttl?: number, performance_tracking?: boolean, components?: { header?: string[], body?: string[], buttons?: { type?: button, sub_type?: url, parameters?: { type?: text, text?: string }[] }[] }, url?: string, caption?: string, filename?: string, latitude?: number, longitude?: number, name?: string, address?: string, contacts?: { name: { first_name: string, last_name?: string }, phones: { phone: string, type?: cell | main | iphone | home | work }[] }[], interactive_type?: button | list, body?: string, header?: string, footer?: string, buttons?: { id: string, title: string }[], button_text?: string, sections?: { title: string, rows: { id: string, title: string, description?: string }[] }[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "total_price",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "balance",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "debug",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "sms_type",
+            "optional": true,
+            "type": "WA"
+          },
+          {
+            "key": "messages",
+            "optional": true,
+            "type": "{ id?: string, sender?: string, recipient?: string, text?: string, encoding?: string, label?: string | null, parts?: number, udh?: string | null, is_binary?: boolean, price?: number, channel?: WA, success?: boolean, error?: string | null, error_text?: string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sevenio.api.waba.event",
+      "shortPath": "waba.event",
+      "description": "Trigger WhatsApp Event",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ from?: string, to?: string, event: read | is_typing | reaction, msg_id?: string, message_id?: string, emoji?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sevenio.api.waba.templates",
+      "shortPath": "waba.templates",
+      "description": "List WhatsApp Templates",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "from",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "templates",
+            "optional": true,
+            "type": "{ id?: string | null, name?: string | null, language?: string | null, status?: string | null, category?: string | null, rejected_reason?: string | null, parameter_format?: string, variables?: { header?: string[], body?: string[], buttons?: { index?: number, type?: URL | COPY_CODE }[] }, components?: Record<string, JsonValue>[] }[]"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [
+    {
+      "path": "sevenio.webhooks.events.received",
+      "shortPath": "events.received",
+      "description": "A signed seven.io notification arrived.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "webhook_event",
+            "optional": false,
+            "type": "sms_mo | dlr | hlr | rcs | tracking | voice_call | voice_dtmf | voice_status | wa_mo"
+          },
+          {
+            "key": "webhook_timestamp",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "responseType": "{ webhook_event: sms_mo | dlr | hlr | rcs | tracking | voice_call | voice_dtmf | voice_status | wa_mo, webhook_timestamp: string }",
+      "usageExample": "sevenio({\n    webhookHooks: {\n        events: {\n            received: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    }
+  ],
+  "db": []
+}

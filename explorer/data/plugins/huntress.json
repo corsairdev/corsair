@@ -1,0 +1,1323 @@
+{
+  "id": "huntress",
+  "displayName": "Huntress",
+  "description": "Review Huntress agents, incident reports, remediations, identities, escalations, signals, posture, security controls and SIEM sources. Schedule agent isolation or release.",
+  "npmPackageName": "@corsair-dev/huntress",
+  "authTypes": ["api_key"],
+  "counts": {
+    "api": 28,
+    "webhooks": 1,
+    "db": 0
+  },
+  "category": "security",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature", "api_secret"]
+    }
+  ],
+  "api": [
+    {
+      "path": "huntress.api.account.get",
+      "shortPath": "account.get",
+      "description": "Read the current account status",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account",
+            "optional": false,
+            "type": "{ id: number, name: string, status?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "huntress.api.actions.get",
+      "shortPath": "actions.get",
+      "description": "Get Platform Action",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "platform_action",
+            "optional": false,
+            "type": "{ id: number, status?: string | null, severity?: string | null, subject?: string | null, type_code?: string | null, created_at?: string | null, resolved_at?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "huntress.api.actions.list",
+      "shortPath": "actions.list",
+      "description": "List Platform Actions",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "page_token",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "sort_field",
+            "optional": true,
+            "type": "id | severity | due_at | created_at | updated_at"
+          },
+          {
+            "key": "sort_direction",
+            "optional": true,
+            "type": "asc | desc"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "open | overdue | resolved"
+          },
+          {
+            "key": "severity",
+            "optional": true,
+            "type": "low | high | critical"
+          },
+          {
+            "key": "subtype",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "organization_id",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "platform_actions",
+            "optional": false,
+            "type": "{ id: number, status?: string | null, severity?: string | null, subject?: string | null, type_code?: string | null, created_at?: string | null, resolved_at?: string | null }[]"
+          },
+          {
+            "key": "pagination",
+            "optional": true,
+            "type": "{ next_page_token?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "huntress.api.agents.get",
+      "shortPath": "agents.get",
+      "description": "Get Agent",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "agent",
+            "optional": false,
+            "type": "{ id: number, hostname?: string | null, organization_id?: number | null, platform?: string | null, os?: string | null, version?: string | null, edr_version?: string | null, firewall_status?: string | null, defender_status?: string | null, last_callback_at?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "huntress.api.agents.isolate",
+      "shortPath": "agents.isolate",
+      "description": "Schedule isolation of a single agent",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "reason",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "strict_isolation",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "agent",
+            "optional": false,
+            "type": "{ id: number, hostname?: string | null, organization_id?: number | null, platform?: string | null, os?: string | null, version?: string | null, edr_version?: string | null, firewall_status?: string | null, defender_status?: string | null, last_callback_at?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "huntress.api.agents.list",
+      "shortPath": "agents.list",
+      "description": "List Agents",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "page_token",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "sort_field",
+            "optional": true,
+            "type": "id | created_at | updated_at"
+          },
+          {
+            "key": "sort_direction",
+            "optional": true,
+            "type": "asc | desc"
+          },
+          {
+            "key": "organization_id",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "platform",
+            "optional": true,
+            "type": "windows | darwin | linux"
+          },
+          {
+            "key": "hostname",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "os",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "version",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "agents",
+            "optional": false,
+            "type": "{ id: number, hostname?: string | null, organization_id?: number | null, platform?: string | null, os?: string | null, version?: string | null, edr_version?: string | null, firewall_status?: string | null, defender_status?: string | null, last_callback_at?: string | null }[]"
+          },
+          {
+            "key": "pagination",
+            "optional": true,
+            "type": "{ next_page_token?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "huntress.api.agents.release",
+      "shortPath": "agents.release",
+      "description": "Schedule release from isolation",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "hostname",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "organization_id",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "platform",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "os",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "version",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "edr_version",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "firewall_status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "defender_status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "last_callback_at",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "huntress.api.controls.get",
+      "shortPath": "controls.get",
+      "description": "Get Security Control",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "security_control",
+            "optional": false,
+            "type": "{ id: number, status?: string | null, name?: string | null, severity?: string | null, category?: string | null, last_checked_at?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "huntress.api.controls.list",
+      "shortPath": "controls.list",
+      "description": "List Security Controls",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "page_token",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "sort_field",
+            "optional": true,
+            "type": "id"
+          },
+          {
+            "key": "sort_direction",
+            "optional": true,
+            "type": "asc | desc"
+          },
+          {
+            "key": "organization_id",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "not_compliant | compliant | risk_accepted"
+          },
+          {
+            "key": "severity",
+            "optional": true,
+            "type": "low | medium | high"
+          },
+          {
+            "key": "category",
+            "optional": true,
+            "type": "entra | conditional_access | exchange | teams | sharepoint | intune | applications"
+          },
+          {
+            "key": "related_capability",
+            "optional": true,
+            "type": "unwanted_access | account_takeover | evasive_behaviors | rogue_devices | shadow_workflows | rogue_apps"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "security_controls",
+            "optional": false,
+            "type": "{ id: number, status?: string | null, name?: string | null, severity?: string | null, category?: string | null, last_checked_at?: string | null }[]"
+          },
+          {
+            "key": "pagination",
+            "optional": true,
+            "type": "{ next_page_token?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "huntress.api.escalations.get",
+      "shortPath": "escalations.get",
+      "description": "Get Escalation",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "escalation",
+            "optional": false,
+            "type": "{ id: number, status?: string | null, severity?: string | null, subject?: string | null, subtype?: string | null, created_at?: string | null, resolved_at?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "huntress.api.escalations.list",
+      "shortPath": "escalations.list",
+      "description": "List Escalations",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "page_token",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "sort_field",
+            "optional": true,
+            "type": "id | severity | due_at | created_at | updated_at"
+          },
+          {
+            "key": "sort_direction",
+            "optional": true,
+            "type": "asc | desc"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "open | overdue | resolved"
+          },
+          {
+            "key": "severity",
+            "optional": true,
+            "type": "low | high | critical"
+          },
+          {
+            "key": "subtype",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "organization_id",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "psa_ticket_eid",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "escalations",
+            "optional": false,
+            "type": "{ id: number, status?: string | null, severity?: string | null, subject?: string | null, subtype?: string | null, created_at?: string | null, resolved_at?: string | null }[]"
+          },
+          {
+            "key": "pagination",
+            "optional": true,
+            "type": "{ next_page_token?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "huntress.api.identities.get",
+      "shortPath": "identities.get",
+      "description": "Get Identity",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "identity",
+            "optional": false,
+            "type": "{ id: number, enabled?: boolean | null, mfa_enabled?: boolean | null, risk_level?: string | null, risk_state?: string | null, risk_last_updated_at?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "huntress.api.identities.list",
+      "shortPath": "identities.list",
+      "description": "List Identities",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "page_token",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "sort_field",
+            "optional": true,
+            "type": "id | created_at | updated_at"
+          },
+          {
+            "key": "sort_direction",
+            "optional": true,
+            "type": "asc | desc"
+          },
+          {
+            "key": "organization_id",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "tenant_type",
+            "optional": true,
+            "type": "microsoft_365 | google_workspace"
+          },
+          {
+            "key": "billable",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "enabled",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "external",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "risk_level",
+            "optional": true,
+            "type": "none | low | medium | high"
+          },
+          {
+            "key": "mfa_enabled",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "escalation_id",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "identities",
+            "optional": false,
+            "type": "{ id: number, enabled?: boolean | null, mfa_enabled?: boolean | null, risk_level?: string | null, risk_state?: string | null, risk_last_updated_at?: string | null }[]"
+          },
+          {
+            "key": "pagination",
+            "optional": true,
+            "type": "{ next_page_token?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "huntress.api.incidents.get",
+      "shortPath": "incidents.get",
+      "description": "Get Incident Report",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "incident_report",
+            "optional": false,
+            "type": "{ id: number, agent_id?: number | null, organization_id?: number | null, subject?: string | null, severity?: string | null, status?: string | null, platform?: string | null, closed_at?: string | null, sent_at?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "huntress.api.incidents.list",
+      "shortPath": "incidents.list",
+      "description": "List Incident Reports",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "page_token",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "sort_field",
+            "optional": true,
+            "type": "id | created_at | updated_at"
+          },
+          {
+            "key": "sort_direction",
+            "optional": true,
+            "type": "asc | desc"
+          },
+          {
+            "key": "indicator_type",
+            "optional": true,
+            "type": "footholds | monitored_files | ransomware_canaries | antivirus_detections | process_detections | managed_identity | mde_detections | siem_detections | favicon_detections | behavioral_detections | email_security_detections | app_control | ai_misuse"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "sent | closed | dismissed | auto_remediating | deleting | partner_dismissed"
+          },
+          {
+            "key": "severity",
+            "optional": true,
+            "type": "low | high | critical"
+          },
+          {
+            "key": "platform",
+            "optional": true,
+            "type": "windows | darwin | microsoft_365 | google | linux | email_security | other"
+          },
+          {
+            "key": "organization_id",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "agent_id",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "psa_ticket_eid",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "incident_reports",
+            "optional": false,
+            "type": "{ id: number, agent_id?: number | null, organization_id?: number | null, subject?: string | null, severity?: string | null, status?: string | null, platform?: string | null, closed_at?: string | null, sent_at?: string | null }[]"
+          },
+          {
+            "key": "pagination",
+            "optional": true,
+            "type": "{ next_page_token?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "huntress.api.logSources.get",
+      "shortPath": "logSources.get",
+      "description": "Get Log Source",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "log_source",
+            "optional": false,
+            "type": "{ id: number, name?: string | null, last_processed_at?: string | null, type_code?: string | null, status?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "huntress.api.logSources.list",
+      "shortPath": "logSources.list",
+      "description": "List SIEM Log Sources",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "page_token",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "only_for_account",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "organization_id",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "type_code",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "platform_action_id",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "log_sources",
+            "optional": false,
+            "type": "{ id: number, name?: string | null, last_processed_at?: string | null, type_code?: string | null, status?: string | null }[]"
+          },
+          {
+            "key": "pagination",
+            "optional": true,
+            "type": "{ next_page_token?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "huntress.api.organizations.get",
+      "shortPath": "organizations.get",
+      "description": "Get Organization",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organization",
+            "optional": false,
+            "type": "{ id: number, name?: string | null, agents_count?: number | null, account_id?: number | null, incident_reports_count?: number | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "huntress.api.organizations.list",
+      "shortPath": "organizations.list",
+      "description": "List Organizations",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "page_token",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "sort_field",
+            "optional": true,
+            "type": "id | created_at | updated_at | name | key"
+          },
+          {
+            "key": "sort_direction",
+            "optional": true,
+            "type": "asc | desc"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organizations",
+            "optional": false,
+            "type": "{ id: number, name?: string | null, agents_count?: number | null, account_id?: number | null, incident_reports_count?: number | null }[]"
+          },
+          {
+            "key": "pagination",
+            "optional": true,
+            "type": "{ next_page_token?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "huntress.api.organizations.posture",
+      "shortPath": "organizations.posture",
+      "description": "Read organization compliance and secure scores",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "posture_assessment",
+            "optional": false,
+            "type": "{ generated_at: string, secure_score?: number | null, compliance_percentage?: number | null, potential_compliance_percentage?: number | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "huntress.api.pdfReports.get",
+      "shortPath": "pdfReports.get",
+      "description": "Get PDF Report",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "pdf_report",
+            "optional": false,
+            "type": "{ id: number, organization_id?: number | null, period?: string | null, type?: string | null, created_at?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "huntress.api.pdfReports.list",
+      "shortPath": "pdfReports.list",
+      "description": "List PDF Reports",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "page_token",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "sort_field",
+            "optional": true,
+            "type": "id | created_at | updated_at"
+          },
+          {
+            "key": "sort_direction",
+            "optional": true,
+            "type": "asc | desc"
+          },
+          {
+            "key": "period_min",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "period_max",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "organization_id",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "monthly_summary | quarterly_summary"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "pdf_reports",
+            "optional": false,
+            "type": "{ id: number, organization_id?: number | null, period?: string | null, type?: string | null, created_at?: string | null }[]"
+          },
+          {
+            "key": "pagination",
+            "optional": true,
+            "type": "{ next_page_token?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "huntress.api.remediations.get",
+      "shortPath": "remediations.get",
+      "description": "Get Remediation",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "incident_report_id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "remediation_id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "remediation",
+            "optional": false,
+            "type": "{ id: number, type?: string | null, action?: string | null, status?: string | null, approved_at?: string | null, completed_at?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "huntress.api.remediations.list",
+      "shortPath": "remediations.list",
+      "description": "List Remediations",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "page_token",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "incident_report_id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "sort_field",
+            "optional": true,
+            "type": "id | created_at | updated_at"
+          },
+          {
+            "key": "sort_direction",
+            "optional": true,
+            "type": "asc | desc"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "remediations",
+            "optional": false,
+            "type": "{ id: number, type?: string | null, action?: string | null, status?: string | null, approved_at?: string | null, completed_at?: string | null }[]"
+          },
+          {
+            "key": "pagination",
+            "optional": true,
+            "type": "{ next_page_token?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "huntress.api.reports.get",
+      "shortPath": "reports.get",
+      "description": "Get Summary Report",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "report",
+            "optional": false,
+            "type": "{ id: number, organization_id?: number | null, agents_count?: number | null, blocked_malware_count?: number | null, incidents_reported?: number | null, incidents_resolved?: number | null, created_at?: string | null, period?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "huntress.api.reports.list",
+      "shortPath": "reports.list",
+      "description": "List Summary Reports",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "page_token",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "sort_field",
+            "optional": true,
+            "type": "id | created_at | updated_at"
+          },
+          {
+            "key": "sort_direction",
+            "optional": true,
+            "type": "asc | desc"
+          },
+          {
+            "key": "period_min",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "period_max",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "organization_id",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "monthly_summary | quarterly_summary"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "reports",
+            "optional": false,
+            "type": "{ id: number, organization_id?: number | null, agents_count?: number | null, blocked_malware_count?: number | null, incidents_reported?: number | null, incidents_resolved?: number | null, created_at?: string | null, period?: string | null }[]"
+          },
+          {
+            "key": "pagination",
+            "optional": true,
+            "type": "{ next_page_token?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "huntress.api.signals.get",
+      "shortPath": "signals.get",
+      "description": "Get Signal",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "signal",
+            "optional": false,
+            "type": "{ id: number, name?: string | null, status?: string | null, type?: string | null, investigated_at?: string | null, created_at?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "huntress.api.signals.list",
+      "shortPath": "signals.list",
+      "description": "List Signals",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "page_token",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "sort_field",
+            "optional": true,
+            "type": "id | created_at | updated_at | status"
+          },
+          {
+            "key": "sort_direction",
+            "optional": true,
+            "type": "asc | desc"
+          },
+          {
+            "key": "investigated_at_min",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "investigated_at_max",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "entity_type",
+            "optional": true,
+            "type": "user_entity | source | mailbox | service_principal | agent | identity"
+          },
+          {
+            "key": "entity_id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "organization_id",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "types",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "statuses",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "signals",
+            "optional": false,
+            "type": "{ id: number, name?: string | null, status?: string | null, type?: string | null, investigated_at?: string | null, created_at?: string | null }[]"
+          },
+          {
+            "key": "pagination",
+            "optional": true,
+            "type": "{ next_page_token?: string | null } | null"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [
+    {
+      "path": "huntress.webhooks.notifications.received",
+      "shortPath": "notifications.received",
+      "description": "Verified delivery of an incident report, escalation, platform action or account notice. Only the delivery ID and timestamp are returned.",
+      "payload": {
+        "kind": "object",
+        "fields": []
+      },
+      "responseType": "{ deliveryId: string, timestamp: number }",
+      "usageExample": "huntress({\n    webhookHooks: {\n        notifications: {\n            received: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    }
+  ],
+  "db": []
+}

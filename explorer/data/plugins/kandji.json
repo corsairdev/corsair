@@ -1,0 +1,1274 @@
+{
+  "id": "kandji",
+  "displayName": "Kandji",
+  "description": "Review Kandji (Iru) device inventory, security settings, threat detections and vulnerability reports. Request device lock, restart, shutdown or erasure.",
+  "npmPackageName": "@corsair-dev/kandji",
+  "authTypes": ["api_key"],
+  "counts": {
+    "api": 27,
+    "webhooks": 0,
+    "db": 0
+  },
+  "category": "security",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature", "base_url"]
+    }
+  ],
+  "api": [
+    {
+      "path": "kandji.api.blueprints.get",
+      "shortPath": "blueprints.get",
+      "description": "Read blueprint name and identifier",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "kandji.api.blueprints.list",
+      "shortPath": "blueprints.list",
+      "description": "List blueprints",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "results",
+            "optional": false,
+            "type": "{ id: string, name: string }[]"
+          },
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "size",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "next",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "kandji.api.devices.apps",
+      "shortPath": "devices.apps",
+      "description": "List installed applications",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "deviceId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "device_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "apps",
+            "optional": false,
+            "type": "{ display_name?: string | null, package_name?: string | null, version_name?: string | null, name?: string | null, version?: string | null, bundle_id?: string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "kandji.api.devices.details",
+      "shortPath": "devices.details",
+      "description": "Read general device details",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "deviceId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "general",
+            "optional": false,
+            "type": "{ device_id: string, device_name?: string | null, model?: string | null, platform?: string | null, os_version?: string | null, blueprint_id?: string | null, last_check_in?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "kandji.api.devices.erase",
+      "shortPath": "devices.erase",
+      "description": "Permanently erase a device with an optional six-digit PIN",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "deviceId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "PIN",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "httpStatus",
+            "optional": false,
+            "type": "200"
+          }
+        ]
+      }
+    },
+    {
+      "path": "kandji.api.devices.get",
+      "shortPath": "devices.get",
+      "description": "Read device inventory",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "deviceId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "device_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "device_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "model",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "platform",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "os_version",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "blueprint_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "last_check_in",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "kandji.api.devices.library",
+      "shortPath": "devices.library",
+      "description": "List library item status",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "deviceId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "device_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "library_items",
+            "optional": false,
+            "type": "{ name?: string | null, status: string, reported_at?: string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "kandji.api.devices.list",
+      "shortPath": "devices.list",
+      "description": "List managed devices",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "platform",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "device_name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "serial_number",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "blueprint_id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "asset_tag",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "tag_name",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ device_id: string, device_name?: string | null, model?: string | null, platform?: string | null, os_version?: string | null, blueprint_id?: string | null, last_check_in?: string | null }[]"
+      }
+    },
+    {
+      "path": "kandji.api.devices.lock",
+      "shortPath": "devices.lock",
+      "description": "Lock a device and discard the unlock PIN",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "deviceId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "httpStatus",
+            "optional": false,
+            "type": "200"
+          }
+        ]
+      }
+    },
+    {
+      "path": "kandji.api.devices.lostMode",
+      "shortPath": "devices.lostMode",
+      "description": "Check Lost Mode status",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "deviceId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "device_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "lost_mode",
+            "optional": false,
+            "type": "{ lost_mode_status: string }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "kandji.api.devices.parameters",
+      "shortPath": "devices.parameters",
+      "description": "List device parameter status",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "deviceId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "device_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "parameters",
+            "optional": false,
+            "type": "{ name?: string | null, status: string, reported_at?: string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "kandji.api.devices.restart",
+      "shortPath": "devices.restart",
+      "description": "Request a device restart",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "deviceId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "httpStatus",
+            "optional": false,
+            "type": "200"
+          }
+        ]
+      }
+    },
+    {
+      "path": "kandji.api.devices.shutdown",
+      "shortPath": "devices.shutdown",
+      "description": "Request a device shutdown",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "deviceId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "httpStatus",
+            "optional": false,
+            "type": "200"
+          }
+        ]
+      }
+    },
+    {
+      "path": "kandji.api.devices.status",
+      "shortPath": "devices.status",
+      "description": "Review device compliance",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "deviceId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "device_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "library_items",
+            "optional": false,
+            "type": "{ name?: string | null, status: string, reported_at?: string | null }[]"
+          },
+          {
+            "key": "parameters",
+            "optional": false,
+            "type": "{ name?: string | null, status: string, reported_at?: string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "kandji.api.findings.detections",
+      "shortPath": "findings.detections",
+      "description": "List vulnerability detections for managed devices",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "after",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "size",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "filter",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "results",
+            "optional": false,
+            "type": "{ device_id: string, cve_id: string, cvss_score?: number | null, cvss_severity?: string | null, latest_detection_date?: string | null }[]"
+          },
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "size",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "next",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "kandji.api.findings.devices",
+      "shortPath": "findings.devices",
+      "description": "Review affected devices",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "size",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "sort_by",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "filter",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "cve",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "results",
+            "optional": false,
+            "type": "{ device_id: string, name?: string | null, model?: string | null, os_version?: string | null }[]"
+          },
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "size",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "next",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "kandji.api.findings.get",
+      "shortPath": "findings.get",
+      "description": "Read a recorded vulnerability by CVE",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "cve",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "cve_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "severity",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "cvss_score",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "kev_score",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "epss_score",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "first_detection_date",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "kandji.api.findings.list",
+      "shortPath": "findings.list",
+      "description": "List recorded vulnerabilities",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "size",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "sort_by",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "filter",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "results",
+            "optional": false,
+            "type": "{ cve_id: string, severity?: string | null, cvss_score?: number | null, kev_score?: number | null, epss_score?: number | null, first_detection_date?: string | null }[]"
+          },
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "size",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "next",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "kandji.api.findings.software",
+      "shortPath": "findings.software",
+      "description": "Review affected software",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "size",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "sort_by",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "filter",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "cve",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "results",
+            "optional": false,
+            "type": "({ name: string, bundle_id?: string | null, num_devices?: number | null, num_versions?: number | null } | { cve_id: string, severity?: string | null, cvss_score?: number | null, kev_score?: number | null, epss_score?: number | null, first_detection_date?: string | null })[]"
+          },
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "size",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "next",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "kandji.api.prism.applications",
+      "shortPath": "prism.applications",
+      "description": "Review fleet apps",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ device_id: string, device__name?: string | null, last_collected_at?: string | null, name?: string | null, bundle_id?: string | null, short_version?: string | null }[]"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "kandji.api.prism.fileVault",
+      "shortPath": "prism.fileVault",
+      "description": "Review fleet filevault",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ device_id: string, device__name?: string | null, last_collected_at?: string | null, status?: boolean | null, key_escrowed?: boolean | null, regeneration_needed?: boolean | null }[]"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "kandji.api.prism.firewall",
+      "shortPath": "prism.firewall",
+      "description": "Review fleet application firewall",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ device_id: string, device__name?: string | null, last_collected_at?: string | null, status?: boolean | null, block_all_incoming?: boolean | null, stealth_mode?: boolean | null }[]"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "kandji.api.prism.gatekeeper",
+      "shortPath": "prism.gatekeeper",
+      "description": "Review fleet gatekeeper and xprotect",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ device_id: string, device__name?: string | null, last_collected_at?: string | null, gatekeeper_status?: boolean | null, trusted_developers?: boolean | null, xprotect_version?: string | null }[]"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "kandji.api.prism.hardware",
+      "shortPath": "prism.hardware",
+      "description": "Review fleet device information",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ device_id: string, device__name?: string | null, last_collected_at?: string | null, model?: string | null, apple_silicon?: boolean | null, device_capacity?: number | null }[]"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "kandji.api.tags.list",
+      "shortPath": "tags.list",
+      "description": "List device tags",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "results",
+            "optional": false,
+            "type": "{ id: string, name: string }[]"
+          },
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "size",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "next",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "kandji.api.threats.behavioral",
+      "shortPath": "threats.behavioral",
+      "description": "List behavioral detections",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "results",
+            "optional": false,
+            "type": "{ id: string | number, classification?: string | null, threat_status?: string | null, detection_date?: string | null }[]"
+          },
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "size",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "next",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "kandji.api.threats.list",
+      "shortPath": "threats.list",
+      "description": "List threat details",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "results",
+            "optional": false,
+            "type": "{ device_id: string, threat_name: string, status?: string | null, classification?: string | null, detection_date?: string | null }[]"
+          },
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "size",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "next",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}

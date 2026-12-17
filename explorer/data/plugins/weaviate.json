@@ -1,0 +1,4337 @@
+{
+  "id": "weaviate",
+  "displayName": "Weaviate",
+  "description": "Query Weaviate collections, manage objects and schemas, and administer tenants, roles, backups and replication.",
+  "npmPackageName": "@corsair-dev/weaviate",
+  "authTypes": ["api_key"],
+  "counts": {
+    "api": 110,
+    "webhooks": 0,
+    "db": 0
+  },
+  "category": "databases",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature", "base_url"]
+    }
+  ],
+  "api": [
+    {
+      "path": "weaviate.api.aggregate.aggregate",
+      "shortPath": "aggregate.aggregate",
+      "description": "Aggregate over a collection",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "collection",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ groupBy?: string, returnMetrics?: string[], where?: { operands?: JsonValue, operator?: JsonValue, path?: JsonValue, valueInt?: JsonValue, valueNumber?: JsonValue, valueBoolean?: JsonValue, valueString?: JsonValue, valueText?: JsonValue, valueDate?: JsonValue, valueIntArray?: JsonValue, valueNumberArray?: JsonValue, valueBooleanArray?: JsonValue, valueStringArray?: JsonValue, valueTextArray?: JsonValue, valueDateArray?: JsonValue, valueGeoRange?: JsonValue }, limit?: number, tenant?: string, over?: Record<string, JsonValue>, objectLimit?: number }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "groups",
+            "optional": true,
+            "type": "{ groupedBy: { path: string[], value: JsonValue }, count: number }[] | null"
+          },
+          {
+            "key": "tookMs",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "weaviate.api.aliases.create",
+      "shortPath": "aliases.create",
+      "description": "Create a new alias",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ alias?: string, class?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "alias",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "class",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "weaviate.api.aliases.delete",
+      "shortPath": "aliases.delete",
+      "description": "Delete an alias",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "aliasName",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "httpStatus",
+            "optional": false,
+            "type": "204"
+          }
+        ]
+      }
+    },
+    {
+      "path": "weaviate.api.aliases.get",
+      "shortPath": "aliases.get",
+      "description": "List aliases",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "class",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "aliases",
+            "optional": true,
+            "type": "{ alias?: string | null, class?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "weaviate.api.aliases.getAlias",
+      "shortPath": "aliases.getAlias",
+      "description": "Get an alias",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "aliasName",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "alias",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "class",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "weaviate.api.aliases.update",
+      "shortPath": "aliases.update",
+      "description": "Update an alias",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "aliasName",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ class?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "alias",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "class",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "weaviate.api.authz.addPermissions",
+      "shortPath": "authz.addPermissions",
+      "description": "Add permissions to a role",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ permissions: { backups?: { collection?: string }, data?: { collection?: string, tenant?: string, object?: string }, nodes?: { verbosity?: verbose | minimal, collection?: string }, users?: { users?: string }, groups?: { group?: string, groupType?: oidc }, tenants?: { collection?: string, tenant?: string }, roles?: { role?: string, scope?: all | match }, collections?: { collection?: string }, replicate?: { collection?: string, shard?: string }, aliases?: { collection?: string, alias?: string }, namespaces?: { namespace?: string }, action: manage_backups | read_backups | read_cluster | create_data | read_data | update_data | delete_data | read_nodes | create_roles | read_roles | update_roles | delete_roles | create_collections | read_collections | update_collections | delete_collections | assign_and_revoke_users | create_users | read_users | update_users | delete_users | create_tenants | read_tenants | update_tenants | delete_tenants | create_replicate | read_replicate | update_replicate | delete_replicate | create_aliases | read_aliases | update_aliases | delete_aliases | assign_and_revoke_groups | read_groups | create_mcp | read_mcp | update_mcp | manage_namespaces }[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "httpStatus",
+            "optional": false,
+            "type": "200"
+          }
+        ]
+      }
+    },
+    {
+      "path": "weaviate.api.authz.assignRoleToGroup",
+      "shortPath": "authz.assignRoleToGroup",
+      "description": "Assign a role to a group",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ roles?: string[], groupType?: oidc }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "httpStatus",
+            "optional": false,
+            "type": "200"
+          }
+        ]
+      }
+    },
+    {
+      "path": "weaviate.api.authz.assignRoleToUser",
+      "shortPath": "authz.assignRoleToUser",
+      "description": "Assign a role to a user",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ roles?: string[], userType?: db | oidc }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "httpStatus",
+            "optional": false,
+            "type": "200"
+          }
+        ]
+      }
+    },
+    {
+      "path": "weaviate.api.authz.createRole",
+      "shortPath": "authz.createRole",
+      "description": "Create new role",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name: string, permissions: { backups?: { collection?: string }, data?: { collection?: string, tenant?: string, object?: string }, nodes?: { verbosity?: verbose | minimal, collection?: string }, users?: { users?: string }, groups?: { group?: string, groupType?: oidc }, tenants?: { collection?: string, tenant?: string }, roles?: { role?: string, scope?: all | match }, collections?: { collection?: string }, replicate?: { collection?: string, shard?: string }, aliases?: { collection?: string, alias?: string }, namespaces?: { namespace?: string }, action: manage_backups | read_backups | read_cluster | create_data | read_data | update_data | delete_data | read_nodes | create_roles | read_roles | update_roles | delete_roles | create_collections | read_collections | update_collections | delete_collections | assign_and_revoke_users | create_users | read_users | update_users | delete_users | create_tenants | read_tenants | update_tenants | delete_tenants | create_replicate | read_replicate | update_replicate | delete_replicate | create_aliases | read_aliases | update_aliases | delete_aliases | assign_and_revoke_groups | read_groups | create_mcp | read_mcp | update_mcp | manage_namespaces }[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "httpStatus",
+            "optional": false,
+            "type": "201"
+          }
+        ]
+      }
+    },
+    {
+      "path": "weaviate.api.authz.deleteRole",
+      "shortPath": "authz.deleteRole",
+      "description": "Delete a role",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "httpStatus",
+            "optional": false,
+            "type": "204"
+          }
+        ]
+      }
+    },
+    {
+      "path": "weaviate.api.authz.getGroups",
+      "shortPath": "authz.getGroups",
+      "description": "List all groups of a specific type",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "groupType",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "string[]"
+      }
+    },
+    {
+      "path": "weaviate.api.authz.getGroupsForRole",
+      "shortPath": "authz.getGroupsForRole",
+      "description": "Get groups that have a specific role assigned",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ groupId?: string | null, groupType: oidc }[]"
+      }
+    },
+    {
+      "path": "weaviate.api.authz.getRole",
+      "shortPath": "authz.getRole",
+      "description": "Get a role",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "permissions",
+            "optional": false,
+            "type": "{ backups?: { collection?: string | null } | null, data?: { collection?: string | null, tenant?: string | null, object?: string | null } | null, nodes?: { verbosity?: verbose | minimal | null, collection?: string | null } | null, users?: { users?: string | null } | null, groups?: { group?: string | null, groupType?: oidc | null } | null, tenants?: { collection?: string | null, tenant?: string | null } | null, roles?: { role?: string | null, scope?: all | match | null } | null, collections?: { collection?: string | null } | null, replicate?: { collection?: string | null, shard?: string | null } | null, aliases?: { collection?: string | null, alias?: string | null } | null, namespaces?: { namespace?: string | null } | null, action: manage_backups | read_backups | read_cluster | create_data | read_data | update_data | delete_data | read_nodes | create_roles | read_roles | update_roles | delete_roles | create_collections | read_collections | update_collections | delete_collections | assign_and_revoke_users | create_users | read_users | update_users | delete_users | create_tenants | read_tenants | update_tenants | delete_tenants | create_replicate | read_replicate | update_replicate | delete_replicate | create_aliases | read_aliases | update_aliases | delete_aliases | assign_and_revoke_groups | read_groups | create_mcp | read_mcp | update_mcp | manage_namespaces }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "weaviate.api.authz.getRoles",
+      "shortPath": "authz.getRoles",
+      "description": "Get all roles",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ name: string, permissions: { backups?: { collection?: string | null } | null, data?: { collection?: string | null, tenant?: string | null, object?: string | null } | null, nodes?: { verbosity?: verbose | minimal | null, collection?: string | null } | null, users?: { users?: string | null } | null, groups?: { group?: string | null, groupType?: oidc | null } | null, tenants?: { collection?: string | null, tenant?: string | null } | null, roles?: { role?: string | null, scope?: all | match | null } | null, collections?: { collection?: string | null } | null, replicate?: { collection?: string | null, shard?: string | null } | null, aliases?: { collection?: string | null, alias?: string | null } | null, namespaces?: { namespace?: string | null } | null, action: manage_backups | read_backups | read_cluster | create_data | read_data | update_data | delete_data | read_nodes | create_roles | read_roles | update_roles | delete_roles | create_collections | read_collections | update_collections | delete_collections | assign_and_revoke_users | create_users | read_users | update_users | delete_users | create_tenants | read_tenants | update_tenants | delete_tenants | create_replicate | read_replicate | update_replicate | delete_replicate | create_aliases | read_aliases | update_aliases | delete_aliases | assign_and_revoke_groups | read_groups | create_mcp | read_mcp | update_mcp | manage_namespaces }[] | null }[]"
+      }
+    },
+    {
+      "path": "weaviate.api.authz.getRolesForGroup",
+      "shortPath": "authz.getRolesForGroup",
+      "description": "Get roles assigned to a specific group",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "groupType",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "includeFullRoles",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ name: string, permissions: { backups?: { collection?: string | null } | null, data?: { collection?: string | null, tenant?: string | null, object?: string | null } | null, nodes?: { verbosity?: verbose | minimal | null, collection?: string | null } | null, users?: { users?: string | null } | null, groups?: { group?: string | null, groupType?: oidc | null } | null, tenants?: { collection?: string | null, tenant?: string | null } | null, roles?: { role?: string | null, scope?: all | match | null } | null, collections?: { collection?: string | null } | null, replicate?: { collection?: string | null, shard?: string | null } | null, aliases?: { collection?: string | null, alias?: string | null } | null, namespaces?: { namespace?: string | null } | null, action: manage_backups | read_backups | read_cluster | create_data | read_data | update_data | delete_data | read_nodes | create_roles | read_roles | update_roles | delete_roles | create_collections | read_collections | update_collections | delete_collections | assign_and_revoke_users | create_users | read_users | update_users | delete_users | create_tenants | read_tenants | update_tenants | delete_tenants | create_replicate | read_replicate | update_replicate | delete_replicate | create_aliases | read_aliases | update_aliases | delete_aliases | assign_and_revoke_groups | read_groups | create_mcp | read_mcp | update_mcp | manage_namespaces }[] | null }[]"
+      }
+    },
+    {
+      "path": "weaviate.api.authz.getRolesForUser",
+      "shortPath": "authz.getRolesForUser",
+      "description": "Get roles assigned to a user",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "userType",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "includeFullRoles",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ name: string, permissions: { backups?: { collection?: string | null } | null, data?: { collection?: string | null, tenant?: string | null, object?: string | null } | null, nodes?: { verbosity?: verbose | minimal | null, collection?: string | null } | null, users?: { users?: string | null } | null, groups?: { group?: string | null, groupType?: oidc | null } | null, tenants?: { collection?: string | null, tenant?: string | null } | null, roles?: { role?: string | null, scope?: all | match | null } | null, collections?: { collection?: string | null } | null, replicate?: { collection?: string | null, shard?: string | null } | null, aliases?: { collection?: string | null, alias?: string | null } | null, namespaces?: { namespace?: string | null } | null, action: manage_backups | read_backups | read_cluster | create_data | read_data | update_data | delete_data | read_nodes | create_roles | read_roles | update_roles | delete_roles | create_collections | read_collections | update_collections | delete_collections | assign_and_revoke_users | create_users | read_users | update_users | delete_users | create_tenants | read_tenants | update_tenants | delete_tenants | create_replicate | read_replicate | update_replicate | delete_replicate | create_aliases | read_aliases | update_aliases | delete_aliases | assign_and_revoke_groups | read_groups | create_mcp | read_mcp | update_mcp | manage_namespaces }[] | null }[]"
+      }
+    },
+    {
+      "path": "weaviate.api.authz.getUsersForRole",
+      "shortPath": "authz.getUsersForRole",
+      "description": "Get users assigned to a role",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ userId?: string | null, userType: db_user | db_env_user | oidc }[]"
+      }
+    },
+    {
+      "path": "weaviate.api.authz.hasPermission",
+      "shortPath": "authz.hasPermission",
+      "description": "Check whether a role possesses a permission",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ backups?: { collection?: string }, data?: { collection?: string, tenant?: string, object?: string }, nodes?: { verbosity?: verbose | minimal, collection?: string }, users?: { users?: string }, groups?: { group?: string, groupType?: oidc }, tenants?: { collection?: string, tenant?: string }, roles?: { role?: string, scope?: all | match }, collections?: { collection?: string }, replicate?: { collection?: string, shard?: string }, aliases?: { collection?: string, alias?: string }, namespaces?: { namespace?: string }, action: manage_backups | read_backups | read_cluster | create_data | read_data | update_data | delete_data | read_nodes | create_roles | read_roles | update_roles | delete_roles | create_collections | read_collections | update_collections | delete_collections | assign_and_revoke_users | create_users | read_users | update_users | delete_users | create_tenants | read_tenants | update_tenants | delete_tenants | create_replicate | read_replicate | update_replicate | delete_replicate | create_aliases | read_aliases | update_aliases | delete_aliases | assign_and_revoke_groups | read_groups | create_mcp | read_mcp | update_mcp | manage_namespaces }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "boolean"
+      }
+    },
+    {
+      "path": "weaviate.api.authz.removePermissions",
+      "shortPath": "authz.removePermissions",
+      "description": "Remove permissions from a role",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ permissions: { backups?: { collection?: string }, data?: { collection?: string, tenant?: string, object?: string }, nodes?: { verbosity?: verbose | minimal, collection?: string }, users?: { users?: string }, groups?: { group?: string, groupType?: oidc }, tenants?: { collection?: string, tenant?: string }, roles?: { role?: string, scope?: all | match }, collections?: { collection?: string }, replicate?: { collection?: string, shard?: string }, aliases?: { collection?: string, alias?: string }, namespaces?: { namespace?: string }, action: manage_backups | read_backups | read_cluster | create_data | read_data | update_data | delete_data | read_nodes | create_roles | read_roles | update_roles | delete_roles | create_collections | read_collections | update_collections | delete_collections | assign_and_revoke_users | create_users | read_users | update_users | delete_users | create_tenants | read_tenants | update_tenants | delete_tenants | create_replicate | read_replicate | update_replicate | delete_replicate | create_aliases | read_aliases | update_aliases | delete_aliases | assign_and_revoke_groups | read_groups | create_mcp | read_mcp | update_mcp | manage_namespaces }[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "httpStatus",
+            "optional": false,
+            "type": "200"
+          }
+        ]
+      }
+    },
+    {
+      "path": "weaviate.api.authz.revokeRoleFromGroup",
+      "shortPath": "authz.revokeRoleFromGroup",
+      "description": "Revoke a role from a group",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ roles?: string[], groupType?: oidc }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "httpStatus",
+            "optional": false,
+            "type": "200"
+          }
+        ]
+      }
+    },
+    {
+      "path": "weaviate.api.authz.revokeRoleFromUser",
+      "shortPath": "authz.revokeRoleFromUser",
+      "description": "Revoke a role from a user",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ roles?: string[], userType?: db | oidc }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "httpStatus",
+            "optional": false,
+            "type": "200"
+          }
+        ]
+      }
+    },
+    {
+      "path": "weaviate.api.backups.cancel",
+      "shortPath": "backups.cancel",
+      "description": "Cancel a backup",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "backend",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "bucket",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "path",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "httpStatus",
+            "optional": false,
+            "type": "204"
+          }
+        ]
+      }
+    },
+    {
+      "path": "weaviate.api.backups.create",
+      "shortPath": "backups.create",
+      "description": "Create a backup",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "backend",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ id?: string, config?: { Endpoint?: string, Bucket?: string, Path?: string, CPUPercentage?: number, ChunkSize?: number, CompressionLevel?: DefaultCompression | BestSpeed | BestCompression | ZstdDefaultCompression | ZstdBestSpeed | ZstdBestCompression | NoCompression, dedupeReplicas?: boolean, dedupeConvergenceTimeoutSeconds?: number }, include?: string[], exclude?: string[], includeUsers?: string[], includeRoles?: string[], incremental_base_backup_id?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "classes",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "backend",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "bucket",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "path",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "error",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "STARTED | TRANSFERRING | TRANSFERRED | FINALIZING | SUCCESS | FAILED | CANCELLING | CANCELED | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "weaviate.api.backups.createStatus",
+      "shortPath": "backups.createStatus",
+      "description": "Get backup creation status",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "backend",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "bucket",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "path",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "backend",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "path",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "error",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "STARTED | TRANSFERRING | TRANSFERRED | FINALIZING | SUCCESS | FAILED | CANCELLING | CANCELED | null"
+          },
+          {
+            "key": "startedAt",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "completedAt",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "size",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "incremental_base_backup_id",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "weaviate.api.backups.list",
+      "shortPath": "backups.list",
+      "description": "List all created backups",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "backend",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "order",
+            "optional": true,
+            "type": "asc | desc"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | null, classes?: string[] | null, status?: STARTED | TRANSFERRING | TRANSFERRED | FINALIZING | SUCCESS | FAILED | CANCELLING | CANCELED | null, startedAt?: string | null, completedAt?: string | null, size?: number | null, incremental_base_backup_id?: string | null }[]"
+      }
+    },
+    {
+      "path": "weaviate.api.backups.restore",
+      "shortPath": "backups.restore",
+      "description": "Restore from a backup",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "backend",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ config?: { Endpoint?: string, Bucket?: string, Path?: string, CPUPercentage?: number, rolesOptions?: noRestore | all, usersOptions?: noRestore | all }, include?: string[], exclude?: string[], node_mapping?: Record<string, string>, overwriteAlias?: boolean }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "classes",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "backend",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "path",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "error",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "STARTED | TRANSFERRING | TRANSFERRED | FINALIZING | SUCCESS | FAILED | CANCELLING | CANCELED | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "weaviate.api.backups.restoreCancel",
+      "shortPath": "backups.restoreCancel",
+      "description": "Cancel a backup restoration",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "backend",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "bucket",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "path",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "httpStatus",
+            "optional": false,
+            "type": "204"
+          }
+        ]
+      }
+    },
+    {
+      "path": "weaviate.api.backups.restoreStatus",
+      "shortPath": "backups.restoreStatus",
+      "description": "Get backup restoration status",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "backend",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "bucket",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "path",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "backend",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "path",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "error",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "STARTED | TRANSFERRING | TRANSFERRED | FINALIZING | SUCCESS | FAILED | CANCELLING | CANCELED | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "weaviate.api.batch.objectsCreate",
+      "shortPath": "batch.objectsCreate",
+      "description": "Create objects in batch",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "consistency_level",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ fields?: (ALL | class | schema | id | creationTimeUnix)[], objects: { class?: string, vectorWeights?: Record<string, JsonValue>, properties?: Record<string, JsonValue>, id?: string, creationTimeUnix?: number, lastUpdateTimeUnix?: number, vector?: number[], vectors?: Record<string, number[] | number[][]>, tenant?: string, additional?: Record<string, Record<string, JsonValue>> }[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ class?: string | null, vectorWeights?: Record<string, JsonValue> | null, properties?: Record<string, JsonValue> | null, id?: string | null, creationTimeUnix?: number | null, lastUpdateTimeUnix?: number | null, vector?: number[] | null, vectors?: Record<string, number[] | number[][]> | null, tenant?: string | null, additional?: Record<string, Record<string, JsonValue>> | null, deprecations?: { id?: string | null, status?: string | null, apiType?: string | null, msg?: string | null, mitigation?: string | null, sinceVersion?: string | null, plannedRemovalVersion?: string | null, removedIn?: string | null, removedTime?: string | null, sinceTime?: string | null, locations?: string[] | null }[] | null, result?: { status?: SUCCESS | FAILED | null, errors?: { error?: { message?: string | null }[] | null } | null } | null }[]"
+      }
+    },
+    {
+      "path": "weaviate.api.batch.objectsDelete",
+      "shortPath": "batch.objectsDelete",
+      "description": "Delete objects in batch",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "consistency_level",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "tenant",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ match: { class: string, where: { operands?: JsonValue, operator?: JsonValue, path?: JsonValue, valueInt?: JsonValue, valueNumber?: JsonValue, valueBoolean?: JsonValue, valueString?: JsonValue, valueText?: JsonValue, valueDate?: JsonValue, valueIntArray?: JsonValue, valueNumberArray?: JsonValue, valueBooleanArray?: JsonValue, valueStringArray?: JsonValue, valueTextArray?: JsonValue, valueDateArray?: JsonValue, valueGeoRange?: JsonValue } }, output?: string, deletionTimeUnixMilli?: number, dryRun?: boolean }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "match",
+            "optional": true,
+            "type": "{ class?: string | null, where?: { operands?: JsonValue | null, operator?: JsonValue | null, path?: JsonValue | null, valueInt?: JsonValue | null, valueNumber?: JsonValue | null, valueBoolean?: JsonValue | null, valueString?: JsonValue | null, valueText?: JsonValue | null, valueDate?: JsonValue | null, valueIntArray?: JsonValue | null, valueNumberArray?: JsonValue | null, valueBooleanArray?: JsonValue | null, valueStringArray?: JsonValue | null, valueTextArray?: JsonValue | null, valueDateArray?: JsonValue | null, valueGeoRange?: JsonValue | null } | null } | null"
+          },
+          {
+            "key": "output",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "deletionTimeUnixMilli",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "dryRun",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "results",
+            "optional": false,
+            "type": "{ matches?: number | null, limit?: number | null, successful?: number | null, failed?: number | null, objects?: { id?: string | null, status?: SUCCESS | DRYRUN | FAILED | null, errors?: { error?: { message?: string | null }[] | null } | null }[] | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "weaviate.api.batch.referencesCreate",
+      "shortPath": "batch.referencesCreate",
+      "description": "Create cross-references in bulk",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "consistency_level",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ from?: string, to?: string, tenant?: string }[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ from?: string | null, to?: string | null, tenant?: string | null, result?: { status?: SUCCESS | FAILED | null, errors?: { error?: { message?: string | null }[] | null } | null } | null }[]"
+      }
+    },
+    {
+      "path": "weaviate.api.classifications.get",
+      "shortPath": "classifications.get",
+      "description": "Get classification status",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "class",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "classifyProperties",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "basedOnProperties",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "running | completed | failed | null"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ started?: string | null, completed?: string | null, count?: number | null, countSucceeded?: number | null, countFailed?: number | null } | null"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "settings",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          },
+          {
+            "key": "error",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "filters",
+            "optional": true,
+            "type": "{ sourceWhere?: { operands?: JsonValue | null, operator?: JsonValue | null, path?: JsonValue | null, valueInt?: JsonValue | null, valueNumber?: JsonValue | null, valueBoolean?: JsonValue | null, valueString?: JsonValue | null, valueText?: JsonValue | null, valueDate?: JsonValue | null, valueIntArray?: JsonValue | null, valueNumberArray?: JsonValue | null, valueBooleanArray?: JsonValue | null, valueStringArray?: JsonValue | null, valueTextArray?: JsonValue | null, valueDateArray?: JsonValue | null, valueGeoRange?: JsonValue | null } | null, trainingSetWhere?: { operands?: JsonValue | null, operator?: JsonValue | null, path?: JsonValue | null, valueInt?: JsonValue | null, valueNumber?: JsonValue | null, valueBoolean?: JsonValue | null, valueString?: JsonValue | null, valueText?: JsonValue | null, valueDate?: JsonValue | null, valueIntArray?: JsonValue | null, valueNumberArray?: JsonValue | null, valueBooleanArray?: JsonValue | null, valueStringArray?: JsonValue | null, valueTextArray?: JsonValue | null, valueDateArray?: JsonValue | null, valueGeoRange?: JsonValue | null } | null, targetWhere?: { operands?: JsonValue | null, operator?: JsonValue | null, path?: JsonValue | null, valueInt?: JsonValue | null, valueNumber?: JsonValue | null, valueBoolean?: JsonValue | null, valueString?: JsonValue | null, valueText?: JsonValue | null, valueDate?: JsonValue | null, valueIntArray?: JsonValue | null, valueNumberArray?: JsonValue | null, valueBooleanArray?: JsonValue | null, valueStringArray?: JsonValue | null, valueTextArray?: JsonValue | null, valueDateArray?: JsonValue | null, valueGeoRange?: JsonValue | null } | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "weaviate.api.classifications.post",
+      "shortPath": "classifications.post",
+      "description": "Start a classification",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ id?: string, class?: string, classifyProperties?: string[], basedOnProperties?: string[], status?: running | completed | failed, meta?: { started?: string, completed?: string, count?: number, countSucceeded?: number, countFailed?: number }, type?: string, settings?: Record<string, JsonValue>, error?: string, filters?: { sourceWhere?: { operands?: JsonValue, operator?: JsonValue, path?: JsonValue, valueInt?: JsonValue, valueNumber?: JsonValue, valueBoolean?: JsonValue, valueString?: JsonValue, valueText?: JsonValue, valueDate?: JsonValue, valueIntArray?: JsonValue, valueNumberArray?: JsonValue, valueBooleanArray?: JsonValue, valueStringArray?: JsonValue, valueTextArray?: JsonValue, valueDateArray?: JsonValue, valueGeoRange?: JsonValue }, trainingSetWhere?: { operands?: JsonValue, operator?: JsonValue, path?: JsonValue, valueInt?: JsonValue, valueNumber?: JsonValue, valueBoolean?: JsonValue, valueString?: JsonValue, valueText?: JsonValue, valueDate?: JsonValue, valueIntArray?: JsonValue, valueNumberArray?: JsonValue, valueBooleanArray?: JsonValue, valueStringArray?: JsonValue, valueTextArray?: JsonValue, valueDateArray?: JsonValue, valueGeoRange?: JsonValue }, targetWhere?: { operands?: JsonValue, operator?: JsonValue, path?: JsonValue, valueInt?: JsonValue, valueNumber?: JsonValue, valueBoolean?: JsonValue, valueString?: JsonValue, valueText?: JsonValue, valueDate?: JsonValue, valueIntArray?: JsonValue, valueNumberArray?: JsonValue, valueBooleanArray?: JsonValue, valueStringArray?: JsonValue, valueTextArray?: JsonValue, valueDateArray?: JsonValue, valueGeoRange?: JsonValue } } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "class",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "classifyProperties",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "basedOnProperties",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "running | completed | failed | null"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ started?: string | null, completed?: string | null, count?: number | null, countSucceeded?: number | null, countFailed?: number | null } | null"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "settings",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          },
+          {
+            "key": "error",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "filters",
+            "optional": true,
+            "type": "{ sourceWhere?: { operands?: JsonValue | null, operator?: JsonValue | null, path?: JsonValue | null, valueInt?: JsonValue | null, valueNumber?: JsonValue | null, valueBoolean?: JsonValue | null, valueString?: JsonValue | null, valueText?: JsonValue | null, valueDate?: JsonValue | null, valueIntArray?: JsonValue | null, valueNumberArray?: JsonValue | null, valueBooleanArray?: JsonValue | null, valueStringArray?: JsonValue | null, valueTextArray?: JsonValue | null, valueDateArray?: JsonValue | null, valueGeoRange?: JsonValue | null } | null, trainingSetWhere?: { operands?: JsonValue | null, operator?: JsonValue | null, path?: JsonValue | null, valueInt?: JsonValue | null, valueNumber?: JsonValue | null, valueBoolean?: JsonValue | null, valueString?: JsonValue | null, valueText?: JsonValue | null, valueDate?: JsonValue | null, valueIntArray?: JsonValue | null, valueNumberArray?: JsonValue | null, valueBooleanArray?: JsonValue | null, valueStringArray?: JsonValue | null, valueTextArray?: JsonValue | null, valueDateArray?: JsonValue | null, valueGeoRange?: JsonValue | null } | null, targetWhere?: { operands?: JsonValue | null, operator?: JsonValue | null, path?: JsonValue | null, valueInt?: JsonValue | null, valueNumber?: JsonValue | null, valueBoolean?: JsonValue | null, valueString?: JsonValue | null, valueText?: JsonValue | null, valueDate?: JsonValue | null, valueIntArray?: JsonValue | null, valueNumberArray?: JsonValue | null, valueBooleanArray?: JsonValue | null, valueStringArray?: JsonValue | null, valueTextArray?: JsonValue | null, valueDateArray?: JsonValue | null, valueGeoRange?: JsonValue | null } | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "weaviate.api.cluster.getStatistics",
+      "shortPath": "cluster.getStatistics",
+      "description": "Get cluster statistics",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "statistics",
+            "optional": true,
+            "type": "{ name?: string | null, status?: HEALTHY | UNHEALTHY | UNAVAILABLE | TIMEOUT | null, bootstrapped?: boolean | null, dbLoaded?: boolean | null, initialLastAppliedIndex?: number | null, lastAppliedIndex?: number | null, isVoter?: boolean | null, leaderId?: Record<string, JsonValue> | null, leaderAddress?: Record<string, JsonValue> | null, open?: boolean | null, ready?: boolean | null, candidates?: Record<string, JsonValue> | null, raft?: { appliedIndex?: string | null, commitIndex?: string | null, fsmPending?: string | null, lastContact?: string | null, lastLogIndex?: string | null, lastLogTerm?: string | null, lastSnapshotIndex?: string | null, lastSnapshotTerm?: string | null, latestConfiguration?: Record<string, JsonValue> | null, latestConfigurationIndex?: string | null, numPeers?: string | null, protocolVersion?: string | null, protocolVersionMax?: string | null, protocolVersionMin?: string | null, snapshotVersionMax?: string | null, snapshotVersionMin?: string | null, state?: string | null, term?: string | null } | null }[] | null"
+          },
+          {
+            "key": "synchronized",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "weaviate.api.distributedTasks.get",
+      "shortPath": "distributedTasks.get",
+      "description": "Lists all distributed tasks in the cluster",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "Record<string, { id?: string | null, version?: number | null, status?: string | null, startedAt?: string | null, finishedAt?: string | null, finishedNodes?: string[] | null, error?: string | null, payload?: Record<string, JsonValue> | null, unitSummary?: { counts?: Record<string, number> | null } | null }[]>"
+      }
+    },
+    {
+      "path": "weaviate.api.export.cancel",
+      "shortPath": "export.cancel",
+      "description": "Cancel an export",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "backend",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "httpStatus",
+            "optional": false,
+            "type": "204"
+          }
+        ]
+      }
+    },
+    {
+      "path": "weaviate.api.export.create",
+      "shortPath": "export.create",
+      "description": "Start a new export",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "backend",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ id: string, file_format: parquet, include?: string[], exclude?: string[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "backend",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "path",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "STARTED | null"
+          },
+          {
+            "key": "startedAt",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "classes",
+            "optional": true,
+            "type": "string[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "weaviate.api.export.status",
+      "shortPath": "export.status",
+      "description": "Get export status",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "backend",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "backend",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "path",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "STARTED | TRANSFERRING | SUCCESS | FAILED | CANCELED | null"
+          },
+          {
+            "key": "startedAt",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "completedAt",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "tookInMs",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "classes",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "shardStatus",
+            "optional": true,
+            "type": "Record<string, Record<string, { status?: TRANSFERRING | SUCCESS | FAILED | SKIPPED | null, objectsExported?: number | null, error?: string | null, skipReason?: string | null }>> | null"
+          },
+          {
+            "key": "error",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "weaviate.api.graphql.batch",
+      "shortPath": "graphql.batch",
+      "description": "Perform batched GraphQL queries",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ operationName?: string, query: string, variables?: Record<string, JsonValue> }[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ data?: Record<string, Record<string, JsonValue> | Record<string, JsonValue>[] | null> | null, errors?: { locations?: { column?: number | null, line?: number | null }[] | null, message?: string | null, path?: string[] | null }[] | null }[]"
+      }
+    },
+    {
+      "path": "weaviate.api.graphql.post",
+      "shortPath": "graphql.post",
+      "description": "Perform a GraphQL query",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ operationName?: string, query: string, variables?: Record<string, JsonValue> }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "Record<string, Record<string, JsonValue> | Record<string, JsonValue>[] | null> | null"
+          },
+          {
+            "key": "errors",
+            "optional": true,
+            "type": "{ locations?: { column?: number | null, line?: number | null }[] | null, message?: string | null, path?: string[] | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "weaviate.api.meta.get",
+      "shortPath": "meta.get",
+      "description": "Get instance metadata",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "hostname",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "version",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "modules",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          },
+          {
+            "key": "grpcMaxMessageSize",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "license",
+            "optional": true,
+            "type": "{ edition?: string | null, documentationHref?: string | null, status?: string | null, licenseId?: string | null, expiresAt?: string | null, lastCheckedAt?: string | null, gracePeriodEndsAt?: string | null, enforcing?: boolean | null, clusterMismatch?: boolean | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "weaviate.api.namespaces.createNamespace",
+      "shortPath": "namespaces.createNamespace",
+      "description": "Create a new namespace",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "namespace_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ home_nodes?: string[], home_node?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "home_nodes",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "home_node",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "state",
+            "optional": true,
+            "type": "active | suspended | resuming | deleting | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "weaviate.api.namespaces.deleteNamespace",
+      "shortPath": "namespaces.deleteNamespace",
+      "description": "Delete a namespace",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "namespace_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "httpStatus",
+            "optional": false,
+            "type": "202"
+          }
+        ]
+      }
+    },
+    {
+      "path": "weaviate.api.namespaces.getNamespace",
+      "shortPath": "namespaces.getNamespace",
+      "description": "Get a namespace",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "namespace_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "home_nodes",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "home_node",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "state",
+            "optional": true,
+            "type": "active | suspended | resuming | deleting | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "weaviate.api.namespaces.listNamespaces",
+      "shortPath": "namespaces.listNamespaces",
+      "description": "List namespaces",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ name?: string | null, home_nodes?: string[] | null, home_node?: string | null, state?: active | suspended | resuming | deleting | null }[]"
+      }
+    },
+    {
+      "path": "weaviate.api.namespaces.resumeNamespace",
+      "shortPath": "namespaces.resumeNamespace",
+      "description": "Resume a namespace",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "namespace_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "httpStatus",
+            "optional": false,
+            "type": "202"
+          }
+        ]
+      }
+    },
+    {
+      "path": "weaviate.api.namespaces.suspendNamespace",
+      "shortPath": "namespaces.suspendNamespace",
+      "description": "Suspend a namespace",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "namespace_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "httpStatus",
+            "optional": false,
+            "type": "202"
+          }
+        ]
+      }
+    },
+    {
+      "path": "weaviate.api.namespaces.updateNamespace",
+      "shortPath": "namespaces.updateNamespace",
+      "description": "Update a namespace",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "namespace_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ home_nodes?: string[], home_node?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "home_nodes",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "home_node",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "state",
+            "optional": true,
+            "type": "active | suspended | resuming | deleting | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "weaviate.api.nodes.get",
+      "shortPath": "nodes.get",
+      "description": "Get node status",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "output",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "nodes",
+            "optional": true,
+            "type": "{ name?: string | null, status?: HEALTHY | UNHEALTHY | UNAVAILABLE | TIMEOUT | null, version?: string | null, gitHash?: string | null, stats?: { shardCount?: number | null, objectCount?: number | null } | null, batchStats?: { queueLength?: number | null, ratePerSecond?: number | null } | null, shards?: { name?: string | null, class?: string | null, objectCount?: number | null, vectorIndexingStatus?: string | null, compressed?: boolean | null, vectorQueueLength?: number | null, loaded?: boolean | null, asyncReplicationStatus?: { objectsPropagated?: JsonValue | null, startDiffTimeUnixMillis?: JsonValue | null, targetNode?: JsonValue | null }[] | null, numberOfReplicas?: number | null | null, replicationFactor?: number | null | null }[] | null, operationalMode?: ReadWrite | WriteOnly | ReadOnly | ScaleOut | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "weaviate.api.nodes.getClass",
+      "shortPath": "nodes.getClass",
+      "description": "Get node status by collection",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "className",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "shardName",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "output",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "nodes",
+            "optional": true,
+            "type": "{ name?: string | null, status?: HEALTHY | UNHEALTHY | UNAVAILABLE | TIMEOUT | null, version?: string | null, gitHash?: string | null, stats?: { shardCount?: number | null, objectCount?: number | null } | null, batchStats?: { queueLength?: number | null, ratePerSecond?: number | null } | null, shards?: { name?: string | null, class?: string | null, objectCount?: number | null, vectorIndexingStatus?: string | null, compressed?: boolean | null, vectorQueueLength?: number | null, loaded?: boolean | null, asyncReplicationStatus?: { objectsPropagated?: JsonValue | null, startDiffTimeUnixMillis?: JsonValue | null, targetNode?: JsonValue | null }[] | null, numberOfReplicas?: number | null | null, replicationFactor?: number | null | null }[] | null, operationalMode?: ReadWrite | WriteOnly | ReadOnly | ScaleOut | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "weaviate.api.objects.classDelete",
+      "shortPath": "objects.classDelete",
+      "description": "Delete an object",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "className",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "consistency_level",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "tenant",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "httpStatus",
+            "optional": false,
+            "type": "204"
+          }
+        ]
+      }
+    },
+    {
+      "path": "weaviate.api.objects.classGet",
+      "shortPath": "objects.classGet",
+      "description": "Get an object",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "className",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "include",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "consistency_level",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "node_name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "tenant",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "class",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "vectorWeights",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          },
+          {
+            "key": "properties",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "creationTimeUnix",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "lastUpdateTimeUnix",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "vector",
+            "optional": true,
+            "type": "number[] | null"
+          },
+          {
+            "key": "vectors",
+            "optional": true,
+            "type": "Record<string, number[] | number[][]> | null"
+          },
+          {
+            "key": "tenant",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "additional",
+            "optional": true,
+            "type": "Record<string, Record<string, JsonValue>> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "weaviate.api.objects.classPatch",
+      "shortPath": "objects.classPatch",
+      "description": "Patch an object",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "className",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "consistency_level",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": true,
+            "type": "{ class?: string, vectorWeights?: Record<string, JsonValue>, properties?: Record<string, JsonValue>, id?: string, creationTimeUnix?: number, lastUpdateTimeUnix?: number, vector?: number[], vectors?: Record<string, number[] | number[][]>, tenant?: string, additional?: Record<string, Record<string, JsonValue>> }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "httpStatus",
+            "optional": false,
+            "type": "204"
+          }
+        ]
+      }
+    },
+    {
+      "path": "weaviate.api.objects.classPut",
+      "shortPath": "objects.classPut",
+      "description": "Replace an object",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "className",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "consistency_level",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ class?: string, vectorWeights?: Record<string, JsonValue>, properties?: Record<string, JsonValue>, id?: string, creationTimeUnix?: number, lastUpdateTimeUnix?: number, vector?: number[], vectors?: Record<string, number[] | number[][]>, tenant?: string, additional?: Record<string, Record<string, JsonValue>> }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "class",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "vectorWeights",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          },
+          {
+            "key": "properties",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "creationTimeUnix",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "lastUpdateTimeUnix",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "vector",
+            "optional": true,
+            "type": "number[] | null"
+          },
+          {
+            "key": "vectors",
+            "optional": true,
+            "type": "Record<string, number[] | number[][]> | null"
+          },
+          {
+            "key": "tenant",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "additional",
+            "optional": true,
+            "type": "Record<string, Record<string, JsonValue>> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "weaviate.api.objects.classReferencesCreate",
+      "shortPath": "objects.classReferencesCreate",
+      "description": "Add an object reference",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "className",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "propertyName",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "consistency_level",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "tenant",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ class?: string, schema?: Record<string, JsonValue>, beacon: string, href?: string, classification?: { overallCount?: number, winningCount?: number, losingCount?: number, closestOverallDistance?: number, winningDistance?: number, meanWinningDistance?: number, closestWinningDistance?: number, closestLosingDistance?: number, losingDistance?: number, meanLosingDistance?: number } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "httpStatus",
+            "optional": false,
+            "type": "200"
+          }
+        ]
+      }
+    },
+    {
+      "path": "weaviate.api.objects.classReferencesDelete",
+      "shortPath": "objects.classReferencesDelete",
+      "description": "Delete an object reference",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "className",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "propertyName",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "consistency_level",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "tenant",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ class?: string, schema?: Record<string, JsonValue>, beacon: string, href?: string, classification?: { overallCount?: number, winningCount?: number, losingCount?: number, closestOverallDistance?: number, winningDistance?: number, meanWinningDistance?: number, closestWinningDistance?: number, closestLosingDistance?: number, losingDistance?: number, meanLosingDistance?: number } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "httpStatus",
+            "optional": false,
+            "type": "204"
+          }
+        ]
+      }
+    },
+    {
+      "path": "weaviate.api.objects.classReferencesPut",
+      "shortPath": "objects.classReferencesPut",
+      "description": "Replace object references",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "className",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "propertyName",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "consistency_level",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "tenant",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ class?: string, schema?: Record<string, JsonValue>, beacon: string, href?: string, classification?: { overallCount?: number, winningCount?: number, losingCount?: number, closestOverallDistance?: number, winningDistance?: number, meanWinningDistance?: number, closestWinningDistance?: number, closestLosingDistance?: number, losingDistance?: number, meanLosingDistance?: number } }[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "httpStatus",
+            "optional": false,
+            "type": "200"
+          }
+        ]
+      }
+    },
+    {
+      "path": "weaviate.api.objects.create",
+      "shortPath": "objects.create",
+      "description": "Create an object",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "consistency_level",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ class: string, vectorWeights?: Record<string, JsonValue>, properties?: Record<string, JsonValue>, id?: string, creationTimeUnix?: number, lastUpdateTimeUnix?: number, vector?: number[], vectors?: Record<string, number[] | number[][]>, tenant?: string, additional?: Record<string, Record<string, JsonValue>> }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "class",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "vectorWeights",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          },
+          {
+            "key": "properties",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "creationTimeUnix",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "lastUpdateTimeUnix",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "vector",
+            "optional": true,
+            "type": "number[] | null"
+          },
+          {
+            "key": "vectors",
+            "optional": true,
+            "type": "Record<string, number[] | number[][]> | null"
+          },
+          {
+            "key": "tenant",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "additional",
+            "optional": true,
+            "type": "Record<string, Record<string, JsonValue>> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "weaviate.api.objects.list",
+      "shortPath": "objects.list",
+      "description": "List objects",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "after",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "include",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "order",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "class",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "tenant",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "objects",
+            "optional": false,
+            "type": "{ class?: string | null, vectorWeights?: Record<string, JsonValue> | null, properties?: Record<string, JsonValue> | null, id?: string | null, creationTimeUnix?: number | null, lastUpdateTimeUnix?: number | null, vector?: number[] | null, vectors?: Record<string, number[] | number[][]> | null, tenant?: string | null, additional?: Record<string, Record<string, JsonValue>> | null }[]"
+          },
+          {
+            "key": "deprecations",
+            "optional": true,
+            "type": "{ id?: string | null, status?: string | null, apiType?: string | null, msg?: string | null, mitigation?: string | null, sinceVersion?: string | null, plannedRemovalVersion?: string | null, removedIn?: string | null, removedTime?: string | null, sinceTime?: string | null, locations?: string[] | null }[] | null"
+          },
+          {
+            "key": "totalResults",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "weaviate.api.objects.validate",
+      "shortPath": "objects.validate",
+      "description": "Validate an object",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ class: string, vectorWeights?: Record<string, JsonValue>, properties?: Record<string, JsonValue>, id?: string, creationTimeUnix?: number, lastUpdateTimeUnix?: number, vector?: number[], vectors?: Record<string, number[] | number[][]>, tenant?: string, additional?: Record<string, Record<string, JsonValue>> }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "httpStatus",
+            "optional": false,
+            "type": "200"
+          }
+        ]
+      }
+    },
+    {
+      "path": "weaviate.api.replication.applyReplicationScalePlan",
+      "shortPath": "replication.applyReplicationScalePlan",
+      "description": "Apply replication scaling plan",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ planId: string, collection: string, shardScaleActions: Record<string, { removeNodes?: string[], addNodes?: Record<string, string | null> }> }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "operationIds",
+            "optional": false,
+            "type": "string[]"
+          },
+          {
+            "key": "planId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "collection",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "weaviate.api.replication.cancelReplication",
+      "shortPath": "replication.cancelReplication",
+      "description": "Cancel a replication operation",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "httpStatus",
+            "optional": false,
+            "type": "204"
+          }
+        ]
+      }
+    },
+    {
+      "path": "weaviate.api.replication.createRebalancePlan",
+      "shortPath": "replication.createRebalancePlan",
+      "description": "Create a rebalance plan",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ sourceNodes?: string[], targetNodes: string[], collections?: string[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "weaviate.api.replication.deleteAllReplications",
+      "shortPath": "replication.deleteAllReplications",
+      "description": "Delete all replication operations",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "httpStatus",
+            "optional": false,
+            "type": "204"
+          }
+        ]
+      }
+    },
+    {
+      "path": "weaviate.api.replication.deleteRebalancePlan",
+      "shortPath": "replication.deleteRebalancePlan",
+      "description": "Delete the rebalance plan",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "httpStatus",
+            "optional": false,
+            "type": "204"
+          }
+        ]
+      }
+    },
+    {
+      "path": "weaviate.api.replication.deleteReplication",
+      "shortPath": "replication.deleteReplication",
+      "description": "Delete a replication operation",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "httpStatus",
+            "optional": false,
+            "type": "204"
+          }
+        ]
+      }
+    },
+    {
+      "path": "weaviate.api.replication.forceDeleteReplications",
+      "shortPath": "replication.forceDeleteReplications",
+      "description": "Force delete replication operations",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ id?: string, collection?: string, shard?: string, node?: string, dryRun?: boolean }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "deleted",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "dryRun",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "weaviate.api.replication.getCollectionShardingState",
+      "shortPath": "replication.getCollectionShardingState",
+      "description": "Get sharding state",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "collection",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "shard",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "shardingState",
+            "optional": true,
+            "type": "{ collection?: string | null, shards?: { shard?: string | null, replicas?: string[] | null }[] | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "weaviate.api.replication.getRebalancePlan",
+      "shortPath": "replication.getRebalancePlan",
+      "description": "Get the rebalance plan",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "state",
+            "optional": true,
+            "type": "PLANNING | PROPOSED | EXPIRED | NOT_NEEDED | NO_ACCEPTABLE_PLAN | PLANNING_FAILED | RUNNING | STOPPING | STOPPED | COMPLETED | FAILED | null"
+          },
+          {
+            "key": "createdAtUnixMs",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "measuredAtUnixMs",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "reason",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "sourceNodes",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "targetNodes",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "collections",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "nodes",
+            "optional": true,
+            "type": "{ node?: string | null, diskTotalBytes?: number | null, diskAvailableBytes?: number | null, diskWarningPercentage?: number | null, memoryLimitBytes?: number | 9223372036854776000 | null, replicationWorkers?: number | null, error?: string | null }[] | null"
+          },
+          {
+            "key": "baseline",
+            "optional": true,
+            "type": "{ node?: string | null, diskUtilisation?: number | null, replicaCount?: number | null }[] | null"
+          },
+          {
+            "key": "goal",
+            "optional": true,
+            "type": "{ node?: string | null, diskUtilisation?: number | null, replicaCount?: number | null }[] | null"
+          },
+          {
+            "key": "moves",
+            "optional": true,
+            "type": "{ id?: string | null, collection?: string | null, shard?: string | null, sourceNode?: string | null, targetNode?: string | null, estimatedBytes?: number | null }[] | null"
+          },
+          {
+            "key": "moveCount",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "estimatedBytes",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "planHash",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "approveBeforeUnixMs",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "drafting",
+            "optional": true,
+            "type": "{ node?: string | null, status?: REPORTED | DRAFTING | FAILED | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "weaviate.api.replication.getReplicationScalePlan",
+      "shortPath": "replication.getReplicationScalePlan",
+      "description": "Get replication scale plan",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "collection",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "replicationFactor",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "planId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "collection",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "shardScaleActions",
+            "optional": false,
+            "type": "Record<string, { removeNodes?: string[] | null, addNodes?: Record<string, string | null> | null }>"
+          }
+        ]
+      }
+    },
+    {
+      "path": "weaviate.api.replication.listReplication",
+      "shortPath": "replication.listReplication",
+      "description": "List replication operations",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "targetNode",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "collection",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "shard",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "includeHistory",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: string, shard: string, collection: string, sourceNode: string, targetNode: string, type: COPY | MOVE, uncancelable?: boolean | null, scheduledForCancel?: boolean | null, scheduledForDelete?: boolean | null, status: { state?: REGISTERED | HYDRATING | FINALIZING | INTEGRATING | DEHYDRATING | READY | CANCELLED | null, whenStartedUnixMs?: number | null, errors?: { whenErroredUnixMs?: number | null, message?: string | null }[] | null }, statusHistory?: { state?: REGISTERED | HYDRATING | FINALIZING | INTEGRATING | DEHYDRATING | READY | CANCELLED | null, whenStartedUnixMs?: number | null, errors?: { whenErroredUnixMs?: number | null, message?: string | null }[] | null }[] | null, whenStartedUnixMs?: number | null }[]"
+      }
+    },
+    {
+      "path": "weaviate.api.replication.replicate",
+      "shortPath": "replication.replicate",
+      "description": "Initiate a replica movement",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ sourceNode: string, targetNode: string, collection: string, shard: string, type?: COPY | MOVE }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "weaviate.api.replication.replicationDetails",
+      "shortPath": "replication.replicationDetails",
+      "description": "Retrieve a replication operation",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "includeHistory",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "shard",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "collection",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "sourceNode",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "targetNode",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "COPY | MOVE"
+          },
+          {
+            "key": "uncancelable",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "scheduledForCancel",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "scheduledForDelete",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "{ state?: REGISTERED | HYDRATING | FINALIZING | INTEGRATING | DEHYDRATING | READY | CANCELLED | null, whenStartedUnixMs?: number | null, errors?: { whenErroredUnixMs?: number | null, message?: string | null }[] | null }"
+          },
+          {
+            "key": "statusHistory",
+            "optional": true,
+            "type": "{ state?: REGISTERED | HYDRATING | FINALIZING | INTEGRATING | DEHYDRATING | READY | CANCELLED | null, whenStartedUnixMs?: number | null, errors?: { whenErroredUnixMs?: number | null, message?: string | null }[] | null }[] | null"
+          },
+          {
+            "key": "whenStartedUnixMs",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "weaviate.api.replication.stopRebalancePlan",
+      "shortPath": "replication.stopRebalancePlan",
+      "description": "Stop the rebalance plan",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "httpStatus",
+            "optional": false,
+            "type": "202"
+          }
+        ]
+      }
+    },
+    {
+      "path": "weaviate.api.schema.dump",
+      "shortPath": "schema.dump",
+      "description": "Get all collection definitions",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "classes",
+            "optional": false,
+            "type": "{ class: string, vectorConfig?: Record<string, { vectorizer?: Record<string, JsonValue> | null, vectorIndexType?: string | null, vectorIndexConfig?: Record<string, JsonValue> | null }> | null, vectorIndexType?: string | null, vectorIndexConfig?: Record<string, JsonValue> | null, shardingConfig?: Record<string, JsonValue> | null, replicationConfig?: { factor?: number | null, asyncConfig?: { hashtreeHeight?: number | null, frequency?: number | null, frequencyWhilePropagating?: number | null, loggingFrequency?: number | null, diffBatchSize?: number | null, diffPerNodeTimeout?: number | null, prePropagationTimeout?: number | null, propagationTimeout?: number | null, propagationLimit?: number | null, propagationDelay?: number | null, propagationConcurrency?: number | null, propagationBatchSize?: number | null } | null, deletionStrategy?: NoAutomatedResolution | DeleteOnConflict | TimeBasedResolution | null } | null, invertedIndexConfig?: { cleanupIntervalSeconds?: number | null, bm25?: { k1?: number | null, b?: number | null } | null, stopwords?: { preset?: string | null, additions?: string[] | null, removals?: string[] | null } | null, indexTimestamps?: boolean | null, indexNullState?: boolean | null, indexPropertyLength?: boolean | null, usingBlockMaxWAND?: boolean | null, tokenizerUserDict?: { tokenizer?: string | null, replacements?: JsonValue[] | null }[] | null, stopwordPresets?: Record<string, string[]> | null } | null, multiTenancyConfig?: { enabled?: boolean | null, autoTenantCreation?: boolean | null, autoTenantActivation?: boolean | null } | null, objectTtlConfig?: { enabled?: boolean | null, defaultTtl?: number | null, deleteOn?: string | null, filterExpiredObjects?: boolean | null } | null, vectorizer?: string | null, moduleConfig?: Record<string, JsonValue> | null, description?: string | null, properties?: { dataType?: string[] | null, description?: string | null, moduleConfig?: Record<string, JsonValue> | null, name: string, indexInverted?: boolean | null, bucketGeneration?: number | null, searchableBlockmax?: boolean | null, indexFilterable?: boolean | null, indexSearchable?: boolean | null, indexRangeFilters?: boolean | null, tokenization?: word | lowercase | whitespace | field | trigram | gse | kagome_kr | kagome_ja | gse_ch | null, nestedProperties?: { dataType?: JsonValue | null, description?: JsonValue | null, name?: JsonValue | null, indexFilterable?: JsonValue | null, indexSearchable?: JsonValue | null, indexRangeFilters?: JsonValue | null, tokenization?: JsonValue | null, nestedProperties?: JsonValue | null, textAnalyzer?: JsonValue | null }[] | null, disableDuplicatedReferences?: boolean | null, textAnalyzer?: { asciiFold?: boolean | null, asciiFoldIgnore?: JsonValue[] | null, stopwordPreset?: string | null } | null }[] | null }[]"
+          },
+          {
+            "key": "maintainer",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "weaviate.api.schema.objectsCreate",
+      "shortPath": "schema.objectsCreate",
+      "description": "Create a new collection",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ class: string, vectorConfig?: Record<string, { vectorizer?: Record<string, JsonValue>, vectorIndexType?: string, vectorIndexConfig?: Record<string, JsonValue> }>, vectorIndexType?: string, vectorIndexConfig?: Record<string, JsonValue>, shardingConfig?: Record<string, JsonValue>, replicationConfig?: { factor?: number, asyncConfig?: { hashtreeHeight?: number, frequency?: number, frequencyWhilePropagating?: number, loggingFrequency?: number, diffBatchSize?: number, diffPerNodeTimeout?: number, prePropagationTimeout?: number, propagationTimeout?: number, propagationLimit?: number, propagationDelay?: number, propagationConcurrency?: number, propagationBatchSize?: number }, deletionStrategy?: NoAutomatedResolution | DeleteOnConflict | TimeBasedResolution }, invertedIndexConfig?: { cleanupIntervalSeconds?: number, bm25?: { k1?: number, b?: number }, stopwords?: { preset?: string, additions?: string[], removals?: string[] }, indexTimestamps?: boolean, indexNullState?: boolean, indexPropertyLength?: boolean, usingBlockMaxWAND?: boolean, tokenizerUserDict?: { tokenizer?: string, replacements?: { source: string, target: string }[] }[], stopwordPresets?: Record<string, string[]> }, multiTenancyConfig?: { enabled?: boolean, autoTenantCreation?: boolean, autoTenantActivation?: boolean }, objectTtlConfig?: { enabled?: boolean, defaultTtl?: number, deleteOn?: string, filterExpiredObjects?: boolean }, vectorizer?: string, moduleConfig?: Record<string, JsonValue>, description?: string, properties?: { dataType?: string[], description?: string, moduleConfig?: Record<string, JsonValue>, name: string, indexInverted?: boolean, bucketGeneration?: number, searchableBlockmax?: boolean, indexFilterable?: boolean, indexSearchable?: boolean, indexRangeFilters?: boolean, tokenization?: word | lowercase | whitespace | field | trigram | gse | kagome_kr | kagome_ja | gse_ch, nestedProperties?: { dataType?: JsonValue, description?: JsonValue, name?: JsonValue, indexFilterable?: JsonValue, indexSearchable?: JsonValue, indexRangeFilters?: JsonValue, tokenization?: JsonValue, nestedProperties?: JsonValue, textAnalyzer?: JsonValue }[], disableDuplicatedReferences?: boolean, textAnalyzer?: { asciiFold?: boolean, asciiFoldIgnore?: string[], stopwordPreset?: string } }[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "class",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "vectorConfig",
+            "optional": true,
+            "type": "Record<string, { vectorizer?: Record<string, JsonValue> | null, vectorIndexType?: string | null, vectorIndexConfig?: Record<string, JsonValue> | null }> | null"
+          },
+          {
+            "key": "vectorIndexType",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "vectorIndexConfig",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          },
+          {
+            "key": "shardingConfig",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          },
+          {
+            "key": "replicationConfig",
+            "optional": true,
+            "type": "{ factor?: number | null, asyncConfig?: { hashtreeHeight?: number | null, frequency?: number | null, frequencyWhilePropagating?: number | null, loggingFrequency?: number | null, diffBatchSize?: number | null, diffPerNodeTimeout?: number | null, prePropagationTimeout?: number | null, propagationTimeout?: number | null, propagationLimit?: number | null, propagationDelay?: number | null, propagationConcurrency?: number | null, propagationBatchSize?: number | null } | null, deletionStrategy?: NoAutomatedResolution | DeleteOnConflict | TimeBasedResolution | null } | null"
+          },
+          {
+            "key": "invertedIndexConfig",
+            "optional": true,
+            "type": "{ cleanupIntervalSeconds?: number | null, bm25?: { k1?: number | null, b?: number | null } | null, stopwords?: { preset?: string | null, additions?: string[] | null, removals?: string[] | null } | null, indexTimestamps?: boolean | null, indexNullState?: boolean | null, indexPropertyLength?: boolean | null, usingBlockMaxWAND?: boolean | null, tokenizerUserDict?: { tokenizer?: string | null, replacements?: JsonValue[] | null }[] | null, stopwordPresets?: Record<string, string[]> | null } | null"
+          },
+          {
+            "key": "multiTenancyConfig",
+            "optional": true,
+            "type": "{ enabled?: boolean | null, autoTenantCreation?: boolean | null, autoTenantActivation?: boolean | null } | null"
+          },
+          {
+            "key": "objectTtlConfig",
+            "optional": true,
+            "type": "{ enabled?: boolean | null, defaultTtl?: number | null, deleteOn?: string | null, filterExpiredObjects?: boolean | null } | null"
+          },
+          {
+            "key": "vectorizer",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "moduleConfig",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "properties",
+            "optional": true,
+            "type": "{ dataType?: string[] | null, description?: string | null, moduleConfig?: Record<string, JsonValue> | null, name: string, indexInverted?: boolean | null, bucketGeneration?: number | null, searchableBlockmax?: boolean | null, indexFilterable?: boolean | null, indexSearchable?: boolean | null, indexRangeFilters?: boolean | null, tokenization?: word | lowercase | whitespace | field | trigram | gse | kagome_kr | kagome_ja | gse_ch | null, nestedProperties?: { dataType?: JsonValue | null, description?: JsonValue | null, name?: JsonValue | null, indexFilterable?: JsonValue | null, indexSearchable?: JsonValue | null, indexRangeFilters?: JsonValue | null, tokenization?: JsonValue | null, nestedProperties?: JsonValue | null, textAnalyzer?: JsonValue | null }[] | null, disableDuplicatedReferences?: boolean | null, textAnalyzer?: { asciiFold?: boolean | null, asciiFoldIgnore?: JsonValue[] | null, stopwordPreset?: string | null } | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "weaviate.api.schema.objectsDelete",
+      "shortPath": "schema.objectsDelete",
+      "description": "Delete a collection (and all associated data)",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "className",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "httpStatus",
+            "optional": false,
+            "type": "200"
+          }
+        ]
+      }
+    },
+    {
+      "path": "weaviate.api.schema.objectsGet",
+      "shortPath": "schema.objectsGet",
+      "description": "Get a single collection",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "className",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "class",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "vectorConfig",
+            "optional": true,
+            "type": "Record<string, { vectorizer?: Record<string, JsonValue> | null, vectorIndexType?: string | null, vectorIndexConfig?: Record<string, JsonValue> | null }> | null"
+          },
+          {
+            "key": "vectorIndexType",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "vectorIndexConfig",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          },
+          {
+            "key": "shardingConfig",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          },
+          {
+            "key": "replicationConfig",
+            "optional": true,
+            "type": "{ factor?: number | null, asyncConfig?: { hashtreeHeight?: number | null, frequency?: number | null, frequencyWhilePropagating?: number | null, loggingFrequency?: number | null, diffBatchSize?: number | null, diffPerNodeTimeout?: number | null, prePropagationTimeout?: number | null, propagationTimeout?: number | null, propagationLimit?: number | null, propagationDelay?: number | null, propagationConcurrency?: number | null, propagationBatchSize?: number | null } | null, deletionStrategy?: NoAutomatedResolution | DeleteOnConflict | TimeBasedResolution | null } | null"
+          },
+          {
+            "key": "invertedIndexConfig",
+            "optional": true,
+            "type": "{ cleanupIntervalSeconds?: number | null, bm25?: { k1?: number | null, b?: number | null } | null, stopwords?: { preset?: string | null, additions?: string[] | null, removals?: string[] | null } | null, indexTimestamps?: boolean | null, indexNullState?: boolean | null, indexPropertyLength?: boolean | null, usingBlockMaxWAND?: boolean | null, tokenizerUserDict?: { tokenizer?: string | null, replacements?: JsonValue[] | null }[] | null, stopwordPresets?: Record<string, string[]> | null } | null"
+          },
+          {
+            "key": "multiTenancyConfig",
+            "optional": true,
+            "type": "{ enabled?: boolean | null, autoTenantCreation?: boolean | null, autoTenantActivation?: boolean | null } | null"
+          },
+          {
+            "key": "objectTtlConfig",
+            "optional": true,
+            "type": "{ enabled?: boolean | null, defaultTtl?: number | null, deleteOn?: string | null, filterExpiredObjects?: boolean | null } | null"
+          },
+          {
+            "key": "vectorizer",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "moduleConfig",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "properties",
+            "optional": true,
+            "type": "{ dataType?: string[] | null, description?: string | null, moduleConfig?: Record<string, JsonValue> | null, name: string, indexInverted?: boolean | null, bucketGeneration?: number | null, searchableBlockmax?: boolean | null, indexFilterable?: boolean | null, indexSearchable?: boolean | null, indexRangeFilters?: boolean | null, tokenization?: word | lowercase | whitespace | field | trigram | gse | kagome_kr | kagome_ja | gse_ch | null, nestedProperties?: { dataType?: JsonValue | null, description?: JsonValue | null, name?: JsonValue | null, indexFilterable?: JsonValue | null, indexSearchable?: JsonValue | null, indexRangeFilters?: JsonValue | null, tokenization?: JsonValue | null, nestedProperties?: JsonValue | null, textAnalyzer?: JsonValue | null }[] | null, disableDuplicatedReferences?: boolean | null, textAnalyzer?: { asciiFold?: boolean | null, asciiFoldIgnore?: JsonValue[] | null, stopwordPreset?: string | null } | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "weaviate.api.schema.objectsIndexCancel",
+      "shortPath": "schema.objectsIndexCancel",
+      "description": "Cancel the in-flight reindex task on a property's inverted index",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "className",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "propertyName",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "indexName",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "taskId",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "weaviate.api.schema.objectsIndexesGet",
+      "shortPath": "schema.objectsIndexesGet",
+      "description": "Get index status for all properties of a collection",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "className",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "collection",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "properties",
+            "optional": true,
+            "type": "{ name?: string | null, dataType?: string | null, description?: string | null, indexes?: { type?: filterable | searchable | rangeFilters | null, status?: ready | indexing | pending | failed | cancelled | partial | null, progress?: number | null, migratedTenants?: number | null, totalTenants?: number | null, taskId?: string | null, tokenization?: string | null, targetTokenization?: string | null, algorithm?: wand | blockmax | null, targetAlgorithm?: wand | blockmax | null }[] | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "weaviate.api.schema.objectsIndexRebuild",
+      "shortPath": "schema.objectsIndexRebuild",
+      "description": "Rebuild a property's inverted index with unchanged configuration",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "className",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "propertyName",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "indexName",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "tenants",
+            "optional": true,
+            "type": "string[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "taskId",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "weaviate.api.schema.objectsIndexUpsert",
+      "shortPath": "schema.objectsIndexUpsert",
+      "description": "Declaratively create or migrate a property's inverted index",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "className",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "propertyName",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "indexName",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "tenants",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ tokenization?: string, algorithm?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "taskId",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "weaviate.api.schema.objectsPropertiesAdd",
+      "shortPath": "schema.objectsPropertiesAdd",
+      "description": "Add a property to a collection",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "className",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ dataType: string[], description?: string, moduleConfig?: Record<string, JsonValue>, name: string, indexInverted?: boolean, bucketGeneration?: number, searchableBlockmax?: boolean, indexFilterable?: boolean, indexSearchable?: boolean, indexRangeFilters?: boolean, tokenization?: word | lowercase | whitespace | field | trigram | gse | kagome_kr | kagome_ja | gse_ch, nestedProperties?: { dataType?: JsonValue, description?: JsonValue, name?: JsonValue, indexFilterable?: JsonValue, indexSearchable?: JsonValue, indexRangeFilters?: JsonValue, tokenization?: JsonValue, nestedProperties?: JsonValue, textAnalyzer?: JsonValue }[], disableDuplicatedReferences?: boolean, textAnalyzer?: { asciiFold?: boolean, asciiFoldIgnore?: string[], stopwordPreset?: string } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "dataType",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "moduleConfig",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "indexInverted",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "bucketGeneration",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "searchableBlockmax",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "indexFilterable",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "indexSearchable",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "indexRangeFilters",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "tokenization",
+            "optional": true,
+            "type": "word | lowercase | whitespace | field | trigram | gse | kagome_kr | kagome_ja | gse_ch | null"
+          },
+          {
+            "key": "nestedProperties",
+            "optional": true,
+            "type": "{ dataType?: JsonValue | null, description?: JsonValue | null, name?: JsonValue | null, indexFilterable?: JsonValue | null, indexSearchable?: JsonValue | null, indexRangeFilters?: JsonValue | null, tokenization?: JsonValue | null, nestedProperties?: JsonValue | null, textAnalyzer?: JsonValue | null }[] | null"
+          },
+          {
+            "key": "disableDuplicatedReferences",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "textAnalyzer",
+            "optional": true,
+            "type": "{ asciiFold?: boolean | null, asciiFoldIgnore?: JsonValue[] | null, stopwordPreset?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "weaviate.api.schema.objectsPropertiesDelete",
+      "shortPath": "schema.objectsPropertiesDelete",
+      "description": "Delete a property's inverted index",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "className",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "propertyName",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "indexName",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "httpStatus",
+            "optional": false,
+            "type": "200"
+          }
+        ]
+      }
+    },
+    {
+      "path": "weaviate.api.schema.objectsPropertiesTokenize",
+      "shortPath": "schema.objectsPropertiesTokenize",
+      "description": "Tokenize text using a property's configuration",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "className",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "propertyName",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ text: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "indexed",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "query",
+            "optional": true,
+            "type": "string[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "weaviate.api.schema.objectsShardsGet",
+      "shortPath": "schema.objectsShardsGet",
+      "description": "Get the shards status of a collection",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "className",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "tenant",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ name?: string | null, status?: string | null, per_node_status?: Record<string, string> | null, vectorQueueSize?: number | null }[]"
+      }
+    },
+    {
+      "path": "weaviate.api.schema.objectsShardsUpdate",
+      "shortPath": "schema.objectsShardsUpdate",
+      "description": "Update a shard status",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "className",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "shardName",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ status?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "weaviate.api.schema.objectsUpdate",
+      "shortPath": "schema.objectsUpdate",
+      "description": "Update collection definition",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "className",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ class: string, vectorConfig?: Record<string, { vectorizer?: Record<string, JsonValue>, vectorIndexType?: string, vectorIndexConfig?: Record<string, JsonValue> }>, vectorIndexType?: string, vectorIndexConfig?: Record<string, JsonValue>, shardingConfig?: Record<string, JsonValue>, replicationConfig?: { factor?: number, asyncConfig?: { hashtreeHeight?: number, frequency?: number, frequencyWhilePropagating?: number, loggingFrequency?: number, diffBatchSize?: number, diffPerNodeTimeout?: number, prePropagationTimeout?: number, propagationTimeout?: number, propagationLimit?: number, propagationDelay?: number, propagationConcurrency?: number, propagationBatchSize?: number }, deletionStrategy?: NoAutomatedResolution | DeleteOnConflict | TimeBasedResolution }, invertedIndexConfig?: { cleanupIntervalSeconds?: number, bm25?: { k1?: number, b?: number }, stopwords?: { preset?: string, additions?: string[], removals?: string[] }, indexTimestamps?: boolean, indexNullState?: boolean, indexPropertyLength?: boolean, usingBlockMaxWAND?: boolean, tokenizerUserDict?: { tokenizer?: string, replacements?: { source: string, target: string }[] }[], stopwordPresets?: Record<string, string[]> }, multiTenancyConfig?: { enabled?: boolean, autoTenantCreation?: boolean, autoTenantActivation?: boolean }, objectTtlConfig?: { enabled?: boolean, defaultTtl?: number, deleteOn?: string, filterExpiredObjects?: boolean }, vectorizer?: string, moduleConfig?: Record<string, JsonValue>, description?: string, properties?: { dataType?: string[], description?: string, moduleConfig?: Record<string, JsonValue>, name: string, indexInverted?: boolean, bucketGeneration?: number, searchableBlockmax?: boolean, indexFilterable?: boolean, indexSearchable?: boolean, indexRangeFilters?: boolean, tokenization?: word | lowercase | whitespace | field | trigram | gse | kagome_kr | kagome_ja | gse_ch, nestedProperties?: { dataType?: JsonValue, description?: JsonValue, name?: JsonValue, indexFilterable?: JsonValue, indexSearchable?: JsonValue, indexRangeFilters?: JsonValue, tokenization?: JsonValue, nestedProperties?: JsonValue, textAnalyzer?: JsonValue }[], disableDuplicatedReferences?: boolean, textAnalyzer?: { asciiFold?: boolean, asciiFoldIgnore?: string[], stopwordPreset?: string } }[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "class",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "vectorConfig",
+            "optional": true,
+            "type": "Record<string, { vectorizer?: Record<string, JsonValue> | null, vectorIndexType?: string | null, vectorIndexConfig?: Record<string, JsonValue> | null }> | null"
+          },
+          {
+            "key": "vectorIndexType",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "vectorIndexConfig",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          },
+          {
+            "key": "shardingConfig",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          },
+          {
+            "key": "replicationConfig",
+            "optional": true,
+            "type": "{ factor?: number | null, asyncConfig?: { hashtreeHeight?: number | null, frequency?: number | null, frequencyWhilePropagating?: number | null, loggingFrequency?: number | null, diffBatchSize?: number | null, diffPerNodeTimeout?: number | null, prePropagationTimeout?: number | null, propagationTimeout?: number | null, propagationLimit?: number | null, propagationDelay?: number | null, propagationConcurrency?: number | null, propagationBatchSize?: number | null } | null, deletionStrategy?: NoAutomatedResolution | DeleteOnConflict | TimeBasedResolution | null } | null"
+          },
+          {
+            "key": "invertedIndexConfig",
+            "optional": true,
+            "type": "{ cleanupIntervalSeconds?: number | null, bm25?: { k1?: number | null, b?: number | null } | null, stopwords?: { preset?: string | null, additions?: string[] | null, removals?: string[] | null } | null, indexTimestamps?: boolean | null, indexNullState?: boolean | null, indexPropertyLength?: boolean | null, usingBlockMaxWAND?: boolean | null, tokenizerUserDict?: { tokenizer?: string | null, replacements?: JsonValue[] | null }[] | null, stopwordPresets?: Record<string, string[]> | null } | null"
+          },
+          {
+            "key": "multiTenancyConfig",
+            "optional": true,
+            "type": "{ enabled?: boolean | null, autoTenantCreation?: boolean | null, autoTenantActivation?: boolean | null } | null"
+          },
+          {
+            "key": "objectTtlConfig",
+            "optional": true,
+            "type": "{ enabled?: boolean | null, defaultTtl?: number | null, deleteOn?: string | null, filterExpiredObjects?: boolean | null } | null"
+          },
+          {
+            "key": "vectorizer",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "moduleConfig",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "properties",
+            "optional": true,
+            "type": "{ dataType?: string[] | null, description?: string | null, moduleConfig?: Record<string, JsonValue> | null, name: string, indexInverted?: boolean | null, bucketGeneration?: number | null, searchableBlockmax?: boolean | null, indexFilterable?: boolean | null, indexSearchable?: boolean | null, indexRangeFilters?: boolean | null, tokenization?: word | lowercase | whitespace | field | trigram | gse | kagome_kr | kagome_ja | gse_ch | null, nestedProperties?: { dataType?: JsonValue | null, description?: JsonValue | null, name?: JsonValue | null, indexFilterable?: JsonValue | null, indexSearchable?: JsonValue | null, indexRangeFilters?: JsonValue | null, tokenization?: JsonValue | null, nestedProperties?: JsonValue | null, textAnalyzer?: JsonValue | null }[] | null, disableDuplicatedReferences?: boolean | null, textAnalyzer?: { asciiFold?: boolean | null, asciiFoldIgnore?: JsonValue[] | null, stopwordPreset?: string | null } | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "weaviate.api.schema.objectsVectorsDelete",
+      "shortPath": "schema.objectsVectorsDelete",
+      "description": "Delete a collection's vector index.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "className",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "vectorIndexName",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "httpStatus",
+            "optional": false,
+            "type": "200"
+          }
+        ]
+      }
+    },
+    {
+      "path": "weaviate.api.search.bm25",
+      "shortPath": "search.bm25",
+      "description": "Search a collection with bm25",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "collection",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ where?: { operands?: JsonValue, operator?: JsonValue, path?: JsonValue, valueInt?: JsonValue, valueNumber?: JsonValue, valueBoolean?: JsonValue, valueString?: JsonValue, valueText?: JsonValue, valueDate?: JsonValue, valueIntArray?: JsonValue, valueNumberArray?: JsonValue, valueBooleanArray?: JsonValue, valueStringArray?: JsonValue, valueTextArray?: JsonValue, valueDateArray?: JsonValue, valueGeoRange?: JsonValue }, limit?: number, offset?: number, autoLimit?: number, returnProperties?: string[], returnReferences?: { linkOn: JsonValue, targetCollection?: JsonValue, returnProperties?: JsonValue, returnMetadata?: JsonValue, returnReferences?: JsonValue }[], returnMetadata?: (distance | certainty | score | explainScore | creationTime | lastUpdateTime)[], tenant?: string, consistencyLevel?: ONE | QUORUM | ALL, groupBy?: string, numberOfGroups?: number, objectsPerGroup?: number, rerank?: { property: string, query?: string }, vectorIndexParams?: { ef?: number, searchProbe?: number, filterStrategy?: sweeping | acorn | pathseer }, targetVectorIndexParams?: Record<string, { ef?: number, searchProbe?: number, filterStrategy?: sweeping | acorn | pathseer }>, query: string, queryProperties?: string[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "results",
+            "optional": false,
+            "type": "{ id: string, properties: Record<string, JsonValue>, references?: Record<string, { collection?: string | null, properties: Record<string, JsonValue>, references?: Record<string, JsonValue> | null, metadata?: { id?: JsonValue | null, creationTime?: JsonValue | null, lastUpdateTime?: JsonValue | null } | null }[]> | null, metadata?: { distance?: number | null, certainty?: number | null, score?: number | null, explainScore?: string | null, creationTime?: number | null, lastUpdateTime?: number | null } | null }[]"
+          },
+          {
+            "key": "tookMs",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "weaviate.api.search.hybrid",
+      "shortPath": "search.hybrid",
+      "description": "Search a collection with hybrid",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "collection",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ where?: { operands?: JsonValue, operator?: JsonValue, path?: JsonValue, valueInt?: JsonValue, valueNumber?: JsonValue, valueBoolean?: JsonValue, valueString?: JsonValue, valueText?: JsonValue, valueDate?: JsonValue, valueIntArray?: JsonValue, valueNumberArray?: JsonValue, valueBooleanArray?: JsonValue, valueStringArray?: JsonValue, valueTextArray?: JsonValue, valueDateArray?: JsonValue, valueGeoRange?: JsonValue }, limit?: number, offset?: number, autoLimit?: number, returnProperties?: string[], returnReferences?: { linkOn: JsonValue, targetCollection?: JsonValue, returnProperties?: JsonValue, returnMetadata?: JsonValue, returnReferences?: JsonValue }[], returnMetadata?: (distance | certainty | score | explainScore | creationTime | lastUpdateTime)[], tenant?: string, consistencyLevel?: ONE | QUORUM | ALL, groupBy?: string, numberOfGroups?: number, objectsPerGroup?: number, rerank?: { property: string, query?: string }, vectorIndexParams?: { ef?: number, searchProbe?: number, filterStrategy?: sweeping | acorn | pathseer }, targetVectorIndexParams?: Record<string, { ef?: number, searchProbe?: number, filterStrategy?: sweeping | acorn | pathseer }>, query: string, alpha?: number, fusionType?: ranked | relativeScore, maxVectorDistance?: number, queryProperties?: string[], targetVector?: string, targetVectors?: string[], targetCombination?: { method?: sum | average | minimum | manualWeights | relativeScore, weights?: Record<string, number> }, vector?: JsonValue }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "results",
+            "optional": false,
+            "type": "{ id: string, properties: Record<string, JsonValue>, references?: Record<string, { collection?: string | null, properties: Record<string, JsonValue>, references?: Record<string, JsonValue> | null, metadata?: { id?: JsonValue | null, creationTime?: JsonValue | null, lastUpdateTime?: JsonValue | null } | null }[]> | null, metadata?: { distance?: number | null, certainty?: number | null, score?: number | null, explainScore?: string | null, creationTime?: number | null, lastUpdateTime?: number | null } | null }[]"
+          },
+          {
+            "key": "tookMs",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "weaviate.api.search.nearObject",
+      "shortPath": "search.nearObject",
+      "description": "Search a collection with near-object",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "collection",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ where?: { operands?: JsonValue, operator?: JsonValue, path?: JsonValue, valueInt?: JsonValue, valueNumber?: JsonValue, valueBoolean?: JsonValue, valueString?: JsonValue, valueText?: JsonValue, valueDate?: JsonValue, valueIntArray?: JsonValue, valueNumberArray?: JsonValue, valueBooleanArray?: JsonValue, valueStringArray?: JsonValue, valueTextArray?: JsonValue, valueDateArray?: JsonValue, valueGeoRange?: JsonValue }, limit?: number, offset?: number, autoLimit?: number, returnProperties?: string[], returnReferences?: { linkOn: JsonValue, targetCollection?: JsonValue, returnProperties?: JsonValue, returnMetadata?: JsonValue, returnReferences?: JsonValue }[], returnMetadata?: (distance | certainty | score | explainScore | creationTime | lastUpdateTime)[], tenant?: string, consistencyLevel?: ONE | QUORUM | ALL, groupBy?: string, numberOfGroups?: number, objectsPerGroup?: number, rerank?: { property: string, query?: string }, vectorIndexParams?: { ef?: number, searchProbe?: number, filterStrategy?: sweeping | acorn | pathseer }, targetVectorIndexParams?: Record<string, { ef?: number, searchProbe?: number, filterStrategy?: sweeping | acorn | pathseer }>, id: string, certainty?: number, distance?: number, targetVector?: string, targetVectors?: string[], targetCombination?: { method?: sum | average | minimum | manualWeights | relativeScore, weights?: Record<string, number> } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "results",
+            "optional": false,
+            "type": "{ id: string, properties: Record<string, JsonValue>, references?: Record<string, { collection?: string | null, properties: Record<string, JsonValue>, references?: Record<string, JsonValue> | null, metadata?: { id?: JsonValue | null, creationTime?: JsonValue | null, lastUpdateTime?: JsonValue | null } | null }[]> | null, metadata?: { distance?: number | null, certainty?: number | null, score?: number | null, explainScore?: string | null, creationTime?: number | null, lastUpdateTime?: number | null } | null }[]"
+          },
+          {
+            "key": "tookMs",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "weaviate.api.search.nearText",
+      "shortPath": "search.nearText",
+      "description": "Search a collection with near-text",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "collection",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ where?: { operands?: JsonValue, operator?: JsonValue, path?: JsonValue, valueInt?: JsonValue, valueNumber?: JsonValue, valueBoolean?: JsonValue, valueString?: JsonValue, valueText?: JsonValue, valueDate?: JsonValue, valueIntArray?: JsonValue, valueNumberArray?: JsonValue, valueBooleanArray?: JsonValue, valueStringArray?: JsonValue, valueTextArray?: JsonValue, valueDateArray?: JsonValue, valueGeoRange?: JsonValue }, limit?: number, offset?: number, autoLimit?: number, returnProperties?: string[], returnReferences?: { linkOn: JsonValue, targetCollection?: JsonValue, returnProperties?: JsonValue, returnMetadata?: JsonValue, returnReferences?: JsonValue }[], returnMetadata?: (distance | certainty | score | explainScore | creationTime | lastUpdateTime)[], tenant?: string, consistencyLevel?: ONE | QUORUM | ALL, groupBy?: string, numberOfGroups?: number, objectsPerGroup?: number, rerank?: { property: string, query?: string }, vectorIndexParams?: { ef?: number, searchProbe?: number, filterStrategy?: sweeping | acorn | pathseer }, targetVectorIndexParams?: Record<string, { ef?: number, searchProbe?: number, filterStrategy?: sweeping | acorn | pathseer }>, query: string[], certainty?: number, distance?: number, targetVector?: string, targetVectors?: string[], targetCombination?: { method?: sum | average | minimum | manualWeights | relativeScore, weights?: Record<string, number> } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "results",
+            "optional": false,
+            "type": "{ id: string, properties: Record<string, JsonValue>, references?: Record<string, { collection?: string | null, properties: Record<string, JsonValue>, references?: Record<string, JsonValue> | null, metadata?: { id?: JsonValue | null, creationTime?: JsonValue | null, lastUpdateTime?: JsonValue | null } | null }[]> | null, metadata?: { distance?: number | null, certainty?: number | null, score?: number | null, explainScore?: string | null, creationTime?: number | null, lastUpdateTime?: number | null } | null }[]"
+          },
+          {
+            "key": "tookMs",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "weaviate.api.search.nearVector",
+      "shortPath": "search.nearVector",
+      "description": "Search a collection with near-vector",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "collection",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ where?: { operands?: JsonValue, operator?: JsonValue, path?: JsonValue, valueInt?: JsonValue, valueNumber?: JsonValue, valueBoolean?: JsonValue, valueString?: JsonValue, valueText?: JsonValue, valueDate?: JsonValue, valueIntArray?: JsonValue, valueNumberArray?: JsonValue, valueBooleanArray?: JsonValue, valueStringArray?: JsonValue, valueTextArray?: JsonValue, valueDateArray?: JsonValue, valueGeoRange?: JsonValue }, limit?: number, offset?: number, autoLimit?: number, returnProperties?: string[], returnReferences?: { linkOn: JsonValue, targetCollection?: JsonValue, returnProperties?: JsonValue, returnMetadata?: JsonValue, returnReferences?: JsonValue }[], returnMetadata?: (distance | certainty | score | explainScore | creationTime | lastUpdateTime)[], tenant?: string, consistencyLevel?: ONE | QUORUM | ALL, groupBy?: string, numberOfGroups?: number, objectsPerGroup?: number, rerank?: { property: string, query?: string }, vectorIndexParams?: { ef?: number, searchProbe?: number, filterStrategy?: sweeping | acorn | pathseer }, targetVectorIndexParams?: Record<string, { ef?: number, searchProbe?: number, filterStrategy?: sweeping | acorn | pathseer }>, vector?: JsonValue, vectorPerTarget?: Record<string, JsonValue>, certainty?: number, distance?: number, targetVector?: string, targetVectors?: string[], targetCombination?: { method?: sum | average | minimum | manualWeights | relativeScore, weights?: Record<string, number> } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "results",
+            "optional": false,
+            "type": "{ id: string, properties: Record<string, JsonValue>, references?: Record<string, { collection?: string | null, properties: Record<string, JsonValue>, references?: Record<string, JsonValue> | null, metadata?: { id?: JsonValue | null, creationTime?: JsonValue | null, lastUpdateTime?: JsonValue | null } | null }[]> | null, metadata?: { distance?: number | null, certainty?: number | null, score?: number | null, explainScore?: string | null, creationTime?: number | null, lastUpdateTime?: number | null } | null }[]"
+          },
+          {
+            "key": "tookMs",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "weaviate.api.tenants.create",
+      "shortPath": "tenants.create",
+      "description": "Create a new tenant",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "className",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name: string, activityStatus?: ACTIVE | INACTIVE | OFFLOADED | OFFLOADING | ONLOADING | HOT | COLD | FROZEN | FREEZING | UNFREEZING }[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ name: string, activityStatus?: ACTIVE | INACTIVE | OFFLOADED | OFFLOADING | ONLOADING | HOT | COLD | FROZEN | FREEZING | UNFREEZING | null }[]"
+      }
+    },
+    {
+      "path": "weaviate.api.tenants.delete",
+      "shortPath": "tenants.delete",
+      "description": "Delete tenants",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "className",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "string[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "httpStatus",
+            "optional": false,
+            "type": "200"
+          }
+        ]
+      }
+    },
+    {
+      "path": "weaviate.api.tenants.get",
+      "shortPath": "tenants.get",
+      "description": "Get the list of tenants",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "className",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ name: string, activityStatus?: ACTIVE | INACTIVE | OFFLOADED | OFFLOADING | ONLOADING | HOT | COLD | FROZEN | FREEZING | UNFREEZING | null }[]"
+      }
+    },
+    {
+      "path": "weaviate.api.tenants.getOne",
+      "shortPath": "tenants.getOne",
+      "description": "Get a specific tenant",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "className",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "tenantName",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "activityStatus",
+            "optional": true,
+            "type": "ACTIVE | INACTIVE | OFFLOADED | OFFLOADING | ONLOADING | HOT | COLD | FROZEN | FREEZING | UNFREEZING | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "weaviate.api.tenants.update",
+      "shortPath": "tenants.update",
+      "description": "Update a tenant",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "className",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name: string, activityStatus?: ACTIVE | INACTIVE | OFFLOADED | OFFLOADING | ONLOADING | HOT | COLD | FROZEN | FREEZING | UNFREEZING }[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ name: string, activityStatus?: ACTIVE | INACTIVE | OFFLOADED | OFFLOADING | ONLOADING | HOT | COLD | FROZEN | FREEZING | UNFREEZING | null }[]"
+      }
+    },
+    {
+      "path": "weaviate.api.tokenize.tokenize",
+      "shortPath": "tokenize.tokenize",
+      "description": "Tokenize text",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ text: string, tokenization: word | lowercase | whitespace | field | trigram | gse | kagome_kr | kagome_ja | gse_ch, analyzerConfig?: { asciiFold?: boolean, asciiFoldIgnore?: string[], stopwordPreset?: string }, stopwords?: { preset?: string, additions?: string[], removals?: string[] }, stopwordPresets?: Record<string, string[]> }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "indexed",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "query",
+            "optional": true,
+            "type": "string[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "weaviate.api.users.activateUser",
+      "shortPath": "users.activateUser",
+      "description": "Activate a user",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "user_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "httpStatus",
+            "optional": false,
+            "type": "200"
+          }
+        ]
+      }
+    },
+    {
+      "path": "weaviate.api.users.deactivateUser",
+      "shortPath": "users.deactivateUser",
+      "description": "Deactivate a user",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "user_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": true,
+            "type": "{ revoke_key?: boolean }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "httpStatus",
+            "optional": false,
+            "type": "200"
+          }
+        ]
+      }
+    },
+    {
+      "path": "weaviate.api.users.deleteUser",
+      "shortPath": "users.deleteUser",
+      "description": "Delete a user",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "user_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "httpStatus",
+            "optional": false,
+            "type": "204"
+          }
+        ]
+      }
+    },
+    {
+      "path": "weaviate.api.users.getOwnInfo",
+      "shortPath": "users.getOwnInfo",
+      "description": "Get current user info",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "expiresAt",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "groups",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "roles",
+            "optional": true,
+            "type": "{ name: string, permissions: { backups?: { collection?: string | null } | null, data?: { collection?: string | null, tenant?: string | null, object?: string | null } | null, nodes?: { verbosity?: verbose | minimal | null, collection?: string | null } | null, users?: { users?: string | null } | null, groups?: { group?: string | null, groupType?: oidc | null } | null, tenants?: { collection?: string | null, tenant?: string | null } | null, roles?: { role?: string | null, scope?: all | match | null } | null, collections?: { collection?: string | null } | null, replicate?: { collection?: string | null, shard?: string | null } | null, aliases?: { collection?: string | null, alias?: string | null } | null, namespaces?: { namespace?: string | null } | null, action: manage_backups | read_backups | read_cluster | create_data | read_data | update_data | delete_data | read_nodes | create_roles | read_roles | update_roles | delete_roles | create_collections | read_collections | update_collections | delete_collections | assign_and_revoke_users | create_users | read_users | update_users | delete_users | create_tenants | read_tenants | update_tenants | delete_tenants | create_replicate | read_replicate | update_replicate | delete_replicate | create_aliases | read_aliases | update_aliases | delete_aliases | assign_and_revoke_groups | read_groups | create_mcp | read_mcp | update_mcp | manage_namespaces }[] | null }[] | null"
+          },
+          {
+            "key": "username",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "weaviate.api.users.getUserInfo",
+      "shortPath": "users.getUserInfo",
+      "description": "Get user info",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "user_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "includeLastUsedTime",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "roles",
+            "optional": false,
+            "type": "string[]"
+          },
+          {
+            "key": "userId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "dbUserType",
+            "optional": false,
+            "type": "db_user | db_env_user"
+          },
+          {
+            "key": "active",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "createdAt",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "apiKeyFirstLetters",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "lastUsedAt",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "expiresAt",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "namespace",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "weaviate.api.users.listAllUsers",
+      "shortPath": "users.listAllUsers",
+      "description": "List all users",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "includeLastUsedTime",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ roles: string[], userId: string, dbUserType: db_user | db_env_user, active: boolean, createdAt?: string | null | null, apiKeyFirstLetters?: string | null | null, lastUsedAt?: string | null | null, expiresAt?: string | null, namespace?: string | null }[]"
+      }
+    },
+    {
+      "path": "weaviate.api.users.setUserExpiration",
+      "shortPath": "users.setUserExpiration",
+      "description": "Set a user's expiration",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "user_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ expiresAt?: string, neverExpires?: boolean }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "httpStatus",
+            "optional": false,
+            "type": "200"
+          }
+        ]
+      }
+    },
+    {
+      "path": "weaviate.api.weaviate.wellknownLiveness",
+      "shortPath": "weaviate.wellknownLiveness",
+      "description": "Check application liveness",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "httpStatus",
+            "optional": false,
+            "type": "200"
+          }
+        ]
+      }
+    },
+    {
+      "path": "weaviate.api.weaviate.wellknownReadiness",
+      "shortPath": "weaviate.wellknownReadiness",
+      "description": "Check application readiness",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "httpStatus",
+            "optional": false,
+            "type": "200"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}

@@ -1,0 +1,2269 @@
+{
+  "id": "xai",
+  "displayName": "xAI",
+  "description": "Call Grok through Responses, Chat Completions and Messages, generate images and videos, and manage files and batches.",
+  "npmPackageName": "@corsair-dev/xai",
+  "authTypes": ["api_key"],
+  "counts": {
+    "api": 48,
+    "webhooks": 0,
+    "db": 0
+  },
+  "category": "ai",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature"]
+    }
+  ],
+  "api": [
+    {
+      "path": "xai.api.account.me",
+      "shortPath": "account.me",
+      "description": "Get information about the currently authenticated caller.\nWorks with both API keys and OAuth tokens. Returns identity, team, and ZDR status.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "api_key",
+            "optional": true,
+            "type": "null | { api_key_id: string, blocked: boolean, disabled: boolean, redacted_api_key: string } | null"
+          },
+          {
+            "key": "oauth",
+            "optional": true,
+            "type": "null | { client_id: string } | null"
+          },
+          {
+            "key": "team_blocked",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "team_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "user_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "zdr_status",
+            "optional": false,
+            "type": "no_zdr | zdr | pii_scrubbing"
+          }
+        ]
+      }
+    },
+    {
+      "path": "xai.api.batches.cancel",
+      "shortPath": "batches.cancel",
+      "description": "Cancel batch",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "batch_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "batch_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "state",
+            "optional": false,
+            "type": "Record<string, JsonValue>"
+          }
+        ]
+      }
+    },
+    {
+      "path": "xai.api.batches.create",
+      "shortPath": "batches.create",
+      "description": "Create batch",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "batch_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "state",
+            "optional": false,
+            "type": "Record<string, JsonValue>"
+          }
+        ]
+      }
+    },
+    {
+      "path": "xai.api.batches.get",
+      "shortPath": "batches.get",
+      "description": "Get batch",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "batch_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "batch_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "state",
+            "optional": false,
+            "type": "Record<string, JsonValue>"
+          }
+        ]
+      }
+    },
+    {
+      "path": "xai.api.batches.list",
+      "shortPath": "batches.list",
+      "description": "List batch",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "pagination_token",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "batches",
+            "optional": false,
+            "type": "{ batch_id: string, name: string, state: Record<string, JsonValue> }[]"
+          },
+          {
+            "key": "pagination_token",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "xai.api.batches.requests",
+      "shortPath": "batches.requests",
+      "description": "Requests batch batch request metadata",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "batch_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "pagination_token",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "batch_request_metadata",
+            "optional": false,
+            "type": "Record<string, JsonValue>[]"
+          },
+          {
+            "key": "pagination_token",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "xai.api.batches.results",
+      "shortPath": "batches.results",
+      "description": "Results batch results",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "batch_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "pagination_token",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "results",
+            "optional": false,
+            "type": "Record<string, JsonValue>[]"
+          },
+          {
+            "key": "pagination_token",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "xai.api.batches.submit",
+      "shortPath": "batches.submit",
+      "description": "Submit batch",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "batch_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ batch_requests: { batch_request_id?: string, batch_request: { chat_get_completion: { deferred?: boolean | null, frequency_penalty?: number | null, guidelines?: { behavior: decline | allow, category: nsfw | violence | profanity | cyber, type: string }[] | null, logit_bias?: Record<string, number> | null, logprobs?: boolean | null, max_completion_tokens?: number | null, max_tokens?: number | null, messages: ({ content: string | { file?: JsonValue, image_url?: JsonValue, text?: JsonValue, type: JsonValue }[], name?: string | null, role: system } | { content: string | { file?: JsonValue, image_url?: JsonValue, text?: JsonValue, type: JsonValue }[], name?: string | null, role: developer } | { content: string | { file?: JsonValue, image_url?: JsonValue, text?: JsonValue, type: JsonValue }[], name?: string | null, role: user } | { content?: null | string | JsonValue[], name?: string | null, reasoning_content?: string | null, role: assistant, tool_calls?: { function: { arguments: JsonValue, name: JsonValue }, id: string, index?: number | null, type?: string | null }[] | null } | { content: string | { file?: JsonValue, image_url?: JsonValue, text?: JsonValue, type: JsonValue }[], role: tool, tool_call_id?: string | null } | { content: string | { file?: JsonValue, image_url?: JsonValue, text?: JsonValue, type: JsonValue }[], name?: string | null, role: function })[], model: string, n?: number | null, parallel_tool_calls?: boolean | null, presence_penalty?: number | null, prompt_cache_key?: string | null, reasoning_effort?: string | null, response_format?: null | { type: text } | { type: json_object } | { json_schema: JsonValue, type: json_schema }, safety_identifier?: string | null, search_parameters?: null | { from_date?: string | null, max_search_results?: number | null, mode?: string | null, return_citations?: boolean | null, sources?: ({ excluded_x_handles?: JsonValue[] | null, included_x_handles?: JsonValue[] | null, post_favorite_count?: number | null, post_view_count?: number | null, type: x, x_handles?: JsonValue[] | null } | { allowed_websites?: JsonValue[] | null, country?: string | null, excluded_websites?: JsonValue[] | null, safe_search?: boolean | null, type: web } | { country?: string | null, excluded_websites?: JsonValue[] | null, safe_search?: boolean | null, type: news } | { links: JsonValue[], type: rss })[] | null, to_date?: string | null }, seed?: number | null, service_tier?: null | default | priority | fast, stop?: string[] | null, stream?: false, stream_options?: null | { include_usage: boolean }, temperature?: number | null, tool_choice?: null | string | { function?: null | { name: string }, type: string }, tools?: ({ function: { defer_loading?: boolean | null, description?: string | null, name: string, parameters: JsonValue, strict?: boolean | null }, type: function } | { sources: ({ excluded_x_handles?: JsonValue[] | null, included_x_handles?: JsonValue[] | null, post_favorite_count?: number | null, post_view_count?: number | null, type: x, x_handles?: JsonValue[] | null } | { allowed_websites?: JsonValue[] | null, country?: string | null, excluded_websites?: JsonValue[] | null, safe_search?: boolean | null, type: web } | { country?: string | null, excluded_websites?: JsonValue[] | null, safe_search?: boolean | null, type: news } | { links: JsonValue[], type: rss })[], type: live_search })[] | null, top_logprobs?: number | null, top_p?: number | null, user?: string | null, web_search_options?: null | { filters?: JsonValue, search_context_size?: string | null, user_location?: JsonValue } } } }[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "httpStatus",
+            "optional": false,
+            "type": "200"
+          }
+        ]
+      }
+    },
+    {
+      "path": "xai.api.chat.create",
+      "shortPath": "chat.create",
+      "description": "Create a chat response from text/image chat prompts. This is the endpoint for making requests to chat and image understanding models.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ deferred?: boolean | null, frequency_penalty?: number | null, guidelines?: { behavior: decline | allow, category: nsfw | violence | profanity | cyber, type: string }[] | null, logit_bias?: Record<string, number> | null, logprobs?: boolean | null, max_completion_tokens?: number | null, max_tokens?: number | null, messages: ({ content: string | { file?: JsonValue, image_url?: JsonValue, text?: JsonValue, type: JsonValue }[], name?: string | null, role: system } | { content: string | { file?: JsonValue, image_url?: JsonValue, text?: JsonValue, type: JsonValue }[], name?: string | null, role: developer } | { content: string | { file?: JsonValue, image_url?: JsonValue, text?: JsonValue, type: JsonValue }[], name?: string | null, role: user } | { content?: null | string | JsonValue[], name?: string | null, reasoning_content?: string | null, role: assistant, tool_calls?: { function: { arguments: JsonValue, name: JsonValue }, id: string, index?: number | null, type?: string | null }[] | null } | { content: string | { file?: JsonValue, image_url?: JsonValue, text?: JsonValue, type: JsonValue }[], role: tool, tool_call_id?: string | null } | { content: string | { file?: JsonValue, image_url?: JsonValue, text?: JsonValue, type: JsonValue }[], name?: string | null, role: function })[], model: string, n?: number | null, parallel_tool_calls?: boolean | null, presence_penalty?: number | null, prompt_cache_key?: string | null, reasoning_effort?: string | null, response_format?: null | { type: text } | { type: json_object } | { json_schema: JsonValue, type: json_schema }, safety_identifier?: string | null, search_parameters?: null | { from_date?: string | null, max_search_results?: number | null, mode?: string | null, return_citations?: boolean | null, sources?: ({ excluded_x_handles?: JsonValue[] | null, included_x_handles?: JsonValue[] | null, post_favorite_count?: number | null, post_view_count?: number | null, type: x, x_handles?: JsonValue[] | null } | { allowed_websites?: JsonValue[] | null, country?: string | null, excluded_websites?: JsonValue[] | null, safe_search?: boolean | null, type: web } | { country?: string | null, excluded_websites?: JsonValue[] | null, safe_search?: boolean | null, type: news } | { links: JsonValue[], type: rss })[] | null, to_date?: string | null }, seed?: number | null, service_tier?: null | default | priority | fast, stop?: string[] | null, stream?: false, stream_options?: null | { include_usage: boolean }, temperature?: number | null, tool_choice?: null | string | { function?: null | { name: string }, type: string }, tools?: ({ function: { defer_loading?: boolean | null, description?: string | null, name: string, parameters: JsonValue, strict?: boolean | null }, type: function } | { sources: ({ excluded_x_handles?: JsonValue[] | null, included_x_handles?: JsonValue[] | null, post_favorite_count?: number | null, post_view_count?: number | null, type: x, x_handles?: JsonValue[] | null } | { allowed_websites?: JsonValue[] | null, country?: string | null, excluded_websites?: JsonValue[] | null, safe_search?: boolean | null, type: web } | { country?: string | null, excluded_websites?: JsonValue[] | null, safe_search?: boolean | null, type: news } | { links: JsonValue[], type: rss })[], type: live_search })[] | null, top_logprobs?: number | null, top_p?: number | null, user?: string | null, web_search_options?: null | { filters?: JsonValue, search_context_size?: string | null, user_location?: JsonValue } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ choices: { finish_reason?: string | null | null, index: number, logprobs?: null | { content?: { bytes?: JsonValue | null, logprob: JsonValue, token: JsonValue, top_logprobs: JsonValue }[] | null | null } | null, message: { content?: string | null | null, reasoning_content?: string | null | null, refusal?: string | null | null, role: string, tool_calls?: { function: { arguments: JsonValue, name: JsonValue }, id: string, index?: number | null | null, type?: string | null | null }[] | null | null } }[], citations?: string[] | null | null, created: number, id: string, model: string, object: string, output_files?: { file_id: string, name: string }[] | null | null, service_tier?: default | priority | fast | null, system_fingerprint?: string | null | null, usage?: null | { completion_tokens: number, completion_tokens_details: { accepted_prediction_tokens: number, audio_tokens: number, reasoning_tokens: number, rejected_prediction_tokens: number }, cost_in_usd_ticks?: number | null, num_sources_used?: number | null, prompt_tokens: number, prompt_tokens_details: { audio_tokens: number, cached_tokens: number, image_tokens: number, text_tokens: number }, server_side_tool_usage_details?: null | { code_interpreter_calls: number, document_search_calls: number, file_search_calls: number, image_generation_calls: number, mcp_calls: number, web_search_calls: number, x_posts_fetched: number, x_search_calls: number, x_users_fetched: number } | null, total_tokens: number } | null } | { request_id: string }"
+      }
+    },
+    {
+      "path": "xai.api.chat.get",
+      "shortPath": "chat.get",
+      "description": "Tries to fetch a result for a previously-started deferred completion. Returns `200 Success` with the response body, if the request has been completed. Returns `202 Accepted` when the request is pending processing.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "request_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ choices: { finish_reason?: string | null | null, index: number, logprobs?: null | { content?: { bytes?: JsonValue | null, logprob: JsonValue, token: JsonValue, top_logprobs: JsonValue }[] | null | null } | null, message: { content?: string | null | null, reasoning_content?: string | null | null, refusal?: string | null | null, role: string, tool_calls?: { function: { arguments: JsonValue, name: JsonValue }, id: string, index?: number | null | null, type?: string | null | null }[] | null | null } }[], citations?: string[] | null | null, created: number, id: string, model: string, object: string, output_files?: { file_id: string, name: string }[] | null | null, service_tier?: default | priority | fast | null, system_fingerprint?: string | null | null, usage?: null | { completion_tokens: number, completion_tokens_details: { accepted_prediction_tokens: number, audio_tokens: number, reasoning_tokens: number, rejected_prediction_tokens: number }, cost_in_usd_ticks?: number | null, num_sources_used?: number | null, prompt_tokens: number, prompt_tokens_details: { audio_tokens: number, cached_tokens: number, image_tokens: number, text_tokens: number }, server_side_tool_usage_details?: null | { code_interpreter_calls: number, document_search_calls: number, file_search_calls: number, image_generation_calls: number, mcp_calls: number, web_search_calls: number, x_posts_fetched: number, x_search_calls: number, x_users_fetched: number } | null, total_tokens: number } | null } | { httpStatus: 202 }"
+      }
+    },
+    {
+      "path": "xai.api.documents.search",
+      "shortPath": "documents.search",
+      "description": "Search for content related to the query within the given collections.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ filter?: string | null, group_by?: null | { aggregate?: null | { min_k: { k: JsonValue, keys: JsonValue } } | { max_k: { k: JsonValue, keys: JsonValue } }, keys: string[] }, instructions?: string | null, limit?: number | null, query: string, ranking_metric?: null | RANKING_METRIC_UNKNOWN | RANKING_METRIC_L2_DISTANCE | RANKING_METRIC_COSINE_SIMILARITY, retrieval_mode?: null | { reranker?: null | { instructions?: JsonValue, model?: JsonValue, type: JsonValue } | { embedding_weight?: JsonValue, k?: JsonValue, text_weight?: JsonValue, type: JsonValue }, search_multiplier?: number | null, type: hybrid } | { reranker?: null | { instructions?: string | null, model?: string | null }, type: semantic } | { reranker?: null | { instructions?: string | null, model?: string | null }, type: keyword }, source: { collection_ids: string[], rag_pipeline?: null | chroma_db | es } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "matches",
+            "optional": false,
+            "type": "{ chunk_content: string, chunk_id: string, collection_ids: string[], fields?: Record<string, string> | null, file_id: string, page_number?: number | null, score: number }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "xai.api.embeddingModels.get",
+      "shortPath": "embeddingModels.get",
+      "description": "Get full information about an embedding model with its model_id.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "model_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "aliases",
+            "optional": false,
+            "type": "string[]"
+          },
+          {
+            "key": "created",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "fingerprint",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "input_modalities",
+            "optional": false,
+            "type": "string[]"
+          },
+          {
+            "key": "object",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "output_modalities",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "owned_by",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "prompt_image_token_price",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "prompt_text_token_price",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "version",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "xai.api.embeddingModels.list",
+      "shortPath": "embeddingModels.list",
+      "description": "List all embedding models available to the authenticating API key with full information. Additional information compared to /v1/models includes modalities, fingerprint and alias(es).",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "models",
+            "optional": false,
+            "type": "{ aliases: string[], created: number, fingerprint?: string | null, id: string, input_modalities: string[], object: string, output_modalities?: string[] | null, owned_by: string, prompt_image_token_price: number, prompt_text_token_price: number, version: string }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "xai.api.embeddings.create",
+      "shortPath": "embeddings.create",
+      "description": "Create an embedding vector representation corresponding to the input text. This is the endpoint for making requests to embedding models.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ dimensions?: number | null, encoding_format?: string | null, input: string | string[] | number[] | number[][], model: string, preview?: boolean | null, user?: string | null }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ embedding: string | number[], index: number, object: string }[]"
+          },
+          {
+            "key": "model",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "object",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "usage",
+            "optional": true,
+            "type": "null | { prompt_tokens: number, total_tokens: number } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "xai.api.files.delete",
+      "shortPath": "files.delete",
+      "description": "Delete a file by ID. After this returns, the file no longer appears in\n`GET /v1/files`, content download returns 404, and the ID can no longer\nbe referenced in chat attachments.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "file_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "deleted",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "object",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "xai.api.files.get",
+      "shortPath": "files.get",
+      "description": "Retrieve metadata for a single file by ID. Errors with 404 if the file\ndoesn't exist, has been deleted, or has passed its `expires_at`.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "file_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "bytes",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "created_at",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "expires_at",
+            "optional": true,
+            "type": "number | null | null"
+          },
+          {
+            "key": "filename",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "object",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "public_url",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "public_url_expires_at",
+            "optional": true,
+            "type": "number | null | null"
+          },
+          {
+            "key": "purpose",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "xai.api.files.list",
+      "shortPath": "files.list",
+      "description": "List files owned by the authenticated team, paginated. The response\nalways returns a `pagination_token`; pass it back as a query parameter\nto fetch the next page. The end of the list is reached when the\nreturned `data` array is shorter than `limit`.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "order",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "sort_by",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "pagination_token",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "after",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "filter",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ bytes: number, created_at: number, expires_at?: number | null | null, filename: string, id: string, object: string, public_url?: string | null | null, public_url_expires_at?: number | null | null, purpose?: string | null }[]"
+          },
+          {
+            "key": "pagination_token",
+            "optional": true,
+            "type": "string | null | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "xai.api.files.revoke",
+      "shortPath": "files.revoke",
+      "description": "Revoke the active public URL for a file. The underlying file remains\navailable through the authenticated content endpoint. Revoke is idempotent\n— calling it on a file without an active public URL returns\n`revoked: false` without an error.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "file_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "public_url",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "revoked",
+            "optional": false,
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    {
+      "path": "xai.api.files.share",
+      "shortPath": "files.share",
+      "description": "Create a permanent, unauthenticated public URL for an existing file. The\nunderlying file is unaffected and can still be fetched through the\nauthenticated content endpoint. Use this when you want to share a stored\nasset (image, video, PDF) outside your API-keyed environment. Public URLs\ncan be revoked at any time via `POST /v1/files/{file_id}/public-url/revoke`.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "file_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ expires_after?: number | null }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "expires_at",
+            "optional": true,
+            "type": "number | null | null"
+          },
+          {
+            "key": "public_url",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "xai.api.imageGenerationModels.get",
+      "shortPath": "imageGenerationModels.get",
+      "description": "Get full information about an image generation model with its model_id.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "model_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "aliases",
+            "optional": false,
+            "type": "string[]"
+          },
+          {
+            "key": "created",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "fingerprint",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "image_price",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "input_modalities",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "max_prompt_length",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "object",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "output_modalities",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "owned_by",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "pricing",
+            "optional": true,
+            "type": "{ price_per_image: number, quality: string, resolution: string }[] | null"
+          },
+          {
+            "key": "version",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "xai.api.imageGenerationModels.list",
+      "shortPath": "imageGenerationModels.list",
+      "description": "List all image generation models available to the authenticating API key with full information. Additional information compared to /v1/models includes modalities, fingerprint and alias(es).",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "models",
+            "optional": false,
+            "type": "{ aliases: string[], created: number, fingerprint: string, id: string, image_price?: number | null, input_modalities?: string[] | null, max_prompt_length: number, object: string, output_modalities?: string[] | null, owned_by: string, pricing?: { price_per_image: number, quality: string, resolution: string }[] | null, version: string }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "xai.api.images.create",
+      "shortPath": "images.create",
+      "description": "Generate an image based on a prompt. This is the endpoint for making generation requests to image generation models.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ aspect_ratio?: null | 1:1 | 3:4 | 4:3 | 9:16 | 16:9 | 2:3 | 3:2 | 9:19.5 | 19.5:9 | 9:20 | 20:9 | 1:2 | 2:1 | 21:9 | 5:2 | auto, deferred?: boolean | null, model: string | null, n?: number | null, output?: null | { upload_urls: string[] }, prompt: string, quality?: low | medium | auto, resolution?: null | 1k | 2k | 1.5k, response_format?: string | null, storage_options?: null | { expires_after?: number | null, filename: string, public_url?: null | boolean | { expires_after?: number | null } }, user?: string | null }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ data: { b64_json?: string | null | null, file_output?: null | { expires_at?: number | null | null, file_id: string, filename: string, public_url?: string | null | null, public_url_error?: string | null | null, public_url_expires_at?: number | null | null } | null, mime_type?: string | null | null, storage_error?: string | null | null, url?: string | null | null }[], usage?: null | { cost_in_usd_ticks?: number | null, input_tokens?: number | null | null, input_tokens_details?: null | { cached_tokens: number, image_tokens: number, text_tokens: number } | null, output_tokens?: number | null | null, output_tokens_details?: null | { image_tokens: number, reasoning_tokens: number, text_tokens: number } | null, total_tokens?: number | null | null } | null } | { request_id: string }"
+      }
+    },
+    {
+      "path": "xai.api.images.edit",
+      "shortPath": "images.edit",
+      "description": "Edit an image based on a prompt. This is the endpoint for making edit requests to image generation models.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ aspect_ratio?: null | 1:1 | 3:4 | 4:3 | 9:16 | 16:9 | 2:3 | 3:2 | 9:19.5 | 19.5:9 | 9:20 | 20:9 | 1:2 | 2:1 | 21:9 | 5:2 | auto, deferred?: boolean | null, image?: null | { file_id?: string | null, url?: string }, images?: { file_id?: string | null, url?: string }[], model: string | null, n?: number | null, output?: null | { upload_urls: string[] }, prompt: string, quality?: low | medium | auto, resolution?: null | 1k | 2k | 1.5k, response_format?: string | null, storage_options?: null | { expires_after?: number | null, filename: string, public_url?: null | boolean | { expires_after?: number | null } }, user?: string | null }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ data: { b64_json?: string | null | null, file_output?: null | { expires_at?: number | null | null, file_id: string, filename: string, public_url?: string | null | null, public_url_error?: string | null | null, public_url_expires_at?: number | null | null } | null, mime_type?: string | null | null, storage_error?: string | null | null, url?: string | null | null }[], usage?: null | { cost_in_usd_ticks?: number | null, input_tokens?: number | null | null, input_tokens_details?: null | { cached_tokens: number, image_tokens: number, text_tokens: number } | null, output_tokens?: number | null | null, output_tokens_details?: null | { image_tokens: number, reasoning_tokens: number, text_tokens: number } | null, total_tokens?: number | null | null } | null } | { request_id: string }"
+      }
+    },
+    {
+      "path": "xai.api.images.get",
+      "shortPath": "images.get",
+      "description": "`GET /v1/images/{request_id}`: 202 while pending, 200 with `data` when\ndone or with `error` when failed (a failed generation is a body, not an\nHTTP error, so pollers do not retry-storm).",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "request_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ data?: { b64_json?: string | null | null, file_output?: null | { expires_at?: number | null | null, file_id: string, filename: string, public_url?: string | null | null, public_url_error?: string | null | null, public_url_expires_at?: number | null | null } | null, mime_type?: string | null | null, storage_error?: string | null | null, url?: string | null | null }[] | null | null, error?: null | { code: string, message: string } | null, request_id: string, status: string, usage?: null | { cost_in_usd_ticks?: number | null, input_tokens?: number | null | null, input_tokens_details?: null | { cached_tokens: number, image_tokens: number, text_tokens: number } | null, output_tokens?: number | null | null, output_tokens_details?: null | { image_tokens: number, reasoning_tokens: number, text_tokens: number } | null, total_tokens?: number | null | null } | null } | { httpStatus: 202 }"
+      }
+    },
+    {
+      "path": "xai.api.languageModels.get",
+      "shortPath": "languageModels.get",
+      "description": "Get full information about a chat or image understanding model with its model_id.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "model_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "aliases",
+            "optional": false,
+            "type": "string[]"
+          },
+          {
+            "key": "cached_prompt_text_token_price",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "cached_prompt_text_token_price_long_context",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "capabilities",
+            "optional": true,
+            "type": "null | { default_reasoning_effort?: string | null | null, reasoning_effort: string[] } | null"
+          },
+          {
+            "key": "completion_text_token_price",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "completion_text_token_price_long_context",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "created",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "fingerprint",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "input_modalities",
+            "optional": false,
+            "type": "string[]"
+          },
+          {
+            "key": "long_context_threshold",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "object",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "output_modalities",
+            "optional": false,
+            "type": "string[]"
+          },
+          {
+            "key": "owned_by",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "prompt_image_token_price",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "prompt_text_token_price",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "prompt_text_token_price_long_context",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "search_price",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "version",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "xai.api.languageModels.list",
+      "shortPath": "languageModels.list",
+      "description": "List all chat and image understanding models available to the authenticating API key with full information. Additional information compared to /v1/models includes modalities, fingerprint and alias(es).",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "models",
+            "optional": false,
+            "type": "{ aliases: string[], cached_prompt_text_token_price: number, cached_prompt_text_token_price_long_context?: number | null, capabilities?: null | { default_reasoning_effort?: string | null | null, reasoning_effort: string[] } | null, completion_text_token_price: number, completion_text_token_price_long_context?: number | null, created: number, fingerprint: string, id: string, input_modalities: string[], long_context_threshold?: number | null, object: string, output_modalities: string[], owned_by: string, prompt_image_token_price: number, prompt_text_token_price: number, prompt_text_token_price_long_context?: number | null, search_price?: number | null, version: string }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "xai.api.legacy.complete",
+      "shortPath": "legacy.complete",
+      "description": "(Legacy - Not supported by reasoning models) Create a text completion response. This endpoint is compatible with the Anthropic API.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ max_tokens_to_sample?: number, metadata?: null | { user_id?: string | null }, model: string, prompt: string, stop_sequences?: string[] | null, stream?: false, temperature?: number | null, top_k?: number | null, top_p?: number | null }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "completion",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "model",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "stop_reason",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "xai.api.legacy.completions",
+      "shortPath": "legacy.completions",
+      "description": "(Legacy - Not supported by reasoning models) Create a text completion response for a given prompt. Replaced by /v1/chat/completions.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ best_of?: number | null, echo?: boolean | null, frequency_penalty?: number | null, logit_bias?: Record<string, number> | null, logprobs?: boolean | null, max_tokens?: number | null, model: string, n?: number | null, presence_penalty?: number | null, prompt: string | string[], seed?: number | null, stop?: string[] | null, stream?: false, stream_options?: null | { include_usage: boolean }, suffix?: string | null, temperature?: number | null, top_p?: number | null, user?: string | null }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "choices",
+            "optional": false,
+            "type": "{ finish_reason: string, index: number, text: string }[]"
+          },
+          {
+            "key": "created",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "model",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "object",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "system_fingerprint",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "usage",
+            "optional": true,
+            "type": "null | { completion_tokens: number, completion_tokens_details: { accepted_prediction_tokens: number, audio_tokens: number, reasoning_tokens: number, rejected_prediction_tokens: number }, cost_in_usd_ticks?: number | null, num_sources_used?: number | null, prompt_tokens: number, prompt_tokens_details: { audio_tokens: number, cached_tokens: number, image_tokens: number, text_tokens: number }, server_side_tool_usage_details?: null | { code_interpreter_calls: number, document_search_calls: number, file_search_calls: number, image_generation_calls: number, mcp_calls: number, web_search_calls: number, x_posts_fetched: number, x_search_calls: number, x_users_fetched: number } | null, total_tokens: number } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "xai.api.messages.create",
+      "shortPath": "messages.create",
+      "description": "Create a messages response. This endpoint is compatible with the Anthropic API.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ max_tokens?: number, messages: { content: string | ({ cache_control?: JsonValue, text: JsonValue, type: JsonValue } | { cache_control?: JsonValue, source: JsonValue, type: JsonValue } | { cache_control?: JsonValue, id: JsonValue, input: JsonValue, name: JsonValue, type: JsonValue } | { cache_control?: JsonValue, content: JsonValue, is_error?: JsonValue, tool_use_id: JsonValue, type: JsonValue } | { data: JsonValue, type: JsonValue } | { signature?: JsonValue, thinking: JsonValue, type: JsonValue })[], role: string }[], metadata?: null | { user_id?: string | null }, model: string, stop_sequences?: string[] | null, stream?: false, system?: null | string | { cache_control?: JsonValue, text: string, type: string }[], temperature?: number | null, tool_choice?: null | { type: auto } | { type: any } | { name: string, type: tool }, tools?: { cache_control?: JsonValue, description: string, input_schema: { properties: JsonValue, required?: string[] | null, type: string }, name: string }[] | null, top_k?: number | null, top_p?: number | null }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "content",
+            "optional": false,
+            "type": "({ text: string, type: text } | { signature: string, thinking: string, type: thinking } | { data: string, type: redacted_thinking } | { id: string, input: JsonValue, name: string, type: tool_use })[]"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "model",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "role",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "stop_reason",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "stop_sequence",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "usage",
+            "optional": false,
+            "type": "{ cache_creation_input_tokens: number, cache_read_input_tokens: number, input_tokens: number, output_tokens: number }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "xai.api.models.get",
+      "shortPath": "models.get",
+      "description": "Get information about a model with its model_id, including pricing.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "model_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "aliases",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "cached_prompt_text_token_price",
+            "optional": true,
+            "type": "number | null | null"
+          },
+          {
+            "key": "cached_prompt_text_token_price_long_context",
+            "optional": true,
+            "type": "number | null | null"
+          },
+          {
+            "key": "capabilities",
+            "optional": true,
+            "type": "null | { default_reasoning_effort?: string | null | null, reasoning_effort: string[] } | null"
+          },
+          {
+            "key": "completion_text_token_price",
+            "optional": true,
+            "type": "number | null | null"
+          },
+          {
+            "key": "completion_text_token_price_long_context",
+            "optional": true,
+            "type": "number | null | null"
+          },
+          {
+            "key": "context_length",
+            "optional": true,
+            "type": "number | null | null"
+          },
+          {
+            "key": "created",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "image_price",
+            "optional": true,
+            "type": "number | null | null"
+          },
+          {
+            "key": "long_context_threshold",
+            "optional": true,
+            "type": "number | null | null"
+          },
+          {
+            "key": "object",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "owned_by",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "pricing",
+            "optional": true,
+            "type": "{ price_per_image: number, quality: string, resolution: string }[] | null"
+          },
+          {
+            "key": "prompt_image_token_price",
+            "optional": true,
+            "type": "number | null | null"
+          },
+          {
+            "key": "prompt_text_token_price",
+            "optional": true,
+            "type": "number | null | null"
+          },
+          {
+            "key": "prompt_text_token_price_long_context",
+            "optional": true,
+            "type": "number | null | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "xai.api.models.list",
+      "shortPath": "models.list",
+      "description": "List all models available to the authenticating API key, including model names (ID), creation times, and pricing.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ aliases?: string[] | null, cached_prompt_text_token_price?: number | null | null, cached_prompt_text_token_price_long_context?: number | null | null, capabilities?: null | { default_reasoning_effort?: string | null | null, reasoning_effort: string[] } | null, completion_text_token_price?: number | null | null, completion_text_token_price_long_context?: number | null | null, context_length?: number | null | null, created: number, id: string, image_price?: number | null | null, long_context_threshold?: number | null | null, object: string, owned_by: string, pricing?: { price_per_image: number, quality: string, resolution: string }[] | null, prompt_image_token_price?: number | null | null, prompt_text_token_price?: number | null | null, prompt_text_token_price_long_context?: number | null | null }[]"
+          },
+          {
+            "key": "object",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "xai.api.responses.compact",
+      "shortPath": "responses.compact",
+      "description": "Compacts a full Responses API input window into a shorter canonical window.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ input: string | ({ content: string | JsonValue[], name?: string | null, role: string, type?: string | null } | JsonValue | { call_id: string, output: string | JsonValue[], type: string } | { call_id: string, max_output_length?: number | null, output: { outcome: JsonValue, stderr?: JsonValue, stdout?: JsonValue }[], type: string } | { encrypted_content: string, id?: string | null, type: compaction })[], model: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "model",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "object",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "output",
+            "optional": true,
+            "type": "({ content: string | JsonValue[], name?: string | null | null, role: string, type?: string | null | null } | JsonValue | { call_id: string, output: string | JsonValue[], type: string } | { call_id: string, max_output_length?: number | null | null, output: { outcome: JsonValue, stderr?: string | null, stdout?: string | null }[], type: string } | { encrypted_content: string, id?: string | null | null, type: compaction })[] | null"
+          },
+          {
+            "key": "usage",
+            "optional": true,
+            "type": "null | { dropped_message_count: number, input_tokens: number, input_tokens_details: { cached_tokens: number }, output_tokens: number, output_tokens_details: { reasoning_tokens: number }, total_tokens: number } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "xai.api.responses.create",
+      "shortPath": "responses.create",
+      "description": "Generates a response based on text or image prompts. The response ID can be used to retrieve the response later or to continue the conversation without repeating prior context. New responses will be stored for 30 days and then permanently deleted.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ background?: boolean | null, context_management?: JsonValue[] | null, guidelines?: { behavior: decline | allow, category: nsfw | violence | profanity | cyber, type: string }[] | null, include?: string[] | null, input: string | ({ content: string | JsonValue[], name?: string | null, role: string, type?: string | null } | JsonValue | { call_id: string, output: string | JsonValue[], type: string } | { call_id: string, max_output_length?: number | null, output: { outcome: JsonValue, stderr?: JsonValue, stdout?: JsonValue }[], type: string } | { encrypted_content: string, id?: string | null, type: compaction })[], instructions?: string | null, logprobs?: boolean | null, max_output_tokens?: number | null, max_turns?: number | null, metadata?: JsonValue, min_p?: number | null, model: string, parallel_tool_calls?: boolean | null, previous_response_id?: string | null, prompt_cache_key?: string | null, reasoning?: null | { effort?: string | null, generate_summary?: string | null, summary?: string | null }, reasoning_effort?: string | null, safety_identifier?: string | null, search_parameters?: null | { from_date?: string | null, max_search_results?: number | null, mode?: string | null, return_citations?: boolean | null, sources?: ({ excluded_x_handles?: JsonValue[] | null, included_x_handles?: JsonValue[] | null, post_favorite_count?: number | null, post_view_count?: number | null, type: x, x_handles?: JsonValue[] | null } | { allowed_websites?: JsonValue[] | null, country?: string | null, excluded_websites?: JsonValue[] | null, safe_search?: boolean | null, type: web } | { country?: string | null, excluded_websites?: JsonValue[] | null, safe_search?: boolean | null, type: news } | { links: JsonValue[], type: rss })[] | null, to_date?: string | null }, service_tier?: null | default | priority | fast, store?: boolean | null, stream?: false, temperature?: number | null, text?: null | { format?: null | { type: text } | { type: json_object } | { description?: string | null, name?: string | null, schema: JsonValue, strict?: boolean | null, type: json_schema } }, tool_choice?: null | string | { name: string, type: string }, tools?: ({ defer_loading?: boolean | null, description?: string | null, name: string, parameters: JsonValue, strict?: boolean | null, type: function } | { filters?: null | { allowed_domains?: JsonValue[] | null, excluded_domains?: JsonValue[] | null }, search_context_size?: string | null, user_location?: null | { city?: string | null, country?: string | null, region?: string | null, timezone?: string | null, type: string }, allowed_domains?: string[] | null, enable_image_search?: boolean | null, enable_image_understanding?: boolean | null, excluded_domains?: string[] | null, external_web_access?: boolean | null, type: web_search } | { allowed_x_handles?: string[] | null, enable_image_understanding?: boolean | null, enable_video_understanding?: boolean | null, excluded_x_handles?: string[] | null, from_date?: string | null, to_date?: string | null, type: x_search } | { action?: string | null, type: image_generation } | { filters?: JsonValue, max_num_results?: number | null, ranking_options?: JsonValue, type: file_search, vector_store_ids: string[] } | { container?: JsonValue, type: code_interpreter } | { allowed_tools?: string[] | null, authorization?: string | null, connector_id?: string | null, defer_loading?: boolean | null, headers?: Record<string, string> | null, require_approval?: string | null, server_description?: string | null, server_label: string, server_url: string, type: mcp } | { environment: { skills?: { description: JsonValue, name: JsonValue, path: JsonValue }[], type: string }, type: shell } | { execution?: string | null, type: tool_search })[] | null, top_k?: number | null, top_logprobs?: number | null, top_p?: number | null, truncation?: string | null, user?: string | null }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "background",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "completed_at",
+            "optional": true,
+            "type": "number | null | null"
+          },
+          {
+            "key": "created_at",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "error",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "frequency_penalty",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "incomplete_details",
+            "optional": true,
+            "type": "null | { reason: max_output_tokens } | { reason: max_prompt_tokens } | { reason: max_time_limit } | { reason: content_filter } | null"
+          },
+          {
+            "key": "instructions",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "max_output_tokens",
+            "optional": true,
+            "type": "number | null | null"
+          },
+          {
+            "key": "max_tool_calls",
+            "optional": true,
+            "type": "number | null | null"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "model",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "object",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "output",
+            "optional": false,
+            "type": "JsonValue[]"
+          },
+          {
+            "key": "parallel_tool_calls",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "presence_penalty",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "previous_response_id",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "prompt_cache_key",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "reasoning",
+            "optional": true,
+            "type": "null | { effort?: string | null | null, generate_summary?: string | null | null, summary?: string | null | null } | null"
+          },
+          {
+            "key": "safety_identifier",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "service_tier",
+            "optional": true,
+            "type": "default | priority | fast | null"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "store",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "temperature",
+            "optional": true,
+            "type": "number | null | null"
+          },
+          {
+            "key": "text",
+            "optional": false,
+            "type": "{ format?: null | { type: text } | { type: json_object } | { description?: string | null | null, name?: string | null | null, schema: JsonValue, strict?: boolean | null | null, type: json_schema } | null }"
+          },
+          {
+            "key": "tool_choice",
+            "optional": false,
+            "type": "string | { name: string, type: string }"
+          },
+          {
+            "key": "tools",
+            "optional": false,
+            "type": "({ defer_loading?: boolean | null | null, description?: string | null | null, name: string, parameters: JsonValue, strict?: boolean | null | null, type: function } | { filters?: null | { allowed_domains?: JsonValue[] | null | null, excluded_domains?: JsonValue[] | null | null } | null, search_context_size?: string | null | null, user_location?: null | { city?: string | null | null, country?: string | null | null, region?: string | null | null, timezone?: string | null | null, type: string } | null, allowed_domains?: string[] | null | null, enable_image_search?: boolean | null | null, enable_image_understanding?: boolean | null | null, excluded_domains?: string[] | null | null, external_web_access?: boolean | null | null, type: web_search } | { allowed_x_handles?: string[] | null | null, enable_image_understanding?: boolean | null | null, enable_video_understanding?: boolean | null | null, excluded_x_handles?: string[] | null | null, from_date?: string | null | null, to_date?: string | null | null, type: x_search } | { action?: string | null | null, type: image_generation } | { filters?: JsonValue | null, max_num_results?: number | null | null, ranking_options?: JsonValue | null, type: file_search, vector_store_ids: string[] } | { container?: JsonValue | null, type: code_interpreter } | { allowed_tools?: string[] | null | null, authorization?: string | null | null, connector_id?: string | null | null, defer_loading?: boolean | null | null, headers?: Record<string, string> | null | null, require_approval?: string | null | null, server_description?: string | null | null, server_label: string, server_url: string, type: mcp } | { environment: { skills?: { description: JsonValue, name: JsonValue, path: JsonValue }[] | null, type: string }, type: shell } | { execution?: string | null | null, type: tool_search })[]"
+          },
+          {
+            "key": "top_logprobs",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "top_p",
+            "optional": true,
+            "type": "number | null | null"
+          },
+          {
+            "key": "truncation",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "usage",
+            "optional": true,
+            "type": "null | { context_details?: null | { input_tokens: number, output_tokens: number } | null, cost_in_nano_usd?: number | null | null, cost_in_usd_ticks?: number | null | null, input_tokens: number, input_tokens_details: { cached_tokens: number }, num_server_side_tools_used: number, num_sources_used: number, output_tokens: number, output_tokens_details: { reasoning_tokens: number }, server_side_tool_usage_details?: null | { code_interpreter_calls: number, document_search_calls: number, file_search_calls: number, image_generation_calls: number, mcp_calls: number, web_search_calls: number, x_posts_fetched: number, x_search_calls: number, x_users_fetched: number } | null, total_tokens: number } | { completion_tokens: number, completion_tokens_details: { accepted_prediction_tokens: number, audio_tokens: number, reasoning_tokens: number, rejected_prediction_tokens: number }, cost_in_usd_ticks?: number | null, num_sources_used?: number | null, prompt_tokens: number, prompt_tokens_details: { audio_tokens: number, cached_tokens: number, image_tokens: number, text_tokens: number }, server_side_tool_usage_details?: null | { code_interpreter_calls: number, document_search_calls: number, file_search_calls: number, image_generation_calls: number, mcp_calls: number, web_search_calls: number, x_posts_fetched: number, x_search_calls: number, x_users_fetched: number } | null, total_tokens: number } | null"
+          },
+          {
+            "key": "user",
+            "optional": true,
+            "type": "string | null | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "xai.api.responses.delete",
+      "shortPath": "responses.delete",
+      "description": "Delete a previously generated response.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "response_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "deleted",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "object",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "xai.api.responses.get",
+      "shortPath": "responses.get",
+      "description": "Retrieve a previously generated response.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "response_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "background",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "completed_at",
+            "optional": true,
+            "type": "number | null | null"
+          },
+          {
+            "key": "created_at",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "error",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "frequency_penalty",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "incomplete_details",
+            "optional": true,
+            "type": "null | { reason: max_output_tokens } | { reason: max_prompt_tokens } | { reason: max_time_limit } | { reason: content_filter } | null"
+          },
+          {
+            "key": "instructions",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "max_output_tokens",
+            "optional": true,
+            "type": "number | null | null"
+          },
+          {
+            "key": "max_tool_calls",
+            "optional": true,
+            "type": "number | null | null"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "model",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "object",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "output",
+            "optional": false,
+            "type": "JsonValue[]"
+          },
+          {
+            "key": "parallel_tool_calls",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "presence_penalty",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "previous_response_id",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "prompt_cache_key",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "reasoning",
+            "optional": true,
+            "type": "null | { effort?: string | null | null, generate_summary?: string | null | null, summary?: string | null | null } | null"
+          },
+          {
+            "key": "safety_identifier",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "service_tier",
+            "optional": true,
+            "type": "default | priority | fast | null"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "store",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "temperature",
+            "optional": true,
+            "type": "number | null | null"
+          },
+          {
+            "key": "text",
+            "optional": false,
+            "type": "{ format?: null | { type: text } | { type: json_object } | { description?: string | null | null, name?: string | null | null, schema: JsonValue, strict?: boolean | null | null, type: json_schema } | null }"
+          },
+          {
+            "key": "tool_choice",
+            "optional": false,
+            "type": "string | { name: string, type: string }"
+          },
+          {
+            "key": "tools",
+            "optional": false,
+            "type": "({ defer_loading?: boolean | null | null, description?: string | null | null, name: string, parameters: JsonValue, strict?: boolean | null | null, type: function } | { filters?: null | { allowed_domains?: JsonValue[] | null | null, excluded_domains?: JsonValue[] | null | null } | null, search_context_size?: string | null | null, user_location?: null | { city?: string | null | null, country?: string | null | null, region?: string | null | null, timezone?: string | null | null, type: string } | null, allowed_domains?: string[] | null | null, enable_image_search?: boolean | null | null, enable_image_understanding?: boolean | null | null, excluded_domains?: string[] | null | null, external_web_access?: boolean | null | null, type: web_search } | { allowed_x_handles?: string[] | null | null, enable_image_understanding?: boolean | null | null, enable_video_understanding?: boolean | null | null, excluded_x_handles?: string[] | null | null, from_date?: string | null | null, to_date?: string | null | null, type: x_search } | { action?: string | null | null, type: image_generation } | { filters?: JsonValue | null, max_num_results?: number | null | null, ranking_options?: JsonValue | null, type: file_search, vector_store_ids: string[] } | { container?: JsonValue | null, type: code_interpreter } | { allowed_tools?: string[] | null | null, authorization?: string | null | null, connector_id?: string | null | null, defer_loading?: boolean | null | null, headers?: Record<string, string> | null | null, require_approval?: string | null | null, server_description?: string | null | null, server_label: string, server_url: string, type: mcp } | { environment: { skills?: { description: JsonValue, name: JsonValue, path: JsonValue }[] | null, type: string }, type: shell } | { execution?: string | null | null, type: tool_search })[]"
+          },
+          {
+            "key": "top_logprobs",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "top_p",
+            "optional": true,
+            "type": "number | null | null"
+          },
+          {
+            "key": "truncation",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "usage",
+            "optional": true,
+            "type": "null | { context_details?: null | { input_tokens: number, output_tokens: number } | null, cost_in_nano_usd?: number | null | null, cost_in_usd_ticks?: number | null | null, input_tokens: number, input_tokens_details: { cached_tokens: number }, num_server_side_tools_used: number, num_sources_used: number, output_tokens: number, output_tokens_details: { reasoning_tokens: number }, server_side_tool_usage_details?: null | { code_interpreter_calls: number, document_search_calls: number, file_search_calls: number, image_generation_calls: number, mcp_calls: number, web_search_calls: number, x_posts_fetched: number, x_search_calls: number, x_users_fetched: number } | null, total_tokens: number } | { completion_tokens: number, completion_tokens_details: { accepted_prediction_tokens: number, audio_tokens: number, reasoning_tokens: number, rejected_prediction_tokens: number }, cost_in_usd_ticks?: number | null, num_sources_used?: number | null, prompt_tokens: number, prompt_tokens_details: { audio_tokens: number, cached_tokens: number, image_tokens: number, text_tokens: number }, server_side_tool_usage_details?: null | { code_interpreter_calls: number, document_search_calls: number, file_search_calls: number, image_generation_calls: number, mcp_calls: number, web_search_calls: number, x_posts_fetched: number, x_search_calls: number, x_users_fetched: number } | null, total_tokens: number } | null"
+          },
+          {
+            "key": "user",
+            "optional": true,
+            "type": "string | null | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "xai.api.responses.inputItems",
+      "shortPath": "responses.inputItems",
+      "description": "List input items for a previously generated response.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "response_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "order",
+            "optional": true,
+            "type": "asc | desc"
+          },
+          {
+            "key": "after",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string }[]"
+          },
+          {
+            "key": "first_id",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "has_more",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "last_id",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "object",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "xai.api.skills.delete",
+      "shortPath": "skills.delete",
+      "description": "skills delete",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "skill_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "deleted",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "object",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "xai.api.skills.get",
+      "shortPath": "skills.get",
+      "description": "skills get",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "skill_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "created_at",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "default_version",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "description",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "latest_version",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "object",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "xai.api.skills.list",
+      "shortPath": "skills.list",
+      "description": "skills list",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "after",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "order",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ created_at: number, default_version: string, description: string, id: string, latest_version: string, name: string, object: string }[]"
+          },
+          {
+            "key": "first_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "has_more",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "last_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "object",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "xai.api.tokens.tokenize",
+      "shortPath": "tokens.tokenize",
+      "description": "Tokenize text with the specified model",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ model: string, text: string, user?: string | null }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "token_ids",
+            "optional": false,
+            "type": "{ string_token: string, token_bytes: number[], token_id: number }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "xai.api.videoGenerationModels.get",
+      "shortPath": "videoGenerationModels.get",
+      "description": "Get full information about a video generation model with its model_id.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "model_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "aliases",
+            "optional": false,
+            "type": "string[]"
+          },
+          {
+            "key": "created",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "fingerprint",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "input_modalities",
+            "optional": false,
+            "type": "string[]"
+          },
+          {
+            "key": "object",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "output_modalities",
+            "optional": false,
+            "type": "string[]"
+          },
+          {
+            "key": "owned_by",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "version",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "xai.api.videoGenerationModels.list",
+      "shortPath": "videoGenerationModels.list",
+      "description": "List all video generation models available to the authenticating API key with full information.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "models",
+            "optional": false,
+            "type": "{ aliases: string[], created: number, fingerprint: string, id: string, input_modalities: string[], object: string, output_modalities: string[], owned_by: string, version: string }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "xai.api.videos.create",
+      "shortPath": "videos.create",
+      "description": "Generate a video from a text prompt and optionally an image.\nThis is an asynchronous operation that returns a request_id for polling.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ aspect_ratio?: null | 1:1 | 16:9 | 9:16 | 4:3 | 3:4 | 3:2 | 2:3 | 21:9 | 5:2, duration?: number | string | null, seconds?: number | string, generate_audio?: boolean, last_frame?: { file_id?: string | null, url?: string }, image?: null | { file_id?: string | null, url?: string }, keyframes?: { image: { file_id?: string | null, url?: string }, timestamp_s: number }[], model: string | null, output?: null | { upload_url: string }, prompt?: string, reference_audios?: { url?: string | null, voice_id?: string | null }[], reference_images?: { file_id?: string | null, url?: string }[], resolution?: null | 480p | 720p | 1080p, storage_options?: null | { expires_after?: number | null, filename: string, public_url?: null | boolean | { expires_after?: number | null } }, user?: string | null }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "request_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "xai.api.videos.edit",
+      "shortPath": "videos.edit",
+      "description": "Edit a video based on a prompt.\nThis is an asynchronous operation that returns a request_id for polling.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ model: string | null, output?: null | { upload_url: string }, prompt: string, storage_options?: null | { expires_after?: number | null, filename: string, public_url?: null | boolean | { expires_after?: number | null } }, user?: string | null, video: { file_id?: string | null, url?: string } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "request_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "xai.api.videos.extend",
+      "shortPath": "videos.extend",
+      "description": "Extend a video by generating continuation content.\nThis is an asynchronous operation that returns a request_id for polling.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ duration?: number | null, model: string | null, output?: null | { upload_url: string }, prompt: string, storage_options?: null | { expires_after?: number | null, filename: string, public_url?: null | boolean | { expires_after?: number | null } }, video: { file_id?: string | null, url?: string } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "request_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "xai.api.videos.get",
+      "shortPath": "videos.get",
+      "description": "Get the result of a deferred video generation request.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "request_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ error?: null | { code: invalid_argument | permission_denied | failed_precondition | service_unavailable | internal_error, message: string } | null, model?: string | null | null, progress?: number | null | null, status: string, usage?: null | { cost_in_usd_ticks?: number | null, input_tokens?: number | null | null, input_tokens_details?: null | { cached_tokens: number, image_tokens: number, text_tokens: number } | null, output_tokens?: number | null | null, output_tokens_details?: null | { image_tokens: number, reasoning_tokens: number, text_tokens: number } | null, total_tokens?: number | null | null } | null, video?: null | { duration: number, file_output?: null | { expires_at?: number | null | null, file_id: string, filename: string, public_url?: string | null | null, public_url_error?: string | null | null, public_url_expires_at?: number | null | null } | null, respect_moderation: boolean, storage_error?: string | null | null, url?: string | null | null } | null } | { httpStatus: 202 }"
+      }
+    },
+    {
+      "path": "xai.api.voice.get",
+      "shortPath": "voice.get",
+      "description": "Get a speech voice",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "voice_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "voice_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "xai.api.voice.list",
+      "shortPath": "voice.list",
+      "description": "List speech voices",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "voices",
+            "optional": false,
+            "type": "{ voice_id: string, name: string }[]"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}
