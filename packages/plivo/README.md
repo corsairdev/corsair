@@ -130,7 +130,7 @@ Auth: API key. Corsair prompts your tenant for credentials on first use.
 
 ## Webhooks
 
-Handles 1 webhook event. See the reference for payloads and `webhookHooks`.
+Handles 2 webhook events. See the reference for payloads and `webhookHooks`.
 
 ## Reference
 

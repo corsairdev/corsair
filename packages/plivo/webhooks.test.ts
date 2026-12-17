@@ -50,3 +50,57 @@ it('authenticates URL, sorted form parameters and nonce without disclosing conta
 		),
 	).toBe(false);
 });
+
+it('checks the V2 base URI and nonce and never trusts message body fields', () => {
+	const base = 'https://example.org/messages/';
+	const secret = 'mock-token';
+	const nonce = '0123456789';
+	const request = {
+		url: base + '?source=incoming',
+		query: {},
+		headers: {
+			'X-Plivo-Signature-V2': createHmac('sha256', secret)
+				.update(base + nonce)
+				.digest('base64'),
+			'X-Plivo-Signature-V2-Nonce': nonce,
+		},
+		rawBody: 'MessageUUID=sample&From=private&Text=secret',
+	};
+	expect(webhookContract.eventName(request)).toBe('messages.notification');
+	expect(webhookContract.verify(request, secret)).toBe(true);
+	expect(
+		webhookContract.verify({ ...request, url: base + 'other' }, secret),
+	).toBe(false);
+	expect(webhookContract.verify(request, 'wrong')).toBe(false);
+	expect(
+		webhookContract.verify(
+			{
+				...request,
+				headers: { ...request.headers, 'X-Plivo-Signature-V2-Nonce': 'other' },
+			},
+			secret,
+		),
+	).toBe(false);
+	expect(
+		webhookContract.verify(
+			{
+				...request,
+				rawBody:
+					request.rawBody +
+					'&CallStatus=completed&CallUUID=55a0341b-9450-4afd-8236-9a4cc42a8370',
+			},
+			secret,
+		),
+	).toBe(false);
+	for (const rawBody of [
+		request.rawBody,
+		'MessageUUID=different&Text=forged',
+	]) {
+		expect(webhookContract.verify({ ...request, rawBody }, secret)).toBe(true);
+		expect(
+			plivoWebhookSchemas['messages.notification'].payload.parse(
+				Object.fromEntries(new URLSearchParams(rawBody)),
+			),
+		).toEqual({ received: true });
+	}
+});

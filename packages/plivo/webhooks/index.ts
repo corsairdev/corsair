@@ -24,20 +24,41 @@ const status = z.object({
 		'canceled',
 	]),
 });
+// Messaging V2 authenticates only the callback URI and nonce. No payload field
+// (including the message ID, sender or delivery state) is authenticated.
+const receipt = z.object({}).transform(() => ({ received: true as const }));
 export const plivoWebhookSchemas = {
+	'messages.notification': {
+		payload: receipt,
+		response: receipt,
+		description:
+			'A messaging callback reached the registered URL. Its content is unsigned.',
+	},
 	'calls.status': {
 		payload: status,
 		response: status,
 		description: 'A call changed status.',
 	},
 };
-type Action = 'calls.status';
+type Action = keyof typeof plivoWebhookSchemas;
 function parseBody(body: unknown) {
 	if (typeof body !== 'string') return body;
 	return Object.fromEntries(new URLSearchParams(body));
 }
 function actionOf(body: unknown): Action | null {
-	return status.safeParse(parseBody(body)).success ? 'calls.status' : null;
+	const data = parseBody(body);
+	if (status.safeParse(data).success) return 'calls.status';
+	if (
+		z
+			.object({
+				MessageUUID: z.string().min(1),
+				CallUUID: z.never().optional(),
+				CallStatus: z.never().optional(),
+			})
+			.safeParse(data).success
+	)
+		return 'messages.notification';
+	return null;
 }
 function header(headers: RawWebhookRequest['headers'], name: string) {
 	const entries = Object.entries(headers).filter(
@@ -56,20 +77,32 @@ function verify(
 	request: Pick<WebhookRequest, 'headers' | 'rawBody'> & { url?: string },
 	secret: string,
 ) {
-	const signature = header(request.headers, 'x-plivo-signature-v3');
-	const nonce = header(request.headers, 'x-plivo-signature-v3-nonce');
 	if (
-		!signature ||
-		!nonce ||
 		!request.url?.startsWith('https://') ||
 		!secret?.trim() ||
 		!request.rawBody ||
 		request.rawBody.length > 131072
 	)
 		return false;
+	const action = actionOf(request.rawBody);
+	if (!action) return false;
+	const version = action === 'calls.status' ? 'v3' : 'v2';
+	const signature = header(request.headers, 'x-plivo-signature-' + version);
+	const nonce = header(
+		request.headers,
+		'x-plivo-signature-' + version + '-nonce',
+	);
+	if (!signature || !nonce) return false;
+	if (version === 'v2') {
+		if (!/^[A-Za-z0-9+/]{43}=$/.test(signature)) return false;
+		const expected = createHmac('sha256', secret)
+			.update(request.url.split('?')[0]!)
+			.update(nonce)
+			.digest();
+		return timingSafeEqual(expected, Buffer.from(signature, 'base64'));
+	}
 	const fields = new URLSearchParams(request.rawBody);
-	if (new Set(fields.keys()).size !== fields.size || !actionOf(request.rawBody))
-		return false;
+	if (new Set(fields.keys()).size !== fields.size) return false;
 	fields.sort();
 	const mac = createHmac('sha256', secret).update(request.url);
 	for (const [name, value] of fields) mac.update(name).update(value);
@@ -80,9 +113,15 @@ function verify(
 	});
 }
 export function matchWebhook(request: RawWebhookRequest) {
+	const action = actionOf(request.body);
 	return (
-		!!header(request.headers, 'x-plivo-signature-v3') &&
-		actionOf(request.body) !== null
+		action !== null &&
+		!!header(
+			request.headers,
+			action === 'calls.status'
+				? 'x-plivo-signature-v3'
+				: 'x-plivo-signature-v2',
+		)
 	);
 }
 export const webhookContract = {
@@ -120,6 +159,12 @@ function receiver<T>(
 				fromHook || request.rawBody === undefined
 					? request.payload
 					: parseBody(request.rawBody);
+			if (!fromHook && actionOf(body) !== action)
+				return {
+					success: false,
+					statusCode: 400,
+					error: 'Unexpected webhook type',
+				};
 			const parsed = schema.safeParse(body);
 			if (!parsed.success)
 				return {
@@ -133,6 +178,7 @@ function receiver<T>(
 }
 
 export const plivoWebhooks = {
+	messages: { notification: receiver('messages.notification', receipt) },
 	calls: { status: receiver('calls.status', status) },
 };
 type DeliveryResult<T> = BeforeHookResult<PlivoContext, WebhookRequest<T>>;
@@ -185,6 +231,12 @@ export function authenticatedHooks(
 ): PlivoPluginOptions['webhookHooks'] {
 	if (!hooks) return;
 	return {
+		messages: {
+			notification: guard(
+				plivoWebhooks.messages.notification,
+				hooks.messages?.notification,
+			),
+		},
 		calls: { status: guard(plivoWebhooks.calls.status, hooks.calls?.status) },
 	};
 }
