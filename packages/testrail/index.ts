@@ -92,19 +92,16 @@ export function testrail<const T extends TestRailPluginOptions>(
 				storedValue(() => ctx.keys?.get_base_url?.()),
 			]);
 			const fallback =
-				!emailSaved &&
-				!saved &&
-				!field &&
 				ctx.tenantId === 'default' &&
 				'hasExplicitAccount' in ctx &&
 				ctx.hasExplicitAccount === false;
-			const value = fallback ? options.base_url : field;
-			const key = fallback ? options.key : saved;
+			const value = field ?? (fallback ? options.base_url : undefined);
+			const key = saved ?? (fallback ? options.key : undefined);
 			if (!key || !/^[!-~]+$/.test(key))
 				throw new AuthMissingError('testrail', 'api_key');
 			if (!value || !/^[!-~]+$/.test(value))
 				throw new AuthMissingError('testrail', 'api_key');
-			const email = fallback ? options.api_email : emailSaved;
+			const email = emailSaved ?? (fallback ? options.api_email : undefined);
 			if (!email || !/^[!-9;-~]+$/.test(email))
 				throw new AuthMissingError('testrail', 'api_key');
 			return value + '\n' + key + '\n' + email;

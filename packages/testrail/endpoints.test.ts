@@ -1,3 +1,6 @@
+import { randomBytes } from 'node:crypto';
+import { createIntegrationAndAccount, createTestDatabase } from 'corsair/tests';
+
 const second = 'https://instance.example.org';
 
 import { AuthMissingError, createCorsair } from 'corsair/core';
@@ -194,14 +197,14 @@ it('rejects unknown inputs without sending them', async () => {
 it.each([
 	{ get_api_key: async () => 'stored' },
 	{ get_base_url: async () => second },
-])('rejects partial stored accounts', async (keys) => {
+])('isolates partial selected accounts', async (keys) => {
 	const build = plugin.keyBuilder!;
 	await expect(
 		build(
 			{
 				keys,
 				tenantId: 'default',
-				hasExplicitAccount: false,
+				hasExplicitAccount: true,
 			} as unknown as Parameters<typeof build>[0],
 			'endpoint',
 		),
@@ -224,4 +227,35 @@ it.each([
 		client.projects.getProjects({ limit: 1, offset: 1 }),
 	).rejects.toThrow();
 	expect(fetcher).not.toHaveBeenCalled();
+});
+
+it('keeps a stored key and resolves only missing default account fields from options', async () => {
+	const { db, cleanup } = createTestDatabase();
+	try {
+		await createIntegrationAndAccount(db, 'testrail');
+		const app = createCorsair({
+			plugins: [
+				testrail({ key: 'unused', base_url: second, api_email: 'account' }),
+			],
+			database: db,
+			kek: randomBytes(32).toString('base64'),
+		});
+		await app.testrail.keys.issue_new_dek();
+		await app.testrail.keys.set_api_key('stored');
+		const fetcher = jest
+			.spyOn(globalThis, 'fetch')
+			.mockResolvedValueOnce(reply(cases[0]!.response));
+		await app.testrail.api.projects.getProjects({ limit: 1, offset: 1 });
+		expect(fetcher).toHaveBeenCalledWith(
+			'https://instance.example.org/index.php?/api/v2/get_projects&limit=1&offset=1',
+			expect.objectContaining({
+				headers: {
+					Authorization:
+						'Basic ' + Buffer.from('account:stored').toString('base64'),
+				},
+			}),
+		);
+	} finally {
+		cleanup();
+	}
 });
