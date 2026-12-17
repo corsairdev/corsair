@@ -20,12 +20,21 @@ keys page or `instabox keys create`).
 
 An OAuth token carries at most six scopes (`machines:read`,
 `machines:write`, `machines:delete`, `images:read`, `images:write`,
-`images:delete`) and works wherever an API key does, except routes that
-need `workspace:admin`: workspace members, invites, workspace secrets and
-webhooks answer `403` to it. Use a workspace API key with
-`workspace:admin` for those. A key or token belongs to one workspace and
-sees only that workspace's machines and snapshots; a personal org's API
-key gets `403 missing_scope` on the admin routes too.
+`images:delete`) and works wherever an API key does, with the role of the
+person who approved it, except: listing workspace members, invites, and
+creating, replacing or deleting workspace secrets answer `403`. Use a
+workspace API key with `workspace:admin` for those. Listing workspace
+secrets needs only `machines:read`; webhook endpoints need the scopes and
+an approver who is the workspace's owner or an admin. A key or token
+belongs to one workspace and sees only that workspace's machines and
+snapshots; a personal org's API key gets `403 missing_scope` on the admin
+routes too.
+
+InstaBox refresh tokens work once: when one is sent twice, InstaBox
+revokes the whole grant and the person has to approve the app again. With
+`oauth_2`, keep refreshes for one account in one process. Removing the
+account in Corsair does not revoke the grant at InstaBox; the person, or
+the workspace's owner or an admin, revokes it in the InstaBox dashboard.
 
 - **Lifecycle calls** (create, start, stop, suspend, resume, fork,
 snapshot, delete) take an `Idempotency-Key`; the plugin sends a fresh one
@@ -96,9 +105,7 @@ import { instabox } from '@corsair-dev/instabox';
 
 export const corsair = createCorsair({
 	plugins: [
-		instabox({
-			authType: 'managed',
-		}),
+		instabox(),
 	],
 	database: new Database('corsair.db'),
 	kek: process.env.CORSAIR_KEK!,
@@ -116,7 +123,18 @@ With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick
 
 <Step title="Choose authentication">
 <Tabs>
-<Tab title="Managed OAuth (Recommended)">
+<Tab title="API Key (Recommended)">
+
+Store the InstaBox API key before the first call: `pnpm corsair setup --plugin=instabox --tenant=acme api_key=<your-key>` (leave out `--tenant` without `multiTenancy`), or pass it as `key` in the plugin options. With Hub, each tenant enters their own key on the connect page. See [API key auth](/concepts/api-key).
+
+```ts
+instabox()
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+<Tab title="Managed OAuth">
 
 No setup required. Corsair hosts the OAuth app for **InstaBox** — your tenants connect through Hub when they sign in.
 
@@ -127,17 +145,6 @@ instabox({
 ```
 
 More: [Managed OAuth](/concepts/auth#managed)
-
-</Tab>
-<Tab title="API Key">
-
-Store the InstaBox API key before the first call: `pnpm corsair setup --plugin=instabox --tenant=acme api_key=<your-key>` (leave out `--tenant` without `multiTenancy`), or pass it as `key` in the plugin options. With Hub, each tenant enters their own key on the connect page. See [API key auth](/concepts/api-key).
-
-```ts
-instabox()
-```
-
-More: [API Key](/concepts/api-key)
 
 </Tab>
 <Tab title="OAuth 2.0">

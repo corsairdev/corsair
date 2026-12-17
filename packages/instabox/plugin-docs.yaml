@@ -4,7 +4,7 @@
 displayName: InstaBox
 domain: instabox.sh
 description: "InstaBox gives each agent a Linux machine in the cloud: machines (create, start, stop, suspend, resume, fork, resize, exec, files, ports, SSH tokens, desktop links, metrics, logs), snapshots and exports, workspace secrets, members and invites, usage, GitHub Actions CI jobs, and signed webhooks (93 operations)."
-recommendedAuth: managed
+recommendedAuth: api_key
 overviewNote: |
   Three ways to connect, all sent as `Authorization: Bearer`:
 
@@ -20,12 +20,21 @@ overviewNote: |
 
   An OAuth token carries at most six scopes (`machines:read`,
   `machines:write`, `machines:delete`, `images:read`, `images:write`,
-  `images:delete`) and works wherever an API key does, except routes that
-  need `workspace:admin`: workspace members, invites, workspace secrets and
-  webhooks answer `403` to it. Use a workspace API key with
-  `workspace:admin` for those. A key or token belongs to one workspace and
-  sees only that workspace's machines and snapshots; a personal org's API
-  key gets `403 missing_scope` on the admin routes too.
+  `images:delete`) and works wherever an API key does, with the role of the
+  person who approved it, except: listing workspace members, invites, and
+  creating, replacing or deleting workspace secrets answer `403`. Use a
+  workspace API key with `workspace:admin` for those. Listing workspace
+  secrets needs only `machines:read`; webhook endpoints need the scopes and
+  an approver who is the workspace's owner or an admin. A key or token
+  belongs to one workspace and sees only that workspace's machines and
+  snapshots; a personal org's API key gets `403 missing_scope` on the admin
+  routes too.
+
+  InstaBox refresh tokens work once: when one is sent twice, InstaBox
+  revokes the whole grant and the person has to approve the app again. With
+  `oauth_2`, keep refreshes for one account in one process. Removing the
+  account in Corsair does not revoke the grant at InstaBox; the person, or
+  the workspace's owner or an admin, revokes it in the InstaBox dashboard.
 
   - **Lifecycle calls** (create, start, stop, suspend, resume, fork,
   snapshot, delete) take an `Idempotency-Key`; the plugin sends a fresh one
