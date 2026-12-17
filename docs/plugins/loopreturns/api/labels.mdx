@@ -1,0 +1,375 @@
+---
+title: "Loop Returns API: Labels"
+sidebarTitle: "Labels"
+description: "Loop Returns API reference for Labels: 7 `loopreturns.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Loop Returns API reference](/plugins/loopreturns/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createLabelRequestError
+
+`labels.createLabelRequestError`
+
+Create Label Request Error
+
+**Risk:** `destructive`
+
+```ts
+await corsair.loopreturns.api.labels.createLabelRequestError({
+	id: 'sample 42',
+	body: { reason: 'INSUFFICIENT_FUNDS' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  reason: INSUFFICIENT_FUNDS | INVALID_ADDRESS | Other,
+  message?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reason` | `string` | Yes | — |
+| `message` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+
+
+
+---
+
+## createLabelRequestLabel
+
+`labels.createLabelRequestLabel`
+
+Create Label
+
+**Risk:** `destructive`
+
+```ts
+await corsair.loopreturns.api.labels.createLabelRequestLabel({
+	body: {
+		label_request_id: 1,
+		tracking_number: 'sample',
+		carrier: 'sample',
+		rate: { amount: 1, currency_code: 'sample' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  label_request_id: number,
+  tracking_number: string,
+  tracking_url?: string,
+  carrier: string,
+  label_url?: string,
+  qrcode_url?: string,
+  rate: {
+    amount: number,
+    currency_code: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `tracking_number` | `string` | Yes | — |
+| `tracking_url` | `string \| null` | No | — |
+| `carrier` | `string` | Yes | — |
+| `label_url` | `string \| null` | No | — |
+| `qrcode_url` | `string \| null` | No | — |
+| `rate` | `object` | Yes | — |
+| `status` | `string` | Yes | — |
+| `created_at` | `string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="rate full type">
+
+```text
+{
+  amount: number,
+  currency_code?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## generateLabel
+
+`labels.generateLabel`
+
+Generate Label
+
+**Risk:** `destructive`
+
+```ts
+await corsair.loopreturns.api.labels.generateLabel({ returnId: 'sample 42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `returnId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string` | Yes | — |
+| `returnId` | `number` | Yes | — |
+
+
+
+---
+
+## getLabelRequest
+
+`labels.getLabelRequest`
+
+Get Label Request
+
+**Risk:** `read`
+
+```ts
+await corsair.loopreturns.api.labels.getLabelRequest({ id: 'sample 42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `addresses` | `object` | Yes | — |
+| `parcel` | `object` | Yes | — |
+| `products` | `object[]` | Yes | — |
+| `errors` | `object[]` | Yes | — |
+| `return_id` | `number` | Yes | — |
+| `shop_id` | `number` | Yes | — |
+| `status` | `string` | Yes | — |
+| `created_at` | `string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="addresses full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="parcel full type">
+
+```text
+{
+  height: number,
+  length?: number | null,
+  width?: number | null,
+  weight?: number | null
+}
+```
+</Accordion>
+
+<Accordion title="products full type">
+
+```text
+{
+  name: string,
+  country_of_origin?: string | null,
+  hs_code?: string | null,
+  sku?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  reason: string,
+  message?: string | null,
+  created_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listLabelRequests
+
+`labels.listLabelRequests`
+
+List Label Requests
+
+**Risk:** `read`
+
+```ts
+await corsair.loopreturns.api.labels.listLabelRequests({ limit: 1, offset: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `from` | `string` | No | — |
+| `to` | `string` | No | — |
+| `return_id` | `number` | No | — |
+| `status` | `issued \| cancelled \| fulfilled` | No | — |
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  return_id?: number | null,
+  shop_id?: number | null,
+  status?: string | null,
+  created_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## regenerateLabel
+
+`labels.regenerateLabel`
+
+Regenerate Label
+
+**Risk:** `destructive`
+
+```ts
+await corsair.loopreturns.api.labels.regenerateLabel({ returnId: 'sample 42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `returnId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string` | Yes | — |
+| `returnId` | `number` | Yes | — |
+
+
+
+---
+
+## updateLabelStatus
+
+`labels.updateLabelStatus`
+
+Update Label Status
+
+**Risk:** `destructive`
+
+```ts
+await corsair.loopreturns.api.labels.updateLabelStatus({
+	id: 'sample 42',
+	body: { status: 'new' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  status: new | pre_transit | in_transit | out_for_delivery | delivered
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `204` | Yes | — |
+
+
+
+---

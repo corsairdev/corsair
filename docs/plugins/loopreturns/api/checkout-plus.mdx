@@ -1,0 +1,219 @@
+---
+title: "Loop Returns API: Checkout Plus"
+sidebarTitle: "Checkout Plus"
+description: "Loop Returns API reference for Checkout Plus: 1 `loopreturns.api.*` operation with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Loop Returns API reference](/plugins/loopreturns/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## analyzeCart
+
+`checkoutPlus.analyzeCart`
+
+Analyze Cart
+
+**Risk:** `read`
+
+```ts
+await corsair.loopreturns.api.checkoutPlus.analyzeCart({
+	body: {
+		platform: 'sample',
+		region: 'sample',
+		cart: {
+			lines: [{
+				id: '42',
+				productId: 'sample',
+				quantity: 1,
+				totalPrice: { amount: 1, currencyCode: 'sample' },
+				originalTotalPrice: { amount: 1, currencyCode: 'sample' },
+				title: 'sample',
+			}],
+			itemCount: 1,
+			subtotalAmount: 1,
+			totalDiscountAmount: 1,
+			discountedSubtotalAmount: 1,
+			totalTaxAmount: 1,
+			totalAmount: 1,
+			currencyCode: 'sample',
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  platform: string,
+  region: string | {
+    country: string,
+    subdivision?: string
+  },
+  experimentationConsent?: boolean,
+  debug?: boolean,
+  sessionId?: string,
+  cartId?: string,
+  cart: {
+    id?: string,
+    token?: string,
+    lines: {
+      id: string,
+      variantId?: string,
+      productId: string,
+      quantity: number,
+      unitPrice?: {
+        amount: number,
+        currencyCode: string
+      },
+      totalPrice: {
+        amount: number,
+        currencyCode: string
+      },
+      originalTotalPrice: {
+        amount: number,
+        currencyCode: string
+      },
+      title: string,
+      variantTitle?: string,
+      handle?: string,
+      vendor?: string,
+      productType?: string,
+      tags?: string[],
+      sku?: string,
+      discounts?: {
+        id?: JsonValue,
+        title?: JsonValue,
+        amount: JsonValue,
+        type?: JsonValue,
+        code?: JsonValue
+      }[],
+      taxLines?: {
+        title?: JsonValue,
+        amount: JsonValue,
+        rate?: JsonValue,
+        jurisdiction?: JsonValue
+      }[],
+      attributes?: Record<string, JsonValue>,
+      requiresShipping?: boolean,
+      taxable?: boolean,
+      giftCard?: boolean
+    }[],
+    itemCount: number,
+    subtotalAmount: number,
+    totalDiscountAmount: number,
+    discountedSubtotalAmount: number,
+    totalTaxAmount: number,
+    totalAmount: number,
+    shippingAmount?: number,
+    currencyCode: string,
+    baseCurrencyCode?: string,
+    exchangeRate?: number,
+    discounts?: {
+      id?: string,
+      title?: string,
+      amount: number,
+      type?: percentage | fixed_amount | shipping | other,
+      code?: string
+    }[],
+    taxLines?: {
+      title?: string,
+      amount: number,
+      rate?: number,
+      jurisdiction?: string
+    }[],
+    taxIncluded?: boolean,
+    attributes?: Record<string, JsonValue>,
+    createdAt?: string,
+    updatedAt?: string
+  },
+  customer?: {
+    id?: string,
+    isB2B?: boolean,
+    tags?: string[],
+    locale?: string,
+    orderCount?: number,
+    totalSpent?: {
+      amount: number,
+      currencyCode: string
+    },
+    acceptsMarketing?: boolean,
+    createdAt?: string,
+    attributes?: Record<string, JsonValue>
+  },
+  deliveryGroups?: {
+    id?: string,
+    deliveryMethod: string,
+    selectedDeliveryOption?: {
+      handle?: string,
+      title?: string
+    },
+    targetedCartLineIds?: string[],
+    destinationCountry?: string,
+    destinationRegion?: string,
+    isDeliveryRequired?: boolean,
+    groupType?: string,
+    estimatedCost?: {
+      amount: number,
+      currencyCode: string
+    }
+  }[],
+  offerOrigin?: string,
+  mountTarget?: string,
+  cartExperience?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sessionId` | `string` | Yes | — |
+| `eligible` | `boolean` | Yes | — |
+| `reason` | `string` | Yes | — |
+| `mode` | `string[] \| null` | No | — |
+| `chargeInstructions` | `JsonValue` | Yes | — |
+| `cartAttributes` | `JsonValue \| null` | No | — |
+| `metadata` | `object` | Yes | — |
+| `debug` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+  pricingSubtotalUsed: number,
+  conversionRate?: number | null,
+  experimentCohort?: JsonValue | null,
+  sessionCreated?: boolean | null,
+  analysisCount?: number | null
+}
+```
+</Accordion>
+
+<Accordion title="debug full type">
+
+```text
+{
+  totalProcessingTimeMs: number
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
