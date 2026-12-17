@@ -1,9 +1,16 @@
 import { logEventFromContext } from 'corsair/core';
 import { makeAuthenticatedSheetsRequest } from '../client';
 import type { GoogleSheetsEndpoints } from '../index';
-import type { GoogleSheetsEndpointOutputs } from './types';
+import type {
+	GoogleSheetsEndpointInputs,
+	GoogleSheetsEndpointOutputs,
+} from './types';
+import {
+	GoogleSheetsEndpointInputSchemas,
+	GoogleSheetsEndpointOutputSchemas,
+} from './types';
 
-// Whole ranges in one call. Sheets counts a request, not a row, against its
+// Whole ranges in one call. Each handler checks its input and Google's answer against the plugin's schemas. Sheets counts a request, not a row, against its
 // per-minute write quota, so 100 rows written here are one write where
 // sheets.updateRow takes 100.
 
@@ -13,12 +20,19 @@ const at = (spreadsheetId: string, range: string, action = '') =>
 	`/spreadsheets/${encodeURIComponent(spreadsheetId)}/values/${encodeURIComponent(range)}${action}`;
 
 // With majorDimension COLUMNS each inner array is a column, so the rows are the longest one.
-const rowCount = (values: unknown[][], majorDimension?: string) =>
+const rowCount = (
+	values: GoogleSheetsEndpointInputs['valuesUpdate']['values'],
+	majorDimension?: string,
+) =>
 	majorDimension === 'COLUMNS'
 		? values.reduce((n, column) => Math.max(n, column.length), 0)
 		: values.length;
 
-export const get: GoogleSheetsEndpoints['valuesGet'] = async (ctx, input) => {
+export const get: GoogleSheetsEndpoints['valuesGet'] = async (
+	ctx,
+	rawInput,
+) => {
+	const input = GoogleSheetsEndpointInputSchemas.valuesGet.parse(rawInput);
 	const result = await makeAuthenticatedSheetsRequest<
 		GoogleSheetsEndpointOutputs['valuesGet']
 	>(at(input.spreadsheetId, input.range), ctx, {
@@ -35,13 +49,14 @@ export const get: GoogleSheetsEndpoints['valuesGet'] = async (ctx, input) => {
 		{ spreadsheetId: input.spreadsheetId, range: input.range },
 		'completed',
 	);
-	return result;
+	return GoogleSheetsEndpointOutputSchemas.valuesGet.parse(result);
 };
 
 export const batchGet: GoogleSheetsEndpoints['valuesBatchGet'] = async (
 	ctx,
-	input,
+	rawInput,
 ) => {
+	const input = GoogleSheetsEndpointInputSchemas.valuesBatchGet.parse(rawInput);
 	const result = await makeAuthenticatedSheetsRequest<
 		GoogleSheetsEndpointOutputs['valuesBatchGet']
 	>(
@@ -63,13 +78,14 @@ export const batchGet: GoogleSheetsEndpoints['valuesBatchGet'] = async (
 		{ spreadsheetId: input.spreadsheetId, ranges: input.ranges },
 		'completed',
 	);
-	return result;
+	return GoogleSheetsEndpointOutputSchemas.valuesBatchGet.parse(result);
 };
 
 export const update: GoogleSheetsEndpoints['valuesUpdate'] = async (
 	ctx,
-	input,
+	rawInput,
 ) => {
+	const input = GoogleSheetsEndpointInputSchemas.valuesUpdate.parse(rawInput);
 	const result = await makeAuthenticatedSheetsRequest<
 		GoogleSheetsEndpointOutputs['valuesUpdate']
 	>(at(input.spreadsheetId, input.range), ctx, {
@@ -94,13 +110,14 @@ export const update: GoogleSheetsEndpoints['valuesUpdate'] = async (
 		},
 		'completed',
 	);
-	return result;
+	return GoogleSheetsEndpointOutputSchemas.valuesUpdate.parse(result);
 };
 
 export const append: GoogleSheetsEndpoints['valuesAppend'] = async (
 	ctx,
-	input,
+	rawInput,
 ) => {
+	const input = GoogleSheetsEndpointInputSchemas.valuesAppend.parse(rawInput);
 	const result = await makeAuthenticatedSheetsRequest<
 		GoogleSheetsEndpointOutputs['valuesAppend']
 	>(at(input.spreadsheetId, input.range, ':append'), ctx, {
@@ -126,13 +143,15 @@ export const append: GoogleSheetsEndpoints['valuesAppend'] = async (
 		},
 		'completed',
 	);
-	return result;
+	return GoogleSheetsEndpointOutputSchemas.valuesAppend.parse(result);
 };
 
 export const batchUpdate: GoogleSheetsEndpoints['valuesBatchUpdate'] = async (
 	ctx,
-	input,
+	rawInput,
 ) => {
+	const input =
+		GoogleSheetsEndpointInputSchemas.valuesBatchUpdate.parse(rawInput);
 	const result = await makeAuthenticatedSheetsRequest<
 		GoogleSheetsEndpointOutputs['valuesBatchUpdate']
 	>(
@@ -164,13 +183,14 @@ export const batchUpdate: GoogleSheetsEndpoints['valuesBatchUpdate'] = async (
 		},
 		'completed',
 	);
-	return result;
+	return GoogleSheetsEndpointOutputSchemas.valuesBatchUpdate.parse(result);
 };
 
 export const clear: GoogleSheetsEndpoints['valuesClear'] = async (
 	ctx,
-	input,
+	rawInput,
 ) => {
+	const input = GoogleSheetsEndpointInputSchemas.valuesClear.parse(rawInput);
 	const result = await makeAuthenticatedSheetsRequest<
 		GoogleSheetsEndpointOutputs['valuesClear']
 	>(at(input.spreadsheetId, input.range, ':clear'), ctx, {
@@ -183,5 +203,5 @@ export const clear: GoogleSheetsEndpoints['valuesClear'] = async (
 		{ spreadsheetId: input.spreadsheetId, range: input.range },
 		'completed',
 	);
-	return result;
+	return GoogleSheetsEndpointOutputSchemas.valuesClear.parse(result);
 };

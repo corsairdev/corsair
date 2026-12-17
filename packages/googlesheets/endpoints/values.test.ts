@@ -1,4 +1,5 @@
 import { request } from 'corsair/http';
+import { errorHandlers } from '../error-handlers';
 import { googlesheets } from '../index';
 import {
 	GoogleSheetsEndpointInputSchemas,
@@ -19,6 +20,7 @@ const mockRequest = request as jest.Mock;
 const BASE = 'https://sheets.googleapis.com/v4';
 const ID = 'sheet-123';
 
+// The test doubles record what a handler sent; `unknown` marks values the test only compares.
 function ctx() {
 	const logged: unknown[] = [];
 	return {
@@ -339,5 +341,45 @@ describe('registration', () => {
 			'get',
 			'update',
 		]);
+	});
+});
+
+describe('checks', () => {
+	it('refuses bad input before anything reaches Google', async () => {
+		mockRequest.mockClear();
+		const { ctx: c } = ctx();
+		await expect(
+			update(c, { spreadsheetId: ID, range: 'A1', values: ['a'] } as never),
+		).rejects.toThrow();
+		expect(mockRequest).not.toHaveBeenCalled();
+	});
+
+	it("passes Google's answer through the output schema", async () => {
+		mockRequest.mockResolvedValueOnce({
+			spreadsheetId: ID,
+			updatedRows: 'two',
+		});
+		const { ctx: c } = ctx();
+		await expect(
+			update(c, { spreadsheetId: ID, range: 'A1', values: [['a']] }),
+		).rejects.toThrow();
+	});
+
+	it('routes a 429 and an auth failure through the plugin with no retry of its own', async () => {
+		const tooMany = Object.assign(new Error('rate'), { status: 429 });
+		const { ApiError } = jest.requireActual('corsair/http') as {
+			ApiError: new (...args: never[]) => Error;
+		};
+		const api = Object.create(ApiError.prototype) as Error & { status: number };
+		api.status = 429;
+		expect(errorHandlers.RATE_LIMIT_ERROR.match(api)).toBe(true);
+		expect(errorHandlers.RATE_LIMIT_ERROR.match(tooMany)).toBe(false);
+		expect(await errorHandlers.RATE_LIMIT_ERROR.handler()).toEqual({
+			maxRetries: 0,
+		});
+		const plugin = googlesheets();
+		expect(Object.keys(plugin.errorHandlers ?? {})).toEqual(
+			expect.arrayContaining(['RATE_LIMIT_ERROR', 'AUTH_ERROR', 'DEFAULT']),
+		);
 	});
 });

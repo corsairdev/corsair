@@ -2,6 +2,7 @@ import type {
 	BindEndpoints,
 	BindWebhooks,
 	CorsairEndpoint,
+	CorsairErrorHandler,
 	CorsairPlugin,
 	CorsairPluginContext,
 	CorsairWebhook,
@@ -27,6 +28,7 @@ import {
 	GoogleSheetsEndpointInputSchemas,
 	GoogleSheetsEndpointOutputSchemas,
 } from './endpoints/types';
+import { errorHandlers } from './error-handlers';
 import { GoogleSheetsSchema } from './schema';
 import type {
 	GoogleSheetsWebhookOutputs,
@@ -211,6 +213,7 @@ export type GoogleSheetsPluginOptions = {
 	 * Overrides use dot-notation paths from the Google Sheets endpoint tree — invalid paths are type errors.
 	 */
 	permissions?: PluginPermissionsConfig<typeof googleSheetsEndpointsNested>;
+	errorHandlers?: CorsairErrorHandler;
 };
 
 export type GoogleSheetsKeyBuilderContext =
@@ -370,6 +373,10 @@ export function googlesheets<const T extends GoogleSheetsPluginOptions>(
 		endpointMeta: googleSheetsEndpointMeta,
 		endpointSchemas: googlesheetsEndpointSchemas,
 		webhookSchemas: googlesheetsWebhookSchemas,
+		errorHandlers: {
+			...errorHandlers,
+			...options.errorHandlers,
+		},
 		keyBuilder: async (ctx: GoogleSheetsKeyBuilderContext) => {
 			const authType = ctx.authType;
 
