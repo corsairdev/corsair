@@ -1236,6 +1236,7 @@ export const BaseProviders = [
 	'sendlane',
 	'sendspark',
 	'sensibo',
+	'sentinelone',
 	'sentry',
 	'seqera',
 	'sequenzy',
@@ -2791,6 +2792,7 @@ export const ProviderDisplayNames = {
 	sendlane: 'Sendlane',
 	sendspark: 'Sendspark',
 	sensibo: 'Sensibo',
+	sentinelone: 'SentinelOne',
 	sentry: 'Sentry',
 	seqera: 'Seqera',
 	sequenzy: 'Sequenzy',
@@ -4353,6 +4355,7 @@ export type AllProviders =
 	| 'sendlane'
 	| 'sendspark'
 	| 'sensibo'
+	| 'sentinelone'
 	| 'sentry'
 	| 'seqera'
 	| 'sequenzy'
