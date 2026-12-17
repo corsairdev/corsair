@@ -21,6 +21,24 @@ for (const [type, group] of Object.entries(webhooks)) {
 					data: { ...event.data, attributes: { name: 'private' } },
 				};
 				const rawBody = JSON.stringify(payload);
+				const unconfigured = {} as KustomerContext;
+				await expect(
+					hook.handler(unconfigured, {
+						headers: {},
+						payload,
+						hubVerified: true,
+					}),
+				).resolves.toEqual({ success: true, statusCode: 200, data: event });
+				await expect(
+					hook.handler(unconfigured, { headers: {}, payload, rawBody }),
+				).resolves.toMatchObject({ success: false, statusCode: 401 });
+				await expect(
+					hook.handler(ctx, {
+						headers: {},
+						payload: { ...payload, org: 'f'.repeat(24) },
+						hubVerified: true,
+					}),
+				).resolves.toMatchObject({ success: false, statusCode: 400 });
 				const headers = {
 					'X-Kustomer-Webhook-Signature': createHmac('sha256', secret)
 						.update(rawBody)

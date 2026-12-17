@@ -70,23 +70,25 @@ function handler(
 		handler: async (ctx, req) => {
 			const sig = signature(req.headers);
 			const raw = req.rawBody;
-			const [org, secret] = ctx.key.split('\n');
+			const [org, secret] = ctx.key?.split('\n') ?? [];
 			if (
-				!sig ||
-				!raw ||
-				!secret ||
-				!timingSafeEqual(
-					Buffer.from(sig, 'hex'),
-					createHmac('sha256', secret).update(raw).digest(),
-				)
+				req.hubVerified !== true &&
+				(!org ||
+					!sig ||
+					!raw ||
+					!secret ||
+					!timingSafeEqual(
+						Buffer.from(sig, 'hex'),
+						createHmac('sha256', secret).update(raw).digest(),
+					))
 			)
 				return {
 					success: false,
 					statusCode: 401,
 					error: 'Invalid Kustomer signature',
 				};
-			const parsed = parse(raw);
-			if (!parsed || parsed.name !== name || parsed.org !== org)
+			const parsed = parse(req.hubVerified === true ? req.payload : raw);
+			if (!parsed || parsed.name !== name || (org && parsed.org !== org))
 				return {
 					success: false,
 					statusCode: 400,

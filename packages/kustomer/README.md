@@ -139,7 +139,7 @@ pnpm add @corsair-dev/kustomer
 | `customersBulk.bulkDeleteCustomers` | `kustomer.api.customersBulk.bulkDeleteCustomers` | `destructive` | Bulk delete customers |
 | `customersConversations.createConversationForCustomer` | `kustomer.api.customersConversations.createConversationForCustomer` | `destructive` | Create conversation for customer |
 | `customersConversations.getConversationsByCustomer` | `kustomer.api.customersConversations.getConversationsByCustomer` | `read` | Get conversations by customer |
-| `customersDrafts.createDraftForCustomer` | `kustomer.api.customersDrafts.createDraftForCustomer` | `write` | Create draft for customer |
+| `customersDrafts.createDraftForCustomer` | `kustomer.api.customersDrafts.createDraftForCustomer` | `destructive` | Create draft for customer |
 | `customersDrafts.getAllDraftsForCustomer` | `kustomer.api.customersDrafts.getAllDraftsForCustomer` | `read` | Get all drafts for customer |
 | `customersEvents.getAllCustomerSessions` | `kustomer.api.customersEvents.getAllCustomerSessions` | `read` | Get all customer sessions |
 | `customersEvents.getAllEventsByCustomerForSession` | `kustomer.api.customersEvents.getAllEventsByCustomerForSession` | `read` | Get all events by customer for session |
@@ -155,7 +155,7 @@ pnpm add @corsair-dev/kustomer
 | `drafts.deleteDraft` | `kustomer.api.drafts.deleteDraft` | `destructive` | Delete draft |
 | `drafts.getDraftForwardByID` | `kustomer.api.drafts.getDraftForwardByID` | `read` | Get draft forward by ID |
 | `drafts.getOutboundAccounts` | `kustomer.api.drafts.getOutboundAccounts` | `read` | Get outbound accounts |
-| `drafts.updateDraft` | `kustomer.api.drafts.updateDraft` | `write` | Update draft |
+| `drafts.updateDraft` | `kustomer.api.drafts.updateDraft` | `destructive` | Update draft |
 | `drafts.updateDraftForward` | `kustomer.api.drafts.updateDraftForward` | `destructive` | Update draft forward |
 | `draftsAttachments.createDraftAttachment` | `kustomer.api.draftsAttachments.createDraftAttachment` | `write` | Create draft attachment |
 | `draftsAttachments.deleteDraftAttachment` | `kustomer.api.draftsAttachments.deleteDraftAttachment` | `destructive` | Delete draft attachment |
