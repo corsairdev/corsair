@@ -295,3 +295,23 @@ it.each(['createWebhook', 'retrieveWebhook', 'listWebhooks', 'updateWebhook'])(
 		);
 	},
 );
+
+it('accepts a plain OK only for successful payer validation', async () => {
+	const fixture = cases.find((c) => c.id === 'payers.payersValidate')!;
+	const key = await resolve();
+	mock.mockResolvedValueOnce(new Response('OK'));
+	await expect(request(fixture, key)).resolves.toEqual({ status: 200 });
+	mock.mockResolvedValueOnce(new Response('OK', { status: 400 }));
+	await expect(request(fixture, key)).rejects.toMatchObject({ status: 400 });
+});
+it('encodes dimension filters as deep object query keys', async () => {
+	const fixture = cases.find((c) => c.id === 'meters.listSummaries')!;
+	const args = { ...fixture.args, dimension_filters: { model: 'a&b' } };
+	mock.mockResolvedValueOnce(reply(fixture));
+	await request({ ...fixture, args }, await resolve());
+	expect(
+		new URL(String(mock.mock.calls[0]![0])).searchParams.get(
+			'dimension_filters[model]',
+		),
+	).toBe('a&b');
+});

@@ -24,7 +24,10 @@ function retryAfter(response: Response) {
 }
 
 // Decoding only removes the wire encoding. The selected endpoint validates the result.
-async function decode(response: Response): Promise<unknown> {
+async function decode(
+	response: Response,
+	payerValidation = false,
+): Promise<unknown> {
 	if (!response.body) return;
 	const reader = response.body.getReader();
 	const parts: Uint8Array[] = [];
@@ -41,6 +44,7 @@ async function decode(response: Response): Promise<unknown> {
 			parts.push(value);
 		}
 		const text = Buffer.concat(parts).toString('utf8');
+		if (payerValidation && text.trim() === 'OK') return { status: 200 };
 		return text.trim() ? JSON.parse(text) : undefined;
 	} finally {
 		reader.releaseLock();
@@ -147,7 +151,13 @@ export async function send(
 		if (value === undefined) continue;
 		if (location === 'path')
 			path = path.replace('{' + wire + '}', encodeURIComponent(String(value)));
-		if (location === 'query') query.append(wire, String(value));
+		if (location === 'query') {
+			if (value && typeof value === 'object' && !Array.isArray(value)) {
+				for (const [field, entry] of Object.entries(value))
+					if (entry !== undefined)
+						query.append(wire + '[' + field + ']', String(entry));
+			} else query.append(wire, String(value));
+		}
 		if (location === 'header') headers.set(wire, String(value));
 	}
 	const url = new URL(origin + path);
@@ -199,5 +209,8 @@ export async function send(
 			'Unexpected Airwallex response. Check the outcome before retrying.',
 		);
 	}
-	return decode(response).catch(() => undefined);
+	return decode(
+		response,
+		id === 'payers.payersValidate' && status === 200,
+	).catch(() => undefined);
 }

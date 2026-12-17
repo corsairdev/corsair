@@ -16,7 +16,10 @@ function header(req: Pick<RawWebhookRequest, 'headers'>, key: string) {
 	return matches.length === 1 && typeof value === 'string' ? value : undefined;
 }
 export function match(req: RawWebhookRequest) {
-	return Boolean(header(req, 'x-signature'));
+	return (
+		Boolean(header(req, 'x-signature')) &&
+		/^\d{13}$/.test(header(req, 'x-timestamp') ?? '')
+	);
 }
 function equal(a: string, b: string) {
 	const x = Buffer.from(a),
@@ -52,7 +55,9 @@ const receive: CorsairWebhook<
 			statusCode: 401,
 			error: 'Invalid Airwallex webhook',
 		};
-		if (!verify(req, ctx.key) || !req.rawBody) return invalid;
+		// Core sets hubVerified only after authenticating the tunnel envelope.
+		if (!req.rawBody || (req.hubVerified !== true && !verify(req, ctx.key)))
+			return invalid;
 		try {
 			const result = event.safeParse(JSON.parse(req.rawBody));
 			if (result.success) return { success: true, data: result.data };

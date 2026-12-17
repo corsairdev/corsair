@@ -1,5 +1,5 @@
 import { createHmac, randomBytes } from 'node:crypto';
-import { webhooks } from './webhooks';
+import { match, webhooks } from './webhooks';
 
 const key = randomBytes(32).toString('hex');
 const raw = JSON.stringify({
@@ -37,4 +37,23 @@ it('verifies raw deliveries, strips content and rejects substitution', async () 
 		success: false,
 	});
 	expect(await run(sign('{}', key), '{}')).toMatchObject({ success: false });
+});
+
+it('trusts only the Hub verification flag and still requires a valid raw event', async () => {
+	const deliver = (hubVerified: boolean, rawBody: string) =>
+		webhooks.events.receive.handler({} as never, {
+			headers: { hubVerified: 'true' },
+			hubVerified,
+			rawBody,
+			payload: {},
+		});
+	await expect(deliver(true, raw)).resolves.toMatchObject({ success: true });
+	await expect(deliver(false, raw)).resolves.toMatchObject({ success: false });
+	await expect(deliver(true, '{}')).resolves.toMatchObject({ success: false });
+	await expect(deliver(true, '')).resolves.toMatchObject({ success: false });
+});
+
+it('does not claim an unrelated signature header', () => {
+	expect(match({ headers: { 'x-signature': 'other' }, body: {} })).toBe(false);
+	expect(match({ headers: sign(raw, key), body: JSON.parse(raw) })).toBe(true);
 });
