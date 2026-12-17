@@ -61,7 +61,7 @@ pnpm add @corsair-dev/easypost
 | `refunds.create` | `easypost.api.refunds.create` | `destructive` | Create refunds |
 | `refunds.get` | `easypost.api.refunds.get` | `read` | Get refunds |
 | `refunds.list` | `easypost.api.refunds.list` | `read` | List refunds |
-| `reports.create` | `easypost.api.reports.create` | `write` | Create reports |
+| `reports.create` | `easypost.api.reports.create` | `destructive` | Create reports |
 | `reports.get` | `easypost.api.reports.get` | `read` | Get reports |
 | `reports.list` | `easypost.api.reports.list` | `read` | List reports |
 | `scanForms.create` | `easypost.api.scanForms.create` | `destructive` | Create scan forms |

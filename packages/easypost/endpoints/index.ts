@@ -89,6 +89,14 @@ const shipmentInfo = z.looseObject({
 	refund_status: z.string().nullish(),
 });
 
+// Receiver URLs, credentials and custom headers must stay out of responses.
+const webhookMetadata = z.object({
+	id: z.string().min(1),
+	object: z.string().nullish(),
+	mode: z.string().nullish(),
+	created_at: z.string().nullish(),
+	disabled_at: z.string().nullish(),
+});
 const operations = {
 	'shipments.list': operation(
 		'List shipments',
@@ -603,7 +611,7 @@ const operations = {
 	),
 	'reports.create': operation(
 		'Create reports',
-		'write',
+		'destructive',
 		z.strictObject({
 			type: segment,
 			body: z.looseObject({ start_date: z.string(), end_date: z.string() }),
@@ -796,19 +804,14 @@ const operations = {
 		'Get webhooks',
 		'read',
 		z.strictObject({ id: segment }),
-		z.looseObject({
-			id: z.string().min(1),
-			object: z.string().nullish(),
-			status: z.string().nullish(),
-			mode: z.string().nullish(),
-		}),
+		webhookMetadata,
 		(a) => ({ path: `/webhooks/${encodeURIComponent(a['id'])}` }),
 	),
 	'webhooks.list': operation(
 		'List webhooks',
 		'read',
 		z.strictObject({}),
-		z.looseObject({ webhooks: z.array(z.string()) }),
+		z.object({ webhooks: z.array(webhookMetadata) }),
 		(a) => ({ path: `/webhooks` }),
 	),
 	'addresses.createAndVerify': operation(
@@ -1298,12 +1301,7 @@ const operations = {
 		z.strictObject({
 			body: z.looseObject({ webhook: z.looseObject({ url: z.string() }) }),
 		}),
-		z.looseObject({
-			id: z.string().min(1),
-			object: z.string().nullish(),
-			status: z.string().nullish(),
-			mode: z.string().nullish(),
-		}),
+		webhookMetadata,
 		(a) => ({ path: `/webhooks`, method: 'POST', body: a.body }),
 	),
 	'webhooks.delete': operation(
@@ -1323,12 +1321,7 @@ const operations = {
 			id: segment,
 			body: z.strictObject({ disabled: z.boolean() }),
 		}),
-		z.looseObject({
-			id: z.string().min(1),
-			object: z.string().nullish(),
-			status: z.string().nullish(),
-			mode: z.string().nullish(),
-		}),
+		webhookMetadata,
 		(a) => ({
 			path: `/webhooks/${encodeURIComponent(a['id'])}`,
 			method: 'PATCH',
