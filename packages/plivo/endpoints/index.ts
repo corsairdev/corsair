@@ -79,7 +79,10 @@ const operations = {
 				timezone: z.string().optional(),
 			}),
 		}),
-		z.object({ api_id: z.string(), message: z.string().nullable().optional() }),
+		z.looseObject({
+			api_id: z.string(),
+			message: z.string().nullable().optional(),
+		}),
 		'Update Account Details',
 		'destructive',
 	),
@@ -104,7 +107,7 @@ const operations = {
 				log_incoming_messages: z.boolean().optional(),
 			}),
 		}),
-		z.object({
+		z.looseObject({
 			message: z.string().nullable().optional(),
 			app_id: z.string().nullable().optional(),
 			api_id: z.string(),
@@ -127,7 +130,7 @@ const operations = {
 					'Use a resource ID',
 				),
 		}),
-		z.object({ status: z.literal(204) }),
+		z.looseObject({ status: z.literal(204) }),
 		'Delete an Application',
 		'destructive',
 		204,
@@ -147,30 +150,25 @@ const operations = {
 					'Use a resource ID',
 				),
 		}),
-		z
-			.object({
-				answer_method: z.string().nullable().optional(),
-				answer_url: z.string().nullable().optional(),
-				app_id: z.string().nullable().optional(),
-				app_name: z.string().nullable().optional(),
-				default_app: z.boolean().nullable().optional(),
-				enabled: z.boolean().nullable().optional(),
-				fallback_answer_url: z.string().nullable().optional(),
-				fallback_method: z.string().nullable().optional(),
-				hangup_method: z.string().nullable().optional(),
-				hangup_url: z.string().nullable().optional(),
-				message_method: z.string().nullable().optional(),
-				message_url: z.string().nullable().optional(),
-				public_uri: z.boolean().nullable().optional(),
-				resource_uri: z.string().nullable().optional(),
-				sip_uri: z.string().nullable().optional(),
-				sub_account: z.json().nullable().optional(),
-				log_incoming_messages: z.boolean().nullable().optional(),
-			})
-			.refine(
-				(value) => Object.keys(value).length > 0,
-				'Missing result fields',
-			),
+		z.looseObject({
+			answer_method: z.string().nullable().optional(),
+			answer_url: z.string().nullable().optional(),
+			app_id: z.string().nullable().optional(),
+			app_name: z.string().nullable().optional(),
+			default_app: z.boolean().nullable().optional(),
+			enabled: z.boolean().nullable().optional(),
+			fallback_answer_url: z.string().nullable().optional(),
+			fallback_method: z.string().nullable().optional(),
+			hangup_method: z.string().nullable().optional(),
+			hangup_url: z.string().nullable().optional(),
+			message_method: z.string().nullable().optional(),
+			message_url: z.string().nullable().optional(),
+			public_uri: z.boolean().nullable().optional(),
+			resource_uri: z.string().nullable().optional(),
+			sip_uri: z.string().nullable().optional(),
+			sub_account: z.json().nullable().optional(),
+			log_incoming_messages: z.boolean().nullable().optional(),
+		}),
 		'Retrieve an Application',
 		'read',
 	),
@@ -184,38 +182,29 @@ const operations = {
 			limit: z.int().min(1).optional(),
 			offset: z.int().min(0).optional(),
 		}),
-		z.object({
+		z.looseObject({
 			api_id: z.string().optional(),
 			meta: z
-				.object({
+				.looseObject({
 					limit: z.number().nullable().optional(),
 					next: z.json().nullable().optional(),
 					offset: z.number().nullable().optional(),
 					previous: z.json().nullable().optional(),
 					total_count: z.number().nullable().optional(),
 				})
-				.refine(
-					(value) => Object.keys(value).length > 0,
-					'Missing result fields',
-				)
 				.nullable()
 				.optional(),
 			objects: z
 				.array(
-					z
-						.object({
-							answer_method: z.string().nullable().optional(),
-							answer_url: z.string().nullable().optional(),
-							app_id: z.string().nullable().optional(),
-							app_name: z.string().nullable().optional(),
-							default_app: z.boolean().nullable().optional(),
-							enabled: z.boolean().nullable().optional(),
-							resource_uri: z.string().nullable().optional(),
-						})
-						.refine(
-							(value) => Object.keys(value).length > 0,
-							'Missing result fields',
-						),
+					z.looseObject({
+						answer_method: z.string().nullable().optional(),
+						answer_url: z.string().nullable().optional(),
+						app_id: z.string().nullable().optional(),
+						app_name: z.string().nullable().optional(),
+						default_app: z.boolean().nullable().optional(),
+						enabled: z.boolean().nullable().optional(),
+						resource_uri: z.string().nullable().optional(),
+					}),
 				)
 				.nullable(),
 		}),
@@ -254,7 +243,10 @@ const operations = {
 				credential_uuid: z.string().optional(),
 			}),
 		}),
-		z.object({ message: z.string().nullable().optional(), api_id: z.string() }),
+		z.looseObject({
+			message: z.string().nullable().optional(),
+			api_id: z.string(),
+		}),
 		'Update an Application',
 		'write',
 	),
@@ -274,7 +266,10 @@ const operations = {
 				),
 			body: z.strictObject({ business_contact_email: z.string().optional() }),
 		}),
-		z.object({ api_id: z.string(), message: z.string().nullable().optional() }),
+		z.looseObject({
+			api_id: z.string(),
+			message: z.string().nullable().optional(),
+		}),
 		'Auth+',
 		'destructive',
 	),
@@ -292,7 +287,7 @@ const operations = {
 				method: z.string().optional(),
 			}),
 		}),
-		z.object({
+		z.looseObject({
 			api_id: z.string(),
 			brand_id: z.string().nullable().optional(),
 			message: z.string().nullable().optional(),
@@ -315,7 +310,7 @@ const operations = {
 					'Use a resource ID',
 				),
 		}),
-		z.object({
+		z.looseObject({
 			api_id: z.string(),
 			brand_id: z.string().nullable().optional(),
 			message: z.string().nullable().optional(),
@@ -338,26 +333,22 @@ const operations = {
 					'Use a resource ID',
 				),
 		}),
-		z.object({
+		z.looseObject({
 			api_id: z.string(),
 			brand: z
-				.object({
+				.looseObject({
 					address: z
-						.object({
+						.looseObject({
 							city: z.string().nullable().optional(),
 							country: z.string().nullable().optional(),
 							postal_code: z.string().nullable().optional(),
 							state: z.string().nullable().optional(),
 							street: z.string().nullable().optional(),
 						})
-						.refine(
-							(value) => Object.keys(value).length > 0,
-							'Missing result fields',
-						)
 						.nullable()
 						.optional(),
 					authorized_contact: z
-						.object({
+						.looseObject({
 							email: z.string().nullable().optional(),
 							first_name: z.string().nullable().optional(),
 							last_name: z.string().nullable().optional(),
@@ -365,10 +356,6 @@ const operations = {
 							seniority: z.string().nullable().optional(),
 							title: z.string().nullable().optional(),
 						})
-						.refine(
-							(value) => Object.keys(value).length > 0,
-							'Missing result fields',
-						)
 						.nullable()
 						.optional(),
 					authplus_status: z.string().nullable().optional(),
@@ -379,15 +366,10 @@ const operations = {
 					created_at: z.string().nullable().optional(),
 					declined_reasons: z
 						.array(
-							z
-								.object({
-									code: z.string().nullable().optional(),
-									message: z.string().nullable().optional(),
-								})
-								.refine(
-									(value) => Object.keys(value).length > 0,
-									'Missing result fields',
-								),
+							z.looseObject({
+								code: z.string().nullable().optional(),
+								message: z.string().nullable().optional(),
+							}),
 						)
 						.nullable()
 						.optional(),
@@ -399,10 +381,6 @@ const operations = {
 					vertical: z.string().nullable().optional(),
 					website: z.string().nullable().optional(),
 				})
-				.refine(
-					(value) => Object.keys(value).length > 0,
-					'Missing result fields',
-				)
 				.nullable()
 				.optional(),
 		}),
@@ -420,76 +398,59 @@ const operations = {
 			authplus_status: z.string().optional(),
 			type: z.string().optional(),
 		}),
-		z.object({
+		z.looseObject({
 			api_id: z.string(),
 			meta: z
-				.object({
+				.looseObject({
 					limit: z.number().nullable().optional(),
 					offset: z.number().nullable().optional(),
 					next: z.string().nullable().optional(),
 					previous: z.json().nullable().optional(),
 					total_count: z.number().nullable().optional(),
 				})
-				.refine(
-					(value) => Object.keys(value).length > 0,
-					'Missing result fields',
-				)
 				.nullable()
 				.optional(),
 			brands: z
 				.array(
-					z
-						.object({
-							brand_alias: z.string().nullable().optional(),
-							brand_id: z.string().nullable().optional(),
-							brand_type: z.string().nullable().optional(),
-							company_name: z.string().nullable().optional(),
-							ein: z.string().nullable().optional(),
-							ein_issuing_country: z.string().nullable().optional(),
-							entity_type: z.string().nullable().optional(),
-							profile_uuid: z.string().nullable().optional(),
-							registration_status: z.string().nullable().optional(),
-							vertical: z.string().nullable().optional(),
-							vetting_score: z.number().nullable().optional(),
-							vetting_status: z.string().nullable().optional(),
-							authplus_status: z.string().nullable().optional(),
-							business_contact_email: z.string().nullable().optional(),
-							website: z.string().nullable().optional(),
-							address: z
-								.object({
-									city: z.string().nullable().optional(),
-									country: z.string().nullable().optional(),
-									postal_code: z.string().nullable().optional(),
-									state: z.string().nullable().optional(),
-									street: z.string().nullable().optional(),
-								})
-								.refine(
-									(value) => Object.keys(value).length > 0,
-									'Missing result fields',
-								)
-								.nullable()
-								.optional(),
-							authorized_contact: z
-								.object({
-									email: z.string().nullable().optional(),
-									first_name: z.string().nullable().optional(),
-									last_name: z.string().nullable().optional(),
-									phone: z.string().nullable().optional(),
-									seniority: z.string().nullable().optional(),
-									title: z.string().nullable().optional(),
-								})
-								.refine(
-									(value) => Object.keys(value).length > 0,
-									'Missing result fields',
-								)
-								.nullable()
-								.optional(),
-							created_at: z.string().nullable().optional(),
-						})
-						.refine(
-							(value) => Object.keys(value).length > 0,
-							'Missing result fields',
-						),
+					z.looseObject({
+						brand_alias: z.string().nullable().optional(),
+						brand_id: z.string().nullable().optional(),
+						brand_type: z.string().nullable().optional(),
+						company_name: z.string().nullable().optional(),
+						ein: z.string().nullable().optional(),
+						ein_issuing_country: z.string().nullable().optional(),
+						entity_type: z.string().nullable().optional(),
+						profile_uuid: z.string().nullable().optional(),
+						registration_status: z.string().nullable().optional(),
+						vertical: z.string().nullable().optional(),
+						vetting_score: z.number().nullable().optional(),
+						vetting_status: z.string().nullable().optional(),
+						authplus_status: z.string().nullable().optional(),
+						business_contact_email: z.string().nullable().optional(),
+						website: z.string().nullable().optional(),
+						address: z
+							.looseObject({
+								city: z.string().nullable().optional(),
+								country: z.string().nullable().optional(),
+								postal_code: z.string().nullable().optional(),
+								state: z.string().nullable().optional(),
+								street: z.string().nullable().optional(),
+							})
+							.nullable()
+							.optional(),
+						authorized_contact: z
+							.looseObject({
+								email: z.string().nullable().optional(),
+								first_name: z.string().nullable().optional(),
+								last_name: z.string().nullable().optional(),
+								phone: z.string().nullable().optional(),
+								seniority: z.string().nullable().optional(),
+								title: z.string().nullable().optional(),
+							})
+							.nullable()
+							.optional(),
+						created_at: z.string().nullable().optional(),
+					}),
 				)
 				.nullable()
 				.optional(),
@@ -512,21 +473,16 @@ const operations = {
 					'Use a resource ID',
 				),
 		}),
-		z.object({
+		z.looseObject({
 			api_id: z.string(),
 			brand_id: z.string().nullable().optional(),
 			use_cases: z
 				.array(
-					z
-						.object({
-							code: z.string().nullable().optional(),
-							details: z.string().nullable().optional(),
-							name: z.string().nullable().optional(),
-						})
-						.refine(
-							(value) => Object.keys(value).length > 0,
-							'Missing result fields',
-						),
+					z.looseObject({
+						code: z.string().nullable().optional(),
+						details: z.string().nullable().optional(),
+						name: z.string().nullable().optional(),
+					}),
 				)
 				.nullable()
 				.optional(),
@@ -577,7 +533,7 @@ const operations = {
 				sip_auth_timeout: z.string().optional(),
 			}),
 		}),
-		z.object({
+		z.looseObject({
 			message: z.string().nullable().optional(),
 			request_uuid: z.union([z.string(), z.array(z.string())]).optional(),
 			api_id: z.string(),
@@ -600,7 +556,7 @@ const operations = {
 					'Use a resource ID',
 				),
 		}),
-		z.object({ status: z.literal(204) }),
+		z.looseObject({ status: z.literal(204) }),
 		'Hang Up a Call',
 		'destructive',
 		204,
@@ -621,7 +577,10 @@ const operations = {
 				),
 			body: z.strictObject({ digits: z.string(), leg: z.string().optional() }),
 		}),
-		z.object({ message: z.string().nullable().optional(), api_id: z.string() }),
+		z.looseObject({
+			message: z.string().nullable().optional(),
+			api_id: z.string(),
+		}),
 		'Send DTMF',
 		'destructive',
 	),
@@ -640,7 +599,7 @@ const operations = {
 					'Use a resource ID',
 				),
 		}),
-		z.object({
+		z.looseObject({
 			answer_time: z.string().nullable().optional(),
 			api_id: z.string(),
 			bill_duration: z.number().nullable().optional(),
@@ -678,7 +637,7 @@ const operations = {
 				),
 			status: z.literal('live'),
 		}),
-		z.object({
+		z.looseObject({
 			direction: z.string().nullable().optional(),
 			from: z.string().nullable().optional(),
 			call_status: z.string().nullable().optional(),
@@ -707,37 +666,28 @@ const operations = {
 			limit: z.int().min(1).optional(),
 			offset: z.int().min(0).optional(),
 		}),
-		z.object({
+		z.looseObject({
 			api_id: z.string().optional(),
 			meta: z
-				.object({
+				.looseObject({
 					limit: z.number().nullable().optional(),
 					next: z.json().nullable().optional(),
 					offset: z.number().nullable().optional(),
 					previous: z.json().nullable().optional(),
 					total_count: z.number().nullable().optional(),
 				})
-				.refine(
-					(value) => Object.keys(value).length > 0,
-					'Missing result fields',
-				)
 				.nullable()
 				.optional(),
 			objects: z
 				.array(
-					z
-						.object({
-							call_uuid: z.string().nullable().optional(),
-							call_direction: z.string().nullable().optional(),
-							from_number: z.string().nullable().optional(),
-							to_number: z.string().nullable().optional(),
-							call_duration: z.number().nullable().optional(),
-							total_amount: z.string().nullable().optional(),
-						})
-						.refine(
-							(value) => Object.keys(value).length > 0,
-							'Missing result fields',
-						),
+					z.looseObject({
+						call_uuid: z.string().nullable().optional(),
+						call_direction: z.string().nullable().optional(),
+						from_number: z.string().nullable().optional(),
+						to_number: z.string().nullable().optional(),
+						call_duration: z.number().nullable().optional(),
+						total_amount: z.string().nullable().optional(),
+					}),
 				)
 				.nullable(),
 		}),
@@ -749,7 +699,7 @@ const operations = {
 		'GET',
 		'/v1/Account/{auth_id}/Call/',
 		z.strictObject({ status: z.literal('live') }),
-		z.object({
+		z.looseObject({
 			api_id: z.string(),
 			calls: z.array(z.string()).nullable().optional(),
 		}),
@@ -761,7 +711,7 @@ const operations = {
 		'GET',
 		'/v1/Account/{auth_id}/Call/',
 		z.strictObject({ status: z.literal('queued') }),
-		z.object({
+		z.looseObject({
 			api_id: z.string(),
 			calls: z.array(z.string()).nullable().optional(),
 		}),
@@ -790,7 +740,10 @@ const operations = {
 				bleg_method: z.string().optional(),
 			}),
 		}),
-		z.object({ message: z.string().nullable().optional(), api_id: z.string() }),
+		z.looseObject({
+			message: z.string().nullable().optional(),
+			api_id: z.string(),
+		}),
 		'Transfer a Call',
 		'destructive',
 	),
@@ -814,7 +767,10 @@ const operations = {
 				method: z.string().optional(),
 			}),
 		}),
-		z.object({ api_id: z.string(), message: z.string().nullable().optional() }),
+		z.looseObject({
+			api_id: z.string(),
+			message: z.string().nullable().optional(),
+		}),
 		'Link Number to Campaign',
 		'destructive',
 	),
@@ -842,7 +798,10 @@ const operations = {
 					'Use a resource ID',
 				),
 		}),
-		z.object({ api_id: z.string(), message: z.string().nullable().optional() }),
+		z.looseObject({
+			api_id: z.string(),
+			message: z.string().nullable().optional(),
+		}),
 		'Unlink Number from Campaign',
 		'destructive',
 	),
@@ -870,21 +829,16 @@ const operations = {
 					'Use a resource ID',
 				),
 		}),
-		z.object({
+		z.looseObject({
 			api_id: z.string(),
 			campaign_alias: z.string().nullable().optional(),
 			campaign_id: z.string().nullable().optional(),
 			phone_numbers: z
 				.array(
-					z
-						.object({
-							number: z.string().nullable().optional(),
-							status: z.string().nullable().optional(),
-						})
-						.refine(
-							(value) => Object.keys(value).length > 0,
-							'Missing result fields',
-						),
+					z.looseObject({
+						number: z.string().nullable().optional(),
+						status: z.string().nullable().optional(),
+					}),
 				)
 				.nullable()
 				.optional(),
@@ -910,21 +864,16 @@ const operations = {
 			limit: z.int().min(1).optional(),
 			offset: z.int().min(0).optional(),
 		}),
-		z.object({
+		z.looseObject({
 			api_id: z.string(),
 			campaign_alias: z.string().nullable().optional(),
 			campaign_id: z.string().nullable().optional(),
 			phone_numbers: z
 				.array(
-					z
-						.object({
-							number: z.string().nullable().optional(),
-							status: z.string().nullable().optional(),
-						})
-						.refine(
-							(value) => Object.keys(value).length > 0,
-							'Missing result fields',
-						),
+					z.looseObject({
+						number: z.string().nullable().optional(),
+						status: z.string().nullable().optional(),
+					}),
 				)
 				.nullable()
 				.optional(),
@@ -970,7 +919,7 @@ const operations = {
 				method: z.string().optional(),
 			}),
 		}),
-		z.object({
+		z.looseObject({
 			api_id: z.string(),
 			campaign_id: z.string().nullable().optional(),
 			message: z.string().nullable().optional(),
@@ -993,7 +942,7 @@ const operations = {
 					'Use a resource ID',
 				),
 		}),
-		z.object({
+		z.looseObject({
 			api_id: z.string(),
 			campaign_id: z.string().nullable().optional(),
 			message: z.string().nullable().optional(),
@@ -1016,10 +965,10 @@ const operations = {
 					'Use a resource ID',
 				),
 		}),
-		z.object({
+		z.looseObject({
 			api_id: z.string(),
 			campaign: z
-				.object({
+				.looseObject({
 					campaign_id: z.string().nullable().optional(),
 					registration_status: z.string().nullable().optional(),
 					reseller_id: z.string().nullable().optional(),
@@ -1027,44 +976,24 @@ const operations = {
 					usecase: z.string().nullable().optional(),
 					campaign_alias: z.string().nullable().optional(),
 					mno_metadata: z
-						.object({
+						.looseObject({
 							'AT&T': z
-								.object({ tpm: z.number().nullable().optional() })
-								.refine(
-									(value) => Object.keys(value).length > 0,
-									'Missing result fields',
-								)
+								.looseObject({ tpm: z.number().nullable().optional() })
 								.nullable()
 								.optional(),
 							'T-Mobile': z
-								.object({ brand_tier: z.string().nullable().optional() })
-								.refine(
-									(value) => Object.keys(value).length > 0,
-									'Missing result fields',
-								)
+								.looseObject({ brand_tier: z.string().nullable().optional() })
 								.nullable()
 								.optional(),
 							'US Cellular': z
-								.object({ tpm: z.number().nullable().optional() })
-								.refine(
-									(value) => Object.keys(value).length > 0,
-									'Missing result fields',
-								)
+								.looseObject({ tpm: z.number().nullable().optional() })
 								.nullable()
 								.optional(),
 							'Verizon Wireless': z
-								.object({ tpm: z.number().nullable().optional() })
-								.refine(
-									(value) => Object.keys(value).length > 0,
-									'Missing result fields',
-								)
+								.looseObject({ tpm: z.number().nullable().optional() })
 								.nullable()
 								.optional(),
 						})
-						.refine(
-							(value) => Object.keys(value).length > 0,
-							'Missing result fields',
-						)
 						.nullable()
 						.optional(),
 					sample1: z.string().nullable().optional(),
@@ -1076,7 +1005,7 @@ const operations = {
 					privacy_policy_link: z.string().nullable().optional(),
 					description: z.string().nullable().optional(),
 					campaign_attributes: z
-						.object({
+						.looseObject({
 							embedded_link: z.boolean().nullable().optional(),
 							embedded_phone: z.boolean().nullable().optional(),
 							age_gated: z.boolean().nullable().optional(),
@@ -1086,10 +1015,6 @@ const operations = {
 							subscriber_help: z.boolean().nullable().optional(),
 							affiliate_marketing: z.boolean().nullable().optional(),
 						})
-						.refine(
-							(value) => Object.keys(value).length > 0,
-							'Missing result fields',
-						)
 						.nullable()
 						.optional(),
 					message_flow: z.string().nullable().optional(),
@@ -1099,10 +1024,6 @@ const operations = {
 					vertical: z.string().nullable().optional(),
 					campaign_source: z.string().nullable().optional(),
 				})
-				.refine(
-					(value) => Object.keys(value).length > 0,
-					'Missing result fields',
-				)
 				.nullable()
 				.optional(),
 		}),
@@ -1121,7 +1042,7 @@ const operations = {
 				method: z.string().optional(),
 			}),
 		}),
-		z.object({
+		z.looseObject({
 			api_id: z.string(),
 			campaign_id: z.string().nullable().optional(),
 			message: z.string().nullable().optional(),
@@ -1141,111 +1062,78 @@ const operations = {
 			registration_status: z.string().optional(),
 			campaign_source: z.string().optional(),
 		}),
-		z.object({
+		z.looseObject({
 			api_id: z.string(),
 			meta: z
-				.object({
+				.looseObject({
 					limit: z.number().nullable().optional(),
 					offset: z.number().nullable().optional(),
 					next: z.string().nullable().optional(),
 					previous: z.json().nullable().optional(),
 					total_count: z.number().nullable().optional(),
 				})
-				.refine(
-					(value) => Object.keys(value).length > 0,
-					'Missing result fields',
-				)
 				.nullable()
 				.optional(),
 			campaigns: z
 				.array(
-					z
-						.object({
-							campaign_id: z.string().nullable().optional(),
-							registration_status: z.string().nullable().optional(),
-							error_code: z.string().nullable().optional(),
-							error_reason: z.string().nullable().optional(),
-							reseller_id: z.string().nullable().optional(),
-							brand_id: z.string().nullable().optional(),
-							usecase: z.string().nullable().optional(),
-							campaign_alias: z.string().nullable().optional(),
-							mno_metadata: z
-								.object({
-									'AT&T': z
-										.object({ tpm: z.number().nullable().optional() })
-										.refine(
-											(value) => Object.keys(value).length > 0,
-											'Missing result fields',
-										)
-										.nullable()
-										.optional(),
-									'T-Mobile': z
-										.object({ brand_tier: z.string().nullable().optional() })
-										.refine(
-											(value) => Object.keys(value).length > 0,
-											'Missing result fields',
-										)
-										.nullable()
-										.optional(),
-									'US Cellular': z
-										.object({ tpm: z.number().nullable().optional() })
-										.refine(
-											(value) => Object.keys(value).length > 0,
-											'Missing result fields',
-										)
-										.nullable()
-										.optional(),
-									'Verizon Wireless': z
-										.object({ tpm: z.number().nullable().optional() })
-										.refine(
-											(value) => Object.keys(value).length > 0,
-											'Missing result fields',
-										)
-										.nullable()
-										.optional(),
-								})
-								.refine(
-									(value) => Object.keys(value).length > 0,
-									'Missing result fields',
-								)
-								.nullable()
-								.optional(),
-							sample1: z.string().nullable().optional(),
-							sample2: z.string().nullable().optional(),
-							sample3: z.string().nullable().optional(),
-							sample4: z.string().nullable().optional(),
-							sample5: z.string().nullable().optional(),
-							terms_and_conditions_link: z.string().nullable().optional(),
-							privacy_policy_link: z.string().nullable().optional(),
-							description: z.string().nullable().optional(),
-							campaign_attributes: z
-								.object({
-									embedded_link: z.boolean().nullable().optional(),
-									embedded_phone: z.boolean().nullable().optional(),
-									age_gated: z.boolean().nullable().optional(),
-									direct_lending: z.boolean().nullable().optional(),
-									subscriber_optin: z.boolean().nullable().optional(),
-									subscriber_optout: z.boolean().nullable().optional(),
-									subscriber_help: z.boolean().nullable().optional(),
-									affiliate_marketing: z.boolean().nullable().optional(),
-								})
-								.refine(
-									(value) => Object.keys(value).length > 0,
-									'Missing result fields',
-								)
-								.nullable()
-								.optional(),
-							message_flow: z.string().nullable().optional(),
-							help_message: z.string().nullable().optional(),
-							optout_message: z.string().nullable().optional(),
-							created_at: z.string().nullable().optional(),
-							vertical: z.string().nullable().optional(),
-							campaign_source: z.string().nullable().optional(),
-						})
-						.refine(
-							(value) => Object.keys(value).length > 0,
-							'Missing result fields',
-						),
+					z.looseObject({
+						campaign_id: z.string().nullable().optional(),
+						registration_status: z.string().nullable().optional(),
+						error_code: z.string().nullable().optional(),
+						error_reason: z.string().nullable().optional(),
+						reseller_id: z.string().nullable().optional(),
+						brand_id: z.string().nullable().optional(),
+						usecase: z.string().nullable().optional(),
+						campaign_alias: z.string().nullable().optional(),
+						mno_metadata: z
+							.looseObject({
+								'AT&T': z
+									.looseObject({ tpm: z.number().nullable().optional() })
+									.nullable()
+									.optional(),
+								'T-Mobile': z
+									.looseObject({ brand_tier: z.string().nullable().optional() })
+									.nullable()
+									.optional(),
+								'US Cellular': z
+									.looseObject({ tpm: z.number().nullable().optional() })
+									.nullable()
+									.optional(),
+								'Verizon Wireless': z
+									.looseObject({ tpm: z.number().nullable().optional() })
+									.nullable()
+									.optional(),
+							})
+							.nullable()
+							.optional(),
+						sample1: z.string().nullable().optional(),
+						sample2: z.string().nullable().optional(),
+						sample3: z.string().nullable().optional(),
+						sample4: z.string().nullable().optional(),
+						sample5: z.string().nullable().optional(),
+						terms_and_conditions_link: z.string().nullable().optional(),
+						privacy_policy_link: z.string().nullable().optional(),
+						description: z.string().nullable().optional(),
+						campaign_attributes: z
+							.looseObject({
+								embedded_link: z.boolean().nullable().optional(),
+								embedded_phone: z.boolean().nullable().optional(),
+								age_gated: z.boolean().nullable().optional(),
+								direct_lending: z.boolean().nullable().optional(),
+								subscriber_optin: z.boolean().nullable().optional(),
+								subscriber_optout: z.boolean().nullable().optional(),
+								subscriber_help: z.boolean().nullable().optional(),
+								affiliate_marketing: z.boolean().nullable().optional(),
+							})
+							.nullable()
+							.optional(),
+						message_flow: z.string().nullable().optional(),
+						help_message: z.string().nullable().optional(),
+						optout_message: z.string().nullable().optional(),
+						created_at: z.string().nullable().optional(),
+						vertical: z.string().nullable().optional(),
+						campaign_source: z.string().nullable().optional(),
+					}),
 				)
 				.nullable()
 				.optional(),
@@ -1286,13 +1174,13 @@ const operations = {
 				privacy_policy_link: z.string().optional(),
 			}),
 		}),
-		z.object({
+		z.looseObject({
 			api_id: z.string(),
 			campaign: z
-				.object({
+				.looseObject({
 					brand_id: z.string().nullable().optional(),
 					campaign_attributes: z
-						.object({
+						.looseObject({
 							affiliate_marketing: z.boolean().nullable().optional(),
 							age_gated: z.boolean().nullable().optional(),
 							direct_lending: z.boolean().nullable().optional(),
@@ -1302,10 +1190,6 @@ const operations = {
 							subscriber_optin: z.boolean().nullable().optional(),
 							subscriber_optout: z.boolean().nullable().optional(),
 						})
-						.refine(
-							(value) => Object.keys(value).length > 0,
-							'Missing result fields',
-						)
 						.nullable()
 						.optional(),
 					campaign_id: z.string().nullable().optional(),
@@ -1317,44 +1201,24 @@ const operations = {
 					help_message: z.string().nullable().optional(),
 					message_flow: z.string().nullable().optional(),
 					mno_metadata: z
-						.object({
+						.looseObject({
 							'AT&T': z
-								.object({ tpm: z.number().nullable().optional() })
-								.refine(
-									(value) => Object.keys(value).length > 0,
-									'Missing result fields',
-								)
+								.looseObject({ tpm: z.number().nullable().optional() })
 								.nullable()
 								.optional(),
 							'T-Mobile': z
-								.object({ brand_tier: z.string().nullable().optional() })
-								.refine(
-									(value) => Object.keys(value).length > 0,
-									'Missing result fields',
-								)
+								.looseObject({ brand_tier: z.string().nullable().optional() })
 								.nullable()
 								.optional(),
 							'US Cellular': z
-								.object({ tpm: z.number().nullable().optional() })
-								.refine(
-									(value) => Object.keys(value).length > 0,
-									'Missing result fields',
-								)
+								.looseObject({ tpm: z.number().nullable().optional() })
 								.nullable()
 								.optional(),
 							'Verizon Wireless': z
-								.object({ tpm: z.number().nullable().optional() })
-								.refine(
-									(value) => Object.keys(value).length > 0,
-									'Missing result fields',
-								)
+								.looseObject({ tpm: z.number().nullable().optional() })
 								.nullable()
 								.optional(),
 						})
-						.refine(
-							(value) => Object.keys(value).length > 0,
-							'Missing result fields',
-						)
 						.nullable()
 						.optional(),
 					optin_keywords: z.string().nullable().optional(),
@@ -1372,10 +1236,6 @@ const operations = {
 					privacy_policy_link: z.string().nullable().optional(),
 					usecase: z.string().nullable().optional(),
 				})
-				.refine(
-					(value) => Object.keys(value).length > 0,
-					'Missing result fields',
-				)
 				.nullable()
 				.optional(),
 		}),
@@ -1397,7 +1257,7 @@ const operations = {
 					'Use a resource ID',
 				),
 		}),
-		z.object({
+		z.looseObject({
 			api_id: z.string(),
 			compliance_id: z.string().nullable().optional(),
 			message: z.string().nullable().optional(),
@@ -1420,10 +1280,10 @@ const operations = {
 					'Use a resource ID',
 				),
 		}),
-		z.object({
+		z.looseObject({
 			api_id: z.string(),
 			compliance: z
-				.object({
+				.looseObject({
 					compliance_id: z.string().nullable().optional(),
 					alias: z.string().nullable().optional(),
 					status: z.string().nullable().optional(),
@@ -1435,7 +1295,7 @@ const operations = {
 					created_at: z.string().nullable().optional(),
 					updated_at: z.string().nullable().optional(),
 					end_user: z
-						.object({
+						.looseObject({
 							end_user_id: z.string().nullable().optional(),
 							type: z.string().nullable().optional(),
 							name: z.string().nullable().optional(),
@@ -1449,57 +1309,37 @@ const operations = {
 							country: z.string().nullable().optional(),
 							registration_number: z.string().nullable().optional(),
 						})
-						.refine(
-							(value) => Object.keys(value).length > 0,
-							'Missing result fields',
-						)
 						.nullable()
 						.optional(),
 					documents: z
 						.array(
-							z
-								.object({
-									document_id: z.string().nullable().optional(),
-									document_type_id: z.string().nullable().optional(),
-									document_name: z.string().nullable().optional(),
-									file_name: z.string().nullable().optional(),
-									meta_information: z
-										.object({ business_name: z.string().nullable().optional() })
-										.refine(
-											(value) => Object.keys(value).length > 0,
-											'Missing result fields',
-										)
-										.nullable()
-										.optional(),
-									download_url: z.string().nullable().optional(),
-									created_at: z.string().nullable().optional(),
-								})
-								.refine(
-									(value) => Object.keys(value).length > 0,
-									'Missing result fields',
-								),
+							z.looseObject({
+								document_id: z.string().nullable().optional(),
+								document_type_id: z.string().nullable().optional(),
+								document_name: z.string().nullable().optional(),
+								file_name: z.string().nullable().optional(),
+								meta_information: z
+									.looseObject({
+										business_name: z.string().nullable().optional(),
+									})
+									.nullable()
+									.optional(),
+								download_url: z.string().nullable().optional(),
+								created_at: z.string().nullable().optional(),
+							}),
 						)
 						.nullable()
 						.optional(),
 					linked_numbers: z
 						.array(
-							z
-								.object({
-									number: z.string().nullable().optional(),
-									number_type: z.string().nullable().optional(),
-								})
-								.refine(
-									(value) => Object.keys(value).length > 0,
-									'Missing result fields',
-								),
+							z.looseObject({
+								number: z.string().nullable().optional(),
+								number_type: z.string().nullable().optional(),
+							}),
 						)
 						.nullable()
 						.optional(),
 				})
-				.refine(
-					(value) => Object.keys(value).length > 0,
-					'Missing result fields',
-				)
 				.nullable()
 				.optional(),
 		}),
@@ -1522,22 +1362,17 @@ const operations = {
 					.min(1),
 			}),
 		}),
-		z.object({
+		z.looseObject({
 			api_id: z.string(),
 			total_count: z.number().nullable().optional(),
 			updated_count: z.number().nullable().optional(),
 			report: z
 				.array(
-					z
-						.object({
-							number: z.string().nullable().optional(),
-							status: z.string().nullable().optional(),
-							remarks: z.string().nullable().optional(),
-						})
-						.refine(
-							(value) => Object.keys(value).length > 0,
-							'Missing result fields',
-						),
+					z.looseObject({
+						number: z.string().nullable().optional(),
+						status: z.string().nullable().optional(),
+						remarks: z.string().nullable().optional(),
+					}),
 				)
 				.nullable()
 				.optional(),
@@ -1553,41 +1388,32 @@ const operations = {
 			limit: z.int().min(1).optional(),
 			offset: z.int().min(0).optional(),
 		}),
-		z.object({
+		z.looseObject({
 			api_id: z.string(),
 			meta: z
-				.object({
+				.looseObject({
 					limit: z.number().nullable().optional(),
 					offset: z.number().nullable().optional(),
 					total_count: z.number().nullable().optional(),
 					next: z.json().nullable().optional(),
 					previous: z.json().nullable().optional(),
 				})
-				.refine(
-					(value) => Object.keys(value).length > 0,
-					'Missing result fields',
-				)
 				.nullable()
 				.optional(),
 			compliances: z
 				.array(
-					z
-						.object({
-							compliance_id: z.string().nullable().optional(),
-							alias: z.string().nullable().optional(),
-							status: z.string().nullable().optional(),
-							country_iso: z.string().nullable().optional(),
-							number_type: z.string().nullable().optional(),
-							user_type: z.string().nullable().optional(),
-							callback_url: z.string().nullable().optional(),
-							callback_method: z.string().nullable().optional(),
-							created_at: z.string().nullable().optional(),
-							updated_at: z.string().nullable().optional(),
-						})
-						.refine(
-							(value) => Object.keys(value).length > 0,
-							'Missing result fields',
-						),
+					z.looseObject({
+						compliance_id: z.string().nullable().optional(),
+						alias: z.string().nullable().optional(),
+						status: z.string().nullable().optional(),
+						country_iso: z.string().nullable().optional(),
+						number_type: z.string().nullable().optional(),
+						user_type: z.string().nullable().optional(),
+						callback_url: z.string().nullable().optional(),
+						callback_method: z.string().nullable().optional(),
+						created_at: z.string().nullable().optional(),
+						updated_at: z.string().nullable().optional(),
+					}),
 				)
 				.nullable()
 				.optional(),
@@ -1620,7 +1446,7 @@ const operations = {
 			min_length: z.int().optional(),
 			max_length: z.int().optional(),
 		}),
-		z.object({
+		z.looseObject({
 			api_id: z.string(),
 			requirement_id: z.string().nullable().optional(),
 			country_iso: z.string().nullable().optional(),
@@ -1628,38 +1454,28 @@ const operations = {
 			user_type: z.string().nullable().optional(),
 			document_types: z
 				.array(
-					z
-						.object({
-							document_type_id: z.string().nullable().optional(),
-							name: z.string().nullable().optional(),
-							description: z.string().nullable().optional(),
-							proof_required: z.boolean().nullable().optional(),
-							required_fields: z
-								.array(
-									z
-										.object({
-											field_name: z.string().nullable().optional(),
-											friendly_name: z.string().nullable().optional(),
-											help_text: z.string().nullable().optional(),
-											field_type: z.string().nullable().optional(),
-											required: z.boolean().nullable().optional(),
-											format: z.string().nullable().optional(),
-											enums: z.string().nullable().optional(),
-											min_length: z.number().nullable().optional(),
-											max_length: z.number().nullable().optional(),
-										})
-										.refine(
-											(value) => Object.keys(value).length > 0,
-											'Missing result fields',
-										),
-								)
-								.nullable()
-								.optional(),
-						})
-						.refine(
-							(value) => Object.keys(value).length > 0,
-							'Missing result fields',
-						),
+					z.looseObject({
+						document_type_id: z.string().nullable().optional(),
+						name: z.string().nullable().optional(),
+						description: z.string().nullable().optional(),
+						proof_required: z.boolean().nullable().optional(),
+						required_fields: z
+							.array(
+								z.looseObject({
+									field_name: z.string().nullable().optional(),
+									friendly_name: z.string().nullable().optional(),
+									help_text: z.string().nullable().optional(),
+									field_type: z.string().nullable().optional(),
+									required: z.boolean().nullable().optional(),
+									format: z.string().nullable().optional(),
+									enums: z.string().nullable().optional(),
+									min_length: z.number().nullable().optional(),
+									max_length: z.number().nullable().optional(),
+								}),
+							)
+							.nullable()
+							.optional(),
+					}),
 				)
 				.nullable()
 				.optional(),
@@ -1682,7 +1498,10 @@ const operations = {
 					'Use a resource ID',
 				),
 		}),
-		z.object({ message: z.string().nullable().optional(), api_id: z.string() }),
+		z.looseObject({
+			message: z.string().nullable().optional(),
+			api_id: z.string(),
+		}),
 		'Hang Up a Conference',
 		'destructive',
 	),
@@ -1691,7 +1510,10 @@ const operations = {
 		'DELETE',
 		'/v1/Account/{auth_id}/Conference/',
 		z.strictObject({}),
-		z.object({ message: z.string().nullable().optional(), api_id: z.string() }),
+		z.looseObject({
+			message: z.string().nullable().optional(),
+			api_id: z.string(),
+		}),
 		'Hang Up All Conferences',
 		'destructive',
 	),
@@ -1710,28 +1532,23 @@ const operations = {
 					'Use a resource ID',
 				),
 		}),
-		z.object({
+		z.looseObject({
 			conference_name: z.string().nullable().optional(),
 			conference_run_time: z.string().nullable().optional(),
 			conference_member_count: z.string().nullable().optional(),
 			members: z
 				.array(
-					z
-						.object({
-							muted: z.boolean().nullable().optional(),
-							member_id: z.string().nullable().optional(),
-							deaf: z.boolean().nullable().optional(),
-							from: z.string().nullable().optional(),
-							to: z.string().nullable().optional(),
-							caller_name: z.string().nullable().optional(),
-							direction: z.string().nullable().optional(),
-							call_uuid: z.string().nullable().optional(),
-							join_time: z.string().nullable().optional(),
-						})
-						.refine(
-							(value) => Object.keys(value).length > 0,
-							'Missing result fields',
-						),
+					z.looseObject({
+						muted: z.boolean().nullable().optional(),
+						member_id: z.string().nullable().optional(),
+						deaf: z.boolean().nullable().optional(),
+						from: z.string().nullable().optional(),
+						to: z.string().nullable().optional(),
+						caller_name: z.string().nullable().optional(),
+						direction: z.string().nullable().optional(),
+						call_uuid: z.string().nullable().optional(),
+						join_time: z.string().nullable().optional(),
+					}),
 				)
 				.nullable()
 				.optional(),
@@ -1764,7 +1581,7 @@ const operations = {
 					'Use a resource ID',
 				),
 		}),
-		z.object({
+		z.looseObject({
 			message: z.string().nullable().optional(),
 			member_id: z.string().nullable().optional(),
 			api_id: z.string(),
@@ -1780,7 +1597,7 @@ const operations = {
 			limit: z.int().min(1).optional(),
 			offset: z.int().min(0).optional(),
 		}),
-		z.object({
+		z.looseObject({
 			api_id: z.string(),
 			conferences: z.array(z.string()).nullable().optional(),
 		}),
@@ -1799,7 +1616,7 @@ const operations = {
 				app_id: z.string().optional(),
 			}),
 		}),
-		z.object({
+		z.looseObject({
 			username: z.string().nullable().optional(),
 			alias: z.string().nullable().optional(),
 			message: z.string().nullable().optional(),
@@ -1824,7 +1641,7 @@ const operations = {
 					'Use a resource ID',
 				),
 		}),
-		z.object({ status: z.literal(204) }),
+		z.looseObject({ status: z.literal(204) }),
 		'Delete an Endpoint',
 		'destructive',
 		204,
@@ -1844,24 +1661,19 @@ const operations = {
 					'Use a resource ID',
 				),
 		}),
-		z
-			.object({
-				alias: z.string().nullable().optional(),
-				application: z.string().nullable().optional(),
-				endpoint_id: z.string().nullable().optional(),
-				resource_uri: z.string().nullable().optional(),
-				sip_contact: z.string().nullable().optional(),
-				sip_expires: z.string().nullable().optional(),
-				sip_registered: z.string().nullable().optional(),
-				sip_uri: z.string().nullable().optional(),
-				sip_user_agent: z.string().nullable().optional(),
-				sub_account: z.json().nullable().optional(),
-				username: z.string().nullable().optional(),
-			})
-			.refine(
-				(value) => Object.keys(value).length > 0,
-				'Missing result fields',
-			),
+		z.object({
+			alias: z.string().nullable().optional(),
+			application: z.string().nullable().optional(),
+			endpoint_id: z.string().nullable().optional(),
+			resource_uri: z.string().nullable().optional(),
+			sip_contact: z.string().nullable().optional(),
+			sip_expires: z.string().nullable().optional(),
+			sip_registered: z.string().nullable().optional(),
+			sip_uri: z.string().nullable().optional(),
+			sip_user_agent: z.string().nullable().optional(),
+			sub_account: z.json().nullable().optional(),
+			username: z.string().nullable().optional(),
+		}),
 		'Retrieve an Endpoint',
 		'read',
 	),
@@ -1883,27 +1695,18 @@ const operations = {
 					previous: z.json().nullable().optional(),
 					total_count: z.number().nullable().optional(),
 				})
-				.refine(
-					(value) => Object.keys(value).length > 0,
-					'Missing result fields',
-				)
 				.nullable()
 				.optional(),
 			objects: z
 				.array(
-					z
-						.object({
-							alias: z.string().nullable().optional(),
-							application: z.string().nullable().optional(),
-							endpoint_id: z.string().nullable().optional(),
-							sip_registered: z.string().nullable().optional(),
-							sip_uri: z.string().nullable().optional(),
-							username: z.string().nullable().optional(),
-						})
-						.refine(
-							(value) => Object.keys(value).length > 0,
-							'Missing result fields',
-						),
+					z.object({
+						alias: z.string().nullable().optional(),
+						application: z.string().nullable().optional(),
+						endpoint_id: z.string().nullable().optional(),
+						sip_registered: z.string().nullable().optional(),
+						sip_uri: z.string().nullable().optional(),
+						username: z.string().nullable().optional(),
+					}),
 				)
 				.nullable(),
 		}),
@@ -1929,7 +1732,10 @@ const operations = {
 				app_id: z.string().optional(),
 			}),
 		}),
-		z.object({ message: z.string().nullable().optional(), api_id: z.string() }),
+		z.looseObject({
+			message: z.string().nullable().optional(),
+			api_id: z.string(),
+		}),
 		'Update an Endpoint',
 		'write',
 	),
@@ -1948,20 +1754,15 @@ const operations = {
 					'Use a resource ID',
 				),
 		}),
-		z.object({
+		z.looseObject({
 			api_id: z.string(),
 			message: z.string().nullable().optional(),
 			numbers: z
 				.array(
-					z
-						.object({
-							number: z.string().nullable().optional(),
-							status: z.string().nullable().optional(),
-						})
-						.refine(
-							(value) => Object.keys(value).length > 0,
-							'Missing result fields',
-						),
+					z.looseObject({
+						number: z.string().nullable().optional(),
+						status: z.string().nullable().optional(),
+					}),
 				)
 				.nullable()
 				.optional(),
@@ -1985,42 +1786,33 @@ const operations = {
 			limit: z.int().min(1).optional(),
 			offset: z.int().min(0).optional(),
 		}),
-		z.object({
+		z.looseObject({
 			api_id: z.string().optional(),
 			meta: z
-				.object({
+				.looseObject({
 					limit: z.number().nullable().optional(),
 					next: z.json().nullable().optional(),
 					offset: z.number().nullable().optional(),
 					previous: z.json().nullable().optional(),
 					total_count: z.number().nullable().optional(),
 				})
-				.refine(
-					(value) => Object.keys(value).length > 0,
-					'Missing result fields',
-				)
 				.nullable()
 				.optional(),
 			objects: z
 				.array(
-					z
-						.object({
-							number: z.string().nullable().optional(),
-							prefix: z.string().nullable().optional(),
-							city: z.string().nullable().optional(),
-							country: z.string().nullable().optional(),
-							type: z.string().nullable().optional(),
-							sub_type: z.string().nullable().optional(),
-							monthly_rental_rate: z.string().nullable().optional(),
-							sms_enabled: z.boolean().nullable().optional(),
-							voice_enabled: z.boolean().nullable().optional(),
-							restriction: z.json().nullable().optional(),
-							resource_uri: z.string().nullable().optional(),
-						})
-						.refine(
-							(value) => Object.keys(value).length > 0,
-							'Missing result fields',
-						),
+					z.looseObject({
+						number: z.string().nullable().optional(),
+						prefix: z.string().nullable().optional(),
+						city: z.string().nullable().optional(),
+						country: z.string().nullable().optional(),
+						type: z.string().nullable().optional(),
+						sub_type: z.string().nullable().optional(),
+						monthly_rental_rate: z.string().nullable().optional(),
+						sms_enabled: z.boolean().nullable().optional(),
+						voice_enabled: z.boolean().nullable().optional(),
+						restriction: z.json().nullable().optional(),
+						resource_uri: z.string().nullable().optional(),
+					}),
 				)
 				.nullable(),
 		}),
@@ -2064,13 +1856,13 @@ const operations = {
 				virtual_number_cooloff_period: z.int().optional(),
 			}),
 		}),
-		z.object({
+		z.looseObject({
 			api_id: z.string(),
 			session_uuid: z.string().nullable().optional(),
 			virtual_number: z.string().nullable().optional(),
 			message: z.string().nullable().optional(),
 			session: z
-				.object({
+				.looseObject({
 					first_party: z.string().nullable().optional(),
 					second_party: z.string().nullable().optional(),
 					virtual_number: z.string().nullable().optional(),
@@ -2097,10 +1889,6 @@ const operations = {
 					total_session_amount: z.number().nullable().optional(),
 					last_interaction_time: z.string().nullable().optional(),
 				})
-				.refine(
-					(value) => Object.keys(value).length > 0,
-					'Missing result fields',
-				)
 				.nullable()
 				.optional(),
 		}),
@@ -2122,10 +1910,10 @@ const operations = {
 					'Use a resource ID',
 				),
 		}),
-		z.object({
+		z.looseObject({
 			api_id: z.string(),
 			response: z
-				.object({
+				.looseObject({
 					first_party: z.string().nullable().optional(),
 					second_party: z.string().nullable().optional(),
 					virtual_number: z.string().nullable().optional(),
@@ -2152,10 +1940,6 @@ const operations = {
 					total_session_amount: z.number().nullable().optional(),
 					last_interaction_time: z.string().nullable().optional(),
 				})
-				.refine(
-					(value) => Object.keys(value).length > 0,
-					'Missing result fields',
-				)
 				.nullable()
 				.optional(),
 		}),
@@ -2177,70 +1961,54 @@ const operations = {
 			limit: z.int().min(1).optional(),
 			offset: z.int().min(0).optional(),
 		}),
-		z.object({
+		z.looseObject({
 			api_id: z.string(),
 			response: z
-				.object({
+				.looseObject({
 					meta: z
-						.object({
+						.looseObject({
 							limit: z.number().nullable().optional(),
 							next: z.json().nullable().optional(),
 							offset: z.number().nullable().optional(),
 							previous: z.json().nullable().optional(),
 							total_count: z.number().nullable().optional(),
 						})
-						.refine(
-							(value) => Object.keys(value).length > 0,
-							'Missing result fields',
-						)
 						.nullable()
 						.optional(),
 					objects: z
 						.array(
-							z
-								.object({
-									amount: z.number().nullable().optional(),
-									call_time_limit: z.number().nullable().optional(),
-									callback_method: z.string().nullable().optional(),
-									callback_url: z.string().nullable().optional(),
-									created_time: z.string().nullable().optional(),
-									duration: z.number().nullable().optional(),
-									expiry_time: z.string().nullable().optional(),
-									first_party: z.string().nullable().optional(),
-									initiate_call_to_first_party: z
-										.boolean()
-										.nullable()
-										.optional(),
-									interaction: z.json().nullable().optional(),
-									last_interaction_time: z.string().nullable().optional(),
-									modified_time: z.string().nullable().optional(),
-									record: z.boolean().nullable().optional(),
-									record_file_format: z.string().nullable().optional(),
-									recording_callback_method: z.string().nullable().optional(),
-									recording_callback_url: z.string().nullable().optional(),
-									resource_uri: z.string().nullable().optional(),
-									ring_timeout: z.number().nullable().optional(),
-									second_party: z.string().nullable().optional(),
-									session_uuid: z.string().nullable().optional(),
-									status: z.string().nullable().optional(),
-									total_call_amount: z.number().nullable().optional(),
-									total_call_billed_duration: z.number().nullable().optional(),
-									total_call_count: z.number().nullable().optional(),
-									total_session_amount: z.number().nullable().optional(),
-									virtual_number: z.string().nullable().optional(),
-								})
-								.refine(
-									(value) => Object.keys(value).length > 0,
-									'Missing result fields',
-								),
+							z.looseObject({
+								amount: z.number().nullable().optional(),
+								call_time_limit: z.number().nullable().optional(),
+								callback_method: z.string().nullable().optional(),
+								callback_url: z.string().nullable().optional(),
+								created_time: z.string().nullable().optional(),
+								duration: z.number().nullable().optional(),
+								expiry_time: z.string().nullable().optional(),
+								first_party: z.string().nullable().optional(),
+								initiate_call_to_first_party: z.boolean().nullable().optional(),
+								interaction: z.json().nullable().optional(),
+								last_interaction_time: z.string().nullable().optional(),
+								modified_time: z.string().nullable().optional(),
+								record: z.boolean().nullable().optional(),
+								record_file_format: z.string().nullable().optional(),
+								recording_callback_method: z.string().nullable().optional(),
+								recording_callback_url: z.string().nullable().optional(),
+								resource_uri: z.string().nullable().optional(),
+								ring_timeout: z.number().nullable().optional(),
+								second_party: z.string().nullable().optional(),
+								session_uuid: z.string().nullable().optional(),
+								status: z.string().nullable().optional(),
+								total_call_amount: z.number().nullable().optional(),
+								total_call_billed_duration: z.number().nullable().optional(),
+								total_call_count: z.number().nullable().optional(),
+								total_session_amount: z.number().nullable().optional(),
+								virtual_number: z.string().nullable().optional(),
+							}),
 						)
 						.nullable()
 						.optional(),
 				})
-				.refine(
-					(value) => Object.keys(value).length > 0,
-					'Missing result fields',
-				)
 				.nullable()
 				.optional(),
 		}),
@@ -2277,11 +2045,11 @@ const operations = {
 				second_party: z.string().optional(),
 			}),
 		}),
-		z.object({
+		z.looseObject({
 			api_id: z.string(),
 			message: z.string().nullable().optional(),
 			session: z
-				.object({
+				.looseObject({
 					first_party: z.string().nullable().optional(),
 					second_party: z.string().nullable().optional(),
 					virtual_number: z.string().nullable().optional(),
@@ -2308,10 +2076,6 @@ const operations = {
 					total_session_amount: z.number().nullable().optional(),
 					last_interaction_time: z.string().nullable().optional(),
 				})
-				.refine(
-					(value) => Object.keys(value).length > 0,
-					'Missing result fields',
-				)
 				.nullable()
 				.optional(),
 		}),
@@ -2333,26 +2097,21 @@ const operations = {
 					'Use a resource ID',
 				),
 		}),
-		z
-			.object({
-				message_uuid: z.string().nullable().optional(),
-				message_time: z.string().nullable().optional(),
-				message_direction: z.string().nullable().optional(),
-				message_state: z.string().nullable().optional(),
-				message_type: z.string().nullable().optional(),
-				from_number: z.string().nullable().optional(),
-				to_number: z.string().nullable().optional(),
-				units: z.number().refine(Number.isInteger).nullable().optional(),
-				total_rate: z.string().nullable().optional(),
-				total_amount: z.string().nullable().optional(),
-				error_code: z.string().nullable().optional(),
-				conversation_id: z.string().nullable().optional(),
-				conversation_origin: z.string().nullable().optional(),
-			})
-			.refine(
-				(value) => Object.keys(value).length > 0,
-				'Missing result fields',
-			),
+		z.looseObject({
+			message_uuid: z.string().nullable().optional(),
+			message_time: z.string().nullable().optional(),
+			message_direction: z.string().nullable().optional(),
+			message_state: z.string().nullable().optional(),
+			message_type: z.string().nullable().optional(),
+			from_number: z.string().nullable().optional(),
+			to_number: z.string().nullable().optional(),
+			units: z.number().refine(Number.isInteger).nullable().optional(),
+			total_rate: z.string().nullable().optional(),
+			total_amount: z.string().nullable().optional(),
+			error_code: z.string().nullable().optional(),
+			conversation_id: z.string().nullable().optional(),
+			conversation_origin: z.string().nullable().optional(),
+		}),
 		'Retrieve a Message',
 		'read',
 	),
@@ -2372,42 +2131,33 @@ const operations = {
 			limit: z.int().min(1).optional(),
 			offset: z.int().min(0).optional(),
 		}),
-		z.object({
+		z.looseObject({
 			api_id: z.string().optional(),
 			meta: z
-				.object({
+				.looseObject({
 					limit: z.number().refine(Number.isInteger).optional(),
 					offset: z.number().refine(Number.isInteger).optional(),
 					total_count: z.number().refine(Number.isInteger).optional(),
 					next: z.string().nullable().optional(),
 					previous: z.string().nullable().optional(),
 				})
-				.refine(
-					(value) => Object.keys(value).length > 0,
-					'Missing result fields',
-				)
 				.optional(),
 			objects: z.array(
-				z
-					.object({
-						message_uuid: z.string().nullable().optional(),
-						message_time: z.string().nullable().optional(),
-						message_direction: z.string().nullable().optional(),
-						message_state: z.string().nullable().optional(),
-						message_type: z.string().nullable().optional(),
-						from_number: z.string().nullable().optional(),
-						to_number: z.string().nullable().optional(),
-						units: z.number().refine(Number.isInteger).nullable().optional(),
-						total_rate: z.string().nullable().optional(),
-						total_amount: z.string().nullable().optional(),
-						error_code: z.string().nullable().optional(),
-						conversation_id: z.string().nullable().optional(),
-						conversation_origin: z.string().nullable().optional(),
-					})
-					.refine(
-						(value) => Object.keys(value).length > 0,
-						'Missing result fields',
-					),
+				z.looseObject({
+					message_uuid: z.string().nullable().optional(),
+					message_time: z.string().nullable().optional(),
+					message_direction: z.string().nullable().optional(),
+					message_state: z.string().nullable().optional(),
+					message_type: z.string().nullable().optional(),
+					from_number: z.string().nullable().optional(),
+					to_number: z.string().nullable().optional(),
+					units: z.number().refine(Number.isInteger).nullable().optional(),
+					total_rate: z.string().nullable().optional(),
+					total_amount: z.string().nullable().optional(),
+					error_code: z.string().nullable().optional(),
+					conversation_id: z.string().nullable().optional(),
+					conversation_origin: z.string().nullable().optional(),
+				}),
 			),
 		}),
 		'List All Messages',
@@ -2428,32 +2178,23 @@ const operations = {
 					'Use a resource ID',
 				),
 		}),
-		z.object({
+		z.looseObject({
 			api_id: z.string().optional(),
 			meta: z
-				.object({
+				.looseObject({
 					limit: z.number().refine(Number.isInteger).optional(),
 					offset: z.number().refine(Number.isInteger).optional(),
 					total_count: z.number().refine(Number.isInteger).optional(),
 					next: z.string().nullable().optional(),
 					previous: z.string().nullable().optional(),
 				})
-				.refine(
-					(value) => Object.keys(value).length > 0,
-					'Missing result fields',
-				)
 				.optional(),
 			objects: z.array(
-				z
-					.object({
-						media_url: z.string().optional(),
-						content_type: z.string().optional(),
-						media_id: z.string().optional(),
-					})
-					.refine(
-						(value) => Object.keys(value).length > 0,
-						'Missing result fields',
-					),
+				z.looseObject({
+					media_url: z.string().optional(),
+					content_type: z.string().optional(),
+					media_id: z.string().optional(),
+				}),
 			),
 		}),
 		'List MMS Media',
@@ -2498,7 +2239,7 @@ const operations = {
 					),
 				'Provide a sender, destination and content',
 			),
-		z.object({
+		z.looseObject({
 			message: z.string().nullable().optional(),
 			message_uuid: z.array(z.string()).nullable().optional(),
 			api_id: z.string(),
@@ -2521,7 +2262,7 @@ const operations = {
 					'Use a resource ID',
 				),
 		}),
-		z.object({ status: z.literal(204) }),
+		z.looseObject({ status: z.literal(204) }),
 		'End a Multiparty Call',
 		'destructive',
 		204,
@@ -2541,43 +2282,38 @@ const operations = {
 					'Use a resource ID',
 				),
 		}),
-		z
-			.object({
-				mpc_uuid: z.string().nullable().optional(),
-				friendly_name: z.string().nullable().optional(),
-				status: z.string().nullable().optional(),
-				creation_time: z.string().nullable().optional(),
-				start_time: z.string().nullable().optional(),
-				end_time: z.string().nullable().optional(),
-				duration: z.number().refine(Number.isInteger).nullable().optional(),
-				billed_duration: z
-					.number()
-					.refine(Number.isInteger)
-					.nullable()
-					.optional(),
-				billed_amount: z.string().nullable().optional(),
-				max_participants: z
-					.number()
-					.refine(Number.isInteger)
-					.nullable()
-					.optional(),
-				max_duration: z.number().refine(Number.isInteger).nullable().optional(),
-				stay_alone: z.boolean().nullable().optional(),
-				recording: z.string().nullable().optional(),
-				participants: z.string().nullable().optional(),
-				termination_cause: z.string().nullable().optional(),
-				termination_cause_code: z
-					.number()
-					.refine(Number.isInteger)
-					.nullable()
-					.optional(),
-				sub_account: z.string().nullable().optional(),
-				resource_uri: z.string().nullable().optional(),
-			})
-			.refine(
-				(value) => Object.keys(value).length > 0,
-				'Missing result fields',
-			),
+		z.looseObject({
+			mpc_uuid: z.string().nullable().optional(),
+			friendly_name: z.string().nullable().optional(),
+			status: z.string().nullable().optional(),
+			creation_time: z.string().nullable().optional(),
+			start_time: z.string().nullable().optional(),
+			end_time: z.string().nullable().optional(),
+			duration: z.number().refine(Number.isInteger).nullable().optional(),
+			billed_duration: z
+				.number()
+				.refine(Number.isInteger)
+				.nullable()
+				.optional(),
+			billed_amount: z.string().nullable().optional(),
+			max_participants: z
+				.number()
+				.refine(Number.isInteger)
+				.nullable()
+				.optional(),
+			max_duration: z.number().refine(Number.isInteger).nullable().optional(),
+			stay_alone: z.boolean().nullable().optional(),
+			recording: z.string().nullable().optional(),
+			participants: z.string().nullable().optional(),
+			termination_cause: z.string().nullable().optional(),
+			termination_cause_code: z
+				.number()
+				.refine(Number.isInteger)
+				.nullable()
+				.optional(),
+			sub_account: z.string().nullable().optional(),
+			resource_uri: z.string().nullable().optional(),
+		}),
 		'Retrieve a Multiparty Call',
 		'read',
 	),
@@ -2592,41 +2328,32 @@ const operations = {
 			limit: z.int().min(1).optional(),
 			offset: z.int().min(0).optional(),
 		}),
-		z.object({
+		z.looseObject({
 			api_id: z.string().optional(),
 			meta: z
-				.object({
+				.looseObject({
 					count: z.number().nullable().optional(),
 					limit: z.number().nullable().optional(),
 					next: z.json().nullable().optional(),
 					offset: z.number().nullable().optional(),
 					previous: z.json().nullable().optional(),
 				})
-				.refine(
-					(value) => Object.keys(value).length > 0,
-					'Missing result fields',
-				)
 				.nullable()
 				.optional(),
 			objects: z
 				.array(
-					z
-						.object({
-							billed_amount: z.string().nullable().optional(),
-							billed_duration: z.number().nullable().optional(),
-							creation_time: z.string().nullable().optional(),
-							duration: z.number().nullable().optional(),
-							end_time: z.string().nullable().optional(),
-							friendly_name: z.string().nullable().optional(),
-							mpc_uuid: z.string().nullable().optional(),
-							status: z.string().nullable().optional(),
-							termination_cause: z.string().nullable().optional(),
-							termination_cause_code: z.number().nullable().optional(),
-						})
-						.refine(
-							(value) => Object.keys(value).length > 0,
-							'Missing result fields',
-						),
+					z.looseObject({
+						billed_amount: z.string().nullable().optional(),
+						billed_duration: z.number().nullable().optional(),
+						creation_time: z.string().nullable().optional(),
+						duration: z.number().nullable().optional(),
+						end_time: z.string().nullable().optional(),
+						friendly_name: z.string().nullable().optional(),
+						mpc_uuid: z.string().nullable().optional(),
+						status: z.string().nullable().optional(),
+						termination_cause: z.string().nullable().optional(),
+						termination_cause_code: z.number().nullable().optional(),
+					}),
 				)
 				.nullable(),
 		}),
@@ -2649,7 +2376,7 @@ const operations = {
 				),
 			body: z.strictObject({ status: z.literal('Active') }),
 		}),
-		z.object({ status: z.literal(204) }),
+		z.looseObject({ status: z.literal(204) }),
 		'Activate a Multiparty Call',
 		'destructive',
 		204,
@@ -2679,7 +2406,7 @@ const operations = {
 				),
 			body: z.strictObject({ service: z.string().optional() }),
 		}),
-		z.object({
+		z.looseObject({
 			account_phone_number_resource: z.string().nullable().optional(),
 			added_on: z.string().nullable().optional(),
 			api_id: z.string().nullable(),
@@ -2716,7 +2443,7 @@ const operations = {
 					'Use a resource ID',
 				),
 		}),
-		z.object({
+		z.looseObject({
 			account_phone_number_resource: z.string().nullable().optional(),
 			added_on: z.string().nullable().optional(),
 			api_id: z.string().nullable(),
@@ -2750,38 +2477,29 @@ const operations = {
 			limit: z.int().optional(),
 			offset: z.int().optional(),
 		}),
-		z.object({
+		z.looseObject({
 			api_id: z.string().nullable(),
 			meta: z
-				.object({
+				.looseObject({
 					limit: z.number().nullable().optional(),
 					next: z.string().nullable().optional(),
 					offset: z.number().nullable().optional(),
 					previous: z.string().nullable().optional(),
 					total_count: z.number().nullable().optional(),
 				})
-				.refine(
-					(value) => Object.keys(value).length > 0,
-					'Missing result fields',
-				)
 				.nullable()
 				.optional(),
 			objects: z
 				.array(
-					z
-						.object({
-							account_phone_number_resource: z.string().nullable().optional(),
-							added_on: z.string().nullable().optional(),
-							country_iso2: z.string().nullable().optional(),
-							number: z.string().nullable().optional(),
-							number_pool_uuid: z.string().nullable().optional(),
-							service: z.string().nullable().optional(),
-							type: z.string().nullable().optional(),
-						})
-						.refine(
-							(value) => Object.keys(value).length > 0,
-							'Missing result fields',
-						),
+					z.looseObject({
+						account_phone_number_resource: z.string().nullable().optional(),
+						added_on: z.string().nullable().optional(),
+						country_iso2: z.string().nullable().optional(),
+						number: z.string().nullable().optional(),
+						number_pool_uuid: z.string().nullable().optional(),
+						service: z.string().nullable().optional(),
+						type: z.string().nullable().optional(),
+					}),
 				)
 				.nullable()
 				.optional(),
@@ -2804,35 +2522,26 @@ const operations = {
 					'Use a resource ID',
 				),
 		}),
-		z.object({
+		z.looseObject({
 			api_id: z.string().nullable(),
 			meta: z
-				.object({
+				.looseObject({
 					limit: z.number().nullable().optional(),
 					next: z.string().nullable().optional(),
 					offset: z.number().nullable().optional(),
 					previous: z.string().nullable().optional(),
 					total_count: z.number().nullable().optional(),
 				})
-				.refine(
-					(value) => Object.keys(value).length > 0,
-					'Missing result fields',
-				)
 				.nullable()
 				.optional(),
 			objects: z
 				.array(
-					z
-						.object({
-							added_on: z.string().nullable().optional(),
-							country_iso2: z.string().nullable().optional(),
-							number_pool_uuid: z.string().nullable().optional(),
-							shortcode: z.string().nullable().optional(),
-						})
-						.refine(
-							(value) => Object.keys(value).length > 0,
-							'Missing result fields',
-						),
+					z.looseObject({
+						added_on: z.string().nullable().optional(),
+						country_iso2: z.string().nullable().optional(),
+						number_pool_uuid: z.string().nullable().optional(),
+						shortcode: z.string().nullable().optional(),
+					}),
 				)
 				.nullable()
 				.optional(),
@@ -2855,38 +2564,29 @@ const operations = {
 					'Use a resource ID',
 				),
 		}),
-		z.object({
+		z.looseObject({
 			api_id: z.string().nullable(),
 			meta: z
-				.object({
+				.looseObject({
 					limit: z.number().nullable().optional(),
 					next: z.string().nullable().optional(),
 					offset: z.number().nullable().optional(),
 					previous: z.string().nullable().optional(),
 					total_count: z.number().nullable().optional(),
 				})
-				.refine(
-					(value) => Object.keys(value).length > 0,
-					'Missing result fields',
-				)
 				.nullable()
 				.optional(),
 			objects: z
 				.array(
-					z
-						.object({
-							account_phone_number_resource: z.string().nullable().optional(),
-							added_on: z.string().nullable().optional(),
-							country_iso2: z.string().nullable().optional(),
-							number: z.string().nullable().optional(),
-							number_pool_uuid: z.string().nullable().optional(),
-							service: z.string().nullable().optional(),
-							type: z.string().nullable().optional(),
-						})
-						.refine(
-							(value) => Object.keys(value).length > 0,
-							'Missing result fields',
-						),
+					z.looseObject({
+						account_phone_number_resource: z.string().nullable().optional(),
+						added_on: z.string().nullable().optional(),
+						country_iso2: z.string().nullable().optional(),
+						number: z.string().nullable().optional(),
+						number_pool_uuid: z.string().nullable().optional(),
+						service: z.string().nullable().optional(),
+						type: z.string().nullable().optional(),
+					}),
 				)
 				.nullable()
 				.optional(),
@@ -2918,7 +2618,7 @@ const operations = {
 					'Use a resource ID',
 				),
 		}),
-		z.object({
+		z.looseObject({
 			api_id: z.string().nullable(),
 			response: z.string().nullable().optional(),
 		}),
@@ -2949,7 +2649,7 @@ const operations = {
 					'Use a resource ID',
 				),
 		}),
-		z.object({
+		z.looseObject({
 			api_id: z.string().nullable(),
 			response: z.string().nullable().optional(),
 		}),
@@ -2980,7 +2680,7 @@ const operations = {
 					'Use a resource ID',
 				),
 		}),
-		z.object({
+		z.looseObject({
 			api_id: z.string().nullable(),
 			response: z.string().nullable().optional(),
 		}),
@@ -3011,7 +2711,7 @@ const operations = {
 					'Use a resource ID',
 				),
 		}),
-		z.object({
+		z.looseObject({
 			account_phone_number_resource: z.string().nullable().optional(),
 			added_on: z.string().nullable().optional(),
 			api_id: z.string().nullable(),
@@ -3047,7 +2747,7 @@ const operations = {
 					'Use a resource ID',
 				),
 		}),
-		z.object({
+		z.looseObject({
 			added_on: z.string().nullable().optional(),
 			api_id: z.string().nullable(),
 			country_iso2: z.string().nullable().optional(),
@@ -3081,7 +2781,7 @@ const operations = {
 					'Use a resource ID',
 				),
 		}),
-		z.object({
+		z.looseObject({
 			account_phone_number_resource: z.string().nullable().optional(),
 			added_on: z.string().nullable().optional(),
 			api_id: z.string().nullable(),
@@ -3108,7 +2808,7 @@ const operations = {
 					'Use a resource ID',
 				),
 		}),
-		z.object({ status: z.literal(204) }),
+		z.looseObject({ status: z.literal(204) }),
 		'Unrent a Number',
 		'destructive',
 		204,
@@ -3128,41 +2828,36 @@ const operations = {
 					'Use a resource ID',
 				),
 		}),
-		z
-			.object({
-				number: z.string().nullable().optional(),
-				alias: z.string().nullable().optional(),
-				subaccount: z.string().nullable().optional(),
-				added_on: z.string().nullable().optional(),
-				application: z.string().nullable().optional(),
-				carrier: z.string().nullable().optional(),
-				region: z.string().nullable().optional(),
-				number_type: z.string().nullable().optional(),
-				monthly_rental_rate: z.string().nullable().optional(),
-				renewal_date: z.string().nullable().optional(),
-				sms_enabled: z.boolean().nullable().optional(),
-				sms_rate: z.string().nullable().optional(),
-				mms_enabled: z.boolean().nullable().optional(),
-				mms_rate: z.string().nullable().optional(),
-				voice_enabled: z.boolean().nullable().optional(),
-				voice_rate: z.string().nullable().optional(),
-				cnam_lookup: z.string().nullable().optional(),
-				cnam: z.string().nullable().optional(),
-				tendlc_registration_status: z.string().nullable().optional(),
-				tendlc_campaign_id: z.string().nullable().optional(),
-				toll_free_sms_verification: z.string().nullable().optional(),
-				profile_uuid: z.string().nullable().optional(),
-				caller_reputation_status: z.string().nullable().optional(),
-				caller_reputation_by_carrier: z
-					.record(z.string(), z.json())
-					.nullable()
-					.optional(),
-				resource_uri: z.string().nullable().optional(),
-			})
-			.refine(
-				(value) => Object.keys(value).length > 0,
-				'Missing result fields',
-			),
+		z.looseObject({
+			number: z.string().nullable().optional(),
+			alias: z.string().nullable().optional(),
+			subaccount: z.string().nullable().optional(),
+			added_on: z.string().nullable().optional(),
+			application: z.string().nullable().optional(),
+			carrier: z.string().nullable().optional(),
+			region: z.string().nullable().optional(),
+			number_type: z.string().nullable().optional(),
+			monthly_rental_rate: z.string().nullable().optional(),
+			renewal_date: z.string().nullable().optional(),
+			sms_enabled: z.boolean().nullable().optional(),
+			sms_rate: z.string().nullable().optional(),
+			mms_enabled: z.boolean().nullable().optional(),
+			mms_rate: z.string().nullable().optional(),
+			voice_enabled: z.boolean().nullable().optional(),
+			voice_rate: z.string().nullable().optional(),
+			cnam_lookup: z.string().nullable().optional(),
+			cnam: z.string().nullable().optional(),
+			tendlc_registration_status: z.string().nullable().optional(),
+			tendlc_campaign_id: z.string().nullable().optional(),
+			toll_free_sms_verification: z.string().nullable().optional(),
+			profile_uuid: z.string().nullable().optional(),
+			caller_reputation_status: z.string().nullable().optional(),
+			caller_reputation_by_carrier: z
+				.record(z.string(), z.json())
+				.nullable()
+				.optional(),
+			resource_uri: z.string().nullable().optional(),
+		}),
 		'Get an Account Phone Number',
 		'read',
 	),
@@ -3174,57 +2869,48 @@ const operations = {
 			limit: z.int().min(1).optional(),
 			offset: z.int().min(0).optional(),
 		}),
-		z.object({
+		z.looseObject({
 			api_id: z.string().optional(),
 			meta: z
-				.object({
+				.looseObject({
 					limit: z.number().refine(Number.isInteger).optional(),
 					offset: z.number().refine(Number.isInteger).optional(),
 					total_count: z.number().refine(Number.isInteger).optional(),
 					next: z.string().nullable().optional(),
 					previous: z.string().nullable().optional(),
 				})
-				.refine(
-					(value) => Object.keys(value).length > 0,
-					'Missing result fields',
-				)
 				.optional(),
 			objects: z.array(
-				z
-					.object({
-						number: z.string().nullable().optional(),
-						alias: z.string().nullable().optional(),
-						subaccount: z.string().nullable().optional(),
-						added_on: z.string().nullable().optional(),
-						application: z.string().nullable().optional(),
-						carrier: z.string().nullable().optional(),
-						region: z.string().nullable().optional(),
-						number_type: z.string().nullable().optional(),
-						monthly_rental_rate: z.string().nullable().optional(),
-						renewal_date: z.string().nullable().optional(),
-						sms_enabled: z.boolean().nullable().optional(),
-						sms_rate: z.string().nullable().optional(),
-						mms_enabled: z.boolean().nullable().optional(),
-						mms_rate: z.string().nullable().optional(),
-						voice_enabled: z.boolean().nullable().optional(),
-						voice_rate: z.string().nullable().optional(),
-						cnam_lookup: z.string().nullable().optional(),
-						cnam: z.string().nullable().optional(),
-						tendlc_registration_status: z.string().nullable().optional(),
-						tendlc_campaign_id: z.string().nullable().optional(),
-						toll_free_sms_verification: z.string().nullable().optional(),
-						profile_uuid: z.string().nullable().optional(),
-						caller_reputation_status: z.string().nullable().optional(),
-						caller_reputation_by_carrier: z
-							.record(z.string(), z.json())
-							.nullable()
-							.optional(),
-						resource_uri: z.string().nullable().optional(),
-					})
-					.refine(
-						(value) => Object.keys(value).length > 0,
-						'Missing result fields',
-					),
+				z.looseObject({
+					number: z.string().nullable().optional(),
+					alias: z.string().nullable().optional(),
+					subaccount: z.string().nullable().optional(),
+					added_on: z.string().nullable().optional(),
+					application: z.string().nullable().optional(),
+					carrier: z.string().nullable().optional(),
+					region: z.string().nullable().optional(),
+					number_type: z.string().nullable().optional(),
+					monthly_rental_rate: z.string().nullable().optional(),
+					renewal_date: z.string().nullable().optional(),
+					sms_enabled: z.boolean().nullable().optional(),
+					sms_rate: z.string().nullable().optional(),
+					mms_enabled: z.boolean().nullable().optional(),
+					mms_rate: z.string().nullable().optional(),
+					voice_enabled: z.boolean().nullable().optional(),
+					voice_rate: z.string().nullable().optional(),
+					cnam_lookup: z.string().nullable().optional(),
+					cnam: z.string().nullable().optional(),
+					tendlc_registration_status: z.string().nullable().optional(),
+					tendlc_campaign_id: z.string().nullable().optional(),
+					toll_free_sms_verification: z.string().nullable().optional(),
+					profile_uuid: z.string().nullable().optional(),
+					caller_reputation_status: z.string().nullable().optional(),
+					caller_reputation_by_carrier: z
+						.record(z.string(), z.json())
+						.nullable()
+						.optional(),
+					resource_uri: z.string().nullable().optional(),
+				}),
 			),
 		}),
 		'List Account Phone Numbers',
@@ -3258,7 +2944,10 @@ const operations = {
 					'Use a resource ID',
 				),
 		}),
-		z.object({ message: z.string().nullable().optional(), api_id: z.string() }),
+		z.looseObject({
+			message: z.string().nullable().optional(),
+			api_id: z.string(),
+		}),
 		'Update an Account Phone Number',
 		'destructive',
 	),
@@ -3286,7 +2975,7 @@ const operations = {
 					'Use a resource ID',
 				),
 		}),
-		z.object({ status: z.literal(204) }),
+		z.looseObject({ status: z.literal(204) }),
 		'Kick a Participant',
 		'destructive',
 		204,
@@ -3315,32 +3004,27 @@ const operations = {
 					'Use a resource ID',
 				),
 		}),
-		z
-			.object({
-				member_id: z.string().nullable().optional(),
-				mpc_uuid: z.string().nullable().optional(),
-				call_uuid: z.string().nullable().optional(),
-				role: z.string().nullable().optional(),
-				coach_mode: z.boolean().nullable().optional(),
-				join_time: z.string().nullable().optional(),
-				exit_time: z.string().nullable().optional(),
-				duration: z.number().refine(Number.isInteger).nullable().optional(),
-				billed_duration: z
-					.number()
-					.refine(Number.isInteger)
-					.nullable()
-					.optional(),
-				billed_amount: z.string().nullable().optional(),
-				mute: z.boolean().nullable().optional(),
-				hold: z.boolean().nullable().optional(),
-				start_mpc_on_enter: z.boolean().nullable().optional(),
-				end_mpc_on_exit: z.boolean().nullable().optional(),
-				participant_exit_cause: z.string().nullable().optional(),
-			})
-			.refine(
-				(value) => Object.keys(value).length > 0,
-				'Missing result fields',
-			),
+		z.looseObject({
+			member_id: z.string().nullable().optional(),
+			mpc_uuid: z.string().nullable().optional(),
+			call_uuid: z.string().nullable().optional(),
+			role: z.string().nullable().optional(),
+			coach_mode: z.boolean().nullable().optional(),
+			join_time: z.string().nullable().optional(),
+			exit_time: z.string().nullable().optional(),
+			duration: z.number().refine(Number.isInteger).nullable().optional(),
+			billed_duration: z
+				.number()
+				.refine(Number.isInteger)
+				.nullable()
+				.optional(),
+			billed_amount: z.string().nullable().optional(),
+			mute: z.boolean().nullable().optional(),
+			hold: z.boolean().nullable().optional(),
+			start_mpc_on_enter: z.boolean().nullable().optional(),
+			end_mpc_on_exit: z.boolean().nullable().optional(),
+			participant_exit_cause: z.string().nullable().optional(),
+		}),
 		'Retrieve a Participant',
 		'read',
 	),
@@ -3361,36 +3045,27 @@ const operations = {
 			limit: z.int().min(1).optional(),
 			offset: z.int().min(0).optional(),
 		}),
-		z.object({
+		z.looseObject({
 			api_id: z.string().optional(),
 			meta: z
-				.object({
+				.looseObject({
 					count: z.number().nullable().optional(),
 					limit: z.number().nullable().optional(),
 					offset: z.number().nullable().optional(),
 				})
-				.refine(
-					(value) => Object.keys(value).length > 0,
-					'Missing result fields',
-				)
 				.nullable()
 				.optional(),
 			objects: z
 				.array(
-					z
-						.object({
-							call_uuid: z.string().nullable().optional(),
-							coach_mode: z.boolean().nullable().optional(),
-							hold: z.boolean().nullable().optional(),
-							member_id: z.string().nullable().optional(),
-							mpc_uuid: z.string().nullable().optional(),
-							mute: z.boolean().nullable().optional(),
-							role: z.string().nullable().optional(),
-						})
-						.refine(
-							(value) => Object.keys(value).length > 0,
-							'Missing result fields',
-						),
+					z.looseObject({
+						call_uuid: z.string().nullable().optional(),
+						coach_mode: z.boolean().nullable().optional(),
+						hold: z.boolean().nullable().optional(),
+						member_id: z.string().nullable().optional(),
+						mpc_uuid: z.string().nullable().optional(),
+						mute: z.boolean().nullable().optional(),
+						role: z.string().nullable().optional(),
+					}),
 				)
 				.nullable(),
 		}),
@@ -3427,7 +3102,7 @@ const operations = {
 				disable_state_change_sound: z.boolean().optional(),
 			}),
 		}),
-		z.object({
+		z.looseObject({
 			api_id: z.string(),
 			mute: z.string().nullable().optional(),
 			hold: z.string().nullable().optional(),
@@ -3449,7 +3124,7 @@ const operations = {
 				number_priority: z.array(z.string()).optional(),
 			}),
 		}),
-		z.object({
+		z.looseObject({
 			api_id: z.string(),
 			application_id: z.string().nullable().optional(),
 			application_type: z.string().nullable().optional(),
@@ -3459,27 +3134,18 @@ const operations = {
 			number_pool: z.string().nullable().optional(),
 			number_priority: z
 				.array(
-					z
-						.object({
-							country_iso: z.string().nullable().optional(),
-							priority: z
-								.object({
-									priority1: z.string().nullable().optional(),
-									priority2: z.string().nullable().optional(),
-									priority3: z.string().nullable().optional(),
-								})
-								.refine(
-									(value) => Object.keys(value).length > 0,
-									'Missing result fields',
-								)
-								.nullable()
-								.optional(),
-							service_type: z.string().nullable().optional(),
-						})
-						.refine(
-							(value) => Object.keys(value).length > 0,
-							'Missing result fields',
-						),
+					z.looseObject({
+						country_iso: z.string().nullable().optional(),
+						priority: z
+							.looseObject({
+								priority1: z.string().nullable().optional(),
+								priority2: z.string().nullable().optional(),
+								priority3: z.string().nullable().optional(),
+							})
+							.nullable()
+							.optional(),
+						service_type: z.string().nullable().optional(),
+					}),
 				)
 				.nullable()
 				.optional(),
@@ -3504,7 +3170,7 @@ const operations = {
 					'Use a resource ID',
 				),
 		}),
-		z.object({ status: z.literal(204) }),
+		z.looseObject({ status: z.literal(204) }),
 		'Delete a Powerpack',
 		'destructive',
 		204,
@@ -3524,7 +3190,7 @@ const operations = {
 					'Use a resource ID',
 				),
 		}),
-		z.object({
+		z.looseObject({
 			api_id: z.string(),
 			application_id: z.string().nullable().optional(),
 			application_type: z.string().nullable().optional(),
@@ -3534,27 +3200,18 @@ const operations = {
 			number_pool: z.string().nullable().optional(),
 			number_priority: z
 				.array(
-					z
-						.object({
-							country_iso: z.string().nullable().optional(),
-							priority: z
-								.object({
-									priority1: z.string().nullable().optional(),
-									priority2: z.string().nullable().optional(),
-									priority3: z.string().nullable().optional(),
-								})
-								.refine(
-									(value) => Object.keys(value).length > 0,
-									'Missing result fields',
-								)
-								.nullable()
-								.optional(),
-							service_type: z.string().nullable().optional(),
-						})
-						.refine(
-							(value) => Object.keys(value).length > 0,
-							'Missing result fields',
-						),
+					z.looseObject({
+						country_iso: z.string().nullable().optional(),
+						priority: z
+							.looseObject({
+								priority1: z.string().nullable().optional(),
+								priority2: z.string().nullable().optional(),
+								priority3: z.string().nullable().optional(),
+							})
+							.nullable()
+							.optional(),
+						service_type: z.string().nullable().optional(),
+					}),
 				)
 				.nullable()
 				.optional(),
@@ -3572,38 +3229,29 @@ const operations = {
 			limit: z.int().min(1).optional(),
 			offset: z.int().min(0).optional(),
 		}),
-		z.object({
+		z.looseObject({
 			api_id: z.string().optional(),
 			meta: z
-				.object({
+				.looseObject({
 					limit: z.number().nullable().optional(),
 					next: z.string().nullable().optional(),
 					offset: z.number().nullable().optional(),
 					total_count: z.number().nullable().optional(),
 				})
-				.refine(
-					(value) => Object.keys(value).length > 0,
-					'Missing result fields',
-				)
 				.nullable()
 				.optional(),
 			objects: z
 				.array(
-					z
-						.object({
-							application_id: z.string().nullable().optional(),
-							application_type: z.string().nullable().optional(),
-							created_on: z.string().nullable().optional(),
-							local_connect: z.boolean().nullable().optional(),
-							name: z.string().nullable().optional(),
-							number_pool: z.string().nullable().optional(),
-							sticky_sender: z.boolean().nullable().optional(),
-							uuid: z.string().nullable().optional(),
-						})
-						.refine(
-							(value) => Object.keys(value).length > 0,
-							'Missing result fields',
-						),
+					z.looseObject({
+						application_id: z.string().nullable().optional(),
+						application_type: z.string().nullable().optional(),
+						created_on: z.string().nullable().optional(),
+						local_connect: z.boolean().nullable().optional(),
+						name: z.string().nullable().optional(),
+						number_pool: z.string().nullable().optional(),
+						sticky_sender: z.boolean().nullable().optional(),
+						uuid: z.string().nullable().optional(),
+					}),
 				)
 				.nullable(),
 		}),
@@ -3633,7 +3281,7 @@ const operations = {
 				number_priority: z.array(z.string()).optional(),
 			}),
 		}),
-		z.object({
+		z.looseObject({
 			api_id: z.string(),
 			application_id: z.string().nullable().optional(),
 			application_type: z.string().nullable().optional(),
@@ -3643,27 +3291,18 @@ const operations = {
 			number_pool: z.string().nullable().optional(),
 			number_priority: z
 				.array(
-					z
-						.object({
-							country_iso: z.string().nullable().optional(),
-							priority: z
-								.object({
-									priority1: z.string().nullable().optional(),
-									priority2: z.string().nullable().optional(),
-									priority3: z.string().nullable().optional(),
-								})
-								.refine(
-									(value) => Object.keys(value).length > 0,
-									'Missing result fields',
-								)
-								.nullable()
-								.optional(),
-							service_type: z.string().nullable().optional(),
-						})
-						.refine(
-							(value) => Object.keys(value).length > 0,
-							'Missing result fields',
-						),
+					z.looseObject({
+						country_iso: z.string().nullable().optional(),
+						priority: z
+							.looseObject({
+								priority1: z.string().nullable().optional(),
+								priority2: z.string().nullable().optional(),
+								priority3: z.string().nullable().optional(),
+							})
+							.nullable()
+							.optional(),
+						service_type: z.string().nullable().optional(),
+					}),
 				)
 				.nullable()
 				.optional(),
@@ -3688,7 +3327,7 @@ const operations = {
 					'Use a resource ID',
 				),
 		}),
-		z.object({ status: z.literal(204) }),
+		z.looseObject({ status: z.literal(204) }),
 		'Delete a Recording',
 		'destructive',
 		204,
@@ -3708,7 +3347,7 @@ const operations = {
 					'Use a resource ID',
 				),
 		}),
-		z.object({
+		z.looseObject({
 			add_time: z.string().nullable().optional(),
 			api_id: z.string(),
 			call_uuid: z.string().nullable().optional(),
@@ -3738,39 +3377,30 @@ const operations = {
 			limit: z.int().min(1).optional(),
 			offset: z.int().min(0).optional(),
 		}),
-		z.object({
+		z.looseObject({
 			api_id: z.string().optional(),
 			meta: z
-				.object({
+				.looseObject({
 					limit: z.number().nullable().optional(),
 					next: z.string().nullable().optional(),
 					offset: z.number().nullable().optional(),
 					previous: z.json().nullable().optional(),
 					total_count: z.number().nullable().optional(),
 				})
-				.refine(
-					(value) => Object.keys(value).length > 0,
-					'Missing result fields',
-				)
 				.nullable()
 				.optional(),
 			objects: z
 				.array(
-					z
-						.object({
-							add_time: z.string().nullable().optional(),
-							call_uuid: z.string().nullable().optional(),
-							conference_name: z.string().nullable().optional(),
-							recording_duration_ms: z.string().nullable().optional(),
-							recording_format: z.string().nullable().optional(),
-							recording_id: z.string().nullable().optional(),
-							recording_type: z.string().nullable().optional(),
-							recording_url: z.string().nullable().optional(),
-						})
-						.refine(
-							(value) => Object.keys(value).length > 0,
-							'Missing result fields',
-						),
+					z.looseObject({
+						add_time: z.string().nullable().optional(),
+						call_uuid: z.string().nullable().optional(),
+						conference_name: z.string().nullable().optional(),
+						recording_duration_ms: z.string().nullable().optional(),
+						recording_format: z.string().nullable().optional(),
+						recording_id: z.string().nullable().optional(),
+						recording_type: z.string().nullable().optional(),
+						recording_url: z.string().nullable().optional(),
+					}),
 				)
 				.nullable(),
 		}),
@@ -3792,7 +3422,7 @@ const operations = {
 					'Use a resource ID',
 				),
 		}),
-		z.object({ status: z.literal(204) }),
+		z.looseObject({ status: z.literal(204) }),
 		'Cancel a Request',
 		'destructive',
 		204,
@@ -3824,7 +3454,7 @@ const operations = {
 				noise_cancellation_level: z.int().optional(),
 			}),
 		}),
-		z.object({
+		z.looseObject({
 			api_id: z.string(),
 			message: z.string().optional(),
 			stream_id: z.string().optional(),
@@ -3856,7 +3486,7 @@ const operations = {
 					'Use a resource ID',
 				),
 		}),
-		z.object({ status: z.literal(204) }),
+		z.looseObject({ status: z.literal(204) }),
 		'Stop a Specific Audio Stream',
 		'destructive',
 		204,
@@ -3885,27 +3515,18 @@ const operations = {
 					'Use a resource ID',
 				),
 		}),
-		z
-			.object({
-				stream_id: z.string().nullable().optional(),
-				call_uuid: z.string().nullable().optional(),
-				service_url: z.string().nullable().optional(),
-				bidirectional: z.boolean().nullable().optional(),
-				audio_track: z.string().nullable().optional(),
-				content_type: z.string().nullable().optional(),
-				start_time: z.string().nullable().optional(),
-				end_time: z.string().nullable().optional(),
-				bill_duration: z
-					.number()
-					.refine(Number.isInteger)
-					.nullable()
-					.optional(),
-				billed_amount: z.string().nullable().optional(),
-			})
-			.refine(
-				(value) => Object.keys(value).length > 0,
-				'Missing result fields',
-			),
+		z.looseObject({
+			stream_id: z.string().nullable().optional(),
+			call_uuid: z.string().nullable().optional(),
+			service_url: z.string().nullable().optional(),
+			bidirectional: z.boolean().nullable().optional(),
+			audio_track: z.string().nullable().optional(),
+			content_type: z.string().nullable().optional(),
+			start_time: z.string().nullable().optional(),
+			end_time: z.string().nullable().optional(),
+			bill_duration: z.number().refine(Number.isInteger).nullable().optional(),
+			billed_amount: z.string().nullable().optional(),
+		}),
 		'Retrieve an Audio Stream',
 		'read',
 	),
@@ -3926,36 +3547,27 @@ const operations = {
 			limit: z.int().min(1).optional(),
 			offset: z.int().min(0).optional(),
 		}),
-		z.object({
+		z.looseObject({
 			api_id: z.string().optional(),
 			meta: z
-				.object({
+				.looseObject({
 					limit: z.number().nullable().optional(),
 					offset: z.number().nullable().optional(),
 					total_count: z.number().nullable().optional(),
 				})
-				.refine(
-					(value) => Object.keys(value).length > 0,
-					'Missing result fields',
-				)
 				.nullable()
 				.optional(),
 			objects: z
 				.array(
-					z
-						.object({
-							stream_id: z.string().nullable().optional(),
-							call_uuid: z.string().nullable().optional(),
-							service_url: z.string().nullable().optional(),
-							audio_track: z.string().nullable().optional(),
-							bidirectional: z.boolean().nullable().optional(),
-							start_time: z.string().nullable().optional(),
-							end_time: z.string().nullable().optional(),
-						})
-						.refine(
-							(value) => Object.keys(value).length > 0,
-							'Missing result fields',
-						),
+					z.looseObject({
+						stream_id: z.string().nullable().optional(),
+						call_uuid: z.string().nullable().optional(),
+						service_url: z.string().nullable().optional(),
+						audio_track: z.string().nullable().optional(),
+						bidirectional: z.boolean().nullable().optional(),
+						start_time: z.string().nullable().optional(),
+						end_time: z.string().nullable().optional(),
+					}),
 				)
 				.nullable(),
 		}),
@@ -3977,7 +3589,7 @@ const operations = {
 					'Use a resource ID',
 				),
 		}),
-		z.object({ status: z.literal(204) }),
+		z.looseObject({ status: z.literal(204) }),
 		'Delete a Subaccount',
 		'destructive',
 		204,
@@ -4028,28 +3640,19 @@ const operations = {
 					previous: z.json().nullable().optional(),
 					total_count: z.number().nullable().optional(),
 				})
-				.refine(
-					(value) => Object.keys(value).length > 0,
-					'Missing result fields',
-				)
 				.nullable()
 				.optional(),
 			objects: z
 				.array(
-					z
-						.object({
-							account: z.string().nullable().optional(),
-							auth_id: z.string().nullable().optional(),
-							created: z.string().nullable().optional(),
-							enabled: z.boolean().nullable().optional(),
-							modified: z.json().nullable().optional(),
-							name: z.string().nullable().optional(),
-							resource_uri: z.string().nullable().optional(),
-						})
-						.refine(
-							(value) => Object.keys(value).length > 0,
-							'Missing result fields',
-						),
+					z.object({
+						account: z.string().nullable().optional(),
+						auth_id: z.string().nullable().optional(),
+						created: z.string().nullable().optional(),
+						enabled: z.boolean().nullable().optional(),
+						modified: z.json().nullable().optional(),
+						name: z.string().nullable().optional(),
+						resource_uri: z.string().nullable().optional(),
+					}),
 				)
 				.nullable(),
 		}),
@@ -4075,7 +3678,10 @@ const operations = {
 				enabled: z.boolean().optional(),
 			}),
 		}),
-		z.object({ message: z.string().nullable().optional(), api_id: z.string() }),
+		z.looseObject({
+			message: z.string().nullable().optional(),
+			api_id: z.string(),
+		}),
 		'Update a Subaccount',
 		'write',
 	),
@@ -4103,7 +3709,7 @@ const operations = {
 				callback_method: z.string().optional(),
 			}),
 		}),
-		z.object({
+		z.looseObject({
 			api_id: z.string(),
 			message: z.string().nullable().optional(),
 			uuid: z.string().nullable().optional(),
@@ -4126,7 +3732,7 @@ const operations = {
 					'Use a resource ID',
 				),
 		}),
-		z.object({ status: z.literal(204) }),
+		z.looseObject({ status: z.literal(204) }),
 		'Delete a Verification Request',
 		'destructive',
 		204,
@@ -4146,7 +3752,7 @@ const operations = {
 					'Use a resource ID',
 				),
 		}),
-		z.object({
+		z.looseObject({
 			api_id: z.string(),
 			uuid: z.string().nullable().optional(),
 			profile_uuid: z.string().nullable().optional(),
@@ -4183,52 +3789,43 @@ const operations = {
 			limit: z.int().min(1).optional(),
 			offset: z.int().min(0).optional(),
 		}),
-		z.object({
+		z.looseObject({
 			api_id: z.string().optional(),
 			meta: z
-				.object({
+				.looseObject({
 					limit: z.number().nullable().optional(),
 					next: z.json().nullable().optional(),
 					offset: z.number().nullable().optional(),
 					previous: z.json().nullable().optional(),
 					total_count: z.number().nullable().optional(),
 				})
-				.refine(
-					(value) => Object.keys(value).length > 0,
-					'Missing result fields',
-				)
 				.nullable()
 				.optional(),
 			objects: z
 				.array(
-					z
-						.object({
-							uuid: z.string().nullable().optional(),
-							profile_uuid: z.string().nullable().optional(),
-							number: z.string().nullable().optional(),
-							usecase: z.string().nullable().optional(),
-							usecase_summary: z.string().nullable().optional(),
-							message_sample: z.string().nullable().optional(),
-							optin_image_url: z.string().nullable().optional(),
-							optin_type: z.string().nullable().optional(),
-							volume: z.string().nullable().optional(),
-							additional_information: z.string().nullable().optional(),
-							terms_and_conditions_link: z.string().nullable().optional(),
-							privacy_policy_link: z.string().nullable().optional(),
-							optin_message: z.string().nullable().optional(),
-							help_message: z.string().nullable().optional(),
-							callback_url: z.string().nullable().optional(),
-							callback_method: z.string().nullable().optional(),
-							error_message: z.string().nullable().optional(),
-							extra_data: z.string().nullable().optional(),
-							status: z.string().nullable().optional(),
-							created: z.string().nullable().optional(),
-							last_modified: z.string().nullable().optional(),
-						})
-						.refine(
-							(value) => Object.keys(value).length > 0,
-							'Missing result fields',
-						),
+					z.looseObject({
+						uuid: z.string().nullable().optional(),
+						profile_uuid: z.string().nullable().optional(),
+						number: z.string().nullable().optional(),
+						usecase: z.string().nullable().optional(),
+						usecase_summary: z.string().nullable().optional(),
+						message_sample: z.string().nullable().optional(),
+						optin_image_url: z.string().nullable().optional(),
+						optin_type: z.string().nullable().optional(),
+						volume: z.string().nullable().optional(),
+						additional_information: z.string().nullable().optional(),
+						terms_and_conditions_link: z.string().nullable().optional(),
+						privacy_policy_link: z.string().nullable().optional(),
+						optin_message: z.string().nullable().optional(),
+						help_message: z.string().nullable().optional(),
+						callback_url: z.string().nullable().optional(),
+						callback_method: z.string().nullable().optional(),
+						error_message: z.string().nullable().optional(),
+						extra_data: z.string().nullable().optional(),
+						status: z.string().nullable().optional(),
+						created: z.string().nullable().optional(),
+						last_modified: z.string().nullable().optional(),
+					}),
 				)
 				.nullable(),
 		}),
@@ -4267,7 +3864,10 @@ const operations = {
 				callback_method: z.string().optional(),
 			}),
 		}),
-		z.object({ api_id: z.string(), message: z.string().nullable().optional() }),
+		z.looseObject({
+			api_id: z.string(),
+			message: z.string().nullable().optional(),
+		}),
 		'Update a Verification Request',
 		'destructive',
 	),
@@ -4286,53 +3886,40 @@ const operations = {
 					'Use a resource ID',
 				),
 		}),
-		z
-			.object({
-				call_uuid: z.string().nullable().optional(),
-				from_number: z.string().nullable().optional(),
-				to_number: z.string().nullable().optional(),
-				call_direction: z.string().nullable().optional(),
-				call_duration: z
-					.number()
-					.refine(Number.isInteger)
-					.nullable()
-					.optional(),
-				bill_duration: z
-					.number()
-					.refine(Number.isInteger)
-					.nullable()
-					.optional(),
-				billed_duration: z
-					.number()
-					.refine(Number.isInteger)
-					.nullable()
-					.optional(),
-				initiation_time: z.string().nullable().optional(),
-				answer_time: z.string().nullable().optional(),
-				end_time: z.string().nullable().optional(),
-				hangup_cause_name: z.string().nullable().optional(),
-				hangup_cause_code: z
-					.number()
-					.refine(Number.isInteger)
-					.nullable()
-					.optional(),
-				hangup_source: z.string().nullable().optional(),
-				total_rate: z.string().nullable().optional(),
-				total_amount: z.string().nullable().optional(),
-				trunk_domain: z.string().nullable().optional(),
-				from_country: z.string().nullable().optional(),
-				to_country: z.string().nullable().optional(),
-				transport_protocol: z.string().nullable().optional(),
-				srtp: z.boolean().nullable().optional(),
-				secure_trunking: z.boolean().nullable().optional(),
-				secure_trunking_rate: z.string().nullable().optional(),
-				stir_verification: z.string().nullable().optional(),
-				attestation_indicator: z.string().nullable().optional(),
-			})
-			.refine(
-				(value) => Object.keys(value).length > 0,
-				'Missing result fields',
-			),
+		z.looseObject({
+			call_uuid: z.string().nullable().optional(),
+			from_number: z.string().nullable().optional(),
+			to_number: z.string().nullable().optional(),
+			call_direction: z.string().nullable().optional(),
+			call_duration: z.number().refine(Number.isInteger).nullable().optional(),
+			bill_duration: z.number().refine(Number.isInteger).nullable().optional(),
+			billed_duration: z
+				.number()
+				.refine(Number.isInteger)
+				.nullable()
+				.optional(),
+			initiation_time: z.string().nullable().optional(),
+			answer_time: z.string().nullable().optional(),
+			end_time: z.string().nullable().optional(),
+			hangup_cause_name: z.string().nullable().optional(),
+			hangup_cause_code: z
+				.number()
+				.refine(Number.isInteger)
+				.nullable()
+				.optional(),
+			hangup_source: z.string().nullable().optional(),
+			total_rate: z.string().nullable().optional(),
+			total_amount: z.string().nullable().optional(),
+			trunk_domain: z.string().nullable().optional(),
+			from_country: z.string().nullable().optional(),
+			to_country: z.string().nullable().optional(),
+			transport_protocol: z.string().nullable().optional(),
+			srtp: z.boolean().nullable().optional(),
+			secure_trunking: z.boolean().nullable().optional(),
+			secure_trunking_rate: z.string().nullable().optional(),
+			stir_verification: z.string().nullable().optional(),
+			attestation_indicator: z.string().nullable().optional(),
+		}),
 		'Retrieve a Call',
 		'read',
 	),
@@ -4351,31 +3938,23 @@ const operations = {
 					'Use a resource ID',
 				),
 		}),
-		z.object({
+		z.looseObject({
 			api_id: z.string(),
 			call_uuid: z.string().nullable().optional(),
 			from: z
-				.object({
+				.looseObject({
 					carrier: z.string().nullable().optional(),
 					number: z.string().nullable().optional(),
 					region: z.string().nullable().optional(),
 				})
-				.refine(
-					(value) => Object.keys(value).length > 0,
-					'Missing result fields',
-				)
 				.nullable()
 				.optional(),
 			to: z
-				.object({
+				.looseObject({
 					carrier: z.string().nullable().optional(),
 					number: z.string().nullable().optional(),
 					region: z.string().nullable().optional(),
 				})
-				.refine(
-					(value) => Object.keys(value).length > 0,
-					'Missing result fields',
-				)
 				.nullable()
 				.optional(),
 			hangup_cause: z.string().nullable().optional(),
@@ -4405,39 +3984,30 @@ const operations = {
 			limit: z.int().min(1).optional(),
 			offset: z.int().min(0).optional(),
 		}),
-		z.object({
+		z.looseObject({
 			api_id: z.string().optional(),
 			meta: z
-				.object({
+				.looseObject({
 					limit: z.number().nullable().optional(),
 					offset: z.number().nullable().optional(),
 					total_count: z.number().nullable().optional(),
 					previous: z.json().nullable().optional(),
 					next: z.json().nullable().optional(),
 				})
-				.refine(
-					(value) => Object.keys(value).length > 0,
-					'Missing result fields',
-				)
 				.nullable()
 				.optional(),
 			objects: z
 				.array(
-					z
-						.object({
-							call_uuid: z.string().nullable().optional(),
-							from_number: z.string().nullable().optional(),
-							to_number: z.string().nullable().optional(),
-							call_direction: z.string().nullable().optional(),
-							call_duration: z.number().nullable().optional(),
-							bill_duration: z.number().nullable().optional(),
-							stir_verification: z.string().nullable().optional(),
-							attestation_indicator: z.string().nullable().optional(),
-						})
-						.refine(
-							(value) => Object.keys(value).length > 0,
-							'Missing result fields',
-						),
+					z.looseObject({
+						call_uuid: z.string().nullable().optional(),
+						from_number: z.string().nullable().optional(),
+						to_number: z.string().nullable().optional(),
+						call_direction: z.string().nullable().optional(),
+						call_duration: z.number().nullable().optional(),
+						bill_duration: z.number().nullable().optional(),
+						stir_verification: z.string().nullable().optional(),
+						attestation_indicator: z.string().nullable().optional(),
+					}),
 				)
 				.nullable(),
 		}),
@@ -4461,7 +4031,7 @@ const operations = {
 				code_length: z.int().optional(),
 			}),
 		}),
-		z.object({
+		z.looseObject({
 			api_id: z.string(),
 			message: z.string().nullable().optional(),
 			session_uuid: z.string().nullable().optional(),
@@ -4484,7 +4054,7 @@ const operations = {
 					'Use a resource ID',
 				),
 		}),
-		z.object({
+		z.looseObject({
 			api_id: z.string(),
 			session_uuid: z.string().nullable().optional(),
 			app_uuid: z.string().nullable().optional(),
@@ -4494,44 +4064,30 @@ const operations = {
 			count: z.number().nullable().optional(),
 			attempt_details: z
 				.array(
-					z
-						.object({
-							channel: z.string().nullable().optional(),
-							attempt_uuid: z.string().nullable().optional(),
-							status: z.string().nullable().optional(),
-							time: z.string().nullable().optional(),
-						})
-						.refine(
-							(value) => Object.keys(value).length > 0,
-							'Missing result fields',
-						),
+					z.looseObject({
+						channel: z.string().nullable().optional(),
+						attempt_uuid: z.string().nullable().optional(),
+						status: z.string().nullable().optional(),
+						time: z.string().nullable().optional(),
+					}),
 				)
 				.nullable()
 				.optional(),
 			charges: z
-				.object({
+				.looseObject({
 					total_charge: z.string().nullable().optional(),
 					validation_charge: z.string().nullable().optional(),
 					attempt_charges: z
 						.array(
-							z
-								.object({
-									attempt_uuid: z.string().nullable().optional(),
-									channel: z.string().nullable().optional(),
-									charge: z.string().nullable().optional(),
-								})
-								.refine(
-									(value) => Object.keys(value).length > 0,
-									'Missing result fields',
-								),
+							z.looseObject({
+								attempt_uuid: z.string().nullable().optional(),
+								channel: z.string().nullable().optional(),
+								charge: z.string().nullable().optional(),
+							}),
 						)
 						.nullable()
 						.optional(),
 				})
-				.refine(
-					(value) => Object.keys(value).length > 0,
-					'Missing result fields',
-				)
 				.nullable()
 				.optional(),
 			created_at: z.string().nullable().optional(),
@@ -4555,46 +4111,37 @@ const operations = {
 			brand_name: z.string().optional(),
 			app_hash: z.string().optional(),
 		}),
-		z.object({
+		z.looseObject({
 			api_id: z.string().optional(),
 			meta: z
-				.object({
+				.looseObject({
 					limit: z.number().refine(Number.isInteger).optional(),
 					offset: z.number().refine(Number.isInteger).optional(),
 					total_count: z.number().refine(Number.isInteger).optional(),
 					next: z.string().nullable().optional(),
 					previous: z.string().nullable().optional(),
 				})
-				.refine(
-					(value) => Object.keys(value).length > 0,
-					'Missing result fields',
-				)
 				.optional(),
 			sessions: z.array(
-				z
-					.object({
-						count: z.int().optional(),
-						attempt_details: z.array(z.record(z.string(), z.json())).optional(),
-						charges: z.record(z.string(), z.json()).optional(),
-						session_uuid: z.string().nullable().optional(),
-						app_uuid: z.string().nullable().optional(),
-						alias: z.string().nullable().optional(),
-						recipient: z.string().nullable().optional(),
-						destination_country_iso2: z.string().nullable().optional(),
-						destination_network: z.string().nullable().optional(),
-						requestor_ip: z.string().nullable().optional(),
-						status: z.string().nullable().optional(),
-						channel: z.string().nullable().optional(),
-						locale: z.string().nullable().optional(),
-						otp_attempts: z.record(z.string(), z.json()).nullable().optional(),
-						charge: z.record(z.string(), z.json()).nullable().optional(),
-						created_at: z.string().nullable().optional(),
-						updated_at: z.string().nullable().optional(),
-					})
-					.refine(
-						(value) => Object.keys(value).length > 0,
-						'Missing result fields',
-					),
+				z.looseObject({
+					count: z.int().optional(),
+					attempt_details: z.array(z.record(z.string(), z.json())).optional(),
+					charges: z.record(z.string(), z.json()).optional(),
+					session_uuid: z.string().nullable().optional(),
+					app_uuid: z.string().nullable().optional(),
+					alias: z.string().nullable().optional(),
+					recipient: z.string().nullable().optional(),
+					destination_country_iso2: z.string().nullable().optional(),
+					destination_network: z.string().nullable().optional(),
+					requestor_ip: z.string().nullable().optional(),
+					status: z.string().nullable().optional(),
+					channel: z.string().nullable().optional(),
+					locale: z.string().nullable().optional(),
+					otp_attempts: z.record(z.string(), z.json()).nullable().optional(),
+					charge: z.record(z.string(), z.json()).nullable().optional(),
+					created_at: z.string().nullable().optional(),
+					updated_at: z.string().nullable().optional(),
+				}),
 			),
 		}),
 		'List All Sessions',
@@ -4616,7 +4163,10 @@ const operations = {
 				),
 			body: z.strictObject({ otp: z.string() }),
 		}),
-		z.object({ api_id: z.string(), message: z.string().nullable().optional() }),
+		z.looseObject({
+			api_id: z.string(),
+			message: z.string().nullable().optional(),
+		}),
 		'Validate a Session',
 		'destructive',
 	),
