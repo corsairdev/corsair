@@ -89,13 +89,14 @@ export function tenable<const T extends TenablePluginOptions>(
 				storedValue(() => ctx.keys?.get_api_key?.()),
 				storedValue(() => ctx.keys?.get_access_key?.()),
 			]);
-			const values =
+			const fallback =
 				ctx.tenantId === 'default' &&
 				'hasExplicitAccount' in ctx &&
-				ctx.hasExplicitAccount === false &&
-				saved.every((v) => !v)
-					? [options.key, options.accessKey]
-					: saved;
+				ctx.hasExplicitAccount === false;
+			const optionValues = [options.key, options.accessKey];
+			const values = saved.map(
+				(value, index) => value ?? (fallback ? optionValues[index] : undefined),
+			);
 			if (values.some((v) => !v || !/^[!-~]+$/.test(v)))
 				throw new AuthMissingError('tenable', 'api_key');
 			return values.join('\n');
