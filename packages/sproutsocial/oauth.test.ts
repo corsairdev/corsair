@@ -97,8 +97,14 @@ it.each([undefined, '456'])(
 				'https://api.sproutsocial.com/v1/metadata/client',
 			);
 			if (customerId) {
+				await account.keys.set_refresh_token('previous');
+				spy
+					.mockResolvedValueOnce(Response.json({}, { status: 401 }))
+					.mockResolvedValueOnce(
+						Response.json({ access_token: 'renewed', expires_in: 3600 }),
+					);
 				await account.api.metadata.profiles({});
-				expect(spy.mock.calls[1]?.[0]).toBe(
+				expect(spy.mock.calls[3]?.[0]).toBe(
 					'https://api.sproutsocial.com/v1/456/metadata/customer',
 				);
 			} else {

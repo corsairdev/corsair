@@ -1,7 +1,7 @@
 import type { CorsairEndpoint } from 'corsair/core';
 import { z } from 'zod';
 import type { Request } from '../client';
-import { send } from '../client';
+import { send, storedValue } from '../client';
 import type { SproutSocialContext } from '../index';
 
 function operation<I extends z.ZodType, O extends z.ZodType>(
@@ -27,7 +27,13 @@ function operation<I extends z.ZodType, O extends z.ZodType>(
 					? ctx.key
 					: JSON.stringify({
 							key: ctx.key,
-							customerId: (await ctx.keys.get_customer_id()) || undefined,
+							customerId:
+								(await storedValue(() => ctx.keys.get_customer_id())) ??
+								(ctx.tenantId === 'default' &&
+								'hasExplicitAccount' in ctx &&
+								ctx.hasExplicitAccount === false
+									? ctx.options.customerId
+									: undefined),
 							oauth: true,
 						}),
 				wire(parsed.data),
@@ -69,7 +75,7 @@ const published = z.looseObject({
 		}),
 	}),
 });
-const media = z.object({ media_id: text, expiration_time: text });
+const media = z.looseObject({ media_id: text, expiration_time: text });
 const upload = z.union([
 	z.strictObject({ media_url: z.url({ protocol: /^https$/ }) }),
 	z.strictObject({ media: z.base64().min(1) }),
@@ -157,15 +163,18 @@ const operations = {
 		'List topics',
 		'read',
 		z.strictObject({}),
-		z.looseObject({
-			data: z.array(z.looseObject({ id: id, name: text.nullish() })),
-			paging: z
-				.looseObject({
-					current_page: z.int().optional(),
-					next_cursor: z.string().optional(),
-				})
-				.nullish(),
-		}),
+		z.union([
+			z.array(z.looseObject({ id, name: z.string().nullish() })),
+			z.looseObject({
+				data: z.array(z.looseObject({ id: id, name: text.nullish() })),
+				paging: z
+					.looseObject({
+						current_page: z.int().optional(),
+						next_cursor: z.string().optional(),
+					})
+					.nullish(),
+			}),
+		]),
 		(a) => ({ method: 'GET', path: `metadata/customer/topics` }),
 	),
 	'metadata.teams': operation(
@@ -380,7 +389,7 @@ const operations = {
 		'write',
 		z.strictObject({ body: upload }),
 		z.looseObject({
-			data: z.array(z.object({ submission_id: text })),
+			data: z.array(z.looseObject({ submission_id: text })),
 			paging: z
 				.looseObject({
 					current_page: z.int().optional(),
@@ -421,7 +430,10 @@ const operations = {
 		z.strictObject({ submissionId: segment }),
 		z.looseObject({
 			data: z.array(
-				z.union([media, z.object({ submission_id: text, wait_until: text })]),
+				z.union([
+					media,
+					z.looseObject({ submission_id: text, wait_until: text }),
+				]),
 			),
 			paging: z
 				.looseObject({
@@ -440,7 +452,7 @@ const operations = {
 			partNumber: z.int().min(2),
 			body: z.strictObject({ media: z.base64().min(1).max(6990508) }),
 		}),
-		z.object({ status: z.literal(200) }),
+		z.looseObject({ status: z.literal(200) }),
 		(a) => ({
 			method: 'POST',
 			path: `media/submission/${a.submissionId}/part/${a.partNumber}`,
