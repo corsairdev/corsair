@@ -19,3 +19,34 @@ it.each(examples)('parses $op response %#', ({ op, body }) => {
 		);
 	expect(result.success).toBe(true);
 });
+
+it('keeps payment method IDs without exposing holder, bank or device details', () => {
+	const output = outputs['accounts.getAccountPaymentMethods'].parse({
+		success: true,
+		ach: [
+			{
+				id: 'bank',
+				bankABACode: 'private',
+				bankAccountName: 'private',
+				accountHolderInfo: { addressLine1: 'private', phone: 'private' },
+			},
+		],
+		creditcard: [
+			{
+				id: 'card',
+				identityNumber: 'private',
+				bankIdentificationNumber: 'private',
+				expirationMonth: 1,
+				expirationYear: 2030,
+				accountHolderInfo: { accountHolderName: 'private', zipCode: 'private' },
+				ipAddress: 'private',
+				deviceSessionId: 'private',
+			},
+		],
+	});
+	expect(output).toEqual({
+		success: true,
+		ach: [{ id: 'bank' }],
+		creditcard: [{ id: 'card' }],
+	});
+});
