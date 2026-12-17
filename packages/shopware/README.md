@@ -444,12 +444,12 @@ pnpm add @corsair-dev/shopware
 | `productMedia.search` | `shopware.api.productMedia.search` | `read` | Search product media |
 | `productMedia.update` | `shopware.api.productMedia.update` | `write` | Update product media |
 | `productPrice.aggregate` | `shopware.api.productPrice.aggregate` | `read` | Aggregate product price |
-| `productPrice.create` | `shopware.api.productPrice.create` | `write` | Create product price |
+| `productPrice.create` | `shopware.api.productPrice.create` | `destructive` | Create product price |
 | `productPrice.delete` | `shopware.api.productPrice.delete` | `destructive` | Delete product price |
 | `productPrice.get` | `shopware.api.productPrice.get` | `read` | Get product price |
 | `productPrice.list` | `shopware.api.productPrice.list` | `read` | List product price |
 | `productPrice.search` | `shopware.api.productPrice.search` | `read` | Search product price |
-| `productPrice.update` | `shopware.api.productPrice.update` | `write` | Update product price |
+| `productPrice.update` | `shopware.api.productPrice.update` | `destructive` | Update product price |
 | `productReview.aggregate` | `shopware.api.productReview.aggregate` | `read` | Aggregate product review |
 | `productReview.create` | `shopware.api.productReview.create` | `write` | Create product review |
 | `productReview.delete` | `shopware.api.productReview.delete` | `destructive` | Delete product review |
@@ -626,12 +626,12 @@ pnpm add @corsair-dev/shopware
 | `shippingMethod.search` | `shopware.api.shippingMethod.search` | `read` | Search shipping method |
 | `shippingMethod.update` | `shopware.api.shippingMethod.update` | `write` | Update shipping method |
 | `shippingMethodPrice.aggregate` | `shopware.api.shippingMethodPrice.aggregate` | `read` | Aggregate shipping method price |
-| `shippingMethodPrice.create` | `shopware.api.shippingMethodPrice.create` | `write` | Create shipping method price |
+| `shippingMethodPrice.create` | `shopware.api.shippingMethodPrice.create` | `destructive` | Create shipping method price |
 | `shippingMethodPrice.delete` | `shopware.api.shippingMethodPrice.delete` | `destructive` | Delete shipping method price |
 | `shippingMethodPrice.get` | `shopware.api.shippingMethodPrice.get` | `read` | Get shipping method price |
 | `shippingMethodPrice.list` | `shopware.api.shippingMethodPrice.list` | `read` | List shipping method price |
 | `shippingMethodPrice.search` | `shopware.api.shippingMethodPrice.search` | `read` | Search shipping method price |
-| `shippingMethodPrice.update` | `shopware.api.shippingMethodPrice.update` | `write` | Update shipping method price |
+| `shippingMethodPrice.update` | `shopware.api.shippingMethodPrice.update` | `destructive` | Update shipping method price |
 | `snippet.aggregate` | `shopware.api.snippet.aggregate` | `read` | Aggregate snippet |
 | `snippet.create` | `shopware.api.snippet.create` | `write` | Create snippet |
 | `snippet.delete` | `shopware.api.snippet.delete` | `destructive` | Delete snippet |

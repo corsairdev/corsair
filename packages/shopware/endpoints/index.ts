@@ -47,7 +47,7 @@ const list = z.looseObject({
 const aggregate = z.union([
 	list,
 	z.looseObject({ aggregations: record }),
-	z.record(z.string(), record).refine((v) => Object.keys(v).length > 0),
+	z.record(z.string(), record),
 ]);
 const criteria = z.strictObject({
 	limit: z.int().positive().optional(),
@@ -5565,7 +5565,7 @@ const operations = {
 	),
 	'productPrice.create': operation(
 		'Create product price',
-		'write',
+		'destructive',
 		z.strictObject({
 			body: z.strictObject({
 				id: z.string().optional(),
@@ -5631,7 +5631,7 @@ const operations = {
 	),
 	'productPrice.update': operation(
 		'Update product price',
-		'write',
+		'destructive',
 		z.strictObject({
 			id: segment,
 			body: z.strictObject({
@@ -8205,7 +8205,7 @@ const operations = {
 	),
 	'shippingMethodPrice.create': operation(
 		'Create shipping method price',
-		'write',
+		'destructive',
 		z.strictObject({
 			body: z.strictObject({
 				id: z.string().optional(),
@@ -8276,7 +8276,7 @@ const operations = {
 	),
 	'shippingMethodPrice.update': operation(
 		'Update shipping method price',
-		'write',
+		'destructive',
 		z.strictObject({
 			id: segment,
 			body: z.strictObject({
