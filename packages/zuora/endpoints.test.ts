@@ -375,3 +375,27 @@ it.each(['querySubscriptions', 'queryUsageByKey'])(
 		).toEqual(['accountId', 'id']);
 	},
 );
+
+it.each(['create', 'update', 'delete'])(
+	'reports mixed %s action results without replaying the batch',
+	async (action) => {
+		const c = cases.find((c) => c.id === 'actions.actionPost' + action)!;
+		const key = await resolve();
+		for (const failed of [{ Success: false }, { success: false }]) {
+			mock.mockResolvedValueOnce(
+				reply({
+					...c,
+					response: [
+						{ Success: true, Id: 'ok' },
+						{ ...failed, Errors: ['private'] },
+					],
+				}),
+			);
+			await expect(request(c, key)).rejects.toThrow(
+				/^Zuora rejected one or more items in actions\.\w+\. Check individual outcomes before retrying\.$/,
+			);
+			expect(mock).toHaveBeenCalledTimes(1);
+			mock.mockClear();
+		}
+	},
+);

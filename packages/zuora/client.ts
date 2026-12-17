@@ -157,6 +157,10 @@ export type Route = {
 	fields: Record<string, ['path' | 'query' | 'header', string]>;
 	empty?: number;
 };
+const rejected = z.union([
+	z.object({ success: z.literal(false) }),
+	z.object({ Success: z.literal(false) }),
+]);
 export async function send(
 	resolved: string,
 	id: string,
@@ -229,10 +233,17 @@ export async function send(
 	}
 	if (route.empty === status) return { status };
 	const payload = await decode(response).catch(() => undefined);
-	if (
-		z.object({ success: z.literal(false) }).safeParse(payload).success ||
-		z.object({ Success: z.literal(false) }).safeParse(payload).success
-	)
+	if (rejected.safeParse(payload).success)
 		throw new Error('Zuora rejected ' + id);
+	if (
+		id.startsWith('actions.') &&
+		Array.isArray(payload) &&
+		payload.some((item) => rejected.safeParse(item).success)
+	)
+		throw new Error(
+			'Zuora rejected one or more items in ' +
+				id +
+				'. Check individual outcomes before retrying.',
+		);
 	return payload;
 }
