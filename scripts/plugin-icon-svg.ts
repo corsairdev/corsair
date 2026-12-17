@@ -227,6 +227,12 @@ function invertLightness(
 	];
 }
 
+/** A root currentColor fill opts a monochrome mark into a white variant. */
+export function darkVariantSvg(svg: string): string | null {
+	const dark = svg.replace(/^(<svg\b[^>]*\sfill=)"currentColor"/, '$1"#fff"');
+	return dark === svg ? null : dark;
+}
+
 /**
  * The icon for dark surfaces: black and near-black become white and
  * near-white (dark navy turns light blue-grey, not cream), white details

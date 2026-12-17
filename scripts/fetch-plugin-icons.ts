@@ -7,6 +7,7 @@
  * `<id>.svg` + `<id>.png` on every run, without the network. Every other icon
  * is downloaded once as a PNG: a hand-picked URL, else the domain's favicon.
  * Marks drawn largely in black also get `<id>.dark.png` for dark surfaces.
+ * Monochrome SVGs with a root currentColor fill get `<id>.dark.svg` too.
  *
  * Run after adding plugins or when icons look stale:
  *   pnpm fetch:plugin-icons
@@ -36,6 +37,7 @@ import {
 import {
 	analyzeInk,
 	darkVariantPng,
+	darkVariantSvg,
 	detectTrace,
 	needsDarkVariant,
 	renderSvgToPng,
@@ -788,12 +790,20 @@ async function main(): Promise<void> {
 		}
 		writeFileSync(join(iconsDir, `${pluginId}.svg`), icon.svg);
 		writeFileSync(join(iconsDir, `${pluginId}.png`), icon.png);
+		const darkSvg = darkVariantSvg(icon.svg);
+		const darkPath = join(iconsDir, `${pluginId}.dark.svg`);
+		if (darkSvg) {
+			writeFileSync(darkPath, darkSvg);
+		} else {
+			rmSync(darkPath, { force: true });
+		}
 		sources[pluginId] = 'curated';
 	}
 	// A vector file with no curated source behind it is left over: remove it.
 	for (const pluginId of allPluginIds) {
 		if (!curated.has(pluginId)) {
 			rmSync(join(iconsDir, `${pluginId}.svg`), { force: true });
+			rmSync(join(iconsDir, `${pluginId}.dark.svg`), { force: true });
 		}
 	}
 
